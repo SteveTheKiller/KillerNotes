@@ -46,6 +46,11 @@ namespace KillerNotes.Controls
     /// UsePane without a side keeps the side (and root) already set, so a picker that re-points
     /// the pane on every open does not move a right-docked rail's menus back to the left.
     ///
+    /// A pane that carries a strip along its foot which is not pane (a row of tabs below the
+    /// list) says where its visible foot is with SetVisibleFoot. The corner then sits eight pixels
+    /// above that strip instead of over it. It is read each time a flyout opens, so it follows
+    /// the strip as it comes and goes. An app that never sets it keeps the pane's own foot.
+    ///
     /// Fixed placements for menus that are not rail flyouts, measured against the pane itself:
     ///     AttachTopLeft(popup)                  the pane's top-left corner
     ///     AttachTopRight(menu)                  8px in from the pane's top-right (title bar menus)
@@ -98,6 +103,28 @@ namespace KillerNotes.Controls
         private static FrameworkElement? Root =>
             _root ?? (_pane == null ? null : Window.GetWindow(_pane)?.Content as FrameworkElement) ?? _pane;
 
+        /// <summary>The pane's visible foot: given the root placement measures in, the Y of the
+        /// strip's top in that root's DIPs, or NaN while no strip covers the foot. Stored on the
+        /// pane itself, so it goes away with the pane's window.</summary>
+        internal static readonly DependencyProperty VisibleFootProperty = DependencyProperty.RegisterAttached(
+            "VisibleFoot", typeof(Func<FrameworkElement, double>), typeof(FlyoutPlacement), new PropertyMetadata(null));
+
+        internal static void SetVisibleFoot(FrameworkElement pane, Func<FrameworkElement, double>? foot)
+            => pane.SetValue(VisibleFootProperty, foot);
+
+        /// <summary>The pane in the root's DIPs, its foot raised to the visible foot when the pane
+        /// gives one. A top sidebar's corner is at the pane's top, so its foot is left alone.</summary>
+        private static Rect PaneIn(FrameworkElement pane, FrameworkElement root)
+        {
+            Rect bounds = pane.TransformToAncestor(root).TransformBounds(new Rect(pane.RenderSize));
+            if (_side != SidebarSide.Top && pane.GetValue(VisibleFootProperty) is Func<FrameworkElement, double> foot)
+            {
+                double y = foot(root);
+                if (!double.IsNaN(y) && y > bounds.Top && y < bounds.Bottom) bounds.Height = y - bounds.Top;
+            }
+            return bounds;
+        }
+
         internal static void Attach(Popup popup, UIElement? anchor)
         {
             popup.PlacementTarget = Root;
@@ -135,7 +162,7 @@ namespace KillerNotes.Controls
             }
             double foot = root.ActualHeight;
             if (_side != SidebarSide.Top && _pane != null && _pane.IsDescendantOf(root) && _pane.ActualHeight > 0)
-                foot = Math.Min(foot, _pane.TransformToAncestor(root).TransformBounds(new Rect(_pane.RenderSize)).Bottom);
+                foot = Math.Min(foot, PaneIn(_pane, root).Bottom);
             menu.MaxHeight = Math.Max(0, foot - 2 * Inset) + halo.Top + halo.Bottom;
         }
 
@@ -151,7 +178,7 @@ namespace KillerNotes.Controls
 
             var dpi = VisualTreeHelper.GetDpi(root);
             double sx = dpi.DpiScaleX, sy = dpi.DpiScaleY;
-            Rect pane = _pane.TransformToAncestor(root).TransformBounds(new Rect(_pane.RenderSize));
+            Rect pane = PaneIn(_pane, root);
             Point Device(Point p) => new(p.X * sx, p.Y * sy);
             var topLeft = Device(pane.TopLeft);
             var bottomRight = Device(pane.BottomRight);
