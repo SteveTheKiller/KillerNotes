@@ -159,9 +159,9 @@ namespace KillerNotes.Tests
                     if ("ABDEFHIKLMNPRSTUVWXZ".IndexOf(text.Text[0]) < 0) continue;
                     var glyph = new FormattedText(text.Text.Substring(0, 1), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                         new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, Brushes.Black, 1.0);
-                    Rect name = In(text, menu), ringBox = In(rings[i], menu);
-                    double? ring = InkCenter(full, noRing, width, new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6));
-                    double? cap = InkCenter(full, noLabel, width, new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8));
+                    Rect name = In(text, menu), ringBox = In(rings[i], menu), row = In(radios[i], menu);
+                    double? ring = InkCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
+                    double? cap = InkCenter(full, noLabel, width, InRow(new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8), row));
                     Assert.True(ring != null && cap != null, "No ink for " + text.Text);
                     worst = Math.Max(worst, Math.Abs(ring!.Value - cap!.Value)); rows++;
                 }
@@ -262,14 +262,19 @@ namespace KillerNotes.Tests
                 if (text == null || "ABDEFHIKLMNPRSTUVWXZ".IndexOf(text.Text[0]) < 0) continue;
                 var glyph = new FormattedText(text.Text.Substring(0, 1), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                     new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, Brushes.Black, 1.0);
-                Rect name = In(text), ringBox = In(rings[i]);
-                double? ring = InkCenter(full, noRing, width, new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6));
-                double? cap = InkCenter(full, noLabel, width, new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8));
+                Rect name = In(text), ringBox = In(rings[i]), row = In(toggles[i]);
+                double? ring = InkCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
+                double? cap = InkCenter(full, noLabel, width, InRow(new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8), row));
                 Assert.True(ring != null && cap != null, "No ink for " + text.Text);
                 worst = Math.Max(worst, Math.Abs(ring!.Value - cap!.Value)); rows++;
             }
             return worst;
         }
+
+        // A measuring box trimmed to its own row. 98SE packs menu rows with no gap between them, so
+        // the slack above and below a ring or label would otherwise take in the next row's ink.
+        private static Rect InRow(Rect box, Rect row)
+            => new Rect(box.Left, Math.Max(box.Top, row.Top), box.Width, Math.Min(box.Bottom, row.Bottom) - Math.Max(box.Top, row.Top));
 
         // The vertical center of the pixels that differ between two renders inside a box.
         private static double? InkCenter(byte[] a, byte[] b, int width, Rect box)
