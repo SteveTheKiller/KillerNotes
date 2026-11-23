@@ -3250,7 +3250,7 @@
             <!-- Center the card with a fixed height cap on a large window. The margin keeps it off
                  the resize zone and still lets it shrink on a narrow or short window. -->
             <Grid x:Name="ShortcutCardGrid" Margin="32"
-                  VerticalAlignment="Center" MaxHeight="620"
+                  VerticalAlignment="Center" HorizontalAlignment="Center" MaxHeight="620"
                   MouseLeftButtonDown="ShortcutCard_Click">
                 <!-- Radius and shadow follow the theme, not hardcoded 6 / 0.6: a square-cornered
                      flat palette was getting a rounded card with a drop shadow. -->

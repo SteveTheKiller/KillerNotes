@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.7.2 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
 
+### Fixed
+
+- The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
+
 ### Changed
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
