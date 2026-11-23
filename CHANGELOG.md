@@ -6,11 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.7.2] - Unreleased
 
-1.7.2 makes the Trash Polka Yellow accent a real yellow.
+1.7.2 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
 
 ### Changed
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
+
+### Added
+
+- Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
 
 ## [1.7.1] - 2026-11-22
 
