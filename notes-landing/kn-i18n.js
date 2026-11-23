@@ -91,8 +91,8 @@ var I18N = {
   "f_install_d": "Deluje prenosno s ključka USB ali se z enim klikom namesti za uporabnika brez skrbniških pravic. Stikalo /silent omogoča uvedbo prek RMM in winget, odstranitev pa vedno ohrani zapiske.",
   "f_themes_t": "Teme in poudarki",
   "site_themes_current": "14 tem, 49 videzov: Temna, Svetla, Črna, 98SE in Trash Polka imajo vsaka osem barv poudarka. Prelivi sledijo temi, 98SE pa ostane ploska. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.",
-  "f_lang_t": "Dvajset jezikov",
-  "f_lang_d": "Celoten vmesnik je preveden v dvajset jezikov, med katerimi lahko preklapljate takoj brez ponovnega zagona. Isti jeziki so na voljo tudi na spletnem mestu.",
+  "f_lang_t": "Dvaindvajset jezikov",
+  "f_lang_d": "Celoten vmesnik je preveden v dvaindvajset jezikov, med katerimi lahko preklapljate takoj brez ponovnega zagona. Isti jeziki so na voljo tudi na spletnem mestu.",
   "sb_empty": "Posnetki zaslona<br>kmalu na voljo",
   "footer_src": "Izvorna koda na GitHubu",
   "ui_part": "Del družine",
@@ -268,7 +268,7 @@ var I18N = {
   "hp_69": "Stranski trak",
   "hp_70": "<code>F5</code> strne stransko vrstico v ozek trak ikon. Killculator, SketchPad, narekovanje, gostota, številke vrstic, bližnjice, jezik in tema ostanejo en klik stran. <code>F9</code> po potrebi samodejno odpre stransko vrstico za Killculator.",
   "hp_71": "Teme in jeziki",
-  "hp_72": "<code>Ctrl+Shift+A</code> odpre meni tem s štirinajstimi temami in barvami poudarka, ki se uporabijo takoj. Vmesnik podpira dvajset jezikov in za neprevedeno vsebino uporabi angleščino. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.",
+  "hp_72": "<code>Ctrl+Shift+A</code> odpre meni tem s štirinajstimi temami in barvami poudarka, ki se uporabijo takoj. Vmesnik podpira dvaindvajset jezikov in za neprevedeno vsebino uporabi angleščino. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.",
   "hp_77": "Pisave po meri",
   "hp_78": "Odprite meni tem (<code>Ctrl+Shift+A</code>) in izberite <b>Pisave...</b>. Neodvisno nastavljate tri področja: glave (naslovi skupin), stransko vrstico (vrstice zapiskov) in besedilo zapiska (urejevalnik). Izberite nameščeno pisavo ali na kartico spustite datoteko .ttf ali .otf.",
   "hp_79": "Vse spremembe veljajo takoj. Vrtenje koleščka nad spustnim seznamom pregleduje pisave posamično. Preverjanje berljivosti preprečuje, da bi simbolne pisave, kot je Wingdings, naredile aplikacijo neberljivo.",
@@ -394,7 +394,7 @@ var I18N = {
   "t_spec_r13k": "Teme",
   "t_spec_r13v": "14 (98SE, Trash Polka,Črna, Kri, Cianotična, Temna, Razkroj, Delirij, Ektoplazma, Pohlep, Svetla, Slabost, Žalovanje, Grobnica), takojšnji preklop s poudarki za vsako temo",
   "t_spec_r14k": "Jeziki",
-  "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), takojšnji preklop, nadomestni en-US",
+  "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), takojšnji preklop, nadomestni en-US",
   "t_spec_r15k": "Oblike za deljenje",
   "t_spec_r15v": ".knote (en zapisek), .kndb (celotna zbirka podatkov), povezave vrst datotek HKCU",
   "t_spec_r16k": "Uvoz",
@@ -474,7 +474,7 @@ var I18N = {
   "t_tools_h5": "Plavajoča postavitev",
   "t_tools_p8": "Slike in posnetke lahko povlečete iz toka besedila, ki jih nato oblije. Mehanizem uporablja <code>Floater</code> iz FlowDocument, izbran po dveh neuspelih poskusih z <code>Figure</code>. Figure podpira odmike in <code>WrapDirection.Both</code>, vendar urejevalni RichTextBox oboje prezre, saj izvaja le del postavitve FlowDocument. Floater deluje pravilno. Ker nima lastnega odmika, vodoravni položaj določa rob, pripet na mrežo z dvanajstimi stolpci. Dvanajst se deli z 2, 3, 4 in 6. Navpični položaj določa <i>odstavek, v katerem je predmet zasidran</i>, saj Floater rezervira stolpec od sidra navzdol. Vlečenje sproti prestavlja sidro, vrstice besedila pa so navpična mreža.",
   "t_loc_h": "Lokalizacija",
-  "t_loc_p1": "Vmesnik podpira dvajset jezikov: angleščino, bengalščino, češčino, nemščino, španščino, francoščino, madžarščino, italijanščino, japonščino, kazaščino, norveščino (bokmål), poljščino, brazilsko portugalščino, ruščino, turščino, ukrajinščino, vietnamščino, poenostavljeno in tradicionalno kitajščino ter slovenščino. Preklop je takojšen brez ponovnega zagona, ker je vsak niz poizvedba <code>DynamicResource</code> v združenem ResourceDictionary, ki se zamenja na mestu, enako kot pri temah.",
+  "t_loc_p1": "Vmesnik podpira dvaindvajset jezikov: angleščino, bengalščino, češčino, nemščino, španščino, francoščino, madžarščino, italijanščino, japonščino, kazaščino, korejščino, norveščino (bokmål), poljščino, brazilsko portugalščino, ruščino, turščino, ukrajinščino, vietnamščino, poenostavljeno in tradicionalno kitajščino, slovenščino ter švedščino. Preklop je takojšen brez ponovnega zagona, ker je vsak niz poizvedba <code>DynamicResource</code> v združenem ResourceDictionary, ki se zamenja na mestu, enako kot pri temah.",
   "t_loc_p2": "Prevod zajema celoten vmesnik: pogovorna okna, namige, priročne menije, vrstico stanja, pregled bližnjic in zemljevid tipkovnice. Oznake <i>tipk</i> namenoma ostajajo angleške, ker predstavljajo fizične tipke, njihovi opisi pa so prevedeni.",
   "t_loc_p3": "Vsak jezik je ena datoteka XAML v <code>Strings/</code>. Dodajanje jezika pomeni novo datoteko in vnos v izbirniku. Manjkajoči ključi uporabijo en-US, zato delni prevod prikaže angleško besedilo namesto praznih mest ali pokvarjene postavitve.",
   "t_priv_h": "Zasebnost",
@@ -2924,7 +2924,7 @@ var I18N = {
   "hp_69": "El riel de la barra lateral<span class=\"kbd\">F5</span><span class=\"chev\">▸</span>",
   "hp_70": "<code>F5</code> contrae la barra lateral a un riel fino de iconos - la Killculator, el SketchPad, el dictado, la densidad, los números de línea, los atajos, el idioma y el tema quedan a un clic. <code>F9</code> reabre la barra lateral automáticamente cuando la Killculator necesita el espacio.",
   "hp_71": "Temas &amp; idiomas<span class=\"kbd\">Ctrl+Shift+A</span><span class=\"chev\">▸</span>",
-  "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 20 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
+  "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 22 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
   "hp_73": "Portátil por defecto<span class=\"chev\">▸</span>",
   "hp_74": "El exe funciona desde cualquier sitio sin instalación. Una insignia PORTABLE en la barra de estado ofrece una instalación por usuario (Menú Inicio, entrada en Agregar o quitar programas) si la quieres; <code>KillerNotes.exe /silent</code> hace una instalación para toda la máquina para despliegues con RMM.",
   "hp_75": "Atajos de teclado",
@@ -3409,7 +3409,7 @@ var I18N = {
   "hp_69": "Die Seitenleisten-Schiene<span class=\"kbd\">F5</span><span class=\"chev\">▸</span>",
   "hp_70": "<code>F5</code> klappt die Seitenleiste zu einer schmalen Icon-Schiene zusammen - Killculator, SketchPad, Diktat, Dichte, Zeilennummern, Kürzel, Sprache und Theme bleiben einen Klick entfernt. <code>F9</code> öffnet die Seitenleiste automatisch wieder, wenn der Killculator den Platz braucht.",
   "hp_71": "Themes &amp; Sprachen<span class=\"kbd\">Ctrl+Shift+A</span><span class=\"chev\">▸</span>",
-  "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 20 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
+  "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 22 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
   "hp_73": "Standardmäßig portabel<span class=\"chev\">▸</span>",
   "hp_74": "Die exe läuft von überall ohne Installation. Ein PORTABLE-Badge in der Statusleiste bietet eine Installation pro Benutzer an (Startmenü, Eintrag unter Programme hinzufügen/entfernen), falls du eine willst; <code>KillerNotes.exe /silent</code> macht eine maschinenweite Installation für RMM-Rollouts.",
   "hp_75": "Tastaturkürzel",
@@ -3894,7 +3894,7 @@ var I18N = {
   "hp_69": "Le rail de la barre latérale<span class=\"kbd\">F5</span><span class=\"chev\">▸</span>",
   "hp_70": "<code>F5</code> replie la barre latérale en un fin rail d'icônes - le Killculator, le SketchPad, la dictée, la densité, les numéros de ligne, les raccourcis, la langue et le thème restent à un clic. <code>F9</code> rouvre automatiquement la barre latérale quand le Killculator a besoin de place.",
   "hp_71": "Thèmes &amp; langues<span class=\"kbd\">Ctrl+Shift+A</span><span class=\"chev\">▸</span>",
-  "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 20 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
+  "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 22 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
   "hp_73": "Portable par défaut<span class=\"chev\">▸</span>",
   "hp_74": "L'exe s'exécute depuis n'importe où, sans installation. Un badge PORTABLE dans la barre d'état propose une installation par utilisateur (menu Démarrer, entrée Ajout/Suppression) si vous en voulez une ; <code>KillerNotes.exe /silent</code> effectue une installation machine pour un déploiement RMM.",
   "hp_75": "Raccourcis clavier",
@@ -4864,7 +4864,7 @@ var I18N = {
   "hp_69": "Kenar çubuğu rayı<span class=\"kbd\">F5</span><span class=\"chev\">▸</span>",
   "hp_70": "<code>F5</code>, kenar çubuğunu ince bir simge rayına daraltır - Killculator, SketchPad, dikte, yoğunluk, satır numaraları, kısayollar, dil ve tema tek tık uzaklıkta kalır. Killculator'ın yere ihtiyacı olduğunda <code>F9</code> kenar çubuğunu otomatik olarak yeniden açar.",
   "hp_71": "Temalar &amp; diller<span class=\"kbd\">Ctrl+Shift+A</span><span class=\"chev\">▸</span>",
-  "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 20 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
+  "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 22 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
   "hp_73": "Varsayılan olarak taşınabilir<span class=\"chev\">▸</span>",
   "hp_74": "Exe, kurulum gerektirmeden her yerden çalışır. Durum çubuğundaki PORTABLE rozeti, isterseniz kullanıcı bazında bir kurulum (Başlat Menüsü, Program Ekle/Kaldır girdisi) sunar; <code>KillerNotes.exe /silent</code> ise RMM dağıtımı için makine genelinde kurulum yapar.",
   "hp_75": "Klavye kısayolları",
@@ -9358,130 +9358,130 @@ I18N.pt = {
 
 /* Language count update: twenty locales. */
 if (I18N["it"]) Object.assign(I18N["it"], {
- "f_lang_t": "20 lingue",
- "f_lang_d": "L'intera interfaccia è tradotta in 20 lingue, commutabili dal vivo senza riavvio. Lo stesso insieme in cui è disponibile il sito web.",
- "hp_72": "<code>Ctrl+Shift+A</code> apre il riquadro dei temi: quattordici temi con colori d'accento, cambiati dal vivo. L'interfaccia parla 20 lingue e ricade sull'inglese per tutto ciò che non è tradotto.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), commutabili dal vivo, ripiego su en-US",
- "t_loc_p1": "L'interfaccia è disponibile in 20 lingue: inglese, sloveno, bengalese, ceco, tedesco, spagnolo, francese, ungherese, italiano, giapponese, kazako, norvegese (bokmål), polacco, portoghese brasiliano, russo, turco, ucraino, vietnamita, cinese semplificato e cinese tradizionale. Il cambio è dal vivo - nessun riavvio, nessun rilancio - perché ogni stringa è una ricerca <code>DynamicResource</code> su un ResourceDictionary unito che viene sostituito in loco, lo stesso meccanismo usato dai temi."
+ "f_lang_t": "22 lingue",
+ "f_lang_d": "L'intera interfaccia è tradotta in 22 lingue, commutabili dal vivo senza riavvio. Lo stesso insieme in cui è disponibile il sito web.",
+ "hp_72": "<code>Ctrl+Shift+A</code> apre il riquadro dei temi: quattordici temi con colori d'accento, cambiati dal vivo. L'interfaccia parla 22 lingue e ricade sull'inglese per tutto ciò che non è tradotto.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), commutabili dal vivo, ripiego su en-US",
+ "t_loc_p1": "L'interfaccia è disponibile in 22 lingue: inglese, sloveno, bengalese, ceco, tedesco, spagnolo, francese, ungherese, italiano, giapponese, kazako, coreano, norvegese (bokmål), polacco, portoghese brasiliano, russo, turco, ucraino, vietnamita, cinese semplificato, cinese tradizionale e svedese. Il cambio è dal vivo - nessun riavvio, nessun rilancio - perché ogni stringa è una ricerca <code>DynamicResource</code> su un ResourceDictionary unito che viene sostituito in loco, lo stesso meccanismo usato dai temi."
 });
 if (I18N["hu"]) Object.assign(I18N["hu"], {
- "f_lang_t": "20 nyelv",
- "f_lang_d": "A teljes felület 20 nyelvre van lefordítva, újraindítás nélkül élőben kapcsolható. Ugyanaz a készlet, amelyet a webhely szállít.",
- "hp_72": "A <code>Ctrl+Shift+A</code> megnyitja a témát: tizennégy téma kiemelő színekkel, élőben váltva. A felület 20 nyelven beszél, és minden lefordítatlan esetében angolra esik vissza.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), élőben válthatók, en-US visszaeséssel",
- "t_loc_p1": "A felület 20 nyelven érhető el: angol, szlovén, bengáli, cseh, német, spanyol, francia, magyar, olasz, japán, kazah, norvég (bokmål), lengyel, brazil portugál, orosz, török, ukrán, vietnámi, egyszerűsített kínai és hagyományos kínai. A váltás élőben történik - nincs újraindítás, nincs újbóli elindítás -, mert minden karakterlánc egy <code>DynamicResource</code> keresés egy helyben kicserélt, összefésült ResourceDictionary ellen, ugyanazzal a mechanizmussal, amit a témák használnak."
+ "f_lang_t": "22 nyelv",
+ "f_lang_d": "A teljes felület 22 nyelvre van lefordítva, újraindítás nélkül élőben kapcsolható. Ugyanaz a készlet, amelyet a webhely szállít.",
+ "hp_72": "A <code>Ctrl+Shift+A</code> megnyitja a témát: tizennégy téma kiemelő színekkel, élőben váltva. A felület 22 nyelven beszél, és minden lefordítatlan esetében angolra esik vissza.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), élőben válthatók, en-US visszaeséssel",
+ "t_loc_p1": "A felület 22 nyelven érhető el: angol, szlovén, bengáli, cseh, német, spanyol, francia, magyar, olasz, japán, kazah, koreai, norvég (bokmål), lengyel, brazil portugál, orosz, török, ukrán, vietnámi, egyszerűsített kínai, hagyományos kínai és svéd. A váltás élőben történik - nincs újraindítás, nincs újbóli elindítás -, mert minden karakterlánc egy <code>DynamicResource</code> keresés egy helyben kicserélt, összefésült ResourceDictionary ellen, ugyanazzal a mechanizmussal, amit a témák használnak."
 });
 if (I18N["pl"]) Object.assign(I18N["pl"], {
- "f_lang_t": "20 języków",
- "f_lang_d": "Cały interfejs jest przetłumaczony na 20 języków, przełączanych na żywo bez restartu. Ten sam zestaw, w którym wychodzi strona internetowa.",
- "hp_72": "<code>Ctrl+Shift+A</code> otwiera menu motywów: czternaście motywów z kolorami akcentu, przełączanych na żywo. Interfejs mówi w 20 językach, a dla wszystkiego nieprzetłumaczonego wraca do angielskiego.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), przełączane na żywo, z powrotem do en-US",
- "t_loc_p1": "Interfejs jest dostarczany w 20 językach: angielskim, słoweńskim, bengalskim, czeskim, niemieckim, hiszpańskim, francuskim, węgierskim, włoskim, japońskim, kazachskim, norweskim (bokmål), polskim, portugalskim brazylijskim, rosyjskim, tureckim, ukraińskim, wietnamskim, chińskim uproszczonym i chińskim tradycyjnym. Przełączanie działa na żywo - bez restartu, bez ponownego uruchamiania - ponieważ każdy napis to wyszukanie <code>DynamicResource</code> w scalonym ResourceDictionary, który jest podmieniany w miejscu, tym samym mechanizmem, z którego korzystają motywy."
+ "f_lang_t": "22 języki",
+ "f_lang_d": "Cały interfejs jest przetłumaczony na 22 języki, przełączane na żywo bez restartu. Ten sam zestaw, w którym wychodzi strona internetowa.",
+ "hp_72": "<code>Ctrl+Shift+A</code> otwiera menu motywów: czternaście motywów z kolorami akcentu, przełączanych na żywo. Interfejs mówi w 22 językach, a dla wszystkiego nieprzetłumaczonego wraca do angielskiego.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), przełączane na żywo, z powrotem do en-US",
+ "t_loc_p1": "Interfejs jest dostarczany w 22 językach: angielskim, słoweńskim, bengalskim, czeskim, niemieckim, hiszpańskim, francuskim, węgierskim, włoskim, japońskim, kazachskim, koreańskim, norweskim (bokmål), polskim, portugalskim brazylijskim, rosyjskim, tureckim, ukraińskim, wietnamskim, chińskim uproszczonym, chińskim tradycyjnym i szwedzkim. Przełączanie działa na żywo - bez restartu, bez ponownego uruchamiania - ponieważ każdy napis to wyszukanie <code>DynamicResource</code> w scalonym ResourceDictionary, który jest podmieniany w miejscu, tym samym mechanizmem, z którego korzystają motywy."
 });
 if (I18N["cs"]) Object.assign(I18N["cs"], {
- "f_lang_t": "20 jazyků",
- "f_lang_d": "Celé rozhraní je přeloženo do 20 jazyků, přepínatelných za běhu bez restartu. Stejná sada, v jaké vychází web.",
- "hp_72": "<code>Ctrl+Shift+A</code> otevře vyskakovací nabídku motivů: čtrnáct motivů s akcentovými barvami, přepínaných živě. Rozhraní mluví 20 jazyky a u čehokoli nepřeloženého se vrací k angličtině.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), přepínatelné živě, záloha en-US",
- "t_loc_p1": "Rozhraní se dodává v 20 jazycích: angličtina, slovinština, bengálština, čeština, němčina, španělština, francouzština, maďarština, italština, japonština, kazaština, norština (bokmål), polština, brazilská portugalština, ruština, turečtina, ukrajinština, vietnamština, zjednodušená čínština a tradiční čínština. Přepínání je živé - bez restartu, bez znovuspuštění - protože každý řetězec je vyhledání přes <code>DynamicResource</code> ve sloučeném ResourceDictionary, který se vymění na místě, tedy stejným mechanismem, jaký používají motivy."
+ "f_lang_t": "22 jazyků",
+ "f_lang_d": "Celé rozhraní je přeloženo do 22 jazyků, přepínatelných za běhu bez restartu. Stejná sada, v jaké vychází web.",
+ "hp_72": "<code>Ctrl+Shift+A</code> otevře vyskakovací nabídku motivů: čtrnáct motivů s akcentovými barvami, přepínaných živě. Rozhraní mluví 22 jazyky a u čehokoli nepřeloženého se vrací k angličtině.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), přepínatelné živě, záloha en-US",
+ "t_loc_p1": "Rozhraní se dodává ve 22 jazycích: angličtina, slovinština, bengálština, čeština, němčina, španělština, francouzština, maďarština, italština, japonština, kazaština, korejština, norština (bokmål), polština, brazilská portugalština, ruština, turečtina, ukrajinština, vietnamština, zjednodušená čínština, tradiční čínština a švédština. Přepínání je živé - bez restartu, bez znovuspuštění - protože každý řetězec je vyhledání přes <code>DynamicResource</code> ve sloučeném ResourceDictionary, který se vymění na místě, tedy stejným mechanismem, jaký používají motivy."
 });
 if (I18N["es"]) Object.assign(I18N["es"], {
- "f_lang_t": "20 idiomas",
- "f_lang_d": "Toda la interfaz está traducida a 20 idiomas, conmutables al instante sin reiniciar. El mismo conjunto en el que se publica el sitio web.",
- "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 20 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), cambiables en vivo, con respaldo en en-US",
- "t_loc_p1": "La interfaz se entrega en 20 idiomas: inglés, esloveno, bengalí, checo, alemán, español, francés, húngaro, italiano, japonés, kazajo, noruego (bokmål), polaco, portugués de Brasil, ruso, turco, ucraniano, vietnamita, chino simplificado y chino tradicional. El cambio es en vivo - sin reiniciar, sin relanzar - porque cada cadena es una búsqueda <code>DynamicResource</code> contra un ResourceDictionary combinado que se sustituye en su sitio, el mismo mecanismo que usan los temas."
+ "f_lang_t": "22 idiomas",
+ "f_lang_d": "Toda la interfaz está traducida a 22 idiomas, conmutables al instante sin reiniciar. El mismo conjunto en el que se publica el sitio web.",
+ "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 22 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), cambiables en vivo, con respaldo en en-US",
+ "t_loc_p1": "La interfaz se entrega en 22 idiomas: inglés, esloveno, bengalí, checo, alemán, español, francés, húngaro, italiano, japonés, kazajo, coreano, noruego (bokmål), polaco, portugués de Brasil, ruso, turco, ucraniano, vietnamita, chino simplificado, chino tradicional y sueco. El cambio es en vivo - sin reiniciar, sin relanzar - porque cada cadena es una búsqueda <code>DynamicResource</code> contra un ResourceDictionary combinado que se sustituye en su sitio, el mismo mecanismo que usan los temas."
 });
 if (I18N["de"]) Object.assign(I18N["de"], {
- "f_lang_t": "20 Sprachen",
- "f_lang_d": "Die gesamte Oberfläche ist in 20 Sprachen übersetzt, live umschaltbar ohne Neustart. Dieselbe Auswahl wie auf der Website.",
- "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 20 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), live umschaltbar, Fallback auf en-US",
- "t_loc_p1": "Die Oberfläche wird in 20 Sprachen ausgeliefert: Englisch, Slowenisch, Bengalisch, Tschechisch, Deutsch, Spanisch, Französisch, Ungarisch, Italienisch, Japanisch, Kasachisch, Norwegisch (Bokmål), Polnisch, brasilianisches Portugiesisch, Russisch, Türkisch, Ukrainisch, Vietnamesisch, vereinfachtes Chinesisch und traditionelles Chinesisch. Der Wechsel ist live - kein Neustart, kein Neuöffnen - weil jede Zeichenkette ein <code>DynamicResource</code>-Lookup gegen ein zusammengeführtes ResourceDictionary ist, das an Ort und Stelle ausgetauscht wird, derselbe Mechanismus, den die Themes verwenden."
+ "f_lang_t": "22 Sprachen",
+ "f_lang_d": "Die gesamte Oberfläche ist in 22 Sprachen übersetzt, live umschaltbar ohne Neustart. Dieselbe Auswahl wie auf der Website.",
+ "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 22 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), live umschaltbar, Fallback auf en-US",
+ "t_loc_p1": "Die Oberfläche wird in 22 Sprachen ausgeliefert: Englisch, Slowenisch, Bengalisch, Tschechisch, Deutsch, Spanisch, Französisch, Ungarisch, Italienisch, Japanisch, Kasachisch, Koreanisch, Norwegisch (Bokmål), Polnisch, brasilianisches Portugiesisch, Russisch, Türkisch, Ukrainisch, Vietnamesisch, vereinfachtes Chinesisch, traditionelles Chinesisch und Schwedisch. Der Wechsel ist live - kein Neustart, kein Neuöffnen - weil jede Zeichenkette ein <code>DynamicResource</code>-Lookup gegen ein zusammengeführtes ResourceDictionary ist, das an Ort und Stelle ausgetauscht wird, derselbe Mechanismus, den die Themes verwenden."
 });
 if (I18N["fr"]) Object.assign(I18N["fr"], {
- "f_lang_t": "20 langues",
- "f_lang_d": "Toute l'interface est traduite en 20 langues, changeables à la volée sans redémarrage. Le même ensemble que celui du site web.",
- "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 20 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), commutables en direct, repli sur en-US",
- "t_loc_p1": "L'interface est livrée en 20 langues : anglais, slovène, bengali, tchèque, allemand, espagnol, français, hongrois, italien, japonais, kazakh, norvégien (bokmål), polonais, portugais brésilien, russe, turc, ukrainien, vietnamien, chinois simplifié et chinois traditionnel. Le changement est en direct - pas de redémarrage, pas de relance - parce que chaque chaîne est une recherche <code>DynamicResource</code> contre un ResourceDictionary fusionné remplacé sur place, le même mécanisme que celui des thèmes."
+ "f_lang_t": "22 langues",
+ "f_lang_d": "Toute l'interface est traduite en 22 langues, changeables à la volée sans redémarrage. Le même ensemble que celui du site web.",
+ "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 22 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), commutables en direct, repli sur en-US",
+ "t_loc_p1": "L'interface est livrée en 22 langues : anglais, slovène, bengali, tchèque, allemand, espagnol, français, hongrois, italien, japonais, kazakh, coréen, norvégien (bokmål), polonais, portugais brésilien, russe, turc, ukrainien, vietnamien, chinois simplifié, chinois traditionnel et suédois. Le changement est en direct - pas de redémarrage, pas de relance - parce que chaque chaîne est une recherche <code>DynamicResource</code> contre un ResourceDictionary fusionné remplacé sur place, le même mécanisme que celui des thèmes."
 });
 if (I18N["ja"]) Object.assign(I18N["ja"], {
- "f_lang_t": "20の言語",
- "f_lang_d": "インターフェース全体が20の言語に翻訳され、再起動なしでその場で切り替えられます。ウェブサイトと同じ言語セットです。",
- "hp_72": "<code>Ctrl+Shift+A</code> でテーマフライアウトが開きます。アクセントカラー付きの 14 テーマをライブで切り替えられます。インターフェイスは 20 言語に対応し、未翻訳の部分は英語にフォールバックします。",
- "t_spec_r14v": "20（en、bn、cs、de、es、fr、hu、it、ja、kk、nb、pl、pt-BR、ru、sl、tr、uk、vi、zh-Hans、zh-Hant）、ライブ切り替え、en-US にフォールバック",
- "t_loc_p1": "インターフェイスは 20 の言語で提供されます: 英語、スロベニア語、ベンガル語、チェコ語、ドイツ語、スペイン語、フランス語、ハンガリー語、イタリア語、日本語、カザフ語、ノルウェー語（ブークモール）、ポーランド語、ブラジルポルトガル語、ロシア語、トルコ語、ウクライナ語、ベトナム語、簡体中国語、繁体中国語。切り替えはライブで、再起動も起動し直しも要りません。すべての文字列が、その場で差し替えられるマージ済み ResourceDictionary に対する <code>DynamicResource</code> の参照だからです。テーマとまったく同じ仕組みです。"
+ "f_lang_t": "22の言語",
+ "f_lang_d": "インターフェース全体が22の言語に翻訳され、再起動なしでその場で切り替えられます。ウェブサイトと同じ言語セットです。",
+ "hp_72": "<code>Ctrl+Shift+A</code> でテーマフライアウトが開きます。アクセントカラー付きの 14 テーマをライブで切り替えられます。インターフェイスは 22 言語に対応し、未翻訳の部分は英語にフォールバックします。",
+ "t_spec_r14v": "22（en、bn、cs、de、es、fr、hu、it、ja、kk、ko、nb、pl、pt-BR、ru、sl、sv、tr、uk、vi、zh-Hans、zh-Hant）、ライブ切り替え、en-US にフォールバック",
+ "t_loc_p1": "インターフェイスは 22 の言語で提供されます: 英語、スロベニア語、ベンガル語、チェコ語、ドイツ語、スペイン語、フランス語、ハンガリー語、イタリア語、日本語、カザフ語、韓国語、ノルウェー語（ブークモール）、ポーランド語、ブラジルポルトガル語、ロシア語、トルコ語、ウクライナ語、ベトナム語、簡体中国語、繁体中国語、スウェーデン語。切り替えはライブで、再起動も起動し直しも要りません。すべての文字列が、その場で差し替えられるマージ済み ResourceDictionary に対する <code>DynamicResource</code> の参照だからです。テーマとまったく同じ仕組みです。"
 });
 if (I18N["tr"]) Object.assign(I18N["tr"], {
- "f_lang_t": "20 dil",
- "f_lang_d": "Arayüzün tamamı 20 dile çevrildi; yeniden başlatmadan anında değiştirilebilir. Web sitesiyle aynı dil seti.",
- "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 20 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), anında değiştirilebilir, en-US yedeği",
- "t_loc_p1": "Arayüz 20 dilde gelir: İngilizce, Slovence, Bengalce, Çekçe, Almanca, İspanyolca, Fransızca, Macarca, İtalyanca, Japonca, Kazakça, Norveççe (Bokmål), Lehçe, Brezilya Portekizcesi, Rusça, Türkçe, Ukraynaca, Vietnamca, Basitleştirilmiş Çince ve Geleneksel Çince. Değiştirme canlıdır - yeniden başlatma yok, yeniden çalıştırma yok - çünkü her dize, yerinde değiştirilen birleştirilmiş bir ResourceDictionary'e karşı bir <code>DynamicResource</code> aramasıdır; temaların kullandığı düzeneğin aynısı."
+ "f_lang_t": "22 dil",
+ "f_lang_d": "Arayüzün tamamı 22 dile çevrildi; yeniden başlatmadan anında değiştirilebilir. Web sitesiyle aynı dil seti.",
+ "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 22 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), anında değiştirilebilir, en-US yedeği",
+ "t_loc_p1": "Arayüz 22 dilde gelir: İngilizce, Slovence, Bengalce, Çekçe, Almanca, İspanyolca, Fransızca, Macarca, İtalyanca, Japonca, Kazakça, Korece, Norveççe (Bokmål), Lehçe, Brezilya Portekizcesi, Rusça, Türkçe, Ukraynaca, Vietnamca, Basitleştirilmiş Çince, Geleneksel Çince ve İsveççe. Değiştirme canlıdır - yeniden başlatma yok, yeniden çalıştırma yok - çünkü her dize, yerinde değiştirilen birleştirilmiş bir ResourceDictionary'e karşı bir <code>DynamicResource</code> aramasıdır; temaların kullandığı düzeneğin aynısı."
 });
 if (I18N["zh"]) Object.assign(I18N["zh"], {
- "f_lang_t": "20種語言",
- "f_lang_d": "整個介面已翻譯成20種語言，無需重啟即可即時切換。與網站提供的語言相同。",
- "hp_72": "<code>Ctrl+Shift+A</code> 開啟主題浮出功能表：十四種帶強調色的主題，即時切換。介面支援20種語言，未翻譯的內容會退回英文。",
- "t_spec_r14v": "20 種（en、bn、cs、de、es、fr、hu、it、ja、kk、nb、pl、pt-BR、ru、sl、tr、uk、vi、zh-Hans、zh-Hant），可即時切換，退回 en-US",
- "t_loc_p1": "介面隨附20種語言：英文、斯洛維尼亞文、孟加拉文、捷克文、德文、西班牙文、法文、匈牙利文、義大利文、日文、哈薩克文、挪威文（博克馬爾）、波蘭文、巴西葡萄牙文、俄文、土耳其文、烏克蘭文、越南文、簡體中文與繁體中文。切換是即時的 - 不必重新啟動，也不必重開 - 因為每一個字串都是對一個就地替換的合併 ResourceDictionary 做 <code>DynamicResource</code> 查詢，和主題用的是同一套機制。"
+ "f_lang_t": "22種語言",
+ "f_lang_d": "整個介面已翻譯成22種語言，無需重啟即可即時切換。與網站提供的語言相同。",
+ "hp_72": "<code>Ctrl+Shift+A</code> 開啟主題浮出功能表：十四種帶強調色的主題，即時切換。介面支援22種語言，未翻譯的內容會退回英文。",
+ "t_spec_r14v": "22 種（en、bn、cs、de、es、fr、hu、it、ja、kk、ko、nb、pl、pt-BR、ru、sl、sv、tr、uk、vi、zh-Hans、zh-Hant），可即時切換，退回 en-US",
+ "t_loc_p1": "介面隨附22種語言：英文、斯洛維尼亞文、孟加拉文、捷克文、德文、西班牙文、法文、匈牙利文、義大利文、日文、哈薩克文、韓文、挪威文（博克馬爾）、波蘭文、巴西葡萄牙文、俄文、土耳其文、烏克蘭文、越南文、簡體中文、繁體中文與瑞典文。切換是即時的 - 不必重新啟動，也不必重開 - 因為每一個字串都是對一個就地替換的合併 ResourceDictionary 做 <code>DynamicResource</code> 查詢，和主題用的是同一套機制。"
 });
 if (I18N["zh-cn"]) Object.assign(I18N["zh-cn"], {
- "f_lang_t": "20种语言",
- "f_lang_d": "整个界面已翻译成20种语言，无需重启即可实时切换。与网站提供的语言相同。",
- "hp_72": "<code>Ctrl+Shift+A</code> 打开主题弹出菜单：十四种带强调色的主题，实时切换。界面支持20种语言，未翻译的内容会回退到英文。",
- "t_spec_r14v": "20 种（en、bn、cs、de、es、fr、hu、it、ja、kk、nb、pl、pt-BR、ru、sl、tr、uk、vi、zh-Hans、zh-Hant），可实时切换，回退到 en-US",
- "t_loc_p1": "界面随附20种语言：英语、斯洛文尼亚语、孟加拉语、捷克语、德语、西班牙语、法语、匈牙利语、意大利语、日语、哈萨克语、挪威语（博克马尔）、波兰语、巴西葡萄牙语、俄语、土耳其语、乌克兰语、越南语、简体中文和繁体中文。切换是实时的 - 不必重启，也不必重新打开 - 因为每一个字符串都是对一个就地替换的合并 ResourceDictionary 做 <code>DynamicResource</code> 查询，和主题用的是同一套机制。"
+ "f_lang_t": "22种语言",
+ "f_lang_d": "整个界面已翻译成22种语言，无需重启即可实时切换。与网站提供的语言相同。",
+ "hp_72": "<code>Ctrl+Shift+A</code> 打开主题弹出菜单：十四种带强调色的主题，实时切换。界面支持22种语言，未翻译的内容会回退到英文。",
+ "t_spec_r14v": "22 种（en、bn、cs、de、es、fr、hu、it、ja、kk、ko、nb、pl、pt-BR、ru、sl、sv、tr、uk、vi、zh-Hans、zh-Hant），可实时切换，回退到 en-US",
+ "t_loc_p1": "界面随附22种语言：英语、斯洛文尼亚语、孟加拉语、捷克语、德语、西班牙语、法语、匈牙利语、意大利语、日语、哈萨克语、韩语、挪威语（博克马尔）、波兰语、巴西葡萄牙语、俄语、土耳其语、乌克兰语、越南语、简体中文、繁体中文和瑞典语。切换是实时的 - 不必重启，也不必重新打开 - 因为每一个字符串都是对一个就地替换的合并 ResourceDictionary 做 <code>DynamicResource</code> 查询，和主题用的是同一套机制。"
 });
 if (I18N["bn"]) Object.assign(I18N["bn"], {
- "f_lang_t": "20টি ভাষা",
- "f_lang_d": "পুরো ইন্টারফেস 20টি ভাষায় অনূদিত, রিস্টার্ট ছাড়াই সঙ্গে সঙ্গে পরিবর্তনযোগ্য। ওয়েবসাইট যে ভাষাগুলোতে আসে সেই একই সেট।",
- "hp_72": "<code>Ctrl+Shift+A</code> থিম ফ্লাইআউট খোলে: অ্যাকসেন্ট রঙসহ চোদ্দটি থিম, লাইভ পরিবর্তনযোগ্য। ইন্টারফেস 20টি ভাষায় কথা বলে এবং অনূদিত নয় এমন কিছুর জন্য ইংরেজিতে ফিরে যায়।",
- "t_spec_r14v": "২০টি (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), লাইভ বদলানো যায়, en-US বিকল্প",
- "t_loc_p1": "ইন্টারফেসটি 20টি ভাষায় আসে: ইংরেজি, স্লোভেনীয়, বাংলা, চেক, জার্মান, স্প্যানিশ, ফরাসি, হাঙ্গেরীয়, ইতালীয়, জাপানি, কাজাখ, নরওয়েজীয় (বোকমাল), পোলিশ, ব্রাজিলীয় পর্তুগিজ, রুশ, তুর্কি, ইউক্রেনীয়, ভিয়েতনামী, সরলীকৃত চীনা আর ঐতিহ্যবাহী চীনা। বদলানো হয় লাইভ - রিস্টার্ট নেই, নতুন করে চালু করাও নেই - কারণ প্রতিটি স্ট্রিং একটি মার্জ করা ResourceDictionary-র বিপরীতে একটি <code>DynamicResource</code> খোঁজ, আর সেই ডিকশনারিটি জায়গামতোই বদলে দেওয়া হয়, থিম যে ব্যবস্থাটি ব্যবহার করে ঠিক সেটিই।"
+ "f_lang_t": "22টি ভাষা",
+ "f_lang_d": "পুরো ইন্টারফেস 22টি ভাষায় অনূদিত, রিস্টার্ট ছাড়াই সঙ্গে সঙ্গে পরিবর্তনযোগ্য। ওয়েবসাইট যে ভাষাগুলোতে আসে সেই একই সেট।",
+ "hp_72": "<code>Ctrl+Shift+A</code> থিম ফ্লাইআউট খোলে: অ্যাকসেন্ট রঙসহ চোদ্দটি থিম, লাইভ পরিবর্তনযোগ্য। ইন্টারফেস 22টি ভাষায় কথা বলে এবং অনূদিত নয় এমন কিছুর জন্য ইংরেজিতে ফিরে যায়।",
+ "t_spec_r14v": "২২টি (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), লাইভ বদলানো যায়, en-US বিকল্প",
+ "t_loc_p1": "ইন্টারফেসটি 22টি ভাষায় আসে: ইংরেজি, স্লোভেনীয়, বাংলা, চেক, জার্মান, স্প্যানিশ, ফরাসি, হাঙ্গেরীয়, ইতালীয়, জাপানি, কাজাখ, কোরিয়ান, নরওয়েজীয় (বোকমাল), পোলিশ, ব্রাজিলীয় পর্তুগিজ, রুশ, তুর্কি, ইউক্রেনীয়, ভিয়েতনামী, সরলীকৃত চীনা, ঐতিহ্যবাহী চীনা আর সুইডিশ। বদলানো হয় লাইভ - রিস্টার্ট নেই, নতুন করে চালু করাও নেই - কারণ প্রতিটি স্ট্রিং একটি মার্জ করা ResourceDictionary-র বিপরীতে একটি <code>DynamicResource</code> খোঁজ, আর সেই ডিকশনারিটি জায়গামতোই বদলে দেওয়া হয়, থিম যে ব্যবস্থাটি ব্যবহার করে ঠিক সেটিই।"
 });
 if (I18N["ru"]) Object.assign(I18N["ru"], {
- "f_lang_t": "20 языков",
- "f_lang_d": "Весь интерфейс переведён на 20 языков, переключаемых на лету без перезапуска. Тот же набор, в котором выходит и сайт.",
- "hp_72": "<code>Ctrl+Shift+A</code> открывает меню тем: четырнадцать тем с акцентными цветами, переключаемых на лету. Интерфейс говорит на 20 языках и откатывается к английскому для всего непереведённого.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), переключаются на лету, откат к en-US",
- "t_loc_p1": "Интерфейс поставляется на 20 языках: английском, словенском, бенгальском, венгерском, испанском, итальянском, казахском, вьетнамском, китайском упрощённом, китайском традиционном, немецком, норвежском (букмол), польском, португальском (бразильском), русском, турецком, украинском, французском, чешском и японском. Переключение живое - без перезапуска и повторного открытия - потому что каждая строка - это поиск через <code>DynamicResource</code> в объединённом ResourceDictionary, который подменяется на месте, тем же механизмом, что и темы."
+ "f_lang_t": "22 языка",
+ "f_lang_d": "Весь интерфейс переведён на 22 языка, переключаемых на лету без перезапуска. Тот же набор, в котором выходит и сайт.",
+ "hp_72": "<code>Ctrl+Shift+A</code> открывает меню тем: четырнадцать тем с акцентными цветами, переключаемых на лету. Интерфейс говорит на 22 языках и откатывается к английскому для всего непереведённого.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), переключаются на лету, откат к en-US",
+ "t_loc_p1": "Интерфейс поставляется на 22 языках: английском, словенском, бенгальском, венгерском, испанском, итальянском, казахском, корейском, вьетнамском, китайском упрощённом, китайском традиционном, немецком, норвежском (букмол), польском, португальском (бразильском), русском, турецком, украинском, французском, чешском, шведском и японском. Переключение живое - без перезапуска и повторного открытия - потому что каждая строка - это поиск через <code>DynamicResource</code> в объединённом ResourceDictionary, который подменяется на месте, тем же механизмом, что и темы."
 });
 if (I18N["kk"]) Object.assign(I18N["kk"], {
- "f_lang_t": "20 тіл",
- "f_lang_d": "Бүкіл интерфейс 20 тілге аударылған, қайта іске қоспай тірідей ауысады. Сайт шығатын дәл сол жиынтық.",
- "hp_72": "<code>Ctrl+Shift+A</code> тақырып мәзірін ашады: акцент түстері бар, тірідей ауысатын он төрт тақырып. Интерфейс 20 тілде сөйлейді және аударылмағанның бәрі үшін ағылшыншаға қайтады.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), тірідей ауысады, en-US сақтық нұсқасы",
- "t_loc_p1": "Интерфейс 20 тілде шығады: ағылшын, словен, бенгал, венгр, жапон, испан, итальян, қазақ, вьетнам, қытай жеңілдетілген, қытай дәстүрлі, неміс, норвег (букмол), орыс, поляк, бразилиялық португал, түрік, украин, француз және чех. Ауыстыру тірідей - қайта іске қосудың да, қайта ашудың да қажеті жоқ - өйткені әр жол орнында ауыстырылатын біріктірілген ResourceDictionary ішінен <code>DynamicResource</code> арқылы ізделеді, бұл тақырыптар пайдаланатын дәл сол механизм."
+ "f_lang_t": "22 тіл",
+ "f_lang_d": "Бүкіл интерфейс 22 тілге аударылған, қайта іске қоспай тірідей ауысады. Сайт шығатын дәл сол жиынтық.",
+ "hp_72": "<code>Ctrl+Shift+A</code> тақырып мәзірін ашады: акцент түстері бар, тірідей ауысатын он төрт тақырып. Интерфейс 22 тілде сөйлейді және аударылмағанның бәрі үшін ағылшыншаға қайтады.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), тірідей ауысады, en-US сақтық нұсқасы",
+ "t_loc_p1": "Интерфейс 22 тілде шығады: ағылшын, словен, бенгал, венгр, жапон, испан, итальян, қазақ, корей, вьетнам, қытай жеңілдетілген, қытай дәстүрлі, неміс, норвег (букмол), орыс, поляк, бразилиялық португал, түрік, украин, француз, чех және швед. Ауыстыру тірідей - қайта іске қосудың да, қайта ашудың да қажеті жоқ - өйткені әр жол орнында ауыстырылатын біріктірілген ResourceDictionary ішінен <code>DynamicResource</code> арқылы ізделеді, бұл тақырыптар пайдаланатын дәл сол механизм."
 });
 if (I18N["vi"]) Object.assign(I18N["vi"], {
- "f_lang_t": "20 ngôn ngữ",
- "f_lang_d": "Toàn bộ giao diện được dịch sang 20 ngôn ngữ, có thể chuyển đổi trực tiếp mà không cần khởi động lại. Bộ ngôn ngữ giống như trang web cung cấp.",
- "hp_72": "<code>Ctrl+Shift+A</code> mở menu giao diện chủ đề: mười bốn chủ đề với các màu nhấn, thay đổi trực tiếp. Giao diện hỗ trợ 20 ngôn ngữ và sẽ sử dụng tiếng Anh cho bất kỳ nội dung nào chưa được dịch.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), có thể chuyển trực tiếp, dự phòng bằng en-US",
- "t_loc_p1": "Giao diện có sẵn bằng 20 ngôn ngữ: Tiếng Anh, Tiếng Slovenia, Tiếng Bengal, Tiếng Séc, Tiếng Đức, Tiếng Tây Ban Nha, Tiếng Pháp, Tiếng Hungary, Tiếng Ý, Tiếng Nhật, Tiếng Kazakh, Tiếng Na Uy (Bokmål), Tiếng Ba Lan, Tiếng Bồ Đào Nha (Brazil), Tiếng Nga, Tiếng Thổ Nhĩ Kỳ, Tiếng Ukraina, Tiếng Việt, Tiếng Trung Giản thể và Tiếng Trung Phồn thể. Việc chuyển đổi xảy ra ngay lập tức - không cần khởi động lại, không cần mở lại - vì mỗi chuỗi là một <code>DynamicResource</code> tra cứu từ một ResourceDictionary hợp nhất được thay thế tại chỗ, cùng cơ chế mà các chủ đề sử dụng."
+ "f_lang_t": "22 ngôn ngữ",
+ "f_lang_d": "Toàn bộ giao diện được dịch sang 22 ngôn ngữ, có thể chuyển đổi trực tiếp mà không cần khởi động lại. Bộ ngôn ngữ giống như trang web cung cấp.",
+ "hp_72": "<code>Ctrl+Shift+A</code> mở menu giao diện chủ đề: mười bốn chủ đề với các màu nhấn, thay đổi trực tiếp. Giao diện hỗ trợ 22 ngôn ngữ và sẽ sử dụng tiếng Anh cho bất kỳ nội dung nào chưa được dịch.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), có thể chuyển trực tiếp, dự phòng bằng en-US",
+ "t_loc_p1": "Giao diện có sẵn bằng 22 ngôn ngữ: Tiếng Anh, Tiếng Slovenia, Tiếng Bengal, Tiếng Séc, Tiếng Đức, Tiếng Tây Ban Nha, Tiếng Pháp, Tiếng Hungary, Tiếng Ý, Tiếng Nhật, Tiếng Kazakh, Tiếng Hàn, Tiếng Na Uy (Bokmål), Tiếng Ba Lan, Tiếng Bồ Đào Nha (Brazil), Tiếng Nga, Tiếng Thổ Nhĩ Kỳ, Tiếng Ukraina, Tiếng Việt, Tiếng Trung Giản thể, Tiếng Trung Phồn thể và Tiếng Thụy Điển. Việc chuyển đổi xảy ra ngay lập tức - không cần khởi động lại, không cần mở lại - vì mỗi chuỗi là một <code>DynamicResource</code> tra cứu từ một ResourceDictionary hợp nhất được thay thế tại chỗ, cùng cơ chế mà các chủ đề sử dụng."
 });
 if (I18N["uk"]) Object.assign(I18N["uk"], {
- "f_lang_t": "Двадцять мов",
- "f_lang_d": "Весь інтерфейс перекладено двадцятьма мовами з перемиканням наживо без перезапуску. Той самий набір, що й у вебсайту.",
- "hp_72": "<code>Ctrl+Shift+A</code> відкриває випадне меню тем: чотирнадцять тем з акцентними кольорами, що перемикаються наживо. Інтерфейс розмовляє двадцятьма мовами й повертається до англійської для всього неперекладеного.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), перемикання наживо, резервна en-US",
- "t_loc_p1": "Інтерфейс постачається двадцятьма мовами: англійською, словенською, бенгальською, чеською, німецькою, іспанською, французькою, угорською, італійською, японською, казахською, норвезькою (букмол), польською, бразильською португальською, російською, турецькою, українською, в'єтнамською, спрощеною китайською та традиційною китайською. Перемикання відбувається наживо - без перезапуску, без повторного відкриття - бо кожен рядок - це пошук <code>DynamicResource</code> у злитому ResourceDictionary, який підмінюється на місці, тим самим механізмом, що й теми."
+ "f_lang_t": "Двадцять дві мови",
+ "f_lang_d": "Весь інтерфейс перекладено двадцятьма двома мовами з перемиканням наживо без перезапуску. Той самий набір, що й у вебсайту.",
+ "hp_72": "<code>Ctrl+Shift+A</code> відкриває випадне меню тем: чотирнадцять тем з акцентними кольорами, що перемикаються наживо. Інтерфейс розмовляє двадцятьма двома мовами й повертається до англійської для всього неперекладеного.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), перемикання наживо, резервна en-US",
+ "t_loc_p1": "Інтерфейс постачається двадцятьма двома мовами: англійською, словенською, бенгальською, чеською, німецькою, іспанською, французькою, угорською, італійською, японською, казахською, корейською, норвезькою (букмол), польською, бразильською португальською, російською, турецькою, українською, в'єтнамською, спрощеною китайською, традиційною китайською та шведською. Перемикання відбувається наживо - без перезапуску, без повторного відкриття - бо кожен рядок - це пошук <code>DynamicResource</code> у злитому ResourceDictionary, який підмінюється на місці, тим самим механізмом, що й теми."
 });
 if (I18N["nb"]) Object.assign(I18N["nb"], {
- "f_lang_t": "20 språk",
- "f_lang_d": "Hele grensesnittet er oversatt til 20 språk, som kan byttes live uten omstart. Det samme settet som nettstedet leveres på.",
- "hp_72": "<code>Ctrl+Shift+A</code> åpner temapanelet: fjorten temaer med aksentfarger, byttet live. Grensesnittet støtter 20 språk og faller tilbake til engelsk for alt som ikke er oversatt.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), live-bytte, reserve til en-US",
- "t_loc_p1": "Grensesnittet leveres på 20 språk: engelsk, slovensk, bengali, tsjekkisk, tysk, spansk, fransk, ungarsk, italiensk, japansk, kasakhisk, norsk bokmål, polsk, brasiliansk portugisisk, russisk, tyrkisk, ukrainsk, vietnamesisk, forenklet kinesisk og tradisjonell kinesisk. Byttet skjer live - ingen omstart, ingen ny start - fordi hver streng er et <code>DynamicResource</code>-oppslag mot en sammenslått ResourceDictionary som byttes ut på stedet, den samme mekanismen som temaene bruker."
+ "f_lang_t": "22 språk",
+ "f_lang_d": "Hele grensesnittet er oversatt til 22 språk, som kan byttes live uten omstart. Det samme settet som nettstedet leveres på.",
+ "hp_72": "<code>Ctrl+Shift+A</code> åpner temapanelet: fjorten temaer med aksentfarger, byttet live. Grensesnittet støtter 22 språk og faller tilbake til engelsk for alt som ikke er oversatt.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), live-bytte, reserve til en-US",
+ "t_loc_p1": "Grensesnittet leveres på 22 språk: engelsk, slovensk, bengali, tsjekkisk, tysk, spansk, fransk, ungarsk, italiensk, japansk, kasakhisk, koreansk, norsk bokmål, polsk, brasiliansk portugisisk, russisk, tyrkisk, ukrainsk, vietnamesisk, forenklet kinesisk, tradisjonell kinesisk og svensk. Byttet skjer live - ingen omstart, ingen ny start - fordi hver streng er et <code>DynamicResource</code>-oppslag mot en sammenslått ResourceDictionary som byttes ut på stedet, den samme mekanismen som temaene bruker."
 });
 if (I18N["pt"]) Object.assign(I18N["pt"], {
- "f_lang_t": "20 idiomas",
- "f_lang_d": "Toda a interface está traduzida para 20 idiomas, alternáveis ao vivo sem reiniciar. O mesmo conjunto em que o site é publicado.",
- "hp_72": "<code>Ctrl+Shift+A</code> abre o menu de temas: catorze temas com cores de destaque, trocados ao vivo. A interface fala 20 idiomas e volta ao inglês para tudo que não estiver traduzido.",
- "t_spec_r14v": "20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), alternáveis ao vivo, fallback para en-US",
- "t_loc_p1": "A interface é distribuída em 20 idiomas: inglês, esloveno, bengali, tcheco, alemão, espanhol, francês, húngaro, italiano, japonês, cazaque, norueguês (bokmål), polonês, português do Brasil, russo, turco, ucraniano, vietnamita, chinês simplificado e chinês tradicional. A troca é ao vivo - sem reinício, sem reabrir - porque cada string é uma consulta <code>DynamicResource</code> em um ResourceDictionary mesclado que é substituído no próprio lugar, o mesmo mecanismo que os temas usam."
+ "f_lang_t": "22 idiomas",
+ "f_lang_d": "Toda a interface está traduzida para 22 idiomas, alternáveis ao vivo sem reiniciar. O mesmo conjunto em que o site é publicado.",
+ "hp_72": "<code>Ctrl+Shift+A</code> abre o menu de temas: catorze temas com cores de destaque, trocados ao vivo. A interface fala 22 idiomas e volta ao inglês para tudo que não estiver traduzido.",
+ "t_spec_r14v": "22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), alternáveis ao vivo, fallback para en-US",
+ "t_loc_p1": "A interface é distribuída em 22 idiomas: inglês, esloveno, bengali, tcheco, alemão, espanhol, francês, húngaro, italiano, japonês, cazaque, coreano, norueguês (bokmål), polonês, português do Brasil, russo, turco, ucraniano, vietnamita, chinês simplificado, chinês tradicional e sueco. A troca é ao vivo - sem reinício, sem reabrir - porque cada string é uma consulta <code>DynamicResource</code> em um ResourceDictionary mesclado que é substituído no próprio lugar, o mesmo mecanismo que os temas usam."
 });
 
 Object.assign(I18N["it"], {
@@ -10790,7 +10790,7 @@ Object.assign(I18N["it"], {
   "f_richtext_d": "Incolla screenshot in linea, inserisci tabelle vere, e formatta con grassetto, corsivo, colori, elenchi, monospazio e linee. Ritorno a capo, numeri di riga, controllo ortografico per nota e un selettore di colori completo con contagocce su tutto il desktop - tutto su scorciatoie. Incolla dati di un foglio di calcolo o CSV nelle celle e usa il menu Tabella per aggiungere o rimuovere righe e colonne.",
   "hp_41": "Nelle note di testo formattato, inserisci una tabella dalla barra di formattazione o con <code>Ctrl+Shift+T</code>. La sua scheda dell'editor aggiunge o rimuove righe e colonne. Stile sulla scheda, Stile tabella nel selettore di inserimento o <code>Alt+Shift+S</code> apre la finestra di stile per bordi, spaziatura, riga o colonna di intestazione e dimensioni delle colonne. Nelle note Markdown, il selettore inserisce invece una tabella con barre verticali nel sorgente.",
   "site_themes_current": "14 temi, 49 aspetti: Dark, Light, Black, 98SE e Trash Polka offrono ciascuno otto colori di accento. Le sfumature seguono il tema; 98SE resta piatto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.",
-  "hp_72": "<code>Ctrl+Shift+A</code> apre il riquadro dei temi: quattordici temi con colori d'accento, cambiati dal vivo. L'interfaccia parla 20 lingue e ricade sull'inglese per tutto ciò che non è tradotto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.",
+  "hp_72": "<code>Ctrl+Shift+A</code> apre il riquadro dei temi: quattordici temi con colori d'accento, cambiati dal vivo. L'interfaccia parla 22 lingue e ricade sull'inglese per tutto ciò che non è tradotto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.",
   "hp_80": "Intestazioni (titoli dei gruppi): Killer Sans; Barra laterale (titoli delle note): Killer Sans UI; Testo della nota: Bahnschrift"
 });
 Object.assign(I18N["hu"], {
@@ -10801,7 +10801,7 @@ Object.assign(I18N["hu"], {
   "f_richtext_d": "Illessze be a képernyőképeket, szúrjon be valódi táblázatokat, és formázza félkövérrel, dőlt betűvel, színekkel, listákkal, fix szélességű betűtípussal és vízszintes vonalakkal. Tördelés, sorszámok, jegyzetenkénti helyesírás-ellenőrzés és teljes színválasztó az asztalon is működő pipettával - mindez gyorsbillentyűkkel. Illesszen táblázat- vagy CSV-adatokat a cellákba, és a Táblázat menüvel adjon hozzá vagy töröljön sorokat és oszlopokat.",
   "hp_41": "Formázott szöveges jegyzetben a formázósávból vagy a <code>Ctrl+Shift+T</code> billentyűkkel szúrhatsz be táblázatot. Szerkesztőkártyáján sorokat és oszlopokat adhatsz hozzá vagy távolíthatsz el. A kártya Stílus pontja, a beszúrási választó Táblázatstílus pontja vagy az <code>Alt+Shift+S</code> megnyitja a szegélyek, térközök, fejlécsor vagy fejlécoszlop és oszlopméretek párbeszédablakát. Markdown-jegyzetben a választó függőleges vonalakkal elválasztott táblázatot szúr a forrásba.",
   "site_themes_current": "14 téma, 49 megjelenés: a Dark, Light, Black, 98SE és Trash Polka egyenként nyolc kiemelőszínt kínál. Az átmenetek követik a témát; a 98SE sík marad. A témamenüben be- és kikapcsolható a filmszemcsézettség.",
-  "hp_72": "A <code>Ctrl+Shift+A</code> megnyitja a témát: tizennégy téma kiemelő színekkel, élőben váltva. A felület 20 nyelven beszél, és minden lefordítatlan esetében angolra esik vissza. A témamenüben be- és kikapcsolható a filmszemcsézettség.",
+  "hp_72": "A <code>Ctrl+Shift+A</code> megnyitja a témát: tizennégy téma kiemelő színekkel, élőben váltva. A felület 22 nyelven beszél, és minden lefordítatlan esetében angolra esik vissza. A témamenüben be- és kikapcsolható a filmszemcsézettség.",
   "hp_80": "Fejlécek (csoportcímek): Killer Sans; Oldalsáv (jegyzetek címei): Killer Sans UI; Jegyzet szövege: Bahnschrift"
 });
 Object.assign(I18N["pl"], {
@@ -10812,7 +10812,7 @@ Object.assign(I18N["pl"], {
   "f_richtext_d": "Wklejaj zrzuty ekranu prosto do treści, wstawiaj prawdziwe tabele i formatuj pogrubieniem, kursywą, kolorami, listami, czcionką o stałej szerokości i liniami poziomymi. Zawijanie wierszy, numery wierszy, sprawdzanie pisowni dla każdej notatki i pełny wybór kolorów z próbnikiem obejmującym cały pulpit - wszystko na skrótach klawiszowych. Wklej dane arkusza lub CSV do komórek i użyj menu Tabela, aby dodawać lub usuwać wiersze i kolumny.",
   "hp_41": "W notatkach tekstu sformatowanego wstaw tabelę z paska formatowania lub przez <code>Ctrl+Shift+T</code>. Jej karta edytora dodaje i usuwa wiersze oraz kolumny. Styl na karcie, Styl tabeli w selektorze wstawiania lub <code>Alt+Shift+S</code> otwiera okno stylu z obramowaniem, odstępami, wierszem lub kolumną nagłówka oraz rozmiarami kolumn. W notatkach Markdown selektor wstawia do źródła tabelę z pionowymi kreskami.",
   "site_themes_current": "14 motywów, 49 wyglądów: Dark, Light, Black, 98SE i Trash Polka oferują po osiem kolorów akcentu. Gradienty stosują motyw; 98SE pozostaje płaski. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.",
-  "hp_72": "<code>Ctrl+Shift+A</code> otwiera menu motywów: czternaście motywów z kolorami akcentu, przełączanych na żywo. Interfejs mówi w 20 językach, a dla wszystkiego nieprzetłumaczonego wraca do angielskiego. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.",
+  "hp_72": "<code>Ctrl+Shift+A</code> otwiera menu motywów: czternaście motywów z kolorami akcentu, przełączanych na żywo. Interfejs mówi w 22 językach, a dla wszystkiego nieprzetłumaczonego wraca do angielskiego. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.",
   "hp_80": "Nagłówki (tytuły grup): Killer Sans; Pasek boczny (tytuły notatek): Killer Sans UI; Tekst notatki: Bahnschrift"
 });
 Object.assign(I18N["cs"], {
@@ -10823,7 +10823,7 @@ Object.assign(I18N["cs"], {
   "f_richtext_d": "Vkládejte snímky obrazovky přímo do textu, vkládejte skutečné tabulky a formátujte tučným písmem, kurzívou, barvami, seznamy, neproporcionálním písmem a linkami. Zalamování řádků, čísla řádků, kontrola pravopisu pro každou poznámku a plná paleta barev s kapátkem přes celou plochu - vše na klávesových zkratkách. Vložte data z tabulky nebo CSV do buněk a pomocí nabídky Tabulka přidávejte nebo odstraňujte řádky a sloupce.",
   "hp_41": "V poznámce formátovaného textu vložte tabulku z panelu formátování nebo pomocí <code>Ctrl+Shift+T</code>. Její karta editoru přidává a odebírá řádky a sloupce. Styl na kartě, Styl tabulky ve výběru pro vložení nebo <code>Alt+Shift+S</code> otevře dialog stylu pro ohraničení, rozestupy, řádek či sloupec záhlaví a velikost sloupců. V poznámkách Markdown výběr místo toho vloží do zdroje tabulku se svislými čarami.",
   "site_themes_current": "14 motivů, 49 vzhledů: Dark, Light, Black, 98SE a Trash Polka nabízejí každý osm barev akcentu. Přechody sledují motiv; 98SE zůstává plochý. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.",
-  "hp_72": "<code>Ctrl+Shift+A</code> otevře vyskakovací nabídku motivů: čtrnáct motivů s akcentovými barvami, přepínaných živě. Rozhraní mluví 20 jazyky a u čehokoli nepřeloženého se vrací k angličtině. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.",
+  "hp_72": "<code>Ctrl+Shift+A</code> otevře vyskakovací nabídku motivů: čtrnáct motivů s akcentovými barvami, přepínaných živě. Rozhraní mluví 22 jazyky a u čehokoli nepřeloženého se vrací k angličtině. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.",
   "hp_80": "Nadpisy (názvy skupin): Killer Sans; Postranní panel (názvy poznámek): Killer Sans UI; Text poznámky: Bahnschrift"
 });
 Object.assign(I18N["es"], {
@@ -10834,7 +10834,7 @@ Object.assign(I18N["es"], {
   "f_richtext_d": "Pega capturas de pantalla en línea, inserta tablas reales y da formato con negrita, cursiva, colores, listas, monoespaciado y líneas. Ajuste de línea, números de línea, corrección ortográfica por nota y un selector de color completo con cuentagotas para todo el escritorio, todo con atajos de teclado. Pega datos de una hoja de cálculo o CSV en las celdas y usa el menú Tabla para añadir o eliminar filas y columnas.",
   "hp_41": "En notas de texto enriquecido, inserta una tabla desde la barra de formato o con <code>Ctrl+Shift+T</code>. Su tarjeta del editor añade o elimina filas y columnas. Estilo en la tarjeta, Estilo de tabla en el selector de inserción o <code>Alt+Shift+S</code> abre el diálogo de estilo para bordes, espaciado, fila o columna de encabezado y tamaño de las columnas. En notas Markdown, el selector inserta una tabla con barras verticales en el código fuente.",
   "site_themes_current": "14 temas, 49 apariencias: Dark, Light, Black, 98SE y Trash Polka ofrecen ocho colores de acento cada uno. Los degradados siguen el tema; 98SE permanece plano. El menú de temas permite activar o desactivar Grano de película.",
-  "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 20 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
+  "hp_72": "<code>Ctrl+Shift+A</code> abre el menú de temas: catorce temas con colores de acento, cambiados en vivo. La interfaz habla 22 idiomas y recurre al inglés para lo que no esté traducido. El menú de temas permite activar o desactivar Grano de película.",
   "hp_80": "Encabezados (títulos de grupo): Killer Sans; Barra lateral (títulos de nota): Killer Sans UI; Texto de las notas: Bahnschrift"
 });
 Object.assign(I18N["de"], {
@@ -10845,7 +10845,7 @@ Object.assign(I18N["de"], {
   "f_richtext_d": "Füge Screenshots direkt ein, erstelle echte Tabellen und formatiere mit Fett, Kursiv, Farben, Listen, Monospace und Linien. Zeilenumbruch, Zeilennummern, Rechtschreibprüfung pro Notiz und ein vollwertiger Farbwähler mit desktopweiter Pipette - alles per Hotkey. Fügen Sie Tabellen- oder CSV-Daten in Zellen ein. Über das Tabellenmenü können Sie Zeilen und Spalten hinzufügen oder entfernen.",
   "hp_41": "Füge in Rich-Text-Notizen eine Tabelle über die Formatleiste oder <code>Ctrl+Shift+T</code> ein. Ihre Editorkarte fügt Zeilen und Spalten hinzu oder entfernt sie. Stil auf der Karte, Tabellenstil in der Einfügeauswahl oder <code>Alt+Shift+S</code> öffnet den Stildialog für Rahmen, Abstände, Kopfzeile oder Kopfspalte und Spaltengrößen. In Markdown-Notizen fügt die Tabellenauswahl stattdessen eine Tabelle mit senkrechten Strichen in den Quelltext ein.",
   "site_themes_current": "14 Themen, 49 Varianten: Dark, Light, Black, 98SE und Trash Polka bieten jeweils acht Akzentfarben. Verläufe folgen dem Thema; 98SE bleibt flach. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
-  "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 20 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
+  "hp_72": "<code>Ctrl+Shift+A</code> öffnet das Design-Flyout: vierzehn Designs mit Akzentfarben, live umgeschaltet. Die Oberfläche spricht 22 Sprachen und greift für nicht Übersetztes auf Englisch zurück. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.",
   "hp_80": "Überschriften (Gruppentitel): Killer Sans; Seitenleiste (Notiztitel): Killer Sans UI; Notiztext: Bahnschrift"
 });
 Object.assign(I18N["fr"], {
@@ -10856,7 +10856,7 @@ Object.assign(I18N["fr"], {
   "f_richtext_d": "Collez des captures d'écran en ligne, insérez de vrais tableaux et mettez en forme avec gras, italique, couleurs, listes, monospace et filets. Retour à la ligne, numéros de ligne, correction orthographique par note et un sélecteur de couleurs complet avec pipette sur tout le bureau - le tout au clavier. Collez des données de feuille de calcul ou CSV dans les cellules. Le menu Tableau permet d'ajouter ou de supprimer des lignes et colonnes.",
   "hp_41": "Dans les notes de texte enrichi, insérez un tableau depuis la barre de mise en forme ou avec <code>Ctrl+Shift+T</code>. Sa fiche d'éditeur ajoute ou supprime des lignes et des colonnes. Style sur la fiche, Style de tableau dans le sélecteur d'insertion ou <code>Alt+Shift+S</code> ouvre la boîte de style pour les bordures, l'espacement, la ligne ou colonne d'en-tête et la taille des colonnes. Dans les notes Markdown, le sélecteur insère plutôt un tableau à barres verticales dans la source.",
   "site_themes_current": "14 thèmes, 49 apparences : Dark, Light, Black, 98SE et Trash Polka offrent chacun huit couleurs d'accent. Les dégradés suivent le thème ; 98SE reste plat. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
-  "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 20 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
+  "hp_72": "<code>Ctrl+Shift+A</code> ouvre le menu des thèmes : quatorze thèmes avec couleurs d'accent, changés en direct. L'interface parle 22 langues et revient à l'anglais pour tout ce qui n'est pas traduit. Le menu des thèmes permet d'activer ou de désactiver le grain de film.",
   "hp_80": "En-têtes (titres de groupe): Killer Sans; Barre latérale (titres des notes): Killer Sans UI; Texte des notes: Bahnschrift"
 });
 Object.assign(I18N["ja"], {
@@ -10867,7 +10867,7 @@ Object.assign(I18N["ja"], {
   "f_richtext_d": "スクリーンショットをそのまま貼り付け、本物の表を挿入し、太字・斜体・色・リスト・等幅・罫線で書式設定。折り返し、行番号、ノートごとのスペルチェック、デスクトップ全体から拾えるスポイト付きのフルカラーピッカーまで、すべてホットキーで。 表計算や CSV のデータをセルに貼り付け、テーブルメニューで行や列を追加、削除できます。",
   "hp_41": "リッチテキストのノートでは、書式バーまたは <code>Ctrl+Shift+T</code> で表を挿入します。表のエディターカードで行や列を追加、削除できます。カードのスタイル、挿入メニューの表のスタイル、または <code>Alt+Shift+S</code> で、罫線、間隔、見出し行や見出し列、列幅のスタイルダイアログを開きます。Markdown ノートでは、表の選択操作で縦棒区切りの表をソースに挿入します。",
   "site_themes_current": "14テーマ、49通りの外観。Dark、Light、Black、98SE、Trash Polka はそれぞれ8色のアクセントを選べます。グラデーションはテーマに従い、98SE は単色です。 テーマメニューでフィルムグレインをオンまたはオフにできます。",
-  "hp_72": "<code>Ctrl+Shift+A</code> でテーマフライアウトが開きます。アクセントカラー付きの 14 テーマをライブで切り替えられます。インターフェイスは 20 言語に対応し、未翻訳の部分は英語にフォールバックします。 テーマメニューでフィルムグレインをオンまたはオフにできます。",
+  "hp_72": "<code>Ctrl+Shift+A</code> でテーマフライアウトが開きます。アクセントカラー付きの 14 テーマをライブで切り替えられます。インターフェイスは 22 言語に対応し、未翻訳の部分は英語にフォールバックします。 テーマメニューでフィルムグレインをオンまたはオフにできます。",
   "hp_80": "見出し（グループ名）: Killer Sans; サイドバー（ノートのタイトル）: Killer Sans UI; ノート本文: Bahnschrift"
 });
 Object.assign(I18N["tr"], {
@@ -10878,7 +10878,7 @@ Object.assign(I18N["tr"], {
   "f_richtext_d": "Ekran görüntülerini satır içine yapıştırın, gerçek tablolar ekleyin; kalın, italik, renkler, listeler, eş aralıklı ve çizgilerle biçimlendirin. Sözcük kaydırma, satır numaraları, not başına yazım denetimi ve masaüstü genelinde damlalıklı tam renk seçici - hepsi kısayollarla. Elektronik tablo veya CSV verilerini hücrelere yapıştırın; Tablo menüsüyle satır ve sütun ekleyip kaldırın.",
   "hp_41": "Zengin metin notlarında biçim çubuğundan veya <code>Ctrl+Shift+T</code> ile tablo ekleyin. Düzenleyici kartı satır ve sütun ekler veya kaldırır. Karttaki Stil, ekleme seçicisindeki Tablo stili veya <code>Alt+Shift+S</code>; kenarlıklar, aralıklar, başlık satırı veya sütunu ve sütun boyutları için stil iletişim kutusunu açar. Markdown notlarında tablo seçicisi bunun yerine kaynağa dikey çizgili bir tablo ekler.",
   "site_themes_current": "14 tema, 49 görünüm: Dark, Light, Black, 98SE ve Trash Polka sekizer vurgu rengi sunar. Geçişler temayı izler; 98SE düz kalır. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
-  "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 20 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
+  "hp_72": "<code>Ctrl+Shift+A</code> tema açılır menüsünü açar: vurgu renkleriyle on dört tema, canlı olarak değiştirilir. Arayüz 22 dil konuşur ve çevrilmemiş her şey için İngilizceye döner. Tema menüsünden Film Tanesi açılıp kapatılabilir.",
   "hp_80": "Başlıklar (grup adları): Killer Sans; Kenar çubuğu (not başlıkları): Killer Sans UI; Not metni: Bahnschrift"
 });
 Object.assign(I18N["zh"], {
@@ -10889,7 +10889,7 @@ Object.assign(I18N["zh"], {
   "f_richtext_d": "內嵌貼上螢幕截圖、插入真正的表格，用粗體、斜體、色彩、清單、等寬與分隔線排版。自動換行、行號、逐筆記拼字檢查，以及含全桌面滴管的完整色彩選擇器，全都支援快速鍵。 將試算表或 CSV 資料貼入儲存格，並使用表格選單新增或刪除列與欄。",
   "hp_41": "在格式化文字筆記中，從格式列或使用 <code>Ctrl+Shift+T</code> 插入表格。表格的編輯器卡片可新增或移除列與欄。卡片上的樣式、插入選擇器中的表格樣式，或 <code>Alt+Shift+S</code> 可開啟樣式對話方塊，設定框線、間距、標題列或標題欄及欄寬。在 Markdown 筆記中，表格選擇器則會將直線分隔表格插入原始碼。",
   "site_themes_current": "14種佈景主題，49種外觀：Dark、Light、Black、98SE 和 Trash Polka 各提供8種強調色。漸層遵循佈景主題，98SE 保持純色。 主題選單可開啟或關閉膠片顆粒。",
-  "hp_72": "<code>Ctrl+Shift+A</code> 開啟主題浮出功能表：十四種帶強調色的主題，即時切換。介面支援20種語言，未翻譯的內容會退回英文。 主題選單可開啟或關閉膠片顆粒。",
+  "hp_72": "<code>Ctrl+Shift+A</code> 開啟主題浮出功能表：十四種帶強調色的主題，即時切換。介面支援22種語言，未翻譯的內容會退回英文。 主題選單可開啟或關閉膠片顆粒。",
   "hp_80": "標題（群組名稱）: Killer Sans; 側欄（筆記標題）: Killer Sans UI; 筆記內文: Bahnschrift"
 });
 Object.assign(I18N["zh-cn"], {
@@ -10900,7 +10900,7 @@ Object.assign(I18N["zh-cn"], {
   "f_richtext_d": "内联粘贴截图、插入真正的表格，用粗体、斜体、颜色、列表、等宽和分隔线排版。自动换行、行号、逐笔记拼写检查，以及带全桌面取色器的完整调色盘，全部支持快捷键。 将电子表格或 CSV 数据粘贴到单元格，并使用表格菜单添加或删除行与列。",
   "hp_41": "在富文本笔记中，从格式栏或使用 <code>Ctrl+Shift+T</code> 插入表格。表格的编辑器卡片可添加或删除行与列。卡片上的样式、插入选择器中的表格样式或 <code>Alt+Shift+S</code> 可打开样式对话框，设置边框、间距、标题行或标题列以及列宽。在 Markdown 笔记中，表格选择器则会将竖线分隔表格插入源码。",
   "site_themes_current": "14种主题，49种外观：Dark、Light、Black、98SE 和 Trash Polka 各提供8种强调色。渐变遵循主题，98SE 保持纯色。 主题菜单可开启或关闭胶片颗粒。",
-  "hp_72": "<code>Ctrl+Shift+A</code> 打开主题弹出菜单：十四种带强调色的主题，实时切换。界面支持20种语言，未翻译的内容会回退到英文。 主题菜单可开启或关闭胶片颗粒。",
+  "hp_72": "<code>Ctrl+Shift+A</code> 打开主题弹出菜单：十四种带强调色的主题，实时切换。界面支持22种语言，未翻译的内容会回退到英文。 主题菜单可开启或关闭胶片颗粒。",
   "hp_80": "标题（组名）: Killer Sans; 侧栏（笔记标题）: Killer Sans UI; 笔记正文: Bahnschrift"
 });
 Object.assign(I18N["bn"], {
@@ -10911,7 +10911,7 @@ Object.assign(I18N["bn"], {
   "f_richtext_d": "স্ক্রিনশট সরাসরি পেস্ট করুন, আসল টেবিল যোগ করুন, আর বোল্ড, ইটালিক, রং, তালিকা, মনোস্পেস ও রেখা দিয়ে ফরম্যাট করুন। ওয়ার্ড র‍্যাপ, লাইন নম্বর, নোট-প্রতি বানান পরীক্ষা, এবং ডেস্কটপজুড়ে আইড্রপারসহ পূর্ণ কালার পিকার - সবই হটকিতে। স্প্রেডশিট বা CSV ডেটা ঘরে পেস্ট করুন এবং টেবিল মেনু দিয়ে সারি ও কলাম যোগ বা মুছুন।",
   "hp_41": "সমৃদ্ধ লেখার নোটে ফরম্যাট বার থেকে বা <code>Ctrl+Shift+T</code> দিয়ে টেবিল বসান। তার এডিটর কার্ড সারি ও কলাম যোগ বা সরিয়ে দেয়। কার্ডের স্টাইল, সন্নিবেশ বাছাইয়ের টেবিল স্টাইল বা <code>Alt+Shift+S</code> বর্ডার, ফাঁক, শিরোনাম সারি বা কলাম এবং কলামের মাপের স্টাইল ডায়ালগ খোলে। মার্কডাউন নোটে টেবিল বাছাইয়ের সরঞ্জাম এর বদলে সোর্সে উল্লম্ব দাগের টেবিল বসায়।",
   "site_themes_current": "14টি থিম, 49টি চেহারা: Dark, Light, Black, 98SE ও Trash Polka প্রতিটিতে আটটি অ্যাকসেন্ট রঙ আছে। গ্রেডিয়েন্ট থিম অনুসরণ করে; 98SE সমতল থাকে। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।",
-  "hp_72": "<code>Ctrl+Shift+A</code> থিম ফ্লাইআউট খোলে: অ্যাকসেন্ট রঙসহ চোদ্দটি থিম, লাইভ পরিবর্তনযোগ্য। ইন্টারফেস 20টি ভাষায় কথা বলে এবং অনূদিত নয় এমন কিছুর জন্য ইংরেজিতে ফিরে যায়। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।",
+  "hp_72": "<code>Ctrl+Shift+A</code> থিম ফ্লাইআউট খোলে: অ্যাকসেন্ট রঙসহ চোদ্দটি থিম, লাইভ পরিবর্তনযোগ্য। ইন্টারফেস 22টি ভাষায় কথা বলে এবং অনূদিত নয় এমন কিছুর জন্য ইংরেজিতে ফিরে যায়। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।",
   "hp_80": "শিরোনাম (গ্রুপের নাম): Killer Sans; সাইডবার (নোটের শিরোনাম): Killer Sans UI; নোটের লেখা: Bahnschrift"
 });
 Object.assign(I18N["ru"], {
@@ -10922,7 +10922,7 @@ Object.assign(I18N["ru"], {
   "f_richtext_d": "Вставляйте снимки экрана прямо в текст, вставляйте настоящие таблицы и форматируйте жирным, курсивом, цветами, списками, моноширинным шрифтом и линиями. Перенос строк, номера строк, проверка орфографии для каждой заметки и полный выбор цвета с пипеткой по всему экрану - всё на горячих клавишах. Вставляйте данные электронной таблицы или CSV в ячейки и добавляйте либо удаляйте строки и столбцы через меню «Таблица».",
   "hp_41": "В заметках форматированного текста вставьте таблицу с панели форматирования или через <code>Ctrl+Shift+T</code>. Её карточка редактора добавляет и удаляет строки и столбцы. Стиль на карточке, Стиль таблицы в выборе вставки или <code>Alt+Shift+S</code> открывает диалог стиля для границ, интервалов, строки или столбца заголовков и размеров столбцов. В заметках Markdown выбор таблицы вместо этого вставляет в исходник таблицу с вертикальными чертами.",
   "site_themes_current": "14 тем, 49 вариантов: Dark, Light, Black, 98SE и Trash Polka предлагают по восемь акцентных цветов. Градиенты следуют теме; 98SE остаётся плоской. В меню тем можно включить или выключить зернистость плёнки.",
-  "hp_72": "<code>Ctrl+Shift+A</code> открывает меню тем: четырнадцать тем с акцентными цветами, переключаемых на лету. Интерфейс говорит на 20 языках и откатывается к английскому для всего непереведённого. В меню тем можно включить или выключить зернистость плёнки.",
+  "hp_72": "<code>Ctrl+Shift+A</code> открывает меню тем: четырнадцать тем с акцентными цветами, переключаемых на лету. Интерфейс говорит на 22 языках и откатывается к английскому для всего непереведённого. В меню тем можно включить или выключить зернистость плёнки.",
   "hp_80": "Заголовки (названия групп): Killer Sans; Боковая панель (названия заметок): Killer Sans UI; Текст заметки: Bahnschrift"
 });
 Object.assign(I18N["kk"], {
@@ -10933,7 +10933,7 @@ Object.assign(I18N["kk"], {
   "f_richtext_d": "Экран түсірмелерін мәтін ішіне қойыңыз, шынайы кестелер кірістіріңіз және қалың, көлбеу, түстер, тізімдер, ені бірдей қаріп және сызықтармен пішімдеңіз. Сөзді тасымалдау, жол нөмірлері, әр жазбаға емле тексеруі және жұмыс үстелін түгел қамтитын пипеткасы бар толық түс таңдағышы - бәрі жылдам пернелерде. Электрондық кесте немесе CSV деректерін ұяшықтарға қойып, Кесте мәзірімен жолдар мен бағандарды қосыңыз немесе жойыңыз.",
   "hp_41": "Пішімделген мәтін жазбаларында кестені пішімдеу тақтасынан немесе <code>Ctrl+Shift+T</code> арқылы кірістіріңіз. Оның редактор картасы жолдар мен бағандарды қосады немесе жояды. Картадағы Стиль, кірістіру таңдағышындағы Кесте стилі немесе <code>Alt+Shift+S</code> жиектер, аралықтар, тақырып жолы не бағаны және баған өлшемдері үшін стиль диалогін ашады. Markdown жазбаларында кесте таңдағышы оның орнына бастапқы кодқа тік сызықтармен бөлінген кестені кірістіреді.",
   "site_themes_current": "14 тақырып, 49 көрініс: Dark, Light, Black, 98SE және Trash Polka әрқайсысы сегіз екпін түсін ұсынады. Градиенттер тақырыпқа сай; 98SE біртегіс қалады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.",
-  "hp_72": "<code>Ctrl+Shift+A</code> тақырып мәзірін ашады: акцент түстері бар, тірідей ауысатын он төрт тақырып. Интерфейс 20 тілде сөйлейді және аударылмағанның бәрі үшін ағылшыншаға қайтады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.",
+  "hp_72": "<code>Ctrl+Shift+A</code> тақырып мәзірін ашады: акцент түстері бар, тірідей ауысатын он төрт тақырып. Интерфейс 22 тілде сөйлейді және аударылмағанның бәрі үшін ағылшыншаға қайтады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.",
   "hp_80": "Тақырыптамалар (топ атаулары): Killer Sans; Бүйір панелі (жазба атаулары): Killer Sans UI; Жазба мәтіні: Bahnschrift"
 });
 Object.assign(I18N["vi"], {
@@ -10944,7 +10944,7 @@ Object.assign(I18N["vi"], {
   "f_richtext_d": "Dán ảnh chụp màn hình trực tiếp, chèn bảng thực, và định dạng với chữ đậm, chữ nghiêng, màu sắc, danh sách, kiểu chữ monospace, và các đường kẻ. Ngắt dòng tự động, đánh số dòng, kiểm tra chính tả từng ghi chú, và bộ chọn màu đầy đủ với công cụ chọn màu trên toàn màn hình - tất cả đều có phím tắt. Dán dữ liệu bảng tính hoặc CSV vào các ô và dùng menu Bảng để thêm hoặc xóa hàng, cột.",
   "hp_41": "Trong ghi chú văn bản có định dạng, chèn bảng từ thanh định dạng hoặc bằng <code>Ctrl+Shift+T</code>. Thẻ trình soạn thảo của bảng thêm hoặc xóa hàng và cột. Kiểu trên thẻ, Kiểu bảng trong bộ chọn chèn hoặc <code>Alt+Shift+S</code> mở hộp thoại kiểu cho đường viền, khoảng cách, hàng hoặc cột tiêu đề và kích thước cột. Trong ghi chú Markdown, bộ chọn bảng chèn bảng dùng dấu gạch đứng vào mã nguồn.",
   "site_themes_current": "14 chủ đề, 49 diện mạo: Dark, Light, Black, 98SE và Trash Polka có tám màu nhấn mỗi chủ đề. Chuyển sắc theo chủ đề; 98SE giữ màu phẳng. Menu chủ đề cho phép bật hoặc tắt hạt phim.",
-  "hp_72": "<code>Ctrl+Shift+A</code> mở menu giao diện chủ đề: mười bốn chủ đề với các màu nhấn, thay đổi trực tiếp. Giao diện hỗ trợ 20 ngôn ngữ và sẽ sử dụng tiếng Anh cho bất kỳ nội dung nào chưa được dịch. Menu chủ đề cho phép bật hoặc tắt hạt phim.",
+  "hp_72": "<code>Ctrl+Shift+A</code> mở menu giao diện chủ đề: mười bốn chủ đề với các màu nhấn, thay đổi trực tiếp. Giao diện hỗ trợ 22 ngôn ngữ và sẽ sử dụng tiếng Anh cho bất kỳ nội dung nào chưa được dịch. Menu chủ đề cho phép bật hoặc tắt hạt phim.",
   "hp_80": "Tiêu đề (tên nhóm): Killer Sans; Thanh bên (tiêu đề ghi chú): Killer Sans UI; Văn bản ghi chú: Bahnschrift"
 });
 Object.assign(I18N["uk"], {
@@ -10955,7 +10955,7 @@ Object.assign(I18N["uk"], {
   "f_richtext_d": "Вставляйте знімки екрана в текст, додавайте справжні таблиці й форматуйте жирним, курсивом, кольорами, списками, моноширинним шрифтом і лініями. Перенесення рядків, номери рядків, перевірка правопису для кожної нотатки та повний вибір кольору з піпеткою на весь робочий стіл - усе на гарячих клавішах. Вставляйте дані електронної таблиці або CSV у клітинки й додавайте чи видаляйте рядки та стовпці через меню «Таблиця».",
   "hp_41": "У нотатках форматованого тексту вставте таблицю з панелі форматування або через <code>Ctrl+Shift+T</code>. Її картка редактора додає чи видаляє рядки та стовпці. Стиль на картці, Стиль таблиці у виборі вставлення або <code>Alt+Shift+S</code> відкриває діалог стилю для меж, інтервалів, рядка чи стовпця заголовків і розмірів стовпців. У нотатках Markdown вибір таблиці натомість вставляє в джерело таблицю з вертикальними рисками.",
   "site_themes_current": "14 тем, 49 виглядів: Dark, Light, Black, 98SE і Trash Polka пропонують по вісім акцентних кольорів. Градієнти відповідають темі; 98SE залишається плоскою. У меню тем можна ввімкнути або вимкнути зернистість плівки.",
-  "hp_72": "<code>Ctrl+Shift+A</code> відкриває випадне меню тем: чотирнадцять тем з акцентними кольорами, що перемикаються наживо. Інтерфейс розмовляє двадцятьма мовами й повертається до англійської для всього неперекладеного. У меню тем можна ввімкнути або вимкнути зернистість плівки.",
+  "hp_72": "<code>Ctrl+Shift+A</code> відкриває випадне меню тем: чотирнадцять тем з акцентними кольорами, що перемикаються наживо. Інтерфейс розмовляє двадцятьма двома мовами й повертається до англійської для всього неперекладеного. У меню тем можна ввімкнути або вимкнути зернистість плівки.",
   "hp_80": "Заголовки (назви груп): Killer Sans; Бічна панель (назви нотаток): Killer Sans UI; Текст нотатки: Bahnschrift"
 });
 Object.assign(I18N["nb"], {
@@ -10966,7 +10966,7 @@ Object.assign(I18N["nb"], {
   "f_richtext_d": "Lim inn skjermbilder på linjen, sett inn ekte tabeller og formater med fet, kursiv, farger, lister, tekst med fast bredde og streker. Tekstbryting, linjenumre, stavekontroll per notat og en full fargevelger med pipette over hele skrivebordet - alt på hurtigtaster. Lim inn regneark- eller CSV-data i tabellceller, og bruk Tabell-menyen til å legge til eller fjerne rader og kolonner.",
   "hp_41": "I notater med rik tekst setter du inn en tabell fra formateringslinjen eller med <code>Ctrl+Shift+T</code>. Redigeringskortet legger til eller fjerner rader og kolonner. Stil på kortet, Tabellstil i innsettingsvelgeren eller <code>Alt+Shift+S</code> åpner stildialogen for kantlinjer, avstand, overskriftsrad eller overskriftskolonne og kolonnestørrelse. I Markdown-notater setter tabellvelgeren i stedet inn en tabell med loddrette streker i kilden.",
   "site_themes_current": "14 temaer, 49 utseender: Dark, Light, Black, 98SE og Trash Polka tilbyr åtte aksentfarger hver. Gradienter følger temaet; 98SE forblir flatt. Temamenyen kan slå filmkorn av eller på.",
-  "hp_72": "<code>Ctrl+Shift+A</code> åpner temapanelet: fjorten temaer med aksentfarger, byttet live. Grensesnittet støtter 20 språk og faller tilbake til engelsk for alt som ikke er oversatt. Temamenyen kan slå filmkorn av eller på.",
+  "hp_72": "<code>Ctrl+Shift+A</code> åpner temapanelet: fjorten temaer med aksentfarger, byttet live. Grensesnittet støtter 22 språk og faller tilbake til engelsk for alt som ikke er oversatt. Temamenyen kan slå filmkorn av eller på.",
   "hp_80": "Overskrifter (gruppetitler): Killer Sans; Sidepanel (notattitler): Killer Sans UI; Notattekst: Bahnschrift"
 });
 Object.assign(I18N["pt"], {
@@ -10977,7 +10977,7 @@ Object.assign(I18N["pt"], {
   "f_richtext_d": "Cole capturas de tela em linha, insira tabelas reais e formate com negrito, itálico, cores, listas, monoespaçado e linhas horizontais. Quebra de linha, números de linha, verificação ortográfica por nota e um seletor de cores completo com conta-gotas para a área de trabalho inteira, tudo em atalhos de teclado. Cole dados de planilha ou CSV nas células e use o menu Tabela para adicionar ou remover linhas e colunas.",
   "hp_41": "Em notas de texto formatado, insira uma tabela pela barra de formatação ou com <code>Ctrl+Shift+T</code>. Seu cartão do editor adiciona ou remove linhas e colunas. Estilo no cartão, Estilo da tabela no seletor de inserção ou <code>Alt+Shift+S</code> abre o diálogo de estilo para bordas, espaçamento, linha ou coluna de cabeçalho e tamanho das colunas. Em notas Markdown, o seletor insere uma tabela com barras verticais no código-fonte.",
   "site_themes_current": "14 temas, 49 visuais: Dark, Light, Black, 98SE e Trash Polka oferecem oito cores de destaque cada. Os gradientes acompanham o tema; 98SE permanece plano. O menu de temas permite ativar ou desativar o grão de filme.",
-  "hp_72": "<code>Ctrl+Shift+A</code> abre o menu de temas: catorze temas com cores de destaque, trocados ao vivo. A interface fala 20 idiomas e volta ao inglês para tudo que não estiver traduzido. O menu de temas permite ativar ou desativar o grão de filme.",
+  "hp_72": "<code>Ctrl+Shift+A</code> abre o menu de temas: catorze temas com cores de destaque, trocados ao vivo. A interface fala 22 idiomas e volta ao inglês para tudo que não estiver traduzido. O menu de temas permite ativar ou desativar o grão de filme.",
   "hp_80": "Cabeçalhos (títulos de grupos): Killer Sans; Barra lateral (títulos das notas): Killer Sans UI; Texto da nota: Bahnschrift"
 });
 

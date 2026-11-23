@@ -357,7 +357,7 @@
 <tr><td data-i18n="t_spec_r11k">Syntax highlighting</td><td data-i18n="t_spec_r11v">16 languages, detected per paragraph; applied as TextEffects, stored text unchanged</td></tr>
 <tr><td data-i18n="t_spec_r12k">Drawing</td><td data-i18n="t_spec_r12v">SketchPad vector object list, flattened to an image in the note and reopenable for editing</td></tr>
 <tr><td data-i18n="t_spec_r13k">Themes</td><td data-i18n="t_spec_r13v">14 (98SE, Trash Polka, Black, Blood, Cyanotic, Dark, Decay, Delirium, Ectoplasm, Greed, Light, Malaise, Mourning, Sepulchre), live-switchable with per-theme accents</td></tr>
-<tr><td data-i18n="t_spec_r14k">Languages</td><td data-i18n="t_spec_r14v">20 (en, bn, cs, de, es, fr, hu, it, ja, kk, nb, pl, pt-BR, ru, sl, tr, uk, vi, zh-Hans, zh-Hant), live-switchable, en-US fallback</td></tr>
+<tr><td data-i18n="t_spec_r14k">Languages</td><td data-i18n="t_spec_r14v">22 (en, bn, cs, de, es, fr, hu, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, vi, zh-Hans, zh-Hant), live-switchable, en-US fallback</td></tr>
 <tr><td data-i18n="t_spec_r15k">Share formats</td><td data-i18n="t_spec_r15v">.knote (single note), .kndb (whole database), HKCU file associations</td></tr>
 <tr><td data-i18n="t_spec_r16k">Import</td><td data-i18n="s160_spec_import">.txt, .log, .md, .html, .htm, .rtf, png/jpg/jpeg/gif/bmp images; folders of Markdown notes (KillerNotes export, Obsidian vault, other apps)</td></tr>
 <tr><td data-i18n="t_spec_r17k">Export</td><td data-i18n="s160_spec_export">.txt, .rtf, self-contained .html; whole notepad as a dated Markdown folder with attachments, report and manifest; notes also share as .knote</td></tr>
@@ -451,7 +451,7 @@
 
 <section class="tech-sec" id="localization">
 <h2 data-i18n="t_loc_h">Localization</h2>
-<p data-i18n="t_loc_p1">The interface ships in twenty languages: English, Bengali, Czech, German, Spanish, French, Hungarian, Italian, Japanese, Kazakh, Norwegian (Bokmål), Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese and Slovenian. Switching is live - no restart, no relaunch - because every string is a <code>DynamicResource</code> lookup against a merged ResourceDictionary that is swapped in place, the same mechanism the themes use.</p>
+<p data-i18n="t_loc_p1">The interface ships in twenty-two languages: English, Bengali, Czech, German, Spanish, French, Hungarian, Italian, Japanese, Kazakh, Korean, Norwegian (Bokmål), Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese, Slovenian and Swedish. Switching is live - no restart, no relaunch - because every string is a <code>DynamicResource</code> lookup against a merged ResourceDictionary that is swapped in place, the same mechanism the themes use.</p>
 <p data-i18n="t_loc_p2">Translation covers the whole surface, not just the menus: dialogs, tooltips, context menus, the status bar, the keyboard-shortcut overlay and its visual keyboard map. The shortcut <i>keycaps</i> stay in English on purpose - a key is a physical thing, and translating "Ctrl" helps nobody - while their descriptions are translated.</p>
 <p data-i18n="t_loc_p3">Each locale is one XAML file in <code>Strings/</code>, so adding a language means adding a file and an entry to the picker, with no code change. Missing keys fall back to en-US rather than rendering blank, so a partial translation degrades to English instead of breaking the layout.</p>
 </section>
@@ -530,7 +530,7 @@
 <div id="dlbInner" role="region" aria-labelledby="dlbCaption" tabindex="0"></div>
 </div>
 </dialog>
-<script src="kn-i18n.js?v=23"></script>
+<script src="kn-i18n.js?v=24"></script>
 <script src="kn-i18n-170.js?v=3"></script>
 <script src="kn.js?v=10"></script>
 <script>
