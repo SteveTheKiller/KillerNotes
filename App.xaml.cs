@@ -85,6 +85,7 @@ namespace KillerNotes
                 if (s is Window w && DependencyPropertyHelper.GetValueSource(w, Control.FontFamilyProperty).BaseValueSource == BaseValueSource.Default)
                     w.SetResourceReference(Control.FontFamilyProperty, "UiFont");
             }));
+            KillerFamily.Controls.WheelScroll.Register();   // Controls/WheelScroll.cs - the family wheel step
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             KillerNotes.Shell.MainWindow.PublishGrainTile();   // install and uninstall dialogs open before any main window
 

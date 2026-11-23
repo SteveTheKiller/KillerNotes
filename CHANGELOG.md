@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.7.2] - Unreleased
 
-1.7.2 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
+1.7.2 adds Swedish and Korean, makes the Trash Polka Yellow accent a real yellow, and scrolls further per wheel notch.
 
 ### Fixed
 
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
+- One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48 pixels. It follows the Windows lines-to-scroll setting.
 
 ### Changed
 
