@@ -12,14 +12,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48 pixels. It follows the Windows lines-to-scroll setting.
+- Enter in the file dialog's list opens a highlighted folder, or accepts the highlighted files like the Open button.
+- A tab joins its page without a seam line at app sizes other than 100%.
+- A Trash Polka tab keeps its ink after it moves, instead of turning gray.
+- The arrow on a card tile is as bright as its label.
+- Under the 98SE Yellow accent, a turned-on card tile shows dark text.
+- Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
 
 ### Changed
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
+- Dialog buttons, card toggles and segment buttons carry less padding at their sides.
+- The card customize drawer closes with the small X the other cards use.
 
 ### Added
 
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
+- Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
 
 ## [1.7.1] - 2026-11-22
 
