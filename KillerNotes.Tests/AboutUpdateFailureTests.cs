@@ -20,7 +20,7 @@ public sealed class AboutUpdateFailureTests
         Assert.NotNull(dir);
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         string[] tables = Directory.GetFiles(Path.Combine(dir!, "Strings"), "*.xaml");
-        Assert.Equal(20, tables.Length);
+        Assert.Equal(22, tables.Length);
         foreach (string table in tables)
         {
             var strings = XDocument.Load(table).Descendants()

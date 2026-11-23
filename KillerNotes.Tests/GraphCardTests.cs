@@ -30,8 +30,8 @@ namespace KillerNotes.Tests
 
         private static readonly string[] Locales =
         [
-            "bn", "cs-CZ", "de-DE", "en-US", "es", "fr-FR", "hu-HU", "it-IT", "ja-JP", "kk-KZ",
-            "nb-NO", "pl-PL", "pt-BR", "ru-RU", "sl-SI", "tr-TR", "uk-UA", "vi-VN", "zh-CN", "zh-TW",
+            "bn", "cs-CZ", "de-DE", "en-US", "es", "fr-FR", "hu-HU", "it-IT", "ja-JP", "kk-KZ", "ko-KR",
+            "nb-NO", "pl-PL", "pt-BR", "ru-RU", "sl-SI", "sv-SE", "tr-TR", "uk-UA", "vi-VN", "zh-CN", "zh-TW",
         ];
 
         private static List<Button> Tiles(ContextMenu card) => KillerNotes.Shell.NoteCards.Tiles(card).ToList();
