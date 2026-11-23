@@ -44,6 +44,7 @@ Controls/ThemeMotif.cs	1
 Controls/TrashPolkaInk.cs	9
 Controls/TrashPolkaMotif.cs	3
 Controls/TrashPolkaRaster.cs	2
+Shell/CloseToTray.cs	1
 Shell/DatabaseLoading.cs	3
 Shell/DemoMode.cs	2
 Shell/Editor.Format.cs	2
