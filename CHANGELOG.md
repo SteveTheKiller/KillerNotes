@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
+- Locking closes an open What's new card, so the lock screen gets the keyboard right away.
 - The lock screen shows the theme's artwork, including Trash Polka's ink, instead of a flat fill.
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48 pixels. It follows the Windows lines-to-scroll setting.

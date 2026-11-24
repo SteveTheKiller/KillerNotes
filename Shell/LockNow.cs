@@ -134,6 +134,8 @@ namespace KillerNotes.Shell
             NoteDragData.RemoveDragFolders(NoteDragData.DefaultTempRoot);        // notes dragged out, written unencrypted
             ClearNavHistory();               // NoteHistory.cs - titles and ids of the locked notepad
             CloseGroupManager();             // GroupManager.cs - it lists the locked notepad's groups and titles
+            // WhatsNew.cs - an open card sits above the lock screen and takes every key first.
+            if (WhatsNewOverlay.Visibility == Visibility.Visible) CloseWhatsNew();
             _notes = [];
             _trashNotes = [];
             _syncingSelection = true;        // emptying the list must not read as picking a note
