@@ -30,7 +30,8 @@ namespace KillerNotes.Tests
             var markup = new XElement(source.Descendants().Single(e => (string?)e.Attribute(x + "Name") == "LockedPanel"));
             foreach (var element in markup.DescendantsAndSelf())
             {
-                element.Attributes().Where(a => a.Name.LocalName == "Click" || a.Name.LocalName == "Style").Remove();
+                element.Attributes().Where(a => a.Name.LocalName == "Click" || a.Name.LocalName == "Style"
+                    || a.Name.LocalName.StartsWith("ThemeMotif.", StringComparison.Ordinal)).Remove();
                 if (element.Name.LocalName == "Glyph") element.Name = wpf + "TextBlock";
             }
             markup.SetAttributeValue("Visibility", "Visible");
@@ -53,6 +54,19 @@ namespace KillerNotes.Tests
             pane.Resources["FilmGrainVisibility"] = Visibility.Visible;
             Assert.Equal(disabled, CornerPixels(pane));
         });
+
+        [Fact]
+        public void LockedPaneCarriesTheChromeMotif()
+        {
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "KillerNotes.csproj"))) root = root.Parent;
+            XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+            var source = XDocument.Load(Path.Combine(root!.FullName, "Shell", "MainWindow.xaml"));
+            var pane = source.Descendants().Single(e => (string?)e.Attribute(x + "Name") == "LockedPanel");
+            string? Motif(string name) => (string?)pane.Attributes().SingleOrDefault(a => a.Name.LocalName == "ThemeMotif." + name);
+            Assert.Equal("Chrome", Motif("Part"));
+            Assert.Equal("BackgroundBrush", Motif("BaseBrush"));
+        }
 
         private static int[] CornerPixels(FrameworkElement pane)
         {
