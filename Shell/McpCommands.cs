@@ -239,8 +239,17 @@ namespace KillerNotes.Shell
         private static string ValidateOptionalText(string value, string name, int maximum) => value.Length <= maximum ? value : throw new ArgumentException("Invalid " + name);
         private static string ValidateColor(string color) { try { _ = System.Windows.Media.ColorConverter.ConvertFromString(color); return color; } catch { throw new ArgumentException("Color must be a named color or #RRGGBB value"); } }
         private static string ValidateInputFile(string path, string[] extensions, long maximum) { string full = Path.GetFullPath(path); var info = new FileInfo(full); if (!Path.IsPathRooted(path) || !info.Exists || info.Length > maximum || !extensions.Contains(info.Extension, StringComparer.OrdinalIgnoreCase)) throw new ArgumentException("Invalid input file"); return full; }
+        /// <summary>Command outputs stay on this machine's own drives. A text an agent read could
+        /// otherwise aim an export at \\host\share, sending the notes and the user's NTLM hash
+        /// off the machine. Every \\ form (UNC, \\?\, \\.\) and mapped network drives are refused.</summary>
+        private static bool IsLocalDisk(string full)
+        {
+            if (full.StartsWith(@"\\", StringComparison.Ordinal)) return false;
+            try { return new DriveInfo(Path.GetPathRoot(full)!).DriveType != DriveType.Network; }
+            catch (ArgumentException) { return false; }
+        }
         /// <summary>An export folder: new, or an existing folder with nothing in it. The exporter writes the names it planned, so a folder with files would have them overwritten.</summary>
-        private static string ValidateOutputFolder(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || File.Exists(full) || !Directory.Exists(Path.GetDirectoryName(full)) || (Directory.Exists(full) && Directory.EnumerateFileSystemEntries(full).Any())) throw new ArgumentException("Export output must be a new or empty folder"); return full; }
-        private static string ValidateOutputPath(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || File.Exists(full) || Directory.Exists(full) || !Directory.Exists(Path.GetDirectoryName(full))) throw new ArgumentException("Output must be a new file in an existing folder"); return full; }
+        private static string ValidateOutputFolder(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full) || File.Exists(full) || !Directory.Exists(Path.GetDirectoryName(full)) || (Directory.Exists(full) && Directory.EnumerateFileSystemEntries(full).Any())) throw new ArgumentException("Export output must be a new or empty folder"); return full; }
+        private static string ValidateOutputPath(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full) || File.Exists(full) || Directory.Exists(full) || !Directory.Exists(Path.GetDirectoryName(full))) throw new ArgumentException("Output must be a new file in an existing folder"); return full; }
     }
 }

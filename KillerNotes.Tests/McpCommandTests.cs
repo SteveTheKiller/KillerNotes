@@ -53,6 +53,22 @@ namespace KillerNotes.Tests
             Assert.Equal(id, Assert.Single(NoteStore.List()).Id);
         });
 
+        // An agent steered by text in a note could aim an export at \\host\share, which sends the
+        // notepad off the machine and the user's NTLM hash with it. Outputs stay on local disks.
+        [Theory]
+        [InlineData("backup-now", "backup.kndb")]
+        [InlineData("export-all", "export")]
+        public void OutputsRefuseNetworkPaths(string command, string name) => Sta.Run(() =>
+        {
+            using var store = new TempStore("test-key");
+            NoteStore.Create("Keep");
+            string local = Path.Combine(Path.GetDirectoryName(store.DbPath)!, name);
+            string unc = @"\\localhost\" + local.Substring(0, 1) + "$" + local.Substring(2);
+            var error = Assert.Throws<TargetInvocationException>(() => Execute(DetachedShell(), command, "--output", unc));
+            Assert.IsType<ArgumentException>(error.InnerException);
+            Assert.False(File.Exists(local) || Directory.Exists(local));
+        });
+
         [Fact]
         public void BackupCommandKeepsEncryptionAndRejectsExistingOutput() => Sta.Run(() =>
         {

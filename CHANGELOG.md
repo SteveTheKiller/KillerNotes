@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.7.2 adds Swedish and Korean, makes the Trash Polka Yellow accent a real yellow, and scrolls further per wheel notch.
 
+### Security
+
+- Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives. They refuse network shares and mapped network drives.
+
 ### Fixed
 
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
