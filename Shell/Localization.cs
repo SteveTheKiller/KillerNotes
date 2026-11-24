@@ -97,7 +97,9 @@ namespace KillerNotes.Shell
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 var flag = KillerNotes.Controls.LanguageFlags.Badge(loc);
-                flag.Margin = new Thickness(0, 0, 8, 0);
+                // Negative top and bottom so the 18px flag never sets the row height: the row stays
+                // as tall as its text, and the radio ring keeps centering on the label's capitals.
+                flag.Margin = new Thickness(0, -2, 8, -2);
                 var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
                 Grid.SetColumn(nameBlock, 1);
                 var codeBlock = new TextBlock
