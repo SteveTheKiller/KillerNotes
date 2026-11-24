@@ -91,13 +91,16 @@ namespace KillerNotes.Shell
 
             foreach (var (loc, name, code) in Languages)
             {
-                var grid = new Grid { MinWidth = 138 };
+                // The row's height comes from the label plus an even pad, never from the 18px flag:
+                // a flag taller than the text centered the label on a half pixel, which knocked the
+                // radio ring 1.5px off its capitals in 98SE. The pad keeps the rows as roomy as before.
+                var grid = new Grid { MinWidth = 138, Margin = new Thickness(0, 2, 0, 2) };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 var flag = KillerNotes.Controls.LanguageFlags.Badge(loc);
-                flag.Margin = new Thickness(0, 0, 8, 0);
+                flag.Margin = new Thickness(0, -4, 8, -4);
                 var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
                 Grid.SetColumn(nameBlock, 1);
                 var codeBlock = new TextBlock
