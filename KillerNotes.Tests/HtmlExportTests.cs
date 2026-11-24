@@ -27,6 +27,19 @@ namespace KillerNotes.Tests
                 HtmlExport.FragmentFromDocument(doc));
         });
 
+        // With margin:0, an empty paragraph has no height, so a blank line typed between two
+        // blocks vanished on paste. It carries a line break to keep its height.
+        [Fact]
+        public void ABlankLineStillPastesAsABlankLine() => Sta.Run(() =>
+        {
+            var doc = new FlowDocument(new Paragraph(new Run("above")));
+            doc.Blocks.Add(new Paragraph());
+            doc.Blocks.Add(new Paragraph(new Run("below")));
+
+            Assert.Equal(P + "above</p>" + P + "<br/></p>" + P + "below</p>",
+                HtmlExport.FragmentFromDocument(doc));
+        });
+
         [Fact]
         public void TwoParagraphsInOneListItemStayApart() => Sta.Run(() =>
         {

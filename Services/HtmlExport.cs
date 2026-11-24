@@ -80,7 +80,9 @@ namespace KillerNotes.Services
                     break;
                 case Paragraph p:
                     sb.Append(ParagraphOpen(colors));
-                    AppendInlines(sb, p.Inlines, colors);
+                    // A margin-free empty paragraph has no height, so a blank line keeps a break.
+                    if (!colors && IsEmpty(p)) sb.Append("<br/>");
+                    else AppendInlines(sb, p.Inlines, colors);
                     sb.Append("</p>");
                     break;
                 case List list:
@@ -141,6 +143,9 @@ namespace KillerNotes.Services
         /// <summary>The page export styles paragraphs in its stylesheet. A clipboard fragment has
         /// none, and a bare paragraph pasted into a ticket or mail client takes that target's
         /// blank-line margin, so each line of the note would land double-spaced.</summary>
+        private static bool IsEmpty(Paragraph p) =>
+            p.Inlines.All(i => i is Run r && string.IsNullOrEmpty(r.Text));
+
         private static string ParagraphOpen(bool page) => page ? "<p>" : "<p style=\"margin:0\">";
 
         /// <summary>A live recording chip has no picture to write, so it leaves its name and
