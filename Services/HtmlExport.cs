@@ -79,7 +79,7 @@ namespace KillerNotes.Services
                         $"<hr style=\"border:none;border-top:{rule.Thickness}px {rule.Pattern.ToString().ToLowerInvariant()} #{rule.Color.R:X2}{rule.Color.G:X2}{rule.Color.B:X2}\"/>"));
                     break;
                 case Paragraph p:
-                    sb.Append("<p>");
+                    sb.Append(ParagraphOpen(colors));
                     AppendInlines(sb, p.Inlines, colors);
                     sb.Append("</p>");
                     break;
@@ -131,12 +131,17 @@ namespace KillerNotes.Services
                     AppendImage(sb, img);
                     break;
                 case BlockUIContainer bc when KillerNotes.Shell.RecordingRef.From((bc.Child as Border)?.Tag) is { } chip:
-                    sb.Append("<p>");
+                    sb.Append(ParagraphOpen(colors));
                     AppendRecording(sb, chip);
                     sb.Append("</p>");
                     break;
             }
         }
+
+        /// <summary>The page export styles paragraphs in its stylesheet. A clipboard fragment has
+        /// none, and a bare paragraph pasted into a ticket or mail client takes that target's
+        /// blank-line margin, so each line of the note would land double-spaced.</summary>
+        private static string ParagraphOpen(bool page) => page ? "<p>" : "<p style=\"margin:0\">";
 
         /// <summary>A live recording chip has no picture to write, so it leaves its name and
         /// length where it stood rather than vanishing.</summary>

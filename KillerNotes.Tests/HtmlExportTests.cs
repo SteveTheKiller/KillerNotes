@@ -12,6 +12,21 @@ namespace KillerNotes.Tests
     /// </summary>
     public sealed class HtmlExportTests
     {
+        private const string P = "<p style=\"margin:0\">";
+
+        // Pasted into a ticket or mail, a bare <p> takes the target's full blank-line margin, so
+        // every line of a note landed double-spaced. The fragment has no stylesheet, so the
+        // spacing has to ride on each paragraph.
+        [Fact]
+        public void ClipboardLinesPasteWithoutABlankLineBetweenThem() => Sta.Run(() =>
+        {
+            var doc = new FlowDocument(new Paragraph(new Run("-Checked admin email")));
+            doc.Blocks.Add(new Paragraph(new Run("-Logged into Pax8")));
+
+            Assert.Equal(P + "-Checked admin email</p>" + P + "-Logged into Pax8</p>",
+                HtmlExport.FragmentFromDocument(doc));
+        });
+
         [Fact]
         public void TwoParagraphsInOneListItemStayApart() => Sta.Run(() =>
         {
@@ -22,8 +37,8 @@ namespace KillerNotes.Tests
 
             string html = HtmlExport.FragmentFromDocument(new FlowDocument(list));
 
-            Assert.Contains("<p>first line</p>", html);
-            Assert.Contains("<p>second line</p>", html);
+            Assert.Contains(P + "first line</p>", html);
+            Assert.Contains(P + "second line</p>", html);
         });
 
         [Fact]
@@ -40,8 +55,8 @@ namespace KillerNotes.Tests
 
             string html = HtmlExport.FragmentFromDocument(new FlowDocument(table));
 
-            Assert.Contains("<p>first line</p>", html);
-            Assert.Contains("<p>second line</p>", html);
+            Assert.Contains(P + "first line</p>", html);
+            Assert.Contains(P + "second line</p>", html);
         });
 
         [Fact]
