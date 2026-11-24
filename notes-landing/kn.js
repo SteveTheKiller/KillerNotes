@@ -331,6 +331,11 @@
     pt: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#009c3b"/><polygon points="12,3.5 21.5,12 12,20.5 2.5,12" fill="#ffdf00"/><circle cx="12" cy="12" r="4.6" fill="#002776"/></svg>',
     kk: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#00afca"/><circle cx="13" cy="10.5" r="4" fill="#fec50c"/><polygon points="13,15.6 18,17.8 13,17.1 8,17.8" fill="#fec50c"/><rect width="2.2" height="24" fill="#fec50c"/></svg>'
   };
+  // Each menu row leads with the same round flag the toggle shows.
+  [].forEach.call(document.querySelectorAll('.lang-item[data-lang]'), function (b) {
+    var f = FLAGS[b.dataset.lang];
+    if (f && !b.querySelector('.lang-flag')) b.insertAdjacentHTML('afterbegin', '<span class="lang-flag" aria-hidden="true">' + f + '</span>');
+  });
   var langItems = [].slice.call(document.querySelectorAll('.lang-item'));
   var langToggle = document.getElementById('langToggle');
   var langMenu = document.getElementById('langMenu');
