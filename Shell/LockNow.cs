@@ -177,6 +177,10 @@ namespace KillerNotes.Shell
             TitleSearchSlot.Visibility = Visibility.Visible;
             ShowPrivacyState();   // SaveState.cs
             HandlePendingOpenFile();         // Sharing.cs - a .knote or .kndb opened while locked
+            // A launch that ended on the locked screen skipped the What's new card; it shows now
+            // that the notes are open. Once per run, so a later Lock now and unlock does nothing.
+            Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate),   // WhatsNew.cs
+                System.Windows.Threading.DispatcherPriority.Background);
         }
 
         /// <summary>The open note's edits go into the held store, with the audio of any recording

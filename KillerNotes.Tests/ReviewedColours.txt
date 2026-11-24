@@ -12,6 +12,7 @@
 #   - Trash Polka kit files (KillerUI ThemeMotif, TrashPolkaInk, TrashPolkaMotif, TrashPolkaRaster): the tattoo ink art,
 #     drawn in black and white masks and tinted with the theme accent, and stepped aside in high contrast (2026-11-19)
 #   - CardBuilder.cs (KillerUI kit file): a checked tile's text, black or white by contrast against a solid fill (2026-11-19)
+#   - The What's new card in MainWindow.xaml: the About card's dim backdrop, drop shadows and wordmark shadow layers (2026-11-23)
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	3
@@ -53,7 +54,7 @@ Shell/FindBar.cs	3
 Shell/Groups.Color.cs	1
 Shell/Groups.DragDrop.cs	1
 Shell/Localization.cs	2
-Shell/MainWindow.xaml	38
+Shell/MainWindow.xaml	44
 Shell/Notes.Crud.cs	1
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5

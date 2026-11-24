@@ -124,6 +124,8 @@
     <Resource Include="Fonts\Lacquer-Regular.ttf" />
 	<Resource Include="Resources\open_hand.cur" />
 	<Resource Include="Resources\closed_hand.cur" />
+    <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
+    <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>
 
   <!-- SQLCipher native (x64) embedded for the single-exe build; SqlCipherBootstrap extracts it

@@ -46,7 +46,7 @@ namespace KillerNotes.Tests
         [InlineData("Controls", "ConfirmDialog.xaml", 1)]
         [InlineData("Controls", "DialogTitleBar.xaml", 1)]
         [InlineData("Controls", "FileDialog.xaml", 1)]
-        [InlineData("Shell", "MainWindow.xaml", 3)]
+        [InlineData("Shell", "MainWindow.xaml", 4)]
         public void DialogCaptionCloseTakesTheBandDerivedSize(string folder, string file, int expected)
         {
             var xaml = XDocument.Load(Path.Combine(Root(), folder, file));

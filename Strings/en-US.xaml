@@ -1387,4 +1387,13 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Card_TileMoved">{0}, position {1} of {2}</sys:String>
     <sys:String x:Key="Str_Card_Import">Import</sys:String>
     <sys:String x:Key="Str_Card_Code">Code</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">What's new in {0}</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Got it</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Security</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Fixed</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Changed</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Added</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Removed</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Deprecated</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Show the changelog after updates</sys:String>
 </ResourceDictionary>

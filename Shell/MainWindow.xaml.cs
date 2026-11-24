@@ -129,6 +129,12 @@ namespace KillerNotes.Shell
                         if (DemoMode && DemoFresh) GenerateDemoNotes();   // DemoMode.cs (--demo, fresh db only)
                     }
                     finally { HideDatabaseLoading(loading); }
+                    // The What's new card shows the new version's changelog once after an update
+                    // (WhatsNew.cs). It waits for the unlock prompt, which is modal inside
+                    // OpenDatabase, and is queued ahead of the update check. A notepad left locked
+                    // shows it after the unlock instead (LockNow.cs).
+                    Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate),
+                        System.Windows.Threading.DispatcherPriority.Background);
                     // After the unlock prompt, so an update offer never stacks on it (About.cs).
                     _about.CheckOnStartup();
                     // After the window is idle, so a due backup never delays the first paint.

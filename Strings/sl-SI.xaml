@@ -1247,4 +1247,13 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Card_TileMoved">{0}, mesto {1} od {2}</sys:String>
     <sys:String x:Key="Str_Card_Import">Uvozi</sys:String>
     <sys:String x:Key="Str_Card_Code">Koda</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">Novosti v različici {0}</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Razumem</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Varnost</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Popravljeno</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Spremenjeno</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Dodano</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Odstranjeno</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Opuščeno</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Po posodobitvi pokaži seznam sprememb</sys:String>
 </ResourceDictionary>

@@ -1340,4 +1340,13 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Card_TileMoved">{0}, Position {1} von {2}</sys:String>
     <sys:String x:Key="Str_Card_Import">Importieren</sys:String>
     <sys:String x:Key="Str_Card_Code">Code</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">Neu in {0}</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Verstanden</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Sicherheit</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Behoben</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Geändert</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Hinzugefügt</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Entfernt</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Veraltet</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Änderungen nach Updates anzeigen</sys:String>
 </ResourceDictionary>

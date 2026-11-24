@@ -43,5 +43,19 @@ namespace KillerNotes.Shell
             HideShortcutsOverlay();
             handled = true;
         }
+
+        // The What's new card (Shell/WhatsNew.cs) waits for open notes. Demo mode keeps its
+        // screenshots clean, and a locked or unopened notepad shows it after the unlock instead
+        // (LockNow.cs, LeaveLocked).
+        partial void SkipWhatsNew(ref bool skip)
+            => skip |= DemoMode || !Services.NoteStore.IsOpen || _security.IsLocked;
+
+        // One overlay at a time: the keyboard-managed cards step aside before the card fades in.
+        partial void ShowingWhatsNew()
+        {
+            HideShortcutsOverlay();
+            if (AboutOverlay.Visibility == Visibility.Visible) FadeOverlayOut(AboutOverlay);
+            if (FontsOverlay.Visibility == Visibility.Visible) HideFontsOverlay();
+        }
     }
 }

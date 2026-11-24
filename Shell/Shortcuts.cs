@@ -18,7 +18,7 @@ namespace KillerNotes.Shell
         private void InitShortcuts()
         {
             PreviewKeyDown += Shortcuts_PreviewKeyDown;
-            new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, FontsOverlay);
+            new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, FontsOverlay, WhatsNewOverlay);
             PreviewTextInput += (_, e) =>
             {
                 if (_overlayFocus.ActiveOverlay != null && _overlayFocus.ActiveOverlay != FontsOverlay &&
@@ -148,6 +148,8 @@ namespace KillerNotes.Shell
 
         private void Shortcuts_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // The What's new card is modal: Esc closes it and the app's shortcuts wait behind it.
+            if (WhatsNewOwnsKey(e)) return;   // WhatsNew.cs
             if (HandleKeyboardOverlay(e)) return;
             if (HandleLockedKey(e)) return;   // LockNow.cs
             KbSyncLayerFromModifiers();   // KeyboardMap.cs (holding Ctrl/Shift previews a layer)

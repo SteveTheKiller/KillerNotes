@@ -165,6 +165,7 @@ namespace KillerNotes.Tests
             Field("_overlayFocus", scope);
             Field("ShortcutsOverlay", overlay);
             Field("AboutOverlay", new Grid());
+            Field("WhatsNewOverlay", new Grid { Visibility = Visibility.Collapsed });   // The key handler checks the What's new card first.
             Field("ShortcutListHost", new Grid { Visibility = Visibility.Collapsed });
             Field("KsViewListBtn", new Button());
             var e = new KeyEventArgs(Keyboard.PrimaryDevice, new TestSource(), 0, Key.Delete)
