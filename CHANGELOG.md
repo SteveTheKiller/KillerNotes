@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
+- In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
 
 ### Added
 
