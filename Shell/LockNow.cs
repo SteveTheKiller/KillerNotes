@@ -86,10 +86,14 @@ namespace KillerNotes.Shell
             if (ComponentDispatcher.IsThreadModal)
             {
                 CloseWindowsForLock(includeTools: false);
-                // A modal this cannot close (a native message box) gives up after a few tries,
-                // and the next trigger starts counting again.
+                // A modal this cannot close (a native message box) stops the quick retries after
+                // 20. A manual lock then gives up, since the user is there to close it. An automatic
+                // lock keeps trying every 2 seconds: nobody is at the keyboard, and the notepad must
+                // not stay open behind a dialog until someone comes back.
                 if (++_lockRetries <= 20)
                     Dispatcher.BeginInvoke(new Action(() => LockNow(automatic)), DispatcherPriority.Background);
+                else if (automatic)
+                    RetryLockLater();
                 else
                     _lockRetries = 0;
                 return;
@@ -100,6 +104,22 @@ namespace KillerNotes.Shell
                 StatusText.Text = Loc("Str_St_Locked");
                 ShowTipOnce("lock");   // SaveState.cs
             }
+        }
+
+        private DispatcherTimer? _lockRetryTimer;
+
+        /// <summary>One pending slow retry of an automatic lock at a time.</summary>
+        private void RetryLockLater()
+        {
+            if (_lockRetryTimer != null) return;
+            _lockRetryTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromSeconds(2) };
+            _lockRetryTimer.Tick += (_, _) =>
+            {
+                _lockRetryTimer!.Stop();
+                _lockRetryTimer = null;
+                LockNow(automatic: true);
+            };
+            _lockRetryTimer.Start();
         }
 
         void ISecurityHost.EnterLocked(bool keepUnsavedEdits)

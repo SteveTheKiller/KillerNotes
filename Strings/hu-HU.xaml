@@ -659,6 +659,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Whisper_Small">A legpontosabb</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">már letöltve</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">A(z) {0} letöltése nem fejeződött be, ezért nem lett telepítve.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">A(z) {0} nem egyezik a közzétett ellenőrzőösszeggel, ezért nem lett telepítve.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Letöltés</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Használd ezt</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Beszédmodell...</sys:String>

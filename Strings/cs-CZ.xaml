@@ -654,6 +654,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Nejpřesnější</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">již staženo</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">Soubor {0} nebyl stažen celý, proto nebyl nainstalován.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} neodpovídá zveřejněnému kontrolnímu součtu, proto nebyl nainstalován.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Stáhnout</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Použít tento</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Model řeči...</sys:String>

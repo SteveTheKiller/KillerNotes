@@ -29,6 +29,36 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
+        public void ADownloadWhoseHashDoesNotMatchIsNotInstalled()
+        {
+            File.WriteAllBytes(Target, new byte[] { 9 });
+
+            Assert.Throws<InvalidDataException>(() =>
+                WhisperSpeech.Receive(new MemoryStream(new byte[1000]), 1000, Target, _ => { }, CancellationToken.None, new string('0', 64)));
+
+            Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Target));
+            Assert.False(File.Exists(Target + ".part"));
+        }
+
+        [Fact]
+        public void ADownloadWhoseHashMatchesIsInstalled()
+        {
+            // SHA-256 of 1000 zero bytes.
+            const string zeros = "541b3e9daa09b20bf85fa273e5cbd3e80185aa4ec298e765db87742b70138a53";
+
+            WhisperSpeech.Receive(new MemoryStream(new byte[1000]), 1000, Target, _ => { }, CancellationToken.None, zeros);
+
+            Assert.Equal(1000, new FileInfo(Target).Length);
+        }
+
+        [Fact]
+        public void EveryOfferedModelHasAPinnedHash()
+        {
+            foreach (var model in WhisperSpeech.Catalog)
+                Assert.Matches("^[0-9a-f]{64}$", WhisperSpeech.HashFor(model.File));
+        }
+
+        [Fact]
         public void ADownloadWithNoStatedLengthIsAccepted()
         {
             WhisperSpeech.Receive(new MemoryStream(new byte[1000]), null, Target, _ => { }, CancellationToken.None);

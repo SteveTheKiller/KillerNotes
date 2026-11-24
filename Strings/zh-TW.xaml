@@ -657,6 +657,7 @@
     <sys:String x:Key="Str_Whisper_Small">最準確</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">已下載</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} 未完整下載，因此未安裝。</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} 與公布的總和檢查碼不符，因此未安裝。</sys:String>
     <sys:String x:Key="Str_Whisper_Download">下載</sys:String>
     <sys:String x:Key="Str_Whisper_Use">使用這個</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">語音模型...</sys:String>

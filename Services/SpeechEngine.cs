@@ -70,6 +70,22 @@ namespace KillerNotes.Services
 
         internal static bool IsInstalled => Files().All(f => File.Exists(Path.Combine(Dir, f.File)));
 
+        /// <summary>The first engine file in <paramref name="dir"/> that no longer matches its
+        /// pinned hash, or null when all do. Checked again just before loading, because the
+        /// download check only covers the moment the file arrived. A file that fails is deleted
+        /// so the next use downloads a good copy.</summary>
+        internal static string? RemoveFirstMismatch(string dir)
+        {
+            foreach (var (file, sha, _) in Files())
+            {
+                string path = Path.Combine(dir, file);
+                if (File.Exists(path) && HashMatches(path, sha)) continue;
+                try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                return file;
+            }
+            return null;
+        }
+
         internal static long DownloadBytes => Files().Where(f => !File.Exists(Path.Combine(Dir, f.File))).Sum(f => f.Bytes);
 
         /// <summary>Downloads whichever engine files are missing. Each goes to a .part file, is

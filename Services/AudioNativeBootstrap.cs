@@ -125,6 +125,9 @@ namespace KillerNotes.Services
             {
                 if (WhisperAvailable) return true;
                 if (!SpeechEngine.IsInstalled) return false;
+                // Never load an engine file that differs from the one that was pinned.
+                string? bad = SpeechEngine.RemoveFirstMismatch(SpeechEngine.Dir);
+                if (bad != null) { _why[bad] = "hash mismatch, removed"; return false; }
                 foreach (var (file, _, _) in SpeechEngine.Core)
                 {
                     IntPtr h = LoadLibrary(Path.Combine(SpeechEngine.Dir, file));

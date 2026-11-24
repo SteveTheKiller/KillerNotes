@@ -697,6 +697,7 @@
     <sys:String x:Key="Str_Whisper_Small">Найточніша</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">вже завантажено</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">Файл {0} завантажено не повністю, тому його не встановлено.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} не збігається з опублікованою контрольною сумою, тому не встановлено.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Завантажити</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Використовувати цю</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Модель мовлення...</sys:String>

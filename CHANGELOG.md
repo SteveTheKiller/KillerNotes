@@ -11,6 +11,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Security
 
 - Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives. They refuse network shares and mapped network drives.
+- Speech models are checked against their published SHA-256 after download. A file that doesn't match isn't installed.
+- The speech engine's files are checked against their pinned hashes each time before they load. A changed file is removed and downloaded again on next use.
+- Automatic lock keeps trying every 2 seconds while a system dialog is open, instead of giving up after a few tries.
+- The crash log masks file paths, so a pasted log doesn't show note titles, folder names or your user name.
 
 ### Fixed
 

@@ -664,6 +664,7 @@
     <sys:String x:Key="Str_Whisper_Small">Ең дәл</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">әлдеқашан жүктелген</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} толық жүктелмеді, сондықтан орнатылмады.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} жарияланған бақылау сомасына сәйкес келмеді, сондықтан орнатылмады.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Жүктеу</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Осыны пайдалану</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Сөзді тану моделі...</sys:String>

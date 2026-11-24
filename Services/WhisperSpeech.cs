@@ -60,9 +60,20 @@ namespace KillerNotes.Services
         ];
 
         /// <summary>
-        /// Download URL. huggingface.co/ggerganov/whisper.cpp is whisper.cpp's OWN model repo - the
-        /// author's, not a mirror - so this needs no hash pinning for the same reason KillerPDF
-        /// pulls traineddata straight from the tesseract-ocr org.
+        /// The SHA-256 of each offered model, as the whisper.cpp repo's LFS records publish them
+        /// (read 2026-11-24). A download that does not match is thrown away, so a compromised or
+        /// swapped file in the repo or on the way never becomes the dictation model.
+        /// </summary>
+        internal static string HashFor(string file) => file switch
+        {
+            "ggml-tiny.en.bin"  => "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f",
+            "ggml-base.en.bin"  => "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002",
+            "ggml-small.en.bin" => "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d",
+            _ => throw new ArgumentException("Not an offered model: " + file, nameof(file)),
+        };
+
+        /// <summary>
+        /// Download URL: whisper.cpp's own model repo, checked against <see cref="HashFor"/>.
         /// </summary>
         internal static string UrlFor(string file) =>
             "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/" + file + "?download=true";
@@ -112,18 +123,29 @@ namespace KillerNotes.Services
         /// success, so an interrupted download can never leave a truncated model that would fail
         /// obscurely inside whisper months later.</summary>
         internal static void Receive(Stream source, long? expectedLength, string target, Action<long> progress,
-            System.Threading.CancellationToken ct)
+            System.Threading.CancellationToken ct, string? expectedSha256 = null)
         {
             string part = target + ".part";
             try
             {
-                using var dst = File.Create(part);
-                long got = 0;
-                SpeechEngine.CopyBody(source, dst, n => { got += n; progress(got); }, ct);
-                dst.Flush();
-                // A connection that drops ends the stream early without an error. Whisper would load the
-                // truncated file as if it were the model and then fail on every transcription.
-                if (expectedLength.HasValue && got != expectedLength.Value) throw new EndOfStreamException();
+                using (var dst = File.Create(part))
+                {
+                    long got = 0;
+                    SpeechEngine.CopyBody(source, dst, n => { got += n; progress(got); }, ct);
+                    dst.Flush();
+                    // A connection that drops ends the stream early without an error. Whisper would load the
+                    // truncated file as if it were the model and then fail on every transcription.
+                    if (expectedLength.HasValue && got != expectedLength.Value) throw new EndOfStreamException();
+                }
+                // The model's own published hash: a swapped or tampered file never takes the model's name.
+                if (expectedSha256 != null)
+                {
+                    using var read = File.OpenRead(part);
+                    using var sha = System.Security.Cryptography.SHA256.Create();
+                    string actual = BitConverter.ToString(sha.ComputeHash(read)).Replace("-", "").ToLowerInvariant();
+                    if (!string.Equals(actual, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("The downloaded model does not match its published hash.");
+                }
             }
             catch
             {

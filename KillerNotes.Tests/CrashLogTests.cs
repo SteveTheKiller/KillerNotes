@@ -19,6 +19,23 @@ namespace KillerNotes.Tests
         private int Entries() => Regex.Matches(File.ReadAllText(LogPath), "^=== ", RegexOptions.Multiline).Count;
 
         [Fact]
+        public void APathInTheExceptionIsMaskedButSourceFramesStay()
+        {
+            var ex = new FileNotFoundException(@"Could not find file 'C:\Users\quillon\Documents\Divorce plans\Lawyer notes.pdf'.");
+            App.WriteCrashLog("dispatcher", ex, LogPath);
+            string text = File.ReadAllText(LogPath);
+
+            Assert.DoesNotContain("Lawyer", text);
+            Assert.DoesNotContain("quillon", text);
+            Assert.Contains("<path>", text);
+
+            string frame = @"   at KillerNotes.Foo.Bar() in C:\src\KillerNotes\Shell\Foo.cs:line 12";
+            Assert.Equal(frame, App.ScrubPaths(frame));
+            Assert.Equal("open <path>.xlsx failed", App.ScrubPaths(@"open \\server\share\Taxes.xlsx failed"));
+            Assert.Equal("Access to the path '<path>.md' is denied.", App.ScrubPaths(@"Access to the path 'D:\Export\My Plans.md' is denied."));
+        }
+
+        [Fact]
         public void TrimmingKeepsTheLastEntryWhenItIsLargerThanHalfTheCap()
         {
             string small = "=== 2026-01-01 00:00:00  dispatcher ===\nsmall\n\n";

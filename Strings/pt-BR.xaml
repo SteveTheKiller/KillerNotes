@@ -697,6 +697,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Mais preciso</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">já baixado</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} não foi baixado por completo, então não foi instalado.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} não corresponde à soma de verificação publicada, por isso não foi instalado.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Baixar</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Usar este</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Modelo de fala...</sys:String>

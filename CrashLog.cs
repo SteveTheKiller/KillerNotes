@@ -75,7 +75,7 @@ namespace KillerNotes
                 sb.Append("clr: ").Append(Environment.Version).Append('\n');
                 // ToString() on an Exception already walks the inner chain and prints each
                 // stack, which is exactly what is wanted here.
-                sb.Append(ex?.ToString() ?? "(no exception object)").Append("\n\n");
+                sb.Append(ex == null ? "(no exception object)" : ScrubPaths(ex.ToString())).Append("\n\n");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 TrimCrashLog(path, CrashLogMaxBytes);
@@ -83,6 +83,25 @@ namespace KillerNotes
             }
             catch { /* nothing useful is left to do at this point */ }
         }
+
+        // A quoted path may hold spaces (.NET quotes the path in IO messages); a bare one ends at a space.
+        private static readonly System.Text.RegularExpressions.Regex PathPattern = new(
+            @"(?<=')(?:[A-Za-z]:\\|\\\\)[^'\r\n]*(?=')|(?<="")(?:[A-Za-z]:\\|\\\\)[^""\r\n]*(?="")|(?:[A-Za-z]:\\|\\\\)[^\s""'<>|*?\r\n]*",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>Masks file paths in an exception's text. An export, attachment or backup path
+        /// can carry a note's title or the user's name, and a crash log gets pasted into public
+        /// issues. Only a path's extension is kept, which is what a diagnosis needs. Source paths
+        /// in stack frames (a .cs file) stay, since they name this app's code.</summary>
+        internal static string ScrubPaths(string text) => PathPattern.Replace(text, m =>
+        {
+            string path = m.Value.TrimEnd('.', ',', ';', ')');
+            string tail = m.Value.Substring(path.Length);
+            if (System.Text.RegularExpressions.Regex.IsMatch(path, @"\.cs(:line)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                return m.Value;
+            string ext = Path.GetExtension(path);
+            return "<path>" + (ext.Length is > 1 and <= 6 ? ext : "") + tail;
+        });
 
         /// <summary>Keeps the newest half when the file passes the cap. Cheap, and it cannot
         /// lose the entry about to be written, which is appended after this runs.</summary>

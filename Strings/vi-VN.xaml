@@ -699,6 +699,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Whisper_Small">Chính xác nhất</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">đã tải xuống</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} chưa được tải xuống đầy đủ nên chưa được cài đặt.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} không khớp với mã kiểm tra đã công bố nên không được cài đặt.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Tải xuống</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Dùng mô hình này</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Mô hình giọng nói...</sys:String>

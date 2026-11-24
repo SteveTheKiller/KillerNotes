@@ -665,6 +665,7 @@
     <sys:String x:Key="Str_Whisper_Small">가장 정확함</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">이미 다운로드됨</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0}이(가) 완전히 다운로드되지 않아 설치하지 않았습니다.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0}이(가) 게시된 체크섬과 일치하지 않아 설치하지 않았습니다.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">다운로드</sys:String>
     <sys:String x:Key="Str_Whisper_Use">이 모델 사용</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">음성 모델...</sys:String>

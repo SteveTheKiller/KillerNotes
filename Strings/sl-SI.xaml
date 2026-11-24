@@ -598,6 +598,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Najbolj natančno</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">že preneseno</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">Datoteka {0} ni bila v celoti prenesena, zato ni bila nameščena.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} se ne ujema z objavljeno kontrolno vsoto, zato ni bil nameščen.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Prenesi</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Uporabi tega</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Govorni model...</sys:String>

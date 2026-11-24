@@ -377,6 +377,10 @@ namespace KillerNotes.Controls.Dictation
             {
                 _status.Text = string.Format(L("Str_Whisper_CutShort", "{0} was not fully downloaded, so it was not installed."), file);
             }
+            catch (System.IO.InvalidDataException)
+            {
+                _status.Text = string.Format(L("Str_Whisper_BadHash", "{0} did not match its published checksum, so it was not installed."), file);
+            }
             catch (Exception ex)
             {
                 _status.Text = ex.Message;
@@ -417,7 +421,7 @@ namespace KillerNotes.Controls.Dictation
                     double pct = total > 0 ? got * 100.0 / total : 0;
                     string msg = $"{got / 1048576} / {total / 1048576} MB";
                     Dispatcher.Invoke(() => { _bar.Value = pct; _status.Text = msg; });
-                }, ct);
+                }, ct, WhisperSpeech.HashFor(file));
             }
         }
     }

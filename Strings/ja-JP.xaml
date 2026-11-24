@@ -655,6 +655,7 @@
     <sys:String x:Key="Str_Whisper_Small">最も高精度</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">ダウンロード済み</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} のダウンロードが完了しなかったため、インストールされませんでした。</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} は公開されたチェックサムと一致しなかったため、インストールされませんでした。</sys:String>
     <sys:String x:Key="Str_Whisper_Download">ダウンロード</sys:String>
     <sys:String x:Key="Str_Whisper_Use">これを使う</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">音声モデル...</sys:String>

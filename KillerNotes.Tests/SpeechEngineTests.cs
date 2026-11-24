@@ -16,6 +16,22 @@ namespace KillerNotes.Tests
             Assert.Equal(file, SpeechEngine.CpuBuildFor(avx2, avx, sse42).File);
 
         [Fact]
+        public void AnEngineFileThatNoLongerMatchesItsHashIsRemovedBeforeLoading()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "KillerNotesTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string first = SpeechEngine.Core[0].File;
+                File.WriteAllBytes(Path.Combine(dir, first), new byte[] { 1, 2, 3 });
+
+                Assert.Equal(first, SpeechEngine.RemoveFirstMismatch(dir));
+                Assert.False(File.Exists(Path.Combine(dir, first)));
+            }
+            finally { try { Directory.Delete(dir, true); } catch { /* best effort */ } }
+        }
+
+        [Fact]
         public async System.Threading.Tasks.Task CancelingStopsADownloadThatHasStalledMidBody()
         {
             using var stalled = new StalledStream(new byte[] { 1, 2, 3 });

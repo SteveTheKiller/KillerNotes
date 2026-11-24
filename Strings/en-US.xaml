@@ -697,6 +697,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Most accurate</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">already downloaded</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} was not fully downloaded, so it was not installed.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} did not match its published checksum, so it was not installed.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Download</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Use this one</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Speech model...</sys:String>

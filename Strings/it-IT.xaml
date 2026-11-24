@@ -664,6 +664,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Il più accurato</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">già scaricato</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} non è stato scaricato completamente, quindi non è stato installato.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} non corrisponde al checksum pubblicato, quindi non è stato installato.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Scarica</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Usa questo</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Modello vocale...</sys:String>

@@ -657,6 +657,7 @@
     <sys:String x:Key="Str_Whisper_Small">সবচেয়ে নির্ভুল</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">আগেই ডাউনলোড করা</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} পুরোপুরি ডাউনলোড হয়নি, তাই ইনস্টল করা হয়নি।</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} প্রকাশিত চেকসামের সঙ্গে মেলেনি, তাই এটি ইনস্টল করা হয়নি।</sys:String>
     <sys:String x:Key="Str_Whisper_Download">ডাউনলোড</sys:String>
     <sys:String x:Key="Str_Whisper_Use">এটিই ব্যবহার করুন</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">স্পিচ মডেল...</sys:String>

@@ -665,6 +665,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">Mest exakt</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">redan nedladdad</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} laddades inte ned helt, så den installerades inte.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} matchade inte den publicerade kontrollsumman, så den installerades inte.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">Ladda ned</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Använd den här</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Talmodell...</sys:String>

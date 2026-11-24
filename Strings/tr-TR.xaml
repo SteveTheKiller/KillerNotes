@@ -657,6 +657,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Whisper_Small">En isabetli</sys:String>
     <sys:String x:Key="Str_Whisper_Installed">zaten indirildi</sys:String>
     <sys:String x:Key="Str_Whisper_CutShort">{0} tamamen indirilmedi, bu yüzden kurulmadı.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} yayımlanan sağlama toplamıyla eşleşmedi, bu yüzden yüklenmedi.</sys:String>
     <sys:String x:Key="Str_Whisper_Download">İndir</sys:String>
     <sys:String x:Key="Str_Whisper_Use">Bunu kullan</sys:String>
     <sys:String x:Key="Str_Whisper_Menu">Konuşma modeli...</sys:String>
