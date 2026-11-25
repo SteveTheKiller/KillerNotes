@@ -74,8 +74,7 @@ namespace KillerNotes.Shell
                     {
                         // The same three stages as the menu, run inline: plan, then (unless --dry-run)
                         // prepare and write in one transaction. --dry-run is the preview.
-                        string folder = Take(values, "--path", true)!; bool dryRun = TakeFlag(values, "--dry-run"); RequireEmpty(values);
-                        if (!Path.IsPathRooted(folder) || !Directory.Exists(folder)) throw new ArgumentException("Path must be an existing absolute folder");
+                        string folder = ValidateInputFolder(Take(values, "--path", true)!); bool dryRun = TakeFlag(values, "--dry-run"); RequireEmpty(values);
                         var plan = FolderImporter.Plan(folder, NoteStore.ImportState(), System.Threading.CancellationToken.None);
                         result.Content = PreviewText(plan);
                         result.Count = plan.Notes.Count;

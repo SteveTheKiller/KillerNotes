@@ -238,7 +238,11 @@ namespace KillerNotes.Shell
         private static string ValidateText(string value, string name, int maximum) => !string.IsNullOrWhiteSpace(value) && value.Length <= maximum ? value : throw new ArgumentException("Invalid " + name);
         private static string ValidateOptionalText(string value, string name, int maximum) => value.Length <= maximum ? value : throw new ArgumentException("Invalid " + name);
         private static string ValidateColor(string color) { try { _ = System.Windows.Media.ColorConverter.ConvertFromString(color); return color; } catch { throw new ArgumentException("Color must be a named color or #RRGGBB value"); } }
-        private static string ValidateInputFile(string path, string[] extensions, long maximum) { string full = Path.GetFullPath(path); var info = new FileInfo(full); if (!Path.IsPathRooted(path) || !info.Exists || info.Length > maximum || !extensions.Contains(info.Extension, StringComparer.OrdinalIgnoreCase)) throw new ArgumentException("Invalid input file"); return full; }
+        // The drive is checked before the file is looked at: even asking whether \\host\share\x
+        // exists opens the SMB session that hands over the hash.
+        private static string ValidateInputFile(string path, string[] extensions, long maximum) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full)) throw new ArgumentException("Invalid input file"); var info = new FileInfo(full); if (!info.Exists || info.Length > maximum || !extensions.Contains(info.Extension, StringComparer.OrdinalIgnoreCase)) throw new ArgumentException("Invalid input file"); return full; }
+        /// <summary>An import folder: absolute, on this machine's own drives, and existing.</summary>
+        internal static string ValidateInputFolder(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full) || !Directory.Exists(full)) throw new ArgumentException("Path must be an existing absolute folder on a local drive"); return full; }
         /// <summary>Command outputs stay on this machine's own drives. A text an agent read could
         /// otherwise aim an export at \\host\share, sending the notes and the user's NTLM hash
         /// off the machine. Every \\ form (UNC, \\?\, \\.\) and mapped network drives are refused.</summary>

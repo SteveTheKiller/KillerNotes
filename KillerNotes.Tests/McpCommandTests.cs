@@ -69,6 +69,35 @@ namespace KillerNotes.Tests
             Assert.False(File.Exists(local) || Directory.Exists(local));
         });
 
+        // The same threat from the other side: reading \\host\share hands over the NTLM hash and
+        // pulls the host's content into notes. Inputs stay on local disks too.
+        [Fact]
+        public void ImageImportRefusesANetworkPath() => Sta.Run(() =>
+        {
+            using var store = new TempStore("test-key");
+            string local = Path.Combine(Path.GetDirectoryName(store.DbPath)!, "probe.png");
+            var bmp = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[4], 4);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+            using (var file = File.Create(local)) encoder.Save(file);
+            var error = Assert.Throws<TargetInvocationException>(() => Execute(DetachedShell(), "import-image", "--path", Unc(local)));
+            Assert.IsType<ArgumentException>(error.InnerException);
+            Assert.Empty(NoteStore.List());
+        });
+
+        [Fact]
+        public void FolderImportRefusesANetworkPath() => Sta.Run(() =>
+        {
+            using var store = new TempStore("test-key");
+            string local = Path.Combine(Path.GetDirectoryName(store.DbPath)!, "incoming");
+            Directory.CreateDirectory(local);
+            File.WriteAllText(Path.Combine(local, "probe.md"), "# probe");
+            var error = Assert.Throws<TargetInvocationException>(() => Execute(DetachedShell(), "import-folder", "--path", Unc(local), "--dry-run"));
+            Assert.IsType<ArgumentException>(error.InnerException);
+        });
+
+        private static string Unc(string local) => @"\\localhost\" + local.Substring(0, 1) + "$" + local.Substring(2);
+
         [Fact]
         public void BackupCommandKeepsEncryptionAndRejectsExistingOutput() => Sta.Run(() =>
         {
