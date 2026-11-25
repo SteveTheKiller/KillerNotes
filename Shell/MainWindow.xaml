@@ -3229,10 +3229,12 @@
                                     BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
                             <Border Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}"
                                     BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
-                                <Grid>
+                                <!-- Clipped to the pane's rounded inner edge (About.Extras.cs), so notes scrolling
+                                     past the top and bottom stay inside the corners. -->
+                                <Grid x:Name="WhatsNewNotesClip" SizeChanged="WhatsNewNotesClip_SizeChanged">
                                     <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
                                             Opacity="{DynamicResource GrainOpacity}" Background="{DynamicResource GrainTileBrush}"/>
-                                    <ScrollViewer x:Name="WhatsNewScroller" VerticalScrollBarVisibility="Auto"
+                                    <ScrollViewer x:Name="WhatsNewScroller" Style="{StaticResource ShadowScrollViewer}" VerticalScrollBarVisibility="Auto"
                                                   HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
                                                   MaxHeight="520" Focusable="False">
                                         <!-- "What's new in 1.7.2" is the first line of the notes and scrolls with them. -->
