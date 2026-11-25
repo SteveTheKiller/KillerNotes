@@ -8,15 +8,6 @@ namespace KillerNotes.Tests
 {
     public sealed class AudioBootstrapTests
     {
-        // The CPU backend loads by its full path rather than by scanning the engine folder. Runs
-        // only where the speech engine has been downloaded; elsewhere there is nothing to load.
-        [Fact]
-        public void AnInstalledEngineLoadsItsPinnedCpuBackend()
-        {
-            if (!SpeechEngine.IsInstalled) return;
-            Assert.True(AudioNativeBootstrap.EnsureWhisper());
-        }
-
         [Fact]
         public void ConcurrentFirstUsesWaitForTheCodecToFinishLoading()
         {

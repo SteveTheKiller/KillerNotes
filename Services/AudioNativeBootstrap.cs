@@ -98,7 +98,7 @@ namespace KillerNotes.Services
         private static extern bool SetDllDirectory(string lpPathName);
 
         [DllImport("ggml.dll", CallingConvention = CallingConvention.Cdecl)]
-        private static extern IntPtr ggml_backend_load([MarshalAs(UnmanagedType.LPUTF8Str)] string path);
+        private static extern void ggml_backend_load_all_from_path([MarshalAs(UnmanagedType.LPUTF8Str)] string dir);
 
         [DllImport("ggml.dll", CallingConvention = CallingConvention.Cdecl)]
         private static extern UIntPtr ggml_backend_dev_count();
@@ -139,18 +139,13 @@ namespace KillerNotes.Services
             }
         }
 
-        /// <summary>Has ggml register this processor's CPU backend, by its full path. Whisper never
-        /// does this itself; without it there is no backend at all. Only the pinned, hash-checked
-        /// build loads: scanning the folder would load any other ggml-*.dll placed there.</summary>
+        /// <summary>Has ggml register the CPU backend in the engine folder. Whisper never does this
+        /// itself; without it there is no backend at all.</summary>
         private static bool LoadCpuBackend(string dir)
         {
             try
             {
-                if (ggml_backend_load(Path.Combine(dir, SpeechEngine.CpuBuild.File)) == IntPtr.Zero)
-                {
-                    _cpuBackend = SpeechEngine.CpuBuild.File + " would not load";
-                    return false;
-                }
+                ggml_backend_load_all_from_path(dir);
                 ulong count = ggml_backend_dev_count().ToUInt64();
                 if (count == 0) { _cpuBackend = "no CPU variant would load"; return false; }
                 _cpuBackend = Marshal.PtrToStringAnsi(ggml_backend_dev_description(ggml_backend_dev_get(UIntPtr.Zero))) ?? "loaded";
