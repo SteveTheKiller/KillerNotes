@@ -1,6 +1,5 @@
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Xunit;
 
@@ -74,7 +73,12 @@ namespace KillerNotes.Tests
             Assert.Contains("combined[\"AboutCloseMargin\"] = flat ? new Thickness(0, 4, 4, 0)", source);
         }
 
-        private static string Root([CallerFilePath] string here = "")
-            => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));
+        // Found from the test output, not the compile-time source path, so a copied tree on a lab VM works.
+        private static string Root()
+        {
+            for (var dir = new DirectoryInfo(System.AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+                if (File.Exists(Path.Combine(dir.FullName, "KillerNotes.csproj"))) return dir.FullName;
+            throw new DirectoryNotFoundException("KillerNotes.csproj was not found above the test output.");
+        }
     }
 }
