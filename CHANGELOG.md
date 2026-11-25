@@ -10,7 +10,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Security
 
-- Updates and the all-users silent install accept only a copy signed with the publisher's own key. A certificate that merely carries the publisher's name is refused. An administrator install or update also refuses to run when the environment sets variables that load code into .NET, waits for a revocation check instead of skipping it offline, and installs the exact image that is running.
 - Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives. They refuse network shares and mapped network drives.
 - Image and folder imports from KillerMCP read only from this computer's own drives, and refuse a network path before touching it.
 - Speech models are checked against their published SHA-256 after download. A file that doesn't match isn't installed.

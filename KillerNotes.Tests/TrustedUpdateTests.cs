@@ -56,8 +56,7 @@ namespace KillerNotes.Tests
                 UpdateImagePublication.RememberVerified(staged, new string('0', 64), new string('B', 40));
                 string arguments = TrustedUpdate.Publication(staged, Path.Combine(deep, "KillerNotes.exe"), "9.9.9",
                     new string('0', 64), 1, 1, 2, 2, new string('B', 40)).Arguments;
-                // CreateProcess stops at 32767 characters; 30000 leaves room for the exe path, as KillerPDF holds it.
-                Assert.True(arguments.Length <= 30000, "Helper is " + arguments.Length);
+                Assert.True(arguments.Length < 20000, "Helper is " + arguments.Length);
             }
             finally { Directory.Delete(folder, true); }
         }

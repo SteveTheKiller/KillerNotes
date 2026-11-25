@@ -29,7 +29,6 @@ namespace KillerNotes.Services
             if (!string.Equals(current, target, StringComparison.OrdinalIgnoreCase))
                 throw new SecurityException("Automatic elevated updates require the protected machine installation. Download retained at: "
                     + download + ". Manual download: " + UpdateService.ReleasesUrl);
-            ElevatedStart.RefuseInjectedEnvironment();
             using var pinned = InstallationFiles.PinDirectory(directory, mustExist: true);
             ValidateMachineOwner(directory);
             if (!CodeSignature.GetSignerInfo().valid) throw new SecurityException("The installed update helper has no valid signature.");
@@ -63,7 +62,6 @@ namespace KillerNotes.Services
         {
             try
             {
-                ElevatedStart.Enter();
                 ValidateRequest(args);
                 if (!KillerFamily.Deployment.InstallerExitCodes.IsElevated())
                     throw new SecurityException("The machine update operation requires a complete elevated request.");
@@ -108,9 +106,8 @@ namespace KillerNotes.Services
                 using (var original = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     originalHash = Hex(hash.ComputeHash(original));
-                    var identity = CodeSignature.GetVerifiedSigner(target);
-                    if (!identity.valid || !CodeSignature.SamePublisher(identity.subject, ReleaseIdentity.PublisherCommonName)
-                        || !ReleaseIdentity.IsPublisherKey(identity.key))
+                    var identity = CodeSignature.GetSignerInfo(target);
+                    if (!identity.valid || !CodeSignature.SamePublisher(identity.subject, ReleaseIdentity.PublisherCommonName))
                         throw new SecurityException("The installed recovery image publisher is invalid.");
                     originalSigner = identity.thumb;
                 }
@@ -184,7 +181,10 @@ namespace KillerNotes.Services
                 + "if(-not $exited){exit 1};try{Start-KillerUpdatedApp (" + Data(target) + ") '" + UpdateService.RelaunchArgument.Replace("'", "''") + "' $true (" + Data(originalSigner) + ") ("
                 + Data(ReleaseIdentity.PublisherCommonName) + ") (" + Data(report) + ") (" + Data(originalHash) + ")}catch{};exit 1}"
                 + "finally{if($null -ne $lease){if($owned){$lease.ReleaseMutex()};$lease.Dispose()}}";
-            return ElevatedStart.PowerShell(body);
+            return new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+                @"WindowsPowerShell\v1.0\powershell.exe"), ImmutablePowerShell.Arguments(body))
+            { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,
+                WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System) };
         }
 
         /// <summary>PowerShell that waits up to a minute for one process, identified by id and start

@@ -436,9 +436,7 @@ namespace KillerNotes.Services
             bool elevate = target.Machine || !platform.CanWrite(Path.GetDirectoryName(replaced)!);
             string script = PackageHelperScript(download, replaced, target, elevate, self.Id, self.StartTime.ToUniversalTime().Ticks);
             var start = HelperStart(script);
-            // ShellExecute hands an elevated child this environment, so it must carry nothing that
-            // loads code into the runtime.
-            if (elevate) { ElevatedStart.RefuseInjectedEnvironment(); start.Verb = "runas"; }
+            if (elevate) start.Verb = "runas";
             if (platform.Start(start) is null)
                 throw new IOException("The update helper did not start. Download retained at: " + download);
         }
@@ -490,7 +488,7 @@ namespace KillerNotes.Services
                 UseShellExecute = true,
                 WorkingDirectory = Path.GetTempPath()
             };
-            if (elevate) { ElevatedStart.RefuseInjectedEnvironment(); start.Verb = "runas"; }
+            if (elevate) start.Verb = "runas";
             if (platform.Start(start) is null)
                 throw new IOException("The update installer did not start. Download retained at: " + download);
         }

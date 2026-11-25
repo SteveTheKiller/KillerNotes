@@ -687,7 +687,6 @@ namespace KillerNotes
                 // With admin rights the install is machine-wide. The same per-folder lease the update
                 // helpers take, so an install and an update of one folder never publish over each other.
                 bool machine = KillerFamily.Deployment.InstallerExitCodes.IsElevated();
-                if (machine) Services.ElevatedStart.Enter();
                 string installDir = machine
                     ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppName)
                     : InstallDir;
@@ -724,10 +723,8 @@ namespace KillerNotes
                 string startMenuLnk = Path.Combine(startMenuDir, $"{AppName}.lnk");
 
                 Directory.CreateDirectory(installDir);
-                // The image this process mapped, never whatever now sits at its start path, and only
-                // when the copy carries the publisher's pinned key.
-                if (IsRunningElsewhere(installExe)) throw StillRunning();
-                Services.ExecutableDeployment.InstallRunningImage(installExe, requireSignature: true);
+                string src = Process.GetCurrentProcess().MainModule!.FileName;
+                InstallExecutable(src, installExe);
                 Services.CommandLinePath.Register(installDir, machine: true);
 
                 Directory.CreateDirectory(startMenuDir);
@@ -944,7 +941,6 @@ namespace KillerNotes
         {
             try
             {
-                Services.ElevatedStart.RefuseInjectedEnvironment();
                 return run(new ProcessStartInfo(exe, (silent ? "/uninstall-silent " : "/uninstall ") + LauncherSwitch + launcher)
                 {
                     UseShellExecute = true,
@@ -999,16 +995,6 @@ namespace KillerNotes
             bool machine = string.Equals(Process.GetCurrentProcess().MainModule?.FileName,
                                          MachineExe, StringComparison.OrdinalIgnoreCase);
             if (RelaunchMachineUninstallElevatedIfNeeded(machine, silent) is { } relaunched) return relaunched;
-            if (machine)
-            {
-                // Elevated from here on: refuse an injection environment and keep native loads in System32.
-                try { Services.ElevatedStart.Enter(); }
-                catch (Exception ex)
-                {
-                    ReportUninstallFailure(silent, ex.Message);
-                    return KillerFamily.Deployment.InstallerExitCodes.FromException(ex);
-                }
-            }
 
             string startMenuDir = machine
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), AppName)

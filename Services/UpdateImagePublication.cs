@@ -568,8 +568,7 @@ $ops.Releases = { param($url)
         }
 
         /// <summary>The guard script for this app: the template with its per-app task prefix filled in.</summary>
-        internal static string Guard => _guard ??= GuardTemplate.Replace("__KILLER_TASK_PREFIX__", TaskPrefix(AppInfo.DisplayName))
-            .Replace("__KILLER_PUBLISHER_KEYS__", string.Join(",", ReleaseIdentity.PublisherPublicKeys));
+        internal static string Guard => _guard ??= GuardTemplate.Replace("__KILLER_TASK_PREFIX__", TaskPrefix(AppInfo.DisplayName));
         private static string? _guard;
 
         // Compiled by Windows PowerShell 5.1, so it stays within C# 5. TrustedUpdate.Publication emits
@@ -681,9 +680,6 @@ public static class KillerUpdateGuard {
                     string readThumbprint, readSubject;
                     if (ReadVerifiedSigner(data, out readThumbprint, out readSubject)) { foundThumbprint = readThumbprint; foundSubject = readSubject; }
                     else { foundThumbprint = ""; foundSubject = ""; }
-                    // Only the whole-chain revocation call is read this way; the cache-only retry asked
-                    // for no revocation check, so its chain is expected to say unknown.
-                    if (revocation == 1) status = EffectiveStatus(status, ReadSignerChainErrors(data));
                 } finally { CloseVerification(data, ref action); }
                 return status;
             });
@@ -698,16 +694,10 @@ public static class KillerUpdateGuard {
         }
     }
     public static bool VerifyTrust(Func<uint, uint, uint> nativeVerify) {
-        bool elevated = true;
-        try { elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); } catch { }
-        return VerifyTrust(nativeVerify, !elevated);
-    }
-    // An elevated helper never accepts a signature whose revocation check could not finish.
-    public static bool VerifyTrust(Func<uint, uint, uint> nativeVerify, bool allowOfflineRetry) {
         uint status = nativeVerify(1, 0x80);
         if (status == 0) return true;
         // CRYPT_E_REVOCATION_OFFLINE or CERT_E_REVOCATION_FAILURE: the revocation server could not be reached.
-        return allowOfflineRetry && (status == 0x80092013 || status == 0x800B010E) && nativeVerify(0, 0x1010) == 0;
+        return (status == 0x80092013 || status == 0x800B010E) && nativeVerify(0, 0x1010) == 0;
     }
     // The signer certificate held in the provider data of the WinVerifyTrust call whose state the
     // data block points at (WTD_STATEACTION_VERIFY). False when the file has no signer.
@@ -725,50 +715,10 @@ public static class KillerUpdateGuard {
         IntPtr context = Marshal.ReadIntPtr(entry, IntPtr.Size);
         if (context == IntPtr.Zero) return false;
         using (var certificate = new X509Certificate2(context)) {
-            // A certificate that only carries the publisher's name is no signer of this app.
-            string key;
-            using (var sha = System.Security.Cryptography.SHA256.Create())
-                key = BitConverter.ToString(sha.ComputeHash(certificate.GetPublicKey())).Replace("-", "");
-            if (!PublisherKey(key)) return false;
             thumbprint = certificate.Thumbprint ?? "";
             subject = certificate.GetNameInfo(X509NameType.SimpleName, false);
         }
         return true;
-    }
-    // CRYPT_PROVIDER_SGNR up to pChainContext; the marshaler works out the padding per architecture.
-    [StructLayout(LayoutKind.Sequential)]
-    private struct ProviderSigner {
-        public uint Size; public uint VerifyAsOfLow; public uint VerifyAsOfHigh; public uint CertCount; public IntPtr Certs;
-        public uint SignerType; public IntPtr Signer; public uint Error; public uint CounterSignerCount; public IntPtr CounterSigners;
-        public IntPtr ChainContext;
-    }
-    // dwErrorStatus of the chain WinVerifyTrust built for the first signer, or
-    // CERT_TRUST_REVOCATION_STATUS_UNKNOWN when it can't be read.
-    private static uint ReadSignerChainErrors(IntPtr dataPtr) {
-        const uint unknown = 0x40;
-        var data = (TrustData)Marshal.PtrToStructure(dataPtr, typeof(TrustData));
-        if (data.StateData == IntPtr.Zero) return unknown;
-        IntPtr provider = WTHelperProvDataFromStateData(data.StateData);
-        if (provider == IntPtr.Zero) return unknown;
-        IntPtr signer = WTHelperGetProvSignerFromChain(provider, 0, false, 0);
-        if (signer == IntPtr.Zero) return unknown;
-        int offset = (int)Marshal.OffsetOf(typeof(ProviderSigner), "ChainContext");
-        if (Marshal.ReadInt32(signer) < offset + IntPtr.Size) return unknown;
-        IntPtr chain = Marshal.ReadIntPtr(signer, offset);
-        return chain == IntPtr.Zero ? unknown : (uint)Marshal.ReadInt32(chain, 4);
-    }
-    // Windows' default offline-OK policy returns 0 for an unreachable revocation server; the signer
-    // chain's REVOCATION_STATUS_UNKNOWN or IS_OFFLINE_REVOCATION bit turns that back into
-    // CRYPT_E_REVOCATION_OFFLINE so the elevated helper refuses it.
-    public static uint EffectiveStatus(uint status, uint chainErrors) {
-        return status == 0 && (chainErrors & 0x01000040u) != 0 ? 0x80092013u : status;
-    }
-    // ReleaseIdentity.PublisherPublicKeys, filled in when the guard is emitted.
-    public static bool PublisherKey(string keySha256) {
-        if (string.IsNullOrEmpty(keySha256)) return false;
-        foreach (string pinned in "__KILLER_PUBLISHER_KEYS__".Split(','))
-            if (string.Equals(pinned, keySha256.Trim(), StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
     }
     private static void CloseVerification(IntPtr dataPtr, ref Guid action) {
         var data = (TrustData)Marshal.PtrToStructure(dataPtr, typeof(TrustData));
