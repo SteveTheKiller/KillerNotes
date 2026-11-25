@@ -3173,9 +3173,10 @@
                                 Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
                                 Margin="{DynamicResource AboutCloseMargin}" Panel.ZIndex="2"/>
 
-                        <!-- The header holds the icon, wordmark and title on the left, with the choice
-                             and Got it on the right. Its right margin keeps Got it clear of the X. -->
-                        <Grid Grid.Row="1" Margin="12,10,40,10">
+                        <!-- The header holds the icon and wordmark on the left, with the choice and Got it
+                             on the right. Its right margin keeps Got it clear of the X. The version title
+                             is the notes' first line, which keeps this bar short. -->
+                        <Grid Grid.Row="1" Margin="12,8,40,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -3195,14 +3196,11 @@
                                                Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="Black"/></TextBlock>
                                     <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                 </Grid>
-                                <TextBlock x:Name="WhatsNewTitle" FontFamily="{DynamicResource UiFont}" FontSize="12"
-                                           FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="1,2,0,0"
-                                           TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <CheckBox x:Name="WhatsNewShowCheck" MinHeight="24" VerticalAlignment="Center" Margin="0,0,12,0"
-                                          MaxWidth="190" FontSize="11" Click="WhatsNewShowCheck_Click">
-                                    <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
+                                          FontSize="11" Click="WhatsNewShowCheck_Click">
+                                    <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/>
                                 </CheckBox>
                                 <Button x:Name="WhatsNewGotIt" Content="{DynamicResource Str_WhatsNew_GotIt}" Click="WhatsNewClose_Click"
                                         Style="{StaticResource OutlineButton}" FontSize="12" Padding="16,6" VerticalAlignment="Center"/>
@@ -3237,7 +3235,14 @@
                                     <ScrollViewer x:Name="WhatsNewScroller" VerticalScrollBarVisibility="Auto"
                                                   HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
                                                   MaxHeight="520" Focusable="False">
-                                        <StackPanel x:Name="WhatsNewList" Margin="14,12,14,8"/>
+                                        <!-- "What's new in 1.7.2" is the first line of the notes and scrolls with them. -->
+                                        <StackPanel Margin="14,8,14,8">
+                                            <TextBlock x:Name="WhatsNewTitle" HorizontalAlignment="Center" TextAlignment="Center"
+                                                       FontFamily="{DynamicResource UiFont}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}" Margin="0,0,0,2"
+                                                       TextWrapping="Wrap"/>
+                                            <StackPanel x:Name="WhatsNewList"/>
+                                        </StackPanel>
                                     </ScrollViewer>
                                 </Grid>
                             </Border>
