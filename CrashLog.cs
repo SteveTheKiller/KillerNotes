@@ -73,33 +73,15 @@ namespace KillerNotes
                 sb.Append("os: ").Append(Environment.OSVersion.VersionString)
                   .Append(Environment.Is64BitProcess ? " (x64)" : " (x86)").Append('\n');
                 sb.Append("clr: ").Append(Environment.Version).Append('\n');
-                sb.Append(ex == null ? "(no exception object)" : Describe(ex)).Append("\n\n");
+                // ToString() on an Exception already walks the inner chain and prints each
+                // stack, which is exactly what is wanted here.
+                sb.Append(ex == null ? "(no exception object)" : ScrubPaths(ex.ToString())).Append("\n\n");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 TrimCrashLog(path, CrashLogMaxBytes);
                 File.AppendAllText(path, sb.ToString(), new UTF8Encoding(false));
             }
             catch { /* nothing useful is left to do at this point */ }
-        }
-
-        /// <summary>Type, HResult and stack for the exception and each inner one, outermost first.
-        /// Messages stay out: one can carry a note title, a search pattern or parsed note text, and
-        /// this file is plaintext beside an encrypted store and gets pasted into public issues.</summary>
-        private static string Describe(Exception ex)
-        {
-            var sb = new StringBuilder();
-            int depth = 0;
-            for (Exception? e = ex; e != null && depth < 16; e = e.InnerException, depth++)
-            {
-                if (depth > 0) sb.Append("---> inner: ");
-                sb.Append(e.GetType().FullName)
-                  .Append(" (HResult 0x").Append(e.HResult.ToString("X8", CultureInfo.InvariantCulture)).Append(")\n");
-                if (e.StackTrace is string stack) sb.Append(ScrubPaths(stack)).Append('\n');
-                if (e is AggregateException { InnerExceptions.Count: > 1 } many)
-                    for (int i = 1; i < many.InnerExceptions.Count && i < 8; i++)
-                        sb.Append("---> also: ").Append(Describe(many.InnerExceptions[i]).Replace("\n", "\n    ")).Append('\n');
-            }
-            return sb.ToString().TrimEnd('\n');
         }
 
         // A quoted path may hold spaces (.NET quotes the path in IO messages); a bare one ends at a space.

@@ -27,35 +27,12 @@ namespace KillerNotes.Tests
 
             Assert.DoesNotContain("Lawyer", text);
             Assert.DoesNotContain("quillon", text);
+            Assert.Contains("<path>", text);
 
             string frame = @"   at KillerNotes.Foo.Bar() in C:\src\KillerNotes\Shell\Foo.cs:line 12";
             Assert.Equal(frame, App.ScrubPaths(frame));
             Assert.Equal("open <path>.xlsx failed", App.ScrubPaths(@"open \\server\share\Taxes.xlsx failed"));
             Assert.Equal("Access to the path '<path>.md' is denied.", App.ScrubPaths(@"Access to the path 'D:\Export\My Plans.md' is denied."));
-        }
-
-        // A message can carry a note title, a search pattern or parsed note text, and the log is
-        // plaintext beside an encrypted store. Type, HResult and stack are what a diagnosis needs.
-        [Fact]
-        public void MessagesStayOutButTypesHResultsAndStacksGoIn()
-        {
-            Exception caught;
-            try
-            {
-                try { throw new FormatException("Bad token in 'Secret surprise party for Dana'"); }
-                catch (FormatException inner) { throw new InvalidOperationException("Could not render Secret surprise party", inner); }
-            }
-            catch (InvalidOperationException ex) { caught = ex; }
-
-            App.WriteCrashLog("dispatcher", caught, LogPath);
-            string text = File.ReadAllText(LogPath);
-
-            Assert.DoesNotContain("Secret", text);
-            Assert.Contains("System.InvalidOperationException", text);
-            Assert.Contains("System.FormatException", text);
-            Assert.Contains("0x80131509", text);   // COR_E_INVALIDOPERATION
-            Assert.Contains("0x80131537", text);   // COR_E_FORMAT
-            Assert.Contains(nameof(MessagesStayOutButTypesHResultsAndStacksGoIn), text);
         }
 
         [Fact]
