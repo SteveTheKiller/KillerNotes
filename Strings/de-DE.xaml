@@ -131,8 +131,6 @@ Nicht verlieren - es gibt keine Wiederherstellung.</sys:String>
     <sys:String x:Key="Str_Btn_Encrypt">Verschlüsseln</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">Passwort ändern oder entfernen</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Neues Passwort eingeben, oder beide Felder leer lassen, um den Schutz zu entfernen.</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentHead">Aktuelles Passwort eingeben</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentBody">Zum Ändern oder Entfernen des Passworts wird das aktuelle Passwort benötigt.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Übernehmen</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Passwörter stimmten nicht überein - nichts geändert</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Datenbank verschlüsselt</sys:String>

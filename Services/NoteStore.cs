@@ -59,18 +59,6 @@ namespace KillerNotes.Services
         internal static object? OpenSession => _db;
         public static bool HasPassword => _password != null;
 
-        /// <summary>Whether <paramref name="candidate"/> is the open database's password, compared
-        /// in time that does not depend on where the strings first differ.</summary>
-        public static bool IsCurrentPassword(string candidate)
-        {
-            string? current = _password;
-            if (current == null) return false;
-            int diff = current.Length ^ candidate.Length;
-            for (int i = 0; i < current.Length; i++)
-                diff |= current[i] ^ (i < candidate.Length ? candidate[i] : 0);
-            return diff == 0;
-        }
-
         /// <summary>The open database's own id, stored inside the file, so it follows a rename or a
         /// move and a different file under the same name never shares it. A password change gives
         /// the file a new one, so two files with one id always open with the same key. Null while

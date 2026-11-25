@@ -337,16 +337,6 @@ namespace KillerNotes.Features.Security
 
         // ---- Lock button: set / change / remove the password ----
 
-        /// <summary>True when the store has no password, or when <paramref name="ask"/> returns the
-        /// one in use. An open database is not proof enough: anyone at an unlocked session could
-        /// otherwise remove the encryption, and with it decrypt every backup, or set a password the
-        /// owner does not know.</summary>
-        internal static bool CurrentPasswordConfirmed(Func<string?> ask)
-        {
-            if (!NoteStore.HasPassword) return true;
-            return ask() is string typed && NoteStore.IsCurrentPassword(typed);
-        }
-
         internal void ToggleLock()
         {
             if (!NoteStore.IsOpen) return;
@@ -375,22 +365,6 @@ namespace KillerNotes.Features.Security
                 }
                 else
                 {
-                    // The change, the removal and the backup re-key after them all wait on this.
-                    bool cancelled = false;
-                    if (!CurrentPasswordConfirmed(() =>
-                        {
-                            var ask = new PasswordDialog(
-                                _host.Loc("Str_Pw_CurrentHead"),
-                                _host.Loc("Str_Pw_CurrentBody"),
-                                _host.Loc("Str_Btn_OK")) { Owner = _host.Window };
-                            ask.ShowDialog();
-                            cancelled = !ask.Confirmed;
-                            return ask.Confirmed ? ask.Password : null;
-                        }))
-                    {
-                        if (!cancelled) _host.SetStatus(_host.Loc("Str_Pw_WrongPw"));
-                        return;
-                    }
                     var dlg = new PasswordDialog(
                         _host.Loc("Str_Pw_ChangeHead"),
                         _host.Loc("Str_Pw_ChangeBody"),

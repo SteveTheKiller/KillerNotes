@@ -346,8 +346,6 @@
     <sys:String x:Key="Str_Btn_Encrypt">Зашифрувати</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">Змінити або прибрати пароль</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Введіть новий пароль або залиште обидва поля порожніми, щоб зняти захист.</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentHead">Введіть поточний пароль</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentBody">Щоб змінити або зняти пароль, потрібен пароль, який використовується зараз.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Застосувати</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Паролі не збігаються - нічого не змінено</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Базу зашифровано</sys:String>

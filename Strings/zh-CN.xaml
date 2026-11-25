@@ -130,8 +130,6 @@
     <sys:String x:Key="Str_Btn_Encrypt">加密</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">更改或移除密码</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">输入新密码，或将两个输入框留空以移除保护。</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentHead">输入当前密码</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentBody">更改或移除密码需要先输入现在使用的密码。</sys:String>
     <sys:String x:Key="Str_Btn_Apply">应用</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">两次密码不一致 - 未做任何更改</sys:String>
     <sys:String x:Key="Str_St_Encrypted">数据库已加密</sys:String>

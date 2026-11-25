@@ -319,8 +319,6 @@
     <sys:String x:Key="Str_Btn_Encrypt">암호화</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">암호 변경 또는 제거</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">새 암호를 입력하거나, 두 상자를 모두 비워 두면 보호가 해제됩니다.</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentHead">현재 암호를 입력하세요</sys:String>
-    <sys:String x:Key="Str_Pw_CurrentBody">암호를 변경하거나 해제하려면 지금 사용 중인 암호가 필요합니다.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">적용</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">암호가 일치하지 않습니다 - 아무것도 바뀌지 않았습니다</sys:String>
     <sys:String x:Key="Str_St_Encrypted">데이터베이스를 암호화했습니다</sys:String>
