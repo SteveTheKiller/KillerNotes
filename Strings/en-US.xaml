@@ -348,6 +348,7 @@ Do not lose it - there is no recovery.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Enter a new password, or leave both boxes empty to remove protection.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Enter your current password</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Changing or removing the password needs the one you use now.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Backups in the backup folder are re-encrypted. Files you exported, Windows shadow copies and other copies made before now are not, and still open the way they did.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Apply</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Passwords did not match - nothing changed</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Database encrypted</sys:String>

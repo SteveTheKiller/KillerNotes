@@ -313,6 +313,7 @@ Ne veszítse el - nincs helyreállítás.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Adjon meg egy új jelszót, vagy hagyja üresen mindkét mezőt a védelem eltávolításához.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Adja meg a jelenlegi jelszavát</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">A jelszó módosításához vagy eltávolításához a most használt jelszó szükséges.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">A biztonsági mentés mappájában lévő mentések újra titkosítva lesznek. Az exportált fájlok, a Windows árnyékmásolatai és a korábbi másolatok nem, ezek ugyanúgy nyílnak meg, mint eddig.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Alkalmazni</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">A jelszavak nem egyeztek - semmi sem változott</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Az adatbázis titkosítva</sys:String>

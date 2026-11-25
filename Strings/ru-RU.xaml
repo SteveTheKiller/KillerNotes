@@ -326,6 +326,7 @@
     <sys:String x:Key="Str_Pw_ChangeBody">Введите новый пароль или оставьте оба поля пустыми, чтобы снять защиту.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Введите текущий пароль</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Чтобы изменить или снять пароль, нужен пароль, который используется сейчас.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Резервные копии в папке резервных копий шифруются заново. Экспортированные файлы, теневые копии Windows и другие прежние копии нет, они открываются как раньше.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Применить</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Пароли не совпали - ничего не изменено</sys:String>
     <sys:String x:Key="Str_St_Encrypted">База зашифрована</sys:String>

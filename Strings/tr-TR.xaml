@@ -133,6 +133,7 @@ Kaybetmeyin - kurtarma yolu yoktur.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Yeni bir parola girin veya korumayı kaldırmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Geçerli parolanızı girin</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Parolayı değiştirmek veya kaldırmak için şu anda kullandığınız parola gerekir.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Yedek klasöründeki yedekler yeniden şifrelenir. Dışa aktardığınız dosyalar, Windows gölge kopyaları ve daha önce oluşturulan diğer kopyalar şifrelenmez ve önceki gibi açılır.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Uygula</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Parolalar eşleşmedi - hiçbir şey değişmedi</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Veritabanı şifrelendi</sys:String>

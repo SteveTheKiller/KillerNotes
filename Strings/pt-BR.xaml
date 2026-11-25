@@ -348,6 +348,7 @@ Não a perca - não há recuperação.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Digite uma nova senha ou deixe as duas caixas vazias para remover a proteção.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Digite sua senha atual</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Para alterar ou remover a senha, é preciso a que você usa agora.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Os backups na pasta de backup são criptografados de novo. Arquivos exportados, cópias de sombra do Windows e outras cópias anteriores não são, e continuam abrindo como antes.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Aplicar</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">As senhas não coincidem - nada foi alterado</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Banco de dados criptografado</sys:String>

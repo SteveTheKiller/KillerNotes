@@ -346,6 +346,7 @@ Ikke mist det - det finnes ingen gjenoppretting.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Skriv inn et nytt passord, eller la begge feltene stå tomme for å fjerne beskyttelsen.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Skriv inn det nåværende passordet</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">For å endre eller fjerne passordet trengs det du bruker nå.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Sikkerhetskopier i sikkerhetskopimappen krypteres på nytt. Eksporterte filer, Windows-skyggekopier og andre tidligere kopier gjør ikke det, og åpnes som før.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Bruk</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Passordene var ikke like - ingenting ble endret</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Databasen er kryptert</sys:String>

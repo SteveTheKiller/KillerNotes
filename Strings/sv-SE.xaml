@@ -321,6 +321,7 @@ Tappa inte bort det - det går inte att återställa.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Ange ett nytt lösenord eller lämna båda rutorna tomma för att ta bort skyddet.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Ange ditt nuvarande lösenord</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">För att ändra eller ta bort lösenordet behövs det du använder nu.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Säkerhetskopior i säkerhetskopiemappen krypteras om. Exporterade filer, Windows skuggkopior och andra tidigare kopior gör det inte, och öppnas som förut.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Verkställ</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Lösenorden matchade inte - inget ändrades</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Databasen har krypterats</sys:String>

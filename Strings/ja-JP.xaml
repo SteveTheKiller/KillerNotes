@@ -132,6 +132,7 @@
     <sys:String x:Key="Str_Pw_ChangeBody">新しいパスワードを入力するか、両方を空欄にして保護を解除します。</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">現在のパスワードを入力</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">パスワードを変更または解除するには、現在のパスワードが必要です。</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">バックアップ フォルダーのバックアップは暗号化し直されます。エクスポートしたファイル、Windows のシャドウ コピー、これまでに作られた他のコピーはそのままで、以前と同じように開けます。</sys:String>
     <sys:String x:Key="Str_Btn_Apply">適用</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">パスワードが一致しません - 変更はありません</sys:String>
     <sys:String x:Key="Str_St_Encrypted">データベースを暗号化しました</sys:String>

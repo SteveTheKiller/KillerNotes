@@ -349,6 +349,7 @@ Không được làm mất mật khẩu - không thể khôi phục.</sys:String
     <sys:String x:Key="Str_Pw_ChangeBody">Nhập mật khẩu mới hoặc để trống cả hai ô để xóa bảo vệ.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Nhập mật khẩu hiện tại</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Cần mật khẩu bạn đang dùng để đổi hoặc xóa mật khẩu.</sys:String>
+    <sys:String x:Key="Str_Pw_OldCopies">Các bản sao lưu trong thư mục sao lưu được mã hóa lại. Tệp bạn đã xuất, bản sao bóng của Windows và các bản sao khác tạo trước đó thì không, và vẫn mở như cũ.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Áp dụng</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Mật khẩu không khớp - không có gì thay đổi</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Đã mã hóa cơ sở dữ liệu</sys:String>
