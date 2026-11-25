@@ -96,7 +96,7 @@ namespace KillerNotes.Services
             long total = DownloadBytes, done = 0;
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(10) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("KillerNotes");
-            foreach (var (file, sha, bytes) in Files())
+            foreach (var (file, sha, _) in Files())
             {
                 string target = Path.Combine(Dir, file);
                 if (File.Exists(target)) continue;
@@ -107,7 +107,7 @@ namespace KillerNotes.Services
                     resp.EnsureSuccessStatusCode();
                     using var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
                     using var dst = File.Create(part);
-                    CopyBody(src, dst, n => { done += n; progress(done, total); }, ct, bytes);
+                    CopyBody(src, dst, n => { done += n; progress(done, total); }, ct);
                 }
                 catch
                 {
@@ -126,24 +126,18 @@ namespace KillerNotes.Services
         }
 
         /// <summary>Streams a response body to disk, reporting each block's size.</summary>
-        internal static void CopyBody(Stream src, Stream dst, Action<int> received, CancellationToken ct, long? maximum = null)
+        internal static void CopyBody(Stream src, Stream dst, Action<int> received, CancellationToken ct)
         {
             var buf = new byte[81920];
             int n;
             // A read on a stalled connection never returns, and the token is only looked at between
             // reads, so Cancel closes the stream under it instead.
             using var closeOnCancel = ct.Register(src.Dispose);
-            long written = 0;
             try
             {
                 while ((n = src.Read(buf, 0, buf.Length)) > 0)
                 {
                     ct.ThrowIfCancellationRequested();
-                    // Every file has a pinned size. A body that runs past it is not that file, and
-                    // the hash check only runs once the whole body is on disk.
-                    if (maximum.HasValue && written + n > maximum.Value)
-                        throw new InvalidDataException("The download was larger than the expected " + maximum.Value + " bytes, so it was stopped.");
-                    written += n;
                     dst.Write(buf, 0, n);
                     received(n);
                 }

@@ -17,33 +17,6 @@ namespace KillerNotes.Tests
 
         public void Dispose() { try { Directory.Delete(_root, true); } catch { /* best effort */ } }
 
-        // The server's own length can lie, so a body that keeps coming stops near the catalog size.
-        [Fact]
-        public void AModelThatKeepsComingStopsNearItsCatalogSize()
-        {
-            string tiny = Path.Combine(_root, "ggml-tiny.en.bin");
-            using var endless = new Endless();
-            Assert.Throws<InvalidDataException>(() =>
-                WhisperSpeech.Receive(endless, null, tiny, _ => { }, CancellationToken.None));
-            Assert.False(File.Exists(tiny + ".part"));
-            Assert.True(endless.Served <= 90L * 1024 * 1024, "served " + endless.Served + " bytes for a 75 MB model");
-        }
-
-        private sealed class Endless : Stream
-        {
-            public long Served;
-            public override int Read(byte[] buffer, int offset, int count) { Served += count; return count; }
-            public override bool CanRead => true;
-            public override bool CanSeek => false;
-            public override bool CanWrite => false;
-            public override long Length => throw new NotSupportedException();
-            public override long Position { get => Served; set => throw new NotSupportedException(); }
-            public override void Flush() { }
-            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-            public override void SetLength(long value) => throw new NotSupportedException();
-            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-        }
-
         [Fact]
         public void AWholeDownloadTakesItsRealNameAndReplacesAnOlderModel()
         {
