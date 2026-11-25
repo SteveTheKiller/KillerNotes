@@ -131,6 +131,8 @@ No la pierda - no hay recuperación posible.</sys:String>
     <sys:String x:Key="Str_Btn_Encrypt">Cifrar</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">Cambiar o quitar la contraseña</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Escriba una contraseña nueva, o deje ambos campos vacíos para quitar la protección.</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentHead">Escriba su contraseña actual</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentBody">Para cambiar o quitar la contraseña se necesita la que usa ahora.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Aplicar</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Las contraseñas no coinciden - no se cambió nada</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Base de datos cifrada</sys:String>

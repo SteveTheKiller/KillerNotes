@@ -202,6 +202,8 @@ Neztraťte je - obnova není možná.</sys:String>
     <sys:String x:Key="Str_Btn_Encrypt">Zašifrovat</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">Změnit nebo odebrat heslo</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Zadejte nové heslo, nebo nechte obě pole prázdná pro odebrání ochrany.</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentHead">Zadejte své současné heslo</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentBody">Ke změně nebo odebrání hesla je potřeba heslo, které používáte teď.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Použít</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Hesla se neshodují - nic se nezměnilo</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Databáze zašifrována</sys:String>

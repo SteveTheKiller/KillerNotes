@@ -283,6 +283,8 @@ Gesla ne izgubite, ker obnovitev ni mogoča.</sys:String>
     <sys:String x:Key="Str_Btn_Encrypt">Šifriraj</sys:String>
     <sys:String x:Key="Str_Pw_ChangeHead">Spremeni ali odstrani geslo</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Vnesite novo geslo ali pustite obe polji prazni, da odstranite zaščito.</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentHead">Vnesite trenutno geslo</sys:String>
+    <sys:String x:Key="Str_Pw_CurrentBody">Za spremembo ali odstranitev gesla potrebujete geslo, ki ga uporabljate zdaj.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Uporabi</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Gesli se ne ujemata. Nič ni spremenjeno</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Zbirka podatkov je šifrirana</sys:String>
