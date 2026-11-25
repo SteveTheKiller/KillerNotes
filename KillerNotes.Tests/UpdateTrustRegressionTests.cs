@@ -52,7 +52,41 @@ namespace KillerNotes.Tests
         {
             var incoming = new AssemblyName("KillerNotes") { Version = new Version(9, 0, 0, 0) };
             ReleaseIdentity.Verify(incoming, "9.0.0", new Version(1, 4, 1),
-                (true, ReleasePublisher), (true, ReleasePublisher), requireInstalledSignature: true);
+                (true, ReleasePublisher), (true, ReleasePublisher), requireInstalledSignature: true,
+                incomingKey: PinnedKey);
+        }
+
+        private const string PinnedKey = "E09F43EEE1DF45D4FDE291303F671C978DFC992E59FAD9DF29367B7223F0A83B";
+
+        [Fact]
+        public void UpdateWithThePublisherNameOnAnotherKeyIsRefused()
+        {
+            var incoming = new AssemblyName("KillerNotes") { Version = new Version(9, 0, 0, 0) };
+            var error = Assert.Throws<SecurityException>(() => ReleaseIdentity.Verify(incoming, "9.0.0", new Version(1, 4, 1),
+                (true, ReleasePublisher), (true, ReleasePublisher), requireInstalledSignature: true,
+                incomingKey: new string('A', 64)));
+            Assert.Equal("The update is not signed with the publisher's key.", error.Message);
+        }
+
+        [Fact]
+        public void ElevatedStartNamesOnlyTheRuntimeInjectionVariablesThatAreSet()
+        {
+            var environment = new System.Collections.Hashtable
+            {
+                ["COR_PROFILER_PATH_64"] = @"C:\x.dll", ["DOTNET_STARTUP_HOOKS"] = "y",
+                ["COR_ENABLE_PROFILING"] = "", ["PATH"] = @"C:\Windows",
+            };
+            Assert.Equal(new[] { "COR_PROFILER_PATH_64", "DOTNET_STARTUP_HOOKS" }, ElevatedStart.InjectedVariables(environment));
+        }
+
+        [Fact]
+        public void ElevatedPowerShellGetsACleanEnvironment()
+        {
+            var start = ElevatedStart.PowerShell("exit 0");
+            Assert.False(start.UseShellExecute);
+            Assert.False(start.Environment.ContainsKey("COR_PROFILER"));
+            Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\Modules"),
+                start.Environment["PSModulePath"]);
         }
 
         [Theory]
