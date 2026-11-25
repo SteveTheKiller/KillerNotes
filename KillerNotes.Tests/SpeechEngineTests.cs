@@ -31,6 +31,24 @@ namespace KillerNotes.Tests
             finally { try { Directory.Delete(dir, true); } catch { /* best effort */ } }
         }
 
+        // A hostile or broken server could otherwise fill the disk before the hash check ever runs.
+        [Fact]
+        public void ABodyLargerThanItsPinnedSizeStopsAtTheCap()
+        {
+            var dst = new MemoryStream();
+            Assert.Throws<InvalidDataException>(() =>
+                SpeechEngine.CopyBody(new MemoryStream(new byte[200_000]), dst, _ => { }, System.Threading.CancellationToken.None, maximum: 100_000));
+            Assert.True(dst.Length <= 100_000, "wrote " + dst.Length + " bytes past a 100000 byte cap");
+        }
+
+        [Fact]
+        public void ABodyOfExactlyItsPinnedSizeIsAccepted()
+        {
+            var dst = new MemoryStream();
+            SpeechEngine.CopyBody(new MemoryStream(new byte[100_000]), dst, _ => { }, System.Threading.CancellationToken.None, maximum: 100_000);
+            Assert.Equal(100_000, dst.Length);
+        }
+
         [Fact]
         public async System.Threading.Tasks.Task CancelingStopsADownloadThatHasStalledMidBody()
         {

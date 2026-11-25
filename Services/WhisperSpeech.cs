@@ -119,6 +119,22 @@ namespace KillerNotes.Services
             }
         }
 
+        /// <summary>The most a model download may be: its catalog size plus a tenth, and no more than
+        /// the server said when it said. The server's own length can lie, and the hash check only
+        /// runs once the whole body is on disk.</summary>
+        private static long? MaximumBytes(string target, long? expectedLength)
+        {
+            string name = Path.GetFileName(target);
+            long? cap = expectedLength;
+            foreach (var model in Catalog)
+                if (string.Equals(model.File, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    long catalog = model.Mb * 1024L * 1024L * 11 / 10;
+                    cap = cap.HasValue ? Math.Min(cap.Value, catalog) : catalog;
+                }
+            return cap;
+        }
+
         /// <summary>Streams a model to disk. Written to a .part file and moved into place only on full
         /// success, so an interrupted download can never leave a truncated model that would fail
         /// obscurely inside whisper months later.</summary>
@@ -131,7 +147,7 @@ namespace KillerNotes.Services
                 using (var dst = File.Create(part))
                 {
                     long got = 0;
-                    SpeechEngine.CopyBody(source, dst, n => { got += n; progress(got); }, ct);
+                    SpeechEngine.CopyBody(source, dst, n => { got += n; progress(got); }, ct, MaximumBytes(target, expectedLength));
                     dst.Flush();
                     // A connection that drops ends the stream early without an error. Whisper would load the
                     // truncated file as if it were the model and then fail on every transcription.
