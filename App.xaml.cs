@@ -723,8 +723,10 @@ namespace KillerNotes
                 string startMenuLnk = Path.Combine(startMenuDir, $"{AppName}.lnk");
 
                 Directory.CreateDirectory(installDir);
-                string src = Process.GetCurrentProcess().MainModule!.FileName;
-                InstallExecutable(src, installExe);
+                // The image this process mapped, never whatever another user has since put at its
+                // start path, and only when the copy carries the publisher's signature.
+                if (IsRunningElsewhere(installExe)) throw StillRunning();
+                Services.ExecutableDeployment.InstallRunningImage(installExe, requireSignature: true);
                 Services.CommandLinePath.Register(installDir, machine: true);
 
                 Directory.CreateDirectory(startMenuDir);
