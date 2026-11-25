@@ -153,8 +153,6 @@ namespace KillerNotes.Shell
             DictationRecorder.SweepTempRecordings(NoteDragData.DefaultTempRoot, System.IO.Path.GetTempPath());   // a take mid-transcription
             NoteDragData.RemoveDragFolders(NoteDragData.DefaultTempRoot);        // notes dragged out, written unencrypted
             ClearNavHistory();               // NoteHistory.cs - titles and ids of the locked notepad
-            _clipboardPendingFlush = null;   // Editor.Clipboard.cs - nothing of the notepad's outlives the lock
-            Services.ClipboardPrivacy.ClearIfOwned();
             CloseGroupManager();             // GroupManager.cs - it lists the locked notepad's groups and titles
             // WhatsNew.cs - an open card sits above the lock screen and takes every key first.
             if (WhatsNewOverlay.Visibility == Visibility.Visible) CloseWhatsNew();
