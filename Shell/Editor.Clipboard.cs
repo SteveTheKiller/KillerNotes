@@ -62,6 +62,7 @@ namespace KillerNotes.Shell
         /// could not be set at all.</summary>
         private bool TryPutOnClipboard(IDataObject data)
         {
+            if (data is DataObject owned) KillerNotes.Services.ClipboardPrivacy.Mark(owned);
             // WPF already retries the set internally, so a short outer loop is enough.
             for (int i = 0; i < 3; i++)
             {
