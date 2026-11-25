@@ -326,7 +326,6 @@
     <sys:String x:Key="Str_Pw_ChangeBody">Жаңа құпия сөз енгізіңіз немесе қорғанысты алу үшін екі өрісті де бос қалдырыңыз.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Қазіргі құпия сөзді енгізіңіз</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Құпия сөзді өзгерту немесе алу үшін қазір қолданылатын құпия сөз керек.</sys:String>
-    <sys:String x:Key="Str_Pw_OldCopies">Сақтық көшірме қалтасындағы көшірмелер қайта шифрланады. Экспортталған файлдар, Windows көлеңкелі көшірмелері және бұрын жасалған басқа көшірмелер шифрланбайды, олар бұрынғыдай ашылады.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Қолдану</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Құпия сөздер сәйкес келмеді - ештеңе өзгермеді</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Дерекқор шифрланды</sys:String>

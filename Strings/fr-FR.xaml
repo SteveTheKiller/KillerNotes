@@ -133,7 +133,6 @@ Ne le perdez pas - aucune récupération possible.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Saisissez un nouveau mot de passe, ou laissez les deux champs vides pour retirer la protection.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Saisissez votre mot de passe actuel</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Pour modifier ou retirer le mot de passe, il faut celui que vous utilisez maintenant.</sys:String>
-    <sys:String x:Key="Str_Pw_OldCopies">Les sauvegardes du dossier de sauvegarde sont chiffrées à nouveau. Les fichiers exportés, les clichés instantanés Windows et les autres copies plus anciennes ne le sont pas et s’ouvrent comme avant.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Appliquer</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Les mots de passe ne correspondent pas - rien n'a changé</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Base de données chiffrée</sys:String>

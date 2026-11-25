@@ -21,7 +21,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The crash log masks file paths, so a pasted log doesn't show note titles, folder names or your user name.
 - The crash log records only each error's type, code and stack, never its message, so note text can't end up in it.
 - Locking empties the clipboard when it still holds something copied from KillerNotes. Copies from a password-protected notepad stay out of Windows clipboard history and the cloud clipboard.
-- Setting or changing the password says plainly that exported files, Windows shadow copies and other copies made before then aren't re-encrypted. Backups in the backup folder are.
 - Changing or removing the database password asks for the current password first. Backups are re-keyed only after it's confirmed.
 - An imported or pasted rich note keeps only the pictures it carries itself. A picture that points at a network share or web address is dropped, however the note spells it.
 

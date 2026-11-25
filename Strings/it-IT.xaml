@@ -326,7 +326,6 @@ Non perderla - non c'è alcun recupero.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Inserisci una nuova password, o lascia entrambe le caselle vuote per rimuovere la protezione.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Inserisci la password attuale</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Per cambiare o rimuovere la password serve quella che usi ora.</sys:String>
-    <sys:String x:Key="Str_Pw_OldCopies">I backup nella cartella dei backup vengono cifrati di nuovo. I file esportati, le copie shadow di Windows e le altre copie precedenti no, e si aprono come prima.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Applica</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Le password non coincidono - nulla è cambiato</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Database cifrato</sys:String>

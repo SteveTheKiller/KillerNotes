@@ -358,7 +358,7 @@ namespace KillerNotes.Features.Security
                 {
                     var dlg = new PasswordDialog(
                         _host.Loc("Str_Pw_SetHead"),
-                        _host.Loc("Str_Pw_SetBody") + "\n\n" + _host.Loc("Str_Pw_OldCopies"),
+                        _host.Loc("Str_Pw_SetBody"),
                         _host.Loc("Str_Btn_Encrypt"), showConfirm: true) { Owner = _host.Window };
                     dlg.ShowDialog();
                     if (!dlg.Confirmed || string.IsNullOrEmpty(dlg.Password)) return;
@@ -393,7 +393,7 @@ namespace KillerNotes.Features.Security
                     }
                     var dlg = new PasswordDialog(
                         _host.Loc("Str_Pw_ChangeHead"),
-                        _host.Loc("Str_Pw_ChangeBody") + "\n\n" + _host.Loc("Str_Pw_OldCopies"),
+                        _host.Loc("Str_Pw_ChangeBody"),
                         _host.Loc("Str_Btn_Apply"), showConfirm: true) { Owner = _host.Window };
                     dlg.ShowDialog();
                     if (!dlg.Confirmed) return;

@@ -132,7 +132,6 @@
     <sys:String x:Key="Str_Pw_ChangeBody">নতুন পাসওয়ার্ড লিখুন, বা সুরক্ষা সরাতে দুটি ঘরই খালি রাখুন।</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">আপনার বর্তমান পাসওয়ার্ড লিখুন</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">পাসওয়ার্ড বদলাতে বা সরাতে এখনকার পাসওয়ার্ডটি লাগবে।</sys:String>
-    <sys:String x:Key="Str_Pw_OldCopies">ব্যাকআপ ফোল্ডারের ব্যাকআপগুলো আবার এনক্রিপ্ট করা হয়। আপনার এক্সপোর্ট করা ফাইল, Windows শ্যাডো কপি এবং এর আগে তৈরি অন্য কপিগুলো হয় না, সেগুলো আগের মতোই খোলে।</sys:String>
     <sys:String x:Key="Str_Btn_Apply">প্রয়োগ</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">পাসওয়ার্ড মেলেনি - কিছুই বদলায়নি</sys:String>
     <sys:String x:Key="Str_St_Encrypted">ডেটাবেস এনক্রিপ্ট করা হয়েছে</sys:String>

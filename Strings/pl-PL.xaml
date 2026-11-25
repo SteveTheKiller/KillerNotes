@@ -269,7 +269,6 @@ Nie zgub go - nie ma możliwości odzyskania.</sys:String>
     <sys:String x:Key="Str_Pw_ChangeBody">Wpisz nowe hasło albo zostaw oba pola puste, aby usunąć ochronę.</sys:String>
     <sys:String x:Key="Str_Pw_CurrentHead">Wpisz obecne hasło</sys:String>
     <sys:String x:Key="Str_Pw_CurrentBody">Aby zmienić lub usunąć hasło, potrzebne jest hasło używane teraz.</sys:String>
-    <sys:String x:Key="Str_Pw_OldCopies">Kopie zapasowe w folderze kopii są szyfrowane ponownie. Wyeksportowane pliki, kopie w tle systemu Windows i inne wcześniejsze kopie nie są i otwierają się tak jak dotąd.</sys:String>
     <sys:String x:Key="Str_Btn_Apply">Zastosuj</sys:String>
     <sys:String x:Key="Str_St_PwMismatch">Hasła nie są zgodne - nic nie zmieniono</sys:String>
     <sys:String x:Key="Str_St_Encrypted">Baza danych zaszyfrowana</sys:String>
