@@ -37,19 +37,31 @@ namespace KillerNotes.Services
                     {
                         XDocument doc;
                         using (var read = part.GetStream(FileMode.Open, FileAccess.Read)) doc = XDocument.Load(read, LoadOptions.PreserveWhitespace);
+                        // Both spellings carry a URI: the attribute (UriSource="...", or the
+                        // BitmapImage.UriSource="..." attached form) and the property element
+                        // (<BitmapImage.UriSource>...</BitmapImage.UriSource>), whose value is text.
                         var outside = doc.Descendants().Attributes()
-                            .Where(a => SourceAttributes.Contains(a.Name.LocalName) && !IsInside(a, a.Value)).ToList();
+                            .Where(a => SourceAttributes.Contains(PropertyName(a.Name.LocalName)) && !IsInside(PropertyName(a.Name.LocalName), a.Value))
+                            .Select(a => (XObject)a)
+                            .Concat(doc.Descendants()
+                                .Where(e => e.Name.LocalName.IndexOf('.') > 0 && SourceAttributes.Contains(PropertyName(e.Name.LocalName))
+                                            && e.Value.Trim().Length > 0   // <Image.Source><BitmapImage .../> holds an object, not text
+                                            && !IsInside(PropertyName(e.Name.LocalName), e.Value))
+                                .Select(e => (XObject)e))
+                            .ToList();
                         if (outside.Count == 0) continue;
                         // A bitmap left without its source will not load, and a package that will not
                         // load is the startup crash KnoteCompatibilityTests guards against. So the whole
                         // picture goes: its UI container when it has one, else the Image itself.
-                        foreach (var a in outside)
+                        foreach (var o in outside)
                         {
-                            var owner = a.Parent!;
+                            var owner = o.Parent;
+                            if (owner == null) continue;   // already gone with an earlier holder
                             var holder = owner.AncestorsAndSelf().FirstOrDefault(e => e.Name.LocalName is "BlockUIContainer" or "InlineUIContainer")
                                       ?? owner.AncestorsAndSelf().FirstOrDefault(e => e.Name.LocalName is "Image" or "MediaElement");
                             if (holder != null) { if (holder.Parent != null) holder.Remove(); }
-                            else if (a.Parent != null) a.Remove();
+                            else if (o is XAttribute a) a.Remove();
+                            else if (o is XElement e) e.Remove();
                         }
                         using var write = part.GetStream(FileMode.Create, FileAccess.Write);
                         doc.Save(write, SaveOptions.DisableFormatting);
@@ -64,19 +76,66 @@ namespace KillerNotes.Services
             }
         }
 
-        // A link the user clicks is not fetched on open, so NavigateUri only loses web-shaped
-        // values that WPF would resolve on its own: a file or share path. Everything else must
-        // be a relative part name.
-        private static bool IsInside(XAttribute attribute, string value)
+        /// <summary>A copy of a pasted data object whose XamlPackage has had its outside references
+        /// removed, or null when the paste carries no package or the package was already clean.
+        /// A crafted page or app can put a XamlPackage on the clipboard as easily as in a .knote,
+        /// and WPF's native paste would load it as-is.</summary>
+        public static System.Windows.IDataObject? SanitizePaste(System.Windows.IDataObject data)
+        {
+            byte[] blob;
+            try
+            {
+                if (!data.GetDataPresent(System.Windows.DataFormats.XamlPackage)) return null;
+                if (data.GetData(System.Windows.DataFormats.XamlPackage) is not Stream source) return null;
+                var ms = new MemoryStream();
+                if (source.CanSeek) source.Position = 0;
+                source.CopyTo(ms);
+                if (source.CanSeek) source.Position = 0;
+                blob = ms.ToArray();
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or IOException or NotSupportedException)
+            {
+                return null;
+            }
+            byte[] clean = WithoutOutsideReferences(blob);
+            if (ReferenceEquals(clean, blob)) return null;
+            var copy = new System.Windows.DataObject();
+            foreach (string format in data.GetFormats(false))
+            {
+                if (format == System.Windows.DataFormats.XamlPackage) { copy.SetData(format, new MemoryStream(clean)); continue; }
+                // The plain Xaml format can name the same outside picture, so it does not travel.
+                if (format == System.Windows.DataFormats.Xaml) continue;
+                try { copy.SetData(format, data.GetData(format, false)); }
+                catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException) { }
+            }
+            return copy;
+        }
+
+        // "BitmapImage.UriSource" names the same property as "UriSource".
+        private static string PropertyName(string localName)
+        {
+            int dot = localName.LastIndexOf('.');
+            return dot < 0 ? localName : localName.Substring(dot + 1);
+        }
+
+        // The only pictures a package carries are its own parts, which WPF always writes as
+        // "./Image1.png". Anything else, a markup extension (including the "{}" escape that turns
+        // the rest into a literal path), a share, a scheme or another part name, is dropped.
+        private static readonly System.Text.RegularExpressions.Regex PackageImage =
+            new(@"^\./Image[0-9]+\.[A-Za-z0-9]{1,5}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        // A link the user clicks is not fetched on open, so NavigateUri only loses values that
+        // WPF would resolve on its own: a file or share path, also behind the "{}" escape.
+        private static bool IsInside(string property, string value)
         {
             string v = value.Trim();
-            if (attribute.Name.LocalName == "NavigateUri")
+            if (property == "NavigateUri")
+            {
+                if (v.StartsWith("{}", StringComparison.Ordinal)) v = v.Substring(2).Trim();
                 return !(v.StartsWith(@"\\", StringComparison.Ordinal) || v.StartsWith("//", StringComparison.Ordinal)
                          || v.StartsWith("file:", StringComparison.OrdinalIgnoreCase));
-            if (v.Length == 0 || v.StartsWith("{", StringComparison.Ordinal)) return true;   // empty, or a markup extension
-            if (v.StartsWith(@"\\", StringComparison.Ordinal) || v.StartsWith("//", StringComparison.Ordinal)) return false;
-            if (v.IndexOf(':') >= 0) return false;   // any scheme or drive letter
-            return !v.Contains("..");
+            }
+            return PackageImage.IsMatch(v);
         }
     }
 }
