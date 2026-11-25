@@ -116,6 +116,22 @@ namespace KillerNotes.Tests
         [InlineData(0x800B010Eu, 0x800B0101u, false)]
         [InlineData(0x800B010Cu, 0u, false)]
         [InlineData(0x80096010u, 0u, false)]
+        public void AnElevatedCheckNeverTakesTheOfflineRetry(uint first, uint retry, bool trusted)
+        {
+            _ = trusted;
+            int calls = 0;
+            // Only a clean first check passes; nothing is ever retried.
+            Assert.Equal(first == 0, CodeSignature.VerifyTrust((_, _) => ++calls == 1 ? first : retry, allowOfflineRetry: false));
+            Assert.Equal(1, calls);
+        }
+
+        [Theory]
+        [InlineData(0x80092013u, 0u, true)]
+        [InlineData(0x80092013u, 0x800B0101u, false)]
+        [InlineData(0x800B010Eu, 0u, true)]
+        [InlineData(0x800B010Eu, 0x800B0101u, false)]
+        [InlineData(0x800B010Cu, 0u, false)]
+        [InlineData(0x80096010u, 0u, false)]
         public void OnlyAnUnreachableRevocationServerEarnsTheCacheOnlyRetry(uint first, uint retry, bool trusted)
         {
             var calls = new System.Collections.Generic.List<(uint revocation, uint flags)>();
@@ -123,7 +139,7 @@ namespace KillerNotes.Tests
             {
                 calls.Add((revocation, flags));
                 return calls.Count == 1 ? first : retry;
-            });
+            }, allowOfflineRetry: true);
 
             Assert.Equal(trusted, result);
             // WTD_REVOKE_WHOLECHAIN first; the retry is WTD_REVOKE_NONE with cache-only retrieval.
