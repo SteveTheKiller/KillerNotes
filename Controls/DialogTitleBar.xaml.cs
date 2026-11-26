@@ -40,8 +40,8 @@ namespace KillerNotes.Controls
             bool killer = name.StartsWith("Killer") && name.Length > "Killer".Length;
             string lead = killer ? "Killer" : "The ";
             string accent = killer ? name.Substring("Killer".Length) : name;
-            foreach (var run in new[] { WordLead0, WordLead1, WordLead2 }) run.Text = lead;
-            foreach (var run in new[] { WordAccent0, WordAccent1, WordAccent2 }) run.Text = accent;
+            foreach (var run in new[] { WordLead0, WordLead1, WordLead2, WordLead3 }) run.Text = lead;
+            foreach (var run in new[] { WordAccent0, WordAccent1, WordAccent2, WordAccent3 }) run.Text = accent;
             string sub = Subtitle ?? "";
             foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : "  " + sub;
             PlainTitle.Text = sub.Length == 0 ? name : name + " - " + sub;

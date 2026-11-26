@@ -31,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The arrow on a card tile is as bright as its label.
 - Under the 98SE Yellow accent, a turned-on card tile shows dark text.
 - Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
+- The database name in the title bar draws with ClearType like KillerPDF's file name. A dialog's title after the wordmark uses the same font and color, instead of a grayscale copy of it.
 
 ### Changed
 

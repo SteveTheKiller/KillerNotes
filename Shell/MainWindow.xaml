@@ -472,6 +472,7 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
                            RenderTransform="{x:Static Transform.Identity}" TextOptions.TextFormattingMode="Ideal"
+                           TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"
                            Tag="{DynamicResource UseDialogCaption}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
