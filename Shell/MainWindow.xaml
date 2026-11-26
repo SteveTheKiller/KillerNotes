@@ -464,14 +464,13 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                         Margin="{DynamicResource CaptionButtonsMargin}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <!-- The database name sits level with the library icon beside it, with no downward
-                     shift: pinned here as KillerShot pins its label, because the kit ThemeManager's
-                     FileNameTransform carries KillerPDF's 3px drop and every kit take brought it
-                     back (TitleBarDatabaseNameTests). -->
+                <!-- The database name draws exactly like KillerPDF's file name, on the wordmark's "Killer"
+                     baseline: FileNameTransform from ThemeManager, never a pinned or per-app shift
+                     (TitleBarDatabaseNameTests). -->
                 <TextBlock x:Name="ActiveDatabaseText" MaxWidth="240" Margin="12,0,6,0"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
-                           RenderTransform="{x:Static Transform.Identity}" TextOptions.TextFormattingMode="Ideal"
+                           RenderTransform="{DynamicResource FileNameTransform}" TextOptions.TextFormattingMode="Ideal"
                            TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"
                            Tag="{DynamicResource UseDialogCaption}">
                     <TextBlock.Style>

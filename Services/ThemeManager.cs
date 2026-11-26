@@ -1063,10 +1063,16 @@ namespace KillerNotes.Services
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
             if (!combined.Contains("FileNameTransform"))
             {
-                var fileNameShift = new TranslateTransform(0, flatTitle ? 0 : 3);
+                // KillerPDF's file name block on a 32px bar (KillerUI 6e1b463, #490): 1 puts the name's baseline
+                // on the wordmark's "Killer" in the running app. Screenshots showed 3 leaving it 2px low and 2
+                // leaving it 1px low. Copy this block as it is; never tune it per app.
+                var fileNameShift = new TranslateTransform(0, flatTitle ? 0 : 1);
                 fileNameShift.Freeze();
                 combined["FileNameTransform"] = fileNameShift;
             }
+            // With TitleLogoMargin 4,3 on the 32px bar. The kit's 29px bar moves the logo down with
+            // TitleLogoTransform and gives this a 3px top margin, which lands both in the same place.
+            SetIfAbsent("FileNameMargin", new Thickness(16, 0, 12, 0));
             // The app (mono) slot: Killer Sans UI, the family UI face, over the Segoe stack. It is
             // completed here rather than in AppStyles.xaml so 98SE can state its own face; a font
             // picked in Fonts still overrides it from the top-level application dictionary.
