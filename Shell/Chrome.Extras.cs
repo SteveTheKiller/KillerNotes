@@ -34,7 +34,20 @@ namespace KillerNotes.Shell
                 SizeChanged += (_, _) => ApplyCornerState();
                 // Added after the kit's WndProc, so it sees the system menu messages first.
                 HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(SystemMenuHook);
+                SyncCaptionHeight();
+                Services.ThemeManager.ThemeChanged += SyncCaptionHeight;
             };
+            Closed += (_, _) => Services.ThemeManager.ThemeChanged -= SyncCaptionHeight;
+        }
+
+        // WindowChrome's drag band is a plain number measured from the top of the window, and a
+        // DynamicResource never reaches it (WindowChrome is not in the visual tree). It follows
+        // TitleBarHeight here, or a band taller than the bar swallows clicks on the toolbar below.
+        private void SyncCaptionHeight()
+        {
+            var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+            if (chrome != null && TryFindResource("TitleBarHeight") is double bar && bar > 0)
+                chrome.CaptionHeight = bar;
         }
 
         // Swallow the caption right-click and Alt+Space so Windows cannot raise its own stock

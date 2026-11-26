@@ -35,6 +35,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
+- The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. The editor pane, the About card and the What's new notes sit 4px in from the edge instead of 8.
+- The file dialog sits closer to its edges, and confirm dialogs keep 16px around their text and buttons.
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
