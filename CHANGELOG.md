@@ -50,6 +50,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
 - Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
 - After an update, a What's new card shows that version's changelog once. Its box, also on the About card, turns it off.
+- Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.
 
 ## [1.7.1] - 2026-11-22
 
