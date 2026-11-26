@@ -134,6 +134,8 @@
     <sys:String x:Key="Str_Sys_Minimize">최소화</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">최대화</sys:String>
     <sys:String x:Key="Str_Sys_Close">닫기</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">창 이동</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">가장 가까운 가장자리나 모서리에서 창 크기 조정</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">받아쓰기 - 녹음 및 텍스트 변환 (Ctrl+M)</sys:String>
@@ -493,6 +495,7 @@
     <sys:String x:Key="Str_KS_Delete">선택한 메모 삭제 (목록에서)</sys:String>
     <sys:String x:Key="Str_KS_Esc">오버레이 닫기 / 검색 지우기</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">그래프 창</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">창</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">배치: 연결, 원, 격자, 그룹 또는 거리 기준</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">시각화: 그래프가 떠다니며 회전</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">다음 시각화 모양</sys:String>

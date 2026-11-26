@@ -98,6 +98,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimalizuj</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maksymalizuj</sys:String>
     <sys:String x:Key="Str_Sys_Close">Zamknij</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Przenieś okno</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Zmień rozmiar okna od najbliższej krawędzi lub narożnika</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dyktowanie - nagraj i przepisz (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_TT_FindRail">Znajdź w tej notatce (Ctrl+F)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Dyktowanie - nagraj i przepisz</sys:String>
@@ -422,6 +424,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Usuń zaznaczoną notatkę (na liście)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zamknij nakładkę / wyczyść wyszukiwanie</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafu</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Okno</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Rozmieść: według połączeń, w okręgu, w siatce, według grupy lub odległości</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Wizualizacja: pozwól grafowi dryfować i obracać się</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Następny kształt wizualizacji</sys:String>

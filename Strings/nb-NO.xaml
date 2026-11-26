@@ -144,6 +144,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimer</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maksimer</sys:String>
     <sys:String x:Key="Str_Sys_Close">Lukk</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Flytt vinduet</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Endre størrelse på vinduet fra nærmeste kant eller hjørne</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Diktering - ta opp og transkriber (Ctrl+M)</sys:String>
@@ -520,6 +522,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Slett det valgte notatet (i listen)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Lukk overlegg / tøm søk</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Grafvindu</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Vindu</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Ordne: etter tilknytning, sirkel, rutenett, gruppe eller avstand</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualisering: la grafen drive og rotere</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Neste form i visualiseringen</sys:String>

@@ -30,6 +30,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A Trash Polka tab keeps its ink after it moves, instead of turning gray.
 - The arrow on a card tile is as bright as its label.
 - Under the 98SE Yellow accent, a turned-on card tile shows dark text.
+- The window menu section of the keyboard shortcuts card is headed Window, instead of Close.
 - Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
 - The database name in the title bar draws with ClearType like KillerPDF's file name, on the baseline of "Killer" in the wordmark. A dialog's title after the wordmark uses the same font and color, instead of a grayscale copy of it.
 
@@ -51,6 +52,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
 - After an update, a What's new card shows that version's changelog once. Its box, also on the About card, turns it off.
 - Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.
+- The keyboard shortcuts card and the website list Alt+drag and Alt+right-drag.
 
 ## [1.7.1] - 2026-11-22
 

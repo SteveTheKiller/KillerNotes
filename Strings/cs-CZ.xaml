@@ -376,6 +376,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Smazat vybranou poznámku (v seznamu)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zavřít překryv / vymazat hledání</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafu</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Okno</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Uspořádat: podle propojení, do kruhu, do mřížky, podle skupiny nebo podle vzdálenosti</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Vizualizace: nechat graf plynout a otáčet se</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Další tvar vizualizace</sys:String>
@@ -582,6 +583,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimalizovat</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximalizovat</sys:String>
     <sys:String x:Key="Str_Sys_Close">Zavřít</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Přesunout okno</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Změnit velikost okna od nejbližšího okraje nebo rohu</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Diktování - nahrát a přepsat (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Diktování - nahrát a přepsat</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">Diktovat</sys:String>

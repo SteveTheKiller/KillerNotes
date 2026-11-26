@@ -202,13 +202,17 @@ namespace KillerNotes.Shell
             new("C / Delete", "Str_KS_CalcClear", "View", []),
             new("N", "Str_KS_CalcNegate", "View", []),
             new("Shift+5", "Str_KS_CalcPercent", "View", []),
-            new("", "Str_Sys_Close", "View", []),
+            new("", "Str_KS_SecWindow", "View", []),
             new("Alt+Space, R", "Str_Sys_Restore", "View", []),
             new("Alt+Space, M", "Str_Sys_Move", "View", []),
             new("Alt+Space, S", "Str_Sys_Size", "View", []),
             new("Alt+Space, N", "Str_Sys_Minimize", "View", []),
             new("Alt+Space, X", "Str_Sys_Maximize", "View", []),
             new("Alt+F4 / Alt+Space, C", "Str_Sys_Close", "View", []),
+            // Alt+drag from anywhere inside any window (Controls/AltDrag.cs). Mouse gestures,
+            // so no key to light on the map, like Ctrl+Wheel.
+            new("Alt+Drag", "Str_KS_WinMove", "View", []),
+            new("Alt+Right-drag", "Str_KS_WinResize", "View", []),
         ];
 
         // ---- The two views, derived from the table above ----

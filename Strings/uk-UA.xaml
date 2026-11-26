@@ -144,6 +144,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Згорнути</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Розгорнути</sys:String>
     <sys:String x:Key="Str_Sys_Close">Закрити</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Перемістити вікно</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Змінити розмір вікна від найближчого краю або кута</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Диктування - запис і розпізнавання (Ctrl+M)</sys:String>
@@ -522,6 +524,7 @@
     <sys:String x:Key="Str_KS_Delete">Видалити вибрану нотатку (у списку)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Закрити накладку / очистити пошук</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Вікно графа</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Вікно</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Розташування: за зв'язками, колом, сіткою, групами або відстанню</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Візуалізатор: граф плаває й обертається</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Наступна форма візуалізатора</sys:String>

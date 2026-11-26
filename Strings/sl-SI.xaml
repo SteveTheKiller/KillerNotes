@@ -114,6 +114,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimiziraj</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maksimiziraj</sys:String>
     <sys:String x:Key="Str_Sys_Close">Zapri</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Premakni okno</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Spremeni velikost okna od najbližjega roba ali kota</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Narekovanje: snemanje in prepis (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_TT_FindRail">Poišči v tem zapisku (Ctrl+F)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Narekovanje: snemanje in prepis</sys:String>
@@ -441,6 +443,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Izbriši izbrani zapisek (na seznamu)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zapri prekrivno okno / počisti iskanje</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafa</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Okno</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Razporedi po povezavah, v krog, mrežo, po skupinah ali razdalji</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Vizualizator: naj se graf premika in vrti</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Naslednja oblika vizualizatorja</sys:String>

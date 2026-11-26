@@ -144,6 +144,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Thu nhỏ</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Phóng to</sys:String>
     <sys:String x:Key="Str_Sys_Close">Đóng</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Di chuyển cửa sổ</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Đổi kích thước cửa sổ từ cạnh hoặc góc gần nhất</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Đọc chính tả - ghi âm và chuyển thành văn bản (Ctrl+M)</sys:String>
@@ -523,6 +525,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_KS_Delete">Xóa ghi chú đã chọn (trong danh sách)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Đóng lớp phủ / xóa tìm kiếm</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Cửa sổ đồ thị</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Cửa sổ</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Sắp xếp: theo kết nối, vòng tròn, lưới, nhóm hoặc khoảng cách</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Trình trực quan hóa: để đồ thị trôi và xoay</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Hình dạng trực quan hóa tiếp theo</sys:String>

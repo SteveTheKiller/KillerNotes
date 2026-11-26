@@ -272,6 +272,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Ausgewählte Notiz löschen (in der Liste)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Overlay schließen / Suche leeren</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Graph-Fenster</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Fenster</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Anordnen: nach Verknüpfung, Kreis, Raster, Gruppe oder Abstand</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualisierung: den Graphen treiben und drehen lassen</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Nächste Form der Visualisierung</sys:String>
@@ -584,6 +585,8 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimieren</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximieren</sys:String>
     <sys:String x:Key="Str_Sys_Close">Schließen</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Fenster verschieben</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Fenstergröße am nächsten Rand oder an der nächsten Ecke ändern</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Diktat - aufnehmen und transkribieren (Strg+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Diktat - aufnehmen und transkribieren</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">Diktieren</sys:String>

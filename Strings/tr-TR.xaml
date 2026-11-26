@@ -272,6 +272,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Seçili notu sil (listede)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Paneli kapat / aramayı temizle</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Grafik penceresi</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Pencere</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Düzenle: bağlantıya, daireye, ızgaraya, gruba veya uzaklığa göre</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Görselleştirici: grafiğin süzülmesine ve dönmesine izin ver</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Sonraki görselleştirici şekli</sys:String>
@@ -585,6 +586,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Simge durumuna küçült</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Ekranı kapla</sys:String>
     <sys:String x:Key="Str_Sys_Close">Kapat</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Pencereyi taşı</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Pencereyi en yakın kenardan veya köşeden yeniden boyutlandır</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dikte - kaydet ve yazıya dök (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Dikte - kaydet ve yazıya dök</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">Dikte et</sys:String>

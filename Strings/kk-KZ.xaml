@@ -133,6 +133,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Қайыру</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Жаю</sys:String>
     <sys:String x:Key="Str_Sys_Close">Жабу</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Терезені жылжыту</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Терезе өлшемін ең жақын жиектен немесе бұрыштан өзгерту</sys:String>
 
     <!-- Dictation -->
     <sys:String x:Key="Str_TT_DictationRail">Дауыспен енгізу - жазып алу және мәтінге айналдыру (Ctrl+M)</sys:String>
@@ -495,6 +497,7 @@
     <sys:String x:Key="Str_KS_Delete">Таңдалған жазбаны жою (тізімде)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Терезені жабу / іздеуді тазарту</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Граф терезесі</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Терезе</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Реттеу: байланыс бойынша, шеңбермен, тормен, топ бойынша немесе қашықтық бойынша</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Визуализатор: граф еркін жүзіп, айналсын</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Келесі визуализатор пішіні</sys:String>

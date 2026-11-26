@@ -272,6 +272,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Supprimer la note sélectionnée (dans la liste)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fermer le panneau / effacer la recherche</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Fenêtre du graphe</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Fenêtre</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Disposer : par lien, en cercle, en grille, par groupe ou par distance</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualiseur : laisser le graphe dériver et tourner</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Forme suivante du visualiseur</sys:String>
@@ -585,6 +586,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Réduire</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Agrandir</sys:String>
     <sys:String x:Key="Str_Sys_Close">Fermer</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Déplacer la fenêtre</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Redimensionner la fenêtre depuis le bord ou le coin le plus proche</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dictée - enregistrer et transcrire (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Dictée - enregistrer et transcrire</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">Dicter</sys:String>

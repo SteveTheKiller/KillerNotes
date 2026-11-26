@@ -144,6 +144,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimize</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximize</sys:String>
     <sys:String x:Key="Str_Sys_Close">Close</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Move the window</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Resize the window from the nearest edge or corner</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Dictation - record and transcribe (Ctrl+M)</sys:String>
@@ -522,6 +524,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Delete the selected note (in the list)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Close overlay / clear search</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Graph window</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Window</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Arrange: by connection, circle, grid, group, or distance</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualizer: let the graph drift and turn</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Next visualizer shape</sys:String>

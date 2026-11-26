@@ -271,6 +271,7 @@
     <sys:String x:Key="Str_KS_Delete">নির্বাচিত নোট মুছুন (তালিকায়)</sys:String>
     <sys:String x:Key="Str_KS_Esc">ওভারলে বন্ধ করুন / সার্চ মুছুন</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">গ্রাফ উইন্ডো</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">উইন্ডো</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">সাজান: সংযোগ, বৃত্ত, গ্রিড, গ্রুপ বা দূরত্ব অনুসারে</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">ভিজ্যুয়ালাইজার: গ্রাফকে ভেসে ঘুরতে দিন</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">পরবর্তী ভিজ্যুয়ালাইজার আকৃতি</sys:String>
@@ -585,6 +586,8 @@
     <sys:String x:Key="Str_Sys_Minimize">মিনিমাইজ</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">ম্যাক্সিমাইজ</sys:String>
     <sys:String x:Key="Str_Sys_Close">বন্ধ</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">উইন্ডো সরান</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">নিকটতম প্রান্ত বা কোণ থেকে উইন্ডোর আকার বদলান</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">ডিকটেশন - রেকর্ড ও প্রতিলিপি করুন (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">ডিকটেশন - রেকর্ড ও প্রতিলিপি করুন</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">ডিকটেশন</sys:String>

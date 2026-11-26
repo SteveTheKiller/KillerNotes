@@ -134,6 +134,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimera</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximera</sys:String>
     <sys:String x:Key="Str_Sys_Close">Stäng</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Flytta fönstret</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Ändra storlek på fönstret från närmaste kant eller hörn</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Diktering - spela in och transkribera (Ctrl+M)</sys:String>
@@ -493,6 +495,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Ta bort den markerade anteckningen (i listan)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Stäng överlägget/rensa sökningen</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Graffönster</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Fönster</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Ordna: efter kopplingar, cirkel, rutnät, grupp eller avstånd</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualisering: låt grafen driva och snurra</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Nästa visualiseringsform</sys:String>

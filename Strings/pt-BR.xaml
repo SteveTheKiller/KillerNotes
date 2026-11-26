@@ -144,6 +144,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimizar</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximizar</sys:String>
     <sys:String x:Key="Str_Sys_Close">Fechar</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Mover a janela</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Redimensionar a janela pela borda ou pelo canto mais próximo</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Ditado - gravar e transcrever (Ctrl+M)</sys:String>
@@ -522,6 +524,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Excluir a nota selecionada (na lista)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fechar sobreposição / limpar pesquisa</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Janela do grafo</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Janela</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Organizar: por conexão, círculo, grade, grupo ou distância</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualizador: deixar o grafo flutuar e girar</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Próxima forma do visualizador</sys:String>

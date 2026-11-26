@@ -115,6 +115,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimalizálás</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximalizálás</sys:String>
     <sys:String x:Key="Str_Sys_Close">Bezárás</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Az ablak áthelyezése</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Az ablak átméretezése a legközelebbi széltől vagy saroktól</sys:String>
 
     <!-- ==== Dictation (F10) - Controls/Dictation/DictationWindow.cs, Shell/Editor.Dictation.cs ==== -->
     <sys:String x:Key="Str_TT_DictationRail">Diktálás - rögzítés és átírás (Ctrl+M)</sys:String>
@@ -484,6 +486,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_Delete">A kijelölt jegyzet törlése (a listában)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fedvény bezárása / keresés törlése</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Gráf ablak</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Ablak</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Elrendezés: kapcsolat szerint, körben, rácsban, csoport szerint vagy távolság szerint</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Vizualizáció: hagyd a gráfot sodródni és forogni</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">A vizualizáció következő alakzata</sys:String>

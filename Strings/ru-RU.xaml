@@ -133,6 +133,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Свернуть</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Развернуть</sys:String>
     <sys:String x:Key="Str_Sys_Close">Закрыть</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Переместить окно</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Изменить размер окна от ближайшего края или угла</sys:String>
 
     <!-- Dictation -->
     <sys:String x:Key="Str_TT_DictationRail">Диктовка - запись и расшифровка (Ctrl+M)</sys:String>
@@ -495,6 +497,7 @@
     <sys:String x:Key="Str_KS_Delete">Удалить выбранную заметку (в списке)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Закрыть окно / очистить поиск</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Окно графа</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Окно</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Расположить: по связям, по кругу, сеткой, по группам или по расстоянию</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Визуализатор: пусть граф плывёт и вращается</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Следующая форма визуализатора</sys:String>

@@ -133,6 +133,8 @@
     <sys:String x:Key="Str_Sys_Minimize">Riduci a icona</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Ingrandisci</sys:String>
     <sys:String x:Key="Str_Sys_Close">Chiudi</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Sposta la finestra</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Ridimensiona la finestra dal bordo o dall'angolo più vicino</sys:String>
 
     <!-- Dictation -->
     <sys:String x:Key="Str_TT_DictationRail">Dettatura - registra e trascrivi (Ctrl+M)</sys:String>
@@ -495,6 +497,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Elimina la nota selezionata (nell'elenco)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Chiudi il pannello / cancella la ricerca</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Finestra del grafo</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Finestra</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Disponi: per connessione, cerchio, griglia, gruppo o distanza</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualizzatore: lascia che il grafo vaghi e ruoti</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Prossima forma del visualizzatore</sys:String>

@@ -273,6 +273,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_KS_Delete">Eliminar la nota seleccionada (en la lista)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Cerrar el panel / limpiar la búsqueda</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Ventana del grafo</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">Ventana</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">Organizar: por conexión, en círculo, en cuadrícula, por grupo o por distancia</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">Visualizador: dejar que el grafo flote y gire</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">Siguiente forma del visualizador</sys:String>
@@ -585,6 +586,8 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimizar</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximizar</sys:String>
     <sys:String x:Key="Str_Sys_Close">Cerrar</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">Mover la ventana</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">Cambiar el tamaño de la ventana desde el borde o la esquina más cercanos</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dictado - grabar y transcribir (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">Dictado - grabar y transcribir</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">Dictar</sys:String>

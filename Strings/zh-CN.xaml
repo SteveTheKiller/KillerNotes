@@ -271,6 +271,7 @@
     <sys:String x:Key="Str_KS_Delete">删除所选笔记 (在列表中)</sys:String>
     <sys:String x:Key="Str_KS_Esc">关闭浮层 / 清除搜索</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">关系图窗口</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">窗口</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">排列: 按连接、圆形、网格、分组或距离</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">可视化效果: 让关系图自行漂浮旋转</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">下一个可视化形状</sys:String>
@@ -583,6 +584,8 @@
     <sys:String x:Key="Str_Sys_Minimize">最小化</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">最大化</sys:String>
     <sys:String x:Key="Str_Sys_Close">关闭</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">移动窗口</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">从最近的边缘或角调整窗口大小</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">语音听写 - 录音并转写 (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">语音听写 - 录音并转写</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">听写</sys:String>

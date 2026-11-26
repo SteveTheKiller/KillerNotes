@@ -271,6 +271,7 @@
     <sys:String x:Key="Str_KS_Delete">刪除選取的筆記 (清單中)</sys:String>
     <sys:String x:Key="Str_KS_Esc">關閉浮層 / 清除搜尋</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">關係圖視窗</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">視窗</sys:String>
     <sys:String x:Key="Str_KS_GrArrange">排列: 依連結、圓形、網格、群組或距離</sys:String>
     <sys:String x:Key="Str_KS_GrVisualizer">視覺化效果: 讓關係圖自行漂浮旋轉</sys:String>
     <sys:String x:Key="Str_KS_GrNextShape">下一個視覺化形狀</sys:String>
@@ -585,6 +586,8 @@
     <sys:String x:Key="Str_Sys_Minimize">最小化</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">最大化</sys:String>
     <sys:String x:Key="Str_Sys_Close">關閉</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">移動視窗</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">從最近的邊緣或角落調整視窗大小</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">口述 - 錄音並轉錄 (Ctrl+M)</sys:String>
     <sys:String x:Key="Str_KS_Dictation">口述 - 錄音並轉錄</sys:String>
     <sys:String x:Key="Str_Kb_Dictation">口述</sys:String>
