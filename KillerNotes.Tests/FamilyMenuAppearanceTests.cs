@@ -335,9 +335,17 @@ namespace KillerNotes.Tests
             var picker = new ColorPickerDialog(null, Colors.Red);
             try
             {
-                var caption = Descendants((DependencyObject)picker.Content).OfType<TextBlock>()
-                    .Single(text => text.Text == (string)app.FindResource("Str_Dlg_PickColor"));
-                Assert.Null(caption.Effect);
+                // The ColorNotes caption, KillerPDF's ColorPDF picker in KillerNotes form. The kit
+                // draws the wordmark's shadow as separate copies, so the caption text itself stays clean.
+                Assert.Equal("ColorNotes", picker.Title);
+                // The wordmark is built from Runs, so read their text rather than TextBlock.Text.
+                static string Plain(TextBlock text) => text.Inlines.Count > 0
+                    ? string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text))
+                    : text.Text;
+                var captions = Descendants((DependencyObject)picker.Content).OfType<TextBlock>()
+                    .Where(text => Plain(text) == "ColorNotes").ToList();
+                Assert.Contains(captions, text => text.FontWeight == FontWeights.Bold && text.Effect is null);
+                Assert.Contains(captions, text => text.FontWeight != FontWeights.Bold && text.Effect is null);
             }
             finally { picker.Close(); }
         });

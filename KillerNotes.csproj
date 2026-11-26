@@ -107,6 +107,8 @@
 
   <ItemGroup>
     <Resource Include="Resources\kn-icon.ico" />
+    <!-- The color picker's own caption icon, KillerPDF's color wheel (ColorNotes). -->
+    <Resource Include="Resources\color-icon.ico" />
     <Resource Include="Resources\app-icon-master.png" />
     <Resource Include="Resources\kn-icon.png" />
     <Resource Include="Resources\group-folder.png" />

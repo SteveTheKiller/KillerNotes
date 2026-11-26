@@ -38,6 +38,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. The editor pane, the About card and the What's new notes sit 4px in from the edge instead of 8.
 - The file dialog sits closer to its edges, and confirm dialogs keep 16px around their text and buttons.
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
+- The color picker has the same title bar as the other dialogs, with KillerPDF's color wheel icon and a ColorNotes wordmark in the theme's colors.
+- The color picker's fields are laid out in even rows, as in KillerPDF. The preview and a larger eyedropper sit side by side, then Hex, R, G and B under small captions, with Replace and Reset as an even pair under the swatches.
+- The color picker's hue strip reaches the right edge, and its handle is the theme's slider thumb. The color square sits closer to the title.
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
