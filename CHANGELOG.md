@@ -43,6 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The color picker has the same title bar as the other dialogs, with KillerPDF's color wheel icon and a ColorNotes wordmark in the theme's colors.
 - The color picker's fields are laid out in even rows, as in KillerPDF. The preview and a larger eyedropper sit side by side, then Hex, R, G and B under small captions, with Replace and Reset as an even pair under the swatches.
 - The color picker's hue strip reaches the right edge, and its handle is the theme's slider thumb. The color square sits closer to the title.
+- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
