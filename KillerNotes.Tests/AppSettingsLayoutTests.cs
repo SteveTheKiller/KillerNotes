@@ -148,13 +148,14 @@ namespace KillerNotes.Tests
             Assert.Equal("{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}", (string?)box.Attribute("IsChecked"));
         }
 
-        // The family dialog rule: 8px from the window's sides, headings above their boxes, boxes side
-        // by side 4px apart, content 8px inside each box, rows 6px apart.
+        // A plain window: 8px from the window's sides, headings above their settings with no boxes,
+        // columns 16px apart, rows 6px apart.
         [Fact]
-        public void BoxesFollowTheFamilyDialogSpacing()
+        public void SettingsSitInAPlainWindow()
         {
             XDocument dialog = Load("Controls", "AppSettingsDialog.xaml");
-            XElement body = Named(dialog, "StartWithWindowsBox").Ancestors().First(e => e.Name.LocalName == "StackPanel" && e.Attribute("Grid.Row") != null);
+            // The body is the outermost row stack; the columns inside it carry Grid.Row too.
+            XElement body = Named(dialog, "StartWithWindowsBox").Ancestors().Last(e => e.Name.LocalName == "StackPanel" && e.Attribute("Grid.Row") != null);
             Assert.Equal("8,8,8,8", (string?)body.Attribute("Margin"));
             Assert.Equal("8,0,8,8", (string?)Named(dialog, "CloseBtn").Parent!.Attribute("Margin"));
 
@@ -163,22 +164,25 @@ namespace KillerNotes.Tests
             foreach (XElement pair in pairs)
             {
                 var columns = pair.Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Take(3).ToList();
-                Assert.Equal(new[] { "*", "4", "*" }, columns.Select(c => (string?)c.Attribute("Width")));
+                Assert.Equal(new[] { "*", "16", "*" }, columns.Select(c => (string?)c.Attribute("Width")));
                 var headings = pair.Elements().Where(e => e.Name.LocalName == "TextBlock").ToList();
-                var boxes = pair.Elements().Where(e => e.Name.LocalName == "ContentControl").ToList();
+                var groups = pair.Elements().Where(e => e.Name.LocalName == "StackPanel").ToList();
                 Assert.Equal(2, headings.Count);
-                Assert.Equal(2, boxes.Count);
+                Assert.Equal(2, groups.Count);
                 Assert.All(headings, h => Assert.Null(h.Attribute("Grid.Row")));
-                Assert.All(boxes, b => Assert.Equal("1", (string?)b.Attribute("Grid.Row")));
+                Assert.All(groups, g => Assert.Equal("1", (string?)g.Attribute("Grid.Row")));
             }
 
-            XElement boxStyle = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsBox");
-            Assert.Equal("8", (string?)boxStyle.Descendants().Single(e => e.Name.LocalName == "ContentPresenter").Attribute("Margin"));
+            Assert.DoesNotContain(dialog.Descendants(), e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsBox");
+            Assert.DoesNotContain(body.Descendants(), e => e.Name.LocalName == "ContentControl");
             XElement heading = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsHeading");
-            Assert.Contains(heading.Elements(), s => (string?)s.Attribute("Property") == "Margin" && (string?)s.Attribute("Value") == "0,0,0,4");
+            Assert.Contains(heading.Elements(), s => (string?)s.Attribute("Property") == "Margin" && (string?)s.Attribute("Value") == "0,0,0,6");
 
-            // Every row after the first in a box sits 6px below the one before it.
-            foreach (XElement stack in dialog.Descendants().Where(e => e.Name.LocalName == "StackPanel" && e.Parent?.Name.LocalName == "ContentControl"))
+            // Every row after the first in a group sits 6px below the one before it.
+            var groupStacks = pairs.SelectMany(p => p.Elements().Where(e => e.Name.LocalName == "StackPanel"))
+                .Concat(body.Elements().Where(e => e.Name.LocalName == "StackPanel")).ToList();
+            Assert.Equal(5, groupStacks.Count);
+            foreach (XElement stack in groupStacks)
                 foreach (XElement row in stack.Elements().Skip(1).Where(e => (string?)e.Attribute("Style") != "{StaticResource SettingsNote}"))
                     Assert.Equal("0,6,0,0", (string?)row.Attribute("Margin"));
         }
