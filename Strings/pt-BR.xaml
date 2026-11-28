@@ -1244,6 +1244,12 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Tip_import">Dica: importar a mesma pasta de novo só traz os arquivos que mudaram.</sys:String>
     <sys:String x:Key="Str_Tip_quick">Dica: o menu do ícone da bandeja e o clique direito na barra de tarefas abrem a Nota rápida sem a janela principal.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">Mostrar dicas</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Configurações do aplicativo</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Inicialização</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">Bandeja do sistema</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">Bloqueio</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">Atalhos globais</sys:String>
     <sys:String x:Key="Str_Color_Red">Vermelho</sys:String>
     <sys:String x:Key="Str_Color_Green">Verde</sys:String>
     <sys:String x:Key="Str_Color_Blue">Azul</sys:String>

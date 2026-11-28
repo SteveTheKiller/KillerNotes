@@ -99,9 +99,11 @@ try {
     Send '{F8}' 1200; Check 'Export (F8)' @('Edit', 'Button', 'ListItem', 'List', 'ComboBox')
     Send '{ESC}' 800; Check 'Cancel export (Esc)' $null
 
-    # The About card, where the lock, tray and shortcut options live
+    # The About card, then App Settings, where the lock, tray and shortcut options live
     Send '{F12}' 800; Check 'About (F12)' $null
     Send '{ESC}'; Check 'Close About (Esc)' $null
+    Send '^,' 800; Check 'App Settings (Ctrl+,)' @('CheckBox')
+    Send '{ESC}' 800; Check 'Close App Settings (Esc)' $null
 }
 finally {
     if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 2 }

@@ -1197,6 +1197,12 @@
     <sys:String x:Key="Str_Tip_import">টিপ: একই ফোল্ডার আবার ইমপোর্ট করলে শুধু বদলানো ফাইলগুলো আসে।</sys:String>
     <sys:String x:Key="Str_Tip_quick">টিপ: ট্রে আইকনের মেনু ও টাস্কবারের রাইট-ক্লিক মেনু মূল উইন্ডো ছাড়াই দ্রুত নোট খোলে।</sys:String>
     <sys:String x:Key="Str_About_ShowTips">টিপ দেখান</sys:String>
+    <sys:String x:Key="Str_Settings_Title">অ্যাপ সেটিংস</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">স্টার্টআপ</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">আচরণ</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">সিস্টেম ট্রে</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">লক</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">গ্লোবাল শর্টকাট</sys:String>
     <sys:String x:Key="Str_Color_Red">লাল</sys:String>
     <sys:String x:Key="Str_Color_Green">সবুজ</sys:String>
     <sys:String x:Key="Str_Color_Blue">নীল</sys:String>

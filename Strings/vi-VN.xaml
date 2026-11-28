@@ -1248,6 +1248,12 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Tip_import">Mẹo: nhập lại cùng thư mục chỉ mang vào các tệp đã thay đổi.</sys:String>
     <sys:String x:Key="Str_Tip_quick">Mẹo: menu biểu tượng khay và chuột phải trên thanh tác vụ mở Ghi chú nhanh mà không cần cửa sổ chính.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">Hiện mẹo</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Cài đặt ứng dụng</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Khởi động</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Hành vi</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">Khay hệ thống</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">Khóa</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">Phím tắt toàn cục</sys:String>
     <sys:String x:Key="Str_Color_Red">Đỏ</sys:String>
     <sys:String x:Key="Str_Color_Green">Xanh lá</sys:String>
     <sys:String x:Key="Str_Color_Blue">Xanh dương</sys:String>

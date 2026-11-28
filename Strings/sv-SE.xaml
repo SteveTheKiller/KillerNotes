@@ -1201,6 +1201,12 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Tip_import">Tips: om du importerar samma mapp igen hämtas bara de filer som ändrats.</sys:String>
     <sys:String x:Key="Str_Tip_quick">Tips: menyn för ikonen i meddelandefältet och högerklicksmenyn i aktivitetsfältet öppnar Snabbanteckning utan huvudfönstret.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">Visa tips</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Appinställningar</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Start</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Beteende</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">Systemfältet</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">Låsning</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">Globala kortkommandon</sys:String>
     <sys:String x:Key="Str_Color_Red">Röd</sys:String>
     <sys:String x:Key="Str_Color_Green">Grön</sys:String>
     <sys:String x:Key="Str_Color_Blue">Blå</sys:String>

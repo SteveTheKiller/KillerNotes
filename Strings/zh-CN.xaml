@@ -1195,6 +1195,12 @@
     <sys:String x:Key="Str_Tip_import">提示：再次导入同一文件夹只会导入已更改的文件。</sys:String>
     <sys:String x:Key="Str_Tip_quick">提示：托盘图标菜单和任务栏右键菜单可在不打开主窗口的情况下打开快速笔记。</sys:String>
     <sys:String x:Key="Str_About_ShowTips">显示提示</sys:String>
+    <sys:String x:Key="Str_Settings_Title">应用设置</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">启动</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">行为</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">系统托盘</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">锁定</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">全局快捷键</sys:String>
     <sys:String x:Key="Str_Color_Red">红色</sys:String>
     <sys:String x:Key="Str_Color_Green">绿色</sys:String>
     <sys:String x:Key="Str_Color_Blue">蓝色</sys:String>

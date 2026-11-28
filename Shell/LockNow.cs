@@ -426,7 +426,7 @@ namespace KillerNotes.Shell
             return true;
         }
 
-        // ---- About card options ----
+        // ---- App Settings options (AppSettings.cs) ----
 
         private bool _initializingLockOptions;
 

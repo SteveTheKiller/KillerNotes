@@ -168,7 +168,7 @@ namespace KillerNotes.Shell
         {
             bool on = !DetectMarkdownGlobally;
             App.SetSetting("DetectMarkdown", on ? "on" : "off");
-            AboutDetectMarkdown.IsChecked = on;   // the settings row (About card) mirrors Alt+V
+            AboutDetectMarkdown.IsChecked = on;   // the App Settings row mirrors Alt+V
             RefreshList(preserveScroll: true);
             UpdatePreviewState();
             FlashStatus(Loc(on ? "Str_St_PreviewGlobalOn" : "Str_St_PreviewGlobalOff"));

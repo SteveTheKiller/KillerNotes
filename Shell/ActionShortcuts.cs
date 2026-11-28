@@ -141,6 +141,7 @@ namespace KillerNotes.Shell
                 ("NewNoteBtn", "Str_KS_NewNote"), ("DensityBtn", "Str_KS_Density"),
                 ("SearchIconButton", "Str_KS_Search"),
                 ("GraphRailBtn", "Str_KS_Graph"), ("ThemeButton", "Str_KS_Theme"),
+                ("SettingsButton", "Str_Settings_Title"),
                 ("SidebarToggleBtn", "Str_KS_Sidebar"), ("DictationRailBtn", "Str_KS_Dictation"),
                 ("FindRailBtn", "Str_KS_Find"), ("LineNumBtn", "Str_KS_LineNumbers"),
                 ("OutlineRailBtn", "Str_KS_Outline"), ("PreviewModeBtn", "Str_KS_Preview"),

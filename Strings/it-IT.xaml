@@ -1205,6 +1205,12 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Tip_import">Suggerimento: importare di nuovo la stessa cartella porta solo i file cambiati.</sys:String>
     <sys:String x:Key="Str_Tip_quick">Suggerimento: il menu dell'icona nell'area di notifica e il clic destro sulla barra delle applicazioni aprono la Nota rapida senza la finestra principale.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">Mostra suggerimenti</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Impostazioni app</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Avvio</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">Area di notifica</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">Blocco</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">Scorciatoie globali</sys:String>
     <sys:String x:Key="Str_Color_Red">Rosso</sys:String>
     <sys:String x:Key="Str_Color_Green">Verde</sys:String>
     <sys:String x:Key="Str_Color_Blue">Blu</sys:String>

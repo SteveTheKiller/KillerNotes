@@ -1195,6 +1195,12 @@
     <sys:String x:Key="Str_Tip_import">ヒント：同じフォルダーをもう一度インポートすると、変更されたファイルだけが取り込まれます。</sys:String>
     <sys:String x:Key="Str_Tip_quick">ヒント：通知領域アイコンのメニューやタスクバーの右クリックメニューから、メインウィンドウなしでクイックノートを開けます。</sys:String>
     <sys:String x:Key="Str_About_ShowTips">ヒントを表示</sys:String>
+    <sys:String x:Key="Str_Settings_Title">アプリの設定</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">スタートアップ</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">動作</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">システム トレイ</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">ロック</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">グローバル ショートカット</sys:String>
     <sys:String x:Key="Str_Color_Red">赤</sys:String>
     <sys:String x:Key="Str_Color_Green">緑</sys:String>
     <sys:String x:Key="Str_Color_Blue">青</sys:String>

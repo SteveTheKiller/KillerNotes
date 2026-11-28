@@ -61,6 +61,7 @@ namespace KillerNotes.Shell
 
             _about    = new AboutController(this);               // Features/About
             _security = new SecurityController(this);            // Features/Security
+            InitAppSettingsValues();                             // AppSettings.cs (before InitLockNow and InitQuickNote fill them)
 
             VersionLabel.Text = $"v{Services.AppInfo.Version}";  // Services/AppInfo.cs
 

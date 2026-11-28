@@ -9,7 +9,7 @@
 // pressing its keys runs, with the same guards.
 //
 // TipState is the other half of the onboarding: one-sentence tips in the status line the first
-// time a feature is used, each once, all off from the About card.
+// time a feature is used, each once, all off from App Settings.
 
 using System;
 using System.Collections.Generic;

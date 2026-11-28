@@ -310,7 +310,7 @@ namespace KillerNotes.Shell
             return false;
         }
 
-        // ---- About card options ----
+        // ---- App Settings options (AppSettings.cs) ----
 
         private bool _initializingQuickOptions;
 

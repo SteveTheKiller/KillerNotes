@@ -199,7 +199,7 @@ namespace KillerNotes
             if (!string.Equals(Process.GetCurrentProcess().MainModule?.FileName, MachineExe,
                     StringComparison.OrdinalIgnoreCase))
                 RegisterFileAssociations();
-            // Start with Windows (About card): keep the Run value pointing at this exe.
+            // Start with Windows (App Settings): keep the Run value pointing at this exe.
             KillerFamily.Deployment.StartupRegistration.Refresh(Services.AppInfo.DisplayName);
 
             Services.ThemeManager.InitializeInstaller();

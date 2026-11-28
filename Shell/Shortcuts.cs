@@ -392,6 +392,13 @@ namespace KillerNotes.Shell
                     else { HideShortcutsOverlay(); ShowAboutOverlay(); }   // About.cs
                     e.Handled = true;
                     break;
+                // Ctrl+, opens App Settings, from a text box too: this is the window's
+                // PreviewKeyDown, so it runs before the focused field sees the key. While the
+                // notepad is locked, HandleLockedKey above has already swallowed it.
+                case Key.OemComma when ctrl && !shift:
+                    if (!e.IsRepeat) ShowAppSettings();                    // AppSettings.cs
+                    e.Handled = true;
+                    break;
                 case Key.N when ctrl:
                     NewNote_Click(this, new RoutedEventArgs());             // Notes.cs
                     e.Handled = true;

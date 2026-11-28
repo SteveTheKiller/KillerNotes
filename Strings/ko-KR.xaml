@@ -1201,6 +1201,12 @@
     <sys:String x:Key="Str_Tip_import">팁: 같은 폴더를 다시 가져오면 변경된 파일만 가져옵니다.</sys:String>
     <sys:String x:Key="Str_Tip_quick">팁: 트레이 아이콘 메뉴와 작업 표시줄의 오른쪽 클릭 메뉴에서 기본 창 없이 빠른 메모를 열 수 있습니다.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">팁 표시</sys:String>
+    <sys:String x:Key="Str_Settings_Title">앱 설정</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">시작</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">동작</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">시스템 트레이</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">잠금</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">전역 바로 가기 키</sys:String>
     <sys:String x:Key="Str_Color_Red">빨강</sys:String>
     <sys:String x:Key="Str_Color_Green">녹색</sys:String>
     <sys:String x:Key="Str_Color_Blue">파랑</sys:String>

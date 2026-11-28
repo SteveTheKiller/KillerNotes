@@ -1104,6 +1104,12 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Tip_import">Namig: ponovni uvoz iste mape prinese samo spremenjene datoteke.</sys:String>
     <sys:String x:Key="Str_Tip_quick">Namig: meni ikone v sistemski vrstici in desni klik v opravilni vrstici odpreta Hitri zapisek brez glavnega okna.</sys:String>
     <sys:String x:Key="Str_About_ShowTips">Prikazuj namige</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Nastavitve aplikacije</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Zagon</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Vedenje</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">Sistemska vrstica</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">Zaklepanje</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">Globalne bližnjice</sys:String>
     <sys:String x:Key="Str_Color_Red">Rdeča</sys:String>
     <sys:String x:Key="Str_Color_Green">Zelena</sys:String>
     <sys:String x:Key="Str_Color_Blue">Modra</sys:String>

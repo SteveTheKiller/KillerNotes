@@ -743,7 +743,7 @@
                              mechanism, so the two rail flyouts cannot diverge. The single
                              MenuItem's template is a bare ContentPresenter: no menu hover
                              chrome around the swatch panels. -->
-                        <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;"
+                        <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Margin="0,0,0,10"
                                 Click="SidebarThemeBtn_Click" ContextMenuOpening="RailMenu_Opening" ToolTip="{DynamicResource Str_TT_Theme}">
                             <Button.ContextMenu>
                                 <ContextMenu x:Name="ThemeMenu">
@@ -752,6 +752,12 @@
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
+                        <!-- App Settings (AppSettings.cs, Ctrl+,): the bottom rail button, directly
+                             below Theme with Theme's template. It is an edge button, so it never
+                             moves (SidebarDock.cs InitRailOrder); the tooltip with the shortcut
+                             comes from ActionShortcuts.cs. -->
+                        <Button x:Name="SettingsButton" Style="{StaticResource RailButton}" Content="&#xE713;"
+                                Click="SettingsButton_Click" ToolTip="{DynamicResource Str_Settings_Title}"/>
                     </StackPanel>
                 </Grid>
 
@@ -2989,107 +2995,9 @@
                                 </Border>
                             </Grid>
 
-                            <!-- Startup and tray options stay left; shortcuts and behavior stay right.
-                                 Both columns wrap inside the SHA-sized info panel. -->
-                            <Grid x:Name="AboutOptionsGrid" Margin="0,10,0,0" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
-                                <Grid.Resources>
-                                    <DataTemplate x:Key="AboutOptionText">
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
-                                    </DataTemplate>
-                                </Grid.Resources>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                <CheckBox x:Name="AboutStartWithWindows" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_StartWithWindows}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          FontSize="11" Click="AboutStartWithWindows_Click"/>
-                                <CheckBox x:Name="AboutStartupUpdateCheck" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_StartupUpdateCheck}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          FontSize="11" Click="AboutStartupUpdateCheck_Click"/>
-                                <CheckBox x:Name="AboutCloseToTray" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_CloseToTray}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          ToolTip="{DynamicResource Str_About_CloseToTrayHint}"
-                                          FontSize="11" Click="AboutCloseToTray_Click"/>
-                                <CheckBox x:Name="AboutKeepTrayIcon" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_KeepTrayIcon}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          ToolTip="{DynamicResource Str_About_KeepTrayIconHint}"
-                                          FontSize="11" Click="AboutKeepTrayIcon_Click"/>
-                                <!-- Five Win+Alt shortcuts, Win+Alt+N by default. The list greys out any
-                                     another app holds each time it opens. The label wraps in long
-                                     translations so the combo keeps its width. -->
-                                <Grid MinHeight="24" VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="AboutQuickHotkeyLabel" Text="{DynamicResource Str_About_QuickHotkey}" FontSize="11" TextWrapping="Wrap"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                                    <ComboBox x:Name="AboutQuickHotkeyCombo" Grid.Column="1" Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"
-                                              Height="24" MinWidth="96" Margin="8,0,0,0" FontSize="11"
-                                              SelectionChanged="AboutQuickHotkey_Changed" DropDownOpened="AboutQuickHotkey_DropDownOpened"
-                                              AutomationProperties.LabeledBy="{Binding ElementName=AboutQuickHotkeyLabel}"/>
-                                </Grid>
-                                <TextBlock x:Name="AboutQuickHotkeyNote" Visibility="Collapsed" FontSize="10.5" Margin="0,4,0,0"
-                                           TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" AutomationProperties.LiveSetting="Polite"/>
-                                <!-- The shortcut that brings the window forward, from the tray included. Win+Alt+O
-                                     by default, from keys the quick note never offers. -->
-                                <Grid MinHeight="24" Margin="0,4,0,0" VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="AboutShowHotkeyLabel" Text="{DynamicResource Str_About_ShowHotkey}" FontSize="11" TextWrapping="Wrap"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                                    <ComboBox x:Name="AboutShowHotkeyCombo" Grid.Column="1" Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"
-                                              Height="24" MinWidth="96" Margin="8,0,0,0" FontSize="11"
-                                              SelectionChanged="AboutShowHotkey_Changed" DropDownOpened="AboutQuickHotkey_DropDownOpened"
-                                              AutomationProperties.LabeledBy="{Binding ElementName=AboutShowHotkeyLabel}"/>
-                                </Grid>
-                                <TextBlock x:Name="AboutShowHotkeyNote" Visibility="Collapsed" FontSize="10.5" Margin="0,4,0,0"
-                                           TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" AutomationProperties.LiveSetting="Polite"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                <CheckBox x:Name="AboutShowShortcutsInMenus" MinHeight="24" FontSize="11"
-                                          Content="{DynamicResource Str_About_ShowShortcutsInMenus}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}"/>
-                                <!-- One-time tips in the status line (SaveState.cs). -->
-                                <CheckBox x:Name="AboutShowTips" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_ShowTips}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          FontSize="11" Click="AboutShowTips_Click"/>
-                                <!-- This is the What's new card's own box, so a user who cleared it can
-                                     turn it back on. Shell/WhatsNew.cs keeps the two in step. -->
-                                <CheckBox x:Name="AboutWhatsNewCheck" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          FontSize="11" Click="AboutWhatsNewCheck_Click"/>
-                                <!-- App-wide markdown/HTML detection (#14, Preview.cs / Alt+V). It moved here
-                                     from the note menu in 1.7.0: it is a setting, not something done to a note. -->
-                                <CheckBox x:Name="AboutDetectMarkdown" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_Ctx_PreviewGlobal}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          ToolTip="{DynamicResource Str_TT_PreviewGlobal}"
-                                          FontSize="11" Click="AboutDetectMarkdown_Click"/>
-                                <!-- Lock now's automatic triggers (LockNow.cs). They only act on a
-                                     notepad with a password. -->
-                                <CheckBox x:Name="AboutLockWithWindows" MinHeight="24" VerticalAlignment="Center"
-                                          Content="{DynamicResource Str_About_LockWithWindows}" ContentTemplate="{StaticResource AboutOptionText}"
-                                          ToolTip="{DynamicResource Str_About_LockHint}"
-                                          FontSize="11" Click="AboutLockWithWindows_Click"/>
-                                <Grid MinHeight="24" VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="AboutIdleLockLabel" Text="{DynamicResource Str_About_IdleLock}" FontSize="11" TextWrapping="Wrap"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                                    <ComboBox x:Name="AboutIdleLockCombo" Grid.Column="1" Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}" Height="24" MinWidth="110"
-                                              Margin="8,0,0,0" FontSize="11" SelectionChanged="AboutIdleLock_Changed"
-                                              ToolTip="{DynamicResource Str_About_LockHint}"
-                                              AutomationProperties.LabeledBy="{Binding ElementName=AboutIdleLockLabel}"/>
-                                </Grid>
-                                </StackPanel>
-                            </Grid>
+                            <!-- The app-wide settings that used to sit here are in App Settings
+                                 (Controls/AppSettingsDialog.xaml, Ctrl+, or the rail gear). The
+                                 About card keeps only what the app is. -->
 
                             <!-- Update notice: shown only when a newer release is found -->
                             <Button x:Name="AboutUpdateButton" Visibility="Collapsed" Margin="0,14,0,0"

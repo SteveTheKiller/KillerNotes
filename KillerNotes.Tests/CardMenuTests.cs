@@ -48,12 +48,22 @@ namespace KillerNotes.Tests
 
         [Theory]
         [InlineData("LibraryRailBtn", "ExportVault_Click")]
-        [InlineData("AboutDetectMarkdown", "AboutDetectMarkdown_Click")]
         public void EvictedActionsHaveANewHome(string home, string handler)
         {
             var doc = XDocument.Load(Path.Combine(Root(), "Shell", "MainWindow.xaml"));
             var scope = Named(doc, home);
             Assert.Contains(handler, Clicks(scope).Concat([(string?)scope.Attribute("Click") ?? ""]));
+        }
+
+        /// <summary>The app-wide detection switch left the note menu in 1.7.0 for the About card,
+        /// and the About card's settings moved to App Settings in 1.7.2.</summary>
+        [Fact]
+        public void TheDetectionSwitchLivesInAppSettings()
+        {
+            var doc = XDocument.Load(Path.Combine(Root(), "Controls", "AppSettingsDialog.xaml"));
+            Assert.NotNull(Named(doc, "DetectMarkdownBox"));
+            string src = File.ReadAllText(Path.Combine(Root(), "Shell", "AppSettings.cs"));
+            Assert.Contains("Bind(dialog.DetectMarkdownBox, AboutDetectMarkdown, AboutDetectMarkdown_Click)", src);
         }
 
         /// <summary>The new-note card (a tile card built in NewMenu.cs) is the one home of Markdown note,

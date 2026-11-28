@@ -13,7 +13,7 @@ namespace KillerNotes.Features.Security
         internal const string WindowsLockSetting = "LockWithWindows";
         internal const string IdleSetting = "IdleLockMinutes";
 
-        /// <summary>The idle choices the About card offers; 0 is off.</summary>
+        /// <summary>The idle choices App Settings offers; 0 is off.</summary>
         internal static readonly int[] IdleChoices = [0, 5, 15, 30, 60];
 
         internal static int ParseIdleMinutes(string? stored)

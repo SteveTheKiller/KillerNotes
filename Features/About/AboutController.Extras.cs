@@ -18,6 +18,16 @@ namespace KillerNotes.Features.About
             thumbprint = AppInfo.DemoThumbprint;
         }
 
+        /// <summary>Refreshes the settings Show() used to refresh when they sat on the About card,
+        /// for App Settings (Shell/AppSettings.cs), which opens without the card.</summary>
+        internal void ShowSettings()
+        {
+            _host.StartupUpdateCheck = StartupCheckEnabled;
+            if (_host is IAboutStartup startup)
+                startup.StartWithWindows = KillerFamily.Deployment.StartupRegistration.IsEnabled(AppInfo.DisplayName);
+            if (_host is IAboutTray tray) tray.CloseToTray = CloseToTrayEnabled;
+        }
+
         // No startup update prompt under --demo, so captures stay clean.
         partial void SkipStartupCheck(ref bool skip) => skip = MainWindow.DemoMode;
 

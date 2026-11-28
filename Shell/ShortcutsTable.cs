@@ -57,6 +57,7 @@ namespace KillerNotes.Shell
             new("F11", "Str_KS_Fullscreen", "View", [(KbLayer.Base, "F11", "Str_KS_Fullscreen")]),
             new("F12", "Str_KS_About", "Help", [(KbLayer.Base, "F12", "Str_KS_About")]),
             new("Shift+F12", "Str_KS_ReleaseNotes", "Help", []),
+            new("Ctrl+,", "Str_Settings_Title", "Help", [(KbLayer.Ctrl, "Comma", "Str_Settings_Title")]),
             // The Alt layer. Alt+Left/Right are the browser's own back and forward, so they cost
             // nothing to learn; the mouse thumb buttons do the same thing (NoteHistory.cs).
             new("Alt+Left", "Str_KS_NavBack", "Note", [(KbLayer.Alt, "Left", "Str_Kb_NavBack")]),

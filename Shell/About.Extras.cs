@@ -5,7 +5,8 @@ using KillerNotes.Features.About;
 namespace KillerNotes.Shell
 {
     /// <summary>
-    /// APP-OWNED: the rows KillerNotes' About card adds to the shared core (Shell/About.cs).
+    /// APP-OWNED: KillerNotes' additions to the shared About core (Shell/About.cs). The start
+    /// with Windows and close to tray settings are shown in App Settings (AppSettings.cs).
     /// </summary>
     public partial class MainWindow : IAboutStartup, IAboutTray
     {

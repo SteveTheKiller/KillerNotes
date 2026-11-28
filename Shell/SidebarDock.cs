@@ -100,12 +100,13 @@ namespace KillerNotes.Shell
             }
         }
 
-        /// <summary>The family rail order (RailOrder.cs): theme, language and shortcuts hold the
-        /// rail's corner, and the other rail buttons can be dragged into any order.</summary>
+        /// <summary>The family rail order (RailOrder.cs): the App Settings gear, theme, language
+        /// and shortcuts hold the rail's corner, the gear outermost, and the other rail buttons
+        /// can be dragged into any order.</summary>
         private void InitRailOrder()
         {
             RailOrder.Attach(RailStack,
-                new FrameworkElement[] { ThemeButton, LangButton, ShortcutsRailBtn },
+                new FrameworkElement[] { SettingsButton, ThemeButton, LangButton, ShortcutsRailBtn },
                 new FrameworkElement[]
                 {
                     OrganizeRailBtn, LibraryRailBtn,

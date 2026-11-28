@@ -163,97 +163,97 @@
   var extra = {
   "it": [
     "Le note si ordinano per data di creazione, titolo o ordine personalizzato. <code>Ctrl+F10</code> cambia modalità; il pulsante di ordinamento apre il menu e mostra modalità e direzione correnti.",
-    "<code>F4</code> alterna Sorgente, Reso e Affiancato per Markdown e HTML. Il menu dell'anteprima seleziona le stesse viste. La scheda Informazioni controlla il rilevamento automatico. L'anteprima WPF nativa segue tema e grana; gli script non vengono mai eseguiti.",
+    "<code>F4</code> alterna Sorgente, Reso e Affiancato per Markdown e HTML. Il menu dell'anteprima seleziona le stesse viste. Le Impostazioni app (<code>Ctrl+,</code>) controllano il rilevamento automatico. L'anteprima WPF nativa segue tema e grana; gli script non vengono mai eseguiti.",
     "Usa <code>Ctrl+Shift+E</code> o l'interruttore Sintassi nella scheda aperta con il clic destro nell'editor. Il linguaggio viene rilevato per paragrafo: testo e frammenti di codice possono convivere senza scegliere un linguaggio."
   ],
   "es": [
     "Las notas se ordenan por fecha de creación, título u orden personalizado. <code>Ctrl+F10</code> cambia de modo; el botón de ordenación abre el menú y muestra el modo y la dirección actuales.",
-    "<code>F4</code> alterna entre Fuente, Renderizado y Dividido para Markdown y HTML. El desplegable de vista previa selecciona las mismas vistas. La tarjeta Acerca de controla la detección automática. La vista previa WPF nativa sigue el tema y el grano; los scripts nunca se ejecutan.",
+    "<code>F4</code> alterna entre Fuente, Renderizado y Dividido para Markdown y HTML. El desplegable de vista previa selecciona las mismas vistas. Configuración de la aplicación (<code>Ctrl+,</code>) controla la detección automática. La vista previa WPF nativa sigue el tema y el grano; los scripts nunca se ejecutan.",
     "Usa <code>Ctrl+Shift+E</code> o el interruptor Sintaxis en la tarjeta de clic derecho del editor. El lenguaje se detecta por párrafo: puedes mezclar texto y fragmentos de código sin elegir un lenguaje."
   ],
   "de": [
     "Notizen lassen sich nach Erstellungsdatum, Titel oder eigener Reihenfolge sortieren. <code>Ctrl+F10</code> wechselt den Modus; die Sortierschaltfläche öffnet das Menü und zeigt den aktuellen Modus samt Richtung.",
-    "<code>F4</code> wechselt für Markdown und HTML zwischen Quelle, Darstellung und geteilter Ansicht. Das Vorschau-Dropdown wählt dieselben Ansichten. Die Info-Karte steuert die automatische Erkennung. Die native WPF-Vorschau folgt Thema und Körnung; Skripte werden nie ausgeführt.",
+    "<code>F4</code> wechselt für Markdown und HTML zwischen Quelle, Darstellung und geteilter Ansicht. Das Vorschau-Dropdown wählt dieselben Ansichten. Die App-Einstellungen (<code>Ctrl+,</code>) steuern die automatische Erkennung. Die native WPF-Vorschau folgt Thema und Körnung; Skripte werden nie ausgeführt.",
     "Verwende <code>Ctrl+Shift+E</code> oder den Syntax-Schalter auf der Rechtsklickkarte des Editors. Die Sprache wird pro Absatz erkannt, sodass Text und Codeausschnitte ohne Sprachauswahl gemischt werden können."
   ],
   "fr": [
     "Les notes se trient par date de création, titre ou ordre personnalisé. <code>Ctrl+F10</code> change de mode ; le bouton de tri ouvre le menu et indique le mode et le sens actuels.",
-    "<code>F4</code> alterne entre Source, Rendu et Vue partagée pour Markdown et HTML. Le menu déroulant de l'aperçu sélectionne les mêmes vues. La fiche À propos contrôle la détection automatique. L'aperçu WPF natif suit le thème et le grain ; les scripts ne s'exécutent jamais.",
+    "<code>F4</code> alterne entre Source, Rendu et Vue partagée pour Markdown et HTML. Le menu déroulant de l'aperçu sélectionne les mêmes vues. Les Paramètres de l'application (<code>Ctrl+,</code>) contrôlent la détection automatique. L'aperçu WPF natif suit le thème et le grain ; les scripts ne s'exécutent jamais.",
     "Utilisez <code>Ctrl+Shift+E</code> ou le commutateur Syntaxe de la fiche accessible par clic droit dans l'éditeur. Le langage est détecté par paragraphe : texte et extraits de code peuvent se mélanger sans choisir de langage."
   ],
   "pt": [
     "As notas são ordenadas por data de criação, título ou ordem personalizada. <code>Ctrl+F10</code> alterna os modos; o botão de ordenação abre o menu e mostra o modo e a direção atuais.",
-    "<code>F4</code> alterna entre Fonte, Renderizado e Dividido para Markdown e HTML. O menu da prévia seleciona as mesmas visualizações. O cartão Sobre controla a detecção automática. A prévia WPF nativa acompanha o tema e a textura; scripts nunca são executados.",
+    "<code>F4</code> alterna entre Fonte, Renderizado e Dividido para Markdown e HTML. O menu da prévia seleciona as mesmas visualizações. As Configurações do aplicativo (<code>Ctrl+,</code>) controlam a detecção automática. A prévia WPF nativa acompanha o tema e a textura; scripts nunca são executados.",
     "Use <code>Ctrl+Shift+E</code> ou a opção Sintaxe no cartão aberto com o botão direito no editor. O idioma é detectado por parágrafo: texto e trechos de código podem ser misturados sem escolher uma linguagem."
   ],
   "nb": [
     "Noter sorteres etter opprettelsesdato, tittel eller egen rekkefølge. <code>Ctrl+F10</code> bytter modus; sorteringsknappen åpner menyen og viser gjeldende modus og retning.",
-    "<code>F4</code> veksler mellom Kilde, Gjengitt og Delt for Markdown og HTML. Nedtrekksmenyen for forhåndsvisning velger de samme visningene. Om-kortet styrer automatisk gjenkjenning. Den native WPF-forhåndsvisningen følger tema og korn; skript kjøres aldri.",
+    "<code>F4</code> veksler mellom Kilde, Gjengitt og Delt for Markdown og HTML. Nedtrekksmenyen for forhåndsvisning velger de samme visningene. Appinnstillinger (<code>Ctrl+,</code>) styrer automatisk gjenkjenning. Den native WPF-forhåndsvisningen følger tema og korn; skript kjøres aldri.",
     "Bruk <code>Ctrl+Shift+E</code> eller Syntaks-bryteren på redigeringsfeltets høyreklikkort. Språket gjenkjennes per avsnitt, så tekst og kodeutdrag kan blandes uten å velge språk."
   ],
   "sl": [
     "Zapiski se razvrščajo po datumu nastanka, naslovu ali vrstnem redu po meri. <code>Ctrl+F10</code> menja načine; gumb za razvrščanje odpre meni ter pokaže trenutni način in smer.",
-    "<code>F4</code> preklaplja med virom, izrisom in razdeljenim pogledom za Markdown in HTML. Spustni meni predogleda izbira iste poglede. Kartica O programu nadzira samodejno zaznavanje. Izvorni predogled WPF sledi temi in zrnatosti; skripti se nikoli ne izvajajo.",
+    "<code>F4</code> preklaplja med virom, izrisom in razdeljenim pogledom za Markdown in HTML. Spustni meni predogleda izbira iste poglede. Samodejno zaznavanje nadzirajo Nastavitve aplikacije (<code>Ctrl+,</code>). Izvorni predogled WPF sledi temi in zrnatosti; skripti se nikoli ne izvajajo.",
     "Uporabite <code>Ctrl+Shift+E</code> ali stikalo Sintaksa na kartici urejevalnika, odprti z desnim klikom. Jezik se zaznava za vsak odstavek, zato lahko mešate besedilo in odseke kode brez izbire jezika."
   ],
   "pl": [
     "Notatki są sortowane według daty utworzenia, tytułu lub własnej kolejności. <code>Ctrl+F10</code> przełącza tryby; przycisk sortowania otwiera menu i pokazuje bieżący tryb oraz kierunek.",
-    "<code>F4</code> przełącza Źródło, Renderowanie i Podział dla Markdown i HTML. Lista rozwijana podglądu wybiera te same widoki. Karta O programie steruje automatycznym wykrywaniem. Natywny podgląd WPF stosuje motyw i ziarno; skrypty nigdy się nie wykonują.",
+    "<code>F4</code> przełącza Źródło, Renderowanie i Podział dla Markdown i HTML. Lista rozwijana podglądu wybiera te same widoki. Ustawienia aplikacji (<code>Ctrl+,</code>) sterują automatycznym wykrywaniem. Natywny podgląd WPF stosuje motyw i ziarno; skrypty nigdy się nie wykonują.",
     "Użyj <code>Ctrl+Shift+E</code> lub przełącznika Składnia na karcie edytora otwieranej prawym przyciskiem. Język jest wykrywany dla każdego akapitu, więc można łączyć tekst z fragmentami kodu bez wybierania języka."
   ],
   "cs": [
     "Poznámky se řadí podle data vytvoření, názvu nebo vlastního pořadí. <code>Ctrl+F10</code> přepíná režimy; tlačítko řazení otevře nabídku a ukazuje aktuální režim i směr.",
-    "<code>F4</code> přepíná Zdroj, Vykreslení a Rozdělení pro Markdown a HTML. Rozbalovací nabídka náhledu vybírá stejné pohledy. Karta O aplikaci ovládá automatické rozpoznávání. Nativní náhled WPF sleduje motiv a zrno; skripty se nikdy nespouštějí.",
+    "<code>F4</code> přepíná Zdroj, Vykreslení a Rozdělení pro Markdown a HTML. Rozbalovací nabídka náhledu vybírá stejné pohledy. Nastavení aplikace (<code>Ctrl+,</code>) ovládá automatické rozpoznávání. Nativní náhled WPF sleduje motiv a zrno; skripty se nikdy nespouštějí.",
     "Použijte <code>Ctrl+Shift+E</code> nebo přepínač Syntaxe na kartě editoru otevřené pravým tlačítkem. Jazyk se rozpoznává po odstavcích, takže lze míchat text s úryvky kódu bez výběru jazyka."
   ],
   "hu": [
     "A jegyzetek létrehozási dátum, cím vagy egyéni sorrend szerint rendezhetők. A <code>Ctrl+F10</code> vált a módok között; a rendezés gomb megnyitja a menüt, és mutatja az aktuális módot és irányt.",
-    "Az <code>F4</code> a Forrás, Megjelenített és Osztott nézet között vált Markdown és HTML esetén. Az előnézet legördülő menüje ugyanezeket a nézeteket választja ki. A Névjegy kártya szabályozza az automatikus felismerést. A natív WPF-előnézet követi a témát és a szemcsézettséget; szkriptek soha nem futnak.",
+    "Az <code>F4</code> a Forrás, Megjelenített és Osztott nézet között vált Markdown és HTML esetén. Az előnézet legördülő menüje ugyanezeket a nézeteket választja ki. Az Alkalmazásbeállítások (<code>Ctrl+,</code>) szabályozzák az automatikus felismerést. A natív WPF-előnézet követi a témát és a szemcsézettséget; szkriptek soha nem futnak.",
     "Használd a <code>Ctrl+Shift+E</code> billentyűt vagy a szerkesztő jobb kattintásos kártyájának Szintaxis kapcsolóját. A nyelv felismerése bekezdésenként történik, így szöveg és kódrészletek nyelvválasztás nélkül keverhetők."
   ],
   "tr": [
     "Notlar oluşturulma tarihine, başlığa veya özel sıraya göre sıralanır. <code>Ctrl+F10</code> modlar arasında geçiş yapar; sıralama düğmesi menüyü açar ve geçerli modu ve yönü gösterir.",
-    "<code>F4</code>, Markdown ve HTML için Kaynak, İşlenmiş ve Bölünmüş görünümleri arasında geçiş yapar. Önizleme açılır menüsü aynı görünümleri seçer. Hakkında kartı otomatik algılamayı denetler. Yerel WPF önizlemesi tema ve dokuyu izler; betikler asla çalışmaz.",
+    "<code>F4</code>, Markdown ve HTML için Kaynak, İşlenmiş ve Bölünmüş görünümleri arasında geçiş yapar. Önizleme açılır menüsü aynı görünümleri seçer. Uygulama Ayarları (<code>Ctrl+,</code>) otomatik algılamayı denetler. Yerel WPF önizlemesi tema ve dokuyu izler; betikler asla çalışmaz.",
     "<code>Ctrl+Shift+E</code> veya düzenleyicinin sağ tıklama kartındaki Sözdizimi anahtarını kullanın. Dil paragraf başına algılanır; dil seçmeden metin ve kod parçalarını karıştırabilirsiniz."
   ],
   "ru": [
     "Заметки сортируются по дате создания, заголовку или собственному порядку. <code>Ctrl+F10</code> переключает режимы; кнопка сортировки открывает меню и показывает текущий режим и направление.",
-    "<code>F4</code> переключает Исходник, Отображение и Разделённый вид для Markdown и HTML. Раскрывающееся меню просмотра выбирает те же режимы. Карточка О программе управляет автоматическим распознаванием. Нативный просмотр WPF следует теме и зернистости; скрипты никогда не выполняются.",
+    "<code>F4</code> переключает Исходник, Отображение и Разделённый вид для Markdown и HTML. Раскрывающееся меню просмотра выбирает те же режимы. Автоматическим распознаванием управляет окно «Параметры приложения» (<code>Ctrl+,</code>). Нативный просмотр WPF следует теме и зернистости; скрипты никогда не выполняются.",
     "Используйте <code>Ctrl+Shift+E</code> или переключатель Синтаксис в карточке редактора, открытой правой кнопкой. Язык определяется для каждого абзаца, поэтому текст и фрагменты кода можно смешивать без выбора языка."
   ],
   "uk": [
     "Нотатки сортуються за датою створення, заголовком або власним порядком. <code>Ctrl+F10</code> перемикає режими; кнопка сортування відкриває меню й показує поточний режим і напрямок.",
-    "<code>F4</code> перемикає Джерело, Відображення та Розділений вигляд для Markdown і HTML. Розкривне меню перегляду вибирає ті самі режими. Картка Про програму керує автоматичним розпізнаванням. Нативний перегляд WPF дотримується теми й зернистості; скрипти ніколи не виконуються.",
+    "<code>F4</code> перемикає Джерело, Відображення та Розділений вигляд для Markdown і HTML. Розкривне меню перегляду вибирає ті самі режими. Автоматичним розпізнаванням керує вікно «Параметри застосунку» (<code>Ctrl+,</code>). Нативний перегляд WPF дотримується теми й зернистості; скрипти ніколи не виконуються.",
     "Скористайтеся <code>Ctrl+Shift+E</code> або перемикачем Синтаксис у картці редактора, відкритій правою кнопкою. Мова визначається для кожного абзацу, тому текст і фрагменти коду можна поєднувати без вибору мови."
   ],
   "kk": [
     "Жазбалар жасалған күні, тақырыбы немесе өз ретіңіз бойынша сұрыпталады. <code>Ctrl+F10</code> режимдерді ауыстырады; сұрыптау түймесі мәзірді ашып, ағымдағы режим мен бағытты көрсетеді.",
-    "<code>F4</code> Markdown және HTML үшін Бастапқы, Көрсетілген және Бөлінген көріністерді ауыстырады. Алдын ала көріністің ашылмалы мәзірі сол көріністерді таңдайды. Бағдарлама туралы картасы автоматты анықтауды басқарады. Жергілікті WPF алдын ала көрінісі тақырып пен түйіршікті текстураны сақтайды; скрипттер ешқашан орындалмайды.",
+    "<code>F4</code> Markdown және HTML үшін Бастапқы, Көрсетілген және Бөлінген көріністерді ауыстырады. Алдын ала көріністің ашылмалы мәзірі сол көріністерді таңдайды. Автоматты анықтауды «Қолданба параметрлері» (<code>Ctrl+,</code>) терезесі басқарады. Жергілікті WPF алдын ала көрінісі тақырып пен түйіршікті текстураны сақтайды; скрипттер ешқашан орындалмайды.",
     "<code>Ctrl+Shift+E</code> немесе редактордың оң жақ түймемен ашылған картасындағы Синтаксис ауыстырғышын қолданыңыз. Тіл әр абзац үшін анықталады, сондықтан тіл таңдамай мәтін мен код үзінділерін араластыруға болады."
   ],
   "vi": [
     "Ghi chú được sắp theo ngày tạo, tiêu đề hoặc thứ tự tùy chọn. <code>Ctrl+F10</code> chuyển chế độ; nút sắp xếp mở menu và hiển thị chế độ cùng chiều sắp xếp hiện tại.",
-    "<code>F4</code> chuyển giữa Nguồn, Kết xuất và Chia đôi cho Markdown và HTML. Menu thả xuống xem trước chọn cùng các chế độ này. Thẻ Giới thiệu điều khiển nhận diện tự động. Bản xem trước WPF gốc theo chủ đề và hiệu ứng hạt; tập lệnh không bao giờ chạy.",
+    "<code>F4</code> chuyển giữa Nguồn, Kết xuất và Chia đôi cho Markdown và HTML. Menu thả xuống xem trước chọn cùng các chế độ này. Cài đặt ứng dụng (<code>Ctrl+,</code>) điều khiển nhận diện tự động. Bản xem trước WPF gốc theo chủ đề và hiệu ứng hạt; tập lệnh không bao giờ chạy.",
     "Dùng <code>Ctrl+Shift+E</code> hoặc công tắc Cú pháp trên thẻ chuột phải của trình soạn thảo. Ngôn ngữ được nhận diện theo từng đoạn, nên có thể trộn văn bản và mã mà không cần chọn ngôn ngữ."
   ],
   "ja": [
     "ノートは作成日、タイトル、独自の順序で並べ替えられます。<code>Ctrl+F10</code>でモードを切り替えます。並べ替えボタンはメニューを開き、現在のモードと方向を表示します。",
-    "<code>F4</code> で Markdown と HTML のソース、表示、分割を切り替えます。プレビューのドロップダウンでも同じ表示を選べます。バージョン情報カードで自動検出を設定します。ネイティブ WPF プレビューはテーマと粒状感に従い、スクリプトは実行しません。",
+    "<code>F4</code> で Markdown と HTML のソース、表示、分割を切り替えます。プレビューのドロップダウンでも同じ表示を選べます。自動検出はアプリの設定（<code>Ctrl+,</code>）で設定します。ネイティブ WPF プレビューはテーマと粒状感に従い、スクリプトは実行しません。",
     "<code>Ctrl+Shift+E</code>、またはエディターの右クリックカードの構文スイッチを使います。言語は段落ごとに検出されるため、言語を選ばずに文章とコードを混在させられます。"
   ],
   "zh": [
     "筆記可依建立日期、標題或自訂順序排序。<code>Ctrl+F10</code>可切換模式；排序按鈕會開啟選單，並顯示目前的模式和方向。",
-    "<code>F4</code> 在 Markdown 和 HTML 的原始碼、呈現和分欄檢視間切換。預覽下拉選單可選擇相同的檢視。關於卡片控制自動偵測。原生 WPF 預覽遵循佈景主題和顆粒紋理，絕不執行指令碼。",
+    "<code>F4</code> 在 Markdown 和 HTML 的原始碼、呈現和分欄檢視間切換。預覽下拉選單可選擇相同的檢視。應用程式設定（<code>Ctrl+,</code>）控制自動偵測。原生 WPF 預覽遵循佈景主題和顆粒紋理，絕不執行指令碼。",
     "使用 <code>Ctrl+Shift+E</code> 或編輯器右鍵卡片中的語法開關。程式語言會逐段偵測，因此文字和程式碼片段可以混用，無須選擇語言。"
   ],
   "zh-cn": [
     "笔记可按创建日期、标题或自定义顺序排序。<code>Ctrl+F10</code>可切换模式；排序按钮会打开菜单，并显示当前模式和方向。",
-    "<code>F4</code> 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。预览下拉菜单可选择相同的视图。关于卡片控制自动检测。原生 WPF 预览遵循主题和颗粒纹理，绝不运行脚本。",
+    "<code>F4</code> 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。预览下拉菜单可选择相同的视图。应用设置（<code>Ctrl+,</code>）控制自动检测。原生 WPF 预览遵循主题和颗粒纹理，绝不运行脚本。",
     "使用 <code>Ctrl+Shift+E</code> 或编辑器右键卡片中的语法开关。编程语言会逐段检测，因此文字和代码片段可以混用，无须选择语言。"
   ],
   "bn": [
     "নোট তৈরির তারিখ, শিরোনাম বা নিজের নির্ধারিত ক্রমে সাজানো যায়। <code>Ctrl+F10</code> মোড বদলায়; সাজানোর বোতাম মেনু খোলে এবং বর্তমান মোড ও দিক দেখায়।",
-    "<code>F4</code> মার্কডাউন ও HTML-এর সোর্স, রেন্ডার করা ও বিভক্ত দৃশ্য বদলায়। প্রিভিউ ড্রপডাউনেও একই দৃশ্যগুলো বেছে নেওয়া যায়। পরিচিতি কার্ড স্বয়ংক্রিয় শনাক্তকরণ নিয়ন্ত্রণ করে। নেটিভ WPF প্রিভিউ থিম ও দানাদার আবহ অনুসরণ করে; স্ক্রিপ্ট কখনও চলে না।",
+    "<code>F4</code> মার্কডাউন ও HTML-এর সোর্স, রেন্ডার করা ও বিভক্ত দৃশ্য বদলায়। প্রিভিউ ড্রপডাউনেও একই দৃশ্যগুলো বেছে নেওয়া যায়। অ্যাপ সেটিংস (<code>Ctrl+,</code>) স্বয়ংক্রিয় শনাক্তকরণ নিয়ন্ত্রণ করে। নেটিভ WPF প্রিভিউ থিম ও দানাদার আবহ অনুসরণ করে; স্ক্রিপ্ট কখনও চলে না।",
     "<code>Ctrl+Shift+E</code> বা এডিটরের ডান-ক্লিক কার্ডের সিনট্যাক্স সুইচ ব্যবহার করুন। প্রতি অনুচ্ছেদে ভাষা শনাক্ত হয়, তাই ভাষা না বেছেই সাধারণ লেখা ও কোড একসঙ্গে রাখা যায়।"
   ]
 };
