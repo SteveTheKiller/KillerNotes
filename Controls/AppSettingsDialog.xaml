@@ -36,6 +36,12 @@
             <Setter Property="Margin" Value="0,6,0,0"/>
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
+        <!-- Each option is the theme flyout's on/off row, so it lights up under the pointer. Its hover
+             fill reaches 4px past the box on the left and its own padding spaces the rows. Each box
+             sets Foreground itself so the label keeps the text color when ticked. -->
+        <Style x:Key="SettingsCheck" TargetType="CheckBox" BasedOn="{StaticResource ThemeCheck}">
+            <Setter Property="Margin" Value="4,0,0,0"/>
+        </Style>
     </Window.Resources>
 
     <ContentControl x:Name="RootBorder" Opacity="0" Style="{StaticResource DialogCard}">
@@ -50,8 +56,8 @@
                                   CloseRequested="Close_Click"/>
 
             <StackPanel Grid.Row="1" Margin="8,8,8,8">
-                <!-- A plain window: headings with their settings under them, no boxes. Startup and
-                     Behavior sit side by side, 16px apart. -->
+                <!-- A plain window: headings with their settings under them, no boxes. Behavior on the
+                     left and Startup on the right, 16px apart. -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -62,33 +68,33 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
+                    <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
                         <StackPanel Grid.Row="1">
-                            <CheckBox x:Name="StartWithWindowsBox">
-                                <TextBlock Text="{DynamicResource Str_About_StartWithWindows}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="StartupUpdateBox" Margin="0,6,0,0">
-                                <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <!-- The What's new card's own box, so a user who cleared it can turn it
-                                 back on. Shell/WhatsNew.cs keeps the two in step. -->
-                            <CheckBox x:Name="WhatsNewBox" Margin="0,6,0,0">
-                                <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Column="2" Grid.Row="1">
-                            <CheckBox x:Name="ShortcutsInMenusBox"
+                            <CheckBox x:Name="ShortcutsInMenusBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}"
                                       IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
                                 <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
                             </CheckBox>
                             <!-- One-time tips in the status line (SaveState.cs). -->
-                            <CheckBox x:Name="ShowTipsBox" Margin="0,6,0,0">
+                            <CheckBox x:Name="ShowTipsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
                                 <TextBlock Text="{DynamicResource Str_About_ShowTips}" TextWrapping="Wrap"/>
                             </CheckBox>
                             <!-- App-wide markdown/HTML detection (#14, Preview.cs / Alt+V). -->
-                            <CheckBox x:Name="DetectMarkdownBox" Margin="0,6,0,0" ToolTip="{DynamicResource Str_TT_PreviewGlobal}">
+                            <CheckBox x:Name="DetectMarkdownBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_TT_PreviewGlobal}">
                                 <TextBlock Text="{DynamicResource Str_Ctx_PreviewGlobal}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
+                        <StackPanel Grid.Column="2" Grid.Row="1">
+                            <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                                <TextBlock Text="{DynamicResource Str_About_StartWithWindows}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="StartupUpdateBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                                <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <!-- The What's new card's own box, so a user who cleared it can turn it
+                                 back on. Shell/WhatsNew.cs keeps the two in step. -->
+                            <CheckBox x:Name="WhatsNewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                                <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
                             </CheckBox>
                         </StackPanel>
                 </Grid>
@@ -106,10 +112,10 @@
                     </Grid.RowDefinitions>
                     <TextBlock Text="{DynamicResource Str_Settings_Tray}" Style="{StaticResource SettingsHeading}"/>
                         <StackPanel Grid.Row="1">
-                            <CheckBox x:Name="CloseToTrayBox" ToolTip="{DynamicResource Str_About_CloseToTrayHint}">
+                            <CheckBox x:Name="CloseToTrayBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_CloseToTrayHint}">
                                 <TextBlock Text="{DynamicResource Str_About_CloseToTray}" TextWrapping="Wrap"/>
                             </CheckBox>
-                            <CheckBox x:Name="KeepTrayIconBox" Margin="0,6,0,0" ToolTip="{DynamicResource Str_About_KeepTrayIconHint}">
+                            <CheckBox x:Name="KeepTrayIconBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_KeepTrayIconHint}">
                                 <TextBlock Text="{DynamicResource Str_About_KeepTrayIcon}" TextWrapping="Wrap"/>
                             </CheckBox>
                         </StackPanel>
@@ -117,10 +123,10 @@
                     <!-- Lock now's automatic triggers (LockNow.cs). They only act on a notepad with
                          a password. -->
                         <StackPanel Grid.Column="2" Grid.Row="1">
-                            <CheckBox x:Name="LockWithWindowsBox" ToolTip="{DynamicResource Str_About_LockHint}">
+                            <CheckBox x:Name="LockWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_LockHint}">
                                 <TextBlock Text="{DynamicResource Str_About_LockWithWindows}" TextWrapping="Wrap"/>
                             </CheckBox>
-                            <TextBlock x:Name="IdleLockLabel" Margin="0,6,0,0" Text="{DynamicResource Str_About_IdleLock}"
+                            <TextBlock x:Name="IdleLockLabel" Margin="0,2,0,0" Text="{DynamicResource Str_About_IdleLock}"
                                        TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
                             <ComboBox x:Name="IdleLockCombo" Margin="0,6,0,0" HorizontalAlignment="Left" MinWidth="110" Height="24"
                                       Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"

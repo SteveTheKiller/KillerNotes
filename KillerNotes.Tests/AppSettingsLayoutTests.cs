@@ -149,7 +149,7 @@ namespace KillerNotes.Tests
         }
 
         // A plain window: 8px from the window's sides, headings above their settings with no boxes,
-        // columns 16px apart, rows 6px apart.
+        // columns 16px apart, every option a row that lights up under the pointer.
         [Fact]
         public void SettingsSitInAPlainWindow()
         {
@@ -178,13 +178,30 @@ namespace KillerNotes.Tests
             XElement heading = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsHeading");
             Assert.Contains(heading.Elements(), s => (string?)s.Attribute("Property") == "Margin" && (string?)s.Attribute("Value") == "0,0,0,6");
 
-            // Every row after the first in a group sits 6px below the one before it.
+            // Behavior is the first column.
+            Assert.Equal("{DynamicResource Str_Settings_Behavior}", (string?)pairs[0].Elements().First(e => e.Name.LocalName == "TextBlock").Attribute("Text"));
+
+            // Every option is a SettingsCheck row, the ThemeCheck row that lights up under the pointer, and
+            // its own padding spaces it. A row after a box sits 2px below it, any other row 6px.
+            XElement check = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsCheck");
+            Assert.Equal("{StaticResource ThemeCheck}", (string?)check.Attribute("BasedOn"));
             var groupStacks = pairs.SelectMany(p => p.Elements().Where(e => e.Name.LocalName == "StackPanel"))
                 .Concat(body.Elements().Where(e => e.Name.LocalName == "StackPanel")).ToList();
             Assert.Equal(5, groupStacks.Count);
             foreach (XElement stack in groupStacks)
-                foreach (XElement row in stack.Elements().Skip(1).Where(e => (string?)e.Attribute("Style") != "{StaticResource SettingsNote}"))
-                    Assert.Equal("0,6,0,0", (string?)row.Attribute("Margin"));
+            {
+                var rows = stack.Elements().Where(e => (string?)e.Attribute("Style") != "{StaticResource SettingsNote}").ToList();
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (rows[i].Name.LocalName == "CheckBox")
+                    {
+                        Assert.Equal("{StaticResource SettingsCheck}", (string?)rows[i].Attribute("Style"));
+                        Assert.Null(rows[i].Attribute("Margin"));
+                    }
+                    else if (i > 0)
+                        Assert.Equal(rows[i - 1].Name.LocalName == "CheckBox" ? "0,2,0,0" : "0,6,0,0", (string?)rows[i].Attribute("Margin"));
+                }
+            }
         }
 
         [Fact]

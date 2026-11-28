@@ -30,7 +30,7 @@ namespace KillerNotes.Controls
             Loaded += (_, _) =>
             {
                 Anim.FadeIn(RootBorder);
-                StartWithWindowsBox.Focus();   // the keyboard starts on the first setting
+                ShortcutsInMenusBox.Focus();   // the keyboard starts on the first setting
             };
         }
 
