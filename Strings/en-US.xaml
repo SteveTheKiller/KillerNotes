@@ -27,6 +27,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ New note</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ New</sys:String>
     <sys:String x:Key="Str_TT_NewNote">New note (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Close tab  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">All tabs</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Tabs on top</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Tabs on bottom</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Close other tabs</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Close tab</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Switch tabs</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Share note...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Save as a .knote file (optionally password protected) to send to a coworker</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Export note as...</sys:String>

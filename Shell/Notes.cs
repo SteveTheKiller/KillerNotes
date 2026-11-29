@@ -85,6 +85,7 @@ namespace KillerNotes.Shell
             if (!ReferenceEquals(NotesList.ItemsSource, _sidebarItems))
                 NotesList.ItemsSource = _sidebarItems;
 
+            SyncTabsWithList();   // NoteTabs.cs - drop tabs of gone notes, flag the open rows
             _syncingSelection = true;
             ReconcileSidebar(BuildSidebarItems());   // Groups.cs (headers + notes, #4); in place
             NotesList.SelectedItem = _sidebarItems.FirstOrDefault(o => o is Note n && n.Id == _currentId);
@@ -155,7 +156,7 @@ namespace KillerNotes.Shell
         {
             Note n => string.Join("|", "N", n.Id, n.Title, n.Snippet, n.ModifiedDisplay, n.TitleColor,
                                   n.Tags, n.Notebook, n.GroupDepth, n.GroupColor, n.IsFirstInGroup, n.IsLastInGroup, n.Density, RailSig(n.Rails),
-                                  n.IsDeleted, n.Pinned, n.Format, n.DetectedMarkdown),
+                                  n.IsDeleted, n.Pinned, n.Format, n.DetectedMarkdown, n.IsOpenInTab),
             GroupHeader g => string.Join("|", "G", g.Path, g.Name, g.Depth, g.Count, g.Collapsed, g.NameColor, g.Density, RailSig(g.Rails)),
             TrashHeader t => string.Join("|", "T", t.Count, t.Collapsed, t.Density),
             _ => o.GetHashCode().ToString(),

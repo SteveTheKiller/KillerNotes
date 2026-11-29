@@ -22,6 +22,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Ny anteckning</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Ny</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Ny anteckning (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Stäng fliken  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Alla flikar</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Flikar överst</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Flikar nederst</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Stäng andra flikar</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Stäng fliken</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Byt flik</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Dela anteckning...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Spara som en .knote-fil (med valfritt lösenordsskydd) och skicka till en kollega</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Exportera anteckning som...</sys:String>

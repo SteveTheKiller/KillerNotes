@@ -1,0 +1,328 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using KillerFamily.Controls;
+using KillerNotes.Models;
+using KillerNotes.Services;
+
+namespace KillerNotes.Shell
+{
+    // Note tabs, as KillerPDF's document tabs. Every note the editor opens gets a tab, and a note
+    // that already has one switches to it, so a note is never open twice. The tabs are note ids
+    // only: the one editor loads the active tab's note from the database (OpenNote), so a background
+    // tab never holds text that could go stale. Sidebar rows of notes open in a background tab carry
+    // an outline (MainWindow.xaml, openRing); the active one keeps the selection highlight.
+    public partial class MainWindow
+    {
+        private const string NoteTabsSetting = "NoteTabs";
+        private const string TabsAtBottomSetting = "TabsAtBottom";
+        private readonly NoteTabSet _tabs = new();
+        /// <summary>The database the tabs belong to.</summary>
+        private string _tabsDb = "";
+        /// <summary>The tab to show after the active one closed with its note (trash, delete).</summary>
+        private long _tabToOpen = -1;
+
+        private void InitNoteTabs()
+        {
+            NoteTabBar.Set = _tabs;
+            NoteTabBar.FootEdge = NotePaneFace;
+            NoteTabBar.TabSelected += SwitchToTab;
+            NoteTabBar.TabClosed += CloseTab;
+            NoteTabBar.NewNoteRequested += () => CreateNewNote(focusTitle: true);
+            NoteTabBar.TabMoved += (id, index) => { _tabs.Move(id, index); AfterTabsChanged(); };
+            NoteTabBar.CardRequested += ShowTabCard;
+            NoteTabBar.BandChanged += () => { ApplySidebarInsets(); UpdateTabChrome(); };
+            NoteTabBar.SetPlacement(App.GetSetting(TabsAtBottomSetting) == "1");
+            FormatBar.IsVisibleChanged += (_, _) => UpdateTabChrome();
+            Services.ThemeManager.ThemeChanged += UpdateTabChrome;
+            InitTabBarSeal();
+        }
+
+        /// <summary>OpenNote's hook: the note now in the editor gets its tab, or its tab comes forward.</summary>
+        private void OnNoteOpenedInEditor(Note meta)
+        {
+            _tabsDb = NoteStore.ActiveDbFile;
+            _tabToOpen = -1;
+            _tabs.Open(meta.Id).Title = DisplayTitle(meta.Title);
+            AfterTabsChanged();
+        }
+
+        private static string DisplayTitle(string? title)
+            => string.IsNullOrWhiteSpace(title) ? LocaleManager.Loc("Str_Untitled") : title!;
+
+        /// <summary>The title box renames the active tab as it is typed.</summary>
+        private void RenameActiveTab(string title)
+        {
+            if (_tabs.Find(_currentId) is { } tab) tab.Title = DisplayTitle(title);
+        }
+
+        private void AfterTabsChanged()
+        {
+            NoteTabBar.Refresh();
+            SyncOpenInTabFlags();
+            SaveTabs();
+            UpdateTabChrome();
+        }
+
+        private void SaveTabs()
+        {
+            // Demo sessions must never touch real settings.
+            if (NoteStore.DemoDbFile != null || string.IsNullOrEmpty(_tabsDb)) return;
+            string value = _tabs.Serialize(_tabsDb);
+            if (App.GetSetting(NoteTabsSetting) != value) App.SetSetting(NoteTabsSetting, value);
+        }
+
+        /// <summary>Marks every sidebar row whose note has a tab. The rows on screen and the freshly
+        /// listed notes are separate objects (ReconcileSidebar keeps unchanged rows), so both get it.</summary>
+        private void SyncOpenInTabFlags()
+        {
+            foreach (var n in _sidebarItems.OfType<Note>()) n.IsOpenInTab = _tabs.Contains(n.Id);
+            foreach (var n in _notes) n.IsOpenInTab = _tabs.Contains(n.Id);
+            foreach (var n in _trashNotes) n.IsOpenInTab = _tabs.Contains(n.Id);
+        }
+
+        /// <summary>RefreshList's hook, before the sidebar is rebuilt: drops tabs whose note is gone or
+        /// was moved to the trash, renames the rest from the database and flags their rows. A trashed
+        /// note stays tabbed only while it is the one being read.</summary>
+        private void SyncTabsWithList()
+        {
+            if (_tabs.Tabs.Count > 0)
+            {
+                var (activeRemoved, next) = _tabs.Prune(id =>
+                    id == _currentId || NoteStore.GetNote(id) is { IsDeleted: false });
+                if (activeRemoved && _currentId < 0) _tabToOpen = next;
+                foreach (var tab in _tabs.Tabs)
+                    if (tab.NoteId != _currentId && NoteStore.GetNote(tab.NoteId) is { } note) tab.Title = DisplayTitle(note.Title);
+                NoteTabBar.Refresh();
+                SaveTabs();
+            }
+            SyncOpenInTabFlags();
+            UpdateTabChrome();
+        }
+
+        /// <summary>OpenStartupNote's first choice: the neighbour of a tab that just closed with its note.</summary>
+        private bool OpenNeighbourTab()
+        {
+            long id = _tabToOpen;
+            _tabToOpen = -1;
+            if (id < 0 || !_tabs.Contains(id)) return false;
+            OpenNote(id);
+            if (_currentId != id) return false;
+            SelectNoteInList(id);
+            return true;
+        }
+
+        /// <summary>LoadNotes' hook, before the list is built: the tabs stay through a lock or a
+        /// round trip on the same database, and come back from the setting for another one.</summary>
+        private void RestoreTabsForDatabase()
+        {
+            string db = NoteStore.ActiveDbFile;
+            if (string.Equals(_tabsDb, db, StringComparison.OrdinalIgnoreCase) && _tabs.Tabs.Count > 0) return;
+            _tabsDb = db;
+            _tabToOpen = -1;
+            if (NoteStore.DemoDbFile != null) _tabs.Clear();
+            else _tabs.Restore(NoteTabSet.Parse(App.GetSetting(NoteTabsSetting), db));
+            NoteTabBar.Refresh();
+        }
+
+        private void HoldTabs(bool held)
+        {
+            if (NoteTabBar.Held == held) return;
+            NoteTabBar.Held = held;
+            NoteTabBar.Refresh();
+            UpdateTabChrome();
+        }
+
+        private void SwitchToTab(long id)
+        {
+            if (id == _currentId) return;
+            OpenNote(id);
+            if (_currentId == id) SelectNoteInList(id);
+        }
+
+        private void CloseTab(long id)
+        {
+            if (id != _currentId)
+            {
+                _tabs.Close(id);
+                AfterTabsChanged();
+                return;
+            }
+            if (!SaveCurrentNote(refreshList: false)) return;
+            SaveNotePosition();
+            long? next = _tabs.Close(id);
+            CloseCurrentNote();   // Trash.cs: the editor lets go of the note
+            if (next is long n)
+            {
+                OpenNote(n);
+                if (_currentId == n) SelectNoteInList(n);
+            }
+            else
+            {
+                ShowEditor(false);
+                _syncingSelection = true;
+                NotesList.SelectedItem = null;
+                _syncingSelection = false;
+            }
+            AfterTabsChanged();
+        }
+
+        private void CloseOtherTabs(long keep)
+        {
+            foreach (long id in _tabs.Tabs.Select(t => t.NoteId).Where(id => id != keep).ToList())
+                _tabs.Close(id);
+            if (keep != _currentId) SwitchToTab(keep);
+            AfterTabsChanged();
+        }
+
+        private void StepTab(int step)
+        {
+            var tabs = _tabs.Tabs;
+            if (tabs.Count < 2) return;
+            int at = tabs.IndexOf(_tabs.Find(_currentId)!);
+            SwitchToTab(tabs[((at < 0 ? 0 : at) + step + tabs.Count) % tabs.Count].NoteId);
+        }
+
+        /// <summary>Ctrl+W closes the active tab; Ctrl+PgDn and Ctrl+PgUp step along the strip. Ctrl+Tab stays
+        /// the editor's way out (ShortcutsTable "Str_KS_LeaveEditor"), so the tabs never take it.</summary>
+        private bool HandleTabShortcut(Key key, bool ctrl, bool shift)
+        {
+            if (!ctrl || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return false;
+            switch (key)
+            {
+                case Key.W when !shift && _tabs.Contains(_currentId): CloseTab(_currentId); return true;
+                case Key.PageDown when !shift && _tabs.Tabs.Count > 1: StepTab(1); return true;
+                case Key.PageUp when !shift && _tabs.Tabs.Count > 1: StepTab(-1); return true;
+            }
+            return false;
+        }
+
+        internal void SetTabPlacement(bool bottom)
+        {
+            if (bottom == NoteTabBar.TabsAtBottom) return;
+            App.SetSetting(TabsAtBottomSetting, bottom ? "1" : "0");
+            NoteTabBar.SetPlacement(bottom);
+        }
+
+        private CardTile[] TabPlacementTiles() =>
+        [
+            new("", Loc("Str_Layout_TabsTop"), null, () => SetTabPlacement(false)) { Checked = !NoteTabBar.TabsAtBottom },
+            new("", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom },
+        ];
+
+        // A tab's right-click card closes it or the others and places the strip; the blank band only places it.
+        private void ShowTabCard(long? id, UIElement target, bool keyboard)
+        {
+            ContextMenu menu;
+            if (id is long noteId)
+            {
+                var close = new CardTile("", Loc("Str_KS_CloseTab"),
+                    "Ctrl+W", () => CloseTab(noteId));
+                var others = new CardTile("", Loc("Str_KS_CloseOthers"), null, () => CloseOtherTabs(noteId),
+                    Enabled: _tabs.Tabs.Count > 1);
+                menu = NoteCards.Build(_tabs.Find(noteId)?.Title, new[] { close, others }, TabPlacementTiles());
+            }
+            else menu = NoteCards.Build(null, TabPlacementTiles());
+            menu.PlacementTarget = target;
+            menu.Placement = keyboard ? PlacementMode.Bottom : PlacementMode.MousePoint;
+            menu.IsOpen = true;
+        }
+
+        // ---- The card under the strip ----
+
+        /// <summary>
+        /// Lays the card out for the strip: its inset grows by the band's height on the strip's side
+        /// (ApplySidebarInsets), its corner under an edge tab goes square so the tab's side runs straight
+        /// into the card's border, and the active tab wears what it opens onto. Docked under a top strip,
+        /// that is the format bar; otherwise the note page.
+        /// </summary>
+        private void UpdateTabChrome()
+        {
+            bool shown = NoteTabBar.IsShown;
+            bool bottom = NoteTabBar.TabsAtBottom;
+            bool onBar = shown && !bottom && FormatBarDocked && FormatBar.IsVisible;
+            NoteTabBar.ActiveBlend = onBar ? 0 : 1;
+            NoteTabBar.ActiveInkBrush = onBar ? "BgFlyout" : "ContentPaneBrush";
+
+            var (leading, trailing) = NoteTabBar.ActiveCorners();
+            var radius = TryFindResource("PanelCornerRadius") is CornerRadius r ? r : new CornerRadius(0);
+            var card = !shown ? radius : bottom
+                ? new CornerRadius(radius.TopLeft, radius.TopRight, trailing ? 0 : radius.BottomRight, leading ? 0 : radius.BottomLeft)
+                : new CornerRadius(leading ? 0 : radius.TopLeft, trailing ? 0 : radius.TopRight, radius.BottomRight, radius.BottomLeft);
+            foreach (var pane in new[] { ContentPane, NotePaneFace })
+            {
+                if (card == radius) pane.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
+                else if (pane.CornerRadius != card) pane.CornerRadius = card;
+            }
+            ApplyTabBevels(shown && bottom);
+            UpdateFormatBarCorners();
+            UpdateTabBarSeal();
+            UpdateRetroTabTopJoin();
+            UpdateRetroTabFoot();
+        }
+
+        // The card's sunken edge flips with a bottom strip, so the light still falls the way it does
+        // above (KillerPDF's ApplyTabPlacementChrome). 98SE keeps its single light source instead: the
+        // card stays raised along the top and left and only its right side carries the shadow.
+        private (string Key, Border Bevel)[]? _tabBevels;
+        private void ApplyTabBevels(bool bottom)
+        {
+            _tabBevels ??=
+            [
+                ("PaneBevelLightThickness", PaneBevelOuterDark), ("PaneBevelDarkThickness", PaneBevelOuterLight),
+                ("PaneBevel2LightThickness", PaneBevelInnerDark), ("PaneBevel2DarkThickness", PaneBevelInnerLight),
+            ];
+            bool retro = bottom && ThemeManager.Current == Theme.SE98;
+            foreach (var (key, bevel) in _tabBevels)
+            {
+                if (!bottom) { bevel.SetResourceReference(Border.BorderThicknessProperty, key); continue; }
+                Thickness value;
+                if (retro)
+                    value = bevel == PaneBevelOuterLight ? new Thickness(0, 0, 1, 0)
+                        : bevel == PaneBevelInnerLight ? new Thickness(0) : new Thickness(1, 1, 0, 0);
+                else
+                {
+                    var t = TryFindResource(key) is Thickness k ? k : new Thickness(0);
+                    value = new Thickness(t.Left, t.Bottom, t.Right, t.Top);
+                }
+                if (bevel.BorderThickness != value) bevel.BorderThickness = value;
+            }
+        }
+
+        /// <summary>The card's inset with the strip in place: the band's height on the strip's side,
+        /// less the tuck that slides the card's border under the active tab (KillerUI TabTuck).</summary>
+        private Thickness WithTabBand(Thickness inset)
+        {
+            if (!NoteTabBar.IsShown || NoteTabBar.Band.ActualHeight <= 0) return inset;
+            double tuck = 1 + KillerFamily.Windowing.TabTuck.Extra(
+                KillerFamily.Windowing.TabTuck.OffWholeRows(NoteTabBar.Band), NotePaneFace.BorderThickness.Top);
+            double band = NoteTabBar.Band.ActualHeight - tuck;
+            return NoteTabBar.TabsAtBottom
+                ? new Thickness(inset.Left, inset.Top, inset.Right, inset.Bottom + band)
+                : new Thickness(inset.Left, inset.Top + band, inset.Right, inset.Bottom);
+        }
+
+        /// <summary>98SE's sunken card has a black row under its gray border (Win32's EDGE_SUNKEN), which the
+        /// tabs on top stand on. Its offset into the card and its height; zero on every other theme.</summary>
+        private (double Offset, double Height) RetroInnerRow()
+        {
+            if (NoteTabBar.TabsAtBottom || ThemeManager.Current != Theme.SE98) return (0, 0);
+            double gap = TryFindResource("PaneBevelInnerMargin") is Thickness m ? m.Top : 0;
+            double row = TryFindResource("PaneBevel2LightThickness") is Thickness t ? t.Top : 0;
+            return (gap, row);
+        }
+
+        /// <summary>The strip sits in the card's inset on its side, as wide as the card.</summary>
+        private void PlaceTabBand(Thickness inset)
+        {
+            bool bottom = NoteTabBar.TabsAtBottom;
+            NoteTabBar.VerticalAlignment = bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+            var margin = bottom ? new Thickness(inset.Left, 0, inset.Right, inset.Bottom)
+                                : new Thickness(inset.Left, inset.Top, inset.Right, 0);
+            if (NoteTabBar.Margin != margin) NoteTabBar.Margin = margin;
+        }
+    }
+}

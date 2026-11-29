@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">Mostrar/ocultar barra de búsqueda</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ Nueva nota</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nueva nota (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Cerrar pestaña  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Todas las pestañas</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Pestañas arriba</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Pestañas abajo</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Cerrar otras pestañas</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Cerrar pestaña</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Cambiar de pestaña</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Compartir nota...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Guardar como archivo .knote (con contraseña opcional) para enviarlo a un compañero</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Exportar nota como...</sys:String>

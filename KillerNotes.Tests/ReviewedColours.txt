@@ -13,6 +13,9 @@
 #     drawn in black and white masks and tinted with the theme accent, and stepped aside in high contrast (2026-11-19)
 #   - CardBuilder.cs (KillerUI kit file): a checked tile's text, black or white by contrast against a solid fill (2026-11-19)
 #   - The What's new card in MainWindow.xaml: the About card's dim backdrop, drop shadows and wordmark shadow layers (2026-11-23)
+#   - The note tabs (2026-11-28): NoteTabStrip.xaml's band shadow and its fade masks, the accent line's fade mask, and
+#     TabTitleScroll.cs (KillerUI kit file), the long title's fade mask. TabSurfaceBorder.cs took KillerUI's current
+#     version whole: its 98SE theme fallbacks, fade masks and the alpha it mixes from the theme's own brushes
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	3
@@ -39,7 +42,8 @@ Controls/Sketch/SketchPadWindow.cs	2
 Controls/Sketch/SketchPadWindow.Draw.cs	3
 Controls/Sketch/SketchPadWindow.Layout.cs	5
 Controls/Sketch/SketchPadWindow.Render.cs	3
-Controls/TabSurfaceBorder.cs	5
+Controls/TabSurfaceBorder.cs	10
+Controls/TabTitleScroll.cs	3
 Controls/TagsDialog.xaml.cs	2
 Controls/ThemeMotif.cs	1
 Controls/TrashPolkaInk.cs	9
@@ -55,6 +59,7 @@ Shell/Groups.Color.cs	1
 Shell/Groups.DragDrop.cs	1
 Shell/Localization.cs	2
 Shell/MainWindow.xaml	44
+Shell/NoteTabStrip.xaml	11
 Shell/Notes.Crud.cs	1
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5

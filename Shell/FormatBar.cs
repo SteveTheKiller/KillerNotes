@@ -275,7 +275,10 @@ namespace KillerNotes.Shell
             {
                 // A row across the pane's top: it fills the pane's rounded top corners and meets the
                 // title square along its bottom edge.
-                var row = new CornerRadius(pane.TopLeft, pane.TopRight, 0, 0);
+                // An active tab on the card's edge squares that corner (NoteTabs.UpdateTabChrome), and the
+                // row follows it so the tab's side runs straight down into the bar.
+                var (leading, trailing) = NoteTabBar.TabsAtBottom ? (false, false) : NoteTabBar.ActiveCorners();
+                var row = new CornerRadius(leading ? 0 : pane.TopLeft, trailing ? 0 : pane.TopRight, 0, 0);
                 if (FormatBar.CornerRadius != row) FormatBar.CornerRadius = row;
                 return;
             }
@@ -463,6 +466,7 @@ namespace KillerNotes.Shell
             // At startup the Loaded pass restores a minimized bar once the bar has its real width.
             if (restoreMinimized && !docked && App.GetSetting("FmtBarMin") == "1" && !_fmtMinimized)
                 ToggleFormatBar(animate: false, persist: false);
+            UpdateTabChrome();   // NoteTabs.cs - the active tab wears the docked bar, or the page
         }
 
         /// <summary>The row names the placement a click switches to and shows a small window of it.</summary>

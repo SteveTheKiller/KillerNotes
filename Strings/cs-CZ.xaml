@@ -22,6 +22,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Nová poznámka</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Nová</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nová poznámka (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Zavřít kartu  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Všechny karty</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Karty nahoře</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Karty dole</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Zavřít ostatní karty</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Zavřít kartu</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Přepnout kartu</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Sdílet poznámku...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Uložit jako soubor .knote (volitelně chráněný heslem) k odeslání kolegovi</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Exportovat poznámku jako...</sys:String>

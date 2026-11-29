@@ -95,6 +95,7 @@ namespace KillerNotes.Shell
             InitSidebar();                                       // Sidebar.cs (restore collapsed state)
             InitTitleSearch();                                   // TitleSearch.cs (restore search field visibility)
             InitSidebarSide();                                   // SidebarDock.cs (left or right)
+            InitNoteTabs();                                      // NoteTabs.cs (one tab per open note)
             InitRailOrder();                                     // SidebarDock.cs (family rail order)
             InitShortcuts();                                     // Shortcuts.cs (hotkeys + F1 overlay)
             InitLockNow();                                       // LockNow.cs (Windows lock, sleep, idle)

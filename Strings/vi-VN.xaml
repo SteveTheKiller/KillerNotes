@@ -27,6 +27,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Ghi chú mới</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Mới</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Ghi chú mới (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Đóng tab  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Tất cả các tab</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Tab ở trên</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Tab ở dưới</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Đóng các tab khác</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Đóng tab</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Chuyển tab</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Chia sẻ ghi chú...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Lưu thành tệp .knote (có thể bảo vệ bằng mật khẩu) để gửi cho đồng nghiệp</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Xuất ghi chú dưới dạng...</sys:String>

@@ -59,6 +59,16 @@ namespace KillerNotes.Models
                 OnChanged(nameof(TitleBrush));
             }
         }
+        // The note has a tab on the strip (NoteTabs.cs). The row draws an outline while the tab is
+        // open in the background; the open note's row keeps the selection fill instead. Notifying,
+        // because opening and closing tabs edit the displayed rows in place (#13 rule), and part
+        // of RowSig so a rebuilt row carries it too.
+        private bool _isOpenInTab;
+        public bool IsOpenInTab
+        {
+            get => _isOpenInTab;
+            set { if (_isOpenInTab == value) return; _isOpenInTab = value; OnChanged(nameof(IsOpenInTab)); }
+        }
         public bool SpellCheck { get; set; }           // per-note spell check (off by default)
         // Per-note syntax highlighting (off by default). Metadata rather than something carried
         // by the document: the flag used to live on FlowDocument.Tag, and TextRange.Save with

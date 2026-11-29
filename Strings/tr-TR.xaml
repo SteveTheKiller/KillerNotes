@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">Arama çubuğunu göster/gizle</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ Yeni not</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Yeni not (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Sekmeyi kapat  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Tüm sekmeler</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Sekmeler üstte</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Sekmeler altta</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Diğer sekmeleri kapat</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Sekmeyi kapat</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Sekme değiştir</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Notu paylaş...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Bir iş arkadaşına göndermek için .knote dosyası olarak kaydedin (isteğe bağlı parola korumalı)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Notu farklı dışa aktar...</sys:String>

@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">顯示/隱藏搜尋列</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ 新增筆記</sys:String>
     <sys:String x:Key="Str_TT_NewNote">新增筆記 (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">關閉分頁  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">所有分頁</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">分頁置頂</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">分頁置底</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">關閉其他分頁</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">關閉分頁</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">切換分頁</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">分享筆記...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">儲存為 .knote 檔案 (可選密碼保護)，寄給同事</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">匯出筆記為...</sys:String>

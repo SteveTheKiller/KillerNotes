@@ -16,6 +16,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Nov zapisek</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Novo</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nov zapisek (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Zapri zavihek  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Vsi zavihki</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Zavihki zgoraj</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Zavihki spodaj</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Zapri druge zavihke</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Zapri zavihek</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Preklopi zavihek</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Deli zapisek...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Shrani kot datoteko .knote (po želji zaščiteno z geslom) za pošiljanje sodelavcu</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Izvozi zapisek kot...</sys:String>

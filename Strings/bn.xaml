@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">অনুসন্ধান বার দেখান/লুকান</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ নতুন নোট</sys:String>
     <sys:String x:Key="Str_TT_NewNote">নতুন নোট (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">ট্যাব বন্ধ করুন  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">সব ট্যাব</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">ট্যাব উপরে</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">ট্যাব নিচে</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">অন্যান্য ট্যাব বন্ধ করুন</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">ট্যাব বন্ধ করুন</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">ট্যাব বদলান</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">নোট শেয়ার করুন...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">সহকর্মীকে পাঠাতে .knote ফাইল হিসেবে সংরক্ষণ করুন (ঐচ্ছিক পাসওয়ার্ড সুরক্ষাসহ)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">নোট এক্সপোর্ট করুন...</sys:String>

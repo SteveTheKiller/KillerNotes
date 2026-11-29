@@ -1022,9 +1022,17 @@
                                                         </Border.Style>
                                                     </Border>
                                                     <ContentPresenter Grid.Column="2" Margin="{TemplateBinding Padding}"/>
+                                                    <!-- A note open in a background tab (NoteTabs.cs) gets an outline in the
+                                                         selection color; the open note's row has the selection fill instead. -->
+                                                    <Border x:Name="openRing" Grid.ColumnSpan="3" IsHitTestVisible="False" Visibility="Collapsed"
+                                                            BorderThickness="1" BorderBrush="{DynamicResource SelectionBg}"
+                                                            CornerRadius="{DynamicResource ControlCornerRadius}"/>
                                                 </Grid>
                                             </Border>
                                             <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsOpenInTab}" Value="True">
+                                                    <Setter TargetName="openRing" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
                                                 <Trigger Property="IsMouseOver" Value="True">
                                                     <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                                 </Trigger>
@@ -1035,6 +1043,7 @@
                                                      contrast between them drifts per theme. -->
                                                 <Trigger Property="IsSelected" Value="True">
                                                     <Setter TargetName="bg" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                                                    <Setter TargetName="openRing" Property="Visibility" Value="Collapsed"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -1643,18 +1652,45 @@
                  that border and comes up short (the same defect the Killculator readout had). They
                  carry the pane's margin so they land exactly on it. Both brushes are transparent by
                  default, so this draws nothing on the other twelve themes. -->
-            <Border Grid.Column="2" Margin="{DynamicResource ContentPaneMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
+            <Border x:Name="PaneBevelOuterDark" Grid.Column="2" Margin="{DynamicResource ContentPaneMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
                     BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
-            <Border Grid.Column="2" Margin="{DynamicResource ContentPaneMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
+            <Border x:Name="PaneBevelOuterLight" Grid.Column="2" Margin="{DynamicResource ContentPaneMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
                     BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
             <!-- The INNER half of the sunken edge. Win32's EDGE_SUNKEN is two tones - #808080 then
                  #000000 down the top/left, #ffffff then the face color up the bottom/right - and a
                  single 2px gray has the right width with the wrong depth. Transparent at zero
                  thickness by default. (2026-08-07, measured against Notepad) -->
-            <Border Grid.Column="2" Margin="{DynamicResource ContentPaneInnerMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
+            <Border x:Name="PaneBevelInnerDark" Grid.Column="2" Margin="{DynamicResource ContentPaneInnerMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
                     BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
-            <Border Grid.Column="2" Margin="{DynamicResource ContentPaneInnerMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
+            <Border x:Name="PaneBevelInnerLight" Grid.Column="2" Margin="{DynamicResource ContentPaneInnerMargin}" Panel.ZIndex="11" IsHitTestVisible="False"
                     BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
+            <!-- The note tabs (NoteTabStrip.xaml, NoteTabs.cs). They sit in the room the card's inset makes on
+                 the strip's side, over the card's border row so the active tab opens into the card. The seal
+                 redraws that border along a floating format bar slid under the active tab (NoteTabs.BarSeal.cs). -->
+            <kn:NoteTabStrip x:Name="NoteTabBar" Grid.Column="2" Panel.ZIndex="20" VerticalAlignment="Top" Visibility="Collapsed"/>
+            <Canvas x:Name="TabSealLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                <!-- 98SE: the active tab opening down through the card's black row and a docked bar's edge. -->
+                <Border x:Name="TabJoinFace" Height="1" Visibility="Collapsed"/>
+                <Border x:Name="TabJoinLeftEdge" Height="1" Background="{DynamicResource BevelLightBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabJoinRightShade" Height="1" Background="{DynamicResource BevelDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabJoinRightDark" Height="1" Background="{DynamicResource BevelOuterDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabSealLine" Height="1" Background="{DynamicResource PaneBorderBrush}" Visibility="Collapsed"
+                        SnapsToDevicePixels="True"/>
+                <Border x:Name="TabSealInnerLine" Height="1" Background="{DynamicResource PaneBevelDark2Brush}" Visibility="Collapsed"
+                        SnapsToDevicePixels="True"/>
+            </Canvas>
+            <!-- 98SE with the tabs below: the card's raised foot, broken by the active tab (NoteTabs.BarSeal.cs).
+                 Later children draw over earlier ones, so the tab's edge pixels win where the rows meet them. -->
+            <Canvas x:Name="TabFootLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                <Border x:Name="TabFootJoinLeft" Height="1" Background="{DynamicResource BevelOuterDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootJoinRight" Height="1" Background="{DynamicResource BevelOuterDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootShadeLeft" Height="1" Background="{DynamicResource BevelDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootShadeRight" Height="1" Background="{DynamicResource BevelDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootJoinLeftEdge" Height="1" Background="{DynamicResource BevelLightBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootShadeLeftEdge" Height="1" Background="{DynamicResource BevelLightBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootJoinCorner" Height="1" Background="{DynamicResource BevelDarkBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabFootShadeCorner" Height="1" Background="{DynamicResource BevelOuterDarkBrush}" Visibility="Collapsed"/>
+            </Canvas>
             <!-- The note pane's face. It sits over ContentPane, so it carries the Trash Polka ink itself. -->
             <Border x:Name="NotePaneFace" Grid.Column="2" Background="{DynamicResource ContentPaneBrush}"
                     controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"
@@ -1738,7 +1774,7 @@
                          Margin -2 cancels the bar's Padding="2": without it these sit two pixels
                          inside the bar and the bevel floats away from the edge it is meant to be.
                          The grain overlay below cancels the same padding the same way. -->
-                    <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="-2"
+                    <Border x:Name="FormatBarBevelLight" Panel.ZIndex="20" IsHitTestVisible="False" Margin="-2"
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="2,2,0,0"/>
                     <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="-2"
                             BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,2,2"/>

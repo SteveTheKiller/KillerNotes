@@ -19,6 +19,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Nowa notatka</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Nowa</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nowa notatka (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Zamknij kartę  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Wszystkie karty</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Karty u góry</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Karty u dołu</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Zamknij inne karty</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Zamknij kartę</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Przełącz kartę</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Udostępnij notatkę...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Zapisz jako plik .knote (opcjonalnie chroniony hasłem), aby wysłać go współpracownikowi</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Eksportuj notatkę jako...</sys:String>

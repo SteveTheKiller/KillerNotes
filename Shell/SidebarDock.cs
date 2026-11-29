@@ -90,13 +90,18 @@ namespace KillerNotes.Shell
                 hint.HorizontalAlignment = side;
         }
 
+        // The note card's two insets also make room for the tab strip on its side (NoteTabs.cs), so
+        // the card, its bevels and its face all move together; the strip sits in that room.
         private void ApplySidebarInsets()
         {
             foreach (string key in MirroredInsets)
             {
-                ScaleHost.Resources.Remove(key);
-                if (_sidebarRight && Application.Current?.TryFindResource(key) is Thickness t)
-                    ScaleHost.Resources[key] = new Thickness(t.Right, t.Top, t.Left, t.Bottom);
+                if (Application.Current?.TryFindResource(key) is not Thickness t) { ScaleHost.Resources.Remove(key); continue; }
+                var inset = _sidebarRight ? new Thickness(t.Right, t.Top, t.Left, t.Bottom) : t;
+                if (key == "ContentPaneMargin") PlaceTabBand(inset);
+                if (key != "SidebarPanelMargin") inset = WithTabBand(inset);
+                if (inset == t) ScaleHost.Resources.Remove(key);
+                else if (!(ScaleHost.Resources[key] is Thickness kept && kept == inset)) ScaleHost.Resources[key] = inset;
             }
         }
 

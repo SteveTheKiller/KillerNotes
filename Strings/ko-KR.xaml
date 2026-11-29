@@ -22,6 +22,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ 새 메모</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ 새로 만들기</sys:String>
     <sys:String x:Key="Str_TT_NewNote">새 메모 (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">탭 닫기  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">모든 탭</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">위쪽에 탭</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">아래쪽에 탭</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">다른 탭 닫기</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">탭 닫기</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">탭 전환</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">메모 공유...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">.knote 파일로 저장해 동료에게 보냅니다(암호 보호 선택 가능)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">메모를 다른 형식으로 내보내기...</sys:String>

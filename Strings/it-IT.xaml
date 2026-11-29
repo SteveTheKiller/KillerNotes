@@ -22,6 +22,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Nuova nota</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Nuova</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nuova nota (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Chiudi scheda  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Tutte le schede</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Schede in alto</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Schede in basso</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Chiudi altre schede</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Chiudi scheda</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Cambia scheda</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Condividi nota...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Salva come file .knote (con password facoltativa) da inviare a un collega</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Esporta nota come...</sys:String>

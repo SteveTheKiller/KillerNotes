@@ -22,6 +22,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Жаңа жазба</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Жаңа</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Жаңа жазба (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Қойындыны жабу  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Барлық қойындылар</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Қойындылар жоғарыда</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Қойындылар төменде</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Басқа қойындыларды жабу</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Қойындыны жабу</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Қойындыны ауыстыру</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Жазбамен бөлісу...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Әріптесіңізге жіберу үшін .knote файлы ретінде сақтау (қаласаңыз құпия сөзбен)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Жазбаны басқаша экспорттау...</sys:String>

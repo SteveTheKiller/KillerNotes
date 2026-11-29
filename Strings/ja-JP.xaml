@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">検索バーを表示/非表示</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ 新しいノート</sys:String>
     <sys:String x:Key="Str_TT_NewNote">新しいノート (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">タブを閉じる  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">すべてのタブ</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">タブを上に表示</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">タブを下に表示</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">他のタブを閉じる</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">タブを閉じる</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">タブを切り替える</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">ノートを共有...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">同僚に送れる .knote ファイルとして保存します (パスワード保護も可能)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">ノートをエクスポート...</sys:String>

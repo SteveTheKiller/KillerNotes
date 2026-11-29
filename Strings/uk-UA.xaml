@@ -27,6 +27,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Нова нотатка</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Нова</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Нова нотатка (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Закрити вкладку  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Усі вкладки</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Вкладки зверху</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Вкладки знизу</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Закрити інші вкладки</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Закрити вкладку</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Перемкнути вкладку</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Поділитися нотаткою...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Зберегти як файл .knote (за бажанням із паролем), щоб надіслати колезі</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Експортувати нотатку як...</sys:String>

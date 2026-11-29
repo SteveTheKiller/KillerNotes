@@ -27,6 +27,13 @@
     <sys:String x:Key="Str_Btn_NewNote">+ Nova nota</sys:String>
     <sys:String x:Key="Str_Btn_NewNoteShort">+ Nova</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nova nota (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Fechar guia  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Todas as guias</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Guias na parte superior</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Guias na parte inferior</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Fechar outras guias</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Fechar guia</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Alternar guias</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Compartilhar nota...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Salvar como arquivo .knote (opcionalmente protegido por senha) para enviar a um colega</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Exportar nota como...</sys:String>

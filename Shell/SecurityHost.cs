@@ -47,8 +47,10 @@ namespace KillerNotes.Shell
             // no-op on a database that has already been through it (MarkdownMigration.cs).
             MarkdownMigration.RewrapRawMarkdown();
             InitNotes();         // Notes.cs (idempotent)
+            RestoreTabsForDatabase();   // NoteTabs.cs - kept on the same database, restored for another
             RefreshList();
             OpenStartupNote();   // Notes.cs - the app always opens into a note
+            HoldTabs(false);
             RestoreLockedEdits();   // LockNow.cs - edits an automatic lock could not save
             RestoreQuickDraft();    // QuickNote.cs - this notepad's own draft, held through the lock
             _heldTools.ReturnFor(ToolOwner);   // LockNow.cs - this notepad's own tools only
@@ -71,6 +73,7 @@ namespace KillerNotes.Shell
         {
             _currentId = -1;
             ShowEditor(false);
+            HoldTabs(true);   // NoteTabs.cs - no note title over the lock screen
             // No TextChanged fires on this path, so without an explicit pass the gutter keeps
             // the last note's numbers and width beside the lock screen; the rebuild sees
             // _currentId < 0 and collapses it.

@@ -21,6 +21,13 @@
     <sys:String x:Key="Str_Search_ToggleBar">Afficher/masquer la barre de recherche</sys:String>
     <sys:String x:Key="Str_Btn_NewNote">+ Nouvelle note</sys:String>
     <sys:String x:Key="Str_TT_NewNote">Nouvelle note (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">Fermer l'onglet  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">Tous les onglets</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">Onglets en haut</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">Onglets en bas</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">Fermer les autres onglets</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">Fermer l'onglet</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">Changer d'onglet</sys:String>
     <sys:String x:Key="Str_Ctx_ShareNote">Partager la note...</sys:String>
     <sys:String x:Key="Str_TT_ShareNote">Enregistrer un fichier .knote (protégé par mot de passe si besoin) à envoyer à un collègue</sys:String>
     <sys:String x:Key="Str_Ctx_ExportNote">Exporter la note sous...</sys:String>

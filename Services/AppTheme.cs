@@ -163,6 +163,28 @@ namespace KillerNotes.Services
                     Color = Colors.Black, BlurRadius = 3, ShadowDepth = 0.8, Direction = 270, Opacity = 0.7,
                 };
 
+            // The note tab strip (Shell/NoteTabStrip.xaml). The divider between inactive tabs fades
+            // out toward the top, so the tabs read as one strip that only splits near the card (#528);
+            // 98SE keeps its solid frame. This is KillerUI's own definition: KillerNotes' copy of
+            // ThemeManager predates it, so it is supplied here until that copy is brought up to date,
+            // and a newer engine that sets it first wins.
+            if (!d.Contains("TabDividerFadeBrush") && d.Contains("PaneEdgeBrush"))
+            {
+                if (!flat && d["PaneEdgeBrush"] is SolidColorBrush divider)
+                {
+                    var c = divider.Color;
+                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
+                    fade.GradientStops.Add(new GradientStop(c, 0.6));
+                    fade.GradientStops.Add(new GradientStop(c, 1));
+                    fade.Freeze();
+                    d["TabDividerFadeBrush"] = fade;
+                }
+                else d["TabDividerFadeBrush"] = d["PaneEdgeBrush"];
+            }
+            // The strip flips this locally for bottom tabs; the theme's own value is the identity.
+            ThemeManager.SetIfAbsent(d, "TabPlacementTransform", Transform.Identity);
+
             // The Databases dialog's rows (Services/DatabaseRowPalette.cs).
             DatabaseRowPalette.Complete(d);
         }

@@ -28,7 +28,8 @@ namespace KillerNotes.Shell
                     ?? _trashNotes.FirstOrDefault(n => n.Id == id);
             // Replacement or Undo can remove the open note from the current search results.
             // Reload it by identity so a later edit cannot save the outgoing document again.
-            if (meta == null && id == _currentId) meta = NoteStore.GetNote(id);
+            // A tab reaches its note the same way when the search has filtered it out of the list.
+            if (meta == null && (id == _currentId || _tabs.Contains(id))) meta = NoteStore.GetNote(id);
             if (meta == null) return;
 
             CancelPendingFontSize();
@@ -114,6 +115,7 @@ namespace KillerNotes.Shell
             ApplyTitleColor(meta);
             RefreshBacklinks();   // Backlinks.cs - "linked from" is per note, so it reloads with one
             ShowEditor(true);
+            OnNoteOpenedInEditor(meta);   // NoteTabs.cs - its tab, or its tab comes forward
             RefreshOutline();     // Headings.cs - the outline is per note too
             // The TextSelection object SURVIVES Blocks.Clear() + range.Load and renormalizes its
             // pointers into the NEW note's content - so switching notes could carry a ghost
@@ -374,7 +376,11 @@ namespace KillerNotes.Shell
             QueueSyntaxHighlighting();
         }
 
-        private void TitleBox_TextChanged(object sender, TextChangedEventArgs e) => MarkDirty();
+        private void TitleBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            MarkDirty();
+            if (!_loadingNote) RenameActiveTab(TitleBox.Text);   // NoteTabs.cs
+        }
         private void Editor_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_swappingChips) return;   // a save or load trading chips for markers (Editor.RecordingStore.cs)
