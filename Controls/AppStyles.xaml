@@ -193,9 +193,13 @@
                                 CornerRadius="{DynamicResource PanelCornerRadius}"
                                 Margin="{DynamicResource DialogHaloMargin}">
                             <Grid>
-                                <Border Panel.ZIndex="9000" IsHitTestVisible="False"
+                                <!-- 98SE's raised window frame: #dfdfdf and black on the edge (FrameOuter),
+                                     then white and #808080 1px inside it (Bevel, inset by BevelInnerMargin,
+                                     which is 0 on every other theme). Without the inset the outer ring sat on
+                                     top of the inner one and hid it. -->
+                                <Border Panel.ZIndex="9000" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
                                         BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                                <Border Panel.ZIndex="9000" IsHitTestVisible="False"
+                                <Border Panel.ZIndex="9000" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
                                         BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
                                 <Border Panel.ZIndex="9001" IsHitTestVisible="False"
                                         BorderBrush="{DynamicResource FrameOuterLightBrush}" BorderThickness="{DynamicResource FrameOuterLightThickness}"/>

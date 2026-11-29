@@ -86,6 +86,10 @@
                                 BorderThickness="{DynamicResource BevelLightThickness}"/>
                         <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}"
                                 BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                        <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}"
+                                BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
+                        <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}"
+                                BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
                         <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Opacity="{DynamicResource GrainOpacity}"
                                 Background="{DynamicResource GrainTileBrush}"/>
@@ -118,6 +122,10 @@
                                 BorderThickness="{DynamicResource BevelLightThickness}"/>
                         <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}"
                                 BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                        <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}"
+                                BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
+                        <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}"
+                                BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
                     </Grid>
                 </Grid>
 
