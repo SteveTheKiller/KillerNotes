@@ -51,8 +51,22 @@
                     <Border Background="{DynamicResource PaneBrush}"
                             BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                             CornerRadius="{DynamicResource ControlCornerRadius}">
-                        <ListBox x:Name="TagList" Height="200" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Ctx_Tags}"
-                                 HorizontalContentAlignment="Stretch" Margin="4">
+                        <ListBox x:Name="TagList" Height="208" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Ctx_Tags}"
+                                 HorizontalContentAlignment="Stretch" Padding="5">
+                            <!-- The family edge fade (OverlayScrollViewer): a shade at the top or bottom
+                                 while more tags sit past that edge. The old 4px margin plus the stock template's
+                                 1px padding is now the viewer's 5px padding, so rows stay put and the fade and
+                                 scrollbar reach the well's edge. 98SE states the fade 0. -->
+                            <ListBox.Template>
+                                <ControlTemplate TargetType="ListBox">
+                                    <ScrollViewer Style="{StaticResource OverlayScrollViewer}" Focusable="False"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ListBox.Template>
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
