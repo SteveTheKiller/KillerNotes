@@ -2,11 +2,14 @@ using System;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace KillerNotes.Tests
 {
@@ -21,6 +24,9 @@ namespace KillerNotes.Tests
     public sealed class WhatsNewCardTests
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        private readonly ITestOutputHelper _output;
+
+        public WhatsNewCardTests(ITestOutputHelper output) => _output = output;
 
         private static void Pump(Window window) => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
@@ -109,8 +115,46 @@ namespace KillerNotes.Tests
                 Rect icon = Bounds(cardIcon, window);
                 double over = icon.Top - h.Top, under = n.Top - icon.Bottom;
                 Assert.True(Math.Abs(over - under) <= 1, $"{theme}: {over:0.#} over the icon and {under:0.#} under it to the notes.");
+
+                // The foot of "Killer" sits on the line of the box's label, measured in drawn pixels.
+                var root = (FrameworkElement)window.Content;
+                var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                var wordmark = (Panel)((Panel)logo).Children[1];
+                var word = (TextBlock)wordmark.Children[wordmark.Children.Count - 1];
+                var killer = (Run)word.Inlines.FirstInline;
+                Rect k0 = killer.ContentStart.GetCharacterRect(LogicalDirection.Forward), k1 = killer.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+                Rect killerBox = word.TransformToAncestor(root).TransformBounds(new Rect(k0.Left, k0.Top, k1.Right - k0.Left, k1.Bottom - k0.Top));
+                var label = (TextBlock)((ContentControl)window.FindName("WhatsNewShowCheck")).Content;
+                Rect labelBox = Bounds(label, root), headerBox = Bounds(header, root);
+                // "Show" has no descender; its first 24px are the word.
+                double killerFoot = InkFoot(bitmap, killerBox.Left, killerBox.Right, headerBox.Top, headerBox.Bottom + 12, ((SolidColorBrush)killer.Foreground).Color);
+                double labelFoot = InkFoot(bitmap, labelBox.Left, labelBox.Left + 24, labelBox.Top, labelBox.Bottom, ((SolidColorBrush)label.Foreground).Color);
+                _output.WriteLine($"{theme}: Killer foot {killerFoot}, label foot {labelFoot}");
+                Assert.True(Math.Abs(killerFoot - labelFoot) <= 1, $"{theme}: the foot of Killer is {killerFoot - labelFoot:0} px off the box label's.");
             }
             finally { ThemeManager.Apply(previous); }
         });
+
+        // The lowest row in the box with at least two pixels of the text's color.
+        private static double InkFoot(BitmapSource bitmap, double left, double right, double top, double bottom, Color ink)
+        {
+            int x0 = (int)Math.Floor(left), x1 = (int)Math.Ceiling(right), y0 = (int)Math.Floor(top), y1 = Math.Min((int)Math.Ceiling(bottom), bitmap.PixelHeight);
+            int w = x1 - x0, hgt = y1 - y0;
+            var px = new byte[w * hgt * 4];
+            bitmap.CopyPixels(new Int32Rect(x0, y0, w, hgt), px, w * 4, 0);
+            for (int y = hgt - 1; y >= 0; y--)
+            {
+                int hits = 0;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = (y * w + x) * 4;
+                    int db = px[i] - ink.B, dg = px[i + 1] - ink.G, dr = px[i + 2] - ink.R;
+                    if (db * db + dg * dg + dr * dr < 60 * 60) hits++;
+                }
+                if (hits >= 2) return y0 + y + 1;
+            }
+            return double.NaN;
+        }
     }
 }
