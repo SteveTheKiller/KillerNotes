@@ -1251,6 +1251,7 @@
     <sys:String x:Key="Str_A11y_Password">密码</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">确认密码</sys:String>
     <sys:String x:Key="Str_Swatch_White">白色</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">黑色</sys:String>
     <sys:String x:Key="Str_Choice_Current">当前</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">标题行</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">标题列</sys:String>

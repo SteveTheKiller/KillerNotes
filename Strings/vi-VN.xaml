@@ -1304,6 +1304,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_A11y_Password">Mật khẩu</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Xác nhận mật khẩu</sys:String>
     <sys:String x:Key="Str_Swatch_White">Trắng</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Đen</sys:String>
     <sys:String x:Key="Str_Choice_Current">Hiện tại</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Hàng tiêu đề</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Cột tiêu đề</sys:String>

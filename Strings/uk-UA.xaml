@@ -1300,6 +1300,7 @@
     <sys:String x:Key="Str_A11y_Password">Пароль</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Підтвердження пароля</sys:String>
     <sys:String x:Key="Str_Swatch_White">Білий</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Чорний</sys:String>
     <sys:String x:Key="Str_Choice_Current">Поточний</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Рядок заголовка</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Стовпець заголовка</sys:String>

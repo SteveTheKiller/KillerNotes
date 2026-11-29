@@ -1253,6 +1253,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Parola</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Parolayı onayla</sys:String>
     <sys:String x:Key="Str_Swatch_White">Beyaz</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Siyah</sys:String>
     <sys:String x:Key="Str_Choice_Current">Geçerli</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Başlık satırı</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Başlık sütunu</sys:String>

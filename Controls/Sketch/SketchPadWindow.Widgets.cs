@@ -325,6 +325,8 @@ namespace KillerNotes.Controls.Sketch
             b.SetResourceReference(Border.CornerRadiusProperty, "SmallCornerRadius");
             b.SetResourceReference(Border.BorderBrushProperty, "InputBorderBrush");
             Tip(b, $"#{c.R:X2}{c.G:X2}{c.B:X2}");
+            // Tip names it with the hex code, which a screen reader spells out; the spoken name is its color word.
+            System.Windows.Automation.AutomationProperties.SetName(b, SpokenColor.Name(c));
             b.MouseLeftButtonUp += (_, _) => PickColor(c);
             b.Focusable = true;
             DialogShortcuts.Describe(b, "Enter / Space");

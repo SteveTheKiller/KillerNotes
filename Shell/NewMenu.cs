@@ -79,7 +79,10 @@ namespace KillerNotes.Shell
             {
                 string path = g.Path;
                 // A TextBlock header, so an underscore in a group name is not taken as an access key.
-                var item = new MenuItem { Header = new TextBlock { Text = path.Replace(NoteStore.GroupSep, " / ") } };
+                string shown = path.Replace(NoteStore.GroupSep, " / ");
+                var item = new MenuItem { Header = new TextBlock { Text = shown } };
+                // A TextBlock header gives the row no spoken name of its own (#22).
+                System.Windows.Automation.AutomationProperties.SetName(item, shown);
                 item.Click += (_, _) => NewNoteInGroup(path);
                 NewInGroupMenu.Items.Add(item);
             }

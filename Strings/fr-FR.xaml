@@ -1254,6 +1254,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Mot de passe</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Confirmer le mot de passe</sys:String>
     <sys:String x:Key="Str_Swatch_White">Blanc</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Noir</sys:String>
     <sys:String x:Key="Str_Choice_Current">Actuel</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Ligne d’en-tête</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Colonne d’en-tête</sys:String>

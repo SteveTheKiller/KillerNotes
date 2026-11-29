@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using KillerNotes.Controls;
+using KillerNotes.Controls.Sketch;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
@@ -166,6 +167,96 @@ namespace KillerNotes.Tests
             swatch.IsEnabled = false;
             Assert.Throws<ElementNotEnabledException>(() => invoke.Invoke());
             Assert.Equal(1, pressed);
+        });
+
+        [Theory]
+        [InlineData(0xDD, 0x50, 0x4B, "Red")]
+        [InlineData(0xFF, 0x8C, 0x00, "Orange")]
+        [InlineData(0xF5, 0xD0, 0x0A, "Yellow")]
+        [InlineData(0x2E, 0xA0, 0x43, "Green")]
+        [InlineData(0x1A, 0xA8, 0xA8, "Teal")]
+        [InlineData(0x2F, 0x6F, 0xE0, "Blue")]
+        [InlineData(0x7B, 0x3F, 0xD0, "Purple")]
+        [InlineData(0xD0, 0x30, 0xC0, "Magenta")]
+        [InlineData(0xFF, 0xB0, 0xC8, "Pink")]
+        [InlineData(0xFF, 0xFF, 0xFF, "White")]
+        [InlineData(0x80, 0x80, 0x80, "Gray")]
+        [InlineData(0x00, 0x00, 0x00, "Black")]
+        public void ASwatchIsSpokenByItsColorFamily(byte r, byte g, byte b, string family)
+            => Assert.Equal(family, SpokenColor.FamilyKey(Color.FromRgb(r, g, b)));
+
+        // SketchPad's swatches and the color picker's saved swatches are spoken by color, not by one shared tooltip
+        // or a hex code read a symbol at a time; the picker's Replace and Reset chips are buttons under their labels.
+        [Fact]
+        public void ColorSwatchesAndPickerChipsAreNamedButtonsAScreenReaderCanPress() => CardColorBehaviorTests.WithShell((_, _) =>
+        {
+            var pad = new SketchPadWindow(null, (_, _, _) => { });
+            try
+            {
+                var swatches = Tree((DependencyObject)pad.Content).OfType<PressableBorder>()
+                    .Where(p => p.Background is SolidColorBrush).ToList();
+                Assert.NotEmpty(swatches);
+                foreach (var swatch in swatches)
+                {
+                    var color = ((SolidColorBrush)swatch.Background).Color;
+                    Assert.Equal(SpokenColor.Name(color), UIElementAutomationPeer.CreatePeerForElement(swatch)!.GetName());
+                    Assert.DoesNotContain("#", SpokenColor.Name(color));
+                }
+
+                var canvas = (Canvas)typeof(SketchPadWindow).GetField("_canvas", Any)!.GetValue(pad)!;
+                var canvasPeer = UIElementAutomationPeer.CreatePeerForElement(canvas)!;
+                Assert.Equal(AutomationControlType.Pane, canvasPeer.GetAutomationControlType());
+                Assert.Equal(pad.FindResource("Str_Sketch_Title"), canvasPeer.GetName());
+            }
+            finally { pad.Close(); }
+
+            var picker = new ColorPickerDialog(null, Colors.Red);
+            try
+            {
+                var row = (Panel)typeof(ColorPickerDialog).GetField("_savedRow", Any)!.GetValue(picker)!;
+                var saved = row.Children.OfType<PressableBorder>().ToList();
+                Assert.NotEmpty(saved);
+                var names = saved.Select(s => UIElementAutomationPeer.CreatePeerForElement(s)!.GetName()).ToList();
+                Assert.Equal(names.Count, names.Distinct().Count());
+                Assert.All(saved, s => Assert.Equal(SpokenColor.Name(((SolidColorBrush)s.Background).Color), AutomationProperties.GetName(s)));
+                Assert.All(saved, s => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetHelpText(s))));
+
+                var last = saved[saved.Count - 1];
+                var target = ((SolidColorBrush)last.Background).Color;
+                ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(last)!.GetPattern(PatternInterface.Invoke)!).Invoke();
+                var shown = ((SolidColorBrush)((Border)typeof(ColorPickerDialog).GetField("_newSwatch", Any)!.GetValue(picker)!).Background).Color;
+                Assert.True(Math.Abs(shown.R - target.R) <= 1 && Math.Abs(shown.G - target.G) <= 1 && Math.Abs(shown.B - target.B) <= 1,
+                    "Pressing a saved swatch from a screen reader did not pick its color.");
+
+                var replace = (PressableBorder)typeof(ColorPickerDialog).GetField("_replaceBtn", Any)!.GetValue(picker)!;
+                var replacePeer = UIElementAutomationPeer.CreatePeerForElement(replace)!;
+                Assert.Equal(AutomationControlType.Button, replacePeer.GetAutomationControlType());
+                Assert.Equal(picker.FindResource("Str_Btn_Replace"), replacePeer.GetName());
+                ((IInvokeProvider)replacePeer.GetPattern(PatternInterface.Invoke)!).Invoke();
+                Assert.True((bool)typeof(ColorPickerDialog).GetField("_replaceArmed", Any)!.GetValue(picker)!, "Replace did not arm from a screen reader.");
+            }
+            finally { picker.Close(); }
+        });
+
+        [Fact]
+        public void LinksDrawTheFamilyFocusRingRatherThanTheDottedDefault() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            MarkdownAuthoringTests.Ready(window);
+            var version = (TextBlock)window.FindName("VersionLabel");
+            PumpUntil(() => version.IsLoaded);
+            Assert.NotNull(version.FocusVisualStyle);
+            Assert.NotSame(FrameworkElement.FocusVisualStyleProperty.GetMetadata(typeof(TextBlock)).DefaultValue, version.FocusVisualStyle);
+        });
+
+        [Fact]
+        public void NewNoteInGroupRowsAreSpokenByTheirGroupPath() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            MarkdownAuthoringTests.Ready(window);
+            NoteStore.AddGroup("Gigs");
+            NoteStore.AddGroup("Gigs" + NoteStore.GroupSep + "Spring", "Gigs");
+            typeof(MainWindow).GetMethod("BuildNewInGroupMenu", Any)!.Invoke(window, null);
+            var menu = (MenuItem)typeof(MainWindow).GetField("NewInGroupMenu", Any)!.GetValue(window)!;
+            Assert.Contains(menu.Items.OfType<MenuItem>(), item => UIElementAutomationPeer.CreatePeerForElement(item)!.GetName() == "Gigs / Spring");
         });
 
         // F4 drops the recent locations with the first one focused, the arrows walk them without

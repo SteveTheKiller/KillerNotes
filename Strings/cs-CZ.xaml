@@ -1250,6 +1250,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Heslo</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Potvrdit heslo</sys:String>
     <sys:String x:Key="Str_Swatch_White">Bílá</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Černá</sys:String>
     <sys:String x:Key="Str_Choice_Current">Aktuální</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Řádek záhlaví</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Sloupec záhlaví</sys:String>

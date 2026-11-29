@@ -504,7 +504,7 @@ namespace KillerNotes.Controls
                 var c = saved[i];
                 int idx = i;
                 // Each swatch fills its ninth of the row, as KillerPDF's do.
-                var sw = new Border { Height = 22, CornerRadius = Rad("SmallCornerRadius", 3), Margin = new Thickness(SwatchGap / 2, 0, SwatchGap / 2, 0),
+                var sw = new PressableBorder { Height = 22, CornerRadius = Rad("SmallCornerRadius", 3), Margin = new Thickness(SwatchGap / 2, 0, SwatchGap / 2, 0),
                     Background = new SolidColorBrush(c), BorderThickness = new Thickness(_replaceArmed ? 2 : 1), Cursor = Cursors.Hand,
                     ToolTip = _replaceArmed
                         ? L("Str_TT_SwatchReplace", "Click to set this swatch to the current color")
@@ -512,6 +512,9 @@ namespace KillerNotes.Controls
                 if (_replaceArmed) sw.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush"); else sw.BorderBrush = R("InputBorderBrush");
                 sw.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint((string)sw.ToolTip, "Alt+" + (idx + 1));
                 sw.MouseLeftButtonUp += (_, _) => UseSavedSwatch(idx);
+                // Nine swatches sharing one tooltip all spoke the same name (#22); each is named for its color.
+                System.Windows.Automation.AutomationProperties.SetName(sw, SpokenColor.Name(c));
+                System.Windows.Automation.AutomationProperties.SetAcceleratorKey(sw, "Alt+" + (idx + 1));
                 EnableColorChipKeys(sw, () => UseSavedSwatch(idx));
                 _savedRow.Children.Add(sw);
             }
@@ -530,7 +533,13 @@ namespace KillerNotes.Controls
         private static void EnableColorChipKeys(Border chip, Action action)
         {
             chip.Focusable = true;
-            System.Windows.Automation.AutomationProperties.SetName(chip, chip.ToolTip?.ToString() ?? "");
+            // A screen reader reads the name, then the tooltip as help. Anything already named keeps it.
+            string tip = chip.ToolTip?.ToString() ?? "";
+            if (string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(chip)))
+                System.Windows.Automation.AutomationProperties.SetName(chip, tip);
+            else
+                System.Windows.Automation.AutomationProperties.SetHelpText(chip, tip);
+            if (chip is PressableBorder pressable) pressable.Invoked = action;
             chip.KeyDown += (_, e) => { if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Space or Key.Enter) { if (!e.IsRepeat) action(); e.Handled = true; } };
         }
         private void ColorShortcut_KeyDown(object sender, KeyEventArgs e)
@@ -646,9 +655,11 @@ namespace KillerNotes.Controls
             // ChipFaceBrush, not PaneBrush. A chip is a BUTTON, and on a theme where PaneBrush is
             // the white client color it came out looking like an empty text field with a label in
             // it rather than something pressable. Defaults to PaneBrush, so nothing else moves.
-            var b = new Border { Height = FieldHeight, CornerRadius = Rad("SmallCornerRadius", 3), Cursor = Cursors.Hand,
+            var b = new PressableBorder { Height = FieldHeight, CornerRadius = Rad("SmallCornerRadius", 3), Cursor = Cursors.Hand,
                 BorderBrush = R("ChipEdgeBrush"), BorderThickness = new Thickness(1), Background = R("ChipFaceBrush"),
                 Padding = new Thickness(6, 0, 6, 0), ToolTip = tip };
+            // Spoken by its label, like a button; the tooltip becomes help text.
+            System.Windows.Automation.AutomationProperties.SetName(b, text);
 
             // The RAISED bevel goes INSIDE the chip, alongside its label, rather than wrapping the
             // chip in an outer element. Wrapping would return a different Border than the one the

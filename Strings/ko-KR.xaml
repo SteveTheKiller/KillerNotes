@@ -1257,6 +1257,7 @@
     <sys:String x:Key="Str_A11y_Password">암호</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">암호 확인</sys:String>
     <sys:String x:Key="Str_Swatch_White">흰색</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">검정</sys:String>
     <sys:String x:Key="Str_Choice_Current">현재</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">머리글 행</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">머리글 열</sys:String>

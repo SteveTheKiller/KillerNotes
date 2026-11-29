@@ -1261,6 +1261,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Password</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Conferma password</sys:String>
     <sys:String x:Key="Str_Swatch_White">Bianco</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Nero</sys:String>
     <sys:String x:Key="Str_Choice_Current">Attuale</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Riga di intestazione</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Colonna di intestazione</sys:String>

@@ -36,7 +36,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The database name in the title bar draws with ClearType like KillerPDF's file name, on the baseline of "Killer" in the wordmark. A dialog's title after the wordmark uses the same font and color, instead of a grayscale copy of it.
 - The footer's version, PORTABLE and copyright links are keyboard tab stops that open with Enter or Space. Under the pointer they light up in the theme's main text color.
 - Screen readers such as JAWS, NVDA and Narrator read the note tabs as tabs named after their notes, and can switch between them (#22).
-- Screen readers name every Killculator key, the theme menu's accent dots, SketchPad's color swatches and each language in the language menu, instead of skipping them or reading a bare symbol (#22).
+- Screen readers name every Killculator key, the theme menu's accent dots and each language in the language menu, instead of skipping them or reading a bare symbol (#22).
+- Color swatches in SketchPad and the color picker are buttons spoken by their color, such as "Red, DD504B", instead of a hex code or one shared tooltip. The picker's Replace and Reset chips read as buttons too (#22).
+- The SketchPad canvas and each group in New note in group have spoken names (#22).
+- Links show the family focus ring instead of Windows' dotted box (#22).
 - The footer links and the About card's version read as links a screen reader can open (#22).
 - The password boxes and the note title are named for what they hold, instead of a button's label or the note's own text (#22).
 - The file dialog's recent locations open with F4 or Alt+Down, and the arrow keys walk them. Its path box, sort button and file list have spoken names (#22).

@@ -1253,6 +1253,7 @@
     <sys:String x:Key="Str_A11y_Password">পাসওয়ার্ড</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">পাসওয়ার্ড নিশ্চিত করুন</sys:String>
     <sys:String x:Key="Str_Swatch_White">সাদা</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">কালো</sys:String>
     <sys:String x:Key="Str_Choice_Current">বর্তমান</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">শিরোনাম সারি</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">শিরোনাম কলাম</sys:String>

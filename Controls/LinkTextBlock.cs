@@ -18,7 +18,14 @@ namespace KillerNotes.Controls
         public LinkTextBlock()
         {
             Focusable = true;
-            Loaded += (_, _) => FocusVisualStyle ??= KillerFamily.Accessibility.AccessibleControls.FocusStyleFor(this);
+            // FocusVisualStyle is never null (WPF's dotted default fills it), so the family ring replaces
+            // the default unless the link's style or markup chose its own.
+            Loaded += (_, _) =>
+            {
+                if (System.Windows.DependencyPropertyHelper.GetValueSource(this, FocusVisualStyleProperty).BaseValueSource
+                    == System.Windows.BaseValueSource.Default)
+                    FocusVisualStyle = KillerFamily.Accessibility.AccessibleControls.FocusStyleFor(this);
+            };
         }
 
         protected override void OnInitialized(EventArgs e)

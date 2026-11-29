@@ -1253,6 +1253,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Passwort</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Passwort bestätigen</sys:String>
     <sys:String x:Key="Str_Swatch_White">Weiß</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Schwarz</sys:String>
     <sys:String x:Key="Str_Choice_Current">Aktuell</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Kopfzeile</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Kopfspalte</sys:String>

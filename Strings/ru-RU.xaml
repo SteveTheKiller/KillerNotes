@@ -1261,6 +1261,7 @@
     <sys:String x:Key="Str_A11y_Password">Пароль</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Подтверждение пароля</sys:String>
     <sys:String x:Key="Str_Swatch_White">Белый</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Чёрный</sys:String>
     <sys:String x:Key="Str_Choice_Current">Текущий</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Строка заголовка</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Столбец заголовка</sys:String>

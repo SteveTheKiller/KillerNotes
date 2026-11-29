@@ -1279,6 +1279,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_A11y_Password">Jelszó</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Jelszó megerősítése</sys:String>
     <sys:String x:Key="Str_Swatch_White">Fehér</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Fekete</sys:String>
     <sys:String x:Key="Str_Choice_Current">Jelenlegi</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Fejlécsor</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Fejlécoszlop</sys:String>

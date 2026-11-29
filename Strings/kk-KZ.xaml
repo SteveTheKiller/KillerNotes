@@ -1261,6 +1261,7 @@
     <sys:String x:Key="Str_A11y_Password">Құпиясөз</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Құпиясөзді растау</sys:String>
     <sys:String x:Key="Str_Swatch_White">Ақ</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Қара</sys:String>
     <sys:String x:Key="Str_Choice_Current">Ағымдағы</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Тақырып жолы</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Тақырып бағаны</sys:String>

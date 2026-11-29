@@ -1160,6 +1160,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Geslo</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Potrdite geslo</sys:String>
     <sys:String x:Key="Str_Swatch_White">Bela</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Črna</sys:String>
     <sys:String x:Key="Str_Choice_Current">Trenutno</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Vrstica z glavo</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Stolpec z glavo</sys:String>

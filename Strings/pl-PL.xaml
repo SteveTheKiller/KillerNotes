@@ -1180,6 +1180,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Hasło</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Potwierdź hasło</sys:String>
     <sys:String x:Key="Str_Swatch_White">Biały</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Czarny</sys:String>
     <sys:String x:Key="Str_Choice_Current">Bieżący</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Wiersz nagłówka</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Kolumna nagłówka</sys:String>

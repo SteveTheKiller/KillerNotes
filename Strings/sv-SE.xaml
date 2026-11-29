@@ -1257,6 +1257,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Lösenord</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Bekräfta lösenord</sys:String>
     <sys:String x:Key="Str_Swatch_White">Vit</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Svart</sys:String>
     <sys:String x:Key="Str_Choice_Current">Aktuell</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Rubrikrad</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Rubrikkolumn</sys:String>

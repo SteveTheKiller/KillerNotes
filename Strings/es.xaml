@@ -1254,6 +1254,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_A11y_Password">Contraseña</sys:String>
     <sys:String x:Key="Str_A11y_ConfirmPassword">Confirmar contraseña</sys:String>
     <sys:String x:Key="Str_Swatch_White">Blanco</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">Negro</sys:String>
     <sys:String x:Key="Str_Choice_Current">Actual</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderRow">Fila de encabezado</sys:String>
     <sys:String x:Key="Str_TableStyle_HeaderColumn">Columna de encabezado</sys:String>

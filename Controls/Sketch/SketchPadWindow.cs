@@ -27,6 +27,23 @@ namespace KillerNotes.Controls.Sketch
         private enum Tool { Select, Pen, Line, Arrow, Rect, Ellipse, Polygon, Bucket, Text, Eraser, Crop }
 
         private readonly Canvas _canvas;
+
+        /// <summary>The drawing surface. A plain Canvas has no automation peer, so it took focus and a
+        /// screen reader said nothing (#22); this one reports a pane under its name.</summary>
+        private sealed class SketchCanvas : Canvas
+        {
+            protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new CanvasPeer(this);
+
+            private sealed class CanvasPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+            {
+                internal CanvasPeer(SketchCanvas owner) : base(owner) { }
+                protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+                    => System.Windows.Automation.Peers.AutomationControlType.Pane;
+                protected override string GetClassNameCore() => nameof(SketchCanvas);
+                // Children stay: the text tool's editing box sits on the canvas, and drawn shapes have no peers.
+                protected override bool IsControlElementCore() => true;
+            }
+        }
         private readonly Action<IReadOnlyList<SketchObject>, int, int> _print;
         // Services.Sketch, QUALIFIED. This file's own namespace is KillerNotes.Controls.Sketch, so
         // a bare "Sketch" binds to that namespace and hides the Services class of the same name.
@@ -174,7 +191,7 @@ namespace KillerNotes.Controls.Sketch
 
             // No fixed size: the canvas stretches to fill the frame, so resizing the window enlarges the
             // actual drawing area (1:1 pixels) rather than scaling a fixed canvas. _canvasW/H track it.
-            _canvas = new Canvas { Focusable = true, ContextMenu = KillerNotes.Shell.NoteCards.Menu() };
+            _canvas = new SketchCanvas { Focusable = true, ContextMenu = KillerNotes.Shell.NoteCards.Menu() };
             System.Windows.Automation.AutomationProperties.SetName(_canvas, L("Str_Sketch_Title", "SketchPad"));
             _canvas.SetResourceReference(Panel.BackgroundProperty, "PaneBrush");   // DynamicResource so it follows a live theme change
             _canvas.MouseLeftButtonDown += CanvasDown;
