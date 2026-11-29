@@ -34,7 +34,7 @@
                                       CloseRequested="Close_Click"/>
 
                 <!-- Body -->
-                <StackPanel Grid.Row="1" Margin="8,8,8,8">
+                <StackPanel Grid.Row="1" Margin="{DynamicResource DialogBodyMargin}">
                     <!-- The "Databases" heading that used to sit here has moved into the caption,
                          beside the wordmark, so the dialog is titled where every other one is. -->
                     <!-- The list is a CLIENT AREA: square corners from the theme rather than a

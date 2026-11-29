@@ -29,7 +29,7 @@
                 <local:DialogTitleBar x:Name="TitleBar" Grid.Row="0" Subtitle="{DynamicResource Str_Bk_Title}"
                                       CloseRequested="Close_Click"/>
 
-                <StackPanel Grid.Row="1" Margin="8,8,8,8">
+                <StackPanel Grid.Row="1" Margin="{DynamicResource DialogBodyMargin}">
                     <TextBlock x:Name="DbName" FontSize="12" Margin="0,0,0,10"
                                Foreground="{DynamicResource MutedTextBrush}"/>
 

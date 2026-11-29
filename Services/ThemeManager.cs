@@ -551,6 +551,8 @@ namespace KillerNotes.Services
             SetIfAbsent("ConfirmButtonGap", new Thickness(0, 0, 8, 0));
             SetIfAbsent("DialogButtonHeight", 26.0);
             SetIfAbsent("DialogContentMargin", new Thickness(0));
+            // A dialog body's inset inside the card: the family 8, and 1 on 98SE (98SE.xaml).
+            SetIfAbsent("DialogBodyMargin", new Thickness(8));
             SetIfAbsent("DialogOuterBorderThickness", new Thickness(1));
             // Right 2: the card themes' close X has no visible face, so it reads against the card's
             // corner and sits as far in from the right edge as down from the top (16 px).

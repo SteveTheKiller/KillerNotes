@@ -32,7 +32,7 @@
                                       CloseRequested="Close_Click"/>
 
                 <!-- Body -->
-                <StackPanel Grid.Row="1" Margin="8,8,8,8">
+                <StackPanel Grid.Row="1" Margin="{DynamicResource DialogBodyMargin}">
                     <!-- The "Manage tags" heading that used to sit here has moved into the
                          caption (DialogTitleBar Subtitle), same as DatabasesDialog. -->
                     <!-- The list is a CLIENT AREA, same treatment as DatabasesDialog's: square
