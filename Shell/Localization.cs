@@ -124,6 +124,8 @@ namespace KillerNotes.Shell
                     Style = (Style)FindResource("ThemeRadio"),
                     IsChecked = loc == current,
                 };
+                // The content is a grid, so a screen reader would hear nothing; it reads the language.
+                System.Windows.Automation.AutomationProperties.SetName(item, name);
                 item.Checked += Lang_Click;
                 (index++ < half ? left : right).Children.Add(item);
             }
@@ -133,12 +135,14 @@ namespace KillerNotes.Shell
                     last.Margin = new Thickness(last.Margin.Left, last.Margin.Top, last.Margin.Right, 0);
 
             // PanelMenuItem is the gutter-free container for custom menu panels, as in KillerUI.
-            menu.Items.Add(new MenuItem
+            var panel = new MenuItem
             {
                 Header = columns,
                 StaysOpenOnClick = true,
                 Style = (Style)FindResource("PanelMenuItem"),
-            });
+            };
+            panel.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_TT_Language");
+            menu.Items.Add(panel);
         }
 
         private void Lang_Click(object sender, RoutedEventArgs e)

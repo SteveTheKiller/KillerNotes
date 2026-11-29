@@ -21,6 +21,9 @@ namespace KillerNotes.Tests
             button.Resources["UseDialogCaption"] = classic;
             button.Resources["PrimaryFillBrush"] = Brushes.Maroon;
             button.Resources["OnPrimaryBrush"] = Brushes.White;
+            // PrimaryButton paints from these; ThemeManager fills them from the accent on every theme but 98SE.
+            button.Resources["PrimaryButtonFaceBrush"] = Brushes.Maroon;
+            button.Resources["PrimaryButtonTextBrush"] = Brushes.White;
             button.Resources["OutlineFaceBrush"] = Brushes.Silver;
             button.Resources["OutlineTextBrush"] = Brushes.Black;
             button.Measure(new Size(180, 40));

@@ -146,13 +146,16 @@ namespace KillerNotes.Shell
             Grid.SetRow(postGrainDivider, 3);
             Grid.SetColumnSpan(postGrainDivider, 2);
             picker.Children.Add(postGrainDivider);
-            ThemeMenu.Items.Add(new ScrollViewer
+            var pickerScroll = new ScrollViewer
             {
                 Content = picker,
                 MaxHeight = 620,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-            });
+            };
+            // Its MenuItem container takes this name (ThemeMenu's ItemContainerStyle), so a screen reader hears "Theme".
+            pickerScroll.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_TT_Theme");
+            ThemeMenu.Items.Add(pickerScroll);
             UpdateAccentStrip(animate: false);
             // The row is a Button in MenuRowButton style, matching KillerShell's flyout: MDL2
             // glyph then the live menu font, hover on the row. As a MenuItem it took the implicit
@@ -192,6 +195,8 @@ namespace KillerNotes.Shell
             { Source = KillerFamily.Layout.ShortcutHints.Current });
             row.Children.Add(shortcut);
             Controls.DialogShortcuts.Describe(fonts, "Alt+X");
+            // The content is a panel, so the row is named from its label for a screen reader.
+            System.Windows.Automation.AutomationProperties.SetName(fonts, fontsLabel.Text);
             fonts.Click += FontsRow_Click;
             ThemeMenu.Items.Add(fonts);
         }
@@ -219,7 +224,9 @@ namespace KillerNotes.Shell
             for (int i = 0; i < 8; i++)
             {
                 _accentStrip.RowDefinitions.Add(new RowDefinition());
-                var dot = new Border
+                // A PressableBorder and a tab stop, so the keyboard and a screen reader can pick an
+                // accent too; it is named after its color in PopulateAccentStrip.
+                var dot = new PressableBorder
                 {
                     Style = (Style)FindResource("AccentDot"),
                     Width = 26,
@@ -227,7 +234,16 @@ namespace KillerNotes.Shell
                     VerticalAlignment = VerticalAlignment.Stretch,
                     Margin = new Thickness(0, 0, 0, i == 7 ? 0 : 8),
                     RenderTransformOrigin = new Point(0.5, 0.5),
-                    RenderTransform = new ScaleTransform()
+                    RenderTransform = new ScaleTransform(),
+                    Focusable = true,
+                };
+                dot.FocusVisualStyle = AccessibleControls.FocusStyleFor(dot);
+                dot.Invoked = () => PickAccent(dot);
+                dot.KeyDown += (_, e) =>
+                {
+                    if (Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Enter or Key.Space)) return;
+                    PickAccent(dot);
+                    e.Handled = true;
                 };
                 dot.MouseLeftButtonUp += AccentDot_Click;
                 dot.MouseEnter += (_, _) => RingAccentStrip();
@@ -347,6 +363,7 @@ namespace KillerNotes.Shell
             {
                 _accentStripDots[i].Background = AccentStripBrush(family, colors[i].Accent, colors[i].Color);
                 _accentStripDots[i].Tag = colors[i].Accent;
+                System.Windows.Automation.AutomationProperties.SetName(_accentStripDots[i], AccentName(colors[i].Accent));
             }
             _stripFamily = family;
             RingAccentStrip();
@@ -426,12 +443,29 @@ namespace KillerNotes.Shell
 
         private void AccentDot_Click(object sender, MouseButtonEventArgs e)
         {
-            if (sender is Border { Tag: Accent accent })
-            {
-                ThemeManager.ApplyAccent(ThemeManager.Current, accent);
-                RingAccentStrip();
-                e.Handled = true;
-            }
+            if (sender is Border dot && PickAccent(dot)) e.Handled = true;
         }
+
+        private bool PickAccent(Border dot)
+        {
+            if (dot.Tag is not Accent accent) return false;
+            ThemeManager.ApplyAccent(ThemeManager.Current, accent);
+            RingAccentStrip();
+            return true;
+        }
+
+        /// <summary>An accent dot's spoken name: the color it paints, in the user's language.</summary>
+        private string AccentName(Accent accent) => accent switch
+        {
+            Accent.Red => Loc("Str_Swatch_Red"),
+            Accent.Orange => Loc("Str_Swatch_Orange"),
+            Accent.Yellow => Loc("Str_Swatch_Yellow"),
+            Accent.Green => Loc("Str_Swatch_Green"),
+            Accent.Teal => Loc("Str_Swatch_Teal"),
+            Accent.Blue => Loc("Str_Swatch_Blue"),
+            Accent.Purple => Loc("Str_Swatch_Purple"),
+            Accent.Magenta => Loc("Str_Swatch_Magenta"),
+            _ => accent.ToString(),
+        };
     }
 }

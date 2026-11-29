@@ -311,12 +311,14 @@ namespace KillerNotes.Controls.Sketch
 
         private Border Swatch(Color c)
         {
-            var b = new Border
+            // A PressableBorder, so a screen reader hears a button it can press, not nothing.
+            var b = new PressableBorder
             {
                 Width = 22, Height = 22,
                 Background = new SolidColorBrush(c), Margin = new Thickness(0, 0, 6, 0),
                 BorderThickness = new Thickness(1),
                 Cursor = Cursors.Hand,
+                Invoked = () => PickColor(c),
             };
             // Radius from the theme, not a hardcoded 3. A square-cornered palette squares these off
             // with everything else in it - a Win98 color swatch is a hard-edged square.

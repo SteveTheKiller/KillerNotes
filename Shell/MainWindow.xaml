@@ -809,7 +809,9 @@
                             <Button.ContextMenu>
                                 <ContextMenu x:Name="ThemeMenu">
                                     <ContextMenu.Template><ControlTemplate TargetType="ContextMenu"><Grid><Border Style="{StaticResource FlyoutCard}"><Grid><ItemsPresenter/><Border Style="{StaticResource FlyoutGrain}"/></Grid></Border><Border IsHitTestVisible="False" Margin="22,18,22,26" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/><Border IsHitTestVisible="False" Margin="22,18,22,26" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/></Grid></ControlTemplate></ContextMenu.Template>
-                                    <ContextMenu.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource PanelMenuItem}"/></ContextMenu.ItemContainerStyle>
+                                    <!-- Each item's MenuItem container has no text of its own, so it takes its item's
+                                         spoken name: "Theme" for the swatch panel, the label for the Fonts row (ThemeFlyout.cs). -->
+                                    <ContextMenu.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource PanelMenuItem}"><Setter Property="AutomationProperties.Name" Value="{Binding Header.(AutomationProperties.Name), RelativeSource={RelativeSource Self}}"/></Style></ContextMenu.ItemContainerStyle>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
@@ -1612,34 +1614,46 @@
                                     </Border>
                                     <!-- Keypad. Star row, so this is what a grip drag resizes. -->
                                     <UniformGrid Grid.Row="1" Rows="5" Columns="4">
-                                        <Button Style="{StaticResource KalcBtnOp}" Tag="clear" Click="Kalc_Key" Content="C"/>
-                                        <Button Style="{StaticResource KalcBtn}" Tag="neg" Click="Kalc_Key" Content="&#x00B1;"/>
-                                        <Button Style="{StaticResource KalcBtn}" Tag="pct" Click="Kalc_Key" Content="%"/>
-                                        <Button Style="{StaticResource KalcBtnOp}" Tag="div" Click="Kalc_Key" Content="&#x00F7;"/>
+                                        <!-- Every key that is not a digit carries a spoken name (#22). A screen reader's
+                                             reading of a bare symbol depends on its punctuation level, so the name decides it. -->
+                                        <Button Style="{StaticResource KalcBtnOp}" Tag="clear" Click="Kalc_Key" Content="C"
+                                                AutomationProperties.Name="{DynamicResource Str_KS_CalcClear}"/>
+                                        <Button Style="{StaticResource KalcBtn}" Tag="neg" Click="Kalc_Key" Content="&#x00B1;"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Negate}"/>
+                                        <Button Style="{StaticResource KalcBtn}" Tag="pct" Click="Kalc_Key" Content="%"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Percent}"/>
+                                        <Button Style="{StaticResource KalcBtnOp}" Tag="div" Click="Kalc_Key" Content="&#x00F7;"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Divide}"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="7" Click="Kalc_Key" Content="7"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="8" Click="Kalc_Key" Content="8"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="9" Click="Kalc_Key" Content="9"/>
-                                        <Button Style="{StaticResource KalcBtnOp}" Tag="mul" Click="Kalc_Key" Content="&#x00D7;"/>
+                                        <Button Style="{StaticResource KalcBtnOp}" Tag="mul" Click="Kalc_Key" Content="&#x00D7;"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Multiply}"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="4" Click="Kalc_Key" Content="4"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="5" Click="Kalc_Key" Content="5"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="6" Click="Kalc_Key" Content="6"/>
-                                        <Button Style="{StaticResource KalcBtnOp}" Tag="sub" Click="Kalc_Key" Content="&#x2212;"/>
+                                        <Button Style="{StaticResource KalcBtnOp}" Tag="sub" Click="Kalc_Key" Content="&#x2212;"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Subtract}"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="1" Click="Kalc_Key" Content="1"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="2" Click="Kalc_Key" Content="2"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="3" Click="Kalc_Key" Content="3"/>
-                                        <Button Style="{StaticResource KalcBtnOp}" Tag="add" Click="Kalc_Key" Content="+"/>
+                                        <Button Style="{StaticResource KalcBtnOp}" Tag="add" Click="Kalc_Key" Content="+"
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Add}"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="0" Click="Kalc_Key" Content="0"/>
-                                        <Button Style="{StaticResource KalcBtn}" Tag="dot" Click="Kalc_Key" Content="."/>
+                                        <Button Style="{StaticResource KalcBtn}" Tag="dot" Click="Kalc_Key" Content="."
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Decimal}"/>
                                         <Button Style="{StaticResource KalcBtn}" Tag="back" Click="Kalc_Key" Content="&#x232B;"
-                                                FontFamily="Segoe UI Symbol"/>
-                                        <Button Style="{StaticResource KalcBtnAccent}" Tag="eq" Click="Kalc_Key" Content="="/>
+                                                FontFamily="Segoe UI Symbol" AutomationProperties.Name="{DynamicResource Str_Kalc_Backspace}"/>
+                                        <Button Style="{StaticResource KalcBtnAccent}" Tag="eq" Click="Kalc_Key" Content="="
+                                                AutomationProperties.Name="{DynamicResource Str_Kalc_Equals}"/>
                                     </UniformGrid>
                                     <!-- Print row (slim): = / Enter computes, then Sum (Ctrl+Enter) drops
                                          the readout and Equation (Ctrl+Shift+Enter) drops the whole
                                          running equation into the note. -->
                                     <UniformGrid Grid.Row="2" Columns="2" Margin="3,8,3,0">
                                         <Button Style="{StaticResource KalcBtnAccent}" Tag="print" Click="Kalc_Key"
-                                                Height="32" MinHeight="0" Margin="0,0,3,0" ToolTip="{DynamicResource Str_TT_CalcPrintSum}">
+                                                Height="32" MinHeight="0" Margin="0,0,3,0" ToolTip="{DynamicResource Str_TT_CalcPrintSum}"
+                                                AutomationProperties.Name="{DynamicResource Str_Btn_CalcPrintSum}" AutomationProperties.HelpText="{DynamicResource Str_TT_CalcPrintSum}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <a11y:Glyph Text="&#xE749;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -1647,7 +1661,8 @@
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource KalcBtnAccent}" Tag="printeq" Click="Kalc_Key"
-                                                Height="32" MinHeight="0" Margin="3,0,0,0" ToolTip="{DynamicResource Str_TT_CalcPrintEq}">
+                                                Height="32" MinHeight="0" Margin="3,0,0,0" ToolTip="{DynamicResource Str_TT_CalcPrintEq}"
+                                                AutomationProperties.Name="{DynamicResource Str_Btn_CalcPrintEq}" AutomationProperties.HelpText="{DynamicResource Str_TT_CalcPrintEq}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <a11y:Glyph Text="&#xE749;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -1800,8 +1815,9 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
+                <!-- Named for what it is: the title itself is the box's value, which a screen reader reads after the name. -->
                 <TextBox x:Name="TitleBox" Margin="12,10,12,4"
-                         AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                         AutomationProperties.Name="{DynamicResource Str_A11y_NoteTitle}"
                          Background="Transparent" BorderThickness="0"
                          Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
                          SelectionBrush="{DynamicResource TextSelectionBrush}" SelectionOpacity="{DynamicResource TextSelectionOpacity}"
@@ -2853,20 +2869,20 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                             Margin="{DynamicResource FooterCornerPadding}">
                     <!-- The version, PORTABLE and the copyright are three links with one hover and press look
-                         (Controls/FooterLink.cs). -->
-                    <TextBlock x:Name="VersionLabel" Opacity="0.75" Text="v1.3.1"
+                         (Controls/FooterLink.cs). They are LinkTextBlocks so a screen reader reports links it can open (#22). -->
+                    <controls:LinkTextBlock x:Name="VersionLabel" Opacity="0.75" Text="v1.3.1"
                                Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"
                                ToolTip="{DynamicResource Str_TT_About}"/>
                     <!-- Shown only when running from outside the installed location; opens the install dialog.
                          The version and PORTABLE clicks are wired in MainWindow's constructor with
                          FooterLink.AddClickHandler: an attached Click written here never reaches the link. -->
-                    <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}"
+                    <controls:LinkTextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}"
                                ToolTip="{DynamicResource Str_Btn_Install}"
                                Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <!-- 20px trailing margin keeps the copyright clear of the corner grip (family standard) -->
-                    <TextBlock Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
+                    <controls:LinkTextBlock Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
                                Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontSize="16" TextOptions.TextFormattingMode="Ideal"
                                VerticalAlignment="Center" FontFamily="{DynamicResource BrandSansFont}" Margin="0,0,20,0"/>
                 </StackPanel>
@@ -3067,9 +3083,12 @@
                                                  italic hard right. Bottom-aligned so the two sizes share a
                                                  baseline. Only the version text is clickable. -->
                                             <Grid Margin="0,1,0,0">
-                                                <TextBlock x:Name="AboutVersionBlock" Foreground="{DynamicResource PrimaryBrush}"
+                                                <!-- A LinkTextBlock: a tab stop that opens the release notes with Enter or
+                                                     Space too, read as a link (Invoked is set in MainWindow's constructor). -->
+                                                <controls:LinkTextBlock x:Name="AboutVersionBlock" Foreground="{DynamicResource PrimaryBrush}"
                                                            FontFamily="{DynamicResource UiFont}" FontSize="13" Cursor="Hand"
                                                            HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                           AutomationProperties.HelpText="{DynamicResource Str_KS_ReleaseNotes}"
                                                            MouseLeftButtonUp="AboutVersion_Click"/>
                                                 <TextBlock x:Name="AboutReleaseDateBlock" Foreground="{DynamicResource MutedTextBrush}"
                                                            FontFamily="{DynamicResource UiFont}" FontSize="11" FontStyle="Italic"

@@ -42,6 +42,8 @@ namespace KillerNotes.Shell
             // Each is a tab stop and answers Enter and Space as well as the mouse.
             KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
             KillerFamily.Controls.FooterLink.AddClickHandler(PortableBadge, Install_Click);
+            // The About card's version opens the release notes from Enter, Space and a screen reader too.
+            AboutVersionBlock.Invoked = () => _about.OpenReleaseNotes();
             WireDragRelease();   // Sharing.cs: a release disarms the sidebar drags
             Deactivated += (_, _) => SetSidebarReplaceOpen(false);
             Loaded += (_, _) => SystemParameters.StaticPropertyChanged += OnSystemContrastChanged;

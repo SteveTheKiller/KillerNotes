@@ -335,6 +335,9 @@ namespace KillerNotes.Shell
             else if (e.ChangedButton == MouseButton.Left) TabSelected?.Invoke(tab.NoteId);
         }
 
+        /// <summary>A screen reader's select command on a tab (NoteTabFace), which opens it as Enter does.</summary>
+        internal void SelectFromAutomation(long noteId) => TabSelected?.Invoke(noteId);
+
         private void Tab_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key is Key.Enter or Key.Space && ((FrameworkElement)sender).DataContext is NoteTab tab)

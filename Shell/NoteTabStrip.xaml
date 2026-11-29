@@ -117,8 +117,9 @@
         <DataTemplate DataType="{x:Type kn:NoteTab}">
          <!-- KillerPDF's tab (#528): 165px at most, rounded on the strip's side, and the active tab's foot
               curves out onto the note card's edge line (FootEdge) under the band's shadow (FootShade).
-              TabMin and TabMax are 160 and 165 in the tab row and narrower in the title bar (TitleBarTabs.cs). -->
-         <controls:TabSurfaceBorder x:Name="tabBd" CornerRadius="0" Margin="{DynamicResource TabMargin}" Padding="{DynamicResource TabPadding}"
+              TabMin and TabMax are 160 and 165 in the tab row and narrower in the title bar (TitleBarTabs.cs).
+              NoteTabFace is the kit's TabSurfaceBorder with a tab item's automation peer, so screen readers see it. -->
+         <kn:NoteTabFace x:Name="tabBd" CornerRadius="0" Margin="{DynamicResource TabMargin}" Padding="{DynamicResource TabPadding}"
                  RetroBottomEdges="{DynamicResource TabRetroBottomEdges}"
                  MinWidth="{Binding TabMin, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"
                  MaxWidth="{Binding TabMax, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"
@@ -199,7 +200,7 @@
             </Border.OpacityMask>
            </Border>
           </Grid>
-         </controls:TabSurfaceBorder>
+         </kn:NoteTabFace>
          <DataTemplate.Triggers>
           <!-- A tab on the strip's edge runs its side straight into the card's border. -->
           <DataTrigger Binding="{Binding IsFirst}" Value="True">
