@@ -35,7 +35,7 @@
                                   CloseRequested="Close_Click"/>
 
             <!-- Search over both panes, and a new group under the selected one. -->
-            <DockPanel Grid.Row="1" Margin="16,10,16,8" LastChildFill="True">
+            <DockPanel Grid.Row="1" Margin="8,8,8,8" LastChildFill="True">
                 <Button x:Name="NewGroupBtn" DockPanel.Dock="Right" Style="{StaticResource SurfaceButton}" Margin="10,0,0,0"
                         Width="38" Height="28" Padding="6,3" Click="NewGroup_Click" AutomationProperties.Name="{DynamicResource Str_Mgr_NewGroup}"
                         ToolTip="{DynamicResource Str_Mgr_NewGroup}">
@@ -58,7 +58,7 @@
                 </Grid>
             </DockPanel>
 
-            <Grid Grid.Row="2" Margin="16,0,16,16">
+            <Grid Grid.Row="2" Margin="8,0,8,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="200" MinWidth="150"/>
                     <ColumnDefinition Width="10"/>

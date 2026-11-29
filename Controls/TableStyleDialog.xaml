@@ -6,7 +6,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="440" SizeToContent="Height"
+        Width="408" SizeToContent="Height"
         FontFamily="{DynamicResource UiFont}" FontSize="13" Foreground="{DynamicResource TextBrush}"
         WindowStartupLocation="CenterOwner" WindowStyle="None" AllowsTransparency="True"
         ResizeMode="NoResize" Background="Transparent" ShowInTaskbar="False">
@@ -16,7 +16,7 @@
                 <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <local:DialogTitleBar Subtitle="{DynamicResource Str_TableStyle_Caption}" CloseRequested="Cancel_Click"/>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="24,16,24,12">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="8,8,8,8">
                 <StackPanel x:Name="Fields">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -92,7 +92,7 @@
                     <TextBlock x:Name="ValidationText" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
             </ScrollViewer>
-            <Grid Grid.Row="2" Margin="24,0,24,16">
+            <Grid Grid.Row="2" Margin="8,0,8,8">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <CheckBox x:Name="DefaultBox" FontFamily="{DynamicResource UiFont}" Margin="0,0,12,0" VerticalAlignment="Center"
                           IsEnabled="{Binding IsEnabled, ElementName=Fields}" AutomationProperties.Name="{DynamicResource Str_TableStyle_Default}">

@@ -10,7 +10,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="460" SizeToContent="Height"
+        Width="436" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -29,7 +29,7 @@
             <local:DialogTitleBar x:Name="TitleBar" Grid.Row="0" Subtitle="{DynamicResource Str_Quick_Title}"
                                   CloseRequested="Close_Click"/>
 
-            <StackPanel Grid.Row="1" Margin="20,14,20,10">
+            <StackPanel Grid.Row="1" Margin="8,8,8,8">
                 <!-- Why nothing can be saved right now (locked, read-only, no notepad, too big). The
                      text box stays editable, so the draft is never lost. -->
                 <Grid x:Name="Banner" Visibility="Collapsed" Margin="0,0,0,10">
@@ -61,7 +61,7 @@
                 </Grid>
             </StackPanel>
 
-            <Grid Grid.Row="2" Margin="20,0,20,16">
+            <Grid Grid.Row="2" Margin="8,0,8,8">
                 <Button x:Name="PasteBtn" Content="{DynamicResource Str_Quick_Paste}" Click="Paste_Click" HorizontalAlignment="Left"
                         Style="{StaticResource SurfaceButton}" Padding="12,0" Height="28"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

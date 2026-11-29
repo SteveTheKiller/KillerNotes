@@ -9,7 +9,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="360" SizeToContent="Height"
+        Width="328" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -32,7 +32,7 @@
                 <local:DialogTitleBar Grid.Row="0" CloseRequested="Cancel_Click"/>
 
                 <!-- Body: heading + the input box -->
-                <StackPanel Grid.Row="1" Margin="24,20,24,16">
+                <StackPanel Grid.Row="1" Margin="8,8,8,8">
                     <TextBlock x:Name="HeadingText" Foreground="{StaticResource TextBrush}"
                                FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
                     <!-- EditFieldTextBox (Controls.xaml): the search-box look - flat
@@ -47,7 +47,7 @@
 
                 <!-- Buttons -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal"
-                            HorizontalAlignment="Right" Margin="24,0,24,20">
+                            HorizontalAlignment="Right" Margin="8,0,8,8">
                     <Button x:Name="CancelButton" Content="{DynamicResource Str_Btn_Cancel}" Click="Cancel_Click"
                             Style="{StaticResource SurfaceButton}"
                             MinWidth="80" Padding="12,2" Margin="0,0,8,0"/>

@@ -9,7 +9,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="560" SizeToContent="Height"
+        Width="528" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -29,7 +29,7 @@
                 <local:DialogTitleBar x:Name="TitleBar" Grid.Row="0" Subtitle="{DynamicResource Str_Bk_Title}"
                                       CloseRequested="Close_Click"/>
 
-                <StackPanel Grid.Row="1" Margin="24,16,24,12">
+                <StackPanel Grid.Row="1" Margin="8,8,8,8">
                     <TextBlock x:Name="DbName" FontSize="12" Margin="0,0,0,10"
                                Foreground="{DynamicResource MutedTextBrush}"/>
 
@@ -142,7 +142,7 @@
                      row, not two stacks sharing a cell: the two stacks overlapped once the labels
                      needed more than the dialog's width, which English already did. A language
                      with longer labels wraps the actions onto a second line instead. -->
-                <DockPanel Grid.Row="2" Margin="24,0,24,18">
+                <DockPanel Grid.Row="2" Margin="8,0,8,8">
                     <Button x:Name="DoneBtn" DockPanel.Dock="Right" VerticalAlignment="Bottom" Content="{DynamicResource Str_Btn_Done}" Click="Close_Click"
                             Style="{StaticResource OutlineButton}" MinWidth="80" Padding="12,2" Margin="8,0,0,0"/>
                     <WrapPanel Orientation="Horizontal" Margin="0,0,0,-6">

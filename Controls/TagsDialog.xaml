@@ -9,7 +9,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="400" SizeToContent="Height"
+        Width="392" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -32,7 +32,7 @@
                                       CloseRequested="Close_Click"/>
 
                 <!-- Body -->
-                <StackPanel Grid.Row="1" Margin="12,8,12,12">
+                <StackPanel Grid.Row="1" Margin="8,8,8,8">
                     <!-- The "Manage tags" heading that used to sit here has moved into the
                          caption (DialogTitleBar Subtitle), same as DatabasesDialog. -->
                     <!-- The list is a CLIENT AREA, same treatment as DatabasesDialog's: square
