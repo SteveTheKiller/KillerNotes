@@ -58,7 +58,8 @@ namespace KillerNotes.Controls
             DialogShortcuts.Bind(this, TagList, "Alt+C", Key.C, ModifierKeys.Alt, () => InvokeSelectedRow(0));
             DialogShortcuts.Bind(this, TagList, "Ctrl+D", Key.D, ModifierKeys.Control, () => InvokeSelectedRow(2));
             DialogShortcuts.Describe(TagList, "F2 / Alt+C / Ctrl+D");
-            Loaded += (_, _) => { FitNameBox(); Anim.FadeIn(RootBorder); };
+            Loaded += (_, _) => { FitNameBox(); ClipTagList(); Anim.FadeIn(RootBorder); };
+            TagList.SizeChanged += (_, _) => ClipTagList();
             NewColorSwatch.Background = BrushFromHex(_newColor);
             Refresh();
         }
@@ -87,6 +88,16 @@ namespace KillerNotes.Controls
             Thickness pad = NewNameBox.Padding, edge = NewNameBox.BorderThickness;
             NewNameBox.Width = Math.Ceiling(text.WidthIncludingTrailingWhitespace + pad.Left + pad.Right
                 + edge.Left + edge.Right + 4 + 2);
+        }
+
+        // The list fills the rounded well inside its 1px border, and its edge fades are square bands,
+        // so it is clipped to the well's inner corners (ControlCornerRadius less the border). Without
+        // it the shade ran out past the rounded corners. 98SE's radius is 0, so the clip is the plain box.
+        private void ClipTagList()
+        {
+            double radius = TryFindResource("ControlCornerRadius") is CornerRadius corners
+                ? Math.Max(0, corners.TopLeft - 1) : 0;
+            TagList.Clip = new RectangleGeometry(new Rect(0, 0, TagList.ActualWidth, TagList.ActualHeight), radius, radius);
         }
 
         private ListBoxItem BuildRow(string name, string colorHex, IReadOnlyList<Color> palette)
