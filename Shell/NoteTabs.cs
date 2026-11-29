@@ -364,7 +364,7 @@ namespace KillerNotes.Shell
         /// tabs on top stand on. Its offset into the card and its height; zero on every other theme.</summary>
         private (double Offset, double Height) RetroInnerRow()
         {
-            if (NoteTabBar.TabsAtBottom || ThemeManager.Current != Theme.SE98) return (0, 0);
+            if (NoteTabBar.TabsAtBottom || ThemeManager.Current != Theme.SE98 || RetroOpenTop()) return (0, 0);
             double gap = TryFindResource("PaneBevelInnerMargin") is Thickness m ? m.Top : 0;
             double row = TryFindResource("PaneBevel2LightThickness") is Thickness t ? t.Top : 0;
             return (gap, row);

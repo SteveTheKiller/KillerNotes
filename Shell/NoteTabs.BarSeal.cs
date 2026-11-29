@@ -21,7 +21,40 @@ namespace KillerNotes.Shell
         {
             // The bar slides, minimizes and floats; the strip shows, hides and changes side. One check per
             // layout pass costs a few TranslatePoints, and a pass that moved nothing changes nothing.
-            LayoutUpdated += (_, _) => { UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabFoot(); };
+            LayoutUpdated += (_, _) => { UpdateRetroOpenTop(); UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabFoot(); };
+        }
+
+        /// <summary>
+        /// 98SE with the tabs on top and no docked bar's panel under them: like KillerPDF (PdfViewer.TabStrip.cs,
+        /// retroTabs), the note has no top edge while tabs show. The sunken well's #808080 and black top rows read
+        /// as a ledge the tabs stood on, with the active tab cut off from its own note, so the card's border and
+        /// both dark bevels drop their top side and the active tab runs straight down into the note as one
+        /// surface. The sides and bottom keep their sunken edge. The tabs' join and seal rows have nothing to
+        /// redraw then (RetroInnerRow, TryTabBarSeal).
+        /// </summary>
+        private bool RetroOpenTop() =>
+            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom && !_tabsInTitle
+            && !(FormatBarDocked && FormatBar.IsVisible);
+
+        private bool _openTop;
+
+        private void UpdateRetroOpenTop()
+        {
+            bool open = RetroOpenTop();
+            if (open)
+            {
+                var face = new Thickness(1, 0, 1, 1);
+                if (NotePaneFace.BorderThickness != face) NotePaneFace.BorderThickness = face;
+                var left = new Thickness(1, 0, 0, 0);
+                foreach (var bevel in new[] { PaneBevelOuterDark, PaneBevelInnerDark })
+                    if (bevel.BorderThickness != left) bevel.BorderThickness = left;
+            }
+            else if (_openTop)
+            {
+                NotePaneFace.BorderThickness = new Thickness(1);
+                ApplyTabBevels(NoteTabBar.IsShown && NoteTabBar.TabsAtBottom);
+            }
+            _openTop = open;
         }
 
         /// <summary>
@@ -205,7 +238,7 @@ namespace KillerNotes.Shell
         {
             from = to = 0;
             at = default;
-            if (!NoteTabBar.IsShown || NoteTabBar.TabsAtBottom || FormatBarDocked || !FormatBar.IsVisible
+            if (!NoteTabBar.IsShown || NoteTabBar.TabsAtBottom || FormatBarDocked || !FormatBar.IsVisible || RetroOpenTop()
                 || FormatBar.ActualWidth <= 0 || NoteTabBar.ActiveTabFace() is not FrameworkElement face || !face.IsVisible)
                 return false;
             // Both spans along the card's top edge, in the card's own coordinates.

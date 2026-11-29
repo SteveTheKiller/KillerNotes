@@ -184,6 +184,59 @@ namespace KillerNotes.Tests
             }
         });
 
+        // 98SE, tabs on top, bar floating: like KillerPDF, the note has no top edge while tabs show. The active tab
+        // runs straight down into the note as one surface, and no gray or black row crosses the card's top, under
+        // the tab or past the last one. The note keeps its sunken left edge.
+        [Fact]
+        public void On98SETheActiveTabRunsIntoTheNoteWithNoEdgeAcrossTheTop() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            Theme previous = ThemeManager.Current;
+            bool wasDocked = MainWindow.FormatBarDocked;
+            try
+            {
+                MarkdownAuthoringTests.Ready(window);
+                long a = NoteStore.Create("Behind"), b = NoteStore.Create("In front");
+                Call(window, "RefreshList", false);
+                host.OpenNote(a);
+                Pump(window);
+                host.OpenNote(b);
+                ThemeManager.Apply(Theme.SE98);
+                Call(window, "SetTabPlacement", false);
+                if (MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
+                for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
+
+                var root = (FrameworkElement)window.Content;
+                var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+                Rect card = Bounds((FrameworkElement)window.FindName("NotePaneFace"), root);
+                Rect tab = Bounds(Assert.IsAssignableFrom<FrameworkElement>(strip.ActiveTabFace()), root);
+                Rect tabs = Bounds(strip.TabItems, root);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                int stride = bitmap.PixelWidth * 4;
+                var pixels = new byte[stride * bitmap.PixelHeight];
+                bitmap.CopyPixels(pixels, stride, 0);
+                string At(double x, double y)
+                {
+                    int i = (int)System.Math.Round(y) * stride + (int)System.Math.Round(x) * 4;
+                    return $"#{pixels[i + 2]:X2}{pixels[i + 1]:X2}{pixels[i]:X2}";
+                }
+
+                double top = System.Math.Round(card.Top), mid = System.Math.Round(tab.Left + tab.Width / 2);
+                double past = System.Math.Round((tabs.Right + card.Right) / 2);
+                for (double y = top - 1; y <= top + 2; y++)
+                {
+                    Assert.True(At(mid, y) is not "#000000" and not "#808080", $"a {At(mid, y)} row runs between the active tab and the note at row {y:0}");
+                    Assert.True(At(past, y) is not "#000000" and not "#808080", $"past the last tab the card's top carries a {At(past, y)} row at row {y:0}");
+                }
+                Assert.True(At(System.Math.Round(card.Left), card.Top + 100) == "#808080", $"the note lost its sunken left edge: {At(System.Math.Round(card.Left), card.Top + 100)}");
+            }
+            finally
+            {
+                if (MainWindow.FormatBarDocked != wasDocked) Call(window, "ToggleFormatBarPlacement");
+                ThemeManager.Apply(previous);
+            }
+        });
+
         private static Rect Bounds(FrameworkElement element, Visual root) =>
             element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
     }
