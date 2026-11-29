@@ -240,6 +240,16 @@ namespace KillerNotes.Tests
                 Is("#DFDFDF", mid, tabTop + 1, "the tab's inner top edge");
                 Is("#000000", right, side, "the tab's outer right edge");
                 Is("#808080", right - 1, side, "the tab's inner right edge");
+                // The cut top corners of a Win98 tab: window face off each corner, one diagonal pixel.
+                foreach (var (x, y) in new[] { (left, tabTop), (left + 1, tabTop), (left, tabTop + 1), (right - 1, tabTop), (right, tabTop), (right, tabTop + 1) })
+                    Is("#C0C0C0", x, y, "the tab's cut corner");
+                Is("#FFFFFF", left + 1, tabTop + 1, "the tab's top-left diagonal");
+                Is("#000000", right - 1, tabTop + 1, "the tab's top-right diagonal");
+                Is("#FFFFFF", left + 2, tabTop, "the tab's top row at the left corner");
+                Is("#FFFFFF", left, tabTop + 2, "the tab's left side under the corner");
+                Is("#000000", right, tabTop + 2, "the tab's right side under the corner");
+                // The tab to the left keeps no corner dot beside the active tab's cut corner.
+                Assert.True(At(left - 1, tabTop + 1) != "#000000", $"a lone black dot sits beside the active tab's corner at {left - 1:0},{tabTop + 1:0}");
                 double cardLeft = System.Math.Round(card.Left), cardRight = System.Math.Round(card.Right) - 1;
                 Is("#FFFFFF", cardLeft, card.Top + 100, "the note's raised outer left edge");
                 Is("#DFDFDF", cardLeft + 1, card.Top + 100, "the note's raised inner left edge");

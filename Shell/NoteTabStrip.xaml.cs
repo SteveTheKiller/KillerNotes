@@ -173,6 +173,9 @@ namespace KillerNotes.Shell
             if (InTitleBar && Application.Current?.TryFindResource("TabCloseMargin") is Thickness m)
                 TabBar.Resources["TabCloseMargin"] = new Thickness(m.Left, m.Top - 2, m.Right, m.Bottom - 2);
             else TabBar.Resources.Remove("TabCloseMargin");
+            // The 98SE corner pixels paint window face, which is not what sits behind a tab in the title bar.
+            if (InTitleBar) TabBar.Resources["TabRetroCornerVisibility"] = Visibility.Collapsed;
+            else TabBar.Resources.Remove("TabRetroCornerVisibility");
             var host = new Thickness(TitleFlareRoom, 0, 0, 0);
             if (TabStripHost.Margin != host) TabStripHost.Margin = host;
         }
@@ -228,6 +231,7 @@ namespace KillerNotes.Shell
                 tab.IsFirst = !InTitleBar && i == _tabWindow;
                 tab.IsLast = !InTitleBar && fills && i == _tabWindow + count - 1;
                 tab.BeforeActive = !retroTabs && i + 1 == active && i >= _tabWindow;
+                tab.RetroBeforeActive = retroTabs && i + 1 == active && i >= _tabWindow;
                 tab.Notify();
             }
         }

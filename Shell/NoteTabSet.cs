@@ -21,6 +21,9 @@ namespace KillerNotes.Shell
         /// <summary>The tab just left of the active one. The active tab is the divider on its own
         /// sides, so this one drops its right divider (KillerPDF's BeforeActive).</summary>
         public bool BeforeActive { get; internal set; }
+        /// <summary>98SE: the tab just left of the active one, whose right corner sits under the active
+        /// tab's white edge and so drops its cut corner (NoteTabStrip.xaml, RetroTabCorners).</summary>
+        public bool RetroBeforeActive { get; internal set; }
         /// <summary>False while the tab sits past the strip's width and is reached from the overflow list.</summary>
         public bool IsStripVisible { get; internal set; } = true;
         public bool UseRetroTabChrome => Services.ThemeManager.Current == Services.Theme.SE98;
@@ -161,6 +164,7 @@ namespace KillerNotes.Shell
                 tab.IsFirst = i == 0;
                 tab.IsLast = i == _tabs.Count - 1;
                 tab.BeforeActive = !retro && i + 1 == active;
+                tab.RetroBeforeActive = retro && i + 1 == active;
                 tab.Notify();
             }
         }

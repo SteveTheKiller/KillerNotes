@@ -54,15 +54,16 @@ namespace KillerNotes.Shell
                 PlaceJoin(part, x, y, w);
                 ShowJoin(part, true);
             }
-            // The open stretch first, so the edge rows draw over its ends. Win32's DrawEdge runs the dark top
-            // rows to the last pixel but one and gives the corner to the light right side.
+            // The open stretch first, so the edge rows draw over its ends. The tab's top corners are cut as a
+            // Win98 tab's are: the top rows stop two pixels short of each side and the sides start two rows
+            // down, so the tab's own corner pixels (NoteTabStrip.xaml, RetroTabCorners) show through there.
             Put(TabWellOpen, left + 2, card, right - left - 4, inner - card + 1);
-            Put(TabWellOuterLeft, left, top, 1, card - top + 1);
-            Put(TabWellOuterTop, left, top, right - left - 1, 1);
-            Put(TabWellOuterRight, right - 1, top, 1, card - top + 1);
-            Put(TabWellInnerLeft, left + 1, top + 1, 1, inner - top);
-            Put(TabWellInnerTop, left + 1, top + 1, right - left - 3, 1);
-            Put(TabWellInnerRight, right - 2, top + 1, 1, inner - top);
+            Put(TabWellOuterLeft, left, top + 2, 1, card - top - 1);
+            Put(TabWellOuterTop, left + 2, top, right - left - 4, 1);
+            Put(TabWellOuterRight, right - 1, top + 2, 1, card - top - 1);
+            Put(TabWellInnerLeft, left + 1, top + 2, 1, inner - top - 1);
+            Put(TabWellInnerTop, left + 2, top + 1, right - left - 4, 1);
+            Put(TabWellInnerRight, right - 2, top + 2, 1, inner - top - 1);
         }
 
         private bool TryRetroTabWell(out double left, out double right, out double top, out double card, out double gap)

@@ -70,6 +70,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Under a docked format bar, the active tab takes the bar's color and opens into it with no edge between them, in 98SE too. A floating bar keeps the note's border line where it passes under the tab.
 - In 98SE a docked format bar sits on a raised panel with the tabs, and only the note below it is sunken.
 - In 98SE the note is a raised surface, as in KillerPDF, and its edge runs up around the active tab and back down, so the tab and the note are one surface.
+- In 98SE the tabs have Windows 98's cut top corners.
 - In Light the wordmark and title text cast a fainter shadow, so dark title text stays clean, as in KillerPDF.
 - The format bar is 27px tall, as KillerPDF's tool options bar is, and 31px in 98SE. Its buttons take KillerPDF's hover and pressed faces and fade while disabled.
 - A Tabs in title bar tile in the window menu moves the note tabs into the title bar when they sit on top. They go narrow there and leave empty bar to drag the window by, and they drop back to their own row on a narrower window.

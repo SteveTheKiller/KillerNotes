@@ -10,6 +10,29 @@
    <Setter Property="FontSize" Value="16"/>
    <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale"/>
   </Style>
+  <!-- 98SE: a Win98 tab's top corners, measured on Win98 SE's System Properties. The top row stops two pixels
+       short of each side, one diagonal pixel joins it to the side (white on the left, black on the right), and
+       the three pixels outside it are window face. It sits inside the tab's outer outline, whose right edge is
+       the 1px black side, so the grid reaches one pixel past it. Collapsed in the title bar (NoteTabStrip.xaml.cs,
+       ApplyTitleCompact), where the window face is not what sits behind the tab. -->
+  <Visibility x:Key="TabRetroCornerVisibility">Visible</Visibility>
+  <ControlTemplate x:Key="RetroTabCorners" TargetType="ContentControl">
+   <Grid Margin="0,0,-1,0" IsHitTestVisible="False" SnapsToDevicePixels="True" Visibility="{DynamicResource TabRetroCornerVisibility}">
+    <Border Width="2" Height="1" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource BackgroundBrush}"/>
+    <Border Width="1" Height="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" Background="{DynamicResource BackgroundBrush}"/>
+    <Border Width="1" Height="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,1,0,0" Background="{DynamicResource BevelLightBrush}"/>
+    <Grid x:Name="right">
+     <Border Width="2" Height="1" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource BackgroundBrush}"/>
+     <Border Width="1" Height="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,0,0" Background="{DynamicResource BackgroundBrush}"/>
+     <Border Width="1" Height="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0" Background="{DynamicResource BevelOuterDarkBrush}"/>
+    </Grid>
+   </Grid>
+   <!-- The tab just left of the active one: its black side is under the active tab's white edge, so its
+        diagonal would float there as a lone dot. Its gray side runs to the top instead. -->
+   <ControlTemplate.Triggers>
+    <Trigger Property="Tag" Value="NoRight"><Setter TargetName="right" Property="Visibility" Value="Collapsed"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
   <!-- A tab's label in the note's title color, lifted to readable contrast as its sidebar row's is. -->
   <controls:SelectedTitleConverter x:Key="TabTitleConverter"/>
   <!-- The family close button (KillerShot Controls/FilesStyles.xaml). -->
@@ -122,12 +145,19 @@
             <Border x:Name="tabGrain" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=tabBd}"
                     Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"/>
            </Grid>
+           <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
+                corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
+                pixel, white on the left and black on the right, as Win98's own property sheet tabs. -->
            <Border x:Name="tabActiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="7" Margin="{DynamicResource TabActiveOuterOutlineMargin}"
                    BorderBrush="{DynamicResource TabOuterOutlineBrush}" BorderThickness="{DynamicResource TabOuterOutlineThickness}"
-                   SnapsToDevicePixels="True" Visibility="Collapsed"/>
+                   SnapsToDevicePixels="True" Visibility="Collapsed">
+            <ContentControl Template="{StaticResource RetroTabCorners}" Focusable="False" IsTabStop="False"/>
+           </Border>
            <Border x:Name="tabInactiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="7" Margin="{DynamicResource TabInactiveOuterOutlineMargin}"
                    BorderBrush="{DynamicResource TabOuterOutlineBrush}" BorderThickness="{DynamicResource TabOuterOutlineThickness}"
-                   SnapsToDevicePixels="True" Visibility="Collapsed"/>
+                   SnapsToDevicePixels="True" Visibility="Collapsed">
+            <ContentControl x:Name="tabInactiveCorners" Template="{StaticResource RetroTabCorners}" Focusable="False" IsTabStop="False"/>
+           </Border>
            <Border x:Name="tabBevelLight" IsHitTestVisible="False" Margin="{DynamicResource TabBevelMargin}" Panel.ZIndex="4"
                    BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource TabBevelLightThickness}"/>
            <Border x:Name="tabBevelDark" IsHitTestVisible="False" Margin="{DynamicResource TabBevelDarkMargin}" Panel.ZIndex="4"
@@ -181,6 +211,9 @@
           <!-- The active tab is the divider on its own sides, so the tab just left of it drops its own. -->
           <DataTrigger Binding="{Binding BeforeActive}" Value="True">
            <Setter TargetName="tabBd" Property="BorderThickness" Value="0"/>
+          </DataTrigger>
+          <DataTrigger Binding="{Binding RetroBeforeActive}" Value="True">
+           <Setter TargetName="tabInactiveCorners" Property="Tag" Value="NoRight"/>
           </DataTrigger>
           <MultiDataTrigger>
            <MultiDataTrigger.Conditions>
