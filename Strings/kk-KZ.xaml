@@ -1318,6 +1318,7 @@
     <sys:String x:Key="Str_Card_Daily">Күнделікті жазбалар</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Жазбаның көшірмесін жасау</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Үлгі ретінде сақтау</sys:String>
+    <sys:String x:Key="Str_Card_Template">Үлгі</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Бұл жазбаны үлгілер тобына көшіреді, сонда Үлгіден жаңа жазба оны ұсынады</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Осы топта жаңа жазба</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Топта жаңа жазба</sys:String>

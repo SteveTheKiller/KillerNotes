@@ -1237,6 +1237,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Notatki dzienne</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplikuj notatkę</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Zapisz jako szablon</sys:String>
+    <sys:String x:Key="Str_Card_Template">Szablon</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Kopiuje tę notatkę do grupy szablonów, aby opcja Nowa notatka z szablonu ją oferowała</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nowa notatka w tej grupie</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nowa notatka w grupie</sys:String>

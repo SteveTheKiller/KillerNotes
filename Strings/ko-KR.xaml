@@ -1314,6 +1314,7 @@
     <sys:String x:Key="Str_Card_Daily">일일 메모</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">메모 복제</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">템플릿으로 저장</sys:String>
+    <sys:String x:Key="Str_Card_Template">템플릿</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">이 메모를 템플릿 그룹에 복사해 [템플릿으로 새 메모]에 표시되게 합니다</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">이 그룹에 새 메모</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">그룹에 새 메모</sys:String>

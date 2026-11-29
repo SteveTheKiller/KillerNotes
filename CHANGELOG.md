@@ -67,7 +67,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The note card shows the title colors right under its header with a divider below, instead of behind a Color tile.
 - The group card shows the group colors right under its header with a divider below, instead of behind a Color tile.
 - The group card opens with six tiles in two even rows. Templates and Daily notes start in its hidden drawer, and their shortcuts still work.
-- The note card opens with nine tiles in three even rows, adding Save as template.
+- The note card opens with nine tiles in three even rows, adding Template, which saves the note as a template.
 - The color row on the note and group cards sits evenly between the card's edges, instead of 7px from the left and 17px from the right.
 - The format bar's color dropdown is a card with a Text row and a Highlight row of swatches, each ending in the full picker. The color and size cards end with the Docked and Minimize tiles instead of plain menu rows.
 - The editor card's Width tile opens one row of four width tiles below it.

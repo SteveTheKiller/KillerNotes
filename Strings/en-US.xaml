@@ -1357,6 +1357,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Daily notes</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplicate note</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Save as template</sys:String>
+    <sys:String x:Key="Str_Card_Template">Template</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Copy this note into the templates group so New from template offers it</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">New note in this group</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">New note in group</sys:String>

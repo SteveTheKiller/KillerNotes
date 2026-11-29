@@ -1307,6 +1307,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Denní poznámky</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplikovat poznámku</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Uložit jako šablonu</sys:String>
+    <sys:String x:Key="Str_Card_Template">Šablona</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Zkopíruje tuto poznámku do skupiny šablon, aby ji nabídla možnost Nová poznámka ze šablony</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nová poznámka v této skupině</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nová poznámka ve skupině</sys:String>

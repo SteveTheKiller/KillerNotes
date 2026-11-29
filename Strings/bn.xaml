@@ -1310,6 +1310,7 @@
     <sys:String x:Key="Str_Card_Daily">দৈনিক নোট</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">নোট ডুপ্লিকেট করুন</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">টেমপ্লেট হিসেবে সংরক্ষণ করুন</sys:String>
+    <sys:String x:Key="Str_Card_Template">টেমপ্লেট</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">এই নোটটি টেমপ্লেট গ্রুপে কপি করুন, যাতে টেমপ্লেট থেকে নতুন নোট তৈরির তালিকায় এটি আসে</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">এই গ্রুপে নতুন নোট</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">গ্রুপে নতুন নোট</sys:String>

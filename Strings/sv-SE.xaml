@@ -1314,6 +1314,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Dagliga anteckningar</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplicera anteckning</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Spara som mall</sys:String>
+    <sys:String x:Key="Str_Card_Template">Mall</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Kopiera anteckningen till mallgruppen så att Ny från mall erbjuder den</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Ny anteckning i den här gruppen</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Ny anteckning i grupp</sys:String>

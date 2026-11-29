@@ -1355,6 +1355,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Daglige notater</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Dupliser notat</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Lagre som mal</sys:String>
+    <sys:String x:Key="Str_Card_Template">Mal</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Kopierer dette notatet til malgruppen, slik at Nytt notat fra mal tilbyr det</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nytt notat i denne gruppen</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nytt notat i gruppe</sys:String>

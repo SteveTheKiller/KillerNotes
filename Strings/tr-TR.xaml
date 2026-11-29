@@ -1310,6 +1310,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Günlük notlar</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Notu çoğalt</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Şablon olarak kaydet</sys:String>
+    <sys:String x:Key="Str_Card_Template">Şablon</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Bu notu şablonlar grubuna kopyalar, böylece Şablondan yeni not onu sunar</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Bu grupta yeni not</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Grupta yeni not</sys:String>

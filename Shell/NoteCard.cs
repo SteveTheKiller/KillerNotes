@@ -111,7 +111,7 @@ namespace KillerNotes.Shell
                 // Format: one note only. A mixed selection has no single direction, and converting a
                 // batch silently both ways is not something to do behind one click.
                 Act("markdown", "", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
-                Act("template", "", "Str_Ctx_SaveAsTemplate", "Alt+Shift+T", SaveAsTemplate_Click, one),
+                Act("template", "", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
             };
             NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], [], tiles));
         }

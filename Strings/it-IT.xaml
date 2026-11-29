@@ -1318,6 +1318,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Note giornaliere</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplica nota</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Salva come modello</sys:String>
+    <sys:String x:Key="Str_Card_Template">Modello</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Copia questa nota nel gruppo dei modelli, così Nuova nota da modello la propone</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nuova nota in questo gruppo</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nuova nota nel gruppo</sys:String>

@@ -1357,6 +1357,7 @@
     <sys:String x:Key="Str_Card_Daily">Щоденні нотатки</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Дублювати нотатку</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Зберегти як шаблон</sys:String>
+    <sys:String x:Key="Str_Card_Template">Шаблон</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Копіює цю нотатку до групи шаблонів, щоб пункт Нова нотатка із шаблону пропонував її</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Нова нотатка в цій групі</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Нова нотатка в групі</sys:String>

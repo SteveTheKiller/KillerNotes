@@ -1357,6 +1357,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Notas diárias</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Duplicar nota</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Salvar como modelo</sys:String>
+    <sys:String x:Key="Str_Card_Template">Modelo</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Copia esta nota para o grupo de modelos, para que Nova nota a partir de modelo a ofereça</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nova nota neste grupo</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nova nota no grupo</sys:String>

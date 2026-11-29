@@ -1310,6 +1310,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Tagesnotizen</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Notiz duplizieren</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Als Vorlage speichern</sys:String>
+    <sys:String x:Key="Str_Card_Template">Vorlage</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Diese Notiz in die Vorlagengruppe kopieren, damit sie unter Neue Notiz aus Vorlage angeboten wird</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Neue Notiz in dieser Gruppe</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Neue Notiz in Gruppe</sys:String>

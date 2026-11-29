@@ -1336,6 +1336,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Card_Daily">Napi jegyzetek</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Jegyzet kettőzése</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Mentés sablonként</sys:String>
+    <sys:String x:Key="Str_Card_Template">Sablon</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">A jegyzet átmásolása a sablonok csoportjába, hogy az Új jegyzet sablonból felkínálja</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Új jegyzet ebben a csoportban</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Új jegyzet csoportban</sys:String>

@@ -1217,6 +1217,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Card_Daily">Dnevni zapiski</sys:String>
     <sys:String x:Key="Str_Ctx_DuplicateNote">Podvoji zapisek</sys:String>
     <sys:String x:Key="Str_Ctx_SaveAsTemplate">Shrani kot predlogo</sys:String>
+    <sys:String x:Key="Str_Card_Template">Predloga</sys:String>
     <sys:String x:Key="Str_TT_SaveAsTemplate">Kopira ta zapisek v skupino predlog, da ga ponudi možnost Nov zapisek iz predloge</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroup">Nov zapisek v tej skupini</sys:String>
     <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">Nova opomba v skupini</sys:String>
