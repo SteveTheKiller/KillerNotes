@@ -2897,9 +2897,9 @@
                                 Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
                                 Margin="{DynamicResource AboutCloseMargin}" Panel.ZIndex="2"/>
 
-                        <!-- 4px between the card edge and the info panel on each side, the family
-                             gutter since KillerPDF 1.9.7 (8 from 2026-10-21, 18 before that). -->
-                        <StackPanel Grid.Row="1" Margin="4,10,4,12">
+                        <!-- 8px between the card edge and the info panel on both sides and the
+                             foot, as KillerPDF's About: no chin. -->
+                        <StackPanel Grid.Row="1" Margin="8,10,8,8">
                             <!-- Header: icon left of the wordmark + description (KillerScan layout).
                                  Width is pinned to the info panel so the SHA-256 line stays the only
                                  thing that sets the card width. -->

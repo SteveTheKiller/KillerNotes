@@ -47,6 +47,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
+- The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
 
 ### Added
 
