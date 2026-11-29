@@ -51,7 +51,7 @@ Controls/Sketch/SketchPadWindow.Layout.cs	5
 Controls/Sketch/SketchPadWindow.Render.cs	3
 Controls/TabSurfaceBorder.cs	10
 Controls/TabTitleScroll.cs	3
-Controls/TagsDialog.xaml.cs	2
+Controls/TagsDialog.xaml.cs	3
 Controls/ThemeMotif.cs	1
 Controls/TrashPolkaInk.cs	9
 Controls/TrashPolkaMotif.cs	3
