@@ -57,7 +57,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The card customize drawer closes with the small X the other cards use.
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
-- The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
+- The About card's info panel has an 18px gap underneath, as in KillerPDF, instead of 12px.
 - The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
 - The version, PORTABLE and copyright links in the footer turn a lighter gray under the pointer and red while clicked, with no underline.
 - The sidebar sits 4px from the window's left edge, and group labels are shorter with less space around them.
