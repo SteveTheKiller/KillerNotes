@@ -40,6 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Color swatches in SketchPad and the color picker are buttons spoken by their color, such as "Red, DD504B", instead of a hex code or one shared tooltip. The picker's Replace and Reset chips read as buttons too (#22).
 - The SketchPad canvas and each group in New note in group have spoken names (#22).
 - Links show the family focus ring instead of Windows' dotted box (#22).
+- The format bar's color, size, line and table dropdowns open from their own button, 4px under it, instead of up to 22px off to the side and below. Near the window's edge they slide back inside it.
 - The footer links and the About card's version read as links a screen reader can open (#22).
 - The password boxes and the note title are named for what they hold, instead of a button's label or the note's own text (#22).
 - The file dialog's recent locations open with F4 or Alt+Down, and the arrow keys walk them. Its path box, sort button and file list have spoken names (#22).
@@ -64,6 +65,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The sidebar's resize grip fades out at both ends, as in KillerPDF.
 - The New note button and its dropdown sit 1px apart with square inner corners, as in KillerScan.
 - The note card shows the title colors right under its header with a divider below, instead of behind a Color tile.
+- The group card shows the group colors right under its header with a divider below, instead of behind a Color tile.
+- The format bar's color dropdown is a card with a Text row and a Highlight row of swatches, each ending in the full picker. The color and size cards end with the Docked and Minimize tiles instead of plain menu rows.
 - The editor card's Width tile opens one row of four width tiles below it.
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. Its name heads the card and its own tiles come first, then Text and View sections under dividers.
 - In 98SE every push button is raised and sinks while pressed, as in Windows 98, including the "Mentioned in" chips. The main button is Win98 gray with a default button's black frame.

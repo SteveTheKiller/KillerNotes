@@ -471,21 +471,6 @@ namespace KillerNotes.Shell
             UpdateTabChrome();   // NoteTabs.cs - the active tab wears the docked bar, or the page
         }
 
-        /// <summary>The row names the placement a click switches to and shows a small window of it.</summary>
-        private MenuItem FormatBarPlacementItem()
-        {
-            bool docked = FormatBarDocked;
-            var item = new MenuItem
-            {
-                Header = Loc(docked ? "Str_ToolMenu_Floating" : "Str_ToolMenu_Docked"),
-                Tag = "toolmenu",
-                Icon = FormatBarIcons.For(floating: docked),
-                InputGestureText = "Alt+B",
-            };
-            item.Click += (_, _) => ToggleFormatBarPlacement();
-            return item;
-        }
-
         /// <summary>True while the bar card shows the heading tiles for a writable note (Alt+0..3 reach them).</summary>
         private bool _fmtCardHeadings;
 
@@ -523,26 +508,16 @@ namespace KillerNotes.Shell
                         () => ToggleFormatBar()) { Id = "minimize" });
                 NoteCards.Fill(menu, null, tiles);
             };
-            foreach (var button in FmtButtons.Children.OfType<Button>().Where(b => b.ContextMenu != null))
-            {
-                var owned = button.ContextMenu!;
-                owned.PreviewKeyDown += FormatBarMenu_KeyDown;
-                var minimize = FormatBarMinimizeItem();
-                var placement = FormatBarPlacementItem();
-                owned.Items.Add(new Separator());
-                owned.Items.Add(placement);
-                owned.Items.Add(minimize);
-                owned.Opened += (_, _) =>
-                {
-                    bool docked = FormatBarDocked;
-                    placement.Header = Loc(docked ? "Str_ToolMenu_Floating" : "Str_ToolMenu_Docked");
-                    placement.Icon = FormatBarIcons.For(floating: docked);
-                    minimize.Visibility = docked ? Visibility.Collapsed : Visibility.Visible;
-                    minimize.SetResourceReference(HeaderedItemsControl.HeaderProperty,
-                        _fmtMinimized ? "Str_Ctx_RestoreToolbar" : "Str_Ctx_MinimizeToolbar");
-                    minimize.Icon = _fmtMinimized ? "\uE70D" : "\uE70E";
-                };
-            }
+            // The color and size dropdowns are cards (FormatBarCards.cs) that end with the same placement tiles. A
+            // click, a right-click and Shift+F10 all fill them fresh and hang them from their own button.
+            ColorPopup.PreviewKeyDown += FormatBarMenu_KeyDown;
+            FontSizePopup.PreviewKeyDown += FormatBarMenu_KeyDown;
+            TextColorBtn.ContextMenuOpening += (_, _) => FillColorCard();
+            FontSizeBtn.ContextMenuOpening += (_, _) => FillFontSizeCard();
+            DropdownPlacement.Attach(ColorPopup, TextColorBtn);
+            DropdownPlacement.Attach(FontSizePopup, FontSizeBtn);
+            DropdownPlacement.Attach(RulePopup, FmtRuleBtn);
+            DropdownPlacement.Attach(TableSizePopup, TableBtn);
         }
 
         private void FormatBarMenu_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -568,15 +543,6 @@ namespace KillerNotes.Shell
                 e.Handled = true;
                 if (!e.IsRepeat) { menu.IsOpen = false; SetHeadingLevel(level); }
             }
-        }
-
-        private MenuItem FormatBarMinimizeItem()
-        {
-            var item = new MenuItem { InputGestureText = "F6", Icon = _fmtMinimized ? "\uE70D" : "\uE70E" };
-            item.SetResourceReference(HeaderedItemsControl.HeaderProperty,
-                _fmtMinimized ? "Str_Ctx_RestoreToolbar" : "Str_Ctx_MinimizeToolbar");
-            item.Click += FormatBarToggle_Click;
-            return item;
         }
 
         private void FormatBarToggle_Click(object sender, RoutedEventArgs e) => ToggleFormatBar();

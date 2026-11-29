@@ -32,10 +32,11 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
-        public void ThePlacementRowAdvertisesAltB() => CardColorBehaviorTests.WithShell((window, _) =>
+        public void ThePlacementTileAdvertisesAltB() => CardColorBehaviorTests.WithShell((window, _) =>
         {
-            var item = (MenuItem)typeof(MainWindow).GetMethod("FormatBarPlacementItem", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, null)!;
-            Assert.Equal("Alt+B", item.InputGestureText);
+            var tiles = (System.Collections.Generic.List<KillerFamily.Controls.CardTile>)typeof(MainWindow)
+                .GetMethod("FormatBarPlacementTiles", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, null)!;
+            Assert.Equal("Alt+B", tiles.Single(t => t.Id == "toolmenu").Keys);
         });
     }
 }

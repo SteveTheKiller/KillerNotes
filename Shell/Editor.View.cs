@@ -152,9 +152,11 @@ namespace KillerNotes.Shell
             FontSizeSlider.Value = Math.Max(FontSizeSlider.Minimum, Math.Min(FontSizeSlider.Maximum, Math.Round(size)));
             FontSizeSliderValue.Text = Math.Round(FontSizeSlider.Value).ToString();
             _syncingFontSizeSlider = false;
+            if (FontSizePopup.IsOpen) { FontSizePopup.IsOpen = false; return; }
+            FillFontSizeCard();   // FormatBarCards.cs
             FontSizePopup.PlacementTarget = FontSizeBtn;
-            FontSizePopup.IsOpen = !FontSizePopup.IsOpen;
-            if (FontSizePopup.IsOpen) Anim.FadeIn(FontSizePopup);
+            FontSizePopup.IsOpen = true;
+            Anim.FadeIn(FontSizePopup);
         }
 
         private void FontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

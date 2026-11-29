@@ -60,8 +60,8 @@ namespace KillerNotes.Tests
         /// <summary>The menu rows of a flyout tile.</summary>
         internal static List<MenuItem> Items(ContextMenu card, string id) => Rows(card, id).OfType<MenuItem>().ToList();
 
-        /// <summary>The color palette on a card: right under the header on the note card (1.7.2), in the Color
-        /// tile's flyout on the others.</summary>
+        /// <summary>The color palette on a card: right under the header on the note and group cards (1.7.2), in
+        /// the Color tile's flyout on the others.</summary>
         internal static KillerFamily.Controls.SwatchRow Swatches(ContextMenu card) =>
             card.Items.OfType<MenuItem>().Select(m => m.Header).OfType<KillerFamily.Controls.SwatchRow>().SingleOrDefault()
             ?? Rows(card, "color").OfType<MenuItem>().Select(m => m.Header).OfType<KillerFamily.Controls.SwatchRow>().Single();

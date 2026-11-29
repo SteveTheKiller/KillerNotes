@@ -1958,24 +1958,23 @@
                             ToolTip="{DynamicResource Str_TT_FontSize}" Click="FontSizeBtn_Click"
                             PreviewMouseWheel="FontSizeBtn_MouseWheel">
                         <Button.ContextMenu>
-                            <ContextMenu x:Name="FontSizePopup" Placement="Bottom" VerticalOffset="4">
-                                <MenuItem StaysOpenOnClick="True">
-                                    <MenuItem.Template>
-                                        <ControlTemplate TargetType="MenuItem">
-                                            <ContentPresenter ContentSource="Header" Margin="12,6"/>
-                                        </ControlTemplate>
-                                    </MenuItem.Template>
+                            <!-- A family card (FormatBarCards.cs): one labelled slider row with its readout, then the
+                                 placement tiles, which FillFontSizeCard adds under it on every open. Width is the
+                                 card's 276 plus its 22px halo each side (NoteCards.Width). -->
+                            <ContextMenu x:Name="FontSizePopup" Style="{DynamicResource CardMenu}" MinWidth="320" MaxWidth="320">
+                                <MenuItem Style="{DynamicResource CardSlot}" Padding="8,4,4,4"
+                                          AutomationProperties.Name="{DynamicResource Str_Lbl_Size}">
                                     <MenuItem.Header>
-                                        <StackPanel Width="190">
-                                            <Grid Margin="0,0,0,4">
-                                                <TextBlock Text="{DynamicResource Str_Lbl_Size}" Foreground="{DynamicResource DimTextBrush}" FontSize="10"/>
-                                                <TextBlock x:Name="FontSizeSliderValue" Text="13" HorizontalAlignment="Right"
-                                                           Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="11"/>
-                                            </Grid>
-                                            <Slider x:Name="FontSizeSlider" Minimum="8" Maximum="72" Value="13" AutomationProperties.Name="{DynamicResource Str_TT_FontSize}"
+                                        <DockPanel>
+                                            <TextBlock Text="{DynamicResource Str_Lbl_Size}" Style="{DynamicResource CardLabel}"/>
+                                            <TextBlock x:Name="FontSizeSliderValue" Text="13" DockPanel.Dock="Right" Width="26"
+                                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,4,0"
+                                                       Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="11"/>
+                                            <Slider x:Name="FontSizeSlider" Style="{DynamicResource ThinSlider}" Minimum="8" Maximum="72" Value="13"
+                                                    AutomationProperties.Name="{DynamicResource Str_TT_FontSize}" VerticalAlignment="Center"
                                                     TickFrequency="1" IsSnapToTickEnabled="True"
                                                     ValueChanged="FontSizeSlider_ValueChanged"/>
-                                        </StackPanel>
+                                        </DockPanel>
                                     </MenuItem.Header>
                                 </MenuItem>
                             </ContextMenu>
@@ -1992,43 +1991,9 @@
                     <Button x:Name="TextColorBtn" Style="{StaticResource FmtButton}"
                             ToolTip="{DynamicResource Str_TT_TextColor}" Click="TextColorBtn_Click">
                         <Button.ContextMenu>
-                            <ContextMenu x:Name="ColorPopup" Placement="Bottom" VerticalOffset="4">
-                                <MenuItem StaysOpenOnClick="True">
-                                    <MenuItem.Template>
-                                        <ControlTemplate TargetType="MenuItem">
-                                            <ContentPresenter ContentSource="Header" Margin="12,6"/>
-                                        </ControlTemplate>
-                                    </MenuItem.Template>
-                                    <MenuItem.Header>
-                                        <StackPanel>
-                                            <TextBlock Text="{DynamicResource Str_Lbl_TextColor}" Foreground="{DynamicResource DimTextBrush}" FontSize="10" Margin="0,0,0,4"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="{DynamicResource PrimaryBrush}" Tag="accent" Click="FgSwatch_Click" ToolTip="{DynamicResource Str_TT_AccentSwatch}"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#DD504B" Tag="#DD504B" Click="FgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#E8962C" Tag="#E8962C" Click="FgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#1ea54c" Tag="#1ea54c" Click="FgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#50AEE8" Tag="#50AEE8" Click="FgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#9a9a9a" Tag="#9a9a9a" Click="FgSwatch_Click"/>
-                                                <Button Content="{DynamicResource Str_Btn_Auto}" Style="{StaticResource SurfaceButton}" FontSize="10"
-                                                        Padding="6,1" Margin="6,0,0,0" Click="FgAuto_Click" ToolTip="{DynamicResource Str_TT_Auto}"/>
-                                                <Button Content="{DynamicResource Str_Btn_More}" Style="{StaticResource SurfaceButton}" FontSize="10"
-                                                        Padding="6,1" Margin="4,0,0,0" Click="FgMore_Click" ToolTip="{DynamicResource Str_TT_MoreColors}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{DynamicResource Str_Lbl_Highlight}" Foreground="{DynamicResource DimTextBrush}" FontSize="10" Margin="0,8,0,4"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#7a6a00" Tag="#7A6A00" Click="BgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#0a5e2a" Tag="#0A5E2A" Click="BgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#084d6e" Tag="#084D6E" Click="BgSwatch_Click"/>
-                                                <Button Style="{StaticResource ThemeSwatch}" Background="#6e1414" Tag="#6E1414" Click="BgSwatch_Click"/>
-                                                <Button Content="{DynamicResource Str_Btn_None}" Style="{StaticResource SurfaceButton}" FontSize="10"
-                                                        Padding="6,1" Margin="6,0,0,0" Click="BgNone_Click" ToolTip="{DynamicResource Str_TT_None}"/>
-                                                <Button Content="{DynamicResource Str_Btn_More}" Style="{StaticResource SurfaceButton}" FontSize="10"
-                                                        Padding="6,1" Margin="4,0,0,0" Click="BgMore_Click" ToolTip="{DynamicResource Str_TT_MoreColors}"/>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </MenuItem.Header>
-                                </MenuItem>
-                            </ContextMenu>
+                            <!-- A family card that FillColorCard (FormatBarCards.cs) fills on every open: Text and
+                                 Highlight swatch rows, then the placement tiles. -->
+                            <ContextMenu x:Name="ColorPopup" Style="{DynamicResource CardMenu}" MinWidth="320" MaxWidth="320"/>
                         </Button.ContextMenu>
                         <StackPanel>
                             <TextBlock Text="A" FontFamily="Segoe UI" FontWeight="Bold" FontSize="13"
@@ -2057,8 +2022,9 @@
                          button) opens the style flyout under it (Editor.RuleFlyout.cs). -->
                     <Button x:Name="FmtRuleBtn" Style="{StaticResource FmtButton}" Content="&#xE738;" ToolTip="{DynamicResource Str_TT_Rule}"
                             Click="InsertRule_Click"/>
+                    <!-- Hangs from its button (DropdownPlacement.cs, set in InitializeFormatBarMenus). -->
                     <Popup x:Name="RulePopup" PlacementTarget="{Binding ElementName=FmtRuleBtn}"
-                           Placement="Bottom" StaysOpen="True" AllowsTransparency="True" VerticalOffset="4">
+                           StaysOpen="True" AllowsTransparency="True">
                         <Border x:Name="RuleFlyoutCard" Background="{DynamicResource MenuBackgroundBrush}"
                                 controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="MenuBackgroundBrush"
                                 BorderBrush="{DynamicResource MenuBorderBrush}"
@@ -2088,8 +2054,9 @@
                     <Button x:Name="TableBtn" Style="{StaticResource FmtButton}" Content="&#xE8A9;"
                             ToolTip="{DynamicResource Str_TT_Table}"
                             PreviewMouseLeftButtonDown="TableBtn_MouseDown" Click="TableBtn_Click"/>
+                    <!-- Hangs from its button (DropdownPlacement.cs, set in InitializeFormatBarMenus). -->
                     <Popup x:Name="TableSizePopup" PlacementTarget="{Binding ElementName=TableBtn}"
-                           Placement="Bottom" StaysOpen="True" AllowsTransparency="True" VerticalOffset="4">
+                           StaysOpen="True" AllowsTransparency="True">
                         <Border Background="{DynamicResource MenuBackgroundBrush}"
                                 controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="MenuBackgroundBrush"
                                 BorderBrush="{DynamicResource MenuBorderBrush}"

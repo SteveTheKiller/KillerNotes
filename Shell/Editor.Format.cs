@@ -156,44 +156,14 @@ namespace KillerNotes.Shell
 
         // ---- Character formatting (color, highlight, strikethrough, monospace) ----
 
+        // The card itself, its swatch rows and what they apply: FormatBarCards.cs.
         private void TextColorBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (ColorPopup.IsOpen) { ColorPopup.IsOpen = false; return; }
+            FillColorCard();
             ColorPopup.PlacementTarget = TextColorBtn;
-            ColorPopup.IsOpen = !ColorPopup.IsOpen;
-            if (ColorPopup.IsOpen) Anim.FadeIn(ColorPopup);
-        }
-
-        private void FgSwatch_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as Button)?.Tag is not string tag) return;
-            Brush b = tag == "accent"
-                ? TryFindResource("PrimaryBrush") as Brush ?? Brushes.MediumPurple
-                : new SolidColorBrush((Color)ColorConverter.ConvertFromString(tag));
-            ApplyToSelection(TextElement.ForegroundProperty, b);
-            ColorPopup.IsOpen = false;
-        }
-
-        private void FgAuto_Click(object sender, RoutedEventArgs e)
-        {
-            // Colored runs store a concrete color; "auto" writes the current theme text
-            // color back (a theme-reactive reference cannot survive the XamlPackage).
-            ApplyToSelection(TextElement.ForegroundProperty,
-                TryFindResource("TextBrush") as Brush ?? Brushes.White);
-            ColorPopup.IsOpen = false;
-        }
-
-        private void BgSwatch_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as Button)?.Tag is not string tag) return;
-            ApplyToSelection(TextElement.BackgroundProperty,
-                new SolidColorBrush((Color)ColorConverter.ConvertFromString(tag)));
-            ColorPopup.IsOpen = false;
-        }
-
-        private void BgNone_Click(object sender, RoutedEventArgs e)
-        {
-            ApplyToSelection(TextElement.BackgroundProperty, null);
-            ColorPopup.IsOpen = false;
+            ColorPopup.IsOpen = true;
+            Anim.FadeIn(ColorPopup);
         }
 
         private void Strike_Click(object sender, RoutedEventArgs e)

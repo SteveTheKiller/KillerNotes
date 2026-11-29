@@ -12,8 +12,8 @@ using KillerNotes.Services;
 namespace KillerNotes.Shell
 {
     // The group card (1.7.0): the group header's right-click menu, in the same card shape as
-    // the note card (NoteCard.cs): a header with Delete, then the KillerUI tile grid. One instance,
-    // parked on GroupCardHost in MainWindow.xaml and handed to whichever header was right-clicked
+    // the note card (NoteCard.cs): a header with Delete, the color row, then the KillerUI tile grid. One
+    // instance, parked on GroupCardHost in MainWindow.xaml and handed to whichever header was right-clicked
     // (Groups.Header.cs UpdateGroupHeaderMenu). _ctxGroup is the group it is about; every tile acts
     // on it through the handler its old menu row used, so Ctrl+F2, Ctrl+Shift+G and the rest reach
     // the same code.
@@ -22,7 +22,8 @@ namespace KillerNotes.Shell
         /// <summary>The Parent list the card's flyout tile opens (BuildParentMenu builds its rows).</summary>
         private readonly MenuItem GroupParentMenu = new();
 
-        /// <summary>Builds the card for this group: a header with Delete, then one customizable tile grid.</summary>
+        /// <summary>Builds the card for this group: a header with Delete, the swatches and a divider, then one
+        /// customizable tile grid.</summary>
         private void FillGroupCard(GroupHeader g)
         {
             string parent = NoteStore.GroupParentOf(g.Path);
@@ -32,15 +33,21 @@ namespace KillerNotes.Shell
             GroupCard.Items.Add(NoteCards.Header(GroupCard, g.Name, meta, Loc("Str_Ctx_DeleteGroup"), "Ctrl+F7",
                 () => DeleteGroup_Click(this, new RoutedEventArgs()), titleBrush: g.NameBrush));
 
+            // The group color: the family swatch row under the header with a divider below, as on the note card
+            // (NoteCard.cs), so a color is one click from the card and never behind a tile of its own.
             var swatches = new SwatchRow
             {
                 NoneName = Loc("Str_Card_NoColor"),
                 PickerName = Loc("Str_Card_MoreColors") + " (Ctrl+Shift+K)",
-                Margin = new Thickness(4),
+                Margin = new Thickness(0, 0, 0, 2),
             };
             swatches.Show(ColorPickerDialog.UserSwatches(), g.NameColor);
             swatches.ColorChosen += hex => { CardBuilder.Close(swatches); GroupCard.IsOpen = false; SetGroupColorWithUndo(_ctxGroup, hex); };
             swatches.PickRequested += () => { CardBuilder.Close(swatches); GroupCard.IsOpen = false; GroupColorPick_Click(this, new RoutedEventArgs()); };
+            var swatchSlot = CardBuilder.Slot(swatches, new Thickness(0));
+            System.Windows.Automation.AutomationProperties.SetName(swatchSlot, Loc("Str_Card_Color"));
+            GroupCard.Items.Add(swatchSlot);
+            GroupCard.Items.Add(new Separator());
             BuildParentMenu(g.Path);
 
             CardTile Act(string id, string glyph, string caption, string keys, RoutedEventHandler run) =>
@@ -50,7 +57,6 @@ namespace KillerNotes.Shell
                 Act("newnote", "", "Str_Card_NewNote", "Alt+Shift+H", GroupCardNewNote_Click),
                 Act("subgroup", "", "Str_Card_Subgroup", "Ctrl+Shift+G", NewSubgroup_Click),
                 Act("rename", "", "Str_Card_Rename", "Ctrl+F2", RenameGroup_Click),
-                NoteCards.Flyout("", Loc("Str_Card_Color"), null, new object[] { CardBuilder.Slot(swatches, new Thickness(0)) }, id: "color"),
                 NoteCards.Flyout("", Loc("Str_Card_Parent"), null, GroupParentMenu.Items.Cast<object>().ToList(), id: "parent"),
                 Act("organize", "", "Str_Card_Organize", "Alt+Shift+O", GroupCardManager_Click),
                 Act("templates", "", "Str_Card_Templates", "Ctrl+F4", TemplatesGroup_Click) with { Checked = IsTemplatesGroup(g.Path) },   // Templates.cs
@@ -71,7 +77,7 @@ namespace KillerNotes.Shell
             void Add(string target, string label, int depth)
             {
                 bool here = string.Equals(target, current, StringComparison.OrdinalIgnoreCase);
-                var check = new TextBlock { Text = here ? "\u2713" : "", VerticalAlignment = VerticalAlignment.Center };
+                var check = new TextBlock { Text = here ? "✓" : "", VerticalAlignment = VerticalAlignment.Center };
                 check.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
                 var item = new MenuItem
                 {

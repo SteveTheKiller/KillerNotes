@@ -87,5 +87,29 @@ namespace KillerNotes.Tests
             }
             finally { menu.IsOpen = false; owner.Close(); }
         });
+
+        [Fact]
+        public void TheGroupCardShowsItsPaletteUnderTheHeaderWithADividerAndNoColorTile() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            NoteStore.AddGroup("Palette group");
+            var target = new Button();
+            var owner = new Window { Content = target, Width = 160, Height = 80, ShowInTaskbar = false };
+            owner.Show();
+            var menu = (ContextMenu)window.FindName("GroupCard");
+            try
+            {
+                host.ShowGroupCard("Palette group", 0, target, false);
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+                Assert.IsType<KillerFamily.Controls.SwatchRow>(((MenuItem)menu.Items[1]).Header);
+                Assert.IsType<Separator>(menu.Items[2]);
+                Assert.Null(NoteCards.Find(menu, "color"));
+                Assert.Equal(LocaleManager.Loc("Str_Card_Color"), AutomationProperties.GetName((MenuItem)menu.Items[1]));
+                var row = (KillerFamily.Controls.SwatchRow)((MenuItem)menu.Items[1]).Header;
+                menu.UpdateLayout();
+                var tops = row.Children.OfType<Button>().Select(b => Math.Round(b.TranslatePoint(new Point(0, b.ActualHeight / 2), row).Y)).Distinct();
+                Assert.Single(tops);
+            }
+            finally { menu.IsOpen = false; owner.Close(); }
+        });
     }
 }
