@@ -1669,6 +1669,15 @@
                  redraws that border along a floating format bar slid under the active tab (NoteTabs.BarSeal.cs). -->
             <kn:NoteTabStrip x:Name="NoteTabBar" Grid.Column="2" Panel.ZIndex="20" VerticalAlignment="Top" Visibility="Collapsed"/>
             <Canvas x:Name="TabSealLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                <!-- 98SE with the bar docked: the card's top is a raised panel down to the bar's bottom, white along
+                     the top and left and #808080 then black on the right, and the sunken well frames only the note
+                     under it (NoteTabs.BarSeal.cs, UpdateRetroBarZone). Drawn first, so the tab's join wins. -->
+                <Border x:Name="BarZoneLight" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="1,1,0,0" Visibility="Collapsed"/>
+                <!-- Past the last tab, the card's border row is window face above the panel's white top. -->
+                <Border x:Name="BarZoneTopFace" Height="1" Background="{DynamicResource BackgroundBrush}" Visibility="Collapsed"/>
+                <Border x:Name="BarZoneDark" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="0,0,1,0" Visibility="Collapsed">
+                    <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,1,0"/>
+                </Border>
                 <!-- 98SE: the active tab opening down through the card's black row and a docked bar's edge. -->
                 <Border x:Name="TabJoinFace" Height="1" Visibility="Collapsed"/>
                 <Border x:Name="TabJoinLeftEdge" Height="1" Background="{DynamicResource BevelLightBrush}" Visibility="Collapsed"/>

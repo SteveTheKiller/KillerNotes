@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerNotes.Services;
 
 namespace KillerNotes.Shell
@@ -20,7 +21,100 @@ namespace KillerNotes.Shell
         {
             // The bar slides, minimizes and floats; the strip shows, hides and changes side. One check per
             // layout pass costs a few TranslatePoints, and a pass that moved nothing changes nothing.
-            LayoutUpdated += (_, _) => { UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabFoot(); };
+            LayoutUpdated += (_, _) => { UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabFoot(); };
+        }
+
+        /// <summary>
+        /// 98SE with the format bar docked. The card's frame is a sunken well, and with the bar inside it the
+        /// well's #808080 and black edge ran down beside the bar, so the bar and the active tab read as sunk
+        /// below the note instead of standing above it. A Win98 tab opens into a raised panel with its tools on
+        /// it, and only the document sits in a well. So the well's four edges start at the bar's bottom, and the
+        /// stretch above them gets the raised panel's edges: a white top and left, and #808080 then black down
+        /// the right, the same edges the active tab wears. With the tabs on top, the panel's white top is the
+        /// row the inactive tabs stand on; the tab's join (drawn after) opens the active tab through it.
+        /// </summary>
+        private double _barZoneOffset;
+
+        private void UpdateRetroBarZone()
+        {
+            bool zone = TryRetroBarZone(out double left, out double top, out double width, out double bottom, out double offset);
+            if (!zone) offset = 0;
+            if (_barZoneOffset != offset || offset > 0) PlaceWellBelowBar(offset);
+            _barZoneOffset = offset;
+            foreach (var part in new FrameworkElement[] { BarZoneLight, BarZoneDark })
+            {
+                if (!zone) { ShowJoin(part, false); continue; }
+                if (part.Height != bottom - top) part.Height = bottom - top;
+                PlaceJoin(part, left, top, width);
+                ShowJoin(part, true);
+            }
+            // With the tabs on top, the card's border row shows past the last tab; the panel's white top runs
+            // under it, so that stretch is window face, as beside a Win98 tab row.
+            double tabsEnd = 0;
+            bool face = zone && top > Math.Round(NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer).Y)
+                && NoteTabBar.TabItems.ActualWidth > 0 && NoteTabBar.TabScroll.ActualWidth > 0;
+            if (face)
+                tabsEnd = Math.Round(Math.Min(
+                    NoteTabBar.TabItems.TranslatePoint(new Point(NoteTabBar.TabItems.ActualWidth, 0), TabSealLayer).X,
+                    NoteTabBar.TabScroll.TranslatePoint(new Point(NoteTabBar.TabScroll.ActualWidth, 0), TabSealLayer).X));
+            if (face) JoinSegment(BarZoneTopFace, Math.Max(left, tabsEnd), left + width, top - 1);
+            else ShowJoin(BarZoneTopFace, false);
+        }
+
+        // The well's edges carry the card's margins from the theme (and the strip's inset on ScaleHost);
+        // with the bar docked their top moves down by the bar zone's height.
+        private void PlaceWellBelowBar(double offset)
+        {
+            foreach (var (bevel, key) in new[] { (PaneBevelOuterDark, "ContentPaneMargin"), (PaneBevelOuterLight, "ContentPaneMargin"),
+                                                 (PaneBevelInnerDark, "ContentPaneInnerMargin"), (PaneBevelInnerLight, "ContentPaneInnerMargin") })
+            {
+                if (offset <= 0) { bevel.SetResourceReference(MarginProperty, key); continue; }
+                var m = bevel.TryFindResource(key) is Thickness t ? t : new Thickness(0);
+                var moved = new Thickness(m.Left, m.Top + offset, m.Right, m.Bottom);
+                if (bevel.Margin != moved) bevel.Margin = moved;
+            }
+            SeatInnerWellRow(offset > 0);
+        }
+
+        // At app sizes like 125% the well's two top rows, each one DIP, can round two device pixels apart and
+        // leave a light row between the #808080 and the black. Under the docked bar that row runs the width of
+        // the card, so the inner pair slides down or up by the fraction that puts its black row one device pixel
+        // under the gray one. Measured from the layout offsets, so the slide never feeds back into itself.
+        private void SeatInnerWellRow(bool seat)
+        {
+            double dy = 0;
+            if (seat && VisualTreeHelper.GetParent(PaneBevelOuterDark) is Visual parent && parent.IsDescendantOf(this))
+            {
+                var toWindow = parent.TransformToAncestor(this);
+                double dpi = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M22 ?? 1;
+                double Device(UIElement e) => toWindow.Transform(new Point(0, VisualTreeHelper.GetOffset(e).Y)).Y * dpi;
+                double scale = (toWindow.Transform(new Point(0, 1)).Y - toWindow.Transform(new Point(0, 0)).Y) * dpi;
+                double gap = Device(PaneBevelInnerDark) - Device(PaneBevelOuterDark);
+                if (scale > 0 && Math.Abs(gap - 1) > 0.01) dy = (1 - gap) / scale;
+            }
+            foreach (var bevel in new[] { PaneBevelInnerDark, PaneBevelInnerLight })
+            {
+                if (dy == 0) { if (bevel.RenderTransform != Transform.Identity) bevel.RenderTransform = Transform.Identity; continue; }
+                if (bevel.RenderTransform is TranslateTransform tt && Math.Abs(tt.Y - dy) < 0.001) continue;
+                bevel.RenderTransform = new TranslateTransform(0, dy);
+            }
+        }
+
+        private bool TryRetroBarZone(out double left, out double top, out double width, out double bottom, out double offset)
+        {
+            left = top = width = bottom = offset = 0;
+            if (ThemeManager.Current != Theme.SE98 || !FormatBarDocked || !FormatBar.IsVisible
+                || FormatBar.ActualWidth <= 0 || NotePaneFace.ActualWidth <= 0)
+                return false;
+            Point card = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
+            left = Math.Round(card.X);
+            width = Math.Round(NotePaneFace.ActualWidth);
+            double cardTop = Math.Round(card.Y);
+            bottom = Math.Round(FormatBar.TranslatePoint(new Point(0, FormatBar.ActualHeight), TabSealLayer).Y);
+            // Tabs on top cover the card's border row, so the panel's top is the row under them.
+            top = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom ? cardTop + 1 : cardTop;
+            offset = bottom - cardTop;
+            return bottom - top >= 4 && width >= 4;
         }
 
         private void UpdateTabBarSeal()

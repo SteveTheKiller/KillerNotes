@@ -58,6 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Ctrl+W closes a tab, and Ctrl+PgUp and Ctrl+PgDn move between them. A tab's right-click card also closes the others.
 - The tab strip sits above or below the note, chosen from its right-click card. The tabs reopen with the notepad.
 - Under a docked format bar, the active tab takes the bar's color and opens into it with no edge between them, in 98SE too. A floating bar keeps the note's border line where it passes under the tab.
+- In 98SE a docked format bar sits on a raised panel with the tabs, and only the note below it is sunken.
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
 - Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
 - After an update, a What's new card shows that version's changelog once. Its box, also in App Settings, turns it off.

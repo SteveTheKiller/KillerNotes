@@ -2,6 +2,7 @@ using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -128,5 +129,62 @@ namespace KillerNotes.Tests
             }
             finally { Call(window, "SetTabPlacement", false); }
         });
+
+        // 98SE, tabs on top, bar docked: the bar and the active tab stand on a raised panel above the note,
+        // so the card's sunken #808080 and black edge starts under the bar instead of running beside it.
+        [Fact]
+        public void On98SEADockedBarSitsOnARaisedPanelAboveTheSunkenNote() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            Theme previous = ThemeManager.Current;
+            bool wasDocked = MainWindow.FormatBarDocked;
+            try
+            {
+                MarkdownAuthoringTests.Ready(window);
+                long a = NoteStore.Create("Behind"), b = NoteStore.Create("In front");
+                Call(window, "RefreshList", false);
+                host.OpenNote(a);
+                Pump(window);
+                host.OpenNote(b);
+                ThemeManager.Apply(Theme.SE98);
+                Call(window, "SetTabPlacement", false);
+                if (!MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
+                for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
+
+                var root = (FrameworkElement)window.Content;
+                Rect card = Bounds((FrameworkElement)window.FindName("NotePaneFace"), root);
+                Rect bar = Bounds((FrameworkElement)window.FindName("FormatBar"), root);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                int stride = bitmap.PixelWidth * 4;
+                var pixels = new byte[stride * bitmap.PixelHeight];
+                bitmap.CopyPixels(pixels, stride, 0);
+                string At(double x, double y)
+                {
+                    int i = (int)System.Math.Round(y) * stride + (int)System.Math.Round(x) * 4;
+                    return $"#{pixels[i + 2]:X2}{pixels[i + 1]:X2}{pixels[i]:X2}";
+                }
+
+                double cardLeft = System.Math.Round(card.Left), cardRight = System.Math.Round(card.Right) - 1;
+                for (double y = bar.Top + 3; y < bar.Bottom - 3; y += 4)
+                {
+                    Assert.True(At(cardLeft, y) == "#FFFFFF", $"the card's left edge beside the bar is {At(cardLeft, y)} at row {y:0}, want the raised panel's white");
+                    Assert.True(At(cardLeft + 1, y) is not "#808080" and not "#000000", $"the well's inner edge runs beside the bar at row {y:0}: {At(cardLeft + 1, y)}");
+                    Assert.True(At(cardRight, y) == "#000000", $"the card's right edge beside the bar is {At(cardRight, y)} at row {y:0}, want the raised panel's black");
+                }
+                Assert.True(At(cardLeft + 12, System.Math.Round(card.Top) + 1) == "#FFFFFF",
+                    $"the inactive tab stands on {At(cardLeft + 12, System.Math.Round(card.Top) + 1)}, want the raised panel's white top");
+                Assert.True(At(cardRight - 30, System.Math.Round(card.Top)) == "#C0C0C0",
+                    $"past the last tab the card's top row is {At(cardRight - 30, System.Math.Round(card.Top))}, want the window face over the panel's white");
+                Assert.True(At(cardLeft, bar.Bottom + 40) == "#808080", $"the note under the bar lost its sunken edge: {At(cardLeft, bar.Bottom + 40)}");
+            }
+            finally
+            {
+                if (MainWindow.FormatBarDocked != wasDocked) Call(window, "ToggleFormatBarPlacement");
+                ThemeManager.Apply(previous);
+            }
+        });
+
+        private static Rect Bounds(FrameworkElement element, Visual root) =>
+            element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
     }
 }
