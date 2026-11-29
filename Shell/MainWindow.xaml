@@ -2663,27 +2663,6 @@
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}"
                             BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
                 </Grid>
-                <!-- Portable install action (hidden when installed), matching KillerPDF's
-                     compact single-button footer treatment.
-                     Grid.Column 0, NOT 1: the middle column went Auto when the footer became
-                     sunken cells, so anything in it hugs the version cell instead of centering.
-                     Riding the star-width status column keeps the badge centered in the bar. -->
-                <!-- ColumnSpan 3, not Column 0: the columns are * / Auto / Auto, so centering
-                     inside column 0 centers the button in the STATUS cell - everything left of
-                     the version block - which reads as noticeably left of the footer's middle.
-                     Spanning all three centers it in the bar itself. ZIndex clears the version
-                     cell's sunken borders, which are declared after this. -->
-                <StackPanel x:Name="PortableBadge" Grid.Column="0" Grid.ColumnSpan="3" Panel.ZIndex="3"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
-                    <Button x:Name="InstallBtn" Content="{DynamicResource Str_Portable}" ToolTip="{DynamicResource Str_Btn_Install}" Click="Install_Click"
-                            Style="{StaticResource OutlineButton}" FontFamily="{DynamicResource ChromeFontFamily}"
-                            FontSize="10" Padding="8,1" VerticalAlignment="Center">
-                        <Button.Resources>
-                            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
                 <!-- Footer actions in the Auto column, so they sit beside the version cell and never
                      squeeze the status text: Cancel for a running vault export (VaultExport.cs), and
                      the backup warning, shown only while the open notepad's backups are failing or
@@ -2752,21 +2731,22 @@
                             BorderThickness="{DynamicResource FooterCellDarkThickness}" Panel.ZIndex="2"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                             Margin="{DynamicResource FooterCornerPadding}">
+                    <!-- The version, PORTABLE and the copyright are three links with one hover and press look
+                         (Controls/FooterLink.cs). -->
                     <TextBlock x:Name="VersionLabel" Opacity="0.75" Text="v1.3.1"
                                Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"
-                               Cursor="Hand" ToolTip="{DynamicResource Str_TT_About}"
+                               fam:FooterLink.IsLink="True" ToolTip="{DynamicResource Str_TT_About}"
                                MouseLeftButtonUp="VersionLabel_Click"/>
+                    <!-- Shown only when running from outside the installed location; opens the install dialog. -->
+                    <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}"
+                               ToolTip="{DynamicResource Str_Btn_Install}" fam:FooterLink.Click="Install_Click"
+                               Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
+                               FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <!-- 20px trailing margin keeps the copyright clear of the corner grip (family standard) -->
-                    <TextBlock Opacity="0.75" FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"
-                               FontFamily="{DynamicResource BrandSansFont}" Margin="0,0,20,0">
-                        <Run Text="&#x00A9; 2026 " Foreground="{DynamicResource TextFooter}"/>
-                        <Hyperlink NavigateUri="https://thekiller.net"
-                                   RequestNavigate="Hyperlink_RequestNavigate"
-                                   Foreground="{DynamicResource TextFooter}" TextDecorations="None">
-                            <Run Text="Steve the Killer"/>
-                        </Hyperlink>
-                    </TextBlock>
+                    <TextBlock Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
+                               Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontSize="16" TextOptions.TextFormattingMode="Ideal"
+                               VerticalAlignment="Center" FontFamily="{DynamicResource BrandSansFont}" Margin="0,0,20,0"/>
                 </StackPanel>
                 </Grid>
             </Grid>

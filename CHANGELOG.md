@@ -48,6 +48,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The card customize drawer closes with the small X the other cards use.
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
+- The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
+- The version, PORTABLE and copyright links in the footer brighten and underline under the pointer and dim while clicked.
 
 ### Added
 
