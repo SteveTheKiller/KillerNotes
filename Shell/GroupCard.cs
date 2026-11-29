@@ -44,6 +44,7 @@ namespace KillerNotes.Shell
             swatches.Show(ColorPickerDialog.UserSwatches(), g.NameColor);
             swatches.ColorChosen += hex => { CardBuilder.Close(swatches); GroupCard.IsOpen = false; SetGroupColorWithUndo(_ctxGroup, hex); };
             swatches.PickRequested += () => { CardBuilder.Close(swatches); GroupCard.IsOpen = false; GroupColorPick_Click(this, new RoutedEventArgs()); };
+            NoteCards.CenterSwatches(swatches);
             var swatchSlot = CardBuilder.Slot(swatches, new Thickness(0));
             System.Windows.Automation.AutomationProperties.SetName(swatchSlot, Loc("Str_Card_Color"));
             GroupCard.Items.Add(swatchSlot);
@@ -65,7 +66,7 @@ namespace KillerNotes.Shell
                 Act("graph", "", "Str_Card_Graph", "Ctrl+Shift+B", GroupGraph_Click),
                 Act("subtop", "", "Str_Ctx_SubTop", "Ctrl+F3", SubgroupsOnTop_Click) with { Checked = App.GetSetting("SubgroupsOnTop") != "0" },
             };
-            GroupCard.Items.Add(NoteCards.Editable(GroupCard, "Group", ["newnote"], ["graph", "subtop"], tiles));
+            GroupCard.Items.Add(NoteCards.Editable(GroupCard, "Group", ["newnote"], ["templates", "daily", "graph", "subtop"], tiles));
         }
 
         /// <summary>Every place this group may move: the top level, then each group that is not

@@ -90,6 +90,7 @@ namespace KillerNotes.Shell
             var notes = _cardNotes;
             swatches.ColorChosen += hex => { CardBuilder.Close(swatches); NoteCard.IsOpen = false; ApplyTitleColorToNotes(notes, hex); };
             swatches.PickRequested += () => { CardBuilder.Close(swatches); NoteCard.IsOpen = false; PickTitleColorForNotes(notes); };
+            NoteCards.CenterSwatches(swatches);
             var swatchSlot = CardBuilder.Slot(swatches, new Thickness(0));
             AutomationProperties.SetName(swatchSlot, Loc("Str_Card_Color"));
             NoteCard.Items.Add(swatchSlot);
@@ -112,7 +113,7 @@ namespace KillerNotes.Shell
                 Act("markdown", "", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
                 Act("template", "", "Str_Ctx_SaveAsTemplate", "Alt+Shift+T", SaveAsTemplate_Click, one),
             };
-            NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], ["template"], tiles));
+            NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], [], tiles));
         }
 
         /// <summary>The trash rows' card (Trash.cs): Restore and Delete permanently, nothing else.</summary>

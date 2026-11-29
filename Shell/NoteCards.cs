@@ -141,6 +141,15 @@ namespace KillerNotes.Shell
             return slot;
         }
 
+        /// <summary>Centers a card's palette under its header so the ink sits evenly between the card's edges. The
+        /// dots fill their boxes, but the picker's glyph ends 6px short of its button's right edge, so the centered
+        /// row moves right by half that. A render offset, so a longer palette never wraps.</summary>
+        internal static void CenterSwatches(KillerFamily.Controls.SwatchRow row)
+        {
+            row.HorizontalAlignment = HorizontalAlignment.Center;
+            row.RenderTransform = new System.Windows.Media.TranslateTransform(3, 0);
+        }
+
         /// <summary>A fixed tile grid for a small card: the tiles fill rows of three in order.</summary>
         internal static MenuItem Grid(ContextMenu card, params IEnumerable<CardTile>[] groups) => BuildGrid(card, null, groups);
 
