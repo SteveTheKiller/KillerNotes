@@ -96,6 +96,48 @@ namespace KillerNotes.Tests
             Assert.Null(PackageSanitizer.SanitizePaste(data));
         });
 
+        private const string ProbeXaml =
+            "<Section xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Paragraph><Run>lure</Run>" +
+            "<InlineUIContainer><Image><Image.Source><BitmapImage UriSource=\"" + Probe + "\"/></Image.Source></Image></InlineUIContainer>" +
+            "</Paragraph></Section>";
+
+        [Fact]
+        public void AXamlOnlyPasteThatNamesAnOutsidePictureLosesItsXaml() => Sta.Run(() =>
+        {
+            var data = new DataObject();
+            data.SetData(DataFormats.Xaml, ProbeXaml);
+            data.SetData(DataFormats.UnicodeText, "lure");
+
+            IDataObject? clean = PackageSanitizer.SanitizePaste(data);
+
+            Assert.NotNull(clean);
+            Assert.False(clean!.GetDataPresent(DataFormats.Xaml));
+            Assert.Equal("lure", clean.GetData(DataFormats.UnicodeText));
+        });
+
+        [Fact]
+        public void ACleanPackageDoesNotCarryADirtyXamlFormatAlong() => Sta.Run(() =>
+        {
+            var data = new DataObject();
+            data.SetData(DataFormats.XamlPackage, new MemoryStream(PictureBlob(x => x)));
+            data.SetData(DataFormats.Xaml, ProbeXaml);
+
+            IDataObject? clean = PackageSanitizer.SanitizePaste(data);
+
+            Assert.NotNull(clean);
+            Assert.False(clean!.GetDataPresent(DataFormats.Xaml));
+            Assert.True(clean.GetDataPresent(DataFormats.XamlPackage));
+        });
+
+        [Fact]
+        public void APlainXamlPasteWithoutPicturesNeedsNoReplacement() => Sta.Run(() =>
+        {
+            var data = new DataObject();
+            data.SetData(DataFormats.Xaml,
+                "<Section xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Paragraph><Run>plain</Run></Paragraph></Section>");
+            Assert.Null(PackageSanitizer.SanitizePaste(data));
+        });
+
         private static byte[] PictureBlob(Func<string, string> edit)
         {
             var bmp = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[4], 4);

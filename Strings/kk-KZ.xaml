@@ -307,7 +307,8 @@
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">"{0}" жойылсын ба?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">{0} жазба жойылсын ба?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ол 30 күнге себетке ауысады. Ctrl+Z оны қазір қайтарады.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ол {0} күнге себетке ауысады. Ctrl+Z оны қазір қайтарады.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Ол сіз себетті тазартқанша себетке ауысып тұрады. Ctrl+Z оны қазір қайтарады.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Жою</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Болдырмау</sys:String>
 
@@ -713,6 +714,8 @@
     <sys:String x:Key="Str_St_LinkNotText">Тек мәтінге сілтеме беруге болады - сурет не аудиожазба емес, сөздерді таңдаңыз</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Сілтемені ашу мүмкін болмады</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Түс таңдаңыз</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Қанықтық пен жарықтық</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Реңк</sys:String>
     <sys:String x:Key="Str_Color_Name">Түс</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Экранның кез келген жерінен түс алу</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Басыңыз, содан кейін үлгіні басып, оған ағымдағы түсті беріңіз</sys:String>

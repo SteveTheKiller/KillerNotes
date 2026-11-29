@@ -13,10 +13,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives. They refuse network shares and mapped network drives.
 - Image and folder imports from KillerMCP read only from this computer's own drives, and refuse a network path before touching it.
 - Speech models are checked against their published SHA-256 after download. A file that doesn't match isn't installed.
-- The speech engine's files are checked against their pinned hashes each time before they load. A changed file is removed and downloaded again on next use.
+- The speech engine's files are checked against their pinned hashes each time before they load, and only the one CPU build picked for this processor loads. A changed file is removed and downloaded again on next use.
 - Automatic lock keeps trying every 2 seconds while a system dialog is open, instead of giving up after a few tries.
 - The crash log masks file paths, so a pasted log doesn't show note titles, folder names or your user name.
-- An imported or pasted rich note keeps only the pictures it carries itself. A picture that points at a network share or web address is dropped, however the note spells it.
+- An imported or pasted rich note keeps only the pictures it carries itself. A picture that points at a network share or web address is dropped, however the note spells it, in rich text pasted from other apps too.
 
 ### Fixed
 
@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The lock screen shows the theme's artwork, including Trash Polka's ink, instead of a flat fill.
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48 pixels. It follows the Windows lines-to-scroll setting.
+- The delete confirm names the trash period set in Manage databases, instead of always 30 days.
 - Enter in the file dialog's list opens a highlighted folder, or accepts the highlighted files like the Open button.
 - A tab joins its page without a seam line at app sizes other than 100%.
 - A Trash Polka tab keeps its ink after it moves, instead of turning gray.
@@ -37,7 +38,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The footer's version, PORTABLE and copyright links are keyboard tab stops that open with Enter or Space. Under the pointer they light up in the theme's main text color.
 - Screen readers such as JAWS, NVDA and Narrator read the note tabs as tabs named after their notes, and can switch between them (#22).
 - Screen readers name every Killculator key, the theme menu's accent dots and each language in the language menu, instead of skipping them or reading a bare symbol (#22).
-- Color swatches in SketchPad and the color picker are buttons spoken by their color, such as "Red, DD504B", instead of a hex code or one shared tooltip. The picker's Replace and Reset chips read as buttons too (#22).
+- Color swatches in SketchPad and the color picker are buttons spoken by their color, such as "Red, DD504B", instead of a hex code or one shared tooltip. The picker's Replace and Reset chips read as buttons, and its color square and hue strip have spoken names (#22).
 - The SketchPad canvas and each group in New note in group have spoken names (#22).
 - Links show the family focus ring instead of Windows' dotted box (#22).
 - The format bar's color, size, line and table dropdowns open from their own button, 4px under it, instead of up to 22px off to the side and below. Near the window's edge they slide back inside it.
@@ -47,7 +48,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
-- The window menu (Alt+Space, or a right-click on the title bar) is now a card of two rows of three tiles with Close last, and it adds Full Screen.
+- The window menu (Alt+Space, or a right-click on the title bar) is now a card of tiles in rows of three with Close last, and it adds Full Screen and Tabs in title bar.
 - The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. The editor pane, the About card and the What's new notes sit 4px in from the edge instead of 8.
 - The file dialog sits closer to its edges, and confirm dialogs keep 16px around their text and buttons.
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.

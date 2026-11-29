@@ -329,7 +329,8 @@
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Видалити «{0}»?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Видалити нотатки ({0})?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Вона потрапить до кошика на 30 днів. Ctrl+Z поверне її одразу.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Вона потрапить до кошика на {0} днів. Ctrl+Z поверне її одразу.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Вона потрапить до кошика, доки ви його не очистите. Ctrl+Z поверне її одразу.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Видалити</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Скасувати</sys:String>
 
@@ -749,6 +750,8 @@
     <sys:String x:Key="Str_St_LinkNotText">Посилання можна додати лише до тексту - виділіть слова, а не зображення чи запис</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Не вдалося відкрити посилання</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Виберіть колір</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Насиченість і яскравість</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Відтінок</sys:String>
     <sys:String x:Key="Str_Color_Name">Колір</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Взяти колір будь-де на екрані</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Клацніть, а потім клацніть зразок, щоб задати йому поточний колір</sys:String>

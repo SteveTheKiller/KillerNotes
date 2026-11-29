@@ -302,7 +302,8 @@ ta bort .lock-filen bredvid databasen och öppna den igen.</sys:String>
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Vill du ta bort "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Vill du ta bort {0} anteckningar?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Den flyttas till papperskorgen i 30 dagar. Ctrl+Z tar tillbaka den nu.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Den flyttas till papperskorgen i {0} dagar. Ctrl+Z tar tillbaka den nu.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Den flyttas till papperskorgen tills du tömmer den. Ctrl+Z tar tillbaka den nu.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Ta bort</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Avbryt</sys:String>
 
@@ -714,6 +715,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Bara text kan länkas - markera ord, inte en bild eller inspelning</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Det gick inte att öppna länken</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Välj en färg</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Mättnad och ljusstyrka</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Nyans</sys:String>
     <sys:String x:Key="Str_Color_Name">Färg</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Hämta en färg från valfri plats på skärmen</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Klicka och klicka sedan på ett färgprov för att ge det den aktuella färgen</sys:String>

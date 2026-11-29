@@ -37,18 +37,7 @@ namespace KillerNotes.Services
                     {
                         XDocument doc;
                         using (var read = part.GetStream(FileMode.Open, FileAccess.Read)) doc = XDocument.Load(read, LoadOptions.PreserveWhitespace);
-                        // Both spellings carry a URI: the attribute (UriSource="...", or the
-                        // BitmapImage.UriSource="..." attached form) and the property element
-                        // (<BitmapImage.UriSource>...</BitmapImage.UriSource>), whose value is text.
-                        var outside = doc.Descendants().Attributes()
-                            .Where(a => SourceAttributes.Contains(PropertyName(a.Name.LocalName)) && !IsInside(PropertyName(a.Name.LocalName), a.Value))
-                            .Select(a => (XObject)a)
-                            .Concat(doc.Descendants()
-                                .Where(e => e.Name.LocalName.IndexOf('.') > 0 && SourceAttributes.Contains(PropertyName(e.Name.LocalName))
-                                            && e.Value.Trim().Length > 0   // <Image.Source><BitmapImage .../> holds an object, not text
-                                            && !IsInside(PropertyName(e.Name.LocalName), e.Value))
-                                .Select(e => (XObject)e))
-                            .ToList();
+                        var outside = OutsideReferences(doc);
                         if (outside.Count == 0) continue;
                         // A bitmap left without its source will not load, and a package that will not
                         // load is the startup crash KnoteCompatibilityTests guards against. So the whole
@@ -77,10 +66,30 @@ namespace KillerNotes.Services
         }
 
         /// <summary>A copy of a pasted data object whose XamlPackage has had its outside references
-        /// removed, or null when the paste carries no package or the package was already clean.
+        /// removed and whose plain Xaml is gone when it could name one, or null when neither needed it.
         /// A crafted page or app can put a XamlPackage on the clipboard as easily as in a .knote,
         /// and WPF's native paste would load it as-is.</summary>
         public static System.Windows.IDataObject? SanitizePaste(System.Windows.IDataObject data)
+        {
+            byte[]? clean = CleanedPackage(data);
+            // A dirty package's plain Xaml twin can name the same outside picture, so it never
+            // travels with a cleaned package; on its own it goes only when it names one itself.
+            bool dropXaml = clean != null || XamlNamesOutsidePicture(data);
+            if (clean == null && !dropXaml) return null;
+            var copy = new System.Windows.DataObject();
+            foreach (string format in data.GetFormats(false))
+            {
+                if (clean != null && format == System.Windows.DataFormats.XamlPackage) { copy.SetData(format, new MemoryStream(clean)); continue; }
+                if (dropXaml && format == System.Windows.DataFormats.Xaml) continue;
+                try { copy.SetData(format, data.GetData(format, false)); }
+                catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException) { }
+            }
+            return copy;
+        }
+
+        // The pasted package with its outside references removed, or null when there is no
+        // package, it cannot be read, or it was already clean.
+        private static byte[]? CleanedPackage(System.Windows.IDataObject data)
         {
             byte[] blob;
             try
@@ -98,17 +107,46 @@ namespace KillerNotes.Services
                 return null;
             }
             byte[] clean = WithoutOutsideReferences(blob);
-            if (ReferenceEquals(clean, blob)) return null;
-            var copy = new System.Windows.DataObject();
-            foreach (string format in data.GetFormats(false))
+            return ReferenceEquals(clean, blob) ? null : clean;
+        }
+
+        // Both spellings carry a URI: the attribute (UriSource="...", or the
+        // BitmapImage.UriSource="..." attached form) and the property element
+        // (<BitmapImage.UriSource>...</BitmapImage.UriSource>), whose value is text.
+        private static System.Collections.Generic.List<XObject> OutsideReferences(XDocument doc) =>
+            doc.Descendants().Attributes()
+                .Where(a => SourceAttributes.Contains(PropertyName(a.Name.LocalName)) && !IsInside(PropertyName(a.Name.LocalName), a.Value))
+                .Select(a => (XObject)a)
+                .Concat(doc.Descendants()
+                    .Where(e => e.Name.LocalName.IndexOf('.') > 0 && SourceAttributes.Contains(PropertyName(e.Name.LocalName))
+                                && e.Value.Trim().Length > 0   // <Image.Source><BitmapImage .../> holds an object, not text
+                                && !IsInside(PropertyName(e.Name.LocalName), e.Value))
+                    .Select(e => (XObject)e))
+                .ToList();
+
+        // The plain Xaml format is read by WPF's paste just like a package, so it is held to the
+        // same rule. Xaml this cannot read is treated as dirty: the paste still has its other formats.
+        private static bool XamlNamesOutsidePicture(System.Windows.IDataObject data)
+        {
+            try
             {
-                if (format == System.Windows.DataFormats.XamlPackage) { copy.SetData(format, new MemoryStream(clean)); continue; }
-                // The plain Xaml format can name the same outside picture, so it does not travel.
-                if (format == System.Windows.DataFormats.Xaml) continue;
-                try { copy.SetData(format, data.GetData(format, false)); }
-                catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException) { }
+                if (!data.GetDataPresent(System.Windows.DataFormats.Xaml)) return false;
+                object? raw = data.GetData(System.Windows.DataFormats.Xaml);
+                string? xaml = raw as string;
+                if (xaml == null && raw is Stream s)
+                {
+                    if (s.CanSeek) s.Position = 0;
+                    xaml = new StreamReader(s).ReadToEnd();
+                    if (s.CanSeek) s.Position = 0;
+                }
+                if (string.IsNullOrWhiteSpace(xaml)) return false;
+                return OutsideReferences(XDocument.Parse(xaml)).Count > 0;
             }
-            return copy;
+            catch (System.Xml.XmlException) { return true; }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or IOException or NotSupportedException)
+            {
+                return false;   // the clipboard would not hand the format over, so the paste cannot use it either
+            }
         }
 
         // "BitmapImage.UriSource" names the same property as "UriSource".

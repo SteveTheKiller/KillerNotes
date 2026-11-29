@@ -329,7 +329,8 @@ example), delete the .lock file beside the database and reopen it.</sys:String>
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Delete "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Delete {0} notes?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">It moves to the trash for 30 days. Ctrl+Z brings it back now.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">It moves to the trash for {0} days. Ctrl+Z brings it back now.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">It moves to the trash until you empty it. Ctrl+Z brings it back now.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Delete</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Cancel</sys:String>
 
@@ -749,6 +750,8 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Only text can be linked - select words, not an image or recording</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Couldn't open the link</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Pick a color</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Saturation and brightness</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Hue</sys:String>
     <sys:String x:Key="Str_Color_Name">Color</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Pick a color from anywhere on screen</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Click, then click a swatch to set it to the current color</sys:String>

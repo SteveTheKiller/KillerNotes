@@ -248,6 +248,8 @@ namespace KillerNotes.Controls
             _svArea.MouseLeftButtonUp += (s, e) => _svArea.ReleaseMouseCapture();
             _svArea.Focusable = true;
             _svArea.ToolTip = L("Str_Dlg_PickColor", "Pick a color") + " (Alt+S, arrows)";
+            System.Windows.Automation.AutomationProperties.SetName(_svArea, L("Str_Dlg_PickerSquare", "Saturation and brightness"));
+            System.Windows.Automation.AutomationProperties.SetAcceleratorKey(_svArea, "Alt+S");
             _svArea.KeyDown += (_, e) =>
             {
                 if (Keyboard.Modifiers is not (ModifierKeys.None or ModifierKeys.Shift)) return;
@@ -276,6 +278,8 @@ namespace KillerNotes.Controls
             hueArea.MouseLeftButtonUp += (s, e) => hueArea.ReleaseMouseCapture();
             hueArea.Focusable = true;
             hueArea.ToolTip = L("Str_Dlg_PickColor", "Pick a color") + " (Alt+H, Up/Down)";
+            System.Windows.Automation.AutomationProperties.SetName(hueArea, L("Str_Dlg_PickerHue", "Hue"));
+            System.Windows.Automation.AutomationProperties.SetAcceleratorKey(hueArea, "Alt+H");
             hueArea.KeyDown += (_, e) =>
             {
                 if (Keyboard.Modifiers is not (ModifierKeys.None or ModifierKeys.Shift)) return;

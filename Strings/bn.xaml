@@ -417,7 +417,8 @@
     <sys:String x:Key="Str_KS_CalcPrintEq">Killculator সমীকরণ নোটে প্রিন্ট করুন</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">আগে একটি নোট খুলুন</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">নোটে প্রিন্ট হয়েছে</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">এটি 30 দিনের জন্য ট্র্যাশে থাকবে। Ctrl+Z চাপলে এখনই ফিরে আসবে।</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">এটি {0} দিনের জন্য ট্র্যাশে থাকবে। Ctrl+Z চাপলে এখনই ফিরে আসবে।</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">এটি আপনি খালি না করা পর্যন্ত ট্র্যাশে থাকবে। Ctrl+Z চাপলে এখনই ফিরে আসবে।</sys:String>
     <sys:String x:Key="Str_Ctx_NewSubgroup">নতুন সাবগ্রুপ...</sys:String>
     <sys:String x:Key="Str_Ctx_SubTop">সাবগ্রুপ উপরে</sys:String>
     <sys:String x:Key="Str_TT_SubTop">গ্রুপের নিজের নোটের উপরে সাবগ্রুপ দেখান</sys:String>
@@ -556,6 +557,8 @@
     <sys:String x:Key="Str_St_LinkBad">এটা ওয়েব ঠিকানার মতো দেখাচ্ছে না</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">লিঙ্ক খোলা গেল না</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">একটি রং বাছুন</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">স্যাচুরেশন ও উজ্জ্বলতা</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">বর্ণ</sys:String>
     <sys:String x:Key="Str_Color_Name">রং</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">স্ক্রিনের যেকোনো জায়গা থেকে একটি রং বাছুন</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">ক্লিক করুন, তারপর কোনো সোয়াচে ক্লিক করে সেটিকে বর্তমান রঙে সেট করুন</sys:String>

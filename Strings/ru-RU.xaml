@@ -307,7 +307,8 @@
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Удалить "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Удалить {0} заметок?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Она перемещается в корзину на 30 дней. Ctrl+Z вернёт её обратно прямо сейчас.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Она перемещается в корзину на {0} дней. Ctrl+Z вернёт её обратно прямо сейчас.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Она перемещается в корзину, пока вы её не очистите. Ctrl+Z вернёт её обратно прямо сейчас.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Удалить</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Отмена</sys:String>
 
@@ -713,6 +714,8 @@
     <sys:String x:Key="Str_St_LinkNotText">Ссылку можно поставить только на текст - выделите слова, а не изображение или запись</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Не удалось открыть ссылку</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Выберите цвет</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Насыщенность и яркость</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Оттенок</sys:String>
     <sys:String x:Key="Str_Color_Name">Цвет</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Взять цвет с любого места экрана</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Нажмите, затем нажмите образец, чтобы задать ему текущий цвет</sys:String>

@@ -417,7 +417,8 @@
     <sys:String x:Key="Str_KS_CalcPrintEq">Killculator の数式をノートに印刷</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">先にノートを開いてください</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">ノートに印刷しました</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">ゴミ箱に移動し、30 日間残ります。今なら Ctrl+Z で元に戻せます。</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">ゴミ箱に移動し、{0} 日間残ります。今なら Ctrl+Z で元に戻せます。</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">ゴミ箱に移動し、空にするまで残ります。今なら Ctrl+Z で元に戻せます。</sys:String>
     <sys:String x:Key="Str_Ctx_NewSubgroup">新しいサブグループ...</sys:String>
     <sys:String x:Key="Str_Ctx_SubTop">サブグループを上に</sys:String>
     <sys:String x:Key="Str_TT_SubTop">サブグループをグループ自身のノートの上に表示</sys:String>
@@ -554,6 +555,8 @@
     <sys:String x:Key="Str_St_LinkBad">ウェブアドレスではないようです</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">リンクを開けませんでした</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">色を選択</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">彩度と明度</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">色相</sys:String>
     <sys:String x:Key="Str_Color_Name">色</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">画面上の任意の場所から色を取得</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">クリックした後、スウォッチをクリックして現在の色に設定します</sys:String>

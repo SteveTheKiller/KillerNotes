@@ -329,7 +329,8 @@ exemplo), exclua o arquivo .lock ao lado do banco de dados e abra-o novamente.</
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Excluir “{0}”?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Excluir {0} notas?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ela vai para a lixeira por 30 dias. Ctrl+Z a traz de volta agora.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ela vai para a lixeira por {0} dias. Ctrl+Z a traz de volta agora.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Ela vai para a lixeira até você esvaziá-la. Ctrl+Z a traz de volta agora.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Excluir</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Cancelar</sys:String>
 
@@ -749,6 +750,8 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Somente texto pode receber link - selecione palavras, não uma imagem ou gravação</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Não foi possível abrir o link</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Escolher uma cor</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Saturação e brilho</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Matiz</sys:String>
     <sys:String x:Key="Str_Color_Name">Cor</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Escolher uma cor de qualquer lugar da tela</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Clique e depois clique em uma amostra para defini-la com a cor atual</sys:String>

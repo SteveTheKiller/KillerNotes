@@ -182,7 +182,8 @@ pádu aplikace), odstraňte soubor .lock vedle databáze a otevřete ji znovu.</
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Smazat „{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Smazat {0} poznámek?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Přesune se do koše na 30 dní. Ctrl+Z ji vrátí zpět hned.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Přesune se do koše na {0} dní. Ctrl+Z ji vrátí zpět hned.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Zůstane v koši, dokud ho nevyprázdníte. Ctrl+Z ji vrátí zpět hned.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Smazat</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Zrušit</sys:String>
 
@@ -545,6 +546,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Toto nevypadá jako webová adresa</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Odkaz se nepodařilo otevřít</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Vyberte barvu</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Sytost a jas</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Odstín</sys:String>
     <sys:String x:Key="Str_Color_Name">Barva</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Vyberte barvu odkudkoli na obrazovce</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Klikněte, poté klikněte na vzorník a nastavte jej na aktuální barvu</sys:String>

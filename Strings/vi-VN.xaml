@@ -330,7 +330,8 @@ hãy xóa tệp .lock bên cạnh cơ sở dữ liệu rồi mở lại.</sys:St
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Xóa "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Xóa {0} ghi chú?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ghi chú sẽ được chuyển vào thùng rác trong 30 ngày. Ctrl+Z sẽ khôi phục ngay.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Ghi chú sẽ được chuyển vào thùng rác trong {0} ngày. Ctrl+Z sẽ khôi phục ngay.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Ghi chú sẽ được chuyển vào thùng rác cho đến khi bạn làm trống nó. Ctrl+Z sẽ khôi phục ngay.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Xóa</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Hủy</sys:String>
 
@@ -751,6 +752,8 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_St_LinkNotText">Chỉ văn bản mới có thể được liên kết - hãy chọn từ, không chọn hình ảnh hoặc bản ghi âm</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Không thể mở liên kết</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Chọn màu</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Độ bão hòa và độ sáng</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Sắc màu</sys:String>
     <sys:String x:Key="Str_Color_Name">Màu sắc</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Chọn màu từ bất kỳ đâu trên màn hình</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Nhấp, rồi nhấp một mẫu màu để đặt thành màu hiện tại</sys:String>

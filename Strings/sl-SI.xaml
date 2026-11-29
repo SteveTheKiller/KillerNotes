@@ -268,7 +268,8 @@ Spremembe se ne bodo shranile. Če KillerNotes v računalniku {0} ne deluje
     <sys:String x:Key="Str_St_ReadOnly">Samo za branje, uporablja se v {0}</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Izbrišem »{0}«?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Izbrišem {0} zapiskov?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Za 30 dni se premakne v koš. Ctrl+Z ga takoj obnovi.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">V koš se premakne in tam ostane {0} dni. Ctrl+Z ga takoj obnovi.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">V koš se premakne in tam ostane, dokler ga ne izpraznite. Ctrl+Z ga takoj obnovi.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Izbriši</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Prekliči</sys:String>
     <sys:String x:Key="Str_Pw_UnlockHead">Odkleni KillerNotes</sys:String>
@@ -644,6 +645,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Povezavo lahko dodate le besedilu. Izberite besede, ne slike ali posnetka</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Povezave ni bilo mogoče odpreti</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Izberite barvo</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Nasičenost in svetlost</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Odtenek</sys:String>
     <sys:String x:Key="Str_Color_Name">Barva</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Izberi barvo kjer koli na zaslonu</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Kliknite, nato kliknite barvni vzorec, da mu določite trenutno barvo</sys:String>

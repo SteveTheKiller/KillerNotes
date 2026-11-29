@@ -327,7 +327,8 @@ Hvis {0} egentlig ikke kjører KillerNotes (for eksempel etter en krasj), kan du
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Slette «{0}»?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Slette {0} notater?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Det flyttes til papirkurven i 30 dager. Ctrl+Z henter det tilbake nå.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Det flyttes til papirkurven i {0} dager. Ctrl+Z henter det tilbake nå.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Det flyttes til papirkurven til du tømmer den. Ctrl+Z henter det tilbake nå.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Slett</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Avbryt</sys:String>
 
@@ -747,6 +748,8 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Bare tekst kan lenkes - merk ord, ikke et bilde eller et opptak</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Kunne ikke åpne lenken</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Velg en farge</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Metning og lysstyrke</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Fargetone</sys:String>
     <sys:String x:Key="Str_Color_Name">Farge</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Velg en farge fra et hvilket som helst sted på skjermen</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Klikk, og klikk deretter på en fargeprøve for å sette den til gjeldende farge</sys:String>

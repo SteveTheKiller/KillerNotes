@@ -417,7 +417,8 @@
     <sys:String x:Key="Str_KS_CalcPrintEq">將 Killculator 算式列印到筆記</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">請先開啟一則筆記</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">已列印到筆記</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">它會移到垃圾桶保留 30 天，現在按 Ctrl+Z 可以復原。</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">它會移到垃圾桶保留 {0} 天，現在按 Ctrl+Z 可以復原。</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">它會移到垃圾桶，直到你清空為止，現在按 Ctrl+Z 可以復原。</sys:String>
     <sys:String x:Key="Str_Ctx_NewSubgroup">新增子群組...</sys:String>
     <sys:String x:Key="Str_Ctx_SubTop">子群組置頂</sys:String>
     <sys:String x:Key="Str_TT_SubTop">在群組自身筆記的上方顯示子群組</sys:String>
@@ -556,6 +557,8 @@
     <sys:String x:Key="Str_St_LinkBad">這看起來不像網址</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">無法開啟連結</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">選擇色彩</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">飽和度與亮度</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">色相</sys:String>
     <sys:String x:Key="Str_Color_Name">顏色</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">從螢幕上任何位置選取色彩</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">按一下，再按一個色票，即可將其設為目前的色彩</sys:String>

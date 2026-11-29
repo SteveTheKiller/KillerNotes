@@ -294,7 +294,8 @@ meg újra.</sys:String>
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Törli a következőt: &quot;{0}&quot;?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Töröl {0} jegyzetet?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">30 napra a kukába kerül. A Ctrl+Z most visszahozza.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">{0} napra a kukába kerül. A Ctrl+Z most visszahozza.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">A kukába kerül, amíg ki nem üríti. A Ctrl+Z most visszahozza.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Törölje</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Mégse</sys:String>
 
@@ -711,6 +712,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_St_LinkNotText">Csak szöveghez adható hivatkozás - válasszon szavakat, ne egy képet vagy felvételt</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Nem sikerült megnyitni a linket</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Válasszon egy színt</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Telítettség és fényerő</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Színárnyalat</sys:String>
     <sys:String x:Key="Str_Color_Name">Szín</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Válasszon egy színt a képernyő bármely pontjáról</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Kattintson, majd kattintson egy színmintára az aktuális színre állításához</sys:String>

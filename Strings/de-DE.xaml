@@ -421,7 +421,8 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_KS_CalcPrintEq">Killculator-Gleichung in die Notiz drucken</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">Zuerst eine Notiz öffnen</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">In Notiz gedruckt</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Sie landet für 30 Tage im Papierkorb. Strg+Z holt sie jetzt zurück.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Sie landet für {0} Tage im Papierkorb. Strg+Z holt sie jetzt zurück.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Sie bleibt im Papierkorb, bis du ihn leerst. Strg+Z holt sie jetzt zurück.</sys:String>
     <sys:String x:Key="Str_Ctx_RemoveFromGroup">Aus Gruppe entfernen</sys:String>
     <sys:String x:Key="Str_Ctx_RenameGroup">Gruppe umbenennen...</sys:String>
     <sys:String x:Key="Str_Ctx_DeleteGroup">Gruppe löschen</sys:String>
@@ -555,6 +556,8 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Das sieht nicht nach einer Webadresse aus</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Link ließ sich nicht öffnen</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Farbe wählen</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Sättigung und Helligkeit</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Farbton</sys:String>
     <sys:String x:Key="Str_Color_Name">Farbe</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Farbe von einer beliebigen Stelle auf dem Bildschirm aufnehmen</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Klicken, dann ein Farbfeld anklicken, um es auf die aktuelle Farbe zu setzen</sys:String>

@@ -34,6 +34,10 @@ namespace KillerNotes.Tests
                 var names = boxes.Select(AutomationProperties.GetName).ToList();
                 foreach (string expected in new[] { "Red", "Green", "Blue", "Hex color" })
                     Assert.Contains(expected, names);
+                // The color square and the hue strip take focus too, so they need names as well.
+                var focusable = Descendants(dialog).OfType<Border>().Where(b => b.Focusable).Select(AutomationProperties.GetName).ToList();
+                Assert.Contains("Saturation and brightness", focusable);
+                Assert.Contains("Hue", focusable);
             }
             finally
             {

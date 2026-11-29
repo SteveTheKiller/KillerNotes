@@ -79,7 +79,12 @@ namespace KillerNotes.Services
             foreach (var (file, sha, _) in Files())
             {
                 string path = Path.Combine(dir, file);
-                if (File.Exists(path) && HashMatches(path, sha)) continue;
+                bool good;
+                // A file something else holds open (a virus scan) is not loaded this time, but it
+                // may be a good copy, so it is left for the next check instead of deleted.
+                try { good = File.Exists(path) && HashMatches(path, sha); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return file; }
+                if (good) continue;
                 try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 return file;
             }

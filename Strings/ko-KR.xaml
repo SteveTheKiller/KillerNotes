@@ -302,7 +302,8 @@
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">"{0}"을(를) 삭제하시겠습니까?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">메모 {0}개를 삭제하시겠습니까?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">휴지통으로 이동해 30일 동안 보관됩니다. 지금 Ctrl+Z를 누르면 되돌릴 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">휴지통으로 이동해 {0}일 동안 보관됩니다. 지금 Ctrl+Z를 누르면 되돌릴 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">휴지통으로 이동해 비울 때까지 보관됩니다. 지금 Ctrl+Z를 누르면 되돌릴 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">삭제</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">취소</sys:String>
 
@@ -714,6 +715,8 @@
     <sys:String x:Key="Str_St_LinkNotText">텍스트에만 링크를 걸 수 있습니다 - 이미지나 녹음이 아닌 단어를 선택하세요</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">링크를 열 수 없습니다</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">색 선택</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">채도 및 명도</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">색조</sys:String>
     <sys:String x:Key="Str_Color_Name">색</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">화면의 아무 곳에서나 색 선택</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">클릭한 다음 견본을 클릭하면 현재 색으로 설정됩니다</sys:String>

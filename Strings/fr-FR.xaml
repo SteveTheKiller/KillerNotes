@@ -419,7 +419,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_CalcPrintEq">Imprimer l'équation du Killculator dans la note</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">Ouvrez d'abord une note</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">Imprimé dans la note</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Elle part dans la corbeille pour 30 jours. Ctrl+Z la récupère maintenant.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Elle part dans la corbeille pour {0} jours. Ctrl+Z la récupère maintenant.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Elle part dans la corbeille jusqu'à ce que vous la vidiez. Ctrl+Z la récupère maintenant.</sys:String>
     <sys:String x:Key="Str_Ctx_NewSubgroup">Nouveau sous-groupe...</sys:String>
     <sys:String x:Key="Str_Ctx_SubTop">Sous-groupes en haut</sys:String>
     <sys:String x:Key="Str_TT_SubTop">Afficher les sous-groupes au-dessus des notes du groupe</sys:String>
@@ -556,6 +557,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Cela ne ressemble pas à une adresse web</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Impossible d'ouvrir le lien</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Choisir une couleur</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Saturation et luminosité</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Teinte</sys:String>
     <sys:String x:Key="Str_Color_Name">Couleur</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Prélever une couleur n'importe où à l'écran</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Cliquez, puis cliquez sur un échantillon pour lui attribuer la couleur actuelle</sys:String>

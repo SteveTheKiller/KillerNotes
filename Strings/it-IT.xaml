@@ -307,7 +307,8 @@ modifiche non saranno salvate. Se {0} non sta davvero eseguendo KillerNotes
     <!-- Delete note confirm -->
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Eliminare "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Eliminare {0} note?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Si sposta nel cestino per 30 giorni. Ctrl+Z la ripristina subito.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Si sposta nel cestino per {0} giorni. Ctrl+Z la ripristina subito.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Si sposta nel cestino finché non lo svuoti. Ctrl+Z la ripristina subito.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Elimina</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Annulla</sys:String>
 
@@ -713,6 +714,8 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Solo il testo può essere collegato - seleziona parole, non un'immagine o una registrazione</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Impossibile aprire il link</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Scegli un colore</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Saturazione e luminosità</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Tonalità</sys:String>
     <sys:String x:Key="Str_Color_Name">Colore</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Preleva un colore da qualsiasi punto dello schermo</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Clicca, poi clicca un campione per impostarlo al colore corrente</sys:String>

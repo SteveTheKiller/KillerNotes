@@ -419,7 +419,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_KS_CalcPrintEq">Killculator denklemini nota yazdır</sys:String>
     <sys:String x:Key="Str_St_CalcNoNote">Önce bir not açın</sys:String>
     <sys:String x:Key="Str_St_CalcPrinted">Nota yazdırıldı</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">30 gün boyunca çöp kutusuna taşınır. Ctrl+Z şimdi geri getirir.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">{0} gün boyunca çöp kutusuna taşınır. Ctrl+Z şimdi geri getirir.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Siz boşaltana kadar çöp kutusuna taşınır. Ctrl+Z şimdi geri getirir.</sys:String>
     <sys:String x:Key="Str_Ctx_NewSubgroup">Yeni alt grup...</sys:String>
     <sys:String x:Key="Str_Ctx_SubTop">Alt gruplar üstte</sys:String>
     <sys:String x:Key="Str_TT_SubTop">Alt grupları grubun kendi notlarının üstünde göster</sys:String>
@@ -556,6 +557,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Bu bir web adresine benzemiyor</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Bağlantı açılamadı</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Bir renk seçin</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Doygunluk ve parlaklık</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Ton</sys:String>
     <sys:String x:Key="Str_Color_Name">Renk</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Ekranın herhangi bir yerinden renk seçin</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Tıklayın, ardından geçerli renge ayarlamak için bir renk örneğine tıklayın</sys:String>

@@ -98,7 +98,7 @@ namespace KillerNotes.Services
         private static extern bool SetDllDirectory(string lpPathName);
 
         [DllImport("ggml.dll", CallingConvention = CallingConvention.Cdecl)]
-        private static extern void ggml_backend_load_all_from_path([MarshalAs(UnmanagedType.LPUTF8Str)] string dir);
+        private static extern IntPtr ggml_backend_load([MarshalAs(UnmanagedType.LPUTF8Str)] string path);
 
         [DllImport("ggml.dll", CallingConvention = CallingConvention.Cdecl)]
         private static extern UIntPtr ggml_backend_dev_count();
@@ -127,7 +127,7 @@ namespace KillerNotes.Services
                 if (!SpeechEngine.IsInstalled) return false;
                 // Never load an engine file that differs from the one that was pinned.
                 string? bad = SpeechEngine.RemoveFirstMismatch(SpeechEngine.Dir);
-                if (bad != null) { _why[bad] = "hash mismatch, removed"; return false; }
+                if (bad != null) { _why[bad] = "hash mismatch or unreadable, not loaded"; return false; }
                 foreach (var (file, _, _) in SpeechEngine.Core)
                 {
                     IntPtr h = LoadLibrary(Path.Combine(SpeechEngine.Dir, file));
@@ -145,7 +145,13 @@ namespace KillerNotes.Services
         {
             try
             {
-                ggml_backend_load_all_from_path(dir);
+                // Only the CPU build that was just hash-checked: loading the whole folder would
+                // also pick up any other ggml-*.dll that landed there.
+                if (ggml_backend_load(Path.Combine(dir, SpeechEngine.CpuBuild.File)) == IntPtr.Zero)
+                {
+                    _cpuBackend = "the CPU build would not load";
+                    return false;
+                }
                 ulong count = ggml_backend_dev_count().ToUInt64();
                 if (count == 0) { _cpuBackend = "no CPU variant would load"; return false; }
                 _cpuBackend = Marshal.PtrToStringAnsi(ggml_backend_dev_description(ggml_backend_dev_get(UIntPtr.Zero))) ?? "loaded";

@@ -64,6 +64,12 @@ namespace KillerNotes.Shell
 
         // Shared by the context menu and the Delete key (Shortcuts.cs). Delete moves the note
         // to the trash (Trash.cs); on a note already there it deletes for good.
+        /// <summary>The delete confirm's promise follows Manage databases' trash period, and says
+        /// nothing about days when automatic cleanup is off.</summary>
+        internal static string DeleteNoteBody(int days) => days > 0
+            ? string.Format(LocaleManager.Loc("Str_Dlg_DeleteNoteBody"), days)
+            : LocaleManager.Loc("Str_Dlg_DeleteNoteBodyKept");
+
         private void DeleteNoteWithConfirm(Note n)
         {
             if (RefuseReadOnly()) return;   // Notes.Document.cs
@@ -71,7 +77,7 @@ namespace KillerNotes.Shell
 
             var dlg = new ConfirmDialog(
                 string.Format(Loc("Str_Dlg_DeleteNoteHead"), n.Title),
-                Loc("Str_Dlg_DeleteNoteBody"),
+                DeleteNoteBody(TrashRetention.Days),
                 Loc("Str_Btn_Delete")) { Owner = this };
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
@@ -102,7 +108,7 @@ namespace KillerNotes.Shell
 
             var dlg = new ConfirmDialog(
                 string.Format(Loc("Str_Dlg_DeleteNotesHead"), notes.Count),
-                Loc("Str_Dlg_DeleteNoteBody"),
+                DeleteNoteBody(TrashRetention.Days),
                 Loc("Str_Btn_Delete")) { Owner = this };
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;

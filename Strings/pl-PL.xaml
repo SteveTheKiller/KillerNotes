@@ -252,7 +252,8 @@ przykład po awarii), usuń plik .lock obok bazy i otwórz ją ponownie.</sys:St
     <sys:String x:Key="Str_St_ReadOnly">Tylko do odczytu - w użyciu na {0}</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNoteHead">Usunąć "{0}"?</sys:String>
     <sys:String x:Key="Str_Dlg_DeleteNotesHead">Usunąć {0} notatek?</sys:String>
-    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Trafia do kosza na 30 dni. Ctrl+Z przywróci ją już teraz.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">Trafia do kosza na {0} dni. Ctrl+Z przywróci ją już teraz.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">Trafia do kosza, dopóki go nie opróżnisz. Ctrl+Z przywróci ją już teraz.</sys:String>
     <sys:String x:Key="Str_Btn_Delete">Usuń</sys:String>
     <sys:String x:Key="Str_Btn_Cancel">Anuluj</sys:String>
     <sys:String x:Key="Str_Pw_UnlockHead">Odblokuj KillerNotes</sys:String>
@@ -625,6 +626,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Łącze można wstawić tylko w tekście - zaznacz słowa, nie obraz ani nagranie</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Nie udało się otworzyć łącza</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Wybierz kolor</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">Nasycenie i jasność</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">Odcień</sys:String>
     <sys:String x:Key="Str_Color_Name">Kolor</sys:String>
     <sys:String x:Key="Str_TT_Eyedropper">Pobierz kolor z dowolnego miejsca na ekranie</sys:String>
     <sys:String x:Key="Str_TT_ReplaceSwatch">Kliknij, a następnie kliknij próbkę, aby ustawić w niej bieżący kolor</sys:String>

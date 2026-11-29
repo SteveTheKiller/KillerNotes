@@ -32,6 +32,23 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
+        public void AnEngineFileThatCannotBeReadIsNotLoadedAndNotDeleted()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "KillerNotesTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string first = SpeechEngine.Core[0].File;
+                string path = Path.Combine(dir, first);
+                File.WriteAllBytes(path, new byte[] { 1, 2, 3 });
+                using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    Assert.Equal(first, SpeechEngine.RemoveFirstMismatch(dir));
+                Assert.True(File.Exists(path));
+            }
+            finally { try { Directory.Delete(dir, true); } catch { /* best effort */ } }
+        }
+
+        [Fact]
         public async System.Threading.Tasks.Task CancelingStopsADownloadThatHasStalledMidBody()
         {
             using var stalled = new StalledStream(new byte[] { 1, 2, 3 });
