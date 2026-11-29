@@ -59,7 +59,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. Its name heads the card and its own tiles come first, then Text and View sections under dividers.
 - In 98SE every push button is raised and sinks while pressed, as in Windows 98, including the "Mentioned in" chips. The main button is Win98 gray with a default button's black frame.
 - In 98SE icon buttons, such as the row buttons in Manage tags, are flat Windows 98 toolbar buttons that raise their edge under the pointer and sink when pressed.
-- In 98SE the lists in Manage tags, Databases, History and Backup sit in the full two-line sunken edge of a Windows 98 list, and dialogs have the full two-line raised frame of a Windows 98 window. As in Windows 98 Explorer, those dialogs keep only 2px of gray between the frame and their contents.
+- In 98SE the lists in Manage tags, Databases, History and Backup sit in the full two-line sunken edge of a Windows 98 list, and dialogs have the full two-line raised frame of a Windows 98 window. As in Windows 98 Explorer, those dialogs keep only 2px of gray between the frame and their contents, with a 9px chin under the buttons as in the Shut Down dialog.
+- In Manage tags the new tag name box is seven digits wide, with the color swatch beside it and Add and Done at the right.
 - A dialog's caption icon sits square in its corner, and in 98SE it fills the caption band.
 - Dialog buttons are 26px tall instead of 28px.
 - Checkboxes and radio buttons sit in a darker well, a see-through shade of the theme's background.

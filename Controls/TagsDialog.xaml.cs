@@ -58,7 +58,7 @@ namespace KillerNotes.Controls
             DialogShortcuts.Bind(this, TagList, "Alt+C", Key.C, ModifierKeys.Alt, () => InvokeSelectedRow(0));
             DialogShortcuts.Bind(this, TagList, "Ctrl+D", Key.D, ModifierKeys.Control, () => InvokeSelectedRow(2));
             DialogShortcuts.Describe(TagList, "F2 / Alt+C / Ctrl+D");
-            Loaded += (_, _) => Anim.FadeIn(RootBorder);
+            Loaded += (_, _) => { FitNameBox(); Anim.FadeIn(RootBorder); };
             NewColorSwatch.Background = BrushFromHex(_newColor);
             Refresh();
         }
@@ -76,6 +76,19 @@ namespace KillerNotes.Controls
         }
 
         // swatch + name + [recolor] [rename] [delete], all carrying the tag name.
+        // The new-tag box is as wide as seven digits in its own font, plus its padding, border and
+        // the text view's 2px inset each side and room for the caret. Measured, so it fits on every
+        // theme and font instead of stretching across the row.
+        private void FitNameBox()
+        {
+            var text = new FormattedText("0000000", CultureInfo.CurrentUICulture, NewNameBox.FlowDirection,
+                new Typeface(NewNameBox.FontFamily, NewNameBox.FontStyle, NewNameBox.FontWeight, NewNameBox.FontStretch),
+                NewNameBox.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            Thickness pad = NewNameBox.Padding, edge = NewNameBox.BorderThickness;
+            NewNameBox.Width = Math.Ceiling(text.WidthIncludingTrailingWhitespace + pad.Left + pad.Right
+                + edge.Left + edge.Right + 4 + 2);
+        }
+
         private ListBoxItem BuildRow(string name, string colorHex, IReadOnlyList<Color> palette)
         {
             var grid = new Grid();

@@ -470,8 +470,9 @@
 
     <Thickness x:Key="DialogContentMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">3,3,3,3</Thickness>
     <!-- A dialog body's inset inside the frame. Win98 Explorer keeps 2px of gray between its frame and
-         the sunken white area, so with DialogContentMargin's 3 the body sits 1px further in. -->
-    <Thickness x:Key="DialogBodyMargin">1</Thickness>
+         the sunken white area, so with DialogContentMargin's 3 the body sits 1px further in. The
+         bottom is the Shut Down dialog's chin: 9px of gray under the buttons, so 8 more here. -->
+    <Thickness x:Key="DialogBodyMargin">1,1,1,8</Thickness>
     <!-- The raised frame is the dialog edge; the ordinary card ring would double its right/bottom. -->
     <Thickness x:Key="DialogOuterBorderThickness">0</Thickness>
     <!-- Left 1: the 19px caption icon is 1 down from the band's top (TitleIconMargin), so 1 in

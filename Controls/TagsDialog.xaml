@@ -105,11 +105,14 @@
                     <!-- Add row: name box + color swatch button + Add -->
                     <Grid Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
+                        <!-- The name box is seven digits wide (FitNameBox), the swatch beside it, and
+                             Add and Done sit at the right; the * column takes the space between. -->
                         <!-- EditFieldTextBox (Controls.xaml): the search-box look - flat
                              SearchFieldBrush, themed focus border, sunken bevel on 98SE. -->
                         <TextBox x:Name="NewNameBox" MinWidth="40" Height="26" AutomationProperties.Name="{DynamicResource Str_Tags_NeedName}"
@@ -120,9 +123,9 @@
                                 AutomationProperties.Name="{DynamicResource Str_TT_TagPickColor}"
                                 Cursor="Hand" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                 Click="NewColorSwatch_Click" ToolTip="{DynamicResource Str_TT_TagPickColor}"/>
-                        <Button x:Name="AddBtn" Grid.Column="2" Content="{DynamicResource Str_Btn_TagAdd}" Click="Add_Click"
+                        <Button x:Name="AddBtn" Grid.Column="3" Content="{DynamicResource Str_Btn_TagAdd}" Click="Add_Click"
                                 Style="{StaticResource SurfaceButton}" Margin="8,0,0,0" Padding="12,0" Height="26"/>
-                        <Button x:Name="DoneBtn" Grid.Column="3" Content="{DynamicResource Str_Btn_Done}" Click="Close_Click"
+                        <Button x:Name="DoneBtn" Grid.Column="4" Content="{DynamicResource Str_Btn_Done}" Click="Close_Click"
                                 Style="{StaticResource OutlineButton}" MinWidth="64" Margin="8,0,0,0" Padding="12,2" Height="26"/>
                     </Grid>
                     <TextBlock x:Name="DlgStatus" Foreground="{DynamicResource DimTextBrush}"
