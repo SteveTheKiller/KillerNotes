@@ -3084,57 +3084,71 @@
                                 Height="{DynamicResource AboutCaptionHeight}"
                                 Margin="{DynamicResource AboutCaptionMargin}"
                                 Background="{DynamicResource DialogTitleBarBrush}">
-                            <TextBlock Text="KillerNotes" VerticalAlignment="Center" Margin="8,0,0,0"
-                                       FontFamily="{DynamicResource ChromeFontFamily}"
-                                       FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}"/>
+                            <Grid>
+                                <TextBlock Text="KillerNotes" VerticalAlignment="Center" Margin="8,0,0,0"
+                                           FontFamily="{DynamicResource ChromeFontFamily}"
+                                           FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}"/>
+                                <!-- The close X lives in the caption, as KillerPDF's does; elsewhere Got it closes. -->
+                                <Button Content="{DynamicResource AboutCloseGlyph}"
+                                        Click="WhatsNewClose_Click" Style="{StaticResource OverlayCloseButton}"
+                                        AutomationProperties.Name="{DynamicResource Str_Sys_Close}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
+                                        Margin="0,0,2,0"/>
+                            </Grid>
                         </Border>
 
-                        <!-- The About card's close X. It spans every row so it never sizes the Auto
-                             caption row, and AboutCloseMargin places it from the card's top edge. -->
-                        <Button Grid.RowSpan="3" Content="{DynamicResource AboutCloseGlyph}"
-                                Click="WhatsNewClose_Click" Style="{StaticResource OverlayCloseButton}"
-                                AutomationProperties.Name="{DynamicResource Str_Sys_Close}"
-                                HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
-                                Margin="{DynamicResource AboutCloseMargin}" Panel.ZIndex="2"/>
-
-                        <!-- The header holds the icon and wordmark on the left, with the choice and Got it
-                             on the right. Its right margin keeps Got it clear of the X. The version title
-                             is the notes' first line, which keeps this bar short. -->
-                        <Grid Grid.Row="1" Margin="12,8,40,8">
+                        <!-- Header: the app's title bar, as in KillerPDF. One row of its height with the
+                             title bar's icon and wordmark copied verbatim, and the choice and Got it on the
+                             right. The version title is the notes pane's heading. 98SE names the card in
+                             its caption band above, so the logo collapses there (About.Extras.cs). -->
+                        <Grid x:Name="WhatsNewHeader" Grid.Row="1" Height="{DynamicResource TitleBarHeight}" Margin="0,0,6,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <icons:AppIcon Grid.Column="0" Source="pack://application:,,,/Resources/kn-icon.ico" Width="40" Height="40"
-                                   Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor">
-                                <icons:AppIcon.Effect>
-                                    <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
-                                </icons:AppIcon.Effect>
-                            </icons:AppIcon>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <Grid HorizontalAlignment="Left">
-                                    <TextBlock FontFamily="{DynamicResource WordmarkFont}" Margin="1,2,0,0" IsHitTestVisible="False"
-                                               Opacity="{DynamicResource WordmarkShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="2"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="#C0000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="#C0000000"/></TextBlock>
-                                    <TextBlock FontFamily="{DynamicResource WordmarkFont}" Margin="1,2,0,0" IsHitTestVisible="False"
-                                               Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="Black"/></TextBlock>
-                                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                            <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
+                                        RenderTransform="{DynamicResource TitleLogoTransform}" IsHitTestVisible="False">
+                                <icons:AppIcon Source="pack://application:,,,/Resources/kn-icon.ico"
+                                       Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
+                                       VerticalAlignment="Center" Margin="{DynamicResource TitleIconMargin}"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                <Grid VerticalAlignment="Center" Margin="0,-18,0,-22" Visibility="{DynamicResource WordmarkVisibility}">
+                                    <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+                                    <StackPanel Orientation="Horizontal" Margin="1,2,0,0"
+                                                Opacity="{DynamicResource WordmarkShadowOpacity}">
+                                        <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
+                                        <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                                    </StackPanel>
+                                    <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
+                                               Margin="1,1,0,0"
+                                               Opacity="{DynamicResource WordmarkEmbossOpacity}"><Run Text="Killer" Foreground="#70000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#70000000"/></TextBlock>
+                                    <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
+                                               Margin="1,2,0,0"
+                                               Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="Black"/></TextBlock>
+                                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                 </Grid>
                             </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <CheckBox x:Name="WhatsNewShowCheck" MinHeight="24" VerticalAlignment="Center" Margin="0,0,12,0"
-                                          FontSize="11" Click="WhatsNewShowCheck_Click">
+                            <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,0,0,0"
+                                          Style="{StaticResource ThemeCheck}" FontSize="11"
+                                          Click="WhatsNewShowCheck_Click">
                                     <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/>
                                 </CheckBox>
-                                <Button x:Name="WhatsNewGotIt" Content="{DynamicResource Str_WhatsNew_GotIt}" Click="WhatsNewClose_Click"
-                                        Style="{StaticResource OutlineButton}" FontSize="12" Padding="16,6" VerticalAlignment="Center"/>
+                                <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="12,3" FontSize="12"
+                                        VerticalAlignment="Center" Click="WhatsNewClose_Click">
+                                    <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}"
+                                               FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"/>
+                                </Button>
                             </StackPanel>
                         </Grid>
 
-                        <!-- The notes pane sits 4px in from the card (the family gutter, 8 until KillerPDF
-                             1.9.7) and takes the About info panel's fill, shadow, grain and pane bevels. -->
-                        <Grid Grid.Row="2" Margin="4,0,4,4">
+                        <!-- The notes pane: 4px in from the card, with the About info panel's fill, shadow,
+                             grain and pane bevels. Its top margin (About.Extras.cs) leaves the gap above the
+                             header's icon below it too. -->
+                        <Grid x:Name="WhatsNewNotes" Grid.Row="2" Margin="4,0,4,4">
                             <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
                                 <Border.Effect>
                                     <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>

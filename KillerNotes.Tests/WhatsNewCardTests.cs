@@ -1,0 +1,116 @@
+using System;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using KillerNotes.Services;
+using KillerNotes.Shell;
+using Xunit;
+
+namespace KillerNotes.Tests
+{
+    /// <summary>
+    /// The What's new card's header is the title bar, as in KillerPDF: one row of the title bar's height
+    /// with the title bar's icon and wordmark at the same size and in the same place, the box and Got it
+    /// small on the right, and the notes pane dropped so the gap under the icon matches the gap over it.
+    /// 98SE names the card in its caption band, so the logo drops out there. Runs the real main window
+    /// and opens the card with this version's notes.
+    /// </summary>
+    [Collection("Application resources")]
+    public sealed class WhatsNewCardTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+        private static void Pump(Window window) => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+
+        private static Rect Bounds(FrameworkElement element, Visual root) =>
+            element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
+
+        // KN_WHATSNEW_SHOTS names a folder for a crop of the card's top, one per theme.
+        private static void SaveShot(Window window, Theme theme)
+        {
+            string? folder = Environment.GetEnvironmentVariable("KN_WHATSNEW_SHOTS");
+            if (string.IsNullOrEmpty(folder)) return;
+            System.IO.Directory.CreateDirectory(folder);
+            var root = (FrameworkElement)window.Content;
+            // The card is the overlay's only child, so the crop works on builds before the header had names.
+            var overlay = (Panel)window.FindName("WhatsNewOverlay");
+            overlay.BeginAnimation(UIElement.OpacityProperty, null);   // finish the fade-in
+            overlay.Opacity = 1;
+            var card = (FrameworkElement)overlay.Children[0];
+            overlay.UpdateLayout();
+            Rect r = Bounds(card, root);
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            int left = (int)Math.Max(0, r.Left - 12), top = (int)Math.Max(0, r.Top - 12);
+            var crop = new System.Windows.Media.Imaging.CroppedBitmap(bitmap, new Int32Rect(left, top,
+                (int)Math.Min(r.Width + 24, root.ActualWidth - left), (int)Math.Min(200, root.ActualHeight - top)));
+            var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(crop));
+            using var file = System.IO.File.Create(System.IO.Path.Combine(folder, "whatsnew-" + theme + ".png"));
+            png.Save(file);
+        }
+
+        [Theory]
+        [InlineData(Theme.Dark)]
+        [InlineData(Theme.Light)]
+        [InlineData(Theme.TrashPolka)]
+        [InlineData(Theme.SE98)]
+        public void TheHeaderIsTheTitleBar(Theme theme) => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            Theme previous = ThemeManager.Current;
+            try
+            {
+                MarkdownAuthoringTests.Ready(window);
+                var notes = ReleaseNotes.LoadEmbedded(typeof(MainWindow).Assembly, AppInfo.Version)
+                    ?? throw new InvalidOperationException("No embedded notes for " + AppInfo.Version + ".");
+                typeof(MainWindow).GetMethod("ShowWhatsNew", Any, null, new[] { typeof(ReleaseNotes) }, null)!.Invoke(window, new object[] { notes });
+                ThemeManager.Apply(theme);
+                Pump(window);
+                window.UpdateLayout();
+                Pump(window);
+                SaveShot(window, theme);
+
+                var header = (FrameworkElement)window.FindName("WhatsNewHeader");
+                var logo = (FrameworkElement)window.FindName("WhatsNewLogo");
+                var actions = (FrameworkElement)window.FindName("WhatsNewActions");
+                var pane = (FrameworkElement)window.FindName("WhatsNewNotes");
+                var gotIt = (FrameworkElement)window.FindName("WhatsNewGotIt");
+                double bar = window.TryFindResource("TitleBarHeight") is double b ? b : 29;
+                Assert.True(Math.Abs(header.ActualHeight - bar) <= 0.5, $"{theme}: the header is {header.ActualHeight:0.#} tall, want the title bar's {bar:0.#}.");
+                Assert.True(gotIt.ActualHeight <= 24.5, $"{theme}: Got it is {gotIt.ActualHeight:0.#} tall, want KillerPDF's small button.");
+                Rect h = Bounds(header, window), n = Bounds(pane, window), a = Bounds(actions, window);
+                Assert.True(a.Right <= h.Right + 0.5, $"{theme}: the buttons run past the header.");
+
+                if (theme == Theme.SE98)
+                {
+                    Assert.False(logo.IsVisible, "98SE: the header repeats the icon and wordmark under the caption band.");
+                    Assert.True(Math.Abs(n.Top - h.Bottom) <= 0.5, $"98SE: the notes sit {n.Top - h.Bottom:0.#} under the header, want 0.");
+                    return;
+                }
+                Assert.True(logo.IsVisible, $"{theme}: the header has no logo.");
+                // The card's icon and wordmark sit where the title bar's do, measured from each row's top-left.
+                var titleIcon = (FrameworkElement)window.FindName("TitleIcon");
+                var titleLogo = (FrameworkElement)window.FindName("LogoBar");
+                var titleRow = (FrameworkElement)VisualTreeHelper.GetParent(titleLogo);
+                var cardIcon = (FrameworkElement)((Panel)logo).Children[0];
+                Rect t = Bounds(titleRow, window);
+                Vector Offset(FrameworkElement e, Rect row) => Bounds(e, window).TopLeft - row.TopLeft;
+                foreach (var (mine, theirs, name) in new[] { (cardIcon, titleIcon, "icon"), (logo, titleLogo, "logo") })
+                {
+                    Vector d = Offset(mine, h) - Offset(theirs, t);
+                    Size ms = Bounds(mine, window).Size, ts = Bounds(theirs, window).Size;
+                    Assert.True(Math.Abs(d.X) <= 0.5 && Math.Abs(d.Y) <= 0.5, $"{theme}: the card's {name} sits {d.X:0.#},{d.Y:0.#} off the title bar's.");
+                    Assert.True(Math.Abs(ms.Width - ts.Width) <= 0.5 && Math.Abs(ms.Height - ts.Height) <= 0.5,
+                        $"{theme}: the card's {name} is {ms.Width:0.#}x{ms.Height:0.#}, the title bar's {ts.Width:0.#}x{ts.Height:0.#}.");
+                }
+                // The gap under the icon down to the notes matches the gap over it.
+                Rect icon = Bounds(cardIcon, window);
+                double over = icon.Top - h.Top, under = n.Top - icon.Bottom;
+                Assert.True(Math.Abs(over - under) <= 1, $"{theme}: {over:0.#} over the icon and {under:0.#} under it to the notes.");
+            }
+            finally { ThemeManager.Apply(previous); }
+        });
+    }
+}
