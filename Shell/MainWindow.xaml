@@ -1707,8 +1707,9 @@
                  PaneShadowOpacity itself STAYS. It is not a footer setting: the Dictation window,
                  the Whisper model dialog, the graph window and the SketchPad all key their card
                  shadows off it, and 98SE still flattens all of them by setting it to 0. -->
-            <!-- The pane's SUNKEN edge, drawn over the pane's own border so the client area reads as
-                 recessed into the window face - the Notepad/Explorer look. Siblings rather than
+            <!-- The pane's edge, drawn over the pane's own border. On 98SE the note card is RAISED, as
+                 KillerPDF's document pane is: NoteTabs.BarSeal.cs (UpdateRetroCardEdge) points these at the
+                 DocumentPaneBevel brushes, and only a docked bar's panel keeps the sunken well under it. Siblings rather than
                  children of the pane, because a bevel nested inside a bordered element draws inside
                  that border and comes up short (the same defect the Killculator readout had). They
                  carry the pane's margin so they land exactly on it. Both brushes are transparent by
@@ -1748,6 +1749,15 @@
                         SnapsToDevicePixels="True"/>
                 <Border x:Name="TabSealInnerLine" Height="1" Background="{DynamicResource PaneBevelDark2Brush}" Visibility="Collapsed"
                         SnapsToDevicePixels="True"/>
+                <!-- 98SE with the tabs on top and no docked bar: the note's raised edge runs up around the active tab
+                     and back down, so the tab is part of the note (NoteTabs.BarSeal.cs, UpdateRetroTabWell). -->
+                <Border x:Name="TabWellOpen" Background="{DynamicResource ContentPaneBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellOuterLeft" Width="1" Background="{DynamicResource DocumentPaneBevelTopLeftBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellOuterTop" Height="1" Background="{DynamicResource DocumentPaneBevelTopLeftBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellOuterRight" Width="1" Background="{DynamicResource DocumentPaneBevelBottomRightBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellInnerLeft" Width="1" Background="{DynamicResource DocumentPaneBevelInnerTopLeftBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellInnerTop" Height="1" Background="{DynamicResource DocumentPaneBevelInnerTopLeftBrush}" Visibility="Collapsed"/>
+                <Border x:Name="TabWellInnerRight" Width="1" Background="{DynamicResource DocumentPaneBevelInnerBottomRightBrush}" Visibility="Collapsed"/>
             </Canvas>
             <!-- 98SE with the tabs below: the card's raised foot, broken by the active tab (NoteTabs.BarSeal.cs).
                  Later children draw over earlier ones, so the tab's edge pixels win where the rows meet them. -->

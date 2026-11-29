@@ -21,40 +21,64 @@ namespace KillerNotes.Shell
         {
             // The bar slides, minimizes and floats; the strip shows, hides and changes side. One check per
             // layout pass costs a few TranslatePoints, and a pass that moved nothing changes nothing.
-            LayoutUpdated += (_, _) => { UpdateRetroOpenTop(); UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabFoot(); };
+            LayoutUpdated += (_, _) => { UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabWell(); UpdateRetroTabFoot(); };
         }
 
         /// <summary>
-        /// 98SE with the tabs on top and no docked bar's panel under them: like KillerPDF (PdfViewer.TabStrip.cs,
-        /// retroTabs), the note has no top edge while tabs show. The sunken well's #808080 and black top rows read
-        /// as a ledge the tabs stood on, with the active tab cut off from its own note, so the card's border and
-        /// both dark bevels drop their top side and the active tab runs straight down into the note as one
-        /// surface. The sides and bottom keep their sunken edge. The tabs' join and seal rows have nothing to
-        /// redraw then (RetroInnerRow, TryTabBarSeal).
+        /// 98SE with the tabs on top and no docked bar's panel under them. The active tab is part of the note, so
+        /// the note's raised edge follows the same rules it does with no tabs: its white and #dfdfdf top rows run
+        /// along the card, turn up the tab's left side, cross its top and come back down its right side in black
+        /// and #808080, and only the stretch under the tab opens into the note. The tab's own raised outline sits
+        /// under these rows in the same colors. The join (UpdateRetroTabTopJoin) and the seal along a floating
+        /// bar have nothing to do then (RetroInnerRow, TryTabBarSeal).
         /// </summary>
         private bool RetroOpenTop() =>
             ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom && !_tabsInTitle
             && !(FormatBarDocked && FormatBar.IsVisible);
 
-        private bool _openTop;
+        private FrameworkElement[]? _wellParts;
 
-        private void UpdateRetroOpenTop()
+        private void UpdateRetroTabWell()
         {
-            bool open = RetroOpenTop();
-            if (open)
+            _wellParts ??= [TabWellOpen, TabWellOuterLeft, TabWellOuterTop, TabWellOuterRight, TabWellInnerLeft, TabWellInnerTop, TabWellInnerRight];
+            if (!TryRetroTabWell(out double left, out double right, out double top, out double card, out double gap))
             {
-                var face = new Thickness(1, 0, 1, 1);
-                if (NotePaneFace.BorderThickness != face) NotePaneFace.BorderThickness = face;
-                var left = new Thickness(1, 0, 0, 0);
-                foreach (var bevel in new[] { PaneBevelOuterDark, PaneBevelInnerDark })
-                    if (bevel.BorderThickness != left) bevel.BorderThickness = left;
+                foreach (var part in _wellParts) ShowJoin(part, false);
+                return;
             }
-            else if (_openTop)
+            double inner = card + gap;
+            void Put(FrameworkElement part, double x, double y, double w, double h)
             {
-                NotePaneFace.BorderThickness = new Thickness(1);
-                ApplyTabBevels(NoteTabBar.IsShown && NoteTabBar.TabsAtBottom);
+                if (part.Width != w) part.Width = w;
+                if (part.Height != h) part.Height = h;
+                PlaceJoin(part, x, y, w);
+                ShowJoin(part, true);
             }
-            _openTop = open;
+            // The open stretch first, so the edge rows draw over its ends. Win32's DrawEdge runs the dark top
+            // rows to the last pixel but one and gives the corner to the light right side.
+            Put(TabWellOpen, left + 2, card, right - left - 4, inner - card + 1);
+            Put(TabWellOuterLeft, left, top, 1, card - top + 1);
+            Put(TabWellOuterTop, left, top, right - left - 1, 1);
+            Put(TabWellOuterRight, right - 1, top, 1, card - top + 1);
+            Put(TabWellInnerLeft, left + 1, top + 1, 1, inner - top);
+            Put(TabWellInnerTop, left + 1, top + 1, right - left - 3, 1);
+            Put(TabWellInnerRight, right - 2, top + 1, 1, inner - top);
+        }
+
+        private bool TryRetroTabWell(out double left, out double right, out double top, out double card, out double gap)
+        {
+            left = right = top = card = gap = 0;
+            if (!RetroOpenTop() || NoteTabBar.ActiveTabPart("tabActiveRetroOuterOutline") is not FrameworkElement outline
+                || !outline.IsVisible || outline.ActualWidth <= 0 || NotePaneFace.ActualWidth <= 0)
+                return false;
+            Point cardAt = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
+            Point at = outline.TranslatePoint(new Point(0, 0), TabSealLayer);
+            left = Math.Max(Math.Round(cardAt.X), Math.Round(at.X));
+            right = Math.Min(Math.Round(cardAt.X + NotePaneFace.ActualWidth), Math.Round(at.X) + Math.Round(outline.ActualWidth));
+            top = Math.Round(at.Y);
+            card = Math.Round(cardAt.Y);
+            gap = TryFindResource("PaneBevelInnerMargin") is Thickness m ? m.Top : 1;
+            return right - left >= 6 && card - top >= 3;
         }
 
         /// <summary>
@@ -71,6 +95,7 @@ namespace KillerNotes.Shell
         private void UpdateRetroBarZone()
         {
             bool zone = TryRetroBarZone(out double left, out double top, out double width, out double bottom, out double offset);
+            UpdateRetroCardEdge(!zone);
             if (!zone) offset = 0;
             if (_barZoneOffset != offset || offset > 0) PlaceWellBelowBar(offset);
             _barZoneOffset = offset;
@@ -92,6 +117,25 @@ namespace KillerNotes.Shell
                     NoteTabBar.TabScroll.TranslatePoint(new Point(NoteTabBar.TabScroll.ActualWidth, 0), TabSealLayer).X));
             if (face) JoinSegment(BarZoneTopFace, Math.Max(left, tabsEnd), left + width, top - 1);
             else ShowJoin(BarZoneTopFace, false);
+        }
+
+        /// <summary>
+        /// On 98SE the note card stands on top of the window, as KillerPDF's document pane does
+        /// (PdfViewer.TabStrip.cs): white then #dfdfdf down the top and left, black then #808080 up the
+        /// bottom and right. Only a docked bar's panel keeps the sunken well under it. The other themes
+        /// mirror the DocumentPaneBevel brushes from the PaneBevel ones (ThemeManager), so this changes
+        /// nothing there.
+        /// </summary>
+        private bool? _cardRaised;
+
+        private void UpdateRetroCardEdge(bool raised)
+        {
+            if (_cardRaised == raised) return;
+            _cardRaised = raised;
+            PaneBevelOuterDark.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelTopLeftBrush" : "PaneBevelDarkBrush");
+            PaneBevelOuterLight.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelBottomRightBrush" : "PaneBevelLightBrush");
+            PaneBevelInnerDark.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelInnerTopLeftBrush" : "PaneBevelDark2Brush");
+            PaneBevelInnerLight.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelInnerBottomRightBrush" : "PaneBevelLight2Brush");
         }
 
         // The well's edges carry the card's margins from the theme (and the strip's inset on ScaleHost);

@@ -184,11 +184,12 @@ namespace KillerNotes.Tests
             }
         });
 
-        // 98SE, tabs on top, bar floating: like KillerPDF, the note has no top edge while tabs show. The active tab
-        // runs straight down into the note as one surface, and no gray or black row crosses the card's top, under
-        // the tab or past the last one. The note keeps its sunken left edge.
+        // 98SE, tabs on top, bar floating: the note and its active tab are one raised surface, as KillerPDF's
+        // document pane is. The note's white then #dfdfdf edge runs along the card's top, turns up around the
+        // tab's left side and top, comes back down its right side in black then #808080, and opens only under
+        // the tab, as it would round a note with no tabs.
         [Fact]
-        public void On98SETheActiveTabRunsIntoTheNoteWithNoEdgeAcrossTheTop() => CardColorBehaviorTests.WithShell((window, host) =>
+        public void On98SETheNotesRaisedEdgeRunsAroundTheActiveTab() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             Theme previous = ThemeManager.Current;
             bool wasDocked = MainWindow.FormatBarDocked;
@@ -208,7 +209,7 @@ namespace KillerNotes.Tests
                 var root = (FrameworkElement)window.Content;
                 var strip = (NoteTabStrip)window.FindName("NoteTabBar");
                 Rect card = Bounds((FrameworkElement)window.FindName("NotePaneFace"), root);
-                Rect tab = Bounds(Assert.IsAssignableFrom<FrameworkElement>(strip.ActiveTabFace()), root);
+                Rect tab = Bounds(Assert.IsAssignableFrom<FrameworkElement>(strip.ActiveTabPart("tabActiveRetroOuterOutline")), root);
                 Rect tabs = Bounds(strip.TabItems, root);
                 var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
                 bitmap.Render(root);
@@ -223,12 +224,27 @@ namespace KillerNotes.Tests
 
                 double top = System.Math.Round(card.Top), mid = System.Math.Round(tab.Left + tab.Width / 2);
                 double past = System.Math.Round((tabs.Right + card.Right) / 2);
-                for (double y = top - 1; y <= top + 2; y++)
-                {
-                    Assert.True(At(mid, y) is not "#000000" and not "#808080", $"a {At(mid, y)} row runs between the active tab and the note at row {y:0}");
-                    Assert.True(At(past, y) is not "#000000" and not "#808080", $"past the last tab the card's top carries a {At(past, y)} row at row {y:0}");
-                }
-                Assert.True(At(System.Math.Round(card.Left), card.Top + 100) == "#808080", $"the note lost its sunken left edge: {At(System.Math.Round(card.Left), card.Top + 100)}");
+                double left = System.Math.Round(tab.Left), right = System.Math.Round(tab.Right) - 1, tabTop = System.Math.Round(tab.Top);
+                double side = System.Math.Round((tabTop + top) / 2);
+                void Is(string want, double x, double y, string what) =>
+                    Assert.True(At(x, y) == want, $"{what} is {At(x, y)} at {x:0},{y:0}, want {want}");
+
+                Is("#FFFFFF", past, top, "past the last tab the note's outer top row");
+                Is("#DFDFDF", past, top + 1, "past the last tab the note's inner top row");
+                string face = At(left + 4, side);
+                for (double y = top; y <= top + 1; y++)
+                    Is(face, left + 4, y, "under the active tab the note opens into the tab's face, so the row");
+                Is("#FFFFFF", left, side, "the tab's outer left edge");
+                Is("#DFDFDF", left + 1, side, "the tab's inner left edge");
+                Is("#FFFFFF", mid, tabTop, "the tab's outer top edge");
+                Is("#DFDFDF", mid, tabTop + 1, "the tab's inner top edge");
+                Is("#000000", right, side, "the tab's outer right edge");
+                Is("#808080", right - 1, side, "the tab's inner right edge");
+                double cardLeft = System.Math.Round(card.Left), cardRight = System.Math.Round(card.Right) - 1;
+                Is("#FFFFFF", cardLeft, card.Top + 100, "the note's raised outer left edge");
+                Is("#DFDFDF", cardLeft + 1, card.Top + 100, "the note's raised inner left edge");
+                Is("#000000", cardRight, card.Top + 100, "the note's raised outer right edge");
+                Is("#808080", cardRight - 1, card.Top + 100, "the note's raised inner right edge");
             }
             finally
             {
