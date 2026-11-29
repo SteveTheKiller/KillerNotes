@@ -38,6 +38,10 @@ namespace KillerNotes.Shell
             LoadPageInk();       // PageInk.cs: the Trash Polka page ink, before anything paints
             TextFieldCard.Register();   // Controls/TextFieldCard.cs: every text box's Cut, Copy and Paste card
             InitializeComponent();
+            // Footer links: wired here, since an attached FooterLink.Click in XAML never reaches the link.
+            // Each is a tab stop and answers Enter and Space as well as the mouse.
+            KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
+            KillerFamily.Controls.FooterLink.AddClickHandler(PortableBadge, Install_Click);
             WireDragRelease();   // Sharing.cs: a release disarms the sidebar drags
             Deactivated += (_, _) => SetSidebarReplaceOpen(false);
             Loaded += (_, _) => SystemParameters.StaticPropertyChanged += OnSystemContrastChanged;

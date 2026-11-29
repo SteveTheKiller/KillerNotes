@@ -2857,11 +2857,12 @@
                     <TextBlock x:Name="VersionLabel" Opacity="0.75" Text="v1.3.1"
                                Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"
-                               fam:FooterLink.IsLink="True" ToolTip="{DynamicResource Str_TT_About}"
-                               MouseLeftButtonUp="VersionLabel_Click"/>
-                    <!-- Shown only when running from outside the installed location; opens the install dialog. -->
+                               ToolTip="{DynamicResource Str_TT_About}"/>
+                    <!-- Shown only when running from outside the installed location; opens the install dialog.
+                         The version and PORTABLE clicks are wired in MainWindow's constructor with
+                         FooterLink.AddClickHandler: an attached Click written here never reaches the link. -->
                     <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}"
-                               ToolTip="{DynamicResource Str_Btn_Install}" fam:FooterLink.IsLink="True" fam:FooterLink.Click="Install_Click"
+                               ToolTip="{DynamicResource Str_Btn_Install}"
                                Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <!-- 20px trailing margin keeps the copyright clear of the corner grip (family standard) -->
