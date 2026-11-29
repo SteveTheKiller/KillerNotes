@@ -9,6 +9,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
         xmlns:kui="clr-namespace:KillerNotes.Controls"
+        xmlns:theme="clr-namespace:KillerFamily.Theming"
         Title="KillerNotes"
         Width="720" Height="520" MinWidth="560" MinHeight="420"
         WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False"
@@ -167,7 +168,10 @@
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
+        <!-- Both picker buttons share the family dialog button size: 14,4 padding at 12px. -->
         <Style x:Key="PickerCancelButton" TargetType="Button" BasedOn="{StaticResource SurfaceButton}">
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="FontSize" Value="12"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, ElementName=RootBorder}" Value="True">
                     <Setter Property="Template" Value="{StaticResource PickerClassicButtonTemplate}"/>
@@ -178,6 +182,8 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="PickerAcceptButton" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="FontSize" Value="12"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, ElementName=RootBorder}" Value="True">
                     <Setter Property="Template" Value="{StaticResource PickerClassicButtonTemplate}"/>
@@ -196,7 +202,8 @@
         <Style x:Key="PickerTitleRow" TargetType="StackPanel">
             <Setter Property="Orientation" Value="Horizontal"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+            <!-- Stretch: the icon is pinned to TitleIconMargin's top, the text centers in the band. -->
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
             <!-- 2 puts the icon 3 in from the card, as DialogFrame does (6 until KillerPDF 1.9.7). -->
             <Setter Property="Margin" Value="2,0,0,0"/>
             <Style.Triggers>
@@ -205,8 +212,9 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <!-- The four-layer sunken edge as one control, for the picker's wells. Every thickness is
-             zero on the flat themes, so it draws nothing there. -->
+        <!-- The pane's 1px frame in PaneBorderBrush, as the main window's panes have, then the
+             four-layer sunken edge. The bevel thicknesses are zero on the flat themes, so only
+             the frame draws there; on 98SE the bevel's outer ring covers the frame. -->
         <Style x:Key="PaneBevelOverlay" TargetType="{x:Type Control}">
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="Focusable" Value="False"/>
@@ -214,6 +222,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Control}">
                         <Grid>
+                            <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource ControlCornerRadius}"/>
                             <Border BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
                             <Border BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
                             <Border Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
@@ -300,14 +310,37 @@
                 <Grid>
                     <StackPanel Style="{StaticResource PickerTitleRow}">
                     <kui:AppIcon x:Name="TitleIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
-                                 Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Center"
+                                 Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Top"
                                  RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                    <!-- A file picker caption names the operation. It is window chrome, not a
-                         branding surface; the caller's Title belongs here and nowhere else. -->
+                    <!-- The family wordmark, then the caller's Title ("Save PDF as") in the main
+                         window's file name face, as DialogFrame titles its dialogs. The wordmark
+                         block is ConfirmDialog's, copied as is; the title rides in the same TextBlock
+                         so it shares the wordmark's baseline. The title layer is split from the
+                         bevelled wordmark layer so it keeps ClearType, as DialogFrame does. -->
+                    <Grid VerticalAlignment="Center" Margin="0,-18,0,-22" IsHitTestVisible="False">
+                        <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+                        <StackPanel Orientation="Horizontal" Margin="1,2,0,0"
+                                    Visibility="{DynamicResource DialogWordmarkVisibility}"
+                                    Opacity="{DynamicResource WordmarkShadowOpacity}">
+                            <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
+                            <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run x:Name="WordLead0" Text="Killer" Foreground="#D8000000"/><Run x:Name="WordAccent0" FontFamily="{DynamicResource WordmarkAccentFont}" Text="App" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                        </StackPanel>
+                        <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
+                                   Visibility="{DynamicResource DialogWordmarkVisibility}" Margin="1,2,0,0" Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run x:Name="WordLead1" Text="Killer" Foreground="Transparent"/><Run x:Name="WordAccent1" FontFamily="{DynamicResource WordmarkAccentFont}" Text="App" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                        <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
+                                   Visibility="{DynamicResource DialogWordmarkVisibility}"><Run x:Name="WordLead2" Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run x:Name="WordAccent2" FontFamily="{DynamicResource WordmarkAccentFont}" Text="App" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/><Run FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}" Foreground="Transparent" Text="{Binding Title, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Mode=OneWay, StringFormat='{}  {0}'}"/></TextBlock>
+                        <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
+                                   Visibility="{DynamicResource DialogWordmarkVisibility}"
+                                   TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
+                                   RenderOptions.ClearTypeHint="Enabled"><Run x:Name="WordLead3" Text="Killer" Foreground="Transparent"/><Run x:Name="WordAccent3" FontFamily="{DynamicResource WordmarkAccentFont}" Text="App" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="Transparent"/><Run FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}" Foreground="{DynamicResource FilenameBrush}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Mode=OneWay, StringFormat='{}  {0}'}"/></TextBlock>
+                    </Grid>
+                    <!-- 98SE's plain caption keeps the bare operation name, outside the wordmark grid so
+                         the wordmark's lift and bleed never move it. -->
                     <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                FontFamily="{DynamicResource ChromeFontFamily}"
                                FontSize="{DynamicResource MenuFontSize}" FontWeight="Bold"
                                Foreground="{DynamicResource ChromeTextBrush}"
+                               Visibility="{DynamicResource DialogPlainTitleVisibility}"
                                VerticalAlignment="Center" IsHitTestVisible="False"/>
                     </StackPanel>
                     <!-- The family overlay and dialog close (App.xaml, OverlayCloseButton): the glyph
@@ -325,9 +358,9 @@
             </Border>
 
             <!-- Path row: up one level + current path + view modes -->
-            <!-- 4 at the sides like the window gutter; -4 above takes the 12 spare under the title bar
-                 (8,8 until KillerPDF 1.9.7, which left 12 too many above and 4 too many below). -->
-            <Grid Grid.Row="2" Margin="4,-4,4,4">
+            <!-- 16 at the sides like every other dialog body; only the two panes below keep the 4 px
+                 window gutter. -4 above takes the 12 spare under the title bar. -->
+            <Grid Grid.Row="2" Margin="16,-4,16,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -372,14 +405,16 @@
                             HorizontalAlignment="Right"/>
                     <!-- Recent locations: the family dropdown list, built exactly like the implicit
                          ComboBox's popup in Controls.xaml (surface, edge, corners, shadow, ink and
-                         grain), as wide as the path box and flush under it. The popup already
-                         places the list inside its 6px shadow margin, so no offset is needed. -->
+                         grain), as wide as the path box and hanging straight off it. The 1px offset
+                         shares the box's bottom edge, the margin leaves the shadow room on the three
+                         free sides, and RecentsPopup_Opened squares the corners where the two meet. -->
                     <Popup x:Name="RecentsPopup" PlacementTarget="{Binding ElementName=PathBox}"
-                           Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-                        <Border Width="{Binding ActualWidth, ElementName=PathBox}" MaxHeight="280"
+                           Placement="Bottom" VerticalOffset="-1" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                           Opened="RecentsPopup_Opened" Closed="RecentsPopup_Closed">
+                        <Border x:Name="RecentsBd" Width="{Binding ActualWidth, ElementName=PathBox}" MaxHeight="280"
                                 kui:ThemeMotif.Part="Popup" kui:ThemeMotif.BaseBrush="ComboPopupBrush"
                                 Background="{DynamicResource ComboPopupBrush}" BorderBrush="{DynamicResource MenuBorderBrush}"
-                                BorderThickness="1" CornerRadius="{DynamicResource MenuCornerRadius}" Margin="6"
+                                BorderThickness="1" CornerRadius="{DynamicResource MenuCornerRadius}" Margin="22,0,22,26" UseLayoutRounding="True"
                                 Effect="{DynamicResource ComboPopupShadow}">
                             <Grid>
                                 <ListBox x:Name="RecentsList" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,4"
@@ -394,7 +429,7 @@
                                     </ListBox.ItemTemplate>
                                 </ListBox>
                                 <!-- Grain last, over the rows, so a highlighted row keeps its texture. -->
-                                <Border IsHitTestVisible="False" CornerRadius="{DynamicResource MenuCornerRadius}"
+                                <Border IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=RecentsBd}"
                                         Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                             </Grid>
                         </Border>
@@ -437,11 +472,13 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Main: quick places on the left, folder contents on the right -->
-            <Grid Grid.Row="3" Margin="4,0">
+            <!-- Main: quick places on the left, folder contents on the right. The panes sit 8 px
+                 from the card's sides and from each other; the rows around them sit 16 in, as
+                 dialog content does. The 4 px window gutter looked cramped here (Steve 2026-11-26). -->
+            <Grid Grid.Row="3" Margin="8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="170"/>
-                    <ColumnDefinition Width="4"/>
+                    <ColumnDefinition Width="8"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition x:Name="ImagePreviewGapColumn" Width="0"/>
                     <ColumnDefinition x:Name="ImagePreviewColumn" Width="0"/>
@@ -592,35 +629,20 @@
                             <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                         </Grid>
                     </Border>
-                    <!-- Same edge fades for the places list (2026-07-30): rows dissolve
-                         at both ends unless the list is flush there. Same surface, same ramp
-                         (SyncPlacesEdgeFades); no scrollbar lift needed - horizontal scrolling
-                         is disabled on this list. -->
-                    <Border x:Name="PlacesFadeTop" Grid.Row="2" Height="18" Opacity="0"
-                            VerticalAlignment="Top" Margin="0,0,12,0" IsHitTestVisible="False">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#FF000000" Offset="0"/>
-                                <GradientStop Color="#00000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <Border Background="{DynamicResource FileDialogPaneBrush}"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                        </Grid>
+                    <!-- The places list's scroll cues: the family scroll shadow (ScrollTopCue and
+                         ScrollBottomCue), shown only while there is more past that edge and ramped in
+                         by SyncPlacesEdgeFades. They used to be a band of the flat pane color, which on
+                         Trash Polka covered the ink and read as a dead chin under the list (Steve
+                         2026-11-26). The shadow runs under the scrollbar to the pane's edges. -->
+                    <Border x:Name="PlacesFadeTop" Grid.Row="2" Height="24" Opacity="0"
+                            VerticalAlignment="Top" IsHitTestVisible="False">
+                        <Border Style="{StaticResource ScrollTopCue}" Height="24"
+                                CornerRadius="{DynamicResource ControlCornerRadius}"/>
                     </Border>
-                    <Border x:Name="PlacesFadeBottom" Grid.Row="2" Height="22" Opacity="0"
-                            VerticalAlignment="Bottom" Margin="0,0,12,0" IsHitTestVisible="False">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#00000000" Offset="0"/>
-                                <GradientStop Color="#FF000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <Border Background="{DynamicResource FileDialogPaneBrush}"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                        </Grid>
+                    <Border x:Name="PlacesFadeBottom" Grid.Row="2" Height="28" Opacity="0"
+                            VerticalAlignment="Bottom" IsHitTestVisible="False">
+                        <Border Style="{StaticResource ScrollBottomCue}" Height="28"
+                                CornerRadius="{DynamicResource ControlCornerRadius}"/>
                     </Border>
                 </Grid>
 
@@ -739,7 +761,7 @@
                  its longest entry needs. With no filter (folder mode) the name runs the full row.
                  Labels are DimTextBrush on the dark card: 3.15:1, the tier these brushes are
                  calibrated for. -->
-            <Grid x:Name="FileFields" Grid.Row="4" Margin="4,12,4,0">
+            <Grid x:Name="FileFields" Grid.Row="4" Margin="16,12,16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -766,8 +788,9 @@
                           SelectionChanged="Filter_SelectionChanged"/>
             </Grid>
 
-            <!-- Footer: selection details on the left, actions on the right -->
-            <Grid Grid.Row="5" Margin="4,12,4,16">
+            <!-- Footer: selection details on the left, actions on the right, 16 from the sides and
+                 bottom like the confirm dialogs' button row. -->
+            <Grid Grid.Row="5" Margin="16,12,16,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>

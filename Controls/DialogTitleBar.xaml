@@ -21,8 +21,10 @@
             Height="{DynamicResource DialogTitleBarHeight}"
             MouseLeftButtonDown="Bar_MouseLeftButtonDown">
         <Grid Margin="{DynamicResource DialogTitleBarPadding}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                <local:AppIcon x:Name="TitleIcon" IsHitTestVisible="False" VerticalAlignment="Center"
+            <!-- Stretch, with the icon pinned to TitleIconMargin's top so it never lands on a half
+                 pixel, as ConfirmDialog places it. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch">
+                <local:AppIcon x:Name="TitleIcon" IsHitTestVisible="False" VerticalAlignment="Top"
                        Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
                        Margin="{DynamicResource TitleIconMargin}"
                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>

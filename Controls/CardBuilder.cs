@@ -51,6 +51,8 @@ namespace KillerFamily.Controls
     /// full name (tooltip and accessible name); Shown, when set, is the shorter text drawn under the glyph.
     /// Keys is the shortcut as it reads ("Ctrl+C"), drawn on the tile's second line while shortcuts show in menus.
     /// Mirror flips the glyph left to right. Flyout: the tile opens these rows beside itself instead of acting.
+    /// FlyoutTiles: the tile opens these groups of tiles beside itself instead, as a small card on the family grid
+    /// (three across, one group per row), for a set of related actions too long for rows.
     /// Checked: an on/off command, filled while on. KeepsOpen: the tile flips in place and the card stays open.
     /// </summary>
     public sealed record CardTile(string Glyph, string Caption, string? Keys, Action? Run, bool Mirror = false, bool Enabled = true)
@@ -59,6 +61,7 @@ namespace KillerFamily.Controls
         /// <summary>The tooltip, when the app words its shortcut hints its own way; otherwise "Caption (Keys)".</summary>
         public string? Hint { get; init; }
         public IList<object>? Flyout { get; init; }
+        public IReadOnlyList<IReadOnlyList<CardTile>>? FlyoutTiles { get; init; }
         public bool? Checked { get; init; }
         public bool KeepsOpen { get; init; }
         /// <summary>The tile's stable name for a customized card (CardEdit). Defaults to the glyph, plus "~" when
@@ -134,22 +137,129 @@ namespace KillerFamily.Controls
             return menu;
         }
 
-        /// <summary>The card's title, with an optional dim line under it.</summary>
-        public static MenuItem Header(string title, string? meta = null)
+        /// <summary>
+        /// Set once at startup by an app that has TabTitleScroll, as
+        /// <c>CardBuilder.LineScroll = clip =&gt; { TabTitleScroll.SetHoverSource(clip, clip); TabTitleScroll.PlayWhenShown(clip); };</c>.
+        /// Header lines then fade at the card's edge, scroll to their end once a second after the card opens, and
+        /// scroll again under the pointer, as a tab title does. This file is
+        /// copied unchanged into every app and TabTitleScroll takes each app's namespace, so the kit cannot name
+        /// it; without the hook a long line ends in an ellipsis.
+        /// </summary>
+        public static Action<Border>? LineScroll { get; set; }
+
+        /// <summary>
+        /// The card's header: an optional icon at the left, the title, up to two dim lines under it, and a
+        /// divider between it and the tiles (Steve 2026-11-28). The divider is left off when the header ends the
+        /// card or a quick strip, which rules itself, comes next. <paramref name="actions"/> docks at the right
+        /// end, for an app's header button such as Delete.
+        /// </summary>
+        public static MenuItem Header(string title, string? meta = null, FrameworkElement? icon = null,
+            string? detail = null, FrameworkElement? actions = null)
         {
-            var stack = new StackPanel { Margin = new Thickness(4, 2, 4, 6) };
-            var head = new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-            head.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            stack.Children.Add(head);
-            if (!string.IsNullOrEmpty(meta))
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            text.Children.Add(HeaderLine(title, 14, FontWeights.SemiBold, "TextBrush", 0));
+            if (!string.IsNullOrEmpty(meta)) text.Children.Add(HeaderLine(meta!, 11, FontWeights.Normal, "DimTextBrush", 1));
+            if (!string.IsNullOrEmpty(detail)) text.Children.Add(HeaderLine(detail!, 11, FontWeights.Normal, "DimTextBrush", 1));
+            var dock = new DockPanel { LastChildFill = true };
+            if (actions != null)
             {
-                var sub = new TextBlock { Text = meta, FontSize = 11, Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-                sub.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
-                stack.Children.Add(sub);
+                DockPanel.SetDock(actions, Dock.Right);
+                dock.Children.Add(actions);
             }
-            var slot = Slot(stack);
+            if (icon != null)
+            {
+                var own = icon.Margin;
+                icon.Margin = new Thickness(own.Left, own.Top, own.Right + 10, own.Bottom);
+                icon.VerticalAlignment = VerticalAlignment.Center;
+                DockPanel.SetDock(icon, Dock.Left);
+                dock.Children.Add(icon);
+            }
+            dock.Children.Add(text);
+            var rule = Rule("MenuSeparatorBrush", new Thickness(0, 6, 0, 2));
+            var body = new StackPanel();
+            body.Children.Add(dock);
+            body.Children.Add(rule);
+            var slot = Slot(body, new Thickness(4, 2, 4, 2));
             AutomationProperties.SetName(slot, title);
+            slot.Loaded += (_, _) =>
+            {
+                bool bare = EndsCard(slot) || NextItem(slot) is MenuItem next && (bool)next.GetValue(RuledAboveProperty);
+                rule.Visibility = bare ? Visibility.Collapsed : Visibility.Visible;
+                slot.Padding = new Thickness(4, 2, 4, bare ? 6 : 2);
+            };
             return slot;
+        }
+
+        /// <summary>
+        /// One header line at its full length inside a clip, so with LineScroll set a long one fades at the
+        /// card's edge and scrolls to its end under the pointer; without it the line ends in an ellipsis.
+        /// </summary>
+        public static FrameworkElement HeaderLine(string value, double size, FontWeight weight, string brushKey, double top)
+        {
+            var line = new TextBlock { Text = value, FontSize = size, FontWeight = weight };
+            line.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+            if (LineScroll is not { } scroll)
+            {
+                line.TextTrimming = TextTrimming.CharacterEllipsis;
+                line.Margin = new Thickness(0, top, 0, 0);
+                return line;
+            }
+            var run = new StackPanel { Orientation = Orientation.Horizontal };
+            run.Children.Add(line);
+            var clip = new Border { ClipToBounds = true, Child = run, Margin = new Thickness(0, top, 0, 0), Background = Brushes.Transparent };
+            scroll(clip);
+            return clip;
+        }
+
+        /// <summary>A header icon: an MDL2 glyph in a 32px box, in the colour behind <paramref name="brushKey"/>.</summary>
+        public static FrameworkElement HeaderGlyph(string glyph, string brushKey)
+        {
+            var mark = new TextBlock
+            {
+                Text = glyph, FontSize = 24, Width = 32, Height = 32, TextAlignment = TextAlignment.Center,
+                LineHeight = 32, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            };
+            mark.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+            return mark;
+        }
+
+        /// <summary>
+        /// The mask every card divider and menu separator draws through: it fades the line out over its first
+        /// and last 15%, so a divider never stops hard at the card's edge (Steve 2026-11-28). Controls.xaml's
+        /// Separator style uses it too.
+        /// </summary>
+        public static readonly Brush DividerFade = MakeDividerFade();
+
+        private static Brush MakeDividerFade()
+        {
+            var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0));
+            fade.GradientStops.Add(new GradientStop(Colors.Black, 0.15));
+            fade.GradientStops.Add(new GradientStop(Colors.Black, 0.85));
+            fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1));
+            fade.Freeze();
+            return fade;
+        }
+
+        /// <summary>A 1px card divider in the colour behind <paramref name="brushKey"/>, faded at both ends.</summary>
+        public static Border Rule(string brushKey, Thickness margin)
+        {
+            var rule = new Border { Height = 1, Margin = margin, SnapsToDevicePixels = true, OpacityMask = DividerFade };
+            rule.SetResourceReference(Border.BackgroundProperty, brushKey);
+            return rule;
+        }
+
+        // A row that draws its own rule above it (the quick strip), so the header over it leaves its divider off.
+        private static readonly DependencyProperty RuledAboveProperty = DependencyProperty.RegisterAttached(
+            "RuledAbove", typeof(bool), typeof(CardBuilder), new PropertyMetadata(false));
+
+        private static object? NextItem(MenuItem item)
+        {
+            if (ItemsControl.ItemsControlFromItemContainer(item) is not { } owner) owner = item.Parent as ItemsControl;
+            if (owner == null) return null;
+            int index = owner.Items.IndexOf(item);
+            return index >= 0 && index + 1 < owner.Items.Count ? owner.Items[index + 1] : null;
         }
 
         /// <summary>The strip of quick buttons, ruled above and below like the note card's.</summary>
@@ -168,14 +278,20 @@ namespace KillerFamily.Controls
                 grid.Children.Add(b);
             }
             // No inset: with the card's 7px padding and border, a tile's hover sits 8px from the edge (family rule).
-            var rule = new Border { Margin = new Thickness(0), BorderThickness = new Thickness(0, 1, 0, 1), Padding = new Thickness(0, 4, 0, 4), Child = grid };
-            rule.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
+            grid.Margin = new Thickness(0, 4, 0, 4);
+            var above = Rule("MenuBorderBrush", new Thickness(0));
+            var below = Rule("MenuBorderBrush", new Thickness(0));
+            var rule = new StackPanel();
+            rule.Children.Add(above);
+            rule.Children.Add(grid);
+            rule.Children.Add(below);
             var slot = Slot(rule);
             slot.Padding = new Thickness(0);
+            slot.SetValue(RuledAboveProperty, true);
             AutomationProperties.SetName(slot, name);
             // The rule below only separates the strip from rows under it; a card that ends at the
             // strip drew a stray line at its bottom edge.
-            slot.Loaded += (_, _) => rule.BorderThickness = new Thickness(0, 1, 0, EndsCard(slot) ? 0 : 1);
+            slot.Loaded += (_, _) => below.Visibility = EndsCard(slot) ? Visibility.Collapsed : Visibility.Visible;
             return slot;
         }
 
@@ -205,7 +321,8 @@ namespace KillerFamily.Controls
         /// <summary>
         /// The family card grid. Rules (Steve 2026-11-19), which this method enforces so apps don't relearn them:
         /// 1. Aim for three tiles across (CardColumns), so every card is the page cards' width. A long caption wraps
-        ///    inside its tile; it never widens the card. The one exception (Steve 2026-11-23): a fixed card of exactly
+        ///    inside its tile; it never widens the card, unless one word is wider than a caption (FitLongestWord,
+        ///    Steve 2026-11-28). The other exception (Steve 2026-11-23): a fixed card of exactly
         ///    four tiles that would leave a tile alone on a row is one row of four instead, wider by one tile, since a
         ///    lone tile with two empty spots beside it looks wrong.
         /// 2. Related tiles are one group and share a row: Copy, Cut and Paste; the turns; Save and Replace; Raise and
@@ -369,7 +486,7 @@ namespace KillerFamily.Controls
             root.Children.Add(pencil);
 
             // The drawer: its own panel beside the card, its own shape and size, sliding out from behind the card's
-            // right edge. It holds the tiles stashed away, two across and scrolling, under Reset to default and the
+            // right edge, or its left edge near the monitor's right side. It holds the tiles stashed away, two across and scrolling, under Reset to default and the
             // close X that ends editing, the same X the family's small windows close with.
             var drawerTiles = new Border { HorizontalAlignment = HorizontalAlignment.Left };
             var drawerHint = new TextBlock { Text = edit.HiddenHint, TextWrapping = TextWrapping.Wrap, FontSize = 11, Margin = new Thickness(4, 6, 4, 6), TextAlignment = TextAlignment.Center };
@@ -417,7 +534,7 @@ namespace KillerFamily.Controls
             var drawerClip = new Border { ClipToBounds = true, Child = slideHost };
             var drawer = new Popup
             {
-                AllowsTransparency = true, StaysOpen = true, Placement = PlacementMode.Right, PlacementTarget = card,
+                AllowsTransparency = true, StaysOpen = true, Placement = PlacementMode.Relative, PlacementTarget = card,
                 Child = drawerClip, Focusable = false,
             };
             TextOptions.SetTextFormattingMode(drawerClip, TextFormattingMode.Display);
@@ -530,16 +647,35 @@ namespace KillerFamily.Controls
 
             double tileWidth = 0;
             bool doneHot = false;
+            // Which side of the card the drawer opens on. It opens on the right; a card too near the right edge of its
+            // monitor for the drawer to fit there gets it on the left instead, mirrored, so it still slides out from
+            // behind the card's own edge. The side is chosen here rather than left to WPF's flip, which moved the
+            // drawer left of the card's shadow halo while it still slid in from the left (Steve 2026-11-26).
+            bool onLeft = false;
             void PlaceDrawer()
             {
-                // The card's visible face sits inside its shadow halo. The drawer is attached to that face's right edge,
+                // The card's visible face sits inside its shadow halo. The drawer is attached to that face's edge,
                 // covering the card's border where they meet. It starts just under the card's top corner and never runs
                 // past its bottom one: a full drawer scrolls instead.
                 card.UpdateLayout();
                 var face = Descendants(card).OfType<Border>().FirstOrDefault(b => ReferenceEquals(b.BorderBrush, card.BorderBrush) && b.BorderThickness.Left > 0);
                 Rect r = face is not null && card.IsAncestorOf(face) ? face.TransformToAncestor(card).TransformBounds(new Rect(face.RenderSize)) : new Rect(card.RenderSize);
                 var radius = card.TryFindResource("MenuCornerRadius") is CornerRadius cr ? cr : new CornerRadius(0);
-                drawerFace.CornerRadius = new CornerRadius(0, radius.TopRight, radius.BottomRight, 0);
+                double inset = Math.Max(4, Math.Max(radius.TopRight, radius.BottomRight));
+                double room = Math.Max(60, r.Height - 2 * inset);
+                drawerTiles.Width = 2 * tileWidth;
+                drawerHint.MaxWidth = 2 * tileWidth;
+                drawerFace.MaxHeight = room;
+                drawerFace.MinHeight = Math.Min(120, room);
+                drawerFace.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                double width = drawerFace.DesiredSize.Width;
+                // While the drawer is open its side stays put; a rebuild during editing never swaps it across the card.
+                if (!drawer.IsOpen) onLeft = !FitsRightOfCard(card, r.Right, width);
+                // Open on the card side: no border and square corners where it joins the card.
+                drawerFace.CornerRadius = onLeft
+                    ? new CornerRadius(radius.TopLeft, 0, 0, radius.BottomLeft)
+                    : new CornerRadius(0, radius.TopRight, radius.BottomRight, 0);
+                drawerFace.BorderThickness = onLeft ? new Thickness(1, 1, 0, 1) : new Thickness(0, 1, 1, 1);
                 // A flat theme (98SE) has no accent edge on its menus: the drawer takes the menu's border and bevels.
                 bool flat = card.TryFindResource("UseDialogCaption") is true;
                 drawerFace.SetResourceReference(Border.BorderBrushProperty, flat ? "MenuBorderBrush" : "PrimaryBrush");
@@ -548,22 +684,28 @@ namespace KillerFamily.Controls
                 {
                     var (_, thicknessKey, inner) = ((string, string, bool))bevel.Tag;
                     var t = card.TryFindResource(thicknessKey) is Thickness th ? th : new Thickness(0);
-                    bevel.BorderThickness = new Thickness(0, t.Top, t.Right, t.Bottom);
-                    bevel.Margin = inner ? new Thickness(0, innerMargin.Top, innerMargin.Right, innerMargin.Bottom) : new Thickness(0);
+                    bevel.BorderThickness = onLeft ? new Thickness(t.Left, t.Top, 0, t.Bottom) : new Thickness(0, t.Top, t.Right, t.Bottom);
+                    bevel.Margin = !inner ? new Thickness(0)
+                        : onLeft ? new Thickness(innerMargin.Left, innerMargin.Top, 0, innerMargin.Bottom)
+                        : new Thickness(0, innerMargin.Top, innerMargin.Right, innerMargin.Bottom);
                 }
-                grain.CornerRadius = new CornerRadius(0, Math.Max(0, radius.TopRight - 1), Math.Max(0, radius.BottomRight - 1), 0);
-                double inset = Math.Max(4, Math.Max(radius.TopRight, radius.BottomRight));
-                double room = Math.Max(60, r.Height - 2 * inset);
-                drawerTiles.Width = 2 * tileWidth;
-                drawerHint.MaxWidth = 2 * tileWidth;
-                drawerFace.MaxHeight = room;
-                drawerFace.MinHeight = Math.Min(120, room);
-                drawerFace.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                double seam = face?.BorderThickness.Right ?? 0;
-                drawer.HorizontalOffset = r.Right - card.ActualWidth - seam;
-                // The drawer's first column of pixels lies over the card's border; it is clipped away so the card's border
-                // shows unbroken between the card and the drawer (Steve 2026-11-19).
-                drawerClip.Clip = new RectangleGeometry(new Rect(seam, 0, 100000, 100000));
+                grain.CornerRadius = onLeft
+                    ? new CornerRadius(Math.Max(0, radius.TopLeft - 1), 0, 0, Math.Max(0, radius.BottomLeft - 1))
+                    : new CornerRadius(0, Math.Max(0, radius.TopRight - 1), Math.Max(0, radius.BottomRight - 1), 0);
+                // The drawer's column of pixels next to the card lies over the card's border; it is clipped away so the
+                // card's border shows unbroken between the card and the drawer (Steve 2026-11-19).
+                if (onLeft)
+                {
+                    double seam = face?.BorderThickness.Left ?? 0;
+                    drawer.HorizontalOffset = r.Left + seam - width;
+                    drawerClip.Clip = new RectangleGeometry(new Rect(0, 0, Math.Max(0, width - seam), 100000));
+                }
+                else
+                {
+                    double seam = face?.BorderThickness.Right ?? 0;
+                    drawer.HorizontalOffset = r.Right - seam;
+                    drawerClip.Clip = new RectangleGeometry(new Rect(seam, 0, 100000, 100000));
+                }
                 drawer.VerticalOffset = r.Top + inset;
             }
 
@@ -620,7 +762,8 @@ namespace KillerFamily.Controls
                     PlaceDrawer();
                     double width = drawerFace.DesiredSize.Width;
                     drawer.IsOpen = true;
-                    slide.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-width, 0, TimeSpan.FromMilliseconds(180))
+                    // It comes out from behind the edge it joins: rightward on the right, leftward on the left.
+                    slide.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(onLeft ? width : -width, 0, TimeSpan.FromMilliseconds(180))
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
                 }
                 else
@@ -628,7 +771,7 @@ namespace KillerFamily.Controls
                     card.ClearValue(Control.BorderBrushProperty);
                     if (!animate || !drawer.IsOpen) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); return; }
                     // Slides back in under the card, then closes.
-                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(-drawerFace.ActualWidth, TimeSpan.FromMilliseconds(150))
+                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(onLeft ? drawerFace.ActualWidth : -drawerFace.ActualWidth, TimeSpan.FromMilliseconds(150))
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn } };
                     tuck.Completed += (_, _) => { if (!editing) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); } };
                     slide.BeginAnimation(TranslateTransform.XProperty, tuck);
@@ -1138,6 +1281,29 @@ namespace KillerFamily.Controls
 
         private static readonly DependencyProperty TileProperty = DependencyProperty.RegisterAttached("Tile", typeof(CardTile), typeof(CardBuilder));
 
+        // Whether a drawer this wide fits between the card face's right edge (in the card's own units) and the right
+        // side of the monitor the card is on. A card not yet on screen counts as fitting.
+        private static bool FitsRightOfCard(FrameworkElement card, double faceRight, double width)
+        {
+            if (PresentationSource.FromVisual(card) is not System.Windows.Interop.HwndSource source) return true;
+            IntPtr monitor = MonitorFromWindow(source.Handle, MonitorDefaultToNearest);
+            var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return true;
+            Point edge = card.PointToScreen(new Point(faceRight, 0));
+            Point far = card.PointToScreen(new Point(faceRight + width, 0));
+            return Math.Max(edge.X, far.X) <= info.Monitor.Right;
+        }
+
+        private const uint MonitorDefaultToNearest = 2;
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct ScreenRect { public int Left, Top, Right, Bottom; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct MonitorInfo { public int Size; public ScreenRect Monitor; public ScreenRect Work; public uint Flags; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
         /// <summary>Test hook on an editable card's grid: press, drag and release in screen points, the card order, and
         /// edit mode on or off.</summary>
         internal sealed record EditDriver(Func<Point, bool> Press, Action<Point> Drag, Action<Point> Release, Func<List<string>> Order, Action<bool> Editing);
@@ -1235,6 +1401,42 @@ namespace KillerFamily.Controls
             else for (int i = 0; i < n; i++) foreach (var d in Descendants(VisualTreeHelper.GetChild(root, i))) yield return d;
         }
 
+        /// <summary>The caption width a tile wraps at (CardQuickButton's Caption), unless one word needs more.</summary>
+        public const double CaptionWidth = 80;
+
+        /// <summary>
+        /// A caption wraps between words, but a single word wider than the caption (Russian "администратора", German
+        /// "Eingabeaufforderung") would break mid-word. Rather than cut it, the card's captions widen to the longest
+        /// word, through the card's CardCaptionWidth resource, and the card grows by the same amount per column, so
+        /// every column stays equal (Steve 2026-11-28, the one exception to "a caption never widens the card").
+        /// English cards never hit this and keep the family width.
+        /// </summary>
+        private static void FitLongestWord(ContextMenu card, IEnumerable<string> captions, int across)
+        {
+            var face = new Typeface(card.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            double widest = 0;
+            foreach (string caption in captions)
+                foreach (string word in caption.Split([' ', '\u00A0'], StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var text = new FormattedText(word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 11, Brushes.Black, 1.0);
+                    widest = Math.Max(widest, text.WidthIncludingTrailingWhitespace);
+                }
+            double need = Math.Ceiling(widest) + 2;
+            // A card rebuilt on each opening gets its width set again by its owner; a width that no longer matches
+            // the one this left means the card starts over at the family caption width.
+            if (!(card.Resources["CardCaptionWidthFor"] is double left && left == card.MaxWidth))
+                card.Resources["CardCaptionWidth"] = CaptionWidth;
+            double now = (double)card.Resources["CardCaptionWidth"];
+            if (need > now && across > 0)
+            {
+                card.Resources["CardCaptionWidth"] = need;
+                double grow = (need - now) * across;
+                if (card.MaxWidth is > 0 and < double.PositiveInfinity) card.MaxWidth += grow;
+                if (card.MinWidth > 0) card.MinWidth += grow;
+            }
+            card.Resources["CardCaptionWidthFor"] = card.MaxWidth;
+        }
+
         private static Border Strip(ContextMenu card, string name, Panel grid, List<CardTile?> list)
         {
             foreach (var tile in list)
@@ -1256,12 +1458,14 @@ namespace KillerFamily.Controls
                 button.SetResourceReference(FrameworkElement.StyleProperty, "CardQuickButton");
                 bool on = tile.Checked == true;
                 if (tile.Checked is not null) ShowTileState(button, on);
-                if (tile.Flyout is { } rows)
+                if (tile.Flyout is not null || tile.FlyoutTiles is not null)
                 {
                     ContextMenu? flyout = null;
+                    var rows = tile.Flyout;
+                    var groups = tile.FlyoutTiles;
                     button.Click += (_, _) =>
                     {
-                        flyout ??= TileFlyout(card, button, rows);
+                        flyout ??= groups is not null ? TileGridFlyout(card, button, caption, groups) : TileFlyout(card, button, rows!);
                         flyout.IsOpen = true;
                     };
                     var cell = WithFlyoutChevron(button);
@@ -1286,6 +1490,13 @@ namespace KillerFamily.Controls
                 button.SetValue(TileProperty, tile);
                 grid.Children.Add(button);
             }
+            int across = grid switch
+            {
+                Grid g when g.ColumnDefinitions.Count > 0 => g.ColumnDefinitions.Count,
+                UniformGrid u when u.Columns > 0 => u.Columns,
+                _ => list.Count(t => t is not null),
+            };
+            FitLongestWord(card, list.Where(t => t is not null).Select(t => (t!.Shown ?? t.Caption).TrimEnd('.', '…').TrimEnd()), across);
             var strip = new Border { Padding = new Thickness(0), Child = grid };
             strip.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
             AutomationProperties.SetName(strip, name);
@@ -1393,6 +1604,49 @@ namespace KillerFamily.Controls
             flyout.Closed += (_, _) =>
             {
                 if (picked || !card.IsOpen) return;
+                if (!byKeyboard && card.InputHitTest(Mouse.GetPosition(card)) is null) { card.IsOpen = false; return; }
+                Mouse.Capture(card, CaptureMode.SubTree);
+                if (byKeyboard) tile.Focus();
+            };
+            return flyout;
+        }
+
+        // The tiles a FlyoutTiles tile opens: a small card beside the tile, on the card's own style and width, so its
+        // tiles are the card's size. A tile there closes the card it came from, which closes this flyout with it, and
+        // then acts. Escape, Left or a click back on the card returns to the card; a click anywhere else closes both.
+        private static ContextMenu TileGridFlyout(ContextMenu card, Button tile, string name, IReadOnlyList<IReadOnlyList<CardTile>> groups)
+        {
+            var flyout = new ContextMenu();
+            if (card.Style is { } style) flyout.Style = style;
+            else flyout.SetResourceReference(FrameworkElement.StyleProperty, "CardMenu");
+            TextOptions.SetTextFormattingMode(flyout, TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(flyout, TextRenderingMode.Grayscale);
+            var lists = groups.Select(g => g.ToList()).Where(g => g.Count > 0).ToList();
+            // The tiles close the card, not the flyout, so picking one ends the whole menu.
+            var strip = GroupGrid(card, name, lists, CardColumns);
+            flyout.Items.Add(Slot(strip, new Thickness(0)));
+            AutomationProperties.SetName(flyout, name);
+            flyout.PlacementTarget = tile;
+            flyout.Placement = PlacementMode.Right;
+            card.Closed += (_, _) => flyout.IsOpen = false;
+            bool byKeyboard = false;
+            flyout.PreviewKeyDown += (_, e) =>
+            {
+                byKeyboard = e.Key is Key.Escape or Key.Left;
+                if (byKeyboard) { flyout.IsOpen = false; e.Handled = true; }
+            };
+            flyout.Opened += (_, _) =>
+            {
+                byKeyboard = false;
+                // As wide as the card, so three tiles here are exactly as wide as three tiles there.
+                if (card.ActualWidth > 0) flyout.Width = card.ActualWidth;
+                if (InputManager.Current.MostRecentInputDevice is KeyboardDevice)
+                    flyout.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+                        Descendants(strip).OfType<Button>().FirstOrDefault(b => b.IsEnabled)?.Focus());
+            };
+            flyout.Closed += (_, _) =>
+            {
+                if (!card.IsOpen) return;
                 if (!byKeyboard && card.InputHitTest(Mouse.GetPosition(card)) is null) { card.IsOpen = false; return; }
                 Mouse.Capture(card, CaptureMode.SubTree);
                 if (byKeyboard) tile.Focus();

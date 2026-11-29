@@ -278,8 +278,8 @@
                         MouseLeftButtonDown="LogoBar_MouseLeftButtonDown"
                         ToolTip="{DynamicResource Str_TT_AppSize}">
                 <icons:AppIcon x:Name="TitleIcon"
-                       Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
-                       VerticalAlignment="Center" Margin="{DynamicResource TitleIconMargin}"
+                       Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
+                       VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"
                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <!-- Plain caption text, Win98 style: icon then the window name in bold. Collapsed on
                      every theme that does not set UseDialogCaption, where the wordmark shows instead. -->
@@ -3196,8 +3196,8 @@
                             <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                                         RenderTransform="{DynamicResource TitleLogoTransform}" IsHitTestVisible="False">
                                 <icons:AppIcon Source="pack://application:,,,/Resources/kn-icon.ico"
-                                       Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
-                                       VerticalAlignment="Center" Margin="{DynamicResource TitleIconMargin}"
+                                       Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
+                                       VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"
                                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                                 <Grid VerticalAlignment="Center" Margin="0,-18,0,-22" Visibility="{DynamicResource WordmarkVisibility}">
                                     <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>

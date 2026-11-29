@@ -57,6 +57,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The note card shows the title colors right under its header with a divider below, instead of behind a Color tile.
 - The editor card's Width tile opens one row of four width tiles below it.
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. Its name heads the card and its own tiles come first, then Text and View sections under dividers.
+- In 98SE every push button is raised and sinks while pressed, as in Windows 98, including the "Mentioned in" chips. The main button is Win98 gray with a default button's black frame.
+- A dialog's caption icon sits square in its corner, and in 98SE it fills the caption band.
+- Dialog buttons are 26px tall instead of 28px.
+- Checkboxes and radio buttons sit in a darker well, a see-through shade of the theme's background.
+- An open dropdown list hangs straight off its box, with the corners they share squared and one shadow under both.
+- Card dividers fade out at both ends, and the sidebar's card has a divider under its header.
+- A tile caption with a word too long to wrap widens the card's columns instead of breaking the word.
 
 ### Added
 
