@@ -19,6 +19,7 @@
 
     <kui:ThumbViewportFloorConverter x:Key="ThumbFloor"/>
     <kui:LastChildConverter x:Key="IsLastChild"/>
+    <kui:GlyphContentConverter x:Key="IsGlyphContent"/>
 
     <!-- Family brand faces, bundled in Fonts/ with their licenses beside them: Punktype
          (commercial license) for "Killer", Lacquer (OFL) for the app name and primary headings, and
@@ -322,6 +323,33 @@
                             <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
                             <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
+                        <!-- An icon-only button (GlyphContentConverter.cs) is a toolbar button, not a push
+                             button: no raised bevel, and on 98SE no gray face either, so it sits flat on a
+                             white list or a gray bar alike and raises its 1px edge only under the pointer,
+                             like Explorer's Back and Copy. Background goes on the button itself, so a face
+                             the button sets locally still wins. The three faces mirror ChipFaceBrush,
+                             ToolHoverFaceBrush and SurfaceBrush on every other theme, so nothing changes there. -->
+                        <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource IconButtonFaceBrush}"/>
+                            <Setter TargetName="rbLight" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbInnerLight" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbDark" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbOuterDark" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True"/>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource IconButtonHoverFaceBrush}"/>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True"/>
+                                <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource IconButtonPressedFaceBrush}"/>
+                        </MultiDataTrigger>
                         <!-- Checked/selected state - same Tag="on" convention and the same
                              SelectionBg/SelectionFg pair every other checkable button style in
                              this file uses (ToolbarButton, RailButton). Declared after
