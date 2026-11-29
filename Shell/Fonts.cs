@@ -64,7 +64,7 @@ namespace KillerNotes.Shell
             {
                 res["HeaderFontWeight"] = FontWeights.Bold;
                 res["HeaderFontSize"] = 18.0;
-                res["HeaderTextMargin"] = new Thickness(0);
+                res["HeaderTextMargin"] = new Thickness(0, -1, 0, -1);
             }
             else
             {

@@ -151,6 +151,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimize</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximize</sys:String>
     <sys:String x:Key="Str_Sys_Close">Close</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Tabs in title bar</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Move the window</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Resize the window from the nearest edge or corner</sys:String>
 

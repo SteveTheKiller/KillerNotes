@@ -27,6 +27,7 @@ namespace KillerNotes.Shell
         public NoteTabStrip()
         {
             InitializeComponent();
+            TabBar.AddHandler(PreviewMouseRightButtonUpEvent, new MouseButtonEventHandler(TabBar_RightButtonUp), handledEventsToo: true);
             Services.ThemeManager.ThemeChanged += OnThemeChanged;
             Unloaded += (_, _) => Services.ThemeManager.ThemeChanged -= OnThemeChanged;
             Loaded += (_, _) => { Services.ThemeManager.ThemeChanged -= OnThemeChanged; Services.ThemeManager.ThemeChanged += OnThemeChanged; Refresh(); };
@@ -82,6 +83,41 @@ namespace KillerNotes.Shell
             set => SetValue(ActiveInkBrushProperty, value);
         }
 
+        public static readonly DependencyProperty TabMinProperty = DependencyProperty.Register(
+            nameof(TabMin), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(160.0));
+        /// <summary>The narrowest a tab gets before the strip overflows. The tab face's MinWidth binds to it.</summary>
+        public double TabMin
+        {
+            get => (double)GetValue(TabMinProperty);
+            set => SetValue(TabMinProperty, value);
+        }
+
+        public static readonly DependencyProperty TabMaxProperty = DependencyProperty.Register(
+            nameof(TabMax), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(165.0));
+        /// <summary>The widest a tab gets, KillerPDF's 165px (#528) by default. The tab face's MaxWidth binds to it.</summary>
+        public double TabMax
+        {
+            get => (double)GetValue(TabMaxProperty);
+            set => SetValue(TabMaxProperty, value);
+        }
+
+        /// <summary>The room the new note button and the overflow button each take at the strip's right end.</summary>
+        internal const double ButtonRoom = 26;
+
+        /// <summary>
+        /// Set while the strip sits in the title bar (Shell/TitleBarTabs.cs). Its tabs land inside the card's
+        /// top edge there, clear of both corners, so no tab counts as an end tab and both ends keep their
+        /// foot curves. The strip leaves room on its left for the first tab's curve, and the tabs go compact
+        /// so they stand inside the title bar's height.
+        /// </summary>
+        public bool InTitleBar { get; private set; }
+
+        /// <summary>The room left of the first tab for its foot curve while the strip is in the title bar.</summary>
+        internal double TitleFlareRoom => InTitleBar ? FlareRoom() : 0;
+
+        /// <summary>The first tab's foot curve reaches this far past its side (the theme's tab corner radius).</summary>
+        internal double FlareRoom() =>TryFindResource("TabCornerRadius") is CornerRadius r && r.TopLeft > 0 ? Math.Ceiling(r.TopLeft) : 8;
+
         public bool TabsAtBottom { get; private set; }
         /// <summary>Set while the notepad is locked or switching: the tabs are kept but never drawn,
         /// so no note title shows over the lock screen.</summary>
@@ -112,6 +148,35 @@ namespace KillerNotes.Shell
             BandChanged?.Invoke();
         }
 
+        /// <summary>Puts the strip in title bar mode or back in its own row (Shell/TitleBarTabs.cs).</summary>
+        internal void SetTitleBarMode(bool on)
+        {
+            if (InTitleBar == on) return;
+            InTitleBar = on;
+            ApplyPlacementChrome();
+            Refresh();
+        }
+
+        // The tab paddings and the close button's margin that set a tab's height. The default tab is about 33px
+        // tall, more than the 29px title bar, so in the title bar each loses its vertical padding down to a few
+        // pixels and the close button overhangs its row a little more. The sides keep the theme's values.
+        private static readonly string[] TitleCompactPaddings = ["TabPadding", "TabActivePadding", "TabFocusPadding"];
+
+        private void ApplyTitleCompact()
+        {
+            foreach (string key in TitleCompactPaddings)
+            {
+                if (InTitleBar && Application.Current?.TryFindResource(key) is Thickness t)
+                    TabBar.Resources[key] = new Thickness(t.Left, Math.Min(t.Top, 3), t.Right, Math.Min(t.Bottom, 1));
+                else TabBar.Resources.Remove(key);
+            }
+            if (InTitleBar && Application.Current?.TryFindResource("TabCloseMargin") is Thickness m)
+                TabBar.Resources["TabCloseMargin"] = new Thickness(m.Left, m.Top - 2, m.Right, m.Bottom - 2);
+            else TabBar.Resources.Remove("TabCloseMargin");
+            var host = new Thickness(TitleFlareRoom, 0, 0, 0);
+            if (TabStripHost.Margin != host) TabStripHost.Margin = host;
+        }
+
         private void OnThemeChanged() { ApplyPlacementChrome(); Refresh(); }
 
         private double _lastHeight = -1;
@@ -138,14 +203,16 @@ namespace KillerNotes.Shell
             }
             if (_set is null) return;
             var tabs = _set.Tabs;
-            double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - 26);
-            bool overflow = available / 160 < tabs.Count;
-            int count = overflow ? Math.Max(1, (int)((available - 26) / 160)) : tabs.Count;
+            double min = TabMin > 0 ? TabMin : 160, max = Math.Max(min, TabMax);
+            double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - ButtonRoom - TitleFlareRoom);
+            // The small allowance keeps a strip sized for exactly this many tabs (the title bar's) from overflowing on rounding.
+            bool overflow = (available + 0.01) / min < tabs.Count;
+            int count = overflow ? Math.Max(1, (int)((available - ButtonRoom + 0.01) / min)) : tabs.Count;
             count = Math.Min(count, tabs.Count);
             TabOverflowButton.Visibility = overflow ? Visibility.Visible : Visibility.Collapsed;
-            double stripAvailable = Math.Max(0, available - (overflow ? 26 : 0));
-            // KillerPDF's 165px tab (#528), matching the tab face's MaxWidth in NoteTabStrip.xaml.
-            TabStripHost.Width = Math.Max(0, Math.Min(stripAvailable, count * 165));
+            double stripAvailable = Math.Max(0, available - (overflow ? ButtonRoom : 0));
+            // KillerPDF's 165px tab (#528) by default, matching the tab face's MaxWidth (TabMax) in NoteTabStrip.xaml.
+            TabStripHost.Width = Math.Max(0, Math.Min(stripAvailable, count * max));
             _tabWindow = Math.Max(0, Math.Min(_tabWindow, Math.Max(0, tabs.Count - count)));
             int active = tabs.IndexOf(_set.Find(_set.ActiveId)!);
             if (active >= 0 && active < _tabWindow) _tabWindow = active;
@@ -157,8 +224,9 @@ namespace KillerNotes.Shell
                 var tab = tabs[i];
                 tab.IsActive = i == active;
                 tab.IsStripVisible = i >= _tabWindow && i < _tabWindow + count;
-                tab.IsFirst = i == _tabWindow;
-                tab.IsLast = fills && i == _tabWindow + count - 1;
+                // In the title bar the tabs stand inside the card's top edge, so neither end runs into a corner.
+                tab.IsFirst = !InTitleBar && i == _tabWindow;
+                tab.IsLast = !InTitleBar && fills && i == _tabWindow + count - 1;
                 tab.BeforeActive = !retroTabs && i + 1 == active && i >= _tabWindow;
                 tab.Notify();
             }
@@ -202,6 +270,7 @@ namespace KillerNotes.Shell
                 }
                 else TabBar.Resources.Remove(key);
             }
+            ApplyTitleCompact();
         }
 
         private void TabOverflow_Click(object sender, RoutedEventArgs e)
@@ -220,17 +289,31 @@ namespace KillerNotes.Shell
             menu.IsOpen = true;
         }
 
+        // The mouse opens the card on the right button's release, seen even when something under the pointer
+        // already handled it. Handling it here also keeps WPF's context menu service out of the mouse path
+        // (1.7.2: through ContextMenuOpening alone, the card could open once and then not again).
+        private void TabBar_RightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            CardRequested?.Invoke(TabUnder(e.OriginalSource as DependencyObject), TabBar, false);
+        }
+
+        // The keyboard's way in: Shift+F10 or the menu key, with no pointer, so the card opens under what has focus.
         private void TabBar_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
             e.Handled = true;
-            long? id = null;
-            for (var node = e.OriginalSource as DependencyObject; node != null && !ReferenceEquals(node, TabBar);
-                 node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
-                if (node is FrameworkElement { DataContext: NoteTab tab }) { id = tab.NoteId; break; }
-            // From the keyboard (Shift+F10 or the menu key) there is no pointer, so the card opens under what has focus.
             bool keyboard = e.CursorLeft < 0 || e.CursorTop < 0;
             var target = keyboard && e.OriginalSource is UIElement source ? source : TabBar;
-            CardRequested?.Invoke(id, target, keyboard);
+            CardRequested?.Invoke(TabUnder(e.OriginalSource as DependencyObject), target, keyboard);
+        }
+
+        /// <summary>The note of the tab an element sits in, or null on the bare band.</summary>
+        private long? TabUnder(DependencyObject? start)
+        {
+            for (var node = start; node != null && !ReferenceEquals(node, TabBar);
+                 node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+                if (node is FrameworkElement { DataContext: NoteTab tab }) return tab.NoteId;
+            return null;
         }
 
         private void NewTab_Click(object sender, RoutedEventArgs e) => NewNoteRequested?.Invoke();

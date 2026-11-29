@@ -39,6 +39,7 @@ namespace KillerNotes.Shell
             FormatBar.IsVisibleChanged += (_, _) => UpdateTabChrome();
             Services.ThemeManager.ThemeChanged += UpdateTabChrome;
             InitTabBarSeal();
+            BuildTitleBarTabs();   // TitleBarTabs.cs (the window card's Tabs in title bar)
         }
 
         /// <summary>OpenNote's hook: the note now in the editor gets its tab, or its tab comes forward.</summary>
@@ -46,8 +47,17 @@ namespace KillerNotes.Shell
         {
             _tabsDb = NoteStore.ActiveDbFile;
             _tabToOpen = -1;
-            _tabs.Open(meta.Id).Title = DisplayTitle(meta.Title);
+            var opened = _tabs.Open(meta.Id);
+            opened.Title = DisplayTitle(meta.Title);
+            CopyNoteLook(opened, meta);
             AfterTabsChanged();
+        }
+
+        /// <summary>The tab's label takes the note's title color, and its card and hover text its format.</summary>
+        private static void CopyNoteLook(NoteTab tab, Note note)
+        {
+            tab.TitleColor = note.TitleColor;
+            tab.IsMarkdown = note.IsMarkdown;
         }
 
         private static string DisplayTitle(string? title)
@@ -95,7 +105,12 @@ namespace KillerNotes.Shell
                     id == _currentId || NoteStore.GetNote(id) is { IsDeleted: false });
                 if (activeRemoved && _currentId < 0) _tabToOpen = next;
                 foreach (var tab in _tabs.Tabs)
-                    if (tab.NoteId != _currentId && NoteStore.GetNote(tab.NoteId) is { } note) tab.Title = DisplayTitle(note.Title);
+                {
+                    if (NoteStore.GetNote(tab.NoteId) is not { } note) continue;
+                    // The title box renames the active tab as it is typed, so only its color and format come from here.
+                    if (tab.NoteId != _currentId) tab.Title = DisplayTitle(note.Title);
+                    CopyNoteLook(tab, note);
+                }
                 NoteTabBar.Refresh();
                 SaveTabs();
             }
@@ -205,6 +220,8 @@ namespace KillerNotes.Shell
             if (bottom == NoteTabBar.TabsAtBottom) return;
             App.SetSetting(TabsAtBottomSetting, bottom ? "1" : "0");
             NoteTabBar.SetPlacement(bottom);
+            // Tabs at the bottom leave the title bar; back on top they return to it if it is on (TitleBarTabs.cs).
+            UpdateTitleTabs(force: true);
         }
 
         private CardTile[] TabPlacementTiles() =>
@@ -213,22 +230,59 @@ namespace KillerNotes.Shell
             new("", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom },
         ];
 
-        // A tab's right-click card closes it or the others and places the strip; the blank band only places it.
+        // A tab's right-click card: its title after the note's format mark, Close as the X in the header's
+        // corner, then Close others and the strip's placement. The blank band only places the strip.
         private void ShowTabCard(long? id, UIElement target, bool keyboard)
         {
             ContextMenu menu;
-            if (id is long noteId)
+            if (id is long noteId && _tabs.Find(noteId) is { } tab)
             {
+                // Close is the header's corner X, with the glyph the tile had.
                 var close = new CardTile("", Loc("Str_KS_CloseTab"),
                     "Ctrl+W", () => CloseTab(noteId));
                 var others = new CardTile("", Loc("Str_KS_CloseOthers"), null, () => CloseOtherTabs(noteId),
                     Enabled: _tabs.Tabs.Count > 1);
-                menu = NoteCards.Build(_tabs.Find(noteId)?.Title, new[] { close, others }, TabPlacementTiles());
+                menu = NoteCards.Menu();
+                menu.Items.Add(NoteCards.Header(menu, tab.Title, deleteName: close.Caption, deleteKeys: close.Keys,
+                    delete: close.Run, titleBrush: tab.TitleBrush, deleteGlyph: close.Glyph, icon: FormatMark(tab.IsMarkdown)));
+                menu.Items.Add(NoteCards.Grid(menu, new[] { others }, TabPlacementTiles()));
             }
             else menu = NoteCards.Build(null, TabPlacementTiles());
             menu.PlacementTarget = target;
             menu.Placement = keyboard ? PlacementMode.Bottom : PlacementMode.MousePoint;
             menu.IsOpen = true;
+        }
+
+        /// <summary>
+        /// The tab card's format mark: the sidebar's markdown mark (MainWindow.xaml, FormatBadgeVisibility) for
+        /// a markdown note, and Segoe MDL2's Font glyph for rich text. Named and tipped with the format.
+        /// </summary>
+        internal static FrameworkElement FormatMark(bool markdown)
+        {
+            string name = LocaleManager.Loc(markdown ? "Str_Card_Markdown" : "Str_Card_Rich");
+            FrameworkElement mark;
+            if (markdown)
+            {
+                var path = new System.Windows.Shapes.Path
+                {
+                    Data = System.Windows.Media.Geometry.Parse("M2,18 V2 L10,10 L18,2 V18 M28,2 V18 M22,12 L28,18 L34,12"),
+                    StrokeThickness = 4, StrokeLineJoin = System.Windows.Media.PenLineJoin.Round,
+                    StrokeStartLineCap = System.Windows.Media.PenLineCap.Square, StrokeEndLineCap = System.Windows.Media.PenLineCap.Square,
+                };
+                path.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextBrush");
+                var canvas = new Canvas { Width = 36, Height = 20 };
+                canvas.Children.Add(path);
+                mark = new Viewbox { Width = 22, Height = 12, Child = canvas };
+            }
+            else
+            {
+                var glyph = new TextBlock { Text = "", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 16 };
+                glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+                mark = glyph;
+            }
+            mark.ToolTip = name;
+            System.Windows.Automation.AutomationProperties.SetName(mark, name);
+            return mark;
         }
 
         // ---- The card under the strip ----
@@ -296,7 +350,8 @@ namespace KillerNotes.Shell
         /// less the tuck that slides the card's border under the active tab (KillerUI TabTuck).</summary>
         private Thickness WithTabBand(Thickness inset)
         {
-            if (!NoteTabBar.IsShown || NoteTabBar.Band.ActualHeight <= 0) return inset;
+            // In the title bar the strip takes no room above the card (TitleBarTabs.cs).
+            if (_tabsInTitle || !NoteTabBar.IsShown || NoteTabBar.Band.ActualHeight <= 0) return inset;
             double tuck = 1 + KillerFamily.Windowing.TabTuck.Extra(
                 KillerFamily.Windowing.TabTuck.OffWholeRows(NoteTabBar.Band), NotePaneFace.BorderThickness.Top);
             double band = NoteTabBar.Band.ActualHeight - tuck;
@@ -318,6 +373,8 @@ namespace KillerNotes.Shell
         /// <summary>The strip sits in the card's inset on its side, as wide as the card.</summary>
         private void PlaceTabBand(Thickness inset)
         {
+            // In the title bar the strip's place comes from the bar's free stretch (TitleBarTabs.cs).
+            if (_tabsInTitle) return;
             bool bottom = NoteTabBar.TabsAtBottom;
             NoteTabBar.VerticalAlignment = bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
             var margin = bottom ? new Thickness(inset.Left, 0, inset.Right, inset.Bottom)

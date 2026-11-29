@@ -140,6 +140,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Қайыру</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Жаю</sys:String>
     <sys:String x:Key="Str_Sys_Close">Жабу</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Қойындылар тақырып жолында</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Терезені жылжыту</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Терезе өлшемін ең жақын жиектен немесе бұрыштан өзгерту</sys:String>
 

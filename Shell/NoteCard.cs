@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using KillerFamily.Controls;
@@ -14,10 +15,10 @@ namespace KillerNotes.Shell
     // The note card (1.7.0): the sidebar's right-click menu, rebuilt as a card about the note
     // (MainWindow.xaml NoteCard, styled by the family CardMenu pieces in Controls.xaml).
     //
-    // One note: a header with Delete, then the KillerUI tile grid: Pin, Share, Export, History,
-    // Duplicate, Color, Tags, Group, Markdown and Save as template, each with its shortcut. Several
-    // notes: a "12 notes" header, and the tiles for one note stay in place, dimmed. Trashed notes:
-    // Restore and Delete permanently only (FillTrashNoteCard).
+    // One note: a header with Delete, the title color swatches under it and a divider, then the KillerUI
+    // tile grid: Pin, Share, Export, History, Duplicate, Tags, Group, Markdown and Save as template,
+    // each with its shortcut. Several notes: a "12 notes" header, and the tiles for one note stay in
+    // place, dimmed. Trashed notes: Restore and Delete permanently only (FillTrashNoteCard).
     //
     // Every control calls the handler its old menu row called, so the keyboard shortcuts in
     // ActionShortcuts.cs and Shortcuts.cs reach exactly the same code.
@@ -50,7 +51,7 @@ namespace KillerNotes.Shell
         private void InitNoteCard() { }
 
         /// <summary>Called from NotesContextMenu_Opened (Tags.cs) for live notes, after the Tags and Group
-        /// lists are built. Header with Delete, then one customizable tile grid.</summary>
+        /// lists are built. Header with Delete, the swatches and a divider, then one customizable tile grid.</summary>
         private void FillNoteCard(List<Note> selected)
         {
             _cardNotes = [.. selected.Where(n => !n.IsDeleted)];
@@ -75,17 +76,24 @@ namespace KillerNotes.Shell
             NoteCard.Items.Add(NoteCards.Header(NoteCard, title, meta, Loc("Str_Ctx_DeleteNote"), "Delete",
                 () => DeleteNote_Click(this, new RoutedEventArgs()), _cardNotes.Count > 0, titleBrush));
 
-            // The color list: the family swatch row in one flyout row, so a swatch is one click away.
+            // The title color: the family swatch row, always on the card under its header with a divider below
+            // (1.7.2), so a color is one click from the card and never behind a tile of its own.
             var swatches = new KillerFamily.Controls.SwatchRow
             {
                 NoneName = Loc("Str_Card_NoColor"),
                 PickerName = Loc("Str_Card_MoreColors") + " (Ctrl+Shift+C)",
-                Margin = new Thickness(4),
+                // No side margin: the ten colors and the picker take 255px and the card's slot gives 260, so the row
+                // stays one line, flush with the tile grid's edges.
+                Margin = new Thickness(0, 0, 0, 2),
             };
             swatches.Show(ColorPickerDialog.UserSwatches(), color);
             var notes = _cardNotes;
             swatches.ColorChosen += hex => { CardBuilder.Close(swatches); NoteCard.IsOpen = false; ApplyTitleColorToNotes(notes, hex); };
             swatches.PickRequested += () => { CardBuilder.Close(swatches); NoteCard.IsOpen = false; PickTitleColorForNotes(notes); };
+            var swatchSlot = CardBuilder.Slot(swatches, new Thickness(0));
+            AutomationProperties.SetName(swatchSlot, Loc("Str_Card_Color"));
+            NoteCard.Items.Add(swatchSlot);
+            NoteCard.Items.Add(new Separator());
 
             CardTile Act(string id, string glyph, string caption, string keys, RoutedEventHandler run, bool enabled = true) =>
                 new(glyph, Loc(caption), keys, () => run(this, new RoutedEventArgs()), false, enabled) { Id = id };
@@ -97,8 +105,6 @@ namespace KillerNotes.Shell
                 Act("export", "", "Str_Card_Export", "F8", ExportNoteAs_Click, one),
                 Act("history", "", "Str_Card_History", "Alt+H", History_Click, one),
                 Act("duplicate", "", "Str_Card_Duplicate", "Alt+Shift+U", DuplicateNote_Click, one),
-                NoteCards.Flyout("", Loc("Str_Card_Color"), null, new object[] { CardBuilder.Slot(swatches, new Thickness(0)) },
-                    _cardNotes.Count > 0, "color"),
                 NoteCards.Flyout("", Loc("Str_Card_Tags"), "Alt+K", TagsMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "tags"),
                 NoteCards.Flyout("", Loc("Str_Card_Group"), "Alt+G", GroupMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "group"),
                 // Format: one note only. A mixed selection has no single direction, and converting a

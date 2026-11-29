@@ -60,9 +60,11 @@ namespace KillerNotes.Tests
         /// <summary>The menu rows of a flyout tile.</summary>
         internal static List<MenuItem> Items(ContextMenu card, string id) => Rows(card, id).OfType<MenuItem>().ToList();
 
-        /// <summary>The color palette a card's Color flyout holds.</summary>
+        /// <summary>The color palette on a card: right under the header on the note card (1.7.2), in the Color
+        /// tile's flyout on the others.</summary>
         internal static KillerFamily.Controls.SwatchRow Swatches(ContextMenu card) =>
-            Rows(card, "color").OfType<MenuItem>().Select(m => m.Header).OfType<KillerFamily.Controls.SwatchRow>().Single();
+            card.Items.OfType<MenuItem>().Select(m => m.Header).OfType<KillerFamily.Controls.SwatchRow>().SingleOrDefault()
+            ?? Rows(card, "color").OfType<MenuItem>().Select(m => m.Header).OfType<KillerFamily.Controls.SwatchRow>().Single();
 
         /// <summary>Whether a checkable tile shows as on (the kit fills an on tile: CardBuilder.ShowTileState).</summary>
         internal static bool IsOn(ContextMenu card, string id) =>

@@ -151,6 +151,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Згорнути</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Розгорнути</sys:String>
     <sys:String x:Key="Str_Sys_Close">Закрити</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Вкладки в заголовку</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Перемістити вікно</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Змінити розмір вікна від найближчого краю або кута</sys:String>
 

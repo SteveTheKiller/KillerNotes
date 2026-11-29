@@ -140,6 +140,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Свернуть</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Развернуть</sys:String>
     <sys:String x:Key="Str_Sys_Close">Закрыть</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Вкладки в заголовке</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Переместить окно</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Изменить размер окна от ближайшего края или угла</sys:String>
 

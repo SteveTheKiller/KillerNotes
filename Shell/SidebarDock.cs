@@ -67,6 +67,8 @@ namespace KillerNotes.Shell
             RailFlyoutAnchor.Margin = _sidebarRight ? new Thickness(0, 0, 4, 0) : new Thickness(4, 0, 0, 0);
             FlyoutPlacement.UsePane(ContentPane, _sidebarRight ? SidebarSide.Right : SidebarSide.Left);
             UpdateSidebarChevron();
+            // The card moves to the other side without resizing, so tabs in the title bar follow it (TitleBarTabs.cs).
+            QueueTitleTabs();
         }
 
         /// <summary>Reverses a grid's columns and moves every child to the mirrored column.

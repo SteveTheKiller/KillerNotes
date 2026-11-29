@@ -10,6 +10,8 @@
    <Setter Property="FontSize" Value="16"/>
    <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale"/>
   </Style>
+  <!-- A tab's label in the note's title color, lifted to readable contrast as its sidebar row's is. -->
+  <controls:SelectedTitleConverter x:Key="TabTitleConverter"/>
   <!-- The family close button (KillerShot Controls/FilesStyles.xaml). -->
   <Style x:Key="DangerButton" TargetType="Button">
    <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
@@ -41,16 +43,19 @@
       the window, transparent inactive tabs split by a fading divider, and an opaque active tab that
       opens into the note card. The active tab wears what it joins: the docked format bar when the
       bar sits under it, otherwise the note page (ActiveBlend, as KillerShell's MenuBarBlend).
-      Trash Polka: the band paints the window's chrome ink, and the active tab lays the ink of the
-      surface it joins (ActiveInkBrush), so tab and card read as one picture. -->
+      Trash Polka: the band is see-through onto the window's chrome ink, and the active tab lays the
+      ink of the surface it joins (ActiveInkBrush), so tab and card read as one picture. -->
+ <!-- No paint of its own (1.7.2): the window's chrome shows straight through, as under KillerScan's
+      view tabs. A second Trash Polka chrome paint here never lined up with the window's ink behind it. -->
  <Border x:Name="TabBar" Height="{DynamicResource TabBandHeight}"
-         controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="BackgroundBrush"
          SizeChanged="TabBar_SizeChanged" ContextMenuOpening="TabBar_ContextMenuOpening">
   <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/></Style></Border.Style>
   <!-- An empty menu, so a right-click raises ContextMenuOpening; the handler opens the card. -->
   <Border.ContextMenu><ContextMenu/></Border.ContextMenu>
   <Grid>
-   <Border x:Name="TabBandShadow" IsHitTestVisible="False" Opacity="{DynamicResource BarShadowOpacity}" RenderTransformOrigin="0.5,0.5">
+   <!-- Off, as KillerScan's TabStripFadeOpacity: inactive tabs sit straight on the window with no
+        shade under the strip. Kept for the active tab's foot curves, which read it (FootShade). -->
+   <Border x:Name="TabBandShadow" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
      <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#00000000" Offset="0.45"/><GradientStop Color="#59000000" Offset="1"/>
     </LinearGradientBrush></Border.Background>
@@ -88,9 +93,12 @@
        <ItemsControl.ItemTemplate>
         <DataTemplate DataType="{x:Type kn:NoteTab}">
          <!-- KillerPDF's tab (#528): 165px at most, rounded on the strip's side, and the active tab's foot
-              curves out onto the note card's edge line (FootEdge) under the band's shadow (FootShade). -->
+              curves out onto the note card's edge line (FootEdge) under the band's shadow (FootShade).
+              TabMin and TabMax are 160 and 165 in the tab row and narrower in the title bar (TitleBarTabs.cs). -->
          <controls:TabSurfaceBorder x:Name="tabBd" CornerRadius="0" Margin="{DynamicResource TabMargin}" Padding="{DynamicResource TabPadding}"
-                 RetroBottomEdges="{DynamicResource TabRetroBottomEdges}" MinWidth="160" MaxWidth="165"
+                 RetroBottomEdges="{DynamicResource TabRetroBottomEdges}"
+                 MinWidth="{Binding TabMin, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"
+                 MaxWidth="{Binding TabMax, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"
                  RenderTransform="{DynamicResource TabPlacementTransform}" RenderTransformOrigin="0.5,0.5"
                  UseLayoutRounding="True" SnapsToDevicePixels="True" Cursor="Hand" MenuBackground="Transparent"
                  ContentBackground="{DynamicResource ContentPaneBrush}" BorderThickness="0,0,1,0"
@@ -100,6 +108,7 @@
                  DividerBrush="{DynamicResource PaneBorderBrush}"
                  BorderBrush="{DynamicResource TabDividerFadeBrush}"
                  Focusable="True" AutomationProperties.Name="{Binding Title}" AllowDrop="True"
+                 ToolTip="{Binding TabTip}" AutomationProperties.HelpText="{Binding TabTip}"
                  MouseDown="Tab_MouseDown" KeyDown="Tab_KeyDown" Drop="Tab_Drop"
                  PreviewMouseLeftButtonDown="Tab_DragDown" PreviewMouseMove="Tab_DragMove">
           <Grid>
@@ -204,6 +213,17 @@
            <Setter TargetName="tabBd" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
            <Setter TargetName="tabAccentLine" Property="Visibility" Value="Visible"/>
            <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+          </DataTrigger>
+          <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not. -->
+          <DataTrigger Binding="{Binding HasTitleColor}" Value="True">
+           <Setter TargetName="tabLbl" Property="Foreground">
+            <Setter.Value>
+             <MultiBinding Converter="{StaticResource TabTitleConverter}">
+              <Binding Path="TitleBrush"/>
+              <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=Window}"/>
+             </MultiBinding>
+            </Setter.Value>
+           </Setter>
           </DataTrigger>
           <DataTrigger Binding="{Binding UseRetroTabChrome}" Value="True">
            <Setter TargetName="tabAccentLine" Property="Visibility" Value="Collapsed"/>

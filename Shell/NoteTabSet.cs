@@ -26,6 +26,25 @@ namespace KillerNotes.Shell
         public bool UseRetroTabChrome => Services.ThemeManager.Current == Services.Theme.SE98;
         public string CloseLabel => $"{Services.LocaleManager.Loc("Str_TT_CloseTab")}: {Title}";
 
+        private string _titleColor = "";
+        /// <summary>The note's title color ("" for none), so the tab's label matches its sidebar row.</summary>
+        public string TitleColor { get => _titleColor; internal set { value ??= ""; if (_titleColor == value) return; _titleColor = value; Notify(); } }
+        public bool HasTitleColor => TitleColor.Length > 0;
+        public System.Windows.Media.Brush? TitleBrush
+        {
+            get
+            {
+                if (!HasTitleColor) return null;
+                try { return new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(TitleColor)); }
+                catch { return null; }
+            }
+        }
+
+        private bool _isMarkdown;
+        public bool IsMarkdown { get => _isMarkdown; internal set { if (_isMarkdown == value) return; _isMarkdown = value; Notify(); } }
+        /// <summary>The tab's hover text: the whole title, which the tab may cut off, and the note's format.</summary>
+        public string TabTip => $"{Title}\n{Services.LocaleManager.Loc(IsMarkdown ? "Str_Card_Markdown" : "Str_Card_Rich")}";
+
         public event PropertyChangedEventHandler? PropertyChanged;
         internal void Notify() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }

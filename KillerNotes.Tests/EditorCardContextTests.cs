@@ -85,6 +85,7 @@ namespace KillerNotes.Tests
                 Assert.True(Has(window, "copyrec"));
                 Assert.True(Has(window, "copy"));
                 Assert.False(Has(window, "wrap"));
+                Assert.Equal(Services.LocaleManager.Loc("Str_Dict_Chip"), CardTileHelper.Title(Card(window)));
             });
         });
 
@@ -114,6 +115,16 @@ namespace KillerNotes.Tests
                 Assert.True(Has(window, "wrap"));
                 Assert.Equal(table, Has(window, "rowabove"));
                 Assert.Equal(table, Has(window, "deltable"));
+                // 1.7.2: a table cell gets a Table card, with Text and View under dividers and dim headings.
+                var card = Card(window);
+                Assert.Equal(table ? 2 : 0, card.Items.OfType<Separator>().Count());
+                if (table)
+                {
+                    Assert.Equal(Services.LocaleManager.Loc("Str_Ctx_Table"), CardTileHelper.Title(card));
+                    Assert.Equal(new[] { Services.LocaleManager.Loc("Str_SketchCard_Text"), Services.LocaleManager.Loc("Str_Card_View") },
+                        card.Items.OfType<MenuItem>().Select(m => m.Header).OfType<TextBlock>().Select(t => t.Text));
+                    Assert.True(CardTileHelper.Checked(card, "wrap") == CardTileHelper.Field<bool>(window, "_wordWrap"));
+                }
             });
         });
 
@@ -132,6 +143,8 @@ namespace KillerNotes.Tests
             {
                 Open(window, editor, image);
                 Assert.Equal(["cut", "copy", "paste"], Shell.NoteCards.Tiles(Card(window)).Select(b => b.Uid));
+                Assert.Equal(Services.LocaleManager.Loc("Str_SketchCard_Image"), CardTileHelper.Title(Card(window)));
+                Assert.Empty(Card(window).Items.OfType<Separator>());
             });
         });
 

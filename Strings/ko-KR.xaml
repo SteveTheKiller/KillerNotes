@@ -141,6 +141,7 @@
     <sys:String x:Key="Str_Sys_Minimize">최소화</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">최대화</sys:String>
     <sys:String x:Key="Str_Sys_Close">닫기</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">제목 표시줄에 탭</sys:String>
     <sys:String x:Key="Str_KS_WinMove">창 이동</sys:String>
     <sys:String x:Key="Str_KS_WinResize">가장 가까운 가장자리나 모서리에서 창 크기 조정</sys:String>
 

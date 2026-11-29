@@ -74,11 +74,12 @@ namespace KillerNotes.Shell
 
         /// <summary>
         /// The card's header: its title, an optional dim line under it, and, on a card for one thing, that
-        /// thing's Delete as an icon button at the right end.
+        /// thing's Delete as an icon button at the right end. A card whose corner action is not a delete (a
+        /// tab's Close) passes its own glyph; an icon, when given, sits before the title.
         /// </summary>
         internal static MenuItem Header(ContextMenu card, string title, string? meta = null,
             string? deleteName = null, string? deleteKeys = null, Action? delete = null, bool deleteEnabled = true,
-            Brush? titleBrush = null)
+            Brush? titleBrush = null, string? deleteGlyph = null, UIElement? icon = null)
         {
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             var head = new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -101,6 +102,7 @@ namespace KillerNotes.Shell
                     VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),
                     FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 14,
                 };
+                if (deleteGlyph != null) button.Content = deleteGlyph;
                 button.SetResourceReference(FrameworkElement.StyleProperty, "ToolbarButton");
                 AutomationProperties.SetName(button, deleteName);
                 if (!string.IsNullOrEmpty(deleteKeys)) AutomationProperties.SetAcceleratorKey(button, deleteKeys);
@@ -126,6 +128,13 @@ namespace KillerNotes.Shell
                     };
                 }
             }
+            if (icon is FrameworkElement mark)
+            {
+                mark.VerticalAlignment = VerticalAlignment.Center;
+                mark.Margin = new Thickness(0, 0, 8, 0);
+                DockPanel.SetDock(mark, Dock.Left);
+                dock.Children.Add(mark);
+            }
             dock.Children.Add(text);
             var slot = CardBuilder.Slot(dock, new Thickness(4, 2, 4, 6));
             AutomationProperties.SetName(slot, title);
@@ -134,6 +143,26 @@ namespace KillerNotes.Shell
 
         /// <summary>A fixed tile grid for a small card: the tiles fill rows of three in order.</summary>
         internal static MenuItem Grid(ContextMenu card, params IEnumerable<CardTile>[] groups) => BuildGrid(card, null, groups);
+
+        /// <summary>
+        /// A later section of a card for one thing (1.7.2, KillerPDF's sidebar section): a divider, a dim heading, then
+        /// the section's own fixed grid. The card keeps every section's tiles, so Find and the keys reach them all.
+        /// </summary>
+        internal static void Section(ContextMenu card, string heading, IEnumerable<CardTile> tiles)
+        {
+            var earlier = card.GetValue(TilesProperty) as Dictionary<string, CardTile>;
+            card.Items.Add(new Separator());
+            var title = new TextBlock { Text = heading, FontSize = 11, Margin = new Thickness(4, 2, 0, 6), IsHitTestVisible = false };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
+            var slot = CardBuilder.Slot(title, new Thickness(0));
+            slot.Focusable = false;
+            AutomationProperties.SetName(slot, heading);
+            card.Items.Add(slot);
+            card.Items.Add(Grid(card, tiles));
+            if (earlier != null && card.GetValue(TilesProperty) is Dictionary<string, CardTile> map)
+                foreach (var pair in earlier)
+                    if (!map.ContainsKey(pair.Key)) map[pair.Key] = pair.Value;
+        }
 
         /// <summary>
         /// A customizable tile grid for a big card (the kit's CardEdit): a pencil in the corner opens edit mode, and

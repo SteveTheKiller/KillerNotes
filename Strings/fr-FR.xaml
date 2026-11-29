@@ -593,6 +593,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Réduire</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Agrandir</sys:String>
     <sys:String x:Key="Str_Sys_Close">Fermer</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Onglets dans la barre de titre</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Déplacer la fenêtre</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Redimensionner la fenêtre depuis le bord ou le coin le plus proche</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dictée - enregistrer et transcrire (Ctrl+M)</sys:String>

@@ -593,6 +593,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Simge durumuna küçült</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Ekranı kapla</sys:String>
     <sys:String x:Key="Str_Sys_Close">Kapat</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Sekmeler başlık çubuğunda</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Pencereyi taşı</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Pencereyi en yakın kenardan veya köşeden yeniden boyutlandır</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">Dikte - kaydet ve yazıya dök (Ctrl+M)</sys:String>

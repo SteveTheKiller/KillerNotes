@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.7.2] - Unreleased
 
-1.7.2 adds document tabs, Swedish and Korean, makes the Trash Polka Yellow accent a real yellow, and scrolls further per wheel notch.
+1.7.2 adds document tabs, Swedish and Korean, turns the Trash Polka Yellow accent from a brownish gold into a bright yellow, and scrolls further per wheel notch.
 
 ### Security
 
@@ -50,7 +50,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
 - The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
-- The version, PORTABLE and copyright links in the footer brighten and underline under the pointer and dim while clicked.
+- The version, PORTABLE and copyright links in the footer turn a lighter gray under the pointer and red while clicked, with no underline.
+- The sidebar sits 4px from the window's left edge, and group labels are shorter with less space around them.
+- The sidebar's resize grip fades out at both ends, as in KillerPDF.
+- The New note button and its dropdown sit 1px apart with square inner corners, as in KillerScan.
+- The note card shows the title colors right under its header with a divider below, instead of behind a Color tile.
+- The editor card's Width tile opens one row of four width tiles below it.
+- Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. Its name heads the card and its own tiles come first, then Text and View sections under dividers.
 
 ### Added
 
@@ -58,8 +64,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Sidebar rows of notes open in other tabs carry an outline, and the selected note keeps its highlight.
 - Ctrl+W closes a tab, and Ctrl+PgUp and Ctrl+PgDn move between them. A tab's right-click card also closes the others.
 - The tab strip sits above or below the note, chosen from its right-click card. The tabs reopen with the notepad.
+- The tab strip sits on the window background with no border or band of its own.
+- A tab's title takes its note's title color, and its tooltip names the note and its format.
+- A tab's right-click card shows the note's format mark and title, with Close as the X in its corner.
 - Under a docked format bar, the active tab takes the bar's color and opens into it with no edge between them, in 98SE too. A floating bar keeps the note's border line where it passes under the tab.
 - In 98SE a docked format bar sits on a raised panel with the tabs, and only the note below it is sunken.
+- In Light the wordmark and title text cast a fainter shadow, so dark title text stays clean, as in KillerPDF.
+- The format bar is 27px tall, as KillerPDF's tool options bar is, and 31px in 98SE. Its buttons take KillerPDF's hover and pressed faces and fade while disabled.
+- A Tabs in title bar tile in the window menu moves the note tabs into the title bar when they sit on top. They go narrow there and leave empty bar to drag the window by, and they drop back to their own row on a narrower window.
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
 - Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
 - After an update, a What's new card shows that version's changelog once. Its box, also in App Settings, turns it off.

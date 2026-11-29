@@ -42,7 +42,7 @@ namespace KillerNotes.Tests
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
                 LocaleManager.Apply(Locale.De);
                 Open();
-                // 1.7.1: each open builds the palette afresh in the card's Color flyout.
+                // Each open builds the palette afresh: under the header on the note card (1.7.2), in the Color flyout on the group card.
                 var buttons = CardTileHelper.Swatches(menu).Children.OfType<Button>().ToList();
                 Assert.Equal("Keine Farbe", AutomationProperties.GetName(buttons.First()));
                 Assert.StartsWith("Weitere Farben", AutomationProperties.GetName(buttons.Last()));

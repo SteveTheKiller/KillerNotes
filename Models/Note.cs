@@ -272,7 +272,7 @@ namespace KillerNotes.Models
         // modes trim the header's breathing room too, not just the note rows. The header
         // template binds these instead of hardcoding its Padding/Margin.
         public int Density { get; set; }
-        public Thickness HeaderPadding => new(0, Density == 0 ? 2 : 0, 0, 0);
+        public Thickness HeaderPadding => new(0);
         // Leave a small, density-aware breath below the name before its first child.
         // The old values over-collapsed the header row and made the first note appear
         // attached to the label (especially obvious with brightly colored groups).
@@ -322,7 +322,7 @@ namespace KillerNotes.Models
         public bool Collapsed { get; set; }
         public int Density { get; set; }
         public string CountDisplay => Count == 0 ? "" : Count.ToString();
-        public Thickness HeaderPadding => new(0, Density == 0 ? 2 : 0, 0, 0);
+        public Thickness HeaderPadding => new(0);
         public Thickness HeaderMargin => Density switch
         {
             0 => new Thickness(0, 6, 0, -2),

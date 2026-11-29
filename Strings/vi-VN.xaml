@@ -151,6 +151,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Thu nhỏ</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Phóng to</sys:String>
     <sys:String x:Key="Str_Sys_Close">Đóng</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Thẻ trên thanh tiêu đề</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Di chuyển cửa sổ</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Đổi kích thước cửa sổ từ cạnh hoặc góc gần nhất</sys:String>
 

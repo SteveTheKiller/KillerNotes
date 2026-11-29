@@ -169,6 +169,7 @@ namespace KillerNotes.Shell
             NoteStore.SetTitleColor(n.Id, hex);
             n.TitleColor = hex;
             if (n.Id == _currentId) ApplyTitleColor(n);
+            if (_tabs.Find(n.Id) is { } tab) tab.TitleColor = hex;   // NoteTabs.cs: the tab's label matches
             // Repaint rows in place; the title DataTrigger re-evaluates on refresh.
             _syncingSelection = true;
             NotesList.Items.Refresh();

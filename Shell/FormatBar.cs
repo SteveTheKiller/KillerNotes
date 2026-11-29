@@ -407,7 +407,9 @@ namespace KillerNotes.Shell
                 FmtPeek.Visibility = Visibility.Collapsed;
                 FmtButtons.Visibility = Visibility.Visible;
                 FormatBar.Effect = TryFindResource("ShadowBar") as Effect;
-                FormatBar.Padding = new Thickness(2);   // compact annotation-bar chrome
+                // Back to the theme's padding, not a fixed 2: the expanded bar is 27 tall only with
+                // BarPadding's 1px above and below the buttons (Themes/App/Defaults.xaml).
+                FormatBar.SetResourceReference(Border.PaddingProperty, "BarPadding");
                 void Restore()
                 {
                     FormatBar.BeginAnimation(HeightProperty, null);

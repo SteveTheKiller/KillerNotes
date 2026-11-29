@@ -21,6 +21,16 @@ namespace KillerNotes.Shell
         private double NewMenuBtnWidth() =>
             NewMenuBtn is { Visibility: Visibility.Visible } b ? b.Width + b.Margin.Left + b.Margin.Right : 0;
 
+        /// <summary>New note and its chevron read as one split button, as KillerScan's Scan: the theme's
+        /// corner on the outside, square where the two meet 1px apart. 98SE's square corners stay square.
+        /// The template's borders read ControlCornerRadius, so each button gets its own copy.</summary>
+        internal void SquareNewNoteSplit()
+        {
+            double r = Application.Current?.TryFindResource("ControlCornerRadius") is CornerRadius c ? c.TopLeft : 4;
+            NewNoteBtn.Resources["ControlCornerRadius"] = new CornerRadius(r, 0, 0, r);
+            NewMenuBtn.Resources["ControlCornerRadius"] = new CornerRadius(0, r, r, 0);
+        }
+
         private void NewMenuBtn_Click(object sender, RoutedEventArgs e)
         {
             NewMenu.PlacementTarget = NewMenuBtn;

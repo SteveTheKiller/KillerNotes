@@ -151,6 +151,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimer</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maksimer</sys:String>
     <sys:String x:Key="Str_Sys_Close">Lukk</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Faner i tittellinjen</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Flytt vinduet</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Endre størrelse på vinduet fra nærmeste kant eller hjørne</sys:String>
 

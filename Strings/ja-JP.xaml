@@ -591,6 +591,7 @@
     <sys:String x:Key="Str_Sys_Minimize">最小化</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">最大化</sys:String>
     <sys:String x:Key="Str_Sys_Close">閉じる</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">タブをタイトル バーに</sys:String>
     <sys:String x:Key="Str_KS_WinMove">ウィンドウを移動</sys:String>
     <sys:String x:Key="Str_KS_WinResize">最も近い辺または角からウィンドウのサイズを変更</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">音声入力 - 録音して文字起こし (Ctrl+M)</sys:String>

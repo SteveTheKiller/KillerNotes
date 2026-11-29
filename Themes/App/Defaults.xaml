@@ -6,15 +6,18 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <!-- The format bar: a 1px edge on three sides and 2px inside it. -->
+    <!-- The format bar: a 1px edge on three sides, 2px inside it at the sides and 1px above and below,
+         so with its 24px buttons the bar is 27 tall, as KillerPDF's tool options bar is (KillerPDF d193b5e). -->
     <Thickness x:Key="BarEdgeThickness">1,0,1,1</Thickness>
     <!-- Docked, the bar spans the pane and only its bottom edge separates it from the note. -->
     <Thickness x:Key="DockedBarEdgeThickness">0,0,0,1</Thickness>
-    <Thickness x:Key="BarPadding">2</Thickness>
+    <Thickness x:Key="BarPadding">2,1,2,1</Thickness>
+    <!-- The bar's grain and bevel layers reach back over BarPadding to the bar's edge. -->
+    <Thickness x:Key="BarLayerMargin">-2,-1,-2,-1</Thickness>
     <!-- The editor pane keeps the family's 4px right gutter (8 until KillerPDF 1.9.7) and a flush top. -->
     <Thickness x:Key="ContentPaneMargin">0,0,4,0</Thickness>
     <!-- The sidebar panel sits 8px in from the window and the caption. -->
-    <Thickness x:Key="SidebarPanelMargin">8,8,0,0</Thickness>
+    <Thickness x:Key="SidebarPanelMargin">4,8,0,0</Thickness>
     <!-- The notes list lets the chrome strip behind it show through. -->
     <SolidColorBrush x:Key="ListPaneBrush" Color="#00FFFFFF" po:Freeze="True"/>
     <!-- The footer has no bevel and 16px of room on the left. On the right, 5px plus the copyright's 20px trailing

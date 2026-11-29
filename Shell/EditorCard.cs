@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using KillerFamily.Controls;
@@ -48,15 +49,17 @@ namespace KillerNotes.Shell
                         ApplicationCommands.Paste.CanExecute(null, Editor)),
                 },
             };
+            var text = new List<CardTile>();
             if (!onObject)
-                groups.Add(new[]
+                text.AddRange(new[]
                 {
-                    Click("link", "", "Str_Card_Link", "Ctrl+K", LinkMenu_Click),
+                    Click("link","", "Str_Card_Link", "Ctrl+K", LinkMenu_Click),
                     Click("list", "", "Str_Card_List", "Ctrl+Shift+J", ConvertToList_Click, hasText),
                 });
-            if (!onObject && UsesMarkdownTools) groups.Add(MarkdownTiles());
+            if (!onObject && UsesMarkdownTools) text.AddRange(MarkdownTiles());
+            var recording = new List<CardTile>();
             if (onRecording)
-                groups.Add(new[]
+                recording.AddRange(new[]
                 {
                     Click("play", "", "Str_Card_Play", "Alt+Shift+P", RecPlayPause_Click),
                     Click("louder", "", "Str_Card_Louder", "Alt+Shift+Up", RecVolumeUp_Click),
@@ -65,8 +68,9 @@ namespace KillerNotes.Shell
                     Click("saverec", "", "Str_Card_SaveAs", "Ctrl+Shift+F10", RecSaveAs_Click),
                     Click("copyrec", "", "Str_Card_CopyFile", "Ctrl+Shift+F11", RecCopyFile_Click),
                 });
+            var table = new List<CardTile>();
             if (_tblMenuCell != null)
-                groups.Add(new[]
+                table.AddRange(new[]
                 {
                     Click("rowabove", "", "Str_Card_RowAbove", "Alt+Shift+A", TableRowAbove_Click),
                     Click("rowbelow", "", "Str_Card_RowBelow", "Alt+Shift+B", TableRowBelow_Click),
@@ -77,20 +81,47 @@ namespace KillerNotes.Shell
                     Click("delcol", "", "Str_Ctx_TblDelCol", "Alt+Shift+C", TableDelCol_Click),
                     Click("deltable", "", "Str_Ctx_TblDelete", "Alt+Shift+X", TableDelete_Click),
                 });
+            var view = new List<CardTile>();
             if (!onObject)
             {
-                var view = new List<CardTile>
+                view.AddRange(new[]
                 {
                     Click("wrap", "", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
                     Click("syntax", "", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
                     Click("spell", "", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled },
                     NoteCards.Flyout("", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
-                };
+                });
                 if (PreviewMenuItem.Visibility == Visibility.Visible)
                     view.Add(NoteCards.Flyout("", Loc("Str_Card_Preview"), "F4", PreviewRows(), id: "preview"));
-                groups.Add(view);
             }
-            EditorCard.Items.Add(NoteCards.Editable(EditorCard, "Editor", ["cut", "copy", "paste"], [], groups.ToArray()));
+
+            // Plain text keeps the one customizable grid. A right-click on a thing (an image, a recording, a table
+            // cell) gets a card for that thing, the way KillerPDF's cards read (1.7.2): its name as the header and its
+            // own tiles first, then a divider and a dim heading over each later section.
+            var sections = new List<(string Title, List<CardTile> Tiles)>();
+            if (recording.Count > 0) sections.Add((Loc("Str_Dict_Chip"), recording));
+            if (table.Count > 0) sections.Add((Loc("Str_Ctx_Table"), table));
+            if (sections.Count == 0 && !onObject)
+            {
+                groups.Add(text);
+                groups.Add(view);
+                EditorCard.Items.Add(NoteCards.Editable(EditorCard, "Editor", ["cut", "copy", "paste"], [], groups.ToArray()));
+                return;
+            }
+            var clipboard = groups.SelectMany(g => g).ToList();
+            if (onObject)
+            {
+                // An image has only the clipboard; a recording chip's clipboard joins its own tiles (nine, three rows).
+                string title = sections.Count > 0 ? sections[0].Title : Loc("Str_SketchCard_Image");
+                EditorCard.Items.Add(NoteCards.Header(EditorCard, title));
+                EditorCard.Items.Add(NoteCards.Grid(EditorCard, sections.Count > 0 ? sections[0].Tiles : new(), clipboard));
+                return;
+            }
+            EditorCard.Items.Add(NoteCards.Header(EditorCard, sections[0].Title));
+            EditorCard.Items.Add(NoteCards.Grid(EditorCard, sections[0].Tiles));
+            foreach (var (title, tiles) in sections.Skip(1)) NoteCards.Section(EditorCard, title, tiles);
+            NoteCards.Section(EditorCard, Loc("Str_SketchCard_Text"), clipboard.Concat(text));
+            if (view.Count > 0) NoteCards.Section(EditorCard, Loc("Str_Card_View"), view);
         }
 
         /// <summary>The markdown tools a markdown note's card carries, writable notes only.</summary>
@@ -114,22 +145,34 @@ namespace KillerNotes.Shell
             ];
         }
 
-        /// <summary>The four page widths as checkable rows, the current one checked.</summary>
+        /// <summary>
+        /// The Width tile's flyout (1.7.2): the four page widths as one row of four tiles with no header, the current
+        /// one on, opening below the tile. A tile closes the editor card and the flyout with it, then sets the width.
+        /// </summary>
         private List<object> PageWidthRows()
         {
-            var rows = new List<object>();
-            foreach (var mode in new[] { PageWidthMode.Full, PageWidthMode.Wide, PageWidthMode.Medium, PageWidthMode.Narrow })
+            var tiles = new[]
             {
-                var row = new MenuItem
-                {
-                    Header = Loc(PageWidthLabel(mode)), InputGestureText = PageWidthGesture(mode),
-                    IsCheckable = true, IsChecked = mode == _pageWidth,
-                };
-                var chosen = mode;
-                row.Click += (_, _) => ApplyPageWidth(chosen);
-                rows.Add(row);
-            }
-            return rows;
+                (PageWidthMode.Full, ""), (PageWidthMode.Wide, ""),
+                (PageWidthMode.Medium, ""), (PageWidthMode.Narrow, ""),
+            }.Select(w => new CardTile(w.Item2, Loc(PageWidthLabel(w.Item1)), PageWidthGesture(w.Item1), () => ApplyPageWidth(w.Item1))
+            { Checked = w.Item1 == _pageWidth, Id = "width" + w.Item1.ToString().ToLowerInvariant() });
+            var slot = CardBuilder.Slot(CardBuilder.TileStrip(EditorCard, Loc("Str_Card_Width"), 4, tiles), new Thickness(0));
+            // The kit opens a flyout to the right of its tile; this one drops below it instead, and goes when the card
+            // goes. The card's Closed hook lives only while the flyout is open, so rebuilt cards never pile them up.
+            RoutedEventHandler? closeWithCard = null;
+            slot.Loaded += (_, _) =>
+            {
+                if (slot.Parent is not ContextMenu flyout) return;
+                flyout.Placement = PlacementMode.Bottom;
+                if (closeWithCard != null) return;
+                closeWithCard = (_, _) => flyout.IsOpen = false;
+                EditorCard.Closed += closeWithCard;
+                RoutedEventHandler? release = null;
+                release = (_, _) => { EditorCard.Closed -= closeWithCard; closeWithCard = null; flyout.Closed -= release; };
+                flyout.Closed += release;
+            };
+            return [slot];
         }
 
         /// <summary>Source, Rendered and Split as checkable rows, the current mode checked.</summary>

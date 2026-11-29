@@ -151,6 +151,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimizar</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximizar</sys:String>
     <sys:String x:Key="Str_Sys_Close">Fechar</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Abas na barra de título</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Mover a janela</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Redimensionar a janela pela borda ou pelo canto mais próximo</sys:String>
 

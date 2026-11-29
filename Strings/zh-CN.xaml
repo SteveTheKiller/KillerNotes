@@ -591,6 +591,7 @@
     <sys:String x:Key="Str_Sys_Minimize">最小化</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">最大化</sys:String>
     <sys:String x:Key="Str_Sys_Close">关闭</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">标签页放在标题栏</sys:String>
     <sys:String x:Key="Str_KS_WinMove">移动窗口</sys:String>
     <sys:String x:Key="Str_KS_WinResize">从最近的边缘或角调整窗口大小</sys:String>
     <sys:String x:Key="Str_TT_DictationRail">语音听写 - 录音并转写 (Ctrl+M)</sys:String>

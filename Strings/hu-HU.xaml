@@ -122,6 +122,7 @@
     <sys:String x:Key="Str_Sys_Minimize">Minimalizálás</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximalizálás</sys:String>
     <sys:String x:Key="Str_Sys_Close">Bezárás</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">Lapok a címsorban</sys:String>
     <sys:String x:Key="Str_KS_WinMove">Az ablak áthelyezése</sys:String>
     <sys:String x:Key="Str_KS_WinResize">Az ablak átméretezése a legközelebbi széltől vagy saroktól</sys:String>
 
