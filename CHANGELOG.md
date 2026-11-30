@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.8.0] - Unreleased
 
-1.8.0 opens notes in tabs, adds App Settings and the Swedish and Korean languages, lets screen readers reach the whole app, and draws 98SE's tabs and buttons the way Windows 98 did.
+1.8.0 opens notes in tabs, adds App Settings and Swedish and Korean, makes the whole app work with screen readers, and gives 98SE Windows 98's own tabs, buttons and window frames.
 
 ### Security
 
@@ -19,47 +19,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - Dropping a dragged image or recording no longer crashes the app.
-- Screen readers such as JAWS, NVDA and Narrator read the note tabs, Killculator keys, accent dots, languages, color swatches, password boxes, the note title and the file dialog by name, and can switch tabs (#22). The footer links and the About card's version read as links, and links show the family focus ring.
+- Screen readers such as JAWS, NVDA and Narrator read the note tabs, Killculator keys, accent dots, languages, color swatches, password boxes, the note title and the file dialog by name, and can switch tabs (#22). The footer links and the About card's version read as links and show the family focus ring, and the footer's version, PORTABLE and copyright links are tab stops that open with Enter or Space.
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
-- In 98SE the note search sits at the top of the sidebar as one sunken box, level with the tabs when they're on top, instead of squeezed into the caption, and hiding it removes the row. Tabs below the note open onto the page in its own color and grain.
-- In the group manager the search hint lines up with the caret, and the groups column widens to fit deep groups instead of scrolling sideways.
+- Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48. It follows the Windows lines-to-scroll setting.
 - Locking closes an open What's new card, and the lock screen shows the theme's artwork, including Trash Polka's ink.
-- The format bar's dropdowns open 4px under their own button and stay inside the window, instead of up to 22px off to the side.
 - The delete confirm names the trash period set in Manage databases, instead of always 30 days.
-- In the file dialog, Enter opens a highlighted folder or accepts the highlighted files, and F4 or Alt+Down opens the recent locations. In 98SE its path row sits under the caption band instead of climbing into it.
-- Dialogs sit 8px from the window's sides, under the title bar and above their buttons, instead of up to 24px.
+- In the file dialog, Enter opens a highlighted folder or accepts the highlighted files, and F4 or Alt+Down opens the recent locations.
+- In the group manager the search hint lines up with the caret, and the groups column widens to fit deep groups instead of scrolling sideways.
+- The format bar's dropdowns open 4px under their own button and stay inside the window, instead of up to 22px off to the side.
+- A floating format bar pushed against the note's side shares the note's edge instead of drawing a second one beside it, and its corners on that side are square.
 - A tab joins its page without a seam at app sizes other than 100%, and a Trash Polka tab keeps its ink after it moves.
+- Dialogs sit 8px from the window's sides, under the title bar and above their buttons, instead of up to 24px.
 - The keyboard shortcuts card fits its list and keyboard map, and its window menu section is headed Window.
 - The database name in the title bar draws with ClearType on the baseline of "Killer" in the wordmark, and dialog titles match it.
-- The footer's version, PORTABLE and copyright links are keyboard tab stops that open with Enter or Space.
 - A card tile's arrow is as bright as its label, and a turned-on tile under the 98SE Yellow accent shows dark text.
-- In 98SE the floating format bar casts no shadow and has one flat frame, and the note's raised edge is a single white line along its top and left.
-- Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
-- A floating format bar pushed against the note's side shares the note's edge instead of drawing a second one beside it, and its corners on that side are square.
+- In 98SE the note search sits at the top of the sidebar as one sunken box, level with the tabs when they're on top, and hiding it removes the row. Tabs below the note open onto the page in its own color and grain.
+- In 98SE the floating format bar casts no shadow and has one flat frame, the note's raised edge is a single white line along its top and left, and the file dialog's path row sits under the caption band.
 
 ### Changed
 
 - The window menu (Alt+Space, or a right-click on the title bar) is a card of tiles with Close last, and it adds Full Screen, Tabs in title bar and showing or hiding the search bar.
-- Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
-- The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
-- The note card's Group list ends in a row of Remove from group, New group and Group manager tiles. A long list scrolls under them with its edges shaded while more groups sit past them.
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. A markdown note's card groups its tools under Format, Insert and View, and text boxes add Undo and Redo.
 - Cards leave off tiles that can't act instead of graying them, so several selected notes show Pin, Tags and Group.
+- The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
+- The note card's Group list ends in a row of Remove from group, New group and Group manager tiles. A long list scrolls under them with its edges shaded while more groups sit past them.
 - The format bar's color dropdown is a card of Text and Highlight swatch rows that end in the full picker, and the editor card's Width tile opens a row of four widths.
+- A tile caption with a word too long to wrap widens the card instead of breaking the word, and a card with one or two tiles is only as wide as its tiles. The card customize drawer closes with the small X.
+- Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
 - The color picker has the dialog title bar and KillerPDF's even rows of fields, and its hue strip reaches the right edge.
-- The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
-- In 98SE push buttons are raised and sink while pressed, icon buttons are flat toolbar buttons, lists sit in a two-line sunken edge, and dialogs have the full Windows 98 window frame.
-- In 98SE the theme and language menu rows have a little more room between them.
 - A right-hand sidebar mirrors its rows: group lines run down the outer edge, badges sit on the inner edge, and every note title starts in one column.
+- In 98SE push buttons are raised and sink while pressed, icon buttons are flat toolbar buttons, lists sit in a two-line sunken edge, and dialogs have the full Windows 98 window frame. The theme and language menu rows have a little more room between them.
 - The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. In Light the wordmark and title text cast a fainter shadow.
 - The editor pane, About card and What's new notes sit 4px in from the edge, the sidebar 4px from the window's edge, and dialog buttons are 26px tall with less padding at their sides.
 - The file dialog puts File type on the File name row, and its recent locations open as a dropdown under the path box.
+- The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - In Blood, Greed and Cyanotic panes are a shade lighter with brighter borders, and in Light text fields have a darker edge.
+- Checkboxes sit in a darker well, an open dropdown hangs straight off its box, and card dividers and the sidebar's resize grip fade out at both ends.
 - The PORTABLE link sits in the footer between the version and the copyright as text. Footer links turn a lighter gray under the pointer and red while clicked.
 - In Manage tags the name box is seven digits wide, and the list shades its edge while more tags sit past it.
-- Checkboxes sit in a darker well, an open dropdown hangs straight off its box, and card dividers and the sidebar's resize grip fade out at both ends.
-- A tile caption with a word too long to wrap widens the card instead of breaking the word, and a card with one or two tiles is only as wide as its tiles. The card customize drawer closes with the small X.
 
 ### Added
 
