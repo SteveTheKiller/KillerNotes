@@ -209,7 +209,7 @@ namespace KillerNotes.Shell
                 var item = new MenuItem
                 {
                     Tag = t.Id,
-                    Header = BuildMenuRow(null, null, t.Title, "Enter"),   // Tags.cs (shared row layout)
+                    Header = BuildMenuRow(null, null, t.Title, null),   // Tags.cs (shared row layout); template rows have no row keys
                     Padding = new Thickness(6, 5, 14, 5),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 };
