@@ -373,7 +373,11 @@ namespace KillerNotes.Shell
             // app-wide, and hovering never showed the open hand again.
             DragCursors.EndDrag();   // hand the cursor back to whatever is under it
 
-            if (_dragFloater == null) return;
+            // Held in locals: releasing capture and re-anchoring both edit the document, and anything
+            // that clears the drag state re-entrantly would leave the fields null partway through.
+            var floater = _dragFloater;
+            var dragged = _dragObject;
+            if (floater == null) return;
             Editor.ReleaseMouseCapture();
 
             // Dropping INTO a table cell is handled here and not in the live re-anchor, because it
@@ -381,16 +385,16 @@ namespace KillerNotes.Shell
             // the first frame the cursor crossed the table.
             Point at = e.GetPosition(Editor);
             var cell = CellOf(Editor.GetPositionFromPoint(at, true)?.Paragraph);
-            if (cell != null && _dragObject != null)
+            if (cell != null && dragged != null)
             {
-                DropIntoCell(_dragFloater, _dragObject, cell);
+                DropIntoCell(floater, dragged, cell);
                 TrimGrownAnchors(null);   // it lives in the table now; no anchor to keep
             }
             else
             {
-                ReanchorFloater(_dragFloater, at);
+                ReanchorFloater(floater, at);
                 // Keep the anchor the float ended on, drop the rest of what the drag appended.
-                TrimGrownAnchors(_dragFloater.Parent as Paragraph);
+                TrimGrownAnchors(floater.Parent as Paragraph);
             }
 
             _dragFloater = null;
