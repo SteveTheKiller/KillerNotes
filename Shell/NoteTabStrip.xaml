@@ -131,10 +131,10 @@
                  FootShade="{Binding FootShade, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"
                  DividerBrush="{DynamicResource PaneBorderBrush}"
                  BorderBrush="{DynamicResource TabDividerFadeBrush}"
-                 Focusable="True" AutomationProperties.Name="{Binding Title}" AllowDrop="True"
+                 Focusable="True" AutomationProperties.Name="{Binding Title}"
                  ToolTip="{Binding TabTip}" AutomationProperties.HelpText="{Binding TabTip}"
-                 MouseDown="Tab_MouseDown" KeyDown="Tab_KeyDown" Drop="Tab_Drop"
-                 PreviewMouseLeftButtonDown="Tab_DragDown" PreviewMouseMove="Tab_DragMove">
+                 MouseDown="Tab_MouseDown" KeyDown="Tab_KeyDown"
+                 PreviewMouseLeftButtonDown="Tab_DragDown">
           <Grid>
            <!-- The ink and grain reach out under the foot's curves (TabSurfaceBorder.FaceBleed), so the face
                 inside each curve carries the same texture as the tab and the card it joins. -->

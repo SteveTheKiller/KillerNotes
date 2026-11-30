@@ -22,14 +22,22 @@ namespace KillerNotes.Shell
 
         private NoteTabSet? _set;
         private int _tabWindow;
-        private Point _dragStart;
 
         public NoteTabStrip()
         {
             InitializeComponent();
             TabBar.AddHandler(PreviewMouseRightButtonUpEvent, new MouseButtonEventHandler(TabBar_RightButtonUp), handledEventsToo: true);
             Services.ThemeManager.ThemeChanged += OnThemeChanged;
-            Unloaded += (_, _) => Services.ThemeManager.ThemeChanged -= OnThemeChanged;
+            TabItems.PreviewMouseMove += TabItems_PreviewMouseMove;
+            TabItems.PreviewMouseLeftButtonUp += TabItems_PreviewMouseLeftButtonUp;
+            TabItems.LostMouseCapture += TabItems_LostMouseCapture;
+            Unloaded += (_, _) =>
+            {
+                Services.ThemeManager.ThemeChanged -= OnThemeChanged;
+                EndTabDrag(commit: false);
+                _sliding = 0;
+                Repaint(false);
+            };
             Loaded += (_, _) => { Services.ThemeManager.ThemeChanged -= OnThemeChanged; Services.ThemeManager.ThemeChanged += OnThemeChanged; Refresh(); };
         }
 
@@ -38,7 +46,7 @@ namespace KillerNotes.Shell
         /// <summary>A tab's close button or a middle click.</summary>
         public event Action<long>? TabClosed;
         public event Action? NewNoteRequested;
-        /// <summary>A tab was dragged onto another one's place.</summary>
+        /// <summary>A tab was dragged along the strip and dropped at this index of the set.</summary>
         public event Action<long, int>? TabMoved;
         /// <summary>A right-click: the tab's note, or null on the band, and the element to open the card from.</summary>
         public event Action<long?, UIElement, bool>? CardRequested;
@@ -403,22 +411,193 @@ namespace KillerNotes.Shell
             { e.Handled = true; TabSelected?.Invoke(tab.NoteId); }
         }
 
-        private void Tab_DragDown(object sender, MouseButtonEventArgs e) => _dragStart = e.GetPosition(this);
+        // ---- Dragging a tab, the way a card's tiles move while it is being customized (CardBuilder's edit drag) ----
+        // A press on a tab, past the drag distance, picks it up: the strip holds the mouse, the tab follows the
+        // pointer along the strip, and each tab it passes slides one tab's width out of its way over 170 ms. The order
+        // only changes on the drop, and then every tab glides from where it was drawn into its new place. Escape or a
+        // lost mouse puts it all back. The tab is selected on the press, as before, so a click is still a click.
 
-        private void Tab_DragMove(object sender, MouseEventArgs e)
+        private static readonly Duration SlideTime = new(TimeSpan.FromMilliseconds(170));
+        private long? _pressId;
+        private bool _dragging;
+        private long _dragId;
+        private int _dragFrom, _dragTo;
+        private double _dragGrab, _dragCell, _dragOffset;
+        private System.Collections.Generic.List<NoteTab> _dragTabs = new();
+        private readonly System.Collections.Generic.Dictionary<long, double> _shiftTargets = new();
+        private Window? _dragWindow;
+
+        /// <summary>Whether a tab is being dragged along the strip.</summary>
+        internal bool IsTabDragging => _dragging;
+
+        /// <summary>The width of one tab's cell on the strip.</summary>
+        internal double TabCellWidth() =>
+            _set?.Tabs.FirstOrDefault(t => t.IsStripVisible) is { } tab && Cell(tab) is { } cell ? cell.ActualWidth : 0;
+
+        /// <summary>Where a tab other than the dragged one is sliding to, in pixels from its own cell.</summary>
+        internal double TabShiftTarget(long noteId) => _shiftTargets.TryGetValue(noteId, out double x) ? x : 0;
+
+        /// <summary>How far the dragged tab is drawn from its own cell.</summary>
+        internal double TabDragOffset() => _dragging ? _dragOffset : 0;
+
+        private ContentPresenter? Cell(NoteTab tab) => TabItems.ItemContainerGenerator.ContainerFromItem(tab) as ContentPresenter;
+
+        private void Tab_DragDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.LeftButton != MouseButtonState.Pressed || ((FrameworkElement)sender).DataContext is not NoteTab tab) return;
-            var delta = e.GetPosition(this) - _dragStart;
-            if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-            DragDrop.DoDragDrop((DependencyObject)sender, new DataObject(typeof(NoteTab), tab), DragDropEffects.Move);
+            // The close button keeps its own press; a drag starts only on the tab's face.
+            for (var node = e.OriginalSource as DependencyObject; node != null && !ReferenceEquals(node, sender);
+                 node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+                if (node is System.Windows.Controls.Primitives.ButtonBase) return;
+            if (((FrameworkElement)sender).DataContext is not NoteTab tab) return;
+            _pressId = tab.NoteId;
+            _pressAt = e.GetPosition(TabItems);
         }
 
-        private void Tab_Drop(object sender, DragEventArgs e)
+        private Point _pressAt;
+
+        private void TabItems_PreviewMouseMove(object sender, MouseEventArgs e)
         {
-            if (_set is null || e.Data.GetData(typeof(NoteTab)) is not NoteTab tab
-                || ((FrameworkElement)sender).DataContext is not NoteTab target) return;
-            TabMoved?.Invoke(tab.NoteId, _set.Tabs.IndexOf(target));
+            if (e.LeftButton != MouseButtonState.Pressed) { _pressId = null; return; }
+            double x = e.GetPosition(TabItems).X;
+            if (_dragging) { DragTabTo(x); return; }
+            if (_pressId is not long id || Math.Abs(x - _pressAt.X) < SystemParameters.MinimumHorizontalDragDistance) return;
+            _pressId = null;
+            if (BeginTabDrag(id, _pressAt.X)) { Mouse.Capture(TabItems, CaptureMode.SubTree); DragTabTo(x); }
+        }
+
+        private void TabItems_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            _pressId = null;
+            if (!_dragging) return;
             e.Handled = true;
+            EndTabDrag(commit: true);
         }
+
+        private void TabItems_LostMouseCapture(object sender, MouseEventArgs e)
+        {
+            if (_dragging) EndTabDrag(commit: false);
+        }
+
+        private void DragWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || !_dragging) return;
+            e.Handled = true;
+            EndTabDrag(commit: false);
+        }
+
+        /// <summary>Picks a tab up at a point on the strip (x in the strip's own space). False when it isn't on the strip.</summary>
+        internal bool BeginTabDrag(long noteId, double x)
+        {
+            if (_dragging || _set is null) return false;
+            _dragTabs = _set.Tabs.Where(t => t.IsStripVisible).ToList();
+            _dragFrom = _dragTabs.FindIndex(t => t.NoteId == noteId);
+            if (_dragFrom < 0 || Cell(_dragTabs[_dragFrom]) is not { ActualWidth: > 0 } cell) return false;
+            _dragging = true;
+            _dragId = noteId;
+            _dragTo = _dragFrom;
+            _dragGrab = x;
+            _dragCell = cell.ActualWidth;
+            _dragOffset = 0;
+            _shiftTargets.Clear();
+            Panel.SetZIndex(cell, 10);
+            Mover(cell).BeginAnimation(TranslateTransform.XProperty, null);
+            cell.Cursor = Cursors.SizeWE;
+            _dragWindow = Window.GetWindow(this);
+            if (_dragWindow != null) _dragWindow.PreviewKeyDown += DragWindow_PreviewKeyDown;
+            Repaint(true);
+            return true;
+        }
+
+        /// <summary>Carries the dragged tab to a point on the strip and slides the tabs it has passed.</summary>
+        internal void DragTabTo(double x)
+        {
+            if (!_dragging) return;
+            int last = _dragTabs.Count - 1;
+            _dragOffset = Math.Max(-_dragFrom * _dragCell, Math.Min((last - _dragFrom) * _dragCell, x - _dragGrab));
+            if (Cell(_dragTabs[_dragFrom]) is { } cell) Mover(cell).X = _dragOffset;
+            int to = Math.Max(0, Math.Min(last, (int)Math.Round(_dragFrom + _dragOffset / _dragCell)));
+            if (to == _dragTo) return;
+            _dragTo = to;
+            for (int i = 0; i <= last; i++)
+            {
+                if (i == _dragFrom) continue;
+                double target = _dragFrom < to && i > _dragFrom && i <= to ? -_dragCell
+                    : _dragFrom > to && i >= to && i < _dragFrom ? _dragCell : 0;
+                var tab = _dragTabs[i];
+                if (_shiftTargets.TryGetValue(tab.NoteId, out double was) && Math.Abs(was - target) < 0.01) continue;
+                _shiftTargets[tab.NoteId] = target;
+                if (Cell(tab) is { } other) Slide(other, target, null);
+            }
+        }
+
+        /// <summary>Drops the dragged tab where it is drawn (commit) or puts everything back.</summary>
+        internal void EndTabDrag(bool commit)
+        {
+            if (!_dragging) return;
+            _dragging = false;
+            if (_dragWindow != null) { _dragWindow.PreviewKeyDown -= DragWindow_PreviewKeyDown; _dragWindow = null; }
+            if (ReferenceEquals(Mouse.Captured, TabItems)) TabItems.ReleaseMouseCapture();
+            // Where every tab is drawn right now, before the transforms go.
+            var drawn = _dragTabs.Select(t => (Tab: t, X: Cell(t) is { } c ? c.TranslatePoint(new Point(), TabItems).X : double.NaN)).ToList();
+            foreach (var tab in _dragTabs)
+            {
+                if (Cell(tab) is not { } cell) continue;
+                if (cell.RenderTransform is TranslateTransform t) { t.BeginAnimation(TranslateTransform.XProperty, null); t.X = 0; }
+                cell.ClearValue(Panel.ZIndexProperty);
+                cell.ClearValue(CursorProperty);
+            }
+            _shiftTargets.Clear();
+            if (commit && _dragTo != _dragFrom && _set != null)
+                TabMoved?.Invoke(_dragId, _set.Tabs.IndexOf(_dragTabs[_dragTo]));
+            TabItems.UpdateLayout();
+            // Each tab glides from where it was drawn into its place, the dropped one included.
+            foreach (var (tab, x) in drawn)
+            {
+                if (double.IsNaN(x) || Cell(tab) is not { } cell) continue;
+                double from = x - cell.TranslatePoint(new Point(), TabItems).X;
+                if (Math.Abs(from) < 0.5) continue;
+                Mover(cell).X = from;
+                Slide(cell, 0, null);
+            }
+            _dragTabs = new();
+        }
+
+        // The cell's own translate, made once and kept (a frozen or shared transform can't animate).
+        private static TranslateTransform Mover(UIElement cell)
+        {
+            if (cell.RenderTransform is TranslateTransform { IsFrozen: false } t) return t;
+            t = new TranslateTransform();
+            cell.RenderTransform = t;
+            return t;
+        }
+
+        private void Slide(UIElement cell, double to, Action? done)
+        {
+            var t = Mover(cell);
+            var glide = new System.Windows.Media.Animation.DoubleAnimation(to, SlideTime)
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
+            };
+            _sliding++;
+            Repaint(true);
+            glide.Completed += (_, _) => { if (--_sliding <= 0) { _sliding = 0; Repaint(_dragging); } done?.Invoke(); };
+            t.BeginAnimation(TranslateTransform.XProperty, glide);
+        }
+
+        // The window paints parts of the strip itself (98SE's tab edges, the active tab's seal and foot) on its
+        // LayoutUpdated, and a moving transform lays nothing out, so while tabs move the strip asks for an arrange
+        // pass every frame.
+        private int _sliding;
+        private bool _repainting;
+        private void Repaint(bool on)
+        {
+            on |= _sliding > 0;
+            if (on == _repainting) { if (!on) TabItems.InvalidateArrange(); return; }
+            _repainting = on;
+            if (on) CompositionTarget.Rendering += OnRenderFrame;
+            else { CompositionTarget.Rendering -= OnRenderFrame; TabItems.InvalidateArrange(); }
+        }
+
+        private void OnRenderFrame(object? sender, EventArgs e) => TabItems.InvalidateArrange();
     }
 }

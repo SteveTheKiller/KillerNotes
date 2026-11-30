@@ -62,7 +62,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- Notes open in tabs, as in KillerPDF, and a note that's already open switches to its tab. Ctrl+W closes a tab, Ctrl+PgUp and Ctrl+PgDn move between them, and the tabs reopen with the notepad.
+- Notes open in tabs, as in KillerPDF, and a note that's already open switches to its tab. Ctrl+W closes a tab, Ctrl+PgUp and Ctrl+PgDn move between them, and the tabs reopen with the notepad. A tab drags along the strip while the others slide out of its way.
 - The tab strip sits above or below the note, picked from a tab's right-click card. With the tabs on top, the window menu's Tabs in title bar moves them into the title bar.
 - A tab takes its note's title color, and its right-click card shows the note's format and title and can close the others. Sidebar rows of notes open in other tabs carry a dot under the M↓ badge's spot.
 - The active tab opens into a docked format bar with no edge between them.

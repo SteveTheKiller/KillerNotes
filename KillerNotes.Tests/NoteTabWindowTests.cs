@@ -81,6 +81,70 @@ namespace KillerNotes.Tests
             Assert.Equal(b, Tabs(window).ActiveId);
         });
 
+        // Three tabs, laid out, with the strip and each tab's cell left edge in the strip's own space.
+        private static (NoteTabStrip Strip, long A, long B, long C, double Cell) ThreeTabs(MainWindow window, KillerNotes.Controls.IGroupManagerHost host)
+        {
+            window.Width = 1100; window.Height = 720;
+            MarkdownAuthoringTests.Ready(window);
+            long a = NoteStore.Create("Drag A"), b = NoteStore.Create("Drag B"), c = NoteStore.Create("Drag C");
+            Call(window, "RefreshList", false);
+            host.OpenNote(a); host.OpenNote(b); host.OpenNote(c);
+            Pump(window);
+            var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+            Assert.Equal(new[] { a, b, c }, Ids(window));
+            return (strip, a, b, c, strip.TabCellWidth());
+        }
+
+        /// <summary>Dragging a tab carries it under the pointer while the tabs it passes slide out of its way by one
+        /// tab, the order holding until the drop; the drop moves it there.</summary>
+        [Fact]
+        public void ADraggedTabSlidesItsNeighboursAsideAndDropsIntoTheGap() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var (strip, a, b, c, w) = ThreeTabs(window, host);
+            Assert.True(w > 0);
+            strip.BeginTabDrag(a, w / 2);
+            strip.DragTabTo(w / 2 + w * 0.6);           // past half of B: B slides left, C stays
+            Assert.Equal(-w, strip.TabShiftTarget(b), 1);
+            Assert.Equal(0, strip.TabShiftTarget(c), 1);
+            Assert.Equal(w * 0.6, strip.TabDragOffset(), 1);
+            strip.DragTabTo(w / 2 + w * 2 + 40);        // past the end: held at the last slot
+            Assert.Equal(-w, strip.TabShiftTarget(b), 1);
+            Assert.Equal(-w, strip.TabShiftTarget(c), 1);
+            Assert.Equal(w * 2, strip.TabDragOffset(), 1);
+            Assert.Equal(new[] { a, b, c }, Ids(window));   // nothing moves until the drop
+            strip.EndTabDrag(commit: true);
+            Pump(window);
+            Assert.Equal(new[] { b, c, a }, Ids(window));
+            Assert.False(strip.IsTabDragging);
+        });
+
+        /// <summary>Escape or a lost mouse puts the tab back where it was and slides the others home.</summary>
+        [Fact]
+        public void ACancelledTabDragPutsEveryTabBack() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var (strip, a, b, c, w) = ThreeTabs(window, host);
+            strip.BeginTabDrag(c, w * 2.5);
+            strip.DragTabTo(w * 0.4);                   // over A: A and B slide right
+            Assert.Equal(w, strip.TabShiftTarget(a), 1);
+            Assert.Equal(w, strip.TabShiftTarget(b), 1);
+            strip.EndTabDrag(commit: false);
+            Pump(window);
+            Assert.Equal(new[] { a, b, c }, Ids(window));
+            Assert.All(new[] { a, b, c }, id => Assert.Equal(0, strip.TabShiftTarget(id), 1));
+        });
+
+        /// <summary>A press and release without moving is a click: the tab opens and nothing is dragged.</summary>
+        [Fact]
+        public void ATabDragUnderTheThresholdMovesNothing() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var (strip, a, b, c, w) = ThreeTabs(window, host);
+            strip.BeginTabDrag(b, w * 1.5);
+            strip.DragTabTo(w * 1.5 + 2);
+            strip.EndTabDrag(commit: true);
+            Pump(window);
+            Assert.Equal(new[] { a, b, c }, Ids(window));
+        });
+
         [Fact]
         public void ARestoredStripDropsMissingNotesTakesItsTitlesFromTheDatabaseAndKeepsItsOrder() => CardColorBehaviorTests.WithShell((window, host) =>
         {
