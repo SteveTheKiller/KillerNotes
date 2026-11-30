@@ -59,16 +59,28 @@ namespace KillerNotes.Models
                 OnChanged(nameof(TitleBrush));
             }
         }
-        // The note has a tab on the strip (NoteTabs.cs). The row draws an outline while the tab is
-        // open in the background; the open note's row keeps the selection fill instead. Notifying,
-        // because opening and closing tabs edit the displayed rows in place (#13 rule), and part
-        // of RowSig so a rebuilt row carries it too.
+        // The note has a tab on the strip (NoteTabs.cs). The row draws a dot at its right side while
+        // the tab is open in the background; the open note's row keeps the selection fill instead.
+        // Notifying, because opening and closing tabs edit the displayed rows in place (#13 rule),
+        // and part of RowSig so a rebuilt row carries it too.
         private bool _isOpenInTab;
         public bool IsOpenInTab
         {
             get => _isOpenInTab;
-            set { if (_isOpenInTab == value) return; _isOpenInTab = value; OnChanged(nameof(IsOpenInTab)); }
+            set
+            {
+                if (_isOpenInTab == value) return;
+                _isOpenInTab = value;
+                OnChanged(nameof(IsOpenInTab));
+                OnChanged(nameof(OpenDotVisibility));
+                OnChanged(nameof(OpenDotInlineVisibility));
+            }
         }
+        // The open-tab dot sits centered down the row's right side, under the M↓ badge. A Minimal
+        // row is a single line with no room below the badge, so its dot docks beside it instead.
+        // Density is part of RowSig, so a density change rebuilds the rows and these with them.
+        public Visibility OpenDotVisibility => IsOpenInTab && Density < 2 ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility OpenDotInlineVisibility => IsOpenInTab && Density >= 2 ? Visibility.Visible : Visibility.Collapsed;
         public bool SpellCheck { get; set; }           // per-note spell check (off by default)
         // Per-note syntax highlighting (off by default). Metadata rather than something carried
         // by the document: the flag used to live on FlowDocument.Tag, and TextRange.Save with

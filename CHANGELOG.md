@@ -49,6 +49,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - In 98SE push buttons are raised and sink while pressed, icon buttons are flat toolbar buttons, lists sit in a two-line sunken edge, and dialogs have the full Windows 98 window frame.
 - In 98SE the theme and language menu rows have a little more room between them.
+- A right-hand sidebar mirrors its rows: group lines run down the outer edge, badges sit on the inner edge, and every note title starts in one column.
 - The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. In Light the wordmark and title text cast a fainter shadow.
 - The editor pane, About card and What's new notes sit 4px in from the edge, the sidebar 4px from the window's edge, and dialog buttons are 26px tall with less padding at their sides.
 - The file dialog puts File type on the File name row, and its recent locations open as a dropdown under the path box.
@@ -62,7 +63,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Notes open in tabs, as in KillerPDF, and a note that's already open switches to its tab. Ctrl+W closes a tab, Ctrl+PgUp and Ctrl+PgDn move between them, and the tabs reopen with the notepad.
 - The tab strip sits above or below the note, picked from a tab's right-click card. With the tabs on top, the window menu's Tabs in title bar moves them into the title bar.
-- A tab takes its note's title color, and its right-click card shows the note's format and title and can close the others. Sidebar rows of notes open in other tabs carry an outline.
+- A tab takes its note's title color, and its right-click card shows the note's format and title and can close the others. Sidebar rows of notes open in other tabs carry a dot under the M↓ badge's spot.
 - The active tab opens into a docked format bar with no edge between them.
 - In 98SE the tabs are Windows 98's tab control, above or below the note. The tabs, the note and a docked or floating format bar are one raised surface.
 - App Settings opens with Ctrl+, or the gear at the bottom of the sidebar rail. It holds the startup, tray, lock, global shortcut, tips and Markdown detection options.

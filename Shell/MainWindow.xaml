@@ -985,7 +985,12 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="bg" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}">
+                                            <!-- A right-hand sidebar mirrors every row (SidebarDock.cs, SidebarRowFlow):
+                                                 the spine and ancestor rails run down the right, the badges and the
+                                                 open-tab dot sit on the left. Each text element sets itself back to
+                                                 left-to-right, so the words still read and align as they always do. -->
+                                            <Border x:Name="bg" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                                    FlowDirection="{DynamicResource SidebarRowFlow}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -1108,17 +1113,9 @@
                                                         </Border.Style>
                                                     </Border>
                                                     <ContentPresenter Grid.Column="2" Margin="{TemplateBinding Padding}"/>
-                                                    <!-- A note open in a background tab (NoteTabs.cs) gets an outline in the
-                                                         selection color; the open note's row has the selection fill instead. -->
-                                                    <Border x:Name="openRing" Grid.ColumnSpan="3" IsHitTestVisible="False" Visibility="Collapsed"
-                                                            BorderThickness="1" BorderBrush="{DynamicResource SelectionBg}"
-                                                            CornerRadius="{DynamicResource ControlCornerRadius}"/>
                                                 </Grid>
                                             </Border>
                                             <ControlTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding IsOpenInTab}" Value="True">
-                                                    <Setter TargetName="openRing" Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
                                                 <Trigger Property="IsMouseOver" Value="True">
                                                     <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                                 </Trigger>
@@ -1129,7 +1126,6 @@
                                                      contrast between them drifts per theme. -->
                                                 <Trigger Property="IsSelected" Value="True">
                                                     <Setter TargetName="bg" Property="Background" Value="{DynamicResource SelectionBg}"/>
-                                                    <Setter TargetName="openRing" Property="Visibility" Value="Collapsed"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -1158,7 +1154,8 @@
                                      ListBoxItem never sees the press). Groups.cs. -->
                                 <!-- Padding/Margin come from the model so the compact densities
                                      (Ctrl+D) trim the header spacing too, not just the note rows. -->
-                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}"
+                                <!-- Left-to-right inside a mirrored row: only the spine moves sides. -->
+                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="LeftToRight"
                                         Focusable="True" KeyDown="SidebarHeader_KeyDown" AutomationProperties.AcceleratorKey="Space / Enter" ToolTip="Space / Enter"
                                         MouseLeftButtonDown="GroupHeader_Press"
                                         MouseLeftButtonUp="GroupHeader_Click"
@@ -1209,7 +1206,7 @@
                                  only while the trash holds something. Same shape as a group header
                                  so it reads as a section, with a bin glyph in place of a color. -->
                             <DataTemplate DataType="{x:Type models:TrashHeader}">
-                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}"
+                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="LeftToRight"
                                         Focusable="True" KeyDown="SidebarHeader_KeyDown" AutomationProperties.AcceleratorKey="Space / Enter"
                                         MouseLeftButtonDown="TrashHeader_Press"
                                         MouseLeftButtonUp="TrashHeader_Click"
@@ -1232,33 +1229,48 @@
                                 </Border>
                             </DataTemplate>
                             <DataTemplate DataType="{x:Type models:Note}">
+                                <DataTemplate.Resources>
+                                    <!-- The open-tab dot (NoteTabs.cs): a note open in a background tab gets a
+                                         selection-color dot. The selected row is the open tab itself and has the
+                                         full selection fill, so its dot goes away. Opacity rather than
+                                         Visibility, because each dot binds its own Visibility locally and a local
+                                         value outranks a style trigger. -->
+                                    <Style x:Key="OpenTabDot" TargetType="Ellipse">
+                                        <Setter Property="Width" Value="8"/>
+                                        <Setter Property="Height" Value="8"/>
+                                        <Setter Property="Fill" Value="{DynamicResource SelectionBg}"/>
+                                        <Setter Property="IsHitTestVisible" Value="False"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                <Setter Property="Opacity" Value="0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataTemplate.Resources>
                                 <!-- A trashed row is dimmed (RowOpacity), everything else about it unchanged. -->
-                                <StackPanel Opacity="{Binding RowOpacity}">
+                                <Grid Opacity="{Binding RowOpacity}">
+                                <!-- Centered down the row's right side with its center under the M↓ badge's
+                                     drawn glyph. The inset is measured per side on a render, because the
+                                     badge's pixel snapping lands differently in a mirrored row (SidebarDock.cs). -->
+                                <Ellipse Style="{StaticResource OpenTabDot}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                         Margin="{DynamicResource OpenTabDotMargin}" Visibility="{Binding OpenDotVisibility}"/>
+                                <StackPanel>
                                   <!-- Title row. The content-type cue is docked right of the title
                                        rather than beside the date, so it survives every density -
                                        Minimal shows the title and nothing else. -->
                                   <DockPanel LastChildFill="True">
-                                    <!-- Pinned rows only (1.3.1, Pin.cs): a small pin at the right edge.
-                                         Docked first so it sits outside the MD badge. -->
-                                    <a11y:Glyph DockPanel.Dock="Right" Text="&#xE718;" FontFamily="Segoe MDL2 Assets"
-                                               FontSize="10" VerticalAlignment="Center" Margin="6,0,2,0"
-                                               ToolTip="{DynamicResource Str_TT_PinBadge}"
-                                               Visibility="{Binding PinVisibility}">
-                                        <a11y:Glyph.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                                        <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                                                        <Setter Property="Opacity" Value="0.85"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </a11y:Glyph.Style>
-                                    </a11y:Glyph>
+                                    <!-- The badges, outermost last. A right-hand sidebar holds a fixed slot for
+                                         them (NoteBadgeSlot, SidebarDock.cs) so every title starts in the same
+                                         column; the slot is the M↓ badge's own width with its margins. -->
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"
+                                                MinWidth="{DynamicResource NoteBadgeSlot}">
+                                    <!-- Minimal rows only: the open-tab dot beside the badges, since a
+                                         single-line row has no room under them (Note.OpenDotInlineVisibility). -->
+                                    <Ellipse Style="{StaticResource OpenTabDot}" VerticalAlignment="Center"
+                                             Margin="6,0,2,0" Visibility="{Binding OpenDotInlineVisibility}"/>
                                     <!-- Markdown rows only (1.3.0). Collapsed for rich text, so every
                                          note that existed before this looks exactly as it did. -->
-                                    <Viewbox DockPanel.Dock="Right" Width="17" Height="10" VerticalAlignment="Center"
+                                    <Viewbox Width="17" Height="10" VerticalAlignment="Center" FlowDirection="LeftToRight"
                                              Margin="6,0,2,0" ToolTip="{DynamicResource Str_TT_FormatBadge}"
                                              AutomationProperties.Name="{DynamicResource Str_Card_Markdown}"
                                              Visibility="{Binding FormatBadgeVisibility}">
@@ -1278,9 +1290,28 @@
                                             </Path>
                                         </Canvas>
                                     </Viewbox>
+                                    <!-- Pinned rows only (1.3.1, Pin.cs): a small pin at the outer edge,
+                                         outside the MD badge. -->
+                                    <a11y:Glyph Text="&#xE718;" FontFamily="Segoe MDL2 Assets" FlowDirection="LeftToRight"
+                                               FontSize="10" VerticalAlignment="Center" Margin="6,0,2,0"
+                                               ToolTip="{DynamicResource Str_TT_PinBadge}"
+                                               Visibility="{Binding PinVisibility}">
+                                        <a11y:Glyph.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                                        <Setter Property="Opacity" Value="0.85"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </a11y:Glyph.Style>
+                                    </a11y:Glyph>
+                                    </StackPanel>
                                     <!-- Colored per note when TitleColor is set; the DataTrigger keeps
                                          uncolored titles on the theme-reactive TextBrush (1.0.1, #1) -->
-                                    <TextBlock Text="{Binding Title}" FontSize="15" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{Binding Title}" FontSize="15" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                ToolTip="{Binding Title}">
                                         <TextBlock.Style>
@@ -1320,13 +1351,23 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                   </DockPanel>
-                                    <TextBlock Text="{Binding Snippet}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
+                                    <TextBlock Text="{Binding Snippet}" FontSize="11" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                Visibility="{Binding SnippetVisibility}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+                                                <Setter Property="Margin" Value="{DynamicResource NoteLineInset}"/>
                                                 <Style.Triggers>
+                                                    <!-- The snippet is the line the open-tab dot lands beside, so it
+                                                         trims short of the dot instead of running under it. -->
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsOpenInTab}" Value="True"/>
+                                                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Margin" Value="{DynamicResource NoteLineInsetOpen}"/>
+                                                    </MultiDataTrigger>
                                                     <!-- Opacity rather than a baked alpha white, so the snippet keeps its
                                                          step down from the title against a charcoal SelectionFg too. -->
                                                     <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
@@ -1337,13 +1378,23 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" Margin="0,1,0,0"
+                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" FlowDirection="LeftToRight"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                Visibility="{Binding DateVisibility}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{DynamicResource DimTextBrush}"/>
+                                                <Setter Property="Margin" Value="{DynamicResource NoteLineInset}"/>
                                                 <Style.Triggers>
+                                                    <!-- Clears the open-tab dot like the snippet: a mirrored row starts
+                                                         its date right where the dot sits. -->
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsOpenInTab}" Value="True"/>
+                                                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Margin" Value="{DynamicResource NoteLineInsetOpen}"/>
+                                                    </MultiDataTrigger>
                                                     <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                                                         <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                                                         <Setter Property="Opacity" Value="0.78"/>
@@ -1355,7 +1406,22 @@
                                     <!-- Tag pills (Services/TagManager.BuildChips); click filters by tag.
                                          Empty chip list renders zero height. -->
                                     <ItemsControl ItemsSource="{Binding Chips}" Visibility="{Binding ChipsVisibility}"
-                                                  Focusable="False" IsTabStop="False">
+                                                  Focusable="False" IsTabStop="False" FlowDirection="LeftToRight">
+                                        <!-- Clears the open-tab dot too, which a mirrored row's chips start under. -->
+                                        <ItemsControl.Style>
+                                            <Style TargetType="ItemsControl">
+                                                <Setter Property="Margin" Value="{DynamicResource NoteChipsInset}"/>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsOpenInTab}" Value="True"/>
+                                                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Margin" Value="{DynamicResource NoteChipsInsetOpen}"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ItemsControl.Style>
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
@@ -1390,6 +1456,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ListBox.Resources>
                     </ListBox>

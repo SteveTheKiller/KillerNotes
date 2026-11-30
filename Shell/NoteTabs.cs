@@ -14,7 +14,7 @@ namespace KillerNotes.Shell
     // that already has one switches to it, so a note is never open twice. The tabs are note ids
     // only: the one editor loads the active tab's note from the database (OpenNote), so a background
     // tab never holds text that could go stale. Sidebar rows of notes open in a background tab carry
-    // an outline (MainWindow.xaml, openRing); the active one keeps the selection highlight.
+    // a selection-color dot at the right side (MainWindow.xaml, OpenTabDot); the active one keeps the selection highlight.
     public partial class MainWindow
     {
         private const string NoteTabsSetting = "NoteTabs";

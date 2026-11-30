@@ -31,7 +31,30 @@ namespace KillerNotes.Shell
             _sidebarRight = string.Equals(App.GetSetting(SidebarSideKey), "Right", StringComparison.OrdinalIgnoreCase);
             Services.ThemeManager.ThemeChanged += ApplySidebarInsets;
             SidebarResizeGrip.Loaded += (_, _) => ApplyGripSide();
+            ApplySidebarRowFlow();
             if (_sidebarRight) ApplySidebarSide();
+        }
+
+        // The sidebar rows mirror with the side (MainWindow.xaml, the row template's SidebarRowFlow):
+        // spines and rails hug the window's outer edge, the badges and open-tab dot the inner one.
+        // The open-tab dot's inset puts its center under the M↓ badge's on each side, measured on
+        // renders: the badge snaps to pixels a step differently once the row is mirrored.
+        // A mirrored row also holds a fixed badge slot on its inner side, the M↓ badge's width with its
+        // margins, and every line of text starts past it, so all the titles share one column. A
+        // left-hand row has no slot; its snippet, date and chips step aside only for the dot.
+        private const double BadgeSlot = 25, DotClearance = 20;
+
+        private void ApplySidebarRowFlow()
+        {
+            bool m = _sidebarRight;
+            var r = ScaleHost.Resources;
+            r["SidebarRowFlow"] = m ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            r["OpenTabDotMargin"] = new Thickness(0, 0, m ? 6 : 7, 0);
+            r["NoteBadgeSlot"] = m ? BadgeSlot : 0.0;
+            r["NoteLineInset"] = new Thickness(0, 1, m ? BadgeSlot : 0, 0);
+            r["NoteLineInsetOpen"] = new Thickness(0, 1, m ? BadgeSlot : DotClearance, 0);
+            r["NoteChipsInset"] = new Thickness(0, 0, m ? BadgeSlot : 0, 0);
+            r["NoteChipsInsetOpen"] = new Thickness(0, 0, m ? BadgeSlot : DotClearance, 0);
         }
 
         private void SelectSidebarSide(bool right)
@@ -59,6 +82,7 @@ namespace KillerNotes.Shell
                 _sidebarMirrored = _sidebarRight;
             }
             ApplyGripSide();
+            ApplySidebarRowFlow();
             ApplySidebarInsets();
             // The header keeps its right inset, which lines it up with the list's scrollbar (still
             // on the right), and gains a left one to clear the grip that is now on that side.
