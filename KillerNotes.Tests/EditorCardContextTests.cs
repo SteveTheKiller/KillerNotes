@@ -115,7 +115,7 @@ namespace KillerNotes.Tests
                 Assert.True(Has(window, "wrap"));
                 Assert.Equal(table, Has(window, "rowabove"));
                 Assert.Equal(table, Has(window, "deltable"));
-                // 1.7.2: a table cell gets a Table card, with Text and View under dividers and dim headings.
+                // 1.8.0: a table cell gets a Table card, with Text and View under dividers and dim headings.
                 var card = Card(window);
                 Assert.Equal(table ? 2 : 0, card.Items.OfType<Separator>().Count());
                 if (table)

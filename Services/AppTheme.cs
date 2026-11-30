@@ -154,7 +154,7 @@ namespace KillerNotes.Services
                 flat ? "/KillerNotes;component/Fonts/#Killer Sans" : "/KillerNotes;component/Fonts/#Lacquer"));
             ThemeManager.SetIfAbsent(d, "HeaderFontWeight", flat ? FontWeights.Bold : FontWeights.Normal);
             ThemeManager.SetIfAbsent(d, "HeaderFontSize", flat ? 18.0 : 20.0);
-            // 1.7.2: 3px less air over and under a group's name than before, with the capitals still centered.
+            // 1.8.0: 3px less air over and under a group's name than before, with the capitals still centered.
             ThemeManager.SetIfAbsent(d, "HeaderTextMargin", flat ? new Thickness(0, -1, 0, -1) : new Thickness(0, -6, 0, -2));
 
             // The soft text outline the picker rows in Controls/Controls.xaml use.

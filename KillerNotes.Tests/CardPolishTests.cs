@@ -12,7 +12,7 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // 1.7.2 card and tab changes: a tab carries its note's title color and format, the Width flyout is one row of
+    // 1.8.0 card and tab changes: a tab carries its note's title color and format, the Width flyout is one row of
     // four tiles, and the note card's palette sits under its header instead of behind a Color tile.
     [Collection("Application resources")]
     public sealed class CardPolishTests

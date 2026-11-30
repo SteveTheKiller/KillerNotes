@@ -154,7 +154,7 @@ namespace KillerNotes.Shell
         internal static MenuItem Grid(ContextMenu card, params IEnumerable<CardTile>[] groups) => BuildGrid(card, null, groups);
 
         /// <summary>
-        /// A later section of a card for one thing (1.7.2, KillerPDF's sidebar section): a divider, a dim heading, then
+        /// A later section of a card for one thing (1.8.0, KillerPDF's sidebar section): a divider, a dim heading, then
         /// the section's own fixed grid. The card keeps every section's tiles, so Find and the keys reach them all.
         /// </summary>
         internal static void Section(ContextMenu card, string heading, IEnumerable<CardTile> tiles)

@@ -96,7 +96,7 @@ namespace KillerNotes.Shell
             }
 
             // Plain text keeps the one customizable grid. A right-click on a thing (an image, a recording, a table
-            // cell) gets a card for that thing, the way KillerPDF's cards read (1.7.2): its name as the header and its
+            // cell) gets a card for that thing, the way KillerPDF's cards read (1.8.0): its name as the header and its
             // own tiles first, then a divider and a dim heading over each later section.
             var sections = new List<(string Title, List<CardTile> Tiles)>();
             if (recording.Count > 0) sections.Add((Loc("Str_Dict_Chip"), recording));
@@ -146,7 +146,7 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>
-        /// The Width tile's flyout (1.7.2): the four page widths as one row of four tiles with no header, the current
+        /// The Width tile's flyout (1.8.0): the four page widths as one row of four tiles with no header, the current
         /// one on, opening below the tile. A tile closes the editor card and the flyout with it, then sets the width.
         /// </summary>
         private List<object> PageWidthRows()

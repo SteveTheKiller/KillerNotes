@@ -365,7 +365,7 @@ namespace KillerNotes.Tests
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
                 menu.UpdateLayout();
                 Assert.InRange(menu.ActualWidth, 280, 403.99);
-                // 1.7.2: the palette sits right under the header with a divider below it, and every tile fits the card's face.
+                // 1.8.0: the palette sits right under the header with a divider below it, and every tile fits the card's face.
                 var face = (FrameworkElement)menu.Template.FindName("MenuRoot", menu);
                 var palette = CardTileHelper.Swatches(menu);
                 Assert.Equal(11, palette.Children.OfType<Button>().Count());

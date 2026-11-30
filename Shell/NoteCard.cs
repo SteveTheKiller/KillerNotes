@@ -77,7 +77,7 @@ namespace KillerNotes.Shell
                 () => DeleteNote_Click(this, new RoutedEventArgs()), _cardNotes.Count > 0, titleBrush));
 
             // The title color: the family swatch row, always on the card under its header with a divider below
-            // (1.7.2), so a color is one click from the card and never behind a tile of its own.
+            // (1.8.0), so a color is one click from the card and never behind a tile of its own.
             var swatches = new KillerFamily.Controls.SwatchRow
             {
                 NoneName = Loc("Str_Card_NoColor"),

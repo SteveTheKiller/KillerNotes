@@ -56,7 +56,7 @@ namespace KillerNotes.Tests
         }
 
         /// <summary>The app-wide detection switch left the note menu in 1.7.0 for the About card,
-        /// and the About card's settings moved to App Settings in 1.7.2.</summary>
+        /// and the About card's settings moved to App Settings in 1.8.0.</summary>
         [Fact]
         public void TheDetectionSwitchLivesInAppSettings()
         {
