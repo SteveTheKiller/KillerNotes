@@ -4,110 +4,71 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.7.2] - Unreleased
+## [1.8.0] - Unreleased
 
-1.7.2 adds document tabs, Swedish and Korean, turns the Trash Polka Yellow accent from a brownish gold into a bright yellow, and scrolls further per wheel notch.
+1.8.0 opens notes in tabs, adds App Settings and the Swedish and Korean languages, lets screen readers reach the whole app, and draws 98SE's tabs and buttons the way Windows 98 did.
 
 ### Security
 
-- Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives. They refuse network shares and mapped network drives.
-- Image and folder imports from KillerMCP read only from this computer's own drives, and refuse a network path before touching it.
-- Speech models are checked against their published SHA-256 after download. A file that doesn't match isn't installed.
-- The speech engine's files are checked against their pinned hashes each time before they load, and only the one CPU build picked for this processor loads. A changed file is removed and downloaded again on next use.
-- Automatic lock keeps trying every 2 seconds while a system dialog is open, instead of giving up after a few tries.
+- Backup, share and export commands from KillerMCP or the command line write only to this computer's own drives, and KillerMCP's image and folder imports read only from them. Network shares and mapped network drives are refused before they're touched.
+- Speech models are checked against their published SHA-256 after download, and the speech engine's files against their pinned hashes before every load. Only the CPU build picked for this processor loads, and a changed file is downloaded again.
+- An imported or pasted rich note keeps only the pictures it carries itself. A picture that points at a network share or web address is dropped, however the note spells it.
 - The crash log masks file paths, so a pasted log doesn't show note titles, folder names or your user name.
-- An imported or pasted rich note keeps only the pictures it carries itself. A picture that points at a network share or web address is dropped, however the note spells it, in rich text pasted from other apps too.
+- Automatic lock keeps trying every 2 seconds while a system dialog is open, instead of giving up after a few tries.
 
 ### Fixed
 
+- Dropping a dragged image or recording no longer crashes the app.
+- Screen readers such as JAWS, NVDA and Narrator read the note tabs, Killculator keys, accent dots, languages, color swatches, password boxes, the note title and the file dialog by name, and can switch tabs (#22). The footer links and the About card's version read as links, and links show the family focus ring.
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
-- Dialogs sit 8px from the window's sides, under the title bar and above their buttons, instead of up to 24px.
-- Locking closes an open What's new card, so the lock screen gets the keyboard right away.
-- The lock screen shows the theme's artwork, including Trash Polka's ink, instead of a flat fill.
-- The keyboard shortcuts card fits its list and keyboard map, instead of stretching across the window and leaving them in empty space.
-- One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48 pixels. It follows the Windows lines-to-scroll setting.
+- In 98SE the note search sits at the top of the sidebar as one sunken box, level with the tabs when they're on top, instead of squeezed into the caption. Tabs below the note open onto the page in its own color.
+- In the group manager the search hint lines up with the caret, and the groups column widens to fit deep groups instead of scrolling sideways.
+- One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48. It follows the Windows lines-to-scroll setting.
+- Locking closes an open What's new card, and the lock screen shows the theme's artwork, including Trash Polka's ink.
+- The format bar's dropdowns open 4px under their own button and stay inside the window, instead of up to 22px off to the side.
 - The delete confirm names the trash period set in Manage databases, instead of always 30 days.
-- Enter in the file dialog's list opens a highlighted folder, or accepts the highlighted files like the Open button.
-- A tab joins its page without a seam line at app sizes other than 100%.
-- A Trash Polka tab keeps its ink after it moves, instead of turning gray.
-- The arrow on a card tile is as bright as its label.
-- Under the 98SE Yellow accent, a turned-on card tile shows dark text.
-- The window menu section of the keyboard shortcuts card is headed Window, instead of Close.
+- In the file dialog, Enter opens a highlighted folder or accepts the highlighted files, and F4 or Alt+Down opens the recent locations. In 98SE its path row sits under the caption band instead of climbing into it.
+- Dialogs sit 8px from the window's sides, under the title bar and above their buttons, instead of up to 24px.
+- A tab joins its page without a seam at app sizes other than 100%, and a Trash Polka tab keeps its ink after it moves.
+- The keyboard shortcuts card fits its list and keyboard map, and its window menu section is headed Window.
+- The database name in the title bar draws with ClearType on the baseline of "Killer" in the wordmark, and dialog titles match it.
+- The footer's version, PORTABLE and copyright links are keyboard tab stops that open with Enter or Space.
+- A card tile's arrow is as bright as its label, and a turned-on tile under the 98SE Yellow accent shows dark text.
+- In 98SE the floating format bar casts no shadow and has one flat frame, and the note's raised edge is a single white line along its top and left.
 - Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
-- The database name in the title bar draws with ClearType like KillerPDF's file name, on the baseline of "Killer" in the wordmark. A dialog's title after the wordmark uses the same font and color, instead of a grayscale copy of it.
-- The footer's version, PORTABLE and copyright links are keyboard tab stops that open with Enter or Space. Under the pointer they light up in the theme's main text color.
-- Screen readers such as JAWS, NVDA and Narrator read the note tabs as tabs named after their notes, and can switch between them (#22).
-- Screen readers name every Killculator key, the theme menu's accent dots and each language in the language menu, instead of skipping them or reading a bare symbol (#22).
-- Color swatches in SketchPad and the color picker are buttons spoken by their color, such as "Red, DD504B", instead of a hex code or one shared tooltip. The picker's Replace and Reset chips read as buttons, and its color square and hue strip have spoken names (#22).
-- The SketchPad canvas and each group in New note in group have spoken names (#22).
-- Links show the family focus ring instead of Windows' dotted box (#22).
-- The format bar's color, size, line and table dropdowns open from their own button, 4px under it, instead of up to 22px off to the side and below. Near the window's edge they slide back inside it.
-- The footer links and the About card's version read as links a screen reader can open (#22).
-- The password boxes and the note title are named for what they hold, instead of a button's label or the note's own text (#22).
-- The file dialog's recent locations open with F4 or Alt+Down, and the arrow keys walk them. Its path box, sort button and file list have spoken names (#22).
 
 ### Changed
 
-- The window menu (Alt+Space, or a right-click on the title bar) is now a card of tiles in rows of three with Close last, and it adds Full Screen and Tabs in title bar.
-- The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. The editor pane, the About card and the What's new notes sit 4px in from the edge instead of 8.
-- The file dialog sits closer to its edges, and confirm dialogs keep 16px around their text and buttons.
+- The window menu (Alt+Space, or a right-click on the title bar) is a card of tiles with Close last, and it adds Full Screen and Tabs in title bar.
+- Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
+- The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
+- Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF.
+- The format bar's color dropdown is a card of Text and Highlight swatch rows that end in the full picker, and the editor card's Width tile opens a row of four widths.
+- The color picker has the dialog title bar and KillerPDF's even rows of fields, and its hue strip reaches the right edge.
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
-- The color picker has the same title bar as the other dialogs, with KillerPDF's color wheel icon and a ColorNotes wordmark in the theme's colors.
-- The color picker's fields are laid out in even rows, as in KillerPDF. The preview and a larger eyedropper sit side by side, then Hex, R, G and B under small captions, with Replace and Reset as an even pair under the swatches.
-- The color picker's hue strip reaches the right edge, and its handle is the theme's slider thumb. The color square sits closer to the title.
-- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
-- Dialog buttons, card toggles and segment buttons carry less padding at their sides.
-- The card customize drawer closes with the small X the other cards use.
-- In the file dialog, File type sits on the File name row, and recent locations open as the usual dropdown list under the path box.
-- The About card's info panel has an 18px gap underneath, as in KillerPDF, instead of 12px.
-- The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
-- The version, PORTABLE and copyright links in the footer turn a lighter gray under the pointer and red while clicked, with no underline.
-- The sidebar sits 4px from the window's left edge, and group labels are shorter with less space around them.
-- The sidebar's resize grip fades out at both ends, as in KillerPDF.
-- The New note button and its dropdown sit 1px apart with square inner corners, as in KillerScan.
-- The note card shows the title colors right under its header with a divider below, instead of behind a Color tile.
-- The group card shows the group colors right under its header with a divider below, instead of behind a Color tile.
-- The group card opens with six tiles in two even rows. Templates and Daily notes start in its hidden drawer, and their shortcuts still work.
-- The note card opens with nine tiles in three even rows, adding Template, which saves the note as a template.
-- The color row on the note and group cards sits evenly between the card's edges, instead of 7px from the left and 17px from the right.
-- The format bar's color dropdown is a card with a Text row and a Highlight row of swatches, each ending in the full picker. The color and size cards end with the Docked and Minimize tiles instead of plain menu rows.
-- The editor card's Width tile opens one row of four width tiles below it.
-- Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. Its name heads the card and its own tiles come first, then Text and View sections under dividers.
-- In 98SE every push button is raised and sinks while pressed, as in Windows 98, including the "Mentioned in" chips. The main button is Win98 gray with a default button's black frame.
-- In 98SE icon buttons, such as the row buttons in Manage tags, are flat Windows 98 toolbar buttons that raise their edge under the pointer and sink when pressed.
-- In 98SE the lists in Manage tags, Databases, History and Backup sit in the full two-line sunken edge of a Windows 98 list, and dialogs have the full two-line raised frame of a Windows 98 window. As in Windows 98 Explorer, those dialogs keep only 2px of gray between the frame and their contents, with a 9px chin under the buttons as in the Shut Down dialog.
-- In Manage tags the new tag name box is seven digits wide, with the color swatch beside it and Add and Done at the right.
-- The Manage tags list shades its top or bottom edge while more tags sit past it, and its scrollbar sits against the list's edge. The shade stays inside the list's rounded corners.
-- In Light, text fields have a darker edge, so they stand out from the window.
-- A dialog's caption icon sits square in its corner, and in 98SE it fills the caption band.
-- Dialog buttons are 26px tall instead of 28px.
-- Checkboxes and radio buttons sit in a darker well, a see-through shade of the theme's background.
-- An open dropdown list hangs straight off its box, with the corners they share squared and one shadow under both.
-- Card dividers fade out at both ends, and the sidebar's card has a divider under its header.
-- A tile caption with a word too long to wrap widens the card's columns instead of breaking the word.
+- In 98SE push buttons are raised and sink while pressed, icon buttons are flat toolbar buttons, lists sit in a two-line sunken edge, and dialogs have the full Windows 98 window frame.
+- In 98SE the theme and language menu rows have a little more room between them.
+- The title bar is 29px, as in KillerPDF, so the wordmark's drips meet the toolbar. In Light the wordmark and title text cast a fainter shadow.
+- The editor pane, About card and What's new notes sit 4px in from the edge, the sidebar 4px from the window's edge, and dialog buttons are 26px tall with less padding at their sides.
+- The file dialog puts File type on the File name row, and its recent locations open as a dropdown under the path box.
+- In Blood, Greed and Cyanotic panes are a shade lighter with brighter borders, and in Light text fields have a darker edge.
+- The PORTABLE link sits in the footer between the version and the copyright as text. Footer links turn a lighter gray under the pointer and red while clicked.
+- In Manage tags the name box is seven digits wide, and the list shades its edge while more tags sit past it.
+- Checkboxes sit in a darker well, an open dropdown hangs straight off its box, and card dividers and the sidebar's resize grip fade out at both ends.
+- A tile caption with a word too long to wrap widens the card instead of breaking the word, and the card customize drawer closes with the small X.
 
 ### Added
 
-- Notes open in tabs, as in KillerPDF. A note that is already open switches to its tab, so a note never has two.
-- Sidebar rows of notes open in other tabs carry an outline, and the selected note keeps its highlight.
-- Ctrl+W closes a tab, and Ctrl+PgUp and Ctrl+PgDn move between them. A tab's right-click card also closes the others.
-- The tab strip sits above or below the note, chosen from its right-click card. The tabs reopen with the notepad.
-- The tab strip sits on the window background with no border or band of its own.
-- A tab's title takes its note's title color, and its tooltip names the note and its format.
-- A tab's right-click card shows the note's format mark and title, with Close as the X in its corner.
-- Under a docked format bar, the active tab takes the bar's color and opens into it with no edge between them, in 98SE too. A floating bar keeps the note's border line where it passes under the tab.
-- In 98SE a docked format bar sits on a raised panel with the tabs, and only the note below it is sunken.
-- In 98SE the note is a raised surface, as in KillerPDF, and its edge runs up around the active tab and back down, so the tab and the note are one surface.
-- In 98SE the tabs have Windows 98's cut top corners.
-- In Light the wordmark and title text cast a fainter shadow, so dark title text stays clean, as in KillerPDF.
-- The format bar is 27px tall, as KillerPDF's tool options bar is, and 31px in 98SE. Its buttons take KillerPDF's hover and pressed faces and fade while disabled.
-- A Tabs in title bar tile in the window menu moves the note tabs into the title bar when they sit on top. They go narrow there and leave empty bar to drag the window by, and they drop back to their own row on a narrower window.
+- Notes open in tabs, as in KillerPDF, and a note that's already open switches to its tab. Ctrl+W closes a tab, Ctrl+PgUp and Ctrl+PgDn move between them, and the tabs reopen with the notepad.
+- The tab strip sits above or below the note, picked from a tab's right-click card. With the tabs on top, the window menu's Tabs in title bar moves them into the title bar.
+- A tab takes its note's title color, and its right-click card shows the note's format and title and can close the others. Sidebar rows of notes open in other tabs carry an outline.
+- The active tab opens into a docked format bar with no edge between them.
+- In 98SE the tabs are Windows 98's tab control, above or below the note. The tabs, the note and a docked or floating format bar are one raised surface.
+- App Settings opens with Ctrl+, or the gear at the bottom of the sidebar rail. It holds the startup, tray, lock, global shortcut, tips and Markdown detection options.
+- After an update, a What's new card shows that version's changelog once. App Settings can turn it off.
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
-- Card layouts can be customized from the keyboard. Enter on the pencil starts, Tab moves through the tiles and the drawer, Enter or Space moves a tile between them, and Alt with an arrow key shifts it.
-- After an update, a What's new card shows that version's changelog once. Its box, also in App Settings, turns it off.
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds the startup, tray, lock and global shortcut options, tips and Markdown detection, and About keeps the version, signature and update check. Behavior and Startup sit side by side, and every option lights up under the pointer.
-- Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.
-- The keyboard shortcuts card and the website list Alt+drag and Alt+right-drag.
+- Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, and the keyboard shortcuts card lists it beside Alt+drag.
+- Card layouts can be customized from the keyboard: Enter on the pencil starts, Tab moves through the tiles, and Enter or Space moves a tile.
 
 ## [1.7.1] - 2026-11-22
 

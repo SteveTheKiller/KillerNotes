@@ -106,14 +106,16 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border x:Name="face" Background="Transparent" BorderThickness="0" CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                            <!-- Every face, grain and bevel stops 1px short of the right side, in every state and
+                                 theme, so neighboring buttons always keep a 1px gap between them. -->
+                            <Border x:Name="face" Margin="0,0,1,0" Background="Transparent" BorderThickness="0" CornerRadius="{DynamicResource ControlCornerRadius}"/>
                             <!-- Grain over the hover fill, under the glyph, as on menu rows and card tiles. -->
-                            <Border x:Name="grain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            <Border x:Name="grain" Margin="0,0,1,0" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}"
                                     Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                             <ContentPresenter x:Name="content" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <!-- The Win98 bar edge: flat at rest, raised on hover, sunk while pressed. -->
-                            <Border x:Name="bevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
-                            <Border x:Name="bevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
+                            <Border x:Name="bevelLight" Margin="0,0,1,0" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                            <Border x:Name="bevelDark" Margin="0,0,1,0" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <!-- The resting text color, one trigger for each IsEnabled value so the pressed
@@ -129,6 +131,14 @@
                                 <Setter TargetName="grain" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="bevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
                                 <Setter TargetName="bevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
+                            </Trigger>
+                            <!-- A format that is on under the caret (Tag="on", set by FormatBarState.cs) wears the
+                                 app's on face, the selection fill and text of the kit's on tiles, the same face as
+                                 while pressed. After the resting text and hover so it wins over both. -->
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="face" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                                <Setter TargetName="grain" Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                             </Trigger>
                             <!-- After hover so it wins while the button is held down. -->
                             <Trigger Property="IsPressed" Value="True">
@@ -317,7 +327,7 @@
             </StackPanel>
 
             <!-- Canvas keeps the floating background outside the fixed caption row's layout clip. -->
-            <Canvas Grid.Column="1" Panel.ZIndex="9" Margin="8,0,0,0">
+            <Canvas x:Name="TitleSearchFlyoutHost" Grid.Column="1" Panel.ZIndex="9" Margin="8,0,0,0">
                 <Border x:Name="TitleSearchFlyout" Width="288" Height="66"
                         MaxWidth="{Binding ActualWidth, ElementName=TitleSearchSlot}"
                         HorizontalAlignment="Left" VerticalAlignment="Top"
@@ -348,7 +358,9 @@
                                     Background="{DynamicResource SearchFieldBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
+                                        <!-- InputEdgeBrush, as the family text box (Controls.xaml DarkTextBox): 98SE sets it
+                                             transparent, and the field's edge is the sunken bevel drawn over it below. -->
+                                        <Setter Property="BorderBrush" Value="{DynamicResource InputEdgeBrush}"/>
                                         <Style.Triggers>
                                             <!-- Hover first, focus second so a focused box keeps the accent border -->
                                             <Trigger Property="IsMouseOver" Value="True">
@@ -365,16 +377,6 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <!-- Sunken edge: the search box is an edit field, and a Win98
-                                         edit field is recessed. Crossed against the pane bevel
-                                         thicknesses, transparent on the other twelve. Spans both
-                                         columns and sits above them so it rings the whole field. -->
-                                    <Border Grid.ColumnSpan="2" Panel.ZIndex="2" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"
-                                            BorderThickness="{DynamicResource FooterCellLightThickness}"/>
-                                    <Border Grid.ColumnSpan="2" Panel.ZIndex="2" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource PaneBevelLightBrush}"
-                                            BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
                                     <!-- E773, not the E71C filter funnel: this box searches across every
                                          note, so it reads as global find. E721, the plain magnifier, is
                                          reserved for the rail's find-in-this-note toggle. -->
@@ -426,11 +428,32 @@
                                                  SelectionBrush="{DynamicResource TextSelectionBrush}" SelectionOpacity="{DynamicResource TextSelectionOpacity}"
                                  SelectionTextBrush="{DynamicResource TextSelectionTextBrush}"
                                                  FontFamily="{DynamicResource UiFont}" FontSize="12" Padding="0,0,8,0" VerticalContentAlignment="Center"
-                                                 Margin="0,-2" TextChanged="SearchBox_TextChanged"/>
+                                                 Margin="0,-2" TextChanged="SearchBox_TextChanged">
+                                            <!-- The field draws its sunken edge itself, around the icon too; the text box inside
+                                                 must not draw the family text box's second one (98SE only, empty elsewhere). -->
+                                            <TextBox.Resources>
+                                                <SolidColorBrush x:Key="PaneBevelDarkBrush" Color="Transparent"/>
+                                                <SolidColorBrush x:Key="PaneBevelLightBrush" Color="Transparent"/>
+                                                <SolidColorBrush x:Key="PaneBevelDark2Brush" Color="Transparent"/>
+                                                <SolidColorBrush x:Key="PaneBevelLight2Brush" Color="Transparent"/>
+                                            </TextBox.Resources>
+                                        </TextBox>
                                         <!-- Its right-click card is the text box card (Controls/TextFieldCard.cs). -->
                                     </Grid>
                                 </Grid>
                             </Border>
+                            <!-- The field's sunken edge, the family text box's own four rings (Controls.xaml DarkTextBox):
+                                 a Win98 edit field is recessed two pixels deep, #808080 over white outside and black over
+                                 #dfdfdf inside. Over the whole field, icon and text alike, so it reads as one box. Nothing
+                                 on any theme but 98SE. -->
+                            <Border Grid.Column="0" Panel.ZIndex="2" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
+                            <Border Grid.Column="0" Panel.ZIndex="2" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
+                            <Border Grid.Column="0" Panel.ZIndex="2" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
+                                    BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
+                            <Border Grid.Column="0" Panel.ZIndex="2" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
+                                    BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
                             <!-- Cross-note replace toggle (GlobalReplace.cs). Lit (Tag="on")
                                  while its row below is open. -->
                             <!-- Filters and saved searches (SearchFilters.cs, 1.6.0): inserts tag:, group:,
@@ -1745,6 +1768,9 @@
                  the strip's side, over the card's border row so the active tab opens into the card. The seal
                  redraws that border along a floating format bar slid under the active tab (NoteTabs.BarSeal.cs). -->
             <kn:NoteTabStrip x:Name="NoteTabBar" Grid.Column="2" Panel.ZIndex="20" VerticalAlignment="Top" Visibility="Collapsed"/>
+            <!-- 98SE: the note search stands at the top of the sidebar, level with the tabs when they are on
+                 top, and the sidebar starts under it (ClassicSearchRow.cs). -->
+            <Grid x:Name="ClassicSearchBand" Grid.Column="0" VerticalAlignment="Top" Panel.ZIndex="30" Visibility="Collapsed"/>
             <Canvas x:Name="TabSealLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
                 <!-- 98SE with the bar docked: the card's top is a raised panel down to the bar's bottom, white along
                      the top and left and #808080 then black on the right, and the sunken well frames only the note
@@ -1773,6 +1799,9 @@
                 <Border x:Name="TabWellInnerLeft" Width="1" Background="{DynamicResource DocumentPaneBevelInnerTopLeftBrush}" Visibility="Collapsed"/>
                 <Border x:Name="TabWellInnerTop" Height="1" Background="{DynamicResource DocumentPaneBevelInnerTopLeftBrush}" Visibility="Collapsed"/>
                 <Border x:Name="TabWellInnerRight" Width="1" Background="{DynamicResource DocumentPaneBevelInnerBottomRightBrush}" Visibility="Collapsed"/>
+                <!-- 98SE with the tabs on top in their own row: Win98's tab control, every edge drawn by one painter
+                     while the parts above stand down (NoteTabs.RetroStrip.cs). Last, so nothing draws over it. -->
+                <kn:RetroTabPainter x:Name="RetroTabPaint"/>
             </Canvas>
             <!-- 98SE with the tabs below: the card's raised foot, broken by the active tab (NoteTabs.BarSeal.cs).
                  Later children draw over earlier ones, so the tab's edge pixels win where the rows meet them. -->
@@ -1827,6 +1856,39 @@
                          LostKeyboardFocus="TitleBox_LostKeyboardFocus"
                          PreviewMouseLeftButtonDown="TitleBox_PreviewMouseLeftButtonDown">
                     <!-- Its right-click card is the text box card (Controls/TextFieldCard.cs). -->
+                    <!-- The title is a heading you can edit, not a form field. The shared
+                         DarkTextBox template (Controls/Controls.xaml) draws 98SE's recessed field bevel on every
+                         text box whatever its BorderThickness, so the title takes the same template without that
+                         bevel: same text host, padding and height rules, so the text stays where it was. -->
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <Grid x:Name="InputRoot" Tag="{DynamicResource UseDialogCaption}">
+                                <Border Background="{TemplateBinding Background}">
+                                    <fam:InputContentHost x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="AcceptsReturn" Value="False"/>
+                                        <Condition Property="Height" Value="NaN"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="InputRoot" Property="MinHeight" Value="26"/>
+                                </MultiTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Tag, ElementName=InputRoot}" Value="True"/>
+                                        <Condition Binding="{Binding AcceptsReturn, RelativeSource={RelativeSource Self}}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="InputRoot" Property="MinHeight" Value="{DynamicResource CompactInputMinHeight}"/>
+                                    <Setter TargetName="PART_ContentHost" Property="Margin" Value="0"/>
+                                    <Setter TargetName="PART_ContentHost" Property="CompactPadding" Value="{DynamicResource CompactInputPadding}"/>
+                                    <Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Center"/>
+                                </MultiDataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </TextBox.Template>
                 </TextBox>
                 <!-- The view selector stays available when the format bar is hidden. -->
                 <ComboBox x:Name="PreviewTitleBtn" Grid.Column="1" Style="{StaticResource {x:Type ComboBox}}" Visibility="Collapsed"
@@ -1873,7 +1935,7 @@
                          past the bar's top or over its bottom edge. -->
                     <Border x:Name="FormatBarBevelLight" Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource BarLayerMargin}"
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="2,2,0,0"/>
-                    <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource BarLayerMargin}"
+                    <Border x:Name="FormatBarBevelDark" Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource BarLayerMargin}"
                             BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,2,2"/>
                     <!-- Film grain across the bar, KillerPDF-style; stays put when minimized -->
                     <Border IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=FormatBar}" Margin="{DynamicResource BarLayerMargin}"
@@ -1907,7 +1969,9 @@
                         </StackPanel>
                     </Border>
 
-                <WrapPanel x:Name="FmtButtons" Orientation="Horizontal" Margin="8,0">
+                <!-- Ideal text: the window's Display mode hints each glyph onto whole rows, which sheared the bold B's
+                     top and bottom rows and the brackets' tips off flat. Ideal draws every icon's whole outline. -->
+                <WrapPanel x:Name="FmtButtons" Orientation="Horizontal" Margin="8,0" TextOptions.TextFormattingMode="Ideal">
                     <!-- Drag grip (double-click minimizes, like KillerPDF) -->
                     <!-- Vertical 3-dot column, exactly like KillerPDF's MakeBarGrip -->
                     <Border x:Name="FmtGrip" Background="Transparent"
@@ -1938,18 +2002,37 @@
                             </StackPanel>
                         </Grid>
                     </Border>
-                    <Button x:Name="FmtBoldBtn" Style="{StaticResource FmtButton}" Content="&#xE8DD;" ToolTip="{DynamicResource Str_TT_Bold}"
-                            Command="EditingCommands.ToggleBold" CommandTarget="{Binding ElementName=Editor}"/>
-                    <Button x:Name="FmtItalicBtn" Style="{StaticResource FmtButton}" Content="&#xE8DB;" ToolTip="{DynamicResource Str_TT_Italic}"
-                            Command="EditingCommands.ToggleItalic" CommandTarget="{Binding ElementName=Editor}"/>
-                    <Button x:Name="FmtUnderlineBtn" Style="{StaticResource FmtButton}" Content="&#xE8DC;" ToolTip="{DynamicResource Str_TT_Underline}"
-                            Command="EditingCommands.ToggleUnderline" CommandTarget="{Binding ElementName=Editor}"/>
+                    <!-- One height for every icon. Every letter
+                         (B, I, U, S, H, A) and the size number is the same Segoe UI 15.5 line, so they share one cap
+                         and one baseline at every scale; the shape glyphs are sized to that cap's rows
+                         (FormatBarIconTests). The U's underline and the A's color bar hang below it. -->
+                    <Button x:Name="FmtBoldBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Bold}"
+                            Command="EditingCommands.ToggleBold" CommandTarget="{Binding ElementName=Editor}">
+                        <TextBlock Text="B" FontFamily="Segoe UI" FontSize="15.5" FontWeight="Bold" Margin="0,0,0,4"/>
+                    </Button>
+                    <Button x:Name="FmtItalicBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Italic}"
+                            Command="EditingCommands.ToggleItalic" CommandTarget="{Binding ElementName=Editor}">
+                        <TextBlock Text="I" FontFamily="Segoe UI" FontSize="15.5" FontWeight="SemiBold" FontStyle="Italic" Margin="0,0,0,4"/>
+                    </Button>
+                    <Button x:Name="FmtUnderlineBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Underline}"
+                            Command="EditingCommands.ToggleUnderline" CommandTarget="{Binding ElementName=Editor}">
+                        <TextBlock Text="U" TextDecorations="Underline" FontFamily="Segoe UI" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    </Button>
                     <Button x:Name="FmtStrikeBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Strike}" Click="Strike_Click">
                         <TextBlock Text="S" TextDecorations="Strikethrough" FontFamily="Segoe UI"
-                                   FontSize="14" FontWeight="SemiBold"/>
+                                   FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     </Button>
-                    <Button x:Name="FmtMonoBtn" Style="{StaticResource FmtButton}" Content="&#xE943;" ToolTip="{DynamicResource Str_TT_Mono}"
-                            Click="Mono_Click"/>
+                    <!-- Each shape glyph's size and top make its outline cover the letters' cap, 5.874 to 16.727
+                         of the button's 24 rows, measured from the glyph geometry. The top is a render offset,
+                         because layout rounding would snap a margin to a whole pixel and miss by a row at 125%. -->
+                    <Button x:Name="FmtMonoBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Mono}"
+                            Click="Mono_Click">
+                        <Grid Height="24">
+                            <TextBlock Text="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="11.34" VerticalAlignment="Top">
+                                <TextBlock.RenderTransform><TranslateTransform Y="6.095"/></TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Button>
                     <Rectangle x:Name="FmtFontSeparator" Style="{StaticResource FmtSeparator}"/>
                     <!-- Font size dropdown: shows the selection's size; hover it and SCROLL to
                          step sizes without clicking, or click for the list (Editor.cs).
@@ -1980,8 +2063,9 @@
                             </ContextMenu>
                         </Button.ContextMenu>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="FontSizeText" Text="13" FontFamily="{DynamicResource UiFont}" FontSize="11"
-                                       VerticalAlignment="Center"/>
+                            <!-- The letters' line, so the number stands as tall as the B beside it. -->
+                            <TextBlock x:Name="FontSizeText" Text="13" FontFamily="Segoe UI" FontSize="15.5" FontWeight="SemiBold"
+                                       Margin="0,0,0,4" VerticalAlignment="Center"/>
                             <a11y:Glyph Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="7"
                                        Margin="3,2,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -1995,27 +2079,47 @@
                                  Highlight swatch rows, then the placement tiles. -->
                             <ContextMenu x:Name="ColorPopup" Style="{DynamicResource CardMenu}" MinWidth="320" MaxWidth="320"/>
                         </Button.ContextMenu>
-                        <StackPanel>
-                            <TextBlock Text="A" FontFamily="Segoe UI" FontWeight="Bold" FontSize="13"
-                                       HorizontalAlignment="Center" Margin="0,0,0,1"/>
-                            <Rectangle Width="14" Height="3" RadiusX="1" RadiusY="1"
+                        <!-- The button's full 24 rows, so the A's cap lands on the letters' rows 6 to 16 and the color
+                             bar sits under it at rows 18 to 20. -->
+                        <Grid Height="24" Width="16">
+                            <TextBlock Text="A" FontFamily="Segoe UI" FontWeight="Bold" FontSize="15.5"
+                                       HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                            <Rectangle Width="14" Height="3" RadiusX="1" RadiusY="1" VerticalAlignment="Top" Margin="0,18,0,0"
                                        Fill="{DynamicResource PrimaryBrush}"/>
-                        </StackPanel>
+                        </Grid>
                     </Button>
                     <Rectangle x:Name="FmtListSeparator" Style="{StaticResource FmtSeparator}"/>
-                    <Button x:Name="FmtBulletsBtn" Style="{StaticResource FmtButton}" Content="&#xE8FD;" ToolTip="{DynamicResource Str_TT_Bullets}"
-                            Command="EditingCommands.ToggleBullets" CommandTarget="{Binding ElementName=Editor}"/>
-                    <Button x:Name="FmtNumberingBtn" Style="{StaticResource FmtButton}" Content="&#xEA37;" ToolTip="{DynamicResource Str_TT_Numbering}"
-                            Command="EditingCommands.ToggleNumbering" CommandTarget="{Binding ElementName=Editor}"/>
+                    <Button x:Name="FmtBulletsBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Bullets}"
+                            Command="EditingCommands.ToggleBullets" CommandTarget="{Binding ElementName=Editor}">
+                        <Grid Height="24">
+                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="16.84" VerticalAlignment="Top">
+                                <TextBlock.RenderTransform><TranslateTransform Y="3.045"/></TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Button>
+                    <Button x:Name="FmtNumberingBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Numbering}"
+                            Command="EditingCommands.ToggleNumbering" CommandTarget="{Binding ElementName=Editor}">
+                        <Grid Height="24">
+                            <TextBlock Text="&#xEA37;" FontFamily="Segoe MDL2 Assets" FontSize="18.65" VerticalAlignment="Top">
+                                <TextBlock.RenderTransform><TranslateTransform Y="2.741"/></TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Button>
                     <!-- Checkbox line (1.3.1, Checklist.cs): a box at the head of the line, clickable. -->
-                    <Button x:Name="FmtCheckBtn" Style="{StaticResource FmtButton}" Content="&#xE73A;" ToolTip="{DynamicResource Str_TT_Checkbox}"
-                            Click="Checkbox_Click"/>
+                    <Button x:Name="FmtCheckBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Checkbox}"
+                            Click="Checkbox_Click">
+                        <Grid Height="24">
+                            <TextBlock Text="&#xE73A;" FontFamily="Segoe MDL2 Assets" FontSize="10.65" VerticalAlignment="Top">
+                                <TextBlock.RenderTransform><TranslateTransform Y="6.082"/></TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Button>
                     <!-- Heading (1.3.1, Headings.cs): each click steps the line through h1, h2, h3
                          and back to normal text. A drawn H, since MDL2 has no heading glyph. -->
                     <Button x:Name="FmtHeadingBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Heading}"
                             Click="Heading_Click">
-                        <TextBlock Text="H" FontFamily="Segoe UI" FontWeight="Bold" FontSize="14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="H" FontFamily="Segoe UI" FontWeight="Bold" FontSize="15.5"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,4"/>
                     </Button>
                     <Rectangle x:Name="FmtInsertSeparator" Style="{StaticResource FmtSeparator}"/>
                     <!-- Click inserts a rule in the last style picked; hovering (or Down on the focused
@@ -2051,9 +2155,15 @@
                     </Popup>
                     <!-- Press (or press-hold-drag) opens the size picker grid; release or click
                          on a cell inserts that rows x cols table (Editor.cs). -->
-                    <Button x:Name="TableBtn" Style="{StaticResource FmtButton}" Content="&#xE8A9;"
+                    <Button x:Name="TableBtn" Style="{StaticResource FmtButton}"
                             ToolTip="{DynamicResource Str_TT_Table}"
-                            PreviewMouseLeftButtonDown="TableBtn_MouseDown" Click="TableBtn_Click"/>
+                            PreviewMouseLeftButtonDown="TableBtn_MouseDown" Click="TableBtn_Click">
+                        <Grid Height="24">
+                            <TextBlock Text="&#xE8A9;" FontFamily="Segoe MDL2 Assets" FontSize="13.04" VerticalAlignment="Top">
+                                <TextBlock.RenderTransform><TranslateTransform Y="5.313"/></TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Button>
                     <!-- Hangs from its button (DropdownPlacement.cs, set in InitializeFormatBarMenus). -->
                     <Popup x:Name="TableSizePopup" PlacementTarget="{Binding ElementName=TableBtn}"
                            StaysOpen="True" AllowsTransparency="True">
@@ -2103,7 +2213,8 @@
                         <!-- Viewbox scales the 16px drawing down to the 14px glyph size so it sits level with the font icons. -->
                         <!-- The shapes take the button's Foreground, so they turn with the face while pressed
                              (KillerPDF 3a00e2b FollowFace). -->
-                        <Viewbox Width="14" Height="14">
+                        <!-- Up one row: the frame sits low in its 16 px canvas. -->
+                        <Viewbox Width="14" Height="14" Margin="0,0,0,2">
                             <Canvas Width="16" Height="16">
                                 <Rectangle Width="16" Height="13" RadiusX="1.5" RadiusY="1.5" StrokeThickness="1.4"
                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Canvas.Left="0" Canvas.Top="1.5"/>
@@ -3248,7 +3359,7 @@
                                     <ScrollViewer x:Name="WhatsNewScroller" Style="{StaticResource ShadowScrollViewer}" VerticalScrollBarVisibility="Auto"
                                                   HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
                                                   MaxHeight="520" Focusable="False">
-                                        <!-- "What's new in 1.7.2" is the first line of the notes and scrolls with them. -->
+                                        <!-- "What's new in 1.8.0" is the first line of the notes and scrolls with them. -->
                                         <StackPanel Margin="14,8,14,8">
                                             <TextBlock x:Name="WhatsNewTitle" HorizontalAlignment="Center" TextAlignment="Center"
                                                        FontFamily="{DynamicResource UiFont}" FontSize="14" FontWeight="SemiBold"

@@ -27,8 +27,9 @@
          under the same names; these keep KillerNotes' views as they were. -->
     <SolidColorBrush x:Key="BarEdgeBrush" Color="#ffffff" />
     <Thickness x:Key="BarEdgeThickness">1,1,0,0</Thickness>
-    <!-- Docked or floating, the 98SE bar is the same raised strip with its frame on all four sides. -->
-    <Thickness x:Key="DockedBarEdgeThickness">1,1,0,0</Thickness>
+    <!-- Docked, the 98SE bar lies flat on the raised panel it shares with the tabs (NoteTabs.BarSeal.cs,
+         UpdateRetroBarZone), so the panel's edge is the only bevel and the bar draws no frame of its own. -->
+    <Thickness x:Key="DockedBarEdgeThickness">0</Thickness>
     <Thickness x:Key="BarPadding">3</Thickness>
     <!-- The 98SE frame keeps the 2px reach it has always had, one pixel inside the white edge. -->
     <Thickness x:Key="BarLayerMargin">-2</Thickness>
@@ -44,6 +45,14 @@
     <SolidColorBrush x:Key="ListPaneBrush" Color="#ffffff" />
     <SolidColorBrush x:Key="SearchFieldBrush" Color="#ffffff" />
     <Thickness x:Key="SidebarPanelMargin">0,5,0,0</Thickness>
+    <!-- The note tabs stand as tall as KillerScan's 98SE view tabs: 25 rows from the selected
+         tab's top to the page, 23 from an inactive one's. The labels' row is set on the strip (RetroPaintedOff).
+         The close button shrinks to fit. -->
+    <sys:Double x:Key="TabBandHeight">27</sys:Double>
+    <sys:Double x:Key="NoteTabCloseSize">16</sys:Double>
+    <sys:Double x:Key="NoteTabCloseFontSize">15</sys:Double>
+    <!-- 2px up, so the x stands on the label's baseline. -->
+    <Thickness x:Key="TabCloseMargin">4,-2,-2,2</Thickness>
     <Thickness x:Key="TitleBarBleed">-1,0,-1,0</Thickness>
     <Thickness x:Key="TitleBarPadding">4,2,0,0</Thickness>
     <LinearGradientBrush x:Key="WindowFrameBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#cbcbcb" Offset="0" /><GradientStop Color="#bcbcbc" Offset="1" /></LinearGradientBrush>

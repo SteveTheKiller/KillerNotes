@@ -5,7 +5,8 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // On 98SE the format bar is a raised strip framed on all four sides, docked or floating.
+    // On 98SE the floating format bar is a raised strip framed on all four sides. Docked, it lies flat on the
+    // raised panel it shares with the tabs, so it draws no frame of its own (NoteTabWindowTests checks the pixels).
     public sealed class FormatBar98SEFrameTests
     {
         private static string Root()
@@ -20,8 +21,11 @@ namespace KillerNotes.Tests
                 .Single(e => (string?)e.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")) == key).Value.Trim();
 
         [Fact]
-        public void DockingKeeps98SEOuterFrame() =>
-            Assert.Equal(Key("98SE.xaml", "BarEdgeThickness"), Key("98SE.xaml", "DockedBarEdgeThickness"));
+        public void ADocked98SEBarDrawsNoOuterEdge()
+        {
+            Assert.Equal("1,1,0,0", Key("98SE.xaml", "BarEdgeThickness"));
+            Assert.Equal("0", Key("98SE.xaml", "DockedBarEdgeThickness"));
+        }
 
         [Fact]
         public void TheInnerBevelRunsAllFourSides()

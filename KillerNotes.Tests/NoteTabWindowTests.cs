@@ -176,6 +176,17 @@ namespace KillerNotes.Tests
                 Assert.True(At(cardRight - 30, System.Math.Round(card.Top)) == "#C0C0C0",
                     $"past the last tab the card's top row is {At(cardRight - 30, System.Math.Round(card.Top))}, want the window face over the panel's white");
                 Assert.True(At(cardLeft, bar.Bottom + 40) == "#808080", $"the note under the bar lost its sunken edge: {At(cardLeft, bar.Bottom + 40)}");
+                // The panel's edge is the only bevel: the docked bar lies flat on it with no frame of its own, so
+                // inside the panel's white and #808080 edges there is only face down to the well (2026-11-29).
+                string[] edges = { "#FFFFFF", "#DFDFDF", "#808080", "#000000" };
+                double past = cardRight - 30, mid = System.Math.Round((bar.Top + bar.Bottom) / 2);
+                for (double y = System.Math.Round(card.Top) + 3; y < System.Math.Round(bar.Bottom); y++)
+                    Assert.True(!edges.Contains(At(past, y)), $"a second bevel runs across the docked bar: {At(past, y)} at {past:0},{y:0}");
+                // The panel's own edge is two pixels, white then #dfdfdf, as Win98's page is; a third is a second bevel.
+                for (double x = cardLeft + 2; x <= cardLeft + 7; x++)
+                    Assert.True(!edges.Contains(At(x, mid)), $"a second bevel runs down the docked bar's left side: {At(x, mid)} at {x:0},{mid:0}");
+                for (double x = cardRight - 7; x <= cardRight - 2; x++)
+                    Assert.True(!edges.Contains(At(x, mid)), $"a second bevel runs down the docked bar's right side: {At(x, mid)} at {x:0},{mid:0}");
             }
             finally
             {
@@ -184,12 +195,12 @@ namespace KillerNotes.Tests
             }
         });
 
-        // 98SE, tabs on top, bar floating: the note and its active tab are one raised surface, as KillerPDF's
-        // document pane is. The note's white then #dfdfdf edge runs along the card's top, turns up around the
-        // tab's left side and top, comes back down its right side in black then #808080, and opens only under
-        // the tab, as it would round a note with no tabs.
+        // 98SE, tabs on top, bar floating: the tabs stand on a raised gray page, as Win98's tab control does,
+        // and the note's paper lies straight on it, with no sunken frame. The page's white over #dfdfdf top runs
+        // past the last tab, opens into gray under the selected tab (never the note's white paper), two face rows
+        // follow, then one #808080 row (the floating bar's own bottom edge) and the paper. No black row.
         [Fact]
-        public void On98SETheNotesRaisedEdgeRunsAroundTheActiveTab() => CardColorBehaviorTests.WithShell((window, host) =>
+        public void On98SEAFloatingBarLeavesARaisedGrayPageUnderTheTabs() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             Theme previous = ThemeManager.Current;
             bool wasDocked = MainWindow.FormatBarDocked;
@@ -222,39 +233,365 @@ namespace KillerNotes.Tests
                     return $"#{pixels[i + 2]:X2}{pixels[i + 1]:X2}{pixels[i]:X2}";
                 }
 
-                double top = System.Math.Round(card.Top), mid = System.Math.Round(tab.Left + tab.Width / 2);
-                double past = System.Math.Round((tabs.Right + card.Right) / 2);
-                double left = System.Math.Round(tab.Left), right = System.Math.Round(tab.Right) - 1, tabTop = System.Math.Round(tab.Top);
-                double side = System.Math.Round((tabTop + top) / 2);
                 void Is(string want, double x, double y, string what) =>
                     Assert.True(At(x, y) == want, $"{what} is {At(x, y)} at {x:0},{y:0}, want {want}");
 
-                Is("#FFFFFF", past, top, "past the last tab the note's outer top row");
-                Is("#DFDFDF", past, top + 1, "past the last tab the note's inner top row");
-                string face = At(left + 4, side);
-                for (double y = top; y <= top + 1; y++)
-                    Is(face, left + 4, y, "under the active tab the note opens into the tab's face, so the row");
-                Is("#FFFFFF", left, side, "the tab's outer left edge");
-                Is("#DFDFDF", left + 1, side, "the tab's inner left edge");
-                Is("#FFFFFF", mid, tabTop, "the tab's outer top edge");
-                Is("#DFDFDF", mid, tabTop + 1, "the tab's inner top edge");
-                Is("#000000", right, side, "the tab's outer right edge");
-                Is("#808080", right - 1, side, "the tab's inner right edge");
-                // The cut top corners of a Win98 tab: window face off each corner, one diagonal pixel.
-                foreach (var (x, y) in new[] { (left, tabTop), (left + 1, tabTop), (left, tabTop + 1), (right - 1, tabTop), (right, tabTop), (right, tabTop + 1) })
-                    Is("#C0C0C0", x, y, "the tab's cut corner");
-                Is("#FFFFFF", left + 1, tabTop + 1, "the tab's top-left diagonal");
-                Is("#000000", right - 1, tabTop + 1, "the tab's top-right diagonal");
-                Is("#FFFFFF", left + 2, tabTop, "the tab's top row at the left corner");
-                Is("#FFFFFF", left, tabTop + 2, "the tab's left side under the corner");
-                Is("#000000", right, tabTop + 2, "the tab's right side under the corner");
-                // The tab to the left keeps no corner dot beside the active tab's cut corner.
-                Assert.True(At(left - 1, tabTop + 1) != "#000000", $"a lone black dot sits beside the active tab's corner at {left - 1:0},{tabTop + 1:0}");
-                double cardLeft = System.Math.Round(card.Left), cardRight = System.Math.Round(card.Right) - 1;
-                Is("#FFFFFF", cardLeft, card.Top + 100, "the note's raised outer left edge");
-                Is("#DFDFDF", cardLeft + 1, card.Top + 100, "the note's raised inner left edge");
-                Is("#000000", cardRight, card.Top + 100, "the note's raised outer right edge");
-                Is("#808080", cardRight - 1, card.Top + 100, "the note's raised inner right edge");
+                // The tab shape itself is On98SETheTabStripIsWindows98sTabControl's; this pins the page under it.
+                double page = System.Math.Round(card.Top) + 1, mid = System.Math.Round(tab.Left + tab.Width / 2);
+                double cardLeft = System.Math.Round(card.Left), cardRight = System.Math.Round(card.Right) - 1, past = cardRight - 3;
+                Assert.True(tabs.Right < past - 4, "the probe column sits past the last tab");
+                Is("#FFFFFF", past, page, "past the last tab the page's outer top row");
+                Is("#DFDFDF", past, page + 1, "past the last tab the page's inner top row");
+                Is("#C0C0C0", past, page + 2, "the page's face");
+                Is("#C0C0C0", past, page + 3, "the page's face");
+                Is("#808080", past, page + 4, "the strip's bottom edge");
+                Assert.True(At(past, page + 5) is not ("#C0C0C0" or "#808080" or "#000000"),
+                    $"under the strip's bottom edge is {At(past, page + 5)} at {past:0},{page + 5:0}, want the paper");
+                for (double y = page - 1; y <= page + 3; y++)
+                    Is("#C0C0C0", mid, y, "under the selected tab the page opens into gray, so the row");
+                Is("#FFFFFF", cardLeft, page + 2, "the page's outer left edge");
+                Is("#DFDFDF", cardLeft + 1, page + 2, "the page's inner left edge");
+                Is("#000000", cardRight, page + 2, "the page's outer right edge");
+                Is("#808080", cardRight - 1, page + 2, "the page's inner right edge");
+                Is("#FFFFFF", cardLeft, card.Top + 100, "the page's raised outer left edge down the note");
+                Is("#000000", cardRight, card.Top + 100, "the page's raised outer right edge down the note");
+
+                // Parked against either side of the page, the bar leaves that side's edge columns and its corner
+                // exactly as they are with the bar out in the middle: one unbroken line.
+                string Columns()
+                {
+                    var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    bmp.Render(root);
+                    var px = new byte[stride * bmp.PixelHeight];
+                    bmp.CopyPixels(px, stride, 0);
+                    var sb = new System.Text.StringBuilder();
+                    for (double y = page - 1; y <= page + 40; y++)
+                        foreach (double x in new[] { cardLeft, cardLeft + 1, cardLeft + 2, cardRight - 2, cardRight - 1, cardRight })
+                        {
+                            int i = (int)y * stride + (int)x * 4;
+                            sb.Append($"{x:0},{y:0} #{px[i + 2]:X2}{px[i + 1]:X2}{px[i]:X2}\n");
+                        }
+                    return sb.ToString();
+                }
+                void Park(bool rightSide, double gap)
+                {
+                    const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
+                    typeof(MainWindow).GetField("_fmtAnchorRight", F)!.SetValue(window, rightSide);
+                    typeof(MainWindow).GetField("_fmtGap", F)!.SetValue(window, (double?)gap);
+                    typeof(MainWindow).GetField("_fmtCenterFrac", F)!.SetValue(window, null);
+                    Call(window, "PositionFormatBar");
+                    for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
+                }
+                Park(false, 40);
+                string clear = Columns();
+                foreach (bool rightSide in new[] { false, true })
+                {
+                    Park(rightSide, 0);
+                    string[] want = clear.Split('\n'), got = Columns().Split('\n');
+                    Rect bar = Bounds((FrameworkElement)window.FindName("FormatBar"), root);
+                    double barFoot = System.Math.Round(bar.Bottom) - 1;
+                    for (int i = 0; i < want.Length; i++)
+                    {
+                        // Only the side the bar is parked on; the other side's inner column is under the bar's run.
+                        // On the left the page's edge is white alone, so under the strip the bar shares it: its face
+                        // runs up to that white column, and its #808080 bottom row reaches it.
+                        double y = double.Parse(want[i].Split(' ')[0].Split(',').ElementAtOrDefault(1) ?? "0");
+                        if (!rightSide && want[i].StartsWith($"{cardLeft + 1:0},") && y > page + 4 && y <= barFoot)
+                        {
+                            Assert.True(got[i].EndsWith(y < barFoot ? "#C0C0C0" : "#808080"), $"bar parked left: {got[i]}, want the bar's {(y < barFoot ? "face" : "bottom edge")}");
+                            continue;
+                        }
+                        bool leftCol = want[i].StartsWith($"{cardLeft:0},") || want[i].StartsWith($"{cardLeft + 1:0},");
+                        bool rightCol = want[i].StartsWith($"{cardRight:0},") || want[i].StartsWith($"{cardRight - 1:0},");
+                        if (rightSide ? rightCol : leftCol)
+                            Assert.True(want[i] == got[i], $"bar parked {(rightSide ? "right" : "left")}: {got[i]}, want {want[i]}");
+                    }
+                }
+            }
+            finally
+            {
+                if (MainWindow.FormatBarDocked != wasDocked) Call(window, "ToggleFormatBarPlacement");
+                ThemeManager.Apply(previous);
+            }
+        });
+
+        // The Win98 tab painter only draws for 98SE tabs in their own row, on top or below the note. Tabs in the
+        // title bar and every other theme keep their own chrome, so the painter must have nothing on it there.
+        [Fact]
+        public void TheRetroTabPainterStandsDownOutsideTopTabsOn98SE() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            Theme previous = ThemeManager.Current;
+            try
+            {
+                MarkdownAuthoringTests.Ready(window);
+                long a = NoteStore.Create("Behind"), b = NoteStore.Create("In front");
+                Call(window, "RefreshList", false);
+                host.OpenNote(a);
+                Pump(window);
+                host.OpenNote(b);
+                var painter = (RetroTabPainter)window.FindName("RetroTabPaint");
+                void Settle() { for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); } }
+
+                ThemeManager.Apply(Theme.SE98);
+                Call(window, "SetTabPlacement", false);
+                Settle();
+                Assert.True(painter.RunCount > 0, "98SE tabs on top are painted");
+
+                Call(window, "SetTabPlacement", true);
+                Settle();
+                // Below the note the same painter draws the strip along the card's foot (UpdateRetroTabFootStrip).
+                Assert.True(painter.RunCount > 0, "98SE tabs below the note are painted along the foot");
+                Call(window, "SetTabPlacement", false);
+
+                window.Width = 1600; window.Height = 860;
+                Call(window, "SetTabsInTitleBar", true);
+                Settle();
+                // 98SE keeps its tabs in their own row even with the title bar setting on (TitleTabsFit), so the
+                // strip stays painted; the painter's own _tabsInTitle check covers any later change to that.
+                Assert.False((bool)typeof(MainWindow).GetField("_tabsInTitle", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window), "98SE moved its tabs into the title bar");
+                Assert.True(painter.RunCount > 0, "98SE tabs in their row are painted with the title bar setting on");
+                Call(window, "SetTabsInTitleBar", false);
+                Settle();
+
+                foreach (Theme theme in System.Enum.GetValues(typeof(Theme)))
+                {
+                    if (theme == Theme.SE98) continue;
+                    ThemeManager.Apply(theme);
+                    Settle();
+                    Assert.True(painter.RunCount == 0, $"the Win98 tab painter draws on {theme}");
+                }
+            }
+            finally
+            {
+                Call(window, "SetTabsInTitleBar", false);
+                Call(window, "SetTabPlacement", false);
+                ThemeManager.Apply(previous);
+            }
+        });
+
+        // 98SE tabs on top are Windows 98's tab control, measured pixel by pixel from Win98 SE's System
+        // Properties (scratch spec WIN98-TAB-SPEC.md, 2026-11-29). Every face is #C0C0C0, every edge two
+        // pixels (W over L on the top and left, G then K on the right), inactive sides run unbroken down to
+        // the page's W-over-L top edge, which runs under every inactive tab and opens only under the selected
+        // one, and the selected tab stands two rows taller. Checked with the bar docked and floating, with the
+        // selected tab last and in the middle, because each case once broke a different way.
+        [Theory]
+        [InlineData(true, 0)]
+        [InlineData(false, 0)]
+        [InlineData(true, 1)]
+        [InlineData(false, 1)]
+        [InlineData(true, 2)]
+        [InlineData(false, 2)]
+        public void On98SETheTabStripIsWindows98sTabControl(bool docked, int selected) => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            Theme previous = ThemeManager.Current;
+            bool wasDocked = MainWindow.FormatBarDocked;
+            try
+            {
+                window.Width = 1100; window.Height = 640;
+                MarkdownAuthoringTests.Ready(window);
+                long[] ids = { NoteStore.Create("Groceries"), NoteStore.Create("Ideas"), NoteStore.Create("Meeting notes") };
+                Call(window, "RefreshList", false);
+                foreach (long id in ids) { host.OpenNote(id); Pump(window); }
+                host.OpenNote(ids[selected]);
+                ThemeManager.Apply(Theme.SE98);
+                Call(window, "SetTabPlacement", false);
+                if (MainWindow.FormatBarDocked != docked) Call(window, "ToggleFormatBarPlacement");
+                for (int i = 0; i < 6; i++) { Pump(window); window.UpdateLayout(); }
+
+                var root = (FrameworkElement)window.Content;
+                var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+                Rect card = Bounds((FrameworkElement)window.FindName("NotePaneFace"), root);
+                Rect tabs = Bounds(strip.TabItems, root);
+                Rect activeCell = Bounds((FrameworkElement)System.Windows.Media.VisualTreeHelper.GetParent(Assert.IsAssignableFrom<FrameworkElement>(strip.ActiveTabFace())), root);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                int stride = bitmap.PixelWidth * 4;
+                var pixels = new byte[stride * bitmap.PixelHeight];
+                bitmap.CopyPixels(pixels, stride, 0);
+                string At(double x, double y)
+                {
+                    int i = (int)System.Math.Round(y) * stride + (int)System.Math.Round(x) * 4;
+                    return $"#{pixels[i + 2]:X2}{pixels[i + 1]:X2}{pixels[i]:X2}";
+                }
+                const string W = "#FFFFFF", L = "#DFDFDF", G = "#808080", K = "#000000", F = "#C0C0C0";
+                // The one deliberate difference from Win98: inactive tab faces stay the family's darker gray.
+                const string I = "#9F9F9F";
+                var faults = new System.Collections.Generic.List<string>();
+                var seen = new System.Collections.Generic.Dictionary<string, int>();
+                void Is(string want, double x, double y, string what)
+                {
+                    if (At(x, y) == want) return;
+                    seen.TryGetValue(what, out int n);
+                    seen[what] = n + 1;
+                    if (n == 0) faults.Add($"{what}: {At(x, y)} at {x:0},{y:0}, want {want}");
+                }
+
+                double left = System.Math.Round(card.Left), right = System.Math.Round(card.Right) - 1;
+                double tabsEnd = System.Math.Round(tabs.Right) + 1;
+                // The selected tab is the highest white run on the strip; its sides are two pixels past the run's
+                // ends (the cut corners), and it has to stand over the active tab's own cell.
+                double aTop = -1, aLeft = -1, aRight = -1;
+                for (double y = System.Math.Round(tabs.Top); y < card.Bottom && aTop < 0; y++)
+                    for (double x = left; x <= tabsEnd && aTop < 0; x++)
+                        if (At(x, y) == W)
+                        {
+                            aTop = y;
+                            double end = x;
+                            while (end + 1 <= tabsEnd && At(end + 1, y) == W) end++;
+                            aLeft = x - 2; aRight = end + 2;
+                        }
+                Assert.True(aTop > 0, "no tab top on the strip");
+                double center = (aLeft + aRight) / 2;
+                Assert.True(center > activeCell.Left && center < activeCell.Right,
+                    $"the highest tab top runs {aLeft:0}-{aRight:0}, not over the selected tab's cell {activeCell.Left:0}-{activeCell.Right:0}");
+                // The page's top edge: the first white row down the column past the last tab.
+                // Three pixels in from the page's right side, inside its cut corner and clear of a floating bar,
+                // which can sit anywhere along the top while it slides.
+                double past = right - 3, page = -1;
+                for (double y = System.Math.Round(tabs.Top); y < card.Bottom && page < 0; y++)
+                    if (At(past, y) == W) page = y;
+                Assert.True(page > 0, $"no page top edge past the last tab at x {past:0}");
+
+                // As tall as KillerScan's 98SE view tabs: 25 rows from the selected tab's top to
+                // the page and 23 from an inactive one's, with every label and close button on one row, as Win98's
+                // labels share a row although the selected tab stands taller.
+                if (page - aTop != 25) faults.Add($"the selected tab is {page - aTop} rows to the page, want 25 as KillerScan's");
+                var rows = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<double>>
+                    { ["tabLbl"] = new(), ["tabClose"] = new() };
+                void Walk(System.Windows.DependencyObject d)
+                {
+                    for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+                    {
+                        var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+                        if (c is FrameworkElement fe && rows.TryGetValue(fe.Name, out var set) && fe.IsVisible)
+                            set.Add(System.Math.Round(Bounds(fe, root).Top, 2));
+                        Walk(c);
+                    }
+                }
+                Walk(strip.TabItems);
+                foreach (var part in rows)
+                    if (part.Value.Count != 1) faults.Add($"the tabs' {part.Key} tops differ: {string.Join(", ", part.Value)}");
+                if (rows["tabLbl"].Count == 1 && System.Linq.Enumerable.Single(rows["tabLbl"]) - aTop != 6)
+                    faults.Add($"the labels start {System.Linq.Enumerable.Single(rows["tabLbl"]) - aTop:0.##} rows under the selected tab's top, want 6 (a cap 10 rows down, as KillerScan's)");
+
+                // Rule 8 and 9: W over L along the page top, under every inactive tab and past the last one,
+                // open only across the selected tab; the page's own left and right sides.
+                for (double x = left + 2; x <= right - 2; x++)
+                {
+                    if (x >= aLeft && x <= aRight) continue;
+                    Is(W, x, page, "the page's top edge");
+                    Is(L, x, page + 1, "the page's inner top edge");
+                }
+                for (double x = aLeft + 2; x <= aRight - 2; x++)
+                {
+                    Is(F, x, page, "under the selected tab the page opens into its face");
+                    Is(F, x, page + 1, "under the selected tab the page opens into its face");
+                }
+                // The notch: a page corner no selected tab stands on is cut as a tab's corner is.
+                if (aLeft > left)
+                {
+                    Is(F, left, page, "the face outside the page's cut top-left corner");
+                    Is(F, left + 1, page, "the face outside the page's cut top-left corner");
+                    Is(F, left, page + 1, "the face outside the page's cut top-left corner");
+                    Is(W, left + 1, page + 1, "the page's top-left corner diagonal");
+                }
+                Is(F, right - 1, page, "the face outside the page's cut top-right corner");
+                Is(F, right, page, "the face outside the page's cut top-right corner");
+                Is(F, right, page + 1, "the face outside the page's cut top-right corner");
+                Is(K, right - 1, page + 1, "the page's top-right corner diagonal");
+                // Two rows down: the page's own sides, above the note's sunken well in both layouts.
+                Is(W, left, page + 2, "the page's left edge");
+                Is(L, left + 1, page + 2, "the page's inner left edge");
+                Is(K, right, page + 2, "the page's right edge");
+                Is(G, right - 1, page + 2, "the page's inner right edge");
+
+                // Rule 4: the selected tab's top is two rows above the inactive tops.
+                double inactiveTop = -1;
+                double probe = aLeft > left + 40 ? aLeft - 30 : aRight + 40;
+                for (double y = aTop - 4; y < page && inactiveTop < 0; y++)
+                    if (At(probe, y) == W) inactiveTop = y;
+                Assert.True(inactiveTop > 0, $"no inactive tab top at x {probe:0}");
+                if (inactiveTop - aTop != 2) faults.Add($"the selected tab's top is at row {aTop:0} and the inactive tops at {inactiveTop:0}; Win98 puts the selected one 2 rows higher");
+
+                // Rules 1, 2, 3, 6 and 7, walking the row just above the page edge from the strip's start: each
+                // inactive tab is W, L, face, G, K, and its sides run unbroken from under its corner to the page.
+                double row = page - 1, sideTop = inactiveTop + 2;
+                bool inside = false;
+                for (double x = left; x <= tabsEnd; x++)
+                {
+                    // The tab after the selected one starts under it, its left side hidden.
+                    if (x >= aLeft && x <= aRight) { inside = true; continue; }
+                    string c = At(x, row);
+                    if (c == W)
+                    {
+                        inside = true;
+                        for (double y = sideTop; y <= row; y++) { Is(W, x, y, "an inactive tab's left side"); Is(L, x + 1, y, "an inactive tab's inner left side"); }
+                    }
+                    else if (c == K)
+                    {
+                        inside = false;
+                        for (double y = sideTop; y <= row; y++) { Is(K, x, y, "an inactive tab's right side"); Is(G, x - 1, y, "an inactive tab's inner right side"); }
+                    }
+                    else if (c != L && c != G)
+                        Is(inside ? I : F, x, row, inside ? "an inactive tab's face" : "the window face beside the tabs");
+                }
+                // Rule 3 on the inactive tabs: each white top run stops two pixels short of its sides, joined by
+                // one diagonal pixel, with window face outside it.
+                for (double x = left; x <= tabsEnd; x++)
+                {
+                    if (x >= aLeft && x <= aRight || At(x, inactiveTop) != W || At(x - 1, inactiveTop) == W) continue;
+                    double end = x;
+                    while (end + 1 <= tabsEnd && At(end + 1, inactiveTop) == W) end++;
+                    bool hidden = x == aRight + 1;
+                    if (!hidden)
+                    {
+                        Is(W, x - 1, inactiveTop + 1, "an inactive tab's left corner diagonal");
+                        Is(F, x - 2, inactiveTop, "the face outside an inactive tab's left corner");
+                        Is(F, x - 1, inactiveTop, "the face outside an inactive tab's left corner");
+                        Is(F, x - 2, inactiveTop + 1, "the face outside an inactive tab's left corner");
+                        Is(W, x - 2, inactiveTop + 2, "an inactive tab's left side under its corner");
+                    }
+                    if (end + 2 < aLeft || end > aRight)
+                    {
+                        Is(K, end + 1, inactiveTop + 1, "an inactive tab's right corner diagonal");
+                        Is(F, end + 1, inactiveTop, "the face outside an inactive tab's right corner");
+                        Is(F, end + 2, inactiveTop, "the face outside an inactive tab's right corner");
+                        Is(F, end + 2, inactiveTop + 1, "the face outside an inactive tab's right corner");
+                        Is(K, end + 2, inactiveTop + 2, "an inactive tab's right side under its corner");
+                    }
+                    x = end;
+                }
+                Is(W, probe, inactiveTop, "an inactive tab's top edge");
+                Is(L, probe, inactiveTop + 1, "an inactive tab's inner top edge");
+                Is(I, probe, row - 1, "an inactive tab's face");
+
+                // The selected tab: W over L on the top and left, G then K on the right, cut corners.
+                double mid = System.Math.Round((aLeft + aRight) / 2), side = System.Math.Round((aTop + page) / 2);
+                Is(W, mid, aTop, "the selected tab's top edge");
+                Is(L, mid, aTop + 1, "the selected tab's inner top edge");
+                Is(W, aLeft, side, "the selected tab's left side");
+                Is(L, aLeft + 1, side, "the selected tab's inner left side");
+                Is(K, aRight, side, "the selected tab's right side");
+                Is(G, aRight - 1, side, "the selected tab's inner right side");
+                Is(W, aLeft + 1, aTop + 1, "the selected tab's left corner diagonal");
+                Is(K, aRight - 1, aTop + 1, "the selected tab's right corner diagonal");
+                // Above the label, which shares the tab's middle row.
+                Is(F, mid, aTop + 3, "the selected tab's face");
+                // The selected face runs all the way to its edges: no neighbor's darker face shows inside it.
+                for (double y = aTop + 2; y < page; y++)
+                    foreach (double x in new[] { aLeft + 2, aLeft + 3, aRight - 3, aRight - 2 })
+                        Is(F, x, y, "the selected tab's face at its edge");
+
+                if (faults.Count > 0 && System.Environment.GetEnvironmentVariable("KN_TAB_SHOT") is string shot)
+                {
+                    var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                    using var file = System.IO.File.Create(System.IO.Path.Combine(shot, $"theory-{(docked ? "docked" : "floating")}-{selected}.png"));
+                    png.Save(file);
+                }
+                Assert.True(faults.Count == 0, $"98SE tabs {(docked ? "docked" : "floating")}, tab {selected} selected, card top {card.Top:0}, page top {page:0}, selected {aLeft:0}-{aRight:0} from {aTop:0}:\n"
+                    + string.Join("\n", faults.Select(f => { int c = f.IndexOf(':'); return c > 0 && seen.TryGetValue(f.Substring(0, c), out int n) && n > 1 ? $"{f} (and {n - 1} more)" : f; })));
             }
             finally
             {

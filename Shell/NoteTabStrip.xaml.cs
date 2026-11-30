@@ -254,17 +254,10 @@ namespace KillerNotes.Shell
             TabBandShadow.RenderTransform = transform;
             RetroTabJoinLine.VerticalAlignment = bottom ? VerticalAlignment.Top : VerticalAlignment.Bottom;
             RetroTabJoinLine.Margin = bottom ? new Thickness(0, 1, 0, 0) : new Thickness(0, 0, 0, 1);
-            // 98SE keeps Win98's single light source below the card, as KillerPDF does: RetroTabBorder
-            // draws the tabs' edges instead of flipping the top strip's bevels.
-            bool retroBottom = bottom && Services.ThemeManager.Current == Services.Theme.SE98;
-            // The kit's bottom tab fills with MenuBackgroundBrush, which is KillerPDF's page. Here the
-            // page is the note card, so the tabs read that key as the card's face. Set before the edges
-            // flip on, so the first frame already paints it.
-            if (retroBottom && Application.Current?.TryFindResource("ContentPaneBrush") is Brush page)
-                TabStripHost.Resources["MenuBackgroundBrush"] = page;
-            else TabStripHost.Resources.Remove("MenuBackgroundBrush");
-            if (retroBottom) TabBar.Resources["TabRetroBottomEdges"] = true;
-            else TabBar.Resources.Remove("TabRetroBottomEdges");
+            // 98SE below the card is painted by the window, as the top strip is (ApplyRetroPainted), so the
+            // kit's own bottom tab edges (TabRetroBottomEdges) stay off.
+            TabStripHost.Resources.Remove("MenuBackgroundBrush");
+            TabBar.Resources.Remove("TabRetroBottomEdges");
             foreach (string key in TabPlacementMargins)
             {
                 if (bottom && Application.Current?.TryFindResource(key) is Thickness margin)
@@ -275,6 +268,72 @@ namespace KillerNotes.Shell
                 else TabBar.Resources.Remove(key);
             }
             ApplyTitleCompact();
+            ApplyRetroPainted();
+        }
+
+        /// <summary>
+        /// 98SE with the strip on top in its own row: the window's painter (NoteTabs.RetroStrip.cs) draws every
+        /// edge of every tab and of the page under them, pixel for pixel as Win98's tab control, so the tabs' own
+        /// outlines, bevels, corner pixels and divider lines stand down and each tab is a plain face. Below the card
+        /// or in the title bar the tabs keep drawing their own chrome.
+        /// </summary>
+        internal bool RetroPainted { get; private set; }
+
+        private static readonly (string Key, object Value)[] RetroPaintedOff =
+        [
+            ("TabOuterOutlineThickness", new Thickness(0)), ("TabBevelLightThickness", new Thickness(0)),
+            ("TabActiveBevelDarkThickness", new Thickness(0)), ("TabInactiveBevelDarkThickness", new Thickness(0)),
+            ("TabActiveInnerBevelThickness", new Thickness(0)), ("TabStripeThickness", new Thickness(0)),
+            ("TabFocusThickness", new Thickness(0)), ("TabRetroCornerVisibility", Visibility.Collapsed),
+            ("TabDividerFadeBrush", Brushes.Transparent),
+            // The painter widens the selected tab over its neighbors itself, so its face stays in its own cell.
+            ("TabActiveMargin", new Thickness(0, 3, 0, 0)), ("TabActiveFirstMargin", new Thickness(0, 3, 0, 0)),
+            ("TabActiveLastMargin", new Thickness(0, 3, 0, 0)), ("TabActiveOnlyMargin", new Thickness(0, 3, 0, 0)),
+            // KillerScan's 98SE view tabs: every label on one row, 10 rows under the selected tab's
+            // top and 8 under an inactive one's, as Win98's labels share a row. The selected tab starts 2 px higher,
+            // so its contents drop those 2 px and both lay out in the same box.
+            // The selected tab takes TabFocusPadding, which comes after TabActivePadding in the template.
+            ("TabPadding", new Thickness(8, 3, 5, 3)), ("TabActivePadding", new Thickness(8, 3, 4, 3)),
+            ("TabFocusPadding", new Thickness(8, 3, 4, 3)),
+            ("RetroActiveContentMargin", new Thickness(0, 2, 0, 0)), ("RetroInactiveCloseTransform", Transform.Identity),
+        ];
+
+        /// <summary>98SE with the strip below the card in its own row: the same painter draws the strip upside
+        /// down (NoteTabs.RetroStrip.cs), and the tabs stand down exactly as they do for RetroPainted.</summary>
+        internal bool RetroPaintedBelow { get; private set; }
+
+        private void ApplyRetroPainted()
+        {
+            bool retro = !InTitleBar && Services.ThemeManager.Current == Services.Theme.SE98;
+            RetroPainted = retro && !TabsAtBottom;
+            RetroPaintedBelow = retro && TabsAtBottom;
+            foreach (var (key, value) in RetroPaintedOff)
+            {
+                if (RetroPainted) TabBar.Resources[key] = value;
+                // Below the card the tab's own margins turn over with it, as ApplyPlacementChrome turns the theme's.
+                else if (RetroPaintedBelow)
+                    TabBar.Resources[key] = key.StartsWith("TabActive", StringComparison.Ordinal) && value is Thickness t
+                        ? new Thickness(t.Left, t.Bottom, t.Right, t.Top) : value;
+                // A bottom strip's turned-over theme margins (ApplyPlacementChrome) stay.
+                else if (!(TabsAtBottom && TabPlacementMargins.Contains(key))) TabBar.Resources.Remove(key);
+            }
+            // The 98SE join line along the strip's card side would show between the painted tabs.
+            if (RetroPaintedBelow) RetroTabJoinLine.Visibility = Visibility.Collapsed;
+            else RetroTabJoinLine.SetResourceReference(VisibilityProperty, "RetroTabJoinVisibility");
+        }
+
+        /// <summary>Each tab on the strip, left to right, as the cell the strip gives it, in the given visual's space.</summary>
+        internal System.Collections.Generic.List<(Rect Cell, bool Active)> VisibleCells(Visual to)
+        {
+            var cells = new System.Collections.Generic.List<(Rect, bool)>();
+            if (_set is null) return cells;
+            foreach (var tab in _set.Tabs)
+            {
+                if (!tab.IsStripVisible || TabItems.ItemContainerGenerator.ContainerFromItem(tab) is not ContentPresenter cell
+                    || cell.ActualWidth <= 0 || !cell.IsVisible) continue;
+                cells.Add((cell.TransformToVisual(to).TransformBounds(new Rect(cell.RenderSize)), tab.IsActive));
+            }
+            return cells;
         }
 
         private void TabOverflow_Click(object sender, RoutedEventArgs e)
@@ -295,7 +354,7 @@ namespace KillerNotes.Shell
 
         // The mouse opens the card on the right button's release, seen even when something under the pointer
         // already handled it. Handling it here also keeps WPF's context menu service out of the mouse path
-        // (1.7.2: through ContextMenuOpening alone, the card could open once and then not again).
+        // (1.8.0: through ContextMenuOpening alone, the card could open once and then not again).
         private void TabBar_RightButtonUp(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true;

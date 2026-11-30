@@ -68,7 +68,7 @@
       bar sits under it, otherwise the note page (ActiveBlend, as KillerShell's MenuBarBlend).
       Trash Polka: the band is see-through onto the window's chrome ink, and the active tab lays the
       ink of the surface it joins (ActiveInkBrush), so tab and card read as one picture. -->
- <!-- No paint of its own (1.7.2): the window's chrome shows straight through, as under KillerScan's
+ <!-- No paint of its own (1.8.0): the window's chrome shows straight through, as under KillerScan's
       view tabs. A second Trash Polka chrome paint here never lined up with the window's ink behind it. -->
  <Border x:Name="TabBar" Height="{DynamicResource TabBandHeight}"
          SizeChanged="TabBar_SizeChanged" ContextMenuOpening="TabBar_ContextMenuOpening">
@@ -168,8 +168,8 @@
                    SnapsToDevicePixels="True" Visibility="Collapsed"/>
            <DockPanel x:Name="tabContents" LastChildFill="True" VerticalAlignment="Center"
                       RenderTransform="{DynamicResource TabPlacementTransform}" RenderTransformOrigin="0.5,0.5">
-            <Button x:Name="tabClose" DockPanel.Dock="Right" Content="x" Width="24" Height="24" Margin="{DynamicResource TabCloseMargin}"
-                    FontSize="17" Padding="0" VerticalAlignment="Center" FocusVisualStyle="{x:Null}" Style="{StaticResource DangerButton}"
+            <Button x:Name="tabClose" DockPanel.Dock="Right" Content="x" Width="{DynamicResource NoteTabCloseSize}" Height="{DynamicResource NoteTabCloseSize}" Margin="{DynamicResource TabCloseMargin}"
+                    FontSize="{DynamicResource NoteTabCloseFontSize}" Padding="0" VerticalAlignment="Center" FocusVisualStyle="{x:Null}" Style="{StaticResource DangerButton}"
                     ToolTip="{DynamicResource Str_TT_CloseTab}" Click="CloseTab_Click"
                     AutomationProperties.Name="{Binding CloseLabel}"/>
             <!-- A title too long for the tab fades out on the right and scrolls to its end while the
@@ -267,7 +267,7 @@
             <Condition Binding="{Binding UseRetroTabChrome}" Value="True"/>
             <Condition Binding="{Binding IsActive}" Value="True"/>
            </MultiDataTrigger.Conditions>
-           <Setter TargetName="tabContents" Property="Margin" Value="0,3,0,-3"/>
+           <Setter TargetName="tabContents" Property="Margin" Value="{DynamicResource RetroActiveContentMargin}"/>
           </MultiDataTrigger>
           <MultiDataTrigger>
            <MultiDataTrigger.Conditions>
@@ -310,9 +310,7 @@
             <Condition Binding="{Binding IsActive}" Value="False"/>
            </MultiDataTrigger.Conditions>
            <Setter TargetName="tabBd" Property="MenuBackground" Value="{DynamicResource TabInactiveBrush}"/>
-           <Setter TargetName="tabClose" Property="RenderTransform">
-            <Setter.Value><TranslateTransform Y="-2"/></Setter.Value>
-           </Setter>
+           <Setter TargetName="tabClose" Property="RenderTransform" Value="{DynamicResource RetroInactiveCloseTransform}"/>
           </MultiDataTrigger>
           <!-- The active tab wears the docked format bar's color when the bar sits under it, and blends
                to the note page (ContentBackground) when the bar floats, hides or the tabs are below. -->

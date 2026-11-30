@@ -96,12 +96,15 @@ namespace KillerNotes.Shell
         // the card, its bevels and its face all move together; the strip sits in that room.
         private void ApplySidebarInsets()
         {
+            // 98SE puts the note search at the top of the sidebar, which then starts under it.
+            PlaceClassicSearch();   // ClassicSearchRow.cs
             foreach (string key in MirroredInsets)
             {
                 if (Application.Current?.TryFindResource(key) is not Thickness t) { ScaleHost.Resources.Remove(key); continue; }
                 var inset = _sidebarRight ? new Thickness(t.Right, t.Top, t.Left, t.Bottom) : t;
                 if (key == "ContentPaneMargin") PlaceTabBand(inset);
                 if (key != "SidebarPanelMargin") inset = WithTabBand(inset);
+                else if (_searchInSidebar) inset = UnderClassicSearch(inset);
                 if (inset == t) ScaleHost.Resources.Remove(key);
                 else if (!(ScaleHost.Resources[key] is Thickness kept && kept == inset)) ScaleHost.Resources[key] = inset;
             }

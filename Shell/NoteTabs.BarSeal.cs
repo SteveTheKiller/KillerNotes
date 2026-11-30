@@ -21,7 +21,7 @@ namespace KillerNotes.Shell
         {
             // The bar slides, minimizes and floats; the strip shows, hides and changes side. One check per
             // layout pass costs a few TranslatePoints, and a pass that moved nothing changes nothing.
-            LayoutUpdated += (_, _) => { UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabWell(); UpdateRetroTabFoot(); };
+            LayoutUpdated += (_, _) => { UpdateRetroBarZone(); UpdateTabBarSeal(); UpdateRetroTabTopJoin(); UpdateRetroTabWell(); UpdateRetroTabFoot(); UpdateFormatBarFrame(); UpdateRetroTabStrip(); };
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace KillerNotes.Shell
         private bool TryRetroTabWell(out double left, out double right, out double top, out double card, out double gap)
         {
             left = right = top = card = gap = 0;
-            if (!RetroOpenTop() || NoteTabBar.ActiveTabPart("tabActiveRetroOuterOutline") is not FrameworkElement outline
+            if (!RetroOpenTop() || RetroPaintedStrip() || NoteTabBar.ActiveTabPart("tabActiveRetroOuterOutline") is not FrameworkElement outline
                 || !outline.IsVisible || outline.ActualWidth <= 0 || NotePaneFace.ActualWidth <= 0)
                 return false;
             Point cardAt = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
@@ -100,9 +100,12 @@ namespace KillerNotes.Shell
             if (!zone) offset = 0;
             if (_barZoneOffset != offset || offset > 0) PlaceWellBelowBar(offset);
             _barZoneOffset = offset;
+            // With the tabs on top in their own row, the strip's painter draws the panel's edges with the tabs'
+            // (NoteTabs.RetroStrip.cs); the well below still moves down with the bar.
+            bool painted = RetroPaintedStrip();
             foreach (var part in new FrameworkElement[] { BarZoneLight, BarZoneDark })
             {
-                if (!zone) { ShowJoin(part, false); continue; }
+                if (!zone || painted) { ShowJoin(part, false); continue; }
                 if (part.Height != bottom - top) part.Height = bottom - top;
                 PlaceJoin(part, left, top, width);
                 ShowJoin(part, true);
@@ -110,7 +113,7 @@ namespace KillerNotes.Shell
             // With the tabs on top, the card's border row shows past the last tab; the panel's white top runs
             // under it, so that stretch is window face, as beside a Win98 tab row.
             double tabsEnd = 0;
-            bool face = zone && top > Math.Round(NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer).Y)
+            bool face = zone && !painted && top > Math.Round(NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer).Y)
                 && NoteTabBar.TabItems.ActualWidth > 0 && NoteTabBar.TabScroll.ActualWidth > 0;
             if (face)
                 tabsEnd = Math.Round(Math.Min(
@@ -122,20 +125,22 @@ namespace KillerNotes.Shell
 
         /// <summary>
         /// On 98SE the note card stands on top of the window, as KillerPDF's document pane does
-        /// (PdfViewer.TabStrip.cs): white then #dfdfdf down the top and left, black then #808080 up the
-        /// bottom and right. Only a docked bar's panel keeps the sunken well under it. The other themes
-        /// mirror the DocumentPaneBevel brushes from the PaneBevel ones (ThemeManager), so this changes
-        /// nothing there.
+        /// (PdfViewer.TabStrip.cs): white down the top and left, black then #808080 up the bottom and right.
+        /// Win98's #dfdfdf second row on the top and left is left off: it is made to fade into a gray page,
+        /// and between the white row and the white note page it reads as a gray stripe, so the page itself
+        /// shows there. Only a docked bar's panel keeps the sunken well under it. The other themes mirror
+        /// the DocumentPaneBevel brushes from the PaneBevel ones (ThemeManager), so this changes nothing there.
         /// </summary>
-        private bool? _cardRaised;
+        private (bool Raised, Theme Theme)? _cardEdge;
 
         private void UpdateRetroCardEdge(bool raised)
         {
-            if (_cardRaised == raised) return;
-            _cardRaised = raised;
+            if (_cardEdge == (raised, ThemeManager.Current)) return;
+            _cardEdge = (raised, ThemeManager.Current);
             PaneBevelOuterDark.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelTopLeftBrush" : "PaneBevelDarkBrush");
             PaneBevelOuterLight.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelBottomRightBrush" : "PaneBevelLightBrush");
-            PaneBevelInnerDark.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelInnerTopLeftBrush" : "PaneBevelDark2Brush");
+            if (raised && ThemeManager.Current == Theme.SE98) PaneBevelInnerDark.BorderBrush = Brushes.Transparent;
+            else PaneBevelInnerDark.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelInnerTopLeftBrush" : "PaneBevelDark2Brush");
             PaneBevelInnerLight.SetResourceReference(Border.BorderBrushProperty, raised ? "DocumentPaneBevelInnerBottomRightBrush" : "PaneBevelLight2Brush");
         }
 
@@ -181,16 +186,18 @@ namespace KillerNotes.Shell
         private bool TryRetroBarZone(out double left, out double top, out double width, out double bottom, out double offset)
         {
             left = top = width = bottom = offset = 0;
-            if (ThemeManager.Current != Theme.SE98 || !FormatBarDocked || !FormatBar.IsVisible
-                || FormatBar.ActualWidth <= 0 || NotePaneFace.ActualWidth <= 0)
+            // Only a docked bar gets the raised panel. A floating bar joins the page straight under the tabs, with no
+            // sunken frame between them.
+            bool docked = FormatBarDocked && FormatBar.IsVisible && FormatBar.ActualWidth > 0;
+            if (ThemeManager.Current != Theme.SE98 || NotePaneFace.ActualWidth <= 0 || !docked)
                 return false;
             Point card = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
             left = Math.Round(card.X);
             width = Math.Round(NotePaneFace.ActualWidth);
             double cardTop = Math.Round(card.Y);
-            bottom = Math.Round(FormatBar.TranslatePoint(new Point(0, FormatBar.ActualHeight), TabSealLayer).Y);
             // Tabs on top cover the card's border row, so the panel's top is the row under them.
             top = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom ? cardTop + 1 : cardTop;
+            bottom = Math.Round(FormatBar.TranslatePoint(new Point(0, FormatBar.ActualHeight), TabSealLayer).Y);
             offset = bottom - cardTop;
             return bottom - top >= 4 && width >= 4;
         }
@@ -253,7 +260,7 @@ namespace KillerNotes.Shell
             docked = false;
             var (gap, row) = RetroInnerRow();
             // The outline is the tab's visible extent; the face itself sits inside the 98SE bevels.
-            if (row <= 0 || !NoteTabBar.IsShown || NoteTabBar.ActiveTabPart("tabActiveRetroOuterOutline") is not FrameworkElement outline
+            if (row <= 0 || !NoteTabBar.IsShown || RetroPaintedStrip() || NoteTabBar.ActiveTabPart("tabActiveRetroOuterOutline") is not FrameworkElement outline
                 || !outline.IsVisible || outline.ActualWidth <= 0)
                 return false;
             Point card = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
@@ -283,7 +290,7 @@ namespace KillerNotes.Shell
         {
             from = to = 0;
             at = default;
-            if (!NoteTabBar.IsShown || NoteTabBar.TabsAtBottom || FormatBarDocked || !FormatBar.IsVisible || RetroOpenTop()
+            if (!NoteTabBar.IsShown || NoteTabBar.TabsAtBottom || FormatBarDocked || !FormatBar.IsVisible || RetroOpenTop() || RetroPaintedStrip()
                 || FormatBar.ActualWidth <= 0 || NoteTabBar.ActiveTabFace() is not FrameworkElement face || !face.IsVisible)
                 return false;
             // Both spans along the card's top edge, in the card's own coordinates.
@@ -329,7 +336,8 @@ namespace KillerNotes.Shell
         private bool TryRetroTabFoot(out double cardLeft, out double cardWidth, out double bottom, out double left, out double right)
         {
             cardLeft = cardWidth = bottom = left = right = 0;
-            if (ThemeManager.Current != Theme.SE98 || !NoteTabBar.IsShown || !NoteTabBar.TabsAtBottom
+            // The painted bottom strip draws the foot itself (NoteTabs.RetroStrip.cs).
+            if (ThemeManager.Current != Theme.SE98 || !NoteTabBar.IsShown || !NoteTabBar.TabsAtBottom || RetroPaintedFoot()
                 || NoteTabBar.ActiveTabFace() is not FrameworkElement face || !face.IsVisible || face.ActualWidth <= 0)
                 return false;
             Point card = NotePaneFace.TranslatePoint(new Point(0, NotePaneFace.ActualHeight), TabFootLayer);

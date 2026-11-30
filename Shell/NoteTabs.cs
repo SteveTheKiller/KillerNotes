@@ -297,9 +297,12 @@ namespace KillerNotes.Shell
         {
             bool shown = NoteTabBar.IsShown;
             bool bottom = NoteTabBar.TabsAtBottom;
-            bool onBar = shown && !bottom && FormatBarDocked && FormatBar.IsVisible;
+            // On 98SE's painted top strip the selected tab opens onto the gray strip along the page's top
+            // (NoteTabs.RetroStrip.cs). Below the card it opens straight onto the white page and wears it.
+            bool onBar = shown && !bottom && (FormatBarDocked && FormatBar.IsVisible || RetroPaintedStrip());
             NoteTabBar.ActiveBlend = onBar ? 0 : 1;
             NoteTabBar.ActiveInkBrush = onBar ? "BgFlyout" : "ContentPaneBrush";
+            UpdateFormatBarFrame();
 
             var (leading, trailing) = NoteTabBar.ActiveCorners();
             var radius = TryFindResource("PanelCornerRadius") is CornerRadius r ? r : new CornerRadius(0);
@@ -352,12 +355,18 @@ namespace KillerNotes.Shell
         {
             // In the title bar the strip takes no room above the card (TitleBarTabs.cs).
             if (_tabsInTitle || !NoteTabBar.IsShown || NoteTabBar.Band.ActualHeight <= 0) return inset;
-            double tuck = 1 + KillerFamily.Windowing.TabTuck.Extra(
-                KillerFamily.Windowing.TabTuck.OffWholeRows(NoteTabBar.Band), NotePaneFace.BorderThickness.Top);
-            double band = NoteTabBar.Band.ActualHeight - tuck;
+            double band = TabBandRoom();
             return NoteTabBar.TabsAtBottom
                 ? new Thickness(inset.Left, inset.Top, inset.Right, inset.Bottom + band)
                 : new Thickness(inset.Left, inset.Top + band, inset.Right, inset.Bottom);
+        }
+
+        /// <summary>The room the strip takes beside the card: the band's height less the tuck.</summary>
+        private double TabBandRoom()
+        {
+            double tuck = 1 + KillerFamily.Windowing.TabTuck.Extra(
+                KillerFamily.Windowing.TabTuck.OffWholeRows(NoteTabBar.Band), NotePaneFace.BorderThickness.Top);
+            return NoteTabBar.Band.ActualHeight - tuck;
         }
 
         /// <summary>98SE's sunken card has a black row under its gray border (Win32's EDGE_SUNKEN), which the

@@ -9,6 +9,14 @@
     <!-- The format bar: a 1px edge on three sides, 2px inside it at the sides and 1px above and below,
          so with its 24px buttons the bar is 27 tall, as KillerPDF's tool options bar is (KillerPDF d193b5e). -->
     <Thickness x:Key="BarEdgeThickness">1,0,1,1</Thickness>
+    <!-- The note tab's close button (NoteTabStrip.xaml). 98SE states a smaller one for its short Win98 tabs. -->
+    <sys:Double x:Key="NoteTabCloseSize">24</sys:Double>
+    <sys:Double x:Key="NoteTabCloseFontSize">17</sys:Double>
+    <!-- 98SE: the selected tab's contents, which drop 3px with the tab's foot below the card or in the title bar.
+         The painted top strip states its own (NoteTabStrip.RetroPaintedOff). -->
+    <Thickness x:Key="RetroActiveContentMargin">0,3,0,-3</Thickness>
+    <!-- 98SE: an inactive tab's close button rides 2px up there too. -->
+    <TranslateTransform x:Key="RetroInactiveCloseTransform" Y="-2"/>
     <!-- Docked, the bar spans the pane and only its bottom edge separates it from the note. -->
     <Thickness x:Key="DockedBarEdgeThickness">0,0,0,1</Thickness>
     <Thickness x:Key="BarPadding">2,1,2,1</Thickness>

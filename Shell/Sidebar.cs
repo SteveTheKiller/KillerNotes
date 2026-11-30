@@ -354,6 +354,8 @@ namespace KillerNotes.Shell
             }
 
             UpdateSidebarChevron();
+            // On 98SE the search folds away with the sidebar and comes back with it (ClassicSearchRow.cs).
+            if (IsLoaded) ApplySidebarInsets();
 
             // Collapsed = just the rail (RailW logical, scales with the app); expanded = the
             // remembered on-screen width converted to logical.

@@ -1,0 +1,87 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using KillerNotes.Services;
+
+// ============================================================
+// 98SE's note search lives in the sidebar. A navy Win98 caption is 18px of title and window buttons
+// with no edit field in it, so the note search, its filter button and its replace button were
+// squeezed into it and drawn broken. On 98SE they move into ClassicSearchBand at the top of the
+// sidebar, with the replace row and its flyout backing, and the sidebar starts under them
+// (ApplySidebarInsets). With the tabs on top the field stands level with the tabs, so the search
+// and the tabs read as one toolbar row; otherwise the note card runs straight up to the caption.
+// The search folds away with the sidebar, and F3 expands it again (FocusSearch). Every other theme
+// keeps the search in the caption.
+// ============================================================
+namespace KillerNotes.Shell
+{
+    public partial class MainWindow
+    {
+        /// <summary>The search's slot without tabs beside it: the selected tab's height, so the 24px field and
+        /// New note land on the same rows whether the tabs are on top or not.</summary>
+        private const double ClassicSearchFieldHeight = 25;
+
+        private Panel? _searchCaptionParent;
+        private bool _searchInSidebar;
+
+        /// <summary>BuildTitleBarTabs' hook: places the search now and again on every theme change.</summary>
+        private void BuildClassicSearchRow()
+        {
+            ApplySidebarInsets();
+            ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(new Action(ApplySidebarInsets), DispatcherPriority.Loaded);
+        }
+
+        /// <summary>True when 98SE's tabs on top share the search's row.</summary>
+        private bool ClassicSearchBesideTabs() =>
+            NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom && NoteTabBar.Band.ActualHeight > 0;
+
+        /// <summary>The sidebar's top inset under the search. The field sits one row down from the top
+        /// inset, where the selected tab's top edge is. Beside the tabs the sidebar then starts level with
+        /// the card's raised edge, three rows under the tab band (NoteTabs.RetroStrip.cs); without them it
+        /// starts the same distance under the field, so New note lands on the same line either way.</summary>
+        private Thickness UnderClassicSearch(Thickness inset)
+        {
+            double room = ClassicSearchBesideTabs() ? TabBandRoom() : ClassicSearchFieldHeight;
+            return new Thickness(inset.Left, inset.Top + room + 3, inset.Right, inset.Bottom);
+        }
+
+        /// <summary>ApplySidebarInsets' first step: puts the search in the caption or at the top of the sidebar.</summary>
+        private void PlaceClassicSearch()
+        {
+            bool classic = ThemeManager.Current == Theme.SE98;
+            _searchCaptionParent ??= TitleSearchSlot.Parent as Panel;
+            _searchInSidebar = classic;
+            Panel? destination = classic ? ClassicSearchBand : _searchCaptionParent;
+            if (destination == null) return;
+            ClassicSearchBand.Visibility = classic && !_sidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
+            // The flyout backing first, so it stays under the slot and the replace row as it does in the caption.
+            foreach (FrameworkElement part in new FrameworkElement[] { TitleSearchFlyoutHost, TitleSearchSlot, SidebarReplaceRow })
+            {
+                if (ReferenceEquals(part.Parent, destination)) continue;
+                (part.Parent as Panel)?.Children.Remove(part);
+                destination.Children.Add(part);
+            }
+            if (classic)
+            {
+                // Over the sidebar's column, one row down from the band's top, where the selected tab's top edge is.
+                Grid.SetColumn(ClassicSearchBand, Grid.GetColumn(SidebarHost));
+                double top = Application.Current?.TryFindResource("ContentPaneMargin") is Thickness pane ? pane.Top : 0;
+                var margin = new Thickness(0, top + 1, 0, 0);
+                if (ClassicSearchBand.Margin != margin) ClassicSearchBand.Margin = margin;
+                TitleSearchSlot.Height = ClassicSearchBesideTabs() ? TabBandRoom() : ClassicSearchFieldHeight;
+                // On the face the field lines up with the sidebar under it instead of indenting past a wordmark.
+                TitleNoteSearch.Margin = new Thickness(4, 0, 8, 0);
+                SidebarReplaceRow.Margin = new Thickness(4, 0, 8, 0);
+                TitleSearchFlyoutHost.Margin = new Thickness(0);
+            }
+            else
+            {
+                TitleSearchSlot.SetResourceReference(HeightProperty, "TitleBarHeight");
+                TitleNoteSearch.Margin = new Thickness(12, 0, 8, 0);
+                SidebarReplaceRow.Margin = new Thickness(12, 0, 8, 0);
+                TitleSearchFlyoutHost.Margin = new Thickness(8, 0, 0, 0);
+            }
+        }
+    }
+}

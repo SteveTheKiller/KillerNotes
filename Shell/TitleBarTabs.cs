@@ -64,6 +64,7 @@ namespace KillerNotes.Shell
             // A theme can take the tabs out of the title bar (98SE) or let them back in.
             ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(
                 new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
+            BuildClassicSearchRow();   // ClassicSearchRow.cs
         }
 
         private void QueueTitleTabs()

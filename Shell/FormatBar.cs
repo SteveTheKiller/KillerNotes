@@ -406,7 +406,7 @@ namespace KillerNotes.Shell
                 FormatBar.ClipToBounds = true;   // clip the buttons while the expand animates
                 FmtPeek.Visibility = Visibility.Collapsed;
                 FmtButtons.Visibility = Visibility.Visible;
-                FormatBar.Effect = TryFindResource("ShadowBar") as Effect;
+                FormatBar.Effect = FloatingBarShadow();
                 // Back to the theme's padding, not a fixed 2: the expanded bar is 27 tall only with
                 // BarPadding's 1px above and below the buttons (Themes/App/Defaults.xaml).
                 FormatBar.SetResourceReference(Border.PaddingProperty, "BarPadding");
@@ -440,6 +440,46 @@ namespace KillerNotes.Shell
             ApplyFormatBarPlacement();
         }
 
+        /// <summary>The bar's own 98SE frame. A docked bar lies flat on its raised panel, so its frame would be a
+        /// second bevel inside the panel's. A floating bar under top tabs runs straight out of the page above it,
+        /// so it has no white top edge. The frame brushes are transparent outside 98SE, so this changes nothing there.</summary>
+        internal void UpdateFormatBarFrame()
+        {
+            bool docked = FormatBarDocked;
+            bool underTabs = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom;
+            if (!docked && ThemeManager.Current == Theme.SE98)
+            {
+                // On 98SE the floating bar hangs from the top of the page: off the painted strip under top tabs
+                // (NoteTabs.RetroStrip.cs), off the card's white top edge otherwise. Either way it follows the strip's
+                // rules: no top edge, one #808080 row along the bottom, one white column up the left, one #808080
+                // column down the right, and no shadow. Inset by the bar layer's margin, the frame would stand
+                // inside a ring of the bar's gray and step twice against the card's edge.
+                // The frame sits on the bar's outermost pixels, so nothing gray shows outside it. LayoutUpdated
+                // calls this too, because minimizing changes the bar's padding.
+                Thickness b = FormatBar.BorderThickness, p = FormatBar.Padding;
+                var outer = new Thickness(-(b.Left + p.Left), -(b.Top + p.Top), -(b.Right + p.Right), -(b.Bottom + p.Bottom));
+                if (FormatBarBevelLight.Margin != outer) FormatBarBevelLight.Margin = outer;
+                if (FormatBarBevelDark.Margin != outer) FormatBarBevelDark.Margin = outer;
+                FormatBarBevelLight.BorderThickness = new Thickness(1, 0, 0, 0);
+                FormatBarBevelDark.BorderThickness = new Thickness(0, 0, 1, 1);
+                if (FormatBar.Effect != null) FormatBar.Effect = null;
+                return;
+            }
+            if (FormatBarBevelLight.ReadLocalValue(MarginProperty) != DependencyProperty.UnsetValue)
+            {
+                FormatBarBevelLight.SetResourceReference(MarginProperty, "BarLayerMargin");
+                FormatBarBevelDark.SetResourceReference(MarginProperty, "BarLayerMargin");
+                if (!docked && !_fmtMinimized) FormatBar.Effect = FloatingBarShadow();
+            }
+            FormatBarBevelLight.BorderThickness = docked ? new Thickness(0) : new Thickness(2, underTabs ? 0 : 2, 0, 0);
+            FormatBarBevelDark.BorderThickness = docked ? new Thickness(0) : new Thickness(0, 0, 2, 2);
+        }
+
+        /// <summary>The floating bar's shadow: none on 98SE, whose floating toolbars never cast one, with the tabs on
+        /// top, below or hidden.</summary>
+        private Effect? FloatingBarShadow() =>
+            Services.ThemeManager.Current == Services.Theme.SE98 ? null : TryFindResource("ShadowBar") as Effect;
+
         /// <summary>Lays the bar out for the saved placement. Docking shows a minimized bar in full
         /// without forgetting the choice, so it comes back minimized when it floats again.</summary>
         private void ApplyFormatBarPlacement(bool restoreMinimized = true)
@@ -462,8 +502,9 @@ namespace KillerNotes.Shell
             else
             {
                 FormatBar.SetResourceReference(Border.BorderThicknessProperty, "BarEdgeThickness");
-                if (!_fmtMinimized) FormatBar.Effect = TryFindResource("ShadowBar") as Effect;
+                if (!_fmtMinimized) FormatBar.Effect = FloatingBarShadow();
             }
+            UpdateFormatBarFrame();
             PositionFormatBar();
             // At startup the Loaded pass restores a minimized bar once the bar has its real width.
             if (restoreMinimized && !docked && App.GetSetting("FmtBarMin") == "1" && !_fmtMinimized)
