@@ -138,7 +138,8 @@ namespace KillerNotes.Shell
         /// stay off behind it. Esc closes it; Tab, Space and the scroll keys reach the card.</summary>
         private bool WhatsNewOwnsKey(KeyEventArgs e)
         {
-            if (WhatsNewOverlay.Visibility != Visibility.Visible) return false;
+            // Once the card is fading out it is closed, so keys go back to the app during the fade.
+            if (WhatsNewOverlay.Visibility != Visibility.Visible || _overlayFadesOut.ContainsKey(WhatsNewOverlay)) return false;
             if (e.Key == Key.Escape) { CloseWhatsNew(); e.Handled = true; }
             return true;
         }

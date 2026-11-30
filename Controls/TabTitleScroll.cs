@@ -127,6 +127,9 @@ namespace KillerNotes.Controls
                 wait.Tick += (_, _) =>
                 {
                     wait.Stop();
+                    // The run starts on its own, so it honors Windows' animation effects switch; a
+                    // hover still scrolls the line, because the user asked for that motion.
+                    if (!SystemParameters.ClientAreaAnimation) return;
                     if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
                     double overflow = Overflow(clip, title);
                     if (overflow <= 0) return;

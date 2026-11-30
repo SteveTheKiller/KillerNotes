@@ -94,7 +94,7 @@ namespace KillerFamily.Controls
             el.PreviewMouseLeftButtonDown -= OnDown;
             el.PreviewMouseLeftButtonUp -= OnUp;
             el.KeyDown -= OnKey;
-            if (!(bool)e.NewValue) { el.ClearValue(UIElement.FocusableProperty); return; }
+            if (!(bool)e.NewValue) { el.ClearValue(UIElement.FocusableProperty); el.ClearValue(FrameworkElement.CursorProperty); return; }
             el.Cursor = Cursors.Hand;
             el.Focusable = true;
             el.MouseEnter += OnEnter;
@@ -109,8 +109,7 @@ namespace KillerFamily.Controls
         {
             if (e.Key is not (Key.Enter or Key.Space) || Keyboard.Modifiers != ModifierKeys.None) return;
             e.Handled = true;
-            var el = (FrameworkElement)sender;
-            el.RaiseEvent(new RoutedEventArgs(ClickEvent, el));
+            Click((FrameworkElement)sender);
         }
 
         private static void OnNavigateUriChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -173,6 +172,10 @@ namespace KillerFamily.Controls
             else text.InvalidateProperty(TextBlock.ForegroundProperty);
         }
 
+        /// <summary>Raises <see cref="ClickEvent"/> as a click would: what Enter, Space and UI Automation's
+        /// Invoke do on a link.</summary>
+        internal static void Click(UIElement el) => el.RaiseEvent(new RoutedEventArgs(ClickEvent, el));
+
         // No registered handler or a failed shell launch must not take the window down.
         private static void Navigate(object sender, RoutedEventArgs e)
         {
@@ -180,6 +183,39 @@ namespace KillerFamily.Controls
             try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException) { }
             e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// The TextBlock a footer link is written with. It draws exactly as a TextBlock; the difference is
+    /// what UI Automation sees: a hyperlink named by its text that Invoke clicks, where a plain
+    /// TextBlock reads as text a screen reader can't act on. Set <see cref="FooterLink.IsLink"/> on it
+    /// as on any TextBlock.
+    /// </summary>
+    public class LinkText : TextBlock
+    {
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new LinkTextPeer(this);
+
+        private sealed class LinkTextPeer : System.Windows.Automation.Peers.TextBlockAutomationPeer, System.Windows.Automation.Provider.IInvokeProvider
+        {
+            public LinkTextPeer(LinkText owner) : base(owner) { }
+
+            protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+                => System.Windows.Automation.Peers.AutomationControlType.Hyperlink;
+
+            protected override string GetClassNameCore() => nameof(LinkText);
+
+            // A link is a control a screen reader stops on, unlike body text.
+            protected override bool IsControlElementCore() => true;
+
+            public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface)
+                => patternInterface == System.Windows.Automation.Peers.PatternInterface.Invoke ? this : base.GetPattern(patternInterface);
+
+            void System.Windows.Automation.Provider.IInvokeProvider.Invoke()
+            {
+                if (!IsEnabled()) throw new System.Windows.Automation.ElementNotEnabledException();
+                FooterLink.Click((UIElement)Owner);
+            }
         }
     }
 }

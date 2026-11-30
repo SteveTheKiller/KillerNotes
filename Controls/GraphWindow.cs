@@ -1209,7 +1209,7 @@ namespace KillerNotes.Controls
         /// Canvas.SetLeft/SetTop invalidate the arrange pass for every element they touch, and a
         /// Line's X1/Y1 invalidate its measure - so the old version asked WPF to re-lay-out a
         /// hundred-odd elements on every frame of a drag. That is the remaining jumpiness after
-        /// the timing was fixed: the maths was smooth and the presentation was not.
+        /// the timing was fixed: the math was smooth and the presentation was not.
         ///
         /// Instead each node's visuals carry a TranslateTransform, which is a RENDER-time
         /// property - writing it never invalidates layout - and all the edges are one Path whose
@@ -1331,7 +1331,7 @@ namespace KillerNotes.Controls
         //
         // Every earlier version ran the layout AFTER the drop, which is why the movement always
         // read as random - it happened when the user was no longer doing anything, so nothing on
-        // screen explained it. Same forces, same maths; the difference is entirely when it runs.
+        // screen explained it. Same forces, same math; the difference is entirely when it runs.
         //
         // Two more things taken from d3 rather than invented:
         //   - VELOCITY IS CARRIED between ticks and decayed (velocityDecay), instead of a fresh

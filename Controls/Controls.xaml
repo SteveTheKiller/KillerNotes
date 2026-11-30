@@ -413,15 +413,17 @@
                         </Grid>
                     </Border>
                     <!-- Recessed field bevel - brushes CROSSED against the thicknesses so it
-                         sinks rather than raises. Nothing on any theme but 98SE. -->
+                         sinks rather than raises. Nothing on any theme but 98SE. The thicknesses
+                         are the field's own InputBevel* keys, not the PaneBevel* ones, so a host
+                         that stands its wells down (an app's tabbed pane) keeps its fields sunken. -->
                     <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"  BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"  BorderThickness="{DynamicResource InputBevelLightThickness}"/>
                     <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource InputBevelDarkThickness}"/>
                     <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
-                            BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource InputBevel2LightThickness}"/>
                     <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
-                            BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource InputBevel2DarkThickness}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <!-- Before the compact trigger, so a compact theme's own floor wins. Only for
@@ -1369,10 +1371,10 @@
 
     <!-- Glyph for a MenuItem.Icon, so an icon in the new gutter is one line at the call site
          and the size lives in one place (family standard, from KillerScan).
-         No Foreground here on purpose. The colour is inherited from the menu item, which is what
+         No Foreground here on purpose. The color is inherited from the menu item, which is what
          lets the highlighted state change it with the row's text in every menu style: a style
          setter here would outrank that, and an ancestor-bound IsHighlighted trigger does not
-         reliably resolve through MenuItem.Icon, so the glyph kept its resting colour and went
+         reliably resolve through MenuItem.Icon, so the glyph kept its resting color and went
          black-on-navy under the 98SE highlight. -->
     <Style x:Key="MenuIcon" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
