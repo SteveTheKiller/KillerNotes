@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using KillerNotes.Services;
 
 namespace KillerNotes.Shell
 {
@@ -36,6 +37,8 @@ namespace KillerNotes.Shell
             SidebarReplaceBtn.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             TitleNoteSearch.Width = expanded ? 308 : 30;
             if (!expanded) SetSidebarReplaceOpen(false);
+            // 98SE shows or drops the search's whole sidebar row (ClassicSearchRow.cs).
+            if (ThemeManager.Current == Theme.SE98) ApplySidebarInsets();
             if (moveFocus) SearchIconButton.Focus();
             if (persist)
             {

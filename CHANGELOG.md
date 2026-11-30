@@ -21,7 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Dropping a dragged image or recording no longer crashes the app.
 - Screen readers such as JAWS, NVDA and Narrator read the note tabs, Killculator keys, accent dots, languages, color swatches, password boxes, the note title and the file dialog by name, and can switch tabs (#22). The footer links and the About card's version read as links, and links show the family focus ring.
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
-- In 98SE the note search sits at the top of the sidebar as one sunken box, level with the tabs when they're on top, instead of squeezed into the caption. Tabs below the note open onto the page in its own color.
+- In 98SE the note search sits at the top of the sidebar as one sunken box, level with the tabs when they're on top, instead of squeezed into the caption, and hiding it removes the row. Tabs below the note open onto the page in its own color and grain.
 - In the group manager the search hint lines up with the caret, and the groups column widens to fit deep groups instead of scrolling sideways.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in cards, dialogs and the preview, up from 48. It follows the Windows lines-to-scroll setting.
 - Locking closes an open What's new card, and the lock screen shows the theme's artwork, including Trash Polka's ink.
@@ -36,10 +36,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A card tile's arrow is as bright as its label, and a turned-on tile under the 98SE Yellow accent shows dark text.
 - In 98SE the floating format bar casts no shadow and has one flat frame, and the note's raised edge is a single white line along its top and left.
 - Reopening a card no longer stacks up another set of its mouse and keyboard handlers.
+- A floating format bar pushed against the note's side shares the note's edge instead of drawing a second one beside it, and its corners on that side are square.
 
 ### Changed
 
-- The window menu (Alt+Space, or a right-click on the title bar) is a card of tiles with Close last, and it adds Full Screen and Tabs in title bar.
+- The window menu (Alt+Space, or a right-click on the title bar) is a card of tiles with Close last, and it adds Full Screen, Tabs in title bar and showing or hiding the search bar.
 - Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
 - The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF.

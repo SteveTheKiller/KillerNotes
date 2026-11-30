@@ -145,6 +145,11 @@
                     controls:ThemeMotif.BaseBrush="{Binding ActiveInkBrush, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"/>
             <Border x:Name="tabGrain" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=tabBd}"
                     Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"/>
+            <!-- The page's own fixed-strength grain on the selected tab (TabPageGrainOpacity, 98SE only), so the tab
+                 and the page it opens into share one texture. The Film Grain switch hides it with the page's. -->
+            <Border x:Name="tabPageGrain" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=tabBd}"
+                    Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"
+                    Visibility="{DynamicResource FilmGrainVisibility}"/>
            </Grid>
            <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
                 corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
@@ -229,6 +234,15 @@
             <Condition Binding="{Binding IsActive}" Value="False"/>
            </MultiDataTrigger.Conditions>
            <Setter TargetName="tabBd" Property="Margin" Value="{DynamicResource TabInactiveLastMargin}"/>
+          </MultiDataTrigger>
+          <!-- The page grain only where the selected tab wears the white page (NoteTabs.UpdateTabChrome); on the
+               gray strip or the docked bar it stays as flat as they are. -->
+          <MultiDataTrigger>
+           <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsActive}" Value="True"/>
+            <Condition Binding="{Binding ActiveInkBrush, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}" Value="ContentPaneBrush"/>
+           </MultiDataTrigger.Conditions>
+           <Setter TargetName="tabPageGrain" Property="Opacity" Value="{DynamicResource TabPageGrainOpacity}"/>
           </MultiDataTrigger>
           <DataTrigger Binding="{Binding IsActive}" Value="True">
            <Setter TargetName="tabBd" Property="CornerRadius" Value="{DynamicResource TabCornerRadius}"/>

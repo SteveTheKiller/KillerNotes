@@ -12,6 +12,9 @@
     <!-- The note tab's close button (NoteTabStrip.xaml). 98SE states a smaller one for its short Win98 tabs. -->
     <sys:Double x:Key="NoteTabCloseSize">24</sys:Double>
     <sys:Double x:Key="NoteTabCloseFontSize">17</sys:Double>
+    <!-- The selected tab's page grain (NoteTabStrip.xaml, tabPageGrain): off where the tab takes the theme's own
+         grain. 98SE turns the theme grain off but keeps the page's fixed 0.20, so its selected tab states that. -->
+    <sys:Double x:Key="TabPageGrainOpacity">0</sys:Double>
     <!-- 98SE: the selected tab's contents, which drop 3px with the tab's foot below the card or in the title bar.
          The painted top strip states its own (NoteTabStrip.RetroPaintedOff). -->
     <Thickness x:Key="RetroActiveContentMargin">0,3,0,-3</Thickness>

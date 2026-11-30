@@ -215,7 +215,7 @@ namespace KillerNotes.Tests
         }
 
         // The window card: the tile sits in the last row before Close, after Full screen took the Move and Size
-        // row's free spot, so the card packs eight tiles, three, three and two.
+        // row's free spot, and the search bar's show or hide follows it, so the card packs nine tiles in rows of three.
         private static void CheckTile(MainWindow window, bool enabled, bool on, string when, List<string> failures)
         {
             System.Func<string, string, string> text = (_, fallback) => fallback;
@@ -227,7 +227,8 @@ namespace KillerNotes.Tests
             var packed = MainWindow.PackSystemMenuTiles(tiles);
             if (tile.Enabled != enabled) failures.Add($"{when}: the tile is {(tile.Enabled ? "enabled" : "dimmed")}, want {(enabled ? "enabled" : "dimmed")}.");
             if (tile.Checked != on) failures.Add($"{when}: the tile shows {(tile.Checked == true ? "on" : "off")}, want {(on ? "on" : "off")}.");
-            if (packed.Count != 8) failures.Add($"{when}: the window card packs {packed.Count} tiles, want eight.");
+            if (packed.Count != 9) failures.Add($"{when}: the window card packs {packed.Count} tiles, want nine.");
+            if (tiles[2].Count < 2 || tiles[2][1].Id != "SearchBar") failures.Add($"{when}: the search bar tile does not follow Tabs in title bar.");
             if (tiles[2].IndexOf(tile) != 0 || tiles[2][tiles[2].Count - 1].Id == "TabsInTitle") failures.Add($"{when}: the tile is not first in the last row, before Close.");
             if (tile.Caption != "Tabs in title bar") failures.Add($"{when}: the tile reads '{tile.Caption}'.");
         }

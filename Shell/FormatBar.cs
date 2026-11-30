@@ -265,7 +265,10 @@ namespace KillerNotes.Shell
         /// <summary>The bar hangs from the pane's top edge, so its top corners are square where they
         /// meet that edge. A top corner rounds only when the bar sits flush against the pane's side,
         /// where it fills the pane's own rounded corner (ControlCornerRadius, as the pane's grain
-        /// layer uses). The bottom corners follow the theme's flyout radius.</summary>
+        /// layer uses). The bottom corners follow the theme's flyout radius, except one flush against a side.</summary>
+        /// <summary>True while the floating bar gives up its side edge to the pane's (UpdateFormatBarCorners).</summary>
+        private bool _fmtEdgeFlush;
+
         private void UpdateFormatBarCorners()
         {
             if (FormatBar.Parent is not FrameworkElement host) return;
@@ -292,9 +295,28 @@ namespace KillerNotes.Shell
                 : FormatBar.Margin.Left;
             bool atLeft = bw > 0 && left <= 0.5;
             bool atRight = bw > 0 && hw - (left + bw) <= 0.5;
-            var radius = new CornerRadius(atLeft ? pane.TopLeft : 0, atRight ? pane.TopRight : 0,
-                flyout.BottomRight, flyout.BottomLeft);
+            // Flush against a side, the bottom corner on that side is square too, so the bar's edge runs
+            // straight down the pane's side as KillerPDF's tool options bar does. The top corner there fills
+            // the pane's rounded corner, unless an active tab on that edge has squared the pane's corner
+            // (NoteTabs.UpdateTabChrome), when it goes square with it.
+            var (tabLeft, tabRight) = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom ? NoteTabBar.ActiveCorners() : (false, false);
+            var radius = new CornerRadius(atLeft && !tabLeft ? pane.TopLeft : 0, atRight && !tabRight ? pane.TopRight : 0,
+                atRight ? 0 : flyout.BottomRight, atLeft ? 0 : flyout.BottomLeft);
             if (FormatBar.CornerRadius != radius) FormatBar.CornerRadius = radius;
+            // The pane's own edge is the bar's edge on a flush side; the bar's 1px edge beside it read as a
+            // doubled line. 98SE draws its own frame for the bar against the page (UpdateFormatBarFrame,
+            // NoteTabs.RetroStrip.cs) and keeps the edge it was built around.
+            if (!atLeft && !atRight || ThemeManager.Current == Theme.SE98)
+            {
+                if (_fmtEdgeFlush) FormatBar.SetResourceReference(Border.BorderThicknessProperty, "BarEdgeThickness");
+                _fmtEdgeFlush = false;
+            }
+            else if (TryFindResource("BarEdgeThickness") is Thickness edge)
+            {
+                var flush = new Thickness(atLeft ? 0 : edge.Left, edge.Top, atRight ? 0 : edge.Right, edge.Bottom);
+                if (FormatBar.BorderThickness != flush) FormatBar.BorderThickness = flush;
+                _fmtEdgeFlush = true;
+            }
         }
 
         /// <summary>The expanded bar sits beside the title, so the title gives up the side the bar

@@ -51,10 +51,12 @@ namespace KillerNotes.Shell
         {
             bool classic = ThemeManager.Current == Theme.SE98;
             _searchCaptionParent ??= TitleSearchSlot.Parent as Panel;
-            _searchInSidebar = classic;
+            // A hidden search bar takes its whole row with it here: no icon is left in the sidebar, and the
+            // sidebar starts at the top. F3 brings the row back while it is in use (TitleSearch.cs).
+            _searchInSidebar = classic && _titleSearchExpanded;
             Panel? destination = classic ? ClassicSearchBand : _searchCaptionParent;
             if (destination == null) return;
-            ClassicSearchBand.Visibility = classic && !_sidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
+            ClassicSearchBand.Visibility = _searchInSidebar && !_sidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
             // The flyout backing first, so it stays under the slot and the replace row as it does in the caption.
             foreach (FrameworkElement part in new FrameworkElement[] { TitleSearchFlyoutHost, TitleSearchSlot, SidebarReplaceRow })
             {
