@@ -67,6 +67,11 @@ namespace KillerNotes.Shell
         /// <summary>Replaces a card's items with an optional plain header and one fixed tile grid.</summary>
         internal static void Fill(ContextMenu card, string? title, params IEnumerable<CardTile>[] groups)
         {
+            // A card with fewer than three tiles is only as wide as its tiles, never a full row with two stretched ones.
+            groups = groups.Select(g => (IEnumerable<CardTile>)g.ToList()).ToArray();
+            int count = groups.Sum(g => ((List<CardTile>)g).Count);
+            if (count > 0 && count < Columns) card.MinWidth = card.MaxWidth = Width / Columns * count + 44;
+            else if (card.MaxWidth < Width + 44) card.MinWidth = card.MaxWidth = Width + 44;
             card.Items.Clear();
             if (!string.IsNullOrEmpty(title)) card.Items.Add(CardBuilder.Header(title!));
             card.Items.Add(Grid(card, groups));

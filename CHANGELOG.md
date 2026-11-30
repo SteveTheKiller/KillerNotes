@@ -58,7 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The PORTABLE link sits in the footer between the version and the copyright as text. Footer links turn a lighter gray under the pointer and red while clicked.
 - In Manage tags the name box is seven digits wide, and the list shades its edge while more tags sit past it.
 - Checkboxes sit in a darker well, an open dropdown hangs straight off its box, and card dividers and the sidebar's resize grip fade out at both ends.
-- A tile caption with a word too long to wrap widens the card instead of breaking the word, and the card customize drawer closes with the small X.
+- A tile caption with a word too long to wrap widens the card instead of breaking the word, and a card with one or two tiles is only as wide as its tiles. The card customize drawer closes with the small X.
 
 ### Added
 

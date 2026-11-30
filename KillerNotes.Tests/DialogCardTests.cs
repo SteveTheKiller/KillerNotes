@@ -35,6 +35,28 @@ namespace KillerNotes.Tests
             Color.FromRgb(0x9A, 0x9A, 0x9A),
         ];
 
+        // ---- Short cards ----
+
+        private static KillerFamily.Controls.CardTile[] TestTiles(int n) =>
+            Enumerable.Range(0, n).Select(i => new KillerFamily.Controls.CardTile("", "Tile " + i, null, () => { })).ToArray();
+
+        [Fact]
+        public void ACardWithFewerThanThreeTilesIsOnlyAsWideAsItsTiles() => WithTheme(() =>
+        {
+            double tile = KillerNotes.Shell.NoteCards.Width / KillerNotes.Shell.NoteCards.Columns;
+            var two = KillerNotes.Shell.NoteCards.Build("Sidebar", TestTiles(2));
+            Assert.Equal(tile * 2 + 44, two.MaxWidth);
+            Assert.Equal(tile * 2 + 44, two.MinWidth);
+            var one = KillerNotes.Shell.NoteCards.Build(null, TestTiles(1));
+            Assert.Equal(tile + 44, one.MaxWidth);
+            // Three or more tiles keep the full width, and refilling a short card with a full row widens it again.
+            var three = KillerNotes.Shell.NoteCards.Build(null, TestTiles(3));
+            Assert.Equal(KillerNotes.Shell.NoteCards.Width + 44, three.MaxWidth);
+            KillerNotes.Shell.NoteCards.Fill(two, null, TestTiles(5));
+            Assert.Equal(KillerNotes.Shell.NoteCards.Width + 44, two.MaxWidth);
+            Assert.Equal(KillerNotes.Shell.NoteCards.Width + 44, two.MinWidth);
+        });
+
         // ---- Databases ----
 
         private static (ContextMenu Card, MenuItem[] Rows, int[] Clicks) DatabaseCard()
