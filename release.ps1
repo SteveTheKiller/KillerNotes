@@ -95,6 +95,7 @@ $dirty = git status --porcelain
 if ($dirty) { Fail "Working tree is not clean. Commit or stash first:`n$($dirty -join "`n")" }
 
 git fetch origin $defaultBranch --quiet
+if ($LASTEXITCODE -ne 0) { Fail 'Could not fetch the default branch from origin.' }
 $local = (git rev-parse HEAD).Trim()
 $remote = (git rev-parse "origin/$defaultBranch").Trim()
 if ($local -ne $remote) { Fail "Local $defaultBranch and origin/$defaultBranch differ. Push or pull first." }
@@ -430,8 +431,11 @@ if ($DryRun) {
     }
     $siteDirty = git status --porcelain notes-landing
     if ($siteDirty) {
-        git add notes-landing
-        git commit -m "site: v$Version release info" --quiet
+        $siteCommitFiles = @('index.html', 'about.html', 'help.html', 'technical.html', 'kn-i18n.js') |
+            ForEach-Object { Join-Path $siteDir $_ }
+        git add -- @siteCommitFiles
+        if ($LASTEXITCODE -ne 0) { Fail 'Could not stage the landing page release info' }
+        git commit --only @siteCommitFiles -m "v${Version} - docs: update landing release info" --quiet
         if ($LASTEXITCODE -ne 0) { Fail 'Could not commit the landing page release info' }
         git push origin $defaultBranch --quiet
         if ($LASTEXITCODE -ne 0) { Fail 'Landing page commit failed to push' }
@@ -473,6 +477,7 @@ if ($DryRun) {
 # --- 9. Tag and push ---
 Step "Tagging $Tag"
 git tag -a $Tag -m "KillerNotes $Tag"
+if ($LASTEXITCODE -ne 0) { Fail 'Tag creation failed. Nothing was pushed or published.' }
 git push origin $Tag
 if ($LASTEXITCODE -ne 0) { Fail 'Tag push failed' }
 
