@@ -21,6 +21,22 @@ namespace KillerNotes.Tests
         private static NoteTabSet Tabs(MainWindow window) => (NoteTabSet)typeof(MainWindow).GetField("_tabs", Any)!.GetValue(window)!;
         private static void Call(MainWindow window, string name, params object[] args) => typeof(MainWindow).GetMethod(name, Any)!.Invoke(window, args);
         private static void Pump(Window window) => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+
+        /// <summary>Waits for the floating bar's drop-in (FormatBar.PopInFormatBar) to land. The first note opened in a
+        /// window starts a 180ms slide, and its clock only advances while the dispatcher runs on the real clock, so a
+        /// few pumps can return with the bar still a fraction of a pixel up and its edges blended into the page.</summary>
+        private static void Landed(MainWindow window)
+        {
+            var bar = (FrameworkElement)window.FindName("FormatBar");
+            var until = System.DateTime.UtcNow.AddSeconds(3);
+            while (bar.RenderTransform is TranslateTransform && System.DateTime.UtcNow < until)
+            {
+                System.Threading.Thread.Sleep(15);
+                Pump(window);
+            }
+            Assert.False(bar.RenderTransform is TranslateTransform, "the format bar's drop-in never landed");
+            window.UpdateLayout();
+        }
         private static long[] Ids(MainWindow window) => Tabs(window).Tabs.Select(t => t.NoteId).ToArray();
 
         private static Note Row(MainWindow window, long id)
@@ -297,6 +313,7 @@ namespace KillerNotes.Tests
                 Call(window, "SetTabPlacement", false);
                 if (!MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
+                Landed(window);
 
                 var root = (FrameworkElement)window.Content;
                 Rect card = Bounds((FrameworkElement)window.FindName("NotePaneFace"), root);
@@ -364,6 +381,7 @@ namespace KillerNotes.Tests
                 Call(window, "SetTabPlacement", false);
                 if (MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
+                Landed(window);
 
                 var root = (FrameworkElement)window.Content;
                 var strip = (NoteTabStrip)window.FindName("NoteTabBar");
@@ -546,6 +564,7 @@ namespace KillerNotes.Tests
                 Call(window, "SetTabPlacement", false);
                 if (MainWindow.FormatBarDocked != docked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 6; i++) { Pump(window); window.UpdateLayout(); }
+                Landed(window);
 
                 var root = (FrameworkElement)window.Content;
                 var strip = (NoteTabStrip)window.FindName("NoteTabBar");
