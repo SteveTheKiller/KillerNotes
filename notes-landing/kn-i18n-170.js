@@ -266,98 +266,98 @@
 (function () {
   var captions = {
   "it": {
-    "shot_groups": "Gestione gruppi.",
-    "shot_cards": "Scheda per più note con azioni comuni.",
+    "shot_groups": "Ectoplasm: Gestione gruppi con gruppi annidati e l'elenco delle note.",
+    "shot_cards": "Trash Polka in verde acqua: la scheda per più note cambia colore, tag e gruppo di due note insieme.",
     "shot_unlock": "Schermata di sblocco con controlli della password."
   },
   "es": {
-    "shot_groups": "Administrador de grupos.",
-    "shot_cards": "Tarjeta de varias notas con acciones compartidas.",
+    "shot_groups": "Ectoplasm: el administrador de grupos con grupos anidados y la lista de notas.",
+    "shot_cards": "Trash Polka en verde azulado: la tarjeta de varias notas cambia el color, las etiquetas y el grupo de dos notas a la vez.",
     "shot_unlock": "Pantalla de desbloqueo con controles de contraseña."
   },
   "de": {
-    "shot_groups": "Gruppenverwaltung.",
-    "shot_cards": "Karte für mehrere Notizen mit gemeinsamen Aktionen.",
+    "shot_groups": "Ectoplasm: die Gruppenverwaltung mit verschachtelten Gruppen und der Notizliste.",
+    "shot_cards": "Trash Polka in Petrol: Die Karte für mehrere Notizen ändert Farbe, Tags und Gruppe von zwei Notizen auf einmal.",
     "shot_unlock": "Entsperrbildschirm mit Passwortsteuerung."
   },
   "fr": {
-    "shot_groups": "Gestionnaire de groupes.",
-    "shot_cards": "Fiche de plusieurs notes avec actions communes.",
+    "shot_groups": "Ectoplasm : le gestionnaire de groupes avec groupes imbriqués et liste des notes.",
+    "shot_cards": "Trash Polka en sarcelle : la fiche de plusieurs notes change la couleur, les étiquettes et le groupe de deux notes à la fois.",
     "shot_unlock": "Écran de déverrouillage avec commandes du mot de passe."
   },
   "pt": {
-    "shot_groups": "Gerenciador de grupos.",
-    "shot_cards": "Cartão de várias notas com ações compartilhadas.",
+    "shot_groups": "Ectoplasm: o gerenciador de grupos com grupos aninhados e a lista de notas.",
+    "shot_cards": "Trash Polka em verde-azulado: o cartão de várias notas altera cor, tags e grupo de duas notas ao mesmo tempo.",
     "shot_unlock": "Tela de desbloqueio com controles de senha."
   },
   "nb": {
-    "shot_groups": "Gruppebehandling.",
-    "shot_cards": "Kort for flere noter med felles handlinger.",
+    "shot_groups": "Ectoplasm: gruppebehandlingen med nestede grupper og notatlisten.",
+    "shot_cards": "Trash Polka i blågrønt: kortet for flere notater endrer farge, tagger og gruppe for to notater samtidig.",
     "shot_unlock": "Opplåsingsskjerm med passordkontroller."
   },
   "sl": {
-    "shot_groups": "Upravitelj skupin.",
-    "shot_cards": "Kartica več zapiskov s skupnimi dejanji.",
+    "shot_groups": "Ectoplasm: upravitelj skupin z gnezdenimi skupinami in seznamom zapiskov.",
+    "shot_cards": "Trash Polka v modrozeleni: kartica več zapiskov spremeni barvo, oznake in skupino za dva zapiska hkrati.",
     "shot_unlock": "Zaslon za odklepanje s kontrolniki gesla."
   },
   "pl": {
-    "shot_groups": "Menedżer grup.",
-    "shot_cards": "Karta wielu notatek ze wspólnymi działaniami.",
+    "shot_groups": "Ectoplasm: menedżer grup z zagnieżdżonymi grupami i listą notatek.",
+    "shot_cards": "Trash Polka w kolorze morskim: karta wielu notatek zmienia kolor, tagi i grupę dwóch notatek naraz.",
     "shot_unlock": "Ekran odblokowania z kontrolkami hasła."
   },
   "cs": {
-    "shot_groups": "Správce skupin.",
-    "shot_cards": "Karta více poznámek se společnými akcemi.",
+    "shot_groups": "Ectoplasm: správce skupin s vnořenými skupinami a seznamem poznámek.",
+    "shot_cards": "Trash Polka v modrozelené: karta více poznámek mění barvu, štítky a skupinu dvou poznámek najednou.",
     "shot_unlock": "Obrazovka odemknutí s ovládáním hesla."
   },
   "hu": {
-    "shot_groups": "Csoportkezelő.",
-    "shot_cards": "Több jegyzet kártyája közös műveletekkel.",
+    "shot_groups": "Ectoplasm: a csoportkezelő egymásba ágyazott csoportokkal és a jegyzetlistával.",
+    "shot_cards": "Trash Polka kékeszöldben: a többjegyzetes kártya két jegyzet színét, címkéit és csoportját módosítja egyszerre.",
     "shot_unlock": "Feloldóképernyő jelszóvezérlőkkel."
   },
   "tr": {
-    "shot_groups": "Grup yöneticisi.",
-    "shot_cards": "Ortak işlemler içeren çoklu not kartı.",
+    "shot_groups": "Ectoplasm: iç içe gruplar ve not listesiyle grup yöneticisi.",
+    "shot_cards": "Camgöbeği Trash Polka: çoklu not kartı iki notun rengini, etiketlerini ve grubunu aynı anda değiştirir.",
     "shot_unlock": "Parola denetimleri içeren kilit açma ekranı."
   },
   "ru": {
-    "shot_groups": "Менеджер групп.",
-    "shot_cards": "Карточка нескольких заметок с общими действиями.",
+    "shot_groups": "Ectoplasm: менеджер групп с вложенными группами и списком заметок.",
+    "shot_cards": "Trash Polka в бирюзовом: карточка нескольких заметок меняет цвет, теги и группу сразу у двух заметок.",
     "shot_unlock": "Экран разблокировки с элементами управления паролем."
   },
   "uk": {
-    "shot_groups": "Менеджер груп.",
-    "shot_cards": "Картка кількох нотаток зі спільними діями.",
+    "shot_groups": "Ectoplasm: менеджер груп із вкладеними групами та списком нотаток.",
+    "shot_cards": "Trash Polka в бірюзовому: картка кількох нотаток змінює колір, теги та групу одразу для двох нотаток.",
     "shot_unlock": "Екран розблокування з елементами керування паролем."
   },
   "kk": {
-    "shot_groups": "Топтар менеджері.",
-    "shot_cards": "Ортақ әрекеттері бар бірнеше жазба карточкасы.",
+    "shot_groups": "Ectoplasm: кірістірілген топтары мен жазбалар тізімі бар топтар менеджері.",
+    "shot_cards": "Көкшіл-жасыл Trash Polka: бірнеше жазба карточкасы екі жазбаның түсін, тегтерін және тобын бір мезгілде өзгертеді.",
     "shot_unlock": "Құпиясөз басқару элементтері бар құлыпты ашу экраны."
   },
   "vi": {
-    "shot_groups": "Trình quản lý nhóm.",
-    "shot_cards": "Thẻ nhiều ghi chú với các thao tác chung.",
+    "shot_groups": "Ectoplasm: trình quản lý nhóm với các nhóm lồng nhau và danh sách ghi chú.",
+    "shot_cards": "Trash Polka màu xanh mòng két: thẻ nhiều ghi chú đổi màu, nhãn và nhóm của hai ghi chú cùng lúc.",
     "shot_unlock": "Màn hình mở khóa với các điều khiển mật khẩu."
   },
   "ja": {
-    "shot_groups": "グループマネージャー.",
-    "shot_cards": "共通操作を備えた複数ノートのカード。",
+    "shot_groups": "Ectoplasm：入れ子のグループとノート一覧を備えたグループマネージャー。",
+    "shot_cards": "ティールの Trash Polka：複数ノートのカードで、2 つのノートの色、タグ、グループを一度に変更。",
     "shot_unlock": "パスワード操作を備えたロック解除画面。"
   },
   "zh": {
-    "shot_groups": "群組管理員.",
-    "shot_cards": "提供共用操作的多筆筆記卡片。",
+    "shot_groups": "Ectoplasm：含巢狀群組與筆記清單的群組管理員。",
+    "shot_cards": "藍綠色 Trash Polka：多筆筆記卡片一次變更兩筆筆記的顏色、標籤與群組。",
     "shot_unlock": "提供密碼控制項的解鎖畫面。"
   },
   "zh-cn": {
-    "shot_groups": "分组管理器.",
-    "shot_cards": "提供共享操作的多笔记卡片。",
+    "shot_groups": "Ectoplasm：含嵌套分组和笔记列表的分组管理器。",
+    "shot_cards": "蓝绿色 Trash Polka：多笔记卡片一次更改两条笔记的颜色、标签和分组。",
     "shot_unlock": "提供密码控件的解锁界面。"
   },
   "bn": {
-    "shot_groups": "গ্রুপ ম্যানেজার.",
-    "shot_cards": "একাধিক নোটের কার্ডে সাধারণ কাজগুলো।",
+    "shot_groups": "Ectoplasm: নেস্টেড গ্রুপ ও নোটের তালিকাসহ গ্রুপ ম্যানেজার।",
+    "shot_cards": "টিল রঙের Trash Polka: একাধিক নোটের কার্ড একসঙ্গে দুটি নোটের রং, ট্যাগ ও গ্রুপ বদলায়।",
     "shot_unlock": "পাসওয়ার্ড নিয়ন্ত্রণসহ আনলক পর্দা।"
   }
 };

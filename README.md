@@ -49,16 +49,20 @@ choco install killernotes
 
 <table>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/01.jpg" alt="Cyanotic theme with a client review, system status table, editor card with table actions, and nested groups"><br><sub>Cyanotic: rich text, a system status table, its editing card, and nested client groups.</sub></td>
-<td width="50%"><img src="notes-landing/screenshots/08.png" alt="98SE theme with Markdown source tools and the editor card"><br><sub>98SE: the familiar tools insert Markdown source, including links and pipe tables.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/01.png" alt="Cyanotic theme with a client review, system status table, editor card with table actions, and nested groups"><br><sub>Cyanotic: a system status table, its editor card, and nested client groups.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/03.png" alt="Sepulchre theme with the sidebar on the right and a Markdown runbook in Split view"><br><sub>Sepulchre, sidebar on the right: Split view shows Markdown source and the rendered page side by side.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/09.png" alt="Group manager with a searchable nested group tree and note list"><br><sub>Group manager keeps nested groups and note filing together.</sub></td>
-<td width="50%"><img src="notes-landing/screenshots/10.png" alt="Black theme with the sidebar on the right and two notes selected with the multi-note card open"><br><sub>Black, sidebar on the right: change color, tags, and group for several notes together.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/04.png" alt="Dark theme with a teal accent, tabs on the bottom, and the tab card open"><br><sub>Dark in teal, tabs on the bottom: the tab card moves the tabs or closes the others.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/05.png" alt="Black theme with a red accent showing one note highlighted in thirteen languages with line numbers"><br><sub>Black in red: one note highlighted in thirteen languages, with line numbers.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/06.png" alt="Light theme with SketchPad, Dictation waveform, and speech model chooser"><br><sub>Light: a rack diagram, recording waveform, and offline speech model chooser.</sub></td>
-<td width="50%"><img src="notes-landing/screenshots/11.png" alt="KillerNotes unlock screen with a password visibility control"><br><sub>Unlock an encrypted notebook or choose another database.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/09.png" alt="Dark theme with a purple accent, tabs in the title bar, and the sidebar hidden"><br><sub>Dark in purple: tabs in the title bar and the sidebar hidden.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/07.png" alt="98SE theme with a Markdown runbook in Source view and the editor card open"><br><sub>98SE: a Markdown runbook in Source view with the editor card.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="notes-landing/screenshots/06.png" alt="Malaise theme with SketchPad, Dictation waveform, and speech model chooser"><br><sub>Malaise: a rack diagram, recording waveform, and offline speech model chooser.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/14.png" alt="KillerNotes unlock screen with a password visibility control"><br><sub>Unlock an encrypted notebook or choose another database.</sub></td>
 </tr>
 </table>
 
