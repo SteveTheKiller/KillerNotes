@@ -110,7 +110,18 @@ namespace KillerNotes.Controls
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 LocaleManager.LocaleChanged -= OnLocaleChanged;
             };
-            Loaded += (_, _) => { Anim.FadeIn(RootBorder); SearchBox.Focus(); };
+            Loaded += (_, _) =>
+            {
+                Anim.FadeIn(RootBorder);
+                SearchBox.Focus();
+                Dispatcher.BeginInvoke(new Action(() => { AlignSearchHint(); FitTreeColumn(); }), DispatcherPriority.Loaded);
+            };
+            // Expanding a branch, a reload or a rename can make the tree wider than its column.
+            Tree.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
+            {
+                if (e.ExtentWidthChange != 0 || e.ViewportWidthChange != 0) FitTreeColumn();
+            }));
+            SearchBox.SizeChanged += (_, _) => AlignSearchHint();
             DialogShortcuts.Bind(this, NewGroupBtn, "Ctrl+G", Key.G, ModifierKeys.Control, NewGroup);
             PreviewKeyDown += Window_PreviewKeyDown;
             Deactivated += (_, _) => { _drag.Release(); _deferredSelection = null; };
@@ -173,7 +184,52 @@ namespace KillerNotes.Controls
                 if (!_closed) Reload();
             }), DispatcherPriority.Background);
         }
-        private void OnThemeChanged() { UpdateChrome(); Reload(); }
+        private void OnThemeChanged()
+        {
+            UpdateChrome();
+            Reload();
+            Dispatcher.BeginInvoke(new Action(AlignSearchHint), DispatcherPriority.Loaded);
+        }
+
+        /// <summary>
+        /// Puts the hint where the caret stands in the empty box. The box is focused when the window opens, so a hint
+        /// off the caret's line read as a cursor parked in the middle of its first word. A TextBox hands its padding to
+        /// its content host on top of the template's margin, so the caret's spot is measured, not added up.
+        /// </summary>
+        private void AlignSearchHint()
+        {
+            if (!SearchBox.IsLoaded || SearchHint.Parent is not UIElement host) return;
+            Rect caret = SearchBox.GetRectFromCharacterIndex(0);
+            if (caret.IsEmpty || double.IsNaN(caret.X) || double.IsInfinity(caret.X)) return;
+            double x = SearchBox.TranslatePoint(new Point(caret.X, 0), host).X;
+            SearchHint.Margin = new Thickness(Math.Round(x), 0, 0, 0);
+        }
+
+        /// <summary>
+        /// Widens the groups column until the deepest open branch fits, instead of a sideways scrollbar under the
+        /// tree. The notes column keeps its MinWidth; past that the scrollbar is the only way left. It never narrows
+        /// the column, so a width set by dragging the splitter stays.
+        /// </summary>
+        private void FitTreeColumn()
+        {
+            if (FindTreeScroller(Tree) is not { } scroller) return;
+            double over = scroller.ExtentWidth - scroller.ViewportWidth;
+            if (over < 0.5) return;
+            double room = PanesGrid.ActualWidth - TreeColumn.ActualWidth - SplitterColumn.ActualWidth - NotesColumn.MinWidth;
+            double grow = Math.Min(Math.Ceiling(over), Math.Floor(room));
+            if (grow > 0) TreeColumn.Width = new GridLength(TreeColumn.ActualWidth + grow);
+        }
+
+        private static ScrollViewer? FindTreeScroller(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is ScrollViewer scroller) return scroller;
+                if (FindTreeScroller(child) is { } found) return found;
+            }
+            return null;
+        }
         private void OnLocaleChanged() => Reload();
 
         // ---- Loading ----

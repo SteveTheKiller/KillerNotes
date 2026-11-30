@@ -49,7 +49,9 @@
                     </Grid>
                 </Button>
                 <Grid>
-                    <TextBox x:Name="SearchBox" Height="28" VerticalContentAlignment="Center" Padding="26,0,8,0"
+                    <!-- The TextBox applies its padding twice (template margin and content host), so 13 puts the
+                         caret 8px past the magnifier; the hint follows the caret (AlignSearchHint). -->
+                    <TextBox x:Name="SearchBox" Height="28" VerticalContentAlignment="Center" Padding="13,0,4,0"
                              TextChanged="SearchBox_TextChanged" AutomationProperties.Name="{DynamicResource Str_Mgr_Search}"/>
                     <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="9,0,0,0" IsHitTestVisible="False"
                                VerticalAlignment="Center" Foreground="{DynamicResource DimTextBrush}"/>
@@ -58,11 +60,12 @@
                 </Grid>
             </DockPanel>
 
-            <Grid Grid.Row="2" Margin="8,0,8,8">
+            <Grid x:Name="PanesGrid" Grid.Row="2" Margin="8,0,8,8">
+                <!-- The groups column widens to fit the tree (FitTreeColumn). -->
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="200" MinWidth="150"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*" MinWidth="260"/>
+                    <ColumnDefinition x:Name="TreeColumn" Width="200" MinWidth="150"/>
+                    <ColumnDefinition x:Name="SplitterColumn" Width="10"/>
+                    <ColumnDefinition x:Name="NotesColumn" Width="*" MinWidth="260"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Groups. "All notes" and "No group" sit above the real tree; dropping a group on
