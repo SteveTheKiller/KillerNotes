@@ -113,10 +113,8 @@ namespace KillerNotes.Services
             if (handle.IsInvalid) { int code = Marshal.GetLastWin32Error(); handle.Dispose(); throw new Win32Exception(code); }
             try
             {
-                var final = new char[32768];
-                uint length = GetFinalPathNameByHandleW(handle, final, (uint)final.Length, 2 /* VOLUME_NAME_NT */);
-                if (length == 0 || length >= final.Length) throw new Win32Exception(Marshal.GetLastWin32Error());
-                if (!string.Equals(new string(final, 0, (int)length), MappedName(module), StringComparison.OrdinalIgnoreCase))
+                // The mapped name can retain an 8.3 alias. Compare the files, not their path text.
+                if (!SameFile(handle, @"\\?\GLOBALROOT" + MappedName(module)))
                     throw new SecurityException("The running image changed while it was being opened.");
                 return new FileStream(handle, FileAccess.Read);
             }
@@ -140,6 +138,29 @@ namespace KillerNotes.Services
                 IntPtr.Zero, 3 /* OPEN_EXISTING */, 0, IntPtr.Zero);
             return handle.IsInvalid ? null : FinalNtPath(handle);
         }
+
+        private static bool SameFile(SafeFileHandle held, string path)
+        {
+            using var other = CreateFileW(path, 0x80 /* FILE_READ_ATTRIBUTES */, 7 /* share read, write, delete */,
+                IntPtr.Zero, 3 /* OPEN_EXISTING */, 0, IntPtr.Zero);
+            if (other.IsInvalid) return false;
+            byte[] a = FileId(held), b = FileId(other);
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
+        }
+
+        private static byte[] FileId(SafeFileHandle handle)
+        {
+            var info = new byte[24]; // FILE_ID_INFO: 8-byte volume serial followed by the 16-byte file ID.
+            if (!GetFileInformationByHandleEx(handle, 18 /* FileIdInfo */, info, (uint)info.Length))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            return info;
+        }
+
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, [Out] byte[] info, uint size);
 
         private static string MappedName(IntPtr module)
         {

@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Silent installation works when the installer is first started through an 8.3 short path, as winget can do.
 - Dropping a dragged image or recording no longer crashes the app.
 - Screen readers such as JAWS, NVDA and Narrator read the note tabs, Killculator keys, accent dots, languages, color swatches, password boxes, the note title and the file dialog by name, and can switch tabs (#22). The footer links and the About card's version read as links and show the family focus ring, and the footer's version, PORTABLE and copyright links are tab stops that open with Enter or Space.
 - Copied notes paste into tickets, mail and web pages with their lines together, instead of a blank line after every line.
