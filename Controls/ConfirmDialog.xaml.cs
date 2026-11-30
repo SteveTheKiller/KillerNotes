@@ -271,7 +271,7 @@ namespace KillerNotes.Controls
                 // Cyrillic) goes whole into the interface font instead of mixing two faces.
                 // The 18 px size and the 4 px lift are tuned for Lacquer's small, low-sitting letters;
                 // in the interface font they make a line that is too big and rides above the ring.
-                // 14 px with the first line centred on the 28 px ring.
+                // 14 px with the first line centered on the 28 px ring.
                 HeadingText.ClearValue(System.Windows.Controls.TextBlock.FontFamilyProperty);
                 HeadingText.ClearValue(System.Windows.Media.TextOptions.TextFormattingModeProperty);
                 HeadingText.FontSize = 14;

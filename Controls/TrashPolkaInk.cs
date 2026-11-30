@@ -265,7 +265,7 @@ namespace KillerNotes.Controls
 
             /// <summary>
             /// The tattoo itself: a gauge ring at the top, then a diagonal band of solid ink hexes with thin gaps, cell
-            /// variants (nested bone ring with a black core, accent dot, hollow), circuit traces between cell centres that
+            /// variants (nested bone ring with a black core, accent dot, hollow), circuit traces between cell centers that
             /// end in ring nodes, and parallel circuit lines fanning out of the band.
             /// </summary>
             private void TattooPiece(Point at, double r)
@@ -295,7 +295,7 @@ namespace KillerNotes.Controls
                         default: break;                                                                        // solid
                     }
                 }
-                // Traces inside the band: centre to centre with a ring node at each end.
+                // Traces inside the band: center to center with a ring node at each end.
                 var trace = new Pen(bone, Math.Max(2, r * 0.1));
                 for (int i = 0; i < 4; i++)
                 {
