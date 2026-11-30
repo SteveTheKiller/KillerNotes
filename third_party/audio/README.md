@@ -5,7 +5,7 @@ Drop the **x64** DLLs in this folder and they get embedded into the exe automati
 app still builds and runs - recordings just stay WAV. That is what the `Condition="Exists(...)"` on
 each entry is for.
 
-| File | Licence | Used for | Without it |
+| File | License | Used for | Without it |
 |---|---|---|---|
 | `libFLAC.dll` | BSD-3-Clause | Recording **storage** | Recordings stored as WAV (~2x larger) |
 | `libmp3lame.dll` | LGPL-2.1 | **Export only** (Share > Save as a file) | MP3 absent from the save dialog |

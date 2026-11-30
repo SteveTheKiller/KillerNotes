@@ -13,7 +13,7 @@ namespace KillerNotes.Tests
     /// dialog without building them: every control a keyboard or screen reader can reach has a
     /// name, nothing interactive is cut off from the keyboard without another route, every shared
     /// control style shows a focus ring the theme can see, the app is per-monitor DPI aware, and
-    /// colours written straight into the UI stay the decorative ones reviewed here, so high
+    /// colors written straight into the UI stay the decorative ones reviewed here, so high
     /// contrast keeps replacing everything that carries meaning.
     /// </summary>
     public sealed class AccessibilityAuditTests
@@ -116,9 +116,9 @@ namespace KillerNotes.Tests
         public void EverySharedControlStyleUsesTheFamilyFocusRing()
         {
             // The family ring (Controls/AccessibleControls.cs) goes on every focusable control whose
-            // FocusVisualStyle is null, in the theme's accent or text colour and the system highlight
+            // FocusVisualStyle is null, in the theme's accent or text color and the system highlight
             // in high contrast. A style that leaves Windows' default box keeps a dotted line in the
-            // system text colour - black - which the dark themes cannot show.
+            // system text color - black - which the dark themes cannot show.
             string accessible = File.ReadAllText(Path.Combine(Root(), "Controls", "AccessibleControls.cs"));
             Assert.Contains("control is not Window && control.Focusable", accessible);
             Assert.Contains("control.FocusVisualStyle == null ||", accessible);
@@ -152,23 +152,23 @@ namespace KillerNotes.Tests
             Assert.Contains("<ApplicationManifest>app.manifest</ApplicationManifest>", File.ReadAllText(Path.Combine(Root(), "KillerNotes.csproj")));
         }
 
-        /// <summary>Colours written straight into windows and code, per file, as reviewed for 1.6.0:
+        /// <summary>Colors written straight into windows and code, per file, as reviewed for 1.6.0:
         /// wordmark emboss and shadow layers, drop shadows, fade masks, the highlighter swatches, the
-        /// colour picker's palette, sketch ink and the graph's node colours - none of them carries
+        /// color picker's palette, sketch ink and the graph's node colors - none of them carries
         /// meaning that high contrast would need to replace. A new one fails here until it is
         /// reviewed and either moved to a theme resource or added with its reason.</summary>
-        private static readonly Dictionary<string, int> ReviewedColours = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, int> ReviewedColors = new(StringComparer.OrdinalIgnoreCase);
 
         [Fact]
-        public void LiteralColoursStayTheReviewedDecorativeOnes()
+        public void LiteralColorsStayTheReviewedDecorativeOnes()
         {
-            var found = CountLiteralColours();
+            var found = CountLiteralColors();
             var grown = found.Where(f => !Baseline().TryGetValue(f.Key, out int allowed) || f.Value > allowed)
                              .Select(f => $"{f.Key}: {f.Value} (reviewed {(Baseline().TryGetValue(f.Key, out int a) ? a : 0)})").ToList();
-            Assert.True(grown.Count == 0, "New literal colours:\n" + string.Join("\n", grown));
+            Assert.True(grown.Count == 0, "New literal colors:\n" + string.Join("\n", grown));
         }
 
-        private static Dictionary<string, int> CountLiteralColours()
+        private static Dictionary<string, int> CountLiteralColors()
         {
             var xaml = new Regex("(Foreground|Background|BorderBrush|Fill|Stroke|Color|CaretBrush|SelectionBrush)=\"(#[0-9A-Fa-f]{3,8}|(?!Transparent\\b|True\\b|False\\b)[A-Z][a-z]+)\"");
             var cs = new Regex(@"Brushes\.(?!Transparent\b)\w+|Color\.FromRgb|Color\.FromArgb|Colors\.(?!Transparent\b)\w+");
@@ -186,14 +186,14 @@ namespace KillerNotes.Tests
 
         private static Dictionary<string, int> Baseline()
         {
-            if (ReviewedColours.Count > 0) return ReviewedColours;
-            foreach (string line in File.ReadAllLines(Path.Combine(Root(), "KillerNotes.Tests", "ReviewedColours.txt")))
+            if (ReviewedColors.Count > 0) return ReviewedColors;
+            foreach (string line in File.ReadAllLines(Path.Combine(Root(), "KillerNotes.Tests", "ReviewedColors.txt")))
             {
                 if (line.Trim().Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
                 var parts = line.Split('\t');
-                ReviewedColours[parts[0]] = int.Parse(parts[1]);
+                ReviewedColors[parts[0]] = int.Parse(parts[1]);
             }
-            return ReviewedColours;
+            return ReviewedColors;
         }
     }
 }

@@ -35,7 +35,7 @@
 //  3. THE LAYOUT COOLS. Fruchterman-Reingold with a falling temperature that clamps how far any
 //     node may move per pass, plus a weak gravity toward the middle. Without the gravity there is
 //     nothing holding the graph together and it expands until the boundary clamp stops it - which
-//     is how every node ended up parked on an edge with the centre empty.
+//     is how every node ended up parked on an edge with the center empty.
 
 using System;
 using System.Collections.Generic;
@@ -92,7 +92,7 @@ namespace KillerNotes.Controls
             // outlives the session: nothing moves a locked node - not the simulation, not an
             // arrangement, not a neighbor being dragged, not the visualizer's spin - until it is
             // unlocked. Locked ALWAYS implies FixX/FixY are set to its position, which is what
-            // makes the solver honour it for free; SetLock is the only thing allowed to break or
+            // makes the solver honor it for free; SetLock is the only thing allowed to break or
             // restore that pairing.
             public bool Locked;
             public int Degree;
@@ -176,7 +176,7 @@ namespace KillerNotes.Controls
         // Long enough to READ as movement. At 340ms the graph effectively teleported - the
         // rearrangement was over before the eye followed it, so it looked like no animation at
         // all (2026-08-23). This is the one animation in the window, and it is what makes an
-        // Arrange feel like the graph reorganising itself rather than a screen swap. Still a
+        // Arrange feel like the graph reorganizing itself rather than a screen swap. Still a
         // fixed, bounded transition, so it costs nothing like a per-frame simulation would.
         private static readonly TimeSpan EaseTime = TimeSpan.FromMilliseconds(820);
 
@@ -549,7 +549,7 @@ namespace KillerNotes.Controls
         /// window you cannot minimize or maximize is a dialog pretending to be a tool.</summary>
         private UIElement BuildCaption(string title)
         {
-            // DialogTitleBarBrush, which is exactly the two behaviours this needs in one key: the
+            // DialogTitleBarBrush, which is exactly the two behaviors this needs in one key: the
             // real caption band on a theme that has one (the UseDialogCaption marker), and a
             // TRANSPARENT brush on all twelve rounded themes, where the caption and the canvas are
             // deliberately one surface. Hardcoding Transparent here is what left the graph as the
@@ -889,11 +889,11 @@ namespace KillerNotes.Controls
         //
         // ONE definition, shared by the fit and by every arrange. A node is not the whole of what
         // gets drawn: its label hangs BELOW it and spills either side, and the legend owns a strip
-        // along the bottom. Centring the nodes therefore does not centre the ink - the drawing
+        // along the bottom. Centering the nodes therefore does not center the ink - the drawing
         // ends up sitting high with its labels crowding the legend, which is exactly how a
-        // perfectly symmetrical circle still looked off-centre (2026-08-23).
+        // perfectly symmetrical circle still looked off-center (2026-08-23).
         //
-        // So the box below is where NODE CENTRES may go, already inset for everything that hangs
+        // So the box below is where NODE CENTERS may go, already inset for everything that hangs
         // off them, and it is deliberately asymmetric: less room needed above a node than below.
         private const double LabelDrop = 18;    // label height under a node
         private const double LegendBand = 26;   // the legend strip along the bottom
@@ -1106,7 +1106,7 @@ namespace KillerNotes.Controls
             _solvedY = y;
         }
 
-        /// <summary>Centres and scales a solved layout into the usable box. The single placement
+        /// <summary>Centers and scales a solved layout into the usable box. The single placement
         /// step: every path that produces coordinates ends here or in EaseTo, both of which use
         /// UsableBox, so nothing can land outside the window.</summary>
         private void FitInto(double[] x, double[] y)
@@ -1138,7 +1138,7 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>THE GUARANTEE THAT EVERYTHING IS VISIBLE. Takes whatever positions the nodes
-        /// currently hold - solved, arranged, dragged, pinned, any mixture - and centres and
+        /// currently hold - solved, arranged, dragged, pinned, any mixture - and centers and
         /// scales them into the canvas. Ignores pinning entirely, because a pin means "keep your
         /// place relative to the others", not "stay off screen".
         ///
@@ -1322,7 +1322,7 @@ namespace KillerNotes.Controls
 
         // ── THE LIVE DRAG, on d3-force's model ───────────────────────────────────────────
         //
-        // Ported as BEHAVIOUR, not code. d3 holds a dragged node at a fixed position (fx/fy),
+        // Ported as BEHAVIOR, not code. d3 holds a dragged node at a fixed position (fx/fy),
         // keeps the simulation warm at a low fixed alpha for as long as the button is down, and
         // drops alpha to zero on release. The result is the thing every attempt here missed:
         //
@@ -1379,7 +1379,7 @@ namespace KillerNotes.Controls
         //               expands and contracts and never reaches the equilibrium it would
         //               otherwise settle into after a second. This is the squishy motion the
         //               drag used to produce everywhere, given somewhere it belongs.
-        //   ROTATION  - the layout turns about the centre of the box. Coordinates are rotated
+        //   ROTATION  - the layout turns about the center of the box. Coordinates are rotated
         //               rather than the canvas, so the labels stay upright instead of going
         //               round with it and ending up upside down.
         //   NO PINS   - "Pin all Notes" is suspended while this runs. Holding everything still
@@ -1499,7 +1499,7 @@ namespace KillerNotes.Controls
         private const double ShapePull = 0.18;
         // How much of the ordinary physics survives underneath a template. A SHAPE IS ITSELF A
         // LAYOUT FORCE, and at full strength the others simply beat it: gravity alone is
-        // 0.022 per pixel of distance from the centre, so on a ring of radius 300 it pulls
+        // 0.022 per pixel of distance from the center, so on a ring of radius 300 it pulls
         // 6.6 a frame inward while the pull only answers with 0.18 per pixel of ERROR - the ring
         // collapsed about 110px before the two balanced, and the repulsion between close
         // neighbours was stronger still. That is why the first attempt just nudged the blob.
@@ -1642,7 +1642,7 @@ namespace KillerNotes.Controls
                     break;
 
                 case 3:   // a small ring per group, the groups themselves spaced around a larger
-                          // one. The visualizer's answer to "how is this notebook organised".
+                          // one. The visualizer's answer to "how is this notebook organized".
                     {
                         var groups = order.GroupBy(v => v.Ghost ? "￿" : v.Group, StringComparer.OrdinalIgnoreCase)
                                           .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1763,7 +1763,7 @@ namespace KillerNotes.Controls
             // unreadable whatever the mode.
             double force = _visualizer && _shaped ? alpha * ShapedForceMix : alpha;
             double k2 = k * k;
-            // The centre is needed for gravity and for the spin, both of which only run in the
+            // The center is needed for gravity and for the spin, both of which only run in the
             // visualizer; during a plain drag the box is used solely for the clamp at the end.
             double cx = (bl + br) / 2, cy = (bt + bb) / 2;
 
@@ -1831,14 +1831,14 @@ namespace KillerNotes.Controls
                 // A held node is written from its fixed position and has no velocity - d3's
                 // fx/fy branch exactly. This is what makes the node track the cursor precisely
                 // while everything else reacts to it.
-                // A held node is honoured in BOTH modes. Everything else's pin is ignored while
+                // A held node is honored in BOTH modes. Everything else's pin is ignored while
                 // the visualizer runs - suspended, not cleared, so turning it off restores
                 // whatever "Pin all Notes" was set to.
                 // A LOCK outranks the visualizer. Everything else's pin is suspended while it
                 // runs, but a locked node was locked precisely so that nothing moves it, and a
                 // mode that quietly moves it anyway would make the lock a lie.
-                bool honourPin = v.Locked || !_visualizer || _carried.Contains(v);
-                if (honourPin && v.FixX is double fx && v.FixY is double fy)
+                bool honorPin = v.Locked || !_visualizer || _carried.Contains(v);
+                if (honorPin && v.FixX is double fx && v.FixY is double fy)
                 {
                     v.X = fx; v.Y = fy; v.VX = 0; v.VY = 0;
                     continue;
@@ -1851,7 +1851,7 @@ namespace KillerNotes.Controls
                 // GRAVITY ONLY IN THE VISUALIZER. It is a LAYOUT force - it pulls everything
                 // toward the middle - so during a drag it is precisely the inward collapse that
                 // had to be fixed, and on a one-hop neighbourhood it would dent the ring toward
-                // the centre while you pull a node away from it. Left running with nothing else
+                // the center while you pull a node away from it. Left running with nothing else
                 // holding the graph together, though, it is what stops the breathing pushing the
                 // whole thing off into the corners.
                 if (_visualizer)
@@ -1859,7 +1859,7 @@ namespace KillerNotes.Controls
                     // GRAVITY STANDS DOWN UNDER A TEMPLATE. Its job is to stop the breathing
                     // carrying the graph off into the corners when nothing else holds it
                     // together - and a shape holds it together. Left running it fights every
-                    // target that is not at the exact centre, hardest on the ones furthest out,
+                    // target that is not at the exact center, hardest on the ones furthest out,
                     // which is precisely how a ring gets squashed into a blob.
                     if (!_shaped)
                     {
@@ -1887,7 +1887,7 @@ namespace KillerNotes.Controls
                 v.Y = Math.Max(bt, Math.Min(bb, v.Y));
             }
 
-            // SPIN LAST, as a rigid turn of the whole layout about the centre - after the forces
+            // SPIN LAST, as a rigid turn of the whole layout about the center - after the forces
             // rather than mixed into them, so it never fights the springs and the shape you are
             // watching is the shape the simulation made. A node you are holding sits it out, or
             // the graph would be rotating out from under your cursor.
@@ -1917,7 +1917,7 @@ namespace KillerNotes.Controls
 
         /// <summary>Ends the live simulation and clears every velocity, so nothing drifts on
         /// after the button comes up. d3 lets alpha decay to zero instead; stopping dead is the
-        /// behaviour asked for here - a dropped arrangement stays exactly as dropped.</summary>
+        /// behavior asked for here - a dropped arrangement stays exactly as dropped.</summary>
         private void StopLive()
         {
             if (_liveOn) { CompositionTarget.Rendering -= OnFrame; _liveOn = false; }
@@ -2758,7 +2758,7 @@ namespace KillerNotes.Controls
         {
             var order = Placeable().OrderBy(v => v.Group, StringComparer.OrdinalIgnoreCase)
                               .ThenBy(v => v.Title, StringComparer.OrdinalIgnoreCase).ToList();
-            // Centred in the USABLE box, which is already inset for the labels and the legend.
+            // Centered in the USABLE box, which is already inset for the labels and the legend.
             var (bl, bt, br, bb) = UsableBox();
             double cx = (bl + br) / 2, cy = (bt + bb) / 2;
             double r = Math.Max(50, Math.Min((br - bl) / 2, (bb - bt) / 2));
@@ -2786,7 +2786,7 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>One cluster per group, the clusters themselves laid out on a ring. This is the
-        /// layout that answers "how is my notebook actually organised" - and it shows up the notes
+        /// layout that answers "how is my notebook actually organized" - and it shows up the notes
         /// that link across group boundaries, which are the interesting ones.</summary>
         private void ArrangeByGroup()
         {
@@ -2810,7 +2810,7 @@ namespace KillerNotes.Controls
                 double gy = cy + Math.Sin(ga) * ringR;
                 var members = groups[gi].OrderBy(v => v.Title, StringComparer.OrdinalIgnoreCase).ToList();
                 // Cluster radius grows with how many are in it, so a big group does not overlap
-                // itself and a group of one is a single dot at the cluster's centre.
+                // itself and a group of one is a single dot at the cluster's center.
                 double cr = members.Count <= 1 ? 0 : Math.Min(96, 16 + members.Count * 5.5);
                 for (int i = 0; i < members.Count; i++)
                 {
@@ -2895,7 +2895,7 @@ namespace KillerNotes.Controls
             // visualizer is the opposite of - and two writers on the same coordinates fight.
             if (_visualizer) SetVisualizer(false);
 
-            // NORMALISED into the usable box, whatever the arrangement asked for. Circle and grid
+            // NORMALIZED into the usable box, whatever the arrangement asked for. Circle and grid
             // already span the box, but "by group" and "outward" size themselves from how many
             // nodes and rings there are - so on a big window they came out as a small cluster
             // marooned in the middle (2026-08-23). Fitting here means every arrangement fills the

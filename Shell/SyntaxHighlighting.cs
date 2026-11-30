@@ -23,7 +23,7 @@ namespace KillerNotes.Shell
     //   - context carries between paragraphs, seeded at the top of the document by
     //     DocumentLanguage() and carrying an open block comment via _syntaxSeen.OpenComment,
     //     or a file that OPENS with a comment block gets no color until its first line of
-    //     recognisable code.
+    //     recognizable code.
     public partial class MainWindow
     {
         private const string SyntaxTag = "KillerNotes.SyntaxHighlight";

@@ -280,7 +280,7 @@ namespace KillerNotes.Shell
                 tags: "Network, Reference", group: P("Second brain", "Concepts"));
 
             Add("AP placement", 40, DemoDoc("Where the access points go, which nobody gets right from a floor plan alone.",
-                "Ceiling, centre of the space, never above a rack",
+                "Ceiling, center of the space, never above a rack",
                 "One per 1500 sq ft of open office, closer where there are hard walls",
                 "Survey before quoting: the second-floor job is [[Phase 2 - cabling scope]]",
                 "Channels: [[Wi-Fi channel plan]]"),

@@ -77,7 +77,7 @@ namespace KillerNotes.Services
         }
 
         /// <summary>The spans of every link in the text, for painting them as links without
-        /// writing anything into the document - the same "colour is a view" rule the syntax
+        /// writing anything into the document - the same "color is a view" rule the syntax
         /// highlighter follows.</summary>
         public static List<(int Start, int Length, string Target)> Spans(string? text)
         {

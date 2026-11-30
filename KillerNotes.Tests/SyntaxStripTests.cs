@@ -49,7 +49,7 @@ namespace KillerNotes.Tests
 
         /// <summary>Reload through the real reader and report the text plus every foreground the
         /// document still carries. If the package were damaged, Load throws and the test fails
-        /// on that rather than on a colour assertion.</summary>
+        /// on that rather than on a color assertion.</summary>
         private static (string Text, Color[] Colors) Reload(byte[] package)
         {
             var doc = new FlowDocument();

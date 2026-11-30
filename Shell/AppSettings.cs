@@ -132,7 +132,7 @@ namespace KillerNotes.Shell
             }
         }
 
-        /// <summary>The shortcut lists grey out what another app holds each time they open
+        /// <summary>The shortcut lists gray out what another app holds each time they open
         /// (QuickNote.cs); the check runs on the detached list and the copies follow it.</summary>
         private void RecheckHotkeys(ComboBox shown, ComboBox state, EventArgs args)
         {

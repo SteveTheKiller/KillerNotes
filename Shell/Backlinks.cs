@@ -345,7 +345,7 @@ namespace KillerNotes.Shell
         /// off-screen FlowDocument, flatten it to text plus a run map, apply the edit through that
         /// map, and write it back with the stored plain rebuilt the same way SaveCurrentNote does.
         /// Nothing new is invented for it, so it inherits the sketch-label handling and the
-        /// single-transaction, single-undo behaviour.</summary>
+        /// single-transaction, single-undo behavior.</summary>
         private void LinkMention(long noteId, string title)
         {
             if (NoteStore.IsReadOnly)
@@ -396,7 +396,7 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>Opens the link graph. Read-only and self-contained, so it needs nothing from
-        /// the editor except a note to centre on and a way to open what you double-click.</summary>
+        /// the editor except a note to center on and a way to open what you double-click.</summary>
         private void Graph_Click(object sender, RoutedEventArgs e) => ShowGraph(null);
 
         /// <summary>Graphs one group, from its right-click menu.</summary>

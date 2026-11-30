@@ -646,7 +646,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             if (!have.Contains("scroll_pos"))
                 Exec("ALTER TABLE notes ADD COLUMN scroll_pos REAL NOT NULL DEFAULT 0");
             // 1.1.7: drop preview_mode. A per-note markdown/HTML override was built and then
-            // withdrawn in favour of a stricter detector plus one global toggle, but any
+            // withdrawn in favor of a stricter detector plus one global toggle, but any
             // database opened by a build from that window still carries the column. Nothing
             // reads or writes it. Guarded by the same PRAGMA check as the adds above, so it
             // runs at most once per database and is a no-op everywhere else. DROP COLUMN needs

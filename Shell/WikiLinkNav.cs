@@ -9,7 +9,7 @@
 // behind. The link lives in the TEXT, exactly as it was typed, and this file is a reader of it -
 // the same rule syntax highlighting follows.
 //
-// Ctrl+Click is the gesture, matching the hyperlink behaviour already in Links.cs, so there is one
+// Ctrl+Click is the gesture, matching the hyperlink behavior already in Links.cs, so there is one
 // way to follow a link in this editor rather than two.
 
 using System;

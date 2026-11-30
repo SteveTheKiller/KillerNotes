@@ -337,7 +337,7 @@ namespace KillerNotes.Shell
             _initializingQuickOptions = false;
         }
 
-        /// <summary>Greys out the shortcuts another app holds each time a list opens, since
+        /// <summary>Grays out the shortcuts another app holds each time a list opens, since
         /// other apps come and go while KillerNotes runs.</summary>
         private void AboutQuickHotkey_DropDownOpened(object sender, EventArgs e)
         {

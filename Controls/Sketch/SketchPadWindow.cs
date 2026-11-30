@@ -207,7 +207,7 @@ namespace KillerNotes.Controls.Sketch
             // The canvas carries an EXPLICIT size now rather than stretching to its parent: a
             // ScrollViewer measures its child with infinite space in the scrolling direction, so a
             // stretching canvas inside one collapses to nothing. GrowCanvasToViewport keeps the
-            // old "resize the window, get more paper" behaviour by growing the logical size to the
+            // old "resize the window, get more paper" behavior by growing the logical size to the
             // viewport whenever the view is at 100%.
             SetCanvasSize(_canvasW, _canvasH);
             // A blank pad asks for no minimum: whatever size it opens to is 100%, so the paper
@@ -413,7 +413,7 @@ namespace KillerNotes.Controls.Sketch
         }
 
         /// <summary>At 100%, the logical canvas fills the viewport - the pad's original "a bigger
-        /// window is a bigger sheet of paper" behaviour. Never smaller than the size that was
+        /// window is a bigger sheet of paper" behavior. Never smaller than the size that was
         /// asked for, so a window resize cannot crop artwork.</summary>
         private void GrowCanvasToViewport()
         {

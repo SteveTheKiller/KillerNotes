@@ -135,7 +135,7 @@
                         </StackPanel>
                 </Grid>
 
-                <!-- The two Win+Alt shortcuts. Each list greys out any another app holds each time
+                <!-- The two Win+Alt shortcuts. Each list grays out any another app holds each time
                      it opens. The label wraps in long translations so the combo keeps its width. -->
                 <TextBlock Margin="0,12,0,6" Text="{DynamicResource Str_Settings_Hotkeys}" Style="{StaticResource SettingsHeading}"/>
                     <StackPanel>

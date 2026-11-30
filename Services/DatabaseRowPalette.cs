@@ -35,7 +35,7 @@ namespace KillerNotes.Services
             palette["DatabaseMetadataBrush"] = Readable((SolidColorBrush)palette["MutedTextBrush"], pane, hover);
         }
 
-        /// <summary>A solid brush's colour, or a gradient's last stop: Blood, Cyanotic and Greed
+        /// <summary>A solid brush's color, or a gradient's last stop: Blood, Cyanotic and Greed
         /// select rows with a cream gradient, and its foot is the base the selection is built on.</summary>
         private static Color ColorOf(object brush) => brush switch
         {

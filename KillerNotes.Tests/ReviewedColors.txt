@@ -1,10 +1,10 @@
-# Literal colours reviewed for 1.6.0 (KN-P08), per file: AccessibilityAuditTests fails when a file
+# Literal colors reviewed for 1.6.0 (KN-P08), per file: AccessibilityAuditTests fails when a file
 # gains more. All of these are decorative or content, never meaning high contrast must replace:
 #   - wordmark emboss and shadow layers, drop shadows, blur and fade (opacity) masks
 #   - theme fallbacks written as `TryFindResource(...) ?? Brushes.X`, used only if a resource is missing
-#   - the highlighter swatches, the colour picker's palette, sketch ink, graph node colours, table borders
+#   - the highlighter swatches, the color picker's palette, sketch ink, graph node colors, table borders
 #   - the brief database-loading overlay (white on a dark scrim) and text measured with Brushes.Black
-#   - the accent shadow's outline rim: black or white by contrast, a fixed grey, and the shader default
+#   - the accent shadow's outline rim: black or white by contrast, a fixed gray, and the shader default
 #   - KillerUI kit files taken whole (TabSurfaceBorder.cs: theme fallbacks and its fade mask), and the
 #     combo drop-down shadow in AppStyles.xaml, which moved there from Controls.xaml with the kit (2026-10-26)
 #   - CapCenterMargin.cs (KillerUI kit file): the Brushes.Black that FormattedText requires, read back only

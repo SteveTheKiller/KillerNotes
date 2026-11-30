@@ -200,8 +200,8 @@ namespace KillerNotes.Tests
                 window.Activate();
                 Idle(window);
                 Assert.True(bar.IsVisible && bar.ActualWidth > 0 && bar.ActualHeight > 0, "The mentions strip did not lay out");
-                var centre = bar.PointToScreen(new Point(bar.ActualWidth / 2, bar.ActualHeight / 2));
-                Assert.True(SetCursorPos((int)centre.X, (int)centre.Y));
+                var center = bar.PointToScreen(new Point(bar.ActualWidth / 2, bar.ActualHeight / 2));
+                Assert.True(SetCursorPos((int)center.X, (int)center.Y));
                 mouse_event(0x0008, 0, 0, 0, IntPtr.Zero);   // right button down
                 mouse_event(0x0010, 0, 0, 0, IntPtr.Zero);   // right button up
                 for (int i = 0; i < 40 && bar.ContextMenu?.IsOpen != true; i++)
