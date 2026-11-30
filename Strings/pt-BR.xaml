@@ -66,12 +66,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Largura da página</sys:String>
     <sys:String x:Key="Str_Card_Link">Link</sys:String>
     <sys:String x:Key="Str_Card_List">Lista</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Acima</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Abaixo</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Esquerda</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Direita</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Linha acima</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Linha abaixo</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Coluna à esquerda</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Coluna à direita</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Estilo</sys:String>
-    <sys:String x:Key="Str_Card_View">Exibir</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Sintaxe</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Quebra</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Ortografia</sys:String>
@@ -514,7 +513,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Mostrar / ocultar a barra de formatação</sys:String>
     <sys:String x:Key="Str_KS_Export">Exportar a nota aberta (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Recolher / expandir a barra lateral</sys:String>
-    <sys:String x:Key="Str_Sidebar">BARRA LATERAL</sys:String>
+    <sys:String x:Key="Str_Sidebar">Barra lateral</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Esquerda</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Direita</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Mover barra lateral para a esquerda / direita</sys:String>
@@ -1082,8 +1081,8 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Notas da versão</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Minimizar barra de ferramentas</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Restaurar barra de ferramentas</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Barra de ferramentas ancorada</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Barra de ferramentas flutuante</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Ancorar barra de ferramentas</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Desancorar barra de ferramentas</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ancorar ou destacar a barra de formatação</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Guia completo &amp; tutoriais online</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rolar para cima</sys:String>

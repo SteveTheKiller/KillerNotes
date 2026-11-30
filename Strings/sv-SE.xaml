@@ -61,12 +61,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Sidbredd</sys:String>
     <sys:String x:Key="Str_Card_Link">Länk</sys:String>
     <sys:String x:Key="Str_Card_List">Lista</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Ovanför</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Nedanför</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Vänster</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Höger</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Rad ovanför</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Rad nedanför</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Kolumn till vänster</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Kolumn till höger</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Stil</sys:String>
-    <sys:String x:Key="Str_Card_View">Visa</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Syntax</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Radbrytning</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Stavning</sys:String>
@@ -485,7 +484,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Visa/dölj formatfältet</sys:String>
     <sys:String x:Key="Str_KS_Export">Exportera den öppna anteckningen (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Fäll ihop/ut sidofältet</sys:String>
-    <sys:String x:Key="Str_Sidebar">SIDOFÄLT</sys:String>
+    <sys:String x:Key="Str_Sidebar">Sidofält</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Vänster</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Höger</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytta sidofältet till vänster/höger</sys:String>
@@ -1039,8 +1038,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Versionsinformation</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Minimera verktygsfältet</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Återställ verktygsfältet</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Dockat verktygsfält</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Flytande verktygsfält</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Docka verktygsfältet</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Lossa verktygsfältet</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Docka eller lossa formatfältet</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Fullständig guide &amp; instruktioner online</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rulla uppåt</sys:String>

@@ -158,21 +158,31 @@ namespace KillerNotes.Shell
         /// <summary>A fixed tile grid for a small card: the tiles fill rows of three in order.</summary>
         internal static MenuItem Grid(ContextMenu card, params IEnumerable<CardTile>[] groups) => BuildGrid(card, null, groups);
 
+        /// <summary>A fixed grid whose tiles are all one size: three columns, and a short last row leaves its
+        /// slots empty instead of widening its tiles (the editor card, 1.8.0).</summary>
+        internal static MenuItem EvenGrid(ContextMenu card, IEnumerable<CardTile> tiles) => BuildGrid(card, null, new[] { tiles }, even: true);
+
+        /// <summary>A fixed grid with the row sizes given, each row's tiles stretched across the card (the table
+        /// card's Style and Delete table row, 1.8.0).</summary>
+        internal static MenuItem RowGrid(ContextMenu card, IEnumerable<CardTile> tiles, params int[] rows) =>
+            BuildGrid(card, null, new[] { tiles }, rowSizes: rows);
+
         /// <summary>
-        /// A later section of a card for one thing (1.8.0, KillerPDF's sidebar section): a divider, a dim heading, then
-        /// the section's own fixed grid. The card keeps every section's tiles, so Find and the keys reach them all.
+        /// A later section of a card (1.8.0, KillerPDF's sidebar section): a divider, a heading set like the card's own
+        /// header, then the section's own fixed grid, in the row sizes given when there are any. The card keeps every
+        /// section's tiles, so Find and the keys reach them all.
         /// </summary>
-        internal static void Section(ContextMenu card, string heading, IEnumerable<CardTile> tiles)
+        internal static void Section(ContextMenu card, string heading, IEnumerable<CardTile> tiles, bool even = false, params int[] rows)
         {
             var earlier = card.GetValue(TilesProperty) as Dictionary<string, CardTile>;
+            var list = tiles.ToList();
             card.Items.Add(new Separator());
-            var title = new TextBlock { Text = heading, FontSize = 11, Margin = new Thickness(4, 2, 0, 6), IsHitTestVisible = false };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
-            var slot = CardBuilder.Slot(title, new Thickness(0));
+            var slot = Header(card, heading);
             slot.Focusable = false;
-            AutomationProperties.SetName(slot, heading);
+            slot.IsHitTestVisible = false;
             card.Items.Add(slot);
-            card.Items.Add(Grid(card, tiles));
+            card.Items.Add(rows.Length > 0 && rows.Sum() == list.Count ? RowGrid(card, list, rows)
+                : even ? EvenGrid(card, list) : Grid(card, list));
             if (earlier != null && card.GetValue(TilesProperty) is Dictionary<string, CardTile> map)
                 foreach (var pair in earlier)
                     if (!map.ContainsKey(pair.Key)) map[pair.Key] = pair.Value;
@@ -198,7 +208,8 @@ namespace KillerNotes.Shell
             return BuildGrid(card, edit, groups);
         }
 
-        private static MenuItem BuildGrid(ContextMenu card, CardEdit? edit, IEnumerable<CardTile>[] groups)
+        private static MenuItem BuildGrid(ContextMenu card, CardEdit? edit, IEnumerable<CardTile>[] groups, bool even = false,
+            IReadOnlyList<int>? rowSizes = null)
         {
             var tiles = groups.SelectMany(g => g).ToList();
             var byName = new Dictionary<string, CardTile>();
@@ -210,8 +221,17 @@ namespace KillerNotes.Shell
             // last row or two hold two wider tiles (RowSizes). A customizable card keeps three across, since its
             // tiles come and go.
             FrameworkElement strip;
-            var sizes = RowSizes(tiles.Count);
-            if (edit != null || sizes.Distinct().Count() == 1)
+            var sizes = rowSizes ?? RowSizes(tiles.Count);
+            if (even && edit == null)
+            {
+                // One grid per row of three, a short row padded with empty slots. Handed to the kit whole, four tiles
+                // would become one row of four and widen the card.
+                var rows = new StackPanel();
+                for (int at = 0; at < tiles.Count; at += Columns)
+                    rows.Children.Add(CardBuilder.TileGroups(card, name, new[] { tiles.GetRange(at, Math.Min(Columns, tiles.Count - at)) }, Columns));
+                strip = rows;
+            }
+            else if (edit != null || sizes.Distinct().Count() == 1)
                 strip = CardBuilder.TileGroups(card, name, tiles.Count > 0 ? new[] { tiles } : new List<CardTile>[0], edit,
                     edit != null ? Columns : Math.Max(1, sizes[0]));
             else

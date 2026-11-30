@@ -49,12 +49,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Szerokość strony</sys:String>
     <sys:String x:Key="Str_Card_Link">Łącze</sys:String>
     <sys:String x:Key="Str_Card_List">Lista</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Wyżej</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Niżej</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Lewo</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Prawo</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Wiersz wyżej</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Wiersz niżej</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Kolumna z lewej</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Kolumna z prawej</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Styl</sys:String>
-    <sys:String x:Key="Str_Card_View">Widok</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Składnia</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Zawijanie</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Pisownia</sys:String>
@@ -414,7 +413,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Pokaż / ukryj pasek formatowania</sys:String>
     <sys:String x:Key="Str_KS_Export">Eksportuj otwartą notatkę (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Zwiń / rozwiń pasek boczny</sys:String>
-    <sys:String x:Key="Str_Sidebar">PASEK BOCZNY</sys:String>
+    <sys:String x:Key="Str_Sidebar">Pasek boczny</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Lewa</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Prawa</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Przesuń pasek boczny w lewo/w prawo</sys:String>
@@ -962,8 +961,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Informacje o wydaniu</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Minimalizuj pasek narzędzi</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Przywróć pasek narzędzi</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Zadokowany pasek narzędzi</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Pływający pasek narzędzi</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Zadokuj pasek narzędzi</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Odepnij pasek narzędzi</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Zadokuj lub odepnij pasek formatowania</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Pełny przewodnik &amp; poradniki online</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Przewiń w górę</sys:String>

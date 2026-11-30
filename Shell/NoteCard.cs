@@ -113,6 +113,8 @@ namespace KillerNotes.Shell
                 Act("markdown", "", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
                 Act("template", "", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
             };
+            // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).
+            if (!one) tiles.RemoveAll(t => !t.Enabled);
             NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], [], tiles));
         }
 

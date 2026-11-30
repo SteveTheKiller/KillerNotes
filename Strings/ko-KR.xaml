@@ -61,12 +61,11 @@
     <sys:String x:Key="Str_KS_PageWidth">페이지 너비</sys:String>
     <sys:String x:Key="Str_Card_Link">링크</sys:String>
     <sys:String x:Key="Str_Card_List">목록</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">위</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">아래</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">왼쪽</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">오른쪽</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">위에 행</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">아래에 행</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">왼쪽에 열</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">오른쪽에 열</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">스타일</sys:String>
-    <sys:String x:Key="Str_Card_View">보기</sys:String>
     <sys:String x:Key="Str_Card_Syntax">구문</sys:String>
     <sys:String x:Key="Str_Card_Wrap">줄 바꿈</sys:String>
     <sys:String x:Key="Str_Card_Spelling">맞춤법</sys:String>
@@ -1039,8 +1038,8 @@
     <sys:String x:Key="Str_KS_ReleaseNotes">릴리스 정보</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">도구 모음 최소화</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">도구 모음 복원</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">도킹된 도구 모음</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">떠 있는 도구 모음</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">도구 모음 도킹</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">도구 모음 분리</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">서식 표시줄 도킹 또는 띄우기</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">온라인 전체 가이드 및 사용 방법</sys:String>
     <sys:String x:Key="Str_Scroll_Up">위로 스크롤</sys:String>

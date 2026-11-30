@@ -61,12 +61,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Oldalszélesség</sys:String>
     <sys:String x:Key="Str_Card_Link">Hivatkozás</sys:String>
     <sys:String x:Key="Str_Card_List">Lista</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Fölé</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Alá</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Balra</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Jobbra</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Sor fölé</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Sor alá</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Oszlop balra</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Oszlop jobbra</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Stílus</sys:String>
-    <sys:String x:Key="Str_Card_View">Megtekintés</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Szintaxis</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Szótördelés</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Helyesírás</sys:String>
@@ -476,7 +475,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_FormatBar">A formátumsáv megjelenítése/elrejtése</sys:String>
     <sys:String x:Key="Str_KS_Export">A megnyitott jegyzet exportálása (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Az oldalsáv összecsukása/kibontása</sys:String>
-    <sys:String x:Key="Str_Sidebar">OLDALSÁV</sys:String>
+    <sys:String x:Key="Str_Sidebar">Oldalsáv</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Bal</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Jobb</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Oldalsáv mozgatása balra / jobbra</sys:String>
@@ -1061,8 +1060,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_ReleaseNotes">Kiadási megjegyzések</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Eszköztár kis méretre állítása</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Eszköztár visszaállítása</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Rögzített eszköztár</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Lebegő eszköztár</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Eszköztár rögzítése</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Eszköztár leválasztása</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">A formátumsáv rögzítése vagy lebegtetése</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Teljes útmutató és leírás online</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Görgetés felfelé</sys:String>

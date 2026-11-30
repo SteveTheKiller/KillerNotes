@@ -260,7 +260,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Afficher / masquer la barre de mise en forme</sys:String>
     <sys:String x:Key="Str_KS_Export">Exporter la note ouverte (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Réduire / développer le panneau latéral</sys:String>
-    <sys:String x:Key="Str_Sidebar">PANNEAU LATÉRAL</sys:String>
+    <sys:String x:Key="Str_Sidebar">Panneau latéral</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Gauche</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Droite</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Panneau latéral à gauche / droite</sys:String>
@@ -366,12 +366,11 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_PageWidth">Largeur de page</sys:String>
     <sys:String x:Key="Str_Card_Link">Lien</sys:String>
     <sys:String x:Key="Str_Card_List">Liste</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Dessus</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Dessous</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Gauche</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Droite</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Ligne dessus</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Ligne dessous</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Colonne gauche</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Colonne droite</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Style</sys:String>
-    <sys:String x:Key="Str_Card_View">Affichage</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Syntaxe</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Retour ligne</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Orthographe</sys:String>
@@ -1036,8 +1035,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Notes de version</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Réduire la barre d’outils</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Restaurer la barre d’outils</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Barre d’outils ancrée</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Barre d’outils flottante</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Ancrer la barre d’outils</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Détacher la barre d’outils</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ancrer ou détacher la barre de mise en forme</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Guide complet et tutoriels en ligne</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Défiler vers le haut</sys:String>

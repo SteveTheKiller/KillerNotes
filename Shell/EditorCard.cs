@@ -41,10 +41,13 @@ namespace KillerNotes.Shell
             {
                 new[]
                 {
-                    Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => ApplicationCommands.Cut.Execute(null, Editor),
-                        ApplicationCommands.Cut.CanExecute(null, Editor)),
-                    Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", EditorCopyMenuItem_Click,
-                        _ctxObject is Image { Source: System.Windows.Media.Imaging.BitmapSource } || !Editor.Selection.IsEmpty),
+                    Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => { SelectCaretLine(); ApplicationCommands.Cut.Execute(null, Editor); },
+                        !Editor.IsReadOnly),
+                    Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", (s, e) =>
+                        {
+                            if (_ctxObject is not Image) SelectCaretLine();
+                            EditorCopyMenuItem_Click(s, e);
+                        }),
                     Act("paste", "", "Str_Ctx_Paste", "Ctrl+V", () => ApplicationCommands.Paste.Execute(null, Editor),
                         ApplicationCommands.Paste.CanExecute(null, Editor)),
                 },
@@ -54,9 +57,9 @@ namespace KillerNotes.Shell
                 text.AddRange(new[]
                 {
                     Click("link","", "Str_Card_Link", "Ctrl+K", LinkMenu_Click),
-                    Click("list", "", "Str_Card_List", "Ctrl+Shift+J", ConvertToList_Click, hasText),
+                    Click("list", "", "Str_Card_List", "Ctrl+Shift+J", (s, e) => { SelectCaretLine(); ConvertToList_Click(s, e); }),
                 });
-            if (!onObject && UsesMarkdownTools) text.AddRange(MarkdownTiles());
+            var markdown = !onObject && UsesMarkdownTools ? MarkdownTiles().ToList() : new List<CardTile>();
             var recording = new List<CardTile>();
             if (onRecording)
                 recording.AddRange(new[]
@@ -81,6 +84,9 @@ namespace KillerNotes.Shell
                     Click("delcol", "", "Str_Ctx_TblDelCol", "Alt+Shift+C", TableDelCol_Click),
                     Click("deltable", "", "Str_Ctx_TblDelete", "Alt+Shift+X", TableDelete_Click),
                 });
+            // Each row of the table card acts on one thing: the whole table (two wide tiles), then rows, then columns.
+            string[] tableOrder = ["tablestyle", "deltable", "rowabove", "rowbelow", "delrow", "colleft", "colright", "delcol"];
+            table = [.. table.OrderBy(t => Array.IndexOf(tableOrder, t.Id))];
             var view = new List<CardTile>();
             if (!onObject)
             {
@@ -101,7 +107,7 @@ namespace KillerNotes.Shell
             var sections = new List<(string Title, List<CardTile> Tiles)>();
             if (recording.Count > 0) sections.Add((Loc("Str_Dict_Chip"), recording));
             if (table.Count > 0) sections.Add((Loc("Str_Ctx_Table"), table));
-            if (sections.Count == 0 && !onObject)
+            if (sections.Count == 0 && !onObject && markdown.Count == 0)
             {
                 groups.Add(text);
                 groups.Add(view);
@@ -117,11 +123,42 @@ namespace KillerNotes.Shell
                 EditorCard.Items.Add(NoteCards.Grid(EditorCard, sections.Count > 0 ? sections[0].Tiles : new(), clipboard));
                 return;
             }
-            EditorCard.Items.Add(NoteCards.Header(EditorCard, sections[0].Title));
-            EditorCard.Items.Add(NoteCards.Grid(EditorCard, sections[0].Tiles));
-            foreach (var (title, tiles) in sections.Skip(1)) NoteCards.Section(EditorCard, title, tiles);
-            NoteCards.Section(EditorCard, Loc("Str_SketchCard_Text"), clipboard.Concat(text));
-            if (view.Count > 0) NoteCards.Section(EditorCard, Loc("Str_Card_View"), view);
+            if (sections.Count > 0)
+            {
+                EditorCard.Items.Add(NoteCards.Header(EditorCard, sections[0].Title));
+                EditorCard.Items.Add(sections[0].Tiles == table && table.Count == 8
+                    ? NoteCards.RowGrid(EditorCard, table, 2, 3, 3)
+                    : NoteCards.EvenGrid(EditorCard, sections[0].Tiles));
+                foreach (var (title, tiles) in sections.Skip(1)) NoteCards.Section(EditorCard, title, tiles, even: true);
+            }
+            if (markdown.Count > 0)
+            {
+                // A markdown note's card in sections (1.8.0): the clipboard, then Format, Insert and View, each row
+                // full. Bulleted list stands in for List here, since on markdown both write the same dashes.
+                if (sections.Count > 0) NoteCards.Section(EditorCard, Loc("Str_SketchCard_Text"), clipboard, even: true);
+                else EditorCard.Items.Add(NoteCards.EvenGrid(EditorCard, clipboard));
+                string[] format = ["bold", "italic", "strike", "mono", "heading"];
+                string[] inserts = ["link", "table", "rule", "bullets", "numbered", "checkbox"];
+                var insert = text.Concat(markdown).Where(t => Array.IndexOf(inserts, t.Id) >= 0)
+                    .OrderBy(t => Array.IndexOf(inserts, t.Id)).ToList();
+                NoteCards.Section(EditorCard, Loc("Str_Card_Format"), markdown.Where(t => Array.IndexOf(format, t.Id) >= 0), false, 3, 2);
+                NoteCards.Section(EditorCard, Loc("Str_Btn_Insert"), insert, false, 3, insert.Count - 3);
+                NoteCards.Section(EditorCard, Loc("Str_Sec_View"), view, false, 3, view.Count - 3);
+                return;
+            }
+            // Text and view share one section, so its rows come out full: clipboard, then Link, List and Width,
+            // then the view toggles.
+            var width = view.Where(t => t.Id == "width").ToList();
+            NoteCards.Section(EditorCard, Loc("Str_SketchCard_Text"),
+                clipboard.Concat(text).Concat(width).Concat(view.Except(width)), even: true);
+        }
+
+        /// <summary>With nothing selected, Cut, Copy and List act on the line the caret is on (1.8.0), so those tiles
+        /// never sit dimmed on a card opened over plain text.</summary>
+        private void SelectCaretLine()
+        {
+            if (!Editor.Selection.IsEmpty || Editor.CaretPosition.Paragraph is not Paragraph line) return;
+            Editor.Selection.Select(line.ContentStart, line.ContentEnd);
         }
 
         /// <summary>The markdown tools a markdown note's card carries, writable notes only.</summary>

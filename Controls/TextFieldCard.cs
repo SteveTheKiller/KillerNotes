@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,12 +9,12 @@ using KillerNotes.Shell;
 namespace KillerNotes.Controls
 {
     /// <summary>
-    /// Every text box's right-click card: Cut, Copy, Paste and Select all as tiles (family card rules, NoteCards),
+    /// Every text box's right-click card: Cut, Copy, Paste, Undo, Redo and Select all as tiles (family card rules, NoteCards),
     /// in place of WPF's stock menu or plain rows. Class handlers reach every TextBox and PasswordBox, the ones
     /// built in code and in dialogs too. A box gets the card when it has no menu of its own or carries the
     /// app's TextInputContextMenu (AppStyles.xaml, tagged here); the editor's own card (EditorCard.cs) is a
-    /// RichTextBox and is left alone. The card is filled as it opens, so each tile dims when its command
-    /// cannot run, and a tile hands the caret back to its box before it acts.
+    /// RichTextBox and is left alone. The card is filled as it opens, so a tile shows only when its command
+    /// can run, and a tile hands the caret back to its box before it acts.
     /// </summary>
     internal static class TextFieldCard
     {
@@ -63,13 +64,17 @@ namespace KillerNotes.Controls
                 new(glyph, LocaleManager.Loc(caption), keys, () => { box.Focus(); command.Execute(null, box); },
                     Enabled: command.CanExecute(null, box)) { Id = id };
             NoteCards.Prepare(menu).Tag = Tag;
+            // Only the commands that can run show (1.8.0): with nothing selected the card is Paste and Select all,
+            // never two dimmed tiles. Undo and Redo show once the box has an edit to take back or redo.
             menu.Items.Add(NoteCards.Grid(menu, new[]
             {
                 Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", ApplicationCommands.Cut),
                 Act("copy", "", "Str_Ctx_Copy", "Ctrl+C", ApplicationCommands.Copy),
                 Act("paste", "", "Str_Ctx_Paste", "Ctrl+V", ApplicationCommands.Paste),
+                Act("undo", "", "Str_Kb_Undo", "Ctrl+Z", ApplicationCommands.Undo),
+                Act("redo", "", "Str_Kb_Redo", "Ctrl+Y", ApplicationCommands.Redo),
                 Act("selectall", "", "Str_Ctx_SelectAll", "Ctrl+A", ApplicationCommands.SelectAll),
-            }));
+            }.Where(t => t.Enabled)));
             return menu;
         }
     }

@@ -46,12 +46,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Širina strani</sys:String>
     <sys:String x:Key="Str_Card_Link">Povezava</sys:String>
     <sys:String x:Key="Str_Card_List">Seznam</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Nad</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Pod</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Levo</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Desno</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Vrstica nad</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Vrstica pod</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Stolpec levo</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Stolpec desno</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Slog</sys:String>
-    <sys:String x:Key="Str_Card_View">Pogled</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Skladnja</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Prelom</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Črkovanje</sys:String>
@@ -433,7 +432,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Prikaži / skrij vrstico za oblikovanje</sys:String>
     <sys:String x:Key="Str_KS_Export">Izvozi odprti zapisek (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Strni / razširi stransko vrstico</sys:String>
-    <sys:String x:Key="Str_Sidebar">STRANSKA VRSTICA</sys:String>
+    <sys:String x:Key="Str_Sidebar">Stranska vrstica</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Levo</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Desno</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Premakni stransko vrstico levo / desno</sys:String>
@@ -942,8 +941,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Opombe ob izdaji</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Pomanjšaj orodno vrstico</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Obnovi orodno vrstico</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Zasidrana orodna vrstica</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Plavajoča orodna vrstica</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Zasidraj orodno vrstico</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Sprosti orodno vrstico</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Zasidraj ali odsidraj vrstico za oblikovanje</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Celoten vodnik in navodila na spletu</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Pomakni navzgor</sys:String>

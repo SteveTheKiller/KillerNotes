@@ -33,7 +33,7 @@ namespace KillerNotes.Tests
             var title = (TextBox)window.FindName("TitleBox");
             Assert.False(MainWindow.FormatBarDocked);
             Assert.False(dock.Docked);
-            Assert.Equal("Docked toolbar", System.Windows.Automation.AutomationProperties.GetName(PlacementTile(window)));
+            Assert.Equal("Dock toolbar", System.Windows.Automation.AutomationProperties.GetName(PlacementTile(window)));
 
             PlacementTile(window).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             window.UpdateLayout();
@@ -44,7 +44,7 @@ namespace KillerNotes.Tests
             Assert.Null(bar.Effect);
             Assert.Equal(12, title.Margin.Left);
             Assert.Equal(12, title.Margin.Right);
-            Assert.Equal("Floating toolbar", System.Windows.Automation.AutomationProperties.GetName(PlacementTile(window)));
+            Assert.Equal("Float toolbar", System.Windows.Automation.AutomationProperties.GetName(PlacementTile(window)));
 
             window.ToggleFormatBarPlacement();
             window.UpdateLayout();

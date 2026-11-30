@@ -23,6 +23,8 @@ namespace KillerNotes.Tests
         public void EveryLeftoverMenuIsATileCardWithNoTextRows() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             var title = (TextBox)window.FindName("TitleBox");
+            title.Text = "hello";
+            title.SelectAll();   // so Cut and Copy can run and show on the text box card
             var dialog = new PasswordDialog("Unlock", "", "Unlock", extraText: "New database", extra2Text: "Open database");
             dialog.UseUnlockLayout("Demo");
             // UiSettingsScope turns both global shortcuts off; the tray card shows them at their defaults here.
@@ -38,7 +40,7 @@ namespace KillerNotes.Tests
                 ("SearchIcon", window.BuildSearchIconCard(), ["searchbar"]),
                 ("Dictation", window.BuildDictationCard(), ["speechmodel"]),
                 ("Mentions", window.BuildMentionsCard(), ["hidementions"]),
-                ("TextBox", TextFieldCard.Fill(new ContextMenu(), title), ["cut", "copy", "paste", "selectall"]),
+                ("TextBox", TextFieldCard.Fill(new ContextMenu(), title), ["cut", "copy", "selectall"]),
                 ("OtherDb", dialog.FillOtherDbCard(), ["newdb", "opendb"]),
                 ("Databases", DbCard(), ["rename", "copyfile", "export", "showfile"]),
                 ("Tag", TagsDialog.BuildTagCard("work", "#50AEE8", ColorPickerDialog.UserSwatches(),
@@ -111,6 +113,8 @@ namespace KillerNotes.Tests
             var dialog = new PasswordDialog("Unlock", "", "Unlock", extraText: "New database", extra2Text: "Open database");
             dialog.UseUnlockLayout("Demo");
             var title = (TextBox)window.FindName("TitleBox");
+            title.Text = "hello";
+            title.SelectAll();   // so Cut and Copy can run and show on the text box card
             title.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
             var triggers = new (FrameworkElement Element, string[] Tiles)[]
             {
@@ -118,7 +122,7 @@ namespace KillerNotes.Tests
                 ((FrameworkElement)window.FindName("SearchIconButton"), ["searchbar"]),
                 ((FrameworkElement)window.FindName("DictationRailBtn"), ["speechmodel"]),
                 ((FrameworkElement)window.FindName("BacklinkBar"), ["hidementions"]),
-                (title, ["cut", "copy", "paste", "selectall"]),
+                (title, ["cut", "copy", "selectall"]),
                 ((FrameworkElement)dialog.FindName("OtherDbButton"), ["newdb", "opendb"]),
             };
             foreach (var (element, ids) in triggers)
@@ -286,11 +290,40 @@ namespace KillerNotes.Tests
             var menu = Assert.IsType<ContextMenu>(title.ContextMenu);
             Assert.Equal(TextFieldCard.Tag, menu.Tag);
             TextFieldCard.Fill(menu, title);
-            Assert.False(NoteCards.Find(menu, "cut")!.Enabled);   // nothing selected, nothing to cut
+            Assert.Null(NoteCards.Find(menu, "cut"));   // nothing selected: no Cut tile, never a dimmed one
+            Assert.Null(NoteCards.Find(menu, "copy"));
             CardTileHelper.Run(menu, "selectall");
             Assert.Equal(5, title.SelectionLength);
             TextFieldCard.Fill(menu, title);
             Assert.True(NoteCards.Find(menu, "copy")!.Enabled);
+        });
+
+        // WPF records a text box's undo only once the box is in a shown window, so this one is shown.
+        [Fact]
+        public void ATextBoxCardOffersUndoAndRedoOnlyWhenTheyCanRun() => CardColorBehaviorTests.WithShell((_, _) =>
+        {
+            var box = new TextBox { Text = "hello", Width = 120 };
+            var host = new Window { Content = box, Width = 200, Height = 80, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None };
+            try
+            {
+                host.Show();
+                box.Focus();
+                var menu = TextFieldCard.Fill(new ContextMenu(), box);
+                Assert.Null(NoteCards.Find(menu, "undo"));
+                Assert.Null(NoteCards.Find(menu, "redo"));
+                box.CaretIndex = box.Text.Length;
+                box.SelectedText = "!";   // an edit the box can take back
+                TextFieldCard.Fill(menu, box);
+                Assert.NotNull(NoteCards.Find(menu, "undo"));
+                Assert.Null(NoteCards.Find(menu, "redo"));
+                CardTileHelper.Run(menu, "undo");
+                Assert.Equal("hello", box.Text);
+                TextFieldCard.Fill(menu, box);
+                Assert.NotNull(NoteCards.Find(menu, "redo"));
+                CardTileHelper.Run(menu, "redo");
+                Assert.Equal("hello!", box.Text);
+            }
+            finally { host.Close(); }
         });
 
         // The shell window is never shown in WithShell, and WPF will not open a popup on a hidden window, so each

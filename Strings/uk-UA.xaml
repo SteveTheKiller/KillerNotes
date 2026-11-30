@@ -66,12 +66,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Ширина сторінки</sys:String>
     <sys:String x:Key="Str_Card_Link">Посилання</sys:String>
     <sys:String x:Key="Str_Card_List">Список</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Вище</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Нижче</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Ліворуч</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Праворуч</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Рядок вище</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Рядок нижче</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Стовпець ліворуч</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Стовпець праворуч</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Стиль</sys:String>
-    <sys:String x:Key="Str_Card_View">Вигляд</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Синтаксис</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Перенесення</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Правопис</sys:String>
@@ -514,7 +513,7 @@
     <sys:String x:Key="Str_KS_FormatBar">Показати / сховати панель форматування</sys:String>
     <sys:String x:Key="Str_KS_Export">Експортувати відкриту нотатку (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Згорнути / розгорнути бічну панель</sys:String>
-    <sys:String x:Key="Str_Sidebar">БІЧНА ПАНЕЛЬ</sys:String>
+    <sys:String x:Key="Str_Sidebar">Бічна панель</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Ліворуч</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Праворуч</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемістити бічну панель ліворуч / праворуч</sys:String>
@@ -1082,8 +1081,8 @@
     <sys:String x:Key="Str_KS_ReleaseNotes">Примітки до випуску</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Згорнути панель інструментів</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Відновити панель інструментів</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Закріплена панель інструментів</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Плаваюча панель інструментів</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Закріпити панель інструментів</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Відкріпити панель інструментів</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Закріпити або відкріпити панель форматування</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Повний посібник &amp; настанови онлайн</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Прокрутити вгору</sys:String>

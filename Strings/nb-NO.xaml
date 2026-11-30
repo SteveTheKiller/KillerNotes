@@ -66,12 +66,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Sidebredde</sys:String>
     <sys:String x:Key="Str_Card_Link">Lenke</sys:String>
     <sys:String x:Key="Str_Card_List">Liste</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Over</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Under</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Venstre</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Høyre</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Rad over</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Rad under</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Kolonne til venstre</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Kolonne til høyre</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Stil</sys:String>
-    <sys:String x:Key="Str_Card_View">Visning</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Syntaks</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Tekstbryting</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Stavekontroll</sys:String>
@@ -512,7 +511,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_FormatBar">Vis / skjul formateringslinjen</sys:String>
     <sys:String x:Key="Str_KS_Export">Eksporter det åpne notatet (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Skjul / vis sidepanelet</sys:String>
-    <sys:String x:Key="Str_Sidebar">SIDEPANEL</sys:String>
+    <sys:String x:Key="Str_Sidebar">Sidepanel</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Venstre</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Høyre</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytt sidepanelet til venstre / høyre</sys:String>
@@ -1080,8 +1079,8 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_ReleaseNotes">Versjonsmerknader</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Minimer verktøylinjen</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Gjenopprett verktøylinjen</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Forankret verktøylinje</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Flytende verktøylinje</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Forankre verktøylinjen</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Løsne verktøylinjen</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Forankre eller flyt formateringslinjen</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Full veiledning &amp; fremgangsmåter på nett</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rull opp</sys:String>

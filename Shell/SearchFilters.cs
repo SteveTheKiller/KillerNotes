@@ -34,8 +34,8 @@ namespace KillerNotes.Shell
             var tags = new MenuItem { Header = Loc("Str_Search_FilterTag") };
             foreach (var (name, _) in NoteStore.ListTags())
                 tags.Items.Add(Item(name, () => AppendSearchToken("tag:" + QuoteToken(name))));
-            tags.IsEnabled = tags.Items.Count > 0;
-            menu.Items.Add(tags);
+            // A row that cannot act is left off rather than grayed (1.8.0).
+            if (tags.Items.Count > 0) menu.Items.Add(tags);
 
             var groups = new MenuItem { Header = Loc("Str_Search_FilterGroup") };
             foreach (var (path, _, _, _) in NoteStore.ListGroupTree())
@@ -43,8 +43,7 @@ namespace KillerNotes.Shell
                 string shown = path.Replace(NoteStore.GroupSep, " / ");
                 groups.Items.Add(Item(shown, () => AppendSearchToken("group:" + QuoteToken(path.Replace(NoteStore.GroupSep, "/")))));
             }
-            groups.IsEnabled = groups.Items.Count > 0;
-            menu.Items.Add(groups);
+            if (groups.Items.Count > 0) menu.Items.Add(groups);
 
             string today = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             menu.Items.Add(Item(Loc("Str_Search_FilterTitle"), () => AppendSearchToken("title:", select: 0)));
@@ -56,6 +55,7 @@ namespace KillerNotes.Shell
             trash.Click += (_, _) => ToggleTrashFilter();
             menu.Items.Add(trash);
 
+            int beforeSaved = menu.Items.Count;
             menu.Items.Add(new Separator());
             var saved = NoteStore.ListSavedSearches();
             foreach (var (name, query) in saved)
@@ -65,8 +65,7 @@ namespace KillerNotes.Shell
                 menu.Items.Add(row);
             }
             var save = Item(Loc("Str_Search_Save"), SaveCurrentSearch);
-            save.IsEnabled = !SearchQuery.Parse(SearchBox.Text).IsEmpty && !NoteStore.IsReadOnly;
-            menu.Items.Add(save);
+            if (!SearchQuery.Parse(SearchBox.Text).IsEmpty && !NoteStore.IsReadOnly) menu.Items.Add(save);
             var remove = new MenuItem { Header = Loc("Str_Search_Remove") };
             foreach (var (name, _) in saved)
                 remove.Items.Add(Item(name, () =>
@@ -74,8 +73,9 @@ namespace KillerNotes.Shell
                     NoteStore.DeleteSavedSearch(name);
                     FlashStatus(string.Format(Loc("Str_St_SearchRemoved"), name));
                 }));
-            remove.IsEnabled = remove.Items.Count > 0 && !NoteStore.IsReadOnly;
-            menu.Items.Add(remove);
+            if (remove.Items.Count > 0 && !NoteStore.IsReadOnly) menu.Items.Add(remove);
+            // Nothing saved and nothing to save: no divider over an empty end.
+            if (menu.Items.Count == beforeSaved + 1) menu.Items.RemoveAt(beforeSaved);
 
             menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(new Action(() =>
             {

@@ -66,12 +66,11 @@
     <sys:String x:Key="Str_KS_PageWidth">Chiều rộng trang</sys:String>
     <sys:String x:Key="Str_Card_Link">Liên kết</sys:String>
     <sys:String x:Key="Str_Card_List">Danh sách</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">Trên</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">Dưới</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">Trái</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">Phải</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">Hàng phía trên</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">Hàng phía dưới</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">Cột bên trái</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">Cột bên phải</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">Kiểu</sys:String>
-    <sys:String x:Key="Str_Card_View">Xem</sys:String>
     <sys:String x:Key="Str_Card_Syntax">Cú pháp</sys:String>
     <sys:String x:Key="Str_Card_Wrap">Ngắt dòng</sys:String>
     <sys:String x:Key="Str_Card_Spelling">Chính tả</sys:String>
@@ -515,7 +514,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_KS_FormatBar">Hiện / ẩn thanh định dạng</sys:String>
     <sys:String x:Key="Str_KS_Export">Xuất ghi chú đang mở (.txt / .rtf / .html)</sys:String>
     <sys:String x:Key="Str_KS_Sidebar">Thu gọn / mở rộng thanh bên</sys:String>
-    <sys:String x:Key="Str_Sidebar">THANH BÊN</sys:String>
+    <sys:String x:Key="Str_Sidebar">Thanh bên</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Trái</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Phải</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Di chuyển thanh bên trái / phải</sys:String>
@@ -1086,8 +1085,8 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_KS_ReleaseNotes">Ghi chú phát hành</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">Thu nhỏ thanh công cụ</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">Khôi phục thanh công cụ</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">Thanh công cụ gắn cố định</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">Thanh công cụ nổi</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">Gắn cố định thanh công cụ</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">Thả nổi thanh công cụ</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Gắn cố định hoặc thả nổi thanh định dạng</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Hướng dẫn đầy đủ &amp; cách sử dụng trực tuyến</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Cuộn lên</sys:String>

@@ -115,18 +115,53 @@ namespace KillerNotes.Tests
                 Assert.True(Has(window, "wrap"));
                 Assert.Equal(table, Has(window, "rowabove"));
                 Assert.Equal(table, Has(window, "deltable"));
-                // 1.8.0: a table cell gets a Table card, with Text and View under dividers and dim headings.
+                // 1.8.0: a table cell gets a Table card, with the text and view tiles in one Text section under a
+                // divider and a heading set like the card's own, so its rows of three come out full.
                 var card = Card(window);
-                Assert.Equal(table ? 2 : 0, card.Items.OfType<Separator>().Count());
+                Assert.Equal(table ? 1 : 0, card.Items.OfType<Separator>().Count());
                 if (table)
                 {
                     Assert.Equal(Services.LocaleManager.Loc("Str_Ctx_Table"), CardTileHelper.Title(card));
-                    Assert.Equal(new[] { Services.LocaleManager.Loc("Str_SketchCard_Text"), Services.LocaleManager.Loc("Str_Card_View") },
-                        card.Items.OfType<MenuItem>().Select(m => m.Header).OfType<TextBlock>().Select(t => t.Text));
+                    var heads = Headings(card);
+                    Assert.Equal(new[] { "Str_Ctx_Table", "Str_SketchCard_Text" }.Select(Services.LocaleManager.Loc), heads.Select(t => t.Text));
+                    Assert.All(heads, t => Assert.Equal(heads[0].FontSize, t.FontSize));
                     Assert.True(CardTileHelper.Checked(card, "wrap") == CardTileHelper.Field<bool>(window, "_wordWrap"));
                 }
             });
         });
+
+        [Fact]
+        public void MarkdownCardSplitsItsToolsIntoFullSections() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            var editor = (RichTextBox)window.FindName("Editor");
+            editor.Document.Blocks.Clear();
+            var words = new Paragraph(new Run("Selected words"));
+            editor.Document.Blocks.Add(words);
+            editor.Selection.Select(words.ContentStart, words.ContentEnd);
+            var kind = typeof(Shell.MainWindow).GetField("_docKind", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            kind.SetValue(window, Enum.Parse(kind.FieldType, "Markdown"));
+            WithEditor(editor, () =>
+            {
+                Open(window, editor, editor);
+                var card = Card(window);
+                // 1.8.0: the clipboard row, then Format, Insert and View, each under the same heading style, with
+                // Bulleted list in place of List and no empty slot anywhere.
+                Assert.Equal(new[] { "Str_Card_Format", "Str_Btn_Insert", "Str_Sec_View" }.Select(Services.LocaleManager.Loc),
+                    Headings(card).Select(t => t.Text));
+                Assert.Equal(3, card.Items.OfType<Separator>().Count());
+                Assert.False(Has(window, "list"));
+                foreach (string id in new[] { "cut", "bold", "heading", "link", "table", "checkbox", "wrap", "width" })
+                    Assert.True(Has(window, id), id);
+                Assert.Equal(new[] { "cut", "copy", "paste", "bold", "italic", "strike", "mono", "heading",
+                    "link", "table", "rule", "bullets", "numbered", "checkbox" },
+                    Shell.NoteCards.Tiles(card).Select(b => b.Uid).Take(14));
+            });
+        });
+
+        /// <summary>The heading text of each header and section heading on a card, in order.</summary>
+        private static System.Collections.Generic.List<TextBlock> Headings(ContextMenu card) =>
+            card.Items.OfType<MenuItem>().Select(m => m.Header).OfType<DockPanel>()
+                .Select(d => d.Children.OfType<StackPanel>().First().Children.OfType<TextBlock>().First()).ToList();
 
         private static Image Picture() => new() { Width = 32, Height = 32,
             Source = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 0, 0, 255, 255 }, 4) };

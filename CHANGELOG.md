@@ -44,7 +44,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
 - The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
 - The note card's Group list ends in a row of Remove from group, New group and Group manager tiles. A long list scrolls under them with its edges shaded while more groups sit past them.
-- Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF.
+- Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF. A markdown note's card groups its tools under Format, Insert and View, and text boxes add Undo and Redo.
+- Cards leave off tiles that can't act instead of graying them, so several selected notes show Pin, Tags and Group.
 - The format bar's color dropdown is a card of Text and Highlight swatch rows that end in the full picker, and the editor card's Width tile opens a row of four widths.
 - The color picker has the dialog title bar and KillerPDF's even rows of fields, and its hue strip reaches the right edge.
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.

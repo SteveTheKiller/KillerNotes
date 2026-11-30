@@ -364,12 +364,11 @@
     <sys:String x:Key="Str_KS_PageWidth">頁面寬度</sys:String>
     <sys:String x:Key="Str_Card_Link">連結</sys:String>
     <sys:String x:Key="Str_Card_List">清單</sys:String>
-    <sys:String x:Key="Str_Card_RowAbove">上方</sys:String>
-    <sys:String x:Key="Str_Card_RowBelow">下方</sys:String>
-    <sys:String x:Key="Str_Card_ColLeft">左側</sys:String>
-    <sys:String x:Key="Str_Card_ColRight">右側</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">上方插入列</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">下方插入列</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">左側插入欄</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">右側插入欄</sys:String>
     <sys:String x:Key="Str_Card_TableStyle">樣式</sys:String>
-    <sys:String x:Key="Str_Card_View">檢視</sys:String>
     <sys:String x:Key="Str_Card_Syntax">語法</sys:String>
     <sys:String x:Key="Str_Card_Wrap">換行</sys:String>
     <sys:String x:Key="Str_Card_Spelling">拼字</sys:String>
@@ -1035,8 +1034,8 @@
     <sys:String x:Key="Str_KS_ReleaseNotes">版本資訊</sys:String>
     <sys:String x:Key="Str_Ctx_MinimizeToolbar">最小化工具列</sys:String>
     <sys:String x:Key="Str_Ctx_RestoreToolbar">還原工具列</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Docked">停靠的工具列</sys:String>
-    <sys:String x:Key="Str_ToolMenu_Floating">浮動工具列</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">停靠工具列</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">取消停靠工具列</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">停靠或浮動格式列</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">完整指南與線上教學</sys:String>
     <sys:String x:Key="Str_Scroll_Up">向上捲動</sys:String>
