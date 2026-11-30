@@ -2,33 +2,31 @@
   <a href="https://killernotes.net"><img src="docs/wordmark.png" height="180" alt="KillerNotes - Free Encrypted Notepad"></a>
 </p>
 
-Notes that keep up. A searchable, organized replacement for the 80-tab Notepad workflow:
-rich notes in tabs, instant full-text search, checked backups, and optional AES-256
-encryption for the whole database.
+A searchable, organized replacement for 80 Notepad tabs: rich notes in tabs, instant full-text search, checked backups, and optional AES-256 encryption for the whole database.
 
-Target: .NET Framework 4.8, x64, WPF. See the [help page](https://killernotes.net/help.html) for workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) for storage, rendering, and security details.
+The [help page](https://killernotes.net/help.html) covers workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) covers storage, rendering, and security.
 
 ## Features
 
-- Rich text with images, tables, lists, checkboxes, spell check, fonts, title colors, and line numbers, or Markdown notes driven by the same format bar
-- Notes open in tabs above or below the note, or in the title bar (Ctrl+W closes, Ctrl+PgUp and Ctrl+PgDn switch)
-- Search as you type with filters (tag:, group:, title:, after:, before:, created:, in:trash, "phrases"), saved searches, and find and replace across notes
-- Nested groups, colored tags, pinned notes, drag-and-drop ordering, templates, daily notes, and a group manager (Alt+Shift+O)
+- Rich text with images, tables, checklists, spell check and line numbers, or Markdown notes from the same format bar
+- Tabs above or below the note, or in the title bar
+- Search as you type with filters (tag:, group:, title:, after:, before:, created:, in:trash), saved searches, and find and replace across notes
+- Nested groups, colored tags, pinned notes, templates, daily notes, and a group manager
 - Wikilinks with backlinks, a note graph, a heading outline, and code highlighting
-- Native Markdown and HTML preview in Source, Rendered, or Split view (F4), with no browser engine
-- Autosave, version history, a trash, and scheduled backups that are checked before they count and can be test-restored
-- Multiple databases with optional SQLCipher AES-256 encryption, Lock now (Ctrl+Shift+U), auto-lock, and password-protected .knote and .kndb sharing
-- Offline dictation (F10 or Ctrl+M) that never leaves the machine, SketchPad drawings (F7), floating images and recordings, and the Killculator (F9)
+- Markdown and HTML preview in Source, Rendered, or Split view, with no browser engine
+- Autosave, version history, a trash, and scheduled backups that are verified and can be test-restored
+- Several databases, each optionally encrypted with SQLCipher, with Lock now, auto-lock, and password-protected .knote and .kndb sharing
+- Offline dictation, SketchPad drawings, recordings, and the Killculator
 - Quick note from the tray, the jump list or Win+Alt+N
 - Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown
-- App Settings (Ctrl+,), an F1 shortcut list and keyboard map, screen reader support, and whole-app scaling
+- Screen reader support, whole-app scaling, and an F1 shortcut list with a keyboard map
 - A command line for search, editing, sharing, export, groups, tags, recovery, and backups (`KillerNotes --cli --help`)
-- Twenty-two languages and fourteen themes; eight accents on Dark, Light, Black, 98SE, and Trash Polka give 49 looks
+- Twenty-two languages and fourteen themes
 
 ## Requirements
 
 - Windows 10 or 11 (x64)
-- No runtime install. Everything needed is inside the EXE (targets .NET Framework 4.8, which ships with every supported Windows release).
+- Nothing else to install. The app is one exe on .NET Framework 4.8, which ships with Windows.
 
 ## Download
 
@@ -77,14 +75,6 @@ choco install killernotes
 | libmp3lame | MP3 export only, never storage (native, LGPL-2.1 - source shipped with every release) |
 | whisper.cpp (+ ggml) | Offline speech recognition for dictation (native, MIT; downloaded on first use, not bundled) |
 
-The three audio natives are cross-compiled from their upstream release tarballs rather than
-taken from a mirror; the tarballs, hashes and exact build commands are in
-`third_party/audio/README.md`. Speech models are downloaded on demand from whisper.cpp's model
-repository on Hugging Face, and the whisper.cpp engine from this repository's `speech-engine-1.9.5`
-release (hash-pinned in `Services/SpeechEngine.cs`); neither is bundled. All of it is optional at build time - with `third_party/audio/`
-empty the app still builds and runs, storing recordings as WAV and transcribing with the
-Windows engine.
+The audio natives are built from their upstream release tarballs. The tarballs, hashes and build commands are in `third_party/audio/README.md`. Speech models download on demand from whisper.cpp's Hugging Face repository, and the engine from this repository's `speech-engine-1.9.5` release, hash-pinned in `Services/SpeechEngine.cs`. With `third_party/audio/` empty the app still builds, stores recordings as WAV and transcribes with the Windows engine.
 
-Run `dotnet list package --vulnerable --include-transitive` as part of every release checklist.
-Single-exe packaging: Costura.Fody embeds every managed dependency and a self-extracting
-bootstrap carries the native e_sqlcipher.dll, so the release ships as one signed exe.
+Every release runs `dotnet list package --vulnerable --include-transitive`. Costura.Fody embeds every managed dependency and a self-extracting bootstrap carries e_sqlcipher.dll, so the release ships as one signed exe.
