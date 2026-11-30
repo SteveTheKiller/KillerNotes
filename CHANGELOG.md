@@ -43,6 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The window menu (Alt+Space, or a right-click on the title bar) is a card of tiles with Close last, and it adds Full Screen, Tabs in title bar and showing or hiding the search bar.
 - Format bar buttons wear their on face while that format is on at the caret, and neighboring buttons always keep a 1px gap. The bar is 27px tall, 31px in 98SE, with KillerPDF's hover and pressed faces.
 - The note card opens with nine tiles, adding Template, and the group card with six, with Templates and Daily notes in its drawer. Both show their colors right under the header.
+- The note card's Group list ends in a row of Remove from group, New group and Group manager tiles. A long list scrolls under them with its edges shaded while more groups sit past them.
 - Right-clicking a table cell, an image or a recording opens a card for that item, as in KillerPDF.
 - The format bar's color dropdown is a card of Text and Highlight swatch rows that end in the full picker, and the editor card's Width tile opens a row of four widths.
 - The color picker has the dialog title bar and KillerPDF's even rows of fields, and its hue strip reaches the right edge.

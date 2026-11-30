@@ -23,6 +23,7 @@ namespace KillerNotes.Shell
             GroupMenu.IsEnabled = selected.Count > 0;
             if (selected.Count == 0) return;
 
+            var rows = new StackPanel();
             foreach (var g in NoteStore.ListGroupTree())
             {
                 bool all = selected.All(n =>
@@ -33,56 +34,109 @@ namespace KillerNotes.Shell
                 string label = g.Path.Replace(NoteStore.GroupSep, " / ");
                 var item = new MenuItem
                 {
-                    Header = BuildMenuRow(check, null, label, "Enter"),   // Tags.cs (shared row layout)
+                    Header = BuildMenuRow(check, null, label, null),   // Tags.cs (shared row layout); groups have no row keys
                     Padding = new Thickness(6, 5, 14, 5),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 };
                 string path = g.Path;
                 bool allIn = all;
                 item.Click += (_, _) => AssignGroup(SelectedOrSame(selected), allIn ? "" : path);
-                GroupMenu.Items.Add(item);
+                rows.Children.Add(item);
             }
+            if (rows.Children.Count > 0) GroupMenu.Items.Add(ScrollingGroupList(rows));
 
-            if (selected.Any(n => n.Notebook.Length > 0))
+            // Under the list, one row of three tiles: Remove from group (kept in its spot, dimmed, when no note is in a
+            // group), New group, and the group manager last, the way Manage tags closes the Tags list. The manager
+            // opens on the notes' group when they share one.
+            // The kit's QuickStrip closes the list a tile sits in; the tile then closes the note card and acts.
+            KillerFamily.Controls.CardAction Tile(string glyph, string key, string? keys, Action act, bool enabled = true)
             {
-                var remove = new MenuItem
+                string caption = Loc(key).TrimEnd('.', '\u2026').TrimEnd();
+                return new KillerFamily.Controls.CardAction(glyph, caption, caption, keys, () => { NoteCard.IsOpen = false; act(); }, enabled);
+            }
+            GroupMenu.Items.Add(KillerFamily.Controls.CardBuilder.QuickStrip(Loc("Str_Card_Group"), new[]
+            {
+                Tile("\uE738", "Str_Ctx_RemoveFromGroup", null, () => AssignGroup(SelectedOrSame(selected), ""),
+                    selected.Any(n => n.Notebook.Length > 0)),
+                Tile("\uE8F4", "Str_Ctx_NewGroup", "Ctrl+G", () => NewGroupForNotes(SelectedOrSame(selected))),
+                Tile("\uE902", "Str_Ctx_ManageGroups", "Alt+Shift+O", () =>
                 {
-                    Header = BuildMenuRow(null, null, Loc("Str_Ctx_RemoveFromGroup"), "Enter"),
-                    Icon = "\uE738",
-                    Padding = new Thickness(6, 5, 14, 5),
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    var groups = SelectedOrSame(selected).Select(n => n.Notebook)
+                        .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    OpenGroupManager(groups.Count == 1 && groups[0].Length > 0 ? groups[0] : null);   // GroupManager.cs
+                }),
+            }));
+        }
+
+        // The group rows scroll on their own, so the tile row under them stays in view however many groups there
+        // are. The list is capped at the work area less the rest of the flyout, measured once it is laid out.
+        // While there is more past an edge, that edge carries the family scroll fade (OverlayScrollViewer's
+        // gradients), ramped over the fade's own height so it never pops (KillerShell TreePanel.SyncTreeEdgeFades)
+        // and scaled by EdgeFadeOpacity, which is 0 on 98SE.
+        private static MenuItem ScrollingGroupList(StackPanel rows)
+        {
+            var scroll = new ScrollViewer
+            {
+                Name = "GroupList", Content = rows, Focusable = false, CanContentScroll = false,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            };
+            static Border Fade(string name, bool top)
+            {
+                var stops = top
+                    ? new GradientStopCollection { new(Color.FromArgb(0x50, 0, 0, 0), 0), new(Color.FromArgb(0x22, 0, 0, 0), 0.35), new(Colors.Transparent, 1) }
+                    : new GradientStopCollection { new(Colors.Transparent, 0), new(Color.FromArgb(0x22, 0, 0, 0), 0.65), new(Color.FromArgb(0x50, 0, 0, 0), 1) };
+                var fade = new Border
+                {
+                    Name = name, Height = top ? 24 : 28, Opacity = 0, IsHitTestVisible = false,
+                    VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom,
+                    Background = new LinearGradientBrush(stops, new Point(0, 0), new Point(0, 1)),
                 };
-                remove.Click += (_, _) => AssignGroup(SelectedOrSame(selected), "");
-                GroupMenu.Items.Add(remove);
+                if (top)
+                {
+                    fade.BorderThickness = new Thickness(0, 1, 0, 0);
+                    fade.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+                }
+                return fade;
             }
+            var fadeTop = Fade("GroupFadeTop", true);
+            var fadeBottom = Fade("GroupFadeBottom", false);
+            var host = new Grid();
+            host.Children.Add(scroll);
+            host.Children.Add(fadeTop);
+            host.Children.Add(fadeBottom);
 
-            var create = new MenuItem
+            void Sync()
             {
-                Header = BuildMenuRow(null, null, Loc("Str_Ctx_NewGroup"), "Ctrl+G"),
-                Icon = "\uE8F4",
-                Padding = new Thickness(6, 6, 14, 6),
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            };
-            create.Click += (_, _) => NewGroupForNotes(SelectedOrSame(selected));
-            GroupMenu.Items.Add(create);
-
-            // The group manager, last, the way Manage tags closes the Tags list. It opens on the
-            // notes' group when they share one.
-            var manage = new MenuItem
+                double strength = scroll.TryFindResource("EdgeFadeOpacity") is double s ? s : 1;
+                fadeTop.Opacity = Math.Min(1, Math.Max(0, scroll.VerticalOffset) / fadeTop.Height) * strength;
+                fadeBottom.Opacity = Math.Min(1, Math.Max(0, scroll.ScrollableHeight - scroll.VerticalOffset) / fadeBottom.Height) * strength;
+            }
+            scroll.ScrollChanged += (_, _) => Sync();
+            // The flyout's own scroller is capped at the work area; whatever it would have to scroll is taken off the
+            // group list instead, so the flyout itself never scrolls and the tiles stay in view.
+            ScrollViewer? outer = null;
+            void Fit(object? sender, ScrollChangedEventArgs? e)
             {
-                Header = BuildMenuRow(null, null, Loc("Str_Ctx_ManageGroups"), "Alt+Shift+O"),
-                Icon = "\uE902",
-                Padding = new Thickness(6, 6, 14, 6),
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            };
-            manage.Click += (_, _) =>
+                if (outer == null || (e != null && e.OriginalSource != outer)) return;
+                // ScrollChanged is raised inside a layout pass, so the cap is set once that pass is done.
+                scroll.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+                {
+                    if (outer.ScrollableHeight <= 0.5 || scroll.ActualHeight <= 0) return;
+                    scroll.MaxHeight = Math.Max(120, scroll.ActualHeight - outer.ScrollableHeight);
+                    scroll.InvalidateMeasure();
+                });
+            }
+            scroll.Loaded += (_, _) =>
             {
-                var groups = SelectedOrSame(selected).Select(n => n.Notebook)
-                    .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                NoteCard.IsOpen = false;
-                OpenGroupManager(groups.Count == 1 && groups[0].Length > 0 ? groups[0] : null);   // GroupManager.cs
+                if (outer != null) { Fit(null, null); Sync(); return; }
+                for (DependencyObject? at = VisualTreeHelper.GetParent(host); at != null; at = VisualTreeHelper.GetParent(at))
+                    if (at is ScrollViewer sv) { outer = sv; break; }
+                if (outer == null) return;
+                outer.ScrollChanged += Fit;
+                Fit(null, null);
+                Sync();
             };
-            GroupMenu.Items.Add(manage);
+            return KillerFamily.Controls.CardBuilder.Slot(host, new Thickness(0));
         }
 
         // The snapshot from menu-open is normally right, but re-read the live selection
