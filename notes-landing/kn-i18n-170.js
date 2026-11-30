@@ -292,7 +292,7 @@
   },
   "nb": {
     "shot_groups": "Ectoplasm: gruppebehandlingen med nestede grupper og notatlisten.",
-    "shot_cards": "Trash Polka i blågrønt: kortet for flere notater endrer farge, tagger og gruppe for to notater samtidig.",
+    "shot_cards": "Trash Polka i blågrønt: kortet for flere notater endrer farge, etiketter og gruppe for to notater samtidig.",
     "shot_unlock": "Opplåsingsskjerm med passordkontroller."
   },
   "sl": {
