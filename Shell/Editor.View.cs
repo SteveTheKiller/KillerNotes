@@ -60,6 +60,7 @@ namespace KillerNotes.Shell
             InitFontSizeSlider();
             // Keep the size dropdown showing the size under the caret/selection.
             Editor.SelectionChanged += (_, _) => UpdateFontSizeDisplay();
+            InitFormatBarState();         // the on face for the formats that are on (FormatBarState.cs)
             InitSelectionTextOverlay();   // 98SE white-on-navy selection (EditorSelectionText.cs)
             InitFindBar();                // in-note find match highlights (FindBar.cs)
         }
