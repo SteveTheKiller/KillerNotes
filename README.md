@@ -3,35 +3,26 @@
 </p>
 
 Notes that keep up. A searchable, organized replacement for the 80-tab Notepad workflow:
-rich notes with inline images and tables, instant full-text search, scheduled backups
-with safe restore, and optional password protection for the whole database.
+rich notes in tabs, instant full-text search, checked backups, and optional AES-256
+encryption for the whole database.
 
-Target: .NET Framework 4.8, x64, WPF. Builds on Windows (MSBuild/Visual Studio).
-
-See the [help page](https://killernotes.net/help.html) for workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) for storage, rendering, and security details.
+Target: .NET Framework 4.8, x64, WPF. See the [help page](https://killernotes.net/help.html) for workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) for storage, rendering, and security details.
 
 ## Features
 
-- Rich text with images, tables, lists, checkboxes, spell check, custom fonts, title colors, and optional line numbers
-- Markdown notes keep the familiar format bar and editor card, inserting source markers for bold, italic, strike, code, headings, lists, checkboxes, links, pipe tables, and rules
-- Search titles, text, and tags as you type, with filters (tag:, group:, title:, after:, before:, created:, in:trash, "phrases") and saved searches; find and replace within a note or across notes
-- Nested groups, colored tags, pinned notes, drag-and-drop ordering, templates, and daily notes
-- Note and group cards keep their actions together, including duplicate (Alt+Shift+U), save as template (Alt+Shift+T), new note in group (Alt+Shift+H), and collapse all groups (Alt+Shift+Z)
-- Group manager (Alt+Shift+O) opens a searchable group tree and sortable note list, with drag-and-drop filing and the same cards and undo as the sidebar
-- The New note dropdown holds Markdown notes, templates, today's note, notes in a chosen group, and folder import; the sidebar export button (Alt+E) opens the folder picker directly
-- Incoming and outgoing wikilinks, including links to notes that do not exist yet, plus a graph and heading outline
-- Paragraph-level code highlighting and language-aware fenced Markdown code blocks
-- Native Markdown and HTML preview with a Source, Rendered, and Split dropdown (F4 cycles views), following the active theme without a browser engine
-- Autosave, saved cursor positions, version history, a 30-day trash, and scheduled backups that are checked before they count, warn while failing or overdue, and can be test-restored
-- Lock now (Ctrl+Shift+U) closes a password notepad without quitting, and it locks itself when Windows locks or sleeps, or after an idle time you choose
-- Quick note: a small capture box from the tray icon, the taskbar jump list or Win+Alt+N, saving to Inbox or today's note
-- Import a folder of notes from a KillerNotes export, an Obsidian vault or another Markdown export, with a preview first; KillerNotes also appears under Open with for .md, .markdown, .txt, .rtf, .log, .html and .htm files
-- Export all notes as Markdown into a dated folder with pictures, sketches and recordings beside each note and a report of anything not carried
-- Multiple SQLite databases with optional SQLCipher AES-256 encryption; password-protected note (.knote) and database (.kndb) sharing
-- Offline dictation (Ctrl+M): the speech engine and model download on first use, in the build for your processor, and transcription never leaves the machine; waveform editing, inline audio, and WAV or MP3 export
-- Editable inline drawings with SketchPad (F7), floating images and recordings, and the Killculator (F9)
-- Keyboard access throughout, contextual menu hints, an F1 keyboard map, and whole-app accessibility scaling
-- CLI support for search, editing, sharing, export, templates, groups, tags, recovery, and backups; run `KillerNotes --cli --help` for commands
+- Rich text with images, tables, lists, checkboxes, spell check, fonts, title colors, and line numbers, or Markdown notes driven by the same format bar
+- Notes open in tabs above or below the note, or in the title bar (Ctrl+W closes, Ctrl+PgUp and Ctrl+PgDn switch)
+- Search as you type with filters (tag:, group:, title:, after:, before:, created:, in:trash, "phrases"), saved searches, and find and replace across notes
+- Nested groups, colored tags, pinned notes, drag-and-drop ordering, templates, daily notes, and a group manager (Alt+Shift+O)
+- Wikilinks with backlinks, a note graph, a heading outline, and code highlighting
+- Native Markdown and HTML preview in Source, Rendered, or Split view (F4), with no browser engine
+- Autosave, version history, a trash, and scheduled backups that are checked before they count and can be test-restored
+- Multiple databases with optional SQLCipher AES-256 encryption, Lock now (Ctrl+Shift+U), auto-lock, and password-protected .knote and .kndb sharing
+- Offline dictation (F10 or Ctrl+M) that never leaves the machine, SketchPad drawings (F7), floating images and recordings, and the Killculator (F9)
+- Quick note from the tray, the jump list or Win+Alt+N
+- Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown
+- App Settings (Ctrl+,), an F1 shortcut list and keyboard map, screen reader support, and whole-app scaling
+- A command line for search, editing, sharing, export, groups, tags, recovery, and backups (`KillerNotes --cli --help`)
 - Twenty-two languages and fourteen themes; eight accents on Dark, Light, Black, 98SE, and Trash Polka give 49 looks
 
 ## Requirements
