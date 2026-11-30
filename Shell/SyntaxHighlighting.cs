@@ -722,7 +722,7 @@ namespace KillerNotes.Shell
             // TYPES and CALLS, and deliberately LAST. Add() keeps the first token claiming a span
             // and skips anything overlapping it, so comments, strings and keywords have already
             // taken their characters by now: "string" stays a keyword rather than becoming a type,
-            // and a capitalised word inside a comment stays comment-colored.
+            // and a capitalized word inside a comment stays comment-colored.
             //
             // Without these a signature like "protected override void OnStartup(StartupEventArgs e)"
             // had its modifiers painted and every NAME left as body text, which is most of the ink

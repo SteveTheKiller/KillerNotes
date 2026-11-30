@@ -31,7 +31,7 @@ namespace KillerNotes.Controls
         /// <summary>The button came up, wherever it came up.</summary>
         public void Release() => _item = null;
 
-        /// <summary>The item to drag when the pointer has travelled far enough with the button
+        /// <summary>The item to drag when the pointer has traveled far enough with the button
         /// down, else null. factor widens the threshold (group headers resist a twitch).
         /// Taking it disarms, so one press starts at most one drag.</summary>
         public T? TryTake(Point now, bool pressed, double factor = 1)

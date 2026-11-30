@@ -982,7 +982,7 @@ namespace KillerNotes.Controls
                     // Running the global force model even at low temperature gave every node in
                     // the graph a small nudge, so shifting one node twitched things on the far
                     // side of the window for no reason a reader could see (2026-08-23). Freezing
-                    // everything else makes the effect local and explainable: the neighbours
+                    // everything else makes the effect local and explainable: the neighbors
                     // rearrange, nothing else does.
                     var index = new Dictionary<Node, int>(_nodes.Count);
                     for (int i = 0; i < _nodes.Count; i++) index[_nodes[i]] = i;
@@ -1033,13 +1033,13 @@ namespace KillerNotes.Controls
             // edges with the middle empty.
             double k = Math.Min(Math.Sqrt(w * h / Math.Max(1, n)) * 0.62, 130);
             // GENTLE is the middle ground between "nothing moves" and "the whole screen
-            // rearranges". A drop starts nearly cold and runs a handful of passes, so neighbours
+            // rearranges". A drop starts nearly cold and runs a handful of passes, so neighbors
             // tidy up around what was just placed and nothing travels far. A full arrange starts
             // hot and runs to convergence, which is what the menu's Arrange is for (2026-08-23).
             double k2 = k * k;
             // ONE MODE. There used to be a second, "gentle", that ran after every drag to let
-            // neighbours tidy up. It was reported as broken three times and patched three times -
-            // full re-solve, then low temperature, then neighbours-only - before the obvious
+            // neighbors tidy up. It was reported as broken three times and patched three times -
+            // full re-solve, then low temperature, then neighbors-only - before the obvious
             // answer: a drag is the user placing a node, and no automatic movement they did not
             // ask for is acceptable at that moment. Dragging now moves exactly what is dragged,
             // and this solver only ever runs for an Arrange (2026-08-23).
@@ -1092,7 +1092,7 @@ namespace KillerNotes.Controls
                     // and repulsion cannot pull it back through the clamp.
                     //
                     // A GENTLE settle has no fit afterwards, so for it the box IS the frame.
-                    // Without this a nudge could leave a neighbour parked outside the window.
+                    // Without this a nudge could leave a neighbor parked outside the window.
                     x[i] = Math.Max(-w, Math.Min(w * 2, x[i]));
                     y[i] = Math.Max(-h, Math.Min(h * 2, y[i]));
                 }
@@ -1357,7 +1357,7 @@ namespace KillerNotes.Controls
         // Only what you grab and what it is JOINED TO may move; everything else is frozen for
         // the duration of the drag. Letting the whole graph respond meant dragging one node in a
         // circle applied the global force model to a shape that is not a force equilibrium, and
-        // the entire ring collapsed inward - which is not "the neighbours got out of the way", it
+        // the entire ring collapsed inward - which is not "the neighbors got out of the way", it
         // is the layout being silently replaced while you hold a node.
         //
         // One hop, because that is the relationship a reader can actually see on screen: the
@@ -1502,7 +1502,7 @@ namespace KillerNotes.Controls
         // 0.022 per pixel of distance from the center, so on a ring of radius 300 it pulls
         // 6.6 a frame inward while the pull only answers with 0.18 per pixel of ERROR - the ring
         // collapsed about 110px before the two balanced, and the repulsion between close
-        // neighbours was stronger still. That is why the first attempt just nudged the blob.
+        // neighbors was stronger still. That is why the first attempt just nudged the blob.
         private const double ShapedForceMix = 0.35;
         private const int ShapeCount = 6;
 
@@ -1843,14 +1843,14 @@ namespace KillerNotes.Controls
                     v.X = fx; v.Y = fy; v.VX = 0; v.VY = 0;
                     continue;
                 }
-                // OUTSIDE THE NEIGHBOURHOOD: frozen. Forces from the pair loop above may have
+                // OUTSIDE THE NEIGHBORHOOD: frozen. Forces from the pair loop above may have
                 // landed on it, so the velocity is dropped rather than carried - otherwise it
                 // would accumulate silently and fire the node off the moment it did become
                 // eligible on some later drag. The visualizer moves everything, so it opts out.
                 if (!_visualizer && !_liveSet.Contains(v)) { v.VX = 0; v.VY = 0; continue; }
                 // GRAVITY ONLY IN THE VISUALIZER. It is a LAYOUT force - it pulls everything
                 // toward the middle - so during a drag it is precisely the inward collapse that
-                // had to be fixed, and on a one-hop neighbourhood it would dent the ring toward
+                // had to be fixed, and on a one-hop neighborhood it would dent the ring toward
                 // the center while you pull a node away from it. Left running with nothing else
                 // holding the graph together, though, it is what stops the breathing pushing the
                 // whole thing off into the corners.
@@ -1958,7 +1958,7 @@ namespace KillerNotes.Controls
             if (ctrl) SetSelected(n, !_selected.Contains(n));
             else if (!_selected.Contains(n)) { ClearSelection(); SetSelected(n, true); }
 
-            // ARMED ONLY. Nothing is pinned, no simulation starts and no transition is cancelled
+            // ARMED ONLY. Nothing is pinned, no simulation starts and no transition is canceled
             // until the pointer actually moves (BeginDrag, from CanvasMove). Everything this
             // gesture does up to here is selection, which must leave the layout untouched.
             _drag = n;
@@ -1988,7 +1988,7 @@ namespace KillerNotes.Controls
             foreach (var v in DragSet()) _carried.Add(v);
             BuildLiveSet(DragSet());
             if (_visualizer) return;   // already running, and it moves everything anyway
-            // Worth running only if something in the NEIGHBOURHOOD is actually free to react.
+            // Worth running only if something in the NEIGHBORHOOD is actually free to react.
             // With hold on, or on an unconnected node, there is nothing to simulate and
             // CanvasMove paints the carried nodes itself.
             if (_liveSet.Any(v => v.FixX is null)) StartLive();
@@ -2057,7 +2057,7 @@ namespace KillerNotes.Controls
 
         /// <summary>Ends a drag and PINS the node where it was dropped. Without the pin the layout
         /// pulled it straight back to where the forces wanted it, which is the "I move something
-        /// and it goes back" that was reported. A pinned node also anchors its neighbours, so
+        /// and it goes back" that was reported. A pinned node also anchors its neighbors, so
         /// arranging a graph by hand actually holds.</summary>
         private void DropDraggedNode()
         {
@@ -2504,7 +2504,7 @@ namespace KillerNotes.Controls
         //
         //   ON  - every node is pinned. Dragging moves only what you are carrying, in EVERY
         //         arrangement. A circle stays a circle.
-        //   OFF - the d3 idiom: held nodes follow the cursor, free neighbours move out of the
+        //   OFF - the d3 idiom: held nodes follow the cursor, free neighbors move out of the
         //         way, and a dropped node rejoins the simulation rather than staying put.
         //
         // Picking an arrangement always places nodes regardless: the solver never consults pins,
@@ -2837,17 +2837,17 @@ namespace KillerNotes.Controls
             var depth = new Dictionary<Node, int> { [root] = 0 };
             var queue = new Queue<Node>();
             queue.Enqueue(root);
-            var neighbours = new Dictionary<Node, List<Node>>();
+            var neighbors = new Dictionary<Node, List<Node>>();
             foreach (var (a, b) in _edges)
             {
-                if (!neighbours.TryGetValue(a, out var la)) neighbours[a] = la = [];
-                if (!neighbours.TryGetValue(b, out var lb)) neighbours[b] = lb = [];
+                if (!neighbors.TryGetValue(a, out var la)) neighbors[a] = la = [];
+                if (!neighbors.TryGetValue(b, out var lb)) neighbors[b] = lb = [];
                 la.Add(b); lb.Add(a);
             }
             while (queue.Count > 0)
             {
                 var cur = queue.Dequeue();
-                if (!neighbours.TryGetValue(cur, out var adj)) continue;
+                if (!neighbors.TryGetValue(cur, out var adj)) continue;
                 foreach (var nx in adj)
                     if (!depth.ContainsKey(nx)) { depth[nx] = depth[cur] + 1; queue.Enqueue(nx); }
             }
@@ -2949,7 +2949,7 @@ namespace KillerNotes.Controls
             catch (System.Runtime.InteropServices.COMException) { /* another app holds the clipboard */ }
         }
 
-        /// <summary>Hides everything that is not this node or a direct neighbour. The graph of a
+        /// <summary>Hides everything that is not this node or a direct neighbor. The graph of a
         /// whole notebook answers "what is the shape of this"; isolating answers "what touches
         /// THIS", which is the question you actually have with a node under the pointer.</summary>
         private void IsolateMenuNode()

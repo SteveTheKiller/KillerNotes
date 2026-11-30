@@ -15,7 +15,7 @@ namespace KillerFamily.Deployment
         internal const int AccessDenied = 5;
         internal const int MissingRuntime = 10;
         internal const int DiskFull = 112;
-        internal const int Cancelled = 1223;
+        internal const int Canceled = 1223;
         internal const int Busy = 1618;
         internal const int SecurityRejected = 1625;
 
@@ -29,7 +29,7 @@ namespace KillerFamily.Deployment
         {
             for (Exception? current = error; current != null; current = current.InnerException)
             {
-                if (current is OperationCanceledException) return Cancelled;
+                if (current is OperationCanceledException) return Canceled;
                 if (current is UnauthorizedAccessException) return AccessDenied;
                 if (current is SecurityException) return SecurityRejected;
                 int code = current is Win32Exception native ? native.NativeErrorCode :
@@ -38,7 +38,7 @@ namespace KillerFamily.Deployment
                 // Sharing or lock violation: the copy being replaced is running. Report it as busy
                 // so Intune, Configuration Manager and RMM tools retry instead of failing.
                 if (code == 32 || code == 33) return Busy;
-                if (code == AccessDenied || code == Cancelled || code == Busy || code == SecurityRejected)
+                if (code == AccessDenied || code == Canceled || code == Busy || code == SecurityRejected)
                     return code;
             }
             return Failure;

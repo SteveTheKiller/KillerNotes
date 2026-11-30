@@ -84,7 +84,7 @@ namespace KillerNotes.Shell
         public static readonly DependencyProperty ActiveInkBrushProperty = DependencyProperty.Register(
             nameof(ActiveInkBrush), typeof(string), typeof(NoteTabStrip), new PropertyMetadata("ContentPaneBrush"));
         /// <summary>Trash Polka: the surface the active tab's ink is laid on, the same one the bar or page it
-        /// joins is inked on, so the tab and its neighbour read as one picture.</summary>
+        /// joins is inked on, so the tab and its neighbor read as one picture.</summary>
         public string ActiveInkBrush
         {
             get => (string)GetValue(ActiveInkBrushProperty);
@@ -576,7 +576,7 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>Sends a strip tab into the overflow list, to the first place past the strip's run, so the next
-        /// tab along takes its place. An active tab hands the active state to its strip neighbour first. Only while
+        /// tab along takes its place. An active tab hands the active state to its strip neighbor first. Only while
         /// there is a list, and never the strip's last tab.</summary>
         internal void DropTabOnOverflow(long noteId)
         {

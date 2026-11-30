@@ -275,7 +275,7 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
-        public void ALabelledLinkIndexesTheTargetNotTheLabel()
+        public void ALabeledLinkIndexesTheTargetNotTheLabel()
         {
             Assert.Equal(new[] { "Real Note" }, WikiLinks.Parse("read [[Real Note|the good part]]"));
         }

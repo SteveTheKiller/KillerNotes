@@ -161,7 +161,7 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
-        public void ACancelledRenameClearsTheStatusLine() => WithResources(() =>
+        public void ACanceledRenameClearsTheStatusLine() => WithResources(() =>
         {
             using var folder = new DatabaseFolder("one.db");
             var dialog = new KillerNotes.Controls.DatabasesDialog();

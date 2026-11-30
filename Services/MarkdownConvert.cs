@@ -632,7 +632,7 @@ namespace KillerNotes.Services
                     //
                     // Any run holding even one non-whitespace character has ws + we <= length - 1,
                     // so this test isolates exactly the all-whitespace case. There is nothing to
-                    // emphasise in spaces, and wrapping them would produce "** **", which every
+                    // emphasize in spaces, and wrapping them would produce "** **", which every
                     // markdown parser renders as literal asterisks anyway - so it passes through.
                     if (ws + we >= text.Length) { sb.Append(text); break; }
                     if (ws > 0 || we > 0)

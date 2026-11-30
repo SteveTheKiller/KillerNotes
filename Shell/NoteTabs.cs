@@ -118,8 +118,8 @@ namespace KillerNotes.Shell
             UpdateTabChrome();
         }
 
-        /// <summary>OpenStartupNote's first choice: the neighbour of a tab that just closed with its note.</summary>
-        private bool OpenNeighbourTab()
+        /// <summary>OpenStartupNote's first choice: the neighbor of a tab that just closed with its note.</summary>
+        private bool OpenNeighborTab()
         {
             long id = _tabToOpen;
             _tabToOpen = -1;

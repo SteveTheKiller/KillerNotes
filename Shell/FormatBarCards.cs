@@ -11,9 +11,9 @@ using KillerNotes.Controls;
 namespace KillerNotes.Shell
 {
     // The format bar's color and size dropdowns as family cards (Steve 2026-11-29). The color card keeps its rows of
-    // swatches, since a tile for each would cost a click, and gives them the card's labelled rows: Text and Highlight,
+    // swatches, since a tile for each would cost a click, and gives them the card's labeled rows: Text and Highlight,
     // each a SwatchRow whose outline swatch is Auto or None and whose last button opens the full picker. The size card
-    // is one labelled slider row. Both end with the same Docked/Floating and Minimize tiles the bar's own card shows,
+    // is one labeled slider row. Both end with the same Docked/Floating and Minimize tiles the bar's own card shows,
     // where the old menus tacked two plain menu rows under a separator.
     public partial class MainWindow
     {

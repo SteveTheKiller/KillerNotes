@@ -348,7 +348,7 @@ namespace KillerNotes.Shell
             // nobody has made it yet, so opening any of the notes named below shows these sitting
             // underneath it waiting to be linked with one click.
             //
-            // Every capitalised run below is an EXACT title of a note created above - "Escalation",
+            // Every capitalized run below is an EXACT title of a note created above - "Escalation",
             // "Backups", "Cutover", "VLAN plan", "Trunking", "Imaging", "PXE boot", "Driver packs",
             // "Printer mapping", "AP placement", "Site visit checklist", "Failover runbook". They
             // are deliberately written as bare words, never as [[links]], because a note that
@@ -372,7 +372,7 @@ namespace KillerNotes.Shell
 
             Add("Thursday", 4, DemoDoc("Wi-Fi day.",
                 "Redid AP placement on the second floor, two APs moved off the racks",
-                "Channel plan holds, no overlap with the neighbours now",
+                "Channel plan holds, no overlap with the neighbors now",
                 "Trunking on the new switch was tagged wrong, one VLAN silent until I fixed it",
                 "Left the Failover runbook printed in the MDF for the on-call tech"),
                 tags: "On-site, Network", group: P("Day notes"));

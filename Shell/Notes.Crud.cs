@@ -67,8 +67,8 @@ namespace KillerNotes.Shell
         private void OpenStartupNote()
         {
             if (!NoteStore.IsOpen || _currentId >= 0) return;
-            // The active tab closed with its note (trash, delete): its neighbour comes forward.
-            if (OpenNeighbourTab()) { Editor.Focus(); return; }   // NoteTabs.cs
+            // The active tab closed with its note (trash, delete): its neighbor comes forward.
+            if (OpenNeighborTab()) { Editor.Focus(); return; }   // NoteTabs.cs
 
             // A filtered-out library is not an empty one: clear the search first so the
             // fallbacks below see every note (mirrors CreateNewNote).

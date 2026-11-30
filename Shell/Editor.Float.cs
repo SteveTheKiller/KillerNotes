@@ -199,7 +199,7 @@ namespace KillerNotes.Shell
             {
                 // Still inline. Do NOT float it here - a plain click would then rearrange the note.
                 // Arm it instead, and let the move handler float it once the pointer has actually
-                // travelled. The event is deliberately left unhandled so a click still selects the
+                // traveled. The event is deliberately left unhandled so a click still selects the
                 // image and shows its resize handles as before.
                 if (CanEditCurrentNote(explain: false))
                 {
@@ -303,7 +303,7 @@ namespace KillerNotes.Shell
                         _dragStart = p;
                         _dragFromX = CurrentLeft(made, el);
                         Editor.CaptureMouse();
-                        // An inline object only becomes a float once the pointer has travelled, so
+                        // An inline object only becomes a float once the pointer has traveled, so
                         // this is where a first-ever drag actually begins - without the override the
                         // RichTextBox's IBeam owns the cursor for the whole of it.
                         DragCursors.BeginDrag();

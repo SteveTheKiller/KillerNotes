@@ -43,10 +43,10 @@ public static class HttpDownload
     {
         var read = input.ReadAsync(buffer, 0, buffer.Length, token);
         if (read.IsCompleted) return await read.ConfigureAwait(false);
-        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using (token.Register(() => cancelled.TrySetResult(true)))
+        var canceled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using (token.Register(() => canceled.TrySetResult(true)))
         {
-            if (await Task.WhenAny(read, cancelled.Task).ConfigureAwait(false) == read)
+            if (await Task.WhenAny(read, canceled.Task).ConfigureAwait(false) == read)
                 return await read.ConfigureAwait(false);
         }
         // The abandoned read ends when the stream is disposed; its outcome is not observed.

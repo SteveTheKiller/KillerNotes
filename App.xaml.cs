@@ -953,7 +953,7 @@ namespace KillerNotes
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
                 // UAC was declined. Leave the installation untouched.
-                return KillerFamily.Deployment.InstallerExitCodes.Cancelled;
+                return KillerFamily.Deployment.InstallerExitCodes.Canceled;
             }
             catch (Exception ex)
             {

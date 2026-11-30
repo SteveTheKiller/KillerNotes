@@ -68,7 +68,7 @@ namespace KillerNotes.Tests
             Assert.True(Row(window, b).IsOpenInTab);
             Assert.False(Row(window, c).IsOpenInTab);
 
-            // Closing the active tab hands the editor to its neighbour and drops the outline.
+            // Closing the active tab hands the editor to its neighbor and drops the outline.
             Call(window, "CloseTab", a);
             Pump(window);
             Assert.DoesNotContain(a, Ids(window));
@@ -114,7 +114,7 @@ namespace KillerNotes.Tests
         /// <summary>Dragging a tab carries it under the pointer while the tabs it passes slide out of its way by one
         /// tab, the order holding until the drop; the drop moves it there.</summary>
         [Fact]
-        public void ADraggedTabSlidesItsNeighboursAsideAndDropsIntoTheGap() => CardColorBehaviorTests.WithShell((window, host) =>
+        public void ADraggedTabSlidesItsNeighborsAsideAndDropsIntoTheGap() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             var (strip, a, b, c, w) = ThreeTabs(window, host);
             Assert.True(w > 0);
@@ -136,7 +136,7 @@ namespace KillerNotes.Tests
 
         /// <summary>Escape or a lost mouse puts the tab back where it was and slides the others home.</summary>
         [Fact]
-        public void ACancelledTabDragPutsEveryTabBack() => CardColorBehaviorTests.WithShell((window, host) =>
+        public void ACanceledTabDragPutsEveryTabBack() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             var (strip, a, b, c, w) = ThreeTabs(window, host);
             strip.BeginTabDrag(c, w * 2.5);
@@ -203,7 +203,7 @@ namespace KillerNotes.Tests
 
         /// <summary>Escape or a lost mouse sends a tab pulled from the list back into it, the strip as it was.</summary>
         [Fact]
-        public void ACancelledOverflowDragPutsTheTabBackInTheList() => CardColorBehaviorTests.WithShell((window, host) =>
+        public void ACanceledOverflowDragPutsTheTabBackInTheList() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             var strip = Crowded(window, host);
             var order = Ids(window);
@@ -221,7 +221,7 @@ namespace KillerNotes.Tests
         });
 
         /// <summary>A strip tab let go on the chevron goes into the list and the next tab takes its place; the active
-        /// tab hands over to its strip neighbour first.</summary>
+        /// tab hands over to its strip neighbor first.</summary>
         [Fact]
         public void AStripTabDroppedOnTheChevronGoesIntoTheList() => CardColorBehaviorTests.WithShell((window, host) =>
         {

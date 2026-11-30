@@ -2108,7 +2108,7 @@
                             ToolTip="{DynamicResource Str_TT_FontSize}" Click="FontSizeBtn_Click"
                             PreviewMouseWheel="FontSizeBtn_MouseWheel">
                         <Button.ContextMenu>
-                            <!-- A family card (FormatBarCards.cs): one labelled slider row with its readout, then the
+                            <!-- A family card (FormatBarCards.cs): one labeled slider row with its readout, then the
                                  placement tiles, which FillFontSizeCard adds under it on every open. Width is the
                                  card's 276 plus its 22px halo each side (NoteCards.Width). -->
                             <ContextMenu x:Name="FontSizePopup" Style="{DynamicResource CardMenu}" MinWidth="320" MaxWidth="320">
