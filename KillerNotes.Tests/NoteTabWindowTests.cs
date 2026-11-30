@@ -145,6 +145,90 @@ namespace KillerNotes.Tests
             Assert.Equal(new[] { a, b, c }, Ids(window));
         });
 
+        // More tabs than the strip holds, so some sit in the overflow list.
+        private static NoteTabStrip Crowded(MainWindow window, KillerNotes.Controls.IGroupManagerHost host)
+        {
+            window.Width = 1100; window.Height = 720;
+            MarkdownAuthoringTests.Ready(window);
+            var ids = Enumerable.Range(1, 10).Select(i => NoteStore.Create("Crowd " + i)).ToArray();
+            Call(window, "RefreshList", false);
+            foreach (long id in ids) host.OpenNote(id);
+            host.OpenNote(ids[0]);
+            Pump(window);
+            var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+            Assert.Contains(Tabs(window).Tabs, t => !t.IsStripVisible);
+            Assert.True(Shown(window).Length >= 2);
+            return strip;
+        }
+
+        private static long[] Shown(MainWindow window) => Tabs(window).Tabs.Where(t => t.IsStripVisible).Select(t => t.NoteId).ToArray();
+
+        /// <summary>A row dragged out of the overflow list joins the strip under the pointer, the others slide aside,
+        /// and the drop leaves it on the strip as the active tab. The strip keeps its length.</summary>
+        [Fact]
+        public void AnOverflowTabDraggedOntoTheStripLandsThereAndBecomesActive() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var strip = Crowded(window, host);
+            var before = Shown(window);
+            long moving = Tabs(window).Tabs.Last(t => !t.IsStripVisible).NoteId;
+            Assert.True(strip.BeginOverflowDrag(moving));
+            Assert.True(strip.IsOverflowDragging);
+            Assert.True(Tabs(window).Find(moving)!.IsStripVisible);
+            Assert.Equal(before.Length, Shown(window).Length);
+            strip.DragTabTo(0);                          // all the way left: every other strip tab slides right
+            Assert.All(Shown(window).Where(id => id != moving), id => Assert.Equal(strip.TabCellWidth(), strip.TabShiftTarget(id), 1));
+            strip.EndTabDrag(commit: true);
+            Pump(window);
+            Assert.Equal(moving, Shown(window)[0]);
+            Assert.Equal(moving, Tabs(window).ActiveId);
+            Assert.Equal(before.Length, Shown(window).Length);
+            Assert.False(strip.IsTabDragging);
+        });
+
+        /// <summary>Escape or a lost mouse sends a tab pulled from the list back into it, the strip as it was.</summary>
+        [Fact]
+        public void ACancelledOverflowDragPutsTheTabBackInTheList() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var strip = Crowded(window, host);
+            var order = Ids(window);
+            var shown = Shown(window);
+            long active = Tabs(window).ActiveId;
+            long moving = Tabs(window).Tabs.Last(t => !t.IsStripVisible).NoteId;
+            Assert.True(strip.BeginOverflowDrag(moving));
+            strip.DragTabTo(40);
+            strip.EndTabDrag(commit: false);
+            Pump(window);
+            Assert.Equal(order, Ids(window));
+            Assert.Equal(shown, Shown(window));
+            Assert.Equal(active, Tabs(window).ActiveId);
+            Assert.False(Tabs(window).Find(moving)!.IsStripVisible);
+        });
+
+        /// <summary>A strip tab let go on the chevron goes into the list and the next tab takes its place; the active
+        /// tab hands over to its strip neighbour first.</summary>
+        [Fact]
+        public void AStripTabDroppedOnTheChevronGoesIntoTheList() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var strip = Crowded(window, host);
+            var shown = Shown(window);
+            long active = Tabs(window).ActiveId;
+            long idle = shown.First(id => id != active);
+            strip.DropTabOnOverflow(idle);
+            Pump(window);
+            Assert.False(Tabs(window).Find(idle)!.IsStripVisible);
+            Assert.Equal(active, Tabs(window).ActiveId);
+            Assert.Equal(shown.Length, Shown(window).Length);
+
+            var now = Shown(window);
+            int i = System.Array.IndexOf(now, active);
+            long heir = i + 1 < now.Length ? now[i + 1] : now[i - 1];
+            strip.DropTabOnOverflow(active);
+            Pump(window);
+            Assert.False(Tabs(window).Find(active)!.IsStripVisible);
+            Assert.Equal(heir, Tabs(window).ActiveId);
+            Assert.Equal(shown.Length, Shown(window).Length);
+        });
+
         [Fact]
         public void ARestoredStripDropsMissingNotesTakesItsTitlesFromTheDatabaseAndKeepsItsOrder() => CardColorBehaviorTests.WithShell((window, host) =>
         {

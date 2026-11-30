@@ -351,8 +351,28 @@ namespace KillerNotes.Shell
             foreach (var tab in _set.Tabs.Where(tab => !tab.IsStripVisible))
             {
                 long id = tab.NoteId;
-                var item = new MenuItem { Header = tab.Title };
+                // Each row leads with the sidebar's open-tab dot (MainWindow.xaml OpenTabDot): 8 px, selection color,
+                // in the menu's icon gutter.
+                var dot = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+                dot.SetResourceReference(Border.BackgroundProperty, "SelectionBg");
+                // The title is the tab's own (NoteTabStrip.xaml tabLblClip): a long one fades at the row's
+                // right edge and scrolls to its end while the row is under the pointer.
+                var title = new TextBlock { Text = tab.Title, TextTrimming = TextTrimming.None, TextWrapping = TextWrapping.NoWrap, RenderTransform = new TranslateTransform() };
+                var clip = new Border { ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { title } } };
+                var item = new MenuItem
+                {
+                    Header = clip,
+                    Icon = dot,
+                    Padding = new Thickness(6, 5, 6, 5),
+                };
+                Controls.TabTitleScroll.SetHoverSource(clip, item);
+                // The menu template sizes the header column to its content, so the clip takes the row's width
+                // less the padding and the 16 px icon gutter. It runs over the shortcut column, empty here, so the
+                // fade ends as far from the right edge as the dot sits from the left.
+                item.SizeChanged += (_, _) => clip.Width = Math.Max(0, item.ActualWidth - item.Padding.Left - item.Padding.Right - 16);
+                System.Windows.Automation.AutomationProperties.SetName(item, tab.Title);
                 item.Click += (_, _) => TabSelected?.Invoke(id);
+                WireOverflowRowDrag(item, id, menu);
                 menu.Items.Add(item);
             }
             menu.PlacementTarget = TabOverflowButton;
@@ -459,7 +479,7 @@ namespace KillerNotes.Shell
         {
             if (e.LeftButton != MouseButtonState.Pressed) { _pressId = null; return; }
             double x = e.GetPosition(TabItems).X;
-            if (_dragging) { DragTabTo(x); return; }
+            if (_dragging) { DragTabTo(x); LightChevron(_overflowId is null && OverChevron(e)); return; }
             if (_pressId is not long id || Math.Abs(x - _pressAt.X) < SystemParameters.MinimumHorizontalDragDistance) return;
             _pressId = null;
             if (BeginTabDrag(id, _pressAt.X)) { Mouse.Capture(TabItems, CaptureMode.SubTree); DragTabTo(x); }
@@ -470,8 +490,123 @@ namespace KillerNotes.Shell
             _pressId = null;
             if (!_dragging) return;
             e.Handled = true;
+            // A strip tab let go on the chevron goes into the overflow list instead (KillerShell's OverflowDrag.cs).
+            if (_overflowId is null && OverChevron(e))
+            {
+                long id = _dragId;
+                EndTabDrag(commit: false);
+                DropTabOnOverflow(id);
+                return;
+            }
             EndTabDrag(commit: true);
         }
+
+        // ---- Dragging between the strip and the overflow list (KillerShell's OverflowDrag.cs) ----
+        // Out of the list: a row pressed and moved past the drag distance closes the list, takes the strip's end
+        // slot (the tab there steps into the list), and is picked up under the pointer as a strip tab, so the
+        // others slide out of its way as for any tab drag. The drop puts it there and makes it the active tab;
+        // Escape or a lost mouse sends it back into the list. Into the list: a strip tab let go on the chevron.
+
+        private long? _overflowId;
+        private int _overflowHome, _overflowWindow;
+
+        private void WireOverflowRowDrag(MenuItem item, long id, ContextMenu menu)
+        {
+            Point? press = null;
+            item.PreviewMouseLeftButtonDown += (_, e) => press = e.GetPosition(item);
+            item.PreviewMouseLeftButtonUp += (_, _) => press = null;
+            item.PreviewMouseMove += (_, e) =>
+            {
+                if (press is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+                var now = e.GetPosition(item);
+                if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                    && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+                press = null;
+                e.Handled = true;
+                menu.IsOpen = false;
+                // The list holds the mouse while it is open, so the strip takes it a dispatcher turn later.
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+                {
+                    if (Mouse.LeftButton != MouseButtonState.Pressed || !BeginOverflowDrag(id)) return;
+                    if (Mouse.Capture(TabItems, CaptureMode.SubTree)) DragTabTo(Mouse.GetPosition(TabItems).X);
+                    else EndTabDrag(commit: false);
+                }));
+            };
+        }
+
+        /// <summary>Whether an overflow tab is being dragged onto the strip.</summary>
+        internal bool IsOverflowDragging => _dragging && _overflowId != null;
+
+        /// <summary>Lifts a tab out of the overflow list onto the strip's end slot and picks it up by its middle.
+        /// The end tab farther from the active one steps into the list, so the active tab stays on the strip.</summary>
+        internal bool BeginOverflowDrag(long noteId)
+        {
+            if (_dragging || _set is null || _set.Find(noteId) is not { IsStripVisible: false } tab) return false;
+            var shown = _set.Tabs.Where(t => t.IsStripVisible).ToList();
+            if (shown.Count < 2) return false;
+            int home = _set.Tabs.IndexOf(tab), first = _set.Tabs.IndexOf(shown[0]), last = _set.Tabs.IndexOf(shown[^1]);
+            _overflowHome = home;
+            _overflowWindow = _tabWindow;
+            int to;
+            if (home > last)
+            {
+                // From the list's right side: it takes the last slot, unless the last tab is the active one.
+                if (shown[^1].IsActive) { to = last + 1; _tabWindow = first + 1; }
+                else to = last;
+            }
+            else if (shown[0].IsActive) { to = first - 1; _tabWindow = first - 1; }   // from the left, the first is active
+            else to = last;                                                         // from the left: the run shifts down one
+            TabMoved?.Invoke(noteId, to);
+            TabItems.UpdateLayout();
+            if (Cell(tab) is not { ActualWidth: > 0 } cell || !tab.IsStripVisible)
+            {
+                RestoreOverflowTab(noteId);
+                return false;
+            }
+            double middle = cell.TranslatePoint(new Point(cell.ActualWidth / 2, 0), TabItems).X;
+            if (!BeginTabDrag(noteId, middle)) { RestoreOverflowTab(noteId); return false; }
+            _overflowId = noteId;
+            return true;
+        }
+
+        private void RestoreOverflowTab(long noteId)
+        {
+            _tabWindow = _overflowWindow;
+            TabMoved?.Invoke(noteId, _overflowHome);
+        }
+
+        /// <summary>Sends a strip tab into the overflow list, to the first place past the strip's run, so the next
+        /// tab along takes its place. An active tab hands the active state to its strip neighbour first. Only while
+        /// there is a list, and never the strip's last tab.</summary>
+        internal void DropTabOnOverflow(long noteId)
+        {
+            if (_set is null || TabOverflowButton.Visibility != Visibility.Visible
+                || _set.Find(noteId) is not { IsStripVisible: true } tab) return;
+            var shown = _set.Tabs.Where(t => t.IsStripVisible).ToList();
+            if (shown.Count < 2) return;
+            if (tab.IsActive)
+            {
+                int i = shown.IndexOf(tab);
+                TabSelected?.Invoke((i + 1 < shown.Count ? shown[i + 1] : shown[i - 1]).NoteId);
+                shown = _set.Tabs.Where(t => t.IsStripVisible).ToList();
+            }
+            int cap = shown.Count, from = _set.Tabs.IndexOf(tab), start = _set.Tabs.IndexOf(shown[0]);
+            if (start > from) start--;
+            start = Math.Max(0, Math.Min(start, _set.Tabs.Count - 1 - cap));
+            _tabWindow = start;
+            TabMoved?.Invoke(noteId, start + cap);
+        }
+
+        private bool OverChevron(MouseEventArgs e)
+        {
+            if (TabOverflowButton.Visibility != Visibility.Visible) return false;
+            var at = e.GetPosition(TabOverflowButton);
+            return at.X >= 0 && at.Y >= 0 && at.X <= TabOverflowButton.ActualWidth && at.Y <= TabOverflowButton.ActualHeight;
+        }
+
+        // The chevron lights in its hover color while a drop there would send the tab into the list.
+        private void LightChevron(bool on) =>
+            TabOverflowButton.SetResourceReference(ForegroundProperty, on ? "PrimaryBrush" : "MutedTextBrush");
 
         private void TabItems_LostMouseCapture(object sender, MouseEventArgs e)
         {
@@ -547,8 +682,17 @@ namespace KillerNotes.Shell
                 cell.ClearValue(CursorProperty);
             }
             _shiftTargets.Clear();
+            LightChevron(false);
+            long? fromList = _overflowId;
+            _overflowId = null;
             if (commit && _dragTo != _dragFrom && _set != null)
                 TabMoved?.Invoke(_dragId, _set.Tabs.IndexOf(_dragTabs[_dragTo]));
+            if (fromList is long listed)
+            {
+                // Out of the list: the drop makes it the active tab, a cancel sends it back where it was.
+                if (commit) TabSelected?.Invoke(listed);
+                else { RestoreOverflowTab(listed); _dragTabs = new(); return; }
+            }
             TabItems.UpdateLayout();
             // Each tab glides from where it was drawn into its place, the dropped one included.
             foreach (var (tab, x) in drawn)
