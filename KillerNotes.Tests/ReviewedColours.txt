@@ -22,6 +22,10 @@
 #     ConfirmDialog.xaml.cs's danger button darkens the theme red and picks white or near-black text by contrast,
 #     and FooterLink.cs (KillerUI kit file): the pressed link's red, used only when the theme has no DangerRed
 #   - The sidebar grip in MainWindow.xaml (2026-11-28): the fade mask that thins its line out at both ends
+#   - The format bar's color card (FormatBarCards.cs, 2026-11-30): the text and highlight swatches the user applies
+#     to note content, and the accent swatch's fallback when the theme has no PrimaryBrush
+#   - The group list's pinned tile row (Groups.Menu.cs, 2026-11-30): the shaded edges the list scrolls under,
+#     black at low alpha fading to transparent
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	3
@@ -62,8 +66,10 @@ Shell/DemoMode.cs	2
 Shell/Editor.Format.cs	2
 Shell/Editor.View.cs	2
 Shell/FindBar.cs	3
+Shell/FormatBarCards.cs	11
 Shell/Groups.Color.cs	1
 Shell/Groups.DragDrop.cs	1
+Shell/Groups.Menu.cs	4
 Shell/Localization.cs	2
 Shell/MainWindow.xaml	47
 Shell/NoteTabStrip.xaml	11
