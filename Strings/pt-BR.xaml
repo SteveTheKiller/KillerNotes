@@ -15,8 +15,8 @@
     <sys:String x:Key="Str_TT_About">Sobre o KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Recolher barra lateral (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Expandir barra lateral (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Recolher barra lateral (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Expandir barra lateral (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Atalhos de teclado (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Idioma</sys:String>
@@ -133,10 +133,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Cor do título (nota selecionada)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Alternar verificação ortográfica</sys:String>
     <sys:String x:Key="Str_KS_Table">Inserir tabela</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Inserir coloca o resultado na nota</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Inserir o resultado do Killculator na nota</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - fazer um desenho (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Arraste para redimensionar o Killculator</sys:String>
     <!-- Title of the image picker (Editor.Insert.cs and the SketchPad's add-image button). It was

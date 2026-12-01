@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">A KillerNotes-ról</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Oldalsáv összecsukása (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Oldalsáv kibontása (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Oldalsáv összecsukása (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Oldalsáv kibontása (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Billentyűparancsok (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">téma</sys:String>
     <sys:String x:Key="Str_TT_Language">Nyelv</sys:String>
@@ -104,10 +104,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Cím színe (kiválasztott jegyzet)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Helyesírás-ellenőrzés be- és kikapcsolása</sys:String>
     <sys:String x:Key="Str_KS_Table">Táblázat beszúrása</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - A Print bedobja az eredményt a jegyzetbe</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Nyomtassa ki a Killculator eredményét a jegyzethez</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - rajzoljon vázlatot (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Húzással átméretezheti a Killculatort</sys:String>
     <!-- Title of the image picker (Editor.Insert.cs and the SketchPad's add-image button). It was

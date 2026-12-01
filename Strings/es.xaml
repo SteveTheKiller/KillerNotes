@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">Acerca de KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Contraer barra lateral (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Expandir barra lateral (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Contraer barra lateral (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Expandir barra lateral (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Atajos de teclado (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Idioma</sys:String>
@@ -402,7 +402,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_KS_AppSize">Zoom de toda la aplicación (accesibilidad)</sys:String>
     <sys:String x:Key="Str_KS_Calc">Killculator - Imprimir coloca el resultado en la nota</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Imprimir el resultado de Killculator en la nota</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_KS_SketchPad">SketchPad - dibujar y anotar</sys:String>
     <sys:String x:Key="Str_St_SketchEmpty">Dibuja algo primero</sys:String>
     <sys:String x:Key="Str_St_SketchUpdated">Boceto actualizado</sys:String>

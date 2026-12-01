@@ -9,7 +9,7 @@ using KillerNotes.Controls;
 
 namespace KillerNotes.Shell
 {
-    // Sidebar collapse (chevron button / F5), KillerPDF-style: collapsing shrinks the
+    // Sidebar collapse (chevron button / F9), KillerPDF-style: collapsing shrinks the
     // column to a slim strip with just the expand chevron; the chosen width comes back
     // on expand. State persists across runs.
     public partial class MainWindow

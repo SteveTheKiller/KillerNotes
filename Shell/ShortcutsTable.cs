@@ -44,14 +44,14 @@ namespace KillerNotes.Shell
             // The rendered preview's reading keys (Preview.cs page script). In the editor these keys
             // keep their line meaning; Ctrl+Home / End below jumps the note itself.
             new("Home / End", "Str_KS_PreviewTopEnd", "View", [(KbLayer.Base, "Home", "Str_Kb_NoteTop"), (KbLayer.Base, "End", "Str_Kb_NoteEnd")]),
-            new("F5", "Str_KS_Sidebar", "View", [(KbLayer.Base, "F5", "Str_Kb_Sidebar")]),
+            new("F9", "Str_KS_Sidebar", "View", [(KbLayer.Base, "F9", "Str_Kb_Sidebar")]),
             new("Alt+Shift+Left / Right", "Str_KS_SidebarSide", "View",
                 [(KbLayer.AltShift, "Left", "Str_Sidebar_Left"), (KbLayer.AltShift, "Right", "Str_Sidebar_Right")]),
             new("F6", "Str_KS_FormatBar", "View", [(KbLayer.Base, "F6", "Str_Kb_FormatBar")]),
             new("Shift+F6", "Str_KS_BackupNow", "File", []),
             new("F7 / Ctrl+Shift+D", "Str_KS_SketchPad", "View", [(KbLayer.Base, "F7", "Str_KS_SketchPad"), (KbLayer.CtrlShift, "D", "Str_KS_SketchPad")]),
             new("F8", "Str_KS_Export", "File", [(KbLayer.Base, "F8", "Str_Kb_Export")]),
-            new("F9", "Str_KS_Calc", "View", [(KbLayer.Base, "F9", "Str_KS_Calc")]),
+            new("F5", "Str_KS_Calc", "View", [(KbLayer.Base, "F5", "Str_KS_Calc")]),
             new("F10 / Ctrl+M", "Str_KS_Dictation", "View", [(KbLayer.Base, "F10", "Str_Kb_Dictation"), (KbLayer.Ctrl, "M", "Str_Kb_Dictation")]),
             new("Ctrl+F10", "Str_KS_SortCycle", "View", [(KbLayer.Ctrl, "F10", "Str_KS_SortCycle")]),
             new("F11", "Str_KS_Fullscreen", "View", [(KbLayer.Base, "F11", "Str_KS_Fullscreen")]),

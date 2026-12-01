@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">O aplikaci KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Sbalit postranní panel (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Rozbalit postranní panel (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Sbalit postranní panel (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Rozbalit postranní panel (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Klávesové zkratky (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Motiv</sys:String>
     <sys:String x:Key="Str_TT_Language">Jazyk</sys:String>
@@ -104,10 +104,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Barva názvu (vybraná poznámka)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Přepnout kontrolu pravopisu</sys:String>
     <sys:String x:Key="Str_KS_Table">Vložit tabulku</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Tisk vloží výsledek do poznámky</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Vytisknout výsledek Killculatoru do poznámky</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_KS_SketchPad">SketchPad - kreslení a poznámky</sys:String>
     <sys:String x:Key="Str_St_SketchEmpty">Nejprve něco nakreslete</sys:String>
     <sys:String x:Key="Str_St_SketchUpdated">Skica aktualizována</sys:String>

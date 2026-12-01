@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">KillerNotes hakkında</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Kenar çubuğunu daralt (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Kenar çubuğunu genişlet (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Kenar çubuğunu daralt (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Kenar çubuğunu genişlet (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Klavye kısayolları (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Dil</sys:String>
@@ -402,7 +402,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_KS_AppSize">Tüm uygulamayı yakınlaştır (erişilebilirlik)</sys:String>
     <sys:String x:Key="Str_KS_Calc">Killculator - Yazdır sonucu nota ekler</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Killculator sonucunu nota yazdır</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_KS_SketchPad">SketchPad - çiz ve not al</sys:String>
     <sys:String x:Key="Str_St_SketchEmpty">Önce bir şeyler çizin</sys:String>
     <sys:String x:Key="Str_St_SketchUpdated">Eskiz güncellendi</sys:String>

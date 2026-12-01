@@ -7,8 +7,8 @@
     <sys:String x:Key="Str_TT_Databases">Zarządzaj bazami danych</sys:String>
     <sys:String x:Key="Str_TT_Lock">Ochrona hasłem</sys:String>
     <sys:String x:Key="Str_TT_About">O KillerNotes</sys:String>
-    <sys:String x:Key="Str_TT_CollapseSidebar">Zwiń pasek boczny (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Rozwiń pasek boczny (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Zwiń pasek boczny (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Rozwiń pasek boczny (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Skróty klawiaturowe (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Motyw</sys:String>
     <sys:String x:Key="Str_TT_Language">Język</sys:String>
@@ -94,7 +94,7 @@
     <sys:String x:Key="Str_KS_Table">Wstaw tabelę</sys:String>
     <sys:String x:Key="Str_KS_Calc">Killculator - Drukuj wstawia wynik do notatki</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Wstaw wynik Killculatora do notatki</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - narysuj szkic (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Przeciągnij, aby zmienić rozmiar Killculatora</sys:String>
     <sys:String x:Key="Str_TT_Image">Wstaw obraz</sys:String>

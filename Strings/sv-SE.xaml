@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">Om KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Fäll ihop sidofältet (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Fäll ut sidofältet (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Fäll ihop sidofältet (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Fäll ut sidofältet (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Kortkommandon (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Språk</sys:String>
@@ -125,10 +125,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Titelfärg (markerad anteckning)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Växla stavningskontroll</sys:String>
     <sys:String x:Key="Str_KS_Table">Infoga tabell</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Skriv ut lägger resultatet i anteckningen</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Skriv ut Killculator-resultatet i anteckningen</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - rita en skiss (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Dra för att ändra storlek på Killculator</sys:String>
     <sys:String x:Key="Str_TT_Image">Infoga bild</sys:String>

@@ -4,6 +4,11 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - Unreleased
+
+### Changed
+- F9 opens and closes the sidebar, as in KillerPDF and the other apps. The calculator moves from F9 to F5.
+
 ## [1.8.0] - 2026-11-30
 
 1.8.0 opens notes in tabs, adds App Settings and Swedish and Korean, makes the whole app work with screen readers, and gives 98SE Windows 98's own tabs, buttons and window frames.

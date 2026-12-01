@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">О KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Свернуть боковую панель (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Развернуть боковую панель (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Свернуть боковую панель (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Развернуть боковую панель (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Сочетания клавиш (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Тема</sys:String>
     <sys:String x:Key="Str_TT_Language">Язык</sys:String>
@@ -124,10 +124,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Цвет заголовка (выделенная заметка)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Переключить проверку орфографии</sys:String>
     <sys:String x:Key="Str_KS_Table">Вставить таблицу</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Печать переносит результат в заметку</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Напечатать результат Killculator в заметку</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - нарисовать набросок (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Потяните, чтобы изменить размер Killculator</sys:String>
     <sys:String x:Key="Str_TT_Image">Вставить изображение</sys:String>

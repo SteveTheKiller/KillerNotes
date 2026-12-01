@@ -90,7 +90,7 @@ try {
     Send '{ESC}'; Check 'Close filters (Esc)' $null
 
     # Trash and restore from the note list
-    Send '{F5}'; Send '{F5}'                     # sidebar shown and focused
+    Send '{F9}'; Send '{F9}'                     # sidebar shown and focused
     Send '{DEL}'; Check 'Move to trash (Delete)' $null
     Send '%{DEL}'; Check 'Open the trash (Alt+Delete)' $null
     Send '^{F8}'; Check 'Restore (Ctrl+F8)' $null

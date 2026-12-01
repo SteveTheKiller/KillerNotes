@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">KillerNotes туралы</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Бүйір панелін жию (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Бүйір панелін жаю (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Бүйір панелін жию (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Бүйір панелін жаю (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Пернелер тіркесімдері (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Тақырып</sys:String>
     <sys:String x:Key="Str_TT_Language">Тіл</sys:String>
@@ -124,10 +124,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Атау түсі (таңдалған жазба)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Емле тексеруді қосу/өшіру</sys:String>
     <sys:String x:Key="Str_KS_Table">Кесте кірістіру</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Шығару нәтижені жазбаға түсіреді</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Killculator нәтижесін жазбаға шығару</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - нобай салу (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Killculator өлшемін өзгерту үшін сүйреңіз</sys:String>
     <sys:String x:Key="Str_TT_Image">Сурет кірістіру</sys:String>

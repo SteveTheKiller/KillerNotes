@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">KillerNotes 정보</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">사이드바 접기 (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">사이드바 펼치기 (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">사이드바 접기 (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">사이드바 펼치기 (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">바로 가기 키 (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">테마</sys:String>
     <sys:String x:Key="Str_TT_Language">언어</sys:String>
@@ -125,10 +125,10 @@
     <sys:String x:Key="Str_KS_TitleColor">제목 색 (선택한 메모)</sys:String>
     <sys:String x:Key="Str_KS_Spell">맞춤법 검사 켜기/끄기</sys:String>
     <sys:String x:Key="Str_KS_Table">표 삽입</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - [출력]을 누르면 결과가 메모에 들어갑니다</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Killculator 결과를 메모에 출력</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - 스케치 그리기 (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">끌어서 Killculator 크기 조정</sys:String>
     <sys:String x:Key="Str_TT_Image">이미지 삽입</sys:String>

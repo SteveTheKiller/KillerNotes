@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">KillerNotes সম্পর্কে</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">সাইডবার সংকুচিত করুন (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">সাইডবার প্রসারিত করুন (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">সাইডবার সংকুচিত করুন (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">সাইডবার প্রসারিত করুন (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">কীবোর্ড শর্টকাট (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">থিম</sys:String>
     <sys:String x:Key="Str_TT_Language">ভাষা</sys:String>
@@ -400,7 +400,7 @@
     <sys:String x:Key="Str_KS_AppSize">পুরো অ্যাপ জুম করুন (অ্যাক্সেসযোগ্যতা)</sys:String>
     <sys:String x:Key="Str_KS_Calc">Killculator - Print ফলাফল নোটে বসিয়ে দেয়</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Killculator ফলাফল নোটে প্রিন্ট করুন</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">কিলকুলেটর (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">কিলকুলেটর (F5)</sys:String>
     <sys:String x:Key="Str_KS_SketchPad">SketchPad - আঁকুন ও টীকা দিন</sys:String>
     <sys:String x:Key="Str_St_SketchEmpty">আগে কিছু আঁকুন</sys:String>
     <sys:String x:Key="Str_St_SketchUpdated">স্কেচ আপডেট হয়েছে</sys:String>

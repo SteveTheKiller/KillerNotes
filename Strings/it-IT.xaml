@@ -10,8 +10,8 @@
     <sys:String x:Key="Str_TT_About">Informazioni su KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Comprimi barra laterale (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Espandi barra laterale (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Comprimi barra laterale (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Espandi barra laterale (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Scorciatoie da tastiera (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Lingua</sys:String>
@@ -124,10 +124,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Colore del titolo (nota selezionata)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Attiva o disattiva il controllo ortografico</sys:String>
     <sys:String x:Key="Str_KS_Table">Inserisci tabella</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - Stampa inserisce il risultato nella nota</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Stampa il risultato del Killculator nella nota</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - disegna uno schizzo (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Trascina per ridimensionare il Killculator</sys:String>
     <sys:String x:Key="Str_TT_Image">Inserisci immagine</sys:String>

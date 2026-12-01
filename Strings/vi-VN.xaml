@@ -15,8 +15,8 @@
     <sys:String x:Key="Str_TT_About">Giới thiệu về KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Thu gọn thanh bên (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Mở rộng thanh bên (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Thu gọn thanh bên (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Mở rộng thanh bên (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Phím tắt (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Chủ đề</sys:String>
     <sys:String x:Key="Str_TT_Language">Ngôn ngữ</sys:String>
@@ -133,10 +133,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Màu tiêu đề (ghi chú đã chọn)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Bật/tắt kiểm tra chính tả</sys:String>
     <sys:String x:Key="Str_KS_Table">Chèn bảng</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - In đưa kết quả vào ghi chú</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">In kết quả Killculator vào ghi chú</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - vẽ phác thảo (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Kéo để đổi kích thước Killculator</sys:String>
     <!-- Title of the image picker (Editor.Insert.cs and the SketchPad's add-image button). It was

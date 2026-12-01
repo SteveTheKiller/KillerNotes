@@ -15,8 +15,8 @@
     <sys:String x:Key="Str_TT_About">Om KillerNotes</sys:String>
 
     <!-- Sidebar + rail -->
-    <sys:String x:Key="Str_TT_CollapseSidebar">Skjul sidepanelet (F5)</sys:String>
-    <sys:String x:Key="Str_TT_ExpandSidebar">Vis sidepanelet (F5)</sys:String>
+    <sys:String x:Key="Str_TT_CollapseSidebar">Skjul sidepanelet (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">Vis sidepanelet (F9)</sys:String>
     <sys:String x:Key="Str_TT_Shortcuts">Hurtigtaster (F1)</sys:String>
     <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
     <sys:String x:Key="Str_TT_Language">Språk</sys:String>
@@ -133,10 +133,10 @@
     <sys:String x:Key="Str_KS_TitleColor">Tittelfarge (valgt notat)</sys:String>
     <sys:String x:Key="Str_KS_Spell">Slå stavekontroll av eller på</sys:String>
     <sys:String x:Key="Str_KS_Table">Sett inn tabell</sys:String>
-    <!-- Killculator sidebar calculator (F9) -->
+    <!-- Killculator sidebar calculator (F5) -->
     <sys:String x:Key="Str_KS_Calc">Killculator - «Skriv ut» legger resultatet inn i notatet</sys:String>
     <sys:String x:Key="Str_KS_CalcPrint">Skriv Killculator-resultatet ut i notatet</sys:String>
-    <sys:String x:Key="Str_TT_CalcRail">Killculator (F9)</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
     <sys:String x:Key="Str_TT_SketchRail">SketchPad - tegn en skisse (F7)</sys:String>
     <sys:String x:Key="Str_TT_KalcResize">Dra for å endre størrelsen på Killculator</sys:String>
     <!-- Title of the image picker (Editor.Insert.cs and the SketchPad's add-image button). It was

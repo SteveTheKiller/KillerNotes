@@ -6,7 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media.Animation;
 using KillerNotes.Services;
 
-// Killculator (F9). A themed adding-machine panel (MainWindow.xaml KalcPanel) docked in the
+// Killculator (F5). A themed adding-machine panel (MainWindow.xaml KalcPanel) docked in the
 // row below the notes list, so the list shrinks and stays visible above it. Opening animates
 // the panel Height 0 -> natural (the notes row gives way), reading as a slide up from the
 // footer. Two print keys drop into the open note at the caret: Print Sum (Ctrl+Enter) drops the
