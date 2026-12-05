@@ -82,6 +82,11 @@
                             <CheckBox x:Name="DetectMarkdownBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_TT_PreviewGlobal}">
                                 <TextBlock Text="{DynamicResource Str_Ctx_PreviewGlobal}" TextWrapping="Wrap"/>
                             </CheckBox>
+                            <!-- Note tabs (Shell/NoteTabs.cs, SetTabbedView). On by default; cleared, a note
+                                 opens in place of the one in the editor and the tab strip hides. -->
+                            <CheckBox x:Name="TabbedViewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_Settings_TabbedViewHint}">
+                                <TextBlock Text="{DynamicResource Str_Settings_TabbedView}" TextWrapping="Wrap"/>
+                            </CheckBox>
                         </StackPanel>
                     <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
                         <StackPanel Grid.Column="2" Grid.Row="1">

@@ -561,6 +561,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
          is for anyone who wants it to stop guessing entirely. -->
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Markdown és HTML észlelése</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Előnézet felajánlása, ha egy jegyzet markdownnak vagy HTML-nek tűnik (minden jegyzet)</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">Jegyzetek megnyitása lapokon</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">Kikapcsolva a jegyzet az éppen olvasott helyén nyílik meg, és a lapsáv elrejtőzik</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown és HTML észlelés bekapcsolva</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown és HTML észlelés kikapcsolva</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

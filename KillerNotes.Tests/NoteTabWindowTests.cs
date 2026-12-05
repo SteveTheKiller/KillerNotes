@@ -78,6 +78,53 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void WithTabsTurnedOffANoteOpensInPlaceAndTheStripStaysHidden() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            MarkdownAuthoringTests.Ready(window);
+            long a = NoteStore.Create("Plain A"), b = NoteStore.Create("Plain B"), c = NoteStore.Create("Plain C");
+            Call(window, "RefreshList", false);
+            var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+            bool TabShortcut(System.Windows.Input.Key key) => (bool)typeof(MainWindow).GetMethod("HandleTabShortcut", Any)!
+                .Invoke(window, new object[] { key, true, false })!;
+            try
+            {
+                host.OpenNote(a);
+                host.OpenNote(b);
+                Pump(window);
+                Assert.Equal(new[] { a, b }, Ids(window));
+
+                // Off: the other tabs close, the strip hides, and no row carries the open dot.
+                Call(window, "SetTabbedView", false);
+                Pump(window);
+                Assert.Equal(new[] { b }, Ids(window));
+                Assert.Equal(Visibility.Collapsed, strip.Visibility);
+                Assert.False(Row(window, a).IsOpenInTab);
+                Assert.False(Row(window, b).IsOpenInTab);
+
+                // Another note replaces the one in the editor instead of opening beside it.
+                host.OpenNote(c);
+                Pump(window);
+                Assert.Equal(new[] { c }, Ids(window));
+                Assert.Equal(Visibility.Collapsed, strip.Visibility);
+                Assert.Equal("Plain C", ((TextBox)window.FindName("TitleBox")).Text);
+                Assert.False(Row(window, c).IsOpenInTab);
+                // Ctrl+W and Ctrl+PgDn belong to the tabs, so they do nothing without them.
+                Assert.False(TabShortcut(System.Windows.Input.Key.W));
+                Assert.Equal(c, Tabs(window).ActiveId);
+
+                // Back on: the open note is the first tab and the next one opens beside it.
+                Call(window, "SetTabbedView", true);
+                Pump(window);
+                Assert.Equal(Visibility.Visible, strip.Visibility);
+                host.OpenNote(a);
+                Pump(window);
+                Assert.Equal(new[] { c, a }, Ids(window));
+                Assert.True(Row(window, c).IsOpenInTab);
+            }
+            finally { Call(window, "SetTabbedView", true); }
+        });
+
+        [Fact]
         public void NotesOpenedBackToBackBeforeTheStripLaysOutEachGetATab() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             // A tab opened this instant has no template yet; reading its face for the chrome must not throw.

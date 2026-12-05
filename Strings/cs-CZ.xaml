@@ -258,6 +258,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_St_PreviewFailed">Náhled selhal: {0}</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Rozpoznávat markdown a HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Nabídnout náhled, když poznámka vypadá jako markdown nebo HTML (všechny poznámky)</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">Otevírat poznámky na kartách</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">Když je vypnuto, poznámka se otevře místo té, kterou čtete, a pruh karet se skryje</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Rozpoznávání markdownu a HTML zapnuto</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Rozpoznávání markdownu a HTML vypnuto</sys:String>
 

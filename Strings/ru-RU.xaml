@@ -569,6 +569,8 @@
     <sys:String x:Key="Str_Ctx_TitleColorReset">Сбросить цвет заголовка</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Определять markdown и HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Предлагать предпросмотр, когда заметка похожа на markdown или HTML (все заметки)</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">Открывать заметки во вкладках</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">Если выключено, заметка открывается вместо той, которую вы читаете, а панель вкладок скрывается</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Определение markdown и HTML включено</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Определение markdown и HTML выключено</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">Преобразовать в список</sys:String>

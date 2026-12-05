@@ -186,6 +186,8 @@
     <sys:String x:Key="Str_St_PreviewFailed">預覽失敗: {0}</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">偵測 Markdown 與 HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">當筆記看起來像 Markdown 或 HTML 時提供預覽（所有筆記）</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">在分頁中開啟筆記</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">關閉後，筆記會在你正在閱讀的筆記位置開啟，並隱藏分頁列</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown 與 HTML 偵測已開啟</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown 與 HTML 偵測已關閉</sys:String>
 

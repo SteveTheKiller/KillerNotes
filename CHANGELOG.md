@@ -12,6 +12,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 - F9 opens and closes the sidebar, as in KillerPDF and the other apps. The calculator moves from F9 to F5.
 
+### Added
+- App Settings has an "Open notes in tabs" box, on by default. Turned off, a note opens in place of the one you're reading and the tab strip hides.
+
 ## [1.8.0] - 2026-11-30
 
 1.8.0 opens notes in tabs, adds App Settings and Swedish and Korean, makes the whole app work with screen readers, and gives 98SE Windows 98's own tabs, buttons and window frames.

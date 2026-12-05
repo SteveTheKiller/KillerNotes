@@ -186,6 +186,8 @@
     <sys:String x:Key="Str_St_PreviewFailed">预览失败: {0}</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">检测 Markdown 和 HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">当笔记看起来像 Markdown 或 HTML 时提供预览（所有笔记）</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">在标签页中打开笔记</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">关闭后，笔记会在你正在阅读的笔记位置打开，并隐藏标签栏</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown 和 HTML 检测已开启</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown 和 HTML 检测已关闭</sys:String>
 

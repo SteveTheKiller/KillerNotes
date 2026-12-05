@@ -130,8 +130,11 @@ namespace KillerNotes.Shell
         /// <summary>Set while the notepad is locked or switching: the tabs are kept but never drawn,
         /// so no note title shows over the lock screen.</summary>
         public bool Held { get; set; }
-        /// <summary>Whether the strip shows: any note open in a tab, on an unlocked notepad.</summary>
-        public bool IsShown => !Held && _set is { Tabs.Count: > 0 };
+        /// <summary>Set while App Settings' "Open notes in tabs" is off: the one open note keeps its tab
+        /// for the bookkeeping, but the strip is never drawn (Shell/NoteTabs.cs, SetTabbedView).</summary>
+        public bool Off { get; set; }
+        /// <summary>Whether the strip shows: any note open in a tab, on an unlocked notepad, with tabs on.</summary>
+        public bool IsShown => !Held && !Off && _set is { Tabs.Count: > 0 };
         internal Border Band => TabBar;
 
         /// <summary>The active tab's face, the element that paints over the card's border row.</summary>

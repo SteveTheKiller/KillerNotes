@@ -19,6 +19,8 @@ namespace KillerNotes.Shell
     {
         private const string NoteTabsSetting = "NoteTabs";
         private const string TabsAtBottomSetting = "TabsAtBottom";
+        /// <summary>App Settings' "Open notes in tabs". On unless it was cleared ("0").</summary>
+        private const string TabbedViewSetting = "TabbedView";
         private readonly NoteTabSet _tabs = new();
         /// <summary>The database the tabs belong to.</summary>
         private string _tabsDb = "";
@@ -36,6 +38,7 @@ namespace KillerNotes.Shell
             NoteTabBar.CardRequested += ShowTabCard;
             NoteTabBar.BandChanged += () => { ApplySidebarInsets(); UpdateTabChrome(); };
             NoteTabBar.SetPlacement(App.GetSetting(TabsAtBottomSetting) == "1");
+            NoteTabBar.Off = App.GetSetting(TabbedViewSetting) == "0";
             FormatBar.IsVisibleChanged += (_, _) => UpdateTabChrome();
             Services.ThemeManager.ThemeChanged += UpdateTabChrome;
             InitTabBarSeal();
@@ -47,6 +50,8 @@ namespace KillerNotes.Shell
         {
             _tabsDb = NoteStore.ActiveDbFile;
             _tabToOpen = -1;
+            // Without tabs the note replaces the one in the editor, so its tab is the only one.
+            if (NoteTabBar.Off) CloseTabsBut(meta.Id);
             var opened = _tabs.Open(meta.Id);
             opened.Title = DisplayTitle(meta.Title);
             CopyNoteLook(opened, meta);
@@ -89,9 +94,37 @@ namespace KillerNotes.Shell
         /// listed notes are separate objects (ReconcileSidebar keeps unchanged rows), so both get it.</summary>
         private void SyncOpenInTabFlags()
         {
-            foreach (var n in _sidebarItems.OfType<Note>()) n.IsOpenInTab = _tabs.Contains(n.Id);
-            foreach (var n in _notes) n.IsOpenInTab = _tabs.Contains(n.Id);
-            foreach (var n in _trashNotes) n.IsOpenInTab = _tabs.Contains(n.Id);
+            // Without tabs no row is "open in a tab", so none carries the dot.
+            bool Open(long id) => !NoteTabBar.Off && _tabs.Contains(id);
+            foreach (var n in _sidebarItems.OfType<Note>()) n.IsOpenInTab = Open(n.Id);
+            foreach (var n in _notes) n.IsOpenInTab = Open(n.Id);
+            foreach (var n in _trashNotes) n.IsOpenInTab = Open(n.Id);
+        }
+
+        /// <summary>Closes every tab but the given note's. Its tab, if it has one, stays where it is.</summary>
+        private void CloseTabsBut(long keep)
+        {
+            foreach (long id in _tabs.Tabs.Select(t => t.NoteId).Where(id => id != keep).ToList())
+                _tabs.Close(id);
+        }
+
+        /// <summary>
+        /// App Settings' "Open notes in tabs". Off, the note in the editor keeps the only tab, the strip
+        /// hides, and opening another note replaces it, as before tabs. Back on, that note is the first tab.
+        /// </summary>
+        internal void SetTabbedView(bool on)
+        {
+            App.SetSetting(TabbedViewSetting, on ? "1" : "0");
+            if (NoteTabBar.Off == !on) return;
+            NoteTabBar.Off = !on;
+            if (!on)
+            {
+                if (_currentId >= 0) CloseTabsBut(_currentId);
+                else _tabs.Clear();
+            }
+            AfterTabsChanged();
+            // The strip leaves the title bar with its tabs and returns with them (TitleBarTabs.cs).
+            UpdateTitleTabs(force: true);
         }
 
         /// <summary>RefreshList's hook, before the sidebar is rebuilt: drops tabs whose note is gone or
@@ -187,8 +220,7 @@ namespace KillerNotes.Shell
 
         private void CloseOtherTabs(long keep)
         {
-            foreach (long id in _tabs.Tabs.Select(t => t.NoteId).Where(id => id != keep).ToList())
-                _tabs.Close(id);
+            CloseTabsBut(keep);
             if (keep != _currentId) SwitchToTab(keep);
             AfterTabsChanged();
         }
@@ -205,7 +237,7 @@ namespace KillerNotes.Shell
         /// the editor's way out (ShortcutsTable "Str_KS_LeaveEditor"), so the tabs never take it.</summary>
         private bool HandleTabShortcut(Key key, bool ctrl, bool shift)
         {
-            if (!ctrl || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return false;
+            if (!ctrl || NoteTabBar.Off || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return false;
             switch (key)
             {
                 case Key.W when !shift && _tabs.Contains(_currentId): CloseTab(_currentId); return true;

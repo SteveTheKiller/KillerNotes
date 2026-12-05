@@ -217,7 +217,8 @@ namespace KillerNotes.Tests
         [Fact]
         public void EveryLanguageHasTheNewKeys()
         {
-            string[] keys = { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior", "Str_Settings_Tray", "Str_Settings_Lock", "Str_Settings_Hotkeys" };
+            string[] keys = { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior", "Str_Settings_Tray", "Str_Settings_Lock", "Str_Settings_Hotkeys",
+                "Str_Settings_TabbedView", "Str_Settings_TabbedViewHint" };
             var files = Directory.GetFiles(Path.Combine(Root(), "Strings"), "*.xaml");
             Assert.Equal(22, files.Length);
             foreach (string file in files)

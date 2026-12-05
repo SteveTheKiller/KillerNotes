@@ -186,6 +186,8 @@
     <sys:String x:Key="Str_St_PreviewFailed">প্রিভিউ ব্যর্থ: {0}</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">মার্কডাউন ও HTML শনাক্ত করুন</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">কোনো নোট মার্কডাউন বা HTML-এর মতো দেখালে প্রিভিউ দেখান (সব নোট)</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">নোট ট্যাবে খুলুন</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">বন্ধ থাকলে নোটটি খোলা নোটের জায়গায় খোলে এবং ট্যাব সারি লুকানো থাকে</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">মার্কডাউন ও HTML শনাক্তকরণ চালু</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">মার্কডাউন ও HTML শনাক্তকরণ বন্ধ</sys:String>
 
