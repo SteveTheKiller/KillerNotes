@@ -41,13 +41,12 @@ namespace KillerNotes.Shell
             {
                 new[]
                 {
-                    Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => { SelectCaretLine(); ApplicationCommands.Cut.Execute(null, Editor); },
-                        !Editor.IsReadOnly),
-                    Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", (s, e) =>
-                        {
-                            if (_ctxObject is not Image) SelectCaretLine();
-                            EditorCopyMenuItem_Click(s, e);
-                        }),
+                    // Cut and Copy need something to act on: a selection, or for Copy the image under the pointer.
+                    // With nothing selected they sit dimmed.
+                    Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => ApplicationCommands.Cut.Execute(null, Editor),
+                        !Editor.IsReadOnly && !Editor.Selection.IsEmpty),
+                    Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", EditorCopyMenuItem_Click,
+                        _ctxObject is Image || !Editor.Selection.IsEmpty),
                     Act("paste", "", "Str_Ctx_Paste", "Ctrl+V", () => ApplicationCommands.Paste.Execute(null, Editor),
                         ApplicationCommands.Paste.CanExecute(null, Editor)),
                 },
@@ -153,8 +152,7 @@ namespace KillerNotes.Shell
                 clipboard.Concat(text).Concat(width).Concat(view.Except(width)), even: true);
         }
 
-        /// <summary>With nothing selected, Cut, Copy and List act on the line the caret is on (1.8.0), so those tiles
-        /// never sit dimmed on a card opened over plain text.</summary>
+        /// <summary>With nothing selected, List acts on the line the caret is on (1.8.0).</summary>
         private void SelectCaretLine()
         {
             if (!Editor.Selection.IsEmpty || Editor.CaretPosition.Paragraph is not Paragraph line) return;

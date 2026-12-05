@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 - The note's right-click card has a Rename tile again (F2), which puts the cursor in the note's title (#32).
+- Cut and Copy on the editor's right-click card are dimmed when nothing is selected, instead of grabbing the whole line.
 
 ### Changed
 - F9 opens and closes the sidebar, as in KillerPDF and the other apps. The calculator moves from F9 to F5.

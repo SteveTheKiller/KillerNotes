@@ -130,6 +130,25 @@ namespace KillerNotes.Tests
             });
         });
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void CutAndCopyAreDimmedWithNothingSelected(bool selected) => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            var editor = (RichTextBox)window.FindName("Editor");
+            editor.Document.Blocks.Clear();
+            var words = new Paragraph(new Run("Some words"));
+            editor.Document.Blocks.Add(words);
+            if (selected) editor.Selection.Select(words.ContentStart, words.ContentEnd);
+            else editor.Selection.Select(words.ContentEnd, words.ContentEnd);
+            WithEditor(editor, () =>
+            {
+                Open(window, editor, editor);
+                Assert.Equal(selected, Shell.NoteCards.Tile(Card(window), "cut")!.IsEnabled);
+                Assert.Equal(selected, Shell.NoteCards.Tile(Card(window), "copy")!.IsEnabled);
+            });
+        });
+
         [Fact]
         public void MarkdownCardSplitsItsToolsIntoFullSections() => CardColorBehaviorTests.WithShell((window, _) =>
         {
