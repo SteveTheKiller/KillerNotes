@@ -16,7 +16,7 @@ namespace KillerNotes.Shell
     // (MainWindow.xaml NoteCard, styled by the family CardMenu pieces in Controls.xaml).
     //
     // One note: a header with Delete, the title color swatches under it and a divider, then the KillerUI
-    // tile grid: Pin, Share, Export, History, Duplicate, Tags, Group, Markdown and Save as template,
+    // tile grid: Pin, Rename, Share, Export, History, Duplicate, Tags, Group, Markdown and Save as template,
     // each with its shortcut. Several notes: a "12 notes" header, and the tiles for one note stay in
     // place, dimmed. Trashed notes: Restore and Delete permanently only (FillTrashNoteCard).
     //
@@ -102,6 +102,7 @@ namespace KillerNotes.Shell
             var tiles = new List<CardTile>
             {
                 Act("pin", "", allPinned ? "Str_Card_Unpin" : "Str_Card_Pin", "Alt+P", PinNote_Click) with { Checked = allPinned },
+                Act("rename", "", "Str_Card_Rename", "F2", RenameNote_Click, one && !NoteStore.IsReadOnly),
                 Act("share", "", "Str_Card_Share", "Alt+S", ShareNote_Click, one),
                 Act("export", "", "Str_Card_Export", "F8", ExportNoteAs_Click, one),
                 Act("history", "", "Str_Card_History", "Alt+H", History_Click, one),
@@ -116,6 +117,19 @@ namespace KillerNotes.Shell
             // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).
             if (!one) tiles.RemoveAll(t => !t.Enabled);
             NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], [], tiles));
+        }
+
+        /// <summary>The card's Rename tile: opens the note when it is not the one in the editor, then puts the
+        /// caret in its title with the title selected, the same as F2.</summary>
+        private void RenameNote_Click(object sender, RoutedEventArgs e)
+        {
+            var n = SidebarSelectedNote();
+            if (n == null || NoteStore.IsReadOnly) return;
+            if (n.Id != _currentId) OpenNote(n.Id);
+            if (n.Id != _currentId || TitleBox.IsReadOnly) return;
+            // After the card has closed and handed focus back, or the list would take it again.
+            Dispatcher.BeginInvoke(new Action(() => { TitleBox.Focus(); TitleBox.SelectAll(); }),
+                System.Windows.Threading.DispatcherPriority.Input);
         }
 
         /// <summary>The trash rows' card (Trash.cs): Restore and Delete permanently, nothing else.</summary>
