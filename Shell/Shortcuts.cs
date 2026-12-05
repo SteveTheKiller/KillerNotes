@@ -315,7 +315,7 @@ namespace KillerNotes.Shell
                 }
             }
 
-            // Ctrl+W closes the note's tab; Ctrl+PgUp/PgDn step along the strip (NoteTabs.cs).
+            // Ctrl+W closes the note's tab; Ctrl+Tab and Ctrl+Shift+Tab step along the strip (NoteTabs.cs).
             if (HandleTabShortcut(e.Key, ctrl, shift)) { e.Handled = true; return; }
 
             switch (e.Key)

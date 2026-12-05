@@ -108,8 +108,9 @@ namespace KillerNotes.Tests
                 Assert.Equal(Visibility.Collapsed, strip.Visibility);
                 Assert.Equal("Plain C", ((TextBox)window.FindName("TitleBox")).Text);
                 Assert.False(Row(window, c).IsOpenInTab);
-                // Ctrl+W and Ctrl+PgDn belong to the tabs, so they do nothing without them.
+                // Ctrl+W and Ctrl+Tab belong to the tabs, so they do nothing without them.
                 Assert.False(TabShortcut(System.Windows.Input.Key.W));
+                Assert.False(TabShortcut(System.Windows.Input.Key.Tab));
                 Assert.Equal(c, Tabs(window).ActiveId);
 
                 // Back on: the open note is the first tab and the next one opens beside it.
@@ -122,6 +123,37 @@ namespace KillerNotes.Tests
                 Assert.True(Row(window, c).IsOpenInTab);
             }
             finally { Call(window, "SetTabbedView", true); }
+        });
+
+        [Fact]
+        public void CtrlTabStepsThroughTheTabsAndCtrlShiftTabStepsBack() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            MarkdownAuthoringTests.Ready(window);
+            long a = NoteStore.Create("Step A"), b = NoteStore.Create("Step B"), c = NoteStore.Create("Step C");
+            Call(window, "RefreshList", false);
+            bool Press(System.Windows.Input.Key key, bool shift) => (bool)typeof(MainWindow).GetMethod("HandleTabShortcut", Any)!
+                .Invoke(window, new object[] { key, true, shift })!;
+
+            host.OpenNote(a); host.OpenNote(b); host.OpenNote(c);
+            Pump(window);
+            Assert.Equal(c, Tabs(window).ActiveId);
+
+            // Forward wraps from the last tab to the first; back wraps the other way.
+            Assert.True(Press(System.Windows.Input.Key.Tab, false));
+            Pump(window);
+            Assert.Equal(a, Tabs(window).ActiveId);
+            Assert.True(Press(System.Windows.Input.Key.Tab, true));
+            Pump(window);
+            Assert.Equal(c, Tabs(window).ActiveId);
+            Assert.True(Press(System.Windows.Input.Key.Tab, true));
+            Pump(window);
+            Assert.Equal(b, Tabs(window).ActiveId);
+            Assert.Equal("Step B", ((TextBox)window.FindName("TitleBox")).Text);
+
+            // Ctrl+PgUp and Ctrl+PgDn are no longer tab keys.
+            Assert.False(Press(System.Windows.Input.Key.PageDown, false));
+            Assert.False(Press(System.Windows.Input.Key.PageUp, false));
+            Assert.Equal(b, Tabs(window).ActiveId);
         });
 
         [Fact]

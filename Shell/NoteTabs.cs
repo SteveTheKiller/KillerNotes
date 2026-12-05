@@ -233,16 +233,16 @@ namespace KillerNotes.Shell
             SwitchToTab(tabs[((at < 0 ? 0 : at) + step + tabs.Count) % tabs.Count].NoteId);
         }
 
-        /// <summary>Ctrl+W closes the active tab; Ctrl+PgDn and Ctrl+PgUp step along the strip. Ctrl+Tab stays
-        /// the editor's way out (ShortcutsTable "Str_KS_LeaveEditor"), so the tabs never take it.</summary>
+        /// <summary>Ctrl+W closes the active tab; Ctrl+Tab steps along the strip and Ctrl+Shift+Tab steps back,
+        /// as in KillerPDF. An open overlay keeps Ctrl+Tab for cycling its own controls (OverlayFocus). With
+        /// one tab or none, Ctrl+Tab still moves focus out of the editor; F3 does that at any count.</summary>
         private bool HandleTabShortcut(Key key, bool ctrl, bool shift)
         {
             if (!ctrl || NoteTabBar.Off || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return false;
             switch (key)
             {
                 case Key.W when !shift && _tabs.Contains(_currentId): CloseTab(_currentId); return true;
-                case Key.PageDown when !shift && _tabs.Tabs.Count > 1: StepTab(1); return true;
-                case Key.PageUp when !shift && _tabs.Tabs.Count > 1: StepTab(-1); return true;
+                case Key.Tab when _tabs.Tabs.Count > 1 && _overlayFocus.ActiveOverlay == null: StepTab(shift ? -1 : 1); return true;
             }
             return false;
         }

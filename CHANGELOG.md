@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 - F9 opens and closes the sidebar, as in KillerPDF and the other apps. The calculator moves from F9 to F5.
+- Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, as in KillerPDF, in place of Ctrl+PgDn and Ctrl+PgUp. F3 still takes the keyboard out of the note to the notes search.
 
 ### Added
 - App Settings has an "Open notes in tabs" box, on by default. Turned off, a note opens in place of the one you're reading and the tab strip hides.
