@@ -117,6 +117,10 @@ namespace KillerNotes.Tests
                 Assert.True(Math.Abs(over - under) <= 1, $"{theme}: {over:0.#} over the icon and {under:0.#} under it to the notes.");
 
                 // The foot of "Killer" sits on the line of the box's label, measured in drawn pixels.
+                // Finish the fade-in first: a half-faded card blends the ink into the dim behind it.
+                var overlay = (UIElement)window.FindName("WhatsNewOverlay");
+                overlay.BeginAnimation(UIElement.OpacityProperty, null);
+                overlay.Opacity = 1;
                 var root = (FrameworkElement)window.Content;
                 var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 bitmap.Render(root);
