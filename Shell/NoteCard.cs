@@ -116,7 +116,8 @@ namespace KillerNotes.Shell
             };
             // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).
             if (!one) tiles.RemoveAll(t => !t.Enabled);
-            NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], [], tiles));
+            // Template starts in the Hidden drawer, so the nine tiles fill three rows of three.
+            NoteCard.Items.Add(NoteCards.Editable(NoteCard, "Note", ["pin"], ["template"], tiles));
         }
 
         /// <summary>The card's Rename tile: opens the note when it is not the one in the editor, then puts the

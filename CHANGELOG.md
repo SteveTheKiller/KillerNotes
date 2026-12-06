@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 1.8.1 is a small fix release that brings back the note card's Rename tile, dims Cut and Copy when nothing is selected, and lets you turn note tabs off.
 
 ### Fixed
-- The note's right-click card has its Rename tile (F2) again (#32).
+- The note's right-click card has its Rename tile (F2) again (#32), and Template starts in the card's Hidden drawer so the tiles fill three even rows.
 - Cut and Copy on right-click cards are dimmed when nothing is selected, instead of grabbing the whole line in a note or disappearing from a text box.
 
 ### Changed
