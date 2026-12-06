@@ -477,6 +477,8 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_KS_Title">Scorciatoie da tastiera</sys:String>
     <sys:String x:Key="Str_KS_ViewList">ELENCO</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TASTIERA</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Mostra l'elenco delle scorciatoie</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Mostra la mappa della tastiera</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">tieni premuto Ctrl, Shift o Alt per vedere quel livello</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Scorciatoie da tastiera (questo elenco)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Rinomina la nota aperta</sys:String>

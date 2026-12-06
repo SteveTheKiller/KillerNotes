@@ -358,6 +358,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_KS_Title">Klávesové zkratky</sys:String>
     <sys:String x:Key="Str_KS_ViewList">SEZNAM</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">KLÁVESNICE</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Zobrazit seznam zkratek</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Zobrazit mapu klávesnice</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">podržte Ctrl, Shift nebo Alt pro náhled dané vrstvy</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Klávesové zkratky (tento seznam)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Přejmenovat otevřenou poznámku</sys:String>

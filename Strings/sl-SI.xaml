@@ -423,6 +423,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_KS_Title">Bližnjice na tipkovnici</sys:String>
     <sys:String x:Key="Str_KS_ViewList">SEZNAM</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TIPKOVNICA</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Pokaži seznam bližnjic</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Pokaži zemljevid tipkovnice</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">držite Ctrl, Shift ali Alt za predogled te ravni</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Bližnjice na tipkovnici (ta seznam)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Preimenuj odprti zapisek</sys:String>

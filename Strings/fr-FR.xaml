@@ -254,6 +254,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_Title">Raccourcis clavier</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTE</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">CLAVIER</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Afficher la liste des raccourcis</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Afficher la carte du clavier</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">maintenez Ctrl, Shift ou Alt pour prévisualiser cette couche</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Raccourcis clavier (cette liste)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Renommer la note ouverte</sys:String>

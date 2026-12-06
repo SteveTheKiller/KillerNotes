@@ -502,6 +502,8 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_Title">Hurtigtaster</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTE</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TASTATUR</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Vis snarveislisten</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Vis tastaturkartet</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">hold inne Ctrl, Shift eller Alt for å forhåndsvise det laget</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Hurtigtaster (denne listen)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Gi det åpne notatet nytt navn</sys:String>

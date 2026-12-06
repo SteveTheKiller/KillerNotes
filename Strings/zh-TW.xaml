@@ -253,6 +253,8 @@
     <sys:String x:Key="Str_KS_Title">鍵盤快速鍵</sys:String>
     <sys:String x:Key="Str_KS_ViewList">清單</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">鍵盤</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">顯示快速鍵清單</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">顯示鍵盤圖</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">按住 Ctrl、Shift 或 Alt 可預覽該層</sys:String>
     <sys:String x:Key="Str_KS_ThisList">鍵盤快速鍵 (這份清單)</sys:String>
     <sys:String x:Key="Str_KS_Rename">重新命名開啟中的筆記</sys:String>

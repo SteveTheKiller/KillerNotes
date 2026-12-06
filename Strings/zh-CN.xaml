@@ -253,6 +253,8 @@
     <sys:String x:Key="Str_KS_Title">键盘快捷键</sys:String>
     <sys:String x:Key="Str_KS_ViewList">列表</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">键盘</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">显示快捷键列表</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">显示键盘图</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">按住 Ctrl、Shift 或 Alt 预览对应层</sys:String>
     <sys:String x:Key="Str_KS_ThisList">键盘快捷键 (此列表)</sys:String>
     <sys:String x:Key="Str_KS_Rename">重命名当前笔记</sys:String>

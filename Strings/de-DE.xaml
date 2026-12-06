@@ -254,6 +254,8 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_KS_Title">Tastenkürzel</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTE</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TASTATUR</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Kürzelliste anzeigen</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Tastaturkarte anzeigen</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">Strg, Umschalt oder Alt halten, um die Ebene anzuzeigen</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Tastenkürzel (diese Liste)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Offene Notiz umbenennen</sys:String>

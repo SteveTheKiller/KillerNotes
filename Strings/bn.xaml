@@ -253,6 +253,8 @@
     <sys:String x:Key="Str_KS_Title">কীবোর্ড শর্টকাট</sys:String>
     <sys:String x:Key="Str_KS_ViewList">তালিকা</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">কীবোর্ড</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">শর্টকাট তালিকা দেখান</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">কীবোর্ড ম্যাপ দেখান</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">সেই স্তরটি দেখতে Ctrl, Shift বা Alt চেপে ধরুন</sys:String>
     <sys:String x:Key="Str_KS_ThisList">কীবোর্ড শর্টকাট (এই তালিকা)</sys:String>
     <sys:String x:Key="Str_KS_Rename">খোলা নোটের নাম বদলান</sys:String>

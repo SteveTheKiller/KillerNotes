@@ -477,6 +477,8 @@
     <sys:String x:Key="Str_KS_Title">Пернелер тіркесімдері</sys:String>
     <sys:String x:Key="Str_KS_ViewList">ТІЗІМ</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">ПЕРНЕТАҚТА</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Жылдам пернелер тізімін көрсету</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Пернетақта картасын көрсету</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">сол қабатты көру үшін Ctrl, Shift немесе Alt басып тұрыңыз</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Пернелер тіркесімдері (осы тізім)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Ашық жазбаның атауын өзгерту</sys:String>

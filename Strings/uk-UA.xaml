@@ -504,6 +504,8 @@
     <sys:String x:Key="Str_KS_Title">Сполучення клавіш</sys:String>
     <sys:String x:Key="Str_KS_ViewList">СПИСОК</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">КЛАВІАТУРА</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Показати список сполучень клавіш</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Показати карту клавіатури</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">утримуйте Ctrl, Shift або Alt, щоб побачити цей шар</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Сполучення клавіш (цей список)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Перейменувати відкриту нотатку</sys:String>

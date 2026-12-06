@@ -466,6 +466,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_Title">Billentyűparancsok</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LIST</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">BILLENTYŰZET</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">A billentyűparancsok listájának megjelenítése</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">A billentyűzettérkép megjelenítése</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">tartsa lenyomva a Ctrl, Shift vagy Alt billentyűt a réteg előnézetéhez</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Billentyűparancsok (ez a lista)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Nevezze át a nyitott jegyzetet</sys:String>

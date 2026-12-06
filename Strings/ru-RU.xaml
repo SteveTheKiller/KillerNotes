@@ -477,6 +477,8 @@
     <sys:String x:Key="Str_KS_Title">Сочетания клавиш</sys:String>
     <sys:String x:Key="Str_KS_ViewList">СПИСОК</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">КЛАВИАТУРА</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Показать список сочетаний клавиш</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Показать карту клавиатуры</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">удерживайте Ctrl, Shift или Alt, чтобы увидеть этот слой</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Сочетания клавиш (этот список)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Переименовать открытую заметку</sys:String>

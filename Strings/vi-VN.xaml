@@ -505,6 +505,8 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_KS_Title">Phím tắt bàn phím</sys:String>
     <sys:String x:Key="Str_KS_ViewList">DANH SÁCH</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">BÀN PHÍM</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Hiện danh sách phím tắt</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Hiện bản đồ bàn phím</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">Giữ phím Ctrl, Shift hoặc Alt để xem trước lớp đó</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Danh sách phím tắt này</sys:String>
     <sys:String x:Key="Str_KS_Rename">Đổi tên ghi chú đang mở</sys:String>

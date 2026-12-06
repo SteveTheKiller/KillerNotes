@@ -254,6 +254,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_KS_Title">Klavye kısayolları</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LİSTE</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">KLAVYE</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Kısayol listesini göster</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Klavye haritasını göster</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">o katmanı görmek için Ctrl, Shift veya Alt tuşunu basılı tutun</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Klavye kısayolları (bu liste)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Açık notu yeniden adlandır</sys:String>

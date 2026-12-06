@@ -475,6 +475,8 @@
     <sys:String x:Key="Str_KS_Title">바로 가기 키</sys:String>
     <sys:String x:Key="Str_KS_ViewList">목록</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">키보드</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">바로 가기 목록 보기</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">키보드 맵 보기</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">Ctrl, Shift 또는 Alt를 누르고 있으면 해당 레이어를 미리 봅니다</sys:String>
     <sys:String x:Key="Str_KS_ThisList">바로 가기 키 (이 목록)</sys:String>
     <sys:String x:Key="Str_KS_Rename">열려 있는 메모 이름 바꾸기</sys:String>

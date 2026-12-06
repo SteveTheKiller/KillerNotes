@@ -475,6 +475,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_Title">Kortkommandon</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTA</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TANGENTBORD</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Visa listan med kortkommandon</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Visa tangentbordskartan</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">håll ned Ctrl, Skift eller Alt för att förhandsgranska det lagret</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Kortkommandon (den här listan)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Byt namn på den öppna anteckningen</sys:String>

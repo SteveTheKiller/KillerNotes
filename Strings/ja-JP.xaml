@@ -253,6 +253,8 @@
     <sys:String x:Key="Str_KS_Title">キーボード ショートカット</sys:String>
     <sys:String x:Key="Str_KS_ViewList">リスト</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">キーボード</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">ショートカット一覧を表示</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">キーボードマップを表示</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">Ctrl、Shift または Alt を押すとそのレイヤーを表示します</sys:String>
     <sys:String x:Key="Str_KS_ThisList">キーボード ショートカット (この一覧)</sys:String>
     <sys:String x:Key="Str_KS_Rename">開いているノートの名前を変更</sys:String>

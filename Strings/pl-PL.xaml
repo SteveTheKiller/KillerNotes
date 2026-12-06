@@ -404,6 +404,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_Title">Skróty klawiaturowe</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTA</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">KLAWIATURA</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Pokaż listę skrótów</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Pokaż mapę klawiatury</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">przytrzymaj Ctrl, Shift lub Alt, aby podejrzeć tę warstwę</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Skróty klawiaturowe (ta lista)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Zmień nazwę otwartej notatki</sys:String>

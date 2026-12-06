@@ -255,6 +255,8 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_KS_Title">Atajos de teclado</sys:String>
     <sys:String x:Key="Str_KS_ViewList">LISTA</sys:String>
     <sys:String x:Key="Str_KS_ViewKeyboard">TECLADO</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">Mostrar la lista de atajos</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">Mostrar el mapa del teclado</sys:String>
     <sys:String x:Key="Str_KS_HoldHint">mantenga Ctrl, Shift o Alt para ver esa capa</sys:String>
     <sys:String x:Key="Str_KS_ThisList">Atajos de teclado (esta lista)</sys:String>
     <sys:String x:Key="Str_KS_Rename">Renombrar la nota abierta</sys:String>

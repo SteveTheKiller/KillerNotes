@@ -13,7 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Cut and Copy on right-click cards are dimmed when nothing is selected, instead of grabbing the whole line in a note or disappearing from a text box.
 
 ### Changed
-- Shortcuts match KillerPDF: Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, and F9 shows and hides the sidebar. The calculator moves to F5, and F3 still takes you from the note to the notes search.
+- Shortcuts match KillerPDF: Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, and F9 shows and hides the sidebar. The calculator moves to F5, and F3 still takes you from the note to the notes search. In the F1 list, Ctrl+Shift+F1 and Ctrl+Shift+F2 now say what they do.
 
 ### Added
 - App Settings has an "Open notes in tabs" box, on by default. With it off, notes open one at a time and the tab strip stays hidden.
