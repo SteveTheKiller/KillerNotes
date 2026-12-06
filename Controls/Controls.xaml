@@ -1541,6 +1541,9 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <!-- Where the box sits against its label. Center suits the one-line rows; a label that may wrap
+             sets Top so the box stays on its first line. -->
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <!-- The keyboard focus ring outlines the same lit row as the hover fill (-8,0,2,0). The row is
              16px tall, so the automatic ring would be the compact one around the layout bounds instead. -->
         <Setter Property="FocusVisualStyle">
@@ -1566,7 +1569,7 @@
                     <Border Margin="-8,0,2,0" Padding="{DynamicResource ThemeRadioPadding}">
                         <DockPanel LastChildFill="True" Background="Transparent">
                             <!-- Centered on the label's capitals for whatever font the theme uses (Controls/CapCenterMargin.cs). A fixed nudge only fits one face. -->
-                            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left">
+                            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" DockPanel.Dock="Left">
                                 <Border CornerRadius="{DynamicResource ControlCornerRadius}" Width="14" Height="14" Background="{DynamicResource RadioWellBrush}"/>
                                 <Border CornerRadius="{DynamicResource ControlCornerRadius}" x:Name="ring" Width="14" Height="14"
                                          BorderBrush="{DynamicResource DimTextBrush}" BorderThickness="1"

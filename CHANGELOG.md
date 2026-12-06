@@ -4,6 +4,11 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.2] - Unreleased
+
+### Fixed
+- App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
+
 ## [1.8.1] - 2026-12-05
 
 1.8.1 is a small fix release that brings back the note card's Rename tile, dims Cut and Copy when nothing is selected, and lets you turn note tabs off.

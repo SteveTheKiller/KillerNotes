@@ -2,9 +2,11 @@
      sit on the About card, in one ordinary dialog with the same chrome as its siblings. The window
      only lays the settings out; Shell/AppSettings.cs binds each control to the main window's
      settings state and wires every click to the handler that already did the work.
-     Spacing follows the family dialog rule: the body sits 8px in from the window's sides, headings
-     go above their boxes, boxes side by side are 4px apart, content is inset 8px inside each box,
-     and rows are 6px apart. -->
+     Layout (1.8.2): the body sits 8px in from the window's sides and holds two columns 16px apart.
+     Each column is its own stack of sections, so neither waits on the other's rows: Behavior,
+     System tray and Lock on the left, Startup and Global shortcuts on the right. A section is a
+     heading with its settings under it, 12px below the section above. Every box, label and list
+     starts on the headings' left edge, and every list is a SettingsCombo under its label. -->
 <Window x:Class="KillerNotes.Controls.AppSettingsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -29,6 +31,10 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
+        <!-- A section after the first in its column. -->
+        <Style x:Key="SettingsSection" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,12,0,0"/>
+        </Style>
         <Style x:Key="SettingsNote" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource DimTextBrush}"/>
             <Setter Property="FontSize" Value="10.5"/>
@@ -38,9 +44,26 @@
         </Style>
         <!-- Each option is the theme flyout's on/off row, so it lights up under the pointer. Its hover
              fill reaches 4px past the box on the left and its own padding spaces the rows. Each box
-             sets Foreground itself so the label keeps the text color when ticked. -->
+             sets Foreground itself so the label keeps the text color when ticked. A label that wraps
+             keeps the box on its first line. -->
         <Style x:Key="SettingsCheck" TargetType="CheckBox" BasedOn="{StaticResource ThemeCheck}">
             <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
+        <!-- A list's label sits above it, on the boxes' left edge (the boxes draw flush with the
+             headings; the 4px margin above makes room for their hover fill). -->
+        <Style x:Key="SettingsLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <!-- Every list is the same width, on the same left edge, under its label. -->
+        <Style x:Key="SettingsCombo" TargetType="ComboBox" BasedOn="{StaticResource KnCombo}">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource KnComboItem}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="MinWidth" Value="140"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
     </Window.Resources>
 
@@ -55,121 +78,92 @@
             <local:DialogTitleBar x:Name="TitleBar" Grid.Row="0" Subtitle="{DynamicResource Str_Settings_Title}"
                                   CloseRequested="Close_Click"/>
 
-            <StackPanel Grid.Row="1" Margin="8,8,8,8">
-                <!-- A plain window: headings with their settings under them, no boxes. Behavior on the
-                     left and Startup on the right, 16px apart. -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Row="1">
-                            <CheckBox x:Name="ShortcutsInMenusBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}"
-                                      IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
-                                <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <!-- One-time tips in the status line (SaveState.cs). -->
-                            <CheckBox x:Name="ShowTipsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
-                                <TextBlock Text="{DynamicResource Str_About_ShowTips}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <!-- App-wide markdown/HTML detection (#14, Preview.cs / Alt+V). -->
-                            <CheckBox x:Name="DetectMarkdownBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_TT_PreviewGlobal}">
-                                <TextBlock Text="{DynamicResource Str_Ctx_PreviewGlobal}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <!-- Note tabs (Shell/NoteTabs.cs, SetTabbedView). On by default; cleared, a note
-                                 opens in place of the one in the editor and the tab strip hides. -->
-                            <CheckBox x:Name="TabbedViewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_Settings_TabbedViewHint}">
-                                <TextBlock Text="{DynamicResource Str_Settings_TabbedView}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Column="2" Grid.Row="1">
-                            <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
-                                <TextBlock Text="{DynamicResource Str_About_StartWithWindows}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="StartupUpdateBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
-                                <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <!-- The What's new card's own box, so a user who cleared it can turn it
-                                 back on. Shell/WhatsNew.cs keeps the two in step. -->
-                            <CheckBox x:Name="WhatsNewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
-                                <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                </Grid>
+            <Grid x:Name="SettingsBody" Grid.Row="1" Margin="8,8,8,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- System tray and Lock side by side. -->
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{DynamicResource Str_Settings_Tray}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Row="1">
-                            <CheckBox x:Name="CloseToTrayBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_CloseToTrayHint}">
-                                <TextBlock Text="{DynamicResource Str_About_CloseToTray}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="KeepTrayIconBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_KeepTrayIconHint}">
-                                <TextBlock Text="{DynamicResource Str_About_KeepTrayIcon}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Lock}" Style="{StaticResource SettingsHeading}"/>
+                <!-- Left column: Behavior, System tray, Lock. -->
+                <StackPanel x:Name="LeftColumn" Grid.Column="0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
+                        <CheckBox x:Name="ShortcutsInMenusBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}"
+                                  IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
+                            <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <!-- One-time tips in the status line (SaveState.cs). -->
+                        <CheckBox x:Name="ShowTipsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                            <TextBlock Text="{DynamicResource Str_About_ShowTips}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <!-- App-wide markdown/HTML detection (#14, Preview.cs / Alt+V). -->
+                        <CheckBox x:Name="DetectMarkdownBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_TT_PreviewGlobal}">
+                            <TextBlock Text="{DynamicResource Str_Ctx_PreviewGlobal}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <!-- Note tabs (Shell/NoteTabs.cs, SetTabbedView). On by default; cleared, a note
+                             opens in place of the one in the editor and the tab strip hides. -->
+                        <CheckBox x:Name="TabbedViewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_Settings_TabbedViewHint}">
+                            <TextBlock Text="{DynamicResource Str_Settings_TabbedView}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource SettingsSection}">
+                        <TextBlock Text="{DynamicResource Str_Settings_Tray}" Style="{StaticResource SettingsHeading}"/>
+                        <CheckBox x:Name="CloseToTrayBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_CloseToTrayHint}">
+                            <TextBlock Text="{DynamicResource Str_About_CloseToTray}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox x:Name="KeepTrayIconBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_KeepTrayIconHint}">
+                            <TextBlock Text="{DynamicResource Str_About_KeepTrayIcon}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+
                     <!-- Lock now's automatic triggers (LockNow.cs). They only act on a notepad with
                          a password. -->
-                        <StackPanel Grid.Column="2" Grid.Row="1">
-                            <CheckBox x:Name="LockWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_LockHint}">
-                                <TextBlock Text="{DynamicResource Str_About_LockWithWindows}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <TextBlock x:Name="IdleLockLabel" Margin="0,2,0,0" Text="{DynamicResource Str_About_IdleLock}"
-                                       TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
-                            <ComboBox x:Name="IdleLockCombo" Margin="0,6,0,0" HorizontalAlignment="Left" MinWidth="110" Height="24"
-                                      Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"
-                                      ToolTip="{DynamicResource Str_About_LockHint}"
-                                      AutomationProperties.LabeledBy="{Binding ElementName=IdleLockLabel}"/>
-                        </StackPanel>
-                </Grid>
+                    <StackPanel Style="{StaticResource SettingsSection}">
+                        <TextBlock Text="{DynamicResource Str_Settings_Lock}" Style="{StaticResource SettingsHeading}"/>
+                        <CheckBox x:Name="LockWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_LockHint}">
+                            <TextBlock Text="{DynamicResource Str_About_LockWithWindows}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <TextBlock x:Name="IdleLockLabel" Style="{StaticResource SettingsLabel}" Text="{DynamicResource Str_About_IdleLock}"/>
+                        <ComboBox x:Name="IdleLockCombo" Style="{StaticResource SettingsCombo}"
+                                  ToolTip="{DynamicResource Str_About_LockHint}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=IdleLockLabel}"/>
+                    </StackPanel>
+                </StackPanel>
 
-                <!-- The two Win+Alt shortcuts. Each list grays out any another app holds each time
-                     it opens. The label wraps in long translations so the combo keeps its width. -->
-                <TextBlock Margin="0,12,0,6" Text="{DynamicResource Str_Settings_Hotkeys}" Style="{StaticResource SettingsHeading}"/>
+                <!-- Right column: Startup, Global shortcuts. -->
+                <StackPanel x:Name="RightColumn" Grid.Column="2">
                     <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="QuickHotkeyLabel" Text="{DynamicResource Str_About_QuickHotkey}" TextWrapping="Wrap"
-                                       VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <ComboBox x:Name="QuickHotkeyCombo" Grid.Column="1" Margin="8,0,0,0" MinWidth="120" Height="24"
-                                      Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"
-                                      AutomationProperties.LabeledBy="{Binding ElementName=QuickHotkeyLabel}"/>
-                        </Grid>
+                        <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
+                        <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                            <TextBlock Text="{DynamicResource Str_About_StartWithWindows}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox x:Name="StartupUpdateBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                            <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <!-- The What's new card's own box, so a user who cleared it can turn it
+                             back on. Shell/WhatsNew.cs keeps the two in step. -->
+                        <CheckBox x:Name="WhatsNewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                            <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+
+                    <!-- The two Win+Alt shortcuts. Each list grays out any another app holds each time
+                         it opens. -->
+                    <StackPanel Style="{StaticResource SettingsSection}">
+                        <TextBlock Text="{DynamicResource Str_Settings_Hotkeys}" Style="{StaticResource SettingsHeading}"/>
+                        <TextBlock x:Name="QuickHotkeyLabel" Style="{StaticResource SettingsLabel}" Margin="0" Text="{DynamicResource Str_About_QuickHotkey}"/>
+                        <ComboBox x:Name="QuickHotkeyCombo" Style="{StaticResource SettingsCombo}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=QuickHotkeyLabel}"/>
                         <TextBlock x:Name="QuickHotkeyNote" Style="{StaticResource SettingsNote}" AutomationProperties.LiveSetting="Polite"/>
-                        <Grid Margin="0,6,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="ShowHotkeyLabel" Text="{DynamicResource Str_About_ShowHotkey}" TextWrapping="Wrap"
-                                       VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <ComboBox x:Name="ShowHotkeyCombo" Grid.Column="1" Margin="8,0,0,0" MinWidth="120" Height="24"
-                                      Style="{StaticResource KnCombo}" ItemContainerStyle="{StaticResource KnComboItem}"
-                                      AutomationProperties.LabeledBy="{Binding ElementName=ShowHotkeyLabel}"/>
-                        </Grid>
+                        <TextBlock x:Name="ShowHotkeyLabel" Style="{StaticResource SettingsLabel}" Margin="0,10,0,0" Text="{DynamicResource Str_About_ShowHotkey}"/>
+                        <ComboBox x:Name="ShowHotkeyCombo" Style="{StaticResource SettingsCombo}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=ShowHotkeyLabel}"/>
                         <TextBlock x:Name="ShowHotkeyNote" Style="{StaticResource SettingsNote}" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
-            </StackPanel>
+                </StackPanel>
+            </Grid>
 
             <!-- Footer: one Close button at the right, 8px in from the window's sides. -->
             <DockPanel Grid.Row="2" Margin="8,0,8,8" LastChildFill="False">

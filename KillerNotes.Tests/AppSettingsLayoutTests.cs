@@ -148,60 +148,41 @@ namespace KillerNotes.Tests
             Assert.Equal("{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}", (string?)box.Attribute("IsChecked"));
         }
 
-        // A plain window: 8px from the window's sides, headings above their settings with no boxes,
-        // columns 16px apart, every option a row that lights up under the pointer.
+        // A plain window (1.8.2): 8px from the window's sides, two columns 16px apart that each stack their
+        // own sections, headings above their settings with no boxes, every option a row that lights up
+        // under the pointer and every list a SettingsCombo. AppSettingsWindowLayoutTests measures it.
         [Fact]
         public void SettingsSitInAPlainWindow()
         {
             XDocument dialog = Load("Controls", "AppSettingsDialog.xaml");
-            // The body is the outermost row stack; the columns inside it carry Grid.Row too.
-            XElement body = Named(dialog, "StartWithWindowsBox").Ancestors().Last(e => e.Name.LocalName == "StackPanel" && e.Attribute("Grid.Row") != null);
+            XElement body = Named(dialog, "SettingsBody");
             Assert.Equal("8,8,8,8", (string?)body.Attribute("Margin"));
             Assert.Equal("8,0,8,8", (string?)Named(dialog, "CloseBtn").Parent!.Attribute("Margin"));
+            Assert.Equal(new[] { "*", "16", "*" },
+                body.Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Select(c => (string?)c.Attribute("Width")));
+            Assert.DoesNotContain(body.Elements(), e => e.Name.LocalName == "Grid.RowDefinitions");
 
-            var pairs = body.Elements().Where(e => e.Name.LocalName == "Grid").ToList();
-            Assert.Equal(2, pairs.Count);
-            foreach (XElement pair in pairs)
-            {
-                var columns = pair.Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Take(3).ToList();
-                Assert.Equal(new[] { "*", "16", "*" }, columns.Select(c => (string?)c.Attribute("Width")));
-                var headings = pair.Elements().Where(e => e.Name.LocalName == "TextBlock").ToList();
-                var groups = pair.Elements().Where(e => e.Name.LocalName == "StackPanel").ToList();
-                Assert.Equal(2, headings.Count);
-                Assert.Equal(2, groups.Count);
-                Assert.All(headings, h => Assert.Null(h.Attribute("Grid.Row")));
-                Assert.All(groups, g => Assert.Equal("1", (string?)g.Attribute("Grid.Row")));
-            }
+            string[] Headings(string column) => Named(dialog, column).Elements().Where(e => e.Name.LocalName == "StackPanel")
+                .Select(s => (string?)s.Elements().First().Attribute("Text") ?? "").ToArray();
+            Assert.Equal(new[] { "{DynamicResource Str_Settings_Behavior}", "{DynamicResource Str_Settings_Tray}", "{DynamicResource Str_Settings_Lock}" }, Headings("LeftColumn"));
+            Assert.Equal(new[] { "{DynamicResource Str_Settings_Startup}", "{DynamicResource Str_Settings_Hotkeys}" }, Headings("RightColumn"));
 
             Assert.DoesNotContain(dialog.Descendants(), e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsBox");
             Assert.DoesNotContain(body.Descendants(), e => e.Name.LocalName == "ContentControl");
-            XElement heading = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsHeading");
-            Assert.Contains(heading.Elements(), s => (string?)s.Attribute("Property") == "Margin" && (string?)s.Attribute("Value") == "0,0,0,6");
-
-            // Behavior is the first column.
-            Assert.Equal("{DynamicResource Str_Settings_Behavior}", (string?)pairs[0].Elements().First(e => e.Name.LocalName == "TextBlock").Attribute("Text"));
-
-            // Every option is a SettingsCheck row, the ThemeCheck row that lights up under the pointer, and
-            // its own padding spaces it. A row after a box sits 2px below it, any other row 6px.
             XElement check = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsCheck");
             Assert.Equal("{StaticResource ThemeCheck}", (string?)check.Attribute("BasedOn"));
-            var groupStacks = pairs.SelectMany(p => p.Elements().Where(e => e.Name.LocalName == "StackPanel"))
-                .Concat(body.Elements().Where(e => e.Name.LocalName == "StackPanel")).ToList();
-            Assert.Equal(5, groupStacks.Count);
-            foreach (XElement stack in groupStacks)
+            Assert.All(body.Descendants().Where(e => e.Name.LocalName == "CheckBox"), box =>
             {
-                var rows = stack.Elements().Where(e => (string?)e.Attribute("Style") != "{StaticResource SettingsNote}").ToList();
-                for (int i = 0; i < rows.Count; i++)
-                {
-                    if (rows[i].Name.LocalName == "CheckBox")
-                    {
-                        Assert.Equal("{StaticResource SettingsCheck}", (string?)rows[i].Attribute("Style"));
-                        Assert.Null(rows[i].Attribute("Margin"));
-                    }
-                    else if (i > 0)
-                        Assert.Equal(rows[i - 1].Name.LocalName == "CheckBox" ? "0,2,0,0" : "0,6,0,0", (string?)rows[i].Attribute("Margin"));
-                }
-            }
+                Assert.Equal("{StaticResource SettingsCheck}", (string?)box.Attribute("Style"));
+                Assert.Null(box.Attribute("Margin"));
+            });
+            Assert.All(body.Descendants().Where(e => e.Name.LocalName == "ComboBox"), list =>
+            {
+                Assert.Equal("{StaticResource SettingsCombo}", (string?)list.Attribute("Style"));
+                Assert.Null(list.Attribute("Margin"));
+                Assert.Null(list.Attribute("MinWidth"));
+                Assert.Null(list.Attribute("Width"));
+            });
         }
 
         [Fact]
