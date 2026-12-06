@@ -42,7 +42,7 @@ SketchPad drawing
 Draw right on a note: F7 (or Ctrl+Shift+D) opens a modeless SketchPad with pen, line, arrow, shapes, polygon, paint bucket, text labels, and an eraser. Print to note stamps it inline at the caret, and it stays editable - double-click any image in a note to reopen and mark it up.
 
 The Killculator
-A themed calculator that slides up from the sidebar (F9). Type an equation on the number keys, then Print Sum (Ctrl+Enter) drops the result into your note, or Print Equation (Ctrl+Shift+Enter) drops the whole running equation - no more copy-pasting out of calc.exe.
+A themed calculator that slides up from the sidebar (F5). Type an equation on the number keys, then Print Sum (Ctrl+Enter) drops the result into your note, or Print Equation (Ctrl+Shift+Enter) drops the whole running equation - no more copy-pasting out of calc.exe.
 
 Opens your files
 Ctrl+O or drop files in: .txt, .log, and .md become notes, .rtf keeps its formatting, .html carries a rendered preview, and images land inline. Each file becomes its own note.
@@ -114,7 +114,7 @@ SketchPad অঙ্কন
 সরাসরি একটি নোটের উপর আঁকুন: F7 (বা Ctrl+Shift+D) একটি মোডলেস SketchPad খোলে - পেন, রেখা, তীর, আকৃতি, বহুভুজ, রঙের বালতি, টেক্সট লেবেল এবং একটি ইরেজার সহ। নোটে প্রিন্ট এটিকে কার্সারে বসায়, এবং এটি সম্পাদনযোগ্য থাকে - নোটের যেকোনো ছবিতে ডাবল-ক্লিক করে সেটি আবার খুলে চিহ্নিত করুন।
 
 Killculator
-সাইডবার থেকে উঠে আসা একটি থিম-সঙ্গত ক্যালকুলেটর (F9)। সংখ্যা কী দিয়ে একটি সমীকরণ টাইপ করুন, তারপর যোগফল প্রিন্ট (Ctrl+Enter) ফলাফল আপনার নোটে বসায়, অথবা সমীকরণ প্রিন্ট (Ctrl+Shift+Enter) পুরো বিস্তৃত সমীকরণটি বসায় - calc.exe থেকে আর কপি-পেস্ট নয়।
+সাইডবার থেকে উঠে আসা একটি থিম-সঙ্গত ক্যালকুলেটর (F5)। সংখ্যা কী দিয়ে একটি সমীকরণ টাইপ করুন, তারপর যোগফল প্রিন্ট (Ctrl+Enter) ফলাফল আপনার নোটে বসায়, অথবা সমীকরণ প্রিন্ট (Ctrl+Shift+Enter) পুরো বিস্তৃত সমীকরণটি বসায় - calc.exe থেকে আর কপি-পেস্ট নয়।
 
 আপনার ফাইল খোলে
 Ctrl+O চাপুন বা ফাইল ড্রপ করুন: .txt, .log ও .md নোট হয়ে যায়, .rtf তার ফরম্যাটিং রাখে, .html রেন্ডার করা প্রিভিউ বহন করে, আর ছবি ইনলাইনে বসে। প্রতিটি ফাইল নিজের আলাদা নোট হয়।
@@ -186,7 +186,7 @@ Kreslení ve SketchPadu
 Kreslete přímo na poznámku: F7 (nebo Ctrl+Shift+D) otevře nemodální SketchPad s perem, čárou, šipkou, tvary, mnohoúhelníkem, plechovkou barvy, textovými popisky a gumou. Vytisknout do poznámky jej vloží přímo do textu na pozici kurzoru a zůstane upravitelný - dvojklikem na libovolný obrázek v poznámce jej znovu otevřete a upravíte.
 
 Killculator
-Kalkulačka ve stylu motivu, která se vysouvá z postranního panelu (F9). Napište rovnici na číselných klávesách, poté Vytisknout součet (Ctrl+Enter) vloží výsledek do vaší poznámky, nebo Vytisknout rovnici (Ctrl+Shift+Enter) vloží celou průběžnou rovnici - žádné další kopírování z calc.exe.
+Kalkulačka ve stylu motivu, která se vysouvá z postranního panelu (F5). Napište rovnici na číselných klávesách, poté Vytisknout součet (Ctrl+Enter) vloží výsledek do vaší poznámky, nebo Vytisknout rovnici (Ctrl+Shift+Enter) vloží celou průběžnou rovnici - žádné další kopírování z calc.exe.
 
 Otevírá vaše soubory
 Ctrl+O nebo přetáhněte soubory dovnitř: .txt, .log a .md se stanou poznámkami, .rtf si zachová své formátování, .html nese vykreslený náhled a obrázky se vloží přímo do textu. Každý soubor se stane vlastní poznámkou.
@@ -258,7 +258,7 @@ SketchPad-Zeichnung
 Zeichne direkt auf einer Notiz: F7 (oder Ctrl+Shift+D) öffnet ein nicht-modales SketchPad mit Stift, Linie, Pfeil, Formen, Polygon, Farbeimer, Textbeschriftungen und einem Radierer. In Notiz drucken fügt es an der Einfügemarke ein, und es bleibt bearbeitbar - doppelklicke ein beliebiges Bild in einer Notiz, um es erneut zu öffnen und zu markieren.
 
 Der Killculator
-Ein Rechner im App-Design, der aus der Seitenleiste hochfährt (F9). Tippe eine Gleichung auf den Zifferntasten, dann legt Summe drucken (Ctrl+Enter) das Ergebnis in deine Notiz, oder Gleichung drucken (Ctrl+Shift+Enter) die ganze ausgeschriebene Gleichung - kein Kopieren aus calc.exe mehr.
+Ein Rechner im App-Design, der aus der Seitenleiste hochfährt (F5). Tippe eine Gleichung auf den Zifferntasten, dann legt Summe drucken (Ctrl+Enter) das Ergebnis in deine Notiz, oder Gleichung drucken (Ctrl+Shift+Enter) die ganze ausgeschriebene Gleichung - kein Kopieren aus calc.exe mehr.
 
 Öffnet deine Dateien
 Ctrl+O oder Dateien hineinziehen: .txt, .log und .md werden zu Notizen, .rtf behält seine Formatierung, .html bringt eine gerenderte Vorschau mit, und Bilder landen inline. Jede Datei wird zu ihrer eigenen Notiz.
@@ -330,7 +330,7 @@ Dessin SketchPad
 Dessinez directement sur une note : F7 (ou Ctrl+Shift+D) ouvre un SketchPad non modal avec crayon, ligne, flèche, formes, polygone, pot de peinture, étiquettes de texte et une gomme. Imprimer dans la note l'insère au curseur, et il reste modifiable - double-cliquez sur n'importe quelle image d'une note pour la rouvrir et l'annoter.
 
 Le Killculator
-Une calculatrice au style de l'appli qui surgit depuis la barre latérale (F9). Tapez une équation sur le pavé numérique, puis Imprimer la somme (Ctrl+Enter) dépose le résultat dans votre note, ou Imprimer l'équation (Ctrl+Shift+Enter) dépose toute l'équation détaillée - fini le copier-coller depuis calc.exe.
+Une calculatrice au style de l'appli qui surgit depuis la barre latérale (F5). Tapez une équation sur le pavé numérique, puis Imprimer la somme (Ctrl+Enter) dépose le résultat dans votre note, ou Imprimer l'équation (Ctrl+Shift+Enter) dépose toute l'équation détaillée - fini le copier-coller depuis calc.exe.
 
 Ouvre vos fichiers
 Ctrl+O ou déposez vos fichiers : .txt, .log et .md deviennent des notes, .rtf conserve sa mise en forme, .html emporte un aperçu rendu, et les images arrivent en ligne. Chaque fichier devient sa propre note.
@@ -402,7 +402,7 @@ SketchPad rajz
 Rajzoljon jobbra a jegyzetre: Az F7 (vagy a Ctrl+Shift+D) egy modell nélküli SketchPad-et nyit meg tollal, vonallal, nyíllal, alakzatokkal, sokszöggel, festékes vödörrel, szöveges címkékkel és radírral. A Nyomtatás jegyzetre funkcióval beépíti a jegyzetbe, és szerkeszthető marad - kattintson duplán a jegyzet bármelyik képére az újranyitáshoz és a megjelöléshez.
 
 A Killculator
-Tematikus számológép, amely az oldalsávról felfelé csúszik (F9). Írjon be egy egyenletet a számbillentyűkre, majd az Összeg nyomtatása (Ctrl+Enter) bedobja az eredményt a jegyzetébe, vagy a Print Equation (Ctrl+Shift+Enter) a teljes futó egyenletet eldobja - nincs többé másolása a calc.exe fájlból.
+Tematikus számológép, amely az oldalsávról felfelé csúszik (F5). Írjon be egy egyenletet a számbillentyűkre, majd az Összeg nyomtatása (Ctrl+Enter) bedobja az eredményt a jegyzetébe, vagy a Print Equation (Ctrl+Shift+Enter) a teljes futó egyenletet eldobja - nincs többé másolása a calc.exe fájlból.
 
 Megnyitja a fájlokat
 A Ctrl+O billentyűkombináció vagy a .txt, .log és .md fájlok bedobása jegyzetté válik, az .rtf megőrzi formázását, a .html megjeleníti a megjelenített előnézetet, a képek pedig sorba kerülnek. Minden fájl külön jegyzetté válik.
@@ -474,7 +474,7 @@ Disegno con lo SketchPad
 Disegna direttamente su una nota: F7 (o Ctrl+Shift+D) apre uno SketchPad non modale con penna, linea, freccia, forme, poligono, secchiello, etichette di testo e una gomma. Stampa nella nota lo imprime in linea al cursore, e resta modificabile - doppio clic su qualsiasi immagine in una nota per riaprirla e annotarla.
 
 Il Killculator
-Una calcolatrice a tema che sale dalla barra laterale (F9). Digita un'equazione sui tasti numerici, poi Stampa somma (Ctrl+Enter) inserisce il risultato nella tua nota, o Stampa equazione (Ctrl+Shift+Enter) inserisce l'intera equazione in corso - basta copia-incolla da calc.exe.
+Una calcolatrice a tema che sale dalla barra laterale (F5). Digita un'equazione sui tasti numerici, poi Stampa somma (Ctrl+Enter) inserisce il risultato nella tua nota, o Stampa equazione (Ctrl+Shift+Enter) inserisce l'intera equazione in corso - basta copia-incolla da calc.exe.
 
 Apre i tuoi file
 Ctrl+O o trascina i file dentro: .txt, .log e .md diventano note, .rtf mantiene la formattazione, .html porta un'anteprima renderizzata, e le immagini atterrano in linea. Ogni file diventa la propria nota.
@@ -546,7 +546,7 @@ SketchPad 描画
 ノートに直接描画: F7 (または Ctrl+Shift+D) でモードレスの SketchPad が開き、ペン、線、矢印、図形、多角形、塗りつぶし、テキストラベル、消しゴムが使えます。ノートに印刷でカーソル位置に挿入され、編集可能なまま - ノート内の画像をダブルクリックすれば再度開いて描き込めます。
 
 Killculator
-サイドバーからせり上がるテーマ対応の電卓 (F9)。数字キーで式を入力し、合計を印刷 (Ctrl+Enter) で結果を、数式を印刷 (Ctrl+Shift+Enter) で展開した式全体をノートに挿入します。calc.exe からのコピペはもう不要です。
+サイドバーからせり上がるテーマ対応の電卓 (F5)。数字キーで式を入力し、合計を印刷 (Ctrl+Enter) で結果を、数式を印刷 (Ctrl+Shift+Enter) で展開した式全体をノートに挿入します。calc.exe からのコピペはもう不要です。
 
 あなたのファイルを開く
 Ctrl+O、またはファイルをドロップするだけ。.txt、.log、.md はノートになり、.rtf は書式を保ち、.html はレンダリングプレビューを備え、画像はインラインで配置されます。各ファイルがそれぞれ独立したノートになります。
@@ -618,7 +618,7 @@ SketchPad сурет салу
 Жазбаның үстіне тікелей сурет салыңыз: F7 (немесе Ctrl+Shift+D) қаламы, сызығы, көрсеткісі, пішіндері, көпбұрышы, бояу шелегі, мәтін жапсырмалары және өшіргіші бар режимсіз SketchPad ашады. Жазбаға шығару оны меңзер тұсына басады, әрі ол өңделетін күйде қалады - жазбадағы кез келген суретті қайта ашып, белгі салу үшін оны қос рет басыңыз.
 
 Killculator
-Бүйір панелінен шығып тұратын, тақырыпқа сай калькулятор (F9). Теңдеуді сан пернелерінде теріңіз, сосын Қосындыны шығару (Ctrl+Enter) нәтижені жазбаңызға түсіреді, ал Теңдеуді шығару (Ctrl+Shift+Enter) бүкіл теңдеуді түсіреді - calc.exe ішінен көшіріп-қоюдың қажеті жоқ.
+Бүйір панелінен шығып тұратын, тақырыпқа сай калькулятор (F5). Теңдеуді сан пернелерінде теріңіз, сосын Қосындыны шығару (Ctrl+Enter) нәтижені жазбаңызға түсіреді, ал Теңдеуді шығару (Ctrl+Shift+Enter) бүкіл теңдеуді түсіреді - calc.exe ішінен көшіріп-қоюдың қажеті жоқ.
 
 Файлдарыңызды ашады
 Ctrl+O басыңыз немесе файлдарды тастаңыз: .txt, .log және .md жазбаға айналады, .rtf пішімдеуін сақтайды, .html көрсетілген алдын ала қарауын алып жүреді, ал суреттер ішіне түседі. Әр файл өз жазбасына айналады.
@@ -690,7 +690,7 @@ Tegning med SketchPad
 Tegn rett på et notat: F7 (eller Ctrl+Shift+D) åpner en ikke-modal SketchPad med penn, linje, pil, former, mangekant, malerbøtte, tekstetiketter og et viskelær. Skriv ut i notatet stempler den inn på linjen ved markøren, og den kan fortsatt redigeres - dobbeltklikk på et hvilket som helst bilde i et notat for å åpne det igjen og tegne på det.
 
 Killculator
-En tematisert kalkulator som glir opp fra sidepanelet (F9). Skriv en likning på talltastene, så legger Skriv ut sum (Ctrl+Enter) resultatet i notatet ditt, eller Skriv ut likning (Ctrl+Shift+Enter) legger hele den løpende likningen - ikke mer kopiering ut av calc.exe.
+En tematisert kalkulator som glir opp fra sidepanelet (F5). Skriv en likning på talltastene, så legger Skriv ut sum (Ctrl+Enter) resultatet i notatet ditt, eller Skriv ut likning (Ctrl+Shift+Enter) legger hele den løpende likningen - ikke mer kopiering ut av calc.exe.
 
 Åpner filene dine
 Ctrl+O eller slipp filer inn: .txt, .log og .md blir notater, .rtf beholder formateringen, .html får en gjengitt forhåndsvisning, og bilder havner på linjen. Hver fil blir et eget notat.
@@ -762,7 +762,7 @@ Rysowanie w SketchPadzie
 Rysuj wprost na notatce: F7 (lub Ctrl+Shift+D) otwiera niemodalny SketchPad z piórem, linią, strzałką, kształtami, wielokątem, wiadrem z farbą, etykietami tekstowymi i gumką. Drukuj do notatki wstawia rysunek w miejscu kursora i pozostaje on edytowalny - kliknij dwukrotnie dowolny obraz w notatce, aby otworzyć go ponownie i nanieść poprawki.
 
 Killculator
-Kalkulator w stylu motywu, który wysuwa się z panelu bocznego (F9). Wpisz równanie na klawiszach numerycznych, po czym Drukuj wynik (Ctrl+Enter) wstawia rezultat do notatki, a Drukuj równanie (Ctrl+Shift+Enter) wstawia całe bieżące równanie - koniec z kopiowaniem z calc.exe.
+Kalkulator w stylu motywu, który wysuwa się z panelu bocznego (F5). Wpisz równanie na klawiszach numerycznych, po czym Drukuj wynik (Ctrl+Enter) wstawia rezultat do notatki, a Drukuj równanie (Ctrl+Shift+Enter) wstawia całe bieżące równanie - koniec z kopiowaniem z calc.exe.
 
 Otwiera twoje pliki
 Ctrl+O albo upuść pliki: .txt, .log i .md stają się notatkami, .rtf zachowuje formatowanie, .html niesie wyrenderowany podgląd, a obrazy lądują w treści. Każdy plik staje się osobną notatką.
@@ -834,7 +834,7 @@ Desenho no SketchPad
 Desenhe direto em uma nota: F7 (ou Ctrl+Shift+D) abre um SketchPad não modal com caneta, linha, seta, formas, polígono, balde de tinta, rótulos de texto e borracha. Imprimir na nota o carimba na linha, no cursor, e ele continua editável: dê um clique duplo em qualquer imagem de uma nota para reabrir e fazer anotações.
 
 O Killculator
-Uma calculadora com tema que desliza para cima a partir da barra lateral (F9). Digite uma equação nas teclas numéricas, e então Imprimir soma (Ctrl+Enter) coloca o resultado na sua nota, ou Imprimir equação (Ctrl+Shift+Enter) coloca a equação inteira em andamento. Chega de copiar e colar do calc.exe.
+Uma calculadora com tema que desliza para cima a partir da barra lateral (F5). Digite uma equação nas teclas numéricas, e então Imprimir soma (Ctrl+Enter) coloca o resultado na sua nota, ou Imprimir equação (Ctrl+Shift+Enter) coloca a equação inteira em andamento. Chega de copiar e colar do calc.exe.
 
 Abre os seus arquivos
 Ctrl+O ou solte arquivos: .txt, .log e .md viram notas, .rtf mantém a formatação, .html traz uma prévia renderizada e as imagens entram na linha. Cada arquivo vira uma nota própria.
@@ -906,7 +906,7 @@ F10 (или Ctrl+M) открывает панель записи: захваты
 Рисуйте прямо на заметке: F7 (или Ctrl+Shift+D) открывает немодальный SketchPad с пером, линией, стрелкой, фигурами, многоугольником, заливкой, текстовыми подписями и ластиком. Печать в заметку впечатывает рисунок у курсора, и он остаётся редактируемым - дважды нажмите на любое изображение в заметке, чтобы снова открыть его и разметить.
 
 Killculator
-Калькулятор в стиле темы, выдвигающийся из боковой панели (F9). Наберите уравнение на цифровых клавишах, затем Печать суммы (Ctrl+Enter) вставит результат в вашу заметку, а Печать уравнения (Ctrl+Shift+Enter) вставит всё уравнение целиком - больше не нужно копировать из calc.exe.
+Калькулятор в стиле темы, выдвигающийся из боковой панели (F5). Наберите уравнение на цифровых клавишах, затем Печать суммы (Ctrl+Enter) вставит результат в вашу заметку, а Печать уравнения (Ctrl+Shift+Enter) вставит всё уравнение целиком - больше не нужно копировать из calc.exe.
 
 Открывает ваши файлы
 Ctrl+O или перетащите файлы: .txt, .log и .md становятся заметками, .rtf сохраняет форматирование, .html несёт отрисованный предпросмотр, а изображения ложатся встроенными. Каждый файл становится своей заметкой.
@@ -978,7 +978,7 @@ SketchPad cizimi
 Doğrudan bir notun üzerine çizin: F7 (veya Ctrl+Shift+D) kalem, çizgi, ok, şekiller, çokgen, boya kovası, metin etiketleri ve silgi içeren kipsiz bir SketchPad açar. Nota yazdır onu imleçte ekler ve düzenlenebilir kalır - bir nottaki herhangi bir görsele çift tıklayıp yeniden açarak işaretleyebilirsiniz.
 
 Killculator
-Kenar çubuğundan yukarı kayan, temaya uygun bir hesap makinesi (F9). Sayı tuşlarıyla bir denklem yazın; Toplamı yazdır (Ctrl+Enter) sonucu notunuza, Denklemi yazdır (Ctrl+Shift+Enter) ise açılmış tüm denklemi bırakır - artık calc.exe'den kopyala-yapıştır yok.
+Kenar çubuğundan yukarı kayan, temaya uygun bir hesap makinesi (F5). Sayı tuşlarıyla bir denklem yazın; Toplamı yazdır (Ctrl+Enter) sonucu notunuza, Denklemi yazdır (Ctrl+Shift+Enter) ise açılmış tüm denklemi bırakır - artık calc.exe'den kopyala-yapıştır yok.
 
 Dosyalarınızı açar
 Ctrl+O ya da dosyaları içine bırakın: .txt, .log ve .md nota dönüşür, .rtf biçimlendirmesini korur, .html işlenmiş bir önizleme taşır ve görseller satır içine iner. Her dosya kendi notu olur.
@@ -1050,7 +1050,7 @@ F10 (або Ctrl+M) відкриває панель запису: захоплю
 Малюйте прямо на нотатці: F7 (або Ctrl+Shift+D) відкриває немодальний SketchPad з пером, лінією, стрілкою, фігурами, багатокутником, відром з фарбою, текстовими написами й гумкою. «Надрукувати в нотатку» вставляє малюнок у текст на місці курсора, і він лишається редагованим - двічі клацніть будь-яке зображення в нотатці, щоб знову відкрити й розмітити його.
 
 Killculator
-Тематичний калькулятор, що висувається з бічної панелі (F9). Наберіть рівняння на цифрових клавішах, а потім «Надрукувати суму» (Ctrl+Enter) вставляє результат у вашу нотатку, або «Надрукувати рівняння» (Ctrl+Shift+Enter) вставляє все поточне рівняння - більше жодного копіювання з calc.exe.
+Тематичний калькулятор, що висувається з бічної панелі (F5). Наберіть рівняння на цифрових клавішах, а потім «Надрукувати суму» (Ctrl+Enter) вставляє результат у вашу нотатку, або «Надрукувати рівняння» (Ctrl+Shift+Enter) вставляє все поточне рівняння - більше жодного копіювання з calc.exe.
 
 Відкриває ваші файли
 Ctrl+O або киньте файли: .txt, .log і .md стають нотатками, .rtf зберігає форматування, .html має відтворений попередній перегляд, а зображення потрапляють у текст. Кожен файл стає окремою нотаткою.
@@ -1122,7 +1122,7 @@ Vẽ trên SketchPad
 Vẽ trực tiếp trên ghi chú: F7 (hoặc Ctrl+Shift+D) mở một SketchPad không mô hình với bút, đường thẳng, mũi tên, hình dạng, đa giác, bình sơn, nhãn văn bản và cục tẩy. In vào ghi chú sẽ đóng dấu nó ngay tại con trỏ, và nó vẫn có thể chỉnh sửa được - nhấp đúp vào bất kỳ hình ảnh nào trong ghi chú để mở lại và đánh dấu nó.
 
 Máy tính giết người
-Một máy tính theo chủ đề trượt lên từ thanh bên (F9). Gõ một phương trình trên các phím số, sau đó In Tổng (Ctrl+Enter) sẽ thả kết quả vào ghi chú của bạn, hoặc In Phương Trình (Ctrl+Shift+Enter) sẽ thả toàn bộ phương trình đang chạy - không cần sao chép-dán từ calc.exe nữa.
+Một máy tính theo chủ đề trượt lên từ thanh bên (F5). Gõ một phương trình trên các phím số, sau đó In Tổng (Ctrl+Enter) sẽ thả kết quả vào ghi chú của bạn, hoặc In Phương Trình (Ctrl+Shift+Enter) sẽ thả toàn bộ phương trình đang chạy - không cần sao chép-dán từ calc.exe nữa.
 
 Mở các tệp của bạn
 Ctrl+O hoặc kéo tập tin vào: .txt, .log và .md sẽ trở thành ghi chú, .rtf giữ nguyên định dạng, .html hiển thị bản xem trước đã render, và hình ảnh được chèn vào trong. Mỗi tập tin trở thành một ghi chú riêng.
@@ -1194,7 +1194,7 @@ SketchPad 绘图
 直接在笔记上绘图：F7（或 Ctrl+Shift+D）打开非模态的 SketchPad，具备笔、线条、箭头、图形、多边形、油漆桶、文本标签和橡皮擦。打印到笔记会把它插入光标处，并保持可编辑 - 双击笔记中的任何图片即可重新打开并标注。
 
 Killculator
-从侧边栏向上滑出的主题化计算器 (F9)。用数字键输入算式，然后打印合计 (Ctrl+Enter) 会把结果放入你的笔记，或打印算式 (Ctrl+Shift+Enter) 放入完整的展开算式 - 不必再从 calc.exe 复制粘贴。
+从侧边栏向上滑出的主题化计算器 (F5)。用数字键输入算式，然后打印合计 (Ctrl+Enter) 会把结果放入你的笔记，或打印算式 (Ctrl+Shift+Enter) 放入完整的展开算式 - 不必再从 calc.exe 复制粘贴。
 
 打开你的文件
 Ctrl+O 或直接拖入文件：.txt、.log 和 .md 会变成笔记，.rtf 保留其格式，.html 带来渲染后的预览，图片则内联呈现。每个文件都会成为一条独立的笔记。
@@ -1266,7 +1266,7 @@ SketchPad 繪圖
 直接在筆記上繪圖：F7（或 Ctrl+Shift+D）開啟非強制回應的 SketchPad，具備筆、線條、箭頭、圖形、多邊形、油漆桶、文字標籤與橡皮擦。列印到筆記會把它插入游標處，且維持可編輯 - 對筆記中的任何圖片按兩下即可重新開啟並標註。
 
 Killculator
-從側邊欄向上滑出的主題化計算機 (F9)。用數字鍵輸入算式，接著列印總和 (Ctrl+Enter) 會把結果放入你的筆記，或列印算式 (Ctrl+Shift+Enter) 放入完整的展開算式 - 不必再從 calc.exe 複製貼上。
+從側邊欄向上滑出的主題化計算機 (F5)。用數字鍵輸入算式，接著列印總和 (Ctrl+Enter) 會把結果放入你的筆記，或列印算式 (Ctrl+Shift+Enter) 放入完整的展開算式 - 不必再從 calc.exe 複製貼上。
 
 開啟你的檔案
 按 Ctrl+O 或直接把檔案拖進來：.txt、.log 與 .md 會變成筆記，.rtf 保留格式，.html 帶入算繪後的預覽，圖片則行內落位。每個檔案各自成為一則筆記。
@@ -1338,7 +1338,7 @@ Risanje s SketchPad
 Rišite neposredno na zapisek: F7 (ali Ctrl+Shift+D) odpre nemodalni SketchPad s peresom, črto, puščico, oblikami, mnogokotnikom, vedrom, besedilnimi oznakami in radirko. Vstavljanje v zapisek doda sliko na mesto kazalca, slika pa ostane urejevalna. Dvokliknite katero koli sliko v zapisku, da jo znova odprete in označite.
 
 Killculator
-Kalkulator v izbrani temi, ki se izvleče iz stranske vrstice (F9). Vnesite enačbo s številskimi tipkami, nato z Vstavi vsoto (Ctrl+Enter) dodajte rezultat v zapisek ali z Vstavi enačbo (Ctrl+Shift+Enter) celoten izračun. Kopiranje iz calc.exe ni več potrebno.
+Kalkulator v izbrani temi, ki se izvleče iz stranske vrstice (F5). Vnesite enačbo s številskimi tipkami, nato z Vstavi vsoto (Ctrl+Enter) dodajte rezultat v zapisek ali z Vstavi enačbo (Ctrl+Shift+Enter) celoten izračun. Kopiranje iz calc.exe ni več potrebno.
 
 Odpira vaše datoteke
 Uporabite Ctrl+O ali spustite datoteke v aplikacijo: .txt, .log in .md postanejo zapiski, .rtf ohrani oblikovanje, .html ima izrisan predogled, slike pa se vstavijo med besedilo. Vsaka datoteka postane samostojen zapisek.
@@ -1410,7 +1410,7 @@ Dibujo con SketchPad
 Dibuja directamente sobre una nota: F7 (o Ctrl+Shift+D) abre un SketchPad no modal con lápiz, línea, flecha, formas, polígono, cubo de pintura, etiquetas de texto y una goma. Imprimir en la nota lo inserta en el cursor y sigue siendo editable. Haz doble clic en cualquier imagen de una nota para reabrirla y anotarla.
 
 La Killculator
-Una calculadora con estilo que se despliega desde la barra lateral (F9). Escribe una ecuación con las teclas numéricas y luego Imprimir suma (Ctrl+Enter) coloca el resultado en tu nota, o Imprimir ecuación (Ctrl+Shift+Enter) coloca toda la ecuación desarrollada. Se acabó copiar y pegar desde calc.exe.
+Una calculadora con estilo que se despliega desde la barra lateral (F5). Escribe una ecuación con las teclas numéricas y luego Imprimir suma (Ctrl+Enter) coloca el resultado en tu nota, o Imprimir ecuación (Ctrl+Shift+Enter) coloca toda la ecuación desarrollada. Se acabó copiar y pegar desde calc.exe.
 
 Abre tus archivos
 Ctrl+O o suelta archivos: .txt, .log y .md se convierten en notas, .rtf conserva su formato, .html incluye una vista previa renderizada y las imágenes aterrizan en línea. Cada archivo se convierte en su propia nota.
@@ -1482,7 +1482,7 @@ Rita med SketchPad
 Rita direkt på en anteckning: F7 (eller Ctrl+Shift+D) öppnar en icke-modal SketchPad med penna, linje, pil, former, polygon, färghink, textetiketter och radergummi. Skriv ut i anteckning stämplar in den vid markören, och den förblir redigerbar - dubbelklicka på valfri bild i en anteckning för att öppna den igen och rita mer.
 
 Killculator
-En tematiserad kalkylator som glider upp från sidofältet (F9). Skriv en ekvation på sifferknapparna, så lägger Skriv ut summa (Ctrl+Enter) in resultatet i anteckningen, eller Skriv ut ekvation (Ctrl+Shift+Enter) hela den pågående ekvationen - inget mer kopierande ut ur calc.exe.
+En tematiserad kalkylator som glider upp från sidofältet (F5). Skriv en ekvation på sifferknapparna, så lägger Skriv ut summa (Ctrl+Enter) in resultatet i anteckningen, eller Skriv ut ekvation (Ctrl+Shift+Enter) hela den pågående ekvationen - inget mer kopierande ut ur calc.exe.
 
 Öppnar dina filer
 Ctrl+O eller släpp in filer: .txt, .log och .md blir anteckningar, .rtf behåller sin formatering, .html får en renderad förhandsvisning och bilder hamnar i texten. Varje fil blir en egen anteckning.
@@ -1554,7 +1554,7 @@ SketchPad 그리기
 메모 위에 바로 그립니다. F7(또는 Ctrl+Shift+D)을 누르면 별도 창으로 SketchPad가 열리며 펜, 선, 화살표, 도형, 다각형, 페인트 통, 텍스트 레이블, 지우개를 쓸 수 있습니다. 메모에 출력하면 캐럿 위치에 인라인으로 삽입되고 계속 편집할 수 있습니다. 메모의 이미지를 두 번 클릭하면 다시 열어 표시를 추가할 수 있습니다.
 
 Killculator
-사이드바에서 위로 올라오는 테마 계산기입니다(F9). 숫자 키로 수식을 입력한 다음 합계 출력(Ctrl+Enter)을 누르면 결과가 메모에 들어가고, 수식 출력(Ctrl+Shift+Enter)을 누르면 진행 중인 수식 전체가 들어갑니다. 더 이상 calc.exe에서 복사해 붙여 넣을 필요가 없습니다.
+사이드바에서 위로 올라오는 테마 계산기입니다(F5). 숫자 키로 수식을 입력한 다음 합계 출력(Ctrl+Enter)을 누르면 결과가 메모에 들어가고, 수식 출력(Ctrl+Shift+Enter)을 누르면 진행 중인 수식 전체가 들어갑니다. 더 이상 calc.exe에서 복사해 붙여 넣을 필요가 없습니다.
 
 파일 열기
 Ctrl+O를 누르거나 파일을 끌어다 놓습니다. .txt, .log, .md는 메모가 되고, .rtf는 서식이 유지되며, .html은 렌더링된 미리 보기가 함께 제공되고, 이미지는 인라인으로 들어갑니다. 파일마다 별도의 메모가 됩니다.

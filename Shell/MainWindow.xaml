@@ -1497,7 +1497,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- Killculator (F9): a themed adding-machine docked in the row BELOW the notes
+                    <!-- Killculator (F5): a themed adding-machine docked in the row BELOW the notes
                          list, so the list shrinks and stays visible above it. Opaque + grain to read
                          like the sidebar chrome; its Height animates 0 -> natural (Killculator.cs) so
                          it slides up from the footer. The Print key pushes the readout into the note. -->

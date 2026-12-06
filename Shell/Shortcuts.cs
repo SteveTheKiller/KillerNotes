@@ -240,7 +240,7 @@ namespace KillerNotes.Shell
             //
             // F10 is DICTATION. The F row was full, and dictation - a whole recording, waveform and
             // transcription pad - was the only major surface reachable by chord alone (Ctrl+M) while
-            // its two sibling pads sat on F7 and F9. Sort cycling gave up the key because it is the
+            // its two sibling pads sat on F7 and F5. Sort cycling gave up the key because it is the
             // most redundant thing on the row: the three sort buttons are always visible in the
             // sidebar and the sort context menu offers the same modes. It keeps Ctrl+F10 below.
             if (e.Key == Key.System && e.SystemKey == Key.F10 && !ctrl && !shift

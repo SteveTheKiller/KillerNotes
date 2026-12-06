@@ -4,18 +4,19 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.8.1] - Unreleased
+## [1.8.1] - 2026-12-05
+
+1.8.1 is a small fix release that brings back the note card's Rename tile, dims Cut and Copy when nothing is selected, and lets you turn note tabs off.
 
 ### Fixed
-- The note's right-click card has a Rename tile again (F2), which puts the cursor in the note's title (#32).
-- Cut and Copy on right-click cards are dimmed when nothing is selected. In a note they used to grab the whole line, and in a text box they disappeared. A text box's Undo and Redo dim the same way.
+- The note's right-click card has its Rename tile (F2) again (#32).
+- Cut and Copy on right-click cards are dimmed when nothing is selected, instead of grabbing the whole line in a note or disappearing from a text box.
 
 ### Changed
-- F9 opens and closes the sidebar, as in KillerPDF and the other apps. The calculator moves from F9 to F5.
-- Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, as in KillerPDF, in place of Ctrl+PgDn and Ctrl+PgUp. F3 still takes the keyboard out of the note to the notes search.
+- Shortcuts match KillerPDF: Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, and F9 shows and hides the sidebar. The calculator moves to F5, and F3 still takes you from the note to the notes search.
 
 ### Added
-- App Settings has an "Open notes in tabs" box, on by default. Turned off, a note opens in place of the one you're reading and the tab strip hides.
+- App Settings has an "Open notes in tabs" box, on by default. With it off, notes open one at a time and the tab strip stays hidden.
 
 ## [1.8.0] - 2026-11-30
 
