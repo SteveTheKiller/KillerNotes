@@ -37,7 +37,7 @@
     // so those labels carry no data-i18n and are translated here instead.
     var heroLang = root.getAttribute('lang'); heroLang = heroLang === 'zh-Hant' ? 'zh' : heroLang === 'zh-Hans' ? 'zh-cn' : heroLang;
     var heroDict = (I18N && I18N[heroLang]) || {};
-    document.querySelectorAll('.hero-info .row').forEach(function (row) {
+    document.querySelectorAll('.hero-info .row, .b-facts .row').forEach(function (row) {
       var label = row.querySelector('.k'), value = row.querySelector('.v');
       if (label) {
         if (!label.hasAttribute('data-en-label')) label.setAttribute('data-en-label', label.textContent.trim());
