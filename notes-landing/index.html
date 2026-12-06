@@ -24,7 +24,6 @@
 <meta name="twitter:image" content="https://killernotes.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="9cbd0ccf-b6de-4fb3-a9fe-a166c151fa3f"></script>
 <link rel="stylesheet" href="kn.css?v=31">
-<link rel="stylesheet" href="feature-carousel.css?v=4">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1100px; margin: 0 auto; padding: 0 28px 50px; }
@@ -103,9 +102,11 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 .package-commands code { font: 13px/1.6 Consolas, 'Courier New', monospace; white-space: pre; user-select: all; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
+.shotfade { --shot-ratio: 1440 / 900; }
 </style>
+<link rel="stylesheet" href="landing-tabs.css?v=1">
 </head>
-<body>
+<body class="kp-tabbed" data-tabs="home">
 
 <div class="topbar">
 <a href="index.html" class="tb-home" title="KillerNotes">
@@ -177,14 +178,13 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="content-scroll">
 <div class="content-inner">
 
-<section class="hero">
+<section class="hero2">
+<div class="hero2-copy">
 <div class="hero-lockup">
 <span class="hero-icon-frame"><img class="hero-icon" src="kn-icon.png" alt="" aria-hidden="true" width="230" height="230"></span>
 <span class="hero-wordmark-frame"><img class="wm-logo" src="brand/killernotes-logo-dark-purple.svg" alt="KillerNotes"></span>
 </div>
 <p class="tagline" data-i18n="tagline">One searchable, encrypted notepad instead of 80 Notepad tabs - rich text, inline images, real tables, and every note always saved, shareable as tear-off .knote files.</p>
-<div class="hero-grid">
-<div class="hero-cta">
 <div class="cta-row">
 <a href="https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
 </div>
@@ -193,42 +193,62 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <pre><code><span class="manager">winget</span> <span class="verb">install</span> killernotes</code></pre>
 <pre><code><span class="manager">choco</span> <span class="verb">install</span> killernotes</code></pre>
 </div>
-<a href="https://github.com/SteveTheKiller/KillerNotes" class="gh-btn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.29 3.44 9.77 8.2 11.36.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.38-1.34-1.75-1.34-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.17 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0112 6.8c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0024 12.5C24 5.87 18.63.5 12 .5z"/></svg><span data-i18n="gh_btn">Source on GitHub</span></a>
+<div class="b-links">
+<a href="https://github.com/SteveTheKiller/KillerNotes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.29 3.44 9.77 8.2 11.36.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.38-1.34-1.75-1.34-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.17 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0112 6.8c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0024 12.5C24 5.87 18.63.5 12 .5z"/></svg><span data-i18n="gh_btn">Source on GitHub</span></a>
 </div>
-<div class="hero-info">
+<div class="b-facts">
 <div class="row"><span class="k">version</span>&nbsp;<span class="v">KillerNotes v1.8.1</span></div>
 <div class="row"><span class="k">released</span>&nbsp;<span class="v">2026-12-05</span></div>
 <div class="row"><span class="k">size</span>&nbsp;<span class="v">13.1 MB single exe</span></div>
 <div class="row"><span class="k">platform</span>&nbsp;<span class="v">Windows 10/11 x64</span></div>
 <div class="row"><span class="k">sha256</span>&nbsp;<span class="v hash"><span>ad780ddc667b3bc7ec88a55177c8da9f</span><span>e983eaa190f0474179bef79522135016</span></span></div>
-<p class="note" data-i18n="hero_note">Free, open source, GPLv3<br>No agent, no account, no subscription.<br>No telemetry is sent and no ads... ever.</p>
 </div>
 </div>
-<div class="hero-blurbs">
-<div class="blurb"><h3 data-i18n="b3_t">By a field tech, for field techs</h3><p data-i18n="b3_d">Built by a working field tech and used on client benches every day. What ends up in it matters most: credentials, config snippets, license keys and client details. One password locks the whole database, so none of it sits in plain text on a shared machine.</p><p data-i18n="b3_d2">It answers to nobody but you: everything stays on your machine, and the whole thing is GPLv3 open source with the <a href="https://github.com/SteveTheKiller/KillerNotes/issues" target="_blank" rel="noopener">issues page</a> open to anyone.</p><p data-i18n="b3_d3">Read the story behind it on the <a href="about.html">About</a> page.</p></div>
-<div class="blurb"><h3 data-i18n="b2_t">Built from scratch</h3><p data-i18n="site_arch_current">C# and WPF on .NET Framework 4.8. Local SQLite provides FTS5 search, with optional SQLCipher AES-256 encryption. Dependencies are embedded in one exe; Windows supplies the framework runtime.</p><p data-i18n="b2_d2">The <a href="technical.html">Technical</a> page has the full breakdown of the storage, search, and encryption design.</p></div>
-<div class="blurb"><h3 data-i18n="b1_t">Fully featured</h3><ul class="blurb-list" data-i18n="b1_d">
-<li>Rich text with inline images, real tables, colors, syntax highlighting, and rules</li>
-<li>Named note groups - nested to any depth - and drag-and-drop custom order</li>
-<li>A slide-up Killculator that prints results straight into the note</li>
-<li>A SketchPad that draws right on a note and prints in as an editable image</li>
-<li>Share single notes as .knote files or whole databases as .kndb - with optional share passwords</li>
-<li>Dictate and transcribe recordings, and embed the text or the recording itself into your notes.</li>
-</ul></div>
+<div class="hero2-shots">
+<button class="shotfade" type="button">
+<img class="on" src="screenshots/03.png" data-idx="5" alt="" width="1440" height="900">
+<img src="screenshots/tp-1.jpg" data-idx="1" alt="" width="1238" height="874">
+<img src="screenshots/04.png" data-idx="6" alt="" width="1280" height="800">
+<img src="screenshots/13.png" data-idx="15" alt="" width="1440" height="900">
+<img src="screenshots/09.png" data-idx="11" alt="" width="1280" height="720">
+<img src="screenshots/07.png" data-idx="9" alt="" width="1440" height="900">
+</button>
+<div class="feature-rail" role="tablist">
+<button class="feature-tab" type="button" role="tab" aria-selected="true">1</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">2</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">3</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">4</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">5</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">6</button>
+</div>
 </div>
 </section>
 
-<section class="features">
-<h2 data-i18n="features_h">What it does</h2>
-<div class="hero-blurbs">
-<div class="blurb"><p data-i18n="s170_cards">Right-click a note for its card: pin, share, export, history, color, tags and group. Duplicate (<code>Alt+Shift+U</code>) makes a copy; Save as template (<code>Alt+Shift+T</code>) copies it into the templates group. Select several notes to change their pin, color, tags or group together.</p></div>
-<div class="blurb"><p data-i18n="s170_groups">Group manager on the sidebar rail (<code>Alt+Shift+O</code>) opens a searchable group tree and sortable note list. Drag notes into groups or groups into parents; right-click for the same cards as the sidebar. The group card offers rename, color, parent, template and daily roles. <code>Alt+Shift+H</code> creates a note in the selected group; <code>Alt+Shift+Z</code> collapses all groups. <code>Ctrl+Z</code> undoes organization changes.</p></div>
-<div class="blurb"><p data-i18n="s170_new">The arrow beside New note opens Markdown notes, templates, today's note, a note in a chosen group, and folder import (<code>Alt+Shift+I</code>). Click Export all notes as Markdown on the sidebar rail, or press <code>Alt+E</code>, to choose an export folder directly.</p></div>
+<section class="features2" aria-labelledby="features-title">
+<h2 class="sec-h" id="features-title" data-i18n="features_h">What it does</h2>
+<div class="tabs" role="tablist">
+<button class="tab on" type="button" role="tab" id="grp-tab-0" aria-controls="grp-0" aria-selected="true" data-tab="0" data-i18n="grp_write">Write &amp; find</button>
+<button class="tab" type="button" role="tab" id="grp-tab-1" aria-controls="grp-1" aria-selected="false" data-tab="1" data-i18n="grp_organize">Organize &amp; protect</button>
+<button class="tab" type="button" role="tab" id="grp-tab-2" aria-controls="grp-2" aria-selected="false" data-tab="2" data-i18n="grp_tools">Built-in tools</button>
+<button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3" data-i18n="grp_files">Import &amp; export</button>
+<button class="tab" type="button" role="tab" id="grp-tab-4" aria-controls="grp-4" aria-selected="false" data-tab="4" data-i18n="grp_format">Format &amp; preview</button>
+<button class="tab" type="button" role="tab" id="grp-tab-5" aria-controls="grp-5" aria-selected="false" data-tab="5" data-i18n="grp_setup">Setup &amp; looks</button>
 </div>
-<div class="feature-grid">
+<div class="feature-stage first-on">
+<div class="tabpanel on" data-panel="0" id="grp-0" role="tabpanel" aria-labelledby="grp-tab-0">
+<button class="fx-shot" type="button" data-idx="3"><img src="screenshots/01.png" alt="" width="1440" height="900" loading="lazy"></button>
+<div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_notepad_t">One notepad, not 80 tabs</h3><p data-i18n="f_notepad_d">Notes open in tabs above or below the note, or in the title bar. They save after a typing pause, when you switch notes and on close, and Ctrl+S saves right away.</p></div>
 <div class="feature-card"><h3 data-i18n="f_search_t">Instant search</h3><p data-i18n="s160_f_search">Full-text search across every note as you type, on a SQLite FTS5 index. Filters such as <code>tag:</code>, <code>group:</code>, <code>title:</code>, <code>after:</code> and <code>in:trash</code> narrow it, quoted phrases match whole, and searches can be saved. Sort by date, title or your own order, at three sidebar densities.</p></div>
 <div class="feature-card"><h3 data-i18n="f_richtext_t">Rich text that keeps up</h3><p data-i18n="f_richtext_d">Paste screenshots inline, insert real tables, and format with bold, italic, colors, lists, monospace and rules. Word wrap, line numbers, per-note spell check and a color picker with a desktop-wide eyedropper are all on hotkeys. Paste spreadsheet or CSV data into table cells, and right-click a cell to add or remove rows and columns.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
+<button class="fx-shot" type="button" data-idx="14"><img src="screenshots/12.png" alt="" width="820" height="620" loading="lazy"></button>
+<div class="fx-list">
+<div class="blurb"><p data-i18n="s170_cards">Right-click a note for its card: pin, share, export, history, color, tags and group. Duplicate (<code>Alt+Shift+U</code>) makes a copy; Save as template (<code>Alt+Shift+T</code>) copies it into the templates group. Select several notes to change their pin, color, tags or group together.</p></div>
+<div class="blurb"><p data-i18n="s170_groups">Group manager on the sidebar rail (<code>Alt+Shift+O</code>) opens a searchable group tree and sortable note list. Drag notes into groups or groups into parents; right-click for the same cards as the sidebar. The group card offers rename, color, parent, template and daily roles. <code>Alt+Shift+H</code> creates a note in the selected group; <code>Alt+Shift+Z</code> collapses all groups. <code>Ctrl+Z</code> undoes organization changes.</p></div>
+<div class="blurb"><p data-i18n="s170_new">The arrow beside New note opens Markdown notes, templates, today's note, a note in a chosen group, and folder import (<code>Alt+Shift+I</code>). Click Export all notes as Markdown on the sidebar rail, or press <code>Alt+E</code>, to choose an export folder directly.</p></div>
 <div class="feature-card"><h3 data-i18n="f_crypt_t">Encrypted at rest</h3><p data-i18n="s160_f_crypt">Set a password and the whole database is encrypted with SQLCipher (AES-256): notes, images, index, everything. Lock now (Ctrl+Shift+U) closes it without quitting the app, and it locks itself when Windows locks or sleeps, or after an idle time you choose.</p></div>
 <div class="feature-card"><h3 data-i18n="f_tags_t">Color-coded tags</h3><p data-i18n="f_tags_d">Tag notes with colored labels, Outlook-style. Tags show as sidebar pills, and a click filters to that tag. Definitions travel inside shared files, and Ctrl+T manages them across every note.</p></div>
 <div class="feature-card"><h3 data-i18n="f_groups_t">Groups &amp; subgroups</h3><p data-i18n="f_groups_d">Drag notes into the order that matters, or file them into named groups per client or project - nested to any depth with subgroups. A parent's colored line runs down its children, headers collapse with a click, groups travel inside shared .kndb files, and Ctrl+Z undoes any move.</p></div>
@@ -236,35 +256,53 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="feature-card"><h3 data-i18n="f_dbs_t">Multiple databases</h3><p data-i18n="f_dbs_d">Keep separate notepads per client or job. Create, switch, and export them from one dialog, and a received .kndb opens with a double-click. Point the data folder anywhere.</p></div>
 <div class="feature-card"><h3 data-i18n="f_backups_t">Scheduled backups</h3><p data-i18n="s160_f_backups">Choose a backup folder, run copies every 6 or 12 hours, daily, or weekly, and set how many to keep. Every copy is checked before it counts, the footer warns while backups fail or fall behind, and Test restore reads one back without touching your notes. Shift+F6 backs up now, and a restore lands as a new database.</p></div>
 <div class="feature-card"><h3 data-i18n="f_graph_t">Linked notes &amp; a graph of them</h3><p data-i18n="f_graph_d">Type <code>[[</code> to link one note to another, even one you haven't written yet, and following that link offers to create it. Each note lists what links to it, and Ctrl+Shift+B draws the notebook as a graph you can arrange, pin notes on and save layouts of.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="2" id="grp-2" role="tabpanel" aria-labelledby="grp-tab-2">
+<button class="fx-shot" type="button" data-idx="8"><img src="screenshots/06.png" alt="" width="2067" height="1279" loading="lazy"></button>
+<div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_dictation_t">Dictation &amp; transcription</h3><p data-i18n="f_dictation_d">F10 (or Ctrl+M) opens a recording pad: capture audio, scrub and slice the waveform, then transcribe it offline - the speech recognition runs on your machine, nothing is uploaded. Embed the clip in the note as a playable chip, or print the transcript as text. Recordings are stored as FLAC and export to WAV or MP3.</p></div>
 <div class="feature-card"><h3 data-i18n="f_sketch_t">SketchPad drawing</h3><p data-i18n="f_sketch_d">Draw right on a note: F7 (or Ctrl+Shift+D) opens a modeless SketchPad with pen, line, arrow, shapes, polygon, paint bucket, text labels, and an eraser. Print to note stamps it inline at the caret, and it stays editable - double-click any image in a note to reopen and mark it up.</p></div>
 <div class="feature-card"><h3 data-i18n="f_kalc_t">The Killculator</h3><p data-i18n="f_kalc_d">A themed calculator that slides up from the sidebar (F5). Type an equation on the number keys, then Print Sum (Ctrl+Enter) drops the result into your note, or Print Equation (Ctrl+Shift+Enter) drops the whole running equation - no more copy-pasting out of calc.exe.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="3" id="grp-3" role="tabpanel" aria-labelledby="grp-tab-3">
+<button class="fx-shot" type="button" data-idx="10"><img src="screenshots/08.png" alt="" width="1280" height="720" loading="lazy"></button>
+<div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_import_t">Opens your files</h3><p data-i18n="s160_f_import">Ctrl+O or drop files in: .txt, .log, and .md become notes, .rtf keeps its formatting, .html carries a rendered preview, and images land inline. Alt+Shift+I imports a whole folder, such as an Obsidian vault or another app's Markdown export, with a preview first, and it lands in one step or not at all. KillerNotes also appears under Open with for .md, .txt, .rtf, .log and .html files.</p></div>
 <div class="feature-card"><h3 data-i18n="f_quick_t">Quick note</h3><p data-i18n="f_quick_d">Win+Alt+N, the tray icon or the taskbar icon's menu opens a small box for a passing thought. It saves to Inbox or another group, or adds to today's note, without touching the note you have open.</p></div>
 <div class="feature-card"><h3 data-i18n="f_export_t">Export</h3><p data-i18n="s160_f_export">Export any note as plain text, rich text (.rtf) with images intact, or a standalone theme-styled web page. Export all notes as Markdown writes a dated folder with pictures, sketches and recordings beside each note, an export report and a manifest.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="4" id="grp-4" role="tabpanel" aria-labelledby="grp-tab-4">
+<button class="fx-shot" type="button" data-idx="7"><img src="screenshots/05.png" alt="" width="1280" height="800" loading="lazy"></button>
+<div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_titlecolor_t">Note &amp; group colors</h3><p data-i18n="f_titlecolor_d">Right-click to color a note's title or a group's name in the sidebar, with a live preview as you pick - a fast cue for the notes you reach for most. Colors travel inside shared files and reset in one click.</p></div>
 <div class="feature-card"><h3 data-i18n="f_syntax_t">Syntax highlighting</h3><p data-i18n="f_syntax_d">Ctrl+Shift+E colors code in sixteen languages, from PowerShell, Bash and SQL to C#, Python, JSON and YAML. The language is detected per paragraph, so a note of mixed snippets colors every block with no language picker.</p></div>
 <div class="feature-card"><h3 data-i18n="f_float_t">Float images &amp; clips</h3><p data-i18n="f_float_d">Drag an image or a recording out of the text and it floats: text wraps down the side, it snaps to a twelve-column grid so pictures on different lines line up, and dropping one onto a table widens the column to fit.</p></div>
 <div class="feature-card"><h3 data-i18n="f_links_t">Real hyperlinks</h3><p data-i18n="f_links_d">Ctrl+K links the selection or edits the link under the caret, Ctrl+Click opens it, and typed URLs auto-link. Links survive pasting from browsers, Word and other note apps - and only web and mail addresses ever open.</p></div>
 <div class="feature-card"><h3 data-i18n="f_preview_t">Markdown &amp; HTML preview</h3><p data-i18n="site_preview_current"><code>F4</code> cycles Source, Rendered and Split for Markdown and HTML. The preview dropdown selects the same views. App Settings (<code>Ctrl+,</code>) controls automatic detection. The native WPF preview follows the theme and grain; scripts never run.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="5" id="grp-5" role="tabpanel" aria-labelledby="grp-tab-5">
+<button class="fx-shot" type="button" data-idx="13"><img src="screenshots/11.png" alt="" width="1280" height="800" loading="lazy"></button>
+<div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_hotkeys_t">Hotkeys &amp; keyboard map</h3><p data-i18n="s160_f_hotkeys">Everything has a key. F1 opens the shortcut list on a search box: type an action's name or keys and Enter runs it. The visual keyboard map shows each layer as you hold Ctrl, Shift or Alt.</p></div>
 <div class="feature-card"><h3 data-i18n="f_install_t">Portable or installed</h3><p data-i18n="f_install_d">Runs portable from a USB stick, or one-click installs per-user with no admin. A /silent switch handles RMM and winget rollouts, and uninstall always keeps your notes.</p></div>
 <div class="feature-card"><h3 data-i18n="f_themes_t">Themes &amp; accents</h3><p data-i18n="site_themes_current">14 themes, 49 looks: Dark, Light, Black, 98SE and Trash Polka each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.</p></div>
 <div class="feature-card"><h3 data-i18n="f_lang_t">Twenty-two languages</h3><p data-i18n="f_lang_d">The whole interface is translated into twenty-two languages, switchable live without a restart. The same set the website ships in.</p></div>
 </div>
+</div>
+</div>
+</section>
+
+<section class="getit">
+<p class="note" data-i18n="hero_note">Free, open source, GPLv3<br>No agent, no account, no subscription.<br>No telemetry is sent and no ads... ever.</p>
 </section>
 
 </div>
 </div>
 </div>
-
-<aside class="sidebar">
-<div class="sb-thumbs" id="sbThumbs">
-<div class="sb-empty" data-i18n="sb_empty">Screenshots<br>coming soon</div>
-</div>
-<div class="sb-fade sb-fade-top" aria-hidden="true"></div>
-<div class="sb-fade sb-fade-bottom" aria-hidden="true"></div>
-</aside>
 </div>
 
 <footer class="statusbar">
@@ -300,11 +338,11 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <span data-i18n="shot_groups">Ectoplasm: the group manager with nested groups and the note list.</span>
 <span data-i18n="shot_cards">Trash Polka in teal: the multi-note card changes color, tags, and group for two notes at once.</span>
 </div>
-<script src="kn-i18n.js?v=28"></script>
+<script src="landing-tabs.js?v=1"></script>
+<script src="kn-i18n.js?v=29"></script>
 <script src="kn-i18n-170.js?v=6"></script>
 <script src="trash-polka.js?v=1"></script>
 <script src="kn.js?v=13"></script>
-<script src="feature-carousel.js?v=5"></script>
 <script>
 (function () {
   // Current app captures share localized descriptions throughout the gallery.
@@ -331,11 +369,13 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
     return caption ? caption.textContent : '';
   }
   function refreshDescriptions() {
-    sbThumbs.querySelectorAll('.sb-thumb').forEach(function (b) {
+    document.querySelectorAll('.shotfade img[data-idx]').forEach(function (img) {
+      img.alt = descriptionFor(+img.dataset.idx);
+    });
+    document.querySelectorAll('.fx-shot[data-idx]').forEach(function (b) {
       var description = descriptionFor(+b.dataset.idx);
       b.title = description; b.setAttribute('aria-label', description);
-      var img = b.querySelector('img'); if (img) { img.alt = description; img.title = description; }
-      var video = b.querySelector('video'); if (video) video.title = description;
+      var img = b.querySelector('img'); if (img) img.alt = description;
     });
     if (lastLightboxTrigger) {
       var description = descriptionFor(+lastLightboxTrigger.dataset.idx);
@@ -346,9 +386,6 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
   new MutationObserver(refreshDescriptions).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   // Respect a reduced-motion preference: the poster stands in and nothing plays by itself.
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var MAX = screenshots.length;
-  var sbThumbs = document.getElementById('sbThumbs');
-  var empty = sbThumbs.querySelector('.sb-empty');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxVid = document.getElementById('lightboxVid');
@@ -356,7 +393,6 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
   var lightboxClose = document.getElementById('lightboxClose');
   var lastLightboxTrigger = null;
   var lightboxBackground = [];
-  var loaded = 0;
 
   // For a still, src is the image path. For a clip it is the two-digit slot, and the video
   // element takes over: same caption, same dismissal, controls added because at full size
@@ -428,68 +464,16 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
     }
   });
 
-  function addThumb(n, nn, description, clipOrImg) {
-    if (empty) { empty.remove(); empty = null; }
-    var isClip = clipOrImg === true;
-    var b = document.createElement('button');
-    b.className = 'sb-thumb'; b.title = description; b.dataset.idx = n;
-    b.setAttribute('aria-label', description);
-    if (isClip) {
-      var v = document.createElement('video');
-      v.poster = 'screenshots/' + nn + '-poster.jpg';
-      v.src = 'screenshots/' + nn + '.mp4';
-      v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'metadata';
-      // The attributes as WELL as the properties: iOS Safari reads muted and playsinline off
-      // the markup when it decides whether an autoplaying video is allowed to start.
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
-      if (!REDUCE) { v.autoplay = true; v.setAttribute('autoplay', ''); }
-      b.appendChild(v);
-      b.addEventListener('click', function () { openLightbox(nn, description, b, true); });
-    } else {
-      b.appendChild(clipOrImg);
-      b.addEventListener('click', function () {
-        openLightbox('screenshots/' + nn, description, b, false);
-      });
-    }
-    // Insert in numeric order regardless of which slot finishes loading first.
-    var next = null, kids = sbThumbs.children;
-    for (var k = 0; k < kids.length; k++) {
-      if (kids[k].dataset && +kids[k].dataset.idx > n) { next = kids[k]; break; }
-    }
-    sbThumbs.insertBefore(b, next);
-    loaded++;
-    updateFade();
-  }
-
-  // Probe each still or video poster before adding its thumbnail. A missing asset leaves
-  // the remaining collection usable, and reduced motion keeps the graph on its poster.
-  for (var i = 1; i <= MAX; i++) {
-    (function (n) {
-      var shot = screenshots[n - 1];
-      var description = descriptionFor(n);
-      var img = new Image();
-      img.onload = function () {
-        addThumb(n, shot.file, description, shot.video ? true : img);
-      };
-      img.alt = description;
-      img.title = description;
-      img.src = 'screenshots/' + shot.file + (shot.video ? '-poster.jpg' : '');
-    })(i);
-  }
-
-  // Fade the bottom of the strip while it overflows and isn't scrolled to the last shot,
-  // matching the app sidebar (no fade once the last screenshot is in view).
-  var fadeTop = document.querySelector('.sb-fade-top');
-  var fadeBottom = document.querySelector('.sb-fade-bottom');
-  function updateFade() {
-    var scrolledDown = sbThumbs.scrollTop > 2;
-    var more = sbThumbs.scrollHeight - sbThumbs.clientHeight - sbThumbs.scrollTop > 2;
-    if (fadeTop) fadeTop.classList.toggle('on', scrolledDown);
-    if (fadeBottom) fadeBottom.classList.toggle('on', more);
-  }
-  sbThumbs.addEventListener('scroll', updateFade, { passive: true });
-  window.addEventListener('resize', updateFade);
-  updateFade();
+  // The hero frame carries the shown picture's data-idx (landing-tabs.js mirrors it); each group's
+  // screenshot carries its own. Either opens that entry in the lightbox, the graph as its clip.
+  document.querySelectorAll('.shotfade, .fx-shot').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var shot = screenshots[+b.dataset.idx - 1];
+      if (!shot) return;
+      openLightbox(shot.video ? shot.file : 'screenshots/' + shot.file, '', b, !!shot.video);
+    });
+  });
+  refreshDescriptions();
 })();
 </script>
 <script src="brand-layout.js?v=1"></script>
