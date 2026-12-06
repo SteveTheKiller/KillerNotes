@@ -290,8 +290,8 @@ namespace KillerNotes.Tests
             var menu = Assert.IsType<ContextMenu>(title.ContextMenu);
             Assert.Equal(TextFieldCard.Tag, menu.Tag);
             TextFieldCard.Fill(menu, title);
-            Assert.Null(NoteCards.Find(menu, "cut"));   // nothing selected: no Cut tile, never a dimmed one
-            Assert.Null(NoteCards.Find(menu, "copy"));
+            Assert.False(NoteCards.Find(menu, "cut")!.Enabled);   // nothing selected: Cut and Copy keep their spots, dimmed
+            Assert.False(NoteCards.Find(menu, "copy")!.Enabled);
             CardTileHelper.Run(menu, "selectall");
             Assert.Equal(5, title.SelectionLength);
             TextFieldCard.Fill(menu, title);
@@ -300,7 +300,7 @@ namespace KillerNotes.Tests
 
         // WPF records a text box's undo only once the box is in a shown window, so this one is shown.
         [Fact]
-        public void ATextBoxCardOffersUndoAndRedoOnlyWhenTheyCanRun() => CardColorBehaviorTests.WithShell((_, _) =>
+        public void ATextBoxCardDimsUndoAndRedoUntilTheyCanRun() => CardColorBehaviorTests.WithShell((_, _) =>
         {
             var box = new TextBox { Text = "hello", Width = 120 };
             var host = new Window { Content = box, Width = 200, Height = 80, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None };
@@ -309,17 +309,17 @@ namespace KillerNotes.Tests
                 host.Show();
                 box.Focus();
                 var menu = TextFieldCard.Fill(new ContextMenu(), box);
-                Assert.Null(NoteCards.Find(menu, "undo"));
-                Assert.Null(NoteCards.Find(menu, "redo"));
+                Assert.False(NoteCards.Find(menu, "undo")!.Enabled);
+                Assert.False(NoteCards.Find(menu, "redo")!.Enabled);
                 box.CaretIndex = box.Text.Length;
                 box.SelectedText = "!";   // an edit the box can take back
                 TextFieldCard.Fill(menu, box);
-                Assert.NotNull(NoteCards.Find(menu, "undo"));
-                Assert.Null(NoteCards.Find(menu, "redo"));
+                Assert.True(NoteCards.Find(menu, "undo")!.Enabled);
+                Assert.False(NoteCards.Find(menu, "redo")!.Enabled);
                 CardTileHelper.Run(menu, "undo");
                 Assert.Equal("hello", box.Text);
                 TextFieldCard.Fill(menu, box);
-                Assert.NotNull(NoteCards.Find(menu, "redo"));
+                Assert.True(NoteCards.Find(menu, "redo")!.Enabled);
                 CardTileHelper.Run(menu, "redo");
                 Assert.Equal("hello!", box.Text);
             }
