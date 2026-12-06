@@ -32,7 +32,7 @@
 - Offline dictation (Ctrl+M): record and transcribe locally, then insert text, an editable recording or both. The speech engine and model download on first use for your processor
 - Edit recordings on the waveform with undo; store lossless FLAC and export WAV or MP3
 - SketchPad (F7): pen, shapes, fill, text labels and eraser on single keys; print the drawing inline and double-click it later to keep editing
-- Killculator (F9): a themed calculator under the notes list that prints the result or the whole running equation into the note
+- Killculator (F5): a themed calculator under the notes list that prints the result or the whole running equation into the note
 - Custom fonts for header, sidebar and note text independently, from any installed font or a dropped .ttf/.otf
 - Autosave, saved cursor and scroll positions, and a compact preview dropdown for Source, Rendered and Split views (F4), with Markdown and sanitized HTML preview
 - Storage: one SQLite database in a configurable location, portable next to the exe if you like, managed from the Manage databases dialog
