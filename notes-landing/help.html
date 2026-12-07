@@ -36,11 +36,12 @@ html[data-theme="light"] .help-cat, html[data-theme="light"] .kbd-group h4 { tex
 .acc-body code { font-family: Consolas, monospace; font-size: 12.5px; background: var(--panel); padding: 1px 6px; border-radius: 4px; color: var(--text); }
 .kbd-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; align-items: start; }
 .kbd-col { min-width: 0; }
-.kbd-group { display: grid; grid-template-columns: minmax(100px,130px) minmax(0,1fr); column-gap: 18px; row-gap: 6px; align-items: baseline; margin-bottom: 22px; }
+.kbd-group { display: grid; grid-template-columns: fit-content(180px) minmax(0,1fr); column-gap: 18px; row-gap: 6px; align-items: baseline; margin-bottom: 22px; }
 .kbd-group h4 { grid-column: 1 / -1; font-family: var(--kt-font-section); font-size: 15px; letter-spacing: .5px; color: var(--accent); font-weight: normal; margin-bottom: 4px; text-shadow: 0 2px 5px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.5); }
 .kbd-row { display: contents; }
 .kbd-row .k { overflow-wrap: anywhere; font-family: Consolas, monospace; font-size: 12px; color: var(--text2); }
 .kbd-row .d { font-size: 13px; color: var(--text); }
+#cliHelp { margin: 14px 0 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--card-line); border-radius: 6px; font: 12.5px/1.65 Consolas, monospace; color: var(--text2); }
 .sb-tabs .on { border-bottom: 0; }
 .outline { padding: 8px 0; overflow-y: auto; flex: 1; min-height: 0; }
 .outline a { display: block; padding: 8px 16px 8px 18px; font-size: 13px; color: var(--text2); border-left: 2px solid transparent; }
@@ -62,7 +63,7 @@ html[data-theme="light"] .help-cat, html[data-theme="light"] .kbd-group h4 { tex
 @media (max-width: 900px) { .ol-subs, .ol-chev { display: none; } .ol-head { display: block; } }
 @media (max-width: 900px) { .content-inner { padding: 0 16px 44px; } .kbd-cols { grid-template-columns: 1fr; gap: 0; } .outline { display:flex; flex-direction:row; flex-wrap:wrap; padding:8px; gap:4px; } .outline a { border-left:0; border-radius:5px; padding:6px 10px; } .outline a.on { border-left:0; } .outline a.sub { display:none; } }
 </style>
-<link rel="stylesheet" href="landing-tabs.css?v=2">
+<link rel="stylesheet" href="landing-tabs.css?v=3">
 </head>
 <body class="compact-sidebar" data-tabs="help">
 
@@ -358,15 +359,17 @@ function localizeKeyboard() {
 }
 localizeKeyboard();
 new MutationObserver(localizeKeyboard).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
-// Scale the board down to the column width instead of scrolling, like the app's Viewbox.
+// Scale the board up or down to fill the column width, like the app's Viewbox.
+// The topic is hidden until it is picked, so it refits whenever its column changes size, not only on load.
 function fit(){
   var wrap = board.parentNode;
+  if (!wrap.clientWidth) return;
   board.style.transform = ''; wrap.style.height = '';
   var s = wrap.clientWidth / board.offsetWidth;
-  if (s < 1) { board.style.transform = 'scale(' + s + ')'; wrap.style.height = (board.offsetHeight * s + 6) + 'px'; }
+  if (s !== 1) { board.style.transform = 'scale(' + s + ')'; wrap.style.height = (board.offsetHeight * s + 6) + 'px'; }
 }
 fit();
-window.addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe(board.parentNode); else window.addEventListener('resize', fit);
 })();
 </script>
 <!-- Shortcut labels match the localized app resources. -->
@@ -484,7 +487,7 @@ window.addEventListener('resize', fit);
 <div class="egg-toast" id="eggToast"></div>
 <script src="landing-tabs.js?v=1"></script>
 <script src="kn-i18n.js?v=29"></script>
-<script src="kn-i18n-170.js?v=5"></script>
+<script src="kn-i18n-170.js?v=7"></script>
 <script src="trash-polka.js?v=1"></script>
 <script src="kn.js?v=13"></script>
 <script>

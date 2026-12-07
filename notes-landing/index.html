@@ -104,7 +104,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 .package-commands .verb { color: var(--text2); }
 .shotfade { --shot-ratio: 1440 / 900; }
 </style>
-<link rel="stylesheet" href="landing-tabs.css?v=2">
+<link rel="stylesheet" href="landing-tabs.css?v=3">
 </head>
 <body class="kp-tabbed" data-tabs="home">
 
@@ -255,7 +255,6 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="feature-card"><h3 data-i18n="f_share_t">Tear-off sharing</h3><p data-i18n="f_share_d">Right-click to share a note as a .knote file, optionally password-protected, or drag it straight out to Teams, Outlook, or a folder. Whole databases travel as .kndb.</p></div>
 <div class="feature-card"><h3 data-i18n="f_dbs_t">Multiple databases</h3><p data-i18n="f_dbs_d">Keep separate notepads per client or job. Create, switch, and export them from one dialog, and a received .kndb opens with a double-click. Point the data folder anywhere.</p></div>
 <div class="feature-card"><h3 data-i18n="f_backups_t">Scheduled backups</h3><p data-i18n="s160_f_backups">Choose a backup folder, run copies every 6 or 12 hours, daily, or weekly, and set how many to keep. Every copy is checked before it counts, the footer warns while backups fail or fall behind, and Test restore reads one back without touching your notes. Shift+F6 backs up now, and a restore lands as a new database.</p></div>
-<div class="feature-card"><h3 data-i18n="f_graph_t">Linked notes &amp; a graph of them</h3><p data-i18n="f_graph_d">Type <code>[[</code> to link one note to another, even one you haven't written yet, and following that link offers to create it. Each note lists what links to it, and Ctrl+Shift+B draws the notebook as a graph you can arrange, pin notes on and save layouts of.</p></div>
 </div>
 </div>
 <div class="tabpanel" data-panel="2" id="grp-2" role="tabpanel" aria-labelledby="grp-tab-2">
@@ -264,13 +263,16 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="feature-card"><h3 data-i18n="f_dictation_t">Dictation &amp; transcription</h3><p data-i18n="f_dictation_d">F10 (or Ctrl+M) opens a recording pad: capture audio, scrub and slice the waveform, then transcribe it offline - the speech recognition runs on your machine, nothing is uploaded. Embed the clip in the note as a playable chip, or print the transcript as text. Recordings are stored as FLAC and export to WAV or MP3.</p></div>
 <div class="feature-card"><h3 data-i18n="f_sketch_t">SketchPad drawing</h3><p data-i18n="f_sketch_d">Draw right on a note: F7 (or Ctrl+Shift+D) opens a modeless SketchPad with pen, line, arrow, shapes, polygon, paint bucket, text labels, and an eraser. Print to note stamps it inline at the caret, and it stays editable - double-click any image in a note to reopen and mark it up.</p></div>
 <div class="feature-card"><h3 data-i18n="f_kalc_t">The Killculator</h3><p data-i18n="f_kalc_d">A themed calculator that slides up from the sidebar (F5). Type an equation on the number keys, then Print Sum (Ctrl+Enter) drops the result into your note, or Print Equation (Ctrl+Shift+Enter) drops the whole running equation - no more copy-pasting out of calc.exe.</p></div>
+<div class="feature-card"><h3 data-i18n="f_quick_t">Quick note</h3><p data-i18n="f_quick_d">Win+Alt+N, the tray icon or the taskbar icon's menu opens a small box for a passing thought. It saves to Inbox or another group, or adds to today's note, without touching the note you have open.</p></div>
+<div class="feature-card"><h3 data-i18n="f_graph_t">Linked notes &amp; a graph of them</h3><p data-i18n="f_graph_d">Type <code>[[</code> to link one note to another, even one you haven't written yet, and following that link offers to create it. Each note lists what links to it, and Ctrl+Shift+B draws the notebook as a graph you can arrange, pin notes on and save layouts of.</p></div>
+<div class="feature-card"><h3 data-i18n="f_find_t">Find &amp; replace</h3><p data-i18n="f_find_d">Ctrl+F finds in the open note and Ctrl+H replaces there, with match case, whole word and regex options. Alt+8 replaces a term across every note that carries it: it lists each note with its match count before anything changes, and one Ctrl+Z puts them all back.</p></div>
+<div class="feature-card"><h3 data-i18n="f_cli_t">Command line</h3><p data-i18n="f_cli_d">Script your notes from any terminal: search, read, create and update notes, manage groups and tags, share, export, back up, and restore from the trash. Output is JSON, and <code>killernotes --cli --help</code> lists every command.</p></div>
 </div>
 </div>
 <div class="tabpanel" data-panel="3" id="grp-3" role="tabpanel" aria-labelledby="grp-tab-3">
 <button class="fx-shot" type="button" data-idx="10"><img src="screenshots/08.png" alt="" width="1280" height="720" loading="lazy"></button>
 <div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_import_t">Opens your files</h3><p data-i18n="s160_f_import">Ctrl+O or drop files in: .txt, .log, and .md become notes, .rtf keeps its formatting, .html carries a rendered preview, and images land inline. Alt+Shift+I imports a whole folder, such as an Obsidian vault or another app's Markdown export, with a preview first, and it lands in one step or not at all. KillerNotes also appears under Open with for .md, .txt, .rtf, .log and .html files.</p></div>
-<div class="feature-card"><h3 data-i18n="f_quick_t">Quick note</h3><p data-i18n="f_quick_d">Win+Alt+N, the tray icon or the taskbar icon's menu opens a small box for a passing thought. It saves to Inbox or another group, or adds to today's note, without touching the note you have open.</p></div>
 <div class="feature-card"><h3 data-i18n="f_export_t">Export</h3><p data-i18n="s160_f_export">Export any note as plain text, rich text (.rtf) with images intact, or a standalone theme-styled web page. Export all notes as Markdown writes a dated folder with pictures, sketches and recordings beside each note, an export report and a manifest.</p></div>
 </div>
 </div>
@@ -340,7 +342,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 </div>
 <script src="landing-tabs.js?v=1"></script>
 <script src="kn-i18n.js?v=29"></script>
-<script src="kn-i18n-170.js?v=6"></script>
+<script src="kn-i18n-170.js?v=7"></script>
 <script src="trash-polka.js?v=1"></script>
 <script src="kn.js?v=14"></script>
 <script>

@@ -67,8 +67,9 @@ body.kp-tabbed[data-tabs="home"] .content-inner { max-width: 1180px; }
 .hero2 .package-commands { display: grid; grid-template-columns: 56px minmax(0, 1fr); justify-content: stretch; align-items: center; gap: 4px 12px; width: 100%; max-width: var(--cta-w); margin: 16px 0 0; text-align: left; }
 .hero2 .package-commands .terminal-icon { grid-row: 1 / span 2; }
 .hero2 .package-commands pre { box-sizing: border-box; width: 100%; margin: 0; }
-/* Facts split on the same line as the paired buttons, so the right column starts under the second one. */
-.hero2 .b-facts { width: 100%; max-width: var(--cta-w); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+/* Two columns of facts, each as wide as its longest value, with a clear gap so a value never runs
+   into the next key. */
+.hero2 .b-facts { width: 100%; max-width: var(--cta-w); grid-template-columns: repeat(2, max-content); column-gap: 28px; }
 .b-links { display: flex; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
 .b-links a { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; width: auto; max-width: none; box-shadow: none; transform: none; }
 .b-links a svg, .b-links a img { display: none; }
@@ -83,26 +84,31 @@ body.kp-tabbed[data-tabs="home"] .content-inner { max-width: 1180px; }
 .b-facts .hash { color: var(--muted); word-break: break-all; }
 /* The hash breaks at its middle, two even halves under each other. */
 .b-facts .hash br { display: inline; }
-.b-facts .hash span { display: inline; }
+.b-facts .hash span { display: block; }
 /* Screenshots crossfade; the pills are the site's existing .feature-rail/.feature-tab look. */
 .shotfade { position: relative; display: block; width: 100%; aspect-ratio: var(--shot-ratio, 1250 / 940); padding: 0; border: 0; background: none; cursor: zoom-in; }
 .shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; }
 .shotfade img.on { opacity: 1; }
+/* The shadow follows the drawn picture, not the letterboxed box around it. */
+.shotfade img { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .38)); }
 .hero2 .feature-rail { display: flex; justify-content: center; gap: 8px; padding: 12px 8px 2px; }
 .hero2 .feature-tab { width: 24px; height: 5px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--muted) 36%, transparent); font-size: 0; cursor: pointer; transition: width .16s, background .16s; }
 .hero2 .feature-tab:hover { background: color-mix(in srgb, var(--accent) 62%, transparent); }
 .hero2 .feature-tab[aria-selected="true"] { width: 42px; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .shotfade img { transition: none; } }
 
-/* Front page features: one group per tab. The screenshot keeps its own column and stays in view
-   while a long group's cards scroll beside it, so no text runs underneath the picture. */
+/* Front page features: one group per tab, laid out as KillerPDF's. The screenshot floats left and the
+   cards stack beside it, then continue underneath, so a long group leaves no empty column under the
+   picture. Each card is its own block context, so it sits whole beside the picture or under it and
+   never wraps its last line around the picture's corner. */
 .sec-h { margin: 30px 0 14px; font: 24px var(--kt-font-card-title); letter-spacing: .5px; color: var(--text); font-weight: normal; }
-html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); gap: 30px; align-items: start; padding: 28px; }
-.fx-shot { position: sticky; top: 84px; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: flow-root; padding: 28px; }
+.fx-shot { float: left; display: block; width: 54%; margin: 0 30px 16px 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .fx-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-border); border-radius: 6px; }
-.fx-list { display: block; min-width: 0; }
+.fx-list { display: block; }
+.fx-list > .blurb { display: flow-root; }
 html .features2 .fx-list .feature-card,
-html .features2 .fx-list .feature-card:hover { display: block; min-height: 0; padding: 0; margin: 0; animation: none; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+html .features2 .fx-list .feature-card:hover { display: flow-root; min-height: 0; padding: 0; margin: 0; animation: none; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; }
 html .features2 .fx-list > * + .feature-card,
 html .features2 .fx-list > * + .blurb { margin-top: 16px; }
 .fx-list .feature-card h3 { margin: 0 0 4px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); text-shadow: none; }
@@ -171,8 +177,8 @@ html[data-theme] body.kp-tabbed .content #maker.on { display: flow-root; }
 
 @media (max-width: 900px) {
   .hero2 { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 26px; }
-  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: block; padding: 20px; }
-  .fx-shot { position: static; margin: 0 0 20px; }
+  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { padding: 20px; }
+  .fx-shot { float: none; width: 100%; margin: 0 0 20px; }
   .kp-tabbed .t-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .kp-tabbed .t-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--card-line); }
   .kp-tabbed .t-nav button { padding: 5px 11px; border: 1px solid var(--card-line); border-radius: 999px; }
