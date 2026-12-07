@@ -94,19 +94,21 @@ body.kp-tabbed[data-tabs="home"] .content-inner { max-width: 1180px; }
 .hero2 .feature-tab[aria-selected="true"] { width: 42px; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .shotfade img { transition: none; } }
 
-/* Front page features: one group per tab. The screenshot floats left and the cards run beside it,
-   then wrap underneath, so a long group leaves no empty column under the picture. */
+/* Front page features: one group per tab. The screenshot keeps its own column and stays in view
+   while a long group's cards scroll beside it, so no text runs underneath the picture. */
 .sec-h { margin: 30px 0 14px; font: 24px var(--kt-font-card-title); letter-spacing: .5px; color: var(--text); font-weight: normal; }
-html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: flow-root; padding: 28px; }
-.fx-shot { float: left; display: block; width: 54%; margin: 0 30px 16px 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); gap: 30px; align-items: start; padding: 28px; }
+.fx-shot { position: sticky; top: 84px; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .fx-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-border); border-radius: 6px; }
-.fx-list { display: block; }
+.fx-list { display: block; min-width: 0; }
 html .features2 .fx-list .feature-card,
 html .features2 .fx-list .feature-card:hover { display: block; min-height: 0; padding: 0; margin: 0; animation: none; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; }
-html .features2 .fx-list .feature-card + .feature-card { margin-top: 16px; }
+html .features2 .fx-list > * + .feature-card,
+html .features2 .fx-list > * + .blurb { margin-top: 16px; }
 .fx-list .feature-card h3 { margin: 0 0 4px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); text-shadow: none; }
-.fx-list .feature-card p { max-width: none; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
+.fx-list :is(.feature-card, .blurb) p { max-width: none; margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
 .fx-list .feature-card p + p { margin-top: 6px; }
+.fx-list .blurb code { padding: 1px 6px; border-radius: 3px; background: var(--panel); font: 12px Consolas, monospace; color: var(--text); white-space: nowrap; }
 .fx-list .feature-card code { display: inline-block; margin-top: 6px; padding: 1px 6px; border-radius: 3px; background: var(--panel); font: 12px Consolas, monospace; color: var(--text); white-space: nowrap; }
 .getit { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 18px; }
 .getit .note { font-size: 13px; line-height: 1.55; color: var(--muted); }
@@ -169,8 +171,8 @@ html[data-theme] body.kp-tabbed .content #maker.on { display: flow-root; }
 
 @media (max-width: 900px) {
   .hero2 { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 26px; }
-  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { padding: 20px; }
-  .fx-shot { float: none; width: 100%; margin: 0 0 20px; }
+  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: block; padding: 20px; }
+  .fx-shot { position: static; margin: 0 0 20px; }
   .kp-tabbed .t-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .kp-tabbed .t-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--card-line); }
   .kp-tabbed .t-nav button { padding: 5px 11px; border: 1px solid var(--card-line); border-radius: 999px; }
