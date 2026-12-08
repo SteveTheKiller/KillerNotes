@@ -115,7 +115,7 @@ namespace KillerNotes.Tests
                 .ToList();
             Assert.Equal(10, keys.Count);
             var locales = Directory.GetFiles(Path.Combine(Root(), "Strings"), "*.xaml").Select(File.ReadAllText).ToList();
-            Assert.Equal(26, locales.Count);
+            Assert.Equal(28, locales.Count);
             foreach (var key in keys)
             {
                 string? name = (string?)key.Attribute("AutomationProperties.Name");

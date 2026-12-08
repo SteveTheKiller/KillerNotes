@@ -5,7 +5,7 @@ using System.Windows;
 
 namespace KillerNotes.Services
 {
-    // The family's 26 UI languages, KillerPDF's set and names. Arabic, Hebrew, Persian and Urdu read
+    // The family's 28 UI languages, KillerPDF's set and names. Arabic, Hebrew, Persian and Urdu read
     // right to left (LayoutDirection.cs). An app lists only the ones it ships (ShippedLanguages.cs).
     // en-US is always the base layer, so a locale that omits a key falls back to English; the chosen
     // locale's file layers on top.
@@ -141,7 +141,10 @@ namespace KillerNotes.Services
                 "fa" => Locale.FaIR,
                 "fr" => Locale.Fr,
                 "he" or "iw" => Locale.HeIL,
+                "hi" => Locale.HiIN,
                 "hu" => Locale.HuHU,
+                // "in" is Indonesian's old ISO code, which some systems still report.
+                "id" or "in" => Locale.IdID,
                 "it" => Locale.ItIT,
                 "ja" => Locale.JaJP,
                 "kk" => Locale.KkKZ,

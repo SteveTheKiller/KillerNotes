@@ -15,7 +15,7 @@ namespace KillerNotes.Tests
     /// Text that fits (1.6.0, KN-P08). WPF scales a whole window evenly, so 200% or a second
     /// monitor never squeezes a label on its own; what cuts text off is a translation longer than
     /// the fixed width a button was given. Every fixed-width button and toggle with a localized
-    /// caption is measured here in all 26 languages, in the font and size it is drawn with.
+    /// caption is measured here in all 28 languages, in the font and size it is drawn with.
     /// </summary>
     public sealed class TextFitTests
     {

@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 - Arabic, Hebrew, Persian and Urdu interface languages, machine translations to start. The interface reads right to left in each: windows, menus, tooltips and the sidebar turn around, and the arrow keys move the way they point on screen. Notes follow their own text instead of the interface: each line reads the way its first letter does, so an English note stays left to right in Arabic, a Hebrew note reads right to left in English, and code stays left to right in any note.
+- Hindi and Indonesian interface languages, machine translations to start, which brings KillerNotes to twenty-eight languages.
 
 ## [1.8.1] - 2026-12-05
 

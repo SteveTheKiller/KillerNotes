@@ -21,7 +21,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 - Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown
 - Screen reader support, whole-app scaling, and an F1 shortcut list with a keyboard map
 - A command line for search, editing, sharing, export, groups, tags, recovery, and backups (`KillerNotes --cli --help`)
-- Twenty-six languages, with Arabic, Hebrew, Persian and Urdu laid out right to left, and fourteen themes
+- Twenty-eight languages, with Arabic, Hebrew, Persian and Urdu laid out right to left, and fourteen themes
 
 ## Requirements
 

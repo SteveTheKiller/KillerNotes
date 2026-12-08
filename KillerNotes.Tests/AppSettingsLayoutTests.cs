@@ -201,7 +201,7 @@ namespace KillerNotes.Tests
             string[] keys = { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior", "Str_Settings_Tray", "Str_Settings_Lock", "Str_Settings_Hotkeys",
                 "Str_Settings_TabbedView", "Str_Settings_TabbedViewHint" };
             var files = Directory.GetFiles(Path.Combine(Root(), "Strings"), "*.xaml");
-            Assert.Equal(22, files.Length);
+            Assert.Equal(28, files.Length);
             foreach (string file in files)
             {
                 string text = File.ReadAllText(file);
