@@ -46,7 +46,7 @@
 - Command line for search, editing, sharing, export, templates, groups, tags, recovery and backups
 - Keyboard-first: every function has a shortcut, F1 opens the visual keyboard map, and the whole app scales for accessibility from 70% to 250%
 - Fourteen themes including a full 98SE recreation; Dark, Light, Black, 98SE and Trash Polka each carry eight accent colors for 49 looks in all
-- Localized in twenty-two languages, falling back to English
+- Localized in twenty-eight languages, falling back to English
 - One self-contained Windows EXE, no runtime install; installs per-user or for all users, or runs portable
 - GPLv3, local-only, no account, no telemetry
     </description>
