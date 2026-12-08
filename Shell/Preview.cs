@@ -482,6 +482,8 @@ namespace KillerNotes.Shell
                 doc.Background = Brushes.Transparent;
                 doc.SetResourceReference(FlowDocument.ForegroundProperty, "TextBrush");
                 StylePreviewBlocks(doc.Blocks);
+                // Each rendered line reads its own way; code blocks stay left to right (NoteTextDirection.cs).
+                NoteTextDirection.Apply(doc, markdown: false, LayoutDirection.Current);
 
                 ApplyPreviewCorners();
                 viewer.Document = doc;

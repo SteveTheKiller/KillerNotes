@@ -31,11 +31,14 @@ namespace KillerNotes.Shell
         private static readonly (Services.Locale Loc, string Name, string Code)[] Languages =
         [
             (Services.Locale.EnUS, "English",    "en-US"),
+            (Services.Locale.Ar,   "العربية", "ar"),
             (Services.Locale.Bn,   "বাংলা",       "bn"),
             (Services.Locale.CsCZ, "Čeština",    "cs-CZ"),
             (Services.Locale.De,   "Deutsch",    "de-DE"),
             (Services.Locale.Es,   "Español",    "es"),
+            (Services.Locale.FaIR, "فارسی", "fa-IR"),
             (Services.Locale.Fr,   "Français",   "fr-FR"),
+            (Services.Locale.HeIL, "עברית", "he-IL"),
             (Services.Locale.HuHU, "Magyar",      "hu-HU"),
             (Services.Locale.ItIT, "Italiano",    "it-IT"),
             (Services.Locale.JaJP, "日本語",      "ja-JP"),
@@ -49,6 +52,7 @@ namespace KillerNotes.Shell
             (Services.Locale.SvSE, "Svenska",     "sv-SE"),
             (Services.Locale.TrTR, "Türkçe",     "tr-TR"),
             (Services.Locale.UkUA, "Українська", "uk-UA"),
+            (Services.Locale.UrPK, "اردو", "ur-PK"),
             (Services.Locale.ViVN, "Tiếng Việt", "vi-VN"),
             (Services.Locale.ZhCN, "中文 (简体)", "zh-CN"),
             (Services.Locale.ZhTW, "中文 (繁體)", "zh-TW"),
@@ -86,10 +90,12 @@ namespace KillerNotes.Shell
             columns.Children.Add(left);
             columns.Children.Add(divider);
             columns.Children.Add(right);
-            int half = (Languages.Length + 1) / 2;
+            // Only the languages this app builds in, so no row leaves it on English (ShippedLanguages.cs).
+            var shipped = Array.FindAll(Languages, l => Services.ShippedLanguages.Ships(Services.LocaleManager.FileFor(l.Loc)));
+            int half = (shipped.Length + 1) / 2;
             int index = 0;
 
-            foreach (var (loc, name, code) in Languages)
+            foreach (var (loc, name, code) in shipped)
             {
                 // The row's height comes from the label plus an even pad, never from the 18px flag:
                 // a flag taller than the text centered the label on a half pixel, which knocked the
@@ -102,6 +108,9 @@ namespace KillerNotes.Shell
                 var flag = KillerNotes.Controls.LanguageFlags.Badge(loc);
                 flag.Margin = new Thickness(0, -4, 8, -4);
                 var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
+                // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
+                // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
+                nameBlock.FlowDirection = Services.LayoutDirection.For(new System.Globalization.CultureInfo(code));
                 Grid.SetColumn(nameBlock, 1);
                 var codeBlock = new TextBlock
                 {
@@ -150,8 +159,17 @@ namespace KillerNotes.Shell
             if (sender is RadioButton mi && mi.Tag is string tag
                 && Enum.TryParse<Services.Locale>(tag, out var loc))
             {
+                var direction = Services.LayoutDirection.Current;
                 Services.LocaleManager.Apply(loc);
                 RelocalizeDynamicUi();
+                // A switch across reading directions re-reads every row, whose titles and chevrons
+                // follow the interface's direction (Controls/RightToLeftConverters.cs), and every
+                // empty line of the open note, which starts on the interface's side (TextDirection.cs).
+                if (Services.LayoutDirection.Current != direction)
+                {
+                    RefreshList(preserveScroll: true);
+                    ApplyNoteTextDirection();
+                }
                 LangMenu.IsOpen = false;
             }
         }

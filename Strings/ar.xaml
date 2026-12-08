@@ -1,0 +1,1422 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- KillerNotes - Arabic (ar). Layered over en-US.xaml; omitted keys fall back. -->
+
+    <!-- Title bar / chrome -->
+    <sys:String x:Key="Str_TT_Databases">إدارة قواعد البيانات</sys:String>
+    <sys:String x:Key="Str_TT_Lock">الحماية بكلمة مرور</sys:String>
+    <sys:String x:Key="Str_TT_About">حول KillerNotes</sys:String>
+
+    <!-- Sidebar + rail -->
+    <sys:String x:Key="Str_TT_CollapseSidebar">طي الشريط الجانبي (F9)</sys:String>
+    <sys:String x:Key="Str_TT_ExpandSidebar">توسيع الشريط الجانبي (F9)</sys:String>
+    <sys:String x:Key="Str_TT_Shortcuts">اختصارات لوحة المفاتيح (F1)</sys:String>
+    <sys:String x:Key="Str_TT_Theme">السمة</sys:String>
+    <sys:String x:Key="Str_TT_Language">اللغة</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">البحث في كل الملاحظات  (F3)</sys:String>
+    <sys:String x:Key="Str_Search_ShowBar">إظهار شريط البحث</sys:String>
+    <sys:String x:Key="Str_Search_HideBar">إخفاء شريط البحث</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar">إظهار شريط البحث أو إخفاؤه</sys:String>
+    <sys:String x:Key="Str_Btn_NewNote">+ ملاحظة جديدة</sys:String>
+    <sys:String x:Key="Str_Btn_NewNoteShort">+ جديد</sys:String>
+    <sys:String x:Key="Str_TT_NewNote">ملاحظة جديدة (Ctrl+N)</sys:String>
+    <sys:String x:Key="Str_TT_CloseTab">إغلاق علامة التبويب  (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str_TT_TabOverflow">جميع علامات التبويب</sys:String>
+    <sys:String x:Key="Str_Layout_TabsTop">علامات التبويب في الأعلى</sys:String>
+    <sys:String x:Key="Str_Layout_TabsBottom">علامات التبويب في الأسفل</sys:String>
+    <sys:String x:Key="Str_KS_CloseOthers">إغلاق علامات التبويب الأخرى</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab">إغلاق علامة التبويب</sys:String>
+    <sys:String x:Key="Str_KS_StepTab">التبديل بين علامات التبويب</sys:String>
+    <sys:String x:Key="Str_Ctx_ShareNote">مشاركة الملاحظة...</sys:String>
+    <sys:String x:Key="Str_TT_ShareNote">حفظ كملف knote. (اختياريًا بكلمة مرور) لإرساله إلى زميل</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportNote">تصدير الملاحظة باسم...</sys:String>
+    <sys:String x:Key="Str_TT_ExportNote">حفظ نسخة كملف عادي - txt. أو rtf. أو html. (F8)</sys:String>
+    <sys:String x:Key="Str_Ctx_DeleteNote">حذف الملاحظة</sys:String>
+
+    <!-- Sidebar sort menu -->
+    <sys:String x:Key="Str_Ctx_ReverseOrder">ترتيب معكوس</sys:String>
+    <sys:String x:Key="Str_Sort_Created">تاريخ الإنشاء</sys:String>
+    <sys:String x:Key="Str_Sort_Title">العنوان</sys:String>
+    <sys:String x:Key="Str_Sort_Custom">ترتيب مخصص</sys:String>
+
+    <!-- Shared edit menu -->
+    <sys:String x:Key="Str_Ctx_Cut">قص</sys:String>
+    <sys:String x:Key="Str_Ctx_Copy">نسخ</sys:String>
+    <sys:String x:Key="Str_Ctx_Paste">لصق</sys:String>
+
+    <!-- Format bar -->
+    <sys:String x:Key="Str_TT_Bold">غامق (Ctrl+B)</sys:String>
+    <sys:String x:Key="Str_TT_Italic">مائل (Ctrl+I)</sys:String>
+    <sys:String x:Key="Str_TT_Underline">تسطير (Ctrl+U)</sys:String>
+    <sys:String x:Key="Str_TT_Strike">يتوسطه خط (Ctrl+Shift+S)</sys:String>
+    <sys:String x:Key="Str_TT_Mono">خط ثابت العرض (شيفرة برمجية، Ctrl+Shift+M)</sys:String>
+
+    <!-- 1.1.0 additions -->
+    <sys:String x:Key="Str_TT_AppSize">مرّر لتغيير حجم التطبيق بالكامل</sys:String>
+    <sys:String x:Key="Str_St_AppSize">حجم التطبيق {0}%</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap">تبديل التفاف النص</sys:String>
+    <sys:String x:Key="Str_KS_PageWidth">عرض الصفحة</sys:String>
+    <sys:String x:Key="Str_Card_Link">رابط</sys:String>
+    <sys:String x:Key="Str_Card_List">قائمة</sys:String>
+    <sys:String x:Key="Str_Card_RowAbove">صف أعلاه</sys:String>
+    <sys:String x:Key="Str_Card_RowBelow">صف أسفله</sys:String>
+    <sys:String x:Key="Str_Card_ColLeft">عمود إلى اليسار</sys:String>
+    <sys:String x:Key="Str_Card_ColRight">عمود إلى اليمين</sys:String>
+    <sys:String x:Key="Str_Card_TableStyle">النمط</sys:String>
+    <sys:String x:Key="Str_Card_Syntax">بناء الجملة</sys:String>
+    <sys:String x:Key="Str_Card_Wrap">التفاف</sys:String>
+    <sys:String x:Key="Str_Card_Spelling">الإملاء</sys:String>
+    <sys:String x:Key="Str_Card_Width">العرض</sys:String>
+    <sys:String x:Key="Str_Card_PwFull">كامل</sys:String>
+    <sys:String x:Key="Str_Card_PwWide">عريضة</sys:String>
+    <sys:String x:Key="Str_Card_PwMedium">متوسطة</sys:String>
+    <sys:String x:Key="Str_Card_PwNarrow">ضيقة</sys:String>
+    <sys:String x:Key="Str_Card_Preview">معاينة</sys:String>
+    <sys:String x:Key="Str_Card_Play">تشغيل</sys:String>
+    <sys:String x:Key="Str_Card_Louder">أعلى صوتًا</sys:String>
+    <sys:String x:Key="Str_Card_Quieter">أخفض صوتًا</sys:String>
+    <sys:String x:Key="Str_Card_EditRec">تحرير</sys:String>
+    <sys:String x:Key="Str_Card_SaveAs">حفظ باسم</sys:String>
+    <sys:String x:Key="Str_Card_CopyFile">نسخ الملف</sys:String>
+    <sys:String x:Key="Str_PW_Full">العرض الكامل</sys:String>
+    <sys:String x:Key="Str_PW_Wide">صفحة عريضة</sys:String>
+    <sys:String x:Key="Str_PW_Medium">صفحة متوسطة</sys:String>
+    <sys:String x:Key="Str_PW_Narrow">صفحة ضيقة</sys:String>
+    <sys:String x:Key="Str_KS_Syntax">تمييز بناء الجملة</sys:String>
+    <sys:String x:Key="Str_TT_LineNumbers">أرقام الأسطر (Alt+L)</sys:String>
+    <sys:String x:Key="Str_KS_LineNumbers">تبديل أرقام الأسطر</sys:String>
+    <sys:String x:Key="Str_Kb_LineNumbers">أرقام الأسطر</sys:String>
+    <sys:String x:Key="Str_KS_AppSize">تكبير التطبيق بالكامل (إمكانية الوصول)</sys:String>
+    <sys:String x:Key="Str_St_LineNumOn">أرقام الأسطر مفعّلة</sys:String>
+    <sys:String x:Key="Str_St_LineNumOff">أرقام الأسطر متوقفة</sys:String>
+
+    <!-- Navigation history -->
+    <sys:String x:Key="Str_Ctx_NavBack">رجوع</sys:String>
+    <sys:String x:Key="Str_Ctx_NavForward">تقدم</sys:String>
+    <sys:String x:Key="Str_TT_NavBack">العودة إلى الملاحظة التي جئت منها</sys:String>
+    <sys:String x:Key="Str_TT_NavForward">التقدم مرة أخرى</sys:String>
+    <sys:String x:Key="Str_KS_NavBack">الرجوع إلى الملاحظة السابقة</sys:String>
+    <sys:String x:Key="Str_KS_NavForward">التقدم إلى الملاحظة التالية</sys:String>
+    <sys:String x:Key="Str_Kb_NavBack">رجوع</sys:String>
+    <sys:String x:Key="Str_Kb_NavForward">تقدم</sys:String>
+    <sys:String x:Key="Str_St_NavNoBack">لا يوجد ما يمكن الرجوع إليه</sys:String>
+    <sys:String x:Key="Str_St_NavNoForward">لا يوجد ما يمكن التقدم إليه</sys:String>
+
+    <!-- The linked-from / mentions strip -->
+    <sys:String x:Key="Str_Ctx_HideMentions">إخفاء هذا الشريط</sys:String>
+    <sys:String x:Key="Str_TT_HideMentions">إخفاء شريط الروابط الواردة. يعيده Alt+M.</sys:String>
+    <sys:String x:Key="Str_TT_CollapseMentions">طي شريط الروابط الواردة في الزاوية</sys:String>
+    <sys:String x:Key="Str_TT_ExpandMentions">إظهار شريط الروابط الواردة</sys:String>
+    <sys:String x:Key="Str_KS_HideMentions">إظهار شريط الروابط الواردة أو إخفاؤه</sys:String>
+    <sys:String x:Key="Str_Kb_HideMentions">الإشارات</sys:String>
+    <sys:String x:Key="Str_St_MentionsHidden">شريط الروابط الواردة مخفي - يعيده Alt+M</sys:String>
+    <sys:String x:Key="Str_St_MentionsShown">شريط الروابط الواردة ظاهر</sys:String>
+    <sys:String x:Key="Str_TT_Density">كثافة الشريط الجانبي (Ctrl+D) - انقر أو مرّر</sys:String>
+    <sys:String x:Key="Str_KS_Density">التنقل بين مستويات كثافة الشريط الجانبي</sys:String>
+    <sys:String x:Key="Str_St_DensityFull">الكثافة: كاملة</sys:String>
+    <sys:String x:Key="Str_St_DensityCompact">الكثافة: مضغوطة</sys:String>
+    <sys:String x:Key="Str_St_DensityMin">الكثافة: دنيا</sys:String>
+    <sys:String x:Key="Str_St_Undo">تم التراجع</sys:String>
+    <sys:String x:Key="Str_St_UndoStale">لا يمكن التراجع: تم تعديل ملاحظة غيّرها هذا الإجراء. لم يتغير شيء.</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle">التنقل بين أنواع ترتيب الشريط الجانبي (الوقت / أ-ي / مخصص)</sys:String>
+    <sys:String x:Key="Str_KS_NewGroup">مجموعة جديدة (تضع الملاحظات المحددة فيها)</sys:String>
+    <sys:String x:Key="Str_KS_Theme">قائمة السمة واللون المميز</sys:String>
+    <sys:String x:Key="Str_KS_TitleColor">لون العنوان (الملاحظة المحددة)</sys:String>
+    <sys:String x:Key="Str_KS_Spell">تبديل التدقيق الإملائي</sys:String>
+    <sys:String x:Key="Str_KS_Table">إدراج جدول</sys:String>
+
+    <!-- Killculator sidebar calculator (F5) -->
+    <sys:String x:Key="Str_KS_Calc">Killculator - تضع «طباعة» النتيجة في الملاحظة</sys:String>
+    <sys:String x:Key="Str_KS_CalcPrint">طباعة نتيجة Killculator في الملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_CalcRail">Killculator (F5)</sys:String>
+    <sys:String x:Key="Str_TT_SketchRail">SketchPad - ارسم رسمًا (F7)</sys:String>
+    <sys:String x:Key="Str_TT_KalcResize">اسحب لتغيير حجم Killculator</sys:String>
+
+    <!-- Title of the image picker -->
+    <sys:String x:Key="Str_TT_Image">إدراج صورة</sys:String>
+
+    <!-- Themed Windows system menu -->
+    <sys:String x:Key="Str_Sys_Restore">استعادة</sys:String>
+    <sys:String x:Key="Str_Sys_Move">نقل</sys:String>
+    <sys:String x:Key="Str_Sys_Size">الحجم</sys:String>
+    <sys:String x:Key="Str_Sys_Minimize">تصغير</sys:String>
+    <sys:String x:Key="Str_Sys_Maximize">تكبير</sys:String>
+    <sys:String x:Key="Str_Sys_Close">إغلاق</sys:String>
+    <sys:String x:Key="Str_Sys_TabsInTitle">علامات التبويب في شريط العنوان</sys:String>
+    <sys:String x:Key="Str_KS_WinMove">نقل النافذة</sys:String>
+    <sys:String x:Key="Str_KS_WinResize">تغيير حجم النافذة من أقرب حافة أو زاوية</sys:String>
+
+    <!-- Dictation (F10) -->
+    <sys:String x:Key="Str_TT_DictationRail">الإملاء الصوتي - تسجيل ونسخ (Ctrl+M)</sys:String>
+    <sys:String x:Key="Str_TT_FindRail">بحث في هذه الملاحظة (Ctrl+F)</sys:String>
+    <sys:String x:Key="Str_KS_Dictation">الإملاء الصوتي - تسجيل ونسخ</sys:String>
+    <sys:String x:Key="Str_Kb_Dictation">إملاء</sys:String>
+    <sys:String x:Key="Str_Dict_Title">الإملاء الصوتي</sys:String>
+    <sys:String x:Key="Str_Dict_Close">إغلاق (Esc)</sys:String>
+    <sys:String x:Key="Str_Sketch_Title">SketchPad</sys:String>
+    <sys:String x:Key="Str_Dict_Record">تسجيل</sys:String>
+    <sys:String x:Key="Str_Dict_Stop">إيقاف</sys:String>
+    <sys:String x:Key="Str_Dict_Play">تشغيل</sys:String>
+    <sys:String x:Key="Str_Dict_Transcribe">تحويل إلى نص</sys:String>
+    <sys:String x:Key="Str_Dict_Print">طباعة في الملاحظة</sys:String>
+    <sys:String x:Key="Str_Dict_Embed">تضمين التسجيل</sys:String>
+    <sys:String x:Key="Str_Dict_Ready">جاهز. سجّل، ثم حوّل الصوت إلى نص أو ضمّنه.</sys:String>
+    <sys:String x:Key="Str_Dict_Recording">جارٍ التسجيل...</sys:String>
+    <sys:String x:Key="Str_Dict_Recorded">تم التسجيل. حوّله إلى نص أو ضمّنه أو افعل الاثنين.</sys:String>
+    <sys:String x:Key="Str_Dict_Working">جارٍ التحويل إلى نص...</sys:String>
+    <sys:String x:Key="Str_Dict_Done">تم التحويل إلى نص. عدّله هنا ثم اطبعه في الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_Printed">تمت الطباعة في الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_Embedded">تم تضمين التسجيل في الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_NoMic">تعذر فتح الميكروفون.</sys:String>
+    <sys:String x:Key="Str_Dict_Empty">لم يتم التقاط أي صوت. تأكد من توصيل ميكروفون.</sys:String>
+    <sys:String x:Key="Str_Dict_NoSpeech">لم يتم التعرف على أي كلام في هذا التسجيل.</sys:String>
+    <sys:String x:Key="Str_Dict_NoText">لا يوجد نص للطباعة.</sys:String>
+    <sys:String x:Key="Str_Dict_Failed">فشل التحويل إلى نص.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">لا يوجد مُعرِّف كلام مثبّت، لذا فالتحويل إلى نص غير متاح. التسجيل والتضمين يعملان كالمعتاد.</sys:String>
+    <sys:String x:Key="Str_Dict_EmbedFailed">تعذر حفظ التسجيل في هذه الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_Missing">هذا التسجيل لم يعد في هذه الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_Chip">جارٍ التسجيل</sys:String>
+    <sys:String x:Key="Str_Dict_ChipTip">شغّله بالسهم، واسحب لنقله، وانقر بزر الماوس الأيمن للتحرير أو المشاركة</sys:String>
+
+    <!-- Wordmark -->
+    <sys:String x:Key="Str_Wordmark_A">Killer</sys:String>
+    <sys:String x:Key="Str_Wordmark_B">Notes</sys:String>
+
+    <!-- Shared file picker -->
+    <sys:String x:Key="Str_Btn_Save">حفظ</sys:String>
+    <sys:String x:Key="Str_Col_Modified">تاريخ التعديل</sys:String>
+    <sys:String x:Key="Str_Col_Name">الاسم</sys:String>
+    <sys:String x:Key="Str_Col_Size">الحجم</sys:String>
+    <sys:String x:Key="Str_Dlg_AllFiles">كل الملفات</sys:String>
+    <sys:String x:Key="Str_Dlg_FileName">اسم الملف:</sys:String>
+    <sys:String x:Key="Str_Dlg_FileType">نوع الملف:</sys:String>
+    <sys:String x:Key="Str_Dlg_Places">الأماكن</sys:String>
+    <sys:String x:Key="Str_Dlg_NoMatchingFiles">لا يوجد هنا ما يطابق نوع الملف الحالي.</sys:String>
+    <sys:String x:Key="Str_Dlg_NoSuchFile">هذا الملف غير موجود.</sys:String>
+    <sys:String x:Key="Str_Dlg_NoSuchFolder">هذا المجلد غير موجود.</sys:String>
+    <sys:String x:Key="Str_Dlg_InvalidPath">أدخل اسم ملف أو مسارًا صالحًا.</sys:String>
+    <sys:String x:Key="Str_Dlg_OverwriteMsg">هل تريد استبدال {0}؟</sys:String>
+    <sys:String x:Key="Str_Menu_PinPlace">تثبيت في الأماكن</sys:String>
+    <sys:String x:Key="Str_Menu_UnpinPlace">إزالة من الأماكن</sys:String>
+    <sys:String x:Key="Str_QA_Desktop">سطح المكتب</sys:String>
+    <sys:String x:Key="Str_QA_Documents">المستندات</sys:String>
+    <sys:String x:Key="Str_QA_Downloads">التنزيلات</sys:String>
+    <sys:String x:Key="Str_QA_Home">الرئيسي</sys:String>
+    <sys:String x:Key="Str_QA_Pictures">الصور</sys:String>
+    <sys:String x:Key="Str_Sum_Counts">{0} مجلد، {1} ملف</sys:String>
+    <sys:String x:Key="Str_TT_RecentLocations">المواقع الأخيرة</sys:String>
+    <sys:String x:Key="Str_TT_ShowHidden">إظهار العناصر المخفية وعناصر النظام</sys:String>
+    <sys:String x:Key="Str_TT_Up">مستوى أعلى</sys:String>
+    <sys:String x:Key="Str_TT_ViewDetails">عرض التفاصيل</sys:String>
+    <sys:String x:Key="Str_TT_ViewIcons">عرض الأيقونات</sys:String>
+    <sys:String x:Key="Str_TT_ViewList">عرض القائمة</sys:String>
+    <sys:String x:Key="Str_Btn_CalcPrint">طباعة في الملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_CalcPrint">طباعة النتيجة في هذه الملاحظة عند المؤشر (Ctrl+Enter)</sys:String>
+    <sys:String x:Key="Str_Btn_CalcPrintSum">المجموع</sys:String>
+    <sys:String x:Key="Str_Btn_CalcPrintEq">المعادلة</sys:String>
+    <sys:String x:Key="Str_TT_CalcPrintSum">طباعة النتيجة في هذه الملاحظة عند المؤشر (Ctrl+Enter)</sys:String>
+    <sys:String x:Key="Str_TT_CalcPrintEq">طباعة المعادلة كاملة في هذه الملاحظة عند المؤشر (Ctrl+Shift+Enter)</sys:String>
+    <sys:String x:Key="Str_KS_CalcPrintEq">طباعة معادلة Killculator في الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_CalcNoNote">افتح ملاحظة أولًا</sys:String>
+    <sys:String x:Key="Str_St_CalcPrinted">تمت الطباعة في الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_SketchEmpty">ارسم شيئًا أولًا</sys:String>
+    <sys:String x:Key="Str_St_SketchUpdated">تم تحديث الرسم</sys:String>
+    <sys:String x:Key="Str_St_SketchWrongNote">لم تتم طباعة الرسم - عُد إلى الملاحظة التي ينتمي إليها</sys:String>
+    <sys:String x:Key="Str_TT_TextColor">لون النص والتمييز</sys:String>
+    <sys:String x:Key="Str_TT_Bullets">قائمة نقطية (Ctrl+Shift+L)</sys:String>
+    <sys:String x:Key="Str_TT_Numbering">قائمة مرقمة (Ctrl+Shift+N)</sys:String>
+    <sys:String x:Key="Str_TT_Rule">خط أفقي (Ctrl+Shift+R)</sys:String>
+    <sys:String x:Key="Str_TT_Table">إدراج جدول (اسحب لاختيار الحجم)</sys:String>
+    <sys:String x:Key="Str_TT_InsertImage">إدراج صورة من ملف</sys:String>
+    <sys:String x:Key="Str_TT_Preview">معاينة (F4)</sys:String>
+    <sys:String x:Key="Str_TT_HideBar">إخفاء شريط التنسيق (F6)</sys:String>
+    <sys:String x:Key="Str_TT_FmtGrip">اسحب للنقل - انقر نقرًا مزدوجًا للتصغير</sys:String>
+    <sys:String x:Key="Str_TT_FmtPeek">انقر أو اضغط F6 للاستعادة - اسحب للنقل</sys:String>
+
+    <!-- Color popup -->
+    <sys:String x:Key="Str_Lbl_TextColor">النص</sys:String>
+    <sys:String x:Key="Str_Lbl_Highlight">التمييز</sys:String>
+    <sys:String x:Key="Str_TT_AccentSwatch">اللون المميز</sys:String>
+    <sys:String x:Key="Str_Btn_Auto">تلقائي</sys:String>
+    <sys:String x:Key="Str_TT_Auto">العودة إلى لون نص السمة</sys:String>
+    <sys:String x:Key="Str_Btn_None">لا شيء</sys:String>
+    <sys:String x:Key="Str_TT_None">إزالة التمييز</sys:String>
+
+    <!-- Table size popup -->
+    <sys:String x:Key="Str_Lbl_Size">الحجم</sys:String>
+    <sys:String x:Key="Str_TT_Columns">الأعمدة</sys:String>
+    <sys:String x:Key="Str_TT_Rows">الصفوف</sys:String>
+    <sys:String x:Key="Str_Btn_Insert">إدراج</sys:String>
+    <sys:String x:Key="Str_St_CustomRange">1-50 عمودًا، 1-200 صف</sys:String>
+
+    <!-- Editor / empty state -->
+    <sys:String x:Key="Str_EmptyHint">انقر لبدء ملاحظة جديدة، أو أفلت نصًا أو صورة هنا، أو اختر ملاحظة من اليمين.</sys:String>
+    <sys:String x:Key="Str_St_OnlyImages">يمكن إفلات ملفات الصور فقط في الملاحظة</sys:String>
+    <sys:String x:Key="Str_Untitled">بلا عنوان</sys:String>
+
+    <!-- Status bar messages -->
+    <sys:String x:Key="Str_St_Saved">تم الحفظ</sys:String>
+    <sys:String x:Key="Str_St_ClipBusy">الحافظة مشغولة - حاول مرة أخرى</sys:String>
+    <sys:String x:Key="Str_St_NotesCount">{0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_St_NoteLoadFailed">تعذر فتح هذه الملاحظة وتُركت دون تغيير: {0}</sys:String>
+    <sys:String x:Key="Str_St_GlobalCounting">{0} ملاحظة مطابقة، جارٍ عدّ تطابقات النص...</sys:String>
+    <sys:String x:Key="Str_St_GlobalMatches">{0} تطابقًا في النص ضمن {1} ملاحظة مطابقة</sys:String>
+    <sys:String x:Key="Str_St_GlobalMatchesIncomplete">{0} تطابقًا في النص ضمن {1} ملاحظة مطابقة (تعذرت قراءة {2})</sys:String>
+    <sys:String x:Key="Str_St_Matches">{0} تطابقًا</sys:String>
+
+    <!-- In-note find bar -->
+    <sys:String x:Key="Str_St_FindMatches">{0} من {1}</sys:String>
+    <sys:String x:Key="Str_St_FindNoMatches">لا توجد نتائج مطابقة</sys:String>
+    <sys:String x:Key="Str_St_FindTooSlow">استغرق النمط وقتًا طويلًا</sys:String>
+    <sys:String x:Key="Str_TT_FindPrev">التطابق السابق (Shift+F3)</sys:String>
+    <sys:String x:Key="Str_TT_FindNext">التطابق التالي (F3)</sys:String>
+    <sys:String x:Key="Str_TT_FindClose">إغلاق (Esc)</sys:String>
+    <sys:String x:Key="Str_TT_FindGrip">اسحب للنقل</sys:String>
+
+    <!-- Search and replace -->
+    <sys:String x:Key="Str_TT_FindCase">مطابقة حالة الأحرف</sys:String>
+    <sys:String x:Key="Str_TT_FindWord">كلمة كاملة</sys:String>
+    <sys:String x:Key="Str_TT_FindRegex">تعبير نمطي</sys:String>
+    <sys:String x:Key="Str_Btn_Replace">استبدال</sys:String>
+    <sys:String x:Key="Str_Btn_ReplaceAll">الكل</sys:String>
+    <sys:String x:Key="Str_TT_ReplaceOne">استبدال التطابق الحالي (Enter)</sys:String>
+    <sys:String x:Key="Str_TT_ReplaceAll">استبدال كل التطابقات في هذه الملاحظة (Ctrl+Enter)</sys:String>
+    <sys:String x:Key="Str_St_Replaced">تم استبدال {0} تطابقًا</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplace">الاستبدال في كل الملاحظات</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll">استبدال نص البحث الحرفي في الملاحظات بعد التأكيد</sys:String>
+    <sys:String x:Key="Str_ReplacePlaceholder">استبدال بـ...</sys:String>
+    <sys:String x:Key="Str_St_ReplaceNeedsTerm">اكتب عبارة بحث أعلاه أولًا</sys:String>
+    <sys:String x:Key="Str_St_ReplacedNotes">تم استبدال {0} تطابقًا في {1} ملاحظة</sys:String>
+    <sys:String x:Key="Str_Dlg_ReplaceAllHead">هل تريد استبدال {0} تطابقًا في {1} ملاحظة؟</sys:String>
+    <sys:String x:Key="Str_Dlg_ReplaceAllBody">سيتحول كل "{0}" إلى "{1}". يعيدها Ctrl+Z جميعًا.</sys:String>
+    <sys:String x:Key="Str_Dlg_ReplaceMore">...و{0} ملاحظة أخرى</sys:String>
+    <sys:String x:Key="Str_KS_Replace">بحث واستبدال في هذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_NoteDeleted">تم حذف الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_NotesDeleted">تم حذف {0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_St_OpenDbFailed">تعذر فتح قاعدة بيانات الملاحظات: {0}</sys:String>
+    <sys:String x:Key="Str_Busy_OpeningDatabase">جارٍ فتح قاعدة بيانات الملاحظات...</sys:String>
+
+    <!-- Network data folder safeguard -->
+    <sys:String x:Key="Str_Btn_OK">موافق</sys:String>
+    <sys:String x:Key="Str_Net_WarnHead">مجلد البيانات على موقع شبكة</sys:String>
+    <sys:String x:Key="Str_Net_WarnBody" xml:space="preserve">{0} على جهاز كمبيوتر آخر. استخدام قاعدة بيانات ملاحظات واحدة من جهازين
+في وقت واحد غير آمن. يحول ملف قفل دون ذلك، لكن على كل شخص أن يحتفظ
+بقاعدة بياناته الخاصة وأن يشارك الملاحظات بصيغة knote. أو kndb.</sys:String>
+    <sys:String x:Key="Str_Net_ReadOnlyHead">فُتحت للقراءة فقط</sys:String>
+    <sys:String x:Key="Str_Net_ReadOnlyBody" xml:space="preserve">قاعدة البيانات هذه قيد الاستخدام على {0}، لذلك فُتحت للقراءة فقط - لن تُحفظ
+التغييرات. إذا لم يكن KillerNotes يعمل فعلًا على {0} (بعد تعطل مثلًا)،
+فاحذف ملف lock. الموجود بجوار قاعدة البيانات ثم أعد فتحها.</sys:String>
+    <sys:String x:Key="Str_St_ReadOnly">للقراءة فقط - قيد الاستخدام على {0}</sys:String>
+
+    <!-- Delete note confirm -->
+    <sys:String x:Key="Str_Dlg_DeleteNoteHead">حذف "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNotesHead">هل تريد حذف {0} ملاحظة؟</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBody">ستُنقل إلى سلة المحذوفات لمدة {0} يومًا. يعيدها Ctrl+Z الآن.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteNoteBodyKept">ستُنقل إلى سلة المحذوفات إلى أن تُفرغها. يعيدها Ctrl+Z الآن.</sys:String>
+    <sys:String x:Key="Str_Btn_Delete">حذف</sys:String>
+    <sys:String x:Key="Str_Btn_Cancel">إلغاء</sys:String>
+
+    <!-- Password / unlock flow -->
+    <sys:String x:Key="Str_Pw_UnlockHead">إلغاء قفل KillerNotes</sys:String>
+    <sys:String x:Key="Str_Pw_WrongPw">كلمة المرور غير صحيحة - حاول مرة أخرى</sys:String>
+    <sys:String x:Key="Str_Pw_Protected">"{0}" محمية بكلمة مرور.</sys:String>
+    <sys:String x:Key="Str_Btn_Unlock">إلغاء القفل</sys:String>
+    <sys:String x:Key="Str_Pw_Show">إظهار كلمة المرور</sys:String>
+    <sys:String x:Key="Str_Pw_Hide">إخفاء كلمة المرور</sys:String>
+    <sys:String x:Key="Str_Pw_CapsLock">مفتاح Caps Lock مفعّل</sys:String>
+    <sys:String x:Key="Str_Pw_OtherDb">استخدام قاعدة بيانات أخرى</sys:String>
+    <sys:String x:Key="Str_Pw_NewDbBtn">جديد</sys:String>
+    <sys:String x:Key="Str_Lbl_Confirm">تأكيد</sys:String>
+    <sys:String x:Key="Str_Dlg_FreshHead">هل تريد بدء قاعدة بيانات جديدة؟</sys:String>
+    <sys:String x:Key="Str_Dlg_FreshBody" xml:space="preserve">تبقى قاعدة البيانات المقفلة على القرص ويمكن إلغاء قفلها لاحقًا إذا ظهرت
+كلمة المرور. لا توجد طريقة لاستعادة ملاحظاتها بدونها.</sys:String>
+    <sys:String x:Key="Str_Btn_StartNew">بدء جديد</sys:String>
+    <sys:String x:Key="Str_Btn_OpenOther">فتح...</sys:String>
+    <sys:String x:Key="Str_St_FreshDb">قاعدة بيانات جديدة - حُفظت المقفلة باسم {0}</sys:String>
+    <sys:String x:Key="Str_Pw_SetHead">تعيين كلمة مرور</sys:String>
+    <sys:String x:Key="Str_Pw_SetBody" xml:space="preserve">تشفّر قاعدة بيانات الملاحظات بالكامل (AES-256 عبر SQLCipher).
+لا تفقدها - لا توجد طريقة للاستعادة.</sys:String>
+    <sys:String x:Key="Str_Btn_Encrypt">تشفير</sys:String>
+    <sys:String x:Key="Str_Pw_ChangeHead">تغيير كلمة المرور أو إزالتها</sys:String>
+    <sys:String x:Key="Str_Pw_ChangeBody">أدخل كلمة مرور جديدة، أو اترك الحقلين فارغين لإزالة الحماية.</sys:String>
+    <sys:String x:Key="Str_Btn_Apply">تطبيق</sys:String>
+    <sys:String x:Key="Str_St_PwMismatch">كلمتا المرور غير متطابقتين - لم يتغير شيء</sys:String>
+    <sys:String x:Key="Str_St_Encrypted">تم تشفير قاعدة البيانات</sys:String>
+    <sys:String x:Key="Str_St_PwChanged">تم تغيير كلمة المرور</sys:String>
+    <sys:String x:Key="Str_St_BackupsNotRekeyed">تم تغيير كلمة المرور. لا تزال {0} من النسخ الاحتياطية الأقدم تُفتح بكلمة المرور السابقة</sys:String>
+    <sys:String x:Key="Str_St_BackupsNotReached">تم تغيير كلمة المرور. تعذرت قراءة مجلد النسخ الاحتياطي، لذا لا تزال نسخه الاحتياطية تُفتح بكلمة المرور السابقة: {0}</sys:String>
+    <sys:String x:Key="Str_St_PwRemoved">تمت إزالة كلمة المرور - لم تعد قاعدة البيانات مشفّرة</sys:String>
+    <sys:String x:Key="Str_St_PwFailed">فشل تغيير كلمة المرور: {0}</sys:String>
+
+    <!-- Sharing (.knote / .kndb) -->
+    <sys:String x:Key="Str_Dlg_AddDbHead">هل تريد إضافة قاعدة البيانات "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Dlg_AddDbBody" xml:space="preserve">ستُنسخ إلى مجلد بيانات KillerNotes وتُفتح.
+تبقى قاعدة بياناتك الحالية متاحة في إدارة قواعد البيانات.</sys:String>
+    <sys:String x:Key="Str_Btn_Add">إضافة</sys:String>
+    <sys:String x:Key="Str_St_AddDbFailed">فشلت إضافة قاعدة البيانات: {0}</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportNoteHead">هل تريد استيراد "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportNoteBody">تُضاف ملاحظاتها إلى قاعدة بياناتك الحالية.</sys:String>
+    <sys:String x:Key="Str_Btn_Import">استيراد</sys:String>
+    <sys:String x:Key="Str_Pw_SharedHead">إلغاء قفل الملاحظة المشتركة</sys:String>
+    <sys:String x:Key="Str_Pw_SharedBody">"{0}" محمية بكلمة مرور المشاركة.</sys:String>
+    <sys:String x:Key="Str_St_NoteImported1">تم استيراد ملاحظة واحدة</sys:String>
+    <sys:String x:Key="Str_St_NoteImportedN">تم استيراد {0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_St_ImportFailed">فشل الاستيراد: {0}</sys:String>
+    <sys:String x:Key="Str_Pw_ShareHead">هل تريد حماية الملاحظة المشتركة؟</sys:String>
+    <sys:String x:Key="Str_Pw_ShareBody" xml:space="preserve">اختياري: يجب على المستلم إدخال كلمة المرور هذه لفتحها.
+اترك الحقلين فارغين للمشاركة بدونها.</sys:String>
+    <sys:String x:Key="Str_Btn_Share">مشاركة</sys:String>
+    <sys:String x:Key="Str_St_NothingShared">كلمتا المرور غير متطابقتين - لم تتم المشاركة</sys:String>
+    <sys:String x:Key="Str_St_SharedTo">تمت المشاركة إلى {0}</sys:String>
+    <sys:String x:Key="Str_St_ShareFailed">فشلت المشاركة: {0}</sys:String>
+    <sys:String x:Key="Str_St_DragReady">الملف {0}.knote جاهز حيثما أفلتّه</sys:String>
+    <sys:String x:Key="Str_St_DragFailed">فشلت المشاركة بالسحب: {0}</sys:String>
+
+    <!-- Import / export (ordinary files) -->
+    <sys:String x:Key="Str_St_ImportFailedFile">فشل استيراد {0}: {1}</sys:String>
+    <sys:String x:Key="Str_St_Imported1">تم استيراد ملف واحد</sys:String>
+    <sys:String x:Key="Str_St_ImportedN">تم استيراد {0} ملف</sys:String>
+    <sys:String x:Key="Str_St_ExportedTo">تم التصدير إلى {0}</sys:String>
+    <sys:String x:Key="Str_St_ExportedToImgSkip">تم التصدير إلى {0} (تم تخطي الصور)</sys:String>
+    <sys:String x:Key="Str_St_ExportFailed">فشل التصدير: {0}</sys:String>
+    <sys:String x:Key="Str_Filter_Open">كل الأنواع المدعومة|*.txt;*.log;*.md;*.html;*.htm;*.rtf;*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.knote;*.kndb|نص (*.txt, *.log, *.md)|*.txt;*.log;*.md|HTML (*.html, *.htm)|*.html;*.htm|نص منسق (*.rtf)|*.rtf|الصور|*.png;*.jpg;*.jpeg;*.gif;*.bmp|ملفات KillerNotes (*.knote, *.kndb)|*.knote;*.kndb|كل الملفات (*.*)|*.*</sys:String>
+    <sys:String x:Key="Str_Filter_Save">ملف نصي (*.txt)|*.txt|نص منسق (*.rtf)|*.rtf|صفحة ويب (*.html)|*.html|Markdown (*.md)|*.md|ملاحظة KillerNotes (*.knote)|*.knote</sys:String>
+
+    <!-- Preview -->
+    <sys:String x:Key="Str_TT_PreviewMd">معاينة Markdown</sys:String>
+    <sys:String x:Key="Str_TT_PreviewHtml">معاينة HTML</sys:String>
+    <sys:String x:Key="Str_St_PreviewFailed">فشلت المعاينة: {0}</sys:String>
+    <sys:String x:Key="Str_Preview_Source">المصدر</sys:String>
+    <sys:String x:Key="Str_Preview_Rendered">معروض</sys:String>
+    <sys:String x:Key="Str_Preview_Split">مقسّم</sys:String>
+
+    <!-- Databases dialog -->
+    <sys:String x:Key="Str_Db_Title">قواعد البيانات</sys:String>
+    <sys:String x:Key="Str_Btn_Open">فتح</sys:String>
+    <sys:String x:Key="Str_TT_NewDb">قاعدة بيانات جديدة</sys:String>
+    <sys:String x:Key="Str_TT_DeleteDb">حذف قاعدة البيانات المحددة</sys:String>
+    <sys:String x:Key="Str_TT_Explorer">فتح مجلد البيانات في مستكشف الملفات</sys:String>
+    <sys:String x:Key="Str_Ctx_Rename">إعادة تسمية</sys:String>
+    <sys:String x:Key="Str_Ctx_Delete">حذف</sys:String>
+    <sys:String x:Key="Str_Ctx_CopyFile">نسخ الملف</sys:String>
+    <sys:String x:Key="Str_TT_CopyFile">يضع ملف db. في الحافظة كملف - الصقه في المستكشف أو Teams أو رسالة بريد لمشاركته</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportKndb">تصدير بصيغة kndb....</sys:String>
+    <sys:String x:Key="Str_TT_ExportKndb">حفظ نسخة يمكن للزملاء النقر عليها نقرًا مزدوجًا لفتحها في KillerNotes</sys:String>
+    <sys:String x:Key="Str_Ctx_Reveal">إظهار في المستكشف</sys:String>
+    <sys:String x:Key="Str_Db_SelectFirst">حدد قاعدة بيانات أولًا</sys:String>
+    <sys:String x:Key="Str_Db_FlagEncrypted">مشفّر</sys:String>
+    <sys:String x:Key="Str_Db_FlagActive">نشطة</sys:String>
+    <sys:String x:Key="Str_Db_Copied">تم نسخ {0} - الصقه في المستكشف أو Teams أو رسالة بريد</sys:String>
+    <sys:String x:Key="Str_Db_CopyFailed">فشل النسخ: {0}</sys:String>
+    <sys:String x:Key="Str_Db_BadName">يحتوي هذا الاسم على أحرف لا يسمح بها Windows</sys:String>
+    <sys:String x:Key="Str_Db_Exists">{0} موجود بالفعل</sys:String>
+    <sys:String x:Key="Str_Db_Renamed">تمت إعادة تسمية {0} إلى {1}</sys:String>
+    <sys:String x:Key="Str_Db_RenameFailed">فشلت إعادة التسمية: {0}</sys:String>
+    <sys:String x:Key="Str_Db_CreateFailed">فشل الإنشاء: {0}</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteDbBody">سيتم حذف كل ملاحظة بداخلها نهائيًا. لا يمكن التراجع عن ذلك.</sys:String>
+    <sys:String x:Key="Str_Db_Deleted">تم حذف {0}</sys:String>
+    <sys:String x:Key="Str_Db_DeleteFailed">فشل الحذف: {0}</sys:String>
+    <sys:String x:Key="Str_Filter_Kndb">قاعدة بيانات KillerNotes (*.kndb)|*.kndb</sys:String>
+
+    <!-- Change data folder -->
+    <sys:String x:Key="Str_TT_DataFolder">تغيير مجلد البيانات الذي تُخزَّن فيه قواعد البيانات</sys:String>
+    <sys:String x:Key="Str_Db_PickFolderTitle">اختر مجلد بيانات KillerNotes</sys:String>
+    <sys:String x:Key="Str_Dlg_MoveDbsHead">هل تريد نقل ملفات قواعد البيانات ({0}) إلى المجلد الجديد؟</sys:String>
+    <sys:String x:Key="Str_Dlg_MoveDbsBody">يؤدي «نقل» إلى نقل كل ملفات db. معه. أما «تركها» فينتقل إلى المجلد الجديد ويُبقي الملفات الحالية في مكانها.</sys:String>
+    <sys:String x:Key="Str_Btn_Move">نقل</sys:String>
+    <sys:String x:Key="Str_Btn_LeaveFiles">تركها</sys:String>
+    <sys:String x:Key="Str_Db_FolderChanged">مجلد البيانات الآن {0}</sys:String>
+    <sys:String x:Key="Str_Db_FolderChangedPartial">مجلد البيانات الآن {0} - بقي {1} ملف في مكانه (قيد الاستخدام أو موجود مسبقًا في الوجهة)</sys:String>
+
+    <!-- Custom order + groups -->
+    <sys:String x:Key="Str_TT_SortCustom">ترتيب مخصص - اسحب الملاحظات لترتيبها</sys:String>
+    <sys:String x:Key="Str_St_CustomOrderOn">تم التبديل إلى الترتيب المخصص - اسحب الملاحظات لترتيبها</sys:String>
+    <sys:String x:Key="Str_Ctx_Group">مجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_NewGroup">مجموعة جديدة...</sys:String>
+    <sys:String x:Key="Str_Ctx_NewSubgroup">مجموعة فرعية جديدة...</sys:String>
+    <sys:String x:Key="Str_Ctx_SubTop">المجموعات الفرعية في الأعلى</sys:String>
+    <sys:String x:Key="Str_TT_SubTop">عرض المجموعات الفرعية فوق ملاحظات المجموعة نفسها</sys:String>
+    <sys:String x:Key="Str_Ctx_RemoveFromGroup">إزالة من المجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_RenameGroup">إعادة تسمية المجموعة...</sys:String>
+    <sys:String x:Key="Str_Ctx_DeleteGroup">حذف المجموعة</sys:String>
+    <sys:String x:Key="Str_Dlg_NewGroupHead">سمِّ المجموعة الجديدة</sys:String>
+    <sys:String x:Key="Str_Dlg_NewSubgroupHead">سمِّ المجموعة الفرعية الجديدة</sys:String>
+    <sys:String x:Key="Str_Dlg_RenameGroupHead">إعادة تسمية هذه المجموعة</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteGroupHead">هل تريد حذف المجموعة "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteGroupBody">تبقى ملاحظاتها - تخرج من المجموعة فقط.</sys:String>
+    <sys:String x:Key="Str_Btn_Create">إنشاء</sys:String>
+    <sys:String x:Key="Str_Btn_Rename">إعادة تسمية</sys:String>
+    <sys:String x:Key="Str_Grp_Exists">توجد مجموعة باسم {0} بالفعل</sys:String>
+    <sys:String x:Key="Str_St_MovedToGroup">تم النقل إلى {0}</sys:String>
+    <sys:String x:Key="Str_St_RemovedFromGroup">تمت الإزالة من المجموعة</sys:String>
+    <sys:String x:Key="Str_St_GroupMoved">تم نقل المجموعة</sys:String>
+
+    <!-- About overlay -->
+    <sys:String x:Key="Str_About_Title">حول KillerNotes</sys:String>
+    <sys:String x:Key="Str_About_Version">الإصدار</sys:String>
+    <sys:String x:Key="Str_About_Publisher">الناشر</sys:String>
+    <sys:String x:Key="Str_About_Thumbprint">بصمة الشهادة</sys:String>
+    <sys:String x:Key="Str_About_Sha">SHA-256 للملف التنفيذي</sys:String>
+    <sys:String x:Key="Str_About_DescA" xml:space="preserve">ملاحظات تواكب عملك. دفتر ملاحظات مشفّر وقابل للبحث، بنص منسق وصور مضمّنة وجداول حقيقية وبحث فوري في النص الكامل، وكل ذلك يُحفظ تلقائيًا في ملف واحد. ترخيص GPLv3 </sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> أداة.</sys:String>
+    <sys:String x:Key="Str_About_Computing">جارٍ الحساب...</sys:String>
+    <sys:String x:Key="Str_About_UpdateAvailable">يتوفر تحديث: {0}</sys:String>
+    <sys:String x:Key="Str_About_Unsigned">(غير موقّع أو فشلت سلسلة الشهادات)</sys:String>
+    <sys:String x:Key="Str_About_Downloading">جارٍ التنزيل...</sys:String>
+    <sys:String x:Key="Str_About_UpdateHeading">هل تريد تنزيل {0} {1} وتثبيته؟</sys:String>
+    <sys:String x:Key="Str_About_UpdateDetail">سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
+    <sys:String x:Key="Str_Btn_Update">تحديث</sys:String>
+    <sys:String x:Key="Str_About_StartupUpdateCheck">البحث عن تحديثات عند بدء التشغيل</sys:String>
+    <sys:String x:Key="Str_About_ShowShortcutsInMenus">إظهار الاختصارات في القوائم</sys:String>
+    <sys:String x:Key="Str_About_StartWithWindows">التشغيل مع Windows</sys:String>
+    <sys:String x:Key="Str_About_CloseToTray">الإغلاق إلى علبة النظام</sys:String>
+    <sys:String x:Key="Str_About_CloseToTrayHint">عند تشغيل هذا الخيار، يُبقي إغلاق النافذة التطبيق قيد التشغيل في منطقة الإشعارات.</sys:String>
+    <sys:String x:Key="Str_Tray_Open">فتح {0}</sys:String>
+    <sys:String x:Key="Str_Tray_Exit">إنهاء</sys:String>
+    <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} متاح</sys:String>
+    <sys:String x:Key="Str_About_StartupUpdateDetail">هل تريد تنزيله وتثبيته الآن؟ سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
+    <sys:String x:Key="Str_About_UpdateNow">تحديث</sys:String>
+    <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">تعذر بدء التحديث.&#10;{0}</sys:String>
+    <sys:String x:Key="Str_About_UpdateNotVerified">تعذر التحقق من التحديث الذي تم تنزيله وتم تجاهله. لم يتم تثبيت أي شيء.</sys:String>
+    <sys:String x:Key="Str_About_NotNow">ليس الآن</sys:String>
+    <sys:String x:Key="Str_About_AlwaysCheckOnStartup">التحقق دائمًا عند بدء التشغيل</sys:String>
+
+    <!-- Shortcuts overlay (list view) -->
+    <sys:String x:Key="Str_KS_Title">اختصارات لوحة المفاتيح</sys:String>
+    <sys:String x:Key="Str_KS_ViewList">القائمة</sys:String>
+    <sys:String x:Key="Str_KS_ViewKeyboard">لوحة المفاتيح</sys:String>
+    <sys:String x:Key="Str_KS_ShowList">إظهار قائمة الاختصارات</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard">إظهار خريطة لوحة المفاتيح</sys:String>
+    <sys:String x:Key="Str_KS_HoldHint">اضغط مطولًا على Ctrl أو Shift أو Alt لمعاينة تلك الطبقة</sys:String>
+    <sys:String x:Key="Str_KS_ThisList">اختصارات لوحة المفاتيح (هذه القائمة)</sys:String>
+    <sys:String x:Key="Str_KS_Rename">إعادة تسمية الملاحظة المفتوحة</sys:String>
+    <sys:String x:Key="Str_KS_Search">البحث في كل الملاحظات</sys:String>
+    <sys:String x:Key="Str_KS_Find">بحث في هذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_KS_Preview">التنقل بين معاينات Markdown/HTML (المصدر، معروض، مقسّم)</sys:String>
+    <sys:String x:Key="Str_KS_FormatBar">إظهار شريط التنسيق / إخفاؤه</sys:String>
+    <sys:String x:Key="Str_KS_Export">تصدير الملاحظة المفتوحة (txt. / rtf. / html.)</sys:String>
+    <sys:String x:Key="Str_KS_Sidebar">طي الشريط الجانبي / توسيعه</sys:String>
+    <sys:String x:Key="Str_Sidebar">الشريط الجانبي</sys:String>
+    <sys:String x:Key="Str_Sidebar_Left">اليمين</sys:String>
+    <sys:String x:Key="Str_Sidebar_Right">اليسار</sys:String>
+    <sys:String x:Key="Str_KS_SidebarSide">نقل الشريط الجانبي يمينًا / يسارًا</sys:String>
+    <sys:String x:Key="Str_KS_Fullscreen">ملء الشاشة</sys:String>
+    <sys:String x:Key="Str_KS_About">حول KillerNotes</sys:String>
+    <sys:String x:Key="Str_KS_NewNote">ملاحظة جديدة</sys:String>
+    <sys:String x:Key="Str_KS_OpenFiles">فتح الملفات كملاحظات جديدة</sys:String>
+    <sys:String x:Key="Str_KS_Save">حفظ الآن (الحفظ التلقائي يعمل على أي حال)</sys:String>
+    <sys:String x:Key="Str_KS_BIU">غامق / مائل / تسطير</sys:String>
+    <sys:String x:Key="Str_KS_Strike">يتوسطه خط</sys:String>
+    <sys:String x:Key="Str_KS_Mono">خط ثابت العرض (شيفرة برمجية)</sys:String>
+    <sys:String x:Key="Str_KS_Highlight">تمييز التحديد</sys:String>
+    <sys:String x:Key="Str_KS_Rule">إدراج خط أفقي</sys:String>
+    <sys:String x:Key="Str_KS_Lists">قائمة نقطية / مرقمة</sys:String>
+    <sys:String x:Key="Str_KS_Paste">لصق - نصوص وصور وجداول</sys:String>
+    <sys:String x:Key="Str_KS_Delete">حذف الملاحظة المحددة (في القائمة)</sys:String>
+    <sys:String x:Key="Str_KS_Esc">إغلاق النافذة المنبثقة / مسح البحث</sys:String>
+    <sys:String x:Key="Str_KS_SecGraph">نافذة الرسم البياني</sys:String>
+    <sys:String x:Key="Str_KS_SecWindow">نافذة</sys:String>
+    <sys:String x:Key="Str_KS_GrArrange">الترتيب: حسب الاتصال أو دائرة أو شبكة أو مجموعة أو مسافة</sys:String>
+    <sys:String x:Key="Str_KS_GrVisualizer">المُصوِّر: دع الرسم البياني ينجرف ويدور</sys:String>
+    <sys:String x:Key="Str_KS_GrNextShape">شكل المُصوِّر التالي</sys:String>
+    <sys:String x:Key="Str_KS_GrPin">تثبيت كل ملاحظة حيث وُضعت</sys:String>
+    <sys:String x:Key="Str_KS_GrLock">قفل الملاحظات المحددة في مكانها</sys:String>
+    <sys:String x:Key="Str_KS_GrIsolate">إظهار ما يرتبط بهنا فقط</sys:String>
+    <sys:String x:Key="Str_KS_GrLabels">إظهار عناوين الملاحظات</sys:String>
+    <sys:String x:Key="Str_KS_GrSelect">تحديد كل ما هو مرئي / نسخ كرابط [[link]]</sys:String>
+    <sys:String x:Key="Str_KS_GrOpen">فتح الملاحظة / إظهار كل شيء مجددًا</sys:String>
+    <sys:String x:Key="Str_KS_GrMoveNotes">التنقل بين الملاحظات</sys:String>
+    <sys:String x:Key="Str_KS_SecSketch">SketchPad</sys:String>
+    <sys:String x:Key="Str_KS_SkTools">الأدوات: تحديد، قلم، خط، سهم، مستطيل، قطع ناقص، مضلع، تعبئة، نص، ممحاة، اقتصاص، صورة</sys:String>
+    <sys:String x:Key="Str_KS_SkUndo">تراجع / إعادة</sys:String>
+    <sys:String x:Key="Str_KS_SkPaste">لصق صورة من الحافظة</sys:String>
+    <sys:String x:Key="Str_KS_SkPrint">طباعة الرسم في الملاحظة</sys:String>
+    <sys:String x:Key="Str_KS_SkZoom">تكبير اللوحة وتصغيرها</sys:String>
+    <sys:String x:Key="Str_KS_SkDelete">حذف التحديد</sys:String>
+    <sys:String x:Key="Str_KS_SkClose">إنهاء مضلع / إغلاق اللوحة</sys:String>
+    <sys:String x:Key="Str_KS_Undo">تراجع / إعادة</sys:String>
+    <sys:String x:Key="Str_KS_CutCopy">قص / نسخ</sys:String>
+    <sys:String x:Key="Str_KS_SelectAll">تحديد الكل</sys:String>
+    <sys:String x:Key="Str_KS_LeaveEditor">مغادرة محرر الملاحظة (يكتب Tab داخل الملاحظة)</sys:String>
+
+    <!-- Keyboard map -->
+    <sys:String x:Key="Str_Kb_Shortcuts">اختصارات لوحة المفاتيح</sys:String>
+    <sys:String x:Key="Str_Kb_Preview">معاينة Markdown/HTML</sys:String>
+    <sys:String x:Key="Str_Kb_FormatBar">شريط التنسيق</sys:String>
+    <sys:String x:Key="Str_Kb_Export">تصدير الملاحظة المفتوحة</sys:String>
+    <sys:String x:Key="Str_Kb_Sidebar">الشريط الجانبي</sys:String>
+    <sys:String x:Key="Str_Kb_DeleteNote">حذف الملاحظة (في القائمة)</sys:String>
+    <sys:String x:Key="Str_Kb_SaveNow">حفظ الآن</sys:String>
+    <sys:String x:Key="Str_Kb_Bold">غامق</sys:String>
+    <sys:String x:Key="Str_Kb_Italic">مائل</sys:String>
+    <sys:String x:Key="Str_Kb_Underline">تسطير</sys:String>
+    <sys:String x:Key="Str_Kb_Paste">لصق</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight">تمييز</sys:String>
+    <sys:String x:Key="Str_Kb_Rule">خط أفقي</sys:String>
+    <sys:String x:Key="Str_Kb_Bullets">قائمة نقطية</sys:String>
+    <sys:String x:Key="Str_Kb_Numbered">قائمة مرقمة</sys:String>
+    <sys:String x:Key="Str_Kb_Cut">قص</sys:String>
+    <sys:String x:Key="Str_Kb_Copy">نسخ</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">تراجع</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">إعادة</sys:String>
+    <sys:String x:Key="Str_Kb_SelectAll">تحديد الكل</sys:String>
+    <sys:String x:Key="Str_Kb_LeaveEditor">مغادرة الملاحظة</sys:String>
+    <sys:String x:Key="Str_Kb_Tag">تبديل الوسم</sys:String>
+    <sys:String x:Key="Str_Sec_File">ملف</sys:String>
+    <sys:String x:Key="Str_Sec_Notes">الملاحظات</sys:String>
+    <sys:String x:Key="Str_Sec_Format">التنسيق</sys:String>
+    <sys:String x:Key="Str_Sec_View">عرض</sys:String>
+    <sys:String x:Key="Str_Sec_Search">بحث</sys:String>
+    <sys:String x:Key="Str_Sec_Help">مساعدة</sys:String>
+    <sys:String x:Key="Str_Sec_Edit">التحرير</sys:String>
+
+    <!-- Font size / zoom / colors / title color / spell check -->
+    <sys:String x:Key="Str_TT_FontSize">حجم النص (مرّر للتغيير)</sys:String>
+    <sys:String x:Key="Str_Btn_More">المزيد...</sys:String>
+    <sys:String x:Key="Str_TT_MoreColors">اختر أي لون</sys:String>
+    <sys:String x:Key="Str_Ctx_TitleColor">لون العنوان...</sys:String>
+    <sys:String x:Key="Str_TT_TitleColor">تلوين عنوان هذه الملاحظة في القائمة</sys:String>
+    <sys:String x:Key="Str_Ctx_TitleColorReset">إعادة تعيين لون العنوان</sys:String>
+
+    <!-- App-wide off switch for the markdown/HTML detection -->
+    <sys:String x:Key="Str_Ctx_PreviewGlobal">اكتشاف Markdown وHTML</sys:String>
+    <sys:String x:Key="Str_TT_PreviewGlobal">اقتراح معاينة عندما تبدو الملاحظة بصيغة Markdown أو HTML (كل الملاحظات)</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedView">فتح الملاحظات في علامات تبويب</sys:String>
+    <sys:String x:Key="Str_Settings_TabbedViewHint">عند إيقافه، تُفتح الملاحظة مكان الملاحظة التي تقرؤها ويختفي شريط علامات التبويب</sys:String>
+    <sys:String x:Key="Str_St_PreviewGlobalOn">اكتشاف Markdown وHTML مفعّل</sys:String>
+    <sys:String x:Key="Str_St_PreviewGlobalOff">اكتشاف Markdown وHTML متوقف</sys:String>
+
+    <!-- Convert selection to a comma-separated list -->
+    <sys:String x:Key="Str_Ctx_ConvertList">تحويل إلى قائمة</sys:String>
+    <sys:String x:Key="Str_Ctx_Table">جدول</sys:String>
+    <sys:String x:Key="Str_Ctx_TblRowAbove">إدراج صف أعلاه</sys:String>
+    <sys:String x:Key="Str_Ctx_TblRowBelow">إدراج صف أسفله</sys:String>
+    <sys:String x:Key="Str_Ctx_TblColLeft">إدراج عمود إلى اليسار</sys:String>
+    <sys:String x:Key="Str_Ctx_TblColRight">إدراج عمود إلى اليمين</sys:String>
+    <sys:String x:Key="Str_Ctx_TblDelRow">حذف الصف</sys:String>
+    <sys:String x:Key="Str_Ctx_TblDelCol">حذف العمود</sys:String>
+    <sys:String x:Key="Str_Ctx_TblDelete">حذف الجدول</sys:String>
+    <sys:String x:Key="Str_Ctx_TblLines">نمط الخطوط</sys:String>
+    <sys:String x:Key="Str_Ctx_TblLineGrid">شبكة</sys:String>
+    <sys:String x:Key="Str_Ctx_TblLineRows">الصفوف فقط</sys:String>
+    <sys:String x:Key="Str_Ctx_TblLineOutline">المخطط الخارجي فقط</sys:String>
+    <sys:String x:Key="Str_Ctx_TblLineNone">بلا خطوط</sys:String>
+    <sys:String x:Key="Str_Ctx_TblSpacing">تباعد الصفوف</sys:String>
+    <sys:String x:Key="Str_Ctx_TblSpaceCompact">مضغوط</sys:String>
+    <sys:String x:Key="Str_Ctx_TblSpaceNormal">عادية</sys:String>
+    <sys:String x:Key="Str_Ctx_TblSpaceRoomy">واسع</sys:String>
+    <sys:String x:Key="Str_Ctx_TblColWidth">عرض العمود...</sys:String>
+    <sys:String x:Key="Str_Ctx_TblFitContent">ملاءمة الأعمدة للمحتوى</sys:String>
+    <sys:String x:Key="Str_Ctx_TblFitPage">ملاءمة الجدول للصفحة</sys:String>
+    <sys:String x:Key="Str_TT_ConvertList">تحويل الأسطر المحددة - أو كلمات جملة واحدة - إلى قائمة مفصولة بفواصل</sys:String>
+    <sys:String x:Key="Str_KS_ConvertList">تحويل التحديد إلى قائمة بفواصل</sys:String>
+    <sys:String x:Key="Str_St_ListMade">تم تحويل {0} قيمة إلى قائمة بفواصل</sys:String>
+    <sys:String x:Key="Str_St_ListCopied">تم نسخ {0} قيمة كقائمة بفواصل</sys:String>
+    <sys:String x:Key="Str_St_ListNoSel">حدد بعض الأسطر أولًا</sys:String>
+
+    <!-- Per-group name color -->
+    <sys:String x:Key="Str_Ctx_GroupColor">لون المجموعة...</sys:String>
+    <sys:String x:Key="Str_Ctx_SubgroupColor">لون المجموعة الفرعية...</sys:String>
+    <sys:String x:Key="Str_TT_GroupColor">تلوين اسم هذه المجموعة في الشريط الجانبي</sys:String>
+    <sys:String x:Key="Str_Ctx_GroupColorReset">إعادة تعيين اللون</sys:String>
+
+    <!-- Subgroup + group-color keyboard shortcuts -->
+    <sys:String x:Key="Str_KS_NewSubgroup">مجموعة فرعية جديدة (في مجموعة الملاحظة المحددة)</sys:String>
+    <sys:String x:Key="Str_KS_GroupColor">لون المجموعة (مجموعة الملاحظة المحددة)</sys:String>
+    <sys:String x:Key="Str_St_PickGroupFirst">حدد ملاحظة ضمن مجموعة أولًا</sys:String>
+    <sys:String x:Key="Str_KS_FontSize">تكبير النص المحدد / تصغيره</sys:String>
+    <sys:String x:Key="Str_KS_Zoom">تكبير المحرر (Ctrl+0 يعيد التعيين)</sys:String>
+    <sys:String x:Key="Str_St_Zoom">التكبير {0}%</sys:String>
+    <sys:String x:Key="Str_St_SpellOn">التدقيق الإملائي مفعّل لهذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_SpellTooBig">الملاحظة كبيرة جدًا للتدقيق الإملائي</sys:String>
+    <sys:String x:Key="Str_St_SpellOff">التدقيق الإملائي متوقف لهذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_WrapOn">التفاف النص مفعّل</sys:String>
+    <sys:String x:Key="Str_St_WrapOff">التفاف النص متوقف - مرّر لرؤية المحتوى العريض</sys:String>
+    <sys:String x:Key="Str_Kb_FontUp">تكبير النص</sys:String>
+    <sys:String x:Key="Str_Kb_FontDown">تصغير النص</sys:String>
+    <sys:String x:Key="Str_Kb_ZoomReset">إعادة تعيين التكبير</sys:String>
+
+    <!-- Editor built-ins on the keyboard map + shortcut list -->
+    <sys:String x:Key="Str_Kb_CtxMenu">قائمة السياق</sys:String>
+    <sys:String x:Key="Str_Kb_NoteTop">بداية الملاحظة</sys:String>
+    <sys:String x:Key="Str_Kb_NoteEnd">نهاية الملاحظة</sys:String>
+    <sys:String x:Key="Str_Kb_WordLeft">كلمة إلى اليسار</sys:String>
+    <sys:String x:Key="Str_Kb_WordRight">كلمة إلى اليمين</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordL">حذف الكلمة إلى اليسار</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR">حذف الكلمة إلى اليمين</sys:String>
+    <sys:String x:Key="Str_Kb_AlignL">محاذاة إلى اليسار</sys:String>
+    <sys:String x:Key="Str_Kb_AlignC">الوسط</sys:String>
+    <sys:String x:Key="Str_Kb_AlignR">محاذاة إلى اليمين</sys:String>
+    <sys:String x:Key="Str_Kb_AlignJ">ضبط</sys:String>
+    <sys:String x:Key="Str_KS_NoteNav">الانتقال إلى بداية الملاحظة / نهايتها</sys:String>
+    <sys:String x:Key="Str_KS_PreviewTopEnd">المعاينة: الانتقال إلى بداية الصفحة / نهايتها</sys:String>
+    <sys:String x:Key="Str_KS_WordJump">التنقل بالكلمات الكاملة</sys:String>
+    <sys:String x:Key="Str_KS_DelWord">حذف كلمة كاملة</sys:String>
+    <sys:String x:Key="Str_KS_Align">محاذاة إلى اليسار / الوسط / اليمين / ضبط</sys:String>
+
+    <!-- Fonts dialog -->
+    <sys:String x:Key="Str_Fonts_Open">الخطوط...</sys:String>
+    <sys:String x:Key="Str_Fonts_Title">الخطوط</sys:String>
+    <sys:String x:Key="Str_Fonts_Headers">الرؤوس (عناوين المجموعات)</sys:String>
+    <sys:String x:Key="Str_Fonts_Sidebar">الشريط الجانبي (عناوين الملاحظات)</sys:String>
+    <sys:String x:Key="Str_Fonts_Content">نص الملاحظة</sys:String>
+    <sys:String x:Key="Str_Fonts_Default">الافتراضي في KillerNotes</sys:String>
+    <sys:String x:Key="Str_Fonts_DropHint">أفلت ملف ttf. أو otf. على هذه البطاقة لإضافة خطك الخاص.</sys:String>
+    <sys:String x:Key="Str_Fonts_Note">يُطبَّق فورًا على التطبيق بالكامل. النص الذي مُنح خطًا خاصًا يحتفظ به.</sys:String>
+    <sys:String x:Key="Str_Fonts_Reset">إعادة التعيين إلى الافتراضي</sys:String>
+    <sys:String x:Key="Str_Fonts_Bad">هذا الخط لا يعرض النص العادي</sys:String>
+    <sys:String x:Key="Str_St_FontAdded">تمت إضافة الخط: {0}</sys:String>
+
+    <!-- Localization audit -->
+    <sys:String x:Key="Str_St_SortOldest">حسب وقت الإنشاء - الأقدم أولًا</sys:String>
+    <sys:String x:Key="Str_St_SortNewest">حسب وقت الإنشاء - الأحدث أولًا</sys:String>
+    <sys:String x:Key="Str_St_SortAZ">أبجديًا - من أ إلى ي</sys:String>
+    <sys:String x:Key="Str_St_SortZA">أبجديًا - من ي إلى أ</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff">الترتيب حسب وقت الإنشاء</sys:String>
+    <sys:String x:Key="Str_TT_SortAlphaOff">الترتيب أبجديًا</sys:String>
+    <sys:String x:Key="Str_St_Ready">جاهز</sys:String>
+    <sys:String x:Key="Str_Fonts_PrevHead">مواقع العملاء - أبجد 123</sys:String>
+    <sys:String x:Key="Str_Fonts_PrevSidebar">استبدال جدار الحماية - عيادة بيطرية</sys:String>
+    <sys:String x:Key="Str_Fonts_PrevText">نص حكيم له سر قاطع وذو شأن عظيم مكتوب على ثوب أخضر ومغلف بجلد أزرق 0123456789.</sys:String>
+    <sys:String x:Key="Str_Dict_Volume">مستوى الصوت - اسحب لأعلى أو لأسفل</sys:String>
+    <sys:String x:Key="Str_Dict_PlayPause">تشغيل أو إيقاف مؤقت</sys:String>
+    <sys:String x:Key="Str_Dict_VolumeUp">رفع الصوت</sys:String>
+    <sys:String x:Key="Str_Dict_VolumeDown">خفض الصوت</sys:String>
+    <sys:String x:Key="Str_Dict_VolumeAt">مستوى الصوت {0}%</sys:String>
+    <sys:String x:Key="Str_Dict_Pause">إيقاف مؤقت</sys:String>
+    <sys:String x:Key="Str_Dict_Resume">استئناف</sys:String>
+    <sys:String x:Key="Str_Dict_Paused">متوقف مؤقتًا. اضغط استئناف للمتابعة، أو إيقاف للإنهاء.</sys:String>
+
+    <!-- Speech model chooser -->
+    <sys:String x:Key="Str_Whisper_Title">نموذج الكلام</sys:String>
+    <sys:String x:Key="Str_Whisper_Blurb">الإملاء المدمج في Windows ليس دقيقًا جدًا. يمكن لـ KillerNotes استخدام نموذج كلام أفضل بدلًا منه - يعمل بالكامل على هذا الجهاز ولا يُرفع شيء. اختر نموذجًا لتنزيله.</sys:String>
+    <sys:String x:Key="Str_Whisper_Tiny">سريع</sys:String>
+    <sys:String x:Key="Str_Whisper_Base">موصى به</sys:String>
+    <sys:String x:Key="Str_Whisper_Small">الأكثر دقة</sys:String>
+    <sys:String x:Key="Str_Whisper_Installed">تم تنزيله بالفعل</sys:String>
+    <sys:String x:Key="Str_Whisper_CutShort">لم يكتمل تنزيل {0}، لذلك لم يُثبَّت.</sys:String>
+    <sys:String x:Key="Str_Whisper_BadHash">{0} لا يطابق المجموع الاختباري المنشور له، لذلك لم يُثبَّت.</sys:String>
+    <sys:String x:Key="Str_Whisper_Download">تنزيل</sys:String>
+    <sys:String x:Key="Str_Whisper_Use">استخدام هذا</sys:String>
+    <sys:String x:Key="Str_Whisper_Menu">نموذج الكلام...</sys:String>
+    <sys:String x:Key="Str_Whisper_Unavailable">لا يتضمن هذا الإصدار نماذج كلام - يستخدم التحويل إلى نص محرك Windows نفسه.</sys:String>
+    <sys:String x:Key="Str_Whisper_Starting">جارٍ بدء التنزيل...</sys:String>
+    <sys:String x:Key="Str_Whisper_Engine">محرك الكلام: {0} / {1} ميغابايت</sys:String>
+    <sys:String x:Key="Str_Whisper_Canceled">أُلغي التنزيل.</sys:String>
+    <sys:String x:Key="Str_Whisper_Done">جاهز. سيستخدم التحويل إلى نص هذا النموذج من الآن فصاعدًا.</sys:String>
+    <sys:String x:Key="Str_Dict_EditRec">تحرير التسجيل...</sys:String>
+    <sys:String x:Key="Str_Dict_SaveChanges">حفظ التغييرات</sys:String>
+    <sys:String x:Key="Str_Dict_Editing">أنت تحرر تسجيلًا مضمّنًا. قسّمه ثم احفظ تغييراتك.</sys:String>
+    <sys:String x:Key="Str_Dict_Replaced">تم تحديث التسجيل.</sys:String>
+    <sys:String x:Key="Str_Dict_Recovered">تمت استعادة تسجيلات في نهاية هذه الملاحظة: {0}</sys:String>
+    <sys:String x:Key="Str_Dict_Share">مشاركة التسجيل</sys:String>
+    <sys:String x:Key="Str_Dict_SaveAs">حفظ كملف...</sys:String>
+    <sys:String x:Key="Str_Dict_CopyFile">نسخ كملف</sys:String>
+    <sys:String x:Key="Str_Dict_Saved">تم حفظ التسجيل.</sys:String>
+    <sys:String x:Key="Str_Dict_Copied">تم نسخ التسجيل - الصقه في رسالة بريد أو دردشة أو مجلد.</sys:String>
+    <sys:String x:Key="Str_Dict_Slice">تقسيم هنا</sys:String>
+    <sys:String x:Key="Str_Dict_CopySeg">نسخ المقطع</sys:String>
+    <sys:String x:Key="Str_Dict_DeleteSeg">حذف المقطع</sys:String>
+    <sys:String x:Key="Str_Dict_PasteSeg">لصق المقطع هنا</sys:String>
+    <sys:String x:Key="Str_Dict_ClearCuts">مسح التقسيمات</sys:String>
+    <sys:String x:Key="Str_Dict_UndoEdit">التراجع عن التحرير</sys:String>
+    <sys:String x:Key="Str_Dict_Edited">تم التحرير. شغّله للاستماع، أو حوّله إلى نص مرة أخرى.</sys:String>
+
+    <!-- Hyperlinks -->
+    <sys:String x:Key="Str_KS_Link">إدراج رابط / تحريره</sys:String>
+    <sys:String x:Key="Str_Ctx_Link">رابط...</sys:String>
+    <sys:String x:Key="Str_Dlg_LinkAdd">عنوان الرابط</sys:String>
+    <sys:String x:Key="Str_Dlg_LinkEdit">تحرير الرابط - امسح العنوان لإزالة الرابط</sys:String>
+    <sys:String x:Key="Str_Btn_Link">رابط</sys:String>
+    <sys:String x:Key="Str_St_LinkBad">لا يبدو هذا عنوان ويب</sys:String>
+    <sys:String x:Key="Str_St_LinkNotText">يمكن ربط النص فقط - حدد كلمات، وليس صورة أو تسجيلًا</sys:String>
+    <sys:String x:Key="Str_St_LinkFailed">تعذر فتح الرابط</sys:String>
+    <sys:String x:Key="Str_Dlg_PickColor">اختيار لون</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerSquare">التشبع والسطوع</sys:String>
+    <sys:String x:Key="Str_Dlg_PickerHue">تدرج اللون</sys:String>
+    <sys:String x:Key="Str_Color_Name">اللون</sys:String>
+    <sys:String x:Key="Str_TT_Eyedropper">اختيار لون من أي مكان على الشاشة</sys:String>
+    <sys:String x:Key="Str_TT_ReplaceSwatch">انقر، ثم انقر على عينة لتعيينها إلى اللون الحالي</sys:String>
+    <sys:String x:Key="Str_TT_ResetSwatches">إعادة العينات إلى الإعدادات الافتراضية</sys:String>
+    <sys:String x:Key="Str_TT_SwatchUse">انقر لاستخدام هذا اللون</sys:String>
+    <sys:String x:Key="Str_TT_SwatchReplace">انقر لتعيين هذه العينة إلى اللون الحالي</sys:String>
+
+    <!-- Tags -->
+    <sys:String x:Key="Str_Ctx_Tags">الوسوم</sys:String>
+    <sys:String x:Key="Str_Ctx_ManageTags">إدارة الوسوم...</sys:String>
+    <sys:String x:Key="Str_Ctx_ManageGroups">مدير المجموعات</sys:String>
+    <sys:String x:Key="Str_TT_TagChip">انقر للتصفية حسب هذا الوسم</sys:String>
+    <sys:String x:Key="Str_Tags_Title">إدارة الوسوم</sys:String>
+    <sys:String x:Key="Str_TT_TagPickColor">اختر لونًا للوسم الجديد</sys:String>
+    <sys:String x:Key="Str_Btn_TagAdd">إضافة</sys:String>
+    <sys:String x:Key="Str_Btn_Done">تم</sys:String>
+    <sys:String x:Key="Str_TT_TagRecolor">تغيير اللون</sys:String>
+    <sys:String x:Key="Str_TT_TagRename">إعادة تسمية</sys:String>
+    <sys:String x:Key="Str_TT_TagDelete">حذف الوسم</sys:String>
+    <sys:String x:Key="Str_Tags_NeedName">أدخل اسم الوسم أولًا</sys:String>
+    <sys:String x:Key="Str_Tags_Exists">يوجد وسم بهذا الاسم بالفعل</sys:String>
+    <sys:String x:Key="Str_Tags_DeleteHead">هل تريد حذف الوسم "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Tags_DeleteBody">ستتم إزالته من كل ملاحظة. تبقى الملاحظات نفسها.</sys:String>
+    <sys:String x:Key="Str_St_TagAdded">تمت إضافة الوسم: {0}</sys:String>
+    <sys:String x:Key="Str_St_TagRemoved">تمت إزالة الوسم: {0}</sys:String>
+    <sys:String x:Key="Str_KS_Tags">تبديل الوسوم 1-9 على الملاحظة المفتوحة</sys:String>
+    <sys:String x:Key="Str_KS_ManageTags">إدارة الوسوم (إضافة وإعادة تسمية وتغيير اللون)</sys:String>
+    <sys:String x:Key="Str_KS_SketchPad">SketchPad - ارسم وعلّق</sys:String>
+
+    <!-- Portable install -->
+    <sys:String x:Key="Str_Btn_Install">تثبيت KillerNotes</sys:String>
+    <sys:String x:Key="Str_Portable">محمول</sys:String>
+    <sys:String x:Key="Str_Btn_DoInstall">تثبيت</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallMsg">هل تريد تثبيت KillerNotes في ملف تعريف المستخدم الخاص بك؟</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets">- اختصار في قائمة ابدأ&#x0A;- يظهر في البرامج والميزات</sys:String>
+    <sys:String x:Key="Str_Chk_Desktop">اختصار على سطح المكتب</sys:String>
+    <sys:String x:Key="Str_Ctx_SelectAll">تحديد الكل</sys:String>
+    <sys:String x:Key="Str_Dlg_NoPreview">لا تتوفر معاينة</sys:String>
+
+    <!-- SketchPad (F7) tool tips and menu items -->
+    <sys:String x:Key="Str_Sketch_AddImage">إضافة صورة (I) - اسحب واحدة إلى اللوحة، أو الصقها بـ Ctrl+V</sys:String>
+    <sys:String x:Key="Str_Sketch_AddImageMenu">إضافة صورة...</sys:String>
+    <sys:String x:Key="Str_Sketch_Arc">خط منحنٍ</sys:String>
+    <sys:String x:Key="Str_Sketch_Arrow">سهم - خط برأس سهم (A)</sys:String>
+    <sys:String x:Key="Str_Sketch_Back">إرسال إلى الخلف</sys:String>
+    <sys:String x:Key="Str_Sketch_Bold">غامق</sys:String>
+    <sys:String x:Key="Str_Sketch_Bucket">دلو التعبئة (B) - انقر داخل منطقة مغلقة لتعبئتها</sys:String>
+    <sys:String x:Key="Str_Sketch_Clear">مسح الكل</sys:String>
+    <sys:String x:Key="Str_Sketch_Close">إغلاق (Esc)</sys:String>
+    <sys:String x:Key="Str_Sketch_CopyImage">نسخ إلى الحافظة</sys:String>
+    <sys:String x:Key="Str_Sketch_CopyImageTip">نسخ الرسم إلى الحافظة كصورة</sys:String>
+    <sys:String x:Key="Str_Sketch_Delete">حذف</sys:String>
+    <sys:String x:Key="Str_Sketch_Duplicate">تكرار</sys:String>
+    <sys:String x:Key="Str_Sketch_EditText">تحرير النص</sys:String>
+    <sys:String x:Key="Str_Sketch_Ellipse">قطع ناقص (O)</sys:String>
+    <sys:String x:Key="Str_Sketch_Eraser">ممحاة (E) - مرّرها فوق الحبر، أو المس شكلًا لإزالته</sys:String>
+    <sys:String x:Key="Str_Sketch_Fill">تعبئة الأشكال (مستطيل / قطع ناقص)</sys:String>
+    <sys:String x:Key="Str_Sketch_Front">إحضار إلى الأمام</sys:String>
+    <sys:String x:Key="Str_Sketch_Line">خط - مستقيم (L)</sys:String>
+    <sys:String x:Key="Str_Sketch_MoreColors">لون مخصص...</sys:String>
+    <sys:String x:Key="Str_Sketch_Opacity">عتامة التعبئة / الدلو (انقر للتبديل)</sys:String>
+    <sys:String x:Key="Str_Sketch_PasteImage">لصق صورة</sys:String>
+    <sys:String x:Key="Str_Sketch_Pen">قلم - رسم حر (P)</sys:String>
+    <sys:String x:Key="Str_Sketch_Polygon">مضلع (G) - انقر على كل ركن؛ انقر على النقطة الأولى أو انقر نقرًا مزدوجًا للإغلاق (Backspace يتراجع عن نقطة، وEsc يلغي)</sys:String>
+    <sys:String x:Key="Str_Sketch_Print">طباعة في الملاحظة (Ctrl+Enter)</sys:String>
+    <sys:String x:Key="Str_Sketch_Rect">مستطيل (R)</sys:String>
+    <sys:String x:Key="Str_Sketch_Redo">إعادة (Ctrl+Y)</sys:String>
+    <sys:String x:Key="Str_Sketch_ResetOpacity">إعادة تعيين العتامة</sys:String>
+    <sys:String x:Key="Str_Sketch_Select">تحديد / نقل (V) - انقر على كائن، واسحبه لنقله، ويحذفه Delete</sys:String>
+    <sys:String x:Key="Str_Sketch_Straighten">تقويم الخط</sys:String>
+    <sys:String x:Key="Str_Sketch_Text">نص (T) - انقر لوضع تسمية، واكتب، ثم Enter لتثبيتها (Shift+Enter لسطر جديد)</sys:String>
+    <sys:String x:Key="Str_Sketch_Crop">اقتصاص (C) - اسحب مربعًا لما تريد إبقاءه، ويُقتطع كل ما خارجه (يستعيده Ctrl+Z)</sys:String>
+    <sys:String x:Key="Str_Sketch_Zoom">تكبير اللوحة وتصغيرها (Ctrl+Wheel / F5)</sys:String>
+    <sys:String x:Key="Str_Sketch_ZoomFit">ملاءمة</sys:String>
+    <sys:String x:Key="Str_Dlg_WikiNewHead">"{0}" غير موجودة بعد</sys:String>
+    <sys:String x:Key="Str_Dlg_WikiNewBody">هل تريد إنشاءها كملاحظة جديدة وفتحها؟</sys:String>
+    <sys:String x:Key="Str_Dlg_RenameLinksHead">هل تريد تحديث {0} رابطًا في {1} ملاحظة؟</sys:String>
+    <sys:String x:Key="Str_Dlg_RenameLinksBody">الروابط التي نصها [[{0}]] تصبح [[{1}]]. يتراجع Ctrl+Z واحد عن كل شيء.</sys:String>
+    <sys:String x:Key="Str_Btn_UpdateLinks">تحديث الروابط</sys:String>
+    <sys:String x:Key="Str_St_RenameLinks">تم تحديث {0} رابطًا في {1} ملاحظة</sys:String>
+    <sys:String x:Key="Str_Lbl_Backlinks">مرتبطة من</sys:String>
+    <sys:String x:Key="Str_St_NoBacklinks">لا توجد ملاحظات ترتبط بهذه الملاحظة بعد</sys:String>
+    <sys:String x:Key="Str_TT_Backlinks">الملاحظات التي ترتبط بهذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_Lbl_Mentions">مذكورة في</sys:String>
+    <sys:String x:Key="Str_KS_Graph">رسم المجموعة المحددة أو الدفتر بالكامل بيانيًا</sys:String>
+    <sys:String x:Key="Str_Kb_Graph">رسم الروابط</sys:String>
+    <sys:String x:Key="Str_Ctx_GroupGraph">عرض كرسم بياني</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphSpin">المُصوِّر</sys:String>
+    <sys:String x:Key="Str_TT_GraphSpin">دع الرسم البياني ينجرف ويدور من تلقاء نفسه. يتوقف التثبيت أثناء تشغيله.</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphHold">تثبيت كل الملاحظات</sys:String>
+    <sys:String x:Key="Str_TT_GraphHold">إبقاء كل ملاحظة حيث وُضعت. عند إيقافه، يؤدي سحب ملاحظة إلى ابتعاد الملاحظات المرتبطة بها عن الطريق.</sys:String>
+
+    <!-- {0} is how many names did not fit in the strip. -->
+    <sys:String x:Key="Str_Lbl_AndMore">و{0} أخرى...</sys:String>
+    <sys:String x:Key="Str_TT_AndMore">بقية الملاحظات التي تشير إلى هذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_GroupGraph">الروابط بين ملاحظات هذه المجموعة، وما تصل إليه</sys:String>
+    <sys:String x:Key="Str_St_GraphGroupEmpty">لا توجد روابط في هذه المجموعة بعد</sys:String>
+    <sys:String x:Key="Str_TT_Mentions">الملاحظات التي تذكر اسم هذه الملاحظة دون رابط</sys:String>
+    <sys:String x:Key="Str_TT_MentionChip">انقر لربطها. Ctrl+نقر لفتح الملاحظة.</sys:String>
+    <sys:String x:Key="Str_St_Linked">تم الربط</sys:String>
+    <sys:String x:Key="Str_St_MentionGone">لم تعد تلك الملاحظة تذكر هذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_Graph">رسم بياني لكل الروابط بين الملاحظات</sys:String>
+    <sys:String x:Key="Str_Lbl_Graph">الرسم البياني</sys:String>
+    <sys:String x:Key="Str_St_GraphEmpty">لا توجد روابط بعد - اكتب [[عنوان ملاحظة]] لإنشاء رابط</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphOpen">فتح الملاحظة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphCreate">إنشاء هذه الملاحظة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphCopy">نسخ كرابط [[link]]</sys:String>
+    <sys:String x:Key="Str_Graph_NodeAnnounce">{0}، {1} رابطًا</sys:String>
+    <sys:String x:Key="Str_Graph_GhostAnnounce">{0}، لم تُكتب بعد</sys:String>
+    <sys:String x:Key="Str_Graph_Legend">ممتلئ = ملاحظة، ملوّنة بحسب مجموعتها.   بحدود فقط = مرتبطة لكنها لم تُكتب بعد.   اسحب للترتيب، وانقر بزر الماوس الأيمن للخيارات.</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphArrange">ترتيب</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphArrangeForce">حسب الاتصال</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphArrangeCircle">في دائرة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphArrangeGrid">في شبكة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphArrangeGroups">حسب المجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShape">الشكل</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShapeFree">كما تستقر</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShapeSpiral">عباد الشمس</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShapeWave">موجة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShapeNext">الشكل التالي</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphLock">قفل في المكان</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphLockTip">لا شيء يحرك ملاحظة مقفلة - لا ترتيب ولا جاراتها.</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphSaveArrange">حفظ هذا الترتيب...</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphForget">نسيان الترتيب</sys:String>
+    <sys:String x:Key="Str_Dlg_GraphSaveArrangeHead">سمِّ هذا الترتيب</sys:String>
+    <sys:String x:Key="Str_Graph_OverwriteHead">هل تريد استبدال "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Graph_OverwriteBody">ستُستبدل المواضع المحفوظة تحت هذا الاسم بالمواضع الظاهرة على الشاشة الآن.</sys:String>
+    <sys:String x:Key="Str_Graph_ForgetHead">هل تريد نسيان "{0}"؟</sys:String>
+    <sys:String x:Key="Str_Graph_ForgetBody">لا تتأثر الملاحظات نفسها، فقط المواضع المحفوظة.</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphDistance">ترتيب حسب المسافة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphShowAll">إظهار كل شيء</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphColor">التلوين حسب المجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphLabels">إظهار التسميات</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphGhosts">إظهار الملاحظات التي لم تُكتب بعد</sys:String>
+    <sys:String x:Key="Str_Ctx_GraphIsolate">إظهار ما يرتبط بهنا فقط</sys:String>
+    <sys:String x:Key="Str_Sketch_Unbold">إزالة الغامق</sys:String>
+    <sys:String x:Key="Str_Sketch_Undo">تراجع (Ctrl+Z)</sys:String>
+    <sys:String x:Key="Str_Sketch_Width">حجم الفرشاة (انقر للتبديل)</sys:String>
+
+    <!-- Markdown notes and vault export -->
+    <sys:String x:Key="Str_TT_FormatBadge">تخزّن هذه الملاحظة نص Markdown</sys:String>
+    <sys:String x:Key="Str_Ctx_NewMarkdownNote">ملاحظة Markdown جديدة</sys:String>
+    <sys:String x:Key="Str_TT_NewMarkdownNote">إنشاء ملاحظة تخزّن نص Markdown عاديًا بدلًا من النص المنسق</sys:String>
+    <sys:String x:Key="Str_Ctx_ConvertToMarkdown">تحويل إلى Markdown</sys:String>
+    <sys:String x:Key="Str_Ctx_ConvertToRich">تحويل إلى نص منسق</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault">تصدير كل الملاحظات بصيغة Markdown</sys:String>
+    <sys:String x:Key="Str_TT_ExportVault">كتابة كل ملاحظة في قاعدة البيانات هذه في مجلد من ملفات md.</sys:String>
+    <sys:String x:Key="Str_Btn_Convert">تحويل</sys:String>
+    <sys:String x:Key="Str_Btn_Export">تصدير</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownHead">هل تريد تحويل "{0}" إلى Markdown؟</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">تصبح الملاحظة نص Markdown عاديًا. يعيدها Ctrl+Z.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichHead">هل تريد تحويل "{0}" إلى نص منسق؟</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">يُعرض Markdown كنص منسق. يعيده Ctrl+Z.</sys:String>
+    <sys:String x:Key="Str_MdLoss_Tables">تصبح الجداول أسطرًا نصية عادية</sys:String>
+    <sys:String x:Key="Str_MdLoss_Images">تُحذف الصور والرسومات</sys:String>
+    <sys:String x:Key="Str_MdLoss_Colors">تُحذف ألوان النص والتمييز</sys:String>
+    <sys:String x:Key="Str_St_MarkdownNoObjects">تخزّن ملاحظات Markdown المصدر النصي. لا يمكن إضافة الصور المضمّنة والجداول المنسقة والرسومات والتسجيلات.</sys:String>
+    <sys:String x:Key="Str_St_ConvertedToMarkdown">تم التحويل إلى Markdown</sys:String>
+    <sys:String x:Key="Str_St_ConvertedToRich">تم التحويل إلى نص منسق</sys:String>
+    <sys:String x:Key="Str_Dlg_VaultPickFolder">اختر مكان كتابة مجلد Markdown</sys:String>
+    <sys:String x:Key="Str_Dlg_VaultHead">هل تريد تصدير كل الملاحظات بصيغة Markdown؟</sys:String>
+    <sys:String x:Key="Str_Dlg_VaultBody">سيتم كتابة {0} ملاحظة في {1}. تصبح المجموعات مجلدات فرعية. لا يتغير شيء في قاعدة البيانات.</sys:String>
+    <sys:String x:Key="Str_St_VaultEmpty">لا شيء للتصدير - لا تحتوي قاعدة البيانات هذه على ملاحظات</sys:String>
+    <sys:String x:Key="Str_St_VaultDone">تم تصدير {0} ملاحظة إلى {1}</sys:String>
+    <sys:String x:Key="Str_St_VaultDonePartial">تم تصدير {0} ملاحظة إلى {2}، وفشل تصدير {1}</sys:String>
+    <sys:String x:Key="Str_St_VaultFailed">فشل التصدير: {0}</sys:String>
+
+    <!-- Theme names -->
+    <sys:String x:Key="Str_Theme_Dark">داكن</sys:String>
+    <sys:String x:Key="Str_Theme_Light">فاتح</sys:String>
+    <sys:String x:Key="Str_Theme_Black">أسود</sys:String>
+    <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
+    <sys:String x:Key="Str_Theme_Blood">الدم</sys:String>
+    <sys:String x:Key="Str_Theme_Greed">الجشع</sys:String>
+    <sys:String x:Key="Str_Theme_Cyanotic">الزرقة</sys:String>
+    <sys:String x:Key="Str_Theme_Ectoplasm">الإكتوبلازم</sys:String>
+    <sys:String x:Key="Str_Theme_Decay">التعفن</sys:String>
+    <sys:String x:Key="Str_Theme_Malaise">الوعكة</sys:String>
+    <sys:String x:Key="Str_Theme_Sepulchre">الضريح</sys:String>
+    <sys:String x:Key="Str_Theme_Delirium">الهذيان</sys:String>
+    <sys:String x:Key="Str_Theme_Mourning">الحداد</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_FilmGrain">حبيبات الفيلم</sys:String>
+
+    <!-- Trash -->
+    <sys:String x:Key="Str_Trash">سلة المحذوفات</sys:String>
+    <sys:String x:Key="Str_TT_Trash">يمكن استعادة الملاحظات المحذوفة هنا أو حذفها نهائيًا.</sys:String>
+    <sys:String x:Key="Str_Trash_Retention">الاحتفاظ بالملاحظات المحذوفة (أيام)</sys:String>
+    <sys:String x:Key="Str_Trash_RetentionHelp">القيمة 0 تعطّل التنظيف التلقائي. يسري في المرة التالية التي تُفتح فيها قاعدة بيانات.</sys:String>
+    <sys:String x:Key="Str_Trash_RetentionInvalid">أدخل عددًا صحيحًا من 0 إلى 3650.</sys:String>
+    <sys:String x:Key="Str_Ctx_Restore">استعادة</sys:String>
+    <sys:String x:Key="Str_Ctx_DeleteForever">حذف نهائي</sys:String>
+    <sys:String x:Key="Str_Ctx_EmptyTrash">إفراغ سلة المحذوفات</sys:String>
+    <sys:String x:Key="Str_Dlg_EmptyTrashHead">هل تريد إفراغ سلة المحذوفات؟</sys:String>
+    <sys:String x:Key="Str_Dlg_EmptyTrashBody">ستُفقد {0} ملاحظة إلى الأبد. لا يمكن التراجع عن ذلك.</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteForeverHead">هل تريد حذف "{0}" نهائيًا؟</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteForeverNHead">هل تريد حذف {0} ملاحظة نهائيًا؟</sys:String>
+    <sys:String x:Key="Str_Dlg_DeleteForeverBody">لا يمكن التراجع عن ذلك.</sys:String>
+    <sys:String x:Key="Str_St_NoteRestored">تمت استعادة الملاحظة</sys:String>
+    <sys:String x:Key="Str_St_NotesRestored">تمت استعادة {0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_St_NoteGone">تم حذف الملاحظة نهائيًا</sys:String>
+    <sys:String x:Key="Str_St_NotesGone">تم حذف {0} ملاحظة نهائيًا</sys:String>
+    <sys:String x:Key="Str_St_TrashEmptied">تم إفراغ سلة المحذوفات - ذهبت {0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_St_InTrash">هذه الملاحظة في سلة المحذوفات. استعدها لتحريرها.</sys:String>
+
+    <!-- Pinned notes -->
+    <sys:String x:Key="Str_Ctx_PinNote">تثبيت الملاحظة</sys:String>
+    <sys:String x:Key="Str_Ctx_UnpinNote">إلغاء تثبيت الملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_Pin">إبقاء هذه الملاحظة في أعلى مجموعتها</sys:String>
+    <sys:String x:Key="Str_TT_PinBadge">مثبّتة</sys:String>
+    <sys:String x:Key="Str_St_Pinned">تم التثبيت</sys:String>
+    <sys:String x:Key="Str_St_Unpinned">تم إلغاء التثبيت</sys:String>
+    <sys:String x:Key="Str_KS_Pin">تثبيت الملاحظة المحددة أو إلغاء تثبيتها</sys:String>
+    <sys:String x:Key="Str_Kb_Pin">تثبيت</sys:String>
+
+    <!-- Checklists -->
+    <sys:String x:Key="Str_TT_Checkbox">سطر مربع اختيار (Alt+C) - انقر المربع لوضع علامة</sys:String>
+    <sys:String x:Key="Str_KS_Checkbox">إضافة مربع اختيار إلى الأسطر الحالية أو إزالته</sys:String>
+    <sys:String x:Key="Str_Kb_Checkbox">مربع اختيار</sys:String>
+
+    <!-- Templates -->
+    <sys:String x:Key="Str_Ctx_NewFromTemplate">ملاحظة جديدة من قالب</sys:String>
+    <sys:String x:Key="Str_TT_NewFromTemplate">ينسخ ملاحظة من مجموعة القوالب. تُملأ فيها {date} و{time} و{datetime} و{weekday}.</sys:String>
+    <sys:String x:Key="Str_Ctx_TemplatesGroup">مجموعة القوالب</sys:String>
+    <sys:String x:Key="Str_TT_TemplatesGroup">تُعرض كل ملاحظة في هذه المجموعة كقالب للملاحظات الجديدة</sys:String>
+    <sys:String x:Key="Str_Ctx_NoTemplatesGroup">لا توجد مجموعة قوالب بعد - انقر بزر الماوس الأيمن على مجموعة لتعيينها</sys:String>
+    <sys:String x:Key="Str_Ctx_NoTemplates">مجموعة القوالب فارغة</sys:String>
+    <sys:String x:Key="Str_St_TemplatesOn">{0} هي الآن مجموعة القوالب</sys:String>
+    <sys:String x:Key="Str_St_TemplatesOff">تم مسح مجموعة القوالب</sys:String>
+    <sys:String x:Key="Str_St_FromTemplate">ملاحظة جديدة من {0}</sys:String>
+
+    <!-- Daily notes -->
+    <sys:String x:Key="Str_Ctx_TodayNote">ملاحظة اليوم</sys:String>
+    <sys:String x:Key="Str_TT_TodayNote">تفتح الملاحظة التي عنوانها تاريخ اليوم، وتنشئها في مجموعة الملاحظات اليومية. يُستخدم قالب باسم Daily إن وُجد.</sys:String>
+    <sys:String x:Key="Str_Ctx_DailyGroup">مجموعة الملاحظات اليومية</sys:String>
+    <sys:String x:Key="Str_TT_DailyGroup">تُنشأ ملاحظة اليوم (Alt+D) في هذه المجموعة</sys:String>
+    <sys:String x:Key="Str_Grp_Daily">الملاحظات اليومية</sys:String>
+    <sys:String x:Key="Str_DailyTemplate">يوميًا</sys:String>
+    <sys:String x:Key="Str_St_DailyOn">ستُحفظ ملاحظات اليوم الآن في {0}</sys:String>
+    <sys:String x:Key="Str_St_DailyOff">تم مسح مجموعة الملاحظات اليومية</sys:String>
+    <sys:String x:Key="Str_St_TodayCreated">تم إنشاء ملاحظة اليوم</sys:String>
+    <sys:String x:Key="Str_KS_Today">فتح ملاحظة اليوم أو إنشاؤها</sys:String>
+    <sys:String x:Key="Str_Kb_Today">اليوم</sys:String>
+
+    <!-- Version history -->
+    <sys:String x:Key="Str_Ctx_History">سجل الإصدارات...</sys:String>
+    <sys:String x:Key="Str_TT_History">الإصدارات السابقة من هذه الملاحظة، تُحفظ أثناء عملك. اختر واحدًا لاستعادته.</sys:String>
+    <sys:String x:Key="Str_KS_History">سجل إصدارات الملاحظة المفتوحة</sys:String>
+    <sys:String x:Key="Str_Kb_History">السجل</sys:String>
+    <sys:String x:Key="Str_Hist_Title">سجل الإصدارات</sys:String>
+    <sys:String x:Key="Str_Hist_Empty">لا توجد إصدارات سابقة بعد. يُحفظ إصدار في كل مرة تعود فيها إلى هذه الملاحظة وتغيّرها.</sys:String>
+    <sys:String x:Key="Str_Hist_Count">{0} إصدارًا. يُحفظ إصدار جديد بعد {1} دقيقة من الابتعاد عن الملاحظة؛ ويبقى أحدث {2}.</sys:String>
+    <sys:String x:Key="Str_Btn_RestoreVersion">استعادة هذا الإصدار</sys:String>
+    <sys:String x:Key="Str_St_VersionRestored">تمت استعادة الإصدار من {0}. النص الذي حل محله موجود في السجل أيضًا.</sys:String>
+
+    <!-- Headings and the outline -->
+    <sys:String x:Key="Str_TT_Heading">مستوى العنوان (Alt+1 وAlt+2 وAlt+3؛ Alt+0 للنص العادي)</sys:String>
+    <sys:String x:Key="Str_KS_Headings">مستوى العنوان 1 أو 2 أو 3 للأسطر الحالية</sys:String>
+    <sys:String x:Key="Str_KS_HeadingOff">العودة إلى النص العادي</sys:String>
+    <sys:String x:Key="Str_Kb_Heading">عنوان</sys:String>
+    <sys:String x:Key="Str_Kb_Normal">عادية</sys:String>
+    <sys:String x:Key="Str_St_Heading">العنوان {0}</sys:String>
+    <sys:String x:Key="Str_St_HeadingOff">نص عادي</sys:String>
+    <sys:String x:Key="Str_TT_Outline">مخطط عناوين الملاحظة (Alt+O)</sys:String>
+    <sys:String x:Key="Str_KS_Outline">إظهار مخطط العناوين أو إخفاؤه</sys:String>
+    <sys:String x:Key="Str_Kb_Outline">المخطط</sys:String>
+    <sys:String x:Key="Str_Outline_Title">المخطط</sys:String>
+    <sys:String x:Key="Str_Outline_Empty">اضغط Alt+O لإخفاء هذا الجزء.</sys:String>
+
+    <!-- Backups -->
+    <sys:String x:Key="Str_Bk_Title">النسخ الاحتياطية</sys:String>
+    <sys:String x:Key="Str_TT_Backups">نسخ احتياطية مجدولة لقاعدة البيانات المحددة</sys:String>
+    <sys:String x:Key="Str_Bk_Enable">نسخ احتياطي مجدول أثناء تشغيل KillerNotes</sys:String>
+    <sys:String x:Key="Str_Bk_Folder">مجلد النسخ الاحتياطي</sys:String>
+    <sys:String x:Key="Str_Btn_Browse">استعراض...</sys:String>
+    <sys:String x:Key="Str_Bk_PickFolderTitle">اختر مجلد النسخ الاحتياطي</sys:String>
+    <sys:String x:Key="Str_Bk_Interval">عدد المرات</sys:String>
+    <sys:String x:Key="Str_Bk_6h">كل 6 ساعات</sys:String>
+    <sys:String x:Key="Str_Bk_12h">كل 12 ساعة</sys:String>
+    <sys:String x:Key="Str_Bk_Daily">يوميًا</sys:String>
+    <sys:String x:Key="Str_Bk_Weekly">أسبوعيًا</sys:String>
+    <sys:String x:Key="Str_Bk_Keep">عدد النسخ المحتفَظ بها</sys:String>
+    <sys:String x:Key="Str_Bk_Note">النسخة هي قاعدة البيانات كما هي: قاعدة البيانات المحمية بكلمة مرور تعطي نسخة تُفتح بكلمة المرور نفسها.</sys:String>
+    <sys:String x:Key="Str_Bk_Empty">لا توجد نسخ احتياطية لقاعدة البيانات هذه في المجلد بعد.</sys:String>
+    <sys:String x:Key="Str_Bk_NoFolder">اختر مجلدًا أولًا.</sys:String>
+    <sys:String x:Key="Str_Bk_Last">آخر نسخة احتياطية: {0}</sys:String>
+    <sys:String x:Key="Str_Bk_Never">لا توجد نسخة احتياطية بعد.</sys:String>
+    <sys:String x:Key="Str_Btn_BackupNow">نسخ احتياطي الآن</sys:String>
+    <sys:String x:Key="Str_Btn_RestoreBackup">استعادة كقاعدة بيانات جديدة</sys:String>
+    <sys:String x:Key="Str_Bk_Done">تم النسخ الاحتياطي إلى {0}</sys:String>
+    <sys:String x:Key="Str_Bk_Failed">فشل النسخ الاحتياطي: {0}</sys:String>
+    <sys:String x:Key="Str_Bk_Restored">تمت الاستعادة باسم {0}. افتحها من القائمة لاستخدامها.</sys:String>
+    <sys:String x:Key="Str_St_BackedUp">تم النسخ الاحتياطي إلى {0}</sys:String>
+    <sys:String x:Key="Str_St_BackupFailed">فشل النسخ الاحتياطي: {0}</sys:String>
+
+    <!-- Shortcuts for templates, the trash and backups -->
+    <sys:String x:Key="Str_KS_Template">ملاحظة جديدة من قالب</sys:String>
+    <sys:String x:Key="Str_Kb_Template">قالب</sys:String>
+    <sys:String x:Key="Str_KS_Trash">فتح سلة المحذوفات عند أول ملاحظة فيها</sys:String>
+    <sys:String x:Key="Str_Kb_Trash">المحذوفات</sys:String>
+    <sys:String x:Key="Str_St_TrashEmpty">سلة المحذوفات فارغة</sys:String>
+    <sys:String x:Key="Str_KS_BackupNow">نسخ قاعدة البيانات احتياطيًا الآن</sys:String>
+    <sys:String x:Key="Str_Kb_Backup">نسخ احتياطي</sys:String>
+    <sys:String x:Key="Str_St_NoBackupFolder">لا يوجد مجلد نسخ احتياطي بعد. «إدارة قواعد البيانات» ثم «النسخ الاحتياطية» لاختيار واحد.</sys:String>
+    <sys:String x:Key="Str_Lbl_OutgoingLinks">ترتبط بـ</sys:String>
+    <sys:String x:Key="Str_KS_ControlNavigation">التنقل بين عناصر التحكم وتفعيل الخيار المركّز</sys:String>
+    <sys:String x:Key="Str_KS_FindMatches">التطابق التالي أو السابق أثناء البحث</sys:String>
+    <sys:String x:Key="Str_KS_CalcInput">إدخال الأرقام والعوامل أثناء تركيز الآلة الحاسبة</sys:String>
+    <sys:String x:Key="Str_KS_CalcClear">مسح الآلة الحاسبة</sys:String>
+    <sys:String x:Key="Str_KS_CalcNegate">عكس إشارة قيمة الآلة الحاسبة</sys:String>
+    <sys:String x:Key="Str_KS_CalcPercent">حساب نسبة مئوية</sys:String>
+    <sys:String x:Key="Str_KS_DialogOption">تبديل خيار التأكيد</sys:String>
+    <sys:String x:Key="Str_KS_ConvertFormat">التحويل بين النص المنسق وMarkdown</sys:String>
+    <sys:String x:Key="Str_KS_WhisperAction">تنزيل نموذج الكلام المحدد أو استخدامه</sys:String>
+    <sys:String x:Key="Str_KS_DictationSeek">التقدم أو الرجوع في التسجيل</sys:String>
+    <sys:String x:Key="Str_KS_SketchSwatch">تطبيق عينة اللون المركّزة</sys:String>
+    <sys:String x:Key="Str_KS_Picker">منتقي الملفات</sys:String>
+    <sys:String x:Key="Str_KS_PickerLocation">التركيز على مسار المجلد</sys:String>
+    <sys:String x:Key="Str_KS_PickerRefresh">تحديث محتويات المجلد</sys:String>
+    <sys:String x:Key="Str_KS_PickerPreview">إظهار جزء المعاينة أو إخفاؤه</sys:String>
+    <sys:String x:Key="Str_KS_PickerHistory">المجلد السابق أو التالي</sys:String>
+    <sys:String x:Key="Str_KS_ReleaseNotes">ملاحظات الإصدار</sys:String>
+    <sys:String x:Key="Str_Ctx_MinimizeToolbar">تصغير شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_Ctx_RestoreToolbar">استعادة شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Docked">تثبيت شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_ToolMenu_Floating">تعويم شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenu">تثبيت شريط التنسيق أو تعويمه</sys:String>
+    <sys:String x:Key="Str_KS_OnlineHelp">الدليل الكامل &amp; طرق الاستخدام عبر الإنترنت</sys:String>
+    <sys:String x:Key="Str_Scroll_Up">تمرير لأعلى</sys:String>
+    <sys:String x:Key="Str_Cal_PrevMonth">الشهر السابق</sys:String>
+    <sys:String x:Key="Str_Cal_NextMonth">الشهر التالي</sys:String>
+    <sys:String x:Key="Str_Scroll_Down">تمرير لأسفل</sys:String>
+    <sys:String x:Key="Str_Scroll_Left">تمرير لليسار</sys:String>
+    <sys:String x:Key="Str_Scroll_Right">تمرير لليمين</sys:String>
+    <sys:String x:Key="Str_Scroll_PageUp">صفحة لأعلى</sys:String>
+    <sys:String x:Key="Str_Scroll_PageDown">صفحة لأسفل</sys:String>
+    <sys:String x:Key="Str_Scroll_PageLeft">صفحة لليسار</sys:String>
+    <sys:String x:Key="Str_Scroll_PageRight">صفحة لليمين</sys:String>
+    <sys:String x:Key="Str_St_SaveFailed">فشل الحفظ: {0}. لا تزال تعديلاتك مفتوحة. اضغط Ctrl+S لإعادة المحاولة، أو F8 لتصدير النص أو RTF.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallConflict">تعارض في تثبيت KillerNotes</sys:String>
+    <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">تم تثبيت KillerNotes مرتين. هل تريد إزالة النسخة الأخرى للمستخدم الحالي الآن؟&#10;&#10;لن تتم إزالة ملاحظاتك وإعداداتك.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">تم تثبيت KillerNotes مرتين. هل تريد إزالة نسخة المستخدم الحالي هذه والتبديل إلى نسخة كل المستخدمين؟&#10;&#10;لن تتم إزالة ملاحظاتك وإعداداتك.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes مثبّت بالفعل لكل المستخدمين على هذا الكمبيوتر. ستُفتح تلك النسخة بدلًا من ذلك.</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">نعم</sys:String>
+    <sys:String x:Key="Str_Btn_No">لا</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">فشل التثبيت:
+{0}</sys:String>
+    <sys:String x:Key="Str_Dlg_AppRunning">لا يزال KillerNotes قيد التشغيل. أغلقه وحاول مرة أخرى.</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">تعذّر على إلغاء التثبيت طلب صلاحيات المسؤول:
+{0}</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallConfirm">هل تريد إلغاء تثبيت KillerNotes؟</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallKeepNotes">ستبقى ملاحظاتك.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">إلغاء التثبيت</sys:String>
+    <sys:String x:Key="Str_Lock_Locked">ملاحظاتك مقفلة.</sys:String>
+    <sys:String x:Key="Str_Lock_Now">قفل الآن</sys:String>
+    <sys:String x:Key="Str_Lock_QuitHead">هل تريد الإنهاء وفقدان التعديلات غير المحفوظة؟</sys:String>
+    <sys:String x:Key="Str_Lock_QuitBody">تعذر حفظ التعديلات على {0} قبل أن يقفل KillerNotes. ألغِ القفل لحفظها أولًا. الإنهاء الآن يفقدها.</sys:String>
+    <sys:String x:Key="Str_Lock_QuitBodyOther">تعذر حفظ بعض التعديلات قبل أن يقفل KillerNotes. ألغِ قفل دفتر ملاحظاتها لحفظها أولًا. الإنهاء الآن يفقدها.</sys:String>
+    <sys:String x:Key="Str_Lock_QuitAnyway">إنهاء على أي حال</sys:String>
+    <sys:String x:Key="Str_Lock_KeepRunning">متابعة التشغيل</sys:String>
+    <sys:String x:Key="Str_St_LockSaveFailed">لم يتم القفل: تعذر حفظ الملاحظة المفتوحة. لا تزال تعديلاتك هنا.</sys:String>
+    <sys:String x:Key="Str_St_LockNeedsPassword">يتطلب القفل الآن كلمة مرور. عيّن واحدة بزر القفل أولًا.</sys:String>
+    <sys:String x:Key="Str_St_Locked">تم القفل.</sys:String>
+    <sys:String x:Key="Str_St_LockEditsHeld">تم القفل. تعذر حفظ الملاحظة المفتوحة أولًا، لذا تُحتفظ تعديلاتها حتى تلغي القفل.</sys:String>
+    <sys:String x:Key="Str_St_LockEditsStuck">تعذرت إعادة بعض التعديلات المحتفَظ بها لأن ملاحظتها تغيرت أو لم تعد موجودة. تبقى محتفَظًا بها حتى تنهي التطبيق.</sys:String>
+    <sys:String x:Key="Str_Dict_WrongNotepad">هذه اللوحة تنتمي إلى دفتر ملاحظات آخر. عد إليه، أو أغلق اللوحة وافتح لوحة جديدة.</sys:String>
+    <sys:String x:Key="Str_St_SessionHeld">تعذر على Windows إنهاء الجلسة لأن بعض التعديلات لا تزال بانتظار دفتر ملاحظاتها. افتحه وألغِ القفل لحفظها.</sys:String>
+    <sys:String x:Key="Str_St_LockEditsBack">عادت تعديلاتك التي سبقت القفل وستُحفظ الآن.</sys:String>
+    <sys:String x:Key="Str_St_LockedOpenFile">ألغِ القفل لفتح {0}.</sys:String>
+    <sys:String x:Key="Str_About_LockWithWindows">قفل الملاحظات عند قفل Windows أو دخوله في السكون</sys:String>
+    <sys:String x:Key="Str_About_LockHint">ينطبق فقط على دفتر ملاحظات له كلمة مرور.</sys:String>
+    <sys:String x:Key="Str_About_IdleLock">قفل الملاحظات بعد خمول الكمبيوتر:</sys:String>
+    <sys:String x:Key="Str_About_IdleLockOff">أبدًا</sys:String>
+    <sys:String x:Key="Str_About_IdleLockMinutes">{0} دقيقة</sys:String>
+    <sys:String x:Key="Str_Bk_WarnFailing">النسخ الاحتياطي يفشل</sys:String>
+    <sys:String x:Key="Str_Bk_WarnOverdue">النسخ الاحتياطي متأخر</sys:String>
+    <sys:String x:Key="Str_Bk_WarnFailingTip">فشلت آخر محاولة نسخ احتياطي في {0}: {1}</sys:String>
+    <sys:String x:Key="Str_Bk_WarnOverdueTip">كان آخر نسخ احتياطي {0}. لا تعمل النسخ الاحتياطية إلا أثناء فتح KillerNotes.</sys:String>
+    <sys:String x:Key="Str_Db_FlagBackupFailing">النسخ الاحتياطي يفشل</sys:String>
+    <sys:String x:Key="Str_Db_FlagBackupOverdue">النسخ الاحتياطي متأخر</sys:String>
+    <sys:String x:Key="Str_Db_BackedUp">نُسخت احتياطيًا {0}</sys:String>
+    <sys:String x:Key="Str_Btn_TestRestore">اختبار الاستعادة</sys:String>
+    <sys:String x:Key="Str_Bk_TestTip">يقرأ النسخة الاحتياطية المحددة، أو الأحدث، من نسخة مؤقتة. لا تتغير دفاتر ملاحظاتك.</sys:String>
+    <sys:String x:Key="Str_Bk_TestHead">اختبار الاستعادة</sys:String>
+    <sys:String x:Key="Str_Bk_TestPwBody">أدخل كلمة المرور لـ {0}.</sys:String>
+    <sys:String x:Key="Str_Bk_TestFailed">فشل اختبار استعادة {0}: {1}</sys:String>
+    <sys:String x:Key="Str_Bk_TestBadAttachments">{0} من {1} مرفقات تالفة</sys:String>
+    <sys:String x:Key="Str_Bk_TestPassed">نجح اختبار استعادة {0}: قُرئت {1} ملاحظة و{2} مرفقًا سليمة.</sys:String>
+    <sys:String x:Key="Str_Bk_TestLive">يحتوي دفتر الملاحظات الآن على {0} ملاحظة و{1} مرفقًا.</sys:String>
+    <sys:String x:Key="Str_Vault_ReportTitle">تقرير تصدير KillerNotes</sys:String>
+    <sys:String x:Key="Str_Vault_NothingLost">تم تصدير كل الملاحظات ({0}) دون فقدان أي شيء.</sys:String>
+    <sys:String x:Key="Str_Vault_SomeLost">فقدت {0} من {1} ملاحظة شيئًا في التصدير:</sys:String>
+    <sys:String x:Key="Str_Vault_NotIncluded">غير مشمولة: الملاحظات في سلة المحذوفات والإصدارات السابقة من سجل الملاحظات.</sys:String>
+    <sys:String x:Key="Str_Vault_LostMedia">تعذرت كتابة {0} من الصور أو التسجيلات</sys:String>
+    <sys:String x:Key="Str_Vault_NoteFailed">تعذرت الكتابة ({0})</sys:String>
+    <sys:String x:Key="Str_Vault_CheckHead">فحص الملفات المكتوبة</sys:String>
+    <sys:String x:Key="Str_Vault_CheckClean">قُرئت كل ملاحظة ورابط وملف مرفق دون أي مشكلة.</sys:String>
+    <sys:String x:Key="Str_Vault_Unresolved">{0} من الروابط تشير إلى ملاحظات غير موجودة، كما في KillerNotes، وتُترك كما كُتبت.</sys:String>
+    <sys:String x:Key="Str_Dlg_VaultPlain">لدفتر الملاحظات هذا كلمة مرور، لكن الملفات المصدّرة لن تكون محمية بها. يمكن لأي شخص يستطيع فتح المجلد قراءتها.</sys:String>
+    <sys:String x:Key="Str_St_VaultProgress">جارٍ تصدير {0} من {1} ملاحظة...</sys:String>
+    <sys:String x:Key="Str_St_VaultCanceled">أُلغي التصدير. لم يُترك أي شيء.</sys:String>
+    <sys:String x:Key="Str_St_VaultCanceling">جارٍ إلغاء التصدير...</sys:String>
+    <sys:String x:Key="Str_St_VaultDoneProblems">تم تصدير {0} ملاحظة إلى {1}، لكن الفحص وجد {2} مشكلة. راجع export-report.md.</sys:String>
+    <sys:String x:Key="Str_St_VaultDoneLossy">تم تصدير {0} ملاحظة إلى {1}. فقدت {2} منها شيئًا في التصدير؛ راجع export-report.md.</sys:String>
+    <sys:String x:Key="Str_Ctx_ImportFolder">استيراد مجلد ملاحظات...</sys:String>
+    <sys:String x:Key="Str_TT_ImportFolder">استيراد مجلد من ملفات Markdown مع صورها وصوتياتها، بعد معاينة</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportPickFolder">اختر مجلد الملاحظات المراد استيراده</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportHead">هل تريد استيراد هذه الملاحظات؟</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportBody">ستُضاف {0} ملاحظة من {1} إلى {2}.</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportGroups">مجموعات جديدة: {0}.</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportAlready">استُوردت {0} من الملفات سابقًا ولم تتغير؛ سيتم تخطيها.</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportClashes">هذه العناوين موجودة بالفعل، وستُحفظ الملاحظتان معًا: {0}.</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportSkipped">لم يُستورد ({0}): {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportMore">و{0} أخرى</sys:String>
+    <sys:String x:Key="Str_Dlg_ImportNothingYet">لا يتغير شيء حتى تضغط استيراد.</sys:String>
+    <sys:String x:Key="Str_Imp_Why_type">ليس ملاحظة</sys:String>
+    <sys:String x:Key="Str_Imp_Why_large">أكبر من 50 ميغابايت</sys:String>
+    <sys:String x:Key="Str_Imp_Why_embed">تبقى ![[embeds]] نصًا</sys:String>
+    <sys:String x:Key="Str_Imp_Why_missing">الملف غير موجود</sys:String>
+    <sys:String x:Key="Str_Imp_Why_outside">خارج المجلد المستورد</sys:String>
+    <sys:String x:Key="Str_Imp_Why_audio">صيغة الصوت غير مدعومة</sys:String>
+    <sys:String x:Key="Str_Imp_Why_unlinked">غير مرتبط من أي ملاحظة</sys:String>
+    <sys:String x:Key="Str_Imp_Why_link">مجلد مرتبط، لم يُتبع</sys:String>
+    <sys:String x:Key="Str_Imp_Why_unreadable">تعذرت قراءة المجلد</sys:String>
+    <sys:String x:Key="Str_St_ImportReading">جارٍ قراءة المجلد...</sys:String>
+    <sys:String x:Key="Str_St_ImportNothing">لا شيء جديد للاستيراد. استُوردت {0} من الملفات سابقًا ولم تتغير.</sys:String>
+    <sys:String x:Key="Str_St_ImportCanceled">أُلغي الاستيراد. لم يتغير شيء.</sys:String>
+    <sys:String x:Key="Str_St_ImportCanceling">جارٍ إلغاء الاستيراد...</sys:String>
+    <sys:String x:Key="Str_St_ImportProgress">جارٍ تجهيز {0} من {1} ملاحظة...</sys:String>
+    <sys:String x:Key="Str_St_ImportDone">تم استيراد {0} ملاحظة من {1}.</sys:String>
+    <sys:String x:Key="Str_St_ImportFolderFailed">فشل الاستيراد ولم يتغير شيء: {0}</sys:String>
+    <sys:String x:Key="Str_St_JobBusy">هناك عملية تصدير أو استيراد قيد التشغيل بالفعل.</sys:String>
+    <sys:String x:Key="Str_Quick_Title">ملاحظة سريعة</sys:String>
+    <sys:String x:Key="Str_Quick_SaveTo">الحفظ في</sys:String>
+    <sys:String x:Key="Str_Quick_TargetGroup">ملاحظة جديدة في {0}</sys:String>
+    <sys:String x:Key="Str_Quick_TargetToday">إضافة إلى ملاحظة اليوم ({0})</sys:String>
+    <sys:String x:Key="Str_Quick_Paste">لصق من الحافظة</sys:String>
+    <sys:String x:Key="Str_Quick_Locked">دفتر الملاحظات هذا مقفل. ألغِ القفل للحفظ؛ يبقى نصك هنا.</sys:String>
+    <sys:String x:Key="Str_Quick_NotOpen">لا يوجد دفتر ملاحظات مفتوح. يبقى نصك هنا.</sys:String>
+    <sys:String x:Key="Str_Quick_Empty">اكتب شيئًا لحفظه.</sys:String>
+    <sys:String x:Key="Str_Quick_TooLarge">تتسع الملاحظة السريعة لما يصل إلى 1 ميغابايت من النص.</sys:String>
+    <sys:String x:Key="Str_Quick_Failed">لم يتم الحفظ: {0}. لا يزال نصك هنا.</sys:String>
+    <sys:String x:Key="Str_Quick_JumpHint">اكتب ملاحظة دون فتح KillerNotes</sys:String>
+    <sys:String x:Key="Str_St_QuickSaved">تم حفظ الملاحظة السريعة: {0}</sys:String>
+    <sys:String x:Key="Str_Grp_Inbox">الوارد</sys:String>
+    <sys:String x:Key="Str_About_KeepTrayIcon">إبقاء أيقونة في علبة النظام</sys:String>
+    <sys:String x:Key="Str_About_KeepTrayIconHint">تتضمن قائمة الأيقونة «ملاحظة سريعة»، وتبقى ظاهرة أثناء فتح النافذة.</sys:String>
+    <sys:String x:Key="Str_About_QuickHotkey">اختصار الملاحظة السريعة:</sys:String>
+    <sys:String x:Key="Str_About_ShowHotkey">اختصار إظهار KillerNotes:</sys:String>
+    <sys:String x:Key="Str_KS_ShowWindow">إظهار KillerNotes، ومن علبة النظام أيضًا</sys:String>
+    <sys:String x:Key="Str_About_HotkeyOff">إيقاف</sys:String>
+    <sys:String x:Key="Str_About_HotkeyTaken">{0} مستخدم بالفعل من تطبيق آخر، لذلك يبقى الاختصار متوقفًا.</sys:String>
+    <sys:String x:Key="Str_About_HotkeyInUse">{0} (قيد الاستخدام)</sys:String>
+    <sys:String x:Key="Str_St_FileTooLarge">{0} أكبر من 50 ميغابايت ولم يُستورد.</sys:String>
+    <sys:String x:Key="Str_St_OpenedAgain">استُورد {0} سابقًا ولم يتغير، لذلك فُتحت ملاحظته.</sys:String>
+    <sys:String x:Key="Str_St_AlreadyOpening">فُتح {0} قبل لحظات ولن يُستورد مرتين.</sys:String>
+    <sys:String x:Key="Str_Search_ScopeAll">العناوين والنصوص والوسوم</sys:String>
+    <sys:String x:Key="Str_Search_ScopeNoTrash">دون سلة المحذوفات</sys:String>
+    <sys:String x:Key="Str_Search_ScopeTrash">سلة المحذوفات فقط</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters">عوامل التصفية وعمليات البحث المحفوظة</sys:String>
+    <sys:String x:Key="Str_Search_FilterTag">الوسم</sys:String>
+    <sys:String x:Key="Str_Search_FilterGroup">المجموعة</sys:String>
+    <sys:String x:Key="Str_Search_FilterTitle">العنوان يحتوي على...</sys:String>
+    <sys:String x:Key="Str_Search_FilterAfter">تغيّرت في أو بعد...</sys:String>
+    <sys:String x:Key="Str_Search_FilterBefore">تغيّرت في أو قبل...</sys:String>
+    <sys:String x:Key="Str_Search_FilterCreated">أُنشئت في...</sys:String>
+    <sys:String x:Key="Str_Search_FilterTrash">في سلة المحذوفات</sys:String>
+    <sys:String x:Key="Str_Search_Save">حفظ هذا البحث...</sys:String>
+    <sys:String x:Key="Str_Search_Remove">إزالة بحث محفوظ</sys:String>
+    <sys:String x:Key="Str_Search_SaveHead">سمِّ هذا البحث</sys:String>
+    <sys:String x:Key="Str_St_SearchSaved">تم حفظ البحث: {0}</sys:String>
+    <sys:String x:Key="Str_St_SearchRemoved">تمت إزالة البحث المحفوظ: {0}</sys:String>
+    <sys:String x:Key="Str_St_SearchNotes">{0} ملاحظة مطابقة</sys:String>
+    <sys:String x:Key="Str_Welcome_Head">دفتر الملاحظات هذا فارغ</sys:String>
+    <sys:String x:Key="Str_Welcome_Body">ابدأ ملاحظة، أو تصفّح دفتر ملاحظات نموذجيًا، أو استورد ملاحظات من مكان آخر.</sys:String>
+    <sys:String x:Key="Str_Welcome_Write">ابدأ الكتابة</sys:String>
+    <sys:String x:Key="Str_Welcome_Sample">فتح دفتر الملاحظات النموذجي</sys:String>
+    <sys:String x:Key="Str_Welcome_SampleHint">دفتر ملاحظات منفصل اسمه Sample notes، لا يختلط بملاحظاتك أبدًا. احذفه في أي وقت من إدارة قواعد البيانات.</sys:String>
+    <sys:String x:Key="Str_St_SampleMade">دفتر الملاحظات النموذجي جاهز. دفتر ملاحظاتك في إدارة قواعد البيانات.</sys:String>
+    <sys:String x:Key="Str_St_SampleOpened">تم فتح دفتر الملاحظات النموذجي. دفتر ملاحظاتك في إدارة قواعد البيانات.</sys:String>
+    <sys:String x:Key="Str_KS_SearchName">البحث عن إجراء</sys:String>
+    <sys:String x:Key="Str_KS_SearchHint">اكتب للبحث عن إجراء بالاسم أو بالمفاتيح. السهم لأسفل ينقل إلى القائمة؛ وEnter ينفّذه.</sys:String>
+    <sys:String x:Key="Str_KS_NoMatch">لا شيء يطابق "{0}".</sys:String>
+    <sys:String x:Key="Str_KS_NotRunnable">{0} يعمل حيث يكون المؤشر. اضغطه هناك.</sys:String>
+    <sys:String x:Key="Str_Save_Saved">تم الحفظ</sys:String>
+    <sys:String x:Key="Str_Save_Unsaved">تغييرات غير محفوظة</sys:String>
+    <sys:String x:Key="Str_Save_Failed">فشل الحفظ</sys:String>
+    <sys:String x:Key="Str_Save_SavedAt">تم حفظ {0}</sys:String>
+    <sys:String x:Key="Str_Save_UnsavedHint">يُحفظ تلقائيًا بعد لحظة من توقفك عن الكتابة.</sys:String>
+    <sys:String x:Key="Str_Save_FailedHint">فشل آخر حفظ. لا تزال تعديلاتك على الشاشة؛ يوضح سطر الحالة السبب.</sys:String>
+    <sys:String x:Key="Str_Privacy_Encrypted">مشفّر: يحتاج إلى كلمة المرور لفتحه</sys:String>
+    <sys:String x:Key="Str_Privacy_Plain">بلا كلمة مرور: يمكن لأي شخص يملك الملف قراءته</sys:String>
+    <sys:String x:Key="Str_Privacy_Pending">سيُشفَّر بعد الحفظ: أحدث التغييرات ليست في الملف بعد</sys:String>
+    <sys:String x:Key="Str_Tip_lock">نصيحة: تبقى الملاحظات مغلقة حتى تُدخل كلمة المرور مرة أخرى. وقفل Windows أو دخوله في السكون يفعل ذلك من تلقاء نفسه.</sys:String>
+    <sys:String x:Key="Str_Tip_backup">نصيحة: يُفحص كل نسخ احتياطي بعد كتابته، و«اختبار الاستعادة» في «النسخ الاحتياطية» يقرأ واحدًا دون المساس بملاحظاتك.</sys:String>
+    <sys:String x:Key="Str_Tip_export">نصيحة: يسرد ملف export-report.md في ذلك المجلد كل ما لم يُنقل.</sys:String>
+    <sys:String x:Key="Str_Tip_import">نصيحة: استيراد المجلد نفسه مرة أخرى لا يجلب إلا الملفات التي تغيرت.</sys:String>
+    <sys:String x:Key="Str_Tip_quick">نصيحة: قائمة أيقونة علبة النظام وقائمة النقر بزر الماوس الأيمن في شريط المهام تفتحان «ملاحظة سريعة» دون النافذة الرئيسية.</sys:String>
+    <sys:String x:Key="Str_About_ShowTips">إظهار النصائح</sys:String>
+    <sys:String x:Key="Str_Settings_Title">إعدادات التطبيق</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">بدء التشغيل</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">السلوك</sys:String>
+    <sys:String x:Key="Str_Settings_Tray">علبة النظام</sys:String>
+    <sys:String x:Key="Str_Settings_Lock">القفل</sys:String>
+    <sys:String x:Key="Str_Settings_Hotkeys">الاختصارات العامة</sys:String>
+    <sys:String x:Key="Str_Color_Red">أحمر</sys:String>
+    <sys:String x:Key="Str_Color_Green">أخضر</sys:String>
+    <sys:String x:Key="Str_Color_Blue">أزرق</sys:String>
+    <sys:String x:Key="Str_Color_Hex">لون سداسي عشري</sys:String>
+    <sys:String x:Key="Str_Btn_Select">تحديد المجلد</sys:String>
+    <sys:String x:Key="Str_Dlg_Preview">معاينة</sys:String>
+    <sys:String x:Key="Str_TableStyle_Title">نمط الجدول...</sys:String>
+    <sys:String x:Key="Str_TableStyle_Caption">نمط الجدول</sys:String>
+    <sys:String x:Key="Str_TableStyle_Pattern">نمط الخط</sys:String>
+    <sys:String x:Key="Str_TableStyle_Solid">متصل</sys:String>
+    <sys:String x:Key="Str_TableStyle_Dotted">منقط</sys:String>
+    <sys:String x:Key="Str_TableStyle_Dashed">متقطع</sys:String>
+    <sys:String x:Key="Str_TableStyle_Thickness">سماكة الخط</sys:String>
+    <sys:String x:Key="Str_Rule_Thin">رفيع</sys:String>
+    <sys:String x:Key="Str_Rule_Medium">متوسط</sys:String>
+    <sys:String x:Key="Str_Rule_Thick">سميك</sys:String>
+    <sys:String x:Key="Str_Swatch_Gray">رمادي</sys:String>
+    <sys:String x:Key="Str_Swatch_Red">أحمر</sys:String>
+    <sys:String x:Key="Str_Swatch_Orange">برتقالي</sys:String>
+    <sys:String x:Key="Str_Swatch_Yellow">أصفر</sys:String>
+    <sys:String x:Key="Str_Swatch_Green">أخضر</sys:String>
+    <sys:String x:Key="Str_Swatch_Blue">أزرق</sys:String>
+    <sys:String x:Key="Str_Swatch_Purple">أرجواني</sys:String>
+    <sys:String x:Key="Str_Swatch_Pink">وردي</sys:String>
+    <sys:String x:Key="Str_FD_Sort">ترتيب</sys:String>
+    <sys:String x:Key="Str_FD_Location">الموقع</sys:String>
+    <sys:String x:Key="Str_FD_Files">الملفات</sys:String>
+    <sys:String x:Key="Str_Swatch_Teal">أزرق مخضر</sys:String>
+    <sys:String x:Key="Str_Swatch_Magenta">أرجواني فاتح</sys:String>
+    <sys:String x:Key="Str_Kalc_Backspace">Backspace</sys:String>
+    <sys:String x:Key="Str_Kalc_Negate">زائد أو ناقص</sys:String>
+    <sys:String x:Key="Str_Kalc_Percent">نسبة مئوية</sys:String>
+    <sys:String x:Key="Str_Kalc_Divide">تقسيم</sys:String>
+    <sys:String x:Key="Str_Kalc_Multiply">ضرب</sys:String>
+    <sys:String x:Key="Str_Kalc_Subtract">طرح</sys:String>
+    <sys:String x:Key="Str_Kalc_Add">إضافة</sys:String>
+    <sys:String x:Key="Str_Kalc_Decimal">الفاصلة العشرية</sys:String>
+    <sys:String x:Key="Str_Kalc_Equals">يساوي</sys:String>
+    <sys:String x:Key="Str_A11y_NoteTitle">عنوان الملاحظة</sys:String>
+    <sys:String x:Key="Str_A11y_Password">كلمة المرور</sys:String>
+    <sys:String x:Key="Str_A11y_ConfirmPassword">تأكيد كلمة المرور</sys:String>
+    <sys:String x:Key="Str_Swatch_White">أبيض</sys:String>
+    <sys:String x:Key="Str_Swatch_Black">أسود</sys:String>
+    <sys:String x:Key="Str_Choice_Current">الحالي</sys:String>
+    <sys:String x:Key="Str_TableStyle_HeaderRow">صف الرأس</sys:String>
+    <sys:String x:Key="Str_TableStyle_HeaderColumn">عمود الرأس</sys:String>
+    <sys:String x:Key="Str_TableStyle_Default">جعله نمط الجدول الافتراضي</sys:String>
+    <sys:String x:Key="Str_TableStyle_Sizing">حجم الأعمدة</sys:String>
+    <sys:String x:Key="Str_TableStyle_KeepWidths">الإبقاء على العروض الحالية</sys:String>
+    <sys:String x:Key="Str_TableStyle_Column">عمود</sys:String>
+    <sys:String x:Key="Str_TableStyle_Width">العرض</sys:String>
+    <sys:String x:Key="Str_TableStyle_InvalidWidth">أدخل عرض عمود من 24 إلى 1000000.</sys:String>
+    <sys:String x:Key="Str_TableStyle_ScopeChanged">تغيرت الملاحظة. لم يُطبَّق نمط الجدول.</sys:String>
+    <sys:String x:Key="Str_TableStyle_DefaultFailed">تعذر حفظ نمط الجدول الافتراضي.</sys:String>
+
+    <!-- 1.7.0 card menus -->
+    <sys:String x:Key="Str_Card_Actions">الإجراءات</sys:String>
+    <sys:String x:Key="Str_Card_Pin">تثبيت</sys:String>
+    <sys:String x:Key="Str_Card_Unpin">إلغاء التثبيت</sys:String>
+    <sys:String x:Key="Str_Card_Share">مشاركة</sys:String>
+    <sys:String x:Key="Str_Card_Export">تصدير</sys:String>
+    <sys:String x:Key="Str_Card_History">السجل</sys:String>
+    <sys:String x:Key="Str_Card_Duplicate">تكرار</sys:String>
+    <sys:String x:Key="Str_Card_Color">اللون</sys:String>
+    <sys:String x:Key="Str_Card_Tags">الوسوم</sys:String>
+    <sys:String x:Key="Str_Card_Group">المجموعة</sys:String>
+    <sys:String x:Key="Str_Card_Format">التنسيق</sys:String>
+    <sys:String x:Key="Str_Card_Rich">نص منسق</sys:String>
+    <sys:String x:Key="Str_Card_Markdown">Markdown</sys:String>
+    <sys:String x:Key="Str_Card_NoColor">بلا لون</sys:String>
+    <sys:String x:Key="Str_SketchCard_Front">الأمام</sys:String>
+    <sys:String x:Key="Str_SketchCard_Back">الخلف</sys:String>
+    <sys:String x:Key="Str_SketchCard_Drawing">رسم</sys:String>
+    <sys:String x:Key="Str_SketchCard_Line">خط</sys:String>
+    <sys:String x:Key="Str_SketchCard_Arrow">سهم</sys:String>
+    <sys:String x:Key="Str_SketchCard_Text">نص</sys:String>
+    <sys:String x:Key="Str_SketchCard_Image">صورة</sys:String>
+    <sys:String x:Key="Str_Card_MoreColors">المزيد من الألوان</sys:String>
+    <sys:String x:Key="Str_Card_NoTags">بلا</sys:String>
+    <sys:String x:Key="Str_Card_NoGroup">بلا مجموعة</sys:String>
+    <sys:String x:Key="Str_Card_SeveralGroups">عدة مجموعات</sys:String>
+    <sys:String x:Key="Str_Card_OneNote">ملاحظة واحدة</sys:String>
+    <sys:String x:Key="Str_Card_NotesCount">{0} ملاحظة</sys:String>
+    <sys:String x:Key="Str_Card_Edited">عُدّلت {0}</sys:String>
+    <sys:String x:Key="Str_Card_CopyTitle">{0} (نسخة)</sys:String>
+    <sys:String x:Key="Str_Card_TemplatesGroupName">القوالب</sys:String>
+    <sys:String x:Key="Str_Card_NewNote">ملاحظة جديدة</sys:String>
+    <sys:String x:Key="Str_Card_Subgroup">مجموعة فرعية</sys:String>
+    <sys:String x:Key="Str_Card_Rename">إعادة تسمية</sys:String>
+    <sys:String x:Key="Str_Card_CollapseAll">طي</sys:String>
+    <sys:String x:Key="Str_Card_Graph">رسم بياني</sys:String>
+    <sys:String x:Key="Str_Card_Organize">مدير المجموعات</sys:String>
+    <sys:String x:Key="Str_Card_ShowFile">إظهار الملف</sys:String>
+    <sys:String x:Key="Str_Card_Parent">الأصل</sys:String>
+    <sys:String x:Key="Str_Card_TopLevel">المستوى الأعلى</sys:String>
+    <sys:String x:Key="Str_Card_UseFor">الاستخدام لـ</sys:String>
+    <sys:String x:Key="Str_Card_Templates">القوالب</sys:String>
+    <sys:String x:Key="Str_Card_Daily">الملاحظات اليومية</sys:String>
+    <sys:String x:Key="Str_Ctx_DuplicateNote">تكرار الملاحظة</sys:String>
+    <sys:String x:Key="Str_Ctx_SaveAsTemplate">حفظ كقالب</sys:String>
+    <sys:String x:Key="Str_Card_Template">قالب</sys:String>
+    <sys:String x:Key="Str_TT_SaveAsTemplate">نسخ هذه الملاحظة إلى مجموعة القوالب ليعرضها «جديد من قالب»</sys:String>
+    <sys:String x:Key="Str_Ctx_NewNoteInGroup">ملاحظة جديدة في هذه المجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_NewNoteInGroupMenu">ملاحظة جديدة في المجموعة</sys:String>
+    <sys:String x:Key="Str_Ctx_CollapseAll">طي كل المجموعات</sys:String>
+    <sys:String x:Key="Str_KS_Organize">مدير المجموعات</sys:String>
+    <sys:String x:Key="Str_TT_NewMenu">طرق أخرى لبدء ملاحظة</sys:String>
+    <sys:String x:Key="Str_TT_Library">تصدير كل الملاحظات بصيغة Markdown</sys:String>
+    <sys:String x:Key="Str_St_Duplicated">تم تكرار الملاحظة. يزيل Ctrl+Z النسخة.</sys:String>
+    <sys:String x:Key="Str_St_SavedAsTemplate">تم الحفظ كقالب في {0}.</sys:String>
+    <sys:String x:Key="Str_Mgr_Title">KillerNotes - مدير المجموعات</sys:String>
+    <sys:String x:Key="Str_GraphCard_NotWritten">لم تُكتب بعد</sys:String>
+    <sys:String x:Key="Str_GraphCard_OneLink">رابط واحد</sys:String>
+    <sys:String x:Key="Str_GraphCard_Links">{0} رابطًا</sys:String>
+    <sys:String x:Key="Str_GraphCard_Open">فتح</sys:String>
+    <sys:String x:Key="Str_GraphCard_Create">إنشاء</sys:String>
+    <sys:String x:Key="Str_GraphCard_CopyLink">نسخ الرابط</sys:String>
+    <sys:String x:Key="Str_GraphCard_LinksHere">الروابط هنا</sys:String>
+    <sys:String x:Key="Str_GraphCard_Distance">المسافة</sys:String>
+    <sys:String x:Key="Str_GraphCard_Position">الموضع</sys:String>
+    <sys:String x:Key="Str_GraphCard_Connection">الاتصال</sys:String>
+    <sys:String x:Key="Str_GraphCard_Circle">دائرة</sys:String>
+    <sys:String x:Key="Str_GraphCard_Grid">شبكة</sys:String>
+    <sys:String x:Key="Str_GraphCard_Groups">المجموعات</sys:String>
+    <sys:String x:Key="Str_GraphCard_ShowAll">إظهار الكل</sys:String>
+    <sys:String x:Key="Str_GraphCard_Show">إظهار</sys:String>
+    <sys:String x:Key="Str_GraphCard_Labels">التسميات</sys:String>
+    <sys:String x:Key="Str_GraphCard_Unwritten">غير مكتوبة</sys:String>
+    <sys:String x:Key="Str_GraphCard_Colors">الألوان</sys:String>
+    <sys:String x:Key="Str_GraphCard_Motion">الحركة</sys:String>
+    <sys:String x:Key="Str_GraphCard_PinAll">تثبيت الكل</sys:String>
+    <sys:String x:Key="Str_GraphCard_Free">حر</sys:String>
+    <sys:String x:Key="Str_GraphCard_Spiral">حلزوني</sys:String>
+    <sys:String x:Key="Str_GraphCard_Wave">موجة</sys:String>
+    <sys:String x:Key="Str_Mgr_Subtitle">مدير المجموعات</sys:String>
+    <sys:String x:Key="Str_Mgr_NewGroup">مجموعة جديدة</sys:String>
+    <sys:String x:Key="Str_Mgr_Search">البحث في المجموعات والملاحظات</sys:String>
+    <sys:String x:Key="Str_Mgr_Groups">المجموعات</sys:String>
+    <sys:String x:Key="Str_Mgr_Notes">الملاحظات</sys:String>
+    <sys:String x:Key="Str_Mgr_AllNotes">كل الملاحظات</sys:String>
+    <sys:String x:Key="Str_Mgr_NoGroup">بلا مجموعة</sys:String>
+    <sys:String x:Key="Str_Mgr_ColTitle">العنوان</sys:String>
+    <sys:String x:Key="Str_Mgr_ColModified">التعديل</sys:String>
+    <sys:String x:Key="Str_Mgr_ColTags">الوسوم</sys:String>
+    <sys:String x:Key="Str_Mgr_Empty">لا توجد ملاحظات هنا</sys:String>
+
+    <!-- File dialog New folder -->
+    <sys:String x:Key="Str_TT_NewFolder">مجلد جديد (Ctrl+Shift+N)</sys:String>
+    <sys:String x:Key="Str_FD_NewFolder">مجلد جديد</sys:String>
+    <sys:String x:Key="Str_FD_FolderEmpty">اكتب اسمًا للمجلد.</sys:String>
+    <sys:String x:Key="Str_FD_FolderInvalid">لا يمكن أن يحتوي اسم المجلد على أي من هذه الأحرف: \ / : * ? " &lt; &gt; |</sys:String>
+    <sys:String x:Key="Str_FD_FolderReserved">اسم محجوز في Windows. اختر اسمًا آخر.</sys:String>
+    <sys:String x:Key="Str_FD_FolderTrailing">لا يمكن أن ينتهي اسم المجلد بنقطة أو مسافة.</sys:String>
+    <sys:String x:Key="Str_FD_FolderTooLong">هذا الاسم طويل جدًا. استخدم 255 حرفًا أو أقل.</sys:String>
+    <sys:String x:Key="Str_FD_FolderExists">يوجد هنا بالفعل مجلد أو ملف بهذا الاسم.</sys:String>
+    <sys:String x:Key="Str_FD_FolderFailed">تعذّر إنشاء المجلد:</sys:String>
+
+    <!-- Customizable cards -->
+    <sys:String x:Key="Str_Card_Quick">إجراءات سريعة</sys:String>
+    <sys:String x:Key="Str_Card_Edit">تخصيص هذه البطاقة</sys:String>
+    <sys:String x:Key="Str_Card_EditDone">تم</sys:String>
+    <sys:String x:Key="Str_Card_EditReset">إعادة التعيين إلى الافتراضي</sys:String>
+    <sys:String x:Key="Str_Card_EditResetShort">إعادة تعيين</sys:String>
+    <sys:String x:Key="Str_Card_Hidden">مخفي</sys:String>
+    <sys:String x:Key="Str_Card_HiddenHint">اسحب مربعًا إلى هنا لإخفائه</sys:String>
+    <sys:String x:Key="Str_Card_AlwaysShown">معروض دائمًا</sys:String>
+    <sys:String x:Key="Str_Card_TileMoved">{0}، الموضع {1} من {2}</sys:String>
+    <sys:String x:Key="Str_Card_Import">استيراد</sys:String>
+    <sys:String x:Key="Str_Card_Code">شيفرة</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">ما الجديد في {0}</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">حسنًا</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">الأمان</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">تم الإصلاح</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">تم التغيير</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">تمت الإضافة</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">تمت الإزالة</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">قيد الإيقاف</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">إظهار سجل التغييرات بعد التحديثات</sys:String>
+</ResourceDictionary>

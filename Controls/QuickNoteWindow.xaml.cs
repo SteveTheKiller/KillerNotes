@@ -49,11 +49,21 @@ namespace KillerNotes.Controls
             DialogShortcuts.Bind(this, CloseBtn, "Esc", Key.Escape, ModifierKeys.None, Close);
             DialogShortcuts.Bind(this, TargetBox, "Alt+T", Key.T, ModifierKeys.Alt, () => { TargetBox.Focus(); TargetBox.IsDropDownOpen = true; });
             DialogShortcuts.Describe(TitleBar, "Esc");
+            // The draft is the user's text, not interface: it reads the way its first letter does,
+            // and an empty draft starts on the interface's side (Services/TextDirection.cs).
+            NoteBox.TextChanged += (_, _) => ApplyTextDirection();
             Loaded += (_, _) =>
             {
+                ApplyTextDirection();
                 Anim.FadeIn(RootBorder);
                 FocusText();
             };
+        }
+
+        private void ApplyTextDirection()
+        {
+            var direction = Services.TextDirection.Of(NoteBox.Text) ?? Services.LayoutDirection.Current;
+            if (NoteBox.FlowDirection != direction) NoteBox.FlowDirection = direction;
         }
 
         public void FocusText()

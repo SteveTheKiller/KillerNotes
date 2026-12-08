@@ -33,6 +33,8 @@ namespace KillerNotes.Shell
             SidebarResizeGrip.Loaded += (_, _) => ApplyGripSide();
             ApplySidebarRowFlow();
             if (_sidebarRight) ApplySidebarSide();
+            // A right-to-left language turns the window around, so the rows' mirroring flips with it.
+            Services.LocaleManager.LocaleChanged += ApplySidebarRowFlow;
         }
 
         // The sidebar rows mirror with the side (MainWindow.xaml, the row template's SidebarRowFlow):
@@ -44,11 +46,21 @@ namespace KillerNotes.Shell
         // left-hand row has no slot; its snippet, date and chips step aside only for the dot.
         private const double BadgeSlot = 25, DotClearance = 20;
 
+        // A right-to-left interface mirrors the whole window, so the default (start) side sits on the
+        // window's right and a "right" sidebar on its left. A row is mirrored when the sidebar shows on
+        // the window's right, which is when the side and the interface disagree. The row's text runs in
+        // the interface's direction; each title and snippet keeps its own reading order inside it
+        // (TextDirection.Isolate, OwnDirectionText).
+        internal static FlowDirection RowFlow(bool sidebarRight, FlowDirection interfaceFlow)
+            => sidebarRight != (interfaceFlow == FlowDirection.RightToLeft) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
         private void ApplySidebarRowFlow()
         {
-            bool m = _sidebarRight;
+            var ui = Services.LayoutDirection.Current;
+            bool m = RowFlow(_sidebarRight, ui) == FlowDirection.RightToLeft;
             var r = ScaleHost.Resources;
             r["SidebarRowFlow"] = m ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            r["SidebarTextFlow"] = ui;
             r["OpenTabDotMargin"] = new Thickness(0, 0, m ? 6 : 7, 0);
             r["NoteBadgeSlot"] = m ? BadgeSlot : 0.0;
             r["NoteLineInset"] = new Thickness(0, 1, m ? BadgeSlot : 0, 0);
@@ -158,11 +170,16 @@ namespace KillerNotes.Shell
                 if (node is ButtonBase) return;
 
             // The rail's side card (Shell/NoteCards.cs): one checked tile per side, the kit's side glyphs.
+            // A right-to-left interface mirrors the window, so the "left" side shows on the right: the
+            // glyph and the key go by the side you see, and the right-to-left strings files already
+            // name Str_Sidebar_Left as the right.
+            bool mirrored = FlowDirection == FlowDirection.RightToLeft;
             var menu = NoteCards.Build(Loc("Str_Sidebar"), new[] { false, true }.Select(right =>
             {
                 var side = right ? SidebarSide.Right : SidebarSide.Left;
-                return new KillerFamily.Controls.CardTile(side.TileGlyph(), Loc(side.StringKey()),
-                    right ? "Alt+Shift+Right" : "Alt+Shift+Left", () => SelectSidebarSide(right))
+                bool onScreenRight = right != mirrored;
+                return new KillerFamily.Controls.CardTile((onScreenRight ? SidebarSide.Right : SidebarSide.Left).TileGlyph(),
+                    Loc(side.StringKey()), onScreenRight ? "Alt+Shift+Right" : "Alt+Shift+Left", () => SelectSidebarSide(right))
                     { Checked = right == _sidebarRight };
             }));
             menu.PlacementTarget = (UIElement)sender;

@@ -93,6 +93,9 @@
         </Style>
 
         <controls:SelectedTitleConverter x:Key="SelectedTitleConverter"/>
+        <!-- Right-to-left interfaces (Controls/RightToLeftConverters.cs). -->
+        <controls:OwnDirectionTextConverter x:Key="OwnDirectionText"/>
+        <controls:ReadingChevronConverter x:Key="ReadingChevron"/>
         <!-- The format bar's buttons wear KillerPDF's tool options face (KillerPDF 3a00e2b and dc961a9):
              24 tall so the bar is 27 with the buttons one pixel from its top and from its bottom edge,
              no box at rest, the row hover fill with grain over it, and the selection fill and text while
@@ -988,7 +991,8 @@
                                             <!-- A right-hand sidebar mirrors every row (SidebarDock.cs, SidebarRowFlow):
                                                  the spine and ancestor rails run down the right, the badges and the
                                                  open-tab dot sit on the left. Each text element sets itself back to
-                                                 left-to-right, so the words still read and align as they always do. -->
+                                                 the interface's direction (SidebarTextFlow), so the words still read and
+                                                 align as they always do; titles and snippets keep their own order. -->
                                             <Border x:Name="bg" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}"
                                                     FlowDirection="{DynamicResource SidebarRowFlow}">
                                                 <Grid>
@@ -1154,8 +1158,9 @@
                                      ListBoxItem never sees the press). Groups.cs. -->
                                 <!-- Padding/Margin come from the model so the compact densities
                                      (Ctrl+D) trim the header spacing too, not just the note rows. -->
-                                <!-- Left-to-right inside a mirrored row: only the spine moves sides. -->
-                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="LeftToRight"
+                                <!-- The interface's direction inside a mirrored row: only the spine moves sides
+                                     (SidebarDock.cs, SidebarTextFlow). The name keeps its own reading order. -->
+                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="{DynamicResource SidebarTextFlow}"
                                         Focusable="True" KeyDown="SidebarHeader_KeyDown" AutomationProperties.AcceleratorKey="Space / Enter" ToolTip="Space / Enter"
                                         MouseLeftButtonDown="GroupHeader_Press"
                                         MouseLeftButtonUp="GroupHeader_Click"
@@ -1165,10 +1170,10 @@
                                     <!-- The colored spine still grows down through the notes when the group
                                          opens; the small chevron (1.7.0) says which way a click goes. -->
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <a11y:Glyph Text="{Binding Chevron}" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                            <a11y:Glyph Text="{Binding Chevron, Converter={StaticResource ReadingChevron}}" FontFamily="Segoe MDL2 Assets" FontSize="9"
                                                        VerticalAlignment="Center" Margin="0,0,6,0"
                                                        Foreground="{DynamicResource DimTextBrush}"/>
-                                            <TextBlock Text="{Binding Name}" FontSize="{DynamicResource HeaderFontSize}" FontWeight="{DynamicResource HeaderFontWeight}"
+                                            <TextBlock Text="{Binding Name, Converter={StaticResource OwnDirectionText}}" FontSize="{DynamicResource HeaderFontSize}" FontWeight="{DynamicResource HeaderFontWeight}"
                                                        FontFamily="{DynamicResource HeaderFont}" Margin="{DynamicResource HeaderTextMargin}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                                                 <!-- Colored per group when NameColor is set; the DataTrigger keeps
@@ -1206,7 +1211,7 @@
                                  only while the trash holds something. Same shape as a group header
                                  so it reads as a section, with a bin glyph in place of a color. -->
                             <DataTemplate DataType="{x:Type models:TrashHeader}">
-                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="LeftToRight"
+                                <Border Background="Transparent" Padding="{Binding HeaderPadding}" Margin="{Binding HeaderMargin}" FlowDirection="{DynamicResource SidebarTextFlow}"
                                         Focusable="True" KeyDown="SidebarHeader_KeyDown" AutomationProperties.AcceleratorKey="Space / Enter"
                                         MouseLeftButtonDown="TrashHeader_Press"
                                         MouseLeftButtonUp="TrashHeader_Click"
@@ -1311,7 +1316,7 @@
                                     </StackPanel>
                                     <!-- Colored per note when TitleColor is set; the DataTrigger keeps
                                          uncolored titles on the theme-reactive TextBrush (1.0.1, #1) -->
-                                    <TextBlock Text="{Binding Title}" FontSize="15" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight"
+                                    <TextBlock Text="{Binding Title, Converter={StaticResource OwnDirectionText}}" FontSize="15" TextTrimming="CharacterEllipsis" FlowDirection="{DynamicResource SidebarTextFlow}"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                ToolTip="{Binding Title}">
                                         <TextBlock.Style>
@@ -1351,7 +1356,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                   </DockPanel>
-                                    <TextBlock Text="{Binding Snippet}" FontSize="11" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight"
+                                    <TextBlock Text="{Binding Snippet, Converter={StaticResource OwnDirectionText}}" FontSize="11" TextTrimming="CharacterEllipsis" FlowDirection="{DynamicResource SidebarTextFlow}"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                Visibility="{Binding SnippetVisibility}">
                                         <TextBlock.Style>
@@ -1378,7 +1383,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" FlowDirection="LeftToRight"
+                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" FlowDirection="{DynamicResource SidebarTextFlow}"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                Visibility="{Binding DateVisibility}">
                                         <TextBlock.Style>
@@ -1406,7 +1411,7 @@
                                     <!-- Tag pills (Services/TagManager.BuildChips); click filters by tag.
                                          Empty chip list renders zero height. -->
                                     <ItemsControl ItemsSource="{Binding Chips}" Visibility="{Binding ChipsVisibility}"
-                                                  Focusable="False" IsTabStop="False" FlowDirection="LeftToRight">
+                                                  Focusable="False" IsTabStop="False" FlowDirection="{DynamicResource SidebarTextFlow}">
                                         <!-- Clears the open-tab dot too, which a mirrored row's chips start under. -->
                                         <ItemsControl.Style>
                                             <Style TargetType="ItemsControl">
@@ -1678,7 +1683,7 @@
                                             controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="PaneBrush" controls:ThemeMotif.Screen="True"
                                             BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}" MinHeight="54" Margin="3,0,3,8">
                                         <Grid>
-                                            <TextBlock x:Name="KalcDisplay" Text="0" FontFamily="Consolas" FontSize="30"
+                                            <TextBlock x:Name="KalcDisplay" FlowDirection="LeftToRight" Text="0" FontFamily="Consolas" FontSize="30"
                                                        Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"
                                                        VerticalAlignment="Center" Margin="14,4" TextTrimming="CharacterEllipsis"/>
                                             <!-- SUNKEN, so the readout reads as a recessed LCD against the raised keys.
@@ -1703,7 +1708,8 @@
                                         </Grid>
                                     </Border>
                                     <!-- Keypad. Star row, so this is what a grip drag resizes. -->
-                                    <UniformGrid Grid.Row="1" Rows="5" Columns="4">
+                                    <!-- A keypad is physical: 7 8 9 read left to right in every language. -->
+                                    <UniformGrid x:Name="KalcKeys" Grid.Row="1" Rows="5" Columns="4" FlowDirection="LeftToRight">
                                         <!-- Every key that is not a digit carries a spoken name (#22). A screen reader's
                                              reading of a bare symbol depends on its punctuation level, so the name decides it. -->
                                         <Button Style="{StaticResource KalcBtnOp}" Tag="clear" Click="Kalc_Key" Content="C"
@@ -3027,7 +3033,9 @@
                                Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <!-- 20px trailing margin keeps the copyright clear of the corner grip (family standard) -->
-                    <controls:LinkTextBlock Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
+                    <!-- English, so it keeps its own reading order in a right-to-left interface;
+                         mirrored with the rest, its sign landed at the far end (LayoutDirection.cs). -->
+                    <controls:LinkTextBlock x:Name="FooterCopyright" FlowDirection="LeftToRight" Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
                                Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontSize="16" TextOptions.TextFormattingMode="Ideal"
                                VerticalAlignment="Center" FontFamily="{DynamicResource BrandSansFont}" Margin="0,0,20,0"/>
                 </StackPanel>
@@ -3662,7 +3670,8 @@
                                          AutomationProperties.Name="{DynamicResource Str_KS_Title}"/>
                             </Grid>
                             <!-- KEYBOARD view - generated by KeyboardMap.cs, hidden until toggled -->
-                            <StackPanel x:Name="ShortcutKeyboardHost" Visibility="Collapsed"/>
+                            <!-- The keyboard map draws a physical keyboard, which no language mirrors. -->
+                            <StackPanel x:Name="ShortcutKeyboardHost" Visibility="Collapsed" FlowDirection="LeftToRight"/>
                         </StackPanel>
                         </ScrollViewer>
                     </Grid>

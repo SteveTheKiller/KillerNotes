@@ -1,5 +1,5 @@
-﻿Field,Type,English,Bangla,Czech,German,French,Hungarian,Italian,Japanese,Kazakh,Norwegian (Bokmål),Polish,Portuguese (Brazil),Russian,Turkish,Ukrainian,Vietnamese,Chinese (Simplified),Chinese (Traditional),Slovenian,Spanish,Swedish,Korean
-ProductName,Text,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes
+﻿Field,Type,English,Bangla,Czech,German,French,Hungarian,Italian,Japanese,Kazakh,Norwegian (Bokmål),Polish,Portuguese (Brazil),Russian,Turkish,Ukrainian,Vietnamese,Chinese (Simplified),Chinese (Traditional),Slovenian,Spanish,Swedish,Korean,Arabic,Hebrew,Persian,Urdu
+ProductName,Text,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes,KillerNotes
 Description,Text,"One searchable, encrypted notepad instead of 80 Notepad tabs - rich text, inline images, real tables, and every note always saved, shareable as tear-off .knote files.
 
 Free, open source, GPLv3. No agent, no account, no subscription. No telemetry is sent and no ads... ever.
@@ -71,8 +71,8 @@ Everything has a key. F1 opens the shortcuts overlay with a full visual keyboard
 Themes & accents
 14 themes, 49 looks: Dark, Light, Black, 98SE and Trash Polka each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.
 
-Twenty-two languages
-The whole interface is translated into twenty-two languages, switchable live without a restart. The same set the website ships in.","৮০টি Notepad ট্যাবের বদলে একটিমাত্র সার্চযোগ্য, এনক্রিপ্টেড নোটপ্যাড - রিচ টেক্সট, ইনলাইন ছবি, সত্যিকারের টেবিল, আর প্রতিটি নোট সবসময় সেভ থাকে, শেয়ারযোগ্য টিয়ার-অফ .knote ফাইল হিসেবে।
+Twenty-six languages
+The whole interface is translated into twenty-six languages, switchable live without a restart.","৮০টি Notepad ট্যাবের বদলে একটিমাত্র সার্চযোগ্য, এনক্রিপ্টেড নোটপ্যাড - রিচ টেক্সট, ইনলাইন ছবি, সত্যিকারের টেবিল, আর প্রতিটি নোট সবসময় সেভ থাকে, শেয়ারযোগ্য টিয়ার-অফ .knote ফাইল হিসেবে।
 
 ফ্রি, ওপেন সোর্স, GPLv3 কোনো এজেন্ট নেই, কোনো অ্যাকাউন্ট নেই, কোনো সাবস্ক্রিপশন নেই। কোনো টেলিমেট্রি পাঠানো হয় না, কোনো বিজ্ঞাপন নেই... কখনোই না।
 
@@ -143,8 +143,8 @@ F4 Markdown ও HTML-এর সোর্স, রেন্ডার করা ও
 থিম & অ্যাকসেন্ট
 14টি থিম, 49টি চেহারা: Dark, Light, Black, 98SE ও Trash Polka প্রতিটিতে আটটি অ্যাকসেন্ট রঙ আছে। গ্রেডিয়েন্ট থিম অনুসরণ করে; 98SE সমতল থাকে। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।
 
-22টি ভাষা
-পুরো ইন্টারফেস 22টি ভাষায় অনূদিত, রিস্টার্ট ছাড়াই সঙ্গে সঙ্গে পরিবর্তনযোগ্য। ওয়েবসাইট যে ভাষাগুলোতে আসে সেই একই সেট।","Jeden prohledávatelný, šifrovaný poznámkový blok místo 80 karet Poznámkového bloku - formátovaný text, vložené obrázky, skutečné tabulky a každá poznámka vždy uložená, sdílitelná jako odtržitelné soubory .knote.
+26টি ভাষা
+পুরো ইন্টারফেস 26টি ভাষায় অনূদিত, রিস্টার্ট ছাড়াই সঙ্গে সঙ্গে পরিবর্তনযোগ্য।","Jeden prohledávatelný, šifrovaný poznámkový blok místo 80 karet Poznámkového bloku - formátovaný text, vložené obrázky, skutečné tabulky a každá poznámka vždy uložená, sdílitelná jako odtržitelné soubory .knote.
 
 Zdarma, open source, GPLv3 Žádný agent, žádný účet, žádné předplatné. Neodesílá se žádná telemetrie a žádné reklamy... nikdy.
 
@@ -215,8 +215,8 @@ Všechno má klávesu. F1 otevře překryv se zkratkami s úplnou vizuální map
 Motivy & akcenty
 14 motivů, 49 vzhledů: Dark, Light, Black, 98SE a Trash Polka nabízejí každý osm barev akcentu. Přechody sledují motiv; 98SE zůstává plochý. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.
 
-22 jazyků
-Celé rozhraní je přeloženo do 22 jazyků, přepínatelných za běhu bez restartu. Stejná sada, v jaké vychází web.","Ein durchsuchbarer, verschlüsselter Notizblock statt 80 Notepad-Tabs - Rich Text, eingebettete Bilder, echte Tabellen und jede Notiz immer gespeichert, teilbar als abtrennbare .knote-Dateien.
+26 jazyků
+Celé rozhraní je přeloženo do 26 jazyků, přepínatelných za běhu bez restartu.","Ein durchsuchbarer, verschlüsselter Notizblock statt 80 Notepad-Tabs - Rich Text, eingebettete Bilder, echte Tabellen und jede Notiz immer gespeichert, teilbar als abtrennbare .knote-Dateien.
 
 Kostenlos, Open Source, GPLv3. Kein Agent, kein Konto, kein Abo. Keine Telemetrie und keine Werbung... niemals.
 
@@ -287,8 +287,8 @@ Alles hat eine Taste. F1 öffnet das Kürzel-Overlay mit einer vollständigen vi
 Themes & Akzente
 14 Themen, 49 Varianten: Dark, Light, Black, 98SE und Trash Polka bieten jeweils acht Akzentfarben. Verläufe folgen dem Thema; 98SE bleibt flach. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.
 
-22 Sprachen
-Die gesamte Oberfläche ist in 22 Sprachen übersetzt, live umschaltbar ohne Neustart. Dieselbe Auswahl wie auf der Website.","Un seul bloc-notes chiffré et interrogeable au lieu de 80 onglets Notepad - texte enrichi, images intégrées, vraies tableaux, et chaque note toujours enregistrée, partageable sous forme de fichiers .knote détachables.
+26 Sprachen
+Die gesamte Oberfläche ist in 26 Sprachen übersetzt, live umschaltbar ohne Neustart.","Un seul bloc-notes chiffré et interrogeable au lieu de 80 onglets Notepad - texte enrichi, images intégrées, vraies tableaux, et chaque note toujours enregistrée, partageable sous forme de fichiers .knote détachables.
 
 Gratuit, open source, GPLv3. Pas d'agent, pas de compte, pas d'abonnement. Aucune télémétrie envoyée et aucune pub... jamais.
 
@@ -359,8 +359,8 @@ Tout a sa touche. F1 ouvre la superposition des raccourcis avec une carte clavie
 Thèmes & accents
 14 thèmes, 49 apparences : Dark, Light, Black, 98SE et Trash Polka offrent chacun huit couleurs d'accent. Les dégradés suivent le thème ; 98SE reste plat. Le menu des thèmes permet d'activer ou de désactiver le grain de film.
 
-22 langues
-Toute l'interface est traduite en 22 langues, changeables à la volée sans redémarrage. Le même ensemble que celui du site web.","Egy kereshető, titkosított jegyzettömb a 80 Jegyzettömb lap helyett - formázott szöveg, soron belüli képek, valódi táblázatok és minden mindig mentett jegyzet, megosztható letéphető .knote fájlként.
+26 langues
+Toute l'interface est traduite en 26 langues, changeables à la volée sans redémarrage.","Egy kereshető, titkosított jegyzettömb a 80 Jegyzettömb lap helyett - formázott szöveg, soron belüli képek, valódi táblázatok és minden mindig mentett jegyzet, megosztható letéphető .knote fájlként.
 
 Ingyenes, nyílt forráskódú, GPLv3. Nincs ügyintéző, nincs fiók, nincs előfizetés. Nem küldenek telemetriát és nincsenek hirdetések... soha.
 
@@ -431,8 +431,8 @@ Mindennek van kulcsa. Az F1 megnyitja a billentyűkombinációt egy teljes vizu�
 Témák és hangsúlyok
 14 téma, 49 megjelenés: a Dark, Light, Black, 98SE és Trash Polka egyenként nyolc kiemelőszínt kínál. Az átmenetek követik a témát; a 98SE sík marad. A témamenüben be- és kikapcsolható a filmszemcsézettség.
 
-22 nyelv
-A teljes felület 22 nyelvre van lefordítva, újraindítás nélkül élőben kapcsolható. Ugyanaz a készlet, amelyet a webhely szállít.","Un solo blocco note cifrato e ricercabile invece di 80 schede di Notepad - testo formattato, immagini in linea, tabelle vere e ogni nota sempre salvata, condivisibile come file .knote a strappo.
+26 nyelv
+A teljes felület 26 nyelvre van lefordítva, újraindítás nélkül élőben kapcsolható.","Un solo blocco note cifrato e ricercabile invece di 80 schede di Notepad - testo formattato, immagini in linea, tabelle vere e ogni nota sempre salvata, condivisibile come file .knote a strappo.
 
 Gratuito, open source, GPLv3. Nessun agente, nessun account, nessun abbonamento. Nessuna telemetria inviata e nessuna pubblicità... mai.
 
@@ -503,8 +503,8 @@ Tutto ha un tasto. F1 apre il pannello delle scorciatoie con una mappa visiva co
 Temi e accenti
 14 temi, 49 aspetti: Dark, Light, Black, 98SE e Trash Polka offrono ciascuno otto colori di accento. Le sfumature seguono il tema; 98SE resta piatto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.
 
-22 lingue
-L'intera interfaccia è tradotta in 22 lingue, commutabili dal vivo senza riavvio. Lo stesso insieme in cui è disponibile il sito web.","80個のメモ帳タブの代わりに、検索可能で暗号化された1つのノートを。リッチテキスト、インライン画像、本格的な表に対応し、すべてのメモは常に保存され、切り離せる.knoteファイルとして共有できます。
+26 lingue
+L'intera interfaccia è tradotta in 26 lingue, commutabili dal vivo senza riavvio.","80個のメモ帳タブの代わりに、検索可能で暗号化された1つのノートを。リッチテキスト、インライン画像、本格的な表に対応し、すべてのメモは常に保存され、切り離せる.knoteファイルとして共有できます。
 
 無料、オープンソース、GPLv3 エージェント不要、アカウント不要、サブスクリプション不要。テレメトリ送信なし、広告なし... 永遠に。
 
@@ -575,8 +575,8 @@ F4 で Markdown と HTML のソース、表示、分割を切り替えます。�
 テーマ & アクセント
 14テーマ、49通りの外観。Dark、Light、Black、98SE、Trash Polka はそれぞれ8色のアクセントを選べます。グラデーションはテーマに従い、98SE は単色です。 テーマメニューでフィルムグレインをオンまたはオフにできます。
 
-22の言語
-インターフェース全体が22の言語に翻訳され、再起動なしでその場で切り替えられます。ウェブサイトと同じ言語セットです。","80 Notepad қойындысының орнына іздеуге болатын, шифрланған бір блокнот - пішімделген мәтін, ішкі суреттер, шынайы кестелер және әрқашан сақталған әр жазба, жұлып берілетін .knote файлдары арқылы бөлісуге болады.
+26の言語
+インターフェース全体が26の言語に翻訳され、再起動なしでその場で切り替えられます。","80 Notepad қойындысының орнына іздеуге болатын, шифрланған бір блокнот - пішімделген мәтін, ішкі суреттер, шынайы кестелер және әрқашан сақталған әр жазба, жұлып берілетін .knote файлдары арқылы бөлісуге болады.
 
 Тегін, ашық бастапқы код, GPLv3. Агент жоқ, тіркелгі жоқ, жазылым жоқ. Телеметрия жіберілмейді және жарнама жоқ... ешқашан.
 
@@ -647,8 +647,8 @@ F4 Markdown және HTML үшін Бастапқы, Көрсетілген жә
 Тақырыптар және акценттер
 14 тақырып, 49 көрініс: Dark, Light, Black, 98SE және Trash Polka әрқайсысы сегіз екпін түсін ұсынады. Градиенттер тақырыпқа сай; 98SE біртегіс қалады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.
 
-22 тіл
-Бүкіл интерфейс 22 тілге аударылған, қайта іске қоспай тірідей ауысады. Сайт шығатын дәл сол жиынтық.","Én søkbar, kryptert notatblokk i stedet for 80 Notisblokk-faner - rik tekst, bilder på linjen, ekte tabeller og hvert notat alltid lagret, kan deles som .knote-filer.
+26 тіл
+Бүкіл интерфейс 26 тілге аударылған, қайта іске қоспай тірідей ауысады.","Én søkbar, kryptert notatblokk i stedet for 80 Notisblokk-faner - rik tekst, bilder på linjen, ekte tabeller og hvert notat alltid lagret, kan deles som .knote-filer.
 
 Gratis, åpen kildekode, GPLv3. Ingen agent, ingen konto, intet abonnement. Ingen telemetri sendes og ingen reklame... aldri.
 
@@ -719,8 +719,8 @@ Alt har en tast. F1 åpner hurtigtastoverlegget med et fullt visuelt tastaturkar
 Temaer og aksenter
 14 temaer, 49 utseender: Dark, Light, Black, 98SE og Trash Polka tilbyr åtte aksentfarger hver. Gradienter følger temaet; 98SE forblir flatt. Temamenyen kan slå filmkorn av eller på.
 
-22 språk
-Hele grensesnittet er oversatt til 22 språk, som kan byttes live uten omstart. Det samme settet som nettstedet leveres på.","Jeden przeszukiwalny, szyfrowany notatnik zamiast 80 kart Notatnika - formatowany tekst, obrazy w treści, prawdziwe tabele i każda notatka zawsze zapisana, do udostępniania jako odrywane pliki .knote.
+26 språk
+Hele grensesnittet er oversatt til 26 språk, som kan byttes live uten omstart.","Jeden przeszukiwalny, szyfrowany notatnik zamiast 80 kart Notatnika - formatowany tekst, obrazy w treści, prawdziwe tabele i każda notatka zawsze zapisana, do udostępniania jako odrywane pliki .knote.
 
 Bezpłatny, open source, GPLv3. Bez agenta, bez konta, bez subskrypcji. Bez telemetrii i bez reklam... nigdy.
 
@@ -791,8 +791,8 @@ Wszystko ma swój klawisz. F1 otwiera nakładkę skrótów z pełną wizualną m
 Motywy & akcenty
 14 motywów, 49 wyglądów: Dark, Light, Black, 98SE i Trash Polka oferują po osiem kolorów akcentu. Gradienty stosują motyw; 98SE pozostaje płaski. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.
 
-22 języki
-Cały interfejs jest przetłumaczony na 22 języki, przełączanych na żywo bez restartu. Ten sam zestaw, w którym wychodzi strona internetowa.","Um bloco de notas pesquisável e criptografado no lugar de 80 abas do Bloco de Notas: texto rico, imagens em linha, tabelas de verdade e cada nota sempre salva, compartilhável em arquivos .knote destacáveis.
+26 języków
+Cały interfejs jest przetłumaczony na 26 języków, przełączanych na żywo bez restartu.","Um bloco de notas pesquisável e criptografado no lugar de 80 abas do Bloco de Notas: texto rico, imagens em linha, tabelas de verdade e cada nota sempre salva, compartilhável em arquivos .knote destacáveis.
 
 Gratuito, código aberto, GPLv3. Sem agente, sem conta, sem assinatura. Nenhuma telemetria é enviada e nunca há anúncios.
 
@@ -863,8 +863,8 @@ Tudo tem uma tecla. F1 abre a tela de atalhos com um mapa visual completo do tec
 Temas & destaques
 14 temas, 49 visuais: Dark, Light, Black, 98SE e Trash Polka oferecem oito cores de destaque cada. Os gradientes acompanham o tema; 98SE permanece plano. O menu de temas permite ativar ou desativar o grão de filme.
 
-22 idiomas
-Toda a interface está traduzida para 22 idiomas, alternáveis ao vivo sem reiniciar. O mesmo conjunto em que o site é publicado.","Один блокнот с поиском и шифрованием вместо 80 вкладок Блокнота - форматированный текст, встроенные изображения, настоящие таблицы и каждая заметка всегда сохранена, с обменом отрывными файлами .knote.
+26 idiomas
+Toda a interface está traduzida para 26 idiomas, alternáveis ao vivo sem reiniciar.","Один блокнот с поиском и шифрованием вместо 80 вкладок Блокнота - форматированный текст, встроенные изображения, настоящие таблицы и каждая заметка всегда сохранена, с обменом отрывными файлами .knote.
 
 Бесплатно, открытый исходный код, GPLv3. Ни агента, ни учётной записи, ни подписки. Телеметрия не отправляется и рекламы нет... никогда.
 
@@ -935,8 +935,8 @@ F4 переключает Исходник, Отображение и Разде
 Темы и акценты
 14 тем, 49 вариантов: Dark, Light, Black, 98SE и Trash Polka предлагают по восемь акцентных цветов. Градиенты следуют теме; 98SE остаётся плоской. В меню тем можно включить или выключить зернистость плёнки.
 
-22 языка
-Весь интерфейс переведён на 22 языка, переключаемых на лету без перезапуска. Тот же набор, в котором выходит и сайт.","80 Not Defteri sekmesi yerine tek bir aranabilir, şifreli not defteri - zengin metin, satır içi görseller, gerçek tablolar ve her zaman kaydedilen, koparılabilir .knote dosyaları olarak paylaşılabilen notlar.
+26 языков
+Весь интерфейс переведён на 26 языков, переключаемых на лету без перезапуска.","80 Not Defteri sekmesi yerine tek bir aranabilir, şifreli not defteri - zengin metin, satır içi görseller, gerçek tablolar ve her zaman kaydedilen, koparılabilir .knote dosyaları olarak paylaşılabilen notlar.
 
 Ücretsiz, açık kaynak, GPLv3. Ajan yok, hesap yok, abonelik yok. Telemetri gönderilmez, reklam da yok... asla.
 
@@ -1007,8 +1007,8 @@ Her şeyin bir tuşu var. F1, tam görsel klavye haritasıyla kısayol katmanın
 Temalar & vurgular
 14 tema, 49 görünüm: Dark, Light, Black, 98SE ve Trash Polka sekizer vurgu rengi sunar. Geçişler temayı izler; 98SE düz kalır. Tema menüsünden Film Tanesi açılıp kapatılabilir.
 
-22 dil
-Arayüzün tamamı 22 dile çevrildi; yeniden başlatmadan anında değiştirilebilir. Web sitesiyle aynı dil seti.","Один зашифрований блокнот із пошуком замість 80 вкладок Notepad - форматований текст, зображення в тексті, справжні таблиці й кожна нотатка завжди збережена, з можливістю ділитися відривними файлами .knote.
+26 dil
+Arayüzün tamamı 26 dile çevrildi; yeniden başlatmadan anında değiştirilebilir.","Один зашифрований блокнот із пошуком замість 80 вкладок Notepad - форматований текст, зображення в тексті, справжні таблиці й кожна нотатка завжди збережена, з можливістю ділитися відривними файлами .knote.
 
 Безкоштовно, відкритий код, GPLv3. Без агента, без облікового запису, без підписки. Телеметрія не надсилається, реклами немає... ніколи.
 
@@ -1079,8 +1079,8 @@ F4 перемикає Джерело, Відображення та Розділ
 Теми та акценти
 14 тем, 49 виглядів: Dark, Light, Black, 98SE і Trash Polka пропонують по вісім акцентних кольорів. Градієнти відповідають темі; 98SE залишається плоскою. У меню тем можна ввімкнути або вимкнути зернистість плівки.
 
-Двадцять дві мови
-Весь інтерфейс перекладено двадцятьма двома мовами з перемиканням наживо без перезапуску. Той самий набір, що й у вебсайту.","Một sổ tay có thể tìm kiếm, được mã hóa thay vì 80 tab Notepad - văn bản phong phú, hình ảnh nhúng, bảng thực sự, và mọi ghi chú luôn được lưu, có thể chia sẻ dưới dạng tệp .knote có thể tách ra.
+Двадцять шість мов
+Весь інтерфейс перекладено двадцятьма шістьма мовами з перемиканням наживо без перезапуску.","Một sổ tay có thể tìm kiếm, được mã hóa thay vì 80 tab Notepad - văn bản phong phú, hình ảnh nhúng, bảng thực sự, và mọi ghi chú luôn được lưu, có thể chia sẻ dưới dạng tệp .knote có thể tách ra.
 
 Miễn phí, mã nguồn mở, GPLv3. Không cần đại lý, không cần tài khoản, không cần đăng ký. Không gửi dữ liệu điều khiển từ xa và không có quảng cáo... bao giờ.
 
@@ -1151,8 +1151,8 @@ Mọi thứ đều có một phím. F1 mở lớp phủ các phím tắt với b
 Chủ đề & dấu nhấn
 14 chủ đề, 49 diện mạo: Dark, Light, Black, 98SE và Trash Polka có tám màu nhấn mỗi chủ đề. Chuyển sắc theo chủ đề; 98SE giữ màu phẳng. Menu chủ đề cho phép bật hoặc tắt hạt phim.
 
-22 ngôn ngữ
-Toàn bộ giao diện được dịch sang 22 ngôn ngữ, có thể chuyển đổi trực tiếp mà không cần khởi động lại. Bộ ngôn ngữ giống như trang web cung cấp.","一个可搜索、加密的记事本，取代 80 个 Notepad 标签页 - 富文本、内嵌图片、真正的表格，每条笔记始终自动保存，可作为可撕下的 .knote 文件分享。
+26 ngôn ngữ
+Toàn bộ giao diện được dịch sang 26 ngôn ngữ, có thể chuyển đổi trực tiếp mà không cần khởi động lại.","一个可搜索、加密的记事本，取代 80 个 Notepad 标签页 - 富文本、内嵌图片、真正的表格，每条笔记始终自动保存，可作为可撕下的 .knote 文件分享。
 
 免费、开源、GPLv3 无代理、无账户、无订阅。不发送任何遥测数据，永远没有广告。
 
@@ -1223,8 +1223,8 @@ F4 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。原生 WPF
 主题&强调色
 14种主题，49种外观：Dark、Light、Black、98SE 和 Trash Polka 各提供8种强调色。渐变遵循主题，98SE 保持纯色。 主题菜单可开启或关闭胶片颗粒。
 
-22种语言
-整个界面已翻译成22种语言，无需重启即可实时切换。与网站提供的语言相同。","一個可搜尋、加密的記事本，取代 80 個記事本分頁 - 支援豐富文字、內嵌圖片、真正的表格，每則筆記永遠自動儲存，還能撕下成 .knote 檔分享。
+26种语言
+整个界面已翻译成26种语言，无需重启即可实时切换。","一個可搜尋、加密的記事本，取代 80 個記事本分頁 - 支援豐富文字、內嵌圖片、真正的表格，每則筆記永遠自動儲存，還能撕下成 .knote 檔分享。
 
 免費、開源、GPLv3 沒有代理程式、不用帳號、免訂閱。不送出任何遙測資料，也沒有廣告……永遠沒有。
 
@@ -1295,8 +1295,8 @@ F4 在 Markdown 和 HTML 的原始碼、呈現和分欄檢視間切換。原生 
 主題與強調色
 14種佈景主題，49種外觀：Dark、Light、Black、98SE 和 Trash Polka 各提供8種強調色。漸層遵循佈景主題，98SE 保持純色。 主題選單可開啟或關閉膠片顆粒。
 
-22種語言
-整個介面已翻譯成22種語言，無需重啟即可即時切換。與網站提供的語言相同。","Ena šifrirana beležnica z iskanjem namesto 80 zavihkov Beležnice. Obogateno besedilo, vdelane slike, prave tabele in vedno shranjeni zapiski, ki jih lahko delite kot samostojne datoteke .knote.
+26種語言
+整個介面已翻譯成26種語言，無需重啟即可即時切換。","Ena šifrirana beležnica z iskanjem namesto 80 zavihkov Beležnice. Obogateno besedilo, vdelane slike, prave tabele in vedno shranjeni zapiski, ki jih lahko delite kot samostojne datoteke .knote.
 
 Brezplačno, odprtokodno, GPLv3. Brez agenta, računa ali naročnine. Brez pošiljanja telemetrije in brez oglasov. Vedno.
 
@@ -1367,8 +1367,8 @@ Vsako dejanje ima tipko. F1 odpre pregled bližnjic s celotnim zemljevidom tipko
 Teme in poudarki
 14 tem, 49 videzov: Temna, Svetla, Črna, 98SE in Trash Polka imajo vsaka osem barv poudarka. Prelivi sledijo temi, 98SE pa ostane ploska. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.
 
-Dvaindvajset jezikov
-Celoten vmesnik je preveden v dvaindvajset jezikov, med katerimi lahko preklapljate takoj brez ponovnega zagona. Isti jeziki so na voljo tudi na spletnem mestu.","Un bloc de notas cifrado y con búsqueda en lugar de 80 pestañas del Bloc de notas: texto enriquecido, imágenes en línea, tablas reales y cada nota siempre guardada, compartible como archivos .knote desprendibles.
+Šestindvajset jezikov
+Celoten vmesnik je preveden v šestindvajset jezikov, med katerimi lahko preklapljate takoj brez ponovnega zagona.","Un bloc de notas cifrado y con búsqueda en lugar de 80 pestañas del Bloc de notas: texto enriquecido, imágenes en línea, tablas reales y cada nota siempre guardada, compartible como archivos .knote desprendibles.
 
 Gratis, código abierto, GPLv3. Sin agente, sin cuenta, sin suscripción. No se envía telemetría ni hay anuncios... nunca.
 
@@ -1439,8 +1439,8 @@ Todo tiene una tecla. F1 abre la superposición de atajos con un mapa visual com
 Temas y acentos
 14 temas, 49 aspectos: Dark, Light, Black, 98SE y Trash Polka ofrecen ocho colores de acento cada uno. Los degradados siguen el tema; 98SE conserva un diseño plano. El menú de temas permite activar o desactivar el grano de película.
 
-Veintidós idiomas
-Toda la interfaz está traducida a veintidós idiomas, que puedes cambiar al instante sin reiniciar. El mismo conjunto en el que se publica el sitio web.","Ett sökbart, krypterat anteckningsblock i stället för 80 Anteckningar-flikar - formaterad text, bilder i texten, riktiga tabeller och varje anteckning alltid sparad, delbar som utskyvbara .knote-filer.
+Veintiséis idiomas
+Toda la interfaz está traducida a veintiséis idiomas, que puedes cambiar al instante sin reiniciar.","Ett sökbart, krypterat anteckningsblock i stället för 80 Anteckningar-flikar - formaterad text, bilder i texten, riktiga tabeller och varje anteckning alltid sparad, delbar som utskyvbara .knote-filer.
 
 Gratis, öppen källkod, GPLv3. Ingen agent, inget konto, ingen prenumeration. Ingen telemetri skickas och inga annonser... någonsin.
 
@@ -1511,8 +1511,8 @@ Allt har en tangent. F1 öppnar genvägsöverlägget med en fullständig visuell
 Teman och accenter
 14 teman, 49 utseenden: Mörkt, Ljust, Svart, 98SE och Trash Polka har vardera åtta accentfärger. Toningar följer temat, 98SE förblir platt. I temamenyn kan du slå på eller av Filmkorn.
 
-Tjugotvå språk
-Hela gränssnittet är översatt till tjugotvå språk och kan bytas live utan omstart. Samma uppsättning som webbplatsen levereras på. ","검색할 수 있는 암호화된 메모장 하나로 메모장 탭 80개를 대신하세요. 서식 있는 텍스트, 인라인 이미지, 진짜 표를 지원하고, 모든 메모가 항상 저장되며, 떼어 내는 .knote 파일로 공유할 수 있습니다.
+Tjugosex språk
+Hela gränssnittet är översatt till tjugosex språk och kan bytas live utan omstart. ","검색할 수 있는 암호화된 메모장 하나로 메모장 탭 80개를 대신하세요. 서식 있는 텍스트, 인라인 이미지, 진짜 표를 지원하고, 모든 메모가 항상 저장되며, 떼어 내는 .knote 파일로 공유할 수 있습니다.
 
 무료, 오픈 소스, GPLv3. 에이전트, 계정, 구독이 없습니다. 원격 측정 데이터는 전송되지 않고 광고도 없습니다. 앞으로도 계속 그렇습니다.
 
@@ -1583,73 +1583,361 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 테마와 강조 색
 14가지 테마, 49가지 모습. 어두운 테마, 밝은 테마, 검정, 98SE, Trash Polka는 각각 여덟 가지 강조 색을 제공합니다. 그라데이션은 테마를 따르고 98SE는 평면으로 유지됩니다. 테마 메뉴에서 필름 그레인을 켜거나 끌 수 있습니다.
 
-스물두 가지 언어
-인터페이스 전체가 스물두 가지 언어로 번역되어 있으며 다시 시작하지 않고 즉시 전환할 수 있습니다. 웹 사이트와 같은 언어 구성입니다."
-WhatsNew,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures1,Text,"Rich text with inline images, real tables, colors, syntax highlighting, and rules","ইনলাইন ছবি, সত্যিকারের টেবিল, রঙ, সিনট্যাক্স হাইলাইটিং আর রুলসহ রিচ টেক্সট","Formátovaný text s vloženými obrázky, skutečnými tabulkami, barvami, zvýrazňováním syntaxe a linkami","Rich Text mit eingebetteten Bildern, echten Tabellen, Farben, Syntaxhervorhebung und Trennlinien","Texte enrichi avec images intégrées, vrais tableaux, couleurs, coloration syntaxique et filets","Bővített szöveg soron belüli képekkel, valódi táblázatokkal, színekkel, szintaktikai kiemeléssel és szabályokkal","Testo formattato con immagini in linea, tabelle vere, colori, evidenziazione della sintassi e linee",インライン画像、本格的な表、色、構文ハイライト、罫線を備えたリッチテキスト,"Ішкі суреттері, шынайы кестелері, түстері, синтаксисті бөлектеуі және сызықтары бар пішімделген мәтін","Rik tekst med bilder på linjen, ekte tabeller, farger, syntaksutheving og streker","Formatowany tekst z obrazami w treści, prawdziwymi tabelami, kolorami, kolorowaniem składni i liniami poziomymi","Texto rico com imagens em linha, tabelas de verdade, cores, realce de sintaxe e linhas horizontais","Форматированный текст со встроенными изображениями, настоящими таблицами, цветами, подсветкой синтаксиса и линиями","Satır içi görseller, gerçek tablolar, renkler, sözdizimi vurgulama ve çizgilerle zengin metin","Форматований текст із зображеннями в тексті, справжніми таблицями, кольорами, підсвічуванням синтаксису та лініями","Văn bản phong phú với hình ảnh nội tuyến, bảng thực, màu sắc, nổi bật cú pháp và các quy tắc",支持内嵌图片、真正表格、颜色、语法高亮和分隔线的富文本,豐富文字，支援內嵌圖片、真正的表格、色彩、語法上色與分隔線,"Obogateno besedilo z vdelanimi slikami, pravimi tabelami, barvami, označevanjem skladnje in ločilnimi črtami","Texto enriquecido con imágenes en línea, tablas reales, colores, resaltado de sintaxis y líneas","Formaterad text med bilder i texten, riktiga tabeller, färger, syntaxfärgning och linjer ","인라인 이미지, 진짜 표, 색, 구문 강조, 구분선을 지원하는 서식 있는 텍스트"
-ProductFeatures2,Text,Named note groups - nested to any depth - and drag-and-drop custom order,নামযুক্ত নোট গ্রুপ - সাবগ্রুপে যেকোনো গভীরতায় নেস্টেড - এবং টেনে-এনে কাস্টম ক্রম,Pojmenované skupiny poznámek - vnořené do libovolné hloubky - a vlastní řazení pomocí přetažení,Benannte Notizgruppen - beliebig tief verschachtelt - und eigene Reihenfolge per Drag-and-drop,Groupes de notes nommés - imbriqués sans limite de profondeur - et ordre personnalisé par glisser-déposer,Elnevezett jegyzetcsoportok - tetszőleges mélységig beágyazva - és húzással egyéni sorrendben,Gruppi di note con nome - annidati a qualsiasi profondità - e ordine personalizzato con trascinamento,名前付きノートグループ (サブグループで何階層でも入れ子に) とドラッグ＆ドロップのカスタム順,Атаулы жазба топтары - кез келген тереңдікке кірістірілген - және сүйреп апарумен жасалған өз реті,Navngitte notatgrupper - nestet til hvilken som helst dybde - og egen rekkefølge med dra og slipp,Nazwane grupy notatek - zagnieżdżane na dowolną głębokość - i własna kolejność ustawiana przeciąganiem,"Grupos de notas com nome, aninhados em qualquer profundidade, e ordem personalizada de arrastar e soltar",Именованные группы заметок - вложенные на любую глубину - и свой порядок перетаскиванием,Adlandırılmış not grupları - alt gruplarla istediğiniz kadar derin - ve sürükle-bırak özel sıralama,Іменовані групи нотаток - вкладені на будь-яку глибину - і власний порядок перетягуванням,Nhóm ghi chú có tên - có thể lồng sâu bất kỳ mức nào - và kéo thả theo thứ tự tùy chỉnh,命名笔记分组（子分组可无限嵌套）与拖放自定义排序,命名筆記群組（子群組可無限巢狀）與拖放自訂排序,Poimenovane skupine zapiskov s poljubno globokim gnezdenjem in vrstnim redom po meri z vlečenjem,"Grupos de notas con nombre, anidados a cualquier profundidad, y orden personalizado arrastrando y soltando",Namngivna anteckningsgrupper - nästlade till valfritt djup - och egen ordning med dra och släpp ,원하는 깊이까지 중첩되는 이름 있는 메모 그룹과 끌어서 놓는 사용자 지정 순서
-ProductFeatures3,Text,A slide-up Killculator that prints results straight into the note,"স্লাইড হয়ে ওঠা Killculator, যা ফলাফল সরাসরি নোটে প্রিন্ট করে","Vysouvací Killculator, který tiskne výsledky přímo do poznámky","Ein aufschiebbarer Killculator, der Ergebnisse direkt in die Notiz druckt",Un Killculator coulissant qui imprime les résultats directement dans la note,"Egy felcsúsztatható Killculator, amely az eredményeket közvetlenül a jegyzetbe nyomtatja",Un Killculator a scomparsa che stampa i risultati direttamente nella nota,結果をそのままノートに印字するスライド式 Killculator,"Нәтижелерді тікелей жазбаға шығаратын, шығып тұратын Killculator",En utskyvbar Killculator som skriver resultatene rett inn i notatet,"Wysuwany Killculator, który drukuje wyniki prosto do notatki",Um Killculator que desliza para cima e imprime os resultados direto na nota,"Выдвижной Killculator, который печатает результаты прямо в заметку",Sonuçları doğrudan nota yazdıran kayarak açılan Killculator,"Висувний Killculator, що друкує результати прямо в нотатку",Máy tính Killculator trượt lên in kết quả trực tiếp vào ghi chú,滑出式 Killculator，可把计算结果直接打印进笔记,滑出式 Killculator，可把計算結果直接列印進筆記,"Izvlečni Killculator, ki rezultate vstavi neposredno v zapisek",Una Killculator deslizante que imprime los resultados directamente en la nota,En utskyvbar Killculator som skriver ut resultaten direkt i anteckningen ,결과를 메모에 바로 출력하는 슬라이드 업 Killculator
-ProductFeatures4,Text,A SketchPad that draws right on a note and prints in as an editable image,SketchPad দিয়ে সরাসরি নোটের উপর আঁকুন; সম্পাদনাযোগ্য ছবি হিসেবে নোটে বসে যায়,SketchPad kreslí přímo na poznámku a vytiskne se do ní jako upravitelný obrázek,"Ein SketchPad, das direkt auf der Notiz zeichnet und als bearbeitbares Bild eingefügt wird",Un SketchPad qui dessine directement sur la note et s'y imprime en image modifiable,"Egy SketchPad, amely közvetlenül egy jegyzetre rajzol, és szerkeszthető képként nyomtatja ki.",Uno SketchPad che disegna direttamente su una nota e si stampa come immagine modificabile,ノートに直接描ける SketchPad。編集可能な画像としてそのまま印字,Жазбаның үстіне тікелей сурет салатын және өңделетін сурет болып шығатын SketchPad,En SketchPad som tegner rett på et notat og skrives inn som et redigerbart bilde,"SketchPad, który rysuje wprost na notatce i drukuje się do niej jako edytowalny obraz",Um SketchPad que desenha direto em uma nota e é impresso como imagem editável,"SketchPad, который рисует прямо на заметке и впечатывается редактируемым изображением",Doğrudan notun üzerine çizen ve düzenlenebilir bir görsel olarak nota basılan SketchPad,"SketchPad, що малює просто на нотатці й вставляється як редаговане зображення",Bảng vẽ SketchPad vẽ trực tiếp trên ghi chú và in ra dưới dạng hình ảnh có thể chỉnh sửa,SketchPad 可直接在笔记上绘图，并作为可编辑的图片打印进去,SketchPad 可直接在筆記上繪圖，並作為可編輯的圖片列印進去,"SketchPad za risanje na zapisek in vstavljanje skice kot slike, ki ostane urejevalna",Un SketchPad que dibuja directamente sobre la nota y se imprime como una imagen editable,En SketchPad som ritar direkt på en anteckning och skrivs in som en redigerbar bild ,메모 위에 바로 그리고 편집 가능한 이미지로 출력하는 SketchPad
-ProductFeatures5,Text,Share single notes as .knote files or whole databases as .kndb - with optional share passwords,একক নোট .knote ফাইল হিসেবে বা পুরো ডেটাবেস .kndb হিসেবে শেয়ার করুন - ঐচ্ছিক শেয়ার পাসওয়ার্ডসহ,Sdílejte jednotlivé poznámky jako soubory .knote nebo celé databáze jako .kndb - s volitelnými hesly pro sdílení,Einzelne Notizen als .knote-Dateien teilen oder ganze Datenbanken als .kndb - mit optionalen Freigabe-Passwörtern,Partagez des notes seules sous forme de fichiers .knote ou des bases entières en .kndb - avec mots de passe de partage optionnels,Egyetlen jegyzet megosztása .knote fájlként vagy egész adatbázis .kndb formátumban - opcionális megosztási jelszavakkal,Condividi singole note come file .knote o interi database come .kndb - con password di condivisione facoltative,単一メモを.knoteファイルとして、データベース全体を.kndbとして共有 - 共有パスワードの設定も可能,Жеке жазбаларды .knote файлы етіп немесе бүтін дерекқорларды .kndb етіп бөлісіңіз - қалауыңызша бөлісу құпия сөздерімен,Del enkeltnotater som .knote-filer eller hele databaser som .kndb - med valgfrie delingspassord,Udostępniaj pojedyncze notatki jako pliki .knote albo całe bazy danych jako .kndb - z opcjonalnymi hasłami udostępniania,"Compartilhe notas avulsas como arquivos .knote ou bancos de dados inteiros como .kndb, com senhas de compartilhamento opcionais",Передавайте отдельные заметки файлами .knote или целые базы данных как .kndb - при желании с паролями для обмена,Tek notları .knote dosyaları veya tüm veritabanlarını .kndb olarak paylaşın - isteğe bağlı paylaşım parolalarıyla,Діліться окремими нотатками як файлами .knote або цілими базами даних як .kndb - з необов'язковими паролями спільного доступу,Chia sẻ từng ghi chú dưới dạng tệp .knote hoặc toàn bộ cơ sở dữ liệu dưới dạng .kndb - với tùy chọn mật khẩu chia sẻ,将单条笔记作为 .knote 文件分享，或将整个数据库作为 .kndb 分享 - 可选设置分享密码,將單則筆記分享為 .knote 檔，或整個資料庫分享為 .kndb - 並可選擇加上分享密碼,Deljenje posameznih zapiskov kot .knote ali celotnih zbirk kot .kndb z izbirnimi gesli za deljenje,"Comparte notas individuales como archivos .knote o bases de datos completas como .kndb, con contraseñas de compartición opcionales",Dela enskilda anteckningar som .knote-filer eller hela databaser som .kndb - med valfria delningslösenord ,"메모 한 건은 .knote 파일로, 데이터베이스 전체는 .kndb로 공유, 공유 암호는 선택 사항"
-ProductFeatures6,Text,"Dictate and transcribe recordings, and embed the text or the recording itself into your notes.","রেকর্ডিং ডিক্টেট ও ট্রান্সক্রাইব করুন, আর টেক্সট বা রেকর্ডিংটাই নোটে যুক্ত করুন।",Diktujte a přepisujte nahrávky a vkládejte do poznámek text nebo samotnou nahrávku.,Aufnahmen diktieren und transkribieren - und den Text oder die Aufnahme selbst in die Notizen einbetten.,"Dictez et transcrivez des enregistrements, puis insérez dans vos notes le texte ou l'enregistrement lui-même.","Diktáljon és írjon át felvételeket, és ágyazza be a szöveget vagy magát a felvételt a jegyzeteibe.","Detta e trascrivi registrazioni, e incorpora il testo o la registrazione stessa nelle tue note.",録音を口述・文字起こしして、テキストまたは録音そのものをノートに埋め込み。,"Аудиожазбаларды дауыспен жазып, мәтінге айналдырыңыз және мәтінді не аудиожазбаның өзін жазбаларыңызға ендіріңіз.","Dikter og transkriber opptak, og bygg inn teksten eller selve opptaket i notatene dine.",Dyktuj i transkrybuj nagrania oraz osadzaj w notatkach tekst albo samo nagranie.,"Dite e transcreva gravações, e incorpore o texto ou a própria gravação nas suas notas.","Диктуйте и расшифровывайте записи, встраивайте в свои заметки текст или саму запись.",Kayıtları dikte edip metne dökün; metni veya kaydın kendisini notlarınıza gömün.,Диктуйте й транскрибуйте записи та вбудовуйте в нотатки текст або сам запис.,"Đọc chép và chuyển ghi âm thành văn bản, sau đó nhúng văn bản hoặc chính bản ghi âm vào ghi chú của bạn.",口述并转写录音，把文字或录音本身嵌入笔记。,口述並轉錄錄音，將文字或錄音本身嵌入筆記。,Narekovanje in prepis posnetkov ter vdelava besedila ali samega posnetka v zapiske.,"Dicta y transcribe grabaciones, e incrusta en tus notas el texto o la propia grabación.","Diktera och transkribera inspelningar, och bädda in texten eller själva inspelningen i dina anteckningar. ","녹음을 받아쓰기로 텍스트로 변환하고, 텍스트나 녹음 자체를 메모에 삽입합니다."
-ProductFeatures7,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures8,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures9,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures10,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures11,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures12,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures13,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures14,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures15,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures16,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures17,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures18,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures19,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ProductFeatures20,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-ShortDescription,Text,"One searchable, encrypted notepad instead of 80 Notepad tabs - rich text, inline images, real tables, and every note always saved, shareable as tear-off .knote files.","৮০টি Notepad ট্যাবের বদলে একটিমাত্র সার্চযোগ্য, এনক্রিপ্টেড নোটপ্যাড - রিচ টেক্সট, ইনলাইন ছবি, সত্যিকারের টেবিল, আর প্রতিটি নোট সবসময় সেভ থাকে, শেয়ারযোগ্য টিয়ার-অফ .knote ফাইল হিসেবে।","Jeden prohledávatelný, šifrovaný poznámkový blok místo 80 karet Poznámkového bloku - formátovaný text, vložené obrázky, skutečné tabulky a každá poznámka vždy uložená, sdílitelná jako odtržitelné soubory .knote.","Ein durchsuchbarer, verschlüsselter Notizblock statt 80 Notepad-Tabs - Rich Text, eingebettete Bilder, echte Tabellen und jede Notiz immer gespeichert, teilbar als abtrennbare .knote-Dateien.","Un seul bloc-notes chiffré et interrogeable au lieu de 80 onglets Notepad - texte enrichi, images intégrées, vraies tableaux, et chaque note toujours enregistrée, partageable sous forme de fichiers .knote détachables.","Egy kereshető, titkosított jegyzettömb a 80 Jegyzettömb lap helyett - formázott szöveg, soron belüli képek, valódi táblázatok és minden mindig mentett jegyzet, megosztható letéphető .knote fájlként.","Un solo blocco note cifrato e ricercabile invece di 80 schede di Notepad - testo formattato, immagini in linea, tabelle vere e ogni nota sempre salvata, condivisibile come file .knote a strappo.",80個のメモ帳タブの代わりに、検索可能で暗号化された1つのノートを。リッチテキスト、インライン画像、本格的な表に対応し、すべてのメモは常に保存され、切り離せる.knoteファイルとして共有できます。,"80 Notepad қойындысының орнына іздеуге болатын, шифрланған бір блокнот - пішімделген мәтін, ішкі суреттер, шынайы кестелер және әрқашан сақталған әр жазба, жұлып берілетін .knote файлдары арқылы бөлісуге болады.","Én søkbar, kryptert notatblokk i stedet for 80 Notisblokk-faner - rik tekst, bilder på linjen, ekte tabeller og hvert notat alltid lagret, kan deles som .knote-filer.","Jeden przeszukiwalny, szyfrowany notatnik zamiast 80 kart Notatnika - formatowany tekst, obrazy w treści, prawdziwe tabele i każda notatka zawsze zapisana, do udostępniania jako odrywane pliki .knote.","Um bloco de notas pesquisável e criptografado no lugar de 80 abas do Bloco de Notas: texto rico, imagens em linha, tabelas de verdade e cada nota sempre salva, compartilhável em arquivos .knote destacáveis.","Один блокнот с поиском и шифрованием вместо 80 вкладок Блокнота - форматированный текст, встроенные изображения, настоящие таблицы и каждая заметка всегда сохранена, с обменом отрывными файлами .knote.","80 Not Defteri sekmesi yerine tek bir aranabilir, şifreli not defteri - zengin metin, satır içi görseller, gerçek tablolar ve her zaman kaydedilen, koparılabilir .knote dosyaları olarak paylaşılabilen notlar.","Один зашифрований блокнот із пошуком замість 80 вкладок Notepad - форматований текст, зображення в тексті, справжні таблиці й кожна нотатка завжди збережена, з можливістю ділитися відривними файлами .knote.","Một sổ tay có thể tìm kiếm, được mã hóa thay vì 80 tab Notepad - văn bản phong phú, hình ảnh nhúng, bảng thực sự, và mọi ghi chú luôn được lưu, có thể chia sẻ dưới dạng tệp .knote có thể tách ra.",一个可搜索、加密的记事本，取代 80 个 Notepad 标签页 - 富文本、内嵌图片、真正的表格，每条笔记始终自动保存，可作为可撕下的 .knote 文件分享。,一個可搜尋、加密的記事本，取代 80 個記事本分頁 - 支援豐富文字、內嵌圖片、真正的表格，每則筆記永遠自動儲存，還能撕下成 .knote 檔分享。,"Ena šifrirana beležnica z iskanjem namesto 80 zavihkov Beležnice. Obogateno besedilo, vdelane slike, prave tabele in vedno shranjeni zapiski, ki jih lahko delite kot samostojne datoteke .knote.","Un bloc de notas cifrado y con búsqueda en lugar de 80 pestañas del Bloc de notas: texto enriquecido, imágenes en línea, tablas reales y cada nota siempre guardada, compartible como archivos .knote desprendibles.","Ett sökbart, krypterat anteckningsblock i stället för 80 Anteckningar-flikar - formaterad text, bilder i texten, riktiga tabeller och varje anteckning alltid sparad, delbar som utskyvbara .knote-filer. ","검색할 수 있는 암호화된 메모장 하나로 메모장 탭 80개를 대신하세요. 서식 있는 텍스트, 인라인 이미지, 진짜 표를 지원하고, 모든 메모가 항상 저장되며, 떼어 내는 .knote 파일로 공유할 수 있습니다."
-SearchTerms1,Text,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,program za zapiske,aplicación de notas,anteckningsapp ,메모 앱
-SearchTerms2,Text,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,beleženje zapiskov,tomar notas,skriva anteckningar ,메모장
-SearchTerms3,Text,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,šifrirani zapiski,notas cifradas,krypterade anteckningar ,암호화 메모
-SearchTerms4,Text,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,oblikovani zapiski,notas con texto enriquecido,anteckningar rik text ,서식 있는 메모
-SearchTerms5,Text,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown ,Markdown
-SearchTerms6,Text,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,zapiski za IT,notas para TI,anteckningar för IT ,IT 메모
-SearchTerms7,Text,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,zapiski brez povezave,notas sin conexión,offline anteckningar ,오프라인 메모
-Applicable license terms,Text,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Izvorna koda: https://github.com/SteveTheKiller/KillerNotes,Licencia Pública General de GNU v3.0 (GPLv3). Código fuente: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Källkod: https://github.com/SteveTheKiller/KillerNotes ,GNU General Public License v3.0 (GPLv3). 소스 코드: https://github.com/SteveTheKiller/KillerNotes
-Copyright,Text,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer
-DevelopedBy,Text,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer
-RequirementsMinimum1,Text,.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 ali novejši (vključen v Windows),.NET Framework 4.8 o posterior (incluido con Windows),.NET Framework 4.8 eller senare (ingår i Windows) ,.NET Framework 4.8 이상 (Windows에 포함)
-RequirementsMinimum2,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum3,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum4,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum5,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum6,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum7,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum8,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum9,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum10,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsMinimum11,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended1,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended2,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended3,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended4,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended5,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended6,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended7,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended8,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended9,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended10,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-RequirementsRecommended11,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-StoreLogos1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png
-StoreLogos2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,,,,,,,,,,,,,,,,,,,"",,"",""
-Screenshots1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png
-Screenshots2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png
-Screenshots3,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png
-Screenshots4,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png
-Screenshots5,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png
-Screenshots6,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png
-Screenshots7,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png
-Screenshots8,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png
-Screenshots9,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png
-Screenshots10,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png
-HeroArts,Text,,,,,,,,,,,,,,,,,,,"",,"",""
-Trailers,Text,,,,,,,,,,,,,,,,,,,"",,"",""
+스물여섯 가지 언어
+인터페이스 전체가 스물여섯 가지 언어로 번역되어 있으며 다시 시작하지 않고 즉시 전환할 수 있습니다.","دفتر ملاحظات واحد قابل للبحث ومشفّر بدلًا من 80 تبويبًا في Notepad: نص منسّق وصور مضمّنة وجداول حقيقية، وكل ملاحظة محفوظة دائمًا، ويمكن مشاركتها كملفات .knote قابلة للفصل.
+
+مجاني ومفتوح المصدر بترخيص GPLv3. بلا وكيل ولا حساب ولا اشتراك. لا تُرسل أي بيانات قياس عن الاستخدام ولا توجد إعلانات... أبدًا.
+
+دفتر واحد بدل 80 تبويبًا
+تُحفظ الملاحظات بعد توقفك عن الكتابة، وعند التنقل بين الملاحظات، وعند الإغلاق. ويحفظ Ctrl+S فورًا.
+
+بحث فوري
+بحث في النص الكامل عبر كل ملاحظاتك أثناء الكتابة، بفضل فهرس SQLite FTS5. رتّب حسب التاريخ أو العنوان، أو رتّب الملاحظات بترتيبك الخاص، وتتيح ثلاث كثافات للشريط الجانبي عرض ملاحظات أكثر على الشاشة.
+
+نص منسّق يواكب عملك
+الصق لقطات الشاشة داخل النص، وأدرج جداول حقيقية، ونسّق بالخط العريض والمائل والألوان والقوائم والخط ثابت العرض والخطوط الفاصلة. التفاف الأسطر وأرقام الأسطر والتدقيق الإملائي لكل ملاحظة ومنتقي ألوان كامل مع قطارة تعمل على سطح المكتب بأكمله، وكلها باختصارات لوحة المفاتيح. الصق بيانات جداول البيانات أو CSV في خلايا الجدول، واستخدم قائمة الجدول لإضافة الصفوف والأعمدة أو حذفها.
+
+تشفير للبيانات المخزّنة
+عيّن كلمة مرور فتُشفَّر قاعدة البيانات كاملة بواسطة SQLCipher (AES-256): الملاحظات والصور والفهرس وكل شيء. غيّرها أو أزلها في أي وقت من قفل شريط العنوان.
+
+وسوم ملونة
+ضع على ملاحظاتك وسومًا ملونة على طريقة Outlook. تظهر الوسوم على شكل أقراص في الشريط الجانبي، وبنقرة واحدة تُصفّى الملاحظات حسب الوسم. تنتقل تعريفات الوسوم داخل الملفات المشتركة، ويتيح Ctrl+T إدارتها عبر كل الملاحظات.
+
+المجموعات والمجموعات الفرعية
+اسحب الملاحظات إلى الترتيب الذي يناسبك، أو صنّفها في مجموعات مسمّاة لكل عميل أو مشروع، مع مجموعات فرعية متداخلة إلى أي عمق. يمتد خط المجموعة الملوّن على أبنائها، وتُطوى الرؤوس بنقرة، وتنتقل المجموعات داخل ملفات .kndb المشتركة، ويتراجع Ctrl+Z عن أي نقل.
+
+مشاركة بالفصل والسحب
+انقر بزر الماوس الأيمن لمشاركة ملاحظة كملف .knote، مع حمايتها بكلمة مرور إن أردت، أو اسحبها مباشرة إلى Teams أو Outlook أو أي مجلد. وتنتقل قواعد البيانات الكاملة بصيغة .kndb.
+
+قواعد بيانات متعددة
+احتفظ بدفاتر منفصلة لكل عميل أو عمل. أنشئها وبدّل بينها وصدّرها من نافذة واحدة، وتُفتح قاعدة .kndb المستلمة بنقرة مزدوجة. ويمكنك تحديد مجلد البيانات في أي مكان.
+
+نسخ احتياطي مجدول
+اختر مجلد النسخ الاحتياطي، واجعل النسخ تُنشأ كل 6 أو 12 ساعة أو يوميًا أو أسبوعيًا، وحدّد عدد النسخ المحتفَظ بها. أنشئ نسخة فورًا بالاختصار Alt+B، ثم استعد أي نسخة كقاعدة بيانات جديدة دون الكتابة فوق الأصل.
+
+ملاحظات مترابطة ومخطط لها
+اكتب [[ لربط ملاحظة بأخرى، حتى لو لم تكتب الأخرى بعد، وعند اتباع رابط غير موجود يُعرض عليك إنشاؤه. تعرض كل ملاحظة ما يشير إليها، ويرسم Ctrl+Shift+B دفتر ملاحظاتك كله على شكل مخطط يمكنك ترتيبه وتثبيت الملاحظات في أماكنها فيه وحفظ تخطيطاته. ويُعاد فتحه كما تركته تمامًا.
+يعرض شريط الروابط في الملاحظة الروابط الواردة والصادرة، بما فيها الوجهات التي لم تُنشأ بعد. انقر رابطًا لفتح ملاحظته.
+
+الإملاء الصوتي والتحويل إلى نص
+يفتح F10 (أو Ctrl+M) لوحة تسجيل: سجّل الصوت، وتصفّح الموجة الصوتية وقصّ منها، ثم حوّله إلى نص دون اتصال بالإنترنت، فالتعرف على الكلام يعمل على جهازك ولا يُرفع شيء. ضمّن المقطع في الملاحظة كشريحة قابلة للتشغيل، أو اطبع النص المفرَّغ. تُخزَّن التسجيلات بصيغة FLAC وتُصدَّر إلى WAV أو MP3.
+
+الرسم في SketchPad
+ارسم مباشرة على الملاحظة: يفتح F7 (أو Ctrl+Shift+D) لوحة SketchPad غير مقيِّدة تضم القلم والخط والسهم والأشكال والمضلّع ودلو الطلاء والتسميات النصية والممحاة. يثبّت زر الطباعة في الملاحظة الرسم في موضع المؤشر، ويظل قابلًا للتحرير: انقر نقرًا مزدوجًا على أي صورة في ملاحظة لإعادة فتحها والتعليق عليها.
+
+آلة Killculator الحاسبة
+آلة حاسبة متناسقة مع السمة تنزلق من الشريط الجانبي (F5). اكتب المعادلة بمفاتيح الأرقام، ثم يضع Print Sum (Ctrl+Enter) النتيجة في ملاحظتك، ويضع Print Equation (Ctrl+Shift+Enter) المعادلة الجارية كاملة. لا مزيد من النسخ واللصق من calc.exe.
+
+يفتح ملفاتك
+اضغط Ctrl+O أو أسقط الملفات: تتحول ملفات .txt و.log و.md إلى ملاحظات، ويحتفظ .rtf بتنسيقه، ويأتي .html مع معاينة معروضة، وتستقر الصور داخل النص. كل ملف يصبح ملاحظة مستقلة.
+
+التصدير
+صدّر أي ملاحظة كنص عادي أو كنص منسّق (.rtf) مع الصور كاملة، أو كصفحة ويب مستقلة بتنسيق السمة مع تضمين الصور.
+
+ألوان الملاحظات والمجموعات
+انقر بزر الماوس الأيمن لتلوين عنوان ملاحظة أو اسم مجموعة في الشريط الجانبي، مع معاينة مباشرة أثناء الاختيار، وهي إشارة سريعة إلى الملاحظات التي تعود إليها كثيرًا. تنتقل الألوان داخل الملفات المشتركة، وتُعاد إلى الأصل بنقرة واحدة.
+
+تلوين بناء الجملة
+يلوّن Ctrl+Shift+E الشيفرة في الملاحظة عبر ست عشرة لغة: PowerShell وPython وSQL وBash وC# وJavaScript وTypeScript وCSS وHTML وXAML وXML وVue وJSON وYAML وMarkdown والنص العادي. تُكتشف اللغة لكل فقرة على حدة، فتُلوَّن كل كتلة في ملاحظة واحدة مليئة بمقتطفات متنوعة تلوينًا صحيحًا دون منتقي للغة.
+
+صور ومقاطع عائمة
+اسحب صورة أو تسجيلًا خارج النص فيصبح عائمًا: ينساب النص على جانبه، ويلتصق بشبكة من اثني عشر عمودًا فتصطف الصور في الأسطر المختلفة، وإسقاط أحدها على جدول يوسّع العمود ليناسبه.
+
+روابط حقيقية
+يربط Ctrl+K التحديد أو يحرّر الرابط تحت المؤشر، ويفتحه Ctrl+Click، وتتحول عناوين URL المكتوبة إلى روابط تلقائيًا. تبقى الروابط عند اللصق من المتصفحات وWord وتطبيقات الملاحظات الأخرى، ولا يُفتح إلا عناوين الويب والبريد.
+
+معاينة Markdown وHTML
+يتنقل F4 بين المصدر والمعروض والمقسَّم لملفات Markdown وHTML. تتبع المعاينة الأصلية في WPF السمة والحبيبات، ولا تُشغَّل فيها أي سكربتات.
+
+اختصارات ولوحة مفاتيح مرسومة
+لكل أمر مفتاح. يفتح F1 لوحة الاختصارات مع خريطة مرئية كاملة للوحة المفاتيح، واضغط مع الاستمرار على Ctrl أو Shift أو Alt لمعاينة وظيفة كل مفتاح.
+
+سمات وألوان مميزة
+14 سمة و49 مظهرًا: تقدم السمات Dark وLight وBlack و98SE وTrash Polka ثمانية ألوان مميزة لكل منها. تتبع التدرجات السمة، وتبقى 98SE مسطحة. ويمكن من قائمة السمة تشغيل حبيبات الفيلم أو إيقافها.
+
+ست وعشرون لغة
+الواجهة كاملة مترجمة إلى ست وعشرين لغة، ويمكن التبديل بينها فورًا دون إعادة تشغيل.","פנקס אחד, ניתן לחיפוש ומוצפן, במקום 80 לשוניות של Notepad: טקסט עשיר, תמונות בתוך ההערה, טבלאות אמיתיות, וכל הערה נשמרת תמיד, עם אפשרות לשיתוף כקובצי .knote שנגררים החוצה.
+
+חינמי, בקוד פתוח, תחת רישיון GPLv3. בלי סוכן, בלי חשבון, בלי מנוי. לא נשלחת שום טלמטריה ואין פרסומות... לעולם.
+
+פנקס אחד, לא 80 לשוניות
+ההערות נשמרות אחרי הפסקה בהקלדה, במעבר בין הערות ובסגירה. Ctrl+S שומר מיד.
+
+חיפוש מיידי
+חיפוש בכל תוכן ההערות תוך כדי הקלדה, על גבי אינדקס SQLite FTS5. אפשר למיין לפי תאריך או כותרת, או לסדר את ההערות בסדר אישי משלכם, ושלוש רמות צפיפות של סרגל הצד מכניסות עוד הערות למסך.
+
+טקסט עשיר שעומד בקצב
+הדביקו צילומי מסך ישירות בהערה, הוסיפו טבלאות אמיתיות ועצבו בהדגשה, נטייה, צבעים, רשימות, גופן ברוחב קבוע וקווים מפרידים. גלישת שורות, מספרי שורות, בדיקת איות לכל הערה ובורר צבעים מלא עם טפטפת לכל שולחן העבודה, הכול בקיצורי מקלדת. הדביקו נתוני גיליון או CSV לתוך תאי הטבלה, והשתמשו בתפריט טבלה כדי להוסיף או להסיר שורות ועמודות.
+
+מוצפן במנוחה
+מגדירים סיסמה, ומסד הנתונים כולו מוצפן באמצעות SQLCipher (AES-256): הערות, תמונות, אינדקס, הכול. אפשר לשנות או להסיר אותה בכל עת מהמנעול בשורת הכותרת.
+
+תגיות צבעוניות
+סמנו הערות בתוויות צבעוניות, בסגנון Outlook. התגיות מופיעות כמסגרות בסרגל הצד, ולחיצה עליהן מסננת לפי התגית. ההגדרות עוברות יחד עם הקבצים המשותפים, ו-Ctrl+T מנהל אותן בכל ההערות.
+
+קבוצות ותת-קבוצות
+גררו הערות לסדר שחשוב לכם, או שייכו אותן לקבוצות בשם לפי לקוח או פרויקט, עם תת-קבוצות בכל עומק. הקו הצבעוני של קבוצת האב נמשך לאורך הילדים שלה, כותרות מתכווצות בלחיצה, קבוצות עוברות יחד עם קובצי .kndb משותפים, ו-Ctrl+Z מבטל כל העברה.
+
+שיתוף בגרירה
+לחיצה ימנית משתפת הערה כקובץ .knote, עם הגנת סיסמה לבחירה, או שאפשר לגרור אותה ישירות אל Teams, Outlook או תיקייה. מסדי נתונים שלמים עוברים כקובצי .kndb.
+
+כמה מסדי נתונים
+שמרו פנקסים נפרדים לכל לקוח או עבודה. יוצרים, מחליפים ומייצאים אותם מחלון אחד, וקובץ .kndb שהתקבל נפתח בלחיצה כפולה. אפשר להפנות את תיקיית הנתונים לכל מקום.
+
+גיבויים מתוזמנים
+בחרו תיקיית גיבוי, הריצו עותקים כל 6 או 12 שעות, מדי יום או מדי שבוע, וקבעו כמה עותקים לשמור. גיבוי מיידי ב-Alt+B, ואז שחזור של כל עותק כמסד נתונים חדש בלי לדרוס את המקורי.
+
+הערות מקושרות וגרף שלהן
+הקלידו [[ כדי לקשר הערה אחת לאחרת, גם להערות שעוד לא כתבתם. מעבר דרך קישור שבור מציע ליצור אותה. כל הערה מציגה מה מצביע אליה, ו-Ctrl+Shift+B משרטט את כל המחברת כגרף שאפשר לסדר, לנעול בו הערות במקומן ולשמור את הפריסות שלו. הוא נפתח מחדש בדיוק כפי שהשארתם אותו.
+פס הקישורים של ההערה מציג קישורים נכנסים ויוצאים, כולל יעדים שעדיין לא נוצרו. לחיצה על קישור פותחת את ההערה שלו.
+
+הכתבה ותמלול
+F10 (או Ctrl+M) פותח לוח הקלטה: מקליטים שמע, גוללים וחותכים את צורת הגל, ואז מתמללים אותו במצב לא מקוון. זיהוי הדיבור פועל במחשב שלכם ושום דבר לא מועלה. אפשר להטמיע את הקטע בהערה כשבב שניתן לניגון, או להדפיס את התמליל כטקסט. ההקלטות נשמרות כ-FLAC ומיוצאות ל-WAV או ל-MP3.
+
+ציור ב-SketchPad
+מציירים ישירות על הערה: F7 (או Ctrl+Shift+D) פותח SketchPad לא מודאלי עם עט, קו, חץ, צורות, מצולע, דלי צבע, תוויות טקסט וגומי מחיקה. הדפסה להערה מטביעה את הציור במקום הסמן, והוא נשאר ניתן לעריכה: לחיצה כפולה על כל תמונה בהערה פותחת אותה מחדש לסימון.
+
+ה-Killculator
+מחשבון בעיצוב ערכת הנושא שמחליק למעלה מסרגל הצד (F5). מקלידים תרגיל במקשי המספרים, ואז הדפסת סכום (Ctrl+Enter) מניחה את התוצאה בהערה, והדפסת תרגיל (Ctrl+Shift+Enter) מניחה את כל התרגיל המלא. אין יותר העתקה והדבקה מ-calc.exe.
+
+פותח את הקבצים שלכם
+Ctrl+O או גרירת קבצים פנימה: קובצי .txt, .log ו-.md הופכים להערות, .rtf שומר על העיצוב שלו, .html מגיע עם תצוגה מקדימה מעובדת, ותמונות נכנסות בתוך ההערה. כל קובץ הופך להערה משלו.
+
+ייצוא
+ייצאו כל הערה כטקסט רגיל, כטקסט עשיר (.rtf) עם התמונות שלמות, או כדף אינטרנט עצמאי בעיצוב ערכת הנושא עם תמונות מוטמעות.
+
+צבעי הערות וקבוצות
+לחיצה ימנית צובעת את כותרת ההערה או את שם הקבוצה בסרגל הצד, עם תצוגה מקדימה חיה בזמן הבחירה. זה רמז מהיר להערות שאתם פותחים הכי הרבה. הצבעים עוברים יחד עם הקבצים המשותפים ומתאפסים בלחיצה אחת.
+
+הדגשת תחביר
+Ctrl+Shift+E צובע קוד בהערה בשש עשרה שפות: PowerShell, Python, SQL, Bash, C#, JavaScript, TypeScript, CSS, HTML, XAML, XML, Vue, JSON, YAML, Markdown וטקסט רגיל. השפה מזוהה לכל פסקה, כך שהערת טיוטה אחת מלאה בקטעי קוד מעורבים צובעת נכון כל בלוק, בלי בורר שפות.
+
+תמונות והקלטות צפות
+גררו תמונה או הקלטה אל מחוץ לטקסט והיא צפה: הטקסט עוטף אותה מהצד, היא נצמדת לרשת של שתים עשרה עמודות כדי שתמונות בשורות שונות ייושרו, והנחתה על טבלה מרחיבה את העמודה כך שתתאים.
+
+קישורים אמיתיים
+Ctrl+K מקשר את הבחירה או עורך את הקישור שמתחת לסמן, Ctrl+Click פותח אותו, וכתובות שמוקלדות הופכות לקישורים אוטומטית. הקישורים שורדים הדבקה מדפדפנים, מ-Word ומאפליקציות הערות אחרות, ורק כתובות אינטרנט ודואר נפתחות אי פעם.
+
+תצוגה מקדימה של Markdown ו-HTML
+F4 עובר בין מקור, תצוגה מעובדת ותצוגה מפוצלת עבור Markdown ו-HTML. התצוגה המקדימה המקורית של WPF עוקבת אחרי ערכת הנושא והגרעיניות, וסקריפטים אינם רצים לעולם.
+
+קיצורי מקלדת ומפת מקלדת
+לכל דבר יש מקש. F1 פותח את שכבת הקיצורים עם מפת מקלדת חזותית מלאה. החזיקו Ctrl, Shift או Alt כדי לראות מראש מה כל מקש עושה.
+
+ערכות נושא וצבעי הדגשה
+14 ערכות נושא, 49 מראות: Dark, Light, Black, 98SE ו-Trash Polka מציעות כל אחת שמונה צבעי הדגשה. המעברי צבע עוקבים אחרי ערכת הנושא, ו-98SE נשארת שטוחה. מתפריט ערכת הנושא אפשר להפעיל או לכבות את גרעיניות הסרט.
+
+עשרים ושש שפות
+כל הממשק מתורגם לעשרים ושש שפות, עם החלפה חיה בלי הפעלה מחדש.","یک دفترچه یادداشت قابل جستجو و رمزگذاری‌شده به‌جای 80 زبانه Notepad: متن غنی، تصاویر درون‌خطی، جدول‌های واقعی و ذخیره‌شدن همیشگی همه یادداشت‌ها، با قابلیت اشتراک‌گذاری به‌صورت فایل‌های جداشدنی .knote.
+
+رایگان، متن‌باز و تحت مجوز GPLv3. بدون عامل، بدون حساب کاربری، بدون اشتراک. هیچ داده تله‌متری ارسال نمی‌شود و هرگز تبلیغاتی در کار نیست.
+
+یک دفترچه یادداشت، نه 80 زبانه
+یادداشت‌ها پس از مکث در تایپ، هنگام جابه‌جایی بین یادداشت‌ها و هنگام بستن برنامه ذخیره می‌شوند. Ctrl+S بلافاصله ذخیره می‌کند.
+
+جستجوی فوری
+جستجوی تمام‌متن در همه یادداشت‌ها همزمان با تایپ شما، روی نمایه SQLite FTS5. یادداشت‌ها را بر اساس تاریخ یا عنوان مرتب کنید یا به ترتیب دلخواه خودتان بچینید، و سه تراکم نوار کناری امکان نمایش یادداشت‌های بیشتری را روی صفحه می‌دهد.
+
+متن غنی که کنار شما می‌ماند
+تصاویر صفحه را مستقیم در متن بچسبانید، جدول‌های واقعی درج کنید و با پررنگ، کج، رنگ، فهرست، هم‌عرض و خط جداکننده قالب‌بندی کنید. شکست خط، شماره خط، غلط‌یاب املایی جداگانه برای هر یادداشت و یک انتخابگر رنگ کامل با قطره‌چکان در سراسر دسکتاپ، همه با میان‌بر. داده‌های صفحه‌گسترده یا CSV را در سلول‌های جدول بچسبانید و با منوی جدول ردیف و ستون اضافه یا حذف کنید.
+
+رمزگذاری روی دیسک
+یک گذرواژه تعیین کنید تا کل پایگاه داده با SQLCipher (AES-256) رمزگذاری شود: یادداشت‌ها، تصاویر، نمایه و هر چیز دیگر. هر زمان از قفل نوار عنوان می‌توانید آن را تغییر دهید یا حذف کنید.
+
+برچسب‌های رنگی
+یادداشت‌ها را با برچسب‌های رنگی، به سبک Outlook، علامت بزنید. برچسب‌ها در نوار کناری به‌شکل قرص نمایش داده می‌شوند و با یک کلیک، یادداشت‌ها بر اساس همان برچسب فیلتر می‌شوند. تعریف برچسب‌ها همراه فایل‌های اشتراکی منتقل می‌شود و Ctrl+T آن‌ها را در همه یادداشت‌ها مدیریت می‌کند.
+
+گروه‌ها و زیرگروه‌ها
+یادداشت‌ها را به ترتیب مهم بکشید، یا آن‌ها را در گروه‌های نام‌دار برای هر مشتری یا پروژه بگذارید، با زیرگروه‌هایی که تا هر عمقی تو در تو می‌شوند. خط رنگی گروه والد در امتداد فرزندانش ادامه می‌یابد، سرتیترها با یک کلیک جمع می‌شوند، گروه‌ها همراه فایل‌های .kndb اشتراکی منتقل می‌شوند و Ctrl+Z هر جابه‌جایی را واگرد می‌کند.
+
+اشتراک‌گذاری جداشدنی
+با کلیک راست، یادداشت را به‌صورت فایل .knote (با گذرواژه اختیاری) به اشتراک بگذارید، یا آن را مستقیم به Teams، Outlook یا یک پوشه بکشید. پایگاه‌های داده کامل نیز به‌صورت .kndb جابه‌جا می‌شوند.
+
+چند پایگاه داده
+برای هر مشتری یا کار، دفترچه یادداشت جداگانه داشته باشید. از یک پنجره آن‌ها را بسازید، بینشان جابه‌جا شوید و برون‌بری کنید، و فایل .kndb دریافتی با دو بار کلیک باز می‌شود. پوشه داده را هر جا که می‌خواهید قرار دهید.
+
+پشتیبان‌گیری زمان‌بندی‌شده
+یک پوشه پشتیبان انتخاب کنید، نسخه‌برداری را هر 6 یا 12 ساعت، روزانه یا هفتگی اجرا کنید و تعداد نسخه‌های نگه‌داری‌شده را تعیین کنید. با Alt+B فوراً پشتیبان بگیرید، سپس هر نسخه را بدون بازنویسی پایگاه داده اصلی، به‌عنوان یک پایگاه داده جدید بازیابی کنید.
+
+یادداشت‌های پیوندی و نمودار آن‌ها
+[[ را تایپ کنید تا یادداشتی را به یادداشت دیگر پیوند دهید، حتی یادداشت‌هایی که هنوز ننوشته‌اید. با دنبال کردن پیوند ناقص، پیشنهاد ساخت آن یادداشت داده می‌شود. هر یادداشت فهرست یادداشت‌هایی را که به آن اشاره می‌کنند نشان می‌دهد و Ctrl+Shift+B کل دفترچه را به‌شکل نمودار می‌کشد که می‌توانید آن را بچینید، یادداشت‌ها را در جایشان قفل کنید و چیدمان‌ها را ذخیره کنید. نمودار دقیقاً همان‌طور که رها کرده‌اید دوباره باز می‌شود.
+نوار پیوند یادداشت، پیوندهای ورودی و خروجی را فهرست می‌کند، از جمله مقصدهایی که هنوز ساخته نشده‌اند. روی یک پیوند کلیک کنید تا یادداشتش باز شود.
+
+گفتارنویسی و تبدیل گفتار به متن
+F10 (یا Ctrl+M) یک صفحه ضبط باز می‌کند: صدا را ضبط کنید، موج صدا را مرور و برش دهید، سپس آن را آفلاین به متن تبدیل کنید. تشخیص گفتار روی دستگاه خودتان اجرا می‌شود و چیزی بارگذاری نمی‌شود. کلیپ را به‌شکل یک تراشه قابل پخش در یادداشت جاسازی کنید، یا متن پیاده‌شده را به‌صورت متن چاپ کنید. ضبط‌ها با فرمت FLAC ذخیره می‌شوند و به WAV یا MP3 برون‌بری می‌شوند.
+
+طراحی با SketchPad
+مستقیم روی یادداشت نقاشی کنید: F7 (یا Ctrl+Shift+D) یک SketchPad غیرمودال با قلم، خط، پیکان، شکل‌ها، چندضلعی، سطل رنگ، برچسب متنی و پاک‌کن باز می‌کند. درج در یادداشت، طرح را درون‌خطی در محل نشان‌گر می‌گذارد و قابل ویرایش می‌ماند: روی هر تصویر در یادداشت دو بار کلیک کنید تا دوباره باز شود و رویش بنویسید.
+
+Killculator
+ماشین‌حسابی هم‌رنگ با طرح زمینه که از نوار کناری بالا می‌لغزد (F5). معادله را با کلیدهای عددی تایپ کنید، سپس درج حاصل (Ctrl+Enter) نتیجه را در یادداشت شما می‌گذارد، یا درج معادله (Ctrl+Shift+Enter) کل معادله‌ای را که نوشته‌اید می‌گذارد. دیگر لازم نیست از calc.exe کپی و جایگذاری کنید.
+
+فایل‌های شما را باز می‌کند
+Ctrl+O را بزنید یا فایل‌ها را رها کنید: فایل‌های .txt، .log و .md به یادداشت تبدیل می‌شوند، .rtf قالب‌بندی خود را حفظ می‌کند، .html پیش‌نمایش رندرشده دارد و تصاویر درون‌خطی درج می‌شوند. هر فایل یادداشت جداگانه‌ای می‌شود.
+
+برون‌بری
+هر یادداشت را به‌صورت متن ساده، متن غنی (.rtf) با تصاویر سالم، یا یک صفحه وب مستقل با سبک طرح زمینه و تصاویر جاسازی‌شده برون‌بری کنید.
+
+رنگ یادداشت‌ها و گروه‌ها
+با کلیک راست، عنوان یادداشت یا نام گروه را در نوار کناری رنگی کنید، با پیش‌نمایش زنده هنگام انتخاب. نشانه‌ای سریع برای یادداشت‌هایی که بیشتر سراغشان می‌روید. رنگ‌ها همراه فایل‌های اشتراکی منتقل می‌شوند و با یک کلیک بازنشانی می‌شوند.
+
+برجسته‌سازی نحو
+Ctrl+Shift+E کد را در یادداشت برای شانزده زبان رنگی می‌کند: PowerShell، Python، SQL، Bash، C#، JavaScript، TypeScript، CSS، HTML، XAML، XML، Vue، JSON، YAML، Markdown و متن ساده. زبان برای هر پاراگراف جداگانه تشخیص داده می‌شود، پس یک یادداشت پیش‌نویس پر از قطعه‌کدهای مختلف، بدون انتخابگر زبان، همه بلوک‌ها را درست رنگی می‌کند.
+
+تصاویر و کلیپ‌های شناور
+تصویر یا ضبط صدا را از متن بیرون بکشید تا شناور شود: متن در کنارش می‌پیچد، به شبکه دوازده‌ستونی می‌چسبد تا تصاویر در خط‌های مختلف هم‌تراز شوند، و رها کردن یکی روی جدول، ستون را به اندازه آن پهن می‌کند.
+
+پیوندهای واقعی
+Ctrl+K متن انتخاب‌شده را پیوند می‌دهد یا پیوند زیر نشان‌گر را ویرایش می‌کند، Ctrl+Click آن را باز می‌کند و نشانی‌های تایپ‌شده خودکار پیوند می‌شوند. پیوندها هنگام چسباندن از مرورگرها، Word و برنامه‌های یادداشت دیگر حفظ می‌شوند، و فقط نشانی‌های وب و ایمیل باز می‌شوند.
+
+پیش‌نمایش Markdown و HTML
+F4 برای Markdown و HTML بین منبع، رندرشده و دوپنجره‌ای جابه‌جا می‌شود. پیش‌نمایش بومی WPF از طرح زمینه و دانه‌دانه‌بودن پیروی می‌کند و اسکریپت‌ها هرگز اجرا نمی‌شوند.
+
+میان‌برها و نقشه صفحه‌کلید
+همه چیز یک کلید دارد. F1 پوشش میان‌برها را با یک نقشه تصویری کامل صفحه‌کلید باز می‌کند. Ctrl، Shift یا Alt را نگه دارید تا کار هر کلید را ببینید.
+
+طرح‌های زمینه و رنگ‌های تأکید
+14 طرح زمینه و 49 ظاهر: Dark، Light، Black، 98SE و Trash Polka هرکدام هشت رنگ تأکید دارند. شیب‌های رنگی از طرح زمینه پیروی می‌کنند و 98SE تخت می‌ماند. منوی طرح زمینه می‌تواند Film Grain را روشن یا خاموش کند.
+
+بیست و شش زبان
+کل رابط به بیست و شش زبان ترجمه شده است و بدون راه‌اندازی دوباره، به‌صورت زنده قابل تغییر است.","ایک تلاش کے قابل، انکرپٹڈ Notepad، 80 Notepad ٹیبز کی جگہ: رچ ٹیکسٹ، ان لائن تصاویر، اصلی ٹیبلز، ہر نوٹ ہمیشہ محفوظ، اور .knote فائلوں کے طور پر شیئر کرنے کے قابل۔
+
+مفت، اوپن سورس، GPLv3۔ کوئی ایجنٹ نہیں، کوئی اکاؤنٹ نہیں، کوئی سبسکرپشن نہیں۔ ٹیلی میٹری نہیں بھیجی جاتی اور کوئی اشتہار نہیں... کبھی نہیں۔
+
+ایک Notepad، 80 ٹیبز نہیں
+ٹائپنگ میں وقفے پر، نوٹ بدلتے وقت اور بند کرتے وقت نوٹس خود بخود محفوظ ہو جاتے ہیں۔ Ctrl+S فوراً محفوظ کرتا ہے۔
+
+فوری تلاش
+SQLite FTS5 انڈیکس پر ٹائپ کرتے ہی تمام نوٹس میں مکمل متن کی تلاش۔ تاریخ یا عنوان کے لحاظ سے ترتیب دیں، یا نوٹس کو اپنی مرضی کی ترتیب میں رکھیں، اور سائیڈ بار کی تین کثافتیں اسکرین پر زیادہ نوٹس سمیٹ لیتی ہیں۔
+
+رچ ٹیکسٹ جو ساتھ نبھاتا ہے
+اسکرین شاٹس ان لائن چسپاں کریں، اصلی ٹیبلز داخل کریں، اور جلی، ترچھا، رنگوں، فہرستوں، مونو اسپیس اور لکیروں سے فارمیٹ کریں۔ ورڈ ریپ، لائن نمبر، ہر نوٹ کے لیے املا کی جانچ، اور پورے ڈیسک ٹاپ پر کام کرنے والے آئی ڈراپر کے ساتھ مکمل رنگ چننے والا، سب کچھ ہاٹ کیز پر۔ اسپریڈ شیٹ یا CSV ڈیٹا کو ٹیبل کے خانوں میں چسپاں کریں، اور ٹیبل مینو سے قطاریں اور کالم شامل یا ختم کریں۔
+
+رکھے ہوئے ڈیٹا کی انکرپشن
+پاس ورڈ لگائیں تو پورا ڈیٹا بیس SQLCipher (AES-256) سے انکرپٹ ہو جاتا ہے: نوٹس، تصاویر، انڈیکس، سب کچھ۔ ٹائٹل بار کے تالے سے اسے کبھی بھی بدلیں یا ہٹائیں۔
+
+رنگین ٹیگز
+نوٹس پر رنگین لیبل لگائیں، Outlook کی طرح۔ ٹیگز سائیڈ بار میں گولیوں کی شکل میں نظر آتے ہیں، اور ایک کلک سے اس ٹیگ کے نوٹس فلٹر ہو جاتے ہیں۔ تعریفیں شیئر کی گئی فائلوں کے اندر ساتھ جاتی ہیں، اور Ctrl+T انہیں تمام نوٹس میں سنبھالتا ہے۔
+
+گروپس اور ذیلی گروپس
+نوٹس کو کھینچ کر اپنی ضرورت کی ترتیب میں لائیں، یا ہر کلائنٹ یا پروجیکٹ کے نام والے گروپس میں رکھیں، اور ذیلی گروپس کے ساتھ جتنی گہرائی تک چاہیں۔ اوپر والے گروپ کی رنگین لکیر اس کے نیچے والوں تک جاتی ہے، ایک کلک سے ہیڈر سمٹ جاتے ہیں، گروپس شیئر کی گئی .kndb فائلوں کے اندر ساتھ جاتے ہیں، اور Ctrl+Z کوئی بھی منتقلی کالعدم کر دیتا ہے۔
+
+ٹوٹ کر الگ ہونے والی شیئرنگ
+رائٹ کلک کر کے نوٹ کو .knote فائل کے طور پر شیئر کریں، چاہیں تو پاس ورڈ کے ساتھ، یا اسے سیدھا Teams، Outlook یا کسی فولڈر میں کھینچ لے جائیں۔ پورے ڈیٹا بیس .kndb کے طور پر منتقل ہوتے ہیں۔
+
+ایک سے زیادہ ڈیٹا بیس
+ہر کلائنٹ یا کام کے لیے الگ Notepad رکھیں۔ ایک ہی ڈائیلاگ سے انہیں بنائیں، بدلیں اور برآمد کریں، اور موصول ہونے والی .kndb ڈبل کلک سے کھل جاتی ہے۔ ڈیٹا فولڈر کو جہاں چاہیں رکھیں۔
+
+شیڈول شدہ بیک اپس
+بیک اپ فولڈر چنیں، ہر 6 یا 12 گھنٹے، روزانہ یا ہفتہ وار کاپیاں بنوائیں، اور طے کریں کہ کتنی رکھنی ہیں۔ Alt+B سے فوراً بیک اپ لیں، پھر کسی بھی کاپی کو اصل کو مٹائے بغیر نئے ڈیٹا بیس کے طور پر بحال کریں۔
+
+آپس میں جڑے نوٹس اور ان کا گراف
+[[ ٹائپ کر کے ایک نوٹ کو دوسرے سے جوڑیں، ان نوٹس سمیت جو آپ نے ابھی لکھے نہیں۔ بے منزل لنک پر جائیں تو اسے بنانے کی پیشکش ہوتی ہے۔ ہر نوٹ میں دکھایا جاتا ہے کہ کون سے نوٹس اس کی طرف اشارہ کرتے ہیں، اور Ctrl+Shift+B پوری نوٹ بک کو گراف کی شکل میں کھینچ دیتا ہے جسے آپ ترتیب دے سکتے ہیں، نوٹس کو جگہ پر لاک کر سکتے ہیں اور ترتیبیں محفوظ کر سکتے ہیں۔ یہ بالکل ویسے ہی دوبارہ کھلتا ہے جیسے آپ نے چھوڑا تھا۔
+نوٹ کی لنک پٹی آنے والے اور جانے والے لنکس دکھاتی ہے، ان ہدفوں سمیت جو ابھی بنے نہیں۔ کسی لنک پر کلک کر کے اس کا نوٹ کھولیں۔
+
+ڈکٹیشن اور ٹرانسکرپشن
+F10 (یا Ctrl+M) ریکارڈنگ پیڈ کھولتا ہے: آڈیو ریکارڈ کریں، ویو فارم کو آگے پیچھے کریں اور کاٹیں، پھر اسے آف لائن ٹرانسکرائب کریں۔ آواز کی شناخت آپ کی اپنی مشین پر چلتی ہے اور کچھ اپ لوڈ نہیں ہوتا۔ کلپ کو نوٹ میں چلائے جانے والے چپ کی شکل میں شامل کریں، یا ٹرانسکرپٹ کو متن کے طور پر پرنٹ کریں۔ ریکارڈنگز FLAC میں محفوظ ہوتی ہیں اور WAV یا MP3 میں برآمد کی جا سکتی ہیں۔
+
+SketchPad ڈرائنگ
+نوٹ پر ہی خاکہ بنائیں: F7 (یا Ctrl+Shift+D) قلم، لکیر، تیر، شکلوں، کثیر الاضلاع، پینٹ بالٹی، متن کے لیبلز اور مٹانے والے کے ساتھ ایک غیر مقفل SketchPad کھولتا ہے۔ نوٹ میں پرنٹ کریں تو یہ کرسر کی جگہ ان لائن لگ جاتا ہے اور قابل ترمیم رہتا ہے۔ نوٹ میں کسی بھی تصویر پر ڈبل کلک کر کے اسے دوبارہ کھولیں اور اس پر نشان لگائیں۔
+
+Killculator
+ایک تھیم والا کیلکولیٹر جو سائیڈ بار سے اوپر سرکتا ہے (F5)۔ نمبر کیز پر مساوات ٹائپ کریں، پھر Print Sum (Ctrl+Enter) نتیجہ آپ کے نوٹ میں ڈال دیتا ہے، یا Print Equation (Ctrl+Shift+Enter) پوری چلتی ہوئی مساوات ڈال دیتا ہے۔ اب calc.exe سے کاپی پیسٹ کرنے کی ضرورت نہیں۔
+
+آپ کی فائلیں کھولتا ہے
+Ctrl+O دبائیں یا فائلیں ڈراپ کریں: .txt، .log اور .md نوٹس بن جاتی ہیں، .rtf اپنی فارمیٹنگ برقرار رکھتی ہے، .html کے ساتھ رینڈر شدہ پیش منظر آتا ہے، اور تصاویر ان لائن لگ جاتی ہیں۔ ہر فائل اپنا الگ نوٹ بنتی ہے۔
+
+برآمد
+کسی بھی نوٹ کو سادہ متن، تصاویر سمیت رچ ٹیکسٹ (.rtf)، یا تصاویر شامل کیے ہوئے الگ تھیم والے ویب صفحے کے طور پر برآمد کریں۔
+
+نوٹ اور گروپ کے رنگ
+رائٹ کلک کر کے سائیڈ بار میں نوٹ کے عنوان یا گروپ کے نام کو رنگ دیں، چنتے وقت لائیو پیش منظر کے ساتھ۔ یہ ان نوٹس کی تیز نشانی ہے جن تک آپ سب سے زیادہ جاتے ہیں۔ رنگ شیئر کی گئی فائلوں کے اندر ساتھ جاتے ہیں اور ایک کلک سے ری سیٹ ہو جاتے ہیں۔
+
+سنٹیکس ہائی لائٹنگ
+Ctrl+Shift+E نوٹ میں کوڈ کو سولہ زبانوں میں رنگ دیتا ہے: PowerShell، Python، SQL، Bash، C#، JavaScript، TypeScript، CSS، HTML، XAML، XML، Vue، JSON، YAML، Markdown اور سادہ متن۔ زبان ہر پیراگراف کے لحاظ سے پہچانی جاتی ہے، اس لیے مختلف ٹکڑوں سے بھرا ایک اسکریچ نوٹ ہر بلاک کو درست رنگ دیتا ہے اور زبان چننے کی ضرورت نہیں پڑتی۔
+
+تیرتی تصاویر اور کلپس
+کسی تصویر یا ریکارڈنگ کو متن سے باہر کھینچیں تو وہ تیرنے لگتی ہے: متن اس کے پہلو میں لپٹ جاتا ہے، یہ بارہ کالم والے گرڈ پر جم جاتی ہے تاکہ مختلف لائنوں کی تصاویر ایک سیدھ میں رہیں، اور اسے ٹیبل پر چھوڑیں تو کالم اس کے مطابق چوڑا ہو جاتا ہے۔
+
+اصلی ہائپر لنکس
+Ctrl+K منتخب متن کو لنک کرتا ہے یا کرسر کے نیچے والے لنک میں ترمیم کرتا ہے، Ctrl+Click اسے کھولتا ہے، اور ٹائپ کیے گئے URLs خود بخود لنک بن جاتے ہیں۔ براؤزرز، Word اور دوسری نوٹ ایپس سے چسپاں کرنے پر بھی لنکس برقرار رہتے ہیں، اور صرف ویب اور میل ایڈریس ہی کھلتے ہیں۔
+
+Markdown اور HTML پیش منظر
+F4 Markdown اور HTML کے لیے ماخذ، رینڈر شدہ اور تقسیم کے درمیان گھماتا ہے۔ مقامی WPF پیش منظر تھیم اور گرین کے مطابق چلتا ہے، اور اسکرپٹس کبھی نہیں چلتیں۔
+
+ہاٹ کیز اور کی بورڈ نقشہ
+ہر چیز کی ایک کی ہے۔ F1 شارٹ کٹس کا اوورلے کھولتا ہے جس میں مکمل بصری کی بورڈ نقشہ ہے، اور Ctrl، Shift یا Alt دبائے رکھیں تو ہر کی کا کام پہلے سے نظر آ جاتا ہے۔
+
+تھیمز اور ایکسنٹس
+14 تھیمز، 49 انداز: Dark، Light، Black، 98SE اور Trash Polka میں سے ہر ایک آٹھ ایکسنٹ رنگ پیش کرتا ہے۔ گریڈینٹس تھیم کے ساتھ چلتے ہیں، جبکہ 98SE سپاٹ رہتا ہے۔ تھیم مینو سے فلم گرین آن یا آف کی جا سکتی ہے۔
+
+چھبیس زبانیں
+پوری انٹرفیس چھبیس زبانوں میں ترجمہ شدہ ہے اور ری اسٹارٹ کے بغیر لائیو بدلی جا سکتی ہے۔"
+WhatsNew,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures1,Text,"Rich text with inline images, real tables, colors, syntax highlighting, and rules","ইনলাইন ছবি, সত্যিকারের টেবিল, রঙ, সিনট্যাক্স হাইলাইটিং আর রুলসহ রিচ টেক্সট","Formátovaný text s vloženými obrázky, skutečnými tabulkami, barvami, zvýrazňováním syntaxe a linkami","Rich Text mit eingebetteten Bildern, echten Tabellen, Farben, Syntaxhervorhebung und Trennlinien","Texte enrichi avec images intégrées, vrais tableaux, couleurs, coloration syntaxique et filets","Bővített szöveg soron belüli képekkel, valódi táblázatokkal, színekkel, szintaktikai kiemeléssel és szabályokkal","Testo formattato con immagini in linea, tabelle vere, colori, evidenziazione della sintassi e linee",インライン画像、本格的な表、色、構文ハイライト、罫線を備えたリッチテキスト,"Ішкі суреттері, шынайы кестелері, түстері, синтаксисті бөлектеуі және сызықтары бар пішімделген мәтін","Rik tekst med bilder på linjen, ekte tabeller, farger, syntaksutheving og streker","Formatowany tekst z obrazami w treści, prawdziwymi tabelami, kolorami, kolorowaniem składni i liniami poziomymi","Texto rico com imagens em linha, tabelas de verdade, cores, realce de sintaxe e linhas horizontais","Форматированный текст со встроенными изображениями, настоящими таблицами, цветами, подсветкой синтаксиса и линиями","Satır içi görseller, gerçek tablolar, renkler, sözdizimi vurgulama ve çizgilerle zengin metin","Форматований текст із зображеннями в тексті, справжніми таблицями, кольорами, підсвічуванням синтаксису та лініями","Văn bản phong phú với hình ảnh nội tuyến, bảng thực, màu sắc, nổi bật cú pháp và các quy tắc",支持内嵌图片、真正表格、颜色、语法高亮和分隔线的富文本,豐富文字，支援內嵌圖片、真正的表格、色彩、語法上色與分隔線,"Obogateno besedilo z vdelanimi slikami, pravimi tabelami, barvami, označevanjem skladnje in ločilnimi črtami","Texto enriquecido con imágenes en línea, tablas reales, colores, resaltado de sintaxis y líneas","Formaterad text med bilder i texten, riktiga tabeller, färger, syntaxfärgning och linjer ","인라인 이미지, 진짜 표, 색, 구문 강조, 구분선을 지원하는 서식 있는 텍스트",نص منسّق مع صور مضمّنة وجداول حقيقية وألوان وتلوين بناء الجملة وخطوط فاصلة,"טקסט עשיר עם תמונות בתוך ההערה, טבלאות אמיתיות, צבעים, הדגשת תחביר וקווים מפרידים",متن غنی با تصاویر درون‌خطی، جدول‌های واقعی، رنگ، برجسته‌سازی نحو و خط جداکننده,رچ ٹیکسٹ، ان لائن تصاویر، اصلی ٹیبلز، رنگوں، سنٹیکس ہائی لائٹنگ اور لکیروں کے ساتھ
+ProductFeatures2,Text,Named note groups - nested to any depth - and drag-and-drop custom order,নামযুক্ত নোট গ্রুপ - সাবগ্রুপে যেকোনো গভীরতায় নেস্টেড - এবং টেনে-এনে কাস্টম ক্রম,Pojmenované skupiny poznámek - vnořené do libovolné hloubky - a vlastní řazení pomocí přetažení,Benannte Notizgruppen - beliebig tief verschachtelt - und eigene Reihenfolge per Drag-and-drop,Groupes de notes nommés - imbriqués sans limite de profondeur - et ordre personnalisé par glisser-déposer,Elnevezett jegyzetcsoportok - tetszőleges mélységig beágyazva - és húzással egyéni sorrendben,Gruppi di note con nome - annidati a qualsiasi profondità - e ordine personalizzato con trascinamento,名前付きノートグループ (サブグループで何階層でも入れ子に) とドラッグ＆ドロップのカスタム順,Атаулы жазба топтары - кез келген тереңдікке кірістірілген - және сүйреп апарумен жасалған өз реті,Navngitte notatgrupper - nestet til hvilken som helst dybde - og egen rekkefølge med dra og slipp,Nazwane grupy notatek - zagnieżdżane na dowolną głębokość - i własna kolejność ustawiana przeciąganiem,"Grupos de notas com nome, aninhados em qualquer profundidade, e ordem personalizada de arrastar e soltar",Именованные группы заметок - вложенные на любую глубину - и свой порядок перетаскиванием,Adlandırılmış not grupları - alt gruplarla istediğiniz kadar derin - ve sürükle-bırak özel sıralama,Іменовані групи нотаток - вкладені на будь-яку глибину - і власний порядок перетягуванням,Nhóm ghi chú có tên - có thể lồng sâu bất kỳ mức nào - và kéo thả theo thứ tự tùy chỉnh,命名笔记分组（子分组可无限嵌套）与拖放自定义排序,命名筆記群組（子群組可無限巢狀）與拖放自訂排序,Poimenovane skupine zapiskov s poljubno globokim gnezdenjem in vrstnim redom po meri z vlečenjem,"Grupos de notas con nombre, anidados a cualquier profundidad, y orden personalizado arrastrando y soltando",Namngivna anteckningsgrupper - nästlade till valfritt djup - och egen ordning med dra och släpp ,원하는 깊이까지 중첩되는 이름 있는 메모 그룹과 끌어서 놓는 사용자 지정 순서,مجموعات ملاحظات مسمّاة ومتداخلة إلى أي عمق، وترتيب مخصص بالسحب والإفلات,"קבוצות הערות בשם, בכל עומק של תת-קבוצות, וסדר אישי בגרירה ושחרור",گروه‌های نام‌دار یادداشت با تو در تویی تا هر عمق، و ترتیب دلخواه با کشیدن و رها کردن,ناموں والے نوٹ گروپس جتنی گہرائی تک چاہیں، اور کھینچ کر اپنی مرضی کی ترتیب
+ProductFeatures3,Text,A slide-up Killculator that prints results straight into the note,"স্লাইড হয়ে ওঠা Killculator, যা ফলাফল সরাসরি নোটে প্রিন্ট করে","Vysouvací Killculator, který tiskne výsledky přímo do poznámky","Ein aufschiebbarer Killculator, der Ergebnisse direkt in die Notiz druckt",Un Killculator coulissant qui imprime les résultats directement dans la note,"Egy felcsúsztatható Killculator, amely az eredményeket közvetlenül a jegyzetbe nyomtatja",Un Killculator a scomparsa che stampa i risultati direttamente nella nota,結果をそのままノートに印字するスライド式 Killculator,"Нәтижелерді тікелей жазбаға шығаратын, шығып тұратын Killculator",En utskyvbar Killculator som skriver resultatene rett inn i notatet,"Wysuwany Killculator, który drukuje wyniki prosto do notatki",Um Killculator que desliza para cima e imprime os resultados direto na nota,"Выдвижной Killculator, который печатает результаты прямо в заметку",Sonuçları doğrudan nota yazdıran kayarak açılan Killculator,"Висувний Killculator, що друкує результати прямо в нотатку",Máy tính Killculator trượt lên in kết quả trực tiếp vào ghi chú,滑出式 Killculator，可把计算结果直接打印进笔记,滑出式 Killculator，可把計算結果直接列印進筆記,"Izvlečni Killculator, ki rezultate vstavi neposredno v zapisek",Una Killculator deslizante que imprime los resultados directamente en la nota,En utskyvbar Killculator som skriver ut resultaten direkt i anteckningen ,결과를 메모에 바로 출력하는 슬라이드 업 Killculator,آلة Killculator حاسبة تنزلق من الأسفل وتطبع النتائج مباشرة في الملاحظة,Killculator שמחליק מלמטה ומדפיס תוצאות ישירות לתוך ההערה,Killculator لغزان که نتیجه را مستقیم در یادداشت درج می‌کند,اوپر سرکنے والا Killculator جو نتائج سیدھے نوٹ میں پرنٹ کرتا ہے
+ProductFeatures4,Text,A SketchPad that draws right on a note and prints in as an editable image,SketchPad দিয়ে সরাসরি নোটের উপর আঁকুন; সম্পাদনাযোগ্য ছবি হিসেবে নোটে বসে যায়,SketchPad kreslí přímo na poznámku a vytiskne se do ní jako upravitelný obrázek,"Ein SketchPad, das direkt auf der Notiz zeichnet und als bearbeitbares Bild eingefügt wird",Un SketchPad qui dessine directement sur la note et s'y imprime en image modifiable,"Egy SketchPad, amely közvetlenül egy jegyzetre rajzol, és szerkeszthető képként nyomtatja ki.",Uno SketchPad che disegna direttamente su una nota e si stampa come immagine modificabile,ノートに直接描ける SketchPad。編集可能な画像としてそのまま印字,Жазбаның үстіне тікелей сурет салатын және өңделетін сурет болып шығатын SketchPad,En SketchPad som tegner rett på et notat og skrives inn som et redigerbart bilde,"SketchPad, który rysuje wprost na notatce i drukuje się do niej jako edytowalny obraz",Um SketchPad que desenha direto em uma nota e é impresso como imagem editável,"SketchPad, который рисует прямо на заметке и впечатывается редактируемым изображением",Doğrudan notun üzerine çizen ve düzenlenebilir bir görsel olarak nota basılan SketchPad,"SketchPad, що малює просто на нотатці й вставляється як редаговане зображення",Bảng vẽ SketchPad vẽ trực tiếp trên ghi chú và in ra dưới dạng hình ảnh có thể chỉnh sửa,SketchPad 可直接在笔记上绘图，并作为可编辑的图片打印进去,SketchPad 可直接在筆記上繪圖，並作為可編輯的圖片列印進去,"SketchPad za risanje na zapisek in vstavljanje skice kot slike, ki ostane urejevalna",Un SketchPad que dibuja directamente sobre la nota y se imprime como una imagen editable,En SketchPad som ritar direkt på en anteckning och skrivs in som en redigerbar bild ,메모 위에 바로 그리고 편집 가능한 이미지로 출력하는 SketchPad,لوحة SketchPad ترسم على الملاحظة مباشرة وتُطبع فيها كصورة قابلة للتحرير,SketchPad שמצייר ישירות על הערה ומודפס אליה כתמונה הניתנת לעריכה,SketchPad که مستقیم روی یادداشت نقاشی می‌کند و به‌شکل تصویر قابل ویرایش درج می‌شود,SketchPad جو نوٹ پر ہی خاکہ بناتا ہے اور قابل ترمیم تصویر کے طور پر پرنٹ ہوتا ہے
+ProductFeatures5,Text,Share single notes as .knote files or whole databases as .kndb - with optional share passwords,একক নোট .knote ফাইল হিসেবে বা পুরো ডেটাবেস .kndb হিসেবে শেয়ার করুন - ঐচ্ছিক শেয়ার পাসওয়ার্ডসহ,Sdílejte jednotlivé poznámky jako soubory .knote nebo celé databáze jako .kndb - s volitelnými hesly pro sdílení,Einzelne Notizen als .knote-Dateien teilen oder ganze Datenbanken als .kndb - mit optionalen Freigabe-Passwörtern,Partagez des notes seules sous forme de fichiers .knote ou des bases entières en .kndb - avec mots de passe de partage optionnels,Egyetlen jegyzet megosztása .knote fájlként vagy egész adatbázis .kndb formátumban - opcionális megosztási jelszavakkal,Condividi singole note come file .knote o interi database come .kndb - con password di condivisione facoltative,単一メモを.knoteファイルとして、データベース全体を.kndbとして共有 - 共有パスワードの設定も可能,Жеке жазбаларды .knote файлы етіп немесе бүтін дерекқорларды .kndb етіп бөлісіңіз - қалауыңызша бөлісу құпия сөздерімен,Del enkeltnotater som .knote-filer eller hele databaser som .kndb - med valgfrie delingspassord,Udostępniaj pojedyncze notatki jako pliki .knote albo całe bazy danych jako .kndb - z opcjonalnymi hasłami udostępniania,"Compartilhe notas avulsas como arquivos .knote ou bancos de dados inteiros como .kndb, com senhas de compartilhamento opcionais",Передавайте отдельные заметки файлами .knote или целые базы данных как .kndb - при желании с паролями для обмена,Tek notları .knote dosyaları veya tüm veritabanlarını .kndb olarak paylaşın - isteğe bağlı paylaşım parolalarıyla,Діліться окремими нотатками як файлами .knote або цілими базами даних як .kndb - з необов'язковими паролями спільного доступу,Chia sẻ từng ghi chú dưới dạng tệp .knote hoặc toàn bộ cơ sở dữ liệu dưới dạng .kndb - với tùy chọn mật khẩu chia sẻ,将单条笔记作为 .knote 文件分享，或将整个数据库作为 .kndb 分享 - 可选设置分享密码,將單則筆記分享為 .knote 檔，或整個資料庫分享為 .kndb - 並可選擇加上分享密碼,Deljenje posameznih zapiskov kot .knote ali celotnih zbirk kot .kndb z izbirnimi gesli za deljenje,"Comparte notas individuales como archivos .knote o bases de datos completas como .kndb, con contraseñas de compartición opcionales",Dela enskilda anteckningar som .knote-filer eller hela databaser som .kndb - med valfria delningslösenord ,"메모 한 건은 .knote 파일로, 데이터베이스 전체는 .kndb로 공유, 공유 암호는 선택 사항",شارك ملاحظات مفردة كملفات .knote أو قواعد بيانات كاملة بصيغة .kndb، مع كلمات مرور اختيارية للمشاركة,"שיתוף הערות בודדות כקובצי .knote או מסדי נתונים שלמים כקובצי .kndb, עם סיסמאות שיתוף לבחירה",اشتراک‌گذاری یادداشت‌ها به‌صورت فایل .knote یا کل پایگاه داده به‌صورت .kndb، با گذرواژه اشتراک اختیاری,اکیلے نوٹس .knote فائلوں کے طور پر یا پورے ڈیٹا بیس .kndb کے طور پر شیئر کریں، چاہیں تو شیئر پاس ورڈ کے ساتھ
+ProductFeatures6,Text,"Dictate and transcribe recordings, and embed the text or the recording itself into your notes.","রেকর্ডিং ডিক্টেট ও ট্রান্সক্রাইব করুন, আর টেক্সট বা রেকর্ডিংটাই নোটে যুক্ত করুন।",Diktujte a přepisujte nahrávky a vkládejte do poznámek text nebo samotnou nahrávku.,Aufnahmen diktieren und transkribieren - und den Text oder die Aufnahme selbst in die Notizen einbetten.,"Dictez et transcrivez des enregistrements, puis insérez dans vos notes le texte ou l'enregistrement lui-même.","Diktáljon és írjon át felvételeket, és ágyazza be a szöveget vagy magát a felvételt a jegyzeteibe.","Detta e trascrivi registrazioni, e incorpora il testo o la registrazione stessa nelle tue note.",録音を口述・文字起こしして、テキストまたは録音そのものをノートに埋め込み。,"Аудиожазбаларды дауыспен жазып, мәтінге айналдырыңыз және мәтінді не аудиожазбаның өзін жазбаларыңызға ендіріңіз.","Dikter og transkriber opptak, og bygg inn teksten eller selve opptaket i notatene dine.",Dyktuj i transkrybuj nagrania oraz osadzaj w notatkach tekst albo samo nagranie.,"Dite e transcreva gravações, e incorpore o texto ou a própria gravação nas suas notas.","Диктуйте и расшифровывайте записи, встраивайте в свои заметки текст или саму запись.",Kayıtları dikte edip metne dökün; metni veya kaydın kendisini notlarınıza gömün.,Диктуйте й транскрибуйте записи та вбудовуйте в нотатки текст або сам запис.,"Đọc chép và chuyển ghi âm thành văn bản, sau đó nhúng văn bản hoặc chính bản ghi âm vào ghi chú của bạn.",口述并转写录音，把文字或录音本身嵌入笔记。,口述並轉錄錄音，將文字或錄音本身嵌入筆記。,Narekovanje in prepis posnetkov ter vdelava besedila ali samega posnetka v zapiske.,"Dicta y transcribe grabaciones, e incrusta en tus notas el texto o la propia grabación.","Diktera och transkribera inspelningar, och bädda in texten eller själva inspelningen i dina anteckningar. ","녹음을 받아쓰기로 텍스트로 변환하고, 텍스트나 녹음 자체를 메모에 삽입합니다.",أملِ وحوّل التسجيلات إلى نص، وضمّن النص أو التسجيل نفسه في ملاحظاتك.,"הכתבה ותמלול של הקלטות, והטמעה של הטקסט או של ההקלטה עצמה בהערות שלכם.",ضبط و تبدیل گفتار به متن، و جاسازی متن یا خود ضبط در یادداشت‌ها.,ریکارڈنگز کو ڈکٹیٹ اور ٹرانسکرائب کریں، اور متن یا ریکارڈنگ کو اپنے نوٹس میں شامل کریں۔
+ProductFeatures7,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures8,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures9,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures10,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures11,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures12,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures13,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures14,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures15,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures16,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures17,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures18,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures19,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ProductFeatures20,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+ShortDescription,Text,"One searchable, encrypted notepad instead of 80 Notepad tabs - rich text, inline images, real tables, and every note always saved, shareable as tear-off .knote files.","৮০টি Notepad ট্যাবের বদলে একটিমাত্র সার্চযোগ্য, এনক্রিপ্টেড নোটপ্যাড - রিচ টেক্সট, ইনলাইন ছবি, সত্যিকারের টেবিল, আর প্রতিটি নোট সবসময় সেভ থাকে, শেয়ারযোগ্য টিয়ার-অফ .knote ফাইল হিসেবে।","Jeden prohledávatelný, šifrovaný poznámkový blok místo 80 karet Poznámkového bloku - formátovaný text, vložené obrázky, skutečné tabulky a každá poznámka vždy uložená, sdílitelná jako odtržitelné soubory .knote.","Ein durchsuchbarer, verschlüsselter Notizblock statt 80 Notepad-Tabs - Rich Text, eingebettete Bilder, echte Tabellen und jede Notiz immer gespeichert, teilbar als abtrennbare .knote-Dateien.","Un seul bloc-notes chiffré et interrogeable au lieu de 80 onglets Notepad - texte enrichi, images intégrées, vraies tableaux, et chaque note toujours enregistrée, partageable sous forme de fichiers .knote détachables.","Egy kereshető, titkosított jegyzettömb a 80 Jegyzettömb lap helyett - formázott szöveg, soron belüli képek, valódi táblázatok és minden mindig mentett jegyzet, megosztható letéphető .knote fájlként.","Un solo blocco note cifrato e ricercabile invece di 80 schede di Notepad - testo formattato, immagini in linea, tabelle vere e ogni nota sempre salvata, condivisibile come file .knote a strappo.",80個のメモ帳タブの代わりに、検索可能で暗号化された1つのノートを。リッチテキスト、インライン画像、本格的な表に対応し、すべてのメモは常に保存され、切り離せる.knoteファイルとして共有できます。,"80 Notepad қойындысының орнына іздеуге болатын, шифрланған бір блокнот - пішімделген мәтін, ішкі суреттер, шынайы кестелер және әрқашан сақталған әр жазба, жұлып берілетін .knote файлдары арқылы бөлісуге болады.","Én søkbar, kryptert notatblokk i stedet for 80 Notisblokk-faner - rik tekst, bilder på linjen, ekte tabeller og hvert notat alltid lagret, kan deles som .knote-filer.","Jeden przeszukiwalny, szyfrowany notatnik zamiast 80 kart Notatnika - formatowany tekst, obrazy w treści, prawdziwe tabele i każda notatka zawsze zapisana, do udostępniania jako odrywane pliki .knote.","Um bloco de notas pesquisável e criptografado no lugar de 80 abas do Bloco de Notas: texto rico, imagens em linha, tabelas de verdade e cada nota sempre salva, compartilhável em arquivos .knote destacáveis.","Один блокнот с поиском и шифрованием вместо 80 вкладок Блокнота - форматированный текст, встроенные изображения, настоящие таблицы и каждая заметка всегда сохранена, с обменом отрывными файлами .knote.","80 Not Defteri sekmesi yerine tek bir aranabilir, şifreli not defteri - zengin metin, satır içi görseller, gerçek tablolar ve her zaman kaydedilen, koparılabilir .knote dosyaları olarak paylaşılabilen notlar.","Один зашифрований блокнот із пошуком замість 80 вкладок Notepad - форматований текст, зображення в тексті, справжні таблиці й кожна нотатка завжди збережена, з можливістю ділитися відривними файлами .knote.","Một sổ tay có thể tìm kiếm, được mã hóa thay vì 80 tab Notepad - văn bản phong phú, hình ảnh nhúng, bảng thực sự, và mọi ghi chú luôn được lưu, có thể chia sẻ dưới dạng tệp .knote có thể tách ra.",一个可搜索、加密的记事本，取代 80 个 Notepad 标签页 - 富文本、内嵌图片、真正的表格，每条笔记始终自动保存，可作为可撕下的 .knote 文件分享。,一個可搜尋、加密的記事本，取代 80 個記事本分頁 - 支援豐富文字、內嵌圖片、真正的表格，每則筆記永遠自動儲存，還能撕下成 .knote 檔分享。,"Ena šifrirana beležnica z iskanjem namesto 80 zavihkov Beležnice. Obogateno besedilo, vdelane slike, prave tabele in vedno shranjeni zapiski, ki jih lahko delite kot samostojne datoteke .knote.","Un bloc de notas cifrado y con búsqueda en lugar de 80 pestañas del Bloc de notas: texto enriquecido, imágenes en línea, tablas reales y cada nota siempre guardada, compartible como archivos .knote desprendibles.","Ett sökbart, krypterat anteckningsblock i stället för 80 Anteckningar-flikar - formaterad text, bilder i texten, riktiga tabeller och varje anteckning alltid sparad, delbar som utskyvbara .knote-filer. ","검색할 수 있는 암호화된 메모장 하나로 메모장 탭 80개를 대신하세요. 서식 있는 텍스트, 인라인 이미지, 진짜 표를 지원하고, 모든 메모가 항상 저장되며, 떼어 내는 .knote 파일로 공유할 수 있습니다.",دفتر ملاحظات واحد قابل للبحث ومشفّر بدلًا من 80 تبويبًا في Notepad: نص منسّق وصور مضمّنة وجداول حقيقية، وكل ملاحظة محفوظة دائمًا، ويمكن مشاركتها كملفات .knote قابلة للفصل.,"פנקס אחד, ניתן לחיפוש ומוצפן, במקום 80 לשוניות של Notepad: טקסט עשיר, תמונות בתוך ההערה, טבלאות אמיתיות, וכל הערה נשמרת תמיד, עם אפשרות לשיתוף כקובצי .knote שנגררים החוצה.",یک دفترچه یادداشت قابل جستجو و رمزگذاری‌شده به‌جای 80 زبانه Notepad: متن غنی، تصاویر درون‌خطی، جدول‌های واقعی و ذخیره‌شدن همیشگی همه یادداشت‌ها، با قابلیت اشتراک‌گذاری به‌صورت فایل‌های جداشدنی .knote.,ایک تلاش کے قابل، انکرپٹڈ Notepad، 80 Notepad ٹیبز کی جگہ: رچ ٹیکسٹ، ان لائن تصاویر، اصلی ٹیبلز، ہر نوٹ ہمیشہ محفوظ، اور .knote فائلوں کے طور پر شیئر کرنے کے قابل۔
+SearchTerms1,Text,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,notes app,program za zapiske,aplicación de notas,anteckningsapp ,메모 앱,notes app,notes app,notes app,notes app
+SearchTerms2,Text,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,note taking,beleženje zapiskov,tomar notas,skriva anteckningar ,메모장,note taking,note taking,note taking,note taking
+SearchTerms3,Text,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,encrypted notes,šifrirani zapiski,notas cifradas,krypterade anteckningar ,암호화 메모,encrypted notes,encrypted notes,encrypted notes,encrypted notes
+SearchTerms4,Text,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,rich text notes,oblikovani zapiski,notas con texto enriquecido,anteckningar rik text ,서식 있는 메모,rich text notes,rich text notes,rich text notes,rich text notes
+SearchTerms5,Text,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown,Markdown ,Markdown,Markdown,Markdown,Markdown,Markdown
+SearchTerms6,Text,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,notes for IT,zapiski za IT,notas para TI,anteckningar för IT ,IT 메모,notes for IT,notes for IT,notes for IT,notes for IT
+SearchTerms7,Text,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,offline notes,zapiski brez povezave,notas sin conexión,offline anteckningar ,오프라인 메모,offline notes,offline notes,offline notes,offline notes
+Applicable license terms,Text,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Izvorna koda: https://github.com/SteveTheKiller/KillerNotes,Licencia Pública General de GNU v3.0 (GPLv3). Código fuente: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Källkod: https://github.com/SteveTheKiller/KillerNotes ,GNU General Public License v3.0 (GPLv3). 소스 코드: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerNotes
+Copyright,Text,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer
+DevelopedBy,Text,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer
+RequirementsMinimum1,Text,.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 ali novejši (vključen v Windows),.NET Framework 4.8 o posterior (incluido con Windows),.NET Framework 4.8 eller senare (ingår i Windows) ,.NET Framework 4.8 이상 (Windows에 포함),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows),.NET Framework 4.8 or newer (included with Windows)
+RequirementsMinimum2,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum3,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum4,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum5,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum6,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum7,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum8,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum9,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum10,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsMinimum11,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended1,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended2,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended3,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended4,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended5,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended6,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended7,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended8,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended9,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended10,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+RequirementsRecommended11,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+StoreLogos1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png
+StoreLogos2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+Screenshots1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png
+Screenshots2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png
+Screenshots3,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png
+Screenshots4,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png
+Screenshots5,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png,screenshots/05.png
+Screenshots6,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png
+Screenshots7,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png
+Screenshots8,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png
+Screenshots9,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png
+Screenshots10,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png
+HeroArts,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,
+Trailers,Text,,,,,,,,,,,,,,,,,,,"",,"","",,,,

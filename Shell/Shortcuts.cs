@@ -176,7 +176,8 @@ namespace KillerNotes.Shell
             if (e.Key == Key.System && Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift)
                 && e.SystemKey is Key.Left or Key.Right)
             {
-                if (!e.IsRepeat) SidebarSideShortcut(e.SystemKey == Key.Right);
+                // The arrow of the side you see: mirrored, the "left" sidebar shows on the right.
+                if (!e.IsRepeat) SidebarSideShortcut(Services.MirroredKeys.Logical(e.SystemKey, FlowDirection) == Key.Right);
                 e.Handled = true;
                 return;
             }

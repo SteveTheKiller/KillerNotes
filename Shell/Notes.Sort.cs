@@ -63,9 +63,15 @@ namespace KillerNotes.Shell
                 if (_sidebarRight) return placed;
                 double scale = SortBtn.ActualWidth > 0 ? target.Width / SortBtn.ActualWidth : 1;
                 double halo = new Border { Style = TryFindResource("FlyoutCard") as Style }.Margin.Left;
-                double minX = -SortBtn.TranslatePoint(new Point(0, 0), SidebarPanel).X * scale - halo;
+                double fromSidebarStart = SortBtn.TranslatePoint(new Point(0, 0), SidebarPanel).X * scale;
                 var p = placed[0].Point;
-                return [new CustomPopupPlacement(new Point(Math.Max(minX, p.X), p.Y), placed[0].PrimaryAxis)];
+                // Mirrored, the point is the popup's visual left measured from the button's visual right
+                // (FlyoutPlacement.ScreenX), and the sidebar's start edge is its right: the card's right
+                // edge stops there instead.
+                double x = SortBtn.FlowDirection == FlowDirection.RightToLeft
+                    ? Math.Min(fromSidebarStart + halo - popup.Width, p.X)
+                    : Math.Max(-fromSidebarStart - halo, p.X);
+                return [new CustomPopupPlacement(new Point(x, p.Y), placed[0].PrimaryAxis)];
             };
         }
 

@@ -99,6 +99,7 @@ namespace KillerNotes.Shell
             // object has to win over "select this image" and "play this recording".
             InitFloat();                                         // Editor.Float.cs (float + drag to place)
             InitEditor();                                        // Editor.cs (paste handler, Ctrl+S)
+            InitNoteTextDirection();                             // NoteTextDirection.cs (each line reads its own way)
             InitDictation();                                     // Editor.Dictation.cs (recording-chip clicks)
             InitSidebar();                                       // Sidebar.cs (restore collapsed state)
             InitTitleSearch();                                   // TitleSearch.cs (restore search field visibility)

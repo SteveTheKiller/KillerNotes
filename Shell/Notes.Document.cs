@@ -99,6 +99,7 @@ namespace KillerNotes.Shell
                 ApplyFormatMode();      // Markdown.cs (hide the format bar over a plain-text note)
                 LoadSyntaxHighlightState(meta.SyntaxHighlight);   // SyntaxHighlighting.cs (per-note flag, off by default)
                 ApplyWordWrap(_wordWrap);   // Editor.cs (re-assert the word-wrap page width after the load)
+                ApplyNoteTextDirection();   // NoteTextDirection.cs (each line reads its own way)
             }
             catch (Exception ex)
             {
@@ -367,7 +368,7 @@ namespace KillerNotes.Shell
         {
             // A trashed note or a read-only database: nothing done on screen may reach the save,
             // and a dirty flag that can never save would also block switching notes.
-            if (_loadingNote || _applyingSyntax || _currentId < 0 || _currentInTrash || NoteStore.IsReadOnly) return;
+            if (_loadingNote || _applyingSyntax || _applyingDirection || _currentId < 0 || _currentInTrash || NoteStore.IsReadOnly) return;
             _dirty = true;
             SetSaveState(SaveIndicator.Unsaved);   // SaveState.cs
             _lastActionWasOrg = false;   // a text edit is now the most recent undoable thing (ActionUndo.cs)

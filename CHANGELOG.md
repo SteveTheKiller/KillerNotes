@@ -9,6 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 - App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
 
+### Added
+- Arabic, Hebrew, Persian and Urdu interface languages, machine translations to start. The interface reads right to left in each: windows, menus, tooltips and the sidebar turn around, and the arrow keys move the way they point on screen. Notes follow their own text instead of the interface: each line reads the way its first letter does, so an English note stays left to right in Arabic, a Hebrew note reads right to left in English, and code stays left to right in any note.
+
 ## [1.8.1] - 2026-12-05
 
 1.8.1 is a small fix release that brings back the note card's Rename tile, dims Cut and Copy when nothing is selected, and lets you turn note tabs off.

@@ -68,7 +68,10 @@ namespace KillerNotes.Shell
         {
             double bx = button.ActualWidth > 0 ? targetSize.Width / button.ActualWidth : 1;
             double by = button.ActualHeight > 0 ? targetSize.Height / button.ActualHeight : 1;
-            double faceX = 0;
+            // The point is a screen offset from the button's screen origin, which is its visual top-right in a
+            // right-to-left window (FlyoutPlacement.ScreenX). There the card's start edge is its right edge.
+            bool mirrored = button.FlowDirection == FlowDirection.RightToLeft;
+            double faceX = mirrored ? -card.Width : 0;
             double faceY = targetSize.Height + Gap * by;
 
             if (Window.GetWindow(button)?.Content is FrameworkElement content && content.IsVisible &&
@@ -79,7 +82,9 @@ namespace KillerNotes.Shell
                 Point windowFoot = content.PointToScreen(new Point(content.ActualWidth, content.ActualHeight));
                 double inX = Inset * bx, inY = Inset * by;
                 // The window in the button's own device pixels, then the room the visible card has in it.
-                double minX = windowTop.X - origin.X + inX, maxX = windowFoot.X - origin.X - inX - card.Width;
+                // A right-to-left window's origin is its visual top-right, so its corners are sorted first.
+                double windowLeft = Math.Min(windowTop.X, windowFoot.X), windowRight = Math.Max(windowTop.X, windowFoot.X);
+                double minX = windowLeft - origin.X + inX, maxX = windowRight - origin.X - inX - card.Width;
                 faceX = Math.Max(minX, Math.Min(maxX, faceX));
                 double footY = windowFoot.Y - origin.Y - inY;
                 double aboveY = -Gap * by - card.Height;

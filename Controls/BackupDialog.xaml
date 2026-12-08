@@ -42,7 +42,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="FolderBox" Grid.Column="0" Height="26" IsReadOnly="True" AutomationProperties.Name="{DynamicResource Str_Bk_Folder}"
+                        <!-- A folder path reads left to right in every language, as Explorer's address bar does. -->
+                        <TextBox x:Name="FolderBox" Grid.Column="0" Height="26" IsReadOnly="True" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Bk_Folder}"
                                  Style="{StaticResource EditFieldTextBox}"
                                  ToolTip="{DynamicResource Str_Bk_Folder}"/>
                         <Button x:Name="BrowseBtn" Grid.Column="1" Content="{DynamicResource Str_Btn_Browse}" Click="Browse_Click"

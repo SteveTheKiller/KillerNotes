@@ -52,6 +52,9 @@ namespace KillerNotes
             KillerFamily.Theming.AccentShadow.Initialize();
             Controls.AltDrag.Register();   // Alt+drag moves any window (Controls/AltDrag.cs)
             Services.AppTheme.Configure();
+            // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
+            // Before the uninstall prompts and the first window, so they turn too.
+            Services.LayoutDirection.Install();
             var cliArgs = KillerFamily.CommandLine.CommandLineEntry.GetArguments(e.Args,
                 ["search", "list", "get", "groups", "tags", "backlinks", "links", "history", "stats",
                  "create", "update", "create-group", "set-group-color", "set-title-color", "import-image",

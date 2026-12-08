@@ -107,6 +107,8 @@ namespace KillerNotes.Controls
                 }
                 // Saved colors are the theme's at save time; show the version in today's.
                 Shell.MainWindow.NormalizeThemeColors(doc);
+                // Each line reads its own way, as it does in the editor (Services/NoteTextDirection.cs).
+                NoteTextDirection.Apply(doc, version.Value.Format == Models.Note.FormatMarkdown, LayoutDirection.Current);
                 // Sketch and recording pictures carry a storage marker; give them their readable
                 // names so a screen reader never reads the marker (Services/Sketch.cs).
                 foreach (var image in Services.Sketch.Images(doc.Blocks))

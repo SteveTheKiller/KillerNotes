@@ -7,11 +7,14 @@ The translatable strings live in `Strings/` - one XAML `ResourceDictionary` per 
 Each language is a single XAML `ResourceDictionary` in the `Strings/` folder, named with the BCP 47 tag:
 
 - `Strings/en-US.xaml` - English (US) - the base; every other file layers over it
+- `Strings/ar.xaml` - Arabic (machine translation, review welcome)
 - `Strings/bn.xaml` - Bengali
 - `Strings/cs-CZ.xaml` - Czech
 - `Strings/de-DE.xaml` - German
 - `Strings/es.xaml` - Spanish
+- `Strings/fa-IR.xaml` - Persian (machine translation, review welcome)
 - `Strings/fr-FR.xaml` - French
+- `Strings/he-IL.xaml` - Hebrew (machine translation, review welcome)
 - `Strings/hu-HU.xaml` - Hungarian
 - `Strings/it-IT.xaml` - Italian
 - `Strings/ja-JP.xaml` - Japanese
@@ -25,6 +28,7 @@ Each language is a single XAML `ResourceDictionary` in the `Strings/` folder, na
 - `Strings/sv-SE.xaml` - Swedish
 - `Strings/tr-TR.xaml` - Turkish
 - `Strings/uk-UA.xaml` - Ukrainian
+- `Strings/ur-PK.xaml` - Urdu (machine translation, review welcome)
 - `Strings/vi-VN.xaml` - Vietnamese
 - `Strings/zh-CN.xaml` - Simplified Chinese
 - `Strings/zh-TW.xaml` - Traditional Chinese
@@ -51,6 +55,7 @@ Each language is a single XAML `ResourceDictionary` in the `Strings/` folder, na
 - **Keep XML entities** (`&amp;`, `&#xNNNN;`) as they are.
 - **Use plain hyphens (`-`), never em or en dashes,** even where your language's typography would normally call for one. This is a house style rule applied across every app and every language, so it deliberately overrides local convention. If you think it is wrong for your language, say so in the pull request rather than working around it.
 - The file must be valid XML - paste it into any XML validator to check.
+- **Right-to-left languages need nothing extra.** A language Windows reads right to left, such as Arabic, Hebrew, Persian or Urdu, turns the whole interface around on its own. Translate "left" and "right" as the reader will see them in that layout, which is the mirror image of English: the sidebar's default side, for one, is on the right. Notes are not part of this; each line of a note reads in the direction of its own text.
 
 ## Notes
 

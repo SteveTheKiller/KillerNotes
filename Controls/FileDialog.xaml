@@ -405,8 +405,10 @@
                 </StackPanel>
                 <!-- Explicit style: an unstyled TextBox falls back to WPF's white fill and blue
                      focus border. The chevron overlays the box's right edge (the box pads 28 to
-                     clear it) and drops the recent-locations list, like Explorer's address bar. -->
-                <Grid Grid.Column="1">
+                     clear it) and drops the recent-locations list, like Explorer's address bar.
+                     A folder path reads left to right in every language, so the box and its
+                     chevron stay left to right in a right-to-left window. -->
+                <Grid Grid.Column="1" FlowDirection="LeftToRight">
                     <!-- Named for what it is; the path is the box's value, which a screen reader reads after it. -->
                     <TextBox x:Name="PathBox" Style="{StaticResource DialogPickerTextBox}"
                              AutomationProperties.Name="{DynamicResource Str_FD_Location}"
