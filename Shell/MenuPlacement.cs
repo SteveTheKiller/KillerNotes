@@ -73,7 +73,8 @@ namespace KillerNotes.Shell
                 Point screen = GetCursorScreenPoint();
                 menu.Placement = PlacementMode.AbsolutePoint;
                 menu.PlacementTarget = null;
-                menu.HorizontalOffset = screen.X / device.M11 - halo.Left;
+                menu.HorizontalOffset = MenuLeft(screen.X / device.M11, menu.ActualWidth, halo,
+                    menu.FlowDirection == FlowDirection.RightToLeft);
                 menu.VerticalOffset = screen.Y / device.M22 - halo.Top;
             }
             catch (InvalidOperationException)
@@ -82,6 +83,12 @@ namespace KillerNotes.Shell
                 // a great deal better than a menu that threw on the dispatcher.
             }
         }
+
+        /// <summary>The popup's left edge in screen units. Left to right the card's top-left meets the
+        /// cursor; right to left its top-right does, so the menu opens toward the reading start the
+        /// way a Windows menu does in those languages.</summary>
+        internal static double MenuLeft(double cursorX, double popupWidth, Thickness halo, bool rightToLeft)
+            => rightToLeft ? cursorX - popupWidth + halo.Right : cursorX - halo.Left;
 
         /// <summary>The cursor in raw screen pixels. Win32 rather than Mouse.GetPosition against a
         /// visual, because every visual in this window sits under the very transform being worked

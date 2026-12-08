@@ -23,6 +23,8 @@ namespace KillerNotes.Tests
         [InlineData("en-US", false)]
         [InlineData("de-DE", false)]
         [InlineData("ja-JP", false)]
+        [InlineData("hi-IN", false)]
+        [InlineData("id-ID", false)]
         public void InterfaceDirectionFollowsTheLanguage(string culture, bool rightToLeft)
             => Assert.Equal(rightToLeft ? Rtl : Ltr, LayoutDirection.For(new CultureInfo(culture)));
 
@@ -278,6 +280,16 @@ namespace KillerNotes.Tests
             // The sort card's keep-inside-the-sidebar clamp mirrors with it.
             Assert.Contains("SortBtn.FlowDirection == FlowDirection.RightToLeft", Read("Shell", "Notes.Sort.cs"));
         });
+
+        [Fact]
+        public void ARightClickMenuOpensTowardTheReadingStart()
+        {
+            // The popup's left edge in screen units. Left to right the card's top-left meets the cursor;
+            // right to left its top-right does, the way a Windows menu opens in those languages.
+            var halo = new Thickness(22, 18, 22, 26);
+            Assert.Equal(500.0 - 22, KillerNotes.Shell.MainWindow.MenuLeft(500, 300, halo, rightToLeft: false));
+            Assert.Equal(500.0 - 300 + 22, KillerNotes.Shell.MainWindow.MenuLeft(500, 300, halo, rightToLeft: true));
+        }
 
         [Theory]
         // English text whose order is fixed: the copyright line and paths.

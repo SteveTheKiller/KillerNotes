@@ -26,6 +26,7 @@
 #     to note content, and the accent swatch's fallback when the theme has no PrimaryBrush
 #   - The group list's pinned tile row (Groups.Menu.cs, 2026-11-30): the shaded edges the list scrolls under,
 #     black at low alpha fading to transparent
+#   - LanguageFlags.cs (KillerUI kit file, 2026-12-07): the white letter drawn on a flag, part of the flag's artwork
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	3
@@ -48,6 +49,7 @@ Controls/GraphWindow.cs	12
 Controls/HighContrastResources.cs	9
 Controls/FooterLink.cs	1
 Controls/ImageResizeAdorner.cs	1
+Controls/LanguageFlags.cs	1
 Controls/SelectedTitleConverter.cs	9
 Controls/Sketch/SketchPadWindow.cs	2
 Controls/Sketch/SketchPadWindow.Draw.cs	3
