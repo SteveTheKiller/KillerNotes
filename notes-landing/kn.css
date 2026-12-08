@@ -80,6 +80,25 @@ a:hover { filter: brightness(1.15); }
   --kt-font-section: var(--kt-font-accent);      /* small accent subheadings and labels */
   --kt-font-ui: var(--kt-font-killer);           /* top bar navigation and the KillerMCP link */
 }
+/* The brand faces only carry Latin, so each non-Latin script gets a system face that draws it
+   ahead of the Courier New fallback: Latin text such as "KillerNotes" still sets in the brand faces. */
+html:lang(ar), html:lang(fa), html:lang(ur) { --kt-script: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic'; }
+html:lang(he) { --kt-script: 'Segoe UI', Arial, 'Noto Sans Hebrew'; }
+html:lang(hi) { --kt-script: 'Nirmala UI', 'Noto Sans Devanagari', Mangal; }
+html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi) {
+  --kt-font-killer: 'KtKiller', var(--kt-script), sans-serif;
+  --kt-font-wordmark: 'KtPunk', 'KtKiller', var(--kt-script), sans-serif;
+  --kt-font-accent: 'KtAccent', 'KtKiller', var(--kt-script), sans-serif;
+}
+html:lang(ar) body, html:lang(fa) body, html:lang(ur) body, html:lang(he) body, html:lang(hi) body { font-family: -apple-system, BlinkMacSystemFont, var(--kt-script), 'Segoe UI', Roboto, sans-serif; }
+/* The Consolas strips (facts, footer, sidebar tabs) would otherwise fall back to a monospace face that spaces these scripts apart. */
+html:lang(ar) :is(.b-facts, .statusbar, .sb-tabs, .tb-sub, .tlabel), html:lang(fa) :is(.b-facts, .statusbar, .sb-tabs, .tb-sub, .tlabel),
+html:lang(ur) :is(.b-facts, .statusbar, .sb-tabs, .tb-sub, .tlabel), html:lang(he) :is(.b-facts, .statusbar, .sb-tabs, .tb-sub, .tlabel),
+html:lang(hi) :is(.b-facts, .statusbar, .sb-tabs, .tb-sub, .tlabel) { font-family: Consolas, var(--kt-script), monospace; }
+/* Arabic script joins its letters, so any tracking breaks the words apart. */
+html:lang(ar) *, html:lang(fa) *, html:lang(ur) * { letter-spacing: normal !important; }
+/* Right to left: keys and code still read left to right inside the mirrored line. */
+html[dir="rtl"] code, html[dir="rtl"] kbd, html[dir="rtl"] .kbd { direction: ltr; unicode-bidi: isolate; }
 .wm-logo { display: inline-block; width: auto; white-space: nowrap; line-height: 1; font-family: var(--kt-font-wordmark); font-weight: normal; letter-spacing: 1px;
   text-shadow: 0 3px 8px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.5); }
 .wm-logo .wmk { color: var(--text); }
@@ -969,3 +988,24 @@ html[data-theme="trashpolka"][data-theme] .accent-bar .pill {
   background-position: 0 0, 0 0;
   background-attachment: local, local;
 }
+
+/* ---- Right to left (ar, he, fa, ur): flex and grid rows mirror on their own; these rules flip
+   the pieces anchored to a physical side so popups open on screen and bullets sit at the start. */
+html[dir="rtl"] .lang-menu, html[dir="rtl"] .acc-pop { right: auto; left: 0; }
+html[dir="rtl"] #langMenu .lang-item:nth-child(odd)::after { right: auto; left: -9px; }
+html[dir="rtl"] .lang-item { text-align: right; }
+html[dir="rtl"] .lang-code { margin-left: 0; margin-right: auto; padding-left: 0; padding-right: 12px; }
+@media (max-height: 860px) { html[dir="rtl"] #langMenu .lang-code { padding-left: 0; padding-right: 8px; } }
+html[dir="rtl"] .topbar .tgrp { right: auto; left: 12px; }
+html[dir="rtl"] .blurb-list li { padding-left: 0; padding-right: 16px; }
+html[dir="rtl"] .blurb-list li::before { left: auto; right: 3px; content: "\2039"; }
+html[dir="rtl"] .spec-table th { text-align: right; }
+html[dir="rtl"] .lightbox-close { right: auto; left: 8px; }
+html[dir="rtl"] .features2 .tab { text-align: right; padding: 8px 12px 10px 14px; }
+html[dir="rtl"] .features2 .tab:not(.on):not(.before-on):not(:last-child)::after { right: auto; left: 0; }
+html[dir="rtl"] .hero2 .tagline { text-align: right; }
+html[dir="rtl"] .kp-tabbed .t-nav { padding-right: 0; padding-left: 14px; border-right: 0; border-left: 1px solid var(--card-line); }
+html[dir="rtl"] .kp-tabbed .t-nav button { border-left: 0; border-right: 2px solid transparent; border-radius: 4px 0 0 4px; text-align: right; }
+html[dir="rtl"] .kp-tabbed .t-nav button.on { border-right-color: var(--accent); }
+/* Fact values such as "13.1 MB single exe" mix Latin and the page script: order them from their own first letter. */
+html[dir="rtl"] .hero-info .v, html[dir="rtl"] .b-facts .v { unicode-bidi: plaintext; }
