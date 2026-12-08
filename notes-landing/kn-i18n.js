@@ -2267,7 +2267,7 @@ var I18N = {
   "t_share_l2": "<b>.kndb</b> - celá databáze. Její šifrování putuje s ní: pokud měl poznámkový blok heslo, příjemce ho potřebuje. Dvojklik ji přidá do datové složky a přepne se na ni; předchozí poznámkový blok zůstane dostupný ve Správě databází.",
   "t_share_p2": "Obě přípony se registrují pro uživatele (jen HKCU - žádná práva správce) s vlastními ikonami. Přetažení poznámky z postranního panelu používá standardní mechanismus pouštění souborů, takže Teams, Outlook i Explorer ji přijmou jako skutečný soubor, protože to skutečný soubor je.",
   "t_share_p3": "Záměrně nepoužitá přípona: <b>.kdb</b> patří KeePassu a správce souborů technika by ty dvě neměl nikdy plést.",
-  "t_fmt_h": "Import &amp; export",
+  "t_fmt_h": "Import a export",
   "t_fmt_h1": "Dovnitř",
   "t_fmt_p1": "Ctrl+O nebo přetáhněte soubory kamkoli, kde to dává smysl: <code>.txt</code> / <code>.log</code> / <code>.md</code> se importují jako textové poznámky, <code>.rtf</code> se načte nativně i s formátováním, obrázky přistanou přímo v textu a <code>.html</code> / <code>.htm</code> se importují jako zdroj - který pak vykreslí panel náhledu, stejně jako u markdownu: zdroj v editoru, náhled na dívání. Z každého souboru se stane vlastní poznámka pojmenovaná podle názvu souboru.",
   "t_fmt_h2": "Ven",
@@ -2387,7 +2387,7 @@ var I18N = {
   "t_nav_encryption": "Šifrování",
   "t_nav_fineprint": "Poctivé drobné písmo",
   "t_nav_sharing": "Formáty sdílení",
-  "t_nav_formats": "Import &amp; export",
+  "t_nav_formats": "Import a export",
   "t_nav_import": "Dovnitř",
   "t_nav_export": "Ven",
   "t_nav_vault": "Export do vaultu",
@@ -3731,7 +3731,7 @@ var I18N = {
   "t_share_l2": "<b>.kndb</b> - une base entière. Son chiffrement voyage avec elle : si le bloc-notes avait un mot de passe, le destinataire en a besoin. Le double-clic l'ajoute au dossier de données et bascule dessus ; le bloc-notes précédent reste disponible dans Gérer les bases de données.",
   "t_share_p2": "Les deux extensions s'enregistrent par utilisateur (HKCU uniquement - pas de droits admin) avec leurs propres icônes. Glisser une note hors de la barre latérale utilise le mécanisme standard de dépôt de fichier du shell, Teams, Outlook et Explorer l'acceptent donc tous comme un vrai fichier, parce que c'en est un.",
   "t_share_p3": "L'extension délibérément évitée : <b>.kdb</b> appartient à KeePass, et le gestionnaire de fichiers d'un technicien ne doit jamais confondre les deux.",
-  "t_fmt_h": "Import &amp; export",
+  "t_fmt_h": "Importation et exportation",
   "t_fmt_h1": "Entrée",
   "t_fmt_p1": "Ctrl+O ou déposez des fichiers n'importe où de raisonnable : <code>.txt</code> / <code>.log</code> / <code>.md</code> s'importent en notes texte, <code>.rtf</code> se charge nativement avec sa mise en forme intacte, les images atterrissent en ligne, et <code>.html</code> / <code>.htm</code> s'importent en source - que le volet d'aperçu rend ensuite, comme pour le markdown : la source dans l'éditeur, l'aperçu pour la voir. Chaque fichier devient sa propre note intitulée par son nom de fichier.",
   "t_fmt_h2": "Sortie",
@@ -3851,7 +3851,7 @@ var I18N = {
   "t_nav_encryption": "Chiffrement",
   "t_nav_fineprint": "Les petites lignes honnêtes",
   "t_nav_sharing": "Formats de partage",
-  "t_nav_formats": "Import &amp; export",
+  "t_nav_formats": "Importation et exportation",
   "t_nav_import": "Entrée",
   "t_nav_export": "Sortie",
   "t_nav_vault": "Export en vault",
@@ -13087,7 +13087,7 @@ Object.assign(I18N["sv"] || (I18N["sv"] = {}), {
 Object.assign(I18N["sv"] || (I18N["sv"] = {}), {
  "t_share_p2": "Båda filändelserna registreras per användare (bara HKCU, inga administratörsrättigheter) med egna ikoner. Att dra ut en anteckning ur sidofältet använder skalets vanliga filsläppsmekanism, så Teams, Outlook och Utforskaren tar alla emot den som en riktig fil, för det är precis vad den är.",
  "t_share_p3": "Den filändelse som medvetet undviks: <b>.kdb</b> tillhör KeePass, och en tekniskt kunnig användares filhanterare ska aldrig förväxla de två.",
- "t_fmt_h": "Import &amp; export",
+ "t_fmt_h": "Import och export",
  "t_fmt_h1": "In",
  "t_fmt_p1": "Ctrl+O eller släpp filer var som helst där det känns rimligt: <code>.txt</code> / <code>.log</code> / <code>.md</code> importeras som textanteckningar, <code>.rtf</code> läses in direkt med formateringen intakt, bilder hamnar i texten och <code>.html</code> / <code>.htm</code> importeras som källkod, som förhandsgranskningsfönstret sedan återger, precis som med Markdown: källan i redigeraren, förhandsgranskningen för att titta. Varje fil blir en egen anteckning med filnamnet som titel.",
  "t_fmt_h2": "Ut",
@@ -13164,7 +13164,7 @@ Object.assign(I18N["sv"] || (I18N["sv"] = {}), {
  "t_nav_encryption": "Kryptering",
  "t_nav_fineprint": "Det finstilta, ärligt talat",
  "t_nav_sharing": "Delningsformat",
- "t_nav_formats": "Import &amp; export"
+ "t_nav_formats": "Import och export"
 });
 Object.assign(I18N["sv"] || (I18N["sv"] = {}), {
  "t_nav_import": "In",
@@ -13697,7 +13697,7 @@ if (I18N["ru"]) Object.assign(I18N["ru"], {"grp_write":"Запись &amp; по�
 if (I18N["it"]) Object.assign(I18N["it"], {"grp_write":"Scrivi &amp; trova","grp_organize":"Organizza &amp; proteggi","grp_tools":"Strumenti integrati","grp_files":"Importa &amp; esporta","grp_format":"Formato &amp; anteprima","grp_setup":"Configurazione &amp; aspetto"});
 if (I18N["hu"]) Object.assign(I18N["hu"], {"grp_write":"Írás &amp; keresés","grp_organize":"Rendezés &amp; védelem","grp_tools":"Beépített eszközök","grp_files":"Importálás &amp; exportálás","grp_format":"Formázás &amp; előnézet","grp_setup":"Beállítás &amp; megjelenés"});
 if (I18N["pl"]) Object.assign(I18N["pl"], {"grp_write":"Pisanie &amp; wyszukiwanie","grp_organize":"Porządek &amp; ochrona","grp_tools":"Wbudowane narzędzia","grp_files":"Import &amp; eksport","grp_format":"Formatowanie &amp; podgląd","grp_setup":"Konfiguracja &amp; wygląd"});
-if (I18N["cs"]) Object.assign(I18N["cs"], {"grp_write":"Psaní &amp; hledání","grp_organize":"Uspořádání &amp; ochrana","grp_tools":"Vestavěné nástroje","grp_files":"Import &amp; export","grp_format":"Formát &amp; náhled","grp_setup":"Nastavení &amp; vzhled"});
+if (I18N["cs"]) Object.assign(I18N["cs"], {"grp_write":"Psaní &amp; hledání","grp_organize":"Uspořádání &amp; ochrana","grp_tools":"Vestavěné nástroje","grp_files":"Import a export","grp_format":"Formát &amp; náhled","grp_setup":"Nastavení &amp; vzhled"});
 if (I18N["es"]) Object.assign(I18N["es"], {"grp_write":"Escribir &amp; buscar","grp_organize":"Organizar &amp; proteger","grp_tools":"Herramientas integradas","grp_files":"Importar &amp; exportar","grp_format":"Formato &amp; vista previa","grp_setup":"Configuración &amp; aspecto"});
 if (I18N["de"]) Object.assign(I18N["de"], {"grp_write":"Schreiben &amp; finden","grp_organize":"Ordnen &amp; schützen","grp_tools":"Eingebaute Werkzeuge","grp_files":"Import &amp; Export","grp_format":"Format &amp; Vorschau","grp_setup":"Einrichtung &amp; Aussehen"});
 if (I18N["fr"]) Object.assign(I18N["fr"], {"grp_write":"Écrire &amp; retrouver","grp_organize":"Organiser &amp; protéger","grp_tools":"Outils intégrés","grp_files":"Importer &amp; exporter","grp_format":"Mise en forme &amp; aperçu","grp_setup":"Configuration &amp; apparence"});
@@ -13712,7 +13712,7 @@ if (I18N["sl"]) Object.assign(I18N["sl"], {"grp_write":"Pisanje &amp; iskanje","
 if (I18N["uk"]) Object.assign(I18N["uk"], {"grp_write":"Запис &amp; пошук","grp_organize":"Порядок &amp; захист","grp_tools":"Вбудовані інструменти","grp_files":"Імпорт &amp; експорт","grp_format":"Формат &amp; перегляд","grp_setup":"Налаштування &amp; вигляд"});
 if (I18N["nb"]) Object.assign(I18N["nb"], {"grp_write":"Skriv &amp; finn","grp_organize":"Organiser &amp; beskytt","grp_tools":"Innebygde verktøy","grp_files":"Import &amp; eksport","grp_format":"Format &amp; forhåndsvisning","grp_setup":"Oppsett &amp; utseende"});
 if (I18N["pt"]) Object.assign(I18N["pt"], {"grp_write":"Escrever &amp; encontrar","grp_organize":"Organizar &amp; proteger","grp_tools":"Ferramentas integradas","grp_files":"Importar &amp; exportar","grp_format":"Formato &amp; prévia","grp_setup":"Configuração &amp; aparência"});
-if (I18N["sv"]) Object.assign(I18N["sv"], {"grp_write":"Skriv &amp; hitta","grp_organize":"Ordna &amp; skydda","grp_tools":"Inbyggda verktyg","grp_files":"Import &amp; export","grp_format":"Format &amp; förhandsvisning","grp_setup":"Inställning &amp; utseende"});
+if (I18N["sv"]) Object.assign(I18N["sv"], {"grp_write":"Skriv &amp; hitta","grp_organize":"Ordna &amp; skydda","grp_tools":"Inbyggda verktyg","grp_files":"Import och export","grp_format":"Format &amp; förhandsvisning","grp_setup":"Inställning &amp; utseende"});
 if (I18N["ko"]) Object.assign(I18N["ko"], {"grp_write":"작성과 검색","grp_organize":"정리와 보호","grp_tools":"내장 도구","grp_files":"가져오기와 내보내기","grp_format":"서식과 미리 보기","grp_setup":"설정과 모양"});
 if (I18N["sl"]) Object.assign(I18N["sl"], {"legend_topics": "Izberite temo, da jo preberete. Če ima funkcija bližnjico, je prikazana na desni."});
 if (I18N["it"]) Object.assign(I18N["it"], {"legend_topics": "Scegli un argomento per leggerlo. Dove una funzione ha una scorciatoia, questa appare a destra."});
