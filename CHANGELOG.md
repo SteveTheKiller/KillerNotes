@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the file picker, New folder frees its name box when the folder list changes under it, and opens a folder that a slow network share makes after the wait runs out.
 - A card's flyout with one or two tiles is only as wide as its tiles.
 - Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font instead of Windows' fallback.
+- In 98SE, the theme menu's names sit level with their rings instead of a pixel above them.
 
 ### Changed
 - With the toolbar docked, the note's title scrolls away with the note instead of staying pinned under the bar. A floating toolbar keeps the title where it was.
