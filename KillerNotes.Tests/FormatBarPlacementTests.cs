@@ -54,6 +54,30 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void DockedTheTitleRidesAtTheTopOfTheNoteAndFloatingPutsItBack() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            Open(window);
+            var dock = (FormatBarDock)window.FindName("FormatBarHost");
+            var host = (Grid)window.FindName("TitleScrollHost");
+            var title = (StackPanel)window.FindName("TitleArea");
+            var editor = (RichTextBox)window.FindName("Editor");
+            double floatingTop = editor.Document.PagePadding.Top;
+            Assert.Same(title, dock.Content);
+
+            window.ToggleFormatBarPlacement();
+            window.UpdateLayout();
+            Assert.Null(dock.Content);
+            Assert.Same(host, title.Parent);
+            Assert.Equal(floatingTop + title.ActualHeight, editor.Document.PagePadding.Top, 3);
+
+            window.ToggleFormatBarPlacement();
+            window.UpdateLayout();
+            Assert.Same(title, dock.Content);
+            Assert.Empty(host.Children);
+            Assert.Equal(floatingTop, editor.Document.PagePadding.Top, 3);
+        });
+
+        [Fact]
         public void DockedTheBarCannotBeMinimizedAndComesBackMinimizedWhenFloatedAgain() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             Open(window);

@@ -47,6 +47,7 @@ namespace KillerNotes.Shell
             InitEditorView();    // remembered zoom + Ctrl+wheel (below)
             InitWordWrap();      // remembered word-wrap toggle (below)
             InitPageWidth();     // Full / Wide / Medium / Narrow text column (Editor.View.cs, #31)
+            InitDockedTitle();   // DockedTitle.cs: after InitPageWidth, which reads the base padding
             InitSyntaxHighlighting();
             InitWikiLinks();        // WikiLinkNav.cs (Ctrl+Click a [[link]] to follow it)
             InitWikiLinkComplete(); // WikiLinkComplete.cs (title picker after "[[")

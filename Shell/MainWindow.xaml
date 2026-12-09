@@ -2331,6 +2331,11 @@
                     <!-- Line-number gutter (LineNumbers.cs): a Canvas whose numbers are positioned to
                          each paragraph; GutterCol stays 0-wide until the gutter is toggled on. -->
                     <Canvas x:Name="LineGutter" Grid.Column="0" ClipToBounds="True" Margin="2,0,0,0"/>
+                    <!-- The title's place while the format bar is docked (DockedTitle.cs): it rides at the
+                         top of the note and scrolls away with it, clipped at the editor's top edge. Ahead
+                         of the editor so Tab and screen readers reach the title first. -->
+                    <Grid x:Name="TitleScrollHost" Grid.Column="1" VerticalAlignment="Top" ClipToBounds="True"
+                          Panel.ZIndex="6" Visibility="Collapsed"/>
                     <AdornerDecorator x:Name="EditorAdornerHost" Grid.Column="1" Visibility="{Binding Visibility, ElementName=Editor}">
                     <RichTextBox x:Name="Editor" Grid.Column="1" Padding="8,0,8,0"
                                  AutomationProperties.Name="{DynamicResource Str_Sec_Notes}"

@@ -509,6 +509,7 @@ namespace KillerNotes.Shell
             bool docked = FormatBarDocked;
             if (docked && _fmtMinimized) ToggleFormatBar(animate: false, persist: false);
             FormatBarHost.Docked = docked;
+            PlaceTitle();   // DockedTitle.cs: docked, the title scrolls with the note
             var floatingOnly = docked ? Visibility.Collapsed : Visibility.Visible;
             FmtGrip.Visibility = floatingOnly;
             FmtHideBtn.Visibility = floatingOnly;

@@ -418,6 +418,7 @@ namespace KillerNotes.Shell
             Thickness want = _wordWrap
                 ? PageWidth.Padding(_pageWidth, Editor.ViewportWidth, _basePagePadding)
                 : _basePagePadding;
+            want = WithTitleInset(want, _titleInset);   // room for the title riding the note (DockedTitle.cs)
             if (Editor.Document.PagePadding != want) Editor.Document.PagePadding = want;
         }
     }

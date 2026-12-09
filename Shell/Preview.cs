@@ -294,11 +294,17 @@ namespace KillerNotes.Shell
             var font = new Typeface(picker.FontFamily, picker.FontStyle, picker.FontWeight, picker.FontStretch);
             double label = Math.Max(TextWidth(Loc("Str_Preview_Source"), font, picker.FontSize),
                 Math.Max(TextWidth(Loc("Str_Preview_Rendered"), font, picker.FontSize), TextWidth(Loc("Str_Preview_Split"), font, picker.FontSize)));
-            var arrowMargin = (Thickness)picker.FindResource("ComboChevMargin");
-            var glyphMargin = (Thickness)picker.FindResource("ComboChevGlyphMargin");
-            double arrow = Math.Max((double)picker.FindResource("ComboButtonMinWidth"),
-                TextWidth((string)picker.FindResource("ComboChevGlyph"),
-                    new Typeface((FontFamily)picker.FindResource("ComboChevFont"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 8)
+            // Loaded runs again whenever the title moves (DockedTitle.cs), and a late one can land while
+            // the theme dictionaries are being swapped out. Without the theme's combo tokens there is
+            // nothing to measure; the next theme or locale change fits the width again.
+            if (picker.TryFindResource("ComboChevMargin") is not Thickness arrowMargin ||
+                picker.TryFindResource("ComboChevGlyphMargin") is not Thickness glyphMargin ||
+                picker.TryFindResource("ComboButtonMinWidth") is not double minArrow ||
+                picker.TryFindResource("ComboChevGlyph") is not string glyph ||
+                picker.TryFindResource("ComboChevFont") is not FontFamily glyphFont) return;
+            double arrow = Math.Max(minArrow,
+                TextWidth(glyph,
+                    new Typeface(glyphFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 8)
                 + glyphMargin.Left + glyphMargin.Right) + arrowMargin.Left + arrowMargin.Right;
             // Reserve the icon, its gap, and the family dropdown's own padding and arrow.
             picker.Width = Math.Ceiling(24 + label + arrow + picker.Padding.Left + picker.Padding.Right
