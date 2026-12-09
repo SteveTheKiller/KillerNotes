@@ -78,6 +78,34 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void DockedAWheelOverTheTitleScrollsTheNoteAndTheTitleMovesWithTheText() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            Open(window);
+            var host = (Grid)window.FindName("TitleScrollHost");
+            var title = (StackPanel)window.FindName("TitleArea");
+            var editor = (RichTextBox)window.FindName("Editor");
+            editor.Document.Blocks.Clear();
+            for (int i = 0; i < 200; i++) editor.Document.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("line " + i)));
+            window.ToggleFormatBarPlacement();
+            window.UpdateLayout();
+            Assert.Equal(0, editor.VerticalOffset);
+            double titleBefore = title.TranslatePoint(new Point(0, 0), editor).Y;
+            double textBefore = editor.Document.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward).Top;
+
+            host.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120)
+                { RoutedEvent = UIElement.PreviewMouseWheelEvent });
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+
+            Assert.True(editor.VerticalOffset > 0, "A wheel over the title did not scroll the note.");
+            double titleMoved = title.TranslatePoint(new Point(0, 0), editor).Y - titleBefore;
+            double textMoved = editor.Document.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward).Top - textBefore;
+            Assert.Equal(-editor.VerticalOffset, titleMoved, 1);
+            Assert.Equal(textMoved, titleMoved, 1);
+            window.ToggleFormatBarPlacement();
+        });
+
+        [Fact]
         public void DockedTheBarCannotBeMinimizedAndComesBackMinimizedWhenFloatedAgain() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             Open(window);
