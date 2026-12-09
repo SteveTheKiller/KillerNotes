@@ -27,11 +27,13 @@
 #   - The group list's pinned tile row (Groups.Menu.cs, 2026-11-30): the shaded edges the list scrolls under,
 #     black at low alpha fading to transparent
 #   - LanguageFlags.cs (KillerUI kit file, 2026-12-07): the white letter drawn on a flag, part of the flag's artwork
+#   - LanguageMenu.cs (KillerUI kit file, 2026-12-09): the divider's fade mask, black fading to transparent;
+#     CapCenterMargin.cs measures the label's line height with a second Brushes.Black, also never painted
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	3
 Controls/AppStyles.xaml	1
-Controls/CapCenterMargin.cs	1
+Controls/CapCenterMargin.cs	2
 Controls/CardBuilder.cs	10
 Controls/ColorPickerDialog.cs	16
 Controls/ConfirmDialog.xaml	4
@@ -50,6 +52,7 @@ Controls/HighContrastResources.cs	9
 Controls/FooterLink.cs	1
 Controls/ImageResizeAdorner.cs	1
 Controls/LanguageFlags.cs	1
+Controls/LanguageMenu.cs	2
 Controls/SelectedTitleConverter.cs	9
 Controls/Sketch/SketchPadWindow.cs	2
 Controls/Sketch/SketchPadWindow.Draw.cs	3
