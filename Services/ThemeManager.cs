@@ -44,12 +44,14 @@ namespace KillerNotes.Services
         // system default face.
         internal static FontFamily KillerSansTitleStack { get; private set; } = TitleStack(UiLanguage);
 
+        // The title and heading stacks draw CJK characters at UiFontStack.CjkScale against their Latin text (#490).
+        // The UI stack keeps CJK at full size: menus, dialogs and buttons draw at 10 to 13, where 90% clogs the strokes.
         private static FontFamily UiStack(string language) =>
             new(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
         private static FontFamily TitleStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.Title(language));
+            new(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
         private static FontFamily HeadingStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.Heading(language));
+            new(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
 
         /// <summary>
         /// Builds the font stacks for an interface language and republishes the theme when they
@@ -58,7 +60,7 @@ namespace KillerNotes.Services
         /// </summary>
         internal static void SetUiLanguage(string language)
         {
-            bool changed = UiFontStack.For(language) != UiFontStack.For(UiLanguage);
+            bool changed = UiFontStack.ScaledFor(language) != UiFontStack.ScaledFor(UiLanguage);
             UiLanguage = language;
             if (!changed) return;
             KillerSansUiStack = UiStack(language);
@@ -264,6 +266,9 @@ namespace KillerNotes.Services
             var merged = app.Resources.MergedDictionaries;
             if (merged.Count > 0) merged[0] = combined;
             else merged.Add(combined);
+            // Text laid out while a theme without the accent outline showed was set aside; a switch
+            // to Light/Yellow or Light/Orange has to outline it now, not only text created afterward.
+            KillerFamily.Theming.AccentShadow.Refresh();
         }
 
         /// <summary>The app's first-run theme, for a standalone installer window that saves nothing.</summary>
@@ -517,6 +522,14 @@ namespace KillerNotes.Services
             // have restyled every secondary button in the app.
             Mirror("ChipFaceBrush", "PaneBrush");
             Mirror("ChipHoverBrush", "RowHoverBrush");
+            // #490: a theme that names one face (98SE's Microsoft Sans Serif) has no CJK glyphs,
+            // so Chinese and Japanese file names fell to the system default face. The face keeps
+            // its look for Latin text and hands CJK to the language's own face at full size, like the
+            // UI stack.
+            foreach (string fontKey in new[] { "ChromeFontFamily", "UiFont", "MonoFont", "MenuFontFamily" })
+                if (combined.Contains(fontKey) && combined[fontKey] is FontFamily stated
+                    && stated.Source != null && stated.Source.IndexOf('#') < 0)
+                    combined[fontKey] = new FontFamily(UiFontStack.WithFallbacks(stated.Source, UiLanguage));
             SetIfAbsent("ChromeFontFamily", KillerSansUiStack);
             SetIfAbsent("DialogWordmarkVisibility", Visibility.Visible);
             SetIfAbsent("DialogPlainTitleVisibility", Visibility.Collapsed);
@@ -540,6 +553,12 @@ namespace KillerNotes.Services
             SetIfAbsent("ThemeCommandRowPadding", new Thickness(14, 5, 6, 5));
             SetIfAbsent("ThemeFlyoutInnerMargin", new Thickness(15, 7, 5, 7));
             SetIfAbsent("AccentStripDotMargin", new Thickness(0, 0, 0, 8));
+            // The two-column language lists (the locale picker and any other language list) share one
+            // row spacing: the gap under a row and the top and bottom padding inside it. On the card
+            // themes it is the flyout rows' spacing; 98SE sets its own, between its 18px menu rows and
+            // the card themes' (Steve 2026-11-26).
+            SetIfAbsent("LanguageRowMargin", new Thickness(0, 0, 0, 8));
+            SetIfAbsent("LanguageRowPadding", new Thickness(0, 4, 0, 4));
             // The icon rail column. 98SE narrows it to hug the 20px rail buttons.
             SetIfAbsent("RailColumnWidth", new GridLength(24));
             // The confirm dialog's body inset, checkbox gaps and button row. 98SE packs them
@@ -838,7 +857,8 @@ namespace KillerNotes.Services
             SetIfAbsent("PaneBevelLight2Brush", Transparent);
             SetIfAbsent("PaneBevelLightBrush", Transparent);
             SetIfAbsent("PaneBevelLightThickness", new Thickness(0));
-            // Text fields keep their sunken edges when the host changes its pane bevel.
+            // The text field's sunken bevel (Controls.xaml TextBox) follows the theme's pane bevel but
+            // has its own keys, so a host that zeroes PaneBevel* to stand its wells down keeps its fields sunken.
             SetIfAbsent("InputBevelLightThickness", combined["PaneBevelLightThickness"]);
             SetIfAbsent("InputBevelDarkThickness", combined["PaneBevelDarkThickness"]);
             SetIfAbsent("InputBevel2LightThickness", combined["PaneBevel2LightThickness"]);
@@ -1073,8 +1093,11 @@ namespace KillerNotes.Services
             double bar = combined["DialogTitleBarHeight"] is double barH ? barH : 32.0;
             SetIfAbsent("DialogCloseWidth", pickerCaption ? bar - 2 : 28.0);
             SetIfAbsent("DialogCloseHeight", pickerCaption ? bar - 4 : 26.0);
+            // Without a caption the bare X sits as far in from the card's right edge as its centre
+            // sits below the card's top, the same corner as the overlay cards' X (AboutCloseMargin).
+            // Flush right it sat 2px closer to the side than to the top (Steve 2026-11-26).
             SetIfAbsent("DialogCaptionButtonsMargin", new Thickness(0, 0,
-                combined["CaptionButtonsMargin"] is Thickness pickerButtons ? pickerButtons.Right : 0, 0));
+                !pickerCaption ? 2 : combined["CaptionButtonsMargin"] is Thickness pickerButtons ? pickerButtons.Right : 0, 0));
             SetIfAbsent("TitleLogoMargin", combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool fc && fc
                 ? combined["TitleBarPadding"] : new Thickness(4, 0, 0, 0));
             if (!combined.Contains("TitleLogoTransform"))
@@ -1106,7 +1129,11 @@ namespace KillerNotes.Services
             // theme keeps its caption font beside its plain title.
             bool flatTitle = combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool ft && ft;
             SetIfAbsent("FileNameFont", flatTitle ? combined["ChromeFontFamily"] : KillerSansTitleStack);
+            // Every language keeps these sizes: the stacks scale CJK characters themselves (#490).
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
+            SetIfAbsent("ToolbarCaptionFontSize", 16.0);
+            SetIfAbsent("ToolbarCaptionUnderFontSize", 14.0);
+            SetIfAbsent("ToolbarCaptionUnderMargin", new Thickness(0, UiFontStack.ToolbarCaptionUnderGap(UiLanguage), 0, 0));
             if (!combined.Contains("FileNameTransform"))
             {
                 // 1 puts the name's baseline on the wordmark's in the running app. Screenshots of the real title bar
@@ -1201,9 +1228,11 @@ namespace KillerNotes.Services
                 // bare glyph always occupied (matching KillerNotes' card).
                 combined["AboutCloseWidth"]  = flat ? 16.0 : 28.0;
                 combined["AboutCloseHeight"] = flat ? 14.0 : 26.0;
-                // The About, Fonts and Shortcuts closes take DialogCloseWidth/Height (18x16 on the
-                // 20px band), so the flat margin centers that box in the band below the 2px inset.
-                combined["AboutCloseMargin"] = flat ? new Thickness(0, 4, 4, 0) : new Thickness(0, 6, 6, 0);
+                // The card X's centre sits 17px below the card's top and 17px in from its right,
+                // where the file picker's and the confirm dialog's X sit on their title rows, so
+                // every window's close lands in the same corner (Steve 2026-11-26: at 6,6 it sat
+                // 20 and 21 in, and read as randomly placed against the dialogs).
+                combined["AboutCloseMargin"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 3, 2, 0);
 
                 // ...and the rest of the OverlayCloseButton split (Controls.xaml): the ordinary
                 // themes keep the card X's ORIGINAL look - muted U+2715, red glyph on hover, no
@@ -1250,7 +1279,7 @@ namespace KillerNotes.Services
                 // template's 12px blur at FlyoutShadowOpacity, and the flyout cards' shared
                 // CardShadowEffect.
                 combined["MenuShadowOpacity"] = flat ? 1.0 : combined["FlyoutShadowOpacity"];
-                if (!combined.Contains("MenuFontFamily")) combined["MenuFontFamily"] = flat ? new FontFamily("Microsoft Sans Serif") : KillerSansUiStack;
+                if (!combined.Contains("MenuFontFamily")) combined["MenuFontFamily"] = flat ? new FontFamily(UiFontStack.WithFallbacks("Microsoft Sans Serif", UiLanguage)) : KillerSansUiStack;
                 if (!combined.Contains("MenuFontSize")) combined["MenuFontSize"] = flat ? 11.0 : 12.0;
                 if (!combined.Contains("MenuItemPadding")) combined["MenuItemPadding"] = new Thickness(8, 6, 10, 6);
                 if (flat)
@@ -1406,9 +1435,12 @@ namespace KillerNotes.Services
                 // A TAB is the panel radius on its TOP corners only - the bottom two are where it
                 // joins the pane and must stay square. Derived so it tracks PanelCornerRadius and
                 // squares off automatically on a flat theme rather than needing its own token.
+                // A rounded theme's tab is at least 8px, the corner KillerPDF's redesigned tabs
+                // settled on (#528), so the tab reads rounder than the panels below it.
                 if (!combined.Contains("TabCornerRadius"))
                 {
                     double p = combined["PanelCornerRadius"] is CornerRadius pcr2 ? pcr2.TopLeft : 6.0;
+                    if (p > 0) p = Math.Max(p, 8.0);
                     combined["TabCornerRadius"] = new CornerRadius(p, p, 0, 0);
                 }
 
@@ -1464,6 +1496,40 @@ namespace KillerNotes.Services
                     combined["TabActiveRingFadeBrush"] = fade;
                 }
                 else combined["TabActiveRingFadeBrush"] = combined["TabActiveRingBrush"];
+            }
+
+            // Split view: the unfocused pane's active tab keeps its accent line, desaturated to
+            // the accent's own gray (same brightness), so only the focused pane carries color (#528).
+            if (!combined.Contains("TabAccentDimBrush"))
+            {
+                if (combined["TabActiveRingBrush"] is SolidColorBrush ring)
+                {
+                    var c = ring.Color;
+                    byte gray = (byte)Math.Round(0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B);
+                    var dim = new SolidColorBrush(Color.FromArgb(c.A, gray, gray, gray));
+                    dim.Freeze();
+                    combined["TabAccentDimBrush"] = dim;
+                }
+                else combined["TabAccentDimBrush"] = combined["TabActiveRingBrush"];
+            }
+
+            // The divider between inactive tabs fades out toward the top, so the tabs read as one
+            // strip that only splits near the card (#528). 98SE keeps its solid frame.
+            if (!combined.Contains("TabDividerFadeBrush"))
+            {
+                bool flatDivider = combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool flatTheme && flatTheme;
+                if (!flatDivider && combined.Contains("PaneEdgeBrush") && combined["PaneEdgeBrush"] is SolidColorBrush divider)
+                {
+                    var c = divider.Color;
+                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
+                    fade.GradientStops.Add(new GradientStop(c, 0.6));
+                    fade.GradientStops.Add(new GradientStop(c, 1));
+                    fade.Freeze();
+                    combined["TabDividerFadeBrush"] = fade;
+                }
+                else if (combined.Contains("PaneEdgeBrush"))
+                    combined["TabDividerFadeBrush"] = combined["PaneEdgeBrush"];
             }
 
             // A flat-theme checkbox keeps its white sunken well when selected, so its mark uses

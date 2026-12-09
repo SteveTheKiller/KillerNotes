@@ -124,6 +124,8 @@
     <Resource Include="Fonts\KillerSansUI-Regular.ttf" />
     <Resource Include="Fonts\Punktype.ttf" />
     <Resource Include="Fonts\Lacquer-Regular.ttf" />
+    <!-- Killer Sans and Killer Sans UI with CJK drawn at 90% (KillerUI #490, Services/UiFontStack.cs). -->
+    <Resource Include="Fonts\*.CompositeFont" />
 	<Resource Include="Resources\open_hand.cur" />
 	<Resource Include="Resources\closed_hand.cur" />
     <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->

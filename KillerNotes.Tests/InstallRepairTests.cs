@@ -92,7 +92,7 @@ namespace KillerNotes.Tests
             int code = App.RunElevatedUninstall("KillerNotes.exe", silent: true, 77,
                 _ => throw new System.ComponentModel.Win32Exception(1223));
 
-            Assert.Equal(KillerFamily.Deployment.InstallerExitCodes.Canceled, code);
+            Assert.Equal(KillerFamily.Deployment.InstallerExitCodes.Cancelled, code);
         }
 
         [Fact]

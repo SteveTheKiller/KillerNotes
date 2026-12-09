@@ -212,17 +212,18 @@ namespace KillerNotes.Tests
         [Fact]
         public void TheLanguageMenuListsTheFourAndEachNameReadsItsOwnWay()
         {
-            string menu = Read("Shell", "Localization.cs");
+            string menu = Read("Controls", "LanguageMenu.cs");
             foreach (string row in new[]
             {
-                "(Services.Locale.Ar,   \"العربية\", \"ar\")",
-                "(Services.Locale.HeIL, \"עברית\", \"he-IL\")",
-                "(Services.Locale.FaIR, \"فارسی\", \"fa-IR\")",
-                "(Services.Locale.UrPK, \"اردو\", \"ur-PK\")",
+                "(Locale.Ar,   \"\\x0627\\x0644\\x0639\\x0631\\x0628\\x064A\\x0629\", \"ar\")",
+                "(Locale.HeIL, \"\\u05E2\\u05D1\\u05E8\\u05D9\\u05EA\", \"he-IL\")",
+                "(Locale.FaIR, \"\\u0641\\u0627\\u0631\\u0633\\u06CC\", \"fa-IR\")",
+                "(Locale.UrPK, \"\\u0627\\u0631\\u062F\\u0648\", \"ur-PK\")",
             })
                 Assert.Contains(row, menu);
-            Assert.Contains("nameBlock.FlowDirection = Services.LayoutDirection.For(new System.Globalization.CultureInfo(code));", menu);
-            Assert.Contains("Services.ShippedLanguages.Ships(Services.LocaleManager.FileFor(l.Loc))", menu);
+            Assert.DoesNotContain(menu, c => c > 0x7F);   // the kit keeps this file pure ASCII
+            Assert.Contains("nameBlock.FlowDirection = LayoutDirection.For(new System.Globalization.CultureInfo(code));", menu);
+            Assert.Contains("ShippedLanguages.Ships(LocaleManager.FileFor(l.Loc))", menu);
         }
 
         [Theory]

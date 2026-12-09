@@ -106,6 +106,7 @@ namespace KillerNotes.Shell
             InitSidebarSide();                                   // SidebarDock.cs (left or right)
             InitNoteTabs();                                      // NoteTabs.cs (one tab per open note)
             InitRailOrder();                                     // SidebarDock.cs (family rail order)
+            InitLanguageMenu();                                  // Localization.cs (kit LanguageMenu on the rail)
             InitShortcuts();                                     // Shortcuts.cs (hotkeys + F1 overlay)
             InitLockNow();                                       // LockNow.cs (Windows lock, sleep, idle)
             InitQuickNote();                                     // QuickNote.cs (jump list, tray icon, shortcut)

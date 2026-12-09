@@ -11,9 +11,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
 - In the file picker, New folder frees its name box when the folder list changes under it, and opens a folder that a slow network share makes after the wait runs out.
 - A card's flyout with one or two tiles is only as wide as its tiles.
+- Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font instead of Windows' fallback.
 
 ### Changed
 - With the toolbar docked, the note's title scrolls away with the note instead of staying pinned under the bar. A floating toolbar keeps the title where it was.
+- The language menu stays open after you pick a language, so you can compare a few without reopening it. Picking a language that reads the other way moves the menu to the rail's new side.
+- Note tabs have rounder top corners, and the X on About and the other cards sits in the same corner as the file picker's.
 
 ### Added
 - App Settings has a "Start new notes in the body" box, off by default. With it on, Ctrl+N and the other new-note buttons put the cursor in the note instead of the title, so a paste lands in the note (#33).

@@ -20,7 +20,7 @@ namespace KillerNotes.Tests
             Assert.Equal(code, LocaleManager.CultureFor(locale).Name);
             Assert.Equal(locale, LocaleManager.LocaleForCulture(new CultureInfo(windows)));
             Assert.True(File.Exists(Path.Combine(Root(), "Strings", code + ".xaml")), $"Strings/{code}.xaml is missing.");
-            Assert.Contains($"Services.Locale.{name},", File.ReadAllText(Path.Combine(Root(), "Shell", "Localization.cs")));
+            Assert.Contains($"(Locale.{name},", File.ReadAllText(Path.Combine(Root(), "Controls", "LanguageMenu.cs")));
             Assert.Contains($"case Locale.{name}:", File.ReadAllText(Path.Combine(Root(), "Controls", "LanguageFlags.cs")));
         }
 

@@ -64,13 +64,13 @@ namespace KillerNotes.Tests
             }
         }
 
-        /// <summary>The About, Fonts and Shortcuts closes sit top-aligned over the card; on 98SE the
-        /// 2px band inset plus a 2px gap centers the 16px X in the 20px band.</summary>
+        /// <summary>The About, Fonts and Shortcuts closes sit top-aligned over the card, in the same corner
+        /// as the file picker's and the confirm dialog's X (KillerUI's AboutCloseMargin).</summary>
         [Fact]
         public void FlatCardCloseMarginCentersItInTheBand()
         {
             var source = File.ReadAllText(Path.Combine(Root(), "Services", "ThemeManager.cs"));
-            Assert.Contains("combined[\"AboutCloseMargin\"] = flat ? new Thickness(0, 4, 4, 0)", source);
+            Assert.Contains("combined[\"AboutCloseMargin\"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 3, 2, 0)", source);
         }
 
         // Found from the test output, not the compile-time source path, so a copied tree on a lab VM works.

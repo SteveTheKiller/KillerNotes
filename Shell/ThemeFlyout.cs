@@ -45,7 +45,6 @@ namespace KillerNotes.Shell
         private void RailMenu_Opening(object sender, ContextMenuEventArgs e)
         {
             e.Handled = true;
-            if (sender == LangButton) { LangButton_Click(sender, e); return; }
             if (sender == ThemeButton) { OpenThemeMenu(); return; }
             if (sender == DictationRailBtn) FillDictationCard(DictationRailBtn.ContextMenu);   // ContextCards.cs
             if (sender is not FrameworkElement { ContextMenu: { } menu }) return;
