@@ -575,6 +575,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">جب نوٹ markdown یا HTML جیسا لگے تو پیش منظر کی پیشکش کریں (تمام نوٹس)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">نوٹس ٹیبز میں کھولیں</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">آف ہونے پر نیا نوٹ آپ کے پڑھے جا رہے نوٹ کی جگہ کھلتا ہے اور ٹیب پٹی چھپ جاتی ہے</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">نئے نوٹ متن سے شروع کریں</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">کرسر عنوان کے بجائے نوٹ کے متن میں آتا ہے، تاکہ آپ فوراً لکھ یا چسپاں کر سکیں</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown اور HTML کی شناخت آن</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown اور HTML کی شناخت آف</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">فہرست میں بدلیں</sys:String>

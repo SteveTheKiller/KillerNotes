@@ -87,6 +87,10 @@ namespace KillerNotes.Shell
             // NoteTabs.cs keeps this one's state on the tab strip, so the box reads it and sets it directly.
             dialog.TabbedViewBox.IsChecked = !NoteTabBar.Off;
             dialog.TabbedViewBox.Click += (_, _) => SetTabbedView(dialog.TabbedViewBox.IsChecked == true);
+            // Read when a note is created (Notes.Crud.cs), so the box only needs the stored value.
+            dialog.NewNoteInBodyBox.IsChecked = App.GetSetting(NewNoteInBodySetting) == "1";
+            dialog.NewNoteInBodyBox.Click += (_, _) =>
+                App.SetSetting(NewNoteInBodySetting, dialog.NewNoteInBodyBox.IsChecked == true ? "1" : "0");
             Mirror(dialog.IdleLockCombo, AboutIdleLockCombo);
             Mirror(dialog.QuickHotkeyCombo, AboutQuickHotkeyCombo);
             Mirror(dialog.ShowHotkeyCombo, AboutShowHotkeyCombo);

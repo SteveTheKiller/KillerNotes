@@ -571,6 +571,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Erbjud förhandsgranskning när en anteckning ser ut som Markdown eller HTML (alla anteckningar)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Öppna anteckningar i flikar</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">När det är av öppnas en anteckning i stället för den du läser, och flikraden döljs</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Börja nya anteckningar i texten</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Markören hamnar i anteckningstexten i stället för rubriken, så att du kan skriva eller klistra in direkt</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Identifiering av Markdown och HTML på</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Identifiering av Markdown och HTML av</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

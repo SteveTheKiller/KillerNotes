@@ -496,6 +496,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Proponuj podgląd, gdy notatka wygląda na markdown lub HTML (wszystkie notatki)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Otwieraj notatki na kartach</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Po wyłączeniu notatka otwiera się zamiast tej, którą czytasz, a pasek kart się chowa</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Zaczynaj nowe notatki w treści</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Kursor zaczyna w treści notatki zamiast w tytule, więc od razu możesz pisać lub wklejać</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Wykrywanie markdown i HTML włączone</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Wykrywanie markdown i HTML wyłączone</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">Zamień na listę</sys:String>

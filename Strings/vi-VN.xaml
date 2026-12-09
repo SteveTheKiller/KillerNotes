@@ -605,6 +605,8 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_TT_PreviewGlobal">Đề xuất xem trước khi ghi chú trông giống markdown hoặc HTML (mọi ghi chú)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Mở ghi chú trong tab</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Khi tắt, ghi chú sẽ mở thay cho ghi chú bạn đang đọc và thanh tab được ẩn đi</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Bắt đầu ghi chú mới ở phần nội dung</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Con trỏ nằm ở nội dung ghi chú thay vì tiêu đề, để bạn gõ hoặc dán ngay</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Đã bật phát hiện Markdown và HTML</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Đã tắt phát hiện Markdown và HTML</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

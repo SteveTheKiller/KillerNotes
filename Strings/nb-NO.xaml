@@ -601,6 +601,8 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Tilby forhåndsvisning når et notat ser ut som Markdown eller HTML (alle notater)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Åpne notater i faner</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Når dette er av, åpnes et notat i stedet for det du leser, og fanelinjen skjules</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Start nye notater i teksten</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Markøren starter i notatteksten i stedet for tittelen, så du kan skrive eller lime inn med en gang</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Gjenkjenning av Markdown og HTML er på</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Gjenkjenning av Markdown og HTML er av</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

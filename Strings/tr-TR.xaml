@@ -189,6 +189,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Bir not markdown veya HTML gibi göründüğünde önizleme sun (tüm notlar)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Notları sekmelerde aç</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Kapalıyken bir not, okuduğunuz notun yerine açılır ve sekme çubuğu gizlenir</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Yeni notlara metinden başla</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">İmleç başlık yerine notun metninde başlar, böylece hemen yazabilir veya yapıştırabilirsiniz</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown ve HTML algılama açık</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown ve HTML algılama kapalı</sys:String>
 

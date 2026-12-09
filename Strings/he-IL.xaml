@@ -518,6 +518,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">הצעת תצוגה מקדימה כשהערה נראית כמו Markdown או HTML (בכל ההערות)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">פתיחת הערות בלשוניות</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">כשהאפשרות כבויה, הערה נפתחת במקום ההערה שנקראת כעת, ורצועת הלשוניות מוסתרת</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">התחלת הערות חדשות בגוף ההערה</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">הסמן מתחיל בגוף ההערה במקום בכותרת, כך שאפשר להקליד או להדביק מיד</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">זיהוי Markdown ו-HTML פעיל</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">זיהוי Markdown ו-HTML כבוי</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">המרה לרשימה</sys:String>

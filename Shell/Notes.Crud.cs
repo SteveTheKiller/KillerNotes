@@ -54,9 +54,18 @@ namespace KillerNotes.Shell
                         ResolveAndUpdateNotesFade();
                     }
                 }), DispatcherPriority.Loaded);
-            if (focusTitle) { TitleBox.Focus(); TitleBox.SelectAll(); }
+            if (NewNoteStartsInTitle(focusTitle)) { TitleBox.Focus(); TitleBox.SelectAll(); }
             else Editor.Focus();
         }
+
+        /// <summary>App Settings' "Start new notes in the body" (issue 33): a paste right after
+        /// Ctrl+N lands in the note instead of the title. Off by default.</summary>
+        internal const string NewNoteInBodySetting = "NewNoteInBody";
+
+        /// <summary>Whether a new note opens with the cursor in its title. Only the paths that ask
+        /// for the title can get it, and the setting sends those to the body too.</summary>
+        internal static bool NewNoteStartsInTitle(bool askedForTitle) =>
+            askedForTitle && App.GetSetting(NewNoteInBodySetting) != "1";
 
         /// <summary>The app always opens INTO a note - no "make a new note" screen. Reopens
         /// the last open note (per database, "LastNote" setting), falls back to the most

@@ -571,6 +571,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">메모가 Markdown이나 HTML처럼 보이면 미리 보기 제공 (모든 메모)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">메모를 탭으로 열기</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">끄면 메모가 지금 읽고 있는 메모 자리에 열리고 탭 표시줄이 숨겨집니다</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">새 메모를 본문에서 시작</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">커서가 제목 대신 메모 본문에 놓여 바로 입력하거나 붙여 넣을 수 있습니다</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown 및 HTML 감지 켜짐</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown 및 HTML 감지 꺼짐</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

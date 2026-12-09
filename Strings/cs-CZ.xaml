@@ -260,6 +260,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Nabídnout náhled, když poznámka vypadá jako markdown nebo HTML (všechny poznámky)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Otevírat poznámky na kartách</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Když je vypnuto, poznámka se otevře místo té, kterou čtete, a pruh karet se skryje</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Nové poznámky začínat v textu</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Kurzor začne v textu poznámky místo v názvu, takže můžete hned psát nebo vkládat</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Rozpoznávání markdownu a HTML zapnuto</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Rozpoznávání markdownu a HTML vypnuto</sys:String>
 

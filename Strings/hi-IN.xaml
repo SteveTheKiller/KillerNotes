@@ -518,6 +518,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">नोट Markdown या HTML जैसा दिखे तो पूर्वावलोकन सुझाएँ (सभी नोट)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">नोट टैब में खोलें</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">बंद होने पर, नोट उस नोट की जगह खुलता है जिसे आप पढ़ रहे हैं और टैब पट्टी छिप जाती है</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">नए नोट मुख्य भाग में शुरू करें</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">कर्सर शीर्षक की जगह नोट के मुख्य भाग में रहता है, ताकि आप तुरंत लिख या चिपका सकें</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown और HTML पहचान चालू</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown और HTML पहचान बंद</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">सूची में बदलें</sys:String>

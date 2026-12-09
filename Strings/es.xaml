@@ -190,6 +190,8 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Ofrecer una vista previa cuando una nota parezca markdown o HTML (todas las notas)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Abrir notas en pestañas</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Si se desactiva, una nota reemplaza a la que estás leyendo y la barra de pestañas se oculta</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Empezar las notas nuevas en el cuerpo</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">El cursor empieza en el cuerpo de la nota en lugar del título, para escribir o pegar enseguida</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Detección de markdown y HTML activada</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Detección de markdown y HTML desactivada</sys:String>
 

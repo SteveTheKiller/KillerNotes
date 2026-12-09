@@ -585,6 +585,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">اقتراح معاينة عندما تبدو الملاحظة بصيغة Markdown أو HTML (كل الملاحظات)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">فتح الملاحظات في علامات تبويب</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">عند إيقافه، تُفتح الملاحظة مكان الملاحظة التي تقرؤها ويختفي شريط علامات التبويب</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">بدء الملاحظات الجديدة في النص</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">يبدأ المؤشر في نص الملاحظة بدلاً من العنوان، لتكتب أو تلصق مباشرة</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">اكتشاف Markdown وHTML مفعّل</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">اكتشاف Markdown وHTML متوقف</sys:String>
 

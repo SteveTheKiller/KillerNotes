@@ -189,6 +189,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Proposer un aperçu lorsqu'une note ressemble à du markdown ou du HTML (toutes les notes)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Ouvrir les notes dans des onglets</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Désactivé, une note remplace celle que vous lisez et la barre d'onglets est masquée</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Commencer les nouvelles notes dans le texte</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Le curseur se place dans le texte de la note plutôt que dans le titre, pour taper ou coller tout de suite</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Détection du markdown et du HTML activée</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Détection du markdown et du HTML désactivée</sys:String>
 

@@ -189,6 +189,8 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Eine Vorschau anbieten, wenn eine Notiz wie Markdown oder HTML aussieht (alle Notizen)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Notizen in Tabs öffnen</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Ausgeschaltet ersetzt eine Notiz die gerade geöffnete, und die Tableiste wird ausgeblendet</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Neue Notizen im Text beginnen</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Der Cursor startet im Notiztext statt im Titel, damit Sie sofort tippen oder einfügen können</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown- und HTML-Erkennung ein</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown- und HTML-Erkennung aus</sys:String>
 

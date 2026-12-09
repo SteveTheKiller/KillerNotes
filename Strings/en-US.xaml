@@ -603,6 +603,8 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Offer a preview when a note looks like markdown or HTML (all notes)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Open notes in tabs</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Turned off, a note opens in place of the one you're reading and the tab strip hides</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Start new notes in the body</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">The cursor starts in the note instead of the title, so you can type or paste right away</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown and HTML detection on</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown and HTML detection off</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

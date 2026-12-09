@@ -515,6 +515,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Ponudi predogled, ko je zapisek videti kot Markdown ali HTML (vsi zapiski)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Odpri zapiske v zavihkih</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Ko je izklopljeno, se zapisek odpre namesto tistega, ki ga berete, vrstica zavihkov pa se skrije</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Nove zapiske začni v besedilu</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Kazalka se postavi v besedilo zapiska namesto v naslov, da lahko takoj tipkate ali prilepite</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Zaznavanje Markdown in HTML je vklopljeno</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Zaznavanje Markdown in HTML je izklopljeno</sys:String>
     <sys:String x:Key="Str_Ctx_ConvertList">Pretvori v seznam</sys:String>

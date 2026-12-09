@@ -603,6 +603,8 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Oferecer uma visualização quando uma nota parecer Markdown ou HTML (todas as notas)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Abrir notas em guias</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Desativado, uma nota abre no lugar da que você está lendo e a barra de guias fica oculta</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">Começar notas novas no corpo</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">O cursor começa no corpo da nota em vez do título, para digitar ou colar na hora</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Detecção de Markdown e HTML ativada</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Detecção de Markdown e HTML desativada</sys:String>
     <!-- Convert selection to a comma-separated list (1.0.3, Ctrl+Shift+J) -->

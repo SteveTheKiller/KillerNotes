@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
 
 ### Added
+- App Settings has a "Start new notes in the body" box, off by default. With it on, Ctrl+N and the other new-note buttons put the cursor in the note instead of the title, so a paste lands in the note (#33).
 - Arabic, Hebrew, Persian and Urdu interface languages, machine translations to start. The interface reads right to left in each: windows, menus, tooltips and the sidebar turn around, and the arrow keys move the way they point on screen. Notes follow their own text instead of the interface: each line reads the way its first letter does, so an English note stays left to right in Arabic, a Hebrew note reads right to left in English, and code stays left to right in any note.
 - Hindi and Indonesian interface languages, machine translations to start, which brings KillerNotes to twenty-eight languages.
 

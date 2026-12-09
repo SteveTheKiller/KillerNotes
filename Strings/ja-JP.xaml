@@ -188,6 +188,8 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">ノートが Markdown または HTML のように見えるときにプレビューを表示する (すべてのノート)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">ノートをタブで開く</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">オフにすると、ノートは表示中のノートと入れ替わり、タブ バーは非表示になります</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBody">新しいノートを本文から始める</sys:String>
+    <sys:String x:Key="Str_Settings_NewNoteInBodyHint">カーソルがタイトルではなく本文に置かれ、すぐに入力や貼り付けができます</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">Markdown と HTML の検出: オン</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOff">Markdown と HTML の検出: オフ</sys:String>
 
