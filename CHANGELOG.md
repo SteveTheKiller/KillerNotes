@@ -4,26 +4,25 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.8.2] - Unreleased
+## [1.8.2] - 2026-12-09
+
+1.8.2 adds six languages, four of them right to left, lets new notes start in the body, and fixes App Settings' layout and CJK text sizes.
 
 ### Fixed
-- The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
-- App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
-- In the file picker, New folder frees its name box when the folder list changes under it, and opens a folder that a slow network share makes after the wait runs out.
-- A card's flyout with one or two tiles is only as wide as its tiles.
-- Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font instead of Windows' fallback.
-- In 98SE, the theme menu's names sit level with their rings instead of a pixel above them.
+- App Settings lines up again: every label, box and list starts at the same left edge, and the three lists are the same width.
+- Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font.
+- In the file picker, New folder frees its name box when the folder list changes, and opens a folder a slow network share makes late.
+- Português (Brasil) shows Brazil's flag in the language menu, a card's flyout with one or two tiles is only as wide as its tiles, and 98SE's theme menu names sit level with their rings.
 
 ### Changed
-- With the toolbar docked, the note's title scrolls away with the note instead of staying pinned under the bar. A floating toolbar keeps the title where it was.
-- The language menu stays open after you pick a language, so you can compare a few without reopening it. Picking a language that reads the other way moves the menu to the rail's new side.
-- Note tabs have rounder top corners, and the X on About and the other cards sits in the same corner as the file picker's.
+- With the toolbar docked, the note's title scrolls with the note instead of staying pinned under the bar. A floating toolbar keeps it in place.
+- The language menu stays open after a pick, so you can compare a few, and moves to the rail's new side when the reading direction flips.
+- Note tabs have rounder top corners, and the X on About and the other cards sits in the file picker's corner.
 
 ### Added
-- App Settings has a "Start new notes in the body" box, off by default. With it on, Ctrl+N and the other new-note buttons put the cursor in the note instead of the title, so a paste lands in the note (#33).
-- The file picker lists OneDrive below Pictures with Explorer's own icon, while Explorer shows the account.
-- Arabic, Hebrew, Persian and Urdu interface languages, machine translations to start. The interface reads right to left in each: windows, menus, tooltips and the sidebar turn around, and the arrow keys move the way they point on screen. Notes follow their own text instead of the interface: each line reads the way its first letter does, so an English note stays left to right in Arabic, a Hebrew note reads right to left in English, and code stays left to right in any note.
-- Hindi and Indonesian interface languages, machine translations to start, which brings KillerNotes to twenty-eight languages.
+- Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian, machine translations to start, for twenty-eight languages. In the first four the interface reads right to left, while each line of a note reads the way its first letter does.
+- App Settings has a "Start new notes in the body" box, off by default, so Ctrl+N puts the cursor in the note and a paste lands there (#33).
+- The file picker lists OneDrive below Pictures with Explorer's own icon.
 
 ## [1.8.1] - 2026-12-05
 
