@@ -9,12 +9,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 - The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
 - App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
+- In the file picker, New folder frees its name box when the folder list changes under it, and opens a folder that a slow network share makes after the wait runs out.
+- A card's flyout with one or two tiles is only as wide as its tiles.
 
 ### Changed
 - With the toolbar docked, the note's title scrolls away with the note instead of staying pinned under the bar. A floating toolbar keeps the title where it was.
 
 ### Added
 - App Settings has a "Start new notes in the body" box, off by default. With it on, Ctrl+N and the other new-note buttons put the cursor in the note instead of the title, so a paste lands in the note (#33).
+- The file picker lists OneDrive below Pictures with Explorer's own icon, while Explorer shows the account.
 - Arabic, Hebrew, Persian and Urdu interface languages, machine translations to start. The interface reads right to left in each: windows, menus, tooltips and the sidebar turn around, and the arrow keys move the way they point on screen. Notes follow their own text instead of the interface: each line reads the way its first letter does, so an English note stays left to right in Arabic, a Hebrew note reads right to left in English, and code stays left to right in any note.
 - Hindi and Indonesian interface languages, machine translations to start, which brings KillerNotes to twenty-eight languages.
 

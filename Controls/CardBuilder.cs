@@ -1641,8 +1641,10 @@ namespace KillerFamily.Controls
             TextOptions.SetTextRenderingMode(flyout, TextRenderingMode.Grayscale);
             var lists = groups.Select(g => g.ToList()).Where(g => g.Count > 0).ToList();
             // The tiles close the card, not the flyout, so picking one ends the whole menu. Four tiles are two rows of
-            // two, never three and a lone one beside two empty spots (Steve 2026-11-29).
-            int columns = lists.Sum(l => l.Count) == RowOfFour ? 2 : CardColumns;
+            // two, never three and a lone one beside two empty spots (Steve 2026-11-29). One or two tiles narrow the flyout
+            // to their own width instead of leaving empty cells beside them.
+            int count = lists.Sum(l => l.Count);
+            int columns = count == RowOfFour ? 2 : Math.Max(1, Math.Min(count, CardColumns));
             var strip = GroupGrid(card, name, lists, columns);
             // Rows the tile carries as well sit above the tiles as a plain list; picking one ends the menu like a tile.
             foreach (object row in rows?.ToList() ?? [])
@@ -1673,8 +1675,10 @@ namespace KillerFamily.Controls
                 {
                     double width = columns == CardColumns ? card.ActualWidth : (card.ActualWidth - 44) / CardColumns * columns + 44;
                     // A long row (a URL) widens the flyout instead of being cut off.
+                    // The CardMenu style's 280px floor would hold a two-across flyout at the card's width, so the floor
+                    // drops to the flyout's own width too.
                     if (rows is { Count: > 0 }) flyout.MinWidth = width;
-                    else flyout.Width = width;
+                    else flyout.MinWidth = flyout.Width = width;
                 }
                 if (InputManager.Current.MostRecentInputDevice is KeyboardDevice)
                     flyout.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
