@@ -117,7 +117,11 @@ namespace KillerNotes.Tests
             var manager = Application.Current.Windows.OfType<GroupManagerWindow>().Single();
             host.ShowNoteCard(new[] { id }, (UIElement)manager.FindName("Table"), false);
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
-            var groupRows = CardTileHelper.Items((ContextMenu)window.FindName("NoteCard"), "group");
+            // New group is the middle tile of the strip that ends the Group flyout (Groups.Menu.cs).
+            var strip = (MenuItem)CardTileHelper.Rows((ContextMenu)window.FindName("NoteCard"), "group").Last();
+            string newGroup = LocaleManager.Loc("Str_Ctx_NewGroup").TrimEnd('.', '…').TrimEnd();
+            var newGroupTile = LogicalDescendants(strip).OfType<Button>()
+                .Single(b => System.Windows.Automation.AutomationProperties.GetName(b) == newGroup);
             Window? actualOwner = null;
             bool accepted = false;
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
@@ -132,11 +136,22 @@ namespace KillerNotes.Tests
                 ((Button)input.FindName("OkButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             };
             timer.Start();
-            try { groupRows[groupRows.Count - 2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); }
+            try { newGroupTile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
             finally { timer.Stop(); manager.Close(); }
             Assert.True(accepted);
             Assert.Same(manager, actualOwner);
             Assert.Equal("New work", NoteStore.GetNote(id)!.Notebook);
         });
+
+        // The flyout's rows are not laid out while the card is closed, so its tiles are found through the logical tree.
+        private static IEnumerable<DependencyObject> LogicalDescendants(DependencyObject root)
+        {
+            foreach (object child in LogicalTreeHelper.GetChildren(root))
+            {
+                if (child is not DependencyObject element) continue;
+                yield return element;
+                foreach (var descendant in LogicalDescendants(element)) yield return descendant;
+            }
+        }
     }
 }
