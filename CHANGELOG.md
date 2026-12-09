@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ## [1.8.2] - Unreleased
 
 ### Fixed
+- The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
 - App Settings lines up again. Every label, box and list starts at the same left edge, the three lists are the same width with their labels above them, and a box whose label wraps sits on its first line.
 
 ### Added
