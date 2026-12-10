@@ -1,35 +1,31 @@
-using KillerNotes.Shell;
+using KillerNotes.Controls;
 using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // The 1px client edge round the main window. Windows 11 draws its own outline on a floating
-    // window, so the client edge stands down there, but not on a snapped one, which would then
-    // have no edge against the window beside it. A window that fills the screen, maximized or
-    // snapped to the whole work area, goes without one.
+    // The family rule for the window's own 1px edge (KillerUI DwmChrome.ShowsClientEdge). A window
+    // that fills the screen, maximized or snapped to the whole work area, has no edge. A window
+    // snapped smaller keeps one, because Windows 11 draws no outline on a snapped window. A
+    // floating window keeps whatever the app draws there.
     public sealed class WindowEdgeStateTests
     {
         [Fact]
-        public void ASnappedWindowKeepsItsEdgeEvenWhenWindowsDrawsTheCorners()
-            => Assert.True(MainWindow.ShowsClientEdge(maximized: false, snapped: true, fillsScreen: false, nativeCorners: true));
+        public void ASnappedWindowKeepsItsEdgeEvenWhenWindowsDrawsTheFloatingOne()
+            => Assert.True(DwmChrome.ShowsClientEdge(maximized: false, snapped: true, fillsScreen: false, floatingEdge: false));
 
         [Fact]
         public void AWindowSnappedToTheWholeScreenHasNoEdge()
-            => Assert.False(MainWindow.ShowsClientEdge(maximized: false, snapped: true, fillsScreen: true, nativeCorners: true));
-
-        [Fact]
-        public void AFloatingWindowLeavesTheEdgeToWindows()
-            => Assert.False(MainWindow.ShowsClientEdge(maximized: false, snapped: false, fillsScreen: false, nativeCorners: true));
+            => Assert.False(DwmChrome.ShowsClientEdge(maximized: false, snapped: true, fillsScreen: true, floatingEdge: true));
 
         [Fact]
         public void AMaximizedWindowHasNoEdge()
-            => Assert.False(MainWindow.ShowsClientEdge(maximized: true, snapped: false, fillsScreen: true, nativeCorners: true));
+            => Assert.False(DwmChrome.ShowsClientEdge(maximized: true, snapped: false, fillsScreen: true, floatingEdge: true));
 
         [Fact]
-        public void WithoutTheWindows11CornerApiTheClientDrawsTheEdge()
+        public void AFloatingWindowKeepsTheAppsOwnChoice()
         {
-            Assert.True(MainWindow.ShowsClientEdge(maximized: false, snapped: false, fillsScreen: false, nativeCorners: false));
-            Assert.True(MainWindow.ShowsClientEdge(maximized: false, snapped: true, fillsScreen: false, nativeCorners: false));
+            Assert.False(DwmChrome.ShowsClientEdge(maximized: false, snapped: false, fillsScreen: false, floatingEdge: false));
+            Assert.True(DwmChrome.ShowsClientEdge(maximized: false, snapped: false, fillsScreen: false, floatingEdge: true));
         }
     }
 }

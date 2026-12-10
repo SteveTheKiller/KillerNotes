@@ -61,7 +61,7 @@ namespace KillerNotes.Shell
         // The same answer ApplyCornerState gives, so the kit's corner call never disagrees with it.
         partial void AdjustRoundedCorners(ref bool rounded)
         {
-            if (IsSnappedFlush() || ThemeManager.Current == Theme.SE98) rounded = false;
+            if (KillerNotes.Controls.DwmChrome.IsSnapped(this, out _) || ThemeManager.Current == Theme.SE98) rounded = false;
         }
 
         partial void AfterWindowStateChanged()
@@ -132,16 +132,16 @@ namespace KillerNotes.Shell
 
         // ---- Corner state: the ONE owner of the client edge that follows the DWM corner ----
         //
-        // Square when the window sits FLUSH with the screen - maximized, or Aero-SNAPPED,
-        // which is WindowState.Normal at full work-area height (the same not-Maximized trap
-        // KillerShell's DualPane documents) - rounded when floating on a rounded theme.
+        // Square when the window sits FLUSH with the screen - maximized, or Aero-SNAPPED to a half
+        // or quarter, which leaves WindowState at Normal (DwmChrome.IsSnapped) - rounded when
+        // floating on a rounded theme.
         // Cached, because LocationChanged fires per pixel of a window drag.
         private (bool Rounded, bool Snapped, bool FillsScreen)? _cornerState;
 
         private void ApplyCornerState()
         {
             bool maximized = WindowState == WindowState.Maximized;
-            bool snapped = IsSnappedFlush(out bool fillsScreen);
+            bool snapped = KillerNotes.Controls.DwmChrome.IsSnapped(this, out bool fillsScreen);
             bool rounded = !maximized && !snapped && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
             if (_cornerState == (rounded, snapped, fillsScreen)) return;
             _cornerState = (rounded, snapped, fillsScreen);
@@ -150,53 +150,13 @@ namespace KillerNotes.Shell
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
-                if (ShowsClientEdge(maximized, snapped, fillsScreen, nativeCorners))
+                // Windows 11 outlines a floating window itself, so there the client edge stands down.
+                if (KillerNotes.Controls.DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !nativeCorners))
                     RootBorder.SetResourceReference(
                         System.Windows.Controls.Border.BorderBrushProperty, "WindowEdgeBrush");
                 else RootBorder.BorderBrush = Brushes.Transparent;
             }
             Resources["CaptionCloseCornerRadius"] = new CornerRadius(0);
-        }
-
-        /// <summary>Whether the 1px client edge is drawn. Windows 11 outlines a floating window
-        /// itself, so the client edge stands down there, but it draws no outline on a snapped
-        /// window, which keeps the client edge so it still reads against the window beside it.
-        /// A window that fills the screen, maximized or snapped to the whole work area, is flush
-        /// to every screen edge and has none on Windows 11. Without the Windows 11 corner API the
-        /// client edge is the only one, so it always draws.</summary>
-        internal static bool ShowsClientEdge(bool maximized, bool snapped, bool fillsScreen, bool nativeCorners)
-            => !nativeCorners || (snapped && !maximized && !fillsScreen);
-
-        [DllImport("user32.dll")]
-        private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-
-        /// <summary>Aero-snapped: the window fills the work area's height flush top and bottom
-        /// against one side, while WindowState stays Normal. Compared in device pixels via
-        /// GetWindowRect, so DPI never enters into it.</summary>
-        private bool IsSnappedFlush() => IsSnappedFlush(out _);
-
-        /// <param name="fillsScreen">Also flush left and right: snapped to the whole work area.</param>
-        private bool IsSnappedFlush(out bool fillsScreen)
-        {
-            fillsScreen = false;
-            if (WindowState != WindowState.Normal) return false;
-            try
-            {
-                var hwnd = new WindowInteropHelper(this).Handle;
-                if (hwnd == IntPtr.Zero) return false;
-                IntPtr monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-                if (monitor == IntPtr.Zero) return false;
-                var info = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
-                if (!GetMonitorInfo(monitor, ref info)) return false;
-                if (!GetWindowRect(hwnd, out RECT wr)) return false;
-                bool top = Math.Abs(wr.top - info.rcWork.top) <= 2;
-                bool bottom = Math.Abs(wr.bottom - info.rcWork.bottom) <= 2;
-                bool left = Math.Abs(wr.left - info.rcWork.left) <= 2;
-                bool right = Math.Abs(wr.right - info.rcWork.right) <= 2;
-                fillsScreen = top && bottom && left && right;
-                return top && bottom && (left || right);
-            }
-            catch { return false; }
         }
 
         private bool ApplyWindowCorners(bool rounded)
