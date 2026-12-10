@@ -53,11 +53,13 @@ namespace KillerNotes.Tests
                 double cardLeft = rect.Left + halo.Left * scale, cardRight = rect.Right - halo.Right * scale;
                 double cardTop = rect.Top + halo.Top * scale;
 
-                // Left to right the card's top-left meets the cursor; right to left its top-right does.
-                double corner = rightToLeft ? cardRight : cardLeft;
+                // The family gap: left to right the card's top-left sits 5 right of and below the
+                // cursor; right to left its top-right sits 5 left of it and below.
+                double gap = MainWindow.MenuGap * scale;
+                double corner = rightToLeft ? cardRight + gap : cardLeft - gap;
                 Assert.True(Math.Abs(corner - cursor.X) <= 2,
                     $"card {cardLeft}..{cardRight} (popup {rect.Left}..{rect.Right}), cursor {cursor.X}");
-                Assert.True(Math.Abs(cardTop - cursor.Y) <= 2, $"card top {cardTop}, cursor {cursor.Y}");
+                Assert.True(Math.Abs(cardTop - gap - cursor.Y) <= 2, $"card top {cardTop}, cursor {cursor.Y}");
             }
             finally
             {

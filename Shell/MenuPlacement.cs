@@ -27,6 +27,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace KillerNotes.Shell
 {
@@ -79,7 +80,9 @@ namespace KillerNotes.Shell
                 menu.PlacementTarget = null;
                 menu.HorizontalOffset = MenuLeft(screen.X / device.M11, halo,
                     menu.FlowDirection == FlowDirection.RightToLeft);
-                menu.VerticalOffset = screen.Y / device.M22 - halo.Top;
+                menu.VerticalOffset = screen.Y / device.M22 - halo.Top + MenuGap;
+                menu.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
+                    new Action(() => SnapToCursor(menu, screen, halo)));
             }
             catch (InvalidOperationException)
             {
@@ -95,7 +98,46 @@ namespace KillerNotes.Shell
         /// subtracting the width as well threw the card a whole card-width left of the cursor
         /// (MenuPlacementWindowTests measures the real popup).</summary>
         internal static double MenuLeft(double cursorX, Thickness halo, bool rightToLeft)
-            => rightToLeft ? cursorX + halo.Right : cursorX - halo.Left;
+            => rightToLeft ? cursorX + halo.Right - MenuGap : cursorX - halo.Left + MenuGap;
+
+        /// <summary>The family gap between the pointer and the card's near corner, in screen units. The
+        /// ContextMenu style's offsets give the same 5 to menus this handler leaves alone.</summary>
+        internal const double MenuGap = 5;
+
+        /// <summary>Second look once WPF has laid the popup out, in screen pixels. Whichever side of the
+        /// click the card ended up on, its near edges move to the family gap from it. WPF flips a card
+        /// that does not fit at a screen edge, and the halo then sat between card and click: 39px off
+        /// (measured on SN02, 2026-12-09). The move is never more than the halo and the gap, so a card
+        /// WPF had to push onto the screen stays there.
+        private static void SnapToCursor(ContextMenu menu, Point screen, Thickness halo)
+        {
+            try
+            {
+                if (!menu.IsOpen || menu.Placement != PlacementMode.AbsolutePoint) return;
+                if (menu.Template?.FindName("MenuRoot", menu) is not FrameworkElement card || card.ActualWidth <= 0) return;
+                if (PresentationSource.FromVisual(card)?.CompositionTarget is not CompositionTarget ct) return;
+                double sx = ct.TransformToDevice.M11, sy = ct.TransformToDevice.M22;
+                if (sx == 0 || sy == 0) return;
+                Point a = card.PointToScreen(new Point(0, 0));
+                Point b = card.PointToScreen(new Point(card.ActualWidth, card.ActualHeight));
+                double left = Math.Min(a.X, b.X), right = Math.Max(a.X, b.X);
+                double top = Math.Min(a.Y, b.Y), bottom = Math.Max(a.Y, b.Y);
+                double dx = (left + right) / 2 < screen.X
+                    ? screen.X - MenuGap * sx - right
+                    : screen.X + MenuGap * sx - left;
+                double dy = (top + bottom) / 2 < screen.Y
+                    ? screen.Y - MenuGap * sy - bottom
+                    : screen.Y + MenuGap * sy - top;
+                if (Math.Abs(dx) >= 1 && Math.Abs(dx) <= (halo.Left + halo.Right + MenuGap) * sx)
+                    menu.HorizontalOffset += dx / sx;
+                if (Math.Abs(dy) >= 1 && Math.Abs(dy) <= (halo.Top + halo.Bottom + MenuGap) * sy)
+                    menu.VerticalOffset += dy / sy;
+            }
+            catch (InvalidOperationException)
+            {
+                // Closed before the second look; nothing to move.
+            }
+        }
 
         /// <summary>The cursor in raw screen pixels. Win32 rather than Mouse.GetPosition against a
         /// visual, because every visual in this window sits under the very transform being worked

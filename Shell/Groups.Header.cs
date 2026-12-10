@@ -165,6 +165,10 @@ namespace KillerNotes.Shell
             // The one shared group card (GroupCard.cs) becomes this header's menu just before it
             // opens, filled for this group.
             fe.ContextMenu = GroupCard;
+            // The card is parked on a collapsed host, not under the window, so it never inherits the
+            // language's direction, and LayoutDirection's turn on Opened comes after WPF has already
+            // anchored the popup left to right. In Arabic it rendered backward, 39px off the pointer.
+            GroupCard.FlowDirection = Services.LayoutDirection.Current;
             FillGroupCard(g);
         }
 

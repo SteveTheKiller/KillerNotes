@@ -285,12 +285,13 @@ namespace KillerNotes.Tests
         [Fact]
         public void ARightClickMenuOpensTowardTheReadingStart()
         {
-            // The popup's offset in screen units. Left to right the card's top-left meets the cursor;
-            // right to left its top-right does, and WPF already anchors a right-to-left popup by its
-            // right edge, so only the halo moves the offset. MenuPlacementWindowTests checks the real popup.
+            // The popup's offset in screen units. Left to right the card's top-left sits the family
+            // 5px gap right of the cursor; right to left its top-right sits 5px left of it. WPF already
+            // anchors a right-to-left popup by its right edge, so only the halo and the gap move the
+            // offset. MenuPlacementWindowTests checks the real popup.
             var halo = new Thickness(22, 18, 22, 26);
-            Assert.Equal(500.0 - 22, KillerNotes.Shell.MainWindow.MenuLeft(500, halo, rightToLeft: false));
-            Assert.Equal(500.0 + 22, KillerNotes.Shell.MainWindow.MenuLeft(500, halo, rightToLeft: true));
+            Assert.Equal(500.0 - 22 + 5, KillerNotes.Shell.MainWindow.MenuLeft(500, halo, rightToLeft: false));
+            Assert.Equal(500.0 + 22 - 5, KillerNotes.Shell.MainWindow.MenuLeft(500, halo, rightToLeft: true));
         }
 
         [Theory]

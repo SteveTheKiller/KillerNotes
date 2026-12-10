@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font.
 - In the file picker, New folder frees its name box when the folder list changes, and opens a folder a slow network share makes late.
 - Português (Brasil) shows Brazil's flag in the language menu, a card's flyout with one or two tiles is only as wide as its tiles, and 98SE's theme menu names sit level with their rings.
+- Right-click cards open 5px from the pointer, like the rest of the family, including a card that flips up or sideways at a screen edge, which used to land about 40px away.
 
 ### Changed
 - With the toolbar docked, the note's title scrolls with the note instead of staying pinned under the bar. A floating toolbar keeps it in place.
