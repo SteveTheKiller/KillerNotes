@@ -1169,11 +1169,19 @@
                                          group card (GroupCard.cs, the GroupCardHost element above). -->
                                     <!-- The colored spine still grows down through the notes when the group
                                          opens; the small chevron (1.7.0) says which way a click goes. -->
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <a11y:Glyph Text="{Binding Chevron, Converter={StaticResource ReadingChevron}}" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                    <!-- DockPanels, not a horizontal StackPanel: a StackPanel gives the name endless width,
+                                         so a long one ran off the row instead of ending in an ellipsis like a note title.
+                                         The inner panel sits left and fits its content, so the count still follows a
+                                         short name; a long one takes what is left after the badge and trims. -->
+                                    <DockPanel VerticalAlignment="Center">
+                                            <a11y:Glyph DockPanel.Dock="Left" Text="{Binding Chevron, Converter={StaticResource ReadingChevron}}" FontFamily="Segoe MDL2 Assets" FontSize="9"
                                                        VerticalAlignment="Center" Margin="0,0,6,0"
                                                        Foreground="{DynamicResource DimTextBrush}"/>
-                                            <TextBlock Text="{Binding Name, Converter={StaticResource OwnDirectionText}}" FontSize="{DynamicResource HeaderFontSize}" FontWeight="{DynamicResource HeaderFontWeight}"
+                                            <DockPanel HorizontalAlignment="Left" LastChildFill="True">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SidebarCountBadge}" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding CountDisplay}" FontSize="10" HorizontalAlignment="Center" Foreground="{DynamicResource DimTextBrush}"/>
+                                            </Border>
+                                            <TextBlock x:Name="GroupNameText" Text="{Binding Name, Converter={StaticResource OwnDirectionText}}" FontSize="{DynamicResource HeaderFontSize}" FontWeight="{DynamicResource HeaderFontWeight}"
                                                        FontFamily="{DynamicResource HeaderFont}" Margin="{DynamicResource HeaderTextMargin}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                                                 <!-- Colored per group when NameColor is set; the DataTrigger keeps
@@ -1201,10 +1209,8 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <Border Style="{StaticResource SidebarCountBadge}" Margin="6,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding CountDisplay}" FontSize="10" HorizontalAlignment="Center" Foreground="{DynamicResource DimTextBrush}"/>
-                                            </Border>
-                                    </StackPanel>
+                                            </DockPanel>
+                                    </DockPanel>
                                 </Border>
                             </DataTemplate>
                             <!-- The Trash section header (1.3.1, Trash.cs): last row of the sidebar,
