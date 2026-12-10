@@ -62,6 +62,7 @@ namespace KillerNotes.Shell
             r["SidebarRowFlow"] = m ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             r["SidebarTextFlow"] = ui;
             r["OpenTabDotMargin"] = new Thickness(0, 0, m ? 6 : 7, 0);
+            r["OpenTabDotMarginLow"] = new Thickness(0, 0, m ? 6 : 7, 4);   // medium rows: centered on the second line
             r["NoteBadgeSlot"] = m ? BadgeSlot : 0.0;
             r["NoteLineInset"] = new Thickness(0, 1, m ? BadgeSlot : 0, 0);
             r["NoteLineInsetOpen"] = new Thickness(0, 1, m ? BadgeSlot : DotClearance, 0);

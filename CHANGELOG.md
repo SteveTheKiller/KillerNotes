@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A title color picked from the sidebar stays on the note's title when you leave the note and come back, instead of turning white until the second visit.
 - The tab overflow list shows colored notes in their colors, like their tabs.
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
+- In the medium sidebar view, the open-tab dot sits under a markdown note's M↓ mark instead of on top of it.
 - A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
 
 ## [1.8.2] - 2026-12-09

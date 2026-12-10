@@ -81,6 +81,9 @@ namespace KillerNotes.Models
         // Density is part of RowSig, so a density change rebuilds the rows and these with them.
         public Visibility OpenDotVisibility => IsOpenInTab && Density < 2 ? Visibility.Visible : Visibility.Collapsed;
         public Visibility OpenDotInlineVisibility => IsOpenInTab && Density >= 2 ? Visibility.Visible : Visibility.Collapsed;
+        // A medium row is the title and one short line, so the row's center falls on the badge itself;
+        // there the dot sits on that second line instead, still under the badge.
+        public bool OpenDotOnSecondLine => Density == 1;
         public bool SpellCheck { get; set; }           // per-note spell check (off by default)
         // Per-note syntax highlighting (off by default). Metadata rather than something carried
         // by the document: the flag used to live on FlowDocument.Tag, and TextRange.Save with

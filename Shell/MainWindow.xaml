@@ -1263,8 +1263,22 @@
                                 <!-- Centered down the row's right side with its center under the M↓ badge's
                                      drawn glyph. The inset is measured per side on a render, because the
                                      badge's pixel snapping lands differently in a mirrored row (SidebarDock.cs). -->
-                                <Ellipse Style="{StaticResource OpenTabDot}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                         Margin="{DynamicResource OpenTabDotMargin}" Visibility="{Binding OpenDotVisibility}"/>
+                                <!-- Medium rows (Note.OpenDotOnSecondLine): centered on the row it landed on the
+                                     badge, so it sits on the second line, still under the badge. -->
+                                <Ellipse HorizontalAlignment="Right" Visibility="{Binding OpenDotVisibility}">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse" BasedOn="{StaticResource OpenTabDot}">
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="Margin" Value="{DynamicResource OpenTabDotMargin}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding OpenDotOnSecondLine}" Value="True">
+                                                    <Setter Property="VerticalAlignment" Value="Bottom"/>
+                                                    <Setter Property="Margin" Value="{DynamicResource OpenTabDotMarginLow}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
                                 <StackPanel>
                                   <!-- Title row. The content-type cue is docked right of the title
                                        rather than beside the date, so it survives every density -
