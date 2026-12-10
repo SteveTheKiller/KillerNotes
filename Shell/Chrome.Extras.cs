@@ -136,21 +136,21 @@ namespace KillerNotes.Shell
         // which is WindowState.Normal at full work-area height (the same not-Maximized trap
         // KillerShell's DualPane documents) - rounded when floating on a rounded theme.
         // Cached, because LocationChanged fires per pixel of a window drag.
-        private (bool Rounded, bool Snapped)? _cornerState;
+        private (bool Rounded, bool Snapped, bool FillsScreen)? _cornerState;
 
         private void ApplyCornerState()
         {
             bool maximized = WindowState == WindowState.Maximized;
-            bool snapped = IsSnappedFlush();
+            bool snapped = IsSnappedFlush(out bool fillsScreen);
             bool rounded = !maximized && !snapped && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
-            if (_cornerState == (rounded, snapped)) return;
-            _cornerState = (rounded, snapped);
+            if (_cornerState == (rounded, snapped, fillsScreen)) return;
+            _cornerState = (rounded, snapped, fillsScreen);
             bool nativeCorners = ApplyWindowCorners(rounded);
             // Keep the client square and let DWM draw the only curved window edge.
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
-                if (ShowsClientEdge(maximized, snapped, nativeCorners))
+                if (ShowsClientEdge(maximized, snapped, fillsScreen, nativeCorners))
                     RootBorder.SetResourceReference(
                         System.Windows.Controls.Border.BorderBrushProperty, "WindowEdgeBrush");
                 else RootBorder.BorderBrush = Brushes.Transparent;
@@ -161,10 +161,11 @@ namespace KillerNotes.Shell
         /// <summary>Whether the 1px client edge is drawn. Windows 11 outlines a floating window
         /// itself, so the client edge stands down there, but it draws no outline on a snapped
         /// window, which keeps the client edge so it still reads against the window beside it.
-        /// A maximized window on Windows 11 is flush to every screen edge and has none. Without
-        /// the Windows 11 corner API the client edge is the only one, so it always draws.</summary>
-        internal static bool ShowsClientEdge(bool maximized, bool snapped, bool nativeCorners)
-            => !nativeCorners || (snapped && !maximized);
+        /// A window that fills the screen, maximized or snapped to the whole work area, is flush
+        /// to every screen edge and has none on Windows 11. Without the Windows 11 corner API the
+        /// client edge is the only one, so it always draws.</summary>
+        internal static bool ShowsClientEdge(bool maximized, bool snapped, bool fillsScreen, bool nativeCorners)
+            => !nativeCorners || (snapped && !maximized && !fillsScreen);
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
@@ -172,8 +173,12 @@ namespace KillerNotes.Shell
         /// <summary>Aero-snapped: the window fills the work area's height flush top and bottom
         /// against one side, while WindowState stays Normal. Compared in device pixels via
         /// GetWindowRect, so DPI never enters into it.</summary>
-        private bool IsSnappedFlush()
+        private bool IsSnappedFlush() => IsSnappedFlush(out _);
+
+        /// <param name="fillsScreen">Also flush left and right: snapped to the whole work area.</param>
+        private bool IsSnappedFlush(out bool fillsScreen)
         {
+            fillsScreen = false;
             if (WindowState != WindowState.Normal) return false;
             try
             {
@@ -184,10 +189,12 @@ namespace KillerNotes.Shell
                 var info = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
                 if (!GetMonitorInfo(monitor, ref info)) return false;
                 if (!GetWindowRect(hwnd, out RECT wr)) return false;
-                return Math.Abs(wr.top - info.rcWork.top) <= 2
-                    && Math.Abs(wr.bottom - info.rcWork.bottom) <= 2
-                    && (Math.Abs(wr.left - info.rcWork.left) <= 2
-                        || Math.Abs(wr.right - info.rcWork.right) <= 2);
+                bool top = Math.Abs(wr.top - info.rcWork.top) <= 2;
+                bool bottom = Math.Abs(wr.bottom - info.rcWork.bottom) <= 2;
+                bool left = Math.Abs(wr.left - info.rcWork.left) <= 2;
+                bool right = Math.Abs(wr.right - info.rcWork.right) <= 2;
+                fillsScreen = top && bottom && left && right;
+                return top && bottom && (left || right);
             }
             catch { return false; }
         }
