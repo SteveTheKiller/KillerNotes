@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 1.8.2 adds six languages, four of them right to left, lets new notes start in the body, and fixes App Settings' layout and CJK text sizes.
 
 ### Fixed
+
 - App Settings lines up again: every label, box and list starts at the same left edge, and the three lists are the same width.
 - Chinese, Japanese and Korean characters in titles and headings draw at the size of the Latin text around them, and 98SE shows them in the language's own font.
 - In the file picker, New folder frees its name box when the folder list changes, and opens a folder a slow network share makes late.
@@ -16,11 +17,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Right-click cards open 5px from the pointer, like the rest of the family, including a card that flips up or sideways at a screen edge, which used to land about 40px away.
 
 ### Changed
+
 - With the toolbar docked, the note's title scrolls with the note instead of staying pinned under the bar. A floating toolbar keeps it in place.
 - The language menu stays open after a pick, so you can compare a few, and moves to the rail's new side when the reading direction flips.
 - Note tabs have rounder top corners, and the X on About and the other cards sits in the file picker's corner.
+- "Keep deleted notes (days)" moves from Manage databases to App Settings, under its own Trash heading, since it applies to every notepad.
 
 ### Added
+
 - Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian, machine translations to start, for twenty-eight languages. In the first four the interface reads right to left, while each line of a note reads the way its first letter does.
 - App Settings has a "Start new notes in the body" box, off by default, so Ctrl+N puts the cursor in the note and a paste lands there (#33).
 - The file picker lists OneDrive below Pictures with Explorer's own icon.
@@ -30,13 +34,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 1.8.1 is a small fix release that brings back the note card's Rename tile, dims Cut and Copy when nothing is selected, and lets you turn note tabs off.
 
 ### Fixed
+
 - The note's right-click card has its Rename tile (F2) again (#32), and Template starts in the card's Hidden drawer so the tiles fill three even rows.
 - Cut and Copy on right-click cards are dimmed when nothing is selected, instead of grabbing the whole line in a note or disappearing from a text box.
 
 ### Changed
+
 - Shortcuts match KillerPDF: Ctrl+Tab and Ctrl+Shift+Tab move between note tabs, and F9 shows and hides the sidebar. The calculator moves to F5, and F3 still takes you from the note to the notes search. In the F1 list, Ctrl+Shift+F1 and Ctrl+Shift+F2 now say what they do.
 
 ### Added
+
 - App Settings has an "Open notes in tabs" box, on by default. With it off, notes open one at a time and the tab strip stays hidden.
 
 ## [1.8.0] - 2026-11-30

@@ -44,7 +44,7 @@ namespace KillerNotes.Tests
         [InlineData("Controls/TagsDialog.xaml", "TagList", "Str_Ctx_Tags")]
         [InlineData("Controls/TagsDialog.xaml", "NewNameBox", "Str_Tags_NeedName")]
         [InlineData("Controls/TagsDialog.xaml", "NewColorSwatch", "Str_TT_TagPickColor")]
-        [InlineData("Controls/DatabasesDialog.xaml", "TrashRetentionBox", "Str_Trash_Retention")]
+        [InlineData("Controls/AppSettingsDialog.xaml", "TrashRetentionBox", "Str_Trash_Retention")]
         public void InputPeersExposeNamesAndFollowLocaleChanges(string path, string name, string resource) => Sta.Run(() =>
         {
             var source = Control(path, name);

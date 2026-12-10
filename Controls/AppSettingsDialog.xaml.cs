@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using KillerNotes.Services;
 
 namespace KillerNotes.Controls
 {
@@ -15,6 +16,8 @@ namespace KillerNotes.Controls
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
+            // A valid number typed without leaving the box still counts; an invalid one is dropped.
+            if (!_closeFaded) TrashRetention.TrySave(TrashRetentionBox.Text);
             if (Anim.FadeOutAndClose(this, ref _closeFaded)) { e.Cancel = true; return; }
             base.OnClosing(e);
         }
@@ -22,6 +25,7 @@ namespace KillerNotes.Controls
         public AppSettingsDialog()
         {
             InitializeComponent();
+            TrashRetentionBox.Text = TrashRetention.Days.ToString(System.Globalization.CultureInfo.InvariantCulture);
             Title = "KillerNotes - " + (Application.Current.TryFindResource("Str_Settings_Title") as string ?? "App Settings");
             DialogShortcuts.Bind(this, CloseBtn, "Esc", Key.Escape, ModifierKeys.None, Close);
             // Ctrl+, closes the window it opened, like Esc.
@@ -32,6 +36,13 @@ namespace KillerNotes.Controls
                 Anim.FadeIn(RootBorder);
                 ShortcutsInMenusBox.Focus();   // the keyboard starts on the first setting
             };
+        }
+
+        private void TrashRetention_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            bool valid = TrashRetention.TrySave(TrashRetentionBox.Text);
+            TrashRetentionNote.Text = valid ? "" : Application.Current.TryFindResource("Str_Trash_RetentionInvalid") as string ?? "";
+            TrashRetentionNote.Visibility = valid ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();

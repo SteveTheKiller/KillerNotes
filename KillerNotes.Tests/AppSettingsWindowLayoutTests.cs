@@ -62,7 +62,8 @@ namespace KillerNotes.Tests
             {
                 var column = (StackPanel)dialog.FindName(name);
                 var rows = All<FrameworkElement>(column)
-                    .Where(e => e is CheckBox || e is ComboBox || (e is TextBlock t && t.Style == dialog.FindResource("SettingsLabel")))
+                    .Where(e => e is CheckBox || e is ComboBox || (e is TextBox && e.TemplatedParent == null)
+                                || (e is TextBlock t && t.Style == dialog.FindResource("SettingsLabel")))
                     .ToList();
                 Assert.NotEmpty(rows);
                 double edge = LeftEdge(rows[0], column);
@@ -74,11 +75,13 @@ namespace KillerNotes.Tests
         public void TheListsAreOneWidthAndSitUnderTheirLabels() => WithDialog(dialog =>
         {
             var body = (FrameworkElement)dialog.FindName("SettingsBody");
-            var pairs = new[]
+            var pairs = new (TextBlock, FrameworkElement)[]
             {
                 (dialog.IdleLockLabel, dialog.IdleLockCombo),
                 (dialog.QuickHotkeyLabel, dialog.QuickHotkeyCombo),
                 (dialog.ShowHotkeyLabel, dialog.ShowHotkeyCombo),
+                // 1.8.2: the trash days box moved here from Manage databases (Steve 2026-12-09).
+                (dialog.TrashRetentionLabel, dialog.TrashRetentionBox),
             };
             double width = pairs[0].Item2.ActualWidth;
             foreach (var (label, combo) in pairs)
@@ -87,7 +90,30 @@ namespace KillerNotes.Tests
                 Rect l = In(label, body), c = In(combo, body);
                 Assert.Equal(l.Left, c.Left, 0);
                 Assert.True(c.Top >= l.Bottom, $"{combo.Name} sits under its label");
+                Assert.Equal(pairs[0].Item2.ActualHeight, combo.ActualHeight, 0);
             }
+        });
+
+        // The idle lock label sat 6px under the box above it while its twin in the right column had
+        // 10px, so the lock list looked crammed against the row above (Steve 2026-12-09).
+        [Fact]
+        public void ALabelUnderAnotherRowKeepsTheSameGap() => WithDialog(dialog =>
+        {
+            var body = (FrameworkElement)dialog.FindName("SettingsBody");
+            double lockGap = In(dialog.IdleLockLabel, body).Top - In(dialog.LockWithWindowsBox, body).Bottom;
+            double showGap = In(dialog.ShowHotkeyLabel, body).Top - In(dialog.QuickHotkeyCombo, body).Bottom;
+            Assert.Equal(showGap, lockGap, 0);
+        });
+
+        [Fact]
+        public void TheTrashDaysBoxShowsTheSettingAndAManageDatabasesHasNone() => WithDialog(dialog =>
+        {
+            Assert.Equal(KillerNotes.Services.TrashRetention.Days.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                         dialog.TrashRetentionBox.Text);
+            Assert.Same(dialog.FindName("RightColumn"), ((FrameworkElement)dialog.TrashRetentionBox.Parent).Parent);
+            var databases = new DatabasesDialog();
+            try { Assert.Null(databases.FindName("TrashRetentionBox")); }
+            finally { databases.Close(); }
         });
 
         [Fact]

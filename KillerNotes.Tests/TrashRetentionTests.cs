@@ -31,6 +31,27 @@ namespace KillerNotes.Tests
         public void InvalidInputCannotBecomeAPreference(string value) =>
             Assert.False(TrashRetention.TryParse(value, out _));
 
+        // App Settings saves the box as it loses focus and as the window closes; only a valid change is written.
+        [Theory]
+        [InlineData("45", true, "45")]
+        [InlineData("30", true, null)]
+        [InlineData("abc", false, null)]
+        [InlineData("3651", false, null)]
+        public void SavingWritesOnlyAValidChange(string text, bool valid, string? written)
+        {
+            var read = TrashRetention.ReadSetting;
+            var write = TrashRetention.WriteSetting;
+            string? stored = null;
+            TrashRetention.ReadSetting = key => key == TrashRetention.DaysSetting ? "30" : null;
+            TrashRetention.WriteSetting = (key, value) => { if (key == TrashRetention.DaysSetting) stored = value; };
+            try
+            {
+                Assert.Equal(valid, TrashRetention.TrySave(text));
+                Assert.Equal(written, stored);
+            }
+            finally { TrashRetention.ReadSetting = read; TrashRetention.WriteSetting = write; }
+        }
+
         [Theory]
         [InlineData(0, 3)]
         [InlineData(7, 0)]

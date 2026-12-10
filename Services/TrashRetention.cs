@@ -9,8 +9,17 @@ namespace KillerNotes.Services
         internal const int DefaultDays = 30;
         internal const int MaximumDays = 3650;
         internal static Func<string, string?> ReadSetting = App.GetSetting;
+        internal static Action<string, string> WriteSetting = App.SetSetting;
 
         internal static int Days => Resolve(ReadSetting(DaysSetting));
+
+        /// <summary>Stores typed days when they are valid and differ from the setting; false when invalid.</summary>
+        internal static bool TrySave(string? text)
+        {
+            if (!TryParse(text?.Trim(), out int days)) return false;
+            if (days != Days) WriteSetting(DaysSetting, days.ToString(CultureInfo.InvariantCulture));
+            return true;
+        }
 
         internal static int Resolve(string? value) =>
             TryParse(value, out int days) ? days : DefaultDays;

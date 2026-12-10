@@ -165,7 +165,7 @@ namespace KillerNotes.Tests
             string[] Headings(string column) => Named(dialog, column).Elements().Where(e => e.Name.LocalName == "StackPanel")
                 .Select(s => (string?)s.Elements().First().Attribute("Text") ?? "").ToArray();
             Assert.Equal(new[] { "{DynamicResource Str_Settings_Behavior}", "{DynamicResource Str_Settings_Tray}", "{DynamicResource Str_Settings_Lock}" }, Headings("LeftColumn"));
-            Assert.Equal(new[] { "{DynamicResource Str_Settings_Startup}", "{DynamicResource Str_Settings_Hotkeys}" }, Headings("RightColumn"));
+            Assert.Equal(new[] { "{DynamicResource Str_Settings_Startup}", "{DynamicResource Str_Settings_Hotkeys}", "{DynamicResource Str_Trash}" }, Headings("RightColumn"));
 
             Assert.DoesNotContain(dialog.Descendants(), e => e.Name.LocalName == "Style" && (string?)e.Attribute(X + "Key") == "SettingsBox");
             Assert.DoesNotContain(body.Descendants(), e => e.Name.LocalName == "ContentControl");

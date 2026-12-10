@@ -107,16 +107,6 @@
                             Opacity="{DynamicResource GrainOpacity}"
                             Background="{DynamicResource GrainTileBrush}"/>
                     </Grid>
-                    <DockPanel Margin="0,8,0,0">
-                        <TextBox x:Name="TrashRetentionBox" DockPanel.Dock="Right" Width="58"
-                                 Style="{StaticResource EditFieldTextBox}" Padding="6,0"
-                                 ToolTip="{DynamicResource Str_Trash_RetentionHelp}"
-                                 AutomationProperties.Name="{DynamicResource Str_Trash_Retention}"
-                                 LostKeyboardFocus="TrashRetention_LostKeyboardFocus"/>
-                        <TextBlock Text="{DynamicResource Str_Trash_Retention}"
-                                   Foreground="{DynamicResource TextBrush}" FontSize="12"
-                                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
-                    </DockPanel>
                     <TextBlock x:Name="DlgStatus" Foreground="{DynamicResource DimTextBrush}"
                                FontSize="10.5" Margin="0,6,0,0" TextWrapping="Wrap">
                         <TextBlock.Style>
