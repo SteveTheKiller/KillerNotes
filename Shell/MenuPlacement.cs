@@ -50,7 +50,12 @@ namespace KillerNotes.Shell
             // that a flyout anchors to the control that opened it - is deliberate and is left
             // alone.
             if (menu.Placement != PlacementMode.MousePoint) return;
+            PlaceAtScreenPoint(menu, GetCursorScreenPoint());
+        }
 
+        /// <summary>Puts an open menu's card corner on a point given in raw screen pixels.</summary>
+        internal static void PlaceAtScreenPoint(ContextMenu menu, Point screen)
+        {
             try
             {
                 // Screen position of the cursor, in device-independent units. Mouse.GetPosition
@@ -70,10 +75,9 @@ namespace KillerNotes.Shell
                 var halo = Application.Current?.TryFindResource("MenuHaloMargin") as Thickness?
                            ?? new Thickness(0);
 
-                Point screen = GetCursorScreenPoint();
                 menu.Placement = PlacementMode.AbsolutePoint;
                 menu.PlacementTarget = null;
-                menu.HorizontalOffset = MenuLeft(screen.X / device.M11, menu.ActualWidth, halo,
+                menu.HorizontalOffset = MenuLeft(screen.X / device.M11, halo,
                     menu.FlowDirection == FlowDirection.RightToLeft);
                 menu.VerticalOffset = screen.Y / device.M22 - halo.Top;
             }
@@ -84,11 +88,14 @@ namespace KillerNotes.Shell
             }
         }
 
-        /// <summary>The popup's left edge in screen units. Left to right the card's top-left meets the
-        /// cursor; right to left its top-right does, so the menu opens toward the reading start the
-        /// way a Windows menu does in those languages.</summary>
-        internal static double MenuLeft(double cursorX, double popupWidth, Thickness halo, bool rightToLeft)
-            => rightToLeft ? cursorX - popupWidth + halo.Right : cursorX - halo.Left;
+        /// <summary>The popup's AbsolutePoint offset in screen units. Left to right the card's top-left
+        /// meets the cursor; right to left its top-right does, so the menu opens toward the reading
+        /// start the way a Windows menu does in those languages. A right-to-left popup is already
+        /// mirrored by WPF, which puts its RIGHT edge at the offset, so only the halo comes off there;
+        /// subtracting the width as well threw the card a whole card-width left of the cursor
+        /// (MenuPlacementWindowTests measures the real popup).</summary>
+        internal static double MenuLeft(double cursorX, Thickness halo, bool rightToLeft)
+            => rightToLeft ? cursorX + halo.Right : cursorX - halo.Left;
 
         /// <summary>The cursor in raw screen pixels. Win32 rather than Mouse.GetPosition against a
         /// visual, because every visual in this window sits under the very transform being worked

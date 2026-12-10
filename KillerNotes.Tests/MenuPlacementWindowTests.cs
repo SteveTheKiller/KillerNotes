@@ -1,0 +1,78 @@
+using System;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using KillerNotes.Shell;
+using Xunit;
+
+namespace KillerNotes.Tests
+{
+    // Opens a real card in a real popup window and reads where Windows put it, so the placement is
+    // measured the way a user sees it rather than recomputed from the same arithmetic it tests. Shows
+    // windows: run it on a lab VM, not on Steve's desktop.
+    [Collection("Application resources")]
+    public sealed class MenuPlacementWindowTests
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left, Top, Right, Bottom; }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ARightClickCardOpensAtTheCursor(bool rightToLeft) => CardColorBehaviorTests.WithShell((_, _) =>
+        {
+            var direction = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            var host = new Window { Content = new Border(), Width = 900, Height = 500, Left = 40, Top = 40,
+                ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, FlowDirection = direction };
+            host.Show();
+            var menu = new ContextMenu { FlowDirection = direction };
+            foreach (string header in new[] { "Copy", "Paste", "Select all" }) menu.Items.Add(new MenuItem { Header = header });
+            try
+            {
+                // AbsolutePoint, so the app's MousePoint handler leaves it alone and the real cursor
+                // (wherever the lab VM has it) plays no part.
+                menu.PlacementTarget = (FrameworkElement)host.Content;
+                menu.Placement = PlacementMode.AbsolutePoint;
+                menu.IsOpen = true;
+                Pump();
+                var cursor = new Point(600, 300);
+                MainWindow.PlaceAtScreenPoint(menu, cursor);
+                Pump();
+
+                var source = (HwndSource)PresentationSource.FromVisual(menu)!;
+                double scale = source.CompositionTarget!.TransformToDevice.M11;
+                Assert.True(GetWindowRect(source.Handle, out var rect));
+                var halo = (Thickness)Application.Current.FindResource("MenuHaloMargin");
+                double cardLeft = rect.Left + halo.Left * scale, cardRight = rect.Right - halo.Right * scale;
+                double cardTop = rect.Top + halo.Top * scale;
+
+                // Left to right the card's top-left meets the cursor; right to left its top-right does.
+                double corner = rightToLeft ? cardRight : cardLeft;
+                Assert.True(Math.Abs(corner - cursor.X) <= 2,
+                    $"card {cardLeft}..{cardRight} (popup {rect.Left}..{rect.Right}), cursor {cursor.X}");
+                Assert.True(Math.Abs(cardTop - cursor.Y) <= 2, $"card top {cardTop}, cursor {cursor.Y}");
+            }
+            finally
+            {
+                menu.IsOpen = false;
+                host.Close();
+            }
+        });
+
+        private static void Pump()
+        {
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+    }
+}
