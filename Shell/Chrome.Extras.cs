@@ -136,25 +136,35 @@ namespace KillerNotes.Shell
         // which is WindowState.Normal at full work-area height (the same not-Maximized trap
         // KillerShell's DualPane documents) - rounded when floating on a rounded theme.
         // Cached, because LocationChanged fires per pixel of a window drag.
-        private bool? _cornersRounded;
+        private (bool Rounded, bool Snapped)? _cornerState;
 
         private void ApplyCornerState()
         {
-            bool flush = WindowState == WindowState.Maximized || IsSnappedFlush();
-            bool rounded = !flush && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
-            if (_cornersRounded == rounded) return;
-            _cornersRounded = rounded;
+            bool maximized = WindowState == WindowState.Maximized;
+            bool snapped = IsSnappedFlush();
+            bool rounded = !maximized && !snapped && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
+            if (_cornerState == (rounded, snapped)) return;
+            _cornerState = (rounded, snapped);
             bool nativeCorners = ApplyWindowCorners(rounded);
             // Keep the client square and let DWM draw the only curved window edge.
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
-                if (nativeCorners) RootBorder.BorderBrush = Brushes.Transparent;
-                else RootBorder.SetResourceReference(
-                    System.Windows.Controls.Border.BorderBrushProperty, "WindowEdgeBrush");
+                if (ShowsClientEdge(maximized, snapped, nativeCorners))
+                    RootBorder.SetResourceReference(
+                        System.Windows.Controls.Border.BorderBrushProperty, "WindowEdgeBrush");
+                else RootBorder.BorderBrush = Brushes.Transparent;
             }
             Resources["CaptionCloseCornerRadius"] = new CornerRadius(0);
         }
+
+        /// <summary>Whether the 1px client edge is drawn. Windows 11 outlines a floating window
+        /// itself, so the client edge stands down there, but it draws no outline on a snapped
+        /// window, which keeps the client edge so it still reads against the window beside it.
+        /// A maximized window on Windows 11 is flush to every screen edge and has none. Without
+        /// the Windows 11 corner API the client edge is the only one, so it always draws.</summary>
+        internal static bool ShowsClientEdge(bool maximized, bool snapped, bool nativeCorners)
+            => !nativeCorners || (snapped && !maximized);
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);

@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - A title color picked from the sidebar stays on the note's title when you leave the note and come back, instead of turning white until the second visit.
 - The tab overflow list shows colored notes in their colors, like their tabs.
+- A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
 
 ## [1.8.2] - 2026-12-09
 
