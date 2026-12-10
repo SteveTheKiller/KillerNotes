@@ -177,6 +177,11 @@ namespace KillerNotes.Shell
         {
             NoteStore.SetTitleColor(n.Id, hex);
             n.TitleColor = hex;
+            // Both lists: ReconcileSidebar keeps an older row object than _notes holds, and OpenNote
+            // reads _notes, so coloring only the sidebar's copy opened the note white until a refresh.
+            foreach (var copy in new[] { _notes.FirstOrDefault(x => x.Id == n.Id),
+                                         _sidebarItems.OfType<Note>().FirstOrDefault(x => x.Id == n.Id) })
+                if (copy != null) copy.TitleColor = hex;
             if (n.Id == _currentId) ApplyTitleColor(n);
             if (_tabs.Find(n.Id) is { } tab) tab.TitleColor = hex;   // NoteTabs.cs: the tab's label matches
             // Repaint rows in place; the title DataTrigger re-evaluates on refresh.

@@ -4,6 +4,13 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.3] - Unreleased
+
+### Fixed
+
+- A title color picked from the sidebar stays on the note's title when you leave the note and come back, instead of turning white until the second visit.
+- The tab overflow list shows colored notes in their colors, like their tabs.
+
 ## [1.8.2] - 2026-12-09
 
 1.8.2 adds six languages, four of them right to left, lets new notes start in the body, and fixes App Settings' layout and CJK text sizes.

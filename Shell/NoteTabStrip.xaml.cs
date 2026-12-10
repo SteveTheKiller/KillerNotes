@@ -347,6 +347,21 @@ namespace KillerNotes.Shell
             return cells;
         }
 
+        /// <summary>An overflow row's title. A colored note keeps its color here, as on its tab and sidebar row,
+        /// through the tab's own contrast converter against the menu; an uncolored one takes the menu's text.</summary>
+        internal static TextBlock OverflowTitle(NoteTab tab, Control menu)
+        {
+            var title = new TextBlock { Text = tab.Title, TextTrimming = TextTrimming.None, TextWrapping = TextWrapping.NoWrap, RenderTransform = new TranslateTransform() };
+            if (tab.HasTitleColor)
+            {
+                var color = new System.Windows.Data.MultiBinding { Converter = new Controls.SelectedTitleConverter() };
+                color.Bindings.Add(new System.Windows.Data.Binding(nameof(NoteTab.TitleBrush)) { Source = tab });
+                color.Bindings.Add(new System.Windows.Data.Binding(nameof(Control.Background)) { Source = menu });
+                title.SetBinding(TextBlock.ForegroundProperty, color);
+            }
+            return title;
+        }
+
         private void TabOverflow_Click(object sender, RoutedEventArgs e)
         {
             if (_set is null) return;
@@ -360,7 +375,7 @@ namespace KillerNotes.Shell
                 dot.SetResourceReference(Border.BackgroundProperty, "SelectionBg");
                 // The title is the tab's own (NoteTabStrip.xaml tabLblClip): a long one fades at the row's
                 // right edge and scrolls to its end while the row is under the pointer.
-                var title = new TextBlock { Text = tab.Title, TextTrimming = TextTrimming.None, TextWrapping = TextWrapping.NoWrap, RenderTransform = new TranslateTransform() };
+                var title = OverflowTitle(tab, menu);
                 var clip = new Border { ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { title } } };
                 var item = new MenuItem
                 {
