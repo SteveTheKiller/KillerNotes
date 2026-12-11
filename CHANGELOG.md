@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the medium sidebar view, the open-tab dot sits under a markdown note's M↓ mark instead of on top of it.
 - A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
 
+### Changed
+
+- Pointing at a note tab that isn't open draws a faded gray line where the open tab's accent line goes.
+
 ## [1.8.2] - 2026-12-09
 
 1.8.2 adds six languages, four of them right to left, lets new notes start in the body, and fixes App Settings' layout and CJK text sizes.
