@@ -15,12 +15,14 @@ namespace KillerNotes.Services
         private const string AccountsKey = @"Software\Microsoft\OneDrive\Accounts";
         private const string NamespaceKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace";
 
-        // net48 has no Path.TrimEndingDirectorySeparator; trimming both sides the same way compares the same.
+        // net48 has no Path.TrimEndingDirectorySeparator. This keeps a bare root ("C:\") whole, as that call does.
         internal static bool SameFolder(string a, string b) =>
-            TrimSeparators(a).Equals(TrimSeparators(b), StringComparison.OrdinalIgnoreCase);
+            TrimEndSeparator(a).Equals(TrimEndSeparator(b), StringComparison.OrdinalIgnoreCase);
 
-        private static string TrimSeparators(string path) =>
-            path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        private static string TrimEndSeparator(string path) =>
+            path.Length > 1 && (path[path.Length - 1] == '\\' || path[path.Length - 1] == '/') && Path.GetPathRoot(path) != path
+                ? path.Substring(0, path.Length - 1)
+                : path;
 
         /// <summary>Empty when OneDrive is not installed, signed in and on. Folder existence is the caller's check.</summary>
         internal static List<string> Find() => Shown(AccountFolders(), ExplorerEntries().Select(e => (e.Target, e.Pinned)));
