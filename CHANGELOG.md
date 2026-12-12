@@ -13,12 +13,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
 - In the medium sidebar view, the open-tab dot sits under a markdown note's M↓ mark instead of on top of it.
 - A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
-- In the right-to-left languages, the sidebar, Linked from, submenu and calendar arrows point the way they open.
+- In the right-to-left languages, the sidebar, Linked from, submenu, menu tile and calendar arrows point the way they open.
 
 ### Changed
 
 - The open notepad's name and its icon in the title bar are one outlined button that opens Manage databases, set apart from the note tabs, and the padlock beside it sits level with the icon.
 - Pointing at a note tab that isn't open draws a faded gray line where the open tab's accent line goes.
+- On a right-click menu with five tiles, the last two spread across the card instead of leaving a blank spot, and a menu of one or two tiles is only as wide as they are.
 
 ## [1.8.2] - 2026-12-09
 
