@@ -122,7 +122,7 @@ namespace KillerNotes.Tests
                 var scaleHost = (Panel)window.FindName("ScaleHost");
                 var card = (FrameworkElement)window.FindName("NotePaneFace");
                 var search = (FrameworkElement)window.FindName("TitleNoteSearch");
-                var caption = (FrameworkElement)((FrameworkElement)window.FindName("ActiveDatabaseText")).Parent;
+                var caption = (FrameworkElement)((FrameworkElement)window.FindName("DatabasesBtn")).Parent;
 
                 void InTitle(string when)
                 {

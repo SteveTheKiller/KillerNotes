@@ -47,6 +47,22 @@ namespace KillerNotes.Tests
             AssertClearType(label);
         }
 
+        /// <summary>The notepad icon and the open notepad's name are one button, in one color that follows its
+        /// hover and press, so neither sets its own.</summary>
+        [Fact]
+        public void TheDatabaseNameAndIconAreOneButton()
+        {
+            var window = XDocument.Load(Path.Combine(Root(), "Shell", "MainWindow.xaml"));
+            var button = Named(window, "DatabasesBtn");
+            var parts = button.Elements().Single().Elements().ToList();
+
+            Assert.Equal("{StaticResource TitleNameButton}", (string?)button.Attribute("Style"));
+            Assert.Equal(2, parts.Count);
+            Assert.Equal("Glyph", parts[0].Name.LocalName);
+            Assert.Same(Named(window, "ActiveDatabaseText"), parts[1]);
+            Assert.All(parts.Append(button), part => Assert.Null(part.Attribute("Foreground")));
+        }
+
         [Fact]
         public void TheDialogSubtitleDrawsLikeTheFileNameOutsideTheBevel()
         {

@@ -542,37 +542,30 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                         Margin="{DynamicResource CaptionButtonsMargin}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <!-- The database name draws exactly like KillerPDF's file name, on the wordmark's "Killer"
-                     baseline: FileNameTransform from ThemeManager, never a pinned or per-app shift
-                     (TitleBarDatabaseNameTests). -->
-                <TextBlock x:Name="ActiveDatabaseText" MaxWidth="240" Margin="12,0,6,0"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
-                           RenderTransform="{DynamicResource FileNameTransform}" TextOptions.TextFormattingMode="Ideal"
-                           TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"
-                           Tag="{DynamicResource UseDialogCaption}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource TitleMetaBrush}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                                    <Setter Property="Foreground" Value="{DynamicResource ChromeTextBrush}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <!-- E8F1 (Library, a row of books): reads as "your notepads". E8B7 renders
+                <!-- The notepad icon and the open notepad's name are one button (the kit's TitleNameButton).
+
+                     E8F1 (Library, a row of books): reads as "your notepads". E8B7 renders
                      as a missing-glyph box on some Segoe MDL2 / Fluent Icons versions, and
                      E8E5 (OpenFile) read as a document, not a database.
 
-                     FontSize overrides ChromeButton's 10, which is sized for the caption glyphs
-                     and leaves these two reading as specks (2026-07-29). Library is drawn
-                     narrower than the padlock, so it needs 16 to match the lock's 14. Same numbers
-                     as Killendar's title bar; set locally so Controls.xaml stays byte-identical
-                     across the family. -->
-                <Button x:Name="DatabasesBtn" Click="ManageDatabases_Click" Style="{StaticResource ChromeButton}"
-                        Foreground="{DynamicResource CaptionGlyphBrush}" FontSize="16" Content="&#xE8F1;" ToolTip="{DynamicResource Str_TT_Databases}"/>
+                     Library fills less of its em than the padlock, so 16 here and 12 on the lock draw
+                     the two equally tall, on the same rows as the name's capitals. Same numbers as
+                     Killendar's title bar.
+
+                     The name draws exactly like KillerPDF's file name, on the wordmark's "Killer"
+                     baseline: FileNameTransform from ThemeManager, never a pinned or per-app shift
+                     (TitleBarDatabaseNameTests). -->
+                <Button x:Name="DatabasesBtn" Click="ManageDatabases_Click" Style="{StaticResource TitleNameButton}"
+                        ToolTip="{DynamicResource Str_TT_Databases}">
+                    <StackPanel Orientation="Horizontal">
+                        <a11y:Glyph Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ActiveDatabaseText" MaxWidth="240" Margin="6,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
+                                   RenderTransform="{DynamicResource FileNameTransform}" TextOptions.TextFormattingMode="Ideal"
+                                   TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"/>
+                    </StackPanel>
+                </Button>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
                      of button - one acts on the open file, the other on the window - and with no
@@ -580,7 +573,7 @@
                      belongs to that group. 0 by default. (2026-08-07) -->
                 <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ChromeButton}"
                         Margin="{DynamicResource CaptionAppGroupGap}"
-                        Foreground="{DynamicResource CaptionGlyphBrush}" FontSize="14" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
+                        Foreground="{DynamicResource CaptionGlyphBrush}" FontSize="12" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
                 <!-- Caption glyphs. Segoe MDL2 has no Win98 equivalents - the era's are hand-drawn
                      bitmaps, so no font substitution reaches them and bolding is as close as a
                      glyph gets. Each button therefore carries BOTH: the MDL2 character and a drawn

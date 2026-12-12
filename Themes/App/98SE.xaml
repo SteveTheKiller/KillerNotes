@@ -23,7 +23,6 @@
          the field read as one surface; 98SE has a real blue caption band, so its client area
          belongs on white like the note list and every other Win98 app. -->
     <SolidColorBrush x:Key="GraphCanvasBrush" Color="#ffffff" />
-    <SolidColorBrush x:Key="TitleMetaBrush" Color="#ffffff" />
     <!-- KillerNotes' own 98SE layout for its main window and file picker: the format bar, editor
          pane, footer, notes list and frame. The family template carries KillerShell's values
          under the same names; these keep KillerNotes' views as they were. -->

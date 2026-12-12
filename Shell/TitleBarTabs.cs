@@ -54,7 +54,7 @@ namespace KillerNotes.Shell
             System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(NoteTabBar, true);
             NotesTitleBar.SizeChanged += (_, _) => QueueTitleTabs();
             TitleNoteSearch.SizeChanged += (_, _) => QueueTitleTabs();
-            if (ActiveDatabaseText.Parent is FrameworkElement captionButtons) captionButtons.SizeChanged += (_, _) => QueueTitleTabs();
+            if (DatabasesBtn.Parent is FrameworkElement captionButtons) captionButtons.SizeChanged += (_, _) => QueueTitleTabs();
             // The card resizes with the window, the sidebar's width and the app size; a sidebar side switch
             // moves it without resizing it, so ApplySidebarSide queues the fit too.
             NotePaneFace.SizeChanged += (_, _) => QueueTitleTabs();
@@ -118,7 +118,7 @@ namespace KillerNotes.Shell
             if (TitleNoteSearch.IsVisible)
                 titleEnd = Math.Max(titleEnd, TitleNoteSearch.TranslatePoint(
                     new Point(TitleNoteSearch.ActualWidth + TitleNoteSearch.Margin.Right, 0), NotesTitleBar).X);
-            double buttons = ActiveDatabaseText.Parent is FrameworkElement caption && caption.IsVisible
+            double buttons = DatabasesBtn.Parent is FrameworkElement caption && caption.IsVisible
                 ? caption.TranslatePoint(new Point(0, 0), NotesTitleBar).X : NotesTitleBar.ActualWidth;
             // The card's full corner radius, as it is in the title bar: the tabs stand clear of both corners.
             var radius = TryFindResource("PanelCornerRadius") is CornerRadius r ? r : new CornerRadius(0);

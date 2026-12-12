@@ -77,7 +77,7 @@ Shell/Groups.DragDrop.cs	1
 Shell/Groups.Menu.cs	4
 Shell/Localization.cs	2
 Shell/MainWindow.xaml	47
-Shell/NoteTabStrip.xaml	11
+Shell/NoteTabStrip.xaml	15
 Shell/Notes.Crud.cs	1
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5
