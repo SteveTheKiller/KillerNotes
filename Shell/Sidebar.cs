@@ -405,13 +405,23 @@ namespace KillerNotes.Shell
             SidebarCol.BeginAnimation(ColumnDefinition.WidthProperty, anim);
         }
 
-        /// <summary>The chevron points toward where the panel goes, which flips with the side
-        /// (char casts: literal PUA glyphs do not survive tooling).</summary>
+        /// <summary>The chevron points toward where the panel goes, which flips with the side, and
+        /// again in a right-to-left window, where the panel shows on its other side but the icon
+        /// font's arrows stay as drawn (char casts: literal PUA glyphs do not survive tooling).</summary>
         private void UpdateSidebarChevron()
         {
-            bool pointRight = _sidebarCollapsed != _sidebarRight;
+            bool pointRight = (_sidebarCollapsed != _sidebarRight) != (FlowDirection == FlowDirection.RightToLeft);
             SidebarToggleBtn.Content = ((char)(pointRight ? 0xE76C : 0xE76B)).ToString();
             SidebarToggleBtn.ToolTip = Loc(_sidebarCollapsed ? "Str_TT_ExpandSidebar" : "Str_TT_CollapseSidebar");
+        }
+
+        /// <summary>A language switch turned the window, so the panels' chevrons turn with it.</summary>
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property != FlowDirectionProperty) return;
+            UpdateSidebarChevron();
+            UpdateBacklinkCollapseChrome();   // Backlinks.cs
         }
 
         /// <summary>Sets the sidebar column and icon-rail widths for the current collapsed

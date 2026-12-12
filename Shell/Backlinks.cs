@@ -77,7 +77,9 @@ namespace KillerNotes.Shell
         /// <summary>The chevron's direction and tooltip, and the count shown while folded.</summary>
         private void UpdateBacklinkCollapseChrome()
         {
-            BacklinkCollapseBtn.Content = _backlinkCollapsed ? "\uE76B" : "\uE76C";
+            // The strip folds into the pane's right corner, the left one in a right-to-left window.
+            bool pointRight = _backlinkCollapsed == (FlowDirection == FlowDirection.RightToLeft);
+            BacklinkCollapseBtn.Content = pointRight ? "\uE76C" : "\uE76B";
             BacklinkCollapseBtn.ToolTip = Loc(_backlinkCollapsed ? "Str_TT_ExpandMentions" : "Str_TT_CollapseMentions") + " (Alt+Z)";
             BacklinkCount.Text = _strip.Count.ToString();
             BacklinkCount.Visibility = _backlinkCollapsed ? Visibility.Visible : Visibility.Collapsed;
