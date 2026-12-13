@@ -1,0 +1,65 @@
+using Android.App;
+using Android.Content;
+using Android.Content.PM;
+using Android.OS;
+using Android.Runtime;
+using Avalonia;
+using Avalonia.Android;
+using Avalonia.Themes.Simple;
+using KillerNotes.Screens;
+
+namespace KillerNotes.Phone
+{
+    [Android.App.Application]
+    public sealed class PhoneApplication(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<PhoneApp>(handle, transfer);
+
+    public sealed class PhoneApp : Avalonia.Application
+    {
+        public override void Initialize() => Styles.Add(new SimpleTheme());
+    }
+
+    /// <summary>The app's only window. Turning the phone or changing its settings leaves it as it is.</summary>
+    [Activity(Name = "net.killernotes.Main", Label = "KillerNotes", MainLauncher = true, Exported = true, Theme = "@style/App", LaunchMode = LaunchMode.SingleTask,
+        ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode
+            | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.Density | ConfigChanges.FontScale | ConfigChanges.Locale | ConfigChanges.LayoutDirection)]
+    public sealed class MainActivity : AvaloniaMainActivity
+    {
+        private AppView? _app;
+        private ScreenOff? _screen;
+
+        protected override void OnCreate(Bundle? savedInstanceState)
+        {
+            base.OnCreate(savedInstanceState);
+            _app = new AppView(new PhoneHost(this));
+            Content = _app;
+            _screen = new ScreenOff(_app.ScreenLocked);
+            RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
+        }
+
+        protected override void OnStart()
+        {
+            base.OnStart();
+            _app?.Returned();
+        }
+
+        protected override void OnStop()
+        {
+            _app?.Left();
+            base.OnStop();
+        }
+
+        protected override void OnDestroy()
+        {
+            if (_screen != null) UnregisterReceiver(_screen);
+            // Android can keep the process, and the next window starts from the beginning.
+            _app?.Ended();
+            (_screen, _app) = (null, null);
+            base.OnDestroy();
+        }
+
+        private sealed class ScreenOff(Action off) : BroadcastReceiver
+        {
+            public override void OnReceive(Context? context, Intent? intent) => off();
+        }
+    }
+}

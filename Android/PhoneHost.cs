@@ -1,0 +1,79 @@
+using Android.App;
+using Android.Content;
+using Android.Content.Res;
+using Android.Graphics;
+using Android.Media;
+using Android.Util;
+using AndroidX.Core.Content;
+using KillerNotes.Screens;
+
+namespace KillerNotes.Phone
+{
+    /// <summary>What the screens ask of Android.</summary>
+    internal sealed class PhoneHost(Activity activity) : Host
+    {
+        private const int LongestSide = 2000;
+
+        internal override string DataFolder { get; } = activity.FilesDir!.AbsolutePath;
+        internal override string CacheFolder { get; } = activity.CacheDir!.AbsolutePath;
+        internal override string Version { get; } = activity.PackageManager!.GetPackageInfo(activity.PackageName!, 0)!.VersionName ?? "";
+        internal override IFingerprint? Fingerprint { get; } = new Fingerprint(activity);
+        internal override Action<string, string>? Share => Send;
+
+        internal override bool HasKeyboard =>
+            activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };
+
+        internal override void HideFromSwitcher(bool hide)
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(33)) activity.SetRecentsScreenshotEnabled(!hide);
+        }
+
+        private void Send(string path, string mime)
+        {
+            var file = FileProvider.GetUriForFile(activity, activity.PackageName + ".files", new Java.IO.File(path));
+            var send = new Intent(Intent.ActionSend);
+            send.SetType(mime);
+            send.PutExtra(Intent.ExtraStream, file);
+            send.AddFlags(ActivityFlags.GrantReadUriPermission);
+            send.ClipData = ClipData.NewRawUri("", file);   // the permission goes to whichever app is picked
+            activity.StartActivity(Intent.CreateChooser(send, (string?)null));
+        }
+
+        internal override (byte[] Bytes, string Extension) PreparePicture(byte[] bytes)
+        {
+            var size = new BitmapFactory.Options { InJustDecodeBounds = true };
+            BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, size);
+            bool isJpeg = bytes is [0xFF, 0xD8, ..];
+            bool isKnown = isJpeg || bytes is [0x89, 0x50, ..] or [0x47, 0x49, ..] or [0x42, 0x4D, ..];
+            // A photo can also say where it was taken, and that has no business in a note that is shared.
+            if (isKnown && Math.Max(size.OutWidth, size.OutHeight) <= LongestSide && !(isJpeg && SaysMore(bytes))) return base.PreparePicture(bytes);
+
+            // This turns a photo the way it was taken. The note gets a plain picture, without the rest.
+            using var source = ImageDecoder.CreateSource(Java.Nio.ByteBuffer.Wrap(bytes)!);
+            using var picture = ImageDecoder.DecodeBitmap(source, new Smaller());
+            bool seeThrough = picture.HasAlpha;
+            using var made = new MemoryStream();
+            picture.Compress(seeThrough ? Bitmap.CompressFormat.Png! : Bitmap.CompressFormat.Jpeg!, 88, made);
+            return (made.ToArray(), seeThrough ? "png" : "jpeg");
+        }
+
+        private static bool SaysMore(byte[] jpeg)
+        {
+            using var stream = new MemoryStream(jpeg);
+            using var said = new ExifInterface(stream);
+            return said.GetAttributeInt(ExifInterface.TagOrientation, 1) > 1 || said.GetAttribute(ExifInterface.TagGpsLatitude) != null;
+        }
+
+        private sealed class Smaller : Java.Lang.Object, ImageDecoder.IOnHeaderDecodedListener
+        {
+            public void OnHeaderDecoded(ImageDecoder decoder, ImageDecoder.ImageInfo info, ImageDecoder.Source source)
+            {
+                decoder.Allocator = ImageDecoderAllocator.Software;   // one that can be written to a file
+                double by = (double)LongestSide / Math.Max(info.Size.Width, info.Size.Height);
+                if (by < 1) decoder.SetTargetSize(Math.Max(1, (int)(info.Size.Width * by)), Math.Max(1, (int)(info.Size.Height * by)));
+            }
+        }
+
+        internal override void Log(Exception problem) => Android.Util.Log.Error("KillerNotes", problem.ToString());
+    }
+}

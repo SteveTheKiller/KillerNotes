@@ -44,7 +44,7 @@ namespace KillerNotes.Screens
         {
             Host = host;
             _now = now ?? (() => DateTimeOffset.Now);
-            Settings = new Settings(Path.Combine(host.DataFolder, "settings.json"));
+            Settings = new Settings(Path.Combine(host.DataFolder, "settings.json"), host.Log);
             Settings.Serve(host.DataFolder);
             _locks = new LockRules(Settings, _now);
             Kit = MakeKit();
@@ -113,9 +113,11 @@ namespace KillerNotes.Screens
             if (top.InsetsManager is { } insets)
             {
                 insets.DisplayEdgeToEdgePreference = true;
-                insets.SafeAreaChanged += (_, _) => PlaceSafely();
+                // This comes after every layout. The keyboard's own event does not come when another app
+                // covers this one and takes the keyboard away with it.
+                insets.SafeAreaChanged += (_, _) => PlaceKeyboard(top.InputPane?.State == InputPaneState.Open, top.InputPane?.OccludedRect ?? default);
             }
-            if (top.InputPane is { } keyboard) keyboard.StateChanged += (_, change) => { _keyboard = change.NewState == InputPaneState.Open ? change.EndRect.Height : 0; PlaceSafely(); };
+            if (top.InputPane is { } keyboard) keyboard.StateChanged += (_, change) => PlaceKeyboard(change.NewState == InputPaneState.Open, change.EndRect);
             top.BackRequested += (_, back) => back.Handled = Back();
             PlaceSafely();
             ApplyFullScreen();
@@ -131,6 +133,15 @@ namespace KillerNotes.Screens
         internal Thickness Safe { get; private set; }
 
         internal bool IsKeyboardOpen => _keyboard > 0;
+
+        /// <summary>How much of the window's height is behind the on-screen keyboard.</summary>
+        internal static double Covered(double height, Rect keyboard) => keyboard.Height > 0 ? Math.Max(0, height - keyboard.Top) : 0;
+
+        private void PlaceKeyboard(bool open, Rect keyboard)
+        {
+            _keyboard = open && TopLevel.GetTopLevel(this) is { } top ? Covered(top.ClientSize.Height, keyboard) : 0;
+            PlaceSafely();
+        }
 
         private void PlaceSafely()
         {
@@ -217,7 +228,9 @@ namespace KillerNotes.Screens
             catch (Exception ex) when (ex is not OutOfMemoryException) { Host.Log(ex); problem = ex; }
             _working = false;
             Close(wait);
-            if (problem == null) done(); else failed(problem);
+            try { if (problem == null) done(); else failed(problem); }
+            // Nobody waits for this task, so nobody else would hear of it.
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Host.Log(ex); Toast(ex.Message); }
             if (!_lockAfterwards) return;
             _lockAfterwards = false;
             Lock();
@@ -245,17 +258,31 @@ namespace KillerNotes.Screens
         /// <summary>The app went out of sight. The system may end it at any time from here on.</summary>
         internal void Left()
         {
+            IsAway = true;
             Note.SaveNow();
             if (_locks.Left()) Lock();
         }
 
+        /// <summary>The window is going away for good. Another one may follow in the same process.</summary>
+        internal void Ended()
+        {
+            PutAway();
+            NoteStore.Close();
+        }
+
+        /// <summary>Nobody is looking at the app, so it asks for nothing.</summary>
+        internal bool IsAway { get; private set; }
+
         internal void Returned()
         {
+            IsAway = false;
             if (_locks.Returned()) Lock();
+            else (Front as UnlockPage)?.Greet();
         }
 
         internal void ScreenLocked()
         {
+            IsAway = true;
             if (_locks.ScreenLocked()) Lock();
         }
 
@@ -367,6 +394,22 @@ namespace KillerNotes.Screens
         private double Wide => Math.Min(Math.Min(PanelWidth + Safe.Left, Math.Max(300, Bounds.Width * 0.85)), Math.Max(0, Bounds.Width - 44));
 
         private bool _wasWide;
+
+        private Size _measuredFor;
+
+        // With the screen off, Android leaves a surface one pixel wide to measure for and the app is still
+        // placed on the whole screen. Once the right size is back, everything has its right size again, but
+        // a control that is given the same place as before does not place what is in it again.
+        protected override Size MeasureOverride(Size available)
+        {
+            var size = base.MeasureOverride(available);
+            if (available != _measuredFor)
+            {
+                _measuredFor = available;
+                foreach (var inside in this.GetSelfAndVisualDescendants().OfType<Layoutable>()) inside.InvalidateArrange();
+            }
+            return size;
+        }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {

@@ -156,6 +156,9 @@ namespace KillerNotes.Screens
             if (_bar == null) return;
             bool typing = Surface is { IsFocused: true } && Current?.CanEdit == true && _find == null;
             _bar.IsVisible = typing && (_app.IsKeyboardOpen || _app.Host.HasKeyboard);
+            // With a real keyboard it stands at the bottom of the screen, where the system draws its own bar.
+            _bar.Padding = new(0, 0, 0, _app.Safe.Bottom);
+            _bar.Height = FormatBar.Tall + _app.Safe.Bottom;
         }
 
         // ---- Opening and closing ----

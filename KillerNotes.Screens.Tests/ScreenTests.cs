@@ -20,6 +20,14 @@ namespace KillerNotes.Screens.Tests
             EngineHost.RemoveSetting = _ => { };
         }
 
+        // Android counts the keyboard without the navigation bar under it, and both are in the way.
+        [Theory]
+        [InlineData(580, 287, 311)]
+        [InlineData(604, 287, 287)]
+        [InlineData(0, 0, 0)]
+        public void NothingOfTheNoteIsBehindTheKeyboard(double top, double height, double covered) =>
+            Assert.Equal(covered, AppView.Covered(891, new Rect(0, top, 411, height)));
+
         private static NoteNode Review()
         {
             var editor = new NoteEditor(Notes.From("<P>Two offices, 22 workstations, one imaging server and a NAS. Overall the quarter was quiet.</P><P>System status</P><P>Front desk PC replaced after the SSD failed</P><P>Two phishing emails reported by staff, both blocked</P><P>New operatory 4 drop terminated and labeled</P><P>Recommendations</P><P>The imaging server is five years old and is the only single point of failure left on site.</P>"));
@@ -406,6 +414,107 @@ namespace KillerNotes.Screens.Tests
                 Assert.True(Databases.Opens(file, "another-password-2"));
                 Assert.False(Databases.Opens(file, "test-password-1"));
             }, finger: finger);
+        }
+
+        [Fact]
+        public async Task TheFingerprintIsAskedForWhenSomebodyIsThereToGiveIt()
+        {
+            long id = Fill();
+            NoteStore.SetPassword("test-password-1");
+            string file = NoteStore.ActiveDbFile;
+            NoteStore.Close();
+            Remember(id);
+            var finger = new TestFinger();
+            finger.Kept[file] = "test-password-1";
+            await Phone.Run(Folder, async phone =>
+            {
+                await phone.Until(() => phone.App.Note.Current != null);
+                Assert.Equal(1, finger.Asked);
+                // The screen goes dark: first the broadcast, then the window goes.
+                phone.App.ScreenLocked();
+                phone.Settle();
+                phone.App.Left();
+                phone.Settle();
+                Assert.Equal(1, finger.Asked);
+                Assert.False(NoteStore.IsOpen);
+                phone.App.Returned();
+                await phone.Until(() => phone.App.Note.Current != null);
+                Assert.Equal(2, finger.Asked);
+            }, finger: finger);
+        }
+
+        [Fact]
+        public async Task TheNotesOpenEvenWhenASettingCannotBeSaved()
+        {
+            Fill();
+            NoteStore.SetPassword("test-password-1");
+            NoteStore.Close();
+            await Phone.Run(Folder, async phone =>
+            {
+                using var inTheWay = new FileStream(Path.Combine(Folder, "settings.json"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                phone.Find("Password").Focus();
+                phone.Keys("test-password-1");
+                phone.Tap("Unlock");
+                await phone.Until(() => NoteStore.IsOpen && phone.App.Front == null, 5);
+                Assert.Contains(phone.Host.Problems, p => p is IOException or UnauthorizedAccessException);
+            });
+        }
+
+        [Fact]
+        public async Task WhatGoesWrongAfterTheWorkIsNotLost()
+        {
+            Fill();
+            await Phone.Run(Folder, async phone =>
+            {
+                var work = phone.App.Work(() => { }, () => throw new InvalidOperationException("afterwards"), _ => Assert.Fail("The work itself went well."));
+                await phone.Until(() => work.IsCompleted);
+                Assert.Null(phone.App.Front);
+                Assert.Equal("afterwards", Assert.Single(phone.Host.Problems).Message);
+                Assert.True(phone.Shows("afterwards"));
+            });
+        }
+
+        private sealed class Screen : Avalonia.Controls.Decorator
+        {
+            private bool _off;
+            internal bool IsOff { set { _off = value; InvalidateMeasure(); } }
+            protected override Size MeasureOverride(Size available)
+            {
+                Child?.Measure(_off ? available.WithWidth(0.4) : available);
+                return available;
+            }
+        }
+
+        // With the screen off, Android leaves the app a surface one pixel wide to measure for, and still
+        // places it on the whole screen. The right width comes back with the screen.
+        [Fact]
+        public async Task TheUnlockPageIsWholeAfterTheScreenWasOff()
+        {
+            Fill();
+            NoteStore.SetPassword("test-password-1");
+            NoteStore.Close();
+            await Phone.Run(Folder, async phone =>
+            {
+                Rect Place(string name) => new(phone.Middle(phone.Find(name)), phone.Find(name).Bounds.Size);
+                var screen = new Screen();
+                phone.Window.Content = screen;
+                screen.Child = phone.App;
+                phone.Settle();
+                const string other = "Use another database";
+                var expected = Place(other);
+                Assert.True(expected.Width > 100);
+                phone.Find("Password").Focus();
+                phone.Keys("test-password-1");
+                phone.Tap("Unlock");
+                await phone.Until(() => NoteStore.IsOpen && phone.App.Front is not UnlockPage);
+
+                phone.App.ScreenLocked();
+                screen.IsOff = true;
+                phone.Settle();
+                screen.IsOff = false;
+                phone.Settle();
+                Assert.Equal(expected, Place(other));
+            });
         }
 
         [Fact]

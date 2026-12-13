@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder whose files another app can be handed. The databases are elsewhere. -->
+<paths>
+  <cache-path name="shared" path="shared/" />
+</paths>

@@ -15,7 +15,8 @@ namespace KillerNotes.Screens
     /// <summary>One row of tools right above the keyboard, in the Windows app's order. It scrolls sideways.</summary>
     internal sealed class FormatBar : Border
     {
-        internal static readonly string[] TextColors = ["#DD504B", "#E8962C", "#1EA54C", "#50AEE8", "#9A9A9A"];
+        internal const double Tall = 48;
+        internal static readonly string[] TextColors= ["#DD504B", "#E8962C", "#1EA54C", "#50AEE8", "#9A9A9A"];
         internal static readonly string[] Highlights = ["#7A6A00", "#0A5E2A", "#084D6E", "#6E1414"];
         private static readonly double[] Sizes = [9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48];
 
@@ -33,7 +34,6 @@ namespace KillerNotes.Screens
             Background = K.P["MenuBackgroundBrush"];
             BorderBrush = K.P["MenuBorderBrush"];
             BorderThickness = new(0, 1, 0, 0);
-            Height = 48;
             _size = K.Text("13", 16, "MenuTextBrush");
             Fill();
             Child = new ScrollViewer { Content = _row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };

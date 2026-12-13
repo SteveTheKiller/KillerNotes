@@ -11,9 +11,12 @@ namespace KillerNotes.Screens
         private readonly string _file;
         private readonly Dictionary<string, string> _values = [];
 
-        internal Settings(string file)
+        private readonly Action<Exception>? _problem;
+
+        internal Settings(string file, Action<Exception>? problem = null)
         {
             _file = file;
+            _problem = problem;
             try
             {
                 if (File.Exists(file)) _values = JsonSerializer.Deserialize(File.ReadAllText(file), SettingsJson.Default.DictionaryStringString) ?? [];
@@ -29,8 +32,13 @@ namespace KillerNotes.Screens
             {
                 if (value == _values.GetValueOrDefault(name)) return;
                 if (value == null) _values.Remove(name); else _values[name] = value;
-                Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-                AtomicFile.Write(_file, path => File.WriteAllText(path, JsonSerializer.Serialize(_values, SettingsJson.Default.DictionaryStringString)));
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+                    AtomicFile.Write(_file, path => File.WriteAllText(path, JsonSerializer.Serialize(_values, SettingsJson.Default.DictionaryStringString)));
+                }
+                // It counts until the app ends, and the next setting that is saved takes it along.
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _problem?.Invoke(ex); }
             }
         }
 

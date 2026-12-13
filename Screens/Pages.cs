@@ -71,7 +71,7 @@ namespace KillerNotes.Screens
                 var label = K.Text(W["Phone_UseFingerprint"], 13.5, "MutedTextBrush");
                 label.HorizontalAlignment = HorizontalAlignment.Center;
                 all.Children.Add(label);
-                AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = UseFingerprint(), Avalonia.Threading.DispatcherPriority.Background);
+                AttachedToVisualTree += (_, _) => Greet();
             }
             var other = K.Button(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Text(W["Pw_OtherDb"], 16, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") } },
                 W["Pw_OtherDb"], () => app.Show(new DatabasesPage(app)));
@@ -83,6 +83,13 @@ namespace KillerNotes.Screens
         }
 
         private bool _asking;
+
+        /// <summary>Asks for the finger by itself, as soon as somebody is there to give it.</summary>
+        internal void Greet()
+        {
+            if (App.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!App.IsAway) _ = UseFingerprint(); }, Avalonia.Threading.DispatcherPriority.Background);
+        }
 
         private async Task UseFingerprint()
         {
@@ -202,7 +209,8 @@ namespace KillerNotes.Screens
             if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } files || (one.IsActive && NoteStore.IsOpen && !App.Note.SaveNow())) return;
             try
             {
-                var to = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = one.File, DefaultExtension = "db" });
+                // Android puts the ending after whatever name it is given.
+                var to = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(one.File), DefaultExtension = "db" });
                 if (to == null) return;
                 string copy = System.IO.Path.Combine(App.Host.CacheFolder, Guid.NewGuid().ToString("N"));
                 try

@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- KillerNotes for Android phones and tablets. The screens are in ..\Screens, the notes and the
+       database in ..\Engine. Here is only what Android itself has to be asked for.
+
+       Build from this folder, because global.json holds the SDK that has the Android tools:
+           dotnet build KillerNotes.Android.csproj -c Release
+       Not part of KillerNotes.sln, so the Windows app builds without those tools. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Otherwise a Release build asks for a runtime of the computer it is built on. -->
+    <PublishRuntimeIdentifier>android-arm64</PublishRuntimeIdentifier>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Not KillerNotes.Android, where "Android" would no longer mean the system's own types. -->
+    <RootNamespace>KillerNotes.Phone</RootNamespace>
+    <AssemblyName>KillerNotes.Android</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The ID for trying the app out. A store ties an app to its ID for good, so the final one is
+       chosen before the first release and not here. -->
+  <PropertyGroup>
+    <ApplicationId>net.killernotes.dev</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerNotes.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlcipher.android" Version="2.1.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" />
+    <ProjectReference Include="..\Screens\KillerNotes.Screens.csproj" />
+  </ItemGroup>
+
+  <!-- The Windows app's icon, under a name that Android accepts. -->
+  <ItemGroup>
+    <AndroidResource Include="obj\icon\kn_icon.png" Link="Resources\drawable-nodpi\kn_icon.png" />
+  </ItemGroup>
+  <Target Name="TakeIcon" BeforeTargets="BeforeBuild;PrepareForBuild">
+    <Copy SourceFiles="..\Resources\kn-icon.png" DestinationFiles="obj\icon\kn_icon.png" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

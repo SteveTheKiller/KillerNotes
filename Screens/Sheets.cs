@@ -227,7 +227,7 @@ namespace KillerNotes.Screens
             {
                 if (NoteStore.LoadContent(note.Id) is not { } content) return;
                 string text = note.IsMarkdown ? MarkdownNote.Decode(content) : NoteText.Of(NotePackage.Read(content));
-                var file = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = FileName(NameOf(app, note.Title)) + "." + ending, DefaultExtension = ending, FileTypeChoices = [type] });
+                var file = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = FileName(NameOf(app, note.Title)), DefaultExtension = ending, FileTypeChoices = [type] });
                 if (file == null) return;
                 await using (var to = await file.OpenWriteAsync())
                     await to.WriteAsync(Encoding.UTF8.GetBytes(text));

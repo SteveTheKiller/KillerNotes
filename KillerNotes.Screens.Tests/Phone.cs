@@ -43,7 +43,8 @@ namespace KillerNotes.Screens.Tests
         public bool Holds(string name) => Kept.ContainsKey(name);
         public Task<bool> Keep(string name, string password, string title, string cancel) { Kept[name] = password; return Task.FromResult(true); }
         internal bool Refuses { get; init; }
-        public Task<string?> Get(string name, string title, string cancel) => Task.FromResult(Refuses ? null : Kept.GetValueOrDefault(name));
+        internal int Asked { get; private set; }
+        public Task<string?> Get(string name, string title, string cancel) { Asked++; return Task.FromResult(Refuses ? null : Kept.GetValueOrDefault(name)); }
         public void Forget(string name) => Kept.Remove(name);
     }
 
@@ -90,7 +91,7 @@ namespace KillerNotes.Screens.Tests
         {
             for (var end = DateTime.UtcNow.AddSeconds(seconds); !done() && DateTime.UtcNow < end;) { await Task.Delay(20); Settle(); }
             Settle();
-            if (!done()) throw new TimeoutException("It never happened. On the screen: " + string.Join(" | ", Texts()));
+            if (!done()) throw new TimeoutException("It never happened. On the screen: " + string.Join(" | ", Texts()) + string.Concat(Host.Problems.Select(p => "\nLogged: " + p)));
         }
 
         /// <summary>A picture of the screen, when KN_SCREENS_PNG_DIR says where to.</summary>
