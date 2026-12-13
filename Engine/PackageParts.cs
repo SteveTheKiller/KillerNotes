@@ -41,7 +41,8 @@ namespace KillerNotes.Services
         }
 
         /// <summary>Passes each part's name and bytes to rewrite, which returns the new bytes or null
-        /// to leave the part alone. Returns the new package, or null when nothing changed.</summary>
+        /// to leave the part alone. A part whose data will not unpack is passed over, so one
+        /// damaged part cannot stop the rest. Returns the new package, or null when nothing changed.</summary>
         internal static byte[]? Rewrite(byte[] blob, Func<string, byte[], byte[]?> rewrite)
         {
             var ms = new MemoryStream();
@@ -50,14 +51,22 @@ namespace KillerNotes.Services
 #if NETFRAMEWORK
             try
             {
+                var fresh = new Dictionary<Uri, byte[]>();
+                var damaged = new List<Uri>();
+                using (var source = Package.Open(new MemoryStream(blob, writable: false), FileMode.Open, FileAccess.Read))
+                    foreach (var part in source.GetParts())
+                        if (Bytes(() => part.GetStream(FileMode.Open, FileAccess.Read)) is not { } bytes) damaged.Add(part.Uri);
+                        else if (rewrite(part.Uri.OriginalString, bytes) is { } replaced) fresh[part.Uri] = replaced;
+                if (fresh.Count == 0) return null;
                 using var package = Package.Open(ms, FileMode.Open, FileAccess.ReadWrite);
-                foreach (var part in package.GetParts().ToList())
+                // Saving unpacks every part it has to move and fails on a damaged one, so those go.
+                foreach (var part in damaged) package.DeletePart(part);
+                foreach (var part in fresh)
                 {
-                    if (rewrite(part.Uri.OriginalString, Bytes(part.GetStream(FileMode.Open, FileAccess.Read))) is not { } fresh) continue;
-                    using var write = part.GetStream(FileMode.Create, FileAccess.Write);
-                    write.Write(fresh, 0, fresh.Length);
-                    changed = true;
+                    using var write = package.GetPart(part.Key).GetStream(FileMode.Create, FileAccess.Write);
+                    write.Write(part.Value, 0, part.Value.Length);
                 }
+                changed = true;
             }
             catch (FileFormatException ex) { throw new InvalidDataException(ex.Message, ex); }
 #else
@@ -68,7 +77,7 @@ namespace KillerNotes.Services
                     // The packaging rules let one part be stored in pieces, which Windows would put
                     // back together and this would not see. WPF never writes them, so they go.
                     if (entry.FullName.EndsWith(".piece", StringComparison.OrdinalIgnoreCase)) { entry.Delete(); changed = true; continue; }
-                    if (rewrite(entry.FullName, Bytes(entry.Open())) is not { } fresh) continue;
+                    if (Bytes(entry.Open) is not { } bytes || rewrite(entry.FullName, bytes) is not { } fresh) continue;
                     using var write = entry.Open();
                     write.SetLength(0);
                     write.Write(fresh, 0, fresh.Length);
@@ -87,14 +96,17 @@ namespace KillerNotes.Services
             return reader.ReadToEnd();
         }
 
-        private static byte[] Bytes(Stream part)
+        // Null when the part's data is damaged or packed in a way this cannot read.
+        private static byte[]? Bytes(Func<Stream> open)
         {
-            using (part)
+            try
             {
+                using var part = open();
                 var copy = new MemoryStream();
                 part.CopyTo(copy);
                 return copy.ToArray();
             }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or NotSupportedException) { return null; }
         }
     }
 }

@@ -169,6 +169,36 @@ namespace KillerNotes.Tests
                 Assert.DoesNotContain("kn-sec001", r.ReadToEnd());
         });
 
+        /// <summary>The same for a part whose data will not unpack. The editor never opens it, so it
+        /// loads the note all the same.</summary>
+        [Fact]
+        public void ADamagedPartBesideTheNoteDoesNotStopTheCleaning() => Sta.Run(() =>
+        {
+            var doc = new FlowDocument();
+            using (var ms = new MemoryStream(WithDamagedPart(PictureBlob(x => x))))
+                new TextRange(doc.ContentStart, doc.ContentEnd).Load(ms, DataFormats.XamlPackage);
+            Assert.Contains("lure", new TextRange(doc.ContentStart, doc.ContentEnd).Text);
+
+            byte[] blob = WithDamagedPart(PictureBlob(x => Regex.Replace(x, "UriSource=\"[^\"]*\"", "UriSource=\"" + Probe + "\"")));
+            Assert.DoesNotContain("kn-sec001", Xaml(PackageSanitizer.WithoutOutsideReferences(blob)));
+        });
+
+        private static byte[] WithDamagedPart(byte[] blob)
+        {
+            var ms = new MemoryStream();
+            ms.Write(blob, 0, blob.Length);
+            using (var pkg = System.IO.Packaging.Package.Open(ms, FileMode.Open, FileAccess.ReadWrite))
+            using (var w = new StreamWriter(pkg.CreatePart(new Uri("/damaged.bin", UriKind.Relative), "application/octet-stream",
+                       System.IO.Packaging.CompressionOption.Normal).GetStream()))
+                for (int i = 0; i < 500; i++) w.Write("line " + i);
+            byte[] zip = ms.ToArray();
+            // The first copy of the name is the part's own header: 30 bytes, name, extra field, data.
+            int name = System.Text.Encoding.ASCII.GetString(zip).IndexOf("damaged.bin", StringComparison.Ordinal);
+            int data = name + "damaged.bin".Length + BitConverter.ToUInt16(zip, name - 2);
+            for (int i = 0; i < 40; i++) zip[data + i] = 0xFF;
+            return zip;
+        }
+
         private static byte[] WithMainPartNamed(string name, byte[] blob)
         {
             var ms = new MemoryStream();

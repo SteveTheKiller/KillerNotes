@@ -87,11 +87,13 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Theory]
-        [InlineData("Xaml/Document.xaml")]
-        [InlineData("Xaml/Document.dat")]
-        public void ASharedNoteArrivesWithoutItsOutsidePicture(string mainPart)
+        [InlineData("Xaml/Document.xaml", false)]
+        [InlineData("Xaml/Document.dat", false)]
+        [InlineData("Xaml/Document.xaml", true)]
+        public void ASharedNoteArrivesWithoutItsOutsidePicture(string mainPart, bool withDamagedPart)
         {
             byte[] body = Packages.With("<Section><Paragraph><Run>lure</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph></Section>", mainPart);
+            if (withDamagedPart) body = Packages.WithDamagedPart(body);
             string file = Path.Combine(_folder, "shared.knote");
             NoteStore.ExportNote(Add("Shared", body, "lure"), file, null);
 

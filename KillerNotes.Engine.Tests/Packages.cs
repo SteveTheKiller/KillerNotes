@@ -31,6 +31,21 @@ namespace KillerNotes.Engine.Tests
             return reader.ReadToEnd();
         }
 
+        /// <summary>The package plus a part whose packed data is nonsense.</summary>
+        internal static byte[] WithDamagedPart(byte[] package)
+        {
+            var ms = new MemoryStream();
+            ms.Write(package, 0, package.Length);
+            using (var zip = new ZipArchive(ms, ZipArchiveMode.Update, leaveOpen: true))
+                Put(zip, "damaged.dat", string.Concat(Enumerable.Range(0, 500).Select(i => "line " + i)));
+            byte[] bytes = ms.ToArray();
+            // The first copy of the name is the part's own header: 30 bytes, name, extra field, data.
+            int name = System.Text.Encoding.ASCII.GetString(bytes).IndexOf("damaged.dat", StringComparison.Ordinal);
+            int data = name + "damaged.dat".Length + BitConverter.ToUInt16(bytes, name - 2);
+            for (int i = 0; i < 40; i++) bytes[data + i] = 0xFF;
+            return bytes;
+        }
+
         private static void Put(ZipArchive zip, string name, string text)
         {
             using var writer = new StreamWriter(zip.CreateEntry(name).Open());
