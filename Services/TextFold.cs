@@ -20,14 +20,24 @@ namespace KillerNotes.Services
     /// </summary>
     internal static class TextFold
     {
+        /// <summary>SQL for the stamp a stored fold (note_fold) must carry to be used: the note's
+        /// modified time and the version of the rule below. Raise the version when the rule changes,
+        /// and folds written by the old rule, here or by an older KillerNotes, are ignored and
+        /// redone. Versions up to 1.8.2 stamp the time alone.</summary>
+        internal static string StampSql(string modified) => modified + " || '|2'";
+
         internal static string Fold(string? text)
         {
             if (string.IsNullOrEmpty(text)) return "";
             string composed;
             try { composed = text!.IsNormalized(NormalizationForm.FormC) ? text : text.Normalize(NormalizationForm.FormC); }
             catch (ArgumentException) { composed = text!; }   // unpaired surrogate: fold case only
-            return composed.ToUpperInvariant();
+            return Upper(composed);
         }
+
+        /// <summary>Invariant upper case, one character for one. Windows leaves the Greek final
+        /// sigma as it is, though its capital is the ordinary Σ, so it is mapped here.</summary>
+        private static string Upper(string text) => text.ToUpperInvariant().Replace('ς', 'Σ');
 
         /// <summary>Every place the needle occurs in text under the fold, as spans of the original
         /// text: a decomposed "e" plus accent is found by "é" and the span covers both. With
@@ -47,7 +57,7 @@ namespace KillerNotes.Services
             catch (ArgumentException) { composed = false; }
             string folded;
             int[]? starts = null, ends = null;
-            if (composed) folded = caseSensitive ? text : text.ToUpperInvariant();
+            if (composed) folded = caseSensitive ? text : Upper(text);
             else (folded, starts, ends) = Map(text, caseSensitive);
             int at = 0;
             while (at <= folded.Length - target.Length)
@@ -83,7 +93,7 @@ namespace KillerNotes.Services
                 int j = i + (char.IsSurrogatePair(text, i) ? 2 : 1);
                 while (j < text.Length && Joins(text, j)) j += char.IsSurrogatePair(text, j) ? 2 : 1;
                 string piece = Compose(text.Substring(i, j - i));
-                if (!caseSensitive) piece = piece.ToUpperInvariant();
+                if (!caseSensitive) piece = Upper(piece);
                 foreach (char c in piece)
                 {
                     sb.Append(c);

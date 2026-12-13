@@ -145,7 +145,7 @@ namespace KillerNotes.Services
         {
             var clauses = new List<string> { InTrash ? "deleted <> ''" : "deleted = ''" };
             string body = noteFold
-                ? "COALESCE((SELECT f.plain_fold FROM note_fold f WHERE f.id = notes.id AND f.modified = notes.modified), kn_fold(plain))"
+                ? $"COALESCE((SELECT f.plain_fold FROM note_fold f WHERE f.id = notes.id AND f.modified = {TextFold.StampSql("notes.modified")}), kn_fold(plain))"
                 : "kn_fold(plain)";
             for (int i = 0; i < Words.Count; i++)
             {

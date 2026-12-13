@@ -398,7 +398,7 @@ CREATE INDEX IF NOT EXISTS attachment_refs_hash ON attachment_refs(hash);";
 
         // TEMP, so they live on this connection only and never enter the file: an older
         // KillerNotes opening the database writes notes without needing kn_markers.
-        private const string AttachmentRefTriggersSql = @"
+        private static readonly string AttachmentRefTriggersSql = @"
 CREATE TEMP TRIGGER IF NOT EXISTS kn_refs_note_ai AFTER INSERT ON main.notes BEGIN
     INSERT OR IGNORE INTO attachment_refs(owner, hash)
         SELECT 'n:' || new.id, value FROM json_each(kn_markers(new.content));
@@ -416,10 +416,10 @@ CREATE TEMP TRIGGER IF NOT EXISTS kn_refs_hist_ad AFTER DELETE ON main.note_hist
     DELETE FROM attachment_refs WHERE owner = 'h:' || old.id;
 END;
 CREATE TEMP TRIGGER IF NOT EXISTS kn_fold_ai AFTER INSERT ON main.notes BEGIN
-    INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) VALUES (new.id, new.modified, kn_fold(new.plain));
+    INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) VALUES (new.id, " + TextFold.StampSql("new.modified") + @", kn_fold(new.plain));
 END;
 CREATE TEMP TRIGGER IF NOT EXISTS kn_fold_au AFTER UPDATE OF plain, modified ON main.notes BEGIN
-    INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) VALUES (new.id, new.modified, kn_fold(new.plain));
+    INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) VALUES (new.id, " + TextFold.StampSql("new.modified") + @", kn_fold(new.plain));
 END;
 CREATE TEMP TRIGGER IF NOT EXISTS kn_fold_ad AFTER DELETE ON main.notes BEGIN
     DELETE FROM note_fold WHERE id = old.id;
@@ -427,9 +427,10 @@ END;";
 
         // Each note's body text folded for search (Services/TextFold.cs), so a search compares
         // against stored text instead of folding every note on every keystroke. Stamped with the
-        // note's modified time: a row whose stamp no longer matches (a version without these
-        // triggers edited the note) is ignored and the text is folded on the spot instead, so a
-        // stale row can slow a search but never make it miss.
+        // note's modified time and the fold rule's version (TextFold.StampSql): a row whose stamp
+        // no longer matches (an older version edited the note, or folded it by an older rule) is
+        // ignored and the text is folded on the spot instead, so a stale row can slow a search but
+        // never make it miss.
         private const string NoteFoldSql = @"
 CREATE TABLE IF NOT EXISTS note_fold(
     id         INTEGER PRIMARY KEY,
@@ -484,8 +485,8 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             // Fill in folds that are missing or stale (a database from before 1.6.0, or one an
             // older version has edited since). One pass, and nothing to do on an up-to-date file.
             Exec("INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) " +
-                 "SELECT n.id, n.modified, kn_fold(n.plain) FROM notes n LEFT JOIN note_fold f ON f.id = n.id " +
-                 "WHERE f.id IS NULL OR f.modified <> n.modified");
+                 $"SELECT n.id, {TextFold.StampSql("n.modified")}, kn_fold(n.plain) FROM notes n LEFT JOIN note_fold f ON f.id = n.id " +
+                 $"WHERE f.id IS NULL OR f.modified <> {TextFold.StampSql("n.modified")}");
             EnsureColumns();
             try { EnsureNotePositions(); } catch (Exception ex) when (ex is not OutOfMemoryException) { }
             // Reordering is an optimization. Its transaction rolls back on failure so the
@@ -1890,7 +1891,7 @@ CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_au AFTER UPDATE OF title, deleted ON
             using var cmd = _db.CreateCommand();
             cmd.CommandText =
                 "SELECT id, title FROM notes " +
-                "WHERE instr(COALESCE((SELECT f.plain_fold FROM note_fold f WHERE f.id = notes.id AND f.modified = notes.modified), " +
+                $"WHERE instr(COALESCE((SELECT f.plain_fold FROM note_fold f WHERE f.id = notes.id AND f.modified = {TextFold.StampSql("notes.modified")}), " +
                 "kn_fold(plain)), $q) > 0 AND deleted = '' " +
                 "  AND title <> $t COLLATE KNFOLD " +
                 "  AND id NOT IN (SELECT src FROM note_links WHERE target = $t COLLATE KNFOLD) " +

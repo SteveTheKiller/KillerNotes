@@ -19,6 +19,8 @@ namespace KillerNotes.Tests
         [InlineData("Café decomposed", "CAFÉ")]
         [InlineData("café composed", "café")]
         [InlineData("plain ascii", "ASCII")]
+        [InlineData("Σίσυφος", "ΣΊΣΥΦΟΣ")]
+        [InlineData("ΣΊΣΥΦΟΣ", "σίσυφος")]
         public void TitlesMatchAcrossCaseAndComposition(string title, string query)
         {
             using var store = new TempStore();
@@ -61,6 +63,39 @@ namespace KillerNotes.Tests
             }
             Assert.Single(NoteStore.List("genève"));
             Assert.Empty(NoteStore.List("zürich"));
+        }
+
+        [Theory]
+        [InlineData("ο Σίσυφος εδώ", 7)]
+        [InlineData("ο Σίσυφος εδώ", 8)]   // the accent typed apart from its letter
+        public void FindInANoteMatchesTheGreekFinalSigma(string text, int length) =>
+            Assert.Equal((2, length), Assert.Single(TextFold.FindAll(text, "ΣΊΣΥΦΟΣ")));
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void BodiesAnOlderVersionIndexedAreFoundByTheCurrentRule(bool reopened)
+        {
+            using var store = new TempStore();
+            long id = NoteStore.Create("n");
+            NoteStore.Save(id, "n", new byte[] { 1 }, "ο Σίσυφος");
+
+            // What 1.8.2 stores for this body: the final sigma left in lower case, stamped with
+            // the note's own modified time.
+            using (var raw = new Microsoft.Data.Sqlite.SqliteConnection(
+                new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = store.DbPath, Pooling = false }.ConnectionString))
+            {
+                raw.Open();
+                using var cmd = raw.CreateCommand();
+                cmd.CommandText = "INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) SELECT id, modified, 'Ο ΣΊΣΥΦΟς' FROM notes WHERE id = $id";
+                cmd.Parameters.AddWithValue("$id", id);
+                cmd.ExecuteNonQuery();
+            }
+            if (reopened) { NoteStore.Close(); NoteStore.Open(); }
+
+            Assert.Equal(id, Assert.Single(NoteStore.List("ΣΊΣΥΦΟΣ")).Id);
+            Assert.Equal(id, Assert.Single(NoteStore.List("σίσυφος")).Id);
+            Assert.Equal(id, Assert.Single(NoteStore.UnlinkedMentions("ΣΊΣΥΦΟΣ")).Id);
         }
 
         [Fact]

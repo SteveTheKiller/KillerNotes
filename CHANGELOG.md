@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Searching in Greek finds words that end in ς whichever case you type, so ΣΊΣΥΦΟΣ finds Σίσυφος, in the sidebar, in Find and in wikilinks.
 - A title color picked from the sidebar stays on the note's title when you leave the note and come back, instead of turning white until the second visit.
 - The tab overflow list shows colored notes in their colors, like their tabs.
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
