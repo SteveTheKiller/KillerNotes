@@ -52,6 +52,34 @@ namespace KillerNotes.Screens.Tests
             foreach (var (_, file) in Words.Languages) Assert.NotEqual(file, Words.NameOf(file));
         }
 
+        public static TheoryData<string> Translations() => [.. Words.Languages.Select(l => l.File).Where(f => f != "en-US")];
+
+        private static Dictionary<string, string> PhoneTexts(string language)
+        {
+            using var file = typeof(Words).Assembly.GetManifestResourceStream($"PhoneStrings/{language}.xaml");
+            Assert.True(file != null, $"Screens/Strings/{language}.xaml is missing");
+            return System.Xml.Linq.XDocument.Load(file).Root!.Elements()
+                .ToDictionary(e => e.Attribute(System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml"))!.Value, e => e.Value);
+        }
+
+        [Theory]
+        [MemberData(nameof(Translations))]
+        public void EveryLanguageHasThePhonesOwnTexts(string language)
+        {
+            const char shortDash = (char)0x2013, longDash = (char)0x2014;
+            var (english, texts) = (PhoneTexts("en-US"), PhoneTexts(language));
+            Assert.Equal(english.Keys, texts.Keys);
+            foreach (var (key, text) in texts)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(text), key);
+                Assert.DoesNotContain(shortDash, text);
+                Assert.DoesNotContain(longDash, text);
+                Assert.True(english[key].Contains("{0}") == text.Contains("{0}"), key + ": " + text);
+                Assert.Equal(english[key].Count(c => c == '{'), text.Count(c => c == '{'));
+                if (english[key].Contains(' ')) Assert.NotEqual(english[key], text);
+            }
+        }
+
         [Fact]
         public void TextsComeInTheLanguageWithoutTheDesktopsShortcuts()
         {

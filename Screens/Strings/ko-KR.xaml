@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Str_Phone_SaveFailed">저장하지 못했습니다: {0}. 편집 내용은 그대로 남아 있으며 자동으로 다시 저장을 시도합니다.</sys:String>
+    <sys:String x:Key="Str_Phone_OldAttachments">이 메모에는 이전 버전의 스케치나 녹음이 들어 있습니다. Windows용 KillerNotes에서 한 번 열면 여기에서도 편집할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Undo">실행 취소</sys:String>
+    <sys:String x:Key="Str_Phone_Redo">다시 실행</sys:String>
+    <sys:String x:Key="Str_Phone_Sort">메모 순서</sys:String>
+    <sys:String x:Key="Str_Phone_Collapsed">접힘</sys:String>
+    <sys:String x:Key="Str_Phone_Expanded">펼쳐짐</sys:String>
+    <sys:String x:Key="Str_Phone_NoTags">아직 태그가 없습니다. 메모를 길게 눌러 추가하세요.</sys:String>
+    <sys:String x:Key="Str_Phone_NewTag">새 태그</sys:String>
+    <sys:String x:Key="Str_Phone_NoComma">태그에는 쉼표를 쓸 수 없습니다</sys:String>
+    <sys:String x:Key="Str_Phone_NeedName">먼저 이름을 입력하세요</sys:String>
+    <sys:String x:Key="Str_Phone_NoHeadings">이 메모에는 아직 제목이 없습니다</sys:String>
+    <sys:String x:Key="Str_Phone_DeleteBody">휴지통으로 이동해 {0}일 동안 보관됩니다.</sys:String>
+    <sys:String x:Key="Str_Phone_DeleteBodyKept">휴지통으로 이동해 비울 때까지 보관됩니다.</sys:String>
+
+    <sys:String x:Key="Str_Phone_StartNew">새 데이터베이스 시작</sys:String>
+    <sys:String x:Key="Str_Phone_OpenCopy">컴퓨터에서 가져온 사본 열기</sys:String>
+    <sys:String x:Key="Str_Phone_CopyNote">사본은 원본과 별개입니다. 여기서 바꾼 내용은 컴퓨터로 저절로 돌아가지 않습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_SaveCopy">사본 저장</sys:String>
+    <sys:String x:Key="Str_Phone_NoDatabase">이 파일은 KillerNotes 데이터베이스가 아닙니다</sys:String>
+    <sys:String x:Key="Str_Phone_DatabaseName">데이터베이스 이름</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordOptional">암호 (선택 사항)</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordsDiffer">암호가 서로 다릅니다</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordLost">잃어버린 암호와 그 암호로 보호된 메모는 아무도 복구할 수 없습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_RemovePassword">암호를 제거하시겠습니까?</sys:String>
+    <sys:String x:Key="Str_Phone_RemovePasswordBody">메모가 더 이상 암호화되지 않습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Remove">제거</sys:String>
+    <sys:String x:Key="Str_Phone_Working">잠시만 기다려 주세요</sys:String>
+
+    <sys:String x:Key="Str_Phone_Display">화면</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">전체 화면</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">상태 표시줄과 탐색 버튼을 숨깁니다. 가장자리에서 밀면 다시 보입니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Density">목록 밀도</sys:String>
+    <sys:String x:Key="Str_Phone_DensityFull">넓게</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">좁게</sys:String>
+    <sys:String x:Key="Str_Phone_DensityMin">최소</sys:String>
+    <sys:String x:Key="Str_Phone_LockScreen">화면이 잠기면 잠그기</sys:String>
+    <sys:String x:Key="Str_Phone_LockAfter">다른 앱으로 이동한 뒤 잠그기까지의 시간</sys:String>
+    <sys:String x:Key="Str_Phone_AtOnce">즉시</sys:String>
+    <sys:String x:Key="Str_Phone_OneMinute">1분</sys:String>
+    <sys:String x:Key="Str_Phone_NewNoteInBodyHint">커서가 제목이 아니라 본문에서 시작합니다.</sys:String>
+    <sys:String x:Key="Str_Phone_KeepDeleted">삭제한 메모 보관 기간</sys:String>
+    <sys:String x:Key="Str_Phone_Days">{0}일</sys:String>
+    <sys:String x:Key="Str_Phone_KeepForever">휴지통을 비울 때까지</sys:String>
+
+    <sys:String x:Key="Str_Phone_Fingerprint">지문으로 잠금 해제</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintHint">암호도 언제나 사용할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_NeedsPassword">암호가 있는 데이터베이스에서만 사용할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintAsk">암호를 한 번 입력하세요. 휴대전화의 보안 하드웨어가 암호를 보관하고 본인의 지문으로만 내줍니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Continue">계속</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintFailed">휴대전화에 암호를 보관하지 못했습니다. 지문 잠금 해제는 꺼진 상태로 유지됩니다.</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintGone">이 휴대전화의 지문이 변경되었습니다. 암호를 입력한 다음 설정에서 지문 잠금 해제를 다시 켜세요.</sys:String>
+    <sys:String x:Key="Str_Phone_UseFingerprint">지문 사용</sys:String>
+    <sys:String x:Key="Str_Phone_UsePassword">암호 사용</sys:String>
+    <sys:String x:Key="Str_Phone_UnlockTitle">{0} 잠금 해제</sys:String>
+</ResourceDictionary>

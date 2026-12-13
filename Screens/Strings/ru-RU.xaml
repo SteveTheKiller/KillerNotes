@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Str_Phone_SaveFailed">Не удалось сохранить: {0}. Ваши изменения остались здесь, попытка повторится сама.</sys:String>
+    <sys:String x:Key="Str_Phone_OldAttachments">В этой заметке есть наброски или записи из старой версии. Откройте её один раз в KillerNotes для Windows, и её можно будет изменять и здесь.</sys:String>
+    <sys:String x:Key="Str_Phone_Undo">Отменить</sys:String>
+    <sys:String x:Key="Str_Phone_Redo">Вернуть</sys:String>
+    <sys:String x:Key="Str_Phone_Sort">Порядок заметок</sys:String>
+    <sys:String x:Key="Str_Phone_Collapsed">свёрнуто</sys:String>
+    <sys:String x:Key="Str_Phone_Expanded">развёрнуто</sys:String>
+    <sys:String x:Key="Str_Phone_NoTags">Меток пока нет. Удерживайте палец на заметке, чтобы добавить метку.</sys:String>
+    <sys:String x:Key="Str_Phone_NewTag">Новая метка</sys:String>
+    <sys:String x:Key="Str_Phone_NoComma">В метке не может быть запятой</sys:String>
+    <sys:String x:Key="Str_Phone_NeedName">Сначала введите название</sys:String>
+    <sys:String x:Key="Str_Phone_NoHeadings">В этой заметке пока нет заголовков</sys:String>
+    <sys:String x:Key="Str_Phone_DeleteBody">Она перемещается в корзину на {0} дней.</sys:String>
+    <sys:String x:Key="Str_Phone_DeleteBodyKept">Она останется в корзине, пока вы её не очистите.</sys:String>
+
+    <sys:String x:Key="Str_Phone_StartNew">Начать новую базу</sys:String>
+    <sys:String x:Key="Str_Phone_OpenCopy">Открыть копию с компьютера</sys:String>
+    <sys:String x:Key="Str_Phone_CopyNote">Копия не связана с оригиналом. Изменения, сделанные здесь, сами на компьютер не вернутся.</sys:String>
+    <sys:String x:Key="Str_Phone_SaveCopy">Сохранить копию</sys:String>
+    <sys:String x:Key="Str_Phone_NoDatabase">Этот файл не является базой KillerNotes</sys:String>
+    <sys:String x:Key="Str_Phone_DatabaseName">Название базы</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordOptional">Пароль (необязательно)</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordsDiffer">Пароли не совпадают</sys:String>
+    <sys:String x:Key="Str_Phone_PasswordLost">Никто не сможет восстановить забытый пароль и заметки, которые он защищает.</sys:String>
+    <sys:String x:Key="Str_Phone_RemovePassword">Убрать пароль?</sys:String>
+    <sys:String x:Key="Str_Phone_RemovePasswordBody">Заметки больше не будут зашифрованы.</sys:String>
+    <sys:String x:Key="Str_Phone_Remove">Убрать</sys:String>
+    <sys:String x:Key="Str_Phone_Working">Одну минуту</sys:String>
+
+    <sys:String x:Key="Str_Phone_Display">Экран</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Полный экран</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Скрывает строку состояния и кнопки навигации. Проведите от края, чтобы их увидеть.</sys:String>
+    <sys:String x:Key="Str_Phone_Density">Плотность списка</sys:String>
+    <sys:String x:Key="Str_Phone_DensityFull">Свободная</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Компактная</sys:String>
+    <sys:String x:Key="Str_Phone_DensityMin">Минимальная</sys:String>
+    <sys:String x:Key="Str_Phone_LockScreen">Блокировать вместе с экраном</sys:String>
+    <sys:String x:Key="Str_Phone_LockAfter">Блокировать после работы в другом приложении</sys:String>
+    <sys:String x:Key="Str_Phone_AtOnce">Сразу</sys:String>
+    <sys:String x:Key="Str_Phone_OneMinute">1 минута</sys:String>
+    <sys:String x:Key="Str_Phone_NewNoteInBodyHint">Курсор сразу стоит в заметке, а не в названии.</sys:String>
+    <sys:String x:Key="Str_Phone_KeepDeleted">Хранить удалённые заметки</sys:String>
+    <sys:String x:Key="Str_Phone_Days">{0} дней</sys:String>
+    <sys:String x:Key="Str_Phone_KeepForever">Пока вы не очистите корзину</sys:String>
+
+    <sys:String x:Key="Str_Phone_Fingerprint">Разблокировка отпечатком пальца</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintHint">Пароль тоже всегда работает.</sys:String>
+    <sys:String x:Key="Str_Phone_NeedsPassword">Только для базы с паролем.</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintAsk">Введите пароль один раз. Защищённый модуль телефона сохранит его и выдаст только по вашему отпечатку пальца.</sys:String>
+    <sys:String x:Key="Str_Phone_Continue">Продолжить</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintFailed">Телефон не смог сохранить пароль. Разблокировка отпечатком пальца остаётся выключенной.</sys:String>
+    <sys:String x:Key="Str_Phone_FingerprintGone">Отпечатки пальцев на этом телефоне изменились. Введите пароль, а затем снова включите разблокировку отпечатком пальца в настройках.</sys:String>
+    <sys:String x:Key="Str_Phone_UseFingerprint">По отпечатку пальца</sys:String>
+    <sys:String x:Key="Str_Phone_UsePassword">Ввести пароль</sys:String>
+    <sys:String x:Key="Str_Phone_UnlockTitle">Разблокировать {0}</sys:String>
+</ResourceDictionary>
