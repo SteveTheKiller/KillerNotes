@@ -68,12 +68,15 @@ namespace KillerNotes.Documents
 
         // ---- Undo ----
 
-        internal bool CanUndo => _undo.Count > 0;
-        internal bool CanRedo => _redo.Count > 0;
+        internal bool CanUndo => _undo.Count > 0 && !IsReadOnly;
+        internal bool CanRedo => _redo.Count > 0 && !IsReadOnly;
+
+        /// <summary>Commands still move the selection, and none of them changes the note.</summary>
+        internal bool IsReadOnly { get; set; }
 
         internal bool Undo()
         {
-            if (_undo.Count == 0) return false;
+            if (!CanUndo) return false;
             _redo.Push(Now());
             Show(_undo[_undo.Count - 1]);
             _undo.RemoveAt(_undo.Count - 1);
@@ -82,7 +85,7 @@ namespace KillerNotes.Documents
 
         internal bool Redo()
         {
-            if (_redo.Count == 0) return false;
+            if (!CanRedo) return false;
             _undo.Add(Now());
             Show(_redo.Pop());
             return true;
@@ -117,7 +120,7 @@ namespace KillerNotes.Documents
         /// else happened in between.</summary>
         private bool Commit(NoteNode note, NotePosition anchor, NotePosition caret, string? typing = null)
         {
-            if (ReferenceEquals(note, _note)) return false;
+            if (ReferenceEquals(note, _note) || IsReadOnly) return false;
             bool joins = _group > 0 ? _groupSaved : typing != null && typing == _typingRun;
             if (!joins)
             {

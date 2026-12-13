@@ -10,23 +10,46 @@ using KillerNotes.Documents;
 namespace KillerNotes.Surface
 {
     /// <summary>The colors and font a note is drawn with where it says nothing itself.</summary>
-    internal sealed record NoteLook(FontFamily Family, double Size, IBrush Text, IBrush Link, IBrush Selection, IBrush Faint)
+    /// <param name="StoredFamily">The body font the note was saved with. It is drawn in Family.</param>
+    /// <param name="StoredSize">The body size it was saved with. Every size is drawn in proportion to Size.</param>
+    internal sealed record NoteLook(FontFamily Family, double Size, IBrush Text, IBrush Link, IBrush Selection, IBrush Faint,
+        string StoredFamily = NoteLook.FirstFamily, double StoredSize = NoteLook.FirstSize)
     {
-        internal CharacterLook Plain => new(Family, Size, FontWeight.Normal, FontStyle.Normal, Text, FlowDirection.LeftToRight);
+        // What notes were saved with before they said so themselves.
+        internal const string FirstFamily = "Segoe UI";
+        internal const double FirstSize = 14;
+
+        internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, FlowDirection.LeftToRight);
+
+        /// <summary>This look for a note, which says on its outermost element what it was saved with.</summary>
+        internal NoteLook For(NoteNode note) => this with
+        {
+            StoredFamily = note["FontFamily"] is { Length: > 0 } family ? family : FirstFamily,
+            StoredSize = CharacterLook.Number(note["FontSize"]) is > 0 and < 1000 and var size ? size : FirstSize,
+        };
     }
 
     /// <summary>The character formatting that passes down from an element to what is inside it.</summary>
-    internal sealed record CharacterLook(FontFamily Family, double Size, FontWeight Weight, FontStyle Style, IBrush Text, FlowDirection Direction)
+    /// <param name="Ink">The text color as stored, when it is only the one of a theme.</param>
+    /// <param name="Ground">The color somebody put behind the text.</param>
+    internal sealed record CharacterLook(NoteLook Note, FontFamily Family, double Size, FontWeight Weight, FontStyle Style, IBrush Text, FlowDirection Direction,
+        Color? Ink = null, Color? Ground = null)
     {
         internal CharacterLook Inside(NoteNode node)
         {
             if (node.Attributes.Count == 0 && node.Kind is not (NodeKind.Bold or NodeKind.Italic)) return this;
             var look = this;
-            if (NoteFormat.Own(node, "FontFamily") is { Length: > 0 } family) look = look with { Family = new FontFamily(family) };
-            if (Number(node["FontSize"]) is > 0 and < 1000 and var size) look = look with { Size = size };
+            if (NoteFormat.Own(node, "FontFamily") is { Length: > 0 } family)
+                look = look with { Family = string.Equals(family, Note.StoredFamily, StringComparison.OrdinalIgnoreCase) ? Note.Family : new FontFamily(Available(family)) };
+            if (Number(node["FontSize"]) is > 0 and < 1000 and var size) look = look with { Size = size * Note.Size / Note.StoredSize };
             if (NoteFormat.Own(node, "FontWeight") is { } weight) look = look with { Weight = Enum.TryParse(weight, out FontWeight w) ? w : FontWeight.Normal };
             if (NoteFormat.Own(node, "FontStyle") is { } style) look = look with { Style = Enum.TryParse(style, out FontStyle s) ? s : FontStyle.Normal };
-            if (Brush(node["Foreground"]) is { } text) look = look with { Text = text };
+            if (Parse(node["Foreground"]) is { } text)
+                look = IsOfATheme(text) ? look with { Text = Note.Text, Ink = text } : look with { Text = new SolidColorBrush(text).ToImmutable(), Ink = null };
+            if (Parse(node["Background"]) is { } ground && !IsOfATheme(ground)) look = look with { Ground = ground };
+            // The highlighter puts black on yellow, and that black has to stay.
+            if (look is { Ink: { } ink, Ground: { } behind } && Luminance(behind) >= 0.5 && Luminance(ink) < 0.5)
+                look = look with { Text = new SolidColorBrush(ink).ToImmutable() };
             if (node["FlowDirection"] is { } direction)
                 look = look with { Direction = direction == "RightToLeft" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
             return look;
@@ -35,7 +58,30 @@ namespace KillerNotes.Surface
         internal static double? Number(string? value) =>
             double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && double.IsFinite(number) ? number : null;
 
-        internal static IBrush? Brush(string? value) => value != null && Color.TryParse(value, out var color) ? new SolidColorBrush(color).ToImmutable() : null;
+        internal static IBrush? Brush(string? value) => Parse(value) is { } color ? new SolidColorBrush(color).ToImmutable() : null;
+
+        /// <summary>The color behind something, unless it is only the background of the theme it was saved in.</summary>
+        internal static IBrush? Behind(NoteNode node) => Parse(node["Background"]) is { } color && !IsOfATheme(color) ? new SolidColorBrush(color).ToImmutable() : null;
+
+        private static Color? Parse(string? value) => value != null && Color.TryParse(value, out var color) ? color : null;
+
+        // The mono font of the Windows app, with what other systems call theirs.
+        private static string Available(string family) => family.Equals("Consolas", StringComparison.OrdinalIgnoreCase) ? "Consolas, monospace" : family;
+
+        /// <summary>Black, white and the grays near them are the text and the page of some theme. A gray
+        /// in between belongs to none, so somebody picked it. The Windows app draws the same line.</summary>
+        private static bool IsOfATheme(Color c)
+        {
+            if (c.A == 0) return true;
+            int spread = Math.Max(Math.Abs(c.R - c.G), Math.Max(Math.Abs(c.G - c.B), Math.Abs(c.R - c.B)));
+            return spread <= 24 && Luminance(c) is < 0.2 or >= 0.6;
+        }
+
+        private static double Luminance(Color c)
+        {
+            static double Linear(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
+        }
 
         /// <summary>One number for every side, or two, or four.</summary>
         internal static Thickness Sides(string? value)
@@ -314,7 +360,7 @@ namespace KillerNotes.Surface
                 {
                     var inside = look.Inside(node);
                     var lines = NoteFormat.DecorationsOf(node) is { Count: > 0 } own ? [.. decorations ?? [], .. own] : decorations;
-                    var behind = CharacterLook.Brush(node["Background"]) ?? background;
+                    var behind = CharacterLook.Behind(node) ?? background;
                     if (node.Kind == NodeKind.Run)
                     {
                         if (node.Text.Length == 0) continue;
@@ -323,7 +369,7 @@ namespace KillerNotes.Surface
                             new Style(inside, string.Join(",", lines ?? []), behind?.ToString() ?? "", baseline));
                     }
                     else if (node.Kind == NodeKind.Hyperlink)
-                        Add(node, inside with { Text = CharacterLook.Brush(node["Foreground"]) ?? note.Link }, note, [.. lines ?? [], "Underline"], behind);
+                        Add(node, inside with { Text = note.Link }, note, [.. lines ?? [], "Underline"], behind);
                     else if (NoteInlines.IsSpan(node.Kind)) Add(node, inside, note, lines, behind);
                     else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, default)), ("line break", inside));
                     else Add(new PictureRun(node, note, Properties(inside, null, null, default)), node);

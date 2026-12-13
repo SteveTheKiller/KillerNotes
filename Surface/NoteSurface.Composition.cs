@@ -17,7 +17,7 @@ namespace KillerNotes.Surface
         protected override void OnTextInput(TextInputEventArgs e)
         {
             base.OnTextInput(e);
-            if (e.Handled || e.Text is not { Length: > 0 } typed) return;
+            if (e.Handled || !IsOwn(e) || e.Text is not { Length: > 0 } typed) return;
             // Enter, Backspace and the like also come as characters. They were dealt with as keys,
             // except that the Enter of an on-screen keyboard is only ever the character \n.
             string text = string.Concat(typed.Where(c => !char.IsControl(c) || c == '\n' || (c == '\t' && typed.Length > 1)));
@@ -32,6 +32,7 @@ namespace KillerNotes.Surface
 
         private void Compose(string? text, int? caret)
         {
+            if (IsReadOnly) return;
             if (string.IsNullOrEmpty(text))
             {
                 if (_compose == null) return;

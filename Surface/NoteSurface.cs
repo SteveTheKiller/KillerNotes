@@ -4,6 +4,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using KillerNotes.Documents;
 
@@ -22,7 +23,9 @@ namespace KillerNotes.Surface
         internal static readonly StyledProperty<double> FontSizeProperty = TextElement.FontSizeProperty.AddOwner<NoteSurface>();
         internal static readonly StyledProperty<IBrush?> ForegroundProperty = TextElement.ForegroundProperty.AddOwner<NoteSurface>();
 
-        private static readonly Thickness Page = new(12, 8, 12, 24);
+        internal static readonly StyledProperty<Color> AccentProperty = AvaloniaProperty.Register<NoteSurface, Color>(nameof(Accent), Color.Parse("#2F7BD6"));
+
+        internal static readonly StyledProperty<Thickness> PageProperty = AvaloniaProperty.Register<NoteSurface, Thickness>(nameof(Page), new Thickness(12, 8, 12, 24));
 
         private readonly DispatcherTimer _blink;
         private NoteNode _shown;                 // the note, with any text being composed in it
@@ -52,13 +55,38 @@ namespace KillerNotes.Surface
         internal double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
         internal IBrush? Foreground { get => GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
 
-        private NoteLook Look => _look ??= new(FontFamily, FontSize, Foreground ?? Brushes.Black,
-            new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#2F7BD6")), new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#552F7BD6")), Brushes.Gray);
+        /// <summary>The color of links and, faintly, of what is selected.</summary>
+        internal Color Accent { get => GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
+
+        /// <summary>The empty space around the note. It scrolls with it.</summary>
+        internal Thickness Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
+
+        /// <summary>Something that stands above the first line and scrolls away with it, such as a title.</summary>
+        internal Control? Header
+        {
+            get => _header;
+            set
+            {
+                if (_header != null) { LogicalChildren.Remove(_header); VisualChildren.Remove(_header); }
+                _header = value;
+                if (value != null) { LogicalChildren.Add(value); VisualChildren.Add(value); value.RenderTransform = _headerPlace; }
+                InvalidateMeasure();
+            }
+        }
+
+        private Control? _header;
+        private readonly TranslateTransform _headerPlace = new();
+
+        /// <summary>A note that can be read, selected and copied, and not changed.</summary>
+        internal bool IsReadOnly { get => Editor.IsReadOnly; set => Editor.IsReadOnly = value; }
+
+        private NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
+            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray).For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property != FontFamilyProperty && change.Property != FontSizeProperty && change.Property != ForegroundProperty) return;
+            if (change.Property != FontFamilyProperty && change.Property != FontSizeProperty && change.Property != ForegroundProperty && change.Property != AccentProperty && change.Property != PageProperty) return;
             _look = null;
             _blocks.Clear();
             InvalidateArrange();
@@ -88,8 +116,12 @@ namespace KillerNotes.Surface
 
         // ---- Layout ----
 
-        protected override Size MeasureOverride(Size available) =>
-            new(double.IsFinite(available.Width) ? available.Width : 400, double.IsFinite(available.Height) ? available.Height : 300);
+        protected override Size MeasureOverride(Size available)
+        {
+            var size = new Size(double.IsFinite(available.Width) ? available.Width : 400, double.IsFinite(available.Height) ? available.Height : 300);
+            _header?.Measure(new Size(Math.Max(0, size.Width - Page.Left - Page.Right), double.PositiveInfinity));
+            return size;
+        }
 
         protected override Size ArrangeOverride(Size size)
         {
@@ -97,7 +129,9 @@ namespace KillerNotes.Surface
             if (size != _viewport && IsFocused && !_followCaret && _blocks.Count > 0 && CaretRect(Editor.Caret) is var caret)
                 _followCaret = caret.Bottom > 0 && caret.Y < _viewport.Height;
             _viewport = size;
+            _header?.Arrange(new(Page.Left, Page.Top, Math.Max(0, size.Width - Page.Left - Page.Right), _header.DesiredSize.Height));
             UpdateLayout(size.Width);
+            if (_tops[0] != Top) Stack();
             if (_followCaret) { _followCaret = false; ShowCaret(); }
             LayOutScreen();
             ScrollInvalidated?.Invoke(this, EventArgs.Empty);
@@ -141,10 +175,13 @@ namespace KillerNotes.Surface
         /// the caret to go to.</summary>
         private double Enough(double top) => _offset + _viewport.Height + FontSize * 6 - top;
 
+        /// <summary>Where the first line starts.</summary>
+        private double Top => Page.Top + (_header?.DesiredSize.Height ?? 0);
+
         private void Stack()
         {
             if (_tops.Length != _blocks.Count + 1) _tops = new double[_blocks.Count + 1];
-            _tops[0] = Page.Top;
+            _tops[0] = Top;
             for (int i = 0; i < _blocks.Count; i++) _tops[i + 1] = _tops[i] + _blocks[i].Height;
         }
 
@@ -228,6 +265,7 @@ namespace KillerNotes.Surface
             }
             if (changed) Stack();
             _offset = Math.Clamp(_offset, 0, Math.Max(0, Total - _viewport.Height));
+            _headerPlace.Y = -_offset;
             FinishSoon();
         }
 
@@ -279,7 +317,7 @@ namespace KillerNotes.Surface
                 Stack();
             }
             var caret = CaretRect(Editor.Caret);
-            if (caret.Y < 4) _offset = _offset + caret.Y <= Page.Top ? 0 : _offset + caret.Y - 4;
+            if (caret.Y < 4) _offset = _offset + caret.Y <= Top ? 0 : _offset + caret.Y - 4;
             else if (caret.Bottom > _viewport.Height - 4) _offset += Math.Min(caret.Bottom - _viewport.Height + 4, caret.Y - 4);
         }
 
@@ -298,10 +336,16 @@ namespace KillerNotes.Surface
             return (place, place.Rect.Position + new Point(Page.Left, _tops[element] - _offset));
         }
 
+        /// <summary>For questions that come before the next layout, such as those of a keyboard.</summary>
+        private void CatchUp()
+        {
+            if (_blocks.Count == 0 || !ReferenceEquals(_laidOut, _shown)) UpdateLayout(_width);
+        }
+
         /// <summary>Where the caret stands for a position, on the surface as it is scrolled now.</summary>
         internal Rect CaretRect(NotePosition position)
         {
-            if (!ReferenceEquals(_laidOut, _shown)) UpdateLayout(_width);
+            CatchUp();
             var (place, at) = Find(position.Block);
             if (place.Text == null) return new(at.X + (position.Offset > 0 ? place.Rect.Width : 0), at.Y, 1, place.Rect.Height);
             return place.Text.Caret(ShownOffset(position)).Translate(at);
@@ -310,9 +354,10 @@ namespace KillerNotes.Surface
         /// <summary>The place in the note nearest to a point on the surface.</summary>
         internal NotePosition PositionAt(Point point)
         {
+            CatchUp();
             double y = point.Y + _offset;
             if (y >= _tops[^1]) return Editor.EndOfNote;
-            int element = ElementAt(Math.Max(y, Page.Top));
+            int element = ElementAt(Math.Max(y, Top));
             var layout = Sure(element);
             var inside = new Point(point.X - Page.Left, y - _tops[element]);
 

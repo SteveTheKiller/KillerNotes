@@ -17,15 +17,19 @@ namespace KillerNotes.Surface
             AddHandler(TappedEvent, OnTapped);
             AddHandler(HoldingEvent, OnHolding);
             _composer = new Composer(this);
-            AddHandler(TextInputMethodClientRequestedEvent, (_, e) => e.Client = _composer);
+            AddHandler(TextInputMethodClientRequestedEvent, (_, e) => { if (IsOwn(e)) e.Client = IsReadOnly ? null : _composer; });
             Avalonia.Input.TextInput.TextInputOptions.SetMultiline(this, true);
             Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(this, true);
             Avalonia.Input.TextInput.TextInputOptions.SetShowSuggestions(this, true);
         }
 
+        /// <summary>Not something that was meant for the header and passed on by it.</summary>
+        private bool IsOwn(Avalonia.Interactivity.RoutedEventArgs e) => _header == null || ReferenceEquals(e.Source, this);
+
         protected override void OnGotFocus(FocusChangedEventArgs e)
         {
             base.OnGotFocus(e);
+            if (!IsOwn(e)) return;
             _caretOn = true;
             _blink.Start();
             InvalidateVisual();
@@ -51,7 +55,7 @@ namespace KillerNotes.Surface
         {
             base.OnPointerPressed(e);
             // A finger scrolls. Its taps come in below.
-            if (e.Pointer.Type == PointerType.Touch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            if (!IsOwn(e) || e.Pointer.Type == PointerType.Touch ||!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
             Focus();
             _column = null;
             var at = PositionAt(e.GetPosition(this));
@@ -92,16 +96,16 @@ namespace KillerNotes.Surface
 
         private void OnTapped(object? sender, TappedEventArgs e)
         {
-            if (e.Pointer.Type != PointerType.Touch) return;
+            if (!IsOwn(e) || e.Pointer.Type != PointerType.Touch) return;
             Focus();
             _column = null;
             Editor.MoveTo(PositionAt(e.GetPosition(this)));
-            _composer.AskForKeyboard();
+            if (!IsReadOnly) _composer.AskForKeyboard();
         }
 
         private void OnHolding(object? sender, HoldingRoutedEventArgs e)
         {
-            if (e.HoldingState != HoldingState.Started || e.PointerType != PointerType.Touch) return;
+            if (!IsOwn(e) || e.HoldingState != HoldingState.Started || e.PointerType != PointerType.Touch) return;
             Focus();
             SelectWord(PositionAt(e.Position));
         }
@@ -111,7 +115,7 @@ namespace KillerNotes.Surface
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.Handled) return;
+            if (e.Handled || !IsOwn(e)) return;
             bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
             if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
             if (e.Key is not (Key.Up or Key.Down or Key.PageUp or Key.PageDown)) _column = null;

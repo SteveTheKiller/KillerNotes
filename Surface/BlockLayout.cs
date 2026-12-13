@@ -161,7 +161,7 @@ namespace KillerNotes.Surface
                         var rect = new Rect(cells[c].X, y, cells[c].Width, height);
                         for (int i = cells[c].Places; i < (c + 1 < cells.Count ? cells[c + 1].Places : Places.Count); i++) Places[i].Cell ??= rect;
                         // Behind whatever the cell holds, such as a table of its own.
-                        _fills.InsertRange(cells[c].Fills, Box(cells[c].Node, rect, CharacterLook.Brush(row["Background"]) ?? CharacterLook.Brush(group["Background"])));
+                        _fills.InsertRange(cells[c].Fills, Box(cells[c].Node, rect, CharacterLook.Behind(row) ?? CharacterLook.Behind(group)));
                     }
                     y += height;
                 }
@@ -172,7 +172,7 @@ namespace KillerNotes.Surface
         private static List<(Rect, IBrush)> Box(NoteNode node, Rect r, IBrush? behind)
         {
             var fills = new List<(Rect, IBrush)>();
-            if ((CharacterLook.Brush(node["Background"]) ?? behind) is { } back) fills.Add((r, back));
+            if ((CharacterLook.Behind(node) ?? behind) is { } back) fills.Add((r, back));
             if (CharacterLook.Brush(node["BorderBrush"]) is not { } line) return fills;
             var edge = CharacterLook.Sides(node["BorderThickness"]);
             if (edge.Left > 0) fills.Add((new(r.X, r.Y, edge.Left, r.Height), line));
