@@ -38,15 +38,6 @@ using System.Windows.Media.Imaging;
 
 namespace KillerNotes.Services
 {
-    /// <summary>What the open notepad already holds, for the preview: sources imported before
-    /// ("path|hash"), folded titles, and group paths.</summary>
-    internal sealed class ImportState(HashSet<string> sources, HashSet<string> titles, HashSet<string> groups)
-    {
-        public HashSet<string> Sources { get; } = sources;
-        public HashSet<string> Titles { get; } = titles;
-        public HashSet<string> Groups { get; } = groups;
-    }
-
     internal sealed class ImportCandidate
     {
         public string FullPath = "";
@@ -76,24 +67,6 @@ namespace KillerNotes.Services
         public List<string> Clashes = [];
         public int AlreadyImported;
         public long MaxBytes = FolderImporter.DefaultMaxBytes;   // the limit the preview applied; Prepare applies it too
-    }
-
-    /// <summary>One note ready for NoteStore.ImportBatch.</summary>
-    internal sealed class PreparedImport
-    {
-        public string Title = "";
-        public string Group = "";                // a group path, NoteStore.GroupSep between levels
-        public List<string> Tags = [];
-        public DateTime Created, Modified;
-        public bool Pinned;
-        public string Color = "";
-        public int Format;
-        public byte[] Content = [];
-        public string Plain = "";
-        public List<string> Links = [];
-        public List<Attachment> Attachments = [];
-        public string SourceKey = "";
-        public string SourceHash = "";
     }
 
     internal static class FolderImporter

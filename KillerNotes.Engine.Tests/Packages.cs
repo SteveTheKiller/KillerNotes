@@ -1,0 +1,39 @@
+using System.IO.Compression;
+
+namespace KillerNotes.Engine.Tests
+{
+    /// <summary>Rich note bodies the way WPF packs them, made and read back as plain zip files.</summary>
+    internal static class Packages
+    {
+        private const string Types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+            "<Default Extension=\"xaml\" ContentType=\"application/vnd.ms-wpf.xaml+xml\"/>" +
+            "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/></Types>";
+        private const string Entry = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+            "<Relationship Id=\"R1\" Type=\"http://schemas.microsoft.com/wpf/2005/10/xaml/entry\" Target=\"/Xaml/Document.xaml\"/></Relationships>";
+
+        internal static byte[] With(string xaml)
+        {
+            var ms = new MemoryStream();
+            using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                Put(zip, "[Content_Types].xml", Types);
+                Put(zip, "_rels/.rels", Entry);
+                Put(zip, "Xaml/Document.xaml", xaml);
+            }
+            return ms.ToArray();
+        }
+
+        internal static string Text(byte[] package)
+        {
+            using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
+            using var reader = new StreamReader(zip.GetEntry("Xaml/Document.xaml")!.Open());
+            return reader.ReadToEnd();
+        }
+
+        private static void Put(ZipArchive zip, string name, string text)
+        {
+            using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+            writer.Write(text);
+        }
+    }
+}

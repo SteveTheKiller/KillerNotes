@@ -5,8 +5,17 @@
        never built into both. New engine files go in this folder and need no entry here. -->
   <ItemGroup>
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\AtomicFile.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\Attachments.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\AudioCodec.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\BackupService.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\FlacCodec.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\NoteStore.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\NoteStore.GroupUndo.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\PcmWave.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\SearchQuery.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\TextFold.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\TrashRetention.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\VaultSnapshot.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WavEdit.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WikiLinks.cs" />
   </ItemGroup>

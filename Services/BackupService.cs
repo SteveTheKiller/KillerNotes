@@ -33,21 +33,19 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
-using Microsoft.Win32.SafeHandles;
 using System.Text.RegularExpressions;
 
 namespace KillerNotes.Services
 {
-    /// <summary>Where backup settings and stamps are read and written: the app's registry
-    /// settings, or an in-memory table in the tests.</summary>
+    /// <summary>Where backup settings and stamps are read and written: the app's own settings,
+    /// or an in-memory table in the tests.</summary>
     internal sealed record BackupSettings(Func<string, string?> Get, Action<string, string> Set, Action<string> Remove)
     {
         internal static readonly BackupSettings App =
-            new(global::KillerNotes.App.GetSetting, global::KillerNotes.App.SetSetting, global::KillerNotes.App.RemoveSetting);
+            new(name => EngineHost.GetSetting(name), (name, value) => EngineHost.SetSetting(name, value), name => EngineHost.RemoveSetting(name));
     }
 
     internal enum BackupState { Off, Ok, Overdue, Failing }
@@ -157,19 +155,11 @@ namespace KillerNotes.Services
         public static string GroupStem(string dbFile)
         {
             string path = Path.GetFullPath(Path.Combine(NoteStore.DbDir, dbFile));
-            if (File.Exists(path))
-            {
-                using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                var resolved = new StringBuilder(32768);
-                uint count = GetFinalPathNameByHandle(file.SafeFileHandle, resolved, (uint)resolved.Capacity, 0);
-                if (count == 0 || count >= resolved.Capacity) throw new IOException("Cannot identify backup source.");
-                path = resolved.ToString();
-            }
+            if (File.Exists(path)) path = EngineHost.RealPath(path);
             if (path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) path = @"\\" + path.Substring(8);
             else if (path.StartsWith(@"\\?\", StringComparison.Ordinal)) path = path.Substring(4);
             string authority = path.StartsWith(@"\\", StringComparison.Ordinal) ? "network" :
-                Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography", "MachineGuid", null) as string
-                    ?? throw new IOException("Cannot identify the local backup source machine.");
+                EngineHost.MachineId() ?? throw new IOException("Cannot identify the local backup source machine.");
             using var hash = SHA256.Create();
             string identity = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(
                 authority.ToUpperInvariant() + "|" + path.ToUpperInvariant()))).Replace("-", "");
@@ -180,9 +170,6 @@ namespace KillerNotes.Services
                 label = label.Substring(0, char.IsHighSurrogate(label[119]) ? 119 : 120);
             return label + "~" + identity;
         }
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern uint GetFinalPathNameByHandle(SafeFileHandle file, StringBuilder path, uint length, uint flags);
 
         private static readonly Regex StampSuffix = new(@"-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d{2,})?$", RegexOptions.Compiled);
 

@@ -23,10 +23,7 @@ namespace KillerNotes.Services
     /// </summary>
     internal static class FlacCodec
     {
-        internal static bool Available
-        {
-            get { AudioNativeBootstrap.EnsureLoaded(); return AudioNativeBootstrap.FlacAvailable; }
-        }
+        internal static bool Available => EngineHost.LoadFlac();
 
         internal static string? LastError { get; private set; }
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Packaging;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -80,21 +79,13 @@ namespace KillerNotes.Services
         internal static HashSet<string> MarkersIn(byte[]? content)
         {
             var found = new HashSet<string>(StringComparer.Ordinal);
-            // The full zip local-file signature, as MarkdownBlob.IsPackage checks, not just "PK".
-            if (content == null || content.Length < 4 || content[0] != 0x50 || content[1] != 0x4B ||
-                content[2] != 0x03 || content[3] != 0x04) return found;
+            if (content == null || !PackageParts.IsPackage(content)) return found;
             try
             {
-                using var ms = new MemoryStream(content, writable: false);
-                using var package = Package.Open(ms, FileMode.Open, FileAccess.Read);
-                foreach (var part in package.GetParts())
-                {
-                    if (!part.Uri.OriginalString.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)) continue;
-                    using var reader = new StreamReader(part.GetStream(FileMode.Open, FileAccess.Read));
-                    foreach (Match m in MarkerAttribute.Matches(reader.ReadToEnd())) found.Add(m.Groups[1].Value);
-                }
+                foreach (string xaml in PackageParts.ReadXaml(content))
+                    foreach (Match m in MarkerAttribute.Matches(xaml)) found.Add(m.Groups[1].Value);
             }
-            catch (Exception ex) when (ex is FileFormatException or IOException or InvalidDataException or
+            catch (Exception ex) when (ex is IOException or InvalidDataException or
                                              ArgumentException or InvalidOperationException or RegexMatchTimeoutException)
             {
                 found.Clear();
@@ -106,26 +97,17 @@ namespace KillerNotes.Services
         /// into an editor. Null when the package does not contain the old marker.</summary>
         internal static byte[]? ReplaceMarker(byte[] content, string oldMarker, string newMarker)
         {
-            using var ms = new MemoryStream();
-            ms.Write(content, 0, content.Length);
+            string attribute = "ToolTip=\"" + oldMarker + "\"";
             bool replaced = false;
-            using (var package = Package.Open(ms, FileMode.Open, FileAccess.ReadWrite))
+            byte[]? result = PackageParts.RewriteXaml(content, part =>
             {
-                foreach (var part in package.GetParts())
-                {
-                    if (!part.Uri.OriginalString.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)) continue;
-                    string xaml;
-                    using (var reader = new StreamReader(part.GetStream(FileMode.Open, FileAccess.Read)))
-                        xaml = reader.ReadToEnd();
-                    string attribute = "ToolTip=\"" + oldMarker + "\"";
-                    if (xaml.IndexOf(attribute, StringComparison.Ordinal) < 0) continue;
-                    using var stream = part.GetStream(FileMode.Create, FileAccess.Write);
-                    using var writer = new StreamWriter(stream, new UTF8Encoding(false));
-                    writer.Write(xaml.Replace(attribute, "ToolTip=\"" + newMarker + "\""));
-                    replaced = true;
-                }
-            }
-            return replaced ? ms.ToArray() : null;
+                using var reader = new StreamReader(new MemoryStream(part, writable: false));
+                string xaml = reader.ReadToEnd();
+                if (xaml.IndexOf(attribute, StringComparison.Ordinal) < 0) return null;
+                replaced = true;
+                return new UTF8Encoding(false).GetBytes(xaml.Replace(attribute, "ToolTip=\"" + newMarker + "\""));
+            });
+            return replaced ? result : null;
         }
 
         /// <summary>Payloads as one blob for the clipboard: count, then kind, duration, length

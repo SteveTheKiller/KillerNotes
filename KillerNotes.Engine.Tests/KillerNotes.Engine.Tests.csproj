@@ -20,8 +20,19 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- The database tests need a native SQLCipher beside them. Windows has the app's own copy; on
+       another system pass the one built there: -p:SqlCipherLibrary=/path/to/libe_sqlcipher.so -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <PlatformTarget>x64</PlatformTarget>
+    <SqlCipherLibrary Condition="'$(SqlCipherLibrary)' == ''">..\third_party\sqlcipher\e_sqlcipher.dll</SqlCipherLibrary>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">
+    <None Include="$(SqlCipherLibrary)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

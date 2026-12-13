@@ -46,13 +46,6 @@ using KillerNotes.Models;
 
 namespace KillerNotes.Services
 {
-    /// <summary>Where the exporter reads note bodies and attachments from.</summary>
-    internal interface IVaultSource
-    {
-        byte[]? LoadContent(long id);
-        Attachment? GetAttachment(string hash);
-    }
-
     /// <summary>The report's words, looked up on the UI thread before the export starts.</summary>
     internal sealed class VaultExportText
     {
@@ -146,7 +139,7 @@ namespace KillerNotes.Services
 
         /// <summary>Writes every note into root (created here). Progress reports the number of
         /// notes done. Canceling deletes root and returns with Canceled set.</summary>
-        public static VaultExportResult Export(string root, IReadOnlyList<Note> notes, IVaultSource source,
+        public static VaultExportResult Export(string root, IReadOnlyList<NoteRecord> notes, IVaultSource source,
             VaultExportText text, IProgress<int>? progress, CancellationToken token)
         {
             var result = new VaultExportResult { Root = root };
@@ -194,7 +187,7 @@ namespace KillerNotes.Services
 
         /// <summary>Each note's file, relative to the export folder and without ".md": its group
         /// path as folders, then a name made safe for Windows, unique case-insensitively.</summary>
-        private static Dictionary<long, string> PlanFiles(List<Note> notes, VaultExportText text)
+        private static Dictionary<long, string> PlanFiles(List<NoteRecord> notes, VaultExportText text)
         {
             var files = new Dictionary<long, string>();
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "export-report", "killernotes-export" };
@@ -213,7 +206,7 @@ namespace KillerNotes.Services
 
         /// <summary>What a [[target]] should become: null to leave it as typed (unresolved, or a
         /// vault app would already find the note by that name), else the file path to link to.</summary>
-        private static Func<string, string?> LinkResolver(List<Note> notes, Dictionary<long, string> files, VaultExportResult result)
+        private static Func<string, string?> LinkResolver(List<NoteRecord> notes, Dictionary<long, string> files, VaultExportResult result)
         {
             var byTitle = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var note in notes)
@@ -239,7 +232,7 @@ namespace KillerNotes.Services
 
         // ---- One note ----
 
-        private static void WriteNote(string root, Note note, VaultNoteResult outcome, IVaultSource source, Func<string, string?> linkFor)
+        private static void WriteNote(string root, NoteRecord note, VaultNoteResult outcome, IVaultSource source, Func<string, string?> linkFor)
         {
             string path = Path.Combine(root, outcome.File.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -278,7 +271,7 @@ namespace KillerNotes.Services
         /// <summary>YAML front matter carrying the metadata markdown itself has no place for.
         /// Readers that do not understand front matter show it as a small block at the top
         /// rather than mangling the note.</summary>
-        private static string FrontMatter(Note note)
+        private static string FrontMatter(NoteRecord note)
         {
             var sb = new StringBuilder();
             sb.Append("---\n");
@@ -336,7 +329,7 @@ namespace KillerNotes.Services
 
         // ---- Manifest and report ----
 
-        private static VaultManifestNote ManifestEntry(Note note, VaultNoteResult outcome) => new()
+        private static VaultManifestNote ManifestEntry(NoteRecord note, VaultNoteResult outcome) => new()
         {
             Id = note.Id,
             File = outcome.File,

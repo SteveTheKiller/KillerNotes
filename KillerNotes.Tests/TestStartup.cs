@@ -15,10 +15,17 @@ namespace KillerNotes.Tests
     /// that scheme once WPF has registered it. The app always has by then. In this process it
     /// depended on some earlier test having touched WPF, so the first test to reach ThemeManager
     /// could fail the type initializer for every test after it, depending on the order they ran.
+    ///
+    /// The engine has the same kind of need. NoteStore and its neighbors are in KillerNotes.Engine,
+    /// and a test that uses only those would never load the app, which connects the engine to its
+    /// settings and native libraries when it loads (Services/EngineWiring.cs).
     /// </summary>
     internal static class TestStartup
     {
         [ModuleInitializer]
         internal static void RegisterPackScheme() => _ = PackUriHelper.UriSchemePack;
+
+        [ModuleInitializer]
+        internal static void LoadTheApp() => RuntimeHelpers.RunModuleConstructor(typeof(App).Module.ModuleHandle);
     }
 }

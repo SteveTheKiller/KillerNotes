@@ -40,7 +40,7 @@ namespace KillerNotes.Services
 
         /// <summary>Folder holding the .db files: the "DataFolder" setting when one was
         /// chosen (Manage databases > Change data folder, #6), else %APPDATA%\KillerNotes.</summary>
-        public static string DbDir => DbDirOverride ?? ResolveDbDir(App.GetSetting("DataFolder"));
+        public static string DbDir => DbDirOverride ?? ResolveDbDir(EngineHost.GetSetting("DataFolder"));
 
         /// <summary>Set by --demo (App.OnStartup): overrides the active db with a scratch
         /// demo file so screenshot sessions never touch real notes. In-memory only - the
@@ -51,7 +51,7 @@ namespace KillerNotes.Services
         /// defaults to notes.db). The Manage databases dialog switches and renames these.</summary>
         public static string ActiveDbFile =>
             DemoDbFile ??
-            (App.GetSetting("ActiveDatabase") is string s && !string.IsNullOrWhiteSpace(s) ? s : "notes.db");
+            (EngineHost.GetSetting("ActiveDatabase") is string s && !string.IsNullOrWhiteSpace(s) ? s : "notes.db");
 
         public static string DbPath => Path.Combine(DbDir, ActiveDbFile);
 
@@ -700,10 +700,11 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         /// string, keeps notes where every whitespace-separated word appears as a substring of
         /// the title, body, or tags (case-insensitive), in the current sort order.
         /// sort: "created-asc" | "created-desc" | "title-asc" | "title-desc" | "custom".
+        /// T is the app's own row type, or NoteRecord when there is none.
         /// </summary>
-        public static List<Note> List(string? search = null, string sort = "created-desc")
+        public static List<T> List<T>(string? search = null, string sort = "created-desc") where T : NoteRecord, new()
         {
-            var results = new List<Note>();
+            var results = new List<T>();
             if (_db == null) return results;
 
             string order = sort switch
@@ -739,12 +740,12 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             }
 
             using var r = cmd.ExecuteReader();
-            while (r.Read()) results.Add(ReadListRow(r));
+            while (r.Read()) results.Add(ReadListRow<T>(r));
             return results;
         }
 
         /// <summary>Loads note metadata by identity, independent of the sidebar search.</summary>
-        public static Note? GetNote(long id)
+        public static T? GetNote<T>(long id) where T : NoteRecord, new()
         {
             if (_db == null) return null;
             using var cmd = _db.CreateCommand();
@@ -752,10 +753,10 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
                               "FROM notes WHERE id = $id";
             cmd.Parameters.AddWithValue("$id", id);
             using var reader = cmd.ExecuteReader();
-            return reader.Read() ? ReadListRow(reader) : null;
+            return reader.Read() ? ReadListRow<T>(reader) : null;
         }
 
-        private static Note ReadListRow(SqliteDataReader r) => new()
+        private static T ReadListRow<T>(SqliteDataReader r) where T : NoteRecord, new() => new()
         {
             Id       = r.GetInt64(0),
             Title    = r.GetString(1),
@@ -764,8 +765,8 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             Created  = ParseTs(r.GetString(4)),
             Modified = ParseTs(r.GetString(5)),
             Snippet  = FirstLine(r.IsDBNull(6) ? "" : r.GetString(6)),
-            DetectedMarkdown = App.GetSetting("DetectMarkdown") != "off"
-                && !r.IsDBNull(6) && PreviewDocument.IsMarkdown(r.GetString(6)),
+            DetectedMarkdown = EngineHost.GetSetting("DetectMarkdown") != "off"
+                && !r.IsDBNull(6) && MarkdownDetection.IsMarkdown(r.GetString(6)),
             TitleColor = r.IsDBNull(7) ? "" : r.GetString(7),
             SpellCheck = !r.IsDBNull(8) && r.GetInt64(8) != 0,
             SortOrder  = r.IsDBNull(9) ? 0 : (int)r.GetInt64(9),
@@ -784,15 +785,15 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
 
         /// <summary>Trashed notes, most recently deleted first, with the same metadata List
         /// carries so they can render as ordinary sidebar rows.</summary>
-        public static List<Note> ListTrash()
+        public static List<T> ListTrash<T>() where T : NoteRecord, new()
         {
-            var results = new List<Note>();
+            var results = new List<T>();
             if (_db == null) return results;
             using var cmd = _db.CreateCommand();
             cmd.CommandText = "SELECT id, title, notebook, tags, created, modified, plain, title_color, spellcheck, sort_order, format, syntax, pinned, deleted " +
                               "FROM notes WHERE deleted <> '' ORDER BY deleted DESC, id DESC";
             using var r = cmd.ExecuteReader();
-            while (r.Read()) results.Add(ReadListRow(r));
+            while (r.Read()) results.Add(ReadListRow<T>(r));
             return results;
         }
 
@@ -872,7 +873,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         }
 
         /// <summary>Permanently deletes every trashed note. Returns how many went.</summary>
-        public static int EmptyTrash() => EmptyTrash(ListTrash().Select(n => n.Id).ToList());
+        public static int EmptyTrash() => EmptyTrash(ListTrash<NoteRecord>().Select(n => n.Id).ToList());
 
         /// <summary>Permanently deletes the trashed notes a confirmation was shown for. A note
         /// trashed after the dialog counted the trash, or restored since, is left alone.</summary>
@@ -1024,13 +1025,13 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         {
             if (_db == null || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             using var tx = _db.BeginTransaction();
-            Snapshot(id, force: GetFormat(id) != Note.FormatMarkdown, tx);
+            Snapshot(id, force: GetFormat(id) != NoteRecord.FormatMarkdown, tx);
             Save(id, title, content, plain, tx);
             using (var cmd = _db.CreateCommand())
             {
                 cmd.Transaction = tx;
                 cmd.CommandText = "UPDATE notes SET format = $f WHERE id = $id";
-                cmd.Parameters.AddWithValue("$f", Note.FormatMarkdown);
+                cmd.Parameters.AddWithValue("$f", NoteRecord.FormatMarkdown);
                 cmd.Parameters.AddWithValue("$id", id);
                 cmd.ExecuteNonQuery();
             }
@@ -2889,19 +2890,19 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
         {
             private readonly SqliteConnection _conn;
             internal string SnapshotFolder { get; }
-            public IReadOnlyList<Note> Notes { get; }
+            public IReadOnlyList<NoteRecord> Notes { get; }
 
             internal VaultSource(SqliteConnection conn, string folder)
             {
                 _conn = conn;
                 SnapshotFolder = folder;
-                var notes = new List<Note>();
+                var notes = new List<NoteRecord>();
                 using var cmd = _conn.CreateCommand();
                 cmd.CommandText = "SELECT id, title, notebook, tags, created, modified, plain, " +
                     "title_color, spellcheck, sort_order, format, syntax, pinned, deleted " +
                     "FROM notes WHERE deleted = '' ORDER BY created DESC, id DESC";
                 using var reader = cmd.ExecuteReader();
-                while (reader.Read()) notes.Add(ReadListRow(reader));
+                while (reader.Read()) notes.Add(ReadListRow<NoteRecord>(reader));
                 Notes = notes;
             }
 
@@ -2961,7 +2962,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             if (_db == null) throw new InvalidOperationException("database not open");
             if (string.Equals(Path.GetFullPath(destPath), Path.GetFullPath(DbPath), StringComparison.OrdinalIgnoreCase))
                 throw new IOException("A note cannot be exported over the open database.");
-            if (GetNote(id) == null) throw new InvalidOperationException("note not found");
+            if (GetNote<NoteRecord>(id) == null) throw new InvalidOperationException("note not found");
             AtomicFile.Write(destPath, staged => WriteKnote(id, staged, password));
         }
 
@@ -3093,7 +3094,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
                     ins.Parameters.AddWithValue("$c", r.GetString(3));
                     ins.Parameters.AddWithValue("$m", r.GetString(4));
                     // Someone else's file: a picture that names a share or web address goes before it is stored.
-                    ins.Parameters.AddWithValue("$b", r.GetValue(5) is byte[] content ? PackageSanitizer.WithoutOutsideReferences(content) : r.GetValue(5));
+                    ins.Parameters.AddWithValue("$b", r.GetValue(5) is byte[] content ? PackageCleaner.WithoutOutsideReferences(content) : r.GetValue(5));
                     ins.Parameters.AddWithValue("$p", r.GetString(6));
                     ins.Parameters.AddWithValue("$tc", r.IsDBNull(7) ? "" : r.GetString(7));
                     ins.Parameters.AddWithValue("$sc", r.IsDBNull(8) ? 0 : r.GetInt64(8));
@@ -3264,7 +3265,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             }
             var lines = new List<string>();
             foreach (var payload in payloads)
-                foreach (var o in Models.SketchModel.Deserialize(payload))
+                foreach (var o in SketchData.Deserialize(payload))
                     if (o.Kind == Models.SketchKind.Text && !string.IsNullOrWhiteSpace(o.Text))
                         lines.AddRange(o.Text!.Trim().Split('\n'));
             return lines;
@@ -3379,13 +3380,13 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             return Math.Max(0, (long)cmd.ExecuteScalar()!);
         }
 
-        // SqlCipherBootstrap must run first: it extracts and preloads the embedded native
-        // e_sqlcipher.dll. The static provider (not Batteries_V2.Init) is deliberate: the
+        // The host goes first: the Windows app's SqlCipherBootstrap extracts and preloads the
+        // embedded native e_sqlcipher.dll. The static provider (not Batteries_V2.Init) is deliberate: the
         // bundle's dynamic loader probes Assembly.Location, which is empty for Costura
         // in-memory assemblies and throws. Plain DllImport resolves to the preloaded module.
         static NoteStore()
         {
-            SqlCipherBootstrap.EnsureLoaded();
+            EngineHost.LoadDatabaseLibrary();
             SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlcipher());
         }
 

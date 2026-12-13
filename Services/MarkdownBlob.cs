@@ -150,11 +150,6 @@ namespace KillerNotes.Services
             }
         }
 
-        /// <summary>A XamlPackage is a zip, so it opens with the local file header signature.
-        /// Markdown source starting with those four bytes is not a case worth chasing: "PK\x03\x04"
-        /// carries two control characters no editor produces.</summary>
-        public static bool IsPackage(byte[]? blob) =>
-            blob != null && blob.Length >= 4 &&
-            blob[0] == 0x50 && blob[1] == 0x4B && blob[2] == 0x03 && blob[3] == 0x04;
+        public static bool IsPackage(byte[]? blob) => PackageParts.IsPackage(blob);
     }
 }

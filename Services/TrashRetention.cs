@@ -8,8 +8,8 @@ namespace KillerNotes.Services
         internal const string DaysSetting = "TrashRetentionDays";
         internal const int DefaultDays = 30;
         internal const int MaximumDays = 3650;
-        internal static Func<string, string?> ReadSetting = App.GetSetting;
-        internal static Action<string, string> WriteSetting = App.SetSetting;
+        internal static Func<string, string?> ReadSetting = name => EngineHost.GetSetting(name);
+        internal static Action<string, string> WriteSetting = (name, value) => EngineHost.SetSetting(name, value);
 
         internal static int Days => Resolve(ReadSetting(DaysSetting));
 

@@ -6,18 +6,18 @@ using System.Windows.Media;
 
 namespace KillerNotes.Models
 {
-    // One row of the notes table, metadata only. The content blob (a FlowDocument saved as
-    // a XamlPackage, which carries pasted images and tables inside one zip stream) is loaded
-    // separately by NoteStore.LoadContent so the sidebar list stays light.
-    public class Note : INotifyPropertyChanged
+    // One sidebar row: a row of the notes table (Engine/NoteRecord.cs, metadata only) plus what
+    // the list draws and the change notices that keep it current. The content blob (a FlowDocument
+    // saved as a XamlPackage, which carries pasted images and tables inside one zip stream) is
+    // loaded separately by NoteStore.LoadContent so the sidebar list stays light.
+    public class Note : NoteRecord, INotifyPropertyChanged
     {
-        public long Id { get; set; }
         // Title/Snippet/Modified are notifying: SaveCurrentNote updates the live sidebar row
         // object in place, and without notification the row's {Binding Title} kept showing the old
         // value until a restart - the 2s autosave's in-place update also matched the rebuilt list,
         // so ReconcileSidebar saw no change and never regenerated the row (#13).
         private string _title = "";
-        public string Title
+        public override string Title
         {
             get => _title;
             set
@@ -29,25 +29,22 @@ namespace KillerNotes.Models
             }
         }
         public string AutomationName => Title;
-        public string Notebook { get; set; } = "";
-        public string Tags { get; set; } = "";
-        public DateTime Created { get; set; }
         private DateTime _modified;
-        public DateTime Modified
+        public override DateTime Modified
         {
             get => _modified;
             set { if (_modified == value) return; _modified = value; OnChanged(nameof(Modified)); OnChanged(nameof(ModifiedDisplay)); }
         }
         private string _snippet = "";
-        public string Snippet   // first line of plain text, for the list
+        public override string Snippet
         {
             get => _snippet;
             set { if (_snippet == value) return; _snippet = value; OnChanged(nameof(Snippet)); }
         }
         private string _titleColor = "";
-        // "#RRGGBB", "" = follow the theme. Notifying so the color picker's live preview
-        // repaints the sidebar row as the color changes (mirrors GroupColor).
-        public string TitleColor
+        // Notifying so the color picker's live preview repaints the sidebar row as the color
+        // changes (mirrors GroupColor).
+        public override string TitleColor
         {
             get => _titleColor;
             set
@@ -84,19 +81,11 @@ namespace KillerNotes.Models
         // A medium row is the title and one short line, so the row's center falls on the badge itself;
         // there the dot sits on that second line instead, still under the badge.
         public bool OpenDotOnSecondLine => Density == 1;
-        public bool SpellCheck { get; set; }           // per-note spell check (off by default)
-        // Per-note syntax highlighting (off by default). Metadata rather than something carried
-        // by the document: the flag used to live on FlowDocument.Tag, and TextRange.Save with
-        // XamlPackage serializes a Section of the content BETWEEN ContentStart and ContentEnd,
-        // so the FlowDocument element never reached the blob and every note reopened with
-        // highlighting off. Not notifying - nothing in the sidebar row template binds it.
-        public bool SyntaxHighlight { get; set; }
-        public int SortOrder { get; set; }             // global custom-order position (#4)
 
         // Pinned (1.3.1): sorts to the top of its sidebar section and shows a pin glyph on the
         // row. Notifying because the toggle edits the displayed row in place (#13 rule).
         private bool _pinned;
-        public bool Pinned
+        public override bool Pinned
         {
             get => _pinned;
             set
@@ -109,10 +98,8 @@ namespace KillerNotes.Models
         }
         public Visibility PinVisibility => Pinned ? Visibility.Visible : Visibility.Collapsed;
 
-        // Trash (1.3.1): when the note was deleted, null for a live note. Trashed rows render
-        // dimmed under the Trash header and open read-only until restored.
-        public DateTime? Deleted { get; set; }
-        public bool IsDeleted => Deleted != null;
+        // Trash (1.3.1): trashed rows render dimmed under the Trash header and open read-only
+        // until restored.
         public double RowOpacity => IsDeleted ? 0.55 : 1.0;
 
         // Content type (1.3.0): 0 = rich text, the content blob is a XamlPackage; 1 = markdown,
@@ -120,7 +107,7 @@ namespace KillerNotes.Models
         // sidebar row in place, and a non-notifying property changed that way never repaints
         // when the rebuilt list carries a matching RowSig (#13).
         private int _format;
-        public int Format
+        public override int Format
         {
             get => _format;
             set
@@ -132,9 +119,8 @@ namespace KillerNotes.Models
                 OnChanged(nameof(FormatBadgeVisibility));
             }
         }
-        public bool IsMarkdown => Format == FormatMarkdown;
         private bool _detectedMarkdown;
-        public bool DetectedMarkdown
+        public override bool DetectedMarkdown
         {
             get => _detectedMarkdown;
             set
@@ -145,11 +131,7 @@ namespace KillerNotes.Models
                 OnChanged(nameof(FormatBadgeVisibility));
             }
         }
-        // Detection describes the source without changing its stored content format.
         public Visibility FormatBadgeVisibility => IsMarkdown || DetectedMarkdown ? Visibility.Visible : Visibility.Collapsed;
-
-        public const int FormatRich = 0;
-        public const int FormatMarkdown = 1;
 
         public string ModifiedDisplay => Modified.ToString("yyyy-MM-dd HH:mm");
 

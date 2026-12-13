@@ -1,0 +1,104 @@
+using System.Text;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Engine.Tests
+{
+    /// <summary>The note database with no app around it: what a host on another system gets.</summary>
+    public sealed class NoteStoreTests : IDisposable
+    {
+        private readonly string _folder = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), "kn-engine-" + Guid.NewGuid().ToString("N"))).FullName;
+
+        public NoteStoreTests()
+        {
+            NoteStore.DbDirOverride = _folder;
+            NoteStore.Open();
+        }
+
+        public void Dispose()
+        {
+            NoteStore.Close();
+            NoteStore.DbDirOverride = null;
+            Directory.Delete(_folder, recursive: true);
+        }
+
+        private static long Add(string title, byte[] content, string plain)
+        {
+            long id = NoteStore.Create(title);
+            NoteStore.Save(id, title, content, plain);
+            return id;
+        }
+
+        [Fact]
+        public void ANoteComesBackAsItWasSavedAfterReopening()
+        {
+            byte[] body = Packages.With("<Section><Paragraph><Run>milk and eggs</Run></Paragraph></Section>");
+            long id = Add("Shopping", body, "milk and eggs");
+
+            NoteStore.Open();
+
+            var note = Assert.Single(NoteStore.List<NoteRecord>());
+            Assert.Equal((id, "Shopping", "milk and eggs"), (note.Id, note.Title, note.Snippet));
+            Assert.Equal(body, NoteStore.LoadContent(id));
+        }
+
+        [Fact]
+        public void SearchIgnoresCaseInEveryScript()
+        {
+            Add("ΟΔΥΣΣΕΥΣ", [], "Ithaca");
+            Add("Émile", [], "ПРИВЕТ");
+            Assert.Equal("ΟΔΥΣΣΕΥΣ", Assert.Single(NoteStore.List<NoteRecord>("οδυσσευς")).Title);
+            Assert.Equal("Émile", Assert.Single(NoteStore.List<NoteRecord>("привет")).Title);
+            Assert.Empty(NoteStore.List<NoteRecord>("penelope"));
+        }
+
+        [Fact]
+        public void APasswordLocksTheFileAndOpensItAgain()
+        {
+            Add("Secret", [], "the plum tree");
+            NoteStore.SetPassword("correct horse");
+            NoteStore.Close();
+
+            Assert.True(NoteStore.IsEncrypted());
+            Assert.DoesNotContain("plum", Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(_folder, "notes.db"))));
+            Assert.ThrowsAny<Exception>(() => NoteStore.Open("wrong"));
+            Assert.False(NoteStore.IsOpen);
+
+            NoteStore.Open("correct horse");
+            Assert.Equal("Secret", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+        }
+
+        [Fact]
+        public void ASketchKeptByANoteSurvivesUntilTheNoteIsGone()
+        {
+            var sketch = new Attachment(AttachmentKind.Sketch, SketchData.Serialize([new SketchObject { Kind = SketchKind.Text, Text = "label" }]));
+            byte[] body = Packages.With($"<Section><Paragraph><InlineUIContainer><Image ToolTip=\"kn-sk:{sketch.Hash}\"/></InlineUIContainer></Paragraph></Section>");
+            Assert.Equal(sketch.Hash, Assert.Single(Attachments.MarkersIn(body)));
+
+            long id = NoteStore.Create("Drawing");
+            NoteStore.SaveEditorState(id, "Drawing", body, "", links: [], attachments: [sketch]);
+
+            var stored = NoteStore.GetAttachment(sketch.Hash);
+            Assert.Equal("label", Assert.Single(SketchData.Deserialize(stored!.Payload)).Text);
+            NoteStore.DeleteForever(id);
+            Assert.Null(NoteStore.GetAttachment(sketch.Hash));
+        }
+
+        [Fact]
+        public void ASharedNoteArrivesWithoutItsOutsidePicture()
+        {
+            byte[] body = Packages.With("<Section><Paragraph><Run>lure</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph></Section>");
+            string file = Path.Combine(_folder, "shared.knote");
+            NoteStore.ExportNote(Add("Shared", body, "lure"), file, null);
+
+            NoteStore.ImportNotes(file, null);
+
+            var copies = NoteStore.List<NoteRecord>().Select(n => Packages.Text(NoteStore.LoadContent(n.Id)!)).ToList();
+            Assert.Equal(2, copies.Count);
+            Assert.Equal(1, copies.Count(x => x.Contains("host")));   // the original, which this user wrote
+            Assert.All(copies, x => Assert.Contains("lure", x));
+        }
+    }
+}
