@@ -1,0 +1,300 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using KillerNotes.Documents;
+
+namespace KillerNotes.Surface
+{
+    // Mouse, touch, keys and the clipboard.
+    internal sealed partial class NoteSurface
+    {
+        private bool _selecting;
+        private double? _column;   // where Up and Down are heading, kept while only they are pressed
+
+        private void ConnectInput()
+        {
+            AddHandler(TappedEvent, OnTapped);
+            AddHandler(HoldingEvent, OnHolding);
+            _composer = new Composer(this);
+            AddHandler(TextInputMethodClientRequestedEvent, (_, e) => e.Client = _composer);
+            Avalonia.Input.TextInput.TextInputOptions.SetMultiline(this, true);
+            Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(this, true);
+            Avalonia.Input.TextInput.TextInputOptions.SetShowSuggestions(this, true);
+        }
+
+        protected override void OnGotFocus(FocusChangedEventArgs e)
+        {
+            base.OnGotFocus(e);
+            _caretOn = true;
+            _blink.Start();
+            InvalidateVisual();
+        }
+
+        protected override void OnLostFocus(FocusChangedEventArgs e)
+        {
+            base.OnLostFocus(e);
+            _blink.Stop();
+            InvalidateVisual();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            _blink.Stop();
+        }
+
+        // ---- Mouse ----
+
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
+        {
+            base.OnPointerPressed(e);
+            // A finger scrolls. Its taps come in below.
+            if (e.Pointer.Type == PointerType.Touch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            Focus();
+            _column = null;
+            var at = PositionAt(e.GetPosition(this));
+            if (e.ClickCount == 2) SelectWord(at);
+            else if (e.ClickCount >= 3) Editor.Select(new(at.Block, 0), new(at.Block, int.MaxValue));
+            else
+            {
+                Editor.Select(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Editor.Anchor : at, at);
+                _selecting = true;
+                e.Pointer.Capture(this);
+            }
+            e.Handled = true;
+        }
+
+        protected override void OnPointerMoved(PointerEventArgs e)
+        {
+            base.OnPointerMoved(e);
+            if (!_selecting) return;
+            var at = PositionAt(e.GetPosition(this));
+            if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
+        }
+
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
+        {
+            base.OnPointerReleased(e);
+            if (!_selecting) return;
+            _selecting = false;
+            e.Pointer.Capture(null);
+        }
+
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+        {
+            base.OnPointerCaptureLost(e);
+            _selecting = false;
+        }
+
+        // ---- Touch ----
+
+        private void OnTapped(object? sender, TappedEventArgs e)
+        {
+            if (e.Pointer.Type != PointerType.Touch) return;
+            Focus();
+            _column = null;
+            Editor.MoveTo(PositionAt(e.GetPosition(this)));
+            _composer.AskForKeyboard();
+        }
+
+        private void OnHolding(object? sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState != HoldingState.Started || e.PointerType != PointerType.Touch) return;
+            Focus();
+            SelectWord(PositionAt(e.Position));
+        }
+
+        // ---- Keys ----
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Handled) return;
+            bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
+            if (e.Key is not (Key.Up or Key.Down or Key.PageUp or Key.PageDown)) _column = null;
+            e.Handled = control ? ControlKey(e.Key, shift) : PlainKey(e.Key, shift);
+        }
+
+        private bool PlainKey(Key key, bool shift)
+        {
+            var caret = Editor.Caret;
+            switch (key)
+            {
+                case Key.Left: Go(Editor.HasSelection && !shift ? Editor.Start : Step(caret, -1), shift); return true;
+                case Key.Right: Go(Editor.HasSelection && !shift ? Editor.End : Step(caret, 1), shift); return true;
+                case Key.Up: Go(Row(-1), shift, keepColumn: true); return true;
+                case Key.Down: Go(Row(1), shift, keepColumn: true); return true;
+                case Key.PageUp: Go(Page_(-1), shift, keepColumn: true); return true;
+                case Key.PageDown: Go(Page_(1), shift, keepColumn: true); return true;
+                case Key.Home: Go(new(caret.Block, RowOf(caret).Start), shift); return true;
+                case Key.End: Go(new(caret.Block, RowOf(caret).End), shift); return true;
+                case Key.Enter: if (shift) Editor.BreakLine(); else Editor.BreakParagraph(); return true;
+                case Key.Back: Editor.Backspace(); return true;
+                case Key.Delete: Editor.DeleteForward(); return true;
+                case Key.Tab: Tab(shift); return true;
+                default: return false;
+            }
+        }
+
+        private bool ControlKey(Key key, bool shift)
+        {
+            switch (key)
+            {
+                case Key.Left: Go(Word(Editor.Caret, -1), shift); return true;
+                case Key.Right: Go(Word(Editor.Caret, 1), shift); return true;
+                case Key.Home: Go(default, shift); return true;
+                case Key.End: Go(Editor.EndOfNote, shift); return true;
+                case Key.Back: DeleteTo(Word(Editor.Caret, -1)); return true;
+                case Key.Delete: DeleteTo(Word(Editor.Caret, 1)); return true;
+                case Key.A: Editor.SelectAll(); return true;
+                case Key.Z: if (shift) Editor.Redo(); else Editor.Undo(); return true;
+                case Key.Y: Editor.Redo(); return true;
+                case Key.B: Editor.ToggleBold(); return true;
+                case Key.I: Editor.ToggleItalic(); return true;
+                case Key.U: Editor.ToggleDecoration("Underline"); return true;
+                case Key.C: _ = Copy(); return true;
+                case Key.X: _ = Copy(); Editor.DeleteSelection(); return true;
+                case Key.V: _ = Paste(); return true;
+                default: return false;
+            }
+        }
+
+        private void Go(NotePosition to, bool select, bool keepColumn = false)
+        {
+            double? column = _column;
+            Editor.Select(select ? Editor.Anchor : to, to);
+            _column = keepColumn ? column : null;
+        }
+
+        private void DeleteTo(NotePosition to)
+        {
+            if (!Editor.HasSelection) Editor.Select(Editor.Caret, to);
+            Editor.DeleteSelection();
+        }
+
+        private void Tab(bool back)
+        {
+            var block = Editor.Blocks[Editor.Caret.Block];
+            int cell = NoteTree.DepthOf(Editor.Note, block.Path, NodeKind.TableCell), item = NoteTree.DepthOf(Editor.Note, block.Path, NodeKind.ListItem);
+            if (item > cell) { if (back) Editor.Outdent(); else Editor.Indent(); }
+            else if (cell > 0) NextCell(block, cell, back);
+            else if (!back) Editor.Insert("\t");
+        }
+
+        private void NextCell(NoteBlock block, int cell, bool back)
+        {
+            int table = cell - 3, step = back ? -1 : 1, at = Editor.Caret.Block;
+            int[] own = [.. block.Path.Take(cell)];
+            bool SameTable(int i) => i >= 0 && i < Editor.Blocks.Count && Editor.Blocks[i].Path.Length > cell && Editor.Blocks[i].Path.Take(table + 1).SequenceEqual(own.Take(table + 1));
+            while (SameTable(at) && Editor.Blocks[at].Path.Take(cell).SequenceEqual(own)) at += step;
+            if (SameTable(at))
+            {
+                if (back) at = NoteTree.FirstBlock(Editor.Blocks, [.. Editor.Blocks[at].Path.Take(cell)], cell);
+                Editor.MoveTo(new(at, 0));
+            }
+            else if (!back && Editor.InsertRow(below: true))
+            {
+                // The new row starts at its first cell, whichever column it was made from.
+                int[] first = [.. Editor.Blocks[Editor.Caret.Block].Path.Take(cell)];
+                first[cell - 1] = 0;
+                Editor.MoveTo(new(NoteTree.FirstBlock(Editor.Blocks, first, cell), 0));
+            }
+        }
+
+        // ---- Steps ----
+
+        private string TextOf(int block) => Editor.Blocks[block].IsParagraph ? NoteInlines.Text(Editor.Blocks[block].Node) : "￼";
+
+        private NotePosition Step(NotePosition from, int way)
+        {
+            string text = TextOf(from.Block);
+            if (way < 0) return from.Offset > 0 ? new(from.Block, TextSteps.Previous(text, from.Offset)) : from.Block > 0 ? new(from.Block - 1, int.MaxValue) : from;
+            return from.Offset < text.Length ? new(from.Block, TextSteps.Next(text, from.Offset)) : from.Block + 1 < Editor.Blocks.Count ? new(from.Block + 1, 0) : from;
+        }
+
+        private static int KindOf(char c) => char.IsWhiteSpace(c) ? 0 : char.IsLetterOrDigit(c) || char.IsSurrogate(c) || c is '_' or '\'' or '’' || c is >= '̀' and < 'Ͱ' ? 1 : 2;
+
+        private NotePosition Word(NotePosition from, int way)
+        {
+            string text = TextOf(from.Block);
+            int at = from.Offset;
+            if (way < 0)
+            {
+                if (at == 0) return Step(from, -1);
+                while (at > 0 && KindOf(text[at - 1]) == 0) at--;
+                for (int kind = at > 0 ? KindOf(text[at - 1]) : 0; at > 0 && KindOf(text[at - 1]) == kind; at--) { }
+            }
+            else
+            {
+                if (at == text.Length) return Step(from, 1);
+                for (int kind = KindOf(text[at]); at < text.Length && kind != 0 && KindOf(text[at]) == kind; at++) { }
+                while (at < text.Length && KindOf(text[at]) == 0) at++;
+            }
+            return new(from.Block, at);
+        }
+
+        private void SelectWord(NotePosition at)
+        {
+            string text = TextOf(at.Block);
+            if (text.Length == 0) { Editor.MoveTo(at); return; }
+            int start = Math.Min(at.Offset, text.Length - 1);
+            if (start > 0 && at.Offset > 0 && KindOf(text[start]) != 1 && KindOf(text[at.Offset - 1]) == 1) start--;   // just past the word
+            int kind = KindOf(text[start]), end = start;
+            while (start > 0 && KindOf(text[start - 1]) == kind) start--;
+            while (end < text.Length && KindOf(text[end]) == kind) end++;
+            Editor.Select(new(at.Block, start), new(at.Block, end));
+        }
+
+        private (int Start, int End) RowOf(NotePosition at) =>
+            Find(at.Block).Place.Text?.RowAt(ShownOffset(at)) is { } row ? (NoteOffset(at.Block, row.Start), NoteOffset(at.Block, row.End)) : (0, 1);
+
+        /// <summary>The place one row up or down, nearest to the column the caret set out from.</summary>
+        private NotePosition Row(int way)
+        {
+            var caret = CaretRect(Editor.Caret);
+            _column ??= caret.X;
+            double y = way < 0 ? caret.Y - 1 : caret.Bottom + 1;
+            // Past whatever stands between the rows, such as the edge of a table.
+            for (int i = 0; i < 200 && y + _offset > 0 && y + _offset < Total; i++, y += way * 3)
+            {
+                var at = PositionAt(new(_column.Value, y));
+                var there = CaretRect(at);
+                if (way < 0 ? there.Center.Y < caret.Y : there.Center.Y > caret.Bottom) return at;
+            }
+            return way < 0 ? default : Editor.EndOfNote;
+        }
+
+        private NotePosition Page_(int way)
+        {
+            var caret = CaretRect(Editor.Caret);
+            _column ??= caret.X;
+            double step = way * PageScrollSize.Height;
+            Offset = new(0, Math.Clamp(_offset + step, 0, Math.Max(0, Total - _viewport.Height)));
+            return PositionAt(new(_column.Value, Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4))));
+        }
+
+        // ---- Clipboard ----
+
+        // What was copied last, so that pasting it here keeps its formatting.
+        private static (string Text, NoteNode Note)? _copied;
+
+        private async Task Copy()
+        {
+            if (!Editor.HasSelection || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+            var note = Editor.Copy();
+            string text = NoteText.Of(note).Replace("\r\n", Environment.NewLine);
+            // A part of one line is copied without a line end.
+            if (note.Children.Count == 1 && note.Children[0].Kind == NodeKind.Paragraph) text = text[..^Environment.NewLine.Length];
+            _copied = (text, note);
+            await clipboard.SetTextAsync(text);
+        }
+
+        private async Task Paste()
+        {
+            if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard || await clipboard.TryGetTextAsync() is not { Length: > 0 } text) return;
+            if (_copied is { } copied && copied.Text == text) Editor.Paste(copied.Note); else Editor.Insert(text);
+        }
+    }
+}

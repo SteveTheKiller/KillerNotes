@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The note editor as it appears on Linux and Android: drawing, caret, mouse, touch, keyboard and
+       input methods, on Avalonia. What an edit does to a note is the engine's business
+       (Engine\Documents\NoteEditor.cs). The Windows app does not use this project. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KillerNotes.Surface</RootNamespace>
+    <AssemblyName>KillerNotes.Surface</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillerNotes.Surface.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Surface.Host" />
+  </ItemGroup>
+
+</Project>

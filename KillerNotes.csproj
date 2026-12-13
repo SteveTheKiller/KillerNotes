@@ -49,6 +49,10 @@
     <Compile Remove="Engine\**;KillerNotes.Engine.Tests\**" />
     <EmbeddedResource Remove="Engine\**;KillerNotes.Engine.Tests\**" />
     <None Remove="Engine\**;KillerNotes.Engine.Tests\**" />
+    <!-- The note editor for Linux and Android, on Avalonia. No part of the Windows app. -->
+    <Compile Remove="Surface\**;KillerNotes.Surface.Tests\**" />
+    <EmbeddedResource Remove="Surface\**;KillerNotes.Surface.Tests\**" />
+    <None Remove="Surface\**;KillerNotes.Surface.Tests\**" />
   </ItemGroup>
 
   <!-- The part of KillerNotes that needs no window is its own project, Engine\KillerNotes.Engine.csproj,

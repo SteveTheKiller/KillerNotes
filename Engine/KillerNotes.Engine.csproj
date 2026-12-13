@@ -53,6 +53,9 @@
     <InternalsVisibleTo Include="KillerNotes" />
     <InternalsVisibleTo Include="KillerNotes.Tests" />
     <InternalsVisibleTo Include="KillerNotes.Engine.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Surface" />
+    <InternalsVisibleTo Include="KillerNotes.Surface.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Surface.Host" />
   </ItemGroup>
 
 </Project>
