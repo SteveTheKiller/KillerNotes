@@ -47,6 +47,16 @@ namespace KillerNotes.Surface.Tests
                 finally { stage.Window.Close(); }
             }, CancellationToken.None);
 
+        /// <summary>For a test that has to let time pass, such as while a finger is held down.</summary>
+        internal static Task Run(string note, Func<Stage, Task> test) =>
+            Session.Dispatch(async () =>
+            {
+                var stage = new Stage(Notes.From(note), 500, 400);
+                try { await test(stage); }
+                finally { stage.Window.Close(); }
+                return true;
+            }, CancellationToken.None);
+
         internal Avalonia.Media.Imaging.WriteableBitmap? Draw() => Window.CaptureRenderedFrame();
 
         internal string Note => Notes.Show(Editor.Note);

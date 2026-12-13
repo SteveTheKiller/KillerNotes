@@ -55,7 +55,9 @@ namespace KillerNotes.Surface
         {
             base.OnPointerPressed(e);
             // A finger scrolls. Its taps come in below.
-            if (!IsOwn(e) || e.Pointer.Type == PointerType.Touch ||!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            if (!IsOwn(e)) return;
+            _finger = e.Pointer.Type == PointerType.Touch ? e.Pointer : null;
+            if (_finger != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
             Focus();
             _column = null;
             var at = PositionAt(e.GetPosition(this));
@@ -84,6 +86,7 @@ namespace KillerNotes.Surface
             if (!_selecting) return;
             _selecting = false;
             e.Pointer.Capture(null);
+            if (e.Pointer.Type == PointerType.Touch) Held?.Invoke();
         }
 
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
@@ -97,17 +100,32 @@ namespace KillerNotes.Surface
         private void OnTapped(object? sender, TappedEventArgs e)
         {
             if (!IsOwn(e) || e.Pointer.Type != PointerType.Touch) return;
+            var at = PositionAt(e.GetPosition(this));
+            // The box of a checklist line. Ticking it needs no keyboard.
+            if (at.Offset <= 1 && e.GetPosition(this).X <= CaretRect(new(at.Block, 1)).X + 6 && Editor.FlipBox(at.Block)) return;
             Focus();
             _column = null;
-            Editor.MoveTo(PositionAt(e.GetPosition(this)));
+            Editor.MoveTo(at);
             if (!IsReadOnly) _composer.AskForKeyboard();
         }
+
+        private IPointer? _finger;
+
+        /// <summary>A finger that was held down, and maybe moved on to select more, has been lifted.</summary>
+        internal event Action? Held;
+
+        /// <summary>True while a finger or the mouse is selecting.</summary>
+        internal bool IsSelecting => _selecting;
 
         private void OnHolding(object? sender, HoldingRoutedEventArgs e)
         {
             if (!IsOwn(e) || e.HoldingState != HoldingState.Started || e.PointerType != PointerType.Touch) return;
             Focus();
             SelectWord(PositionAt(e.Position));
+            if (_finger == null) return;
+            // Moving on from here selects more instead of scrolling.
+            _selecting = true;
+            _finger.Capture(this);
         }
 
         // ---- Keys ----
@@ -285,7 +303,13 @@ namespace KillerNotes.Surface
         // What was copied last, so that pasting it here keeps its formatting.
         private static (string Text, NoteNode Note)? _copied;
 
-        private async Task Copy()
+        internal async Task Cut()
+        {
+            await Copy();
+            Editor.DeleteSelection();
+        }
+
+        internal async Task Copy()
         {
             if (!Editor.HasSelection || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
             var note = Editor.Copy();
@@ -296,7 +320,7 @@ namespace KillerNotes.Surface
             await clipboard.SetTextAsync(text);
         }
 
-        private async Task Paste()
+        internal async Task Paste()
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard || await clipboard.TryGetTextAsync() is not { Length: > 0 } text) return;
             if (_copied is { } copied && copied.Text == text) Editor.Paste(copied.Note); else Editor.Insert(text);

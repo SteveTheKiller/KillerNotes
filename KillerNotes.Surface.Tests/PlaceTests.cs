@@ -79,6 +79,42 @@ namespace KillerNotes.Surface.Tests
         });
 
         [Fact]
+        public Task AFingerHeldOnAWordSelectsItAndGoesOnSelecting() => Stage.Run(
+            string.Concat(Enumerable.Range(0, 80).Select(i => $"<P>several words on line {i}</P>")), async stage =>
+        {
+            int lifted = 0;
+            stage.Surface.Held += () => lifted++;
+            var finger = stage.Window.TouchBegin(stage.At(3, 10));
+            await Task.Delay(700);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal((new NotePosition(3, 8), new NotePosition(3, 13)), (stage.Editor.Start, stage.Editor.End));
+            Assert.True(stage.Surface.IsSelecting);
+
+            stage.Window.TouchMove(finger, stage.At(5, 4));
+            Assert.Equal(new NotePosition(5, 4), stage.Editor.Caret);
+            Assert.Equal(0, stage.Surface.Offset.Y);
+            stage.Window.TouchEnd(finger, stage.At(5, 4));
+            Assert.Equal(1, lifted);
+            Assert.False(stage.Surface.IsSelecting);
+            Assert.True(stage.Editor.HasSelection);
+        });
+
+        [Fact]
+        public Task AFingerTicksACheckboxWithoutMovingTheCaret() => Stage.Run("<P>first</P><P>☐ milk</P>", stage =>
+        {
+            stage.Editor.MoveTo(new(0, 2));
+            var box = stage.At(1, 0) + new Avalonia.Vector(4, 0);
+            stage.Window.TouchEnd(stage.Window.TouchBegin(box), box);
+            Assert.Equal("☑ milk", NoteInlines.Text(stage.Editor.Blocks[1].Node));
+            Assert.Equal(new NotePosition(0, 2), stage.Editor.Caret);
+
+            var word = stage.At(1, 4);
+            stage.Window.TouchEnd(stage.Window.TouchBegin(word), word);
+            Assert.Equal("☑ milk", NoteInlines.Text(stage.Editor.Blocks[1].Node));
+            Assert.Equal(new NotePosition(1, 4), stage.Editor.Caret);
+        });
+
+        [Fact]
         public Task ScrollingThroughGuessedHeightsNeverJumps() => Stage.Run(
             string.Concat(Enumerable.Range(0, 400).Select(i => $"<P>{i} " + new string('w', i * 7 % 300) + "</P>")), stage =>
         {
