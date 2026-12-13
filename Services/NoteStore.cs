@@ -90,12 +90,18 @@ namespace KillerNotes.Services
         private static FileStream? _lockStream;
         private static string? _ownedLockPath;   // captured at acquire: DbPath can change before Close
 
-        /// <summary>True for UNC paths and paths on drives Windows reports as network.</summary>
+        private static readonly bool OnWindows = System.Runtime.InteropServices.RuntimeInformation
+            .IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows);
+
+        /// <summary>True for UNC paths and paths on drives the system reports as network.</summary>
         public static bool IsNetworkPath(string path)
         {
             try
             {
                 if (path.StartsWith(@"\\", StringComparison.Ordinal)) return true;
+                // Elsewhere a share is mounted on a folder and every path has the root "/", so the
+                // folder itself has to be asked. It exists by now: Open creates it first.
+                if (!OnWindows) return new DriveInfo(Path.GetFullPath(path)).DriveType == DriveType.Network;
                 string? root = Path.GetPathRoot(Path.GetFullPath(path));
                 if (string.IsNullOrEmpty(root) || root!.StartsWith(@"\\", StringComparison.Ordinal))
                     return !string.IsNullOrEmpty(root);
@@ -122,7 +128,10 @@ namespace KillerNotes.Services
             try
             {
                 // The open handle reserves the single writer across hosts. A crash releases it.
-                stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                // Windows still lets the others read whose it is. Elsewhere .NET has only two locks,
+                // and anything but None is the shared one, which would let a second writer in; the
+                // price there is that the read-only notice cannot name the owner.
+                stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, OnWindows ? FileShare.Read : FileShare.None);
                 stream.SetLength(0);
                 byte[] owner = System.Text.Encoding.UTF8.GetBytes(Environment.MachineName + "\n" +
                     Environment.UserName + "\n" + DateTime.UtcNow.ToString("o"));
