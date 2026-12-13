@@ -90,7 +90,16 @@ namespace KillerNotes.Surface
         {
             var margin = CharacterLook.Sides(node["Margin"]);
             width -= margin.Left + margin.Right;
-            var text = Layout(node, around, width, _enough - at.Y - margin.Top);
+            if (NoteEditor.IsRule(node))
+            {
+                double line = Math.Max(1, CharacterLook.Sides(node["BorderThickness"]).Bottom);
+                // Dots and dashes are stored as a drawing, and are drawn as a plain line here.
+                var area = new Rect(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), line + 2);
+                _fills.Add((new(area.X, area.Bottom - line, area.Width, line), CharacterLook.Brush(node["BorderBrush"]) ?? _note.Faint));
+                Places.Add(new(_blocks++, area, Layout(node, around, width, double.PositiveInfinity), null));
+                return margin.Top + area.Height + margin.Bottom;
+            }
+            var text =Layout(node, around, width, _enough - at.Y - margin.Top);
             Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
             return margin.Top + text.Height + margin.Bottom;
         }

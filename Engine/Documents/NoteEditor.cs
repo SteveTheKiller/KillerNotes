@@ -45,6 +45,7 @@ namespace KillerNotes.Documents
 
         internal void Select(NotePosition anchor, NotePosition caret)
         {
+            if (anchor == caret) anchor = caret = PastRules(caret);
             (Anchor, Caret) = (Inside(anchor), Inside(caret));
             _typingRun = null;
             _pending.Clear();

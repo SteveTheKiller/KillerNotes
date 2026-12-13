@@ -17,7 +17,7 @@ namespace KillerNotes.Surface
     {
         // What notes were saved with before they said so themselves.
         internal const string FirstFamily = "Segoe UI";
-        internal const double FirstSize = 14;
+        internal const double FirstSize = NoteEditor.BodySize;
 
         internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, FlowDirection.LeftToRight);
 
