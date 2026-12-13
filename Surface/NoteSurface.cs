@@ -93,6 +93,9 @@ namespace KillerNotes.Surface
 
         protected override Size ArrangeOverride(Size size)
         {
+            // An on-screen keyboard that opens, or a phone that is turned, must not hide the caret.
+            if (size != _viewport && IsFocused && !_followCaret && _blocks.Count > 0 && CaretRect(Editor.Caret) is var caret)
+                _followCaret = caret.Bottom > 0 && caret.Y < _viewport.Height;
             _viewport = size;
             UpdateLayout(size.Width);
             if (_followCaret) { _followCaret = false; ShowCaret(); }

@@ -95,6 +95,25 @@ namespace KillerNotes.Surface.Tests
         });
 
         [Fact]
+        public Task AnOpeningKeyboardDoesNotCoverTheCaret() => Stage.Run(
+            string.Concat(Enumerable.Range(0, 60).Select(i => $"<P>line {i}</P>")), stage =>
+        {
+            int low = 0;
+            while (stage.Surface.CaretRect(new(low + 1, 0)).Bottom < 380) low++;
+            stage.Click(stage.At(low, 2));
+            stage.Window.Height = 200;
+            stage.Draw();
+            Assert.InRange(stage.Surface.CaretRect(stage.Editor.Caret).Bottom, 1, 200);
+
+            // A caret that was scrolled away stays where it is.
+            stage.Surface.Offset = new(0, 800);
+            stage.Draw();
+            stage.Window.Height = 150;
+            stage.Draw();
+            Assert.Equal(800, stage.Surface.Offset.Y);
+        });
+
+        [Fact]
         public Task DraggingSelects() => Stage.Run("<P>one two</P><P>three</P>", stage =>
         {
             stage.Drag(stage.At(0, 4), stage.At(1, 2));
