@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Note tabs sit in the title bar whenever the open ones fit, and in their own row when they don't. Clear Tabs in title bar whenever they fit in App Settings and they wait for room for three, so the note doesn't move as you open and close them. Tabs in title bar in the window menu still turns the whole thing off.
 - The open notepad's name and its icon in the title bar are one outlined button that opens Manage databases, set apart from the note tabs, and the padlock beside it sits level with the icon.
 - Pointing at a note tab that isn't open draws a faded gray line where the open tab's accent line goes.
+- In the Black theme, panes are lighter than the window behind them and menus are lighter than the panes, so each one stands out.
 - On a right-click menu with five tiles, the last two spread across the card instead of leaving a blank spot, and a menu of one or two tiles is only as wide as they are.
 
 ## [1.8.2] - 2026-12-09
