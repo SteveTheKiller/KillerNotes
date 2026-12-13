@@ -34,6 +34,7 @@ namespace KillerNotes.Surface
         private readonly List<(Rect Rect, IBrush Brush)> _fills = [];
         private readonly List<(ParagraphLayout Text, Point At)> _markers = [];
         private readonly NoteLook _note;
+        private BlockLayout? _was;
         private int _blocks;
 
         internal NoteNode Node { get; }
@@ -43,10 +44,12 @@ namespace KillerNotes.Surface
 
         private BlockLayout(NoteNode node, double height, NoteLook note) => (Node, Height, IsGuess, _note) = (node, height, true, note);
 
-        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width)
+        /// <param name="was">What an edit put this in the place of, if anything. It only saves work.</param>
+        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width, BlockLayout? was = null)
         {
-            (Node, _note) = (node, note);
+            (Node, _note, _was) = (node, note, was);
             Height = Place(node, around, new(0, 0), width);
+            _was = null;
         }
 
         internal static BlockLayout Guess(NoteNode node, NoteLook note, double width)
@@ -88,7 +91,8 @@ namespace KillerNotes.Surface
         private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width)
         {
             if (Paragraphs.TryGetValue(node, out var known) && known.Width == width && known.Around == around && ReferenceEquals(known.Note, _note)) return known.Layout;
-            var layout = new ParagraphLayout(node, around, _note, width);
+            var was = _was != null && _blocks < _was.Places.Count ? _was.Places[_blocks].Text : null;
+            var layout = new ParagraphLayout(node, around, _note, width, was);
             Paragraphs.AddOrUpdate(node, new(layout, around, width, _note));
             return layout;
         }

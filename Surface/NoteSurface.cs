@@ -116,7 +116,9 @@ namespace KillerNotes.Surface
             while (end < nodes.Count - same && end < _blocks.Count - same && ReferenceEquals(_blocks[^(end + 1)].Node, nodes[^(end + 1)])) end++;
             var changed = new List<BlockLayout>();
             bool few = nodes.Count - end - same <= 4;
-            for (int i = same; i < nodes.Count - end; i++) changed.Add(few ? Exact(nodes[i]) : BlockLayout.Guess(nodes[i], Look, Inner));
+            int replaced = _blocks.Count - end;
+            for (int i = same; i < nodes.Count - end; i++)
+                changed.Add(few ? Exact(nodes[i], replaced > same ? _blocks[Math.Min(i, replaced - 1)] : null) : BlockLayout.Guess(nodes[i], Look, Inner));
             _blocks = [.. _blocks.Take(same), .. changed, .. _blocks.Skip(_blocks.Count - end)];
             _laidOut = _shown;
 
@@ -130,7 +132,7 @@ namespace KillerNotes.Surface
 
         private double Inner => Math.Max(40, _width - Page.Left - Page.Right);
 
-        private BlockLayout Exact(NoteNode node) => new(node, Look.Plain.Inside(_shown), Look, Inner);
+        private BlockLayout Exact(NoteNode node, BlockLayout? was = null) => new(node, Look.Plain.Inside(_shown), Look, Inner, was);
 
         private void Stack()
         {
