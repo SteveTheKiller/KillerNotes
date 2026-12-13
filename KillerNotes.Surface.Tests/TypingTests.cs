@@ -182,6 +182,103 @@ namespace KillerNotes.Surface.Tests
             Assert.Equal("<P>first</P><P>say teh</P>", stage.Note);
         });
 
+        // ---- On-screen keyboards ----
+
+        /// <summary>What Avalonia does on Android when the keyboard replaces a part of the text it knows:
+        /// it selects the part, presses Delete, types, and puts the caret where it expects it.</summary>
+        private static void Replace(Stage stage, int start, int end, string text)
+        {
+            var client = Client(stage);
+            if (end > start)
+            {
+                client.Selection = new TextSelection(start, end);
+                stage.Press(Key.Delete);
+            }
+            stage.Type(text);
+            client.Selection = new TextSelection(start + text.Length, start + text.Length);
+        }
+
+        private static void Commit(Stage stage, string text)
+        {
+            var at = Client(stage).Selection;
+            Replace(stage, at.Start, at.End, text);
+        }
+
+        [Fact]
+        public Task EnterOnAKeyboardThatOnlySendsTextBreaksTheLine() => Stage.Run("<P>abcd</P><P>end</P>", stage =>
+        {
+            stage.Click(stage.At(0, 2));
+            Commit(stage, "\n");
+            Commit(stage, "X");
+            Assert.Equal("<P>ab</P><P>Xcd</P><P>end</P>", stage.Note);
+            Assert.Equal(new NotePosition(1, 1), stage.Editor.Caret);
+            Assert.Equal("ab\nXcd", Client(stage).SurroundingText);
+        });
+
+        [Fact]
+        public Task SeveralLinesFromAKeyboardStayLines() => Stage.Run("<P>[]</P>", stage =>
+        {
+            stage.Click(stage.At(0, 1));
+            Commit(stage, "one\ntwo");
+            Commit(stage, "!");
+            Assert.Equal("<P>[one</P><P>two!]</P>", stage.Note);
+        });
+
+        [Fact]
+        public Task EnterInAnEmptyListItemLeavesTheCaretThere() => Stage.Run("<L><I><P>a</P></I></L>", stage =>
+        {
+            stage.Press(Key.End);
+            foreach (string text in new[] { "\n", "x", "\n", "y" }) Commit(stage, text);
+            stage.Click(stage.At(1, 1));
+            stage.Press(Key.Back);
+            Commit(stage, "\n");
+            Commit(stage, "z");
+            Assert.Equal("<L><I><P>a</P></I></L><P>z</P><L><I><P>y</P></I></L>", stage.Note);
+        });
+
+        [Fact]
+        public Task ManyLinesInOneGoAllEndUpWhereTheyBelong() => Stage.Run("<P></P><P>end</P>", stage =>
+        {
+            for (int i = 0; i < 120; i++)
+            {
+                Commit(stage, "line");
+                Commit(stage, "\n");
+            }
+            Commit(stage, "last");
+            Assert.Equal(string.Concat(Enumerable.Repeat("<P>line</P>", 120)) + "<P>last</P><P>end</P>", stage.Note);
+            Assert.True(Client(stage).SurroundingText.Length < 300);
+        });
+
+        [Fact]
+        public Task ACorrectionIsUndoneInOneStep() => Stage.Run("<P></P>", stage =>
+        {
+            foreach (char c in "say teh") Commit(stage, c.ToString());
+            Replace(stage, 4, 7, "the ");
+            Assert.Equal("<P>say the </P>", stage.Note);
+            stage.Press(Key.Z, Ctrl);
+            Assert.Equal("<P>say teh</P>", stage.Note);
+            stage.Press(Key.Y, Ctrl);
+            Assert.Equal("<P>say the </P>", stage.Note);
+        });
+
+        [Fact]
+        public Task AKeyboardStartsOverOnlyWhenTheCaretGoesElsewhere() => Stage.Run("<P>one</P><P>two</P>", stage =>
+        {
+            stage.Press(Key.End);
+            int resets = 0;
+            Client(stage).ResetRequested += (_, _) => resets++;
+            foreach (string text in new[] { " ", "a", "\n", "b" }) Commit(stage, text);
+            stage.Press(Key.Left);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0, resets);
+
+            stage.Editor.MoveTo(new(2, 3));
+            Assert.Equal(0, resets);   // not in the middle of what the keyboard is doing
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(1, resets);
+            Assert.Equal("two", Client(stage).SurroundingText);
+        });
+
         [Fact]
         public Task TheInputMethodHearsAboutEveryChange() => Stage.Run("<P></P>", stage =>
         {

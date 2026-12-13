@@ -18,13 +18,16 @@ namespace KillerNotes.Surface
         {
             base.OnTextInput(e);
             if (e.Handled || e.Text is not { Length: > 0 } typed) return;
-            // Enter, Backspace and the like also come as characters. They were dealt with as keys.
-            string text = string.Concat(typed.Where(c => !char.IsControl(c)));
+            // Enter, Backspace and the like also come as characters. They were dealt with as keys,
+            // except that the Enter of an on-screen keyboard is only ever the character \n.
+            string text = string.Concat(typed.Where(c => !char.IsControl(c) || c == '\n' || (c == '\t' && typed.Length > 1)));
             e.Handled = true;
             if (text.Length == 0) return;
             _column = null;
             _compose = null;
+            int expected = _composer.Selection.Start + typed.Length;
             Editor.Insert(text);
+            _composer.Typed(expected);
         }
 
         private void Compose(string? text, int? caret)
@@ -72,44 +75,98 @@ namespace KillerNotes.Surface
 
         private void TellInputMethod() => _composer.RaiseChanges();
 
-        /// <summary>The note as an input method sees it: the paragraph the caret is in.</summary>
+        /// <summary>The note as an input method sees it: the paragraph the caret was put in, and those
+        /// typed after it. A keyboard counts on from what it sent, so Enter must not move the start.</summary>
         private sealed class Composer(NoteSurface surface) : TextInputMethodClient
         {
-            private NoteNode? _paragraph;
+            private const int MostLines = 50, MostText = 20_000;
+
+            private int _first, _last, _count = surface.Editor.Blocks.Count;
+            private (NoteNode Note, int First, int Last, string Text)? _text;
+            private string? _told;
             private TextSelection _selection;
+            private int? _expected;
             private Rect _place;
 
-            private NoteBlock Block => surface.Editor.Blocks[surface.Editor.Caret.Block];
+            private NoteEditor Editor => surface.Editor;
 
             public override Visual TextViewVisual => surface;
             public override bool SupportsPreedit => true;
             public override bool SupportsSurroundingText => true;
-            public override string SurroundingText => surface.TextOf(surface.Editor.Caret.Block);
-            public override Rect CursorRectangle => surface._blocks.Count == 0 ? default : surface.CaretRect(surface.Editor.Caret);
+            public override Rect CursorRectangle => surface._blocks.Count == 0 ? default : surface.CaretRect(Editor.Caret);
 
-            public override TextSelection Selection
+            public override string SurroundingText
             {
                 get
                 {
-                    var (editor, block) = (surface.Editor, surface.Editor.Caret.Block);
-                    return new(editor.Start.Block == block ? editor.Start.Offset : 0, editor.End.Block == block ? editor.End.Offset : Block.Length);
-                }
-                set
-                {
-                    if (value == Selection) return;
-                    int block = surface.Editor.Caret.Block;
-                    surface.Editor.Select(new(block, value.Start), new(block, value.End));
+                    // Asked for many times with every key.
+                    if (_text is not { } text || !ReferenceEquals(text.Note, Editor.Note) || (text.First, text.Last) != (_first, _last))
+                        _text = text = (Editor.Note, _first, _last, string.Join('\n', Enumerable.Range(_first, _last - _first + 1).Select(surface.TextOf)));
+                    return text.Text;
                 }
             }
+
+            /// <summary>Whether the input method selected what is selected now, which it does to replace it.</summary>
+            internal bool IsReplacing { get; private set; }
+
+            public override TextSelection Selection
+            {
+                get => new(OffsetOf(Editor.Start), OffsetOf(Editor.End));
+                set
+                {
+                    if (value == Selection || (value.Start == value.End && value.Start == _expected)) return;
+                    Editor.Select(PlaceOf(value.Start), PlaceOf(value.End));
+                    IsReplacing = Editor.HasSelection;
+                }
+            }
+
+            private int OffsetOf(NotePosition at)
+            {
+                if (at.Block < _first) return 0;
+                if (at.Block > _last) return SurroundingText.Length;
+                return at.Offset + Enumerable.Range(_first, at.Block - _first).Sum(i => Editor.Blocks[i].Length + 1);
+            }
+
+            private NotePosition PlaceOf(int offset)
+            {
+                int block = _first;
+                for (; block < _last && offset > Editor.Blocks[block].Length; block++) offset -= Editor.Blocks[block].Length + 1;
+                return new(block, offset);
+            }
+
+            /// <summary>Some keyboards put the caret where what they sent should have left it. When Enter only
+            /// took a line out of its list, that is not where the caret is.</summary>
+            internal void Typed(int expected) => _expected = Selection.End == expected ? null : expected;
 
             public override void SetPreeditText(string? preeditText) => SetPreeditText(preeditText, null);
             public override void SetPreeditText(string? preeditText, int? cursorPos) => surface.Compose(preeditText, cursorPos);
 
+            private void Follow()
+            {
+                int caret = Editor.Caret.Block, last = _last + Editor.Blocks.Count - _count;
+                _count = Editor.Blocks.Count;
+                if (caret >= _first && caret <= last && last < _count && IsOneText(_first, last)) { _last = last; return; }
+                _first = _last = caret;
+                // The keyboard has to start over with the new text, but not in the middle of what it is doing.
+                Avalonia.Threading.Dispatcher.UIThread.Post(Abandon);
+            }
+
+            private bool IsOneText(int first, int last)
+            {
+                if (last - first >= MostLines) return false;
+                for (int i = first + 1, length = Editor.Blocks[first].Length; i <= last; i++)
+                    if ((length += Editor.Blocks[i].Length) > MostText || !NoteTree.SameCell(Editor.Note, Editor.Blocks[first], Editor.Blocks[i])) return false;
+                return true;
+            }
+
             internal void RaiseChanges()
             {
-                if (!ReferenceEquals(_paragraph, Block.Node))
+                _expected = null;
+                IsReplacing = false;
+                Follow();
+                if (_told != SurroundingText)
                 {
-                    _paragraph = Block.Node;
+                    _told = SurroundingText;
                     RaiseSurroundingTextChanged();
                 }
                 if (Selection != _selection)

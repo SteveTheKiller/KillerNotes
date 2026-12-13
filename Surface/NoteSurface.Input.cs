@@ -132,7 +132,7 @@ namespace KillerNotes.Surface
                 case Key.End: Go(new(caret.Block, RowOf(caret).End), shift); return true;
                 case Key.Enter: if (shift) Editor.BreakLine(); else Editor.BreakParagraph(); return true;
                 case Key.Back: Editor.Backspace(); return true;
-                case Key.Delete: Editor.DeleteForward(); return true;
+                case Key.Delete: if (_composer.IsReplacing) Editor.DeleteToReplace(); else Editor.DeleteForward(); return true;
                 case Key.Tab: Tab(shift); return true;
                 default: return false;
             }

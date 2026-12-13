@@ -256,6 +256,10 @@ namespace KillerNotes.Documents
             return false;
         }
 
+        /// <summary>For keyboards that replace a word by deleting it and then typing: what is typed next
+        /// belongs to the same undo step.</summary>
+        internal bool DeleteToReplace() => HasSelection && Delete(Start, End, "type");
+
         private bool Delete(NotePosition from, NotePosition to, string? typing = null, bool keepLastFormat = false)
         {
             var first = Blocks[from.Block];
