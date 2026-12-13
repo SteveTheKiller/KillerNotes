@@ -29,8 +29,10 @@ using KillerNotes.Services;
 // The fit rule: the strip goes in the title bar when the free stretch, from TitleTabGrab past the
 // note search (at its visible width) to TitleTabGap before the caption buttons and inside the
 // card's corners, holds TitleTabsShown tabs at TitleTabMin plus the new note button, the overflow
-// button and the first tab's foot curve. It is a fixed minimum, never the live tab count, so
-// opening or closing a tab never moves the card between rows. Inside that stretch the tabs take
+// button and the first tab's foot curve. With fewer tabs open it also goes up as soon as every
+// open one fits at TitleTabMin, so opening or closing a tab in a narrow window can move the card
+// between rows. App Settings' "Tabs in title bar whenever they fit" turns that part off, which
+// leaves the fixed minimum and a card that stays put. Inside that stretch the tabs take
 // TitleTabMax each when they all fit at that width and share the stretch down to TitleTabMin when
 // they do not; past that, the strip's own overflow button lists the rest, as in the tab row.
 // ============================================================
@@ -39,6 +41,8 @@ namespace KillerNotes.Shell
     public partial class MainWindow
     {
         private const string TabsInTitleBarSetting = "TabsInTitleBar";
+        private const string TitleTabsWhenOpenFitSetting = "TitleTabsWhenOpenFit";
+        private bool _titleTabsWhenOpenFit;
         internal const double TitleTabMax = 120, TitleTabMin = 84, TitleTabGrab = 120, TitleTabGap = 8;
         internal const int TitleTabsShown = 3;
         private bool _tabsInTitleSetting;
@@ -50,6 +54,7 @@ namespace KillerNotes.Shell
         private void BuildTitleBarTabs()
         {
             _tabsInTitleSetting = TabsInTitleOn(App.GetSetting(TabsInTitleBarSetting));
+            _titleTabsWhenOpenFit = App.GetSetting(TitleTabsWhenOpenFitSetting) != "0";
             // The tabs are clickable inside the caption; the rest of the bar stays the window's to drag.
             System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(NoteTabBar, true);
             NotesTitleBar.SizeChanged += (_, _) => QueueTitleTabs();
@@ -81,6 +86,14 @@ namespace KillerNotes.Shell
         {
             _tabsInTitleSetting = on;
             App.SetSetting(TabsInTitleBarSetting, on ? "1" : "0");
+            UpdateTitleTabs(force: true);
+        }
+
+        /// <summary>App Settings' box: go up as soon as the open tabs fit, or wait for room for three.</summary>
+        internal void SetTitleTabsWhenOpenFit(bool on)
+        {
+            _titleTabsWhenOpenFit = on;
+            App.SetSetting(TitleTabsWhenOpenFitSetting, on ? "1" : "0");
             UpdateTitleTabs(force: true);
         }
 
@@ -129,7 +142,7 @@ namespace KillerNotes.Shell
             double cardRight = NotePaneFace.TranslatePoint(new Point(NotePaneFace.ActualWidth - radius.TopRight, 0), NotesTitleBar).X;
             double from = Math.Max(titleEnd + TitleTabGrab, cardLeft);
             double to = Math.Min(buttons - TitleTabGap, cardRight);
-            return FitTitleTabs(from, to, _tabs.Tabs.Count, NoteTabBar.FlareRoom(), out left, out width);
+            return FitTitleTabs(from, to, _tabs.Tabs.Count, NoteTabBar.FlareRoom(), _titleTabsWhenOpenFit, out left, out width);
         }
 
         /// <summary>
@@ -137,13 +150,15 @@ namespace KillerNotes.Shell
         /// open tab count and flare the room left of the first tab for its foot curve. Width is the strip's whole
         /// width, from the first tab's curve to the new note button, and left puts its right end at <paramref name="to"/>.
         /// </summary>
-        internal static bool FitTitleTabs(double from, double to, int tabs, double flare, out double left, out double width)
+        internal static bool FitTitleTabs(double from, double to, int tabs, double flare, bool whenOpenFit, out double left, out double width)
         {
             left = width = 0;
             double room = to - from;
             double chrome = NoteTabStrip.ButtonRoom + Math.Max(0, flare);
-            if (!(room >= TitleTabsShown * TitleTabMin + chrome + NoteTabStrip.ButtonRoom)) return false;
             int count = Math.Max(1, tabs);
+            double least = TitleTabsShown * TitleTabMin + chrome + NoteTabStrip.ButtonRoom;
+            if (whenOpenFit) least = Math.Min(least, count * TitleTabMin + chrome);
+            if (!(room >= least)) return false;
             if (count * TitleTabMin + chrome <= room)
                 width = Math.Min(TitleTabMax, (room - chrome) / count) * count + chrome;
             else

@@ -26,29 +26,52 @@ namespace KillerNotes.Tests
         private static double Chrome => NoteTabStrip.ButtonRoom + Flare;
         private static double Least => MainWindow.TitleTabsShown * MainWindow.TitleTabMin + Chrome + NoteTabStrip.ButtonRoom;
 
-        [Fact]
-        public void AStretchShorterThanTheMinimumKeepsTheTabsInTheirRow()
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void TheTabsGoUpAsSoonAsEveryOpenOneFits(int tabs)
         {
-            Assert.False(MainWindow.FitTitleTabs(500, 500 + Least - 1, 2, Flare, out _, out _));
-            Assert.True(MainWindow.FitTitleTabs(500, 500 + Least, 2, Flare, out _, out _));
+            double room = tabs * MainWindow.TitleTabMin + Chrome;
+            Assert.False(MainWindow.FitTitleTabs(500, 500 + room - 1, tabs, Flare, true, out _, out _));
+            Assert.True(MainWindow.FitTitleTabs(500, 500 + room, tabs, Flare, true, out double left, out double width));
+            Assert.Equal(500, left, 3);
+            Assert.Equal(room, width, 3);
         }
 
         [Fact]
-        public void TheDecisionNeverDependsOnHowManyTabsAreOpen()
+        public void MoreTabsThanFitStillGoUpWhereThreeAndTheOverflowButtonDo()
+        {
+            foreach (int tabs in new[] { 4, 7, 40 })
+            {
+                Assert.False(MainWindow.FitTitleTabs(0, Least - 1, tabs, Flare, true, out _, out _));
+                Assert.True(MainWindow.FitTitleTabs(0, Least, tabs, Flare, true, out _, out _));
+            }
+        }
+
+        [Fact]
+        public void WithTheOptionOffAStretchShorterThanTheMinimumKeepsTheTabsInTheirRow()
+        {
+            Assert.False(MainWindow.FitTitleTabs(500, 500 + Least - 1, 2, Flare, false, out _, out _));
+            Assert.True(MainWindow.FitTitleTabs(500, 500 + Least, 2, Flare, false, out _, out _));
+        }
+
+        [Fact]
+        public void WithTheOptionOffTheDecisionNeverDependsOnHowManyTabsAreOpen()
         {
             // Opening or closing a tab at a borderline width must not move the card between rows.
             foreach (double room in new[] { Least - 0.5, Least, Least + 40, 900 })
             {
-                bool one = MainWindow.FitTitleTabs(0, room, 1, Flare, out _, out _);
+                bool one = MainWindow.FitTitleTabs(0, room, 1, Flare, false, out _, out _);
                 foreach (int tabs in new[] { 0, 2, 3, 7, 40 })
-                    Assert.Equal(one, MainWindow.FitTitleTabs(0, room, tabs, Flare, out _, out _));
+                    Assert.Equal(one, MainWindow.FitTitleTabs(0, room, tabs, Flare, false, out _, out _));
             }
         }
 
         [Fact]
         public void FewTabsTakeTheWidestTitleTabAndSitAgainstTheRightEnd()
         {
-            Assert.True(MainWindow.FitTitleTabs(400, 1200, 3, Flare, out double left, out double width));
+            Assert.True(MainWindow.FitTitleTabs(400, 1200, 3, Flare, true, out double left, out double width));
             Assert.Equal(3 * MainWindow.TitleTabMax + Chrome, width, 3);
             Assert.Equal(1200 - width, left, 3);
         }
@@ -57,7 +80,7 @@ namespace KillerNotes.Tests
         public void TabsThatDoNotAllFitAtTheirWidestShareTheStretch()
         {
             double room = 5 * 100 + Chrome;
-            Assert.True(MainWindow.FitTitleTabs(0, room, 5, Flare, out double left, out double width));
+            Assert.True(MainWindow.FitTitleTabs(0, room, 5, Flare, true, out double left, out double width));
             Assert.Equal(room, width, 3);
             Assert.Equal(0, left, 3);
             double each = (width - Chrome) / 5;
@@ -68,7 +91,7 @@ namespace KillerNotes.Tests
         public void ManyTabsFillTheStretchAndLeaveTheRestToTheOverflowButton()
         {
             double room = Least + 100;
-            Assert.True(MainWindow.FitTitleTabs(0, room, 30, Flare, out double left, out double width));
+            Assert.True(MainWindow.FitTitleTabs(0, room, 30, Flare, true, out double left, out double width));
             Assert.Equal(0, left, 3);
             Assert.True(width <= room + 0.001, $"the strip is {width:0.#} wide in a {room:0.#} stretch");
             double strip = width - Chrome - NoteTabStrip.ButtonRoom;
@@ -176,6 +199,22 @@ namespace KillerNotes.Tests
                 if (((FrameworkElement)strip.FindName("TabOverflowButton")).Visibility != Visibility.Visible)
                     failures.Add($"fifteen tabs in the title bar showed no overflow button (strip {strip.ActualWidth:0.#}, " +
                         $"{Tabs(window).Tabs.Count} tabs, {Tabs(window).Tabs.Count(t => t.IsStripVisible)} shown).");
+
+                // Between the two rules: one open tab fits, three and the overflow button don't.
+                Call(window, "CloseTabsBut", many[many.Count - 1]);
+                Call(window, "AfterTabsChanged");
+                Settle(window);
+                if (Tabs(window).Tabs.Count != 1) failures.Add($"{Tabs(window).Tabs.Count} tabs are open, want one.");
+                double Edge(FrameworkElement e) => Bounds(e, root).Right;
+                double stretch = Bounds(caption, root).Left - Edge(search) - search.Margin.Right - MainWindow.TitleTabGrab - MainWindow.TitleTabGap;
+                window.Width -= stretch - 170;
+                InTitle("one tab in a short stretch");
+                Call(window, "SetTitleTabsWhenOpenFit", false);
+                InRow("one tab in a short stretch with the option off");
+                Call(window, "SetTitleTabsWhenOpenFit", true);
+                InTitle("the option on again");
+                host.OpenNote(a); host.OpenNote(b); host.OpenNote(c); host.OpenNote(many[0]);
+                InRow("more tabs than the short stretch holds");
 
                 window.Width = 760;
                 InRow("760 wide");

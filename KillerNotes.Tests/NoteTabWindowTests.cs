@@ -359,6 +359,7 @@ namespace KillerNotes.Tests
             var card = (FrameworkElement)window.FindName("NotePaneFace");
             try
             {
+                Call(window, "SetTabsInTitleBar", false);   // the strip's own row, where one tab would go up
                 Call(window, "SetTabPlacement", false);
                 Pump(window);
                 Assert.Equal(VerticalAlignment.Top, strip.VerticalAlignment);
@@ -370,7 +371,7 @@ namespace KillerNotes.Tests
                 Assert.True(card.Margin.Bottom > strip.Margin.Bottom + strip.ActualHeight - 4, "the card ends above the strip");
                 Assert.True(card.Margin.Top < strip.ActualHeight, "the top gives its room back");
             }
-            finally { Call(window, "SetTabPlacement", false); }
+            finally { Call(window, "SetTabPlacement", false); Call(window, "SetTabsInTitleBar", true); }
         });
 
         // 98SE, tabs on top, bar docked: the bar and the active tab stand on a raised panel above the note,
