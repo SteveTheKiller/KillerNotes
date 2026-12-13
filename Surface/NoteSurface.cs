@@ -80,13 +80,16 @@ namespace KillerNotes.Surface
         /// <summary>A note that can be read, selected and copied, and not changed.</summary>
         internal bool IsReadOnly { get => Editor.IsReadOnly; set => Editor.IsReadOnly = value; }
 
+        // An app that runs right to left draws its controls mirrored. This one draws letters.
+        protected override bool BypassFlowDirectionPolicies => true;
+
         private NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
-            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray).For(Editor.Note);
+            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection }.For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property != FontFamilyProperty && change.Property != FontSizeProperty && change.Property != ForegroundProperty && change.Property != AccentProperty && change.Property != PageProperty) return;
+            if (change.Property != FontFamilyProperty && change.Property != FontSizeProperty && change.Property != ForegroundProperty && change.Property != AccentProperty && change.Property != PageProperty && change.Property != FlowDirectionProperty) return;
             _look = null;
             _blocks.Clear();
             InvalidateArrange();

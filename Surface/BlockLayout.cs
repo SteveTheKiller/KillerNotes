@@ -124,17 +124,21 @@ namespace KillerNotes.Surface
         private double List(NoteNode list, CharacterLook look, Point at, double width)
         {
             double height = 0;
+            // The markers stand on the side where the text starts.
+            bool leftward = ParagraphLayout.Reading(list, look) == FlowDirection.RightToLeft;
             for (int i = 0; i < list.Children.Count; i++)
             {
                 int first = Places.Count;
                 double top = at.Y + height;
-                height += Stack(list.Children[i], look.Inside(list.Children[i]), new(at.X + ListIndent, top), width - ListIndent);
+                height += Stack(list.Children[i], look.Inside(list.Children[i]), new(leftward ? at.X : at.X + ListIndent, top), width - ListIndent);
                 string marker = ListMarker.For(list, i);
                 if (marker.Length == 0 || Places.Count == first) continue;
                 var text = new ParagraphLayout(NoteNode.Paragraph(NoteNode.Run(marker)), look, _note, 200);
                 var beside = Places[first];
                 double y = beside.Text is { } line ? beside.Rect.Y + line.Baseline - text.Baseline : beside.Rect.Y;
-                _markers.Add((text, new(at.X + ListIndent - 6 - text.Caret(marker.Length).X, y)));
+                double from = text.Caret(0).X, to = text.Caret(marker.Length).X;
+                double x = leftward ? at.X + width - ListIndent + 6 - Math.Min(from, to) : at.X + ListIndent - 6 - Math.Max(from, to);
+                _markers.Add((text, new(x, y)));
             }
             return height;
         }
@@ -145,11 +149,15 @@ namespace KillerNotes.Surface
             var edge = CharacterLook.Sides(table["BorderThickness"]);
             double left = at.X + margin.Left + edge.Left, top = at.Y + margin.Top, y = top + edge.Top;
             var columns = Columns(table, width - margin.Left - margin.Right - edge.Left - edge.Right);
+            // The first column is on the side where the text starts.
+            bool leftward = ParagraphLayout.Reading(table, look) == FlowDirection.RightToLeft;
+            double all = columns.Sum();
+            if (leftward) left = Math.Max(left, at.X + width - margin.Right - edge.Right - all);
             int fill = _fills.Count;
             foreach (var group in table.Children)
                 foreach (var row in group.Children)
                 {
-                    double x = left, height = 0;
+                    double done = 0, height = 0;
                     int column = 0;
                     var cells = new List<(NoteNode Node, double X, double Width, int Places, int Fills)>();
                     foreach (var cell in row.Children)
@@ -157,13 +165,14 @@ namespace KillerNotes.Surface
                         int span = Math.Max(1, (int)(CharacterLook.Number(cell["ColumnSpan"]) ?? 1));
                         double wide = columns.Skip(column).Take(span).Sum();
                         column += span;
+                        double x = leftward ? left + all - done - wide : left + done;
                         var inner = CharacterLook.Sides(cell["Padding"]);
                         var border = CharacterLook.Sides(cell["BorderThickness"]);
                         var pad = new Thickness(inner.Left + border.Left, inner.Top + border.Top, inner.Right + border.Right, inner.Bottom + border.Bottom);
                         cells.Add((cell, x, wide, Places.Count, _fills.Count));
                         double tall = Stack(cell, look.Inside(group).Inside(row).Inside(cell), new(x + pad.Left, y + pad.Top), wide - pad.Left - pad.Right);
                         height = Math.Max(height, tall + pad.Top + pad.Bottom);
-                        x += wide;
+                        done += wide;
                     }
                     for (int c = cells.Count - 1; c >= 0; c--)
                     {
@@ -174,7 +183,7 @@ namespace KillerNotes.Surface
                     }
                     y += height;
                 }
-            _fills.InsertRange(fill, Box(table, new(left - edge.Left, top, columns.Sum() + edge.Left + edge.Right, y + edge.Bottom - top), null));
+            _fills.InsertRange(fill, Box(table, new(left - edge.Left, top, all + edge.Left + edge.Right, y + edge.Bottom - top), null));
             return y + edge.Bottom + margin.Bottom - at.Y;
         }
 

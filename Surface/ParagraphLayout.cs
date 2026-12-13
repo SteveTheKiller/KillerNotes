@@ -19,7 +19,10 @@ namespace KillerNotes.Surface
         internal const string FirstFamily = "Segoe UI";
         internal const double FirstSize = NoteEditor.BodySize;
 
-        internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, FlowDirection.LeftToRight);
+        /// <summary>The way of the app, for lines that do not say which way they read.</summary>
+        internal FlowDirection Direction { get; init; }
+
+        internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, Direction);
 
         /// <summary>This look for a note, which says on its outermost element what it was saved with.</summary>
         internal NoteLook For(NoteNode note) => this with
@@ -139,6 +142,7 @@ namespace KillerNotes.Surface
         {
             _text = NoteInlines.Text(paragraph);
             var look = around.Inside(paragraph);
+            look = look with { Direction = Reading(paragraph, _text, look) };
             width = Math.Max(20, width);
             var source = _source = new Source { Widest = width };
             source.Add(paragraph, look, note);
@@ -190,6 +194,33 @@ namespace KillerNotes.Surface
         }
 
         // ---- Wrapping ----
+
+        /// <summary>The way a list or a table reads, which is the way of its first line.</summary>
+        internal static FlowDirection Reading(NoteNode holder, CharacterLook look) =>
+            holder.Descendants().FirstOrDefault(n => n.Kind == NodeKind.Paragraph) is { } first
+                ? Reading(first, NoteInlines.Text(first), look.Inside(first)) : look.Direction;
+
+        /// <summary>The first letter of a line decides which way it reads, as it does in the Windows app,
+        /// and code reads left to right. A line without letters goes the way around it.</summary>
+        private static FlowDirection Reading(NoteNode paragraph, string text, CharacterLook look)
+        {
+            if (text.Length > 0 && IsCode(paragraph, look)) return FlowDirection.LeftToRight;
+            for (int i = 0; i < text.Length; i++)
+                if (char.IsLetter(text[i])) return HasRightToLeft(text.AsSpan(i, 1)) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            return look.Direction;
+        }
+
+        // Somebody who reads every note in Consolas does not write code in all of them.
+        private static bool IsCode(NoteNode parent, CharacterLook look)
+        {
+            foreach (var node in parent.Children)
+            {
+                var inside = look.Inside(node);
+                if (node.Kind == NodeKind.Run ? node.Text.Length > 0 && (inside.Family == look.Note.Family || !inside.Family.Name.Contains("Consolas", StringComparison.OrdinalIgnoreCase))
+                    : !IsCode(node, inside)) return false;
+            }
+            return true;
+        }
 
         private static bool HasRightToLeft(ReadOnlySpan<char> text) =>
             text.IndexOfAnyInRange('֐', 'ࣿ') >= 0 || text.IndexOfAnyInRange('יִ', '﷿') >= 0 || text.IndexOfAnyInRange('ﹰ', '﻾') >= 0 ||
