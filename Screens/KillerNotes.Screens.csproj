@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- KillerNotes' own screens for phones and tablets, on Avalonia: the note, the panel, the format
+       bar, settings and unlocking. It knows nothing of the system it runs on. What only the system
+       can do (fingerprints, sharing, full screen) comes in through Host.cs. The Windows app does not
+       use this project. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KillerNotes.Screens</RootNamespace>
+    <AssemblyName>KillerNotes.Screens</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" />
+    <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
+  </ItemGroup>
+
+  <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
+       is one copy of each. Texts only a phone needs are in Strings here. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Themes\*.xaml" LogicalName="Themes/%(Filename).xaml" />
+    <EmbeddedResource Include="..\Themes\Accents\**\*.xaml" LogicalName="Accents/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename).xaml" />
+    <EmbeddedResource Include="..\Strings\*.xaml" LogicalName="Strings/%(Filename).xaml" />
+    <EmbeddedResource Include="Strings\*.xaml" LogicalName="PhoneStrings/%(Filename).xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\Fonts\KillerSansUI-Regular.ttf" Link="Assets\KillerSansUI-Regular.ttf" />
+    <AvaloniaResource Include="..\Fonts\Punktype.ttf" Link="Assets\Punktype.ttf" />
+    <AvaloniaResource Include="..\Fonts\Lacquer-Regular.ttf" Link="Assets\Lacquer-Regular.ttf" />
+    <AvaloniaResource Include="..\Resources\kn-icon.png" Link="Assets\kn-icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillerNotes.Screens.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Android" />
+  </ItemGroup>
+
+</Project>

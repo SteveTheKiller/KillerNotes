@@ -24,6 +24,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="KillerNotes.Surface.Tests" />
     <InternalsVisibleTo Include="KillerNotes.Surface.Host" />
+    <InternalsVisibleTo Include="KillerNotes.Screens" />
+    <InternalsVisibleTo Include="KillerNotes.Screens.Tests" />
   </ItemGroup>
 
 </Project>

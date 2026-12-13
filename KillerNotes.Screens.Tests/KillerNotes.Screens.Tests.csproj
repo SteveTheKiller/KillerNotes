@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The phone screens, drawn into memory, over a real note database. These tests never open a window. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- A native SQLCipher, as in KillerNotes.Engine.Tests.csproj. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <PlatformTarget>x64</PlatformTarget>
+    <SqlCipherLibrary Condition="'$(SqlCipherLibrary)' == ''">..\third_party\sqlcipher\e_sqlcipher.dll</SqlCipherLibrary>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">
+    <None Include="$(SqlCipherLibrary)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The short form the engine's tests write notes in. -->
+  <ItemGroup>
+    <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Screens\KillerNotes.Screens.csproj" />
+  </ItemGroup>
+
+</Project>

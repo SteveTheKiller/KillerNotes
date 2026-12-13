@@ -1,0 +1,95 @@
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>
+    /// One note as it was read from the database, and the only way back into it. A note that could not
+    /// be read whole, or that holds something these screens cannot keep, is never written over.
+    /// </summary>
+    internal sealed class OpenNote
+    {
+        internal enum State { Ready, InTrash, DatabaseReadOnly, OldAttachments, Unreadable }
+
+        private readonly Dictionary<string, Attachment> _attachments = [];
+
+        private OpenNote(NoteRecord row) => Id = row.Id;
+
+        internal long Id { get; }
+        internal string Title { get; private set; } = "";
+        internal bool IsMarkdown { get; private init; }
+
+        /// <summary>The note as it stands in the database.</summary>
+        internal NoteNode Note { get; private set; } = Empty;
+
+        internal State Why { get; private init; }
+
+        /// <summary>What was wrong with a note that could not be read.</summary>
+        internal string Problem { get; private init; } = "";
+
+        internal bool CanEdit => Why == State.Ready;
+
+        internal static NoteNode Empty => NoteNode.Create(NodeKind.Section, NoteNode.Paragraph().With("Margin", "0,0,0,0"));
+
+        /// <summary>Null when there is no such note any more.</summary>
+        internal static OpenNote? Load(long id)
+        {
+            if (NoteStore.GetNote<NoteRecord>(id) is not { } row) return null;
+            NoteNode note = Empty;
+            string problem = "";
+            byte[]? content = null;
+            try
+            {
+                content = NoteStore.LoadContent(id);
+                if (row.IsMarkdown) note = MarkdownNote.ToNote(MarkdownNote.Decode(content));
+                else if (content != null) note = NotePackage.Read(content);
+                if (note.Children.Count == 0) note = Empty;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                problem = ex.Message.Length > 0 ? ex.Message : ex.GetType().Name;
+            }
+
+            var open = new OpenNote(row)
+            {
+                Title = row.Title,
+                IsMarkdown = row.IsMarkdown,
+                Note = note,
+                Problem = problem,
+                Why = problem.Length > 0 ? State.Unreadable
+                    : row.IsDeleted ? State.InTrash
+                    : NoteStore.IsReadOnly ? State.DatabaseReadOnly
+                    : NoteStore.LoadSketches(id).Count > 0 || NoteStore.LoadRecordingIndex(id).Count > 0 ? State.OldAttachments
+                    : State.Ready,
+            };
+            // Saving a note without one of its sketches removes the sketch's data. It is held here for
+            // as long as the note is open, so that undoing the deletion brings all of it back.
+            if (open.CanEdit)
+                foreach (string hash in Attachments.MarkersIn(content))
+                    if (NoteStore.GetAttachment(hash) is { } attachment) open._attachments[hash] = attachment;
+            return open;
+        }
+
+        /// <summary>Writes the note when it differs from what is stored, and says whether it did. A
+        /// failure throws and leaves everything as it was, so the same call can be made again.</summary>
+        internal bool Save(string title, NoteNode note)
+        {
+            if (!CanEdit || (title == Title && ReferenceEquals(note, Note))) return false;
+            if (IsMarkdown)
+            {
+                string text = MarkdownNote.TextOf(note);
+                NoteStore.SaveMarkdown(Id, title, MarkdownNote.Encode(text), text);
+            }
+            else
+            {
+                byte[] content = NotePackage.Write(note);
+                string text = NoteText.Of(note);
+                var held = Attachments.MarkersIn(content).Where(_attachments.ContainsKey).Select(hash => _attachments[hash]).ToList();
+                NoteStore.SaveEditorState(Id, title, content, text, WikiLinks.Parse(text), held);
+            }
+            (Title, Note) = (title, note);
+            return true;
+        }
+    }
+}

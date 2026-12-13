@@ -56,6 +56,9 @@
     <InternalsVisibleTo Include="KillerNotes.Surface" />
     <InternalsVisibleTo Include="KillerNotes.Surface.Tests" />
     <InternalsVisibleTo Include="KillerNotes.Surface.Host" />
+    <InternalsVisibleTo Include="KillerNotes.Screens" />
+    <InternalsVisibleTo Include="KillerNotes.Screens.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Android" />
   </ItemGroup>
 
 </Project>

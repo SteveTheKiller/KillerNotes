@@ -53,6 +53,11 @@
     <Compile Remove="Surface\**;KillerNotes.Surface.Tests\**" />
     <EmbeddedResource Remove="Surface\**;KillerNotes.Surface.Tests\**" />
     <None Remove="Surface\**;KillerNotes.Surface.Tests\**" />
+    <!-- The phone and tablet app, also on Avalonia. Its texts are .xaml files, which would be pages here. -->
+    <Compile Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
+    <EmbeddedResource Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
+    <None Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
+    <Page Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
   </ItemGroup>
 
   <!-- The part of KillerNotes that needs no window is its own project, Engine\KillerNotes.Engine.csproj,
