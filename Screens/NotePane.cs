@@ -8,6 +8,7 @@ using Avalonia.Input.TextInput;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -109,14 +110,14 @@ namespace KillerNotes.Screens
             _title.TextWrapping = TextWrapping.Wrap;
             _title.IsReadOnly = !Current.CanEdit;
             _title.Foreground = TitleBrush(color);
-            _title.Padding = new(0, 0, 46, 0);
+            TurnTitle();
             _title.Margin = new(0, 0, 0, 14);
             _title.Cursor = new Cursor(StandardCursorType.Ibeam);
             AutomationProperties.SetName(_title, W["A11y_NoteTitle"]);
             AutomationProperties.SetHeadingLevel(_title, 1);
             TextInputOptions.SetReturnKeyType(_title, TextInputReturnKeyType.Next);
             TextInputOptions.SetAutoCapitalization(_title, true);
-            _title.TextChanged += (_, _) => CheckTitle();
+            _title.TextChanged += (_, _) => { TurnTitle(); CheckTitle(); };
             _title.KeyDown += (_, e) =>
             {
                 if (e.Key is not (Key.Enter or Key.Down) || Surface == null) return;
@@ -124,6 +125,9 @@ namespace KillerNotes.Screens
                 Surface.Focus();
                 Editor!.MoveTo(default);
             };
+            // It wraps and never scrolls. Cutting it at its edge only cuts letters, as in a full line that reads
+            // right to left, which the space at its end pushes out a little.
+            _title.Loaded += (box, _) => { foreach (var part in ((TextBox)box!).GetSelfAndVisualDescendants()) part.ClipToBounds = false; };
             _title.GotFocus += (_, _) => PlaceBar();
             _title.LostFocus += (_, _) => PlaceBar();
             Surface.Header = _title;
@@ -134,6 +138,16 @@ namespace KillerNotes.Screens
             Surface.IsReadOnly = !Current.CanEdit;
             AutomationProperties.SetName(Surface, text.Length > 0 ? text : W["Untitled"]);
             _scroll.Content = Surface;
+        }
+
+        // The title reads the way of its first letter, like the lines under it. The room for the panel
+        // button stays on the button's side.
+        private void TurnTitle()
+        {
+            if (_title == null) return;
+            var direction = ParagraphLayout.Reading(_title.Text ?? "") ?? FlowDirection;
+            _title.FlowDirection = direction;
+            _title.Padding = direction == FlowDirection ? new(0, 0, 46, 0) : new(46, 0, 0, 0);
         }
 
         private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");

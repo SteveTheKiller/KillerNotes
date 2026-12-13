@@ -1,4 +1,7 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
 using KillerNotes.Models;
@@ -655,6 +658,51 @@ namespace KillerNotes.Screens.Tests
                 phone.Picture("12-hebrew-note");
                 Assert.Empty(phone.Host.Problems);
             });
+        }
+
+        // Like every line of the note, and never under the button that brings the panel out.
+        [Theory]
+        [InlineData("EnUS")]
+        [InlineData("HeIL")]
+        public async Task TheTitleReadsTheWayOfItsFirstLetter(string language)
+        {
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark", ["Locale"] = language };
+            await Phone.Run(Folder, phone =>
+            {
+                var title = phone.App.Note.Title!;
+                foreach (var (text, leftward) in new[] { ("Friday only", false), ("שלום", true), ("12", language == "HeIL"), ("Friday again", false) })
+                {
+                    title.Text = text;
+                    phone.Settle();
+                    var (start, end) = Ends(title, phone.Window);
+                    if (text != "12") Assert.Equal(leftward, start > end);   // numbers run left to right on either side
+                    if (leftward) Assert.InRange(start, 300, 412); else Assert.InRange(start, 0, 112);
+                }
+                foreach (string text in new[] { string.Concat(Enumerable.Repeat("Friday only ", 8)), string.Concat(Enumerable.Repeat("שלום עולם ", 8)) })
+                {
+                    title.Text = text;
+                    phone.Settle();
+                    phone.Picture("13-title-" + language + (text[0] == 'F' ? "-english" : "-hebrew"));
+                    var layout = title.GetVisualDescendants().OfType<TextPresenter>().Single();
+                    double left = layout.TranslatePoint(new(0, 0), phone.Window)!.Value.X, right = layout.TranslatePoint(new(layout.Bounds.Width, 0), phone.Window)!.Value.X;
+                    if (language == "HeIL") Assert.True(Math.Min(left, right) >= 46); else Assert.True(Math.Max(left, right) <= 366);
+                    // In a full line that reads right to left, the space it was wrapped at pushes the first
+                    // letter out of the box by that much. It must not be cut off.
+                    if (text[0] == 'F') continue;
+                    double widest = layout.TextLayout.TextLines.Max(l => l.Start + l.WidthIncludingTrailingWhitespace);
+                    Assert.True(widest > layout.Bounds.Width + 1);
+                    Assert.DoesNotContain(layout.GetVisualAncestors().TakeWhile(a => a != phone.App.Note.Surface), a => a.ClipToBounds);
+                }
+            });
+        }
+
+        // Where the text of a box starts and ends, in the window.
+        private static (double Start, double End) Ends(TextBox box, Visual window)
+        {
+            var presenter = box.GetVisualDescendants().OfType<TextPresenter>().Single();
+            double At(int letter) => presenter.TranslatePoint(presenter.TextLayout.HitTestTextPosition(letter).TopLeft, window)!.Value.X;
+            return (At(0), At(box.Text!.Length));
         }
 
         [Theory]

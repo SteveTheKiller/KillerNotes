@@ -74,6 +74,26 @@ namespace KillerNotes.Surface.Tests
 
         private static NoteNode Code(string text) => NoteNode.Paragraph(NoteNode.Run(text).With("FontFamily", "Consolas"));
 
+        // The space a line was wrapped at hangs out on the other side.
+        [Fact]
+        public Task WrappedLinesStartUnderEachOther() => Stage.Run($"<P>{string.Concat(Enumerable.Repeat("םם ", 60)).Trim()}</P>", stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            var bytes = Pixels(stage);
+            int row = bytes.Length / 400;
+            var edges = new List<int>();
+            int edge = -1;
+            for (int y = 0; y < 400; y++)
+            {
+                int ink = -1;
+                for (int x = 499; x >= 0 && ink < 0; x--) if (bytes[y * row + x * 4 + 1] < 0x80) ink = x;
+                if (ink < 0 && edge >= 0) { edges.Add(edge); edge = -1; }
+                edge = Math.Max(edge, ink);
+            }
+            Assert.True(edges.Count > 2);
+            Assert.All(edges, e => Assert.InRange(e, edges[^1] - 1, edges[^1] + 1));
+        });
+
         [Fact]
         public Task ABulletStandsWhereItsTextStarts() => Stage.Run("<L><I><P>שלום</P></I></L>", stage =>
         {

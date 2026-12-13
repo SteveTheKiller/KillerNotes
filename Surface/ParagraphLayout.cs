@@ -205,9 +205,15 @@ namespace KillerNotes.Surface
         private static FlowDirection Reading(NoteNode paragraph, string text, CharacterLook look)
         {
             if (text.Length > 0 && IsCode(paragraph, look)) return FlowDirection.LeftToRight;
+            return Reading(text) ?? look.Direction;
+        }
+
+        /// <summary>The way the first letter reads, or null when there is none.</summary>
+        internal static FlowDirection? Reading(string text)
+        {
             for (int i = 0; i < text.Length; i++)
                 if (char.IsLetter(text[i])) return HasRightToLeft(text.AsSpan(i, 1)) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-            return look.Direction;
+            return null;
         }
 
         // Somebody who reads every note in Consolas does not write code in all of them.
