@@ -42,6 +42,34 @@ namespace KillerNotes.Surface.Tests
             Keep(stage, "selected");
         }, width: 640, height: 760);
 
+        /// <summary>The first row of pixels with ink in the first letter of a block, from the top of its row.</summary>
+        private static int TopOfFirstLetter(Stage stage, int block)
+        {
+            var (from, to) = (stage.Surface.CaretRect(new(block, 0)), stage.Surface.CaretRect(new(block, 1)));
+            int y = 0;
+            while (y < from.Height + 10 && Ink(stage, new Rect(from.X, from.Y + y, to.X - from.X, 1)) == 0) y++;
+            return y;
+        }
+
+        [Theory]
+        [InlineData("<P>n</P><P>nÉg</P>")]
+        [InlineData("<P>n</P><P>n<A>Ég</A></P>")]
+        public Task WhatElseIsInARowDoesNotMoveALetterUpOrDown(string note) => Stage.Run(note, stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);   // no caret in the pictures
+            Assert.Equal(TopOfFirstLetter(stage, 1), TopOfFirstLetter(stage, 0));
+        });
+
+        [Fact]
+        public Task ABulletIsBesideTheMiddleOfItsLetters() => Stage.Run("<L><I><P>nÉg</P></I></L>", stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            var letter = stage.Surface.CaretRect(new(0, 0));
+            int bullet = 0;
+            while (bullet < letter.Height + 10 && Ink(stage, new Rect(letter.X - 16, letter.Y + bullet, 12, 1)) == 0) bullet++;
+            Assert.InRange(bullet, TopOfFirstLetter(stage, 0) - 2, TopOfFirstLetter(stage, 0) + 4);
+        });
+
         [Fact]
         public Task TheCaretIsDrawnOnlyWhereThereIsFocus() => Stage.Run("<P></P>", stage =>
         {

@@ -364,15 +364,16 @@ namespace KillerNotes.Surface
                     if (node.Kind == NodeKind.Run)
                     {
                         if (node.Text.Length == 0) continue;
-                        Enum.TryParse(node["BaselineAlignment"], out BaselineAlignment baseline);
+                        // What a failed parse leaves is Top, which places every run by the height of its own ink.
+                        if (!Enum.TryParse(node["BaselineAlignment"], out BaselineAlignment baseline)) baseline = BaselineAlignment.Baseline;
                         Add(new TextCharacters(node.Text, Properties(inside, Decorations(lines), behind, baseline)),
                             new Style(inside, string.Join(",", lines ?? []), behind?.ToString() ?? "", baseline));
                     }
                     else if (node.Kind == NodeKind.Hyperlink)
                         Add(node, inside with { Text = note.Link }, note, [.. lines ?? [], "Underline"], behind);
                     else if (NoteInlines.IsSpan(node.Kind)) Add(node, inside, note, lines, behind);
-                    else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, default)), ("line break", inside));
-                    else Add(new PictureRun(node, note, Properties(inside, null, null, default)), node);
+                    else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, BaselineAlignment.Baseline)), ("line break", inside));
+                    else Add(new PictureRun(node, note, Properties(inside, null, null, BaselineAlignment.Baseline)), node);
                 }
             }
 
