@@ -41,6 +41,7 @@ namespace KillerNotes.Surface
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
+            _attached = false;
             _blink.Stop();
         }
 

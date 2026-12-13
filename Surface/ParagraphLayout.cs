@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia;
@@ -52,11 +53,17 @@ namespace KillerNotes.Surface
     /// Avalonia shapes all of a paragraph before it wraps the first row, which takes too long for every
     /// key in a very long one. Those are wrapped in parts, and after an edit only the rows around it are
     /// wrapped again.
+    ///
+    /// A key can push a word down from every row after it, up to the end of the paragraph. So the caller
+    /// says how far down the rows have to be right. Below that they may stay as they were, with a row
+    /// in between that ends early to meet them. Ready says where that is, and laying it out again with
+    /// more asked for moves it down until it is gone.
     /// </remarks>
     internal sealed class ParagraphLayout
     {
-        /// <summary>A row of text. Its line counts from the start of the part it was wrapped in.</summary>
-        private readonly record struct Row(TextLine Line, int Base)
+        /// <summary>A row of text. Its line counts from the start of the part it was wrapped in. An early
+        /// one ends where the old rows go on, and not where it is full.</summary>
+        private readonly record struct Row(TextLine Line, int Base, bool Early = false)
         {
             internal int Start => Base + Line.FirstTextSourceIndex;
             internal int End => Start + Line.Length;   // the last one counts the end of the paragraph too
@@ -64,19 +71,25 @@ namespace KillerNotes.Surface
 
         private const int Long = 4000, Part = 2000, Margin = 32;
 
-        private readonly List<Row> _rows;
-        private readonly double[] _tops;   // where each row starts, and where the last one ends
+        private List<Row> _rows;
+        private double[] _tops;            // where each row starts, and where the last one ends
+        private int _early;                // the first row that ends early, or the number of rows
         private readonly string _text;     // as the engine counts it
         private readonly Source _source;
         private readonly bool _inParts;
+        private readonly TextParagraphProperties _properties;
         private readonly (double Width, NoteLook Note, CharacterLook Look, TextAlignment Alignment) _setting;
 
         internal int Length => _text.Length;
         internal double Height => Math.Ceiling(_tops[^1]);   // whole pixels, so that lines stand evenly
         internal double Baseline => _rows[0].Line.Baseline;
 
+        /// <summary>The rows above this height are right. Infinity once all of them are.</summary>
+        internal double Ready => _early < _rows.Count ? _tops[_early] : double.PositiveInfinity;
+
         /// <param name="was">The layout before an edit, if there was one. It only saves work.</param>
-        internal ParagraphLayout(NoteNode paragraph, CharacterLook around, NoteLook note, double width, ParagraphLayout? was = null)
+        /// <param name="enough">How far down the rows after an edit have to be right.</param>
+        internal ParagraphLayout(NoteNode paragraph, CharacterLook around, NoteLook note, double width, ParagraphLayout? was = null, double enough = double.PositiveInfinity)
         {
             _text = NoteInlines.Text(paragraph);
             var look = around.Inside(paragraph);
@@ -91,18 +104,43 @@ namespace KillerNotes.Surface
             };
             // An empty line is as high as the text that would be typed on it.
             var empty = NoteInlines.Runs(paragraph).FirstOrDefault() is { } run && _text.Length == 0 ? look.Inside(run) : look;
-            var properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
+            _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
                 Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
             width = Math.Max(20, width);
             _setting = (width, note, look, alignment);
 
             // Right to left text depends on what is far before it, and justified rows on being the last.
             _inParts = Length > Long && look.Direction == FlowDirection.LeftToRight && alignment != TextAlignment.Justify && !HasRightToLeft(_text);
-            _rows = _inParts ? WrapInParts(properties, was is { _inParts: true } && was._setting == _setting ? was : null)
-                : [.. new TextLayout(source, properties, maxWidth: width).TextLines.Select(line => new Row(line, 0))];
+            if (!_inParts) SetRows([.. new TextLayout(source, _properties, maxWidth: width).TextLines.Select(line => new Row(line, 0))]);
+            else if (was is { _inParts: true } && was._setting == _setting)
+            {
+                var (head, tail) = source.Same(_text, was._source, was._text);
+                SetRows(WrapInParts(was, head, tail, enough));
+                Finish(enough);
+            }
+            else SetRows(WrapInParts(null, 0, 0, enough));
+        }
 
-            _tops = new double[_rows.Count + 1];
-            for (int i = 0; i < _rows.Count; i++) _tops[i + 1] = _tops[i] + _rows[i].Line.Height;
+        /// <summary>The same paragraph, with its rows right down to a height.</summary>
+        internal ParagraphLayout(ParagraphLayout was, double enough)
+        {
+            (_text, _source, _inParts, _properties, _setting) = (was._text, was._source, was._inParts, was._properties, was._setting);
+            (_rows, _tops, _early) = (was._rows, was._tops, was._early);
+            Finish(enough);
+        }
+
+        private void Finish(double enough)
+        {
+            while (Ready < enough) SetRows(WrapInParts(this, int.MaxValue, Length, enough));
+        }
+
+        [MemberNotNull(nameof(_rows), nameof(_tops))]
+        private void SetRows(List<Row> rows)
+        {
+            _rows = rows;
+            _tops = new double[rows.Count + 1];
+            for (int i = 0; i < rows.Count; i++) _tops[i + 1] = _tops[i] + rows[i].Line.Height;
+            _early = rows.FindIndex(row => row.Early) is >= 0 and var early ? early : rows.Count;
         }
 
         // ---- Wrapping ----
@@ -112,17 +150,20 @@ namespace KillerNotes.Surface
             text.IndexOfAny('‏', '‫', '‮') >= 0 || text.IndexOfAny('‪', '‭', '‬') >= 0 || text.IndexOfAnyInRange('⁦', '⁩') >= 0 ||
             text.IndexOfAnyInRange('\uD802', '\uD803') >= 0 || text.IndexOfAnyInRange('\uD83A', '\uD83B') >= 0;
 
-        private List<Row> WrapInParts(TextParagraphProperties properties, ParagraphLayout? was)
+        /// <param name="head">How much of the start is as it was.</param>
+        /// <param name="tail">How much of the end is as it was.</param>
+        private List<Row> WrapInParts(ParagraphLayout? was, int head, int tail, double enough)
         {
             var rows = new List<Row>();
             int at = 0, moved = 0, same = int.MaxValue, next = 0;
+            double top = 0;
             if (was != null)
             {
-                var (head, tail) = _source.Same(_text, was._source, was._text);
                 // Where a row ends depends on the word after it, so the row before the edit is not safe.
                 int keep = 0;
-                while (keep + 1 < was._rows.Count && was._rows[keep + 1].End < head) keep++;
+                while (keep + 1 < was._rows.Count && keep < was._early && was._rows[keep + 1].End < head) keep++;
                 rows.AddRange(was._rows.Take(keep));
+                top = was._tops[keep];
                 if (keep > 0) at = was._rows[keep - 1].End;
                 (moved, same, next) = (Length - was.Length, Length - tail, keep);
             }
@@ -131,7 +172,7 @@ namespace KillerNotes.Surface
                 int from = at, to = Math.Min(Length, from + size);
                 var part = _source.Part(from, to, last: to == Length);
                 TextLine? line = null;
-                while (at < to && TextFormatter.Current.FormatLine(part, at - from, _setting.Width, properties, line?.TextLineBreak) is { } wrapped)
+                while (at < to && TextFormatter.Current.FormatLine(part, at - from, _setting.Width, _properties, line?.TextLineBreak) is { } wrapped)
                 {
                     var row = new Row(wrapped, from);
                     // Cut off by the end of the part, and not by the width. Spaces all stay on the row they
@@ -141,18 +182,44 @@ namespace KillerNotes.Surface
                     rows.Add(row);
                     line = wrapped;
                     at = row.End;
+                    top += wrapped.Height;
                     if (at < same || at >= Length) continue;
                     // The rest of the text is as it was. Once a row starts where one did, so are its rows.
                     while (next < was!._rows.Count && was._rows[next].Start < at - moved) next++;
-                    if (next == was._rows.Count || was._rows[next].Start != at - moved) continue;
+                    if (next == was._rows.Count) continue;
+                    if (was._rows[next].Start != at - moved)
+                    {
+                        if (top < enough) continue;
+                        // Early rows of last time are taken up in the new ones, so that they never pile up.
+                        int meet = next;
+                        while (meet < was._rows.Count && was._rows[meet].Early) meet++;
+                        if (meet == was._rows.Count || Early(at, was._rows[meet].Start + moved) is not { } early) continue;
+                        rows.AddRange(early);
+                        next = meet;
+                    }
                     rows.AddRange(was._rows.Skip(next).Select(r => r with { Base = r.Base + moved }));
                     return rows;
                 }
                 size = at == from ? size * 2 : Part;
             }
             if (rows[^1].Line.NewLineLength > 0)
-                rows.Add(new(new TextLayout(new Source(), properties, maxWidth: _setting.Width).TextLines[0], Length));
+                rows.Add(new(new TextLayout(new Source(), _properties, maxWidth: _setting.Width).TextLines[0], Length));
             return rows;
+        }
+
+        /// <summary>Rows for the text up to where the old ones go on. Null if they do not end just there.</summary>
+        private List<Row>? Early(int from, int to)
+        {
+            var rows = new List<Row>();
+            var part = _source.Part(from, to, last: false);
+            int at = from;
+            for (TextLine? line = null; at < to; at = rows[^1].End)
+            {
+                line = TextFormatter.Current.FormatLine(part, at - from, _setting.Width, _properties, line?.TextLineBreak);
+                if (line is not { Length: > 0 }) return null;
+                rows.Add(new(line, from, true));
+            }
+            return at == to ? rows : null;
         }
 
         // ---- Places ----

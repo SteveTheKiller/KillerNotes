@@ -121,7 +121,7 @@ namespace KillerNotes.Surface
             bool few = nodes.Count - end - same <= 4;
             int replaced = _blocks.Count - end;
             for (int i = same; i < nodes.Count - end; i++)
-                changed.Add(few ? Exact(nodes[i], replaced > same ? _blocks[Math.Min(i, replaced - 1)] : null) : BlockLayout.Guess(nodes[i], Look, Inner));
+                changed.Add(few ? Exact(nodes[i], replaced > same ? _blocks[Math.Min(i, replaced - 1)] : null, Enough(_tops[Math.Min(i, _blocks.Count)])) : BlockLayout.Guess(nodes[i], Look, Inner));
             _blocks = [.. _blocks.Take(same), .. changed, .. _blocks.Skip(_blocks.Count - end)];
             _laidOut = _shown;
 
@@ -135,7 +135,11 @@ namespace KillerNotes.Surface
 
         private double Inner => Math.Max(40, _width - Page.Left - Page.Right);
 
-        private BlockLayout Exact(NoteNode node, BlockLayout? was = null) => new(node, Look.Plain.Inside(_shown), Look, Inner, was);
+        private BlockLayout Exact(NoteNode node, BlockLayout? was, double enough) => new(node, Look.Plain.Inside(_shown), Look, Inner, was, enough);
+
+        /// <summary>How far down an element has to be right: past the screen, with a few lines to spare for
+        /// the caret to go to.</summary>
+        private double Enough(double top) => _offset + _viewport.Height + FontSize * 6 - top;
 
         private void Stack()
         {
@@ -147,9 +151,46 @@ namespace KillerNotes.Surface
         private BlockLayout Sure(int element)
         {
             if (!_blocks[element].IsGuess) return _blocks[element];
-            _blocks[element] = Exact(_blocks[element].Node);
+            _blocks[element] = Exact(_blocks[element].Node, null, Enough(_tops[element]));
             Stack();
             return _blocks[element];
+        }
+
+        // ---- What an edit left to lay out below the screen ----
+
+        private const double Piece = 800;
+        private bool _finishing, _attached;
+
+        private void FinishSoon()
+        {
+            if (_finishing || !_blocks.Exists(b => double.IsFinite(b.Ready))) return;
+            _finishing = true;
+            Dispatcher.UIThread.Post(FinishPiece, DispatcherPriority.Background);
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            _attached = true;
+            InvalidateArrange();
+        }
+
+        private void FinishPiece()
+        {
+            _finishing = false;
+            // The next layout starts it again. In a closed window there may be no fonts left to do it with.
+            if (!ReferenceEquals(_laidOut, _shown) || !_attached) return;
+            int at = _blocks.FindIndex(b => double.IsFinite(b.Ready));
+            if (at < 0) return;
+            var was = _blocks[at];
+            double offset = _offset;
+            _blocks[at] = Exact(was.Node, was, was.Ready + Piece);
+            // What is on the screen stays where it is when this is above it.
+            if (_tops[at] + was.Height <= _offset) _offset += _blocks[at].Height - was.Height;
+            Stack();
+            LayOutScreen();
+            if (_offset != offset) InvalidateVisual();
+            RaiseScrollInvalidated(EventArgs.Empty);
         }
 
         private int ElementAt(double y)
@@ -166,7 +207,7 @@ namespace KillerNotes.Surface
             distance -= _offset - _tops[at];
             while (distance > 0 && at > 0)
             {
-                if (_blocks[--at].IsGuess) _blocks[at] = Exact(_blocks[at].Node);
+                if (_blocks[--at].IsGuess) _blocks[at] = Exact(_blocks[at].Node, null, double.PositiveInfinity);
                 distance -= _blocks[at].Height;
             }
             Stack();
@@ -182,11 +223,12 @@ namespace KillerNotes.Surface
             double y = _tops[first];
             for (int i = first; i < _blocks.Count && y < _offset + _viewport.Height; i++)
             {
-                if (_blocks[i].IsGuess) { _blocks[i] = Exact(_blocks[i].Node); changed = true; }
+                if (_blocks[i].IsGuess || _blocks[i].Ready < _offset + _viewport.Height - y) { _blocks[i] = Exact(_blocks[i].Node, _blocks[i], Enough(y)); changed = true; }
                 y += _blocks[i].Height;
             }
             if (changed) Stack();
             _offset = Math.Clamp(_offset, 0, Math.Max(0, Total - _viewport.Height));
+            FinishSoon();
         }
 
         // ---- Scrolling ----
@@ -227,8 +269,15 @@ namespace KillerNotes.Surface
 
         private void ShowCaret()
         {
-            Sure(ElementOf(Editor.Caret.Block));
+            int element = ElementOf(Editor.Caret.Block);
+            Sure(element);
             LayOutScreen();
+            // The caret may have gone below what is right so far.
+            while (Find(Editor.Caret.Block).Place is { Text: { } text } place && text.Caret(ShownOffset(Editor.Caret)).Bottom is var bottom && bottom > text.Ready)
+            {
+                _blocks[element] = Exact(_blocks[element].Node, _blocks[element], place.Rect.Y + bottom + 1);
+                Stack();
+            }
             var caret = CaretRect(Editor.Caret);
             if (caret.Y < 4) _offset = _offset + caret.Y <= Page.Top ? 0 : _offset + caret.Y - 4;
             else if (caret.Bottom > _viewport.Height - 4) _offset += Math.Min(caret.Bottom - _viewport.Height + 4, caret.Y - 4);

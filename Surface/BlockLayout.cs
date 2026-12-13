@@ -34,6 +34,7 @@ namespace KillerNotes.Surface
         private readonly List<(Rect Rect, IBrush Brush)> _fills = [];
         private readonly List<(ParagraphLayout Text, Point At)> _markers = [];
         private readonly NoteLook _note;
+        private readonly double _enough;
         private BlockLayout? _was;
         private int _blocks;
 
@@ -42,14 +43,20 @@ namespace KillerNotes.Surface
         internal bool IsGuess { get; }
         internal List<PlacedBlock> Places { get; } = [];
 
+        /// <summary>What is above this height is right. Infinity once everything is.</summary>
+        internal double Ready { get; } = double.PositiveInfinity;
+
         private BlockLayout(NoteNode node, double height, NoteLook note) => (Node, Height, IsGuess, _note) = (node, height, true, note);
 
         /// <param name="was">What an edit put this in the place of, if anything. It only saves work.</param>
-        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width, BlockLayout? was = null)
+        /// <param name="enough">How far down it has to be right after an edit.</param>
+        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width, BlockLayout? was, double enough)
         {
-            (Node, _note, _was) = (node, note, was);
+            (Node, _note, _was, _enough) = (node, note, was, enough);
             Height = Place(node, around, new(0, 0), width);
             _was = null;
+            foreach (var place in Places)
+                if (place.Text != null) Ready = Math.Min(Ready, place.Rect.Y + place.Text.Ready);
         }
 
         internal static BlockLayout Guess(NoteNode node, NoteLook note, double width)
@@ -83,16 +90,17 @@ namespace KillerNotes.Surface
         {
             var margin = CharacterLook.Sides(node["Margin"]);
             width -= margin.Left + margin.Right;
-            var text = Layout(node, around, width);
+            var text = Layout(node, around, width, _enough - at.Y - margin.Top);
             Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
             return margin.Top + text.Height + margin.Bottom;
         }
 
-        private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width)
+        private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width, double enough)
         {
-            if (Paragraphs.TryGetValue(node, out var known) && known.Width == width && known.Around == around && ReferenceEquals(known.Note, _note)) return known.Layout;
+            bool isKnown = Paragraphs.TryGetValue(node, out var known) && known.Width == width && known.Around == around && ReferenceEquals(known.Note, _note);
+            if (isKnown && known!.Layout.Ready >= enough) return known.Layout;
             var was = _was != null && _blocks < _was.Places.Count ? _was.Places[_blocks].Text : null;
-            var layout = new ParagraphLayout(node, around, _note, width, was);
+            var layout = isKnown ? new ParagraphLayout(known!.Layout, enough) : new ParagraphLayout(node, around, _note, width, was, enough);
             Paragraphs.AddOrUpdate(node, new(layout, around, width, _note));
             return layout;
         }

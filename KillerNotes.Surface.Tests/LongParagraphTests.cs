@@ -88,6 +88,97 @@ namespace KillerNotes.Surface.Tests
             }
         });
 
+        /// <summary>Rows far below an edit may wait. What was asked for has to be right at once, and the
+        /// rest once it is finished piece by piece.</summary>
+        [Theory]
+        [InlineData(1, 300), InlineData(2, 700), InlineData(3, 1500)]
+        public Task WhatWasAskedForIsRightAtOnceAndTheRestLater(int seed, double width) => Stage.Run("<P></P>", _ =>
+        {
+            var random = new Random(seed);
+            string japanese = string.Concat(Enumerable.Repeat("日本語の文", 900));
+            var editor = new NoteEditor(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph([.. Mixed(seed, 5000).Children, NoteNode.Run(japanese)])));
+            var layout = Layout(editor.Blocks[0].Node, width);
+            bool waited = false;
+            for (int i = 0; i < 80; i++)
+            {
+                int length = editor.Blocks[0].Length, at = i % 9 == 0 ? length : random.Next(length);
+                int to = Math.Min(length, at + (i % 3 == 0 ? random.Next(60) : 0));
+                editor.Select(new(0, at), new(0, to));
+                if (i % 7 == 6) editor.BreakLine(); else editor.Insert(i % 2 == 0 ? "日" : "xy ");
+                double enough = random.Next((int)layout.Height);
+                layout = new(editor.Blocks[0].Node, Look.Plain, Look, width, layout, enough);
+                waited |= double.IsFinite(layout.Ready);
+                Assert.True(layout.Ready >= enough);
+                if (i % 4 == 1) layout = new(layout, enough += 200);
+
+                var whole = Layout(editor.Blocks[0].Node, width);
+                for (int offset = 0; offset <= whole.Length && whole.Caret(offset).Bottom <= enough; offset++)
+                    Assert.True(whole.RowAt(offset) == layout.RowAt(offset) && Math.Abs(whole.Caret(offset).Y - layout.Caret(offset).Y) < 0.01, $"edit {i}: row at {offset} is {layout.RowAt(offset)}, not {whole.RowAt(offset)}");
+                // Every offset has a place meanwhile.
+                for (int offset = 1; offset <= layout.Length; offset++) Assert.True(layout.Caret(offset).Y >= layout.Caret(offset - 1).Y);
+                if (i % 10 != 9) continue;
+                while (double.IsFinite(layout.Ready)) layout = new(layout, layout.Ready + 100);
+                Same(whole, layout, $"finished after edit {i}");
+            }
+            Assert.True(waited);
+        });
+
+        [Fact]
+        public Task TheScreenIsRightAfterEveryKeyAndTheRestSoon() => Stage.Run(
+            NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(string.Concat(Enumerable.Repeat("日本語の文", 2000)))), NoteNode.Paragraph(NoteNode.Run("after"))), stage =>
+        {
+            double width = stage.Surface.Bounds.Width - 24;
+            void IsRight(string when)
+            {
+                var whole = Layout(stage.Editor.Blocks[0].Node, width);
+                for (int y = 10; y < 390; y += 9)
+                {
+                    var at = stage.Surface.PositionAt(new(100, y));
+                    if (at.Block != 0) continue;
+                    double from = stage.Surface.CaretRect(at).Y, caret = stage.Surface.CaretRect(stage.Editor.Caret).Y;
+                    Assert.True(Math.Abs(whole.Caret(at.Offset).Y - whole.Caret(stage.Editor.Caret.Offset).Y - (from - caret)) < 0.01, $"{when}: row at {y}");
+                }
+            }
+            foreach (int place in new[] { 30, 5000, 9990, 40 })
+            {
+                stage.Editor.MoveTo(new(0, place));
+                stage.Window.UpdateLayout();
+                for (int i = 0; i < 5; i++)
+                {
+                    stage.Surface.Editor.Insert("日");
+                    stage.Window.UpdateLayout();
+                    Assert.InRange(stage.Surface.CaretRect(stage.Editor.Caret).Bottom, 1, 400);
+                    IsRight($"key {i} at {place}");
+                }
+            }
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var all = Layout(stage.Editor.Blocks[0].Node, width);
+            double top = stage.Surface.CaretRect(new(0, 0)).Y;
+            foreach (int offset in new[] { 3000, 7777, all.Length }) Assert.Equal(all.Caret(offset).Y, stage.Surface.CaretRect(new(0, offset)).Y - top, 2);
+            Assert.Equal(all.Height, stage.Surface.CaretRect(new(1, 0)).Y - top, 2);
+        });
+
+        [Fact]
+        public Task ANoteTakenAwayBeforeItWasFinishedIsRightWhenItComesBack() => Stage.Run(
+            NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(string.Concat(Enumerable.Repeat("日本語の文", 2000)))), NoteNode.Paragraph(NoteNode.Run("after"))), stage =>
+        {
+            double After() => stage.Surface.CaretRect(new(1, 0)).Y - stage.Surface.CaretRect(new(0, 0)).Y;
+            var scroller = (Avalonia.Controls.ScrollViewer)stage.Window.Content!;
+            double width = stage.Surface.Bounds.Width - 24;
+            stage.Editor.MoveTo(new(0, 30));
+            stage.Window.UpdateLayout();
+            stage.Editor.Insert(string.Concat(Enumerable.Repeat("日本", 20)) + "x");
+            stage.Window.UpdateLayout();
+            double waiting = After(), done = Layout(stage.Editor.Blocks[0].Node, width).Height;
+            Assert.NotEqual(done, waiting);
+
+            scroller.Content = null;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            scroller.Content = stage.Surface;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(done, After(), 2);
+        });
+
         [Fact]
         public Task RightToLeftAndJustifiedTextStaysRightAfterAnEdit() => Stage.Run("<P></P>", _ =>
         {
@@ -111,9 +202,11 @@ namespace KillerNotes.Surface.Tests
             }
         });
 
-        [Fact]
-        public Task TypingInItCostsFarLessThanWrappingAllOfIt() => Stage.Run(
-            NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(Words(1, 100_000)))), stage =>
+        /// <summary>In Japanese every key moves the end of every row after it.</summary>
+        [Theory]
+        [InlineData("words", 50_000), InlineData("日本語の文", 50), InlineData("日本語の文", 50_000)]
+        public Task TypingInItCostsFarLessThanWrappingAllOfIt(string text, int at) => Stage.Run(
+            NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(text == "words" ? Words(1, 100_000) : string.Concat(Enumerable.Repeat(text, 20_000))))), stage =>
         {
             static double Median(Action work) => Enumerable.Range(0, 21).Select(_ =>
             {
@@ -122,9 +215,10 @@ namespace KillerNotes.Surface.Tests
                 return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             }).Order().ElementAt(10);
 
-            stage.Editor.MoveTo(new(0, 50_000));
+            stage.Editor.MoveTo(new(0, at));
             stage.Window.UpdateLayout();
-            double typing = Median(() => { stage.Type("x"); stage.Window.UpdateLayout(); });
+            // Not through the window, which would also wait for what is left to do once nothing else is.
+            double typing = Median(() => { stage.Editor.Insert(text == "words" ? "x" : "日"); stage.Window.UpdateLayout(); });
             double all = Median(() => Layout(stage.Editor.Blocks[0].Node, 476));
             Assert.True(typing < all / 4, $"{typing:F1} ms to type a character, {all:F1} ms to wrap it all");
         });
