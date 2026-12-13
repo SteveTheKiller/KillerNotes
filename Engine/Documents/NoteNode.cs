@@ -93,6 +93,10 @@ namespace KillerNotes.Documents
         public NoteNode WithText(string text) => new(this) { Text = text };
         public NoteNode WithKind(NodeKind kind) => new(this) { Kind = kind };
 
+        /// <summary>The node with one of the properties written as an element swapped for another.</summary>
+        public NoteNode WithProperty(RawXaml old, RawXaml changed) =>
+            new(this) { Properties = [.. Properties.Select(p => ReferenceEquals(p, old) ? changed : p)] };
+
         /// <summary>The node with a property set to a plain value, or cleared with null. Either way
         /// the same property written as an element goes, since a note cannot hold both.</summary>
         public NoteNode With(string name, string? value)
