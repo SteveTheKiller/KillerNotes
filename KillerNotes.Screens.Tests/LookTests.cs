@@ -1,0 +1,98 @@
+using System.Globalization;
+using Avalonia.Media;
+using Xunit;
+
+namespace KillerNotes.Screens.Tests
+{
+    /// <summary>Themes, texts and settings, as the app reads them.</summary>
+    public sealed class LookTests
+    {
+        // Every brush the screens ask for.
+        private static readonly string[] Needed =
+        [
+            "BackgroundBrush", "PaneBrush", "SurfaceBrush", "TextFieldBrush", "TextBrush", "MutedTextBrush", "DimTextBrush", "PrimaryBrush", "OnPrimaryBrush",
+            "AccentLogo", "RowSelectedBrush", "RowHoverBrush", "SelectionFg", "MenuBackgroundBrush", "MenuBorderBrush", "MenuTextBrush", "CardBorderBrush",
+            "InputBorderBrush", "PaneBorderBrush", "WarnBrush", "SelectionAccent",
+        ];
+
+        public static TheoryData<string, string> Looks()
+        {
+            var all = new TheoryData<string, string>();
+            foreach (string theme in Palette.Themes)
+                foreach (string accent in Palette.HasAccents(theme) ? Palette.Accents : ["Green"]) all.Add(theme, accent);
+            return all;
+        }
+
+        [Theory]
+        [MemberData(nameof(Looks))]
+        public void EveryThemeHasWhatTheScreensAskForAndCanBeRead(string theme, string accent)
+        {
+            var palette = new Palette(theme, accent);
+            Assert.Equal(theme, palette.Theme);
+            foreach (string name in Needed) Assert.NotNull(palette[name]);
+            Assert.True(Palette.Contrast(palette.Color("TextBrush"), palette.Color("PaneBrush")) >= 4.5, "text on the note");
+            Assert.True(Palette.Contrast(palette.Color("TextBrush"), palette.Color("BackgroundBrush")) >= 4.5, "text on the panel");
+            Assert.True(Palette.Contrast(palette.Color("OnPrimaryBrush"), palette.Color("PrimaryBrush")) >= 3, "text on a button");
+        }
+
+        [Fact]
+        public void AnAccentChangesTheThemeItBelongsTo()
+        {
+            Assert.Equal(Color.Parse("#00ff66"), new Palette("Black", "Green").Color("PrimaryBrush"));
+            Assert.Equal(Color.Parse("#BD37FF"), new Palette("Black", "Purple").Color("PrimaryBrush"));
+            Assert.Equal(Color.Parse("#f8c99e"), new Palette("Blood", "Purple").Color("PrimaryBrush"));
+            Assert.Equal("Black", new Palette("Nonsense", "Green").Theme);
+        }
+
+        [Fact]
+        public void EveryLanguageFileIsOfferedAndOnlyThose()
+        {
+            string[] files = [.. typeof(Words).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("Strings/")).Select(n => n[8..^5]).Order()];
+            Assert.Equal(files, Words.Languages.Select(l => l.File).Order());
+            foreach (var (_, file) in Words.Languages) Assert.NotEqual(file, Words.NameOf(file));
+        }
+
+        [Fact]
+        public void TextsComeInTheLanguageWithoutTheDesktopsShortcuts()
+        {
+            var english = new Words("EnUS");
+            Assert.Equal("Bold", english.Name("TT_Bold"));
+            Assert.Equal("Delete \"Plan\"?", english.Of("Dlg_DeleteNoteHead", "Plan"));
+            Assert.Equal("Fett", new Words("De").Name("TT_Bold"));
+            Assert.Equal("太字", new Words("JaJP").Name("TT_Bold"));
+            Assert.True(new Words("Ar").IsRightToLeft);
+            Assert.False(english.IsRightToLeft);
+        }
+
+        [Theory]
+        [InlineData("de-AT", "De")]
+        [InlineData("zh-Hant-HK", "ZhTW")]
+        [InlineData("zh-Hans-CN", "ZhCN")]
+        [InlineData("pt-PT", "PtBR")]
+        [InlineData("nn-NO", "NbNO")]
+        [InlineData("fi-FI", "EnUS")]
+        public void TheAppStartsInThePhonesLanguage(string culture, string language) =>
+            Assert.Equal(language, Words.For(CultureInfo.GetCultureInfo(culture)));
+
+        [Fact]
+        public void SettingsAreThereAgainNextTimeAndADamagedFileIsNoDisaster()
+        {
+            string folder = Directory.CreateTempSubdirectory("kn-settings-").FullName;
+            try
+            {
+                string file = Path.Combine(folder, "settings.json");
+                var settings = new Settings(file) { ["Theme"] = "Blood" };
+                settings.Set("FullScreen", true);
+                settings.Set("LockMinutes", 5);
+                settings["Theme"] = "Greed";
+                var again = new Settings(file);
+                Assert.Equal(("Greed", true, 5), (again["Theme"], again.Is("FullScreen"), again.Number("LockMinutes", 1)));
+                again["Theme"] = null;
+                Assert.Null(new Settings(file)["Theme"]);
+                File.WriteAllText(file, "{ nonsense");
+                Assert.Null(new Settings(file)["FullScreen"]);
+            }
+            finally { Directory.Delete(folder, true); }
+        }
+    }
+}

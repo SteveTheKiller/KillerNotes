@@ -1,0 +1,80 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>The app's texts in one language: the Windows app's own, then those only a phone needs.
+    /// What a language leaves out is in English.</summary>
+    internal sealed class Words
+    {
+        /// <summary>The name a language is saved under (the Windows app's Locale), and its file.</summary>
+        internal static readonly (string Name, string File)[] Languages =
+        [
+            ("EnUS", "en-US"), ("Ar", "ar"), ("Bn", "bn"), ("CsCZ", "cs-CZ"), ("De", "de-DE"), ("Es", "es"), ("FaIR", "fa-IR"), ("Fr", "fr-FR"),
+            ("HeIL", "he-IL"), ("HiIN", "hi-IN"), ("HuHU", "hu-HU"), ("IdID", "id-ID"), ("ItIT", "it-IT"), ("JaJP", "ja-JP"), ("KkKZ", "kk-KZ"),
+            ("KoKR", "ko-KR"), ("NbNO", "nb-NO"), ("PlPL", "pl-PL"), ("PtBR", "pt-BR"), ("RuRU", "ru-RU"), ("SlSI", "sl-SI"), ("SvSE", "sv-SE"),
+            ("TrTR", "tr-TR"), ("UkUA", "uk-UA"), ("UrPK", "ur-PK"), ("ViVN", "vi-VN"), ("ZhCN", "zh-CN"), ("ZhTW", "zh-TW"),
+        ];
+
+        private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+        private readonly Dictionary<string, string> _texts = [];
+
+        internal Words(string language)
+        {
+            var (name, file) = Languages.FirstOrDefault(l => l.Name == language, Languages[0]);
+            (Language, Tag) = (name, file);
+            foreach (string one in file == "en-US" ? [file] : new[] { "en-US", file })
+            {
+                Read("Strings/" + one + ".xaml");
+                Read("PhoneStrings/" + one + ".xaml");
+            }
+        }
+
+        internal string Language { get; }
+
+        /// <summary>The language as the system knows it, such as de-DE.</summary>
+        internal string Tag { get; }
+
+        internal bool IsRightToLeft => Tag is "ar" or "he-IL" or "fa-IR" or "ur-PK";
+
+        internal string this[string key] => _texts.GetValueOrDefault("Str_" + key, key);
+
+        internal string Of(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, this[key], values);
+
+        /// <summary>A tool's name without the desktop's shortcut after it: "Bold (Ctrl+B)" is "Bold".</summary>
+        internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（][^()（）]*[)）]\s*$", "");
+
+        internal IReadOnlyCollection<string> Keys => _texts.Keys;
+
+        /// <summary>What a language calls itself.</summary>
+        internal static string NameOf(string file)
+        {
+            string name = CultureInfo.GetCultureInfo(file).NativeName;
+            return name.Length == 0 ? file : char.ToUpper(name[0], CultureInfo.GetCultureInfo(file)) + name[1..];
+        }
+
+        /// <summary>The language to start in: the phone's own, or English.</summary>
+        internal static string For(CultureInfo culture)
+        {
+            string two = culture.TwoLetterISOLanguageName;
+            if (two == "zh")
+                return culture.Name.Contains("Hant", StringComparison.OrdinalIgnoreCase) || culture.Name.EndsWith("-TW", StringComparison.OrdinalIgnoreCase)
+                    || culture.Name.EndsWith("-HK", StringComparison.OrdinalIgnoreCase) || culture.Name.EndsWith("-MO", StringComparison.OrdinalIgnoreCase) ? "ZhTW" : "ZhCN";
+            two = two switch { "iw" => "he", "in" => "id", "no" or "nn" => "nb", _ => two };   // older codes some systems still report
+            return Languages.FirstOrDefault(l => l.File.Split('-')[0] == two, Languages[0]).Name;
+        }
+
+        private void Read(string file)
+        {
+            using var stream = typeof(Words).Assembly.GetManifestResourceStream(file);
+            if (stream == null) return;
+            foreach (var element in XDocument.Load(stream, LoadOptions.PreserveWhitespace).Root!.Elements())
+            {
+                if ((string?)element.Attribute(X + "Key") is not { } key || element.Name.LocalName != "String") continue;
+                bool whole = (string?)element.Attribute(XNamespace.Xml + "space") == "preserve";
+                _texts[key] = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+            }
+        }
+    }
+}
