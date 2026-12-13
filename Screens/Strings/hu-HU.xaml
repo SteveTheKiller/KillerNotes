@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">Elrejti az állapotsort és a navigációs gombokat. Húzza az ujját a képernyő szélétől, ha látni szeretné őket.</sys:String>
     <sys:String x:Key="Str_Phone_Density">A lista sűrűsége</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">Kényelmes</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">Tömör</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Kompakt</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">Minimális</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">Zárolás a képernyővel együtt</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">Zárolás más alkalmazásban töltött idő után</sys:String>

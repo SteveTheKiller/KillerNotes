@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">상태 표시줄과 탐색 버튼을 숨깁니다. 가장자리에서 밀면 다시 보입니다.</sys:String>
     <sys:String x:Key="Str_Phone_Density">목록 밀도</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">넓게</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">좁게</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">간단히</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">최소</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">화면이 잠기면 잠그기</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">다른 앱으로 이동한 뒤 잠그기까지의 시간</sys:String>

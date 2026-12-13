@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">স্ট্যাটাস বার ও নেভিগেশন বোতাম লুকিয়ে রাখে। দেখতে হলে প্রান্ত থেকে সোয়াইপ করুন।</sys:String>
     <sys:String x:Key="Str_Phone_Density">তালিকার ঘনত্ব</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">আরামদায়ক</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">সংকুচিত</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">কমপ্যাক্ট</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">ন্যূনতম</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">স্ক্রিন লক হলে লক করুন</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">অন্য অ্যাপে কিছু সময় থাকার পর লক করুন</sys:String>

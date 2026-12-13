@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">Menyembunyikan bilah status dan tombol navigasi. Geser dari tepi untuk melihatnya.</sys:String>
     <sys:String x:Key="Str_Phone_Density">Kepadatan daftar</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">Longgar</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">Rapat</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Ringkas</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">Minimal</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">Kunci saat layar terkunci</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">Kunci setelah beberapa waktu di aplikasi lain</sys:String>

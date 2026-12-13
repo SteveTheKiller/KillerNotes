@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">ステータスバーとナビゲーションボタンを隠します。画面の端からスワイプすると表示されます。</sys:String>
     <sys:String x:Key="Str_Phone_Density">リストの密度</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">ゆったり</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">狭い</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">コンパクト</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">最小</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">画面のロックと同時にロック</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">別のアプリに移ってからロックするまでの時間</sys:String>

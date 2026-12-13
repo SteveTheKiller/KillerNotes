@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">Ukrywa pasek stanu i przyciski nawigacji. Przesuń palcem od krawędzi, aby je zobaczyć.</sys:String>
     <sys:String x:Key="Str_Phone_Density">Gęstość listy</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">Luźna</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">Zwarta</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Kompaktowa</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">Minimalna</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">Blokuj wraz z ekranem</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">Blokuj po czasie w innej aplikacji</sys:String>

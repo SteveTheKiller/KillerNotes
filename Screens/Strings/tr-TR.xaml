@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">Durum çubuğunu ve gezinme düğmelerini gizler. Görmek için kenardan kaydırın.</sys:String>
     <sys:String x:Key="Str_Phone_Density">Liste yoğunluğu</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">Rahat</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">Sıkı</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Sıkışık</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">En az</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">Ekran kilitlenince kilitle</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">Başka uygulamada geçen süreden sonra kilitle</sys:String>

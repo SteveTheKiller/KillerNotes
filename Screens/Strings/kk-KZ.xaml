@@ -36,7 +36,7 @@
     <sys:String x:Key="Str_Phone_FullScreenHint">Күй жолағы мен навигация түймелерін жасырады. Оларды көру үшін экран шетінен сырғытыңыз.</sys:String>
     <sys:String x:Key="Str_Phone_Density">Тізім тығыздығы</sys:String>
     <sys:String x:Key="Str_Phone_DensityFull">Кең</sys:String>
-    <sys:String x:Key="Str_Phone_DensityCompact">Тығыз</sys:String>
+    <sys:String x:Key="Str_Phone_DensityCompact">Ықшам</sys:String>
     <sys:String x:Key="Str_Phone_DensityMin">Ең аз</sys:String>
     <sys:String x:Key="Str_Phone_LockScreen">Экранмен бірге құлыптау</sys:String>
     <sys:String x:Key="Str_Phone_LockAfter">Басқа қолданбада болған уақыттан кейін құлыптау</sys:String>
