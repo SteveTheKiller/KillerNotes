@@ -7,8 +7,8 @@ using KillerNotes.Services;
 
 // ============================================================
 // Note tabs in the title bar, KillerScan's "Tabs in title bar" (KillerScan Shell/TitleBarTabs.cs).
-// With the tabs on top, the window card's "Tabs in title bar" tile moves the note tab strip out of
-// its row above the note card and into the title bar's free space, right-aligned before the
+// With the tabs on top, the note tab strip moves out of its row above the note card, unless the
+// window card's "Tabs in title bar" tile is off, and into the title bar's free space, right-aligned before the
 // caption buttons, with its feet tucked into the card's top edge just below, so the active tab
 // still opens into its note. The tabs go narrow there (TitleTabMax at most, TitleTabMin at least)
 // and compact in height, and always leave at least TitleTabGrab of empty title bar after the note
@@ -49,7 +49,7 @@ namespace KillerNotes.Shell
         /// <summary>InitNoteTabs' hook: reads the setting and re-runs the fit whenever an input to it changes.</summary>
         private void BuildTitleBarTabs()
         {
-            _tabsInTitleSetting = App.GetSetting(TabsInTitleBarSetting) == "1";
+            _tabsInTitleSetting = TabsInTitleOn(App.GetSetting(TabsInTitleBarSetting));
             // The tabs are clickable inside the caption; the rest of the bar stays the window's to drag.
             System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(NoteTabBar, true);
             NotesTitleBar.SizeChanged += (_, _) => QueueTitleTabs();
@@ -66,6 +66,9 @@ namespace KillerNotes.Shell
                 new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
             BuildClassicSearchRow();   // ClassicSearchRow.cs
         }
+
+        /// <summary>On unless the tile turned it off, as in KillerScan and KillerShot.</summary>
+        internal static bool TabsInTitleOn(string? saved) => saved != "0";
 
         private void QueueTitleTabs()
         {

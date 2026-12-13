@@ -15,6 +15,13 @@ namespace KillerNotes.Tests
     // No window: these run anywhere.
     public sealed class TitleBarTabsFitTests
     {
+        [Theory]
+        [InlineData(null, true)]   // never picked: up there when they fit, as in KillerScan and KillerShot
+        [InlineData("1", true)]
+        [InlineData("0", false)]   // turned off in the window card
+        public void TheTabsGoInTheTitleBarUnlessThatWasTurnedOff(string? saved, bool on) =>
+            Assert.Equal(on, MainWindow.TabsInTitleOn(saved));
+
         private const double Flare = 8;
         private static double Chrome => NoteTabStrip.ButtonRoom + Flare;
         private static double Least => MainWindow.TitleTabsShown * MainWindow.TitleTabMin + Chrome + NoteTabStrip.ButtonRoom;
@@ -113,8 +120,7 @@ namespace KillerNotes.Tests
                 host.OpenNote(a);
                 host.OpenNote(b);
                 host.OpenNote(c);
-                Call(window, "SetTabsInTitleBar", true);
-                Settle(window);
+                Settle(window);   // nobody has touched the setting, so this is how a new install looks
 
                 var root = (FrameworkElement)window.Content;
                 var strip = (NoteTabStrip)window.FindName("NoteTabBar");
