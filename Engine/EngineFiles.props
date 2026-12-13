@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- The source files that belong to the engine but still sit in the app's folders. The engine
+       compiles them and KillerNotes.csproj leaves them out, both from this one list, so a file is
+       never built into both. New engine files go in this folder and need no entry here. -->
+  <ItemGroup>
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\AtomicFile.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\PcmWave.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\TextFold.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WavEdit.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WikiLinks.cs" />
+  </ItemGroup>
+
+</Project>

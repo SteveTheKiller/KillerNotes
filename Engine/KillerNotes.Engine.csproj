@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- KillerNotes without its window: no WPF and no UI text. The desktop app references this
+       project and embeds the built DLL in its single exe. net48 serves the Windows app and
+       net10.0 is the target for hosts on other systems. -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- The same C# version as the app, for the same reason (see KillerNotes.csproj). -->
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KillerNotes</RootNamespace>
+    <AssemblyName>KillerNotes.Engine</AssemblyName>
+    <!-- KillerNotes.csproj stays the single version source; the engine reads it at build time. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerNotes.csproj')), '&lt;Version&gt;([0-9]+\.[0-9]+\.[0-9]+)&lt;/Version&gt;').Groups[1].Value)</Version>
+    <FileVersion>$(Version).0</FileVersion>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <Authors>Steve the Killer</Authors>
+    <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <Import Project="EngineFiles.props" />
+  <ItemGroup>
+    <Compile Include="@(EngineFile)" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Net.Http" />
+    <PackageReference Include="PolySharp" Version="1.17.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillerNotes" />
+    <InternalsVisibleTo Include="KillerNotes.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

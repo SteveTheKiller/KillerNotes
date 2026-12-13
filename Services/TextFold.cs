@@ -7,7 +7,7 @@ namespace KillerNotes.Services
 {
     /// <summary>
     /// The one case- and composition-insensitive form text is compared in for library search and
-    /// wikilink resolution: precomposed (NFC), then upper-cased by the invariant culture. So "café",
+    /// wikilink resolution: precomposed (NFC), then upper-cased by a fixed table (LetterCase). So "café",
     /// "CAFÉ" and "cafe" plus a combining accent are one word, Greek and Cyrillic fold like Latin,
     /// and there is no Turkish dotless-i rule. SQLite's own NOCASE folds ASCII only, which is why
     /// "café" used to miss "CAFÉ". Registered on the connection as kn_fold() and COLLATE KNFOLD.
@@ -32,12 +32,8 @@ namespace KillerNotes.Services
             string composed;
             try { composed = text!.IsNormalized(NormalizationForm.FormC) ? text : text.Normalize(NormalizationForm.FormC); }
             catch (ArgumentException) { composed = text!; }   // unpaired surrogate: fold case only
-            return Upper(composed);
+            return LetterCase.Upper(composed);
         }
-
-        /// <summary>Invariant upper case, one character for one. Windows leaves the Greek final
-        /// sigma as it is, though its capital is the ordinary Σ, so it is mapped here.</summary>
-        private static string Upper(string text) => text.ToUpperInvariant().Replace('ς', 'Σ');
 
         /// <summary>Every place the needle occurs in text under the fold, as spans of the original
         /// text: a decomposed "e" plus accent is found by "é" and the span covers both. With
@@ -57,7 +53,7 @@ namespace KillerNotes.Services
             catch (ArgumentException) { composed = false; }
             string folded;
             int[]? starts = null, ends = null;
-            if (composed) folded = caseSensitive ? text : Upper(text);
+            if (composed) folded = caseSensitive ? text : LetterCase.Upper(text);
             else (folded, starts, ends) = Map(text, caseSensitive);
             int at = 0;
             while (at <= folded.Length - target.Length)
@@ -93,7 +89,7 @@ namespace KillerNotes.Services
                 int j = i + (char.IsSurrogatePair(text, i) ? 2 : 1);
                 while (j < text.Length && Joins(text, j)) j += char.IsSurrogatePair(text, j) ? 2 : 1;
                 string piece = Compose(text.Substring(i, j - i));
-                if (!caseSensitive) piece = Upper(piece);
+                if (!caseSensitive) piece = LetterCase.Upper(piece);
                 foreach (char c in piece)
                 {
                     sb.Append(c);

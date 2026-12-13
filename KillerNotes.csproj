@@ -46,6 +46,18 @@
     <EmbeddedResource Remove="KillerNotes.Cli\**\*" />
     <None Remove="KillerNotes.Tests\**\*" />
     <None Remove="KillerNotes.Cli\**\*" />
+    <Compile Remove="Engine\**;KillerNotes.Engine.Tests\**" />
+    <EmbeddedResource Remove="Engine\**;KillerNotes.Engine.Tests\**" />
+    <None Remove="Engine\**;KillerNotes.Engine.Tests\**" />
+  </ItemGroup>
+
+  <!-- The part of KillerNotes that needs no window is its own project, Engine\KillerNotes.Engine.csproj,
+       so other systems can use it. Costura embeds its DLL in the exe. EngineFiles.props lists the
+       files in this folder that the engine compiles, and they are left out here. -->
+  <Import Project="Engine\EngineFiles.props" />
+  <ItemGroup>
+    <Compile Remove="@(EngineFile)" />
+    <ProjectReference Include="Engine\KillerNotes.Engine.csproj" />
   </ItemGroup>
 
   <ItemGroup>

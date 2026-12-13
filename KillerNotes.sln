@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KillerNotes", "KillerNotes.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KillerNotes.Tests", "KillerNotes.Tests\KillerNotes.Tests.csproj", "{4E2B8C61-9D3F-4A70-B5E8-2C6F1D9A7B34}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KillerNotes.Engine", "Engine\KillerNotes.Engine.csproj", "{B83D2F6A-71C4-4E95-8A0D-5F3C96E1D724}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KillerNotes.Engine.Tests", "KillerNotes.Engine.Tests\KillerNotes.Engine.Tests.csproj", "{2C9E47B5-D016-4F3B-96A8-E75B104CD38F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +25,14 @@ Global
 		{4E2B8C61-9D3F-4A70-B5E8-2C6F1D9A7B34}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E2B8C61-9D3F-4A70-B5E8-2C6F1D9A7B34}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4E2B8C61-9D3F-4A70-B5E8-2C6F1D9A7B34}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B83D2F6A-71C4-4E95-8A0D-5F3C96E1D724}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B83D2F6A-71C4-4E95-8A0D-5F3C96E1D724}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B83D2F6A-71C4-4E95-8A0D-5F3C96E1D724}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B83D2F6A-71C4-4E95-8A0D-5F3C96E1D724}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C9E47B5-D016-4F3B-96A8-E75B104CD38F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C9E47B5-D016-4F3B-96A8-E75B104CD38F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C9E47B5-D016-4F3B-96A8-E75B104CD38F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C9E47B5-D016-4F3B-96A8-E75B104CD38F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
