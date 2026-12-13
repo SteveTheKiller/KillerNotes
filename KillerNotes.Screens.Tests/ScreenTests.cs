@@ -1,0 +1,529 @@
+using Avalonia;
+using KillerNotes.Documents;
+using KillerNotes.Engine.Tests;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Screens.Tests
+{
+    /// <summary>The app as somebody with a phone in their hand meets it.</summary>
+    public sealed class ScreenTests : WithDatabase
+    {
+        private static readonly Point Left = new(60, 600), Right = new(330, 600);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+            EngineHost.GetSetting = _ => null;
+            EngineHost.SetSetting = (_, _) => { };
+            EngineHost.RemoveSetting = _ => { };
+        }
+
+        private static NoteNode Review()
+        {
+            var editor = new NoteEditor(Notes.From("<P>Two offices, 22 workstations, one imaging server and a NAS. Overall the quarter was quiet.</P><P>System status</P><P>Front desk PC replaced after the SSD failed</P><P>Two phishing emails reported by staff, both blocked</P><P>New operatory 4 drop terminated and labeled</P><P>Recommendations</P><P>The imaging server is five years old and is the only single point of failure left on site.</P>"));
+            editor.MoveTo(new(5, 0)); editor.SetHeading(2);
+            editor.Select(new(2, 0), new(4, 5)); editor.ToggleList("Disc");
+            editor.MoveTo(new(1, 0)); editor.SetHeading(2);
+            return editor.Note;
+        }
+
+        private static long Fill()
+        {
+            NoteStore.AddTag("On-site", "#50AEE8");
+            NoteStore.AddTag("Reference", "#1EA54C");
+            NoteStore.AddTag("Urgent", "#DD504B");
+            NoteStore.AddGroup("Meadowbrook Vet"); NoteStore.SetGroupColor("Meadowbrook Vet", "#DD504B");
+            NoteStore.AddGroup("Northwind Dental"); NoteStore.SetGroupColor("Northwind Dental", "#2AB5A0");
+            void Note(string title, string group, string tags, string color = "", string text = "Escalation for the main office, in order:")
+            {
+                long id = Add(title, Notes.From("<P>" + text + "</P>"));
+                NoteStore.SetNoteGroup(id, group);
+                NoteStore.SetNoteTags(id, tags);
+                NoteStore.SetTitleColor(id, color);
+            }
+            Note("Printer mapping", "Meadowbrook Vet", "Reference");
+            Note("Outage review", "Meadowbrook Vet", "Urgent, On-site", "#DD504B");
+            Note("Cutover checklist", "Meadowbrook Vet", "On-site");
+            Note("Imaging server quirk", "Northwind Dental", "Reference", "#2AB5A0");
+            Note("After-hours contacts", "Northwind Dental", "Reference");
+            long id = Add("Northwind Dental - quarterly review", Review());
+            NoteStore.SetNoteGroup(id, "Northwind Dental");
+            NoteStore.SetNoteTags(id, "On-site, Reference");
+            NoteStore.SetTitleColor(id, "#2AB5A0");
+            return id;
+        }
+
+        private void Remember(long id)
+        {
+            var settings = new Settings(Path.Combine(Folder, "settings.json"));
+            settings["LastNote"] = NoteStore.ActiveDbFile + "|" + id;
+            settings["BlackAccent"] = "Green";
+        }
+
+        [Fact]
+        public async Task TheLastNoteOpensAndASwipeBringsThePanelOut()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Equal(id, phone.App.Note.Current!.Id);
+                Assert.False(phone.App.IsPanelOpen);
+                phone.Picture("1-note");
+
+                phone.Swipe(Left, Right);
+                Assert.True(phone.App.IsPanelOpen);
+                Assert.Equal("6 notes", phone.App.Side.Count);
+                phone.Picture("2-panel");
+
+                phone.Swipe(Right, Left);
+                Assert.False(phone.App.IsPanelOpen);
+                phone.Tap("Expand sidebar");
+                Assert.True(phone.App.IsPanelOpen);
+                Assert.True(phone.App.Back());
+                Assert.False(phone.App.IsPanelOpen);
+                Assert.False(phone.App.Back());   // now the system leaves the app
+            });
+        }
+
+        [Fact]
+        public async Task LookingAtANoteIsNotAnEdit()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.False(phone.App.Note.IsDirty);
+                var other = NoteStore.List<NoteRecord>().Single(n => n.Title == "After-hours contacts");
+                phone.App.ShowNote(other.Id);
+                phone.Settle();
+                Assert.False(phone.App.Note.IsDirty);
+                phone.App.Restyle();
+                phone.Settle();
+                Assert.False(phone.App.Note.IsDirty);
+            });
+        }
+
+        [Fact]
+        public async Task PickingANoteOpensItAndHidesThePanel()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Settle();
+                var row = NoteStore.List<NoteRecord>().Single(n => n.Title == "After-hours contacts");
+                phone.Tap($"After-hours contacts, Edited {SidePanel.Date(row)}");
+                Assert.Equal(row.Id, phone.App.Note.Current!.Id);
+                Assert.False(phone.App.IsPanelOpen);
+            });
+        }
+
+        [Fact]
+        public async Task WhatIsTypedIsSavedWhenTheAppGoesAway()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.Note.Surface!.Focus();
+                phone.App.Note.Editor!.MoveTo(phone.App.Note.Editor.EndOfNote);
+                phone.Keys(" Replace it.");
+                phone.App.Note.Title!.Text = "Quarterly review";
+                phone.Settle();
+                Assert.True(phone.App.Note.Bar!.IsVisible);
+                phone.Picture("3-typing");
+                Assert.True(phone.App.Note.IsDirty);
+
+                phone.App.Left();
+
+                Assert.False(phone.App.Note.IsDirty);
+                Assert.EndsWith("left on site. Replace it.", NoteStore.LoadPlain(id).Trim());
+                Assert.Equal("Quarterly review", NoteStore.GetNote<NoteRecord>(id)!.Title);
+                Assert.Empty(phone.Host.Problems);
+            });
+        }
+
+        [Fact]
+        public async Task TheFormatBarChangesTheNoteAndShowsWhereTheCaretIs()
+        {
+            long id = Add("Plan", Notes.From("<P>one two</P>"));
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                var note = phone.App.Note;
+                note.Surface!.Focus();
+                note.Editor!.Select(new(0, 4), new(0, 7));
+                phone.Settle();
+                phone.Tap("Bold");
+                Assert.True(note.Bar!.IsLit("bold"));
+                Assert.True(note.Surface.IsFocused);   // or the keyboard would go away
+                note.Editor.MoveTo(new(0, 1));
+                phone.Settle();
+                Assert.False(note.Bar.IsLit("bold"));
+                phone.Tap("Undo");
+                Assert.False(note.Editor.CanUndo);
+                note.Editor.Select(new(0, 4), new(0, 7));
+                phone.Settle();
+                Assert.Null(note.Editor.FormatAtStart("FontWeight"));
+                Assert.False(note.Bar.IsLit("bold"));
+            }, width: 900);
+        }
+
+        [Fact]
+        public async Task HoldingANoteOpensItsMenuAndDeletingAsksFirst()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Settle();
+                var row = NoteStore.GetNote<NoteRecord>(id)!;
+                await phone.Hold($"{row.Title}, Edited {SidePanel.Date(row)}");
+                Assert.True(phone.Shows("Duplicate"));
+                Assert.True(phone.App.IsPanelOpen);   // lifting the finger is not a tap on the note
+                phone.Picture("4-note-menu");
+
+                phone.Tap("Delete note");
+                phone.Picture("4b-delete");
+                phone.Tap("Cancel");
+                Assert.False(NoteStore.GetNote<NoteRecord>(id)!.IsDeleted);
+
+                await phone.Hold($"{row.Title}, Edited {SidePanel.Date(row)}");
+                phone.Tap("Delete note");
+                phone.Tap("Delete");
+                Assert.True(NoteStore.GetNote<NoteRecord>(id)!.IsDeleted);
+                Assert.Null(phone.App.Note.Current);
+            });
+        }
+
+        [Fact]
+        public async Task TheMenuOfANoteDoesWhatItSays()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                long other = NoteStore.List<NoteRecord>().Single(n => n.Title == "Outage review").Id;
+                NoteRecord Row(long note) => NoteStore.GetNote<NoteRecord>(note)!;
+                async Task Menu(long note, string choice)
+                {
+                    phone.Settle();
+                    await phone.Hold($"{Row(note).Title}, Edited {SidePanel.Date(Row(note))}");
+                    if (choice.Length > 0) phone.Tap(choice);
+                }
+                phone.App.OpenPanel();
+
+                await Menu(other, "");
+                phone.Picture("12-held");
+                phone.Tap("Pin");
+                Assert.True(Row(other).Pinned);
+                await Menu(other, "Unpin");
+                Assert.False(Row(other).Pinned);
+
+                await Menu(other, "#9A6AE8");
+                Assert.Equal("#9A6AE8", Row(other).TitleColor);
+
+                // The open note and one that is not open take different ways.
+                foreach (long note in new[] { id, other })
+                {
+                    await Menu(note, "Rename");
+                    phone.Picture("12-rename");
+                    phone.Type("Rename", "Renamed " + note);
+                    phone.Tap("Rename");
+                    Assert.Equal("Renamed " + note, Row(note).Title);
+                }
+                Assert.Equal("Renamed " + id, phone.App.Note.Title!.Text);
+                Assert.EndsWith("left on site.", NoteStore.LoadPlain(id).Trim());
+
+                await Menu(other, "Tags");
+                phone.Picture("12-tags");
+                phone.Tap("Urgent, active");
+                Assert.Equal("On-site", Row(other).Tags);
+                await Menu(other, "Tags");
+                phone.Tap("New tag");
+                phone.Type("New tag", "Billing");
+                phone.Tap("Add");
+                Assert.Equal(["On-site", "Billing"], NoteStore.SplitTags(Row(other).Tags));
+
+                await Menu(other, "Group");
+                phone.Picture("12-group");
+                phone.Tap("Northwind Dental");
+                Assert.Equal("Northwind Dental", Row(other).Notebook);
+
+                await Menu(other, "Share");
+                phone.Picture("12-share");
+                phone.Type("Password", "test-password-1");
+                phone.Tap("Share");
+                Assert.Empty(phone.Host.Shared);   // the second password is missing
+                phone.Type("Confirm password", "test-password-1");
+                phone.Tap("Share");
+                string shared = Assert.Single(phone.Host.Shared);
+                Assert.Equal(1, NoteStore.ImportNotes(shared, "test-password-1"));
+
+                int before = NoteStore.List<NoteRecord>().Count;
+                await Menu(id, "Duplicate");
+                Assert.Equal(before + 1, NoteStore.List<NoteRecord>().Count);
+                Assert.Equal($"Renamed {id} (copy)", phone.App.Note.Title!.Text);
+                Assert.Equal(NoteStore.LoadPlain(id), NoteStore.LoadPlain(phone.App.Note.Current!.Id));
+
+                phone.App.ClosePanel();
+                Sheets.Outline(phone.App);
+                phone.Picture("12-outline");
+                phone.Tap("Recommendations");
+                Assert.Equal(5, phone.App.Note.Editor!.Caret.Block);
+                Sheets.Language(phone.App);
+                phone.Picture("12-languages");
+                Assert.Empty(phone.Host.Problems);
+            });
+        }
+
+        [Fact]
+        public async Task TheMenuOfAGroupAndTheTrashDoWhatTheySay()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Settle();
+                await phone.Hold("Meadowbrook Vet, 3");
+                phone.Picture("12-group-menu");
+                phone.Tap("Rename group...");
+                phone.Type("Rename this group", "Northwind Dental");
+                phone.Tap("Rename");
+                Assert.Contains("Meadowbrook Vet", NoteStore.ListGroupTree().Select(g => g.Path));   // that name is taken
+                phone.Type("Rename this group", "Lakeside Vet");
+                phone.Tap("Rename");
+                Assert.Equal(3, NoteStore.List<NoteRecord>().Count(n => n.Notebook == "Lakeside Vet"));
+
+                await phone.Hold("Lakeside Vet, 3");
+                phone.Tap("Delete group");
+                phone.Tap("Delete");
+                Assert.DoesNotContain("Lakeside Vet", NoteStore.ListGroupTree().Select(g => g.Path));
+                Assert.Equal(6, NoteStore.List<NoteRecord>().Count);   // the notes stay
+
+                NoteStore.Trash(id);
+                phone.App.NoteGone(id);
+                phone.App.Side.Refresh();
+                phone.Settle();
+                phone.Tap("Trash, 1");
+                var row = NoteStore.GetNote<NoteRecord>(id)!;
+                phone.Tap($"{row.Title}, Edited {SidePanel.Date(row)}");
+                Assert.True(phone.App.Note.Surface!.IsReadOnly);
+                phone.Picture("12-in-trash");
+                phone.App.OpenPanel();
+                phone.Settle();
+                await phone.Hold($"{row.Title}, Edited {SidePanel.Date(row)}");
+                phone.Tap("Restore");
+                Assert.False(NoteStore.GetNote<NoteRecord>(id)!.IsDeleted);
+                Assert.False(phone.App.Note.Surface!.IsReadOnly);
+                Assert.Empty(phone.Host.Problems);
+            });
+        }
+
+        [Fact]
+        public async Task SettingsAreKept()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Settle();
+                phone.Tap("App Settings");
+                phone.Picture("5-settings");
+                phone.Tap("List density");
+                phone.Picture("5b-choice");
+                phone.Tap("Minimal");
+                Assert.Equal("2", new Settings(Path.Combine(Folder, "settings.json"))["SidebarDensity"]);
+                Assert.True(phone.App.Back());
+                phone.Picture("5c-dense");
+            });
+        }
+
+        [Fact]
+        public async Task ALockedDatabaseTakesItsPasswordOnly()
+        {
+            long id = Fill();
+            NoteStore.SetPassword("test-password-1");
+            NoteStore.Close();
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                Assert.False(NoteStore.IsOpen);
+                phone.Type("Password", "wrong");
+                phone.Tap("Unlock");
+                await phone.Until(() => phone.Shows("Wrong password"));
+                Assert.False(NoteStore.IsOpen);
+                phone.Picture("6-unlock");
+
+                phone.Type("Password", "test-password-1");
+                phone.Tap("Unlock");
+                await phone.Until(() => phone.App.Note.Current != null);
+                Assert.Equal(id, phone.App.Note.Current!.Id);
+                Assert.True(phone.Host.Hidden);
+
+                phone.App.Left();
+                phone.Now += TimeSpan.FromMinutes(4);
+                phone.App.Returned();
+                Assert.True(NoteStore.IsOpen);
+                phone.App.Left();
+                phone.Now += TimeSpan.FromMinutes(6);
+                phone.App.Returned();
+                Assert.False(NoteStore.IsOpen);
+                Assert.Null(phone.App.Note.Surface);
+                phone.Settle();
+                Assert.False(phone.Shows("Northwind"));
+            });
+        }
+
+        [Fact]
+        public async Task AFingerprintOpensTheDatabaseAndAChangedPasswordForgetsIt()
+        {
+            long id = Fill();
+            NoteStore.SetPassword("test-password-1");
+            string file = NoteStore.ActiveDbFile;
+            NoteStore.Close();
+            Remember(id);
+            var finger = new TestFinger();
+            finger.Kept[file] = "test-password-1";
+            await Phone.Run(Folder, async phone =>
+            {
+                await phone.Until(() => phone.App.Note.Current != null);
+                phone.App.OpenPanel();
+                phone.Settle();
+                phone.Tap("Password protection");
+                phone.Picture("7-password");
+                phone.Type("Password", "another-password-2");
+                phone.Type("Confirm password", "another-password-2");
+                phone.Tap("Apply");
+                await phone.Until(() => phone.Shows("Password changed"));
+                Assert.Empty(finger.Kept);
+                Assert.True(Databases.Opens(file, "another-password-2"));
+                Assert.False(Databases.Opens(file, "test-password-1"));
+            }, finger: finger);
+        }
+
+        [Fact]
+        public async Task AFingerThePhoneTurnsDownLeavesThePasswordField()
+        {
+            long id = Fill();
+            NoteStore.SetPassword("test-password-1");
+            string file = NoteStore.ActiveDbFile;
+            NoteStore.Close();
+            Remember(id);
+            var finger = new TestFinger { Refuses = true };
+            finger.Kept[file] = "test-password-1";
+            await Phone.Run(Folder, async phone =>
+            {
+                Assert.False(NoteStore.IsOpen);
+                phone.Picture("6b-fingerprint");
+                phone.Type("Password", "test-password-1");
+                phone.Tap("Unlock");
+                await phone.Until(() => phone.App.Note.Current != null);
+                phone.App.Show(new SettingsPage(phone.App));
+                phone.Picture("5d-fingerprint");
+            }, finger: finger);
+        }
+
+        [Fact]
+        public async Task TheFirstRunMakesADatabase()
+        {
+            NoteStore.Close();
+            foreach (string file in Directory.GetFiles(Folder)) File.Delete(file);
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.Picture("8-welcome");
+                phone.Tap("Start a new database");
+                phone.Picture("8b-new-database");
+                phone.Type("Password (optional)", "test-password-1");
+                phone.Type("Confirm password", "test-password-1");
+                phone.Tap("Create");
+                await phone.Until(() => NoteStore.IsOpen && phone.App.Front == null);
+                Assert.True(NoteStore.HasPassword);
+                Assert.True(NoteStore.IsEncrypted());
+                Assert.True(phone.App.IsPanelOpen);   // no note yet
+                phone.Picture("8c-empty");
+
+                phone.Tap("New note");
+                phone.Keys("First");
+                phone.App.Left();
+                Assert.Equal("First", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+            });
+        }
+
+        [Fact]
+        public async Task OnATabletThePanelStaysBesideTheNote()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.True(phone.App.IsWide);
+                Assert.True(phone.App.IsPanelOpen);
+                phone.Picture("9-tablet");
+                var row = NoteStore.List<NoteRecord>().Single(n => n.Title == "After-hours contacts");
+                phone.Tap($"After-hours contacts, Edited {SidePanel.Date(row)}");
+                Assert.True(phone.App.IsPanelOpen);
+                phone.Tap("Collapse sidebar");
+                Assert.False(phone.App.IsPanelOpen);
+                Assert.True(phone.App.Note.Bounds.Width > 1200);
+            }, width: 1280, height: 800);
+        }
+
+        [Fact]
+        public async Task SearchFindsAndTheOpenNoteCanBeSearchedToo()
+        {
+            long id = Fill();
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.App.Side.Find("tag:Urgent");
+                phone.Settle();
+                Assert.Equal("1 note", phone.App.Side.Count);
+                phone.App.Side.Find("");
+                phone.App.ClosePanel();
+                phone.App.Note.OpenFind();
+                phone.Settle();
+                phone.App.Note.Find!.Look("imaging");
+                Assert.Equal("1 of 2", phone.App.Note.Find.Count);
+                phone.Picture("10-find");
+            });
+        }
+
+        [Theory]
+        [InlineData("Dark", "EnUS")]
+        [InlineData("Light", "EnUS")]
+        [InlineData("TrashPolka", "De")]
+        [InlineData("98SE", "JaJP")]
+        [InlineData("Blood", "HeIL")]
+        public async Task EveryPageIsDrawnInOtherThemesAndLanguages(string theme, string language)
+        {
+            long id = Fill();
+            Remember(id);
+            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Picture($"11-{theme}-panel");
+                phone.App.Show(new SettingsPage(phone.App));
+                phone.Picture($"11-{theme}-settings");
+                phone.App.CloseAll();
+                phone.App.Show(new DatabasesPage(phone.App));
+                phone.Picture($"11-{theme}-databases");
+                phone.App.CloseAll();
+                phone.App.Show(new AboutPage(phone.App));
+                phone.Picture($"11-{theme}-about");
+                phone.App.CloseAll();
+                Sheets.Theme(phone.App);
+                phone.Picture($"11-{theme}-themes");
+                Assert.Empty(phone.Host.Problems);
+            });
+        }
+    }
+}

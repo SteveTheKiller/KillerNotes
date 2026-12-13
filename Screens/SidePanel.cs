@@ -1,0 +1,368 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Input.TextInput;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using KillerNotes.Models;
+using KillerNotes.Services;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>The app's name, the search, the notes and the icon rail on the inner edge.</summary>
+    internal sealed class SidePanel : Border
+    {
+        internal const double RailWidth = 50;
+
+        private readonly AppView _app;
+        private readonly ObservableCollection<Shown> _rows = [];
+        private readonly DispatcherTimer _typed;
+        private ScrollViewer? _scroll;
+        private TextBox? _search;
+        private TextBlock? _count;
+        private Grid? _all;
+        private Tap? _lock;
+        private bool _building;
+
+        /// <summary>A row and everything it shows, so that only rows that look different are made again.</summary>
+        private sealed record Shown(ListRow Row, string Look);
+
+        internal SidePanel(AppView app)
+        {
+            _app = app;
+            _typed = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+            _typed.Tick += (_, _) => { _typed.Stop(); Refresh(); };
+        }
+
+        private Kit K => _app.Kit;
+        private Words W => _app.Kit.W;
+
+        internal string Search => _search?.Text?.Trim() ?? "";
+        internal string Count => _count?.Text ?? "";
+        private string Sort => _app.Settings["SidebarSort"] ?? "created-desc";
+        private int Density => _app.Settings.Number("SidebarDensity", 0);
+
+        internal void Build()
+        {
+            _building = true;
+            string search = _search?.Text ?? "";
+            Background = K.P["BackgroundBrush"];
+            BorderBrush = K.P.Flat("PaneBorderBrush");
+            BorderThickness = new(0, 0, 1, 0);
+            _all = new Grid { ColumnDefinitions = new("*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
+
+            var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), K.Wordmark(20) } };
+            var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
+            about.HorizontalContentAlignment = HorizontalAlignment.Left;
+            about.Padding = new(2, 0);
+            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), 19, 46);
+            var head = new DockPanel { Margin = new(10, 0, 0, 0) };
+            var books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), 19, 46);
+            foreach (var tool in new[] { _lock, books }) { DockPanel.SetDock(tool, Dock.Right); head.Children.Add(tool); }
+            head.Children.Add(about);
+            _all.Children.Add(head);
+            Put(K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), 15), 0, 1);
+
+            _search = K.Box(W.Name("SearchPlaceholder"));
+            _search.Text = search;
+            AutomationProperties.SetName(_search, W.Name("SearchPlaceholder"));
+            TextInputOptions.SetReturnKeyType(_search, TextInputReturnKeyType.Search);
+            _search.TextChanged += (_, _) => { if (_building) return; _typed.Stop(); _typed.Start(); };
+            var field = K.Field(_search, K.Icon("search", 17, "DimTextBrush"), K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44), 44);
+            field.Margin = new(12, 2, 0, 8);
+            Put(field, 1, 0);
+
+            var plus = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { K.Icon("plus", 15, K.OnPrimary), K.Painted(W["Card_NewNote"], 21, K.P.Flat(K.OnPrimary)) } };
+            var create = K.Button(plus, W["Card_NewNote"], () => _app.NewNote(), 44);
+            var more = K.IconButton("down", W["TT_NewMenu"], ChooseNew, 12, 42, K.OnPrimary);
+            foreach (var part in new[] { create, more }) K.MakePrimary(part);
+            double corner = K.P.Corner().TopLeft;
+            create.CornerRadius = new(corner, 0, 0, corner);
+            more.CornerRadius = new(0, corner, corner, 0);
+            create.HorizontalAlignment = HorizontalAlignment.Stretch;
+            more.Margin = new(1, 0, 0, 0);
+            bool down = !Sort.EndsWith("asc", StringComparison.Ordinal);
+            var order = new StackPanel { Orientation = Orientation.Horizontal, Children = { K.Icon(Sort.StartsWith("title", StringComparison.Ordinal) ? "title" : Sort == "custom" ? "custom" : "clock", 20) } };
+            if (Sort != "custom") order.Children.Add(K.Icon(down ? "arrowdown" : "arrowup", 14));
+            var sort = K.Button(order, W["Phone_Sort"], ChooseSort);
+            sort.Margin = new(8, 0, 0, 0);
+            var tools = new Grid { ColumnDefinitions = new("*,Auto,Auto"), Height = 44, Margin = new(12, 0, 0, 8), IsVisible = !NoteStore.IsReadOnly, Children = { create, more, sort } };
+            Grid.SetColumn(more, 1);
+            Grid.SetColumn(sort, 2);
+            Put(tools, 2, 0);
+
+            var list = new ItemsControl
+            {
+                ItemsSource = _rows,
+                ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel()),
+                ItemTemplate = new FuncDataTemplate<Shown>((shown, _) => shown == null ? null : Draw(shown.Row)),
+            };
+            _rows.Clear();
+            _scroll = new ScrollViewer { Content = list, Margin = new(12, 0, 0, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            Put(_scroll, 3, 0);
+
+            _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
+            _count.Margin = new(12, 6, 0, 8);
+            Put(_count, 4, 0);
+
+            var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            foreach (var (icon, name, action) in new (string, string, Action)[]
+            {
+                ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
+                ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
+                ("language", W["TT_Language"], () => Sheets.Language(_app)),
+                ("theme", W["TT_Theme"], () => Sheets.Theme(_app)),
+                ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
+            }) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
+            Put(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+
+            Child = _all;
+            _building = false;
+            Place();
+            Refresh();
+        }
+
+        private void Put(Control control, int row, int column, int rows = 1)
+        {
+            Grid.SetRow(control, row);
+            Grid.SetColumn(control, column);
+            Grid.SetRowSpan(control, rows);
+            _all!.Children.Add(control);
+        }
+
+        internal void Place() => Padding = _app.Safe is var safe ? new(safe.Left, safe.Top, 0, safe.Bottom) : default;
+
+        private void OnNote(Action action)
+        {
+            if (_app.Note.Current == null) return;
+            if (!_app.IsWide) _app.ClosePanel();
+            action();
+        }
+
+        // ---- The list ----
+
+        internal void Clear()
+        {
+            _rows.Clear();
+            if (_search != null) { _building = true; _search.Text = ""; _building = false; }
+            if (_count != null) _count.Text = "";
+        }
+
+        /// <summary>Reads the notes again. Rows that look the same stay, and with them the scroll place.</summary>
+        internal void Refresh()
+        {
+            if (!NoteStore.IsOpen || _all == null) return;
+            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", 19);
+            List<ListRow> rows;
+            try { rows = NoteList.Rows(Search, Sort, _app.Settings.Is("TrashCollapsed", true), _app.Settings["SubgroupsOnTop"] != "0"); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); return; }
+            _tags = NoteStore.ListTags().GroupBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Color, StringComparer.OrdinalIgnoreCase);
+            var next = rows.Select(r => new Shown(r, Look(r))).ToList();
+            int start = 0, end = 0;
+            while (start < next.Count && start < _rows.Count && next[start].Look == _rows[start].Look) start++;
+            while (end < next.Count - start && end < _rows.Count - start && next[^(end + 1)].Look == _rows[^(end + 1)].Look) end++;
+            for (int i = _rows.Count - end - 1; i >= start + (next.Count - end - start); i--) _rows.RemoveAt(i);
+            for (int i = start; i < next.Count - end; i++)
+                if (i < _rows.Count - end) _rows[i] = next[i]; else _rows.Insert(i, next[i]);
+            int live = rows.OfType<NoteRow>().Count(r => !r.Note.IsDeleted), all = Search.Length > 0 ? live : NoteStore.List<NoteRecord>().Count;
+            _count!.Text = all == 1 ? W["Card_OneNote"] : W.Of("St_NotesCount", all);
+        }
+
+        /// <summary>Another note is open now.</summary>
+        internal void Mark() => Refresh();
+
+        private Dictionary<string, string> _tags = [];
+
+        private string Look(ListRow row) => string.Join("", row.Bars) + "" + row switch
+        {
+            GroupRow g => $"g{g.Path}{g.Count}{g.Collapsed}",
+            TrashRow t => $"t{t.Count}{t.Collapsed}",
+            NoteRow { Note: var n } => $"n{n.Id}{n.Title}{n.Snippet}{Date(n)}{n.Tags}{string.Join(",", NoteStore.SplitTags(n.Tags).Select(t => _tags.GetValueOrDefault(t)))}{n.TitleColor}{n.Pinned}{n.IsDeleted}{n.Format}{n.Id == _app.Note.Current?.Id}",
+            _ => "",
+        };
+
+        internal static string Date(NoteRecord note) => note.Modified.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+        private Control Draw(ListRow row)
+        {
+            Control content = row switch { GroupRow g => DrawGroup(g), TrashRow t => DrawTrash(t), NoteRow n => DrawNote(n.Note), _ => new Panel() };
+            if (row.Bars.Count == 0) return content;
+            var line = new DockPanel();
+            foreach (string color in row.Bars)
+            {
+                var bar = new Rectangle { Width = 4, Margin = new(0, 0, 6, 0), Fill = Own(color, "TreeLineBrush") };
+                DockPanel.SetDock(bar, Dock.Left);
+                line.Children.Add(bar);
+            }
+            line.Children.Add(content);
+            return line;
+        }
+
+        private IBrush Own(string color, string otherwise) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat(otherwise);
+
+        private Control DrawGroup(GroupRow group)
+        {
+            // The name gets all the room there is, and the count stays right behind it.
+            var line = new DockPanel { HorizontalSpacing = 9 };
+            var arrow = K.Icon(group.Collapsed ? "right" : "down", 12, "MutedTextBrush");
+            var count = Number(group.Count);
+            DockPanel.SetDock(arrow, Dock.Left);
+            DockPanel.SetDock(count, Dock.Right);
+            line.Children.AddRange([arrow, count, K.Painted(group.Name, 24, Own(group.Color, "TextBrush"))]);
+            var row = new HoldTap(_app, K.Button(line, $"{group.Name}, {group.Count}", () =>
+            {
+                NoteStore.SetGroupCollapsed(group.Path, !group.Collapsed);
+                Refresh();
+            }, 40), () => Sheets.Group(_app, group));
+            row.Tap.HorizontalContentAlignment = HorizontalAlignment.Left;
+            row.Tap.Padding = new(2, 0);
+            AutomationProperties.SetItemStatus(row.Tap, W[group.Collapsed ? "Phone_Collapsed" : "Phone_Expanded"]);
+            return row;
+        }
+
+        private Border Number(int count) => new()
+        {
+            Child = K.Text(count.ToString(CultureInfo.InvariantCulture), 12, "MutedTextBrush"), Background = K.Veil(0.12), CornerRadius = new(9),
+            Padding = new(7, 1), VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        private Control DrawTrash(TrashRow trash)
+        {
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Icon(trash.Collapsed ? "right" : "down", 12, "MutedTextBrush"), K.Icon("trash", 17, "MutedTextBrush"), K.Text(W["Trash"], 16, "MutedTextBrush"), Number(trash.Count) } };
+            var row = new HoldTap(_app, K.Button(line, $"{W["Trash"]}, {trash.Count}", () =>
+            {
+                _app.Settings.Set("TrashCollapsed", !trash.Collapsed);
+                Refresh();
+            }, 44), () => _ = Sheets.EmptyTrash(_app));
+            row.Tap.HorizontalContentAlignment = HorizontalAlignment.Left;
+            row.Tap.Padding = new(2, 0);
+            row.Margin = new(0, 8, 0, 0);
+            return row;
+        }
+
+        private Control DrawNote(NoteRecord note)
+        {
+            bool open = note.Id == _app.Note.Current?.Id;
+            string title = note.Title.Length > 0 ? note.Title : W["Untitled"];
+            var words = new StackPanel { Spacing = 1 };
+            var name = K.Text(title, 16, wrap: TextWrapping.NoWrap);
+            name.Foreground = note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
+            if (note.Pinned)
+            {
+                var pin = K.Icon("pin", 13, "PrimaryBrush");
+                DockPanel.SetDock(pin, Dock.Right);
+                words.Children.Add(new DockPanel { Children = { pin, name } });
+            }
+            else words.Children.Add(name);
+            if (Density < 2)
+            {
+                if (note.Snippet.Length > 0 && Density == 0) words.Children.Add(K.Text(note.Snippet, 13, "MutedTextBrush", TextWrapping.NoWrap));
+                words.Children.Add(K.Text(Date(note), 12, "DimTextBrush", TextWrapping.NoWrap));
+            }
+            var tags = NoteStore.SplitTags(note.Tags);
+            if (tags.Length > 0 && Density == 0)
+            {
+                var chips = new WrapPanel { Margin = new(0, 2, 0, 0) };
+                foreach (string tag in tags) chips.Children.Add(Chip(tag));
+                words.Children.Add(chips);
+            }
+            var tap = K.Button(words, $"{title}, {W.Of("Card_Edited", Date(note))}", () => _app.ShowNote(note.Id));
+            tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            tap.Padding = Density == 2 ? new(8, 4) : new(8, 7);
+            tap.BorderThickness = new(1);
+            tap.BorderBrush = open ? K.P["PrimaryBrush"] : Brushes.Transparent;
+            tap.Colors(open ? new SolidColorBrush(K.P.Color("PrimaryBrush"), 0.18) : null, K.P.Flat("RowHoverBrush"));
+            return new HoldTap(_app, tap, () => Sheets.Note(_app, note)) { Margin = new(0, 1, 2, 1) };
+        }
+
+        internal Border Chip(string tag)
+        {
+            var color = Color.TryParse(_tags.GetValueOrDefault(tag), out var own) ? own : K.P.Color("PrimaryBrush");
+            return new Border
+            {
+                Child = new TextBlock { Text = tag, FontSize = 11.5, Foreground = new SolidColorBrush(Palette.On(color)) },
+                Background = new SolidColorBrush(color), CornerRadius = new(3), Padding = new(6, 1), Margin = new(0, 0, 4, 2),
+            };
+        }
+
+        // ---- What the buttons above the list offer ----
+
+        private void ChooseSort()
+        {
+            string sort = Sort;
+            void Set(string to) { _app.Settings["SidebarSort"] = to; Build(); }
+            Dialogs.List(_app, W["Phone_Sort"],
+            [
+                (W["St_SortNewest"], "clock", sort == "created-desc", () => Set("created-desc")),
+                (W["St_SortOldest"], "clock", sort == "created-asc", () => Set("created-asc")),
+                (W["St_SortAZ"], "title", sort == "title-asc", () => Set("title-asc")),
+                (W["St_SortZA"], "title", sort == "title-desc", () => Set("title-desc")),
+                (W["Sort_Custom"], "custom", sort == "custom", () => Set("custom")),
+            ]);
+        }
+
+        private void ChooseNew() => Dialogs.List(_app, W["TT_NewMenu"],
+        [
+            (W["Card_NewNote"], "plus", false, () => _app.NewNote()),
+            (W["Ctx_NewMarkdownNote"], "braces", false, () => _app.NewNote(NoteRecord.FormatMarkdown)),
+            (W["Ctx_NewGroup"], "group", false, () => _ = Sheets.NewGroup(_app, "")),
+        ]);
+
+        private void ChooseFilter()
+        {
+            var tags = NoteStore.ListTags();
+            if (tags.Count == 0) { _app.Toast(W["Phone_NoTags"]); return; }
+            string Term(string tag) => "tag:" + (tag.Contains(' ') ? "\"" + tag + "\"" : tag);
+            Dialogs.List(_app, W["TT_TagChip"], tags.Select(t => (t.Name, (string?)"tag", Search.Contains(Term(t.Name), StringComparison.OrdinalIgnoreCase), (Action)(() =>
+            {
+                string term = Term(t.Name);
+                _search!.Text = Search.Contains(term, StringComparison.OrdinalIgnoreCase) ? Search.Replace(term, "", StringComparison.OrdinalIgnoreCase).Trim() : (Search + " " + term).Trim();
+            }))));
+        }
+
+        internal void Find(string text)
+        {
+            if (_search != null) _search.Text = text;
+            _typed.Stop();
+            Refresh();
+        }
+    }
+
+    /// <summary>A button that does something else when a finger rests on it, or on a right click.</summary>
+    internal sealed class HoldTap : Panel
+    {
+        private bool _held;
+
+        internal HoldTap(AppView app, Tap tap, Action held)
+        {
+            Tap = tap;
+            tap.HorizontalAlignment = HorizontalAlignment.Stretch;
+            Children.Add(tap);
+            void Hold()
+            {
+                if (_held) return;
+                _held = true;
+                held();
+                // It shows what the menu is about for as long as the menu is there.
+                if (app.Front is not { } menu) return;
+                tap.IsMarked = true;
+                menu.DetachedFromVisualTree += (_, _) => tap.IsMarked = false;
+            }
+            AddHandler(PointerPressedEvent, (_, _) => _held = false, RoutingStrategies.Tunnel, true);
+            AddHandler(InputElement.HoldingEvent, (_, e) => { if (e.HoldingState == HoldingState.Started) Hold(); });
+            ContextRequested += (_, e) => { e.Handled = true; Hold(); };
+            // The finger going up after a hold is not a tap.
+            tap.AddHandler(PointerReleasedEvent, (_, e) => { if (_held) { e.Handled = true; e.Pointer.Capture(null); } }, RoutingStrategies.Tunnel, true);
+        }
+
+        internal Tap Tap { get; }
+    }
+}

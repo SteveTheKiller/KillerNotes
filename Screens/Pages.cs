@@ -1,0 +1,434 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using KillerNotes.Services;
+using Microsoft.Data.Sqlite;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>The first run: a new database, or a copy of one from a computer.</summary>
+    internal sealed class WelcomePage : Page
+    {
+        internal WelcomePage(AppView app) : base(app)
+        {
+            var sign = K.Wordmark(30);
+            sign.HorizontalAlignment = HorizontalAlignment.Center;
+            var copy = K.TextButton(W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app));
+            copy.HorizontalAlignment = HorizontalAlignment.Center;
+            var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
+            note.TextAlignment = TextAlignment.Center;
+            Child = new ScrollViewer
+            {
+                Content = new StackPanel
+                {
+                    Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
+                    Children = { Kit.AppIcon(76), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
+                },
+            };
+        }
+    }
+
+    /// <summary>Asks for the password of the database in use.</summary>
+    internal sealed class UnlockPage : Page
+    {
+        private readonly TextBox _box;
+        private readonly TextBlock _wrong;
+        private readonly Tap _unlock;
+        private readonly string _file = NoteStore.ActiveDbFile;
+
+        internal UnlockPage(AppView app) : base(app)
+        {
+            var sign = K.Wordmark(30);
+            sign.HorizontalAlignment = HorizontalAlignment.Center;
+            var circle = new Border { Width = 44, Height = 44, CornerRadius = new(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
+            var what = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(_file, 16.5), K.Text(W["Pw_UnlockHead"], 13, "MutedTextBrush") } };
+            (var field, _box) = K.Password(W["A11y_Password"]);
+            _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ = Unlock(_box.Text ?? ""); } };
+            _wrong = K.Text("", 14, "WarnBrush");
+            _wrong.IsVisible = false;
+            AutomationProperties.SetLiveSetting(_wrong, AutomationLiveSetting.Assertive);
+            _unlock = K.Primary(W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
+            var all = new StackPanel
+            {
+                Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center,
+                Children = { Kit.AppIcon(76), sign, new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } }, field, _wrong, _unlock },
+            };
+            if (app.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
+            {
+                var round = K.IconButton("fingerprint", W["Phone_UseFingerprint"], () => _ = UseFingerprint(), 34, 72, "PrimaryBrush");
+                round.CornerRadius = new(36);
+                round.BorderThickness = new(1);
+                round.BorderBrush = K.P.Flat("InputBorderBrush");
+                round.HorizontalAlignment = HorizontalAlignment.Center;
+                round.Margin = new(0, 24, 0, 0);
+                all.Children.Add(round);
+                var label = K.Text(W["Phone_UseFingerprint"], 13.5, "MutedTextBrush");
+                label.HorizontalAlignment = HorizontalAlignment.Center;
+                all.Children.Add(label);
+                AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = UseFingerprint(), Avalonia.Threading.DispatcherPriority.Background);
+            }
+            var other = K.Button(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Text(W["Pw_OtherDb"], 16, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") } },
+                W["Pw_OtherDb"], () => app.Show(new DatabasesPage(app)));
+            other.Padding = new(14, 0);
+            other.HorizontalAlignment = HorizontalAlignment.Center;
+            other.Margin = new(0, 0, 0, 14);
+            DockPanel.SetDock(other, Dock.Bottom);
+            Child = new DockPanel { Children = { other, new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
+        }
+
+        private bool _asking;
+
+        private async Task UseFingerprint()
+        {
+            if (_asking || App.Host.Fingerprint is not { } finger || !ReferenceEquals(App.Front, this)) return;
+            _asking = true;
+            try
+            {
+                string? password = await finger.Get(_file, W.Of("Phone_UnlockTitle", _file), W["Phone_UsePassword"]);
+                if (password != null) { await Unlock(password, fromFinger: true); return; }
+                // The phone gave the password up, as it does when a new finger was registered.
+                if (!finger.Holds(_file)) Say(W["Phone_FingerprintGone"]);
+                Kit.Focus(_box);
+            }
+            finally { _asking = false; }
+        }
+
+        private void Say(string text)
+        {
+            _wrong.Text = text;
+            _wrong.IsVisible = true;
+        }
+
+        internal async Task Unlock(string password, bool fromFinger = false)
+        {
+            if (password.Length == 0 || !_unlock.IsEnabled) return;
+            _unlock.IsEnabled = false;
+            _wrong.IsVisible = false;
+            try
+            {
+                // Making the key from the password takes a phone a noticeable moment.
+                await Task.Run(() => NoteStore.Open(password));
+            }
+            catch (SqliteException ex) when (ex.SqliteErrorCode == 26)
+            {
+                if (fromFinger) App.Host.Fingerprint?.Forget(_file);   // changed on another device
+                Say(W["Pw_WrongPw"]);
+                _box.SelectAll();
+                Kit.Focus(_box);
+                return;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                Say(W.Of("St_OpenDbFailed", ex.Message));
+                return;
+            }
+            finally { _unlock.IsEnabled = true; }
+            _box.Text = "";
+            App.Opened();
+        }
+    }
+
+    /// <summary>The databases on this phone: open one, make one, bring one in, take one out.</summary>
+    internal sealed class DatabasesPage : Page
+    {
+        internal DatabasesPage(AppView app) : base(app) => Fill();
+
+        private void Fill()
+        {
+            var rows = new StackPanel();
+            foreach (var one in Databases.All())
+            {
+                bool active = one.IsActive && NoteStore.IsOpen;
+                var flags = string.Join(", ", new[] { active ? W["Db_FlagActive"] : null, one.IsEncrypted ? W["Db_FlagEncrypted"] : null }.OfType<string>());
+                var more = K.IconButton("more", one.File + ", " + W["Card_Actions"], () => Menu(one));
+                DockPanel.SetDock(more, Dock.Right);
+                rows.Children.Add(new DockPanel { Children = { more, K.Row(one.File, () => Open(App, one.File), one.IsEncrypted ? "lock" : "database", active, flags.Length > 0 ? flags : null) } });
+            }
+            var create = K.Primary(W["TT_NewDb"], () => Create(App, ""));
+            create.Margin = new(0, 18, 0, 0);
+            rows.Children.Add(create);
+            var copy = K.TextButton(W["Phone_OpenCopy"], () => _ = Import(App));
+            copy.HorizontalAlignment = HorizontalAlignment.Center;
+            rows.Children.Add(copy);
+            var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
+            note.TextAlignment = TextAlignment.Center;
+            rows.Children.Add(note);
+            Child = Titled(W["Db_Title"], rows);
+        }
+
+        private void Menu(Databases.Entry one) => Dialogs.List(App, one.File,
+        [
+            (W["Btn_Open"], "database", false, () => Open(App, one.File)),
+            (W["Ctx_Rename"], "rename", false, () => _ = Rename(one)),
+            (W["Phone_SaveCopy"], "export", false, () => _ = SaveCopy(one)),
+            (W["Ctx_Delete"], "trash", false, () => _ = Delete(one)),
+        ]);
+
+        internal static void Open(AppView app, string file)
+        {
+            if (file == NoteStore.ActiveDbFile && NoteStore.IsOpen) { app.CloseAll(); return; }
+            if (!app.PutAway()) return;
+            Databases.Choose(file);
+            app.CloseAll();
+            app.OpenDatabase();
+        }
+
+        private async Task Rename(Databases.Entry one)
+        {
+            string? name = await Dialogs.Line(App, W["Ctx_Rename"], System.IO.Path.GetFileNameWithoutExtension(one.File), W["Btn_Rename"], text => text.Length == 0 ? W["Phone_NeedName"] : null);
+            if (name == null) return;
+            bool wasOpen = one.IsActive && NoteStore.IsOpen;
+            if (wasOpen && !App.PutAway()) return;
+            try
+            {
+                string to = Databases.Rename(one.File, name);
+                // The password was kept under the old name.
+                if (to != one.File) App.Host.Fingerprint?.Forget(one.File);
+                App.Toast(W.Of("Db_Renamed", one.File, to));
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException) { App.Toast(W.Of("Db_RenameFailed", ex.Message)); }
+            if (wasOpen) { App.CloseAll(); App.OpenDatabase(); } else Fill();
+        }
+
+        private async Task SaveCopy(Databases.Entry one)
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } files || (one.IsActive && NoteStore.IsOpen && !App.Note.SaveNow())) return;
+            try
+            {
+                var to = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = one.File, DefaultExtension = "db" });
+                if (to == null) return;
+                string copy = System.IO.Path.Combine(App.Host.CacheFolder, Guid.NewGuid().ToString("N"));
+                try
+                {
+                    // The open database may have changes that are not in its file yet.
+                    if (one.IsActive && NoteStore.CaptureBackupSource() is { } source) await Task.Run(() => NoteStore.BackupFrom(source, copy));
+                    else File.Copy(System.IO.Path.Combine(NoteStore.DbDir, one.File), copy);
+                    await using var target = await to.OpenWriteAsync();
+                    await using var from = File.OpenRead(copy);
+                    await from.CopyToAsync(target);
+                }
+                finally { File.Delete(copy); }
+                App.Toast(W.Of("St_ExportedTo", to.Name));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                App.Toast(W.Of("St_ExportFailed", ex.Message));
+            }
+        }
+
+        private async Task Delete(Databases.Entry one)
+        {
+            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", one.File), W["Dlg_DeleteDbBody"], W["Btn_Delete"])) return;
+            bool wasOpen = one.IsActive && NoteStore.IsOpen;
+            if (wasOpen) App.PutAway(save: false);
+            try
+            {
+                Databases.Delete(one.File);
+                App.Host.Fingerprint?.Forget(one.File);
+                App.Toast(W.Of("Db_Deleted", one.File));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Toast(W.Of("Db_DeleteFailed", ex.Message)); }
+            if (!one.IsActive) { Fill(); return; }
+            App.CloseAll();
+            if (Databases.All() is [var first, ..]) { Databases.Choose(first.File); App.OpenDatabase(); }
+            else App.Show(new WelcomePage(App), canBack: false);
+        }
+
+        /// <summary>Asks for a name and, if wanted, a password.</summary>
+        internal static void Create(AppView app, string suggested)
+        {
+            var (k, w) = (app.Kit, app.Kit.W);
+            var name = k.Box(w["Phone_DatabaseName"]);
+            name.Text = suggested;
+            AutomationProperties.SetName(name, w["Phone_DatabaseName"]);
+            var (field, box) = k.Password(w["Phone_PasswordOptional"]);
+            var (again, second) = k.Password(w["A11y_ConfirmPassword"]);
+            var wrong = k.Text("", 13.5, "WarnBrush");
+            wrong.IsVisible = false;
+            Dialog dialog = null!;
+            var make = k.Primary(w["Btn_Create"], () =>
+            {
+                string password = box.Text ?? "";
+                if (password != (second.Text ?? "")) { wrong.Text = w["Phone_PasswordsDiffer"]; wrong.IsVisible = true; return; }
+                if (NoteStore.IsOpen && !app.PutAway()) return;
+                string before = NoteStore.ActiveDbFile, file = Databases.Free(name.Text ?? "");
+                app.Close(dialog);
+                _ = app.Work(() =>
+                {
+                    Databases.Choose(file);
+                    NoteStore.Open();
+                    if (password.Length > 0) NoteStore.SetPassword(password);
+                }, app.Opened, ex =>
+                {
+                    Databases.Delete(file);
+                    Databases.Choose(before);
+                    app.Toast(w.Of("Db_CreateFailed", ex.Message));
+                });
+            });
+            dialog = Dialogs.Custom(app, w["TT_NewDb"], new StackPanel { Spacing = 10, Children = { k.Field(name), field, again, wrong, k.Text(w["Phone_PasswordLost"], 13, "MutedTextBrush"), make } });
+        }
+
+        /// <summary>Brings in a database from a computer as a copy of its own.</summary>
+        internal static async Task Import(AppView app)
+        {
+            var w = app.Kit.W;
+            if (TopLevel.GetTopLevel(app)?.StorageProvider is not { } files) return;
+            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = w["Phone_OpenCopy"] });
+            if (picked.Count == 0) return;
+            string file;
+            try
+            {
+                await using var from = await picked[0].OpenReadAsync();
+                file = await Databases.Import(from, picked[0].Name);
+            }
+            catch (InvalidDataException) { app.Toast(w["Phone_NoDatabase"]); return; }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                app.Host.Log(ex);
+                app.Toast(w.Of("St_AddDbFailed", ex.Message));
+                return;
+            }
+            Open(app, file);
+        }
+    }
+
+    /// <summary>Sets, changes or takes off the password of the open database, and locks it.</summary>
+    internal sealed class PasswordPage : Page
+    {
+        internal PasswordPage(AppView app) : base(app)
+        {
+            bool has = NoteStore.HasPassword;
+            var all = new StackPanel { Spacing = 12, Margin = new(0, 8, 0, 0) };
+            if (has)
+            {
+                var now = K.Primary(W["Lock_Now"], app.Lock);
+                now.Margin = new(0, 0, 0, 14);
+                all.Children.Add(now);
+            }
+            all.Children.Add(K.Text(W[has ? "Pw_ChangeHead" : "Pw_SetHead"], 18));
+            all.Children.Add(K.Text(W[has ? "Pw_ChangeBody" : "Pw_SetBody"], 14.5, "MutedTextBrush"));
+            var (field, box) = K.Password(W["A11y_Password"]);
+            var (again, second) = K.Password(W["A11y_ConfirmPassword"]);
+            var wrong = K.Text("", 13.5, "WarnBrush");
+            wrong.IsVisible = false;
+            var apply = K.Primary(W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
+            {
+                string password = box.Text ?? "";
+                if (password != (second.Text ?? "")) { wrong.Text = W["St_PwMismatch"]; wrong.IsVisible = true; return; }
+                if (password.Length == 0 && !has) { Kit.Focus(box); return; }
+                if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], W["Phone_Remove"])) return;
+                if (!app.Note.SaveNow()) return;
+                string file = NoteStore.ActiveDbFile;
+                _ = app.Work(() => NoteStore.SetPassword(password), () =>
+                {
+                    app.Host.Fingerprint?.Forget(file);   // it holds the old one
+                    app.Host.HideFromSwitcher(NoteStore.HasPassword);
+                    app.CloseAll();
+                    app.Side.Refresh();
+                    app.Toast(W[password.Length == 0 ? "St_PwRemoved" : has ? "St_PwChanged" : "St_Encrypted"]);
+                }, ex => app.Toast(W.Of("St_PwFailed", ex.Message)));
+            });
+            foreach (var one in new Control[] { field, again, wrong, K.Text(W["Phone_PasswordLost"], 13, "MutedTextBrush"), apply }) all.Children.Add(one);
+            Child = Titled(W["TT_Lock"], NoteStore.IsReadOnly ? K.Text(W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?")) : all);
+        }
+    }
+
+    internal sealed class SettingsPage : Page
+    {
+        private static readonly string[] Densities = ["Phone_DensityFull", "Phone_DensityCompact", "Phone_DensityMin"];
+
+        internal SettingsPage(AppView app) : base(app) => Fill();
+
+        private void Fill()
+        {
+            var s = App.Settings;
+            var all = new StackPanel();
+            void Switch(string title, string? hint, string setting, bool otherwise = false, Action? then = null) =>
+                all.Children.Add(Line(title, hint, K.Switch(s.Is(setting, otherwise), title, on => { s.Set(setting, on); then?.Invoke(); })));
+
+            all.Children.Add(Heading(W["Phone_Display"]));
+            Switch(W["Phone_FullScreen"], W["Phone_FullScreenHint"], "FullScreen", then: App.ApplyFullScreen);
+            int density = Math.Clamp(s.Number("SidebarDensity", 0), 0, 2);
+            Pick(all, W["Phone_Density"], W[Densities[density]], Densities.Select((key, i) => (W[key], i == density, (Action)(() => { s.Set("SidebarDensity", i); App.Side.Build(); }))));
+
+            all.Children.Add(Heading(W["Settings_Lock"]));
+            if (App.Host.Fingerprint is { IsReady: true } finger)
+                all.Children.Add(Line(W["Phone_Fingerprint"], W[NoteStore.HasPassword ? "Phone_FingerprintHint" : "Phone_NeedsPassword"],
+                    NoteStore.HasPassword ? K.Switch(finger.Holds(NoteStore.ActiveDbFile), W["Phone_Fingerprint"], on => _ = Fingerprint(finger, on)) : null));
+            Switch(W["Phone_LockScreen"], null, LockRules.OnScreenLock, true);
+            int minutes = s.Number(LockRules.AfterMinutes, 5);
+            string After(int m) => m < 0 ? W["About_IdleLockOff"] : m == 0 ? W["Phone_AtOnce"] : m == 1 ? W["Phone_OneMinute"] : W.Of("About_IdleLockMinutes", m);
+            Pick(all, W["Phone_LockAfter"], After(minutes), LockRules.Choices.Select(m => (After(m), m == minutes, (Action)(() => s.Set(LockRules.AfterMinutes, m)))));
+
+            all.Children.Add(Heading(W["Settings_Behavior"]));
+            Switch(W["Settings_NewNoteInBody"], W["Phone_NewNoteInBodyHint"], "NewNoteInBody");
+
+            all.Children.Add(Heading(W["Trash"]));
+            int days = TrashRetention.Days;
+            string Days(int d) => d == 0 ? W["Phone_KeepForever"] : W.Of("Phone_Days", d);
+            Pick(all, W["Phone_KeepDeleted"], Days(days), new[] { 7, 30, 90, 365, 0 }.Append(days).Distinct().Select(d => (Days(d), d == days, (Action)(() => TrashRetention.TrySave(d.ToString(CultureInfo.InvariantCulture))))));
+            Child = Titled(W["Settings_Title"], all);
+        }
+
+        private void Pick(StackPanel all, string title, string now, IEnumerable<(string Text, bool IsChosen, Action Action)> choices) =>
+            all.Children.Add(Line(title, null, Choice(now), () => Dialogs.List(App, title, choices.Select(c => (c.Text, (string?)null, c.IsChosen, (Action)(() => { c.Action(); Fill(); }))))));
+
+        private async Task Fingerprint(IFingerprint finger, bool on)
+        {
+            string file = NoteStore.ActiveDbFile;
+            if (!on) { finger.Forget(file); return; }
+            // The app does not keep the password anywhere it could read it from.
+            var done = new TaskCompletionSource<string?>();
+            var (field, box) = K.Password(W["A11y_Password"]);
+            var wrong = K.Text("", 13.5, "WarnBrush");
+            wrong.IsVisible = false;
+            string? password = null;
+            Dialog dialog = null!;
+            async void Check()
+            {
+                string typed = box.Text ?? "";
+                if (!await Task.Run(() => Databases.Opens(file, typed))) { wrong.Text = W["Pw_WrongPw"]; wrong.IsVisible = true; return; }
+                password = typed;
+                App.Close(dialog);
+            }
+            box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Check(); } };
+            dialog = Dialogs.Custom(App, W["Phone_Fingerprint"], new StackPanel { Spacing = 10, Children = { field, wrong, K.Primary(W["Phone_Continue"], Check) } }, W["Phone_FingerprintAsk"], () => done.TrySetResult(password));
+            Kit.Focus(box);
+            if (await done.Task is { } right)
+            {
+                try { await finger.Keep(file, right, W["Phone_Fingerprint"], W["Btn_Cancel"]); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); App.Toast(W["Phone_FingerprintFailed"]); }
+            }
+            Fill();
+        }
+    }
+
+    internal sealed class AboutPage : Page
+    {
+        internal AboutPage(AppView app) : base(app)
+        {
+            var link = K.TextButton("Killer Tools", () => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://killertools.net")));
+            link.HorizontalAlignment = HorizontalAlignment.Left;
+            link.Padding = default;
+            Child = Titled(W["About_Title"], new StackPanel
+            {
+                Spacing = 14, Margin = new(0, 10, 0, 0),
+                Children =
+                {
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15, Children = { Kit.AppIcon(58), K.Wordmark(26) } },
+                    K.Text(W["About_DescA"] + "GPLv3 Killer Tools" + W["About_DescB"], 14.5, "MutedTextBrush"),
+                    link,
+                    new StackPanel { Children = { K.Text(W["About_Version"], 12, "DimTextBrush"), K.Text(app.Host.Version, 15, "PrimaryBrush") } },
+                },
+            });
+        }
+    }
+}

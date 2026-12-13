@@ -24,6 +24,11 @@
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
   </ItemGroup>
 
+  <!-- Which links may be opened is one rule for every app. -->
+  <ItemGroup>
+    <Compile Include="..\Services\LinkPolicy.cs" Link="LinkPolicy.cs" />
+  </ItemGroup>
+
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
        is one copy of each. Texts only a phone needs are in Strings here. -->
   <ItemGroup>

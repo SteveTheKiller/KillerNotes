@@ -1,0 +1,507 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Platform;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using KillerNotes.Models;
+using KillerNotes.Services;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>
+    /// The whole app: the note over all of the screen, the panel that a swipe brings out, and whatever
+    /// page or question is in front of them. On a tablet the panel stands beside the note.
+    /// </summary>
+    internal sealed class AppView : UserControl
+    {
+        /// <summary>From this size on there is room for the panel beside the note.</summary>
+        internal const double TabletWidth = 700, TabletHeight = 560;
+        internal const double PanelWidth = 350;
+
+        private readonly Grid _root = new() { ColumnDefinitions = new("Auto,*") };
+        private readonly Panel _noteHost = new(), _beside = new(), _over = new(), _front = new();
+        private readonly Border _scrim = new() { Background = new SolidColorBrush(Colors.Black, 0.66), IsVisible = false, Opacity = 0 };
+        private readonly TranslateTransform _slide = new();
+        private readonly List<Layer> _layers = [];
+        private readonly Func<DateTimeOffset> _now;
+        private readonly LockRules _locks;
+        private Border? _toast;
+        private DispatcherTimer? _toastEnds;
+        private bool _panelOpen, _started;
+
+        private sealed record Layer(Control View, Action? Closed, bool CanBack);
+
+        internal AppView(Host host, Func<DateTimeOffset>? now = null)
+        {
+            Host = host;
+            _now = now ?? (() => DateTimeOffset.Now);
+            Settings = new Settings(Path.Combine(host.DataFolder, "settings.json"));
+            Settings.Serve(host.DataFolder);
+            _locks = new LockRules(Settings, _now);
+            Kit = MakeKit();
+            Note = new NotePane(this);
+            Side = new SidePanel(this);
+
+            Grid.SetColumn(_noteHost, 1);
+            foreach (var layer in new Control[] { _scrim, _over, _front }) Grid.SetColumnSpan(layer, 2);
+            _root.Children.AddRange([_beside, _noteHost, _scrim, _over, _front]);
+            _over.HorizontalAlignment = HorizontalAlignment.Left;
+            _over.RenderTransform = _slide;
+            _scrim.Tapped += (_, _) => ClosePanel();
+            Content = _root;
+            AddHandler(PointerPressedEvent, SwipePressed, RoutingStrategies.Tunnel, true);
+            AddHandler(PointerMovedEvent, SwipeMoved, RoutingStrategies.Tunnel, true);
+            AddHandler(PointerReleasedEvent, SwipeReleased, RoutingStrategies.Tunnel, true);
+            Build();
+        }
+
+        internal Host Host { get; }
+        internal Settings Settings { get; }
+        internal Kit Kit { get; private set; }
+        internal NotePane Note { get; }
+        internal SidePanel Side { get; }
+
+        /// <summary>Off in tests, which look at the app between two frames.</summary>
+        internal static bool Moves = true;
+
+        // ---- Start, theme and language ----
+
+        private Kit MakeKit()
+        {
+            string theme = Settings["Theme"] ?? "Black";
+            var palette = new Palette(theme, Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)));
+        }
+
+        /// <summary>Draws everything again after a change of theme, accent, language or a setting that shows.
+        /// The open note keeps its place and its undo steps.</summary>
+        internal void Restyle()
+        {
+            Kit = MakeKit();
+            Build();
+        }
+
+        private void Build()
+        {
+            FontFamily = Kit.Sans;
+            Foreground = Kit.P.Flat("TextBrush");
+            Background = Kit.P.Flat("PaneBrush");
+            FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
+            Note.Build();
+            Side.Build();
+            _noteHost.Children.Clear();
+            _noteHost.Children.Add(Note);
+            PlacePanel();
+            ApplyFullScreen();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            if (TopLevel.GetTopLevel(this) is not { } top) return;
+            TopLevel.SetAutoSafeAreaPadding(this, false);
+            if (top.InsetsManager is { } insets)
+            {
+                insets.DisplayEdgeToEdgePreference = true;
+                insets.SafeAreaChanged += (_, _) => PlaceSafely();
+            }
+            if (top.InputPane is { } keyboard) keyboard.StateChanged += (_, change) => { _keyboard = change.NewState == InputPaneState.Open ? change.EndRect.Height : 0; PlaceSafely(); };
+            top.BackRequested += (_, back) => back.Handled = Back();
+            PlaceSafely();
+            ApplyFullScreen();
+            if (_started) return;
+            _started = true;
+            // After the first picture, so the app shows up before it asks for a password.
+            Dispatcher.UIThread.Post(Start, DispatcherPriority.Background);
+        }
+
+        private double _keyboard;
+
+        /// <summary>The parts of the screen that the system draws over: the status bar and the navigation bar.</summary>
+        internal Thickness Safe { get; private set; }
+
+        internal bool IsKeyboardOpen => _keyboard > 0;
+
+        private void PlaceSafely()
+        {
+            Safe = TopLevel.GetTopLevel(this)?.InsetsManager?.SafeAreaPadding ?? default;
+            if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
+            _root.Margin = new(0, 0, 0, _keyboard);
+            Note.Place();
+            Side.Place();
+            foreach (var layer in _layers) if (layer.View is Page page) page.Padding = Safe;
+        }
+
+        internal void ApplyFullScreen()
+        {
+            if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insets) insets.IsSystemBarVisible = !Settings.Is("FullScreen");
+        }
+
+        /// <summary>Opens the database, or asks for its password first.</summary>
+        internal void Start()
+        {
+            bool isNew = !File.Exists(NoteStore.DbPath);
+            if (isNew && Databases.All().Count == 0 && !Settings.Is("Started"))
+            {
+                Show(new WelcomePage(this), canBack: false);
+                return;
+            }
+            OpenDatabase();
+        }
+
+        internal void OpenDatabase()
+        {
+            try
+            {
+                if (NoteStore.IsEncrypted()) { Show(new UnlockPage(this), canBack: false); return; }
+                NoteStore.Open();
+                Opened();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Host.Log(ex);
+                // The file is there and stays as it is. Another one can be chosen.
+                Show(new DatabasesPage(this), canBack: false);
+                Toast(Kit.W.Of("St_OpenDbFailed", ex.Message));
+            }
+        }
+
+        /// <summary>A database has just been opened: shows its last note, or the panel when there is none.</summary>
+        internal void Opened()
+        {
+            Settings.Set("Started", true);
+            CloseAll();
+            Host.HideFromSwitcher(NoteStore.HasPassword);
+            string last = Settings["LastNote"] ?? "";
+            string mine = NoteStore.ActiveDbFile + "|";
+            bool found = last.StartsWith(mine, StringComparison.Ordinal) && long.TryParse(last[mine.Length..], out long id)
+                && NoteStore.GetNote<NoteRecord>(id) is { IsDeleted: false } && Note.Open(id);
+            if (!found) Note.Clear();
+            Side.Refresh();
+            if (!found) OpenPanel();
+        }
+
+        /// <summary>Takes the open note and the list off the screen, before the database under them
+        /// changes. False when the note could not be saved, and then everything stays.</summary>
+        internal bool PutAway(bool save = true)
+        {
+            if (save && !Note.SaveNow()) return false;
+            Note.Clear();
+            Side.Clear();
+            return true;
+        }
+
+        private bool _working, _lockAfterwards;
+
+        /// <summary>Does something slow with the database off the screen's own thread. Until it is done,
+        /// nothing else can be touched and the app does not lock itself.</summary>
+        internal async Task Work(Action work, Action done, Action<Exception> failed)
+        {
+            var wait = new Border { Background = new SolidColorBrush(Colors.Black, 0.6), Child = Kit.Card(Kit.Text(Kit.W["Phone_Working"], 17)) };
+            ((Control)wait.Child).HorizontalAlignment = HorizontalAlignment.Center;
+            ((Control)wait.Child).VerticalAlignment = VerticalAlignment.Center;
+            _working = true;
+            Show(wait, canBack: false);
+            Exception? problem = null;
+            try { await Task.Run(work); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Host.Log(ex); problem = ex; }
+            _working = false;
+            Close(wait);
+            if (problem == null) done(); else failed(problem);
+            if (!_lockAfterwards) return;
+            _lockAfterwards = false;
+            Lock();
+        }
+
+        // ---- Locking ----
+
+        /// <summary>Saves and puts the app behind its password. Nothing of the note stays on the screen.</summary>
+        internal void Lock()
+        {
+            if (_working) { _lockAfterwards = true; return; }
+            if (!NoteStore.HasPassword) return;
+            if (!PutAway())
+            {
+                // Locking would lose what was typed, so it stays open and says so.
+                Toast(Kit.W["St_LockSaveFailed"]);
+                return;
+            }
+            NoteStore.Close();
+            CloseAll();
+            ClosePanel(atOnce: true);
+            Show(new UnlockPage(this), canBack: false);
+        }
+
+        /// <summary>The app went out of sight. The system may end it at any time from here on.</summary>
+        internal void Left()
+        {
+            Note.SaveNow();
+            if (_locks.Left()) Lock();
+        }
+
+        internal void Returned()
+        {
+            if (_locks.Returned()) Lock();
+        }
+
+        internal void ScreenLocked()
+        {
+            if (_locks.ScreenLocked()) Lock();
+        }
+
+        // ---- Pages and questions in front ----
+
+        internal void Show(Control view, Action? closed = null, bool canBack = true)
+        {
+            if (view is Page page) page.Padding = Safe;
+            _layers.Add(new(view, closed, canBack));
+            _front.Children.Add(view);
+        }
+
+        internal void Close(Control view)
+        {
+            int at = _layers.FindIndex(l => ReferenceEquals(l.View, view));
+            if (at < 0) return;
+            var layer = _layers[at];
+            _layers.RemoveAt(at);
+            _front.Children.Remove(view);
+            layer.Closed?.Invoke();
+        }
+
+        internal void CloseAll()
+        {
+            while (_layers.Count > 0) Close(_layers[^1].View);
+        }
+
+        internal Control? Front => _layers.Count > 0 ? _layers[^1].View : null;
+
+        /// <summary>Back, from the button or the gesture. False leaves it to the system, which leaves the app.</summary>
+        internal bool Back()
+        {
+            if (_layers.Count > 0)
+            {
+                if (!_layers[^1].CanBack) return false;
+                Close(_layers[^1].View);
+                return true;
+            }
+            if (Note.CloseExtras()) return true;
+            if (_panelOpen && !IsWide) { ClosePanel(); return true; }
+            return false;
+        }
+
+        /// <summary>A line that says what happened and goes away by itself.</summary>
+        internal void Toast(string text)
+        {
+            if (_toast != null) _root.Children.Remove(_toast);
+            _toastEnds?.Stop();
+            _toast = new Border
+            {
+                Child = Kit.Text(text, 14.5, "MenuTextBrush"),
+                Background = Kit.P["MenuBackgroundBrush"],
+                BorderBrush = Kit.P["MenuBorderBrush"],
+                BorderThickness = new(1),
+                CornerRadius = new(8),
+                Padding = new(16, 10),
+                Margin = new(24, 0, 24, 70 + Safe.Bottom),
+                MaxWidth = 480,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                IsHitTestVisible = false,
+            };
+            AutomationProperties.SetLiveSetting(_toast, AutomationLiveSetting.Polite);
+            AutomationProperties.SetName(_toast, text);
+            Grid.SetColumnSpan(_toast, 2);
+            _root.Children.Add(_toast);
+            _toastEnds = new DispatcherTimer(TimeSpan.FromSeconds(Math.Clamp(text.Length / 14.0, 3, 9)), DispatcherPriority.Background, (timer, _) =>
+            {
+                ((DispatcherTimer)timer!).Stop();
+                if (_toast != null) _root.Children.Remove(_toast);
+                _toast = null;
+            });
+            _toastEnds.Start();
+        }
+
+        // ---- Notes ----
+
+        internal bool ShowNote(long id)
+        {
+            if (!Note.Open(id)) return false;
+            Settings["LastNote"] = NoteStore.ActiveDbFile + "|" + id;
+            Side.Mark();
+            if (!IsWide) ClosePanel();
+            return true;
+        }
+
+        internal void NewNote(int format = NoteRecord.FormatRich, string group = "")
+        {
+            if (NoteStore.IsReadOnly || !Note.SaveNow()) return;
+            long id = NoteStore.Create("", format);
+            if (group.Length > 0) NoteStore.SetNoteGroup(id, group);
+            Side.Refresh();
+            if (ShowNote(id)) Note.StartTyping(inBody: Settings.Is("NewNoteInBody"));
+        }
+
+        /// <summary>The open note was moved to the trash or deleted from somewhere else in the app.</summary>
+        internal void NoteGone(long id)
+        {
+            if (Note.Current?.Id != id) return;
+            Note.Clear();
+            OpenPanel();
+        }
+
+        // ---- The panel ----
+
+        internal bool IsWide => Bounds.Width >= TabletWidth && Bounds.Height + _keyboard >= TabletHeight;
+        internal bool IsPanelOpen => _panelOpen;
+
+        private double Wide => Math.Min(Math.Min(PanelWidth + Safe.Left, Math.Max(300, Bounds.Width * 0.85)), Math.Max(0, Bounds.Width - 44));
+
+        private bool _wasWide;
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property != BoundsProperty || Side == null) return;
+            if (IsWide != _wasWide && Bounds.Width > 0)
+            {
+                _wasWide = IsWide;
+                // Beside the note it is where it was last left, and over the note it starts out of the way.
+                _panelOpen = IsWide ? Settings["SidebarCollapsed"] != "1" : Note.Current == null && NoteStore.IsOpen;
+            }
+            PlacePanel();
+        }
+
+        private void PlacePanel()
+        {
+            var home = IsWide ? _beside : _over;
+            if (Side.Parent is Panel other && !ReferenceEquals(other, home)) other.Children.Remove(Side);
+            if (Side.Parent == null) home.Children.Add(Side);
+            Side.Width = IsWide ? PanelWidth + Safe.Left : Wide;
+            _over.Width = Wide;
+            _beside.IsVisible = IsWide && _panelOpen;
+            Slide(_panelOpen ? 0 : -Wide, animate: false);
+            Note.Place();
+        }
+
+        internal void OpenPanel()
+        {
+            if (!NoteStore.IsOpen) return;
+            _panelOpen = true;
+            if (IsWide) Settings["SidebarCollapsed"] = "0";
+            else Note.HideKeyboard();
+            Settle();
+        }
+
+        internal void ClosePanel(bool atOnce = false)
+        {
+            _panelOpen = false;
+            if (IsWide) Settings["SidebarCollapsed"] = "1";
+            Settle(!atOnce);
+        }
+
+        private void Settle(bool animate = true)
+        {
+            _beside.IsVisible = IsWide && _panelOpen;
+            Slide(_panelOpen ? 0 : -Wide, animate);
+            Note.Place();
+        }
+
+        // Where text runs from right to left the whole app is mirrored, and so is this.
+        private void Slide(double to, bool animate)
+        {
+            bool shown = !IsWide && (to > -Wide || _swiping);
+            bool slides = animate && Moves;
+            _slide.Transitions = slides ? [new DoubleTransition { Property = TranslateTransform.XProperty, Duration = TimeSpan.FromMilliseconds(190), Easing = new CubicEaseOut() }] : null;
+            _scrim.Transitions = slides ? [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(190) }] : null;
+            if (shown) _over.IsVisible = _scrim.IsVisible = true;
+            _slide.X = IsWide ? 0 : to;
+            _scrim.Opacity = IsWide ? 0 : 1 + to / Wide;
+            if (shown) return;
+            // Out of sight it must also be out of the way of keys and screen readers.
+            void Hide() { if (!_panelOpen && !_swiping || IsWide) _over.IsVisible = _scrim.IsVisible = false; }
+            if (slides) DispatcherTimer.RunOnce(Hide, TimeSpan.FromMilliseconds(210)); else Hide();
+        }
+
+        // ---- The swipe ----
+
+        private Point _swipeFrom;
+        private ulong _swipeSince;
+        private bool _swipeMayStart, _swiping;
+        private double _swipeStartX;
+
+        private void SwipePressed(object? sender, PointerPressedEventArgs e)
+        {
+            _swipeMayStart = e.Pointer.Type == PointerType.Touch && e.Pointer.IsPrimary && !IsWide && NoteStore.IsOpen && _layers.Count == 0
+                && !(e.Source is Visual v && v.GetSelfAndVisualAncestors().Any(a => a is FormatBar));
+            (_swipeFrom, _swipeSince) = (e.GetPosition(this), e.Timestamp);
+        }
+
+        private void SwipeMoved(object? sender, PointerEventArgs e)
+        {
+            if (!_swipeMayStart && !_swiping) return;
+            var moved = e.GetPosition(this) - _swipeFrom;
+            if (!_swiping)
+            {
+                // Selecting text takes the finger for itself, and so does scrolling once it has begun.
+                if (Note.IsSelecting || Math.Abs(moved.Y) > 14) { _swipeMayStart = false; return; }
+                if (Math.Abs(moved.X) < 14 || Math.Abs(moved.X) < Math.Abs(moved.Y) * 1.5) return;
+                if (moved.X > 0 == _panelOpen) { _swipeMayStart = false; return; }
+                _swiping = true;
+                _swipeStartX = moved.X;
+                e.Pointer.Capture(this);
+            }
+            double x = (_panelOpen ? 0 : -Wide) + moved.X - _swipeStartX;
+            Slide(Math.Clamp(x, -Wide, 0), animate: false);
+            e.Handled = true;
+        }
+
+        private void SwipeReleased(object? sender, PointerReleasedEventArgs e)
+        {
+            _swipeMayStart = false;
+            if (!_swiping) return;
+            _swiping = false;
+            e.Pointer.Capture(null);
+            e.Handled = true;
+            double moved = e.GetPosition(this).X - _swipeFrom.X, speed = moved / Math.Max(1, e.Timestamp - _swipeSince);
+            // A flick is enough. A slow drag has to pass the middle.
+            bool open = Math.Abs(speed) > 0.45 ? speed > 0 : _slide.X > -Wide / 2;
+            if (open) OpenPanel(); else ClosePanel();
+        }
+
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+        {
+            base.OnPointerCaptureLost(e);
+            if (!_swiping) return;
+            _swiping = false;
+            Settle();
+        }
+
+        // ---- Keys of a real keyboard ----
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Handled) return;
+            if (e.Key == Key.Escape) { e.Handled = Back(); return; }
+            if (_layers.Count > 0 || !NoteStore.IsOpen) return;
+            if (e.KeyModifiers == KeyModifiers.Control)
+                switch (e.Key)
+                {
+                    case Key.N: NewNote(); e.Handled = true; break;
+                    case Key.F: Note.OpenFind(); e.Handled = true; break;
+                    case Key.S: Note.SaveNow(); e.Handled = true; break;
+                }
+            else if (e.Key == Key.F9) { if (_panelOpen) ClosePanel(); else OpenPanel(); e.Handled = true; }
+        }
+    }
+}

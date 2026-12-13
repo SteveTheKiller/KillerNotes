@@ -74,6 +74,22 @@ namespace KillerNotes.Screens
             finally { SqliteConnection.ClearAllPools(); }
         }
 
+        /// <summary>Whether a password is the one of a database. The database itself stays as it is, open or not.</summary>
+        internal static bool Opens(string file, string password)
+        {
+            if (password.Length == 0) return false;
+            try
+            {
+                using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = Path.Combine(NoteStore.DbDir, file), Mode = SqliteOpenMode.ReadOnly, Password = password, Pooling = false }.ConnectionString);
+                db.Open();
+                using var command = db.CreateCommand();
+                command.CommandText = "SELECT count(*) FROM sqlite_master";   // only reading checks the key
+                command.ExecuteScalar();
+                return true;
+            }
+            catch (SqliteException) { return false; }
+        }
+
         internal static string Rename(string file, string name)
         {
             string to = Clean(name.EndsWith(".db", StringComparison.OrdinalIgnoreCase) ? name[..^3] : name);

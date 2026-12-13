@@ -1,0 +1,170 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Themes.Simple;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using KillerNotes.Services;
+
+namespace KillerNotes.Screens.Tests
+{
+    public sealed class TestApp : Application
+    {
+        public override void Initialize() => Styles.Add(new SimpleTheme());
+
+        public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApp>().UseSkia().WithInterFont()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    }
+
+    internal sealed class TestHost(string folder) : Host
+    {
+        internal override string DataFolder => folder;
+        internal override string Version => "1.8.3";
+        internal override bool HasKeyboard => true;   // no on-screen keyboard exists here
+        internal override IFingerprint? Fingerprint => Finger;
+        internal override Action<string, string>? Share => (path, _) => Shared.Add(path);
+
+        internal TestFinger? Finger { get; set; }
+        internal List<string> Shared { get; } = [];
+        internal bool Hidden { get; private set; }
+        internal List<Exception> Problems { get; } = [];
+
+        internal override void HideFromSwitcher(bool hide) => Hidden = hide;
+        internal override void Log(Exception problem) => Problems.Add(problem);
+    }
+
+    internal sealed class TestFinger : IFingerprint
+    {
+        internal Dictionary<string, string> Kept { get; } = [];
+        public bool IsReady => true;
+        public bool Holds(string name) => Kept.ContainsKey(name);
+        public Task<bool> Keep(string name, string password, string title, string cancel) { Kept[name] = password; return Task.FromResult(true); }
+        internal bool Refuses { get; init; }
+        public Task<string?> Get(string name, string title, string cancel) => Task.FromResult(Refuses ? null : Kept.GetValueOrDefault(name));
+        public void Forget(string name) => Kept.Remove(name);
+    }
+
+    /// <summary>The whole app in a window that exists only in memory, the size of a phone, and a finger.</summary>
+    internal sealed class Phone
+    {
+        private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+
+        internal TestHost Host { get; }
+        internal AppView App { get; private set; }
+        internal Window Window { get; private set; }
+        internal DateTimeOffset Now { get; set; } = new(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+
+        private Phone(string folder, double width, double height, TestFinger? finger)
+        {
+            Host = new TestHost(folder) { Finger = finger };
+            AppView.Moves = false;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            App = new AppView(Host, () => Now);
+            Window = new Window { Width = width, Height = height, Content = App };
+            Window.Show();
+            Settle();
+        }
+
+        internal static Task Run(string folder, Func<Phone, Task> test, double width = 412, double height = 892, TestFinger? finger = null) =>
+            Session.Dispatch(async () =>
+            {
+                var phone = new Phone(folder, width, height, finger);
+                try { await test(phone); }
+                finally { phone.App.Note.Clear(); phone.Window.Close(); }
+                return true;
+            }, CancellationToken.None);
+
+        internal static Task Run(string folder, Action<Phone> test, double width = 412, double height = 892, TestFinger? finger = null) =>
+            Run(folder, phone => { test(phone); return Task.CompletedTask; }, width, height, finger);
+
+        internal void Settle()
+        {
+            for (int i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); Window.UpdateLayout(); }
+        }
+
+        /// <summary>Lets work on another thread come back, such as opening a database.</summary>
+        internal async Task Until(Func<bool> done, int seconds = 20)
+        {
+            for (var end = DateTime.UtcNow.AddSeconds(seconds); !done() && DateTime.UtcNow < end;) { await Task.Delay(20); Settle(); }
+            Settle();
+            if (!done()) throw new TimeoutException("It never happened. On the screen: " + string.Join(" | ", Texts()));
+        }
+
+        /// <summary>A picture of the screen, when KN_SCREENS_PNG_DIR says where to.</summary>
+        internal void Picture(string name)
+        {
+            Settle();
+            var frame = Window.CaptureRenderedFrame();
+            if (Environment.GetEnvironmentVariable("KN_SCREENS_PNG_DIR") is { Length: > 0 } folder && frame != null)
+            {
+                Directory.CreateDirectory(folder);
+                frame.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+        }
+
+        internal IEnumerable<string> Texts() => App.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.Length > 0).Select(t => t.Text!);
+        internal bool Shows(string text) => Texts().Any(t => t.Contains(text, StringComparison.Ordinal));
+
+        /// <summary>The button a screen reader would find under this name, in front of everything else.</summary>
+        internal Control Find(string name)
+        {
+            var all = App.GetVisualDescendants().OfType<Control>().Where(c => c is Button or TextBox && c.IsEffectivelyVisible && AutomationProperties.GetName(c) == name).ToList();
+            return all.Count > 0 ? all[^1] : throw new InvalidOperationException($"No \"{name}\". On the screen: " + string.Join(" | ", Texts()));
+        }
+
+        internal Point Middle(Control control) => control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;
+
+        /// <summary>Taps where the thing is, so something in front of it gets the tap, as on a phone.</summary>
+        internal void Tap(string name) => Tap(Reach(Find(name)));
+
+        // A person scrolls to it first.
+        private Point Reach(Control target)
+        {
+            target.BringIntoView();
+            Settle();
+            return Middle(target);
+        }
+
+        internal void Tap(Point at)
+        {
+            Window.TouchEnd(Window.TouchBegin(at), at);
+            Settle();
+        }
+
+        internal void Keys(string text)
+        {
+            Window.KeyTextInput(text);
+            Settle();
+        }
+
+        internal async Task Hold(string name)
+        {
+            await Task.Delay(600);   // or it is the second half of a double tap on what was touched last
+            var at = Reach(Find(name));
+            var finger = Window.TouchBegin(at);
+            await Task.Delay(900);
+            Settle();
+            Window.TouchEnd(finger, at);
+            Settle();
+        }
+
+        internal void Swipe(Point from, Point to)
+        {
+            var finger = Window.TouchBegin(from);
+            for (int i = 1; i <= 10; i++) Window.TouchMove(finger, new(from.X + (to.X - from.X) * i / 10, from.Y + (to.Y - from.Y) * i / 10));
+            Window.TouchEnd(finger, to);
+            Settle();
+        }
+
+        internal void Type(string into, string text)
+        {
+            var box = App.GetVisualDescendants().OfType<TextBox>().Last(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == into);
+            box.Focus();
+            box.Text = text;
+            Settle();
+        }
+    }
+}

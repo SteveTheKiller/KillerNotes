@@ -42,8 +42,9 @@ namespace KillerNotes.Screens
 
         internal string Of(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, this[key], values);
 
-        /// <summary>A tool's name without the desktop's shortcut after it: "Bold (Ctrl+B)" is "Bold".</summary>
-        internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（][^()（）]*[)）]\s*$", "");
+        /// <summary>A tool's name without the desktop's shortcut and whatever explains the mouse after it:
+        /// "Bold (Ctrl+B)" is "Bold".</summary>
+        internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（].*$", "", RegexOptions.Singleline);
 
         internal IReadOnlyCollection<string> Keys => _texts.Keys;
 

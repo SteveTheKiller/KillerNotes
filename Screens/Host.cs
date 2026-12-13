@@ -1,0 +1,53 @@
+namespace KillerNotes.Screens
+{
+    /// <summary>What only the system the app runs on can do. What Avalonia offers itself, such as
+    /// picking files, the keyboard and the status bar, is not here.</summary>
+    internal class Host
+    {
+        /// <summary>Where the databases and the settings are kept.</summary>
+        internal virtual string DataFolder => throw new NotSupportedException();
+
+        /// <summary>A folder whose files may disappear between two runs.</summary>
+        internal virtual string CacheFolder => Path.GetTempPath();
+
+        internal virtual string Version => "";
+
+        /// <summary>Hands a file to the system's share menu. Null where there is none.</summary>
+        internal virtual Action<string, string>? Share => null;
+
+        internal virtual IFingerprint? Fingerprint => null;
+
+        /// <summary>True while a real keyboard is attached.</summary>
+        internal virtual bool HasKeyboard => false;
+
+        /// <summary>Keeps the picture of the app in the list of open apps empty.</summary>
+        internal virtual void HideFromSwitcher(bool hide) { }
+
+        /// <summary>A picked picture as it goes into a note. A phone's photos are turned upright and made
+        /// smaller here, because neither this app nor the Windows one reads which way up they were taken.</summary>
+        internal virtual (byte[] Bytes, string Extension) PreparePicture(byte[] bytes) =>
+            (bytes, bytes is [0x89, 0x50, ..] ? "png" : bytes is [0x47, 0x49, ..] ? "gif" : bytes is [0x42, 0x4D, ..] ? "bmp" : "jpeg");
+
+        internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
+    }
+
+    /// <summary>Passwords that only a registered fingerprint gets out again. Each is kept under the name
+    /// of its database.</summary>
+    internal interface IFingerprint
+    {
+        /// <summary>The phone has a reader and somebody's finger is registered on it.</summary>
+        bool IsReady { get; }
+
+        bool Holds(string name);
+
+        /// <summary>Asks for the finger, then keeps the password. False when the person called it off.</summary>
+        Task<bool> Keep(string name, string password, string title, string cancel);
+
+        /// <summary>Asks for the finger and returns the password. Null when the person called it off or
+        /// the system no longer gives it out, such as after a new finger was registered. Holds tells
+        /// the two apart.</summary>
+        Task<string?> Get(string name, string title, string cancel);
+
+        void Forget(string name);
+    }
+}

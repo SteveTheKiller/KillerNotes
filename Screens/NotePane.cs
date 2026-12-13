@@ -1,0 +1,528 @@
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Input.TextInput;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using KillerNotes.Surface;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>The open note over the whole screen, with its title as the first line of it.</summary>
+    internal sealed class NotePane : Grid
+    {
+        private static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(2), RetryAfter = TimeSpan.FromSeconds(10);
+
+        private readonly AppView _app;
+        private readonly DispatcherTimer _save, _wake;
+        private TextBox? _title;
+        private Tap? _panelButton;
+        private ScrollViewer? _scroll;
+        private FormatBar? _bar;
+        private Border? _banner, _empty;
+        private FindBar? _find;
+        private SelectionBar? _selection;
+        private bool _dirty;
+        private string _problem = "", _titleWas = "";
+
+        internal NotePane(AppView app)
+        {
+            _app = app;
+            RowDefinitions = new("Auto,Auto,*,Auto");
+            _save = new DispatcherTimer { Interval = SaveAfter };
+            _save.Tick += (_, _) => SaveNow();
+            _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+            _wake.Tick += (_, _) => { _wake.Stop(); if (_panelButton != null) _panelButton.Opacity = 0.65; };
+        }
+
+        private Kit K => _app.Kit;
+        private Words W => _app.Kit.W;
+
+        internal OpenNote? Current { get; private set; }
+        internal NoteSurface? Surface { get; private set; }
+        internal NoteEditor? Editor => Surface?.Editor;
+        internal TextBox? Title => _title;
+        internal FormatBar? Bar => _bar;
+        internal FindBar? Find => _find;
+        internal bool IsSelecting => Surface?.IsSelecting == true;
+
+        // ---- Building ----
+
+        /// <summary>Everything around the note, in the theme and language in use. The note itself stays.</summary>
+        internal void Build()
+        {
+            _scroll?.Content = null;
+            Children.Clear();
+            (_find, _selection, _banner) = (null, null, null);
+            Background = K.P["PaneBrush"];
+
+            _scroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+            SetRow(_scroll, 2);
+            Children.Add(_scroll);
+
+            _empty = new Border { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.35, Child = Kit.AppIcon(96), IsVisible = Current == null };
+            SetRow(_empty, 2);
+            Children.Add(_empty);
+
+            _bar = new FormatBar(_app, this) { IsVisible = false };
+            SetRow(_bar, 3);
+            Children.Add(_bar);
+
+            // Small and out of the way, and still there for whoever cannot swipe or has the screen read out.
+            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), () => _app.OpenPanel(), 15);
+            _panelButton.Width = _panelButton.Height = 42;
+            _panelButton.MinWidth = _panelButton.MinHeight = 42;
+            _panelButton.CornerRadius = new(21);
+            _panelButton.BorderThickness = new(1);
+            _panelButton.BorderBrush = K.Veil(0.3);
+            _panelButton.Colors(K.Veil(0.09), K.P.Flat("RowHoverBrush"));
+            _panelButton.Focusable = false;
+            _panelButton.Opacity = 0.65;
+            _panelButton.HorizontalAlignment = HorizontalAlignment.Right;
+            _panelButton.VerticalAlignment = VerticalAlignment.Top;
+            if (AppView.Moves) _panelButton.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
+            SetRowSpan(_panelButton, 4);
+            Children.Add(_panelButton);
+
+            Dress();
+            ShowBanner();
+            Place();
+        }
+
+        // Puts the note in, with a title line and the colors of the theme.
+        private void Dress()
+        {
+            if (Surface == null || Current == null || _scroll == null) return;
+            string color = NoteStore.IsOpen ? NoteStore.GetNote<NoteRecord>(Current.Id)?.TitleColor ?? "" : "";
+            string text = _title?.Text ?? Current.Title;
+            CheckTitle();
+            _titleWas = text;
+            _title = K.Box(W["Untitled"], 23);
+            _title.Text = text;
+            _title.TextWrapping = TextWrapping.Wrap;
+            _title.IsReadOnly = !Current.CanEdit;
+            _title.Foreground = TitleBrush(color);
+            _title.Padding = new(0, 0, 46, 0);
+            _title.Margin = new(0, 0, 0, 14);
+            _title.Cursor = new Cursor(StandardCursorType.Ibeam);
+            AutomationProperties.SetName(_title, W["A11y_NoteTitle"]);
+            AutomationProperties.SetHeadingLevel(_title, 1);
+            TextInputOptions.SetReturnKeyType(_title, TextInputReturnKeyType.Next);
+            TextInputOptions.SetAutoCapitalization(_title, true);
+            _title.TextChanged += (_, _) => CheckTitle();
+            _title.KeyDown += (_, e) =>
+            {
+                if (e.Key is not (Key.Enter or Key.Down) || Surface == null) return;
+                e.Handled = true;
+                Surface.Focus();
+                Editor!.MoveTo(default);
+            };
+            _title.GotFocus += (_, _) => PlaceBar();
+            _title.LostFocus += (_, _) => PlaceBar();
+            Surface.Header = _title;
+            Surface.FontFamily = Kit.Sans;
+            Surface.FontSize = 16;
+            Surface.Foreground = K.P.Flat("TextBrush");
+            Surface.Accent = K.P.Color("PrimaryBrush");
+            Surface.IsReadOnly = !Current.CanEdit;
+            AutomationProperties.SetName(Surface, text.Length > 0 ? text : W["Untitled"]);
+            _scroll.Content = Surface;
+        }
+
+        private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
+
+        /// <summary>Follows the safe parts of the screen, the keyboard and the panel.</summary>
+        internal void Place()
+        {
+            if (_panelButton == null) return;
+            var safe = _app.Safe;
+            double left = _app.IsWide && _app.IsPanelOpen ? 0 : safe.Left;
+            Margin = new(left, safe.Top, safe.Right, 0);
+            _panelButton.Margin = new(0, 8, 10, 0);
+            _panelButton.IsVisible = !_app.IsPanelOpen && NoteStore.IsOpen;
+            Surface?.Page = new(18, 12, 18, 40 + safe.Bottom);
+            PlaceBar();
+        }
+
+        private void PlaceBar()
+        {
+            if (_bar == null) return;
+            bool typing = Surface is { IsFocused: true } && Current?.CanEdit == true && _find == null;
+            _bar.IsVisible = typing && (_app.IsKeyboardOpen || _app.Host.HasKeyboard);
+        }
+
+        // ---- Opening and closing ----
+
+        /// <summary>Saves what is open and shows another note. False when either did not work.</summary>
+        internal bool Open(long id)
+        {
+            if (Current?.Id == id && Current.CanEdit) return true;
+            if (!SaveNow()) return false;
+            OpenNote? note;
+            try { note = OpenNote.Load(id); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _app.Host.Log(ex);
+                _app.Toast(W.Of("St_NoteLoadFailed", ex.Message));
+                return false;
+            }
+            if (note == null) return false;
+            Clear();
+            Current = note;
+            Surface = new NoteSurface(note.Note);
+            Surface.GotFocus += (_, _) => PlaceBar();
+            Surface.LostFocus += (_, _) => PlaceBar();
+            Surface.Held += ShowSelectionBar;
+            Surface.Tapped += SurfaceTapped;
+            Editor!.Changed += EditorChanged;
+            _title = null;
+            if (_empty != null) _empty.IsVisible = false;
+            Dress();
+            ShowBanner();
+            Place();
+            _bar?.Follow();
+            return true;
+        }
+
+        /// <summary>Takes the note off the screen. Whoever calls it has saved or given up what was in it.</summary>
+        internal void Clear()
+        {
+            _save.Stop();
+            CloseExtras();
+            _dirty = false;
+            _problem = "";
+            _seen = null;
+            Surface?.Header = null;
+            _scroll?.Content = null;
+            (Surface, Current, _title) = (null, null, null);
+            if (_empty != null) _empty.IsVisible = true;
+            ShowBanner();
+            PlaceBar();
+        }
+
+        /// <summary>Loads the open note again after something else changed it in the database.</summary>
+        internal void Reload()
+        {
+            if (Current is not { } note) return;
+            long id = note.Id;
+            Clear();
+            Open(id);
+        }
+
+        internal void StartTyping(bool inBody)
+        {
+            if (Surface == null || Current?.CanEdit != true) return;
+            Kit.Focus(inBody ? Surface : _title!);
+        }
+
+        internal void HideKeyboard()
+        {
+            HideSelectionBar();
+            if (TopLevel.GetTopLevel(this)?.FocusManager is { } focus && (Surface?.IsFocused == true || _title?.IsFocused == true || _find != null)) focus.Focus(null);
+        }
+
+        /// <summary>The note's own title color was changed in its menu.</summary>
+        internal void ColorTitle(string color)
+        {
+            if (_title != null) _title.Foreground = TitleBrush(color);
+        }
+
+        /// <summary>The note was renamed in its menu.</summary>
+        internal void Retitle(string title)
+        {
+            if (_title != null) _title.Text = title;
+            SaveNow();
+        }
+
+        // ---- Saving ----
+
+        private NoteNode? _seen;
+
+        private void EditorChanged()
+        {
+            if (Editor is not { } editor) return;
+            _bar?.Follow();
+            if (!editor.HasSelection && !IsSelecting) HideSelectionBar();
+            if (ReferenceEquals(editor.Note, _seen ?? Current?.Note)) return;   // only the caret moved
+            _seen = editor.Note;
+            Touched();
+        }
+
+        // The text box tells of a change a moment later, and of the text it was made with too.
+        private void CheckTitle()
+        {
+            if (_title == null || Current == null || (_title.Text ?? "") == _titleWas) return;
+            _titleWas = _title.Text ?? "";
+            Touched();
+        }
+
+        private void Touched()
+        {
+            _dirty = true;
+            if (_panelButton != null) _panelButton.Opacity = 0.12;
+            _wake.Stop();
+            _wake.Start();
+            _save.Interval = SaveAfter;
+            _save.Stop();
+            _save.Start();
+        }
+
+        internal bool IsDirty => _dirty;
+
+        /// <summary>True when nothing is left unsaved. A failure keeps the text on the screen, says so, and
+        /// is tried again by itself.</summary>
+        internal bool SaveNow()
+        {
+            CheckTitle();
+            _save.Stop();
+            if (!_dirty || Current == null || Editor == null) return true;
+            try
+            {
+                Current.Save((_title?.Text ?? "").Trim(), Editor.Note);
+                _dirty = false;
+                if (_problem.Length > 0) { _problem = ""; ShowBanner(); }
+                _app.Side.Refresh();
+                return true;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _app.Host.Log(ex);
+                _problem = W.Of("Phone_SaveFailed", ex.Message);
+                ShowBanner();
+                _save.Interval = RetryAfter;
+                _save.Start();
+                return false;
+            }
+        }
+
+        // ---- What has to be said above the note ----
+
+        private void ShowBanner()
+        {
+            if (_banner != null) Children.Remove(_banner);
+            _banner = null;
+            if (Current == null) return;
+            string text = _problem.Length > 0 ? _problem : Current.Why switch
+            {
+                OpenNote.State.InTrash => W["St_InTrash"],
+                OpenNote.State.DatabaseReadOnly => W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?"),
+                OpenNote.State.OldAttachments => W["Phone_OldAttachments"],
+                OpenNote.State.Unreadable => W.Of("St_NoteLoadFailed", Current.Problem),
+                _ => "",
+            };
+            if (text.Length == 0) return;
+            var line = K.Text(text, 13.5, "MenuTextBrush");
+            _banner = new Border { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
+            AutomationProperties.SetLiveSetting(_banner, AutomationLiveSetting.Polite);
+            SetRow(_banner, 0);
+            Children.Insert(0, _banner);
+        }
+
+        // ---- Selection, links and checkboxes ----
+
+        private void ShowSelectionBar()
+        {
+            if (Surface == null || Editor == null) return;
+            HideSelectionBar();
+            _selection = new SelectionBar(_app, this);
+            SetRow(_selection, 2);
+            Children.Add(_selection);
+            var first = Surface.CaretRect(Editor.Start);
+            var last = Surface.CaretRect(Editor.End);
+            double above = first.Y - 60;
+            double y = above >= 4 ? above : Math.Min(last.Bottom + 12, Math.Max(4, Surface.Bounds.Height - 60));
+            _selection.Margin = new(12, Math.Clamp(y, 4, Math.Max(4, Surface.Bounds.Height - 60)), 12, 0);
+        }
+
+        internal void ShowSelection() => ShowSelectionBar();
+
+        internal void HideSelectionBar()
+        {
+            if (_selection != null) Children.Remove(_selection);
+            _selection = null;
+        }
+
+        private void SurfaceTapped(object? sender, TappedEventArgs e)
+        {
+            HideSelectionBar();
+            if (Editor is not { } editor || editor.HasSelection || !ReferenceEquals(e.Source, Surface)) return;
+            if (LinkHere() != null) ShowSelectionBar();
+        }
+
+        /// <summary>The address or the note that a link at the caret leads to.</summary>
+        internal (string Text, Action Open)? LinkHere()
+        {
+            if (Editor is not { } editor) return null;
+            if (editor.LinkAtCaret()?["NavigateUri"] is { } address)
+                return (address, () => Browse(address));
+            var block = editor.Blocks[editor.Start.Block];
+            if (block.IsParagraph && WikiLinks.TargetAt(NoteInlines.Text(block.Node), editor.Start.Offset) is { } title)
+                return (title, () => _ = Follow(title));
+            return null;
+        }
+
+        private async void Browse(string address)
+        {
+            HideSelectionBar();
+            if (LinkPolicy.AllowedHref(Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri : null) is not { } href
+                || TopLevel.GetTopLevel(this)?.Launcher is not { } launcher || !await launcher.LaunchUriAsync(new Uri(href)))
+                _app.Toast(W["St_LinkFailed"]);
+        }
+
+        private async Task Follow(string title)
+        {
+            HideSelectionBar();
+            long id = NoteStore.ResolveTitle(title);
+            if (id > 0) { _app.ShowNote(id); return; }
+            if (NoteStore.IsReadOnly || !await Dialogs.Ask(_app, W.Of("Dlg_WikiNewHead", title), W["Dlg_WikiNewBody"], W["Btn_Create"]) || !SaveNow()) return;
+            id = NoteStore.Create(title);
+            _app.Side.Refresh();
+            if (_app.ShowNote(id)) StartTyping(inBody: true);
+        }
+
+        // ---- Find ----
+
+        internal void OpenFind()
+        {
+            if (Surface == null || _find != null) return;
+            HideSelectionBar();
+            _find = new FindBar(_app, this);
+            SetRow(_find, 1);
+            Children.Add(_find);
+            PlaceBar();
+            _find.Start();
+        }
+
+        /// <summary>Closes what stands over the note. True when there was something.</summary>
+        internal bool CloseExtras()
+        {
+            bool any = _find != null || _selection != null;
+            if (_find != null) Children.Remove(_find);
+            _find = null;
+            HideSelectionBar();
+            PlaceBar();
+            return any;
+        }
+    }
+
+    /// <summary>Cut, copy and paste over the selected text, and the way into a link.</summary>
+    internal sealed class SelectionBar : Border
+    {
+        internal SelectionBar(AppView app, NotePane pane)
+        {
+            var (k, w, surface) = (app.Kit, app.Kit.W, pane.Surface!);
+            var row = new WrapPanel();
+            void Add(string key, Action action, string? text = null)
+            {
+                var tap = k.TextButton(text ?? w[key], action, "MenuTextBrush");
+                tap.Focusable = false;   // the note keeps the keyboard
+                row.Children.Add(tap);
+            }
+            bool some = surface.Editor.HasSelection, writable = !surface.IsReadOnly;
+            if (pane.LinkHere() is { } link) Add("Btn_Open", link.Open, w["Btn_Open"] + ": " + (link.Text.Length > 28 ? link.Text[..27] + "…" : link.Text));
+            if (some && writable) Add("Ctx_Cut", () => { _ = surface.Cut(); pane.HideSelectionBar(); });
+            if (some) Add("Ctx_Copy", () => { _ = surface.Copy(); pane.HideSelectionBar(); });
+            if (writable) Add("Ctx_Paste", () => { _ = surface.Paste(); pane.HideSelectionBar(); });
+            Add("Ctx_SelectAll", () => { surface.Editor.SelectAll(); pane.HideSelectionBar(); pane.ShowSelection(); });
+            Child = row;
+            Background = k.P["MenuBackgroundBrush"];
+            BorderBrush = k.P["MenuBorderBrush"];
+            BorderThickness = new(1);
+            CornerRadius = k.P.Corner("PanelCornerRadius");
+            BoxShadow = BoxShadows.Parse("0 4 16 0 #90000000");
+            HorizontalAlignment = HorizontalAlignment.Center;
+            VerticalAlignment = VerticalAlignment.Top;
+        }
+    }
+
+    /// <summary>Looks for words in the open note.</summary>
+    internal sealed class FindBar : Border
+    {
+        private readonly AppView _app;
+        private readonly NotePane _pane;
+        private readonly TextBox _box;
+        private readonly TextBlock _count;
+        private List<(NotePosition Start, NotePosition End)> _found = [];
+        private int _at = -1;
+
+        internal FindBar(AppView app, NotePane pane)
+        {
+            (_app, _pane) = (app, pane);
+            var (k, w) = (app.Kit, app.Kit.W);
+            _box = k.Box(w.Name("TT_FindRail"));
+            AutomationProperties.SetName(_box, w.Name("TT_FindRail"));
+            TextInputOptions.SetReturnKeyType(_box, TextInputReturnKeyType.Search);
+            _box.TextChanged += (_, _) => Look();
+            _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Go(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1); e.Handled = true; } };
+            _count = k.Text("", 13, "DimTextBrush", TextWrapping.NoWrap);
+            _count.Margin = new(8, 0);
+            AutomationProperties.SetLiveSetting(_count, AutomationLiveSetting.Polite);
+            var row = new DockPanel();
+            foreach (var (icon, name, action) in new (string, string, Action)[]
+                { ("close", w.Name("TT_FindClose"), () => pane.CloseExtras()), ("down", w.Name("TT_FindNext"), () => Go(1)), ("up", w.Name("TT_FindPrev"), () => Go(-1)) })
+            {
+                var tap = k.IconButton(icon, name, action, 16, 44);
+                tap.Focusable = false;
+                DockPanel.SetDock(tap, Dock.Right);
+                row.Children.Add(tap);
+            }
+            DockPanel.SetDock(_count, Dock.Right);
+            row.Children.Add(_count);
+            row.Children.Add(k.Field(_box, k.Icon("search", 16, "DimTextBrush"), height: 44));
+            Child = row;
+            Padding = new(10, 6, 4, 6);
+            Background = k.P["BackgroundBrush"];
+        }
+
+        internal string Count => _count.Text ?? "";
+
+        internal void Start()
+        {
+            if (_pane.Editor is { HasSelection: true } editor && editor.Start.Block == editor.End.Block && editor.Blocks[editor.Start.Block].IsParagraph)
+                _box.Text = NoteInlines.Text(editor.Blocks[editor.Start.Block].Node)[editor.Start.Offset..editor.End.Offset];
+            Kit.Focus(_box);
+        }
+
+        internal void Look(string? text = null)
+        {
+            if (text != null) _box.Text = text;
+            if (_pane.Editor is not { } editor) return;
+            _found = Matches(editor, _box.Text ?? "");
+            _at = -1;
+            Go(0);
+        }
+
+        internal static List<(NotePosition, NotePosition)> Matches(NoteEditor editor, string text)
+        {
+            var found = new List<(NotePosition, NotePosition)>();
+            if (text.Length == 0) return found;
+            for (int b = 0; b < editor.Blocks.Count; b++)
+            {
+                if (!editor.Blocks[b].IsParagraph) continue;
+                string line = NoteInlines.Text(editor.Blocks[b].Node);
+                for (int at = 0; (at = line.IndexOf(text, at, StringComparison.CurrentCultureIgnoreCase)) >= 0; at += Math.Max(1, text.Length))
+                    found.Add((new(b, at), new(b, Math.Min(line.Length, at + text.Length))));
+            }
+            return found;
+        }
+
+        private void Go(int way)
+        {
+            if (_pane.Editor is not { } editor) return;
+            var w = _app.Kit.W;
+            if (_found.Count == 0) { _count.Text = string.IsNullOrEmpty(_box.Text) ? "" : w["St_FindNoMatches"]; return; }
+            // The first one from where the reader is, then one after another and around the end.
+            if (_at < 0) _at = Math.Max(0, _found.FindIndex(f => f.Start >= editor.Start));
+            else _at = (_at + way + _found.Count) % _found.Count;
+            editor.Select(_found[_at].Start, _found[_at].End);
+            _count.Text = w.Of("St_FindMatches", _at + 1, _found.Count);
+        }
+    }
+}
