@@ -70,6 +70,23 @@ namespace KillerNotes.Surface.Tests
             Assert.InRange(bullet, TopOfFirstLetter(stage, 0) - 2, TopOfFirstLetter(stage, 0) + 4);
         });
 
+        [Theory]
+        [InlineData(1200, 600, 2.0)]
+        [InlineData(100, 50, 2.0)]
+        public Task APictureNeverGoesPastTheEdgeOfThePage(double width, double height, double shape) => Stage.Run("<P></P>", stage =>
+        {
+            var picture = NoteNode.Image(new NotePicture([1, 2, 3], "png")).With("Width", width.ToString()).With("Height", height.ToString());
+            stage.Editor.InsertInline(picture);
+            stage.Draw();
+            var (before, after) = (stage.Surface.CaretRect(new(0, 0)), stage.Surface.CaretRect(new(0, 1)));
+            double drawn = after.X - before.X;
+            Assert.InRange(after.X, before.X + 1, stage.Surface.Bounds.Width);
+            Assert.True(drawn > 300 || drawn == width);
+            Assert.InRange(drawn / before.Height, shape * 0.8, shape * 1.05);
+            // The note keeps the size it was given. A wider window shows it.
+            Assert.Contains(stage.Editor.Note.Descendants(), n => n.Kind == NodeKind.Image && n["Width"] == width.ToString());
+        });
+
         [Fact]
         public Task TheCaretIsDrawnOnlyWhereThereIsFocus() => Stage.Run("<P></P>", stage =>
         {

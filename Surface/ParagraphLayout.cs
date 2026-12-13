@@ -139,7 +139,8 @@ namespace KillerNotes.Surface
         {
             _text = NoteInlines.Text(paragraph);
             var look = around.Inside(paragraph);
-            var source = _source = new Source();
+            width = Math.Max(20, width);
+            var source = _source = new Source { Widest = width };
             source.Add(paragraph, look, note);
             var alignment = paragraph["TextAlignment"] switch
             {
@@ -152,7 +153,6 @@ namespace KillerNotes.Surface
             var empty = NoteInlines.Runs(paragraph).FirstOrDefault() is { } run && _text.Length == 0 ? look.Inside(run) : look;
             _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
                 Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
-            width = Math.Max(20, width);
             _setting = (width, note, look, alignment);
 
             // Right to left text depends on what is far before it, and justified rows on being the last.
@@ -351,6 +351,8 @@ namespace KillerNotes.Surface
             private int _length;
             private bool _cut;   // the paragraph goes on after this
 
+            internal double Widest { get; init; } = double.PositiveInfinity;
+
             internal static TextRunProperties Properties(CharacterLook look, TextDecorationCollection? decorations, IBrush? background, BaselineAlignment baseline) =>
                 new GenericTextRunProperties(new Typeface(look.Family, look.Style, look.Weight), look.Size, decorations, look.Text, background, baseline);
 
@@ -373,7 +375,7 @@ namespace KillerNotes.Surface
                         Add(node, inside with { Text = note.Link }, note, [.. lines ?? [], "Underline"], behind);
                     else if (NoteInlines.IsSpan(node.Kind)) Add(node, inside, note, lines, behind);
                     else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, BaselineAlignment.Baseline)), ("line break", inside));
-                    else Add(new PictureRun(node, note, Properties(inside, null, null, BaselineAlignment.Baseline)), node);
+                    else Add(new PictureRun(node, Widest, note, Properties(inside, null, null, BaselineAlignment.Baseline)), node);
                 }
             }
 
@@ -461,7 +463,8 @@ namespace KillerNotes.Surface
 
         internal Size Size { get; }
 
-        internal NoteImage(NoteNode holder)
+        /// <param name="widest">The room there is. A wider picture is drawn smaller, and the note keeps its size.</param>
+        internal NoteImage(NoteNode holder, double widest)
         {
             var image = holder.Kind == NodeKind.Image ? holder : holder.Descendants().FirstOrDefault(n => n.Kind == NodeKind.Image);
             if (image?.Picture is { } picture && !Decoded.TryGetValue(picture, out _bitmap))
@@ -474,6 +477,7 @@ namespace KillerNotes.Surface
             double ratio = own.Width > 0 ? own.Height / own.Width : 1;
             double w = width ?? (height is { } h && ratio > 0 ? h / ratio : own.Width);
             Size = new(Math.Clamp(w, 1, 8000), Math.Clamp(height ?? w * ratio, 1, 8000));
+            if (Size.Width > widest) Size = new(Math.Max(1, widest), Math.Max(1, Size.Height * widest / Size.Width));
         }
 
         internal void Draw(DrawingContext context, Rect at, IBrush faint)
@@ -483,9 +487,9 @@ namespace KillerNotes.Surface
         }
     }
 
-    internal sealed class PictureRun(NoteNode node, NoteLook note, TextRunProperties properties) : DrawableTextRun
+    internal sealed class PictureRun(NoteNode node, double widest, NoteLook note, TextRunProperties properties) : DrawableTextRun
     {
-        private readonly NoteImage _image = new(node);
+        private readonly NoteImage _image = new(node, widest);
 
         public override TextRunProperties Properties => properties;
         public override Size Size => _image.Size;

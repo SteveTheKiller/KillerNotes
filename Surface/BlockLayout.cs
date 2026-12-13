@@ -76,7 +76,7 @@ namespace KillerNotes.Surface
             NodeKind.List => List(node, around.Inside(node), at, width),
             NodeKind.Table => Table(node, around.Inside(node), at, width),
             _ when NoteTree.Holds(node.Kind) => Stack(node, around.Inside(node), at, width),
-            _ => Object(node, at),
+            _ => Object(node, at, width),
         };
 
         private double Stack(NoteNode node, CharacterLook look, Point at, double width)
@@ -114,9 +114,9 @@ namespace KillerNotes.Surface
             return layout;
         }
 
-        private double Object(NoteNode node, Point at)
+        private double Object(NoteNode node, Point at, double width)
         {
-            var image = new NoteImage(node);
+            var image = new NoteImage(node, Math.Max(20, width));
             Places.Add(new(_blocks++, new(at, image.Size), null, image));
             return image.Size.Height;
         }
