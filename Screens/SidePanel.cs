@@ -30,7 +30,7 @@ namespace KillerNotes.Screens
         private TextBlock? _count;
         private Grid? _all;
         private Tap? _lock;
-        private bool _building;
+        private string _searched = "";   // what the list was last made for
 
         /// <summary>A row and everything it shows, so that only rows that look different are made again.</summary>
         private sealed record Shown(ListRow Row, string Look);
@@ -52,8 +52,7 @@ namespace KillerNotes.Screens
 
         internal void Build()
         {
-            _building = true;
-            string search = _search?.Text ?? "";
+            string search = _searched = _search?.Text ?? "";
             Background = K.P["BackgroundBrush"];
             BorderBrush = K.P.Flat("PaneBorderBrush");
             BorderThickness = new(0, 0, 1, 0);
@@ -75,7 +74,14 @@ namespace KillerNotes.Screens
             _search.Text = search;
             AutomationProperties.SetName(_search, W.Name("SearchPlaceholder"));
             TextInputOptions.SetReturnKeyType(_search, TextInputReturnKeyType.Search);
-            _search.TextChanged += (_, _) => { if (_building) return; _typed.Stop(); _typed.Start(); };
+            // This comes a moment after the change, and after changes the app makes itself too. Reading the
+            // notes then would be in the way of a database that is just being opened or given a password.
+            _search.TextChanged += (_, _) =>
+            {
+                if ((_search.Text ?? "") == _searched) return;
+                _typed.Stop();
+                _typed.Start();
+            };
             var field = K.Field(_search, K.Icon("search", 17, "DimTextBrush"), K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44), 44);
             field.Margin = new(12, 2, 0, 8);
             Put(field, 1, 0);
@@ -125,7 +131,6 @@ namespace KillerNotes.Screens
             Put(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
             Child = _all;
-            _building = false;
             Place();
             Refresh();
         }
@@ -151,8 +156,10 @@ namespace KillerNotes.Screens
 
         internal void Clear()
         {
+            _typed.Stop();
             _rows.Clear();
-            if (_search != null) { _building = true; _search.Text = ""; _building = false; }
+            _searched = "";
+            if (_search != null) _search.Text = "";
             if (_count != null) _count.Text = "";
         }
 
@@ -160,6 +167,7 @@ namespace KillerNotes.Screens
         internal void Refresh()
         {
             if (!NoteStore.IsOpen || _all == null) return;
+            _searched = _search?.Text ?? "";
             if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", 19);
             List<ListRow> rows;
             try { rows = NoteList.Rows(Search, Sort, _app.Settings.Is("TrashCollapsed", true), _app.Settings["SubgroupsOnTop"] != "0"); }

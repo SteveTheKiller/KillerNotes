@@ -605,6 +605,58 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        // The database may be in the hands of another thread by then, which is about to give it a password.
+        [Theory]
+        [InlineData("")]
+        [InlineData("tag:Urgent")]
+        public async Task TheListIsNotReadAgainByItselfAfterItWasPutAway(string search)
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.OpenPanel();
+                phone.App.Side.Find(search);
+                Assert.NotEqual("", phone.App.Side.Count);
+                Assert.True(phone.App.PutAway());
+                for (int i = 0; i < 25; i++) { await Task.Delay(20); phone.Settle(); }
+                Assert.Equal("", phone.App.Side.Count);
+            });
+        }
+
+        [Fact]
+        public async Task TypingInTheSearchBoxSearchesAMomentLater()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Type("Search all notes", "tag:Urgent");
+                await phone.Until(() => phone.App.Side.Count == "1 note", 5);
+            });
+        }
+
+        [Fact]
+        public async Task ANoteWrittenInARightToLeftAppStartsOnTheRight()
+        {
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark", ["Locale"] = "HeIL" };
+            await Phone.Run(Folder, phone =>
+            {
+                var note = phone.App.Note;
+                phone.Picture("12-english-note");
+                Assert.InRange(note.Surface!.CaretRect(default).X, 0, 60);
+                phone.App.OpenPanel();
+                phone.Settle();
+                phone.Tap("הערה חדשה");
+                note.Surface!.Focus();
+                phone.Keys("רשימת קניות");
+                phone.Settle();
+                Assert.InRange(note.Surface.CaretRect(default).X, 352, 412);
+                phone.Picture("12-hebrew-note");
+                Assert.Empty(phone.Host.Problems);
+            });
+        }
+
         [Theory]
         [InlineData("Dark", "EnUS")]
         [InlineData("Light", "EnUS")]
