@@ -40,9 +40,9 @@ namespace KillerNotes.Services
             return found;
         }
 
-        /// <summary>Passes each XAML part's bytes to rewrite, which returns the new bytes or null to
-        /// leave the part alone. Returns the new package, or null when nothing changed.</summary>
-        internal static byte[]? RewriteXaml(byte[] blob, Func<byte[], byte[]?> rewrite)
+        /// <summary>Passes each part's name and bytes to rewrite, which returns the new bytes or null
+        /// to leave the part alone. Returns the new package, or null when nothing changed.</summary>
+        internal static byte[]? Rewrite(byte[] blob, Func<string, byte[], byte[]?> rewrite)
         {
             var ms = new MemoryStream();
             ms.Write(blob, 0, blob.Length);
@@ -51,9 +51,9 @@ namespace KillerNotes.Services
             try
             {
                 using var package = Package.Open(ms, FileMode.Open, FileAccess.ReadWrite);
-                foreach (var part in package.GetParts().Where(p => IsXaml(p.Uri.OriginalString)).ToList())
+                foreach (var part in package.GetParts().ToList())
                 {
-                    if (rewrite(Bytes(part.GetStream(FileMode.Open, FileAccess.Read))) is not { } fresh) continue;
+                    if (rewrite(part.Uri.OriginalString, Bytes(part.GetStream(FileMode.Open, FileAccess.Read))) is not { } fresh) continue;
                     using var write = part.GetStream(FileMode.Create, FileAccess.Write);
                     write.Write(fresh, 0, fresh.Length);
                     changed = true;
@@ -68,7 +68,7 @@ namespace KillerNotes.Services
                     // The packaging rules let one part be stored in pieces, which Windows would put
                     // back together and this would not see. WPF never writes them, so they go.
                     if (entry.FullName.EndsWith(".piece", StringComparison.OrdinalIgnoreCase)) { entry.Delete(); changed = true; continue; }
-                    if (!IsXaml(entry.FullName) || rewrite(Bytes(entry.Open())) is not { } fresh) continue;
+                    if (rewrite(entry.FullName, Bytes(entry.Open())) is not { } fresh) continue;
                     using var write = entry.Open();
                     write.SetLength(0);
                     write.Write(fresh, 0, fresh.Length);
@@ -79,7 +79,7 @@ namespace KillerNotes.Services
             return changed ? ms.ToArray() : null;
         }
 
-        private static bool IsXaml(string name) => name.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase);
+        internal static bool IsXaml(string name) => name.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase);
 
         private static string Text(Stream part)
         {

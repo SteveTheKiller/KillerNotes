@@ -138,6 +138,57 @@ namespace KillerNotes.Tests
             Assert.Null(PackageSanitizer.SanitizePaste(data));
         });
 
+        /// <summary>WPF opens whatever part the package's entry relationship points at, so the file
+        /// extension says nothing about which part is the note.</summary>
+        [Fact]
+        public void TheMainPartIsCleanedWhateverItIsCalled() => Sta.Run(() =>
+        {
+            var doc = new FlowDocument();
+            using (var ms = new MemoryStream(WithMainPartNamed("/Xaml/Document.dat", PictureBlob(x => x))))
+                new TextRange(doc.ContentStart, doc.ContentEnd).Load(ms, DataFormats.XamlPackage);
+            Assert.Contains("lure", new TextRange(doc.ContentStart, doc.ContentEnd).Text);
+
+            byte[] blob = WithMainPartNamed("/Xaml/Document.dat",
+                PictureBlob(x => Regex.Replace(x, "UriSource=\"[^\"]*\"", "UriSource=\"" + Probe + "\"")));
+            Assert.Contains("kn-sec001", Xaml(blob, ".dat"));
+            Assert.DoesNotContain("kn-sec001", Xaml(PackageSanitizer.WithoutOutsideReferences(blob), ".dat"));
+        });
+
+        /// <summary>A part that is not XML cannot be read, and must not excuse the ones that are.</summary>
+        [Fact]
+        public void ABrokenPartBesideTheNoteDoesNotStopTheCleaning() => Sta.Run(() =>
+        {
+            var ms = new MemoryStream();
+            byte[] blob = PictureBlob(x => Regex.Replace(x, "UriSource=\"[^\"]*\"", "UriSource=\"" + Probe + "\""));
+            ms.Write(blob, 0, blob.Length);
+            using (var pkg = System.IO.Packaging.Package.Open(ms, FileMode.Open, FileAccess.ReadWrite))
+            using (var w = new StreamWriter(pkg.CreatePart(new Uri("/A.xaml", UriKind.Relative), "application/vnd.ms-wpf.xaml+xml").GetStream()))
+                w.Write("<not closed");
+            using (var pkg = System.IO.Packaging.Package.Open(new MemoryStream(PackageSanitizer.WithoutOutsideReferences(ms.ToArray()))))
+            using (var r = new StreamReader(pkg.GetParts().Single(p => p.Uri.OriginalString.EndsWith("Document.xaml")).GetStream()))
+                Assert.DoesNotContain("kn-sec001", r.ReadToEnd());
+        });
+
+        private static byte[] WithMainPartNamed(string name, byte[] blob)
+        {
+            var ms = new MemoryStream();
+            ms.Write(blob, 0, blob.Length);
+            using (var pkg = System.IO.Packaging.Package.Open(ms, FileMode.Open, FileAccess.ReadWrite))
+            {
+                var entry = pkg.GetRelationshipsByType("http://schemas.microsoft.com/wpf/2005/10/xaml/entry").Single();
+                var old = pkg.GetPart(System.IO.Packaging.PackUriHelper.ResolvePartUri(new Uri("/", UriKind.Relative), entry.TargetUri));
+                var part = pkg.CreatePart(new Uri(name, UriKind.Relative), old.ContentType);
+                using (var from = old.GetStream(FileMode.Open, FileAccess.Read))
+                using (var to = part.GetStream(FileMode.Create))
+                    from.CopyTo(to);
+                foreach (var r in old.GetRelationships()) part.CreateRelationship(r.TargetUri, r.TargetMode, r.RelationshipType, r.Id);
+                pkg.DeleteRelationship(entry.Id);
+                pkg.DeletePart(old.Uri);
+                pkg.CreateRelationship(part.Uri, entry.TargetMode, entry.RelationshipType, entry.Id);
+            }
+            return ms.ToArray();
+        }
+
         private static byte[] PictureBlob(Func<string, string> edit)
         {
             var bmp = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[4], 4);
@@ -157,10 +208,10 @@ namespace KillerNotes.Tests
             return ms.ToArray();
         }
 
-        private static string Xaml(byte[] blob)
+        private static string Xaml(byte[] blob, string extension = ".xaml")
         {
             using var pkg = System.IO.Packaging.Package.Open(new MemoryStream(blob), FileMode.Open, FileAccess.Read);
-            var part = pkg.GetParts().First(p => p.Uri.OriginalString.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase));
+            var part = pkg.GetParts().First(p => p.Uri.OriginalString.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
             using var reader = new StreamReader(part.GetStream());
             return reader.ReadToEnd();
         }

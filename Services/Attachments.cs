@@ -99,8 +99,9 @@ namespace KillerNotes.Services
         {
             string attribute = "ToolTip=\"" + oldMarker + "\"";
             bool replaced = false;
-            byte[]? result = PackageParts.RewriteXaml(content, part =>
+            byte[]? result = PackageParts.Rewrite(content, (name, part) =>
             {
+                if (!PackageParts.IsXaml(name)) return null;
                 using var reader = new StreamReader(new MemoryStream(part, writable: false));
                 string xaml = reader.ReadToEnd();
                 if (xaml.IndexOf(attribute, StringComparison.Ordinal) < 0) return null;

@@ -86,16 +86,18 @@ namespace KillerNotes.Engine.Tests
             Assert.Null(NoteStore.GetAttachment(sketch.Hash));
         }
 
-        [Fact]
-        public void ASharedNoteArrivesWithoutItsOutsidePicture()
+        [Theory]
+        [InlineData("Xaml/Document.xaml")]
+        [InlineData("Xaml/Document.dat")]
+        public void ASharedNoteArrivesWithoutItsOutsidePicture(string mainPart)
         {
-            byte[] body = Packages.With("<Section><Paragraph><Run>lure</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph></Section>");
+            byte[] body = Packages.With("<Section><Paragraph><Run>lure</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph></Section>", mainPart);
             string file = Path.Combine(_folder, "shared.knote");
             NoteStore.ExportNote(Add("Shared", body, "lure"), file, null);
 
             NoteStore.ImportNotes(file, null);
 
-            var copies = NoteStore.List<NoteRecord>().Select(n => Packages.Text(NoteStore.LoadContent(n.Id)!)).ToList();
+            var copies = NoteStore.List<NoteRecord>().Select(n => Packages.Text(NoteStore.LoadContent(n.Id)!, mainPart)).ToList();
             Assert.Equal(2, copies.Count);
             Assert.Equal(1, copies.Count(x => x.Contains("host")));   // the original, which this user wrote
             Assert.All(copies, x => Assert.Contains("lure", x));

@@ -5,28 +5,29 @@ namespace KillerNotes.Engine.Tests
     /// <summary>Rich note bodies the way WPF packs them, made and read back as plain zip files.</summary>
     internal static class Packages
     {
+        private const string Main = "Xaml/Document.xaml";   // the name WPF uses; a package may use any
         private const string Types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
             "<Default Extension=\"xaml\" ContentType=\"application/vnd.ms-wpf.xaml+xml\"/>" +
+            "<Default Extension=\"dat\" ContentType=\"application/vnd.ms-wpf.xaml+xml\"/>" +
             "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/></Types>";
-        private const string Entry = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
-            "<Relationship Id=\"R1\" Type=\"http://schemas.microsoft.com/wpf/2005/10/xaml/entry\" Target=\"/Xaml/Document.xaml\"/></Relationships>";
 
-        internal static byte[] With(string xaml)
+        internal static byte[] With(string xaml, string mainPart = Main)
         {
             var ms = new MemoryStream();
             using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
             {
                 Put(zip, "[Content_Types].xml", Types);
-                Put(zip, "_rels/.rels", Entry);
-                Put(zip, "Xaml/Document.xaml", xaml);
+                Put(zip, "_rels/.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+                    $"<Relationship Id=\"R1\" Type=\"http://schemas.microsoft.com/wpf/2005/10/xaml/entry\" Target=\"/{mainPart}\"/></Relationships>");
+                Put(zip, mainPart, xaml);
             }
             return ms.ToArray();
         }
 
-        internal static string Text(byte[] package)
+        internal static string Text(byte[] package, string mainPart = Main)
         {
             using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
-            using var reader = new StreamReader(zip.GetEntry("Xaml/Document.xaml")!.Open());
+            using var reader = new StreamReader(zip.GetEntry(mainPart)!.Open());
             return reader.ReadToEnd();
         }
 

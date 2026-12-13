@@ -24,17 +24,23 @@ namespace KillerNotes.Services
         internal static byte[] WithoutOutsideReferences(byte[] blob)
         {
             if (!PackageParts.IsPackage(blob)) return blob;
-            try { return PackageParts.RewriteXaml(blob, Cleaned) ?? blob; }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or InvalidOperationException or ArgumentException)
+            // Every part, whatever its name: WPF opens the one the package points at, which a
+            // hand-built package can call anything.
+            try { return PackageParts.Rewrite(blob, (_, part) => Cleaned(part)) ?? blob; }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or ArgumentException)
             {
                 return blob;   // unreadable here means unreadable to the editor too, which already copes
             }
         }
 
-        // One XAML part without its outside references, or null when it had none.
+        // One part without its outside references, or null when it had none.
         private static byte[]? Cleaned(byte[] part)
         {
-            var doc = XDocument.Load(new MemoryStream(part, writable: false), LoadOptions.PreserveWhitespace);
+            XDocument doc;
+            try { doc = XDocument.Load(new MemoryStream(part, writable: false), LoadOptions.PreserveWhitespace); }
+            // A picture, or XML too broken for the editor. Only this part is passed over, so a
+            // broken one cannot shield the rest.
+            catch (System.Xml.XmlException) { return null; }
             var outside = OutsideReferences(doc);
             if (outside.Count == 0) return null;
             // A bitmap left without its source will not load, and a package that will not
