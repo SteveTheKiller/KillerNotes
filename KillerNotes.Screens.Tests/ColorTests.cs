@@ -45,6 +45,33 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // The five that take an accent are at the top, as in the Windows app (Shell/ThemeFlyout.cs), and the
+        // accents are only there while one of them is in use.
+        [Fact]
+        public async Task TheThemesWithAccentsComeFirstAndOnlyTheyShowAccents()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
+                foreach (string theme in order)
+                {
+                    phone.App.CloseAll();
+                    Sheets.Theme(phone.App);
+                    phone.Settle();
+                    var names = phone.App.GetVisualDescendants().OfType<Button>().Select(b => (AutomationProperties.GetName(b) ?? "").Split(',')[0]).ToList();
+                    Assert.Equal(order, names.Where(order.Contains));
+                    if (!phone.App.Kit.P.Theme.Equals(theme.Replace(" ", ""), StringComparison.Ordinal)) phone.Tap(theme);
+                    phone.App.CloseAll();
+                    Sheets.Theme(phone.App);
+                    phone.Settle();
+                    int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
+                    Assert.Equal((theme, Array.IndexOf(order, theme) < 5 ? 8 : 0), (theme, accents));
+                    if (theme is "Trash Polka" or "Blood") phone.Picture("60-order-" + theme.Replace(" ", ""));
+                }
+            }, Width, Height);
+        }
+
         [Theory]
         [InlineData("Black", "EnUS")]
         [InlineData("98SE", "De")]
