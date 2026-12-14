@@ -71,6 +71,12 @@ namespace KillerNotes.Screens
             return open;
         }
 
+        /// <summary>Takes in a drawing or a recording that was just made, so that it is saved with the note
+        /// for as long as a picture in the note names it.</summary>
+        internal void Hold(Attachment attachment) => _attachments[attachment.Hash] = attachment;
+
+        internal Attachment? Held(string hash) => _attachments.GetValueOrDefault(hash);
+
         /// <summary>Writes the note when it differs from what is stored, and says whether it did. A
         /// failure throws and leaves everything as it was, so the same call can be made again.</summary>
         internal bool Save(string title, NoteNode note)
@@ -86,10 +92,27 @@ namespace KillerNotes.Screens
                 byte[] content = NotePackage.Write(note);
                 string text = NoteText.Of(note);
                 var held = Attachments.MarkersIn(content).Where(_attachments.ContainsKey).Select(hash => _attachments[hash]).ToList();
-                NoteStore.SaveEditorState(Id, title, content, text, WikiLinks.Parse(text), held);
+                string labels = Labels(note);
+                NoteStore.SaveEditorState(Id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held);
             }
             (Title, Note) = (title, note);
             return true;
         }
+
+        /// <summary>The words inside the note's sketches. They are stored after its own text, as the Windows
+        /// app does it, so that a search finds them and the first line stays the note's.</summary>
+        private string Labels(NoteNode note)
+        {
+            var labels = new List<string>();
+            foreach (var picture in note.Descendants().Where(n => n.Kind == NodeKind.Image))
+                if (HeldBy(picture) is { Kind: AttachmentKind.Sketch } sketch)
+                    foreach (var o in SketchData.Deserialize(sketch.Payload))
+                        if (o.Kind == SketchKind.Text && !string.IsNullOrWhiteSpace(o.Text)) labels.Add(o.Text!.Trim());
+            return string.Join("\n", labels);
+        }
+
+        /// <summary>The drawing or recording a picture in the note stands for, or null for a plain picture.</summary>
+        internal Attachment? HeldBy(NoteNode picture) =>
+            Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) ? Held(hash) : null;
     }
 }
