@@ -73,7 +73,7 @@ namespace KillerNotes.Screens
 
             var chosen = new Grained
             {
-                Child = new ScrollViewer { Content = _chosen, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled },
+                Child = new Sideways(_chosen),
                 Background = K.Ground("MenuBackgroundBrush"), BorderBrush = K.P["MenuBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(8),
             };
@@ -107,14 +107,14 @@ namespace KillerNotes.Screens
             return top;
         }
 
-        private ScrollViewer Options()
+        private Sideways Options()
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(6, 2), Children = { _width, _fill, _alpha } };
             row.Children.Add(new Rectangle { Width = 1, Height = 24, Margin = new(4, 0), Fill = K.P.Flat("CardBorderBrush"), VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(_colors);
             row.Children.Add(_more);
             ShowColors();
-            return new ScrollViewer { Content = row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            return new Sideways(row);
         }
 
         // The color of the text and those the picker keeps, as on the pad of the Windows app.

@@ -130,6 +130,61 @@ namespace KillerNotes.Screens.Tests
             }, Width, 480);
         }
 
+        // ---- Tools that fade where a row of them goes on ----
+
+        [Theory]
+        [InlineData("98SE", "EnUS")]
+        [InlineData("98SE", "HeIL")]
+        [InlineData("Black", "EnUS")]
+        [InlineData("TrashPolka", "EnUS")]
+        public async Task TheToolbarFadesTowardsTheSideThatHasMore(string theme, string language)
+        {
+            Start(theme, language);
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["FilmGrain"] = "0" };
+            await Phone.Run(Folder, phone =>
+            {
+                var app = phone.App;
+                app.Note.Surface!.Focus();
+                app.PlaceKeyboard(true, new(0, 440, Width, 280));
+                phone.Settle();
+                var bar = app.Note.Bar!;
+                var row = bar.GetVisualDescendants().OfType<ScrollViewer>().First();
+                double top = bar.TranslatePoint(default, phone.Window)!.Value.Y;
+                // The very edge, on the side where the row starts or where it ends. One color is the bare bar.
+                int Edge(bool atEnd) => phone.ColorsIn(new PixelRect(atEnd != app.Kit.W.IsRightToLeft ? (int)Width - 3 : 0, (int)top + 4, 3, 40));
+                double end = row.Extent.Width - row.Viewport.Width;
+                Assert.True(end > 100, "there is nothing to scroll to");
+
+                phone.Picture($"69-{theme}-{language}-start");
+                if (theme == "98SE")
+                    for (double x = 0; x <= end; x += 5)
+                    {
+                        row.Offset = new(x, 0);
+                        if (x < end - 60) Assert.Equal((x, 1), (x, Edge(atEnd: true)));
+                        if (x > 60) Assert.Equal((x, 1), (x, Edge(atEnd: false)));
+                    }
+                row.Offset = new(end / 2, 0);
+                phone.Picture($"69-{theme}-{language}-middle");
+                row.Offset = new(end, 0);
+                phone.Picture($"69-{theme}-{language}-end");
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task ARowOfToolsThatFitsDoesNotFade()
+        {
+            Start("98SE");
+            await Phone.Run(Folder, phone =>
+            {
+                var bar = phone.App.Note.Bar!;
+                phone.App.Note.Surface!.Focus();
+                phone.App.PlaceKeyboard(true, new(0, 500, 1280, 300));
+                phone.Settle();
+                Assert.Null(bar.GetVisualDescendants().OfType<ScrollViewer>().First().OpacityMask);
+                Assert.Null(bar.OpacityMask);
+            }, 1280, 800);
+        }
+
         // ---- The film grain ----
 
         [Theory]

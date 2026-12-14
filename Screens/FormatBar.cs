@@ -36,7 +36,7 @@ namespace KillerNotes.Screens
             Cover(K);
             _size = K.Text("13", 16, "MenuTextBrush");
             Fill();
-            Child = new ScrollViewer { Content = _row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            Child = new Sideways(_row);
         }
 
         private Kit K => _app.Kit;
