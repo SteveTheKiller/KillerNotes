@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Použít heslo</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Odemknout {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes nesmí používat mikrofon. Můžete to povolit v nastavení telefonu.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Převádí nahrávky na text.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Model řeči převádí nahrávky na text přímo v tomto telefonu. Stahuje se jen model a nic se neodesílá.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Mluvený jazyk</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Stejný jako aplikace</sys:String>
 </ResourceDictionary>

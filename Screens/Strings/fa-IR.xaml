@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">استفاده از گذرواژه</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">باز کردن قفل {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes اجازه استفاده از میکروفون را ندارد. می‌توانید در تنظیمات گوشی به آن اجازه دهید.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">صداهای ضبط‌شده را به متن تبدیل می‌کند.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">مدل گفتار صداهای ضبط‌شده را در همین گوشی به متن تبدیل می‌کند. فقط مدل دانلود می‌شود و چیزی ارسال نمی‌شود.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">زبان گفتار</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">همان زبان برنامه</sys:String>
 </ResourceDictionary>

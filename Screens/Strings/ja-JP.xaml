@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">パスワードを使う</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} のロックを解除</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes にはマイクの使用が許可されていません。スマートフォンの設定で許可できます。</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">録音を文字に起こします。</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">音声モデルがこのスマートフォン上で録音を文字に起こします。ダウンロードするのはモデルだけで、何もアップロードされません。</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">話す言語</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">アプリと同じ</sys:String>
 </ResourceDictionary>

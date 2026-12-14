@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Құпия сөзді пайдалану</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Құлпын ашу: {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes қолданбасына микрофонды пайдалануға рұқсат берілмеген. Оған телефон баптауларында рұқсат бере аласыз.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Аудиожазбаларды мәтінге айналдырады.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Сөзді тану моделі аудиожазбаларды осы телефонда мәтінге айналдырады. Тек модель жүктеп алынады, ешнәрсе жүктеп салынбайды.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Сөйлеу тілі</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Қолданба тілімен бірдей</sys:String>
 </ResourceDictionary>

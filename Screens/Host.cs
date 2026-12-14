@@ -27,12 +27,39 @@ namespace KillerNotes.Screens
         /// <summary>The microphone and the speaker. Null where there are none.</summary>
         internal virtual ISound? Sound => null;
 
+        /// <summary>What turns recordings into text. Null where that does not work.</summary>
+        internal virtual Services.ISpeech? Speech => null;
+
+        /// <summary>A file from the internet, as far as it has arrived, and how long it will be. Only speech
+        /// models come this way.</summary>
+        internal virtual async Task<(Stream Body, long? Length)> Fetch(string address, CancellationToken stop)
+        {
+            var answer = await Web.Value.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, stop).ConfigureAwait(false);
+            try
+            {
+                answer.EnsureSuccessStatusCode();
+                // Closing the stream closes the connection.
+                return (await answer.Content.ReadAsStreamAsync(stop).ConfigureAwait(false), answer.Content.Headers.ContentLength);
+            }
+            catch { answer.Dispose(); throw; }
+        }
+
+        private static readonly Lazy<HttpClient> Web = new(() =>
+        {
+            var web = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };   // until it answers, not for the whole file
+            web.DefaultRequestHeaders.UserAgent.ParseAdd("KillerNotes");
+            return web;
+        });
+
         /// <summary>True while a real keyboard is attached.</summary>
         internal virtual bool HasKeyboard => false;
 
         /// <summary>What the camera takes of the screen while the system's bars are hidden. Only where the
         /// system goes on counting a hidden bar as covered, which Android did before 11. Otherwise null.</summary>
         internal virtual Avalonia.Thickness? FullScreenEdges(double scale) => null;
+
+        /// <summary>Keeps the screen on while something is worked out that a locked phone would break off.</summary>
+        internal virtual void StayAwake(bool on) { }
 
         /// <summary>Keeps the picture of the app in the list of open apps empty.</summary>
         internal virtual void HideFromSwitcher(bool hide) { }

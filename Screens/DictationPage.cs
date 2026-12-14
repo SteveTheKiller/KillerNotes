@@ -72,7 +72,7 @@ namespace KillerNotes.Screens
             _delete = Cut("cutout", "Dict_DeleteSeg", () => { var (from, to) = Piece(); Change(WavEdit.Remove(_wav!, from, to), from); });
             _cuts = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4, Margin = new(0, 8, 0, 0), Children = { _slice, _copy, _paste, _undo, _clear, _delete } };
 
-            _left = K.Button(new Panel(), "", Pause, 56);
+            _left = K.Button(new Panel(), "", () => { if (_take != null) Pause(); else Transcribe(); }, 56);
             _main = K.Button(new Panel(), "", () => _ = Main(), Big);
             _main.CornerRadius = K.P.Corner().TopLeft == 0 ? default : new(Big / 2);
             K.MakePrimary(_main);
@@ -283,8 +283,8 @@ namespace KillerNotes.Screens
                 AutomationProperties.SetName(tap, W[to.Name]);
             }
             Face(_main, records ? ("stop", "Dict_Stop") : !has ? ("microphone", "Dict_Record") : plays ? ("pause", "Dict_Pause") : ("play", "Dict_Play"), ref _mainWas, 32, K.OnPrimary);
-            Face(_left, _paused ? ("microphone", "Dict_Resume") : ("pause", "Dict_Pause"), ref _leftWas, 24, "TextBrush");
-            _left.IsVisible = records;
+            Face(_left, has ? ("transcribe", "Dict_Transcribe") : _paused ? ("microphone", "Dict_Resume") : ("pause", "Dict_Pause"), ref _leftWas, 24, "TextBrush");
+            _left.IsVisible = records || (has && App.Host.Speech != null);
             _trash.IsVisible = has && _picture == null;
             _embed.IsVisible = has && !ReferenceEquals(_wav, _kept);
             string embed = W[_picture == null ? "Dict_Embed" : "Dict_SaveChanges"];
@@ -298,6 +298,13 @@ namespace KillerNotes.Screens
         }
 
         // ---- Into the note ----
+
+        // The text goes below the recording, so that has to be in the note first.
+        private void Transcribe()
+        {
+            App.Close(this);
+            if (App.Front == null && _picture != null && _wav != null) _pane.Transcribe(_at, _picture, _wav);
+        }
 
         /// <summary>The pad was closed. A recording that could not be put into the note stays on the screen.</summary>
         internal void Closed()

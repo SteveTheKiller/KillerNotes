@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">使用密碼</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">解鎖 {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes 沒有使用麥克風的權限。您可以在手機設定中允許。</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">將錄音轉成文字。</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">語音模型在這支手機上將錄音轉成文字。只會下載模型，不會上傳任何資料。</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">所說的語言</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">與應用程式相同</sys:String>
 </ResourceDictionary>

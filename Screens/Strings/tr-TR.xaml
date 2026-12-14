@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Parola kullan</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Kilidi aç: {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes uygulamasının mikrofonu kullanma izni yok. Buna telefonun ayarlarından izin verebilirsiniz.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Kayıtları metne dönüştürür.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Konuşma modeli kayıtları bu telefonda metne dönüştürür. Yalnızca model indirilir ve hiçbir şey karşıya yüklenmez.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Konuşulan dil</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Uygulamayla aynı</sys:String>
 </ResourceDictionary>

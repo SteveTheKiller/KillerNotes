@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Passwort verwenden</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} entsperren</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes darf das Mikrofon nicht verwenden. Das lässt sich in den Einstellungen des Telefons erlauben.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Macht aus Aufnahmen Text.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Ein Sprachmodell macht auf diesem Telefon aus Aufnahmen Text. Nur das Modell wird heruntergeladen, und nichts wird hochgeladen.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Gesprochene Sprache</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Wie die App</sys:String>
 </ResourceDictionary>

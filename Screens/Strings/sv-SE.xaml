@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Använd lösenord</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Lås upp {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes får inte använda mikrofonen. Du kan tillåta det i telefonens inställningar.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Gör om inspelningar till text.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">En talmodell gör om inspelningar till text på den här telefonen. Bara modellen laddas ner och inget laddas upp.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Talat språk</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Samma som appen</sys:String>
 </ResourceDictionary>

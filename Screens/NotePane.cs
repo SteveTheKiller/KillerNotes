@@ -271,6 +271,23 @@ namespace KillerNotes.Screens
             _app.Show(page, page.Closed);
         }
 
+        /// <summary>Turns a recording of the note into text, once there is a model for what is spoken.</summary>
+        internal async Task Transcribe(NotePosition at, NoteNode picture, Attachment recording)
+        {
+            if (!TakesPictures() || await Heard(recording) is not { } wav) return;
+            if (_app.Front == null && ReferenceEquals(Editor?.PictureAt(at), picture)) Transcribe(at, picture, wav);
+        }
+
+        internal void Transcribe(NotePosition at, NoteNode picture, byte[] wav)
+        {
+            if (_app.Host.Speech == null) return;
+            HideKeyboard();
+            _app.Player.Stop();
+            if (_app.Speech.Model is not { } model) { _app.Show(new SpeechPage(_app, () => Transcribe(at, picture, wav))); return; }
+            var page = new TranscriptPage(_app, this, at, picture, wav, model);
+            _app.Show(page, page.Closed);
+        }
+
         private (string Hash, byte[] Wav)? _heard;   // the one that was played last
 
         // A recording as sound. Says so when it cannot be had.
@@ -665,6 +682,7 @@ namespace KillerNotes.Screens
                     };
                     _follow();
                     if (writable) AddRow("slice", w["Dict_EditRec"].TrimEnd('.', '…'), () => _ = pane.EditRecording(here.At, here.Picture, recording));
+                    if (writable && app.Host.Speech != null) AddRow("transcribe", w["Dict_Transcribe"], () => _ = pane.Transcribe(here.At, here.Picture, recording));
                     if (app.Host.Share != null) AddRow("share", w["Dict_Share"], () => Sheets.Share(app, recording));
                     list.Children.Add(new Border { Height = 1, Background = k.P["MenuBorderBrush"], Margin = new(0, 4) });
                     list.MinWidth = 264;   // so it does not get wider when the time does

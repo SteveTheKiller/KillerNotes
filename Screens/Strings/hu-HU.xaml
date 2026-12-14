@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Jelszó használata</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} feloldása</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">A KillerNotes nem használhatja a mikrofont. Ezt a telefon beállításaiban engedélyezheti.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Szöveggé alakítja a felvételeket.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">A beszédmodell ezen a telefonon alakítja szöveggé a felvételeket. Csak a modell töltődik le, és semmi sem kerül feltöltésre.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Beszélt nyelv</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Az alkalmazás nyelve</sys:String>
 </ResourceDictionary>

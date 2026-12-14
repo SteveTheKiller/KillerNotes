@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">پاس ورڈ استعمال کریں</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} کو غیر مقفل کریں</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes کو مائیکروفون استعمال کرنے کی اجازت نہیں ہے۔ آپ فون کی ترتیبات میں اس کی اجازت دے سکتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">ریکارڈنگز کو متن میں بدلتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">اسپیچ ماڈل اسی فون پر ریکارڈنگز کو متن میں بدلتا ہے۔ صرف ماڈل ڈاؤن لوڈ ہوتا ہے اور کچھ بھی اپ لوڈ نہیں ہوتا۔</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">بولی جانے والی زبان</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">ایپ کی زبان</sys:String>
 </ResourceDictionary>

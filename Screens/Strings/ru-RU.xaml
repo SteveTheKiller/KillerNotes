@@ -58,4 +58,8 @@
     <sys:String x:Key="Str_Phone_UsePassword">Ввести пароль</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Разблокировать {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes не разрешено использовать микрофон. Это можно разрешить в настройках телефона.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Превращает записи в текст.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Модель распознавания речи превращает записи в текст прямо на этом телефоне. Скачивается только модель, и ничего не отправляется.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Язык речи</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Как в приложении</sys:String>
 </ResourceDictionary>

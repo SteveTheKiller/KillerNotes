@@ -61,4 +61,9 @@
     <sys:String x:Key="Str_Phone_UnlockTitle">Unlock {0}</sys:String>
 
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes may not use the microphone. You can allow it in the phone's settings.</sys:String>
+
+    <sys:String x:Key="Str_Phone_SpeechHint">Turns recordings into text.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">A speech model turns recordings into text on this phone. Only the model is downloaded, and nothing is uploaded.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Spoken language</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Same as the app</sys:String>
 </ResourceDictionary>

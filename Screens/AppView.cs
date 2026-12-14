@@ -49,6 +49,7 @@ namespace KillerNotes.Screens
             _locks = new LockRules(Settings, _now);
             Kit = MakeKit();
             Player = new Player(host);
+            Speech = new SpeechStore(this);
             Note = new NotePane(this);
             Side = new SidePanel(this);
 
@@ -71,6 +72,7 @@ namespace KillerNotes.Screens
         internal NotePane Note { get; }
         internal SidePanel Side { get; }
         internal Player Player { get; }
+        internal SpeechStore Speech { get; }
 
         /// <summary>Off in tests, which look at the app between two frames.</summary>
         internal static bool Moves = true;
