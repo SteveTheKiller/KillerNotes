@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
 using KillerNotes.Services;
@@ -95,23 +96,57 @@ namespace KillerNotes.Screens.Tests
 
                 await TapChip(phone, 0.6);
                 Assert.Null(phone.Host.Ears.Plays);
-                Assert.True(phone.Shows("Play  0:03"));
+                Assert.Contains("Play", phone.Texts());
+                Assert.Contains("0:03", phone.Texts());
                 phone.Picture("40-note");
                 await TapChip(phone, 0.05);
                 var plays = phone.Host.Ears.Plays!;
                 Assert.Equal(3000, WavEdit.DurationMs(plays.Wav));
                 plays.PositionMs = 2000;
-                await phone.Until(() => phone.Shows("Pause  ⁦0:02 / 0:03⁩"));
+                await phone.Until(() => phone.Texts().Contains("Pause") && phone.Texts().Contains("0:02 / 0:03"));
                 phone.Tap("Pause");
                 Assert.True(plays.IsStopped);
                 phone.Tap("Play");
                 Assert.Equal(2000, phone.Host.Ears.Plays!.PositionMs);
                 phone.Host.Ears.Plays.IsDone = true;
-                await phone.Until(() => phone.Shows("Play  0:03"));
+                await phone.Until(() => phone.Texts().Contains("Play") && phone.Texts().Contains("0:03"));
 
                 phone.Tap("Share recording");
                 Assert.EndsWith("Rack.wav", Assert.Single(phone.Host.Shared));
                 Assert.Empty(phone.Host.Problems);
+            }, Width, Height);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(7)]
+        [InlineData(13)]
+        public async Task TheMenuOfARecordingIsAListBesideItWhereverItIs(int linesAbove)
+        {
+            var lines = Enumerable.Repeat(0, linesAbove + 1).Select(_ => NoteNode.Paragraph(NoteNode.Run("cables ")));
+            Remember(Add("Rack", NoteNode.Create(NodeKind.Section, [.. lines])));
+            await Phone.Run(Folder, async phone =>
+            {
+                int line = linesAbove;
+                phone.App.Note.Editor!.MoveTo(new(line, 7));
+                Record(phone);
+                phone.Tap("Embed recording");
+                var surface = phone.App.Note.Surface!;
+                await Task.Delay(600);
+                var (from, to) = (surface.CaretRect(new(line, 7)), surface.CaretRect(new(line, 8)));
+                phone.Tap(surface.TranslatePoint(new((from.X + to.X) / 2, to.Center.Y), phone.Window)!.Value);
+                phone.Picture($"45-menu-{linesAbove}");
+
+                var menu = phone.App.Note.GetVisualDescendants().OfType<SelectionBar>().Single();
+                var at = menu.TranslatePoint(default, surface)!.Value;
+                var shown = surface.PictureAt(new((from.X + to.X) / 2, to.Center.Y))!.Value.Rect;
+                Assert.False(new Rect(at, menu.Bounds.Size).Intersects(shown), $"The menu at {at}, {menu.Bounds.Size}, is over the recording at {shown}.");
+                Assert.InRange(at.Y, 0, surface.Bounds.Height - menu.Bounds.Height);
+                var rows = new[] { "Play", "Edit recording", "Share recording", "Cut" }.Select(n => phone.Middle(phone.Find(n)).Y).ToArray();
+                Assert.Equal(rows.Order().Distinct(), rows);
+                Assert.Equal(phone.Middle(phone.Find("Cut")).Y, phone.Middle(phone.Find("Copy")).Y);
+                Assert.Equal(phone.Middle(phone.Find("Cut")).Y, phone.Middle(phone.Find("Paste")).Y);
+                Assert.DoesNotContain("Select all", phone.Texts());
             }, Width, Height);
         }
 

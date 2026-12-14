@@ -511,9 +511,12 @@ namespace KillerNotes.Screens
             Children.Add(_selection);
             var first = Surface.CaretRect(Editor.Start);
             var last = Surface.CaretRect(Editor.End);
-            double above = first.Y - 60;
-            double y = above >= 4 ? above : Math.Min(last.Bottom + 12, Math.Max(4, Surface.Bounds.Height - 60));
-            _selection.Margin = new(12, Math.Clamp(y, 4, Math.Max(4, Surface.Bounds.Height - 60)), 12, 0);
+            _selection.Measure(new(Math.Max(0, Surface.Bounds.Width - 24), double.PositiveInfinity));
+            double tall = _selection.DesiredSize.Height, room = Surface.Bounds.Height;
+            double above = first.Y - 12 - tall, below = last.Bottom + 12;
+            // Where it fits on neither side, it stands on the side that has more room.
+            double y = above >= 4 ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : 4;
+            _selection.Margin = new(12, Math.Clamp(y, 4, Math.Max(4, room - tall - 4)), 12, 0);
         }
 
         internal void ShowSelection() => ShowSelectionBar();
@@ -591,19 +594,32 @@ namespace KillerNotes.Screens
         }
     }
 
-    /// <summary>Cut, copy and paste over the selected text, and the way into a link.</summary>
+    /// <summary>Cut, copy and paste over the selected text, and the way into a link. A recording has a
+    /// list of what can be done with it above them.</summary>
     internal sealed class SelectionBar : Border
     {
         internal SelectionBar(AppView app, NotePane pane)
         {
             var (k, w, surface) = (app.Kit, app.Kit.W, pane.Surface!);
             var row = new WrapPanel();
+            var list = new StackPanel();
             void Add(string key, Action action, string? text = null)
             {
                 var tap = k.TextButton(text ?? w[key], action, "MenuTextBrush");
                 tap.Focusable = false;   // the note keeps the keyboard
                 row.Children.Add(tap);
-                _last = tap;
+            }
+            (Tap Tap, Border Icon, TextBlock Text) AddRow(string icon, string text, Action action, Control? end = null)
+            {
+                var front = new Border { Width = 22, Margin = new(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Child = k.Icon(icon, 20, "MenuTextBrush") };
+                var words = k.Text(text, 16, "MenuTextBrush");
+                var line = new DockPanel { Children = { front } };
+                if (end != null) { DockPanel.SetDock(end, Dock.Right); line.Children.Add(end); }
+                line.Children.Add(words);
+                var tap = k.Button(line, text, action);
+                (tap.Focusable, tap.HorizontalAlignment, tap.HorizontalContentAlignment, tap.Padding) = (false, HorizontalAlignment.Stretch, HorizontalAlignment.Stretch, new(14, 0));
+                list.Children.Add(tap);
+                return (tap, front, words);
             }
             bool some = surface.Editor.HasSelection, writable = !surface.IsReadOnly;
             if (pane.LinkHere() is { } link) Add("Btn_Open", link.Open, w["Btn_Open"] + ": " + (link.Text.Length > 28 ? link.Text[..27] + "…" : link.Text));
@@ -612,27 +628,35 @@ namespace KillerNotes.Screens
                 bool isSound = Attachments.TryParseMarker(here.Picture["ToolTip"], out var kind, out _) && kind == AttachmentKind.Recording;
                 if (isSound && app.Host.Sound != null && pane.RecordingOf(here.Picture) is { } recording)
                 {
-                    Add("Dict_Play", () => _ = pane.PlayOrPause(recording));
-                    var play = _last!;
+                    var time = k.Text("", 14, "MenuTextBrush", TextWrapping.NoWrap);
+                    (time.FlowDirection, time.Opacity, time.Margin) = (FlowDirection.LeftToRight, 0.7, new(20, 0, 0, 0));
+                    var play = AddRow("play", w["Dict_Play"], () => _ = pane.PlayOrPause(recording), time);
+                    bool isPlaying = false;
                     _follow = () =>
                     {
-                        string name = w[pane.IsPlaying(recording) ? "Dict_Pause" : "Dict_Play"];
-                        // The marks around it keep the two times in this order where text runs from right to left.
-                        ((TextBlock)play.Content!).Text = name + "  " + (pane.IsOn(recording)
-                            ? $"⁦{DurationText.Format(app.Player.At)} / {DurationText.Format(recording.DurationMs)}⁩" : DurationText.Format(recording.DurationMs));
-                        AutomationProperties.SetName(play, name);
+                        bool plays = pane.IsPlaying(recording);
+                        string name = w[plays ? "Dict_Pause" : "Dict_Play"];
+                        if (plays != isPlaying) play.Icon.Child = k.Icon(plays ? "pause" : "play", 20, "MenuTextBrush");
+                        isPlaying = plays;
+                        play.Text.Text = name;
+                        time.Text = (pane.IsOn(recording) ? DurationText.Format(app.Player.At) + " / " : "") + DurationText.Format(recording.DurationMs);
+                        AutomationProperties.SetName(play.Tap, name);
                     };
                     _follow();
-                    if (writable) Add("Dict_EditRec", () => _ = pane.EditRecording(here.At, here.Picture, recording), w["Dict_EditRec"].TrimEnd('.', '…'));
-                    if (app.Host.Share != null) Add("Dict_Share", () => Sheets.Share(app, recording));
+                    if (writable) AddRow("slice", w["Dict_EditRec"].TrimEnd('.', '…'), () => _ = pane.EditRecording(here.At, here.Picture, recording));
+                    if (app.Host.Share != null) AddRow("share", w["Dict_Share"], () => Sheets.Share(app, recording));
+                    list.Children.Add(new Border { Height = 1, Background = k.P["MenuBorderBrush"], Margin = new(0, 4) });
+                    list.MinWidth = 264;   // so it does not get wider when the time does
                 }
                 else if (writable && !isSound) Add("Sketch_Title", () => pane.OpenSketchPad(here.At, here.Picture));
             }
             if (some && writable) Add("Ctx_Cut", () => { _ = surface.Cut(); pane.HideSelectionBar(); });
             if (some) Add("Ctx_Copy", () => { _ = surface.Copy(); pane.HideSelectionBar(); });
             if (writable) Add("Ctx_Paste", () => { _ = surface.Paste(); pane.HideSelectionBar(); });
-            Add("Ctx_SelectAll", () => { surface.Editor.SelectAll(); pane.HideSelectionBar(); pane.ShowSelection(); });
-            Child = row;
+            if (list.Children.Count == 0) Add("Ctx_SelectAll", () => { surface.Editor.SelectAll(); pane.HideSelectionBar(); pane.ShowSelection(); });
+            else Padding = new(0, 4);
+            list.Children.Add(row);
+            Child = list;
             Background = k.Ground("MenuBackgroundBrush");
             BorderBrush = k.P["MenuBorderBrush"];
             BorderThickness = new(1);
@@ -646,7 +670,6 @@ namespace KillerNotes.Screens
         }
 
         private readonly Action? _follow;   // keeps the time of a recording right
-        private Tap? _last;
     }
 
     /// <summary>Looks for words in the open note.</summary>
