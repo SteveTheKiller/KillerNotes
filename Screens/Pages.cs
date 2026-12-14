@@ -29,7 +29,7 @@ namespace KillerNotes.Screens
                 Content = new StackPanel
                 {
                     Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
-                    Children = { Kit.AppIcon(76), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
+                    Children = { Kit.AppIcon(96), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
                 },
             };
         }
@@ -59,7 +59,7 @@ namespace KillerNotes.Screens
             var all = new StackPanel
             {
                 Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center,
-                Children = { Kit.AppIcon(76), sign, new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } }, field, _wrong, _unlock },
+                Children = { Kit.AppIcon(96), sign, new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } }, field, _wrong, _unlock },
             };
             if (app.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
             {
