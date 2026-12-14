@@ -357,6 +357,8 @@ namespace KillerNotes.Screens
             Surface.LostFocus += (_, _) => PlaceBar();
             Surface.Held += ShowSelectionBar;
             Surface.Tapped += SurfaceTapped;
+            // Once the new size is settled: the phone was turned, or the keyboard came or went.
+            Surface.SizeChanged += (_, _) => Dispatcher.UIThread.Post(PlaceSelectionBar);
             Surface.PictureTapped = PictureTapped;
             Editor!.Changed += EditorChanged;
             _title = null;
@@ -558,10 +560,19 @@ namespace KillerNotes.Screens
             _selection = new SelectionBar(_app, this);
             SetRow(_selection, 2);
             Children.Add(_selection);
+            PlaceSelectionBar();
+        }
+
+        private void PlaceSelectionBar()
+        {
+            if (_selection == null || Surface == null || Editor == null) return;
             var first = Surface.CaretRect(Editor.Start);
             var last = Surface.CaretRect(Editor.End);
+            _selection.Margin = default;   // or where it stood before counts as part of its height
             _selection.Measure(new(Math.Max(0, Surface.Bounds.Width - 24), double.PositiveInfinity));
             double tall = _selection.DesiredSize.Height, room = Surface.Bounds.Height;
+            // A keyboard on a phone held sideways leaves less room than it needs.
+            if (tall > room) { HideSelectionBar(); return; }
             double above = first.Y - 12 - tall, below = last.Bottom + 12;
             // Where it fits on neither side, it stands on the side that has more room.
             double y = above >= 4 ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : 4;

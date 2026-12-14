@@ -152,6 +152,34 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
+        public async Task TheMenuOfARecordingMovesWithItWhenThePhoneIsTurned()
+        {
+            Remember(Add("Rack", NoteNode.Create(NodeKind.Section, [.. Enumerable.Repeat(0, 8).Select(_ => NoteNode.Paragraph(NoteNode.Run("cables ")))])));
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.Note.Editor!.MoveTo(new(7, 7));
+                Record(phone);
+                phone.Tap("Embed recording");
+                var surface = phone.App.Note.Surface!;
+                await Task.Delay(600);
+                var (from, to) = (surface.CaretRect(new(7, 7)), surface.CaretRect(new(7, 8)));
+                phone.Tap(surface.TranslatePoint(new((from.X + to.X) / 2, to.Center.Y), phone.Window)!.Value);
+                SelectionBar? Menu() => phone.App.Note.GetVisualDescendants().OfType<SelectionBar>().SingleOrDefault();
+                Assert.NotNull(Menu());
+
+                (phone.Window.Width, phone.Window.Height) = (Height, Width);
+                phone.Picture("46-menu-turned");
+                var at = Menu()!.TranslatePoint(default, surface)!.Value;
+                Assert.InRange(at.Y, 0, surface.Bounds.Height - Menu()!.Bounds.Height);
+
+                // With an on-screen keyboard there is no room left for it.
+                phone.Window.Height = 200;
+                phone.Settle();
+                Assert.Null(Menu());
+            }, Width, Height);
+        }
+
+        [Fact]
         public async Task PausingLetsTheMicrophoneGoAndResumingGoesOnWithTheSameTake()
         {
             Remember(Add("Rack", Line(NoteNode.Run("cables"))));
