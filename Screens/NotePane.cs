@@ -42,6 +42,7 @@ namespace KillerNotes.Screens
             _save.Tick += (_, _) => SaveNow();
             _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
             _wake.Tick += (_, _) => { _wake.Stop(); if (_panelButton != null) _panelButton.Opacity = 0.65; };
+            AddHandler(PointerPressedEvent, (_, _) => EndFade(), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         }
 
         private Kit K => _app.Kit;
@@ -60,6 +61,7 @@ namespace KillerNotes.Screens
         /// <summary>Everything around the note, in the theme and language in use. The note itself stays.</summary>
         internal void Build()
         {
+            EndFade();
             _scroll?.Content = null;
             Children.Clear();
             (_find, _selection, _banner) = (null, null, null);
@@ -70,7 +72,7 @@ namespace KillerNotes.Screens
             SetRow(_scroll, 2);
             Children.Add(_scroll);
 
-            _empty = new Border { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.35, Child = Kit.AppIcon(96), IsVisible = Current == null };
+            _empty = new Border { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Opacity = LogoOpacity, Child = Kit.AppIcon(96), IsVisible = Current == null, IsHitTestVisible = false };
             SetRow(_empty, 2);
             Children.Add(_empty);
 
@@ -361,9 +363,42 @@ namespace KillerNotes.Screens
             return true;
         }
 
+        private const double LogoOpacity = 0.35;
+        private IDisposable? _fade;
+
+        internal bool ShowsLogo => _empty?.IsVisible == true;
+
+        /// <summary>Holds the logo of an empty pane for a moment, then fades it into the open note. A touch
+        /// shows the note at once.</summary>
+        internal void FadeIn()
+        {
+            if (!AppView.Moves || _empty is not { } logo || _scroll is not { } page) return;
+            EndFade();
+            page.Opacity = 0;
+            logo.IsVisible = true;
+            _fade = DispatcherTimer.RunOnce(() =>
+            {
+                static Transitions Slowly() => [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(500) }];
+                (logo.Transitions, page.Transitions) = (Slowly(), Slowly());
+                (logo.Opacity, page.Opacity) = (0, 1);
+                _fade = DispatcherTimer.RunOnce(EndFade, TimeSpan.FromMilliseconds(550));
+            }, TimeSpan.FromMilliseconds(1000));
+        }
+
+        private void EndFade()
+        {
+            if (_fade == null) return;
+            _fade.Dispose();
+            _fade = null;
+            (_empty!.Transitions, _scroll!.Transitions) = (null, null);
+            (_empty.Opacity, _scroll.Opacity) = (LogoOpacity, 1);
+            _empty.IsVisible = Current == null;
+        }
+
         /// <summary>Takes the note off the screen. Whoever calls it has saved or given up what was in it.</summary>
         internal void Clear()
         {
+            EndFade();
             _save.Stop();
             CloseExtras();
             _dirty = false;

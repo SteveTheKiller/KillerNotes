@@ -64,17 +64,21 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
-        public async Task WithoutANoteItCountsAndSaysWhyItCannotPrint() => await Phone.Run(Folder, phone =>
+        public async Task WithoutANoteItCountsAndSaysWhyItCannotPrint()
         {
-            new Settings(Path.Combine(Folder, "settings.json")).Set("Started", true);
-            phone.App.OpenPanel();
-            phone.Settle();
-            phone.Tap("Killculator");
-            phone.Tap("7");
-            phone.Tap("Sum");
-            Assert.True(phone.Shows("Open a note first"));
-            Assert.Empty(NoteStore.List<NoteRecord>());
-        });
+            Add("Not open", Notes.From("<P>one</P>"));
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Null(phone.App.Note.Current);
+                phone.App.OpenPanel();
+                phone.Settle();
+                phone.Tap("Killculator");
+                phone.Tap("7");
+                phone.Tap("Sum");
+                Assert.True(phone.Shows("Open a note first"));
+                Assert.Single(NoteStore.List<NoteRecord>());
+            });
+        }
 
         [Fact]
         public async Task ANoteInTheTrashStaysAsItIs()

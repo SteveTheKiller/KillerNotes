@@ -208,7 +208,8 @@ namespace KillerNotes.Screens
             }
         }
 
-        /// <summary>A database has just been opened: shows its last note, or the panel when there is none.</summary>
+        /// <summary>A database has just been opened: shows its last note, or the panel when none of its notes
+        /// was open before. One without any notes starts on an untitled one, which the logo fades into.</summary>
         internal void Opened()
         {
             Settings.Set("Started", true);
@@ -220,7 +221,9 @@ namespace KillerNotes.Screens
                 && NoteStore.GetNote<NoteRecord>(id) is { IsDeleted: false } && Note.Open(id);
             if (!found) Note.Clear();
             Side.Refresh();
-            if (!found) OpenPanel();
+            if (found) return;
+            if (!NoteStore.IsReadOnly && NoteStore.List<NoteRecord>().Count == 0 && ShowNote(NoteStore.Create(""))) Note.FadeIn();
+            else OpenPanel();
         }
 
         /// <summary>Takes the open note and the list off the screen, before the database under them

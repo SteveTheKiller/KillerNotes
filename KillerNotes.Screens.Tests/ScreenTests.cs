@@ -633,13 +633,71 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => NoteStore.IsOpen && phone.App.Front == null);
                 Assert.True(NoteStore.HasPassword);
                 Assert.True(NoteStore.IsEncrypted());
-                Assert.True(phone.App.IsPanelOpen);   // no note yet
-                phone.Picture("8c-empty");
+                var first = Assert.Single(NoteStore.List<NoteRecord>());
+                Assert.Equal(first.Id, phone.App.Note.Current?.Id);
+                Assert.False(phone.App.IsPanelOpen);
+                phone.Picture("8c-first-note");
 
+                phone.App.OpenPanel();
                 phone.Tap("New note");
-                phone.Keys("First");
+                phone.Keys("Second");
                 phone.App.Left();
-                Assert.Equal("First", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+                Assert.Equal(["", "Second"], NoteStore.List<NoteRecord>().Select(n => n.Title).Order());
+            });
+        }
+
+        [Fact]
+        public async Task AnEmptyDatabaseOpensOnOneUntitledNote()
+        {
+            for (int i = 0; i < 2; i++)
+                await Phone.Run(Folder, phone =>
+                {
+                    Assert.Equal(Assert.Single(NoteStore.List<NoteRecord>()).Id, phone.App.Note.Current?.Id);
+                    Assert.Equal("", phone.App.Note.Current!.Title);
+                    Assert.False(phone.App.IsPanelOpen);
+                });
+        }
+
+        [Theory]
+        [InlineData(false, "Black")]
+        [InlineData(false, "TrashPolka")]
+        [InlineData(true, "Black")]
+        public async Task TheLogoFadesIntoTheFirstNoteOrGoesAtATouch(bool touched, string theme)
+        {
+            NoteStore.Close();
+            foreach (string file in Directory.GetFiles(Folder)) File.Delete(file);
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme };
+            await Phone.Run(Folder, async phone =>
+            {
+                AppView.Moves = true;
+                phone.Tap("Start a new database");
+                phone.Tap("Create");
+                await phone.Until(() => phone.App.Note.Current != null);
+                Assert.True(phone.App.Note.ShowsLogo);
+                phone.Picture("8d-logo-" + theme);
+                if (touched) phone.Tap(phone.Middle(phone.App.Note));
+                else
+                {
+                    await Task.Delay(1250);
+                    phone.Picture("8e-fading-" + theme);
+                    await phone.Until(() => !phone.App.Note.ShowsLogo, 5);
+                    phone.Picture("8f-note-" + theme);
+                }
+                Assert.False(phone.App.Note.ShowsLogo);
+                Assert.Equal(1, phone.App.Note.Surface!.FindAncestorOfType<ScrollViewer>()!.Opacity);
+                Assert.Equal("", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+            });
+        }
+
+        [Fact]
+        public async Task ADatabaseWithNotesGetsNoneOfItsOwn()
+        {
+            Fill();   // and none of them was open before
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Null(phone.App.Note.Current);
+                Assert.True(phone.App.IsPanelOpen);
+                Assert.Equal(6, NoteStore.List<NoteRecord>().Count);
             });
         }
 
