@@ -116,7 +116,7 @@ namespace KillerNotes.Screens
             _title.IsReadOnly = !Current.CanEdit;
             _title.Foreground = TitleBrush(color);
             TurnTitle();
-            _title.Margin = new(0, 0, 0, 14);
+            _title.SizeChanged += (_, _) => TurnTitle();   // the numbers of the lines take some of its width
             _title.Cursor = new Cursor(StandardCursorType.Ibeam);
             AutomationProperties.SetName(_title, W["A11y_NoteTitle"]);
             AutomationProperties.SetHeadingLevel(_title, 1);
@@ -159,8 +159,28 @@ namespace KillerNotes.Screens
             if (_title == null) return;
             var direction = ParagraphLayout.Reading(_title.Text ?? "") ?? FlowDirection;
             _title.FlowDirection = direction;
-            _title.Padding = direction == FlowDirection ? new(0, 0, 46, 0) : new(46, 0, 0, 0);
+            bool along = direction == FlowDirection;
+            var (padding, margin) = (along ? new Thickness(0, 0, 46, 0) : new(46, 0, 0, 0), new Thickness(0, 0, 0, 14));
+            if (Around is { } hole && Shown is { } shown)
+            {
+                // It stands beside the camera, on the side it begins at, if one line of it fits there.
+                // Otherwise it begins below the camera and the panel button, with the whole width.
+                double left = shown.Left, width = Bounds.Width - left - shown.Right;
+                double room = along ? hole.Left - 4 - left : left + width - 46 - hole.Right - 4;
+                var line = new TextBlock { Text = _title.Text is { Length: > 0 } text ? text : _title.PlaceholderText, FontFamily = Kit.Sans, FontSize = _title.FontSize };
+                line.Measure(Size.Infinity);
+                if (line.DesiredSize.Width + 4 <= room)
+                {
+                    padding = along ? new(0, 0, Math.Max(0, width - room), 0) : new(46, 0, Math.Max(0, width - 46 - room), 0);
+                    margin = new(0, 0, 0, Math.Max(14, hole.Bottom + 4 - shown.Page.Top - line.DesiredSize.Height));
+                }
+                else (padding, margin) = (default, new(0, Math.Max(hole.Bottom, 50) + 4 - shown.Page.Top, 0, 14));
+            }
+            (_title.Padding, _title.Margin) = (padding, margin);
         }
+
+        // The camera, where the note is the first thing under the edge of the screen.
+        private Rect? Around => _find == null && _banner == null ? _app.Hole : null;
 
         private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
 
@@ -170,10 +190,11 @@ namespace KillerNotes.Screens
             if (_panelButton == null) return;
             var safe = _app.Safe;
             double left = _app.IsWide && _app.IsPanelOpen ? 0 : safe.Left;
-            Margin = new(left, safe.Top, safe.Right, 0);
+            Margin = new(left, Around == null ? safe.Top : 0, safe.Right, 0);
             _panelButton.Margin = new(0, 8, 10, 0);
             _panelButton.IsVisible = !_app.IsPanelOpen && NoteStore.IsOpen;
             PlaceBar();
+            TurnTitle();
         }
 
         private void PlaceBar()
@@ -597,9 +618,8 @@ namespace KillerNotes.Screens
         {
             if (_banner != null) Children.Remove(_banner);
             _banner = null;
-            if (Current == null) return;
-            string text = _problem.Length > 0 ? _problem : Reason();
-            if (text.Length == 0) return;
+            string text = Current == null ? "" : _problem.Length > 0 ? _problem : Reason();
+            if (text.Length == 0) { Place(); return; }
             var line = K.Text(text, 13.5, "MenuTextBrush");
             var banner = new Grained { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
             banner.Cover(K);
@@ -607,6 +627,7 @@ namespace KillerNotes.Screens
             AutomationProperties.SetLiveSetting(_banner, AutomationLiveSetting.Polite);
             SetRow(_banner, 0);
             Children.Insert(0, _banner);
+            Place();
         }
 
         // ---- Selection, links and checkboxes ----
@@ -633,8 +654,9 @@ namespace KillerNotes.Screens
             if (tall > room) { HideSelectionBar(); return; }
             double above = first.Y - 12 - tall, below = last.Bottom + 12;
             // Where it fits on neither side, it stands on the side that has more room.
-            double y = above >= 4 ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : 4;
-            _selection.Margin = new(12, Math.Clamp(y, 4, Math.Max(4, room - tall - 4)), 12, 0);
+            double top = (Around?.Bottom ?? 0) + 4;   // never under the camera
+            double y = above >= top ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : top;
+            _selection.Margin = new(12, Math.Clamp(y, top, Math.Max(top, room - tall - 4)), 12, 0);
         }
 
         internal void ShowSelection() => ShowSelectionBar();
@@ -697,7 +719,7 @@ namespace KillerNotes.Screens
             _find = new FindBar(_app, this);
             SetRow(_find, 1);
             Children.Add(_find);
-            PlaceBar();
+            Place();
             _find.Start();
         }
 
@@ -708,7 +730,7 @@ namespace KillerNotes.Screens
             if (_find != null) Children.Remove(_find);
             _find = null;
             HideSelectionBar();
-            PlaceBar();
+            Place();
             return any;
         }
     }

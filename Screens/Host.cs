@@ -65,6 +65,9 @@ namespace KillerNotes.Screens
         /// system goes on counting a hidden bar as covered, which Android did before 11. Otherwise null.</summary>
         internal virtual Avalonia.Thickness? FullScreenEdges(double scale) => null;
 
+        /// <summary>Where the camera is in the top edge of the screen. Null where there is none.</summary>
+        internal virtual Avalonia.Rect? CameraHole(double scale) => null;
+
         /// <summary>Keeps the screen on while something is worked out that a locked phone would break off.</summary>
         internal virtual void StayAwake(bool on) { }
 

@@ -92,7 +92,8 @@ namespace KillerNotes.Screens
 
         private DockPanel Top()
         {
-            var top = new DockPanel { Height = 52, Margin = new(6, 0), LastChildFill = false };
+            var top = TopLine(52);
+            top.LastChildFill = false;
             void Put(Control control, Dock side) { DockPanel.SetDock(control, side); top.Children.Add(control); }
             Put(K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18), Dock.Left);
             Put(_undo, Dock.Left);

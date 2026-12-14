@@ -34,8 +34,8 @@ namespace KillerNotes.Surface
 
         // They are on the side where the app starts its lines.
         private bool NumbersAtRight => FlowDirection == FlowDirection.RightToLeft;
-        private double Left => Page.Left + (NumbersAtRight ? 0 : _numberWidth);
-        private double Right => Page.Right + (NumbersAtRight ? _numberWidth : 0);
+        internal double Left => Page.Left + (NumbersAtRight ? 0 : _numberWidth);
+        internal double Right => Page.Right + (NumbersAtRight ? _numberWidth : 0);
 
         private TextLayout Number(int number)
         {

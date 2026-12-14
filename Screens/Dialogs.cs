@@ -30,8 +30,48 @@ namespace KillerNotes.Screens
         /// <summary>Keeps the page clear of what the system draws, and of the keyboard.</summary>
         internal void Place()
         {
-            Padding = App.Safe;
+            Padding = _line != null ? new(App.Safe.Left, App.HeadTop, App.Safe.Right, App.Safe.Bottom) : App.Safe;
+            _line?.Height = Math.Max(_lineHeight, App.Hole?.Bottom ?? 0);
             _copyright?.IsVisible = !App.IsKeyboardOpen;
+            PlaceName();
+        }
+
+        private DockPanel? _line;
+        private double _lineHeight;
+
+        /// <summary>The line of buttons a page begins with, which can stand beside a camera.</summary>
+        protected DockPanel TopLine(double height)
+        {
+            _lineHeight = height;
+            return _line = new DockPanel { Height = Math.Max(height, App.Hole?.Bottom ?? 0), Margin = new(6, 0) };
+        }
+
+        private const double NameGap = 6;
+        private Viewbox? _name;
+
+        /// <summary>The title in the line at the top, behind the way back. It gets smaller where it does not fit.</summary>
+        protected Control PageName(string title)
+        {
+            var heading = K.Text(title, 20, wrap: TextWrapping.NoWrap);
+            heading.FontFamily = Kit.Sans;   // or it is measured in another one before it is on the screen
+            AutomationProperties.SetHeadingLevel(heading, 1);
+            _name = new Viewbox { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = heading };
+            PlaceName();
+            return _name;
+        }
+
+        // Before the camera if it fits there, and otherwise behind it, where there is more room.
+        private void PlaceName()
+        {
+            if (_name is not { Child: { } heading }) return;
+            const double start = 6 + Kit.Finger;
+            double gap = NameGap;
+            if (App.Hole is { } hole)
+            {
+                heading.Measure(Size.Infinity);
+                if (start + NameGap + heading.DesiredSize.Width > hole.Left) gap = hole.Right + NameGap - start;
+            }
+            _name.Margin = new(gap, 0, NameGap, 0);
         }
 
         protected void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
@@ -68,15 +108,12 @@ namespace KillerNotes.Screens
         /// <summary>The title row and, below it, whatever scrolls.</summary>
         protected Control Titled(string title, Control content, params Control[] tools)
         {
-            var top = new DockPanel { Height = 56, Margin = new(6, 0, 6, 0) };
+            var top = TopLine(56);
             var back = K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18);
             DockPanel.SetDock(back, Dock.Left);
             top.Children.Add(back);
             foreach (var tool in tools) { DockPanel.SetDock(tool, Dock.Right); top.Children.Add(tool); }
-            var heading = K.Text(title, 20, wrap: TextWrapping.NoWrap);
-            heading.Margin = new(6, 0, 0, 0);
-            AutomationProperties.SetHeadingLevel(heading, 1);
-            top.Children.Add(heading);
+            top.Children.Add(PageName(title));
             DockPanel.SetDock(top, Dock.Top);
             var scroll = new Scroller(new Border { Child = content, MaxWidth = 640, Padding = new(18, 0, 18, 24) });
             return new DockPanel { Children = { top, scroll } };

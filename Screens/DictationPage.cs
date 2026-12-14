@@ -54,14 +54,11 @@ namespace KillerNotes.Screens
 
             _embed = K.Primary("tick", W["Dict_Embed"], () => App.Close(this));
             (_embed.HorizontalAlignment, _embed.VerticalAlignment, _embed.MinHeight, _embed.Padding) = (HorizontalAlignment.Right, VerticalAlignment.Center, 40, new(14, 0));
-            var top = new DockPanel { Height = 52, Margin = new(6, 0) };
+            var top = TopLine(52);
             var back = K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18);
-            var title = K.Text(W["Dict_Title"], 20, wrap: TextWrapping.NoWrap);
-            title.Margin = new(6, 0);
-            AutomationProperties.SetHeadingLevel(title, 1);
             DockPanel.SetDock(back, Dock.Left);
             DockPanel.SetDock(_embed, Dock.Right);
-            top.Children.AddRange([back, _embed, title]);
+            top.Children.AddRange([back, _embed, PageName(W["Dict_Title"])]);
 
             Tap Cut(string icon, string key, Action action) => K.IconButton(icon, W[key], action, 24, Small);
             _slice = Cut("slice", "Dict_Slice", () => { Wave.Cut(); Follow(); });

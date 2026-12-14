@@ -76,6 +76,10 @@ namespace KillerNotes.Phone
                 ? new(cut.SafeInsetLeft / scale, cut.SafeInsetTop / scale, cut.SafeInsetRight / scale, Math.Max(shown, cut.SafeInsetBottom) / scale) : new(0, 0, 0, shown / scale);
         }
 
+        internal override Avalonia.Rect? CameraHole(double scale) =>
+            OperatingSystem.IsAndroidVersionAtLeast(29) && activity.Window?.DecorView.RootWindowInsets?.DisplayCutout?.BoundingRectTop is { IsEmpty: false } hole
+                ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
+
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };
 

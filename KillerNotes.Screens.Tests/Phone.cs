@@ -46,6 +46,8 @@ namespace KillerNotes.Screens.Tests
 
         internal Thickness? Edges { get; set; }
         internal override Thickness? FullScreenEdges(double scale) => Edges;
+        internal Rect? Hole { get; set; }
+        internal override Rect? CameraHole(double scale) => Hole;
 
         internal TestFinger? Finger { get; set; }
         internal List<string> Shared { get; } = [];
