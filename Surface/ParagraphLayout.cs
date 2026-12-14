@@ -514,6 +514,7 @@ namespace KillerNotes.Surface
             double ratio = own.Width > 0 ? own.Height / own.Width : 1;
             double w = width ?? (height is { } h && ratio > 0 ? h / ratio : own.Width);
             Size = new(Math.Clamp(w, 1, 8000), Math.Clamp(height ?? w * ratio, 1, 8000));
+            if (CharacterLook.Number(image?["MaxWidth"]) is > 0 and var most) widest = Math.Min(widest, most);
             if (Size.Width > widest) Size = new(Math.Max(1, widest), Math.Max(1, Size.Height * widest / Size.Width));
         }
 

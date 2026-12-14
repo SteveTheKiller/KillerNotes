@@ -103,10 +103,32 @@ namespace KillerNotes.Surface
             var at = PositionAt(e.GetPosition(this));
             // The box of a checklist line. Ticking it needs no keyboard.
             if (at.Offset <= 1 && e.GetPosition(this).X <= CaretRect(new(at.Block, 1)).X + 6 && Editor.FlipBox(at.Block)) return;
+            if (PictureAt(e.GetPosition(this)) is { } touched && PictureTapped?.Invoke(touched.At, touched.Picture, touched.Rect) == true) return;
             Focus();
             _column = null;
             Editor.MoveTo(at);
             if (!IsReadOnly) _composer.AskForKeyboard();
+        }
+
+        /// <summary>A finger touched a picture, which starts at this position and is drawn here on the surface.
+        /// Whoever takes it returns true. Otherwise the tap places the caret.</summary>
+        internal Func<NotePosition, NoteNode, Rect, bool>? PictureTapped { get; set; }
+
+        /// <summary>The picture drawn at a point on the surface, or null.</summary>
+        internal (NotePosition At, NoteNode Picture, Rect Rect)? PictureAt(Point point)
+        {
+            var near = PositionAt(point);
+            // The nearest position is at either end of it.
+            for (int offset = Math.Max(0, near.Offset - 1); offset <= near.Offset; offset++)
+            {
+                var at = new NotePosition(near.Block, offset);
+                if (Editor.PictureAt(at) is not { } picture) continue;
+                var (place, origin) = Find(at.Block);
+                var rect = place.Text == null ? new Rect(origin, place.Rect.Size)
+                    : place.Text.Range(ShownOffset(at), ShownOffset(at) + 1).Select(r => r.Translate(origin)).FirstOrDefault();
+                if (rect.Contains(point)) return (at, picture, rect);
+            }
+            return null;
         }
 
         private IPointer? _finger;
