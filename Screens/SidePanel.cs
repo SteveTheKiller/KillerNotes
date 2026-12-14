@@ -128,6 +128,7 @@ namespace KillerNotes.Screens
             foreach (var (icon, name, action) in new (string, string, Action)[]
             {
                 ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
+                ("sketchpad", W.Name("TT_SketchRail"), () => OverNote(() => _app.Note.OpenSketchPad())),
                 ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
                 ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),

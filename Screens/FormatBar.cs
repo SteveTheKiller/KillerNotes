@@ -5,7 +5,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using KillerNotes.Documents;
 using KillerNotes.Services;
 using NotePicture = KillerNotes.Documents.NotePicture;
@@ -316,28 +315,13 @@ namespace KillerNotes.Screens
 
         private async Task InsertPicture()
         {
-            if (Editor is not { } editor || TopLevel.GetTopLevel(this)?.StorageProvider is not { } files) return;
-            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = W.Name("TT_InsertImage"), FileTypeFilter = [FilePickerFileTypes.ImageAll] });
-            if (picked.Count == 0 || !ReferenceEquals(editor, Editor)) return;
-            try
+            if (Editor is not { } editor) return;
+            if (await Pictures.Pick(_app, this, W.Name("TT_InsertImage")) is { } picked && ReferenceEquals(editor, Editor))
             {
-                byte[] bytes;
-                await using (var from = await picked[0].OpenReadAsync())
-                {
-                    var all = new MemoryStream();
-                    await from.CopyToAsync(all);
-                    bytes = all.ToArray();
-                }
-                var (data, extension) = await Task.Run(() => _app.Host.PreparePicture(bytes));
-                using var picture = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(data));
+                using var picture = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(picked.Bytes));
                 double width = Math.Min(picture.Size.Width, 560), height = picture.Size.Height * width / picture.Size.Width;
                 string Number(double v) => Math.Round(v, 2).ToString(CultureInfo.InvariantCulture);
-                editor.InsertInline(NoteNode.Image(new NotePicture(data, extension)).With("Width", Number(width)).With("Height", Number(height)).With("Stretch", "Uniform"));
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                _app.Host.Log(ex);
-                _app.Toast(W["St_OnlyImages"]);
+                editor.InsertInline(NoteNode.Image(new NotePicture(picked.Bytes, picked.Extension)).With("Width", Number(width)).With("Height", Number(height)).With("Stretch", "Uniform"));
             }
             BackToNote();
         }

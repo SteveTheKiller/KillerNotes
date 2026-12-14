@@ -222,6 +222,35 @@ namespace KillerNotes.Screens
             _counting = new();
         }
 
+        // ---- The sketchpad ----
+
+        /// <summary>Opens a new sheet, or a picture of the note to draw on.</summary>
+        internal void OpenSketchPad(NotePosition at = default, NoteNode? picture = null)
+        {
+            string no = Current == null ? W["St_CalcNoNote"] : Current.IsMarkdown ? W["St_MarkdownNoObjects"] : Current.CanEdit ? "" : Reason();
+            if (no.Length > 0) { _app.Toast(no); return; }
+            HideKeyboard();
+            try
+            {
+                var page = new SketchPage(_app, this, at, picture);
+                _app.Show(page, page.Closed);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); _app.Toast(W["St_OnlyImages"]); }
+        }
+
+        /// <summary>The picture that is selected, if nothing else is.</summary>
+        internal (NotePosition At, NoteNode Picture)? PictureHere() =>
+            Editor is { HasSelection: true } editor && editor.Start.Block == editor.End.Block && editor.End.Offset - editor.Start.Offset == 1
+                && editor.PictureAt(editor.Start) is { Picture: not null } picture ? (editor.Start, picture) : null;
+
+        private bool PictureTapped(NotePosition at, NoteNode picture, Rect place)
+        {
+            if (picture.Picture == null) return false;
+            HideKeyboard();
+            Editor!.Select(at, new(at.Block, at.Offset + 1));
+            return true;   // its bar comes with the tap itself, below
+        }
+
         // ---- Opening and closing ----
 
         /// <summary>Saves what is open and shows another note. False when either did not work.</summary>
@@ -245,6 +274,7 @@ namespace KillerNotes.Screens
             Surface.LostFocus += (_, _) => PlaceBar();
             Surface.Held += ShowSelectionBar;
             Surface.Tapped += SurfaceTapped;
+            Surface.PictureTapped = PictureTapped;
             Editor!.Changed += EditorChanged;
             _title = null;
             if (_empty != null) _empty.IsVisible = false;
@@ -368,19 +398,22 @@ namespace KillerNotes.Screens
 
         // ---- What has to be said above the note ----
 
+        // Why the open note cannot be changed.
+        private string Reason() => Current?.Why switch
+        {
+            OpenNote.State.InTrash => W["St_InTrash"],
+            OpenNote.State.DatabaseReadOnly => W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?"),
+            OpenNote.State.OldAttachments => W["Phone_OldAttachments"],
+            OpenNote.State.Unreadable => W.Of("St_NoteLoadFailed", Current.Problem),
+            _ => "",
+        };
+
         private void ShowBanner()
         {
             if (_banner != null) Children.Remove(_banner);
             _banner = null;
             if (Current == null) return;
-            string text = _problem.Length > 0 ? _problem : Current.Why switch
-            {
-                OpenNote.State.InTrash => W["St_InTrash"],
-                OpenNote.State.DatabaseReadOnly => W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?"),
-                OpenNote.State.OldAttachments => W["Phone_OldAttachments"],
-                OpenNote.State.Unreadable => W.Of("St_NoteLoadFailed", Current.Problem),
-                _ => "",
-            };
+            string text = _problem.Length > 0 ? _problem : Reason();
             if (text.Length == 0) return;
             var line = K.Text(text, 13.5, "MenuTextBrush");
             _banner = new Border { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
@@ -416,8 +449,8 @@ namespace KillerNotes.Screens
         private void SurfaceTapped(object? sender, TappedEventArgs e)
         {
             HideSelectionBar();
-            if (Editor is not { } editor || editor.HasSelection || !ReferenceEquals(e.Source, Surface)) return;
-            if (LinkHere() != null) ShowSelectionBar();
+            if (Editor is not { } editor || !ReferenceEquals(e.Source, Surface)) return;
+            if (editor.HasSelection ? PictureHere() != null : LinkHere() != null) ShowSelectionBar();
         }
 
         /// <summary>The address or the note that a link at the caret leads to.</summary>
@@ -491,6 +524,8 @@ namespace KillerNotes.Screens
             }
             bool some = surface.Editor.HasSelection, writable = !surface.IsReadOnly;
             if (pane.LinkHere() is { } link) Add("Btn_Open", link.Open, w["Btn_Open"] + ": " + (link.Text.Length > 28 ? link.Text[..27] + "…" : link.Text));
+            if (writable && pane.PictureHere() is { } here && pane.Current!.HeldBy(here.Picture) is null or { Kind: AttachmentKind.Sketch })
+                Add("Sketch_Title", () => pane.OpenSketchPad(here.At, here.Picture));
             if (some && writable) Add("Ctx_Cut", () => { _ = surface.Cut(); pane.HideSelectionBar(); });
             if (some) Add("Ctx_Copy", () => { _ = surface.Copy(); pane.HideSelectionBar(); });
             if (writable) Add("Ctx_Paste", () => { _ = surface.Paste(); pane.HideSelectionBar(); });

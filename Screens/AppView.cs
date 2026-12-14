@@ -223,11 +223,14 @@ namespace KillerNotes.Screens
         /// changes. False when the note could not be saved, and then everything stays.</summary>
         internal bool PutAway(bool save = true)
         {
-            if (save && !Note.SaveNow()) return false;
+            if (save && !(KeepDrawing() && Note.SaveNow())) return false;
             Note.Clear();
             Side.Clear();
             return true;
         }
+
+        // What is on an open sketchpad, into the note.
+        private bool KeepDrawing() => _layers.All(layer => layer.View is not SketchPage pad || pad.Keep());
 
         private bool _working, _lockAfterwards;
 
@@ -277,6 +280,7 @@ namespace KillerNotes.Screens
         internal void Left()
         {
             IsAway = true;
+            KeepDrawing();
             Note.SaveNow();
             if (_locks.Left()) Lock();
         }
@@ -564,6 +568,7 @@ namespace KillerNotes.Screens
                     case Key.S: Note.SaveNow(); e.Handled = true; break;
                 }
             else if (e.Key == Key.F5) { Note.ToggleCalculator(); e.Handled = true; }
+            else if (e.Key == Key.F7) { Note.OpenSketchPad(); e.Handled = true; }
             else if (e.Key == Key.F9) { if (_panelOpen) ClosePanel(); else OpenPanel(); e.Handled = true; }
         }
     }
