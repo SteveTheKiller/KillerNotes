@@ -103,6 +103,38 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        [Theory]
+        [InlineData(360, 720)]
+        [InlineData(412, 915)]
+        [InlineData(720, 360)]
+        public async Task ANewSheetTakesAllTheRoomAndFollowsItUntilSomethingIsDrawn(double width, double height)
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                void IsFull()
+                {
+                    var board = Board(phone);
+                    var (from, to) = (board.ToScreen(default), board.ToScreen(new(board.Sheet.Width, board.Sheet.Height)));
+                    Assert.InRange(from.X, 0, 2);
+                    Assert.InRange(from.Y, 0, 2);
+                    Assert.InRange(board.Bounds.Width - to.X, 0, 2);
+                    Assert.InRange(board.Bounds.Height - to.Y, 0, 2);
+                }
+                IsFull();
+                phone.Picture($"35-{width}x{height}");
+                (phone.Window.Width, phone.Window.Height) = (height, width);
+                phone.Settle();
+                IsFull();
+                Draw(phone, 0.2, 0.2, 0.6, 0.6);
+                var sheet = Board(phone).Sheet;
+                (phone.Window.Width, phone.Window.Height) = (width, height);
+                phone.Settle();
+                Assert.Equal(sheet, Board(phone).Sheet);
+            }, width, height);
+        }
+
         [Fact]
         public async Task AnEmptyOrUnchangedPadLeavesTheNoteAlone()
         {
