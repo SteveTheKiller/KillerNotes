@@ -27,8 +27,8 @@ namespace KillerNotes.Screens
         internal const double TabletWidth = 700, TabletHeight = 560;
         internal const double PanelWidth = 350;
 
-        private readonly Grid _root = new() { ColumnDefinitions = new("Auto,*") };
-        private readonly Panel _grain = new(), _noteHost = new(),_beside = new(), _over = new(), _front = new();
+        private readonly Layers _root = new() { ColumnDefinitions = new("Auto,*") }, _front = new();
+        private readonly Panel _grain = new(), _noteHost = new(), _beside = new(), _over = new();
         private readonly Border _scrim = new() { Background = new SolidColorBrush(Colors.Black, 0.66), IsVisible = false, Opacity = 0 };
         private readonly TranslateTransform _slide = new();
         private readonly List<Layer> _layers = [];
@@ -56,6 +56,9 @@ namespace KillerNotes.Screens
             Grid.SetColumn(_noteHost, 1);
             foreach (var layer in new Control[] { _scrim, _over, _front }) Grid.SetColumnSpan(layer, 2);
             _root.Children.AddRange([_beside, _noteHost, _scrim, _over, _front]);
+            _front.Reaches = layer => ReferenceEquals(layer, Front);
+            _root.Reaches = layer => ReferenceEquals(layer, _front) || ReferenceEquals(layer, _toast)
+                || _layers.Count == 0 && !ReferenceEquals(layer, _scrim) && (!ReferenceEquals(layer, _noteHost) || IsWide || !_panelOpen);
             _over.HorizontalAlignment = HorizontalAlignment.Left;
             _over.RenderTransform = _slide;
             _scrim.Tapped += (_, _) => ClosePanel();
@@ -327,6 +330,14 @@ namespace KillerNotes.Screens
             if (view is Page page) page.Place();
             _layers.Add(new(view, closed, canBack));
             _front.Children.Add(view);
+            TellReaders();
+        }
+
+        // Which layers a screen reader finds has changed.
+        private void TellReaders()
+        {
+            _front.Look();
+            _root.Look();
         }
 
         internal void Close(Control view)
@@ -336,6 +347,7 @@ namespace KillerNotes.Screens
             var layer = _layers[at];
             _layers.RemoveAt(at);
             _front.Children.Remove(view);
+            TellReaders();
             layer.Closed?.Invoke();
         }
 
@@ -506,9 +518,14 @@ namespace KillerNotes.Screens
             if (shown) _over.IsVisible = _scrim.IsVisible = true;
             _slide.X = IsWide ? 0 : to;
             _scrim.Opacity = IsWide ? 0 : 1 + to / Wide;
+            TellReaders();
             if (shown) return;
             // Out of sight it must also be out of the way of keys and screen readers.
-            void Hide() { if (!_panelOpen && !_swiping || IsWide) _over.IsVisible = _scrim.IsVisible = false; }
+            void Hide()
+            {
+                if (!_panelOpen && !_swiping || IsWide) _over.IsVisible = _scrim.IsVisible = false;
+                TellReaders();
+            }
             if (slides) DispatcherTimer.RunOnce(Hide, TimeSpan.FromMilliseconds(210)); else Hide();
         }
 

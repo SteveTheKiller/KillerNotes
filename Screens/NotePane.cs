@@ -141,7 +141,8 @@ namespace KillerNotes.Screens
             Surface.Foreground = K.P.Flat("TextBrush");
             Surface.Accent = K.P.Color("PrimaryBrush");
             Surface.IsReadOnly = !Current.CanEdit;
-            AutomationProperties.SetName(Surface, text.Length > 0 ? text : W["Untitled"]);
+            Surface.NameOf = part => part.Kind == NodeKind.Table ? "" : W[RecordingOf(part) != null ? "Dict_Chip" : "SketchCard_Image"];
+            NameSurface();
             _scroll.Content = Surface;
         }
 
@@ -471,7 +472,14 @@ namespace KillerNotes.Screens
         {
             if (_title == null || Current == null || (_title.Text ?? "") == _titleWas) return;
             _titleWas = _title.Text ?? "";
+            NameSurface();
             Touched();
+        }
+
+        // A screen reader calls the note by its title.
+        private void NameSurface()
+        {
+            if (Surface != null) AutomationProperties.SetName(Surface, _title?.Text is { Length: > 0 } title ? title : W["Untitled"]);
         }
 
         private void Touched()
