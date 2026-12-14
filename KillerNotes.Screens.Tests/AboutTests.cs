@@ -1,3 +1,6 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Xunit;
 
 namespace KillerNotes.Screens.Tests
@@ -23,14 +26,16 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Show(new AboutPage(phone.App));
                 phone.Settle();
 
-                string about = phone.Texts().Single(t => t.Contains("Killer Tools", StringComparison.Ordinal));
-                Assert.Equal(2, about.Split("GPLv3").Length);   // said once
+                var tools = phone.Find("Killer Tools");
+                var about = tools.GetVisualAncestors().OfType<TextBlock>().First();
+                Assert.Equal(2, AutomationProperties.GetName(about)!.Split("GPLv3").Length);   // said once
+                Assert.InRange(phone.Middle(tools).X, 0, width);
                 Assert.True(phone.Shows("1.8.3"));
                 Assert.True(phone.Shows("Example Publisher"));
                 Assert.True(phone.Shows(Thumbprint));
                 // The published SHA-256 of "abc".
                 await phone.Until(() => phone.Shows("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"));
-                phone.Find("killertools.net");
+                phone.Find("killernotes.net");
                 phone.Find("github.com/SteveTheKiller/KillerNotes");
                 phone.Picture($"20-{theme}-about");
                 Assert.DoesNotContain(phone.Texts(), t => t.Contains("EXE", StringComparison.Ordinal));

@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -442,8 +443,8 @@ namespace KillerNotes.Screens
                 Children =
                 {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15, Children = { Kit.AppIcon(58), K.Wordmark(26) } },
-                    K.Text(W["About_DescA"] + "Killer Tools" + W["About_DescB"], 14.5, "MutedTextBrush"),
-                    new StackPanel { Children = { Link("killertools.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
+                    Description(),
+                    new StackPanel { Children = { Link("killernotes.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
                     new Border
                     {
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
@@ -452,6 +453,23 @@ namespace KillerNotes.Screens
                 },
             });
         }
+
+        // The sentence of the Windows app, with the same link in it.
+        private TextBlock Description()
+        {
+            const string tools = "Killer Tools";
+            var link = K.Button(K.Text(tools, 14.5, "PrimaryBrush", TextWrapping.NoWrap), tools, () => Open("killertools.net"), 0);
+            // A finger gets more than the line of text, and the lines stay as close as they are.
+            (link.Padding, link.Margin) = (new(0, 10), new(0, -10));
+            // Without this it would stand on the line like a picture.
+            TextBlock.SetBaselineOffset(link, new FormattedText(tools, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Kit.Sans), 14.5, null).Baseline);
+            var text = K.Text("", 14.5, "MutedTextBrush");
+            text.Inlines = [new Run(W["About_DescA"]), new InlineUIContainer(link), new Run(W["About_DescB"])];
+            AutomationProperties.SetName(text, W["About_DescA"] + tools + W["About_DescB"]);
+            return text;
+        }
+
+        private void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
 
         private StackPanel Fact(string name, Control value) => new() { Spacing = 2, Children = { K.Text(name, 12, "DimTextBrush"), value } };
 
@@ -465,7 +483,7 @@ namespace KillerNotes.Screens
 
         private Tap Link(string address)
         {
-            var link = K.TextButton(address, () => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address)));
+            var link = K.TextButton(address, () => Open(address));
             link.HorizontalAlignment = HorizontalAlignment.Left;
             link.Padding = default;
             link.MinHeight = 40;
