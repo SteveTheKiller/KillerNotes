@@ -410,18 +410,18 @@ namespace KillerNotes.Controls.Dictation
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(30) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("KillerNotes");
 
-            using (var resp = http.GetAsync(WhisperSpeech.UrlFor(file),
+            using (var resp = http.GetAsync(SpeechModels.UrlFor(file),
                        System.Net.Http.HttpCompletionOption.ResponseHeadersRead, ct).GetAwaiter().GetResult())
             {
                 resp.EnsureSuccessStatusCode();
                 long total = resp.Content.Headers.ContentLength ?? (long)expectMb * 1024 * 1024;
                 using var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
-                WhisperSpeech.Receive(src, resp.Content.Headers.ContentLength, target, got =>
+                SpeechModels.Receive(src, resp.Content.Headers.ContentLength, target, got =>
                 {
                     double pct = total > 0 ? got * 100.0 / total : 0;
                     string msg = $"{got / 1048576} / {total / 1048576} MB";
                     Dispatcher.Invoke(() => { _bar.Value = pct; _status.Text = msg; });
-                }, ct, WhisperSpeech.HashFor(file));
+                }, ct, SpeechModels.HashFor(file));
             }
         }
     }
