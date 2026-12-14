@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Uporabi geslo</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Odkleni {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes nima dovoljenja za uporabo mikrofona. To lahko dovolite v nastavitvah telefona.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Pretvarja posnetke v besedilo.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Govorni model pretvarja posnetke v besedilo kar v tem telefonu. Prenese se samo model in nič se ne pošilja v splet.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Govorjeni jezik</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Enak kot v aplikaciji</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Namig: to ploščo odprete tudi s potegom prsta čez zapisek, s potegom nazaj pa jo zaprete.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Namig: pridržite prst na zapisku, da ga delite, premaknete, obarvate ali izbrišete.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Namig: če izgubite ta telefon, izgubite tudi zapiske v njem. Kopijo hranite drugje: {0} > {1}.</sys:String>
 </ResourceDictionary>

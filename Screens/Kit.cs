@@ -78,6 +78,7 @@ namespace KillerNotes.Screens
         /// <summary>What a page, the panel or a card stands on: the theme's color, with its ink if it has any.</summary>
         internal IBrush Ground(string name) => ink?[name] ?? P[name];
         internal bool HasInk => ink != null;
+        internal bool HasGrain { get; set; } = true;
 
         internal TextBlock Text(string text, double size = 16, string color = "TextBrush", TextWrapping wrap = TextWrapping.Wrap) => new()
         {
@@ -121,9 +122,27 @@ namespace KillerNotes.Screens
         internal Tap IconButton(string icon, string name, Action action, double size = 20, double touch = Finger, string color = "TextBrush") =>
             Button(Icon(icon, size, color), name, action, touch);
 
-        internal Tap Primary(string text, Action action)
+        // An icon that says it alone, or one with words where it would leave somebody guessing. A screen reader
+        // always gets the words.
+        private Control Face(string icon, string text, double size, string color, bool words)
         {
-            var tap = Button(Text(text, 17, OnPrimary), text, action);
+            if (!words) return Icon(icon, 21, color);
+            var said = Text(text, size, color);
+            Grid.SetColumn(said, 1);
+            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Children = { Icon(icon, 18, color), said } };
+        }
+
+        /// <summary>Something to do, in a button without a face of its own.</summary>
+        internal Tap Act(string icon, string text, Action action, string color = "PrimaryBrush", bool words = false)
+        {
+            var tap = Button(Face(icon, text, 16, color, words), text, action);
+            tap.Padding = new(14, 0);
+            return tap;
+        }
+
+        internal Tap Primary(string icon, string text, Action action, bool words = false)
+        {
+            var tap = Button(Face(icon, text, 17, OnPrimary, words), text, action);
             tap.MinHeight = 50;
             tap.HorizontalAlignment = HorizontalAlignment.Stretch;
             MakePrimary(tap);
@@ -150,6 +169,7 @@ namespace KillerNotes.Screens
         /// <summary>A little of the text color over whatever is behind, which shows in every theme.</summary>
         internal IBrush Veil(double strength) => new ImmutableSolidColorBrush(P.Color("TextBrush"), strength);
 
+        /// <summary>Only words: an address, or a choice that has no picture of its own.</summary>
         internal Tap TextButton(string text, Action action, string color = "PrimaryBrush")
         {
             var tap = Button(Text(text, 16, color), text, action);
@@ -283,21 +303,33 @@ namespace KillerNotes.Screens
             return image;
         }
 
+        internal const double CardPadding = 14;
+
+        private double CardRadius => Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5);
+
+        /// <summary>The corners of what reaches a card's edge, just inside of its line.</summary>
+        internal double CardCorner => Math.Max(0, CardRadius - 1);
+
         /// <summary>The card that menus and questions are on.</summary>
-        internal Border Card(Control content) => new()
+        internal Border Card(Control content)
         {
-            Child = content,
-            Background = Ground("MenuBackgroundBrush"),
-            BorderBrush = P["MenuBorderBrush"],
-            BorderThickness = new(1),
-            CornerRadius = new(Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5)),
-            BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
-            Padding = new(14),
-            MaxWidth = 420,
-        };
+            var card = new Grained
+            {
+                Child = content,
+                Background = Ground("MenuBackgroundBrush"),
+                BorderBrush = P["MenuBorderBrush"],
+                BorderThickness = new(1),
+                CornerRadius = new(CardRadius),
+                BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
+                Padding = new(CardPadding),
+                MaxWidth = 420,
+            };
+            card.Cover(this);
+            return card;
+        }
 
         /// <summary>One row of a list to choose from.</summary>
-        internal Tap Row(string text, Action action, string? icon = null, bool isChosen = false, string? hint = null, Control? before = null)
+        internal Tap Row(string text, Action action, string? icon = null, bool isChosen = false, string? hint = null, Control? before = null, Control? after = null)
         {
             var line = new DockPanel();
             // The tick has its own place at the start, kept free in every row, so the words never move.
@@ -306,6 +338,7 @@ namespace KillerNotes.Screens
             DockPanel.SetDock(front, Dock.Left);
             line.Children.Add(front);
             if (before != null) { before.Margin = new(0, 0, 12, 0); before.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(before, Dock.Left); line.Children.Add(before); }
+            if (after != null) { after.Margin = new(12, 0, 0, 0); after.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(after, Dock.Right); line.Children.Add(after); }
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(text) } };
             if (hint != null) words.Children.Add(Text(hint, 12.5, "DimTextBrush"));
             line.Children.Add(words);

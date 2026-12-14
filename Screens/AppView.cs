@@ -27,8 +27,8 @@ namespace KillerNotes.Screens
         internal const double TabletWidth = 700, TabletHeight = 560;
         internal const double PanelWidth = 350;
 
-        private readonly Grid _root = new() { ColumnDefinitions = new("Auto,*") };
-        private readonly Panel _noteHost = new(), _beside = new(), _over = new(), _front = new();
+        private readonly Layers _root = new() { ColumnDefinitions = new("Auto,*") }, _front = new();
+        private readonly Panel _grain = new(), _noteHost = new(), _beside = new(), _over = new();
         private readonly Border _scrim = new() { Background = new SolidColorBrush(Colors.Black, 0.66), IsVisible = false, Opacity = 0 };
         private readonly TranslateTransform _slide = new();
         private readonly List<Layer> _layers = [];
@@ -49,16 +49,20 @@ namespace KillerNotes.Screens
             _locks = new LockRules(Settings, _now);
             Kit = MakeKit();
             Player = new Player(host);
+            Speech = new SpeechStore(this);
             Note = new NotePane(this);
             Side = new SidePanel(this);
 
             Grid.SetColumn(_noteHost, 1);
             foreach (var layer in new Control[] { _scrim, _over, _front }) Grid.SetColumnSpan(layer, 2);
             _root.Children.AddRange([_beside, _noteHost, _scrim, _over, _front]);
+            _front.Reaches = layer => ReferenceEquals(layer, Front);
+            _root.Reaches = layer => ReferenceEquals(layer, _front) || ReferenceEquals(layer, _toast)
+                || _layers.Count == 0 && !ReferenceEquals(layer, _scrim) && (!ReferenceEquals(layer, _noteHost) || IsWide || !_panelOpen);
             _over.HorizontalAlignment = HorizontalAlignment.Left;
             _over.RenderTransform = _slide;
             _scrim.Tapped += (_, _) => ClosePanel();
-            Content = _root;
+            Content = new Panel { Children = { _grain, _root } };
             AddHandler(PointerPressedEvent, SwipePressed, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, SwipeMoved, RoutingStrategies.Tunnel, true);
             AddHandler(PointerReleasedEvent, SwipeReleased, RoutingStrategies.Tunnel, true);
@@ -71,6 +75,7 @@ namespace KillerNotes.Screens
         internal NotePane Note { get; }
         internal SidePanel Side { get; }
         internal Player Player { get; }
+        internal SpeechStore Speech { get; }
 
         /// <summary>Off in tests, which look at the app between two frames.</summary>
         internal static bool Moves = true;
@@ -87,7 +92,7 @@ namespace KillerNotes.Screens
                 _ink = Ink.Has(palette) ? new Ink(palette, Host.Log) : null;
                 DrawInk();
             }
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink);
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { HasGrain = Settings.Is(Grain.Setting, true) };
         }
 
         private Ink? _ink;
@@ -110,6 +115,8 @@ namespace KillerNotes.Screens
             FontFamily = Kit.Sans;
             Foreground = Kit.P.Flat("TextBrush");
             Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.P.Flat("PaneBrush");
+            _grain.Children.Clear();
+            _grain.Children.Add(new Grain(Kit));
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
             Note.Build();
@@ -131,7 +138,14 @@ namespace KillerNotes.Screens
                 insets.DisplayEdgeToEdgePreference = true;
                 // This comes after every layout. The keyboard's own event does not come when another app
                 // covers this one and takes the keyboard away with it.
-                insets.SafeAreaChanged += (_, _) => PlaceAgain();
+                var hideAgain = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+                hideAgain.Tick += (_, _) => { hideAgain.Stop(); if (Settings.Is("FullScreen")) ApplyFullScreen(); };
+                insets.SafeAreaChanged += (_, _) =>
+                {
+                    PlaceAgain();
+                    // A swipe from the edge brought the bars out, and where it also goes back they would stay.
+                    if (Settings.Is("FullScreen") && Host.CanHideNavigation && insets.IsSystemBarVisible == true) hideAgain.Start();
+                };
                 // Android tells how high its bars are before the window knows its scale, and not again after.
                 top.ScalingChanged += (_, _) => PlaceAgain();
             }
@@ -156,7 +170,7 @@ namespace KillerNotes.Screens
         /// <summary>How much of the window's height is behind the on-screen keyboard.</summary>
         internal static double Covered(double height, Rect keyboard) => keyboard.Height > 0 ? Math.Max(0, height - keyboard.Top) : 0;
 
-        private void PlaceKeyboard(bool open, Rect keyboard)
+        internal void PlaceKeyboard(bool open, Rect keyboard)
         {
             _keyboard = open && TopLevel.GetTopLevel(this) is { } top ? Covered(top.ClientSize.Height, keyboard) : 0;
             PlaceSafely();
@@ -164,17 +178,40 @@ namespace KillerNotes.Screens
 
         private void PlaceSafely()
         {
-            Safe = TopLevel.GetTopLevel(this)?.InsetsManager?.SafeAreaPadding ?? default;
+            var top = TopLevel.GetTopLevel(this);
+            Safe = (Settings.Is("FullScreen") ? Host.FullScreenEdges(top?.RenderScaling ?? 1) : null) ?? top?.InsetsManager?.SafeAreaPadding ?? default;
+            Hole = FindHole(top);
             if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
             _root.Margin = new(0, 0, 0, _keyboard);
             Note.Place();
             Side.Place();
-            foreach (var layer in _layers) if (layer.View is Page page) page.Padding = Safe;
+            foreach (var layer in _layers) if (layer.View is Page page) page.Place();
+        }
+
+        /// <summary>The camera that the line at the top goes around in full screen, measured from where the
+        /// text begins. Null where that line stays below whatever is at the top.</summary>
+        internal Rect? Hole { get; private set; }
+
+        /// <summary>Where the line at the top begins.</summary>
+        internal double HeadTop => Hole == null ? Safe.Top : 0;
+
+        // Android counts the whole strip beside a camera as covered, as high as the status bar, also while
+        // that is hidden. A small camera near the middle leaves room for buttons and a title on both sides.
+        private Rect? FindHole(TopLevel? top)
+        {
+            if (!Settings.Is("FullScreen") || IsWide || Safe.Top <= 0 || Safe.Left + Safe.Right > 0) return null;
+            if (Host.CanHideNavigation && top?.InsetsManager?.IsSystemBarVisible == true) return null;
+            if (Host.CameraHole(top?.RenderScaling ?? 1) is not { } hole || hole.Bottom > 58 || hole.Width > 70) return null;
+            if (hole.Left < 140 || Bounds.Width - hole.Right < 140) return null;
+            return FlowDirection == FlowDirection.RightToLeft ? new(Bounds.Width - hole.Right, hole.Y, hole.Width, hole.Height) : hole;
         }
 
         internal void ApplyFullScreen()
         {
-            if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insets) insets.IsSystemBarVisible = !Settings.Is("FullScreen");
+            bool full = Settings.Is("FullScreen");
+            if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insets) insets.IsSystemBarVisible = !(full && Host.CanHideNavigation);
+            Host.FullScreenSet(full);   // after Avalonia, which has its own idea of what a swipe does then
+            PlaceSafely();
         }
 
         /// <summary>Opens the database, or asks for its password first.</summary>
@@ -206,7 +243,8 @@ namespace KillerNotes.Screens
             }
         }
 
-        /// <summary>A database has just been opened: shows its last note, or the panel when there is none.</summary>
+        /// <summary>A database has just been opened: shows its last note, or the panel when none of its notes
+        /// was open before. One without any notes starts on an untitled one, which the logo fades into.</summary>
         internal void Opened()
         {
             Settings.Set("Started", true);
@@ -218,7 +256,9 @@ namespace KillerNotes.Screens
                 && NoteStore.GetNote<NoteRecord>(id) is { IsDeleted: false } && Note.Open(id);
             if (!found) Note.Clear();
             Side.Refresh();
-            if (!found) OpenPanel();
+            if (found) return;
+            if (!NoteStore.IsReadOnly && NoteStore.List<NoteRecord>().Count == 0 && ShowNote(NoteStore.Create(""))) Note.FadeIn();
+            else OpenPanel();
         }
 
         /// <summary>Takes the open note and the list off the screen, before the database under them
@@ -315,9 +355,17 @@ namespace KillerNotes.Screens
 
         internal void Show(Control view, Action? closed = null, bool canBack = true)
         {
-            if (view is Page page) page.Padding = Safe;
+            if (view is Page page) page.Place();
             _layers.Add(new(view, closed, canBack));
             _front.Children.Add(view);
+            TellReaders();
+        }
+
+        // Which layers a screen reader finds has changed.
+        private void TellReaders()
+        {
+            _front.Look();
+            _root.Look();
         }
 
         internal void Close(Control view)
@@ -327,6 +375,7 @@ namespace KillerNotes.Screens
             var layer = _layers[at];
             _layers.RemoveAt(at);
             _front.Children.Remove(view);
+            TellReaders();
             layer.Closed?.Invoke();
         }
 
@@ -356,7 +405,7 @@ namespace KillerNotes.Screens
         {
             if (_toast != null) _root.Children.Remove(_toast);
             _toastEnds?.Stop();
-            _toast = new Border
+            var toast = new Grained
             {
                 Child = Kit.Text(text, 14.5, "MenuTextBrush"),
                 Background = Kit.Ground("MenuBackgroundBrush"),
@@ -370,7 +419,9 @@ namespace KillerNotes.Screens
                 VerticalAlignment = VerticalAlignment.Bottom,
                 IsHitTestVisible = false,
             };
-            AutomationProperties.SetLiveSetting(_toast, AutomationLiveSetting.Polite);
+            toast.Cover(Kit);
+            _toast = toast;
+            AutomationProperties.SetLiveSetting(_toast,AutomationLiveSetting.Polite);
             AutomationProperties.SetName(_toast, text);
             Grid.SetColumnSpan(_toast, 2);
             _root.Children.Add(_toast);
@@ -381,6 +432,30 @@ namespace KillerNotes.Screens
                 _toast = null;
             });
             _toastEnds.Start();
+        }
+
+        // ---- Tips ----
+
+        internal const string ShowTips = "ShowTips", TipsSeen = "TipsSeen";
+
+        private bool IsNewTip(string key)
+        {
+            var tips = new TipState(Settings.Is(ShowTips, true), Settings[TipsSeen] ?? "");
+            if (!tips.TakeTip(key)) return false;
+            Settings[TipsSeen] = tips.Seen;
+            return true;
+        }
+
+        /// <summary>Somebody opened the panel. The first tip that helps here and is not known yet is shown,
+        /// so they come one at a time.</summary>
+        internal void PanelTip(bool swiped)
+        {
+            // A swipe needs no explaining to whoever just made one, and beside the note there is none.
+            if (!IsWide && IsNewTip("panel") && !swiped) { Toast(Kit.W["Phone_TipPanel"]); return; }
+            int notes = NoteStore.List<NoteRecord>().Count;
+            if (notes > 0 && !NoteStore.IsReadOnly && IsNewTip("hold")) Toast(Kit.W["Phone_TipHold"]);
+            // By now there is something worth losing.
+            else if (notes >= 10 && IsNewTip("copy")) Toast(Kit.W.Of("Phone_TipCopy", Kit.W["TT_Databases"], Kit.W["Phone_SaveCopy"]));
         }
 
         // ---- Notes ----
@@ -416,6 +491,9 @@ namespace KillerNotes.Screens
         internal bool IsWide => Bounds.Width >= TabletWidth && Bounds.Height + _keyboard >= TabletHeight;
         internal bool IsPanelOpen => _panelOpen;
 
+        /// <summary>The height of the app, also while the keyboard covers some of it.</summary>
+        internal double Tall => Bounds.Height;
+
         private double Wide => Math.Min(Math.Min(PanelWidth + Safe.Left, Math.Max(300, Bounds.Width * 0.85)), Math.Max(0, Bounds.Width - 44));
 
         private bool _wasWide;
@@ -447,6 +525,7 @@ namespace KillerNotes.Screens
                 _panelOpen = IsWide ? Settings["SidebarCollapsed"] != "1" : Note.Current == null && NoteStore.IsOpen;
             }
             PlacePanel();
+            PlaceSafely();   // where the camera is in the line depends on the width
             DrawInk();
         }
 
@@ -495,9 +574,14 @@ namespace KillerNotes.Screens
             if (shown) _over.IsVisible = _scrim.IsVisible = true;
             _slide.X = IsWide ? 0 : to;
             _scrim.Opacity = IsWide ? 0 : 1 + to / Wide;
+            TellReaders();
             if (shown) return;
             // Out of sight it must also be out of the way of keys and screen readers.
-            void Hide() { if (!_panelOpen && !_swiping || IsWide) _over.IsVisible = _scrim.IsVisible = false; }
+            void Hide()
+            {
+                if (!_panelOpen && !_swiping || IsWide) _over.IsVisible = _scrim.IsVisible = false;
+                TellReaders();
+            }
             if (slides) DispatcherTimer.RunOnce(Hide, TimeSpan.FromMilliseconds(210)); else Hide();
         }
 
@@ -544,7 +628,9 @@ namespace KillerNotes.Screens
             double moved = e.GetPosition(this).X - _swipeFrom.X, speed = moved / Math.Max(1, e.Timestamp - _swipeSince);
             // A flick is enough. A slow drag has to pass the middle.
             bool open = Math.Abs(speed) > 0.45 ? speed > 0 : _slide.X > -Wide / 2;
+            bool wasOpen = _panelOpen;
             if (open) OpenPanel(); else ClosePanel();
+            if (open && !wasOpen) PanelTip(swiped: true);
         }
 
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)

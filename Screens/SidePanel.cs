@@ -18,7 +18,7 @@ using KillerNotes.Services;
 namespace KillerNotes.Screens
 {
     /// <summary>The app's name, the search, the notes and the icon rail on the inner edge.</summary>
-    internal sealed class SidePanel : Border
+    internal sealed class SidePanel : Grained
     {
         internal const double RailWidth = 50;
 
@@ -56,6 +56,7 @@ namespace KillerNotes.Screens
             Background = K.Ground("BackgroundBrush");
             BorderBrush = K.P.Flat("PaneBorderBrush");
             BorderThickness = new(0, 0, 1, 0);
+            Cover(K);
             _all = new Grid { ColumnDefinitions = new("*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
             // On a narrow screen it gets smaller, never cut off.
@@ -67,10 +68,10 @@ namespace KillerNotes.Screens
             var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
             about.Padding = new(2, 0);
-            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), 19, 46);
+            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), 19, Tool);
             var head = new DockPanel { Margin = new(10, 0, 0, 0) };
-            var books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), 19, 46);
-            foreach (var tool in new[] { _lock, books }) { DockPanel.SetDock(tool, Dock.Right); head.Children.Add(tool); }
+            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), 19, Tool);
+            foreach (var tool in new[] { _lock, _books }) { DockPanel.SetDock(tool, Dock.Right); head.Children.Add(tool); }
             head.Children.Add(about);
             _all.Children.Add(head);
             Put(K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), 15), 0, 1);
@@ -117,7 +118,7 @@ namespace KillerNotes.Screens
                 ItemTemplate = new FuncDataTemplate<Shown>((shown, _) => shown == null ? null : Draw(shown.Row)),
             };
             _rows.Clear();
-            _scroll = new ScrollViewer { Content = list, Margin = new(12, 0, 0, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            _scroll = new Scroller(list) { Margin = new(12, 0, 0, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             Put(_scroll, 3, 0);
 
             _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
@@ -136,7 +137,12 @@ namespace KillerNotes.Screens
                 ("theme", W["TT_Theme"], () => Sheets.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
-            Put(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+            // Markdown as it looks, and its source again. Other notes have only one look.
+            _eye = K.IconButton("eye", W.Name("TT_PreviewMd"), () => Look(true), 21, 46);
+            _source = K.IconButton("braces", W["Preview_Source"], () => Look(false), 21, 46);
+            foreach (var one in new[] { _source, _eye }) rail.Children.Insert(0, one);
+            FollowNote();
+            Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
             Child = _all;
             Place();
@@ -151,7 +157,39 @@ namespace KillerNotes.Screens
             _all!.Children.Add(control);
         }
 
-        internal void Place() => Padding = _app.Safe is var safe ? new(safe.Left, safe.Top, 0, safe.Bottom) : default;
+        internal void Place()
+        {
+            // The two buttons of the line at the top stand on the sides of a camera that has room for them.
+            // One where the line ends, at the button that closes the panel, leaves no room.
+            double end = Width - 1 - RailWidth, top = _app.HeadTop, lockGap = 0, booksGap = 0;
+            if (_app.Hole is { } hole && hole.Left < Width)
+            {
+                if (hole.Right > end) top = _app.Safe.Top;
+                else if (hole.Right > end - Tool) lockGap = end - hole.Left;
+                else booksGap = Math.Max(0, end - Tool - hole.Left);
+            }
+            Padding = new(_app.Safe.Left, top, 0, _app.Safe.Bottom);
+            _lock?.Margin = new(0, 0, lockGap, 0);
+            _books?.Margin = new(0, 0, booksGap, 0);
+        }
+
+        private const double Tool = 46;
+        private Control? _eye, _source, _books;
+
+        // The one that is picked is how Markdown opens from then on.
+        private void Look(bool rendered)
+        {
+            _app.Settings["PreviewMode"] = rendered ? "Rendered" : "Source";
+            OverNote(() => _app.Note.Show(rendered));
+        }
+
+        /// <summary>Offers the look that the open note does not have.</summary>
+        internal void FollowNote()
+        {
+            bool isMarkdown = _app.Note.Current?.IsMarkdown == true;
+            _eye?.IsVisible = isMarkdown && !_app.Note.IsRendered;
+            _source?.IsVisible = isMarkdown && _app.Note.IsRendered;
+        }
 
         private void OnNote(Action action)
         {

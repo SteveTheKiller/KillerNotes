@@ -100,6 +100,116 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        // Android before 11 goes on saying how tall its bars are when they are hidden.
+        [Fact]
+        public async Task FullScreenKeepsNoRoomForTheBars()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Host.Edges = new(0, 30, 0, 0);   // a camera in the screen is still there
+                phone.App.ApplyFullScreen();
+                Assert.Equal(default, phone.App.Safe);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                Assert.Equal(new Thickness(0, 30, 0, 0), phone.App.Safe);
+                Assert.Equal(30, phone.App.Note.Margin.Top);
+            });
+        }
+
+        [Theory]
+        [InlineData("Black", "EnUS")]
+        [InlineData("Dark", "EnUS")]
+        [InlineData("TrashPolka", "EnUS")]
+        [InlineData("98SE", "De")]
+        [InlineData("Light", "HeIL")]
+        [InlineData("Blood", "EnUS")]
+        public async Task TheCopyrightIsOnTheOpeningScreensAndInAboutButNotUnderTheNote(string theme, string language)
+        {
+            const string copyright = "© 2026 Steve the Killer";
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
+            await Phone.Run(Folder, async phone =>
+            {
+                Assert.False(phone.Shows(copyright));
+                if (theme == "TrashPolka") await phone.Until(() => phone.ColorsIn(new(20, 420, 320, 250)) > 20);   // its ink
+                phone.Picture($"50-{theme}-note");
+
+                foreach (var (name, page) in new (string, Page)[] { ("welcome", new WelcomePage(phone.App)), ("unlock", new UnlockPage(phone.App)) })
+                {
+                    phone.App.Show(page);
+                    phone.Settle();
+                    var line = phone.Find(copyright);
+                    Assert.InRange(phone.Middle(line).Y, 692, 720);
+                    Assert.Equal(180, phone.Middle(line).X, 1.0);
+                    phone.Picture($"50-{theme}-{name}");
+
+                    phone.App.PlaceKeyboard(true, new(0, 420, 360, 300));
+                    phone.Settle();
+                    Assert.False(phone.Shows(copyright));
+                    phone.App.PlaceKeyboard(false, default);
+                    phone.App.CloseAll();
+                }
+
+                phone.App.Show(new AboutPage(phone.App));
+                phone.Settle();
+                Assert.Equal(180, phone.Reach(phone.Find(copyright)).X, 1.0);
+                phone.Picture($"50-{theme}-about");
+            }, 360, 720);
+        }
+
+        [Fact]
+        public async Task OnItsSideTheOpeningScreensStillReachEveryButton()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.Show(new WelcomePage(phone.App));
+                phone.Settle();
+                phone.Picture("51-side-welcome");
+                double line = phone.Find("© 2026 Steve the Killer").TranslatePoint(default, phone.Window)!.Value.Y;
+                Assert.InRange(phone.Reach(phone.Find("Open a copy from a computer")).Y, 0, line);
+                phone.App.CloseAll();
+
+                phone.Host.Edges = new(0, 24, 0, 0);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
+                phone.App.Show(new UnlockPage(phone.App));
+                phone.Settle();
+                phone.Picture("51-side-unlock");
+                // The password can be typed without scrolling to it first.
+                double other = phone.Find("Use another database").TranslatePoint(default, phone.Window)!.Value.Y;
+                var unlock = phone.Find("Unlock");
+                Assert.InRange(unlock.TranslatePoint(new(0, unlock.Bounds.Height), phone.Window)!.Value.Y, 200, other);
+            }, 720, 360);
+        }
+
+        // Nothing stands below the note any more, so its own end has to stay above the navigation buttons.
+        [Fact]
+        public async Task TheEndOfTheNoteIsClearOfTheNavigationButtons()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Host.Edges = new(0, 0, 0, 48);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                Assert.Equal(88, phone.App.Note.Surface!.Page.Bottom);
+
+                phone.App.Note.ToggleCalculator();   // it is clear of them itself
+                phone.Settle();
+                Assert.Equal(40, phone.App.Note.Surface!.Page.Bottom);
+                phone.App.Note.ToggleCalculator();
+
+                phone.App.Note.Surface!.Focus();     // and so is the format bar
+                phone.Settle();
+                Assert.True(phone.App.Note.Bar!.IsVisible);
+                Assert.Equal(40, phone.App.Note.Surface!.Page.Bottom);
+            });
+        }
+
         [Fact]
         public async Task LookingAtANoteIsNotAnEdit()
         {
@@ -237,7 +347,7 @@ namespace KillerNotes.Screens.Tests
                 await Menu(other, "Unpin");
                 Assert.False(Row(other).Pinned);
 
-                await Menu(other, "#9A6AE8");
+                await Menu(other, "Purple, 9A6AE8");
                 Assert.Equal("#9A6AE8", Row(other).TitleColor);
 
                 // The open note and one that is not open take different ways.
@@ -581,13 +691,71 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => NoteStore.IsOpen && phone.App.Front == null);
                 Assert.True(NoteStore.HasPassword);
                 Assert.True(NoteStore.IsEncrypted());
-                Assert.True(phone.App.IsPanelOpen);   // no note yet
-                phone.Picture("8c-empty");
+                var first = Assert.Single(NoteStore.List<NoteRecord>());
+                Assert.Equal(first.Id, phone.App.Note.Current?.Id);
+                Assert.False(phone.App.IsPanelOpen);
+                phone.Picture("8c-first-note");
 
+                phone.App.OpenPanel();
                 phone.Tap("New note");
-                phone.Keys("First");
+                phone.Keys("Second");
                 phone.App.Left();
-                Assert.Equal("First", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+                Assert.Equal(["", "Second"], NoteStore.List<NoteRecord>().Select(n => n.Title).Order());
+            });
+        }
+
+        [Fact]
+        public async Task AnEmptyDatabaseOpensOnOneUntitledNote()
+        {
+            for (int i = 0; i < 2; i++)
+                await Phone.Run(Folder, phone =>
+                {
+                    Assert.Equal(Assert.Single(NoteStore.List<NoteRecord>()).Id, phone.App.Note.Current?.Id);
+                    Assert.Equal("", phone.App.Note.Current!.Title);
+                    Assert.False(phone.App.IsPanelOpen);
+                });
+        }
+
+        [Theory]
+        [InlineData(false, "Black")]
+        [InlineData(false, "TrashPolka")]
+        [InlineData(true, "Black")]
+        public async Task TheLogoFadesIntoTheFirstNoteOrGoesAtATouch(bool touched, string theme)
+        {
+            NoteStore.Close();
+            foreach (string file in Directory.GetFiles(Folder)) File.Delete(file);
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme };
+            await Phone.Run(Folder, async phone =>
+            {
+                AppView.Moves = true;
+                phone.Tap("Start a new database");
+                phone.Tap("Create");
+                await phone.Until(() => phone.App.Note.Current != null);
+                Assert.True(phone.App.Note.ShowsLogo);
+                phone.Picture("8d-logo-" + theme);
+                if (touched) phone.Tap(phone.Middle(phone.App.Note));
+                else
+                {
+                    await Task.Delay(1250);
+                    phone.Picture("8e-fading-" + theme);
+                    await phone.Until(() => !phone.App.Note.ShowsLogo, 5);
+                    phone.Picture("8f-note-" + theme);
+                }
+                Assert.False(phone.App.Note.ShowsLogo);
+                Assert.Equal(1, phone.App.Note.Surface!.FindAncestorOfType<ScrollViewer>()!.Opacity);
+                Assert.Equal("", Assert.Single(NoteStore.List<NoteRecord>()).Title);
+            });
+        }
+
+        [Fact]
+        public async Task ADatabaseWithNotesGetsNoneOfItsOwn()
+        {
+            Fill();   // and none of them was open before
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Null(phone.App.Note.Current);
+                Assert.True(phone.App.IsPanelOpen);
+                Assert.Equal(6, NoteStore.List<NoteRecord>().Count);
             });
         }
 
@@ -709,12 +877,14 @@ namespace KillerNotes.Screens.Tests
                     phone.Picture("13-title-" + language + (text[0] == 'F' ? "-english" : "-hebrew"));
                     var layout = title.GetVisualDescendants().OfType<TextPresenter>().Single();
                     double left = layout.TranslatePoint(new(0, 0), phone.Window)!.Value.X, right = layout.TranslatePoint(new(layout.Bounds.Width, 0), phone.Window)!.Value.X;
-                    if (language == "HeIL") Assert.True(Math.Min(left, right) >= 46); else Assert.True(Math.Max(left, right) <= 366);
+                    // The button of the panel is on the panel's side.
+                    if (language == "HeIL") Assert.True(Math.Max(left, right) <= 412 - 50); else Assert.True(Math.Min(left, right) >= 50);
                     // In a full line that reads right to left, the space it was wrapped at pushes the first
                     // letter out of the box by that much. It must not be cut off.
                     if (text[0] == 'F') continue;
-                    double widest = layout.TextLayout.TextLines.Max(l => l.Start + l.WidthIncludingTrailingWhitespace);
-                    Assert.True(widest > layout.Bounds.Width + 1);
+                    bool IsPushed() => layout.TextLayout.TextLines.Max(l => l.Start + l.WidthIncludingTrailingWhitespace) > layout.Bounds.Width + 1;
+                    for (int more = 1; more < 40 && !IsPushed(); more++) { title.Text = new string('ו', more) + " " + text; phone.Settle(); }
+                    Assert.True(IsPushed());
                     Assert.DoesNotContain(layout.GetVisualAncestors().TakeWhile(a => a != phone.App.Note.Surface), a => a.ClipToBounds);
                 }
             });
@@ -789,7 +959,8 @@ namespace KillerNotes.Screens.Tests
         public async Task TrashPolkaHasItsInkAndOtherThemesHaveNone()
         {
             Remember(Fill());
-            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark" };
+            // The film grain has tests of its own (ColorTests.cs) and would be counted here too.
+            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark", ["FilmGrain"] = "0" };
             await Phone.Run(Folder, async phone =>
             {
                 // A strip below the last line of the note, where nothing but the page is.

@@ -65,7 +65,7 @@ namespace KillerNotes.Tests
             foreach (var (name, sha, _) in SpeechEngine.Core)
             {
                 byte[] bytes = File.ReadAllBytes(Path.Combine(source, name));
-                Assert.True(SpeechEngine.HashMatches(Path.Combine(source, name), sha), name + " no longer matches its pinned hash");
+                Assert.True(SpeechModels.HashMatches(Path.Combine(source, name), sha), name + " no longer matches its pinned hash");
                 string path = Path.Combine(folder, name);
                 if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(bytes))
                     File.WriteAllBytes(path, bytes);

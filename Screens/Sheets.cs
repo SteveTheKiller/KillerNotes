@@ -1,10 +1,12 @@
 using System.Text;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -63,21 +65,12 @@ namespace KillerNotes.Screens
                 Children = { name, k.Text($"{w.Of("Card_Edited", SidePanel.Date(note))}  ·  {w[note.IsMarkdown ? "Card_Markdown" : "Card_Rich"]}", 12.5, "MutedTextBrush") },
             });
 
-            var colors = new UniformGridRow();
-            foreach (string color in (string[])["", .. TitleColors])
+            var colors = ColorPicker.Tiles(app, 5, (w["Card_NoColor"], "close"), TitleColors, Color.TryParse(note.TitleColor, out var now) ? now : null, color => Then(() =>
             {
-                bool chosen = string.Equals(color, note.TitleColor, StringComparison.OrdinalIgnoreCase);
-                var dot = new Ellipse { Width = 23, Height = 23, Stroke = k.P.Flat(chosen ? "TextBrush" : "DimTextBrush"), StrokeThickness = chosen ? 3 : color.Length == 0 ? 2 : 0 };
-                if (color.Length > 0) dot.Fill = new SolidColorBrush(Color.Parse(color));
-                var tap = k.Button(dot, color.Length == 0 ? w["Card_NoColor"] : color, () => Then(() =>
-                {
-                    NoteStore.SetTitleColor(note.Id, color);
-                    if (app.Note.Current?.Id == note.Id) app.Note.ColorTitle(color);
-                    app.Side.Refresh();
-                }), 0);
-                tap.MinHeight = Kit.Finger;
-                colors.Children.Add(tap);
-            }
+                NoteStore.SetTitleColor(note.Id, color ?? "");
+                if (app.Note.Current?.Id == note.Id) app.Note.ColorTitle(color ?? "");
+                app.Side.Refresh();
+            }));
 
             var tiles = new Avalonia.Controls.Primitives.UniformGrid { Columns = 4 };
             void Tile(string icon, string key, Action action)
@@ -115,18 +108,12 @@ namespace KillerNotes.Screens
 
         private static Control Centered(Control control) { control.HorizontalAlignment = HorizontalAlignment.Center; return control; }
 
-        /// <summary>One row that shares its width equally.</summary>
-        private sealed class UniformGridRow : Avalonia.Controls.Primitives.UniformGrid
-        {
-            internal UniformGridRow() => Rows = 1;
-        }
-
         private static async Task Delete(AppView app, NoteRecord note)
         {
             var w = app.Kit.W;
             int days = TrashRetention.Days;
             string body = days > 0 ? w.Of("Phone_DeleteBody", days) : w["Phone_DeleteBodyKept"];
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteNoteHead", NameOf(app, note.Title)), body, w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteNoteHead", NameOf(app, note.Title)), body, "trash", w["Btn_Delete"])) return;
             NoteStore.Trash(note.Id);
             app.NoteGone(note.Id);
             app.Side.Refresh();
@@ -136,7 +123,7 @@ namespace KillerNotes.Screens
         private static async Task DeleteForever(AppView app, NoteRecord note)
         {
             var w = app.Kit.W;
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteForeverHead", NameOf(app, note.Title)), w["Dlg_DeleteForeverBody"], w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteForeverHead", NameOf(app, note.Title)), w["Dlg_DeleteForeverBody"], "trash", w["Btn_Delete"])) return;
             app.NoteGone(note.Id);
             NoteStore.DeleteForever(note.Id);
             app.Side.Refresh();
@@ -148,7 +135,7 @@ namespace KillerNotes.Screens
             var w = app.Kit.W;
             // Only what the question counted goes, also when a note reaches the trash meanwhile.
             var ids = NoteStore.ListTrash<NoteRecord>().Select(n => n.Id).ToList();
-            if (ids.Count == 0 || NoteStore.IsReadOnly || !await Dialogs.Ask(app, w["Dlg_EmptyTrashHead"], w.Of("Dlg_EmptyTrashBody", ids.Count), w["Ctx_EmptyTrash"])) return;
+            if (ids.Count == 0 || NoteStore.IsReadOnly || !await Dialogs.Ask(app, w["Dlg_EmptyTrashHead"], w.Of("Dlg_EmptyTrashBody", ids.Count), "trash", w["Ctx_EmptyTrash"])) return;
             foreach (long id in ids) app.NoteGone(id);
             int gone = NoteStore.EmptyTrash(ids);
             app.Side.Refresh();
@@ -197,7 +184,7 @@ namespace KillerNotes.Screens
             var (again, second) = k.Password(w["A11y_ConfirmPassword"]);
             var wrong = k.Text("", 13.5, "WarnBrush");
             Dialog dialog = null!;
-            var share = k.Primary(w["Btn_Share"], () =>
+            var share = k.Primary("share", w["Btn_Share"], () =>
             {
                 if ((box.Text ?? "") != (second.Text ?? "")) { wrong.Text = w["St_NothingShared"]; return; }
                 password = box.Text ?? "";
@@ -267,7 +254,7 @@ namespace KillerNotes.Screens
                 Dialog dialog = null!;
                 var text = new StackPanel { Spacing = 12, Children = { k.Text(version.Plain.Length > 1500 ? version.Plain[..1500] + "…" : version.Plain, 14.5) } };
                 if (!NoteStore.IsReadOnly)
-                    text.Children.Add(k.Primary(w["Btn_RestoreVersion"], () =>
+                    text.Children.Add(k.Primary("restore", w["Btn_RestoreVersion"], () =>
                     {
                         app.Close(dialog);
                         Try(app, "Phone_SaveFailed", () =>
@@ -375,23 +362,16 @@ namespace KillerNotes.Screens
         private static async Task DeleteGroup(AppView app, GroupRow group)
         {
             var w = app.Kit.W;
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteGroupHead", group.Name), w["Dlg_DeleteGroupBody"], w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteGroupHead", group.Name), w["Dlg_DeleteGroupBody"], "trash", w["Btn_Delete"])) return;
             NoteStore.DeleteGroup(group.Path);
             app.Side.Refresh();
         }
 
         private static void ColorGroup(AppView app, GroupRow group)
         {
-            var (k, w) = (app.Kit, app.Kit.W);
             Dialog dialog = null!;
-            var row = new WrapPanel();
-            foreach (string color in (string[])["", .. TitleColors])
-            {
-                var dot = new Ellipse { Width = 28, Height = 28, Stroke = k.P.Flat("DimTextBrush"), StrokeThickness = color.Length == 0 ? 2 : 0 };
-                if (color.Length > 0) dot.Fill = new SolidColorBrush(Color.Parse(color));
-                row.Children.Add(k.Button(dot, color.Length == 0 ? w["Card_NoColor"] : color, () => { NoteStore.SetGroupColor(group.Path, color); app.Close(dialog); app.Side.Refresh(); }));
-            }
-            dialog = Dialogs.Custom(app, group.Name, row);
+            dialog = Dialogs.Custom(app, group.Name, ColorPicker.Tiles(app, 5, (app.Kit.W["Card_NoColor"], "close"), TitleColors, Color.TryParse(group.Color, out var now) ? now : null,
+                color => { NoteStore.SetGroupColor(group.Path, color ?? ""); app.Close(dialog); app.Side.Refresh(); }));
         }
 
         // ---- The rail ----
@@ -428,7 +408,7 @@ namespace KillerNotes.Screens
             {
                 var label = k.Text(text, level == 1 ? 16.5 : 15.5, level == 1 ? "TextBrush" : "MutedTextBrush", TextWrapping.NoWrap);
                 label.Margin = new(6 + (Math.Min(level, 4) - 1) * 18, 0, 6, 0);
-                var row = k.Button(label, text, () => { app.Close(dialog); editor.MoveTo(new(block, 0)); });
+                var row = k.Button(label, text, () => { app.Close(dialog); app.Note.Show(rendered: false); editor.MoveTo(new(block, 0)); });
                 row.HorizontalAlignment = HorizontalAlignment.Stretch;
                 row.HorizontalContentAlignment = HorizontalAlignment.Left;
                 rows.Children.Add(row);
@@ -436,10 +416,21 @@ namespace KillerNotes.Screens
             dialog = Dialogs.Custom(app, w.Name("TT_Outline"), rows);
         }
 
-        internal static void Language(AppView app) => Dialogs.List(app, app.Kit.W["TT_Language"], Words.Languages.Select(l =>
-            (Words.NameOf(l.File), (string?)null, l.Name == app.Kit.W.Language, (Action)(() => { app.Settings["Locale"] = l.Name; app.Restyle(); }))));
+        internal static void Language(AppView app)
+        {
+            var k = app.Kit;
+            Dialog dialog = null!;
+            var all = new StackPanel();
+            foreach (var (name, file) in Words.Languages)
+            {
+                var row = k.Row(Words.NameOf(file), () => { app.Close(dialog); app.Settings["Locale"] = name; app.Restyle(); }, isChosen: name == k.W.Language, after: new Flag(k, name, 28));
+                if (name == k.W.Language) row.Loaded += (_, _) => row.BringIntoView();
+                all.Children.Add(row);
+            }
+            dialog = Dialogs.Custom(app, k.W["TT_Language"], all);
+        }
 
-        /// <summary>The themes by name and, for those that have them, the accents as dots below each other
+        /// <summary>The themes by name and, for those that have them, the accents as pills below each other
         /// at the end, as in the Windows app.</summary>
         internal static void Theme(AppView app)
         {
@@ -454,17 +445,35 @@ namespace KillerNotes.Screens
                 if (accent != null || Palette.HasAccents(theme)) Theme(app);
             }
             var all = new StackPanel();
-            StackPanel? dots = null;
+            UniformGrid? pills = null;
             if (Palette.HasAccents(k.P.Theme))
             {
-                dots = new StackPanel();
+                pills = new UniformGrid { Columns = 1, RowSpacing = 8, Width = 42 };
                 foreach (string accent in Palette.Accents)
                 {
-                    var color = new Palette(k.P.Theme, accent).Color("PrimaryBrush");
                     bool chosen = accent == k.P.Accent;
-                    var dot = new Border { Width = 32, Height = 32, CornerRadius = new(16), BorderThickness = new(chosen ? 2 : 0), BorderBrush = k.P.Flat("TextBrush"), Child = new Ellipse { Fill = new SolidColorBrush(color), Width = 24, Height = 24 } };
-                    dots.Children.Add(k.Button(dot, accent, () => Again(k.P.Theme, accent), 46));
+                    // Each shows its accent the way a selection does.
+                    var face = new Palette(k.P.Theme, accent)["SelectionBg"];
+                    var pill = k.Button(new Control(), w["Swatch_" + accent], () => Again(k.P.Theme, accent), 42);
+                    (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+                    (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
+                    pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
+                    pill.Colors(face, face);
+                    if (chosen)
+                    {
+                        AutomationProperties.SetItemStatus(pill, w["Db_FlagActive"]);
+                        pill.Loaded += (_, _) => pill.BringIntoView();
+                    }
+                    pills.Children.Add(pill);
                 }
+                // They fill the height of the card, and scroll where that is too low for them.
+                pills.Loaded += (_, _) =>
+                {
+                    if (pills.FindAncestorOfType<Scroller>() is not { } scroll) return;
+                    void Fit() => pills.MinHeight = Math.Max(0, scroll.Viewport.Height - scroll.Room);
+                    scroll.SizeChanged += (_, _) => Fit();
+                    Fit();
+                };
             }
             foreach (string theme in Palette.Themes)
             {
@@ -474,7 +483,11 @@ namespace KillerNotes.Screens
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
                 all.Children.Add(row);
             }
-            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: dots);
+            string name = w["Theme_FilmGrain"];
+            var grain = k.Switch(k.HasGrain, name, on => Grain.Turn(app, on));
+            Grid.SetColumn(grain, 1);
+            var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(name), grain } };
+            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: pills, below: line);
         }
     }
 }

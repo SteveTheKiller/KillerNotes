@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Użyj hasła</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Odblokuj {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes nie ma zgody na używanie mikrofonu. Możesz na to zezwolić w ustawieniach telefonu.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Zamienia nagrania na tekst.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Model mowy zamienia nagrania na tekst na tym telefonie. Pobierany jest tylko model i nic nie jest wysyłane.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Język mówiony</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Taki jak w aplikacji</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Wskazówka: przesunięcie palcem po notatce też otwiera ten panel, a przesunięcie w drugą stronę go zamyka.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Wskazówka: przytrzymaj palec na notatce, aby ją udostępnić, przenieść, pokolorować lub usunąć.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Wskazówka: jeśli zgubisz ten telefon, stracisz też zapisane w nim notatki. Trzymaj kopię w innym miejscu: {0} > {1}.</sys:String>
 </ResourceDictionary>

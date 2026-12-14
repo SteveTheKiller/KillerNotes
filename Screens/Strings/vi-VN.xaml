@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Dùng mật khẩu</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Mở khóa {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes không được phép dùng micrô. Bạn có thể cho phép trong phần cài đặt của điện thoại.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Chuyển bản ghi âm thành văn bản.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Mô hình giọng nói chuyển bản ghi âm thành văn bản ngay trên điện thoại này. Chỉ mô hình được tải xuống và không có gì được tải lên.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Ngôn ngữ nói</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Giống ứng dụng</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Mẹo: vuốt ngang qua ghi chú cũng mở bảng này, và vuốt ngược lại sẽ đóng nó.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Mẹo: nhấn giữ một ghi chú để chia sẻ, di chuyển, tô màu hoặc xóa.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Mẹo: nếu mất điện thoại này, ghi chú trong đó cũng mất. Hãy giữ một bản sao ở nơi khác: {0} > {1}.</sys:String>
 </ResourceDictionary>

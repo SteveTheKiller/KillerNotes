@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -17,20 +18,16 @@ namespace KillerNotes.Screens
     {
         internal WelcomePage(AppView app) : base(app)
         {
-            var sign = K.Wordmark(30);
-            sign.HorizontalAlignment = HorizontalAlignment.Center;
-            var copy = K.TextButton(W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app));
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
             note.TextAlignment = TextAlignment.Center;
-            Child = new ScrollViewer
+            var all = new StackPanel
             {
-                Content = new StackPanel
-                {
-                    Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
-                    Children = { Kit.AppIcon(76), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
-                },
+                Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
+                Children = { Brand(), new Border { Height = 12 }, K.Primary("plus", W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes"), words: true), copy, note },
             };
+            Child = new DockPanel { Children = { Copyright(), new Scroller(all) } };
         }
     }
 
@@ -45,21 +42,23 @@ namespace KillerNotes.Screens
 
         internal UnlockPage(AppView app) : base(app)
         {
-            var sign = K.Wordmark(30);
-            sign.HorizontalAlignment = HorizontalAlignment.Center;
-            var circle = new Border { Width = 44, Height = 44, CornerRadius = new(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
+            var circle =new Border { Width = 44, Height = 44, CornerRadius = new(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
             var what = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(_file, 16.5), K.Text(W["Pw_UnlockHead"], 13, "MutedTextBrush") } };
             (var field, _box) = K.Password(W["A11y_Password"]);
             _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ = Unlock(_box.Text ?? ""); } };
             _wrong = K.Text("", 14, "WarnBrush");
             _wrong.IsVisible = false;
             AutomationProperties.SetLiveSetting(_wrong, AutomationLiveSetting.Assertive);
-            _unlock = K.Primary(W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
-            var all = new StackPanel
+            _unlock = K.Primary("unlock", W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
+            var database = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } };
+            var all = new StackPanel { Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center };
+            var brand = Brand(isLow =>
             {
-                Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center,
-                Children = { Kit.AppIcon(76), sign, new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } }, field, _wrong, _unlock },
-            };
+                all.Margin = isLow ? new(28, 4) : new(28, 24);
+                all.Spacing = isLow ? 8 : 12;
+                database.Margin = isLow ? default : new(0, 26, 0, 4);
+            });
+            all.Children.AddRange([brand, database, field, _wrong, _unlock]);
             if (app.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
             {
                 var round = K.IconButton("fingerprint", W["Phone_UseFingerprint"], () => _ = UseFingerprint(), 34, 72, "PrimaryBrush");
@@ -77,9 +76,9 @@ namespace KillerNotes.Screens
                 W["Pw_OtherDb"], () => app.Show(new DatabasesPage(app)));
             other.Padding = new(14, 0);
             other.HorizontalAlignment = HorizontalAlignment.Center;
-            other.Margin = new(0, 0, 0, 14);
+            other.Margin = new(0, 0, 0, 8);
             DockPanel.SetDock(other, Dock.Bottom);
-            Child = new DockPanel { Children = { other, new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
+            Child = new DockPanel { Children = { Copyright(), other, new Scroller(all) } };
         }
 
         private bool _asking;
@@ -160,10 +159,10 @@ namespace KillerNotes.Screens
                 DockPanel.SetDock(more, Dock.Right);
                 rows.Children.Add(new DockPanel { Children = { more, K.Row(one.File, () => Open(App, one.File), one.IsEncrypted ? "lock" : "database", active, flags.Length > 0 ? flags : null) } });
             }
-            var create = K.Primary(W["TT_NewDb"], () => Create(App, ""));
+            var create = K.Primary("plus", W["TT_NewDb"], () => Create(App, ""), words: true);
             create.Margin = new(0, 18, 0, 0);
             rows.Children.Add(create);
-            var copy = K.TextButton(W["Phone_OpenCopy"], () => _ = Import(App));
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = Import(App), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             rows.Children.Add(copy);
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
@@ -236,7 +235,7 @@ namespace KillerNotes.Screens
 
         private async Task Delete(Databases.Entry one)
         {
-            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", one.File), W["Dlg_DeleteDbBody"], W["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", one.File), W["Dlg_DeleteDbBody"], "trash", W["Btn_Delete"])) return;
             bool wasOpen = one.IsActive && NoteStore.IsOpen;
             if (wasOpen) App.PutAway(save: false);
             try
@@ -264,7 +263,7 @@ namespace KillerNotes.Screens
             var wrong = k.Text("", 13.5, "WarnBrush");
             wrong.IsVisible = false;
             Dialog dialog = null!;
-            var make = k.Primary(w["Btn_Create"], () =>
+            var make = k.Primary("tick", w["Btn_Create"], () =>
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = w["Phone_PasswordsDiffer"]; wrong.IsVisible = true; return; }
@@ -319,7 +318,7 @@ namespace KillerNotes.Screens
             var all = new StackPanel { Spacing = 12, Margin = new(0, 8, 0, 0) };
             if (has)
             {
-                var now = K.Primary(W["Lock_Now"], app.Lock);
+                var now = K.Primary("lock", W["Lock_Now"], app.Lock, words: true);
                 now.Margin = new(0, 0, 0, 14);
                 all.Children.Add(now);
             }
@@ -329,12 +328,12 @@ namespace KillerNotes.Screens
             var (again, second) = K.Password(W["A11y_ConfirmPassword"]);
             var wrong = K.Text("", 13.5, "WarnBrush");
             wrong.IsVisible = false;
-            var apply = K.Primary(W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
+            var apply = K.Primary(has ? "tick" : "lock", W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = W["St_PwMismatch"]; wrong.IsVisible = true; return; }
                 if (password.Length == 0 && !has) { Kit.Focus(box); return; }
-                if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], W["Phone_Remove"])) return;
+                if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], "unlock", W["Phone_Remove"])) return;
                 if (!app.Note.SaveNow()) return;
                 string file = NoteStore.ActiveDbFile;
                 _ = app.Work(() => NoteStore.SetPassword(password), () =>
@@ -366,6 +365,7 @@ namespace KillerNotes.Screens
 
             all.Children.Add(Heading(W["Phone_Display"]));
             Switch(W["Phone_FullScreen"], W["Phone_FullScreenHint"], "FullScreen", then: App.ApplyFullScreen);
+            Switch(W.Name("TT_LineNumbers"), null, "LineNumbers", then: App.Note.NumberLines);
             int density = Math.Clamp(s.Number("SidebarDensity", 0), 0, 2);
             Pick(all, W["Phone_Density"], W[Densities[density]], Densities.Select((key, i) => (W[key], i == density, (Action)(() => { s.Set("SidebarDensity", i); App.Side.Build(); }))));
 
@@ -380,6 +380,13 @@ namespace KillerNotes.Screens
 
             all.Children.Add(Heading(W["Settings_Behavior"]));
             Switch(W["Settings_NewNoteInBody"], W["Phone_NewNoteInBodyHint"], "NewNoteInBody");
+            Switch(W["About_ShowTips"], null, AppView.ShowTips, true);
+
+            if (App.Host.Speech != null)
+            {
+                all.Children.Add(Heading(W["Dict_Title"]));
+                all.Children.Add(Line(W["Whisper_Title"], W["Phone_SpeechHint"], K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new SpeechPage(App))));
+            }
 
             all.Children.Add(Heading(W["Trash"]));
             int days = TrashRetention.Days;
@@ -410,7 +417,7 @@ namespace KillerNotes.Screens
                 App.Close(dialog);
             }
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Check(); } };
-            dialog = Dialogs.Custom(App, W["Phone_Fingerprint"], new StackPanel { Spacing = 10, Children = { field, wrong, K.Primary(W["Phone_Continue"], Check) } }, W["Phone_FingerprintAsk"], () => done.TrySetResult(password));
+            dialog = Dialogs.Custom(App, W["Phone_Fingerprint"], new StackPanel { Spacing = 10, Children = { field, wrong, K.Primary("tick", W["Phone_Continue"], Check) } }, W["Phone_FingerprintAsk"], () => done.TrySetResult(password));
             Kit.Focus(box);
             if (await done.Task is { } right)
             {
@@ -442,15 +449,31 @@ namespace KillerNotes.Screens
                 Children =
                 {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15, Children = { Kit.AppIcon(58), K.Wordmark(26) } },
-                    K.Text(W["About_DescA"] + "Killer Tools" + W["About_DescB"], 14.5, "MutedTextBrush"),
-                    new StackPanel { Children = { Link("killertools.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
+                    Description(),
+                    new StackPanel { Children = { Link("killernotes.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
                     new Border
                     {
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
                         BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
                     },
+                    Copyright(),
                 },
             });
+        }
+
+        // The sentence of the Windows app, with the same link in it.
+        private TextBlock Description()
+        {
+            const string tools = "Killer Tools";
+            var link = K.Button(K.Text(tools, 14.5, "PrimaryBrush", TextWrapping.NoWrap), tools, () => Open("killertools.net"), 0);
+            // A finger gets more than the line of text, and the lines stay as close as they are.
+            (link.Padding, link.Margin) = (new(0, 10), new(0, -10));
+            // Without this it would stand on the line like a picture.
+            TextBlock.SetBaselineOffset(link, new FormattedText(tools, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Kit.Sans), 14.5, null).Baseline);
+            var text = K.Text("", 14.5, "MutedTextBrush");
+            text.Inlines = [new Run(W["About_DescA"]), new InlineUIContainer(link), new Run(W["About_DescB"])];
+            AutomationProperties.SetName(text, W["About_DescA"] + tools + W["About_DescB"]);
+            return text;
         }
 
         private StackPanel Fact(string name, Control value) => new() { Spacing = 2, Children = { K.Text(name, 12, "DimTextBrush"), value } };
@@ -460,12 +483,20 @@ namespace KillerNotes.Screens
         {
             var code = K.Text(text, 12.5, "MutedTextBrush");
             code.FlowDirection = FlowDirection.LeftToRight;
+            Put(code, text);
             return code;
+        }
+
+        // A SHA-256 is two lines of the same length, and one value to a screen reader.
+        private static void Put(TextBlock code, string text)
+        {
+            code.Text = text.Length == 64 ? text[..32] + "\n" + text[32..] : text;
+            AutomationProperties.SetName(code, text);
         }
 
         private Tap Link(string address)
         {
-            var link = K.TextButton(address, () => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address)));
+            var link = K.TextButton(address, () => Open(address));
             link.HorizontalAlignment = HorizontalAlignment.Left;
             link.Padding = default;
             link.MinHeight = 40;
@@ -476,13 +507,13 @@ namespace KillerNotes.Screens
         {
             try
             {
-                into.Text = await Task.Run(() =>
+                Put(into, await Task.Run(() =>
                 {
                     using var bytes = File.OpenRead(file);
                     return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-                });
+                }));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Host.Log(ex); into.Text = ex.Message; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Host.Log(ex); Put(into, ex.Message); }
         }
     }
 }

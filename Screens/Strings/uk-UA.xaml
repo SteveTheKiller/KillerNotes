@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Ввести пароль</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Розблокувати {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes не має дозволу використовувати мікрофон. Це можна дозволити в налаштуваннях телефону.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Перетворює записи на текст.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Модель мовлення перетворює записи на текст просто на цьому телефоні. Завантажується лише модель, і нічого не надсилається.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Мова мовлення</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Як у застосунку</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Порада: цю панель можна відкрити й змахуванням по нотатці, а змахування назад її закриє.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Порада: утримуйте палець на нотатці, щоб поділитися нею, перемістити, розфарбувати чи видалити її.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Порада: якщо загубити цей телефон, зникнуть і нотатки в ньому. Зберігайте копію деінде: {0} > {1}.</sys:String>
 </ResourceDictionary>

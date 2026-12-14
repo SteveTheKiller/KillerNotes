@@ -11,7 +11,7 @@ namespace KillerNotes.Surface.Tests
         private static void Keep(Stage stage, string name)
         {
             if (Environment.GetEnvironmentVariable("KN_SURFACE_PNG_DIR") is { Length: > 0 } folder)
-                stage.Draw()!.Save(Path.Combine(folder, name + ".png"));
+                stage.Draw()!.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
 
         /// <summary>How many pixels of a part of the surface are not the plain background.</summary>
@@ -59,6 +59,65 @@ namespace KillerNotes.Surface.Tests
             stage.Window.FocusManager!.Focus(null);   // no caret in the pictures
             Assert.Equal(TopOfFirstLetter(stage, 1), TopOfFirstLetter(stage, 0));
         });
+
+        // Letters that come from another font than the note's have to be as bold as the rest.
+        [Theory]
+        [InlineData("nnn")]
+        [InlineData("קודם")]
+        [InlineData("первый")]
+        [InlineData("最初に")]
+        public Task ABoldWordInAPlainLineIsBold(string word) => Stage.Run($"<P>{word} {word} {word}</P><P>{word} <B>{word}</B> {word}</P>", stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            Keep(stage, "bold-" + (int)word[0]);
+            int Word(int block, int which)
+            {
+                int start = which * (word.Length + 1);
+                var (a, b) = (stage.Surface.CaretRect(new(block, start)), stage.Surface.CaretRect(new(block, start + word.Length)));
+                return Ink(stage, new Rect(Math.Min(a.X, b.X), a.Y, Math.Abs(a.X - b.X), a.Height));
+            }
+            var (plain, bold) = (Word(0, 1), Word(1, 1));
+            Assert.True(bold > plain * 1.15, $"{bold} pixels when bold and {plain} when not.");
+            // Where a letter begins between two pixels changes the count a little, so this asks which it is nearer to.
+            foreach (int which in new[] { 0, 2 })
+                Assert.True(Math.Abs(Word(1, which) - plain) < Math.Abs(Word(1, which) - bold), $"Word {which} has {Word(1, which)} pixels, with {plain} for plain and {bold} for bold.");
+        });
+
+        // Quotes and blocks of code are sections with an edge, a ground and room inside.
+        [Theory]
+        [InlineData("abc", true)]
+        [InlineData("אבג", false)]
+        public Task AQuoteHasItsLineOnTheSideWhereTheTextStarts(string text, bool onTheLeft)
+        {
+            var quote = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(text)))
+                .With("BorderThickness", "3,0,0,0").With("Padding", "10,0,0,0").With("BorderBrush", "#FF2040C0").With("Margin", "0,0,0,8");
+            return Stage.Run(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(text)), quote, NoteNode.Paragraph(NoteNode.Run(text))), stage =>
+            {
+                stage.Window.FocusManager!.Focus(null);
+                Keep(stage, onTheLeft ? "quote" : "quote-rtl");
+                var (plain, quoted, after) = (stage.Surface.CaretRect(new(0, 0)), stage.Surface.CaretRect(new(1, 0)), stage.Surface.CaretRect(new(2, 0)));
+                Assert.Equal(onTheLeft ? 13 : -13, quoted.X - plain.X, 1.0);
+                Assert.Equal(quoted.Y - plain.Y + 8, after.Y - quoted.Y, 1.0);
+                double edge = onTheLeft ? plain.X : stage.Surface.Bounds.Width - stage.Surface.Page.Right - 3;
+                Assert.Equal(3 * (int)quoted.Height, Ink(stage, new Rect(Math.Round(edge), quoted.Y, 3, (int)quoted.Height)));
+                Assert.Equal(0, Ink(stage, new Rect(Math.Round(edge), plain.Y, 3, 2)));
+            });
+        }
+
+        [Fact]
+        public Task TheGroundOfABlockOfCodeIsOneBoxAroundAllOfItsLines()
+        {
+            var code = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("a"), NoteNode.Create(NodeKind.LineBreak), NoteNode.Run("bb")).With("FontFamily", "Consolas"))
+                .With("Background", "#FF8080A0").With("Padding", "8,6,8,6");
+            return Stage.Run(NoteNode.Create(NodeKind.Section, code, NoteNode.Paragraph(NoteNode.Run("after"))), stage =>
+            {
+                stage.Window.FocusManager!.Focus(null);
+                Keep(stage, "code");
+                var (first, after) = (stage.Surface.CaretRect(new(0, 0)), stage.Surface.CaretRect(new(1, 0)));
+                var box = new Rect(first.X - 8, first.Y - 6, stage.Surface.Bounds.Width - stage.Surface.Page.Left - stage.Surface.Page.Right, after.Y - first.Y + 6);
+                Assert.Equal((int)box.Width * (int)box.Height, Ink(stage, new Rect(box.X, box.Y, (int)box.Width, (int)box.Height)));
+            });
+        }
 
         [Fact]
         public Task ABulletIsBesideTheMiddleOfItsLetters() => Stage.Run("<L><I><P>nÉg</P></I></L>", stage =>

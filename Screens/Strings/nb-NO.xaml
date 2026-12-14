@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Bruk passord</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Lås opp {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes har ikke lov til å bruke mikrofonen. Du kan tillate det i telefonens innstillinger.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Gjør opptak om til tekst.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">En talemodell gjør opptak om til tekst på denne telefonen. Bare modellen lastes ned, og ingenting lastes opp.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Språket som snakkes</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Samme som appen</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Tips: et sveip over notatet åpner også dette panelet, og et sveip tilbake lukker det.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tips: hold en finger på et notat for å dele, flytte, fargelegge eller slette det.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tips: mister du denne telefonen, mister du også notatene på den. Ta vare på en kopi et annet sted: {0} > {1}.</sys:String>
 </ResourceDictionary>

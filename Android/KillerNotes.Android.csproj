@@ -22,11 +22,36 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- The ID for trying the app out. A store ties an app to its ID for good, so the final one is
-       chosen before the first release and not here. -->
-  <PropertyGroup>
+  <!-- The ID for trying the app out, beside the released one on the same phone. -->
+  <PropertyGroup Condition="'$(ForRelease)' != 'true'">
     <ApplicationId>net.killernotes.dev</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <!-- The app that people get:
+           dotnet build KillerNotes.Android.csproj -c Release -p:ForRelease=true
+       Android takes an update only with the same ID and the same key, so neither may ever change. The key
+       is outside the repository. KILLER_ANDROID_KEY is its file and KILLER_ANDROID_KEY_PASS its password,
+       which stays in the environment and out of the build's log. Version 2.1.3 gets the number 20103. -->
+  <PropertyGroup Condition="'$(ForRelease)' == 'true'">
+    <ApplicationId>net.killernotes</ApplicationId>
+    <AppVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerNotes.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</AppVersion>
+    <ApplicationVersion>$(AppVersion.Split('.')[0])$(AppVersion.Split('.')[1].PadLeft(2, '0'))$(AppVersion.Split('.')[2].PadLeft(2, '0'))</ApplicationVersion>
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(KILLER_ANDROID_KEY)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>killer</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:KILLER_ANDROID_KEY_PASS</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:KILLER_ANDROID_KEY_PASS</AndroidSigningKeyPass>
+    <!-- Away from the test app, so that the one is never taken for the other. -->
+    <OutputPath>bin\ForRelease\</OutputPath>
+  </PropertyGroup>
+  <Target Name="NeedTheKey" BeforeTargets="PrepareForBuild" Condition="'$(ForRelease)' == 'true'">
+    <Error Condition="'$(Configuration)' != 'Release'" Text="Build the app for release with -c Release." />
+    <Error Condition="'$(KILLER_ANDROID_KEY)' == '' Or !Exists('$(KILLER_ANDROID_KEY)')" Text="KILLER_ANDROID_KEY has to name the file with the signing key." />
+    <Error Condition="'$(KILLER_ANDROID_KEY_PASS)' == ''" Text="KILLER_ANDROID_KEY_PASS has to hold the password of the signing key." />
+  </Target>
+
+  <PropertyGroup>
     <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerNotes.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
@@ -43,6 +68,13 @@
   <ItemGroup>
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" />
     <ProjectReference Include="..\Screens\KillerNotes.Screens.csproj" />
+  </ItemGroup>
+
+  <!-- The speech engine. Without these files the app builds and runs, and does not offer to transcribe.
+       Where they come from is in the README.md beside them. -->
+  <ItemGroup>
+    <AndroidNativeLibrary Include="..\third_party\audio\android\arm64-v8a\*.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="..\third_party\audio\android\x86_64\*.so" Abi="x86_64" />
   </ItemGroup>
 
   <!-- The Windows app's icon, under a name that Android accepts. -->

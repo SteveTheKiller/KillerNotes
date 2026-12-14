@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">암호 사용</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} 잠금 해제</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes에 마이크 사용 권한이 없습니다. 휴대전화 설정에서 허용할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">녹음을 텍스트로 바꿉니다.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">음성 모델이 이 휴대전화에서 녹음을 텍스트로 바꿉니다. 모델만 다운로드되며 아무것도 업로드되지 않습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">말하는 언어</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">앱과 같은 언어</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">팁: 메모 위를 쓸어 넘겨도 이 패널이 열리고, 반대로 쓸어 넘기면 닫힙니다.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">팁: 메모를 길게 누르면 공유하거나 옮기거나 색을 지정하거나 삭제할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">팁: 이 휴대폰을 잃어버리면 메모도 함께 사라집니다. 다른 곳에 사본을 보관하세요: {0} > {1}.</sys:String>
 </ResourceDictionary>

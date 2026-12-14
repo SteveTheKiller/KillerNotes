@@ -52,16 +52,13 @@ namespace KillerNotes.Screens
             _status.Margin = new(18, 0, 18, 8);
             AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
 
-            _embed = K.Primary("", () => App.Close(this));
+            _embed = K.Primary("tick", W["Dict_Embed"], () => App.Close(this));
             (_embed.HorizontalAlignment, _embed.VerticalAlignment, _embed.MinHeight, _embed.Padding) = (HorizontalAlignment.Right, VerticalAlignment.Center, 40, new(14, 0));
-            var top = new DockPanel { Height = 52, Margin = new(6, 0) };
+            var top = TopLine(52);
             var back = K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18);
-            var title = K.Text(W["Dict_Title"], 20, wrap: TextWrapping.NoWrap);
-            title.Margin = new(6, 0);
-            AutomationProperties.SetHeadingLevel(title, 1);
             DockPanel.SetDock(back, Dock.Left);
             DockPanel.SetDock(_embed, Dock.Right);
-            top.Children.AddRange([back, _embed, title]);
+            top.Children.AddRange([back, _embed, PageName(W["Dict_Title"])]);
 
             Tap Cut(string icon, string key, Action action) => K.IconButton(icon, W[key], action, 24, Small);
             _slice = Cut("slice", "Dict_Slice", () => { Wave.Cut(); Follow(); });
@@ -72,7 +69,7 @@ namespace KillerNotes.Screens
             _delete = Cut("cutout", "Dict_DeleteSeg", () => { var (from, to) = Piece(); Change(WavEdit.Remove(_wav!, from, to), from); });
             _cuts = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4, Margin = new(0, 8, 0, 0), Children = { _slice, _copy, _paste, _undo, _clear, _delete } };
 
-            _left = K.Button(new Panel(), "", Pause, 56);
+            _left = K.Button(new Panel(), "", () => { if (_take != null) Pause(); else Transcribe(); }, 56);
             _main = K.Button(new Panel(), "", () => _ = Main(), Big);
             _main.CornerRadius = K.P.Corner().TopLeft == 0 ? default : new(Big / 2);
             K.MakePrimary(_main);
@@ -169,7 +166,7 @@ namespace KillerNotes.Screens
         private async Task Discard()
         {
             var wav = _wav;
-            if (!await Dialogs.Ask(App, $"{W["Dict_Chip"]} {DurationText.Format(Length)}", null, W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
+            if (!await Dialogs.Ask(App, $"{W["Dict_Chip"]} {DurationText.Format(Length)}", null, "trash", W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
             App.Player.Stop();
             (_wav, _ms, Wave.Progress, Wave.Peaks) = (null, 0, -1, []);
             _before.Clear();
@@ -283,13 +280,11 @@ namespace KillerNotes.Screens
                 AutomationProperties.SetName(tap, W[to.Name]);
             }
             Face(_main, records ? ("stop", "Dict_Stop") : !has ? ("microphone", "Dict_Record") : plays ? ("pause", "Dict_Pause") : ("play", "Dict_Play"), ref _mainWas, 32, K.OnPrimary);
-            Face(_left, _paused ? ("microphone", "Dict_Resume") : ("pause", "Dict_Pause"), ref _leftWas, 24, "TextBrush");
-            _left.IsVisible = records;
+            Face(_left, has ? ("transcribe", "Dict_Transcribe") : _paused ? ("microphone", "Dict_Resume") : ("pause", "Dict_Pause"), ref _leftWas, 24, "TextBrush");
+            _left.IsVisible = records || (has && App.Host.Speech != null);
             _trash.IsVisible = has && _picture == null;
             _embed.IsVisible = has && !ReferenceEquals(_wav, _kept);
-            string embed = W[_picture == null ? "Dict_Embed" : "Dict_SaveChanges"];
-            if (_embed.Content is TextBlock label) label.Text = embed;
-            AutomationProperties.SetName(_embed, embed);
+            AutomationProperties.SetName(_embed, W[_picture == null ? "Dict_Embed" : "Dict_SaveChanges"]);
             _cuts.IsVisible = has;
             _paste.IsEnabled = _clip != null;
             _undo.IsEnabled = _before.Count > 0;
@@ -298,6 +293,13 @@ namespace KillerNotes.Screens
         }
 
         // ---- Into the note ----
+
+        // The text goes below the recording, so that has to be in the note first.
+        private void Transcribe()
+        {
+            App.Close(this);
+            if (App.Front == null && _picture != null && _wav != null) _pane.Transcribe(_at, _picture, _wav);
+        }
 
         /// <summary>The pad was closed. A recording that could not be put into the note stays on the screen.</summary>
         internal void Closed()

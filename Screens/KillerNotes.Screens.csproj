@@ -17,6 +17,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
+    <!-- Reads Markdown for the preview, the same version as in the Windows app. -->
+    <PackageReference Include="Markdig" Version="1.6.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,9 +36,29 @@
     <Compile Include="..\Services\CalcEngine.cs" Link="CalcEngine.cs" />
   </ItemGroup>
 
+  <!-- Each tip is shown once, by the same rule (AppView.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Services\TipState.cs" Link="TipState.cs" />
+  </ItemGroup>
+
   <!-- The ink of Trash Polka, drawn by the Windows app's own code (InkCanvas.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
+  </ItemGroup>
+
+  <!-- The round flags of the language menu, the same way (Flag.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
+  </ItemGroup>
+
+  <!-- The film grain, the same way (Grain.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\GrainTexture.cs" Link="GrainTexture.cs" />
+  </ItemGroup>
+
+  <!-- What a screen reader calls a color (ColorPicker.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\SpokenColor.cs" Link="SpokenColor.cs" />
   </ItemGroup>
 
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there

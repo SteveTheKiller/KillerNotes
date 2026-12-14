@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">שימוש בסיסמה</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">ביטול הנעילה של {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">ל-KillerNotes אין הרשאה להשתמש במיקרופון. אפשר לאשר זאת בהגדרות הטלפון.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">הופך הקלטות לטקסט.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">מודל דיבור הופך הקלטות לטקסט בטלפון הזה. רק המודל יורד מהאינטרנט, ושום דבר לא נשלח.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">שפת הדיבור</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">כמו שפת האפליקציה</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">טיפ: גם החלקה על פני ההערה פותחת את החלונית הזאת, והחלקה חזרה סוגרת אותה.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">טיפ: לחיצה ארוכה על הערה מאפשרת לשתף, להעביר, לצבוע או למחוק אותה.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">טיפ: אם הטלפון הזה יאבד, גם ההערות שבו יאבדו. כדאי לשמור עותק במקום אחר: {0} > {1}.</sys:String>
 </ResourceDictionary>

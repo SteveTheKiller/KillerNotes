@@ -55,7 +55,7 @@ namespace KillerNotes.Tests
             using var cts = new System.Threading.CancellationTokenSource();
             long received = 0;
             var copy = System.Threading.Tasks.Task.Run(() =>
-                SpeechEngine.CopyBody(stalled, new MemoryStream(), n =>
+                SpeechModels.CopyBody(stalled, new MemoryStream(), n =>
                 {
                     received += n;
                     cts.Cancel();   // the user presses Cancel while the connection is silent
@@ -78,7 +78,7 @@ namespace KillerNotes.Tests
             using var stalled = new StalledStream(new byte[] { 1, 2, 3 });
             using var cancel = new System.Threading.CancellationTokenSource();
             var receive = System.Threading.Tasks.Task.Run(() =>
-                WhisperSpeech.Receive(stalled, null, target, _ => cancel.CancelAfter(50), cancel.Token));
+                SpeechModels.Receive(stalled, null, target, _ => cancel.CancelAfter(50), cancel.Token));
 
             var finished = await System.Threading.Tasks.Task.WhenAny(receive, System.Threading.Tasks.Task.Delay(5000));
             stalled.Dispose();   // frees the worker if it was still stuck, so the test ends either way
@@ -122,12 +122,12 @@ namespace KillerNotes.Tests
             string dir = Path.Combine(repo!.FullName, "third_party", "audio");
             foreach (var (file, sha, bytes) in SpeechEngine.Core)
             {
-                Assert.True(SpeechEngine.HashMatches(Path.Combine(dir, file), sha), file);
+                Assert.True(SpeechModels.HashMatches(Path.Combine(dir, file), sha), file);
                 Assert.Equal(bytes, new FileInfo(Path.Combine(dir, file)).Length);
             }
             foreach (var (_, file, sha, bytes) in SpeechEngine.CpuBuilds)
             {
-                Assert.True(SpeechEngine.HashMatches(Path.Combine(dir, file), sha), file);
+                Assert.True(SpeechModels.HashMatches(Path.Combine(dir, file), sha), file);
                 Assert.Equal(bytes, new FileInfo(Path.Combine(dir, file)).Length);
             }
         }

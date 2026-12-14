@@ -9,6 +9,7 @@ using Android.Media;
 using Android.Util;
 using AndroidX.Core.Content;
 using KillerNotes.Screens;
+using KillerNotes.Services;
 
 namespace KillerNotes.Phone
 {
@@ -38,8 +39,55 @@ namespace KillerNotes.Phone
         internal override ISound? Sound => Microphone;
         internal Sound Microphone { get; } = new(activity);
 
+        private readonly Lazy<SpeechLibrary?> _speech = new(() =>
+        {
+            var found = SpeechLibrary.Find(out string? problem);
+            if (problem != null) Android.Util.Log.Warn("KillerNotes", problem);
+            return found;
+        });
+        internal override ISpeech? Speech => _speech.Value;
+
+        // Android before 11 takes no Back swipe while an app hides the navigation bar.
+        internal override bool CanHideNavigation => OperatingSystem.IsAndroidVersionAtLeast(30) || !SwipesBack;
+
+        /// <summary>The phone is set to swipes instead of navigation buttons. Xiaomi had them before Android did.</summary>
+        private bool SwipesBack => Android.Provider.Settings.Secure.GetInt(activity.ContentResolver, "navigation_mode", 0) == 2
+            || Android.Provider.Settings.Global.GetInt(activity.ContentResolver, "force_fsg_nav_bar", 0) == 1;
+
+        internal override void FullScreenSet(bool on)
+        {
+            if (activity.Window is not { } window) return;
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            {
+                // Avalonia asks for bars that a swipe brings back for a moment. Android then takes no Back swipe.
+                // 1 is BEHAVIOR_DEFAULT, a name that Android only has from 12 on. In 11 it is BEHAVIOR_SHOW_BARS_BY_SWIPE.
+                if (on && window.InsetsController is { } bars) bars.SystemBarsBehavior = 1;
+            }
+            else if (on && SwipesBack) window.AddFlags(Android.Views.WindowManagerFlags.Fullscreen);
+            else window.ClearFlags(Android.Views.WindowManagerFlags.Fullscreen);
+        }
+
+        internal override Avalonia.Thickness? FullScreenEdges(double scale)
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(30)) return null;
+            var insets = activity.Window?.DecorView.RootWindowInsets;
+            double shown = CanHideNavigation ? 0 : insets?.StableInsetBottom ?? 0;
+            return insets?.DisplayCutout is { } cut
+                ? new(cut.SafeInsetLeft / scale, cut.SafeInsetTop / scale, cut.SafeInsetRight / scale, Math.Max(shown, cut.SafeInsetBottom) / scale) : new(0, 0, 0, shown / scale);
+        }
+
+        internal override Avalonia.Rect? CameraHole(double scale) =>
+            OperatingSystem.IsAndroidVersionAtLeast(29) && activity.Window?.DecorView.RootWindowInsets?.DisplayCutout?.BoundingRectTop is { IsEmpty: false } hole
+                ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
+
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };
+
+        internal override void StayAwake(bool on)
+        {
+            if (on) activity.Window?.AddFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
+            else activity.Window?.ClearFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
+        }
 
         internal override void HideFromSwitcher(bool hide)
         {

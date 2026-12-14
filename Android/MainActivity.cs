@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
+using Android.Views;
 using Avalonia;
 using Avalonia.Android;
 using Avalonia.Themes.Simple;
@@ -34,6 +35,11 @@ namespace KillerNotes.Phone
             _host?.Microphone.Answered(requestCode, grantResults);
         }
 
+        // Avalonia reads the Back key as Escape, and then Android reports Back as well: one press would close
+        // two things, or close the calculator and leave the app. Only Android's report is let through.
+        public override bool DispatchKeyEvent(KeyEvent? e) =>
+            e is { KeyCode: Keycode.Back } ? e.Dispatch(this, Window?.DecorView.KeyDispatcherState, this) : base.DispatchKeyEvent(e);
+
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
@@ -42,6 +48,14 @@ namespace KillerNotes.Phone
             Content = _app;
             _screen = new ScreenOff(_app.ScreenLocked);
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
+        }
+
+        // Android before 11 brings the bars back for a question such as the one about the microphone, and
+        // then leaves them there, over the app.
+        public override void OnWindowFocusChanged(bool hasFocus)
+        {
+            base.OnWindowFocusChanged(hasFocus);
+            if (hasFocus && _app?.Settings.Is("FullScreen") == true) _app.ApplyFullScreen();
         }
 
         protected override void OnStart()

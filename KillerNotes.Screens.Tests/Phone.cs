@@ -34,6 +34,21 @@ namespace KillerNotes.Screens.Tests
         internal TestSound Ears { get; } = new();
         internal override ISound? Sound => Ears;
 
+        internal TestSpeech? Listener { get; set; } = new();
+        internal override ISpeech? Speech => Listener;
+        internal bool IsAwake { get; private set; }
+        internal override void StayAwake(bool on) => IsAwake = on;
+
+        /// <summary>What the internet answers.</summary>
+        internal Func<string, (Stream, long?)> Web { get; set; } = _ => throw new HttpRequestException("The test is offline");
+        internal List<string> Asked { get; } = [];
+        internal override Task<(Stream Body, long? Length)> Fetch(string address, CancellationToken stop) { Asked.Add(address); return Task.FromResult<(Stream, long?)>(Web(address)); }
+
+        internal Thickness? Edges { get; set; }
+        internal override Thickness? FullScreenEdges(double scale) => Edges;
+        internal Rect? Hole { get; set; }
+        internal override Rect? CameraHole(double scale) => Hole;
+
         internal TestFinger? Finger { get; set; }
         internal List<string> Shared { get; } = [];
         internal bool Hidden { get; private set; }
@@ -80,6 +95,31 @@ namespace KillerNotes.Screens.Tests
             public bool IsDone { get; set; }
             internal bool IsStopped { get; private set; }
             public void Stop() => IsStopped = true;
+        }
+    }
+
+    /// <summary>A speech engine that hears what the test says, in seconds and language.</summary>
+    internal sealed class TestSpeech : ISpeech
+    {
+        private int _open;
+
+        /// <summary>What is heard in this many seconds of this language. The step is the engine's own.</summary>
+        internal Func<double, string, Func<int, bool>, string?> Hears { get; set; } = (_, _, _) => " Buy milk and strings.";
+        internal List<string> Models { get; } = [];
+        internal int Open => Volatile.Read(ref _open);
+        internal bool Overlapped { get; private set; }
+
+        IListener ISpeech.Open(string model)
+        {
+            lock (Models) Models.Add(Path.GetFileName(model));
+            if (Interlocked.Increment(ref _open) > 1) Overlapped = true;
+            return new Ear(this);
+        }
+
+        private sealed class Ear(TestSpeech speech) : IListener
+        {
+            public string? Hear(float[] samples, string language, Func<int, bool> step) => speech.Hears(samples.Length / 16000.0, language, step);
+            public void Dispose() => Interlocked.Decrement(ref speech._open);
         }
     }
 
@@ -182,7 +222,7 @@ namespace KillerNotes.Screens.Tests
         internal void Tap(string name) => Tap(Reach(Find(name)));
 
         // A person scrolls to it first.
-        private Point Reach(Control target)
+        internal Point Reach(Control target)
         {
             target.BringIntoView();
             Settle();

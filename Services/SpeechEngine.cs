@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Threading;
 
 namespace KillerNotes.Services
@@ -82,7 +81,7 @@ namespace KillerNotes.Services
                 bool good;
                 // A file something else holds open (a virus scan) is not loaded this time, but it
                 // may be a good copy, so it is left for the next check instead of deleted.
-                try { good = File.Exists(path) && HashMatches(path, sha); }
+                try { good = File.Exists(path) && SpeechModels.HashMatches(path, sha); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return file; }
                 if (good) continue;
                 try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -112,7 +111,7 @@ namespace KillerNotes.Services
                     resp.EnsureSuccessStatusCode();
                     using var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
                     using var dst = File.Create(part);
-                    CopyBody(src, dst, n => { done += n; progress(done, total); }, ct);
+                    SpeechModels.CopyBody(src, dst, n => { done += n; progress(done, total); }, ct);
                 }
                 catch
                 {
@@ -120,7 +119,7 @@ namespace KillerNotes.Services
                     try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                     throw;
                 }
-                if (!HashMatches(part, sha))
+                if (!SpeechModels.HashMatches(part, sha))
                 {
                     File.Delete(part);
                     throw new InvalidDataException(file + " did not match its expected checksum, so it was not installed.");
@@ -128,37 +127,6 @@ namespace KillerNotes.Services
                 if (File.Exists(target)) File.Delete(target);
                 File.Move(part, target);
             }
-        }
-
-        /// <summary>Streams a response body to disk, reporting each block's size.</summary>
-        internal static void CopyBody(Stream src, Stream dst, Action<int> received, CancellationToken ct)
-        {
-            var buf = new byte[81920];
-            int n;
-            // A read on a stalled connection never returns, and the token is only looked at between
-            // reads, so Cancel closes the stream under it instead.
-            using var closeOnCancel = ct.Register(src.Dispose);
-            try
-            {
-                while ((n = src.Read(buf, 0, buf.Length)) > 0)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    dst.Write(buf, 0, n);
-                    received(n);
-                }
-            }
-            catch (Exception) when (ct.IsCancellationRequested)
-            {
-                throw new OperationCanceledException(ct);
-            }
-        }
-
-        internal static bool HashMatches(string path, string sha256)
-        {
-            using var stream = File.OpenRead(path);
-            using var hasher = SHA256.Create();
-            string actual = BitConverter.ToString(hasher.ComputeHash(stream)).Replace("-", "");
-            return string.Equals(actual, sha256, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

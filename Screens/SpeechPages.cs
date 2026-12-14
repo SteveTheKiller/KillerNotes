@@ -1,0 +1,201 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using KillerNotes.Documents;
+using KillerNotes.Services;
+
+namespace KillerNotes.Screens
+{
+    /// <summary>What is spoken, and the models that turn it into text. Whoever wanted to transcribe and
+    /// had no model gets back to that as soon as there is one.</summary>
+    internal sealed class SpeechPage : Page
+    {
+        private static readonly Dictionary<string, string> Names = new() { ["tiny"] = "Whisper_Tiny", ["base"] = "Whisper_Base", ["small"] = "Whisper_Small" };
+
+        private readonly Action? _ready;
+        private readonly TextBlock _said;
+
+        internal SpeechPage(AppView app, Action? ready = null) : base(app)
+        {
+            _ready = ready;
+            _said = K.Text("", 14, "MutedTextBrush");
+            _said.Margin = new(0, 14, 0, 0);
+            AutomationProperties.SetLiveSetting(_said, AutomationLiveSetting.Polite);
+            app.Speech.Tidy();
+            Fill();
+        }
+
+        private SpeechStore Models => App.Speech;
+
+        private void Fill()
+        {
+            (_said.Parent as Panel)?.Children.Remove(_said);
+            var all = new StackPanel();
+            var blurb = K.Text(W["Phone_SpeechBlurb"], 14.5, "MutedTextBrush");
+            blurb.Margin = new(0, 4, 0, 8);
+            all.Children.Add(blurb);
+
+            string? spoken = App.Settings[SpeechStore.LanguageSetting];
+            string same = W["Phone_SpokenSame"];
+            all.Children.Add(Line(W["Phone_Spoken"], null, Choice(spoken == null ? same : Words.NameOf(spoken)), () => Dialogs.List(App, W["Phone_Spoken"],
+                Words.Languages.Select(l => (Words.NameOf(l.File), (string?)null, l.File == spoken, (Action)(() => Speak(l.File))))
+                    .Prepend((same, null, spoken == null, () => Speak(null))))));
+
+            all.Children.Add(Heading(W["Whisper_Title"]));
+            string? used = Path.GetFileName(Models.Model);
+            foreach (var (size, mb) in SpeechModels.Sizes) all.Children.Add(Model(size, mb, used));
+            all.Children.Add(_said);
+            Child = Titled(W["Whisper_Title"], all);
+        }
+
+        private Control Model(string size, int mb, string? used)
+        {
+            string name = W[Names[size]], file = SpeechModels.FileFor(size, Models.Language), weight = "⁦" + mb + " MB⁩";   // in that order in every language
+            bool has = Models.Has(file), comes = Models.Downloading == file;
+            var row = K.Row(name, () => { if (has) { App.Settings[SpeechStore.SizeSetting] = size; Fill(); } else Get(); },
+                isChosen: file == used, hint: comes ? $"{weight}, {Models.Percent}%" : has ? $"{weight}, {W["Whisper_Installed"]}" : weight);
+            var (icon, says, action) = comes ? ("close", W["Btn_Cancel"], (Action)Models.Stop)
+                : has ? ("trash", W["Btn_Delete"], () => _ = Delete(file, name))
+                : ("import", W["Whisper_Download"], Get);
+            var tap = K.IconButton(icon, says + ": " + name, action, 20);
+            tap.IsEnabled = comes || has || Models.Downloading == null;
+            DockPanel.SetDock(tap, Dock.Right);
+            return new Border { Child = new DockPanel { Children = { tap, row } }, MinHeight = 56, BorderBrush = K.P.Flat("CardBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
+
+            async void Get()
+            {
+                if (Models.Downloading != null) return;
+                _said.Text = "";
+                string? problem = await Models.Download(file);
+                if (problem == null) App.Settings[SpeechStore.SizeSetting] = size;
+                _said.Text = problem ?? W["Whisper_Done"];
+                if (Parent == null) { if (problem != null) App.Toast(problem); return; }
+                Fill();
+                Go();
+            }
+        }
+
+        private async Task Delete(string file, string name)
+        {
+            if (!await Dialogs.Ask(App, W["Whisper_Title"] + ": " + name, null, "trash", W["Btn_Delete"])) return;
+            _said.Text = "";
+            Models.Delete(file);
+        }
+
+        private void Speak(string? language)
+        {
+            App.Settings[SpeechStore.LanguageSetting] = language;
+            Fill();
+            Go();
+        }
+
+        private void Go()
+        {
+            if (_ready == null || Models.Model == null || !ReferenceEquals(App.Front, this)) return;
+            App.Close(this);
+            _ready();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Models.Changed += Fill;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            Models.Changed -= Fill;
+        }
+    }
+
+    /// <summary>A recording on its way to text, and then the text, to be put right before it goes into the
+    /// note below the recording.</summary>
+    internal sealed class TranscriptPage : Page
+    {
+        private readonly NotePane _pane;
+        private readonly NotePosition _at;
+        private readonly NoteNode _picture;
+        private readonly Transcription _work;
+        private readonly TextBlock _status;
+        private readonly Border _done = new() { CornerRadius = new(2), Height = 4, HorizontalAlignment = HorizontalAlignment.Left };
+        private readonly Border _track;
+        private readonly TextBox _box;
+        private readonly Border _field;
+        private readonly Tap _print, _cancel;
+        private bool _isPrinted;
+
+        internal TranscriptPage(AppView app, NotePane pane, NotePosition at, NoteNode picture, byte[] wav, string model) : base(app)
+        {
+            (_pane, _at, _picture) = (pane, at, picture);
+            _status = K.Text("", 15, "MutedTextBrush");
+            _status.Margin = new(0, 6, 0, 12);
+            AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
+            _done.Background = K.P["PrimaryBrush"];
+            _track = new Border { Height = 4, CornerRadius = new(2), Background = K.Veil(0.15), Child = _done };
+            _track.SizeChanged += (_, _) => Follow();
+            _cancel = K.IconButton("close", W["Btn_Cancel"], () => App.Close(this), 22, 56);
+            (_cancel.HorizontalAlignment, _cancel.Margin) = (HorizontalAlignment.Center, new(0, 20, 0, 0));
+            _box = K.Box("");
+            (_box.AcceptsReturn, _box.TextWrapping, _box.VerticalAlignment, _box.VerticalContentAlignment, _box.Padding) = (true, TextWrapping.Wrap, VerticalAlignment.Top, VerticalAlignment.Top, new(0, 10));
+            AutomationProperties.SetName(_box, W["Dict_Transcribe"]);
+            _field = K.Field(_box, height: 160);
+            _print = K.IconButton("tick", W["Dict_Print"], () => { if (Print()) App.Close(this); }, 22);
+            Child = Titled(W["Dict_Transcribe"], new StackPanel { Children = { _status, _track, _cancel, _field } }, _print);
+
+            _work = Transcription.Start(app, wav, model, app.Speech.Language);
+            _work.Moved += Moved;
+            app.Host.StayAwake(true);
+            Follow();
+        }
+
+        private void Moved()
+        {
+            if (_work.IsDone) { App.Host.StayAwake(false); _box.Text = _work.Text; }
+            Follow();
+        }
+
+        private void Follow()
+        {
+            bool works = !_work.IsDone, has = _work.IsDone && _work.Text.Length > 0;
+            _status.Text = works ? $"{W["Dict_Working"]} {_work.Percent}%" : W[_work.HasFailed ? "Dict_Failed" : has ? "Dict_Done" : "Dict_NoSpeech"];
+            _done.Width = _track.Bounds.Width * _work.Percent / 100;
+            _track.IsVisible = _cancel.IsVisible = works;
+            _print.IsVisible = _field.IsVisible = has;
+        }
+
+        private string Typed => _work.IsDone ? (_box.Text ?? "").Trim() : "";
+
+        // Below the line with the recording, so the text never goes into the middle of another.
+        private bool Print()
+        {
+            if (_isPrinted) return true;
+            if (Typed.Length == 0) { App.Toast(W["Dict_NoText"]); return false; }
+            if (_pane.Current is not { CanEdit: true } || _pane.Editor is not { } editor) return false;
+            bool isThere = ReferenceEquals(editor.PictureAt(_at), _picture);
+            if (isThere) editor.MoveTo(new(_at.Block, editor.Blocks[_at.Block].Length)); else editor.MoveTo(editor.End);
+            editor.Group(() => { editor.BreakParagraph(); editor.Insert(Typed); });
+            _isPrinted = true;
+            App.Toast(W["Dict_Printed"]);
+            return true;
+        }
+
+        /// <summary>The app is left or locked. Finished text goes into the note, because the app may not be
+        /// there any more when somebody comes back for it.</summary>
+        internal override bool Keep(bool say = false)
+        {
+            if (Typed.Length == 0 || _isPrinted) return true;
+            if (!Print()) return false;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => App.Close(this));
+            return true;
+        }
+
+        internal void Closed()
+        {
+            if (!_work.IsDone) { _work.Stop(); App.Host.StayAwake(false); }
+            else if (!_isPrinted && Typed.Length > 0 && Typed != _work.Text) Print();
+        }
+    }
+}

@@ -19,7 +19,7 @@ namespace KillerNotes.Screens
     {
         internal static readonly double[] Widths = [2, 4, 6, 10, 16];
         internal static readonly byte[] Alphas = [51, 102, 153, 204, 255];
-        private const double SheetWidth = 800, Edge = 8, MostZoom = 8, Smallest = 8;
+        private const double SheetWidth = 800, Edge = 1, MostZoom = 8, Smallest = 8;
         private const int Steps = 100;
 
         private sealed class Layer(Action<DrawingContext> draw) : Control
@@ -55,6 +55,7 @@ namespace KillerNotes.Screens
         internal bool IsChanged { get; private set; }
 
         internal bool CanUndo => _undo.Count > 0 || _corners != null;
+        internal bool CanClear => !IsEmpty || _corners != null;
         internal bool CanRedo => _redo.Count > 0;
 
         /// <summary>The objects, the selection or the tool changed.</summary>
@@ -168,12 +169,6 @@ namespace KillerNotes.Screens
         // So much of the sheet is a finger's width.
         private double Finger(double units) => units / Scale;
 
-        internal void ShowAll()
-        {
-            (_zoom, _pan) = (1, default);
-            Refresh();
-        }
-
         private void Pan(Vector to)
         {
             double x = Math.Max(0, (Sheet.Width * Scale - Bounds.Width) / 2 + Edge), y = Math.Max(0, (Sheet.Height * Scale - Bounds.Height) / 2 + Edge);
@@ -184,11 +179,11 @@ namespace KillerNotes.Screens
         {
             base.OnPropertyChanged(change);
             if (change.Property != BoundsProperty || Bounds.Width <= 0 || Bounds.Height <= 0) return;
-            if (Sheet.Width == 0)
+            if (Sheet.Width == 0 || (IsEmpty && !CanUndo && !CanRedo && !_isDown))
             {
-                // A new sheet has the shape of the place it is drawn in.
+                // A new sheet has the shape of the place it is drawn in, until something is on it.
                 double wide = Math.Max(SheetWidth, Bounds.Width);
-                Sheet = new((int)wide, (int)(wide * Math.Clamp(Bounds.Height / Bounds.Width, 0.5, 1.25)));
+                Sheet = new((int)wide, (int)Math.Round(wide * Math.Clamp((Bounds.Height - 2 * Edge) / (Bounds.Width - 2 * Edge), 0.2, 4)));
             }
             Pan(_pan);
             _still.InvalidateVisual();

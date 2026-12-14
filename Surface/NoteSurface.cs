@@ -90,8 +90,14 @@ namespace KillerNotes.Surface
         {
             base.OnPropertyChanged(change);
             if (change.Property != FontFamilyProperty && change.Property != FontSizeProperty && change.Property != ForegroundProperty && change.Property != AccentProperty && change.Property != PageProperty && change.Property != FlowDirectionProperty) return;
+            LayOutAgain();
+        }
+
+        private void LayOutAgain()
+        {
             _look = null;
             _blocks.Clear();
+            _numbers.Clear();
             InvalidateArrange();
         }
 
@@ -122,7 +128,7 @@ namespace KillerNotes.Surface
         protected override Size MeasureOverride(Size available)
         {
             var size = new Size(double.IsFinite(available.Width) ? available.Width : 400, double.IsFinite(available.Height) ? available.Height : 300);
-            _header?.Measure(new Size(Math.Max(0, size.Width - Page.Left - Page.Right), double.PositiveInfinity));
+            _header?.Measure(new Size(Math.Max(0, size.Width - Left - Right), double.PositiveInfinity));
             return size;
         }
 
@@ -132,8 +138,8 @@ namespace KillerNotes.Surface
             if (size != _viewport && IsFocused && !_followCaret && _blocks.Count > 0 && CaretRect(Editor.Caret) is var caret)
                 _followCaret = caret.Bottom > 0 && caret.Y < _viewport.Height;
             _viewport = size;
-            _header?.Arrange(new(Page.Left, Page.Top, Math.Max(0, size.Width - Page.Left - Page.Right), _header.DesiredSize.Height));
             UpdateLayout(size.Width);
+            _header?.Arrange(new(Left, Page.Top, Math.Max(0, size.Width - Left - Right), _header.DesiredSize.Height));
             if (_tops[0] != Top) Stack();
             if (_followCaret) { _followCaret = false; ShowCaret(); }
             LayOutScreen();
@@ -148,7 +154,14 @@ namespace KillerNotes.Surface
             var nodes = _shown.Children;
             bool fresh = width != _width || _blocks.Count == 0;
             _width = width;
+            if ((fresh || !ReferenceEquals(_shown, _laidOut)) && CountLines())
+            {
+                fresh = true;
+                InvalidateMeasure();   // the header stands in line with the text
+            }
             if (!fresh && _blocks.Count == nodes.Count && ReferenceEquals(_shown, _laidOut)) return;
+            // Every height is about to change, so the place in the note is kept and not the distance to it.
+            var (first, part) = fresh && _laidOut != null && _offset > _tops[0] ? Place() : (-1, 0);
             if (fresh) _blocks.Clear();
 
             int same = 0, end = 0;
@@ -166,11 +179,24 @@ namespace KillerNotes.Surface
             foreach (var block in Editor.Blocks) _firsts[block.Path[0] + 1]++;
             for (int i = 0; i < _blocks.Count; i++) _firsts[i + 1] += _firsts[i];
             Stack();
+            if (first < 0 || _blocks.Count == 0) return;
+            first = Math.Min(first, _blocks.Count - 1);
+            _offset = _tops[first];
+            _offset += Sure(first).Height * part;
+        }
+
+        /// <summary>The element at the top of the screen, and how much of it is above.</summary>
+        private (int Element, double Part) Place()
+        {
+            int at = Array.BinarySearch(_tops, _offset);
+            at = Math.Clamp(at >= 0 ? at : ~at - 1, 0, Math.Max(0, _tops.Length - 2));
+            double height = at + 1 < _tops.Length ? _tops[at + 1] - _tops[at] : 0;
+            return (at, height > 0 ? Math.Clamp((_offset - _tops[at]) / height, 0, 1) : 0);
         }
 
         private NoteNode? _laidOut;
 
-        private double Inner => Math.Max(40, _width - Page.Left - Page.Right);
+        private double Inner => Math.Max(40, _width - Left - Right);
 
         private BlockLayout Exact(NoteNode node, BlockLayout? was, double enough) => new(node, Look.Plain.Inside(_shown), Look, Inner, was, enough);
 
@@ -336,7 +362,7 @@ namespace KillerNotes.Surface
         {
             int element = ElementOf(block);
             var place = Sure(element).Places[block - _firsts[element]];
-            return (place, place.Rect.Position + new Point(Page.Left, _tops[element] - _offset));
+            return (place, place.Rect.Position + new Point(Left, _tops[element] - _offset));
         }
 
         /// <summary>For questions that come before the next layout, such as those of a keyboard.</summary>
@@ -362,7 +388,7 @@ namespace KillerNotes.Surface
             if (y >= _tops[^1]) return Editor.EndOfNote;
             int element = ElementAt(Math.Max(y, Top));
             var layout = Sure(element);
-            var inside = new Point(point.X - Page.Left, y - _tops[element]);
+            var inside = new Point(point.X - Left,y - _tops[element]);
 
             static double Away(double at, double from, double to) => at < from ? from - at : at > to ? at - to : 0;
             // An edge two cells share belongs to the one it starts.
@@ -391,7 +417,7 @@ namespace KillerNotes.Surface
             var (start, end) = (Editor.Start, Editor.End);
             for (int i = ElementAt(_offset); i < _blocks.Count && _tops[i] - _offset <= bottom; i++)
             {
-                var at = new Point(Page.Left, _tops[i] - _offset);
+                var at = new Point(Left, _tops[i] - _offset);
                 _blocks[i].DrawBehind(context, at);
                 if (start != end)
                     foreach (var place in _blocks[i].Places)
@@ -402,6 +428,7 @@ namespace KillerNotes.Surface
                     }
                 _blocks[i].DrawText(context, at, 0, bottom);
             }
+            DrawNumbers(context);
             DrawComposition(context);
             if (_caretOn && IsFocused && start == end) context.FillRectangle(Look.Text, CaretRect(Editor.Caret));
         }

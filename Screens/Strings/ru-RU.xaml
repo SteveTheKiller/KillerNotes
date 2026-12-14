@@ -58,4 +58,12 @@
     <sys:String x:Key="Str_Phone_UsePassword">Ввести пароль</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Разблокировать {0}</sys:String>
     <sys:String x:Key="Str_Phone_MicDenied">KillerNotes не разрешено использовать микрофон. Это можно разрешить в настройках телефона.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechHint">Превращает записи в текст.</sys:String>
+    <sys:String x:Key="Str_Phone_SpeechBlurb">Модель распознавания речи превращает записи в текст прямо на этом телефоне. Скачивается только модель, и ничего не отправляется.</sys:String>
+    <sys:String x:Key="Str_Phone_Spoken">Язык речи</sys:String>
+    <sys:String x:Key="Str_Phone_SpokenSame">Как в приложении</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Совет: эту панель можно открыть и смахиванием по заметке, а смахивание обратно закроет её.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Совет: удерживайте палец на заметке, чтобы поделиться ею, переместить, раскрасить или удалить её.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Совет: если потерять этот телефон, пропадут и заметки в нём. Храните копию в другом месте: {0} > {1}.</sys:String>
 </ResourceDictionary>

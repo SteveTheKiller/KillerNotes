@@ -10,9 +10,9 @@ namespace KillerNotes.Screens
     /// file of the chosen accent over it. A brush is asked for by the name it has there.</summary>
     internal sealed class Palette
     {
-        /// <summary>In the order of the Windows app's list.</summary>
+        /// <summary>In the order of the Windows app's list (Shell/ThemeFlyout.cs): first those that take an accent.</summary>
         internal static readonly string[] Themes =
-            ["Dark", "Light", "Black", "98SE", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning", "TrashPolka"];
+            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
 
         internal static readonly string[] Accents = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Magenta"];
 
@@ -31,6 +31,10 @@ namespace KillerNotes.Screens
 
         internal string Theme { get; }
         internal string Accent { get; }
+
+        /// <summary>How strong the film grain is. 98SE has none, and Black only its bright specks.</summary>
+        internal double GrainOpacity { get; private set; }
+        internal bool GrainHighlightsOnly { get; private set; }
 
         internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka";
 
@@ -116,6 +120,12 @@ namespace KillerNotes.Screens
                         break;
                     case "CornerRadius":
                         _corners[key] = double.Parse(element.Value.Split(',')[0], CultureInfo.InvariantCulture);
+                        break;
+                    case "Double" when key == "GrainOpacity":
+                        GrainOpacity = double.Parse(element.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case "Boolean" when key == "GrainHighlightsOnly":
+                        GrainHighlightsOnly = bool.Parse(element.Value);
                         break;
                 }
             }

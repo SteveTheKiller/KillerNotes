@@ -103,6 +103,38 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        [Theory]
+        [InlineData(360, 720)]
+        [InlineData(412, 915)]
+        [InlineData(720, 360)]
+        public async Task ANewSheetTakesAllTheRoomAndFollowsItUntilSomethingIsDrawn(double width, double height)
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                void IsFull()
+                {
+                    var board = Board(phone);
+                    var (from, to) = (board.ToScreen(default), board.ToScreen(new(board.Sheet.Width, board.Sheet.Height)));
+                    Assert.InRange(from.X, 0, 2);
+                    Assert.InRange(from.Y, 0, 2);
+                    Assert.InRange(board.Bounds.Width - to.X, 0, 2);
+                    Assert.InRange(board.Bounds.Height - to.Y, 0, 2);
+                }
+                IsFull();
+                phone.Picture($"35-{width}x{height}");
+                (phone.Window.Width, phone.Window.Height) = (height, width);
+                phone.Settle();
+                IsFull();
+                Draw(phone, 0.2, 0.2, 0.6, 0.6);
+                var sheet = Board(phone).Sheet;
+                (phone.Window.Width, phone.Window.Height) = (width, height);
+                phone.Settle();
+                Assert.Equal(sheet, Board(phone).Sheet);
+            }, width, height);
+        }
+
         [Fact]
         public async Task AnEmptyOrUnchangedPadLeavesTheNoteAlone()
         {
@@ -151,7 +183,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Tap("Rectangle");
                 Draw(phone, 0.1, 0.2, 0.4, 0.4);
                 phone.Tap("Fill shapes");
-                phone.Tap("#DD504B");
+                phone.Tap("Red, DD504B");
                 phone.Tap("Ellipse");
                 Draw(phone, 0.5, 0.2, 0.9, 0.4);
                 phone.Tap("Polygon");
@@ -190,8 +222,14 @@ namespace KillerNotes.Screens.Tests
 
                 phone.Tap("Custom color");
                 phone.Picture("31-colors");
-                phone.Tap("#000000");
+                phone.Type("Hex color", "#123456");
+                phone.Tap("Replace");
+                phone.Tap("White, FFFFFF");
+                phone.Type("Hex color", "#000000");
+                phone.Tap("OK");
                 Assert.Equal(Avalonia.Media.Colors.Black, Board(phone).Ink);
+                phone.Find("Blue, 123456");   // what was kept is on the pad at once
+                phone.Picture("31-own-color");
                 Assert.Equal(SketchTool.Pen, Board(phone).Tool);   // nobody picks a color for the eraser
                 Touch(phone, 0.8, 0.8);
                 Assert.Equal(4, Board(phone).Objects[^1].Pts.Count);   // a dot
@@ -231,6 +269,57 @@ namespace KillerNotes.Screens.Tests
                 Assert.Equal(2, board.Objects.Count);
                 phone.Tap("Delete");
                 Assert.Single(board.Objects);
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task TheTrashCanClearsTheSheetInOneTapAndUndoBringsItBack()
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                Assert.False(phone.Find("Clear all").IsEffectivelyEnabled);
+                Draw(phone, 0.2, 0.2, 0.6, 0.6);
+                phone.Picture("36-trash");
+                phone.Tap("Clear all");
+                Assert.True(Board(phone).IsEmpty);
+                Assert.False(phone.Find("Clear all").IsEffectivelyEnabled);
+                phone.Tap("Undo");
+                Assert.Single(Board(phone).Objects);
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task PinchingOutGoesBackToTheWholeSheet()
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                var board = Board(phone);
+                var (left, right) = (On(phone, 0, 0.3), On(phone, 1, 0.3));   // fingers do not move with the sheet
+                void Pinch(double from, double to)
+                {
+                    Point At(double part) => left + (right - left) * part;
+                    var (one, two) = (phone.Window.TouchBegin(At(0.5 - from)), phone.Window.TouchBegin(At(0.5 + from)));
+                    for (int i = 1; i <= 8; i++)
+                    {
+                        double part = from + (to - from) * i / 8;
+                        phone.Window.TouchMove(one, At(0.5 - part));
+                        phone.Window.TouchMove(two, At(0.5 + part));
+                    }
+                    phone.Window.TouchEnd(one, At(0.5 - to));
+                    phone.Window.TouchEnd(two, At(0.5 + to));
+                    phone.Settle();
+                }
+                var corner = board.ToScreen(default);
+                Pinch(0.1, 0.4);
+                Assert.True(board.IsZoomed);
+                Pinch(0.4, 0.05);
+                Assert.False(board.IsZoomed);
+                Assert.Equal(corner.X, board.ToScreen(default).X, 2.0);
+                Assert.Equal(corner.Y, board.ToScreen(default).Y, 2.0);
             }, Width, Height);
         }
 
