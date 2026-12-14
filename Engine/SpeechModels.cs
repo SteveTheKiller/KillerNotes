@@ -23,6 +23,43 @@ namespace KillerNotes.Services
         /// than the ones for all languages. Those also serve "auto".</summary>
         internal static string FileFor(string size, string language) => "ggml-" + size + (language == "en" ? ".en" : "") + ".bin";
 
+        /// <summary>The installed model to use: the chosen size, or else the most accurate there is. Models for
+        /// all languages know English too, but an English one writes nonsense for any other language, so
+        /// it is never used for that. Null when there is none.</summary>
+        internal static string? Choose(string size, string language, Func<string, bool> isInstalled)
+        {
+            foreach (string known in language == "en" ? new[] { "en", "auto" } : new[] { language })
+                foreach (string one in new[] { size }.Concat(Sizes.OrderByDescending(s => s.Mb).Select(s => s.Id)))
+                    if (isInstalled(FileFor(one, known))) return FileFor(one, known);
+            return null;
+        }
+
+        /// <summary>A recording in parts of at most this length, so that a long one does not have to be in
+        /// memory as a whole for whisper. Each ends at the quietest moment near its end, where a cut
+        /// goes through no word.</summary>
+        internal static List<(int From, int To)> Pieces(byte[] wav, int mostMs = 5 * 60_000, int searchMs = 30_000)
+        {
+            const int moment = 200;
+            var pieces = new List<(int From, int To)>();
+            int end = WavEdit.DurationMs(wav), from = 0;
+            while (end - from > mostMs)
+            {
+                int to = from + mostMs;
+                double least = double.MaxValue;
+                for (int at = from + mostMs - searchMs; at + moment <= from + mostMs; at += moment / 2)
+                {
+                    int start = WavEdit.HeaderBytes + WavEdit.OffsetOf(wav, at), stop = WavEdit.HeaderBytes + WavEdit.OffsetOf(wav, at + moment);
+                    double loud = 0;
+                    for (int i = start; i + 1 < stop; i += 2) loud += Math.Abs((int)(short)(wav[i] | wav[i + 1] << 8));
+                    if (loud < least) (least, to) = (loud, at + moment / 2);
+                }
+                pieces.Add((from, to));
+                from = to;
+            }
+            if (end > from) pieces.Add((from, end));
+            return pieces;
+        }
+
         /// <summary>
         /// The SHA-256 of each offered model, as the whisper.cpp repo's LFS records publish them
         /// (read 2026-12-13). A download that does not match is thrown away, so a compromised or
