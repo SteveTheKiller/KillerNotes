@@ -24,7 +24,6 @@ namespace KillerNotes.Screens
     {
         private const double Small = 44;
         private const int LongestSide = 2000;
-        private static readonly string[] Colors = ["#DD504B", "#E8962C", "#E8D44B", "#1EA54C", "#50AEE8", "#9A6AE8", "#E85CA8", "#9A9A9A", "#FFFFFF"];
         private static readonly (SketchTool Tool, string Icon, string Name)[] Tools =
         [
             (SketchTool.Select, "select", "Sketch_Select"), (SketchTool.Pen, "pen", "Sketch_Pen"), (SketchTool.Line, "line", "Sketch_Line"),
@@ -39,9 +38,9 @@ namespace KillerNotes.Screens
         private readonly UniformGrid _tools = new();
         private readonly Dictionary<SketchTool, Tap> _tool = [];
         private readonly List<(Color Color, Border Face)> _swatches = [];
-        private readonly StackPanel _chosen = new() { Orientation = Orientation.Horizontal };
+        private readonly StackPanel _chosen = new() { Orientation = Orientation.Horizontal }, _colors = new() { Orientation = Orientation.Horizontal };
         private readonly Border _chosenBar;
-        private readonly Tap _undo, _redo, _clear, _width, _fill, _alpha;
+        private readonly Tap _undo, _redo, _clear, _width, _fill, _alpha, _more;
 
         // The picture in the note that this is a drawing of, once there is one.
         private NotePosition _at;
@@ -69,6 +68,7 @@ namespace KillerNotes.Screens
             _width = K.Button(new Panel(), W.Name("Sketch_Width"), Board.NextWidth, Small);
             _fill = K.Button(new Panel(), W.Name("Sketch_Fill"), Board.ToggleFill, Small);
             _alpha = K.Button(new Panel(), W.Name("Sketch_Opacity"), Board.NextAlpha, Small);
+            _more = K.Button(new Panel(), W["Sketch_MoreColors"].TrimEnd('.', '…'), MoreColors, Small);
             _options = Options();
 
             _chosenBar = new Border
@@ -109,17 +109,26 @@ namespace KillerNotes.Screens
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(6, 2), Children = { _width, _fill, _alpha } };
             row.Children.Add(new Rectangle { Width = 1, Height = 24, Margin = new(4, 0), Fill = K.P.Flat("CardBorderBrush"), VerticalAlignment = VerticalAlignment.Center });
-            foreach (var color in Colors.Select(Color.Parse).Prepend(Board.Ink).Distinct())
-            {
-                var face = new Border { Width = 28, Height = 28, CornerRadius = new(14), Background = new SolidColorBrush(color), BorderBrush = K.P.Flat("DimTextBrush"), BorderThickness = new(1) };
-                _swatches.Add((color, face));
-                row.Children.Add(K.Button(face, NameOf(color), () => Board.Ink = color, Small));
-            }
-            row.Children.Add(K.IconButton("theme", W["Sketch_MoreColors"].TrimEnd('.', '…'), MoreColors, 20, Small));
+            row.Children.Add(_colors);
+            row.Children.Add(_more);
+            ShowColors();
             return new ScrollViewer { Content = row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
         }
 
-        private static string NameOf(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        // The color of the text and those the picker keeps, as on the pad of the Windows app.
+        private void ShowColors()
+        {
+            _swatches.Clear();
+            _colors.Children.Clear();
+            foreach (var color in ColorPicker.Swatches(App).Prepend(K.P.Color("TextBrush")).Distinct())
+            {
+                var face = Swatch(color);
+                _swatches.Add((color, face));
+                _colors.Children.Add(K.Button(face, ColorPicker.Hex(color), () => Board.Ink = color, Small));
+            }
+        }
+
+        private Border Swatch(Color color) => new() { Width = 30, Height = 30, CornerRadius = K.P.Corner(), Background = new SolidColorBrush(color) };
 
         // On a phone held sideways the tools stand beside the sheet, which needs the height.
         protected override Size MeasureOverride(Size available)
@@ -162,7 +171,10 @@ namespace KillerNotes.Screens
             Light(_fill, Board.IsFilling, color => new Border { Width = 22, Height = 18, BorderBrush = K.P.Flat(color), BorderThickness = new(1.6), Background = Board.IsFilling ? K.P.Flat(color) : null });
             _width.Content = new Rectangle { Width = 24, Height = Board.Thickness, RadiusX = Board.Thickness / 2, RadiusY = Board.Thickness / 2, Fill = K.P.Flat("TextBrush") };
             _alpha.Content = K.Text(Math.Round(Board.FillAlpha / 2.55).ToString(CultureInfo.InvariantCulture) + "%", 13, "MutedTextBrush", TextWrapping.NoWrap);
-            foreach (var (color, face) in _swatches)
+            // The last one opens the picker, and shows a color that only came from there.
+            Border? own = _swatches.Any(s => s.Color == Board.Ink) ? null : Swatch(Board.Ink);
+            _more.Content = own ?? K.Icon("theme", 20);
+            foreach (var (color, face) in own == null ? _swatches : [.. _swatches, (Board.Ink, own)])
             {
                 bool isOn = color == Board.Ink;
                 (face.BorderThickness, face.BorderBrush) = (new(isOn ? 3 : 1), K.P.Flat(isOn ? "PrimaryBrush" : "DimTextBrush"));
@@ -212,18 +224,8 @@ namespace KillerNotes.Screens
             }
         }
 
-        private void MoreColors()
-        {
-            Dialog dialog = null!;
-            var all = new UniformGrid { Columns = 8 };
-            void Add(Color color) =>
-                all.Children.Add(K.Button(new Border { Width = 28, Height = 28, CornerRadius = new(4), Background = new SolidColorBrush(color), BorderBrush = K.P.Flat("DimTextBrush"), BorderThickness = new(1) },
-                    NameOf(color), () => { App.Close(dialog); Board.Ink = color; }, 34));
-            foreach (double light in (double[])[0.85, 0.7, 0.55, 0.4, 0.25])
-                foreach (double hue in (double[])[0, 30, 55, 120, 180, 215, 270, 325]) Add(HslColor.ToRgb(hue, 0.75, light));
-            for (int i = 0; i < 8; i++) { byte grey = (byte)(255 - i * 255 / 7); Add(Color.FromRgb(grey, grey, grey)); }
-            dialog = Dialogs.Custom(App, W["Sketch_MoreColors"].TrimEnd('.', '…'), all);
-        }
+        // Another color may have been kept there, also when none was picked.
+        private void MoreColors() => ColorPicker.Show(App, Board.Ink, color => Board.Ink = color, closed: () => { ShowColors(); Follow(); });
 
         private void WriteText(Point at, SketchObject? label)
         {

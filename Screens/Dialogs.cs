@@ -146,7 +146,7 @@ namespace KillerNotes.Screens
             return head;
         }
 
-        private static StackPanel Answers(params Control[] buttons)
+        internal static StackPanel Answers(params Control[] buttons)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 4, Margin = new(0, 14, 0, 0) };
             row.Children.AddRange(buttons);
@@ -213,7 +213,7 @@ namespace KillerNotes.Screens
 
         /// <summary>A card with the caller's own content below its title. What is beside the content stays
         /// in sight while the content scrolls.</summary>
-        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null)
+        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null, double width = 420)
         {
             var head = Head(app.Kit, title, body);
             Panel all = head;
@@ -228,6 +228,7 @@ namespace KillerNotes.Screens
             }
             static ScrollViewer Scroll(Control inside) => new() { Content = inside, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden };
             var dialog = new Dialog(app, all, scrolls: beside == null);
+            dialog.Card.MaxWidth = width;
             app.Show(dialog, closed);
             return dialog;
         }

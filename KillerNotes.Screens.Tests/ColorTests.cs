@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using KillerNotes.Engine.Tests;
+using KillerNotes.Models;
 using KillerNotes.Services;
 using Xunit;
 
@@ -68,6 +69,143 @@ namespace KillerNotes.Screens.Tests
                     Assert.True(phone.ColorsIn(new PixelRect((int)at.X - 10, (int)at.Y - 10, 20, 20)) > 1);
                 }
             }, Width, Height);
+        }
+
+        // ---- The color picker ----
+
+        private static NoteRecord Rack() => NoteStore.List<NoteRecord>().Single();
+
+        private static void OpenPicker(Phone phone)
+        {
+            Sheets.Note(phone.App, Rack());
+            phone.Settle();
+            phone.Tap(phone.App.Kit.W["Dlg_PickColor"]);
+        }
+
+        [Fact]
+        public async Task ATitleGetsAnyColorByItsNumber()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPicker(phone);
+                phone.Type("Hex color", "#12ab9F");
+                phone.Tap("OK");
+                Assert.Equal("#12AB9F", Rack().TitleColor);
+                Assert.False(phone.Shows("Pick a color"));
+
+                // Calling it off changes nothing, and the picker starts at the color the title has.
+                OpenPicker(phone);
+                Assert.Equal("#12AB9F", ((TextBox)phone.Find("Hex color")).Text);
+                phone.Type("Hex color", "#FF0000");
+                phone.Tap("Cancel");
+                Assert.Equal("#12AB9F", Rack().TitleColor);
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task AFingerOnTheSquareAndTheStripPicksAColor()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPicker(phone);
+                Control Area(string name) => phone.App.GetVisualDescendants().OfType<Border>().Single(b => AutomationProperties.GetName(b) == name);
+                var strip = Area("Hue").TranslatePoint(default, phone.Window)!.Value;
+                var square = Area("Saturation and brightness");
+                var corner = square.TranslatePoint(default, phone.Window)!.Value;
+                // A third of the way down is green, and the corner at the end of the top is the full color.
+                phone.Swipe(strip + new Point(10, 4), strip + new Point(10, Area("Hue").Bounds.Height / 3));
+                phone.Swipe(corner + new Point(20, 60), corner + new Point(square.Bounds.Width + 30, -30));
+                phone.Tap("OK");
+                var color = Avalonia.Media.Color.Parse(Rack().TitleColor);
+                Assert.True(color is { R: < 12, G: 255, B: < 12 }, color.ToString());
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task AColorIsKeptForTheNextTime()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPicker(phone);
+                phone.Type("Hex color", "123456");
+                phone.Tap("Replace");
+                phone.Tap("#FFFFFF");
+                phone.App.Back();
+                phone.App.Back();
+                OpenPicker(phone);
+                phone.Tap("#123456");
+                phone.Tap("OK");
+                Assert.Equal("#123456", Rack().TitleColor);
+                Assert.Equal("#DD504B,#E8962C,#E8D44B,#1EA54C,#50AEE8,#9A6AE8,#E85CA8,#9A9A9A,#123456", phone.App.Settings["UserSwatches"]);   // as the Windows app writes it
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task AGroupAndTheTextAndItsHighlightGetAnyColorToo()
+        {
+            Start();
+            NoteStore.AddGroup("Vet");
+            await Phone.Run(Folder, phone =>
+            {
+                void Pick(string hex) { phone.Type("Hex color", hex); phone.Tap("OK"); }
+                Sheets.Group(phone.App, new GroupRow("Vet", "Vet", 0, false, "", []));
+                phone.Settle();
+                phone.Tap(phone.App.Kit.W["Ctx_GroupColor"]);
+                phone.Picture("62-group");
+                phone.Tap("Pick a color");
+                Pick("#102030");
+                Assert.Equal("#102030", NoteStore.ListGroupTree().Single().Color);
+
+                var editor = phone.App.Note.Editor!;
+                phone.App.Note.Surface!.Focus();
+                editor.Select(new(0, 0), new(0, 6));
+                phone.Settle();
+                void Colors() => phone.Tap("Text color and highlight");
+                Colors();
+                phone.Picture("62-text");
+                phone.Tap("Pick a color");
+                Pick("#405060");
+                Assert.Equal("#FF405060", editor.FormatAtStart("Foreground"));
+                Colors();
+                phone.Picture("62-text-own");
+                phone.Tap("Highlight, Pick a color");
+                Pick("#708090");
+                Assert.Equal(("#FF405060", "#FF708090"), (editor.FormatAtStart("Foreground"), editor.FormatAtStart("Background")));
+            }, Width, Height);
+        }
+
+        [Theory]
+        [InlineData("Dark", "EnUS", Width, Height)]
+        [InlineData("98SE", "De", Width, Height)]
+        [InlineData("TrashPolka", "EnUS", Width, Height)]
+        [InlineData("Light", "HeIL", Width, Height)]
+        [InlineData("Black", "EnUS", Height, Width)]
+        public async Task ThePickerFitsTheScreenWithAllItsButtons(string theme, string language, double width, double height)
+        {
+            Start(theme, language);
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Note(phone.App, Rack());
+                phone.Picture($"63-{theme}-note");
+                Assert.InRange(phone.Find(phone.App.Kit.W["Card_Group"]).TranslatePoint(new(0, 70), phone.Window)!.Value.Y, 20, height - 20);
+                phone.Tap(phone.App.Kit.W["Dlg_PickColor"]);
+                phone.Picture($"63-{theme}-picker");
+                Assert.All(new[] { "Btn_OK", "Btn_Cancel", "Btn_Replace" }, key => Assert.InRange(phone.Middle(phone.Find(phone.App.Kit.W[key])).Y, 20, height - 20));
+            }, width, height);
+        }
+
+        [Fact]
+        public void EveryLanguageHasTheWordsForColors()
+        {
+            string[] needed = [.. Palette.Accents.Select(a => "Swatch_" + a), "Dlg_PickColor", "Dlg_PickerSquare", "Dlg_PickerHue", "Color_Hex", "Btn_Replace", "Btn_OK", "Btn_Cancel", "Db_FlagActive", "Card_NoColor", "Sketch_MoreColors"];
+            foreach (var (name, _) in Words.Languages)
+            {
+                var words = new Words(name);
+                Assert.All(needed, key => Assert.NotEqual(key, words[key]));
+            }
         }
     }
 }

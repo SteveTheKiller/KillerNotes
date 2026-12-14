@@ -198,23 +198,24 @@ namespace KillerNotes.Screens
         {
             if (Editor is not { } editor) return;
             Dialog dialog = null!;
-            Tap Swatch(string property, string? color, string name)
+            UniformGrid Tiles(string property, int columns, string none, string icon, string[] ready, string? heard = null) =>
+                ColorPicker.Tiles(_app, columns, (none, icon), ready, Color.TryParse(editor.FormatAtStart(property), out var now) ? now : null, color =>
+                {
+                    editor.SetFormat(property, color == null ? null : Argb(color));
+                    _app.Close(dialog);
+                    BackToNote();
+                }, heard);
+            dialog = Dialogs.Custom(_app, W.Name("TT_TextColor"), new StackPanel
             {
-                string? now = editor.FormatAtStart(property);
-                bool chosen = color == null ? now == null : now != null && Color.TryParse(now, out var c) && Color.TryParse(color, out var d) && c == d;
-                Control face = color == null
-                    ? new Border { Width = 30, Height = 30, CornerRadius = new(15), BorderBrush = K.P.Flat("DimTextBrush"), BorderThickness = new(2), Child = K.Icon(property == "Background" ? "close" : "title", 14) }
-                    : new Border { Width = 30, Height = 30, CornerRadius = new(15), Background = new SolidColorBrush(Color.Parse(color)), BorderThickness = new(chosen ? 3 : 0), BorderBrush = K.P.Flat("MenuTextBrush") };
-                return K.Button(face, name, () => { editor.SetFormat(property, color == null ? null : Argb(color)); _app.Close(dialog); BackToNote(); }, 46);
-            }
-            var text = new WrapPanel { Children = { Swatch("Foreground", null, W["TT_Auto"]) } };
-            foreach (string color in (string[])[Hex(K.P.Color("PrimaryBrush")), .. TextColors]) text.Children.Add(Swatch("Foreground", color, color));
-            var ground = new WrapPanel { Children = { Swatch("Background", null, W["TT_None"]) } };
-            foreach (string color in Highlights) ground.Children.Add(Swatch("Background", color, color));
-            dialog = Dialogs.Custom(_app, W.Name("TT_TextColor"), new StackPanel { Children = { text, ground } });
+                Spacing = 16,
+                Children =
+                {
+                    Tiles("Foreground", 4, W["TT_Auto"], "title", [ColorPicker.Hex(K.P.Color("PrimaryBrush")), .. TextColors]),
+                    Tiles("Background", 3,W["TT_None"], "close", Highlights, W["Kb_Highlight"] + ", " + W["Dlg_PickColor"]),
+                },
+            });
         }
 
-        private static string Hex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
         private static string Argb(string color) => "#FF" + color[1..];   // how WPF writes a color
 
         private void ChooseTable()

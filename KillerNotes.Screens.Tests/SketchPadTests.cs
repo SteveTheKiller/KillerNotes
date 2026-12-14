@@ -222,8 +222,14 @@ namespace KillerNotes.Screens.Tests
 
                 phone.Tap("Custom color");
                 phone.Picture("31-colors");
-                phone.Tap("#000000");
+                phone.Type("Hex color", "#123456");
+                phone.Tap("Replace");
+                phone.Tap("#FFFFFF");
+                phone.Type("Hex color", "#000000");
+                phone.Tap("OK");
                 Assert.Equal(Avalonia.Media.Colors.Black, Board(phone).Ink);
+                phone.Find("#123456");   // what was kept is on the pad at once
+                phone.Picture("31-own-color");
                 Assert.Equal(SketchTool.Pen, Board(phone).Tool);   // nobody picks a color for the eraser
                 Touch(phone, 0.8, 0.8);
                 Assert.Equal(4, Board(phone).Objects[^1].Pts.Count);   // a dot

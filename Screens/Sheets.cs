@@ -65,21 +65,12 @@ namespace KillerNotes.Screens
                 Children = { name, k.Text($"{w.Of("Card_Edited", SidePanel.Date(note))}  ·  {w[note.IsMarkdown ? "Card_Markdown" : "Card_Rich"]}", 12.5, "MutedTextBrush") },
             });
 
-            var colors = new UniformGridRow();
-            foreach (string color in (string[])["", .. TitleColors])
+            var colors = ColorPicker.Tiles(app, 5, (w["Card_NoColor"], "close"), TitleColors, Color.TryParse(note.TitleColor, out var now) ? now : null, color => Then(() =>
             {
-                bool chosen = string.Equals(color, note.TitleColor, StringComparison.OrdinalIgnoreCase);
-                var dot = new Ellipse { Width = 23, Height = 23, Stroke = k.P.Flat(chosen ? "TextBrush" : "DimTextBrush"), StrokeThickness = chosen ? 3 : color.Length == 0 ? 2 : 0 };
-                if (color.Length > 0) dot.Fill = new SolidColorBrush(Color.Parse(color));
-                var tap = k.Button(dot, color.Length == 0 ? w["Card_NoColor"] : color, () => Then(() =>
-                {
-                    NoteStore.SetTitleColor(note.Id, color);
-                    if (app.Note.Current?.Id == note.Id) app.Note.ColorTitle(color);
-                    app.Side.Refresh();
-                }), 0);
-                tap.MinHeight = Kit.Finger;
-                colors.Children.Add(tap);
-            }
+                NoteStore.SetTitleColor(note.Id, color ?? "");
+                if (app.Note.Current?.Id == note.Id) app.Note.ColorTitle(color ?? "");
+                app.Side.Refresh();
+            }));
 
             var tiles = new Avalonia.Controls.Primitives.UniformGrid { Columns = 4 };
             void Tile(string icon, string key, Action action)
@@ -116,12 +107,6 @@ namespace KillerNotes.Screens
         }
 
         private static Control Centered(Control control) { control.HorizontalAlignment = HorizontalAlignment.Center; return control; }
-
-        /// <summary>One row that shares its width equally.</summary>
-        private sealed class UniformGridRow : Avalonia.Controls.Primitives.UniformGrid
-        {
-            internal UniformGridRow() => Rows = 1;
-        }
 
         private static async Task Delete(AppView app, NoteRecord note)
         {
@@ -384,16 +369,9 @@ namespace KillerNotes.Screens
 
         private static void ColorGroup(AppView app, GroupRow group)
         {
-            var (k, w) = (app.Kit, app.Kit.W);
             Dialog dialog = null!;
-            var row = new WrapPanel();
-            foreach (string color in (string[])["", .. TitleColors])
-            {
-                var dot = new Ellipse { Width = 28, Height = 28, Stroke = k.P.Flat("DimTextBrush"), StrokeThickness = color.Length == 0 ? 2 : 0 };
-                if (color.Length > 0) dot.Fill = new SolidColorBrush(Color.Parse(color));
-                row.Children.Add(k.Button(dot, color.Length == 0 ? w["Card_NoColor"] : color, () => { NoteStore.SetGroupColor(group.Path, color); app.Close(dialog); app.Side.Refresh(); }));
-            }
-            dialog = Dialogs.Custom(app, group.Name, row);
+            dialog = Dialogs.Custom(app, group.Name, ColorPicker.Tiles(app, 5, (app.Kit.W["Card_NoColor"], "close"), TitleColors, Color.TryParse(group.Color, out var now) ? now : null,
+                color => { NoteStore.SetGroupColor(group.Path, color ?? ""); app.Close(dialog); app.Side.Refresh(); }));
         }
 
         // ---- The rail ----
