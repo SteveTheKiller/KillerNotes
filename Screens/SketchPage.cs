@@ -95,7 +95,7 @@ namespace KillerNotes.Screens
             Put(K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18), Dock.Left);
             Put(_undo, Dock.Left);
             Put(_redo, Dock.Left);
-            var print = K.Primary(W["Btn_CalcPrint"], Print);
+            var print = K.Primary("tick", W["Btn_CalcPrint"], Print);
             print.HorizontalAlignment = HorizontalAlignment.Right;
             print.VerticalAlignment = VerticalAlignment.Center;
             print.MinHeight = 40;
@@ -245,8 +245,8 @@ namespace KillerNotes.Screens
                 Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 4, Margin = new(0, 6, 0, 0),
                 Children =
                 {
-                    K.TextButton(W["Btn_Cancel"], () => { keeps = false; App.Close(dialog); }, "MutedTextBrush"),
-                    K.TextButton(W["Btn_OK"], () => App.Close(dialog)),
+                    Dialogs.Cancel(App, () => { keeps = false; App.Close(dialog); }),
+                    K.Act("tick", W["Btn_OK"], () => App.Close(dialog)),
                 },
             };
             dialog = Dialogs.Custom(App, title, new StackPanel { Children = { field, answers } }, closed: () =>

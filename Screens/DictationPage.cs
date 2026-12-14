@@ -52,7 +52,7 @@ namespace KillerNotes.Screens
             _status.Margin = new(18, 0, 18, 8);
             AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
 
-            _embed = K.Primary("", () => App.Close(this));
+            _embed = K.Primary("tick", W["Dict_Embed"], () => App.Close(this));
             (_embed.HorizontalAlignment, _embed.VerticalAlignment, _embed.MinHeight, _embed.Padding) = (HorizontalAlignment.Right, VerticalAlignment.Center, 40, new(14, 0));
             var top = new DockPanel { Height = 52, Margin = new(6, 0) };
             var back = K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18);
@@ -169,7 +169,7 @@ namespace KillerNotes.Screens
         private async Task Discard()
         {
             var wav = _wav;
-            if (!await Dialogs.Ask(App, $"{W["Dict_Chip"]} {DurationText.Format(Length)}", null, W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
+            if (!await Dialogs.Ask(App, $"{W["Dict_Chip"]} {DurationText.Format(Length)}", null, "trash", W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
             App.Player.Stop();
             (_wav, _ms, Wave.Progress, Wave.Peaks) = (null, 0, -1, []);
             _before.Clear();
@@ -287,9 +287,7 @@ namespace KillerNotes.Screens
             _left.IsVisible = records || (has && App.Host.Speech != null);
             _trash.IsVisible = has && _picture == null;
             _embed.IsVisible = has && !ReferenceEquals(_wav, _kept);
-            string embed = W[_picture == null ? "Dict_Embed" : "Dict_SaveChanges"];
-            if (_embed.Content is TextBlock label) label.Text = embed;
-            AutomationProperties.SetName(_embed, embed);
+            AutomationProperties.SetName(_embed, W[_picture == null ? "Dict_Embed" : "Dict_SaveChanges"]);
             _cuts.IsVisible = has;
             _paste.IsEnabled = _clip != null;
             _undo.IsEnabled = _before.Count > 0;

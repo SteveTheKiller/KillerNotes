@@ -243,7 +243,7 @@ namespace KillerNotes.Screens
                 Children =
                 {
                     Stepper(W["TT_Rows"], rows, 50, v => rows = v), Stepper(W["TT_Columns"], columns, 12, v => columns = v),
-                    K.Primary(W["Btn_Insert"], () => { editor.InsertTable(rows, columns); _app.Close(dialog); BackToNote(); }),
+                    K.Primary("tick", W["Btn_Insert"], () => { editor.InsertTable(rows, columns); _app.Close(dialog); BackToNote(); }),
                 },
             });
         }

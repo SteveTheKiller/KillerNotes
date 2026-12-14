@@ -222,8 +222,7 @@ namespace KillerNotes.Screens
                 Children =
                 {
                     new Grid { ColumnDefinitions = new(flat ? "*,*" : "*"), RowDefinitions = new(flat ? "Auto" : "Auto,Auto"), ColumnSpacing = 16, RowSpacing = 12, Margin = new(4, 4, 4, 0), Children = { surface, rest } },
-                    Dialogs.Answers(k.IconButton("close", w["Btn_Cancel"], () => app.Close(dialog), color: "MutedTextBrush"),
-                        k.IconButton("tick", w["Btn_OK"], () => { var color = Now(); app.Close(dialog); picked(color); }, 22, color: "PrimaryBrush")),
+                    Dialogs.Answers(Dialogs.Cancel(app, () => app.Close(dialog)), k.Act("tick", w["Btn_OK"], () => { var color = Now(); app.Close(dialog); picked(color); })),
                 },
             };
             dialog = Dialogs.Custom(app, w["Dlg_PickColor"], content, closed: closed, width: flat ? 640 : 420);

@@ -18,14 +18,14 @@ namespace KillerNotes.Screens
     {
         internal WelcomePage(AppView app) : base(app)
         {
-            var copy =K.TextButton(W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app));
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
             note.TextAlignment = TextAlignment.Center;
             var all = new StackPanel
             {
                 Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
-                Children = { Brand(), new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
+                Children = { Brand(), new Border { Height = 12 }, K.Primary("plus", W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes"), words: true), copy, note },
             };
             Child = new DockPanel { Children = { Copyright(), new Scroller(all) } };
         }
@@ -49,7 +49,7 @@ namespace KillerNotes.Screens
             _wrong = K.Text("", 14, "WarnBrush");
             _wrong.IsVisible = false;
             AutomationProperties.SetLiveSetting(_wrong, AutomationLiveSetting.Assertive);
-            _unlock = K.Primary(W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
+            _unlock = K.Primary("unlock", W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
             var database = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } };
             var all = new StackPanel { Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center };
             var brand = Brand(isLow =>
@@ -159,10 +159,10 @@ namespace KillerNotes.Screens
                 DockPanel.SetDock(more, Dock.Right);
                 rows.Children.Add(new DockPanel { Children = { more, K.Row(one.File, () => Open(App, one.File), one.IsEncrypted ? "lock" : "database", active, flags.Length > 0 ? flags : null) } });
             }
-            var create = K.Primary(W["TT_NewDb"], () => Create(App, ""));
+            var create = K.Primary("plus", W["TT_NewDb"], () => Create(App, ""), words: true);
             create.Margin = new(0, 18, 0, 0);
             rows.Children.Add(create);
-            var copy = K.TextButton(W["Phone_OpenCopy"], () => _ = Import(App));
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = Import(App), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             rows.Children.Add(copy);
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
@@ -235,7 +235,7 @@ namespace KillerNotes.Screens
 
         private async Task Delete(Databases.Entry one)
         {
-            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", one.File), W["Dlg_DeleteDbBody"], W["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", one.File), W["Dlg_DeleteDbBody"], "trash", W["Btn_Delete"])) return;
             bool wasOpen = one.IsActive && NoteStore.IsOpen;
             if (wasOpen) App.PutAway(save: false);
             try
@@ -263,7 +263,7 @@ namespace KillerNotes.Screens
             var wrong = k.Text("", 13.5, "WarnBrush");
             wrong.IsVisible = false;
             Dialog dialog = null!;
-            var make = k.Primary(w["Btn_Create"], () =>
+            var make = k.Primary("tick", w["Btn_Create"], () =>
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = w["Phone_PasswordsDiffer"]; wrong.IsVisible = true; return; }
@@ -318,7 +318,7 @@ namespace KillerNotes.Screens
             var all = new StackPanel { Spacing = 12, Margin = new(0, 8, 0, 0) };
             if (has)
             {
-                var now = K.Primary(W["Lock_Now"], app.Lock);
+                var now = K.Primary("lock", W["Lock_Now"], app.Lock, words: true);
                 now.Margin = new(0, 0, 0, 14);
                 all.Children.Add(now);
             }
@@ -328,12 +328,12 @@ namespace KillerNotes.Screens
             var (again, second) = K.Password(W["A11y_ConfirmPassword"]);
             var wrong = K.Text("", 13.5, "WarnBrush");
             wrong.IsVisible = false;
-            var apply = K.Primary(W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
+            var apply = K.Primary(has ? "tick" : "lock", W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = W["St_PwMismatch"]; wrong.IsVisible = true; return; }
                 if (password.Length == 0 && !has) { Kit.Focus(box); return; }
-                if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], W["Phone_Remove"])) return;
+                if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], "unlock", W["Phone_Remove"])) return;
                 if (!app.Note.SaveNow()) return;
                 string file = NoteStore.ActiveDbFile;
                 _ = app.Work(() => NoteStore.SetPassword(password), () =>
@@ -415,7 +415,7 @@ namespace KillerNotes.Screens
                 App.Close(dialog);
             }
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Check(); } };
-            dialog = Dialogs.Custom(App, W["Phone_Fingerprint"], new StackPanel { Spacing = 10, Children = { field, wrong, K.Primary(W["Phone_Continue"], Check) } }, W["Phone_FingerprintAsk"], () => done.TrySetResult(password));
+            dialog = Dialogs.Custom(App, W["Phone_Fingerprint"], new StackPanel { Spacing = 10, Children = { field, wrong, K.Primary("tick", W["Phone_Continue"], Check) } }, W["Phone_FingerprintAsk"], () => done.TrySetResult(password));
             Kit.Focus(box);
             if (await done.Task is { } right)
             {

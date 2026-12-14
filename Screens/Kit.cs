@@ -121,9 +121,27 @@ namespace KillerNotes.Screens
         internal Tap IconButton(string icon, string name, Action action, double size = 20, double touch = Finger, string color = "TextBrush") =>
             Button(Icon(icon, size, color), name, action, touch);
 
-        internal Tap Primary(string text, Action action)
+        // An icon that says it alone, or one with words where it would leave somebody guessing. A screen reader
+        // always gets the words.
+        private Control Face(string icon, string text, double size, string color, bool words)
         {
-            var tap = Button(Text(text, 17, OnPrimary), text, action);
+            if (!words) return Icon(icon, 21, color);
+            var said = Text(text, size, color);
+            Grid.SetColumn(said, 1);
+            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Children = { Icon(icon, 18, color), said } };
+        }
+
+        /// <summary>Something to do, in a button without a face of its own.</summary>
+        internal Tap Act(string icon, string text, Action action, string color = "PrimaryBrush", bool words = false)
+        {
+            var tap = Button(Face(icon, text, 16, color, words), text, action);
+            tap.Padding = new(14, 0);
+            return tap;
+        }
+
+        internal Tap Primary(string icon, string text, Action action, bool words = false)
+        {
+            var tap = Button(Face(icon, text, 17, OnPrimary, words), text, action);
             tap.MinHeight = 50;
             tap.HorizontalAlignment = HorizontalAlignment.Stretch;
             MakePrimary(tap);
@@ -150,6 +168,7 @@ namespace KillerNotes.Screens
         /// <summary>A little of the text color over whatever is behind, which shows in every theme.</summary>
         internal IBrush Veil(double strength) => new ImmutableSolidColorBrush(P.Color("TextBrush"), strength);
 
+        /// <summary>Only words: an address, or a choice that has no picture of its own.</summary>
         internal Tap TextButton(string text, Action action, string color = "PrimaryBrush")
         {
             var tap = Button(Text(text, 16, color), text, action);

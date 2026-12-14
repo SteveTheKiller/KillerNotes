@@ -79,7 +79,7 @@ namespace KillerNotes.Screens
 
         private async Task Delete(string file, string name)
         {
-            if (!await Dialogs.Ask(App, W["Whisper_Title"] + ": " + name, null, W["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(App, W["Whisper_Title"] + ": " + name, null, "trash", W["Btn_Delete"])) return;
             _said.Text = "";
             Models.Delete(file);
         }

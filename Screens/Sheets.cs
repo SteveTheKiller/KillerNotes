@@ -113,7 +113,7 @@ namespace KillerNotes.Screens
             var w = app.Kit.W;
             int days = TrashRetention.Days;
             string body = days > 0 ? w.Of("Phone_DeleteBody", days) : w["Phone_DeleteBodyKept"];
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteNoteHead", NameOf(app, note.Title)), body, w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteNoteHead", NameOf(app, note.Title)), body, "trash", w["Btn_Delete"])) return;
             NoteStore.Trash(note.Id);
             app.NoteGone(note.Id);
             app.Side.Refresh();
@@ -123,7 +123,7 @@ namespace KillerNotes.Screens
         private static async Task DeleteForever(AppView app, NoteRecord note)
         {
             var w = app.Kit.W;
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteForeverHead", NameOf(app, note.Title)), w["Dlg_DeleteForeverBody"], w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteForeverHead", NameOf(app, note.Title)), w["Dlg_DeleteForeverBody"], "trash", w["Btn_Delete"])) return;
             app.NoteGone(note.Id);
             NoteStore.DeleteForever(note.Id);
             app.Side.Refresh();
@@ -135,7 +135,7 @@ namespace KillerNotes.Screens
             var w = app.Kit.W;
             // Only what the question counted goes, also when a note reaches the trash meanwhile.
             var ids = NoteStore.ListTrash<NoteRecord>().Select(n => n.Id).ToList();
-            if (ids.Count == 0 || NoteStore.IsReadOnly || !await Dialogs.Ask(app, w["Dlg_EmptyTrashHead"], w.Of("Dlg_EmptyTrashBody", ids.Count), w["Ctx_EmptyTrash"])) return;
+            if (ids.Count == 0 || NoteStore.IsReadOnly || !await Dialogs.Ask(app, w["Dlg_EmptyTrashHead"], w.Of("Dlg_EmptyTrashBody", ids.Count), "trash", w["Ctx_EmptyTrash"])) return;
             foreach (long id in ids) app.NoteGone(id);
             int gone = NoteStore.EmptyTrash(ids);
             app.Side.Refresh();
@@ -184,7 +184,7 @@ namespace KillerNotes.Screens
             var (again, second) = k.Password(w["A11y_ConfirmPassword"]);
             var wrong = k.Text("", 13.5, "WarnBrush");
             Dialog dialog = null!;
-            var share = k.Primary(w["Btn_Share"], () =>
+            var share = k.Primary("share", w["Btn_Share"], () =>
             {
                 if ((box.Text ?? "") != (second.Text ?? "")) { wrong.Text = w["St_NothingShared"]; return; }
                 password = box.Text ?? "";
@@ -254,7 +254,7 @@ namespace KillerNotes.Screens
                 Dialog dialog = null!;
                 var text = new StackPanel { Spacing = 12, Children = { k.Text(version.Plain.Length > 1500 ? version.Plain[..1500] + "…" : version.Plain, 14.5) } };
                 if (!NoteStore.IsReadOnly)
-                    text.Children.Add(k.Primary(w["Btn_RestoreVersion"], () =>
+                    text.Children.Add(k.Primary("restore", w["Btn_RestoreVersion"], () =>
                     {
                         app.Close(dialog);
                         Try(app, "Phone_SaveFailed", () =>
@@ -362,7 +362,7 @@ namespace KillerNotes.Screens
         private static async Task DeleteGroup(AppView app, GroupRow group)
         {
             var w = app.Kit.W;
-            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteGroupHead", group.Name), w["Dlg_DeleteGroupBody"], w["Btn_Delete"])) return;
+            if (!await Dialogs.Ask(app, w.Of("Dlg_DeleteGroupHead", group.Name), w["Dlg_DeleteGroupBody"], "trash", w["Btn_Delete"])) return;
             NoteStore.DeleteGroup(group.Path);
             app.Side.Refresh();
         }

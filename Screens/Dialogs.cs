@@ -152,16 +152,18 @@ namespace KillerNotes.Screens
             return row;
         }
 
+        internal static Tap Cancel(AppView app, Action action) => app.Kit.Act("close", app.Kit.W["Btn_Cancel"], action, "MutedTextBrush");
+
         /// <summary>A yes or no question. The other button and Back both mean no.</summary>
-        internal static Task<bool> Ask(AppView app, string title, string? body, string yes)
+        internal static Task<bool> Ask(AppView app, string title, string? body, string icon, string yes)
         {
             var done = new TaskCompletionSource<bool>();
             var content = Head(app.Kit, title, body);
             var dialog = new Dialog(app, content);
             bool answer = false;
             content.Children.Add(Answers(
-                app.Kit.TextButton(app.Kit.W["Btn_Cancel"], () => app.Close(dialog), "MutedTextBrush"),
-                app.Kit.TextButton(yes, () => { answer = true; app.Close(dialog); })));
+                Cancel(app, () => app.Close(dialog)),
+                app.Kit.Act(icon, yes, () => { answer = true; app.Close(dialog); })));
             app.Show(dialog, () => done.TrySetResult(answer));
             return done.Task;
         }
@@ -190,7 +192,7 @@ namespace KillerNotes.Screens
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Accept(); } };
             content.Children.Add(k.Field(box));
             content.Children.Add(wrong);
-            content.Children.Add(Answers(k.TextButton(k.W["Btn_Cancel"], () => app.Close(dialog), "MutedTextBrush"), k.TextButton(yes, Accept)));
+            content.Children.Add(Answers(Cancel(app, () => app.Close(dialog)), k.Act("tick", yes, Accept)));
             app.Show(dialog, () => done.TrySetResult(answer));
             box.SelectAll();
             Kit.Focus(box);

@@ -85,6 +85,7 @@ namespace KillerNotes.Screens.Tests
                 Assert.False(phone.Host.Ears.IsRecording);
                 Assert.True(phone.Shows("0:00 / 0:03"));
                 phone.Picture("40-recorded");
+                Assert.DoesNotContain("Embed recording", phone.Texts());   // a tick, and the words for a screen reader
 
                 phone.Tap("Embed recording");
                 Assert.Null(phone.App.Front);

@@ -601,7 +601,7 @@ namespace KillerNotes.Screens
             HideSelectionBar();
             long id = NoteStore.ResolveTitle(title);
             if (id > 0) { _app.ShowNote(id); return; }
-            if (NoteStore.IsReadOnly || !await Dialogs.Ask(_app, W.Of("Dlg_WikiNewHead", title), W["Dlg_WikiNewBody"], W["Btn_Create"]) || !SaveNow()) return;
+            if (NoteStore.IsReadOnly || !await Dialogs.Ask(_app, W.Of("Dlg_WikiNewHead", title), W["Dlg_WikiNewBody"], "plus", W["Btn_Create"]) || !SaveNow()) return;
             id = NoteStore.Create(title);
             _app.Side.Refresh();
             if (_app.ShowNote(id)) StartTyping(inBody: true);
