@@ -459,7 +459,11 @@ namespace KillerNotes.Screens
                     (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
                     pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
                     pill.Colors(face, face);
-                    if (chosen) AutomationProperties.SetItemStatus(pill, w["Db_FlagActive"]);
+                    if (chosen)
+                    {
+                        AutomationProperties.SetItemStatus(pill, w["Db_FlagActive"]);
+                        pill.Loaded += (_, _) => pill.BringIntoView();
+                    }
                     pills.Children.Add(pill);
                 }
                 // They fill the height of the card, and scroll where that is too low for them.

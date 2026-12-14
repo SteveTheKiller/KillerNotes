@@ -2,7 +2,6 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -40,14 +39,26 @@ namespace KillerNotes.Screens
             return kept.Count > 0 ? kept : [.. First.Select(Color.Parse)];
         }
 
+        // Equal columns that end exactly at the edge. A UniformGrid rounds each one up, and the last is cut off.
+        private static Grid Columns(int count) => new() { ColumnDefinitions = new(string.Join(",", Enumerable.Repeat("*", count))), ColumnSpacing = 6, RowSpacing = 6 };
+
+        private static void Append(Grid to, Control control)
+        {
+            var (row, column) = Math.DivRem(to.Children.Count, to.ColumnDefinitions.Count);
+            if (row == to.RowDefinitions.Count) to.RowDefinitions.Add(new(GridLength.Auto));
+            Grid.SetRow(control, row);
+            Grid.SetColumn(control, column);
+            to.Children.Add(control);
+        }
+
         /// <summary>Ready-made colors as solid tiles. The first takes the color away, and the last opens the picker
         /// and shows the color that was picked there.</summary>
         /// <param name="heard">What the last tile is called, where there are tiles for two things.</param>
-        internal static UniformGrid Tiles(AppView app, int columns, (string Name, string Icon) none, IEnumerable<string> ready, Color? now, Action<string?> picked, string? heard = null)
+        internal static Grid Tiles(AppView app, int columns, (string Name, string Icon) none, IEnumerable<string> ready, Color? now, Action<string?> picked, string? heard = null)
         {
             var (k, w) = (app.Kit, app.Kit.W);
             // A phone held sideways has the width for one row, and not the height for two.
-            var tiles = new UniformGrid { Columns = app.Bounds.Width > app.Bounds.Height ? columns * 2 : columns, ColumnSpacing = 6, RowSpacing = 6 };
+            var tiles = Columns(app.Bounds.Width > app.Bounds.Height ? columns * 2 : columns);
             void Tile(string name, IBrush? face, Control? sign, bool chosen, Action action)
             {
                 var tap = k.Button(sign ?? new Control(), name, action, 0);
@@ -55,7 +66,7 @@ namespace KillerNotes.Screens
                 (tap.BorderBrush, tap.BorderThickness) = (k.P["InputBorderBrush"], new(1));
                 if (face != null) tap.Colors(face, face);
                 if (chosen) AutomationProperties.SetItemStatus(tap, w["Db_FlagActive"]);
-                tiles.Children.Add(tap);
+                Append(tiles, tap);
             }
             static Control Tick(Color ground) => Kit.Icon("tick", 22, new SolidColorBrush(Palette.On(ground)));
 
@@ -159,7 +170,7 @@ namespace KillerNotes.Screens
 
             // ---- The colors that are kept ----
 
-            var kept = new UniformGrid { Columns = 5, ColumnSpacing = 6, RowSpacing = 6 };
+            var kept = Columns(5);
             void Keep()
             {
                 kept.Children.Clear();
@@ -169,7 +180,7 @@ namespace KillerNotes.Screens
                     var tap = k.Button(content, name, action, 40);
                     tap.HorizontalAlignment = HorizontalAlignment.Stretch;
                     (tap.BorderBrush, tap.BorderThickness) = (k.P[replaces ? "PrimaryBrush" : "InputBorderBrush"], new(replaces ? 2 : 1));
-                    kept.Children.Add(tap);
+                    Append(kept, tap);
                     return tap;
                 }
                 for (int i = 0; i < all.Count; i++)

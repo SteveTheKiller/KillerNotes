@@ -198,7 +198,7 @@ namespace KillerNotes.Screens
         {
             if (Editor is not { } editor) return;
             Dialog dialog = null!;
-            UniformGrid Tiles(string property, int columns, string none, string icon, string[] ready, string? heard = null) =>
+            Grid Tiles(string property, int columns, string none, string icon, string[] ready, string? heard = null) =>
                 ColorPicker.Tiles(_app, columns, (none, icon), ready, Color.TryParse(editor.FormatAtStart(property), out var now) ? now : null, color =>
                 {
                     editor.SetFormat(property, color == null ? null : Argb(color));

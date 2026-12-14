@@ -197,6 +197,71 @@ namespace KillerNotes.Screens.Tests
             }, width, height);
         }
 
+        // No tile is cut off at the edge of its card, on a phone either way up.
+        [Theory]
+        [InlineData("EnUS", Width, Height)]
+        [InlineData("EnUS", Height, Width)]
+        [InlineData("HeIL", Width, Height)]
+        [InlineData("HeIL", Height, Width)]
+        public async Task EveryColorTileIsWhole(string language, double width, double height)
+        {
+            Start("Black", language);
+            await Phone.Run(Folder, phone =>
+            {
+                var w = phone.App.Kit.W;
+                void Check(string name)
+                {
+                    phone.Picture($"64-{language}-{width}-{name}");
+                    var card = ((Dialog)phone.App.Front!).Card;
+                    double Edge(Control c, double x) => c.TranslatePoint(new(x, 0), phone.Window)!.Value.X;
+                    var (left, right) = (Math.Min(Edge(card, 0), Edge(card, card.Bounds.Width)) + card.Padding.Left, Math.Max(Edge(card, 0), Edge(card, card.Bounds.Width)) - card.Padding.Right);
+                    var tiles = card.GetVisualDescendants().OfType<Grid>().Where(g => g.Children.Any(c => AutomationProperties.GetName(c)?.StartsWith('#') == true)).SelectMany(g => g.Children).ToList();
+                    Assert.NotEmpty(tiles);
+                    Assert.All(tiles, t =>
+                    {
+                        var (a, b) = (Edge(t, 0), Edge(t, t.Bounds.Width));
+                        Assert.True(Math.Min(a, b) >= left - 0.5 && Math.Max(a, b) <= right + 0.5, $"{AutomationProperties.GetName(t)} is from {a} to {b}, and the card from {left} to {right}");
+                    });
+                    phone.App.Back();
+                    phone.Settle();
+                }
+                Sheets.Note(phone.App, Rack());
+                Check("note");
+                Sheets.Group(phone.App, new GroupRow("Vet", "Vet", 0, false, "", []));
+                phone.Settle();
+                phone.Tap(w["Ctx_GroupColor"]);
+                Check("group");
+                phone.App.Note.Surface!.Focus();
+                phone.Settle();
+                phone.Tap(w.Name("TT_TextColor"));
+                Check("text");
+                OpenPicker(phone);
+                Check("picker");
+            }, width, height);
+        }
+
+        [Fact]
+        public async Task OnAPhoneHeldSidewaysTheMenusScrollToTheLastChoice()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Theme(phone.App);
+                phone.Picture("65-theme");
+                phone.Tap("Magenta");
+                Assert.Equal("Magenta", phone.App.Kit.P.Accent);
+                phone.Picture("65-theme-magenta");
+                Assert.InRange(phone.Middle(phone.Find("Magenta")).Y, 60, Width - 40);   // the chosen one is in sight
+                phone.App.Back();
+                Sheets.Language(phone.App);
+                phone.Picture("65-language");
+                var flags = phone.App.GetVisualDescendants().OfType<Flag>().ToList();
+                Assert.Single(flags.Select(f => Math.Round(phone.Middle(f).X)).Distinct());
+                phone.Tap(Words.NameOf("zh-TW"));
+                Assert.Equal("ZhTW", phone.App.Kit.W.Language);
+            }, Height, Width);
+        }
+
         [Fact]
         public void EveryLanguageHasTheWordsForColors()
         {
