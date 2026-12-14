@@ -991,6 +991,12 @@ html[data-theme="trashpolka"][data-theme] .accent-bar .pill {
 
 /* ---- Right to left (ar, he, fa, ur): flex and grid rows mirror on their own; these rules flip
    the pieces anchored to a physical side so popups open on screen and bullets sit at the start. */
+html[dir="rtl"] .tb-mcp-wordmark { direction: ltr; unicode-bidi: isolate; }
+/* The corner dots stay at the right, where the left-hand text now starts. */
+@media (min-width: 761px) {
+  html[dir="rtl"] .statusbar .left { padding-right: 10px; }
+  html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
+}
 html[dir="rtl"] .lang-menu, html[dir="rtl"] .acc-pop { right: auto; left: 0; }
 html[dir="rtl"] #langMenu .lang-item:nth-child(odd)::after { right: auto; left: -9px; }
 html[dir="rtl"] .lang-item { text-align: right; }
