@@ -365,6 +365,7 @@ namespace KillerNotes.Screens
 
             all.Children.Add(Heading(W["Phone_Display"]));
             Switch(W["Phone_FullScreen"], W["Phone_FullScreenHint"], "FullScreen", then: App.ApplyFullScreen);
+            Switch(W.Name("TT_LineNumbers"), null, "LineNumbers", then: App.Note.NumberLines);
             int density = Math.Clamp(s.Number("SidebarDensity", 0), 0, 2);
             Pick(all, W["Phone_Density"], W[Densities[density]], Densities.Select((key, i) => (W[key], i == density, (Action)(() => { s.Set("SidebarDensity", i); App.Side.Build(); }))));
 

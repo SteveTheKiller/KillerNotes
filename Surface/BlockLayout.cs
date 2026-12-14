@@ -43,6 +43,14 @@ namespace KillerNotes.Surface
         internal bool IsGuess { get; }
         internal List<PlacedBlock> Places { get; } = [];
 
+        /// <summary>The baseline of each line that has a number of its own. A table is one of them.</summary>
+        internal List<double> Lines { get; } = [];
+
+        private bool _inTable;
+
+        /// <summary>How many lines of an element have a number, without laying it out.</summary>
+        internal static int LinesIn(NoteNode node) => node.Kind != NodeKind.Table && NoteTree.Holds(node.Kind) ? node.Children.Sum(LinesIn) : 1;
+
         /// <summary>What is above this height is right. Infinity once everything is.</summary>
         internal double Ready { get; } = double.PositiveInfinity;
 
@@ -74,6 +82,7 @@ namespace KillerNotes.Surface
         {
             NodeKind.Paragraph => Paragraph(node, around, at, width),
             NodeKind.List => List(node, around.Inside(node), at, width),
+            NodeKind.Table when !_inTable => NumberedTable(node, around.Inside(node), at, width),
             NodeKind.Table => Table(node, around.Inside(node), at, width),
             NodeKind.Section => Section(node, around, at, width),
             _ when NoteTree.Holds(node.Kind) => Stack(node, around.Inside(node), at, width),
@@ -118,10 +127,12 @@ namespace KillerNotes.Surface
                 // Dots and dashes are stored as a drawing, and are drawn as a plain line here.
                 var area = new Rect(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), line + 2);
                 _fills.Add((new(area.X, area.Bottom - line, area.Width, line), CharacterLook.Brush(node["BorderBrush"]) ?? _note.Faint));
+                if (!_inTable) Lines.Add(area.Bottom + _note.Size * 0.3);
                 Places.Add(new(_blocks++, area, Layout(node, around, width, double.PositiveInfinity), null));
                 return margin.Top + area.Height + margin.Bottom;
             }
-            var text =Layout(node, around, width, _enough - at.Y - margin.Top);
+            var text = Layout(node, around, width, _enough - at.Y - margin.Top);
+            if (!_inTable) Lines.Add(at.Y + margin.Top + text.Baseline);
             Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
             return margin.Top + text.Height + margin.Bottom;
         }
@@ -139,6 +150,7 @@ namespace KillerNotes.Surface
         private double Object(NoteNode node, Point at, double width)
         {
             var image = new NoteImage(node, Math.Max(20, width));
+            if (!_inTable) Lines.Add(at.Y + _note.Size);
             Places.Add(new(_blocks++, new(at, image.Size), null, image));
             return image.Size.Height;
         }
@@ -162,6 +174,17 @@ namespace KillerNotes.Surface
                 double x = leftward ? at.X + width - ListIndent + 6 - Math.Min(from, to) : at.X + ListIndent - 6 - Math.Max(from, to);
                 _markers.Add((text, new(x, y)));
             }
+            return height;
+        }
+
+        // Cells stand beside each other, so a number for each of them would be several in one place.
+        private double NumberedTable(NoteNode table, CharacterLook look, Point at, double width)
+        {
+            int first = Places.Count;
+            _inTable = true;
+            double height = Table(table, look, at, width);
+            _inTable = false;
+            Lines.Add(Places.Count > first && Places[first] is { Text: { } text } place ? place.Rect.Y + text.Baseline : at.Y + _note.Size);
             return height;
         }
 

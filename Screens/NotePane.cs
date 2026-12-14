@@ -143,10 +143,14 @@ namespace KillerNotes.Screens
             shown.Accent = K.P.Color("PrimaryBrush");
             Surface.IsReadOnly = !Current.CanEdit;
             _drawn?.IsReadOnly = true;
+            NumberLines();
             shown.NameOf = part => part.Kind == NodeKind.Table ? "" : W[RecordingOf(part) != null ? "Dict_Chip" : "SketchCard_Image"];
             NameSurface();
             _scroll.Content = shown;
         }
+
+        /// <summary>Numbers the lines of the note, or not. Markdown has them beside its source only.</summary>
+        internal void NumberLines() => Surface?.LineNumbers = _app.Settings.Is("LineNumbers") ? K.P.Flat("DimTextBrush") : null;
 
         // The title reads the way of its first letter, like the lines under it. The room for the panel
         // button stays on the button's side.
