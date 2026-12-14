@@ -32,6 +32,7 @@ namespace System.Windows
         public readonly double Top => Y;
         public readonly double Right => X + Width;
         public readonly double Bottom => Y + Height;
+        public readonly bool IsEmpty => Width <= 0 || Height <= 0;
         internal readonly A.Rect Here => new(X, Y, Width, Height);
     }
 }
@@ -60,6 +61,7 @@ namespace System.Windows.Media
     internal static class Brushes
     {
         internal static Brush Transparent { get; } = new SolidColorBrush(default);
+        internal static Brush White { get; } = new SolidColorBrush(Color.FromRgb(255, 255, 255));
     }
 
     internal sealed record GradientStop(Color Color, double Offset);
@@ -92,6 +94,9 @@ namespace System.Windows.Media
     {
         public void Freeze() { }
         internal abstract M.Geometry Here { get; }
+        public virtual Rect Bounds => new(Here.Bounds.X, Here.Bounds.Y, Here.Bounds.Width, Here.Bounds.Height);
+        public TranslateTransform? Transform { get; set; }
+        public static Geometry Parse(string path) => new MadeGeometry(M.Geometry.Parse(path));
     }
 
     internal sealed class RectangleGeometry(Rect area) : Geometry
@@ -161,6 +166,9 @@ namespace System.Windows.Media
     internal sealed class DrawingGroup
     {
         private readonly List<Action<M.DrawingContext>> _steps = [];
+        /// <summary>The flags are lists of shapes instead.</summary>
+        public DrawingCollection Children { get; } = [];
+        public Geometry? ClipGeometry { get; set; }
         public DrawingContext Open() => new(_steps);
         public void Freeze() { }
         internal void Draw(M.DrawingContext to) { foreach (var step in _steps) step(to); }

@@ -1,10 +1,12 @@
 using System.Text;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -436,10 +438,21 @@ namespace KillerNotes.Screens
             dialog = Dialogs.Custom(app, w.Name("TT_Outline"), rows);
         }
 
-        internal static void Language(AppView app) => Dialogs.List(app, app.Kit.W["TT_Language"], Words.Languages.Select(l =>
-            (Words.NameOf(l.File), (string?)null, l.Name == app.Kit.W.Language, (Action)(() => { app.Settings["Locale"] = l.Name; app.Restyle(); }))));
+        internal static void Language(AppView app)
+        {
+            var k = app.Kit;
+            Dialog dialog = null!;
+            var all = new StackPanel();
+            foreach (var (name, file) in Words.Languages)
+            {
+                var row = k.Row(Words.NameOf(file), () => { app.Close(dialog); app.Settings["Locale"] = name; app.Restyle(); }, isChosen: name == k.W.Language, after: new Flag(k, name, 28));
+                if (name == k.W.Language) row.Loaded += (_, _) => row.BringIntoView();
+                all.Children.Add(row);
+            }
+            dialog = Dialogs.Custom(app, k.W["TT_Language"], all);
+        }
 
-        /// <summary>The themes by name and, for those that have them, the accents as dots below each other
+        /// <summary>The themes by name and, for those that have them, the accents as pills below each other
         /// at the end, as in the Windows app.</summary>
         internal static void Theme(AppView app)
         {
@@ -454,17 +467,31 @@ namespace KillerNotes.Screens
                 if (accent != null || Palette.HasAccents(theme)) Theme(app);
             }
             var all = new StackPanel();
-            StackPanel? dots = null;
+            UniformGrid? pills = null;
             if (Palette.HasAccents(k.P.Theme))
             {
-                dots = new StackPanel();
+                pills = new UniformGrid { Columns = 1, RowSpacing = 8, Width = 42 };
                 foreach (string accent in Palette.Accents)
                 {
-                    var color = new Palette(k.P.Theme, accent).Color("PrimaryBrush");
                     bool chosen = accent == k.P.Accent;
-                    var dot = new Border { Width = 32, Height = 32, CornerRadius = new(16), BorderThickness = new(chosen ? 2 : 0), BorderBrush = k.P.Flat("TextBrush"), Child = new Ellipse { Fill = new SolidColorBrush(color), Width = 24, Height = 24 } };
-                    dots.Children.Add(k.Button(dot, accent, () => Again(k.P.Theme, accent), 46));
+                    // Each shows its accent the way a selection does.
+                    var face = new Palette(k.P.Theme, accent)["SelectionBg"];
+                    var pill = k.Button(new Control(), w["Swatch_" + accent], () => Again(k.P.Theme, accent), 42);
+                    (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+                    (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
+                    pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
+                    pill.Colors(face, face);
+                    if (chosen) AutomationProperties.SetItemStatus(pill, w["Db_FlagActive"]);
+                    pills.Children.Add(pill);
                 }
+                // They fill the height of the card, and scroll where that is too low for them.
+                pills.Loaded += (_, _) =>
+                {
+                    if (pills.FindAncestorOfType<ScrollViewer>() is not { } scroll) return;
+                    void Fit() => pills.MinHeight = scroll.Viewport.Height;
+                    scroll.SizeChanged += (_, _) => Fit();
+                    Fit();
+                };
             }
             foreach (string theme in Palette.Themes)
             {
@@ -474,7 +501,7 @@ namespace KillerNotes.Screens
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
                 all.Children.Add(row);
             }
-            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: dots);
+            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: pills);
         }
     }
 }

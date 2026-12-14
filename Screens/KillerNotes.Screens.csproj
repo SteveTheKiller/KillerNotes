@@ -39,6 +39,11 @@
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
   </ItemGroup>
 
+  <!-- The round flags of the language menu, the same way (Flag.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
+  </ItemGroup>
+
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
        is one copy of each. Texts only a phone needs are in Strings here. -->
   <ItemGroup>

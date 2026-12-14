@@ -297,7 +297,7 @@ namespace KillerNotes.Screens
         };
 
         /// <summary>One row of a list to choose from.</summary>
-        internal Tap Row(string text, Action action, string? icon = null, bool isChosen = false, string? hint = null, Control? before = null)
+        internal Tap Row(string text, Action action, string? icon = null, bool isChosen = false, string? hint = null, Control? before = null, Control? after = null)
         {
             var line = new DockPanel();
             // The tick has its own place at the start, kept free in every row, so the words never move.
@@ -306,6 +306,7 @@ namespace KillerNotes.Screens
             DockPanel.SetDock(front, Dock.Left);
             line.Children.Add(front);
             if (before != null) { before.Margin = new(0, 0, 12, 0); before.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(before, Dock.Left); line.Children.Add(before); }
+            if (after != null) { after.Margin = new(12, 0, 0, 0); after.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(after, Dock.Right); line.Children.Add(after); }
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(text) } };
             if (hint != null) words.Children.Add(Text(hint, 12.5, "DimTextBrush"));
             line.Children.Add(words);
