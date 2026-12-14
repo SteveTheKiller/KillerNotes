@@ -450,30 +450,7 @@ namespace KillerNotes.Services
         /// <summary>Peak envelope of a stored WAV, for drawing an embedded recording's waveform.
         /// Assumes the 16-bit mono format this class writes; anything else returns empty rather
         /// than drawing noise.</summary>
-        internal static float[] EnvelopeOf(byte[] wav, int buckets = 96)
-        {
-            if (wav.Length <= 44 || buckets <= 0) return [];
-            int samples = (wav.Length - 44) / 2;
-            if (samples <= 0) return [];
-            var env = new float[buckets];
-            int per = Math.Max(1, samples / buckets);
-            for (int b = 0; b < buckets; b++)
-            {
-                float peak = 0;
-                int start = b * per;
-                for (int i = 0; i < per; i++)
-                {
-                    int s = start + i;
-                    int o = 44 + s * 2;
-                    if (o + 1 >= wav.Length) break;
-                    short v = (short)(wav[o] | (wav[o + 1] << 8));
-                    float a = Math.Abs((int)v) / 32768f;   // see Accumulate: Math.Abs(short) overflows
-                    if (a > peak) peak = a;
-                }
-                env[b] = peak;
-            }
-            return env;
-        }
+        internal static float[] EnvelopeOf(byte[] wav, int buckets = 96) => WavEdit.Envelope(wav, buckets);
 
         /// <summary>
         /// Transcribes a WAV offline with System.Speech, on a worker thread (recognition of a long

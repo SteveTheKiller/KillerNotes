@@ -18,6 +18,44 @@ namespace KillerNotes.Services
     {
         internal const int HeaderBytes = 44;
 
+        /// <summary>What every recorder of the app takes down: 16000 samples a second, 16 bits, one channel.</summary>
+        internal const int SampleRate = 16000;
+
+        /// <summary>Raw sound from a recorder as a WAV, with the header that everything here expects.</summary>
+        internal static byte[] FromPcm(byte[] pcm, int rate = SampleRate, int channels = 1)
+        {
+            var header = new byte[HeaderBytes];
+            void Text(int at, string text) { for (int i = 0; i < text.Length; i++) header[at + i] = (byte)text[i]; }
+            void Number(int at, int value) => Buffer.BlockCopy(BitConverter.GetBytes(value), 0, header, at, 4);
+            Text(0, "RIFF");
+            Text(8, "WAVEfmt ");
+            Number(16, 16);                 // length of the format part
+            Number(20, 1 | channels << 16);             // PCM
+            Number(24, rate);
+            Number(28, rate * channels * 2);            // bytes a second
+            Number(32, channels * 2 | 16 << 16);        // bytes of all channels together, and bits a sample
+            Text(36, "data");
+            return Rebuild(header, pcm);
+        }
+
+        /// <summary>How loud a 16-bit WAV is, from 0 to 1, as the loudest moment of each of this many
+        /// equal parts. It is what a waveform is drawn from.</summary>
+        internal static float[] Envelope(byte[] wav, int buckets)
+        {
+            int samples = DataLength(wav) / 2;
+            if (samples <= 0 || buckets <= 0) return [];
+            var envelope = new float[buckets];
+            int per = Math.Max(1, samples / buckets);
+            for (int b = 0; b < buckets; b++)
+                for (int s = b * per; s < Math.Min((b + 1) * per, samples); s++)
+                {
+                    int at = HeaderBytes + s * 2;
+                    // As an int, because the lowest short has no positive counterpart.
+                    envelope[b] = Math.Max(envelope[b], Math.Abs((int)(short)(wav[at] | wav[at + 1] << 8)) / 32768f);
+                }
+            return envelope;
+        }
+
         /// <summary>Bytes per second of audio, read from the header rather than assumed, so a file
         /// recorded at another rate still cuts at the right place.</summary>
         internal static int BytesPerSec(byte[] wav)

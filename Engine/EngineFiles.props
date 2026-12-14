@@ -8,6 +8,7 @@
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\Attachments.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\AudioCodec.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\BackupService.cs" />
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\DurationText.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\FlacCodec.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\NoteStore.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\NoteStore.GroupUndo.cs" />
