@@ -55,6 +55,7 @@ namespace KillerNotes.Screens
         internal bool IsChanged { get; private set; }
 
         internal bool CanUndo => _undo.Count > 0 || _corners != null;
+        internal bool CanClear => !IsEmpty || _corners != null;
         internal bool CanRedo => _redo.Count > 0;
 
         /// <summary>The objects, the selection or the tool changed.</summary>
@@ -167,12 +168,6 @@ namespace KillerNotes.Screens
 
         // So much of the sheet is a finger's width.
         private double Finger(double units) => units / Scale;
-
-        internal void ShowAll()
-        {
-            (_zoom, _pan) = (1, default);
-            Refresh();
-        }
 
         private void Pan(Vector to)
         {

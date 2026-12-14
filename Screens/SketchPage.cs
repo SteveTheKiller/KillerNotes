@@ -41,7 +41,7 @@ namespace KillerNotes.Screens
         private readonly List<(Color Color, Border Face)> _swatches = [];
         private readonly StackPanel _chosen = new() { Orientation = Orientation.Horizontal };
         private readonly Border _chosenBar;
-        private readonly Tap _undo, _redo, _width, _fill, _alpha;
+        private readonly Tap _undo, _redo, _clear, _width, _fill, _alpha;
 
         // The picture in the note that this is a drawing of, once there is one.
         private NotePosition _at;
@@ -55,6 +55,7 @@ namespace KillerNotes.Screens
 
             _undo = K.IconButton("undo", W.Name("Sketch_Undo"), Board.Undo, 19, Small);
             _redo = K.IconButton("redo", W.Name("Sketch_Redo"), Board.Redo, 19, Small);
+            _clear = K.IconButton("trash", W["Sketch_Clear"], Board.Clear, 19, Small);
             _top = Top();
             foreach (var (tool, icon, name) in Tools)
             {
@@ -100,7 +101,7 @@ namespace KillerNotes.Screens
             print.MinHeight = 40;
             print.Padding = new(14, 0);
             Put(print, Dock.Right);
-            Put(K.IconButton("more", W["Btn_More"].TrimEnd('.', '…'), More, 20, Small), Dock.Right);
+            Put(_clear, Dock.Right);
             return top;
         }
 
@@ -156,6 +157,7 @@ namespace KillerNotes.Screens
         {
             _undo.IsEnabled = Board.CanUndo;
             _redo.IsEnabled = Board.CanRedo;
+            _clear.IsEnabled = Board.CanClear;
             foreach (var (tool, icon, _) in Tools) Light(_tool[tool], Board.Tool == tool, color => K.Icon(icon, 20, color));
             Light(_fill, Board.IsFilling, color => new Border { Width = 22, Height = 18, BorderBrush = K.P.Flat(color), BorderThickness = new(1.6), Background = Board.IsFilling ? K.P.Flat(color) : null });
             _width.Content = new Rectangle { Width = 24, Height = Board.Thickness, RadiusX = Board.Thickness / 2, RadiusY = Board.Thickness / 2, Fill = K.P.Flat("TextBrush") };
@@ -209,12 +211,6 @@ namespace KillerNotes.Screens
                 _chosen.Children.Add(pale);
             }
         }
-
-        private void More() => Dialogs.List(App, W["Sketch_Title"], new (string, string?, bool, Action)[]
-        {
-            (W["Sketch_ZoomFit"], "search", false, Board.ShowAll),
-            (W["Sketch_Clear"], "trash", false, Board.Clear),
-        });
 
         private void MoreColors()
         {

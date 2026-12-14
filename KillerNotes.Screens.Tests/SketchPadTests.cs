@@ -267,6 +267,57 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
+        public async Task TheTrashCanClearsTheSheetInOneTapAndUndoBringsItBack()
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                Assert.False(phone.Find("Clear all").IsEffectivelyEnabled);
+                Draw(phone, 0.2, 0.2, 0.6, 0.6);
+                phone.Picture("36-trash");
+                phone.Tap("Clear all");
+                Assert.True(Board(phone).IsEmpty);
+                Assert.False(phone.Find("Clear all").IsEffectivelyEnabled);
+                phone.Tap("Undo");
+                Assert.Single(Board(phone).Objects);
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task PinchingOutGoesBackToTheWholeSheet()
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables"))));
+            await Phone.Run(Folder, phone =>
+            {
+                OpenPad(phone);
+                var board = Board(phone);
+                var (left, right) = (On(phone, 0, 0.3), On(phone, 1, 0.3));   // fingers do not move with the sheet
+                void Pinch(double from, double to)
+                {
+                    Point At(double part) => left + (right - left) * part;
+                    var (one, two) = (phone.Window.TouchBegin(At(0.5 - from)), phone.Window.TouchBegin(At(0.5 + from)));
+                    for (int i = 1; i <= 8; i++)
+                    {
+                        double part = from + (to - from) * i / 8;
+                        phone.Window.TouchMove(one, At(0.5 - part));
+                        phone.Window.TouchMove(two, At(0.5 + part));
+                    }
+                    phone.Window.TouchEnd(one, At(0.5 - to));
+                    phone.Window.TouchEnd(two, At(0.5 + to));
+                    phone.Settle();
+                }
+                var corner = board.ToScreen(default);
+                Pinch(0.1, 0.4);
+                Assert.True(board.IsZoomed);
+                Pinch(0.4, 0.05);
+                Assert.False(board.IsZoomed);
+                Assert.Equal(corner.X, board.ToScreen(default).X, 2.0);
+                Assert.Equal(corner.Y, board.ToScreen(default).Y, 2.0);
+            }, Width, Height);
+        }
+
+        [Fact]
         public async Task TwoFingersZoomAndLeaveNoStroke()
         {
             Remember(Add("Rack", Line(NoteNode.Run("cables"))));
