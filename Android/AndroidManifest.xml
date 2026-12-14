@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
-  <!-- The app asks for no internet permission, so it cannot send notes anywhere by itself. Notes also
-       stay out of Google's backup and out of a move to another phone. Copies are made by hand. -->
+  <!-- Notes stay out of Google's backup and out of a move to another phone. Copies are made by hand. -->
   <application android:label="KillerNotes" android:icon="@mipmap/app_icon" android:supportsRtl="true"
                android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
@@ -9,6 +8,9 @@
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
     </provider>
   </application>
+  <!-- Only for downloading a speech model, when somebody asks for one. Recordings are turned into text on
+       the phone, and the app sends neither them nor notes anywhere. -->
+  <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
   <!-- For dictation. The phone asks the first time Record is pressed, and the rest works without it. -->
   <uses-permission android:name="android.permission.RECORD_AUDIO" />

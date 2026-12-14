@@ -45,6 +45,13 @@
     <ProjectReference Include="..\Screens\KillerNotes.Screens.csproj" />
   </ItemGroup>
 
+  <!-- The speech engine. Without these files the app builds and runs, and does not offer to transcribe.
+       Where they come from is in the README.md beside them. -->
+  <ItemGroup>
+    <AndroidNativeLibrary Include="..\third_party\audio\android\arm64-v8a\*.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="..\third_party\audio\android\x86_64\*.so" Abi="x86_64" />
+  </ItemGroup>
+
   <!-- The Windows app's icon, under a name that Android accepts. -->
   <ItemGroup>
     <AndroidResource Include="obj\icon\kn_icon.png" Link="Resources\drawable-nodpi\kn_icon.png" />

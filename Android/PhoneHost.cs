@@ -9,6 +9,7 @@ using Android.Media;
 using Android.Util;
 using AndroidX.Core.Content;
 using KillerNotes.Screens;
+using KillerNotes.Services;
 
 namespace KillerNotes.Phone
 {
@@ -38,6 +39,14 @@ namespace KillerNotes.Phone
         internal override ISound? Sound => Microphone;
         internal Sound Microphone { get; } = new(activity);
 
+        private readonly Lazy<SpeechLibrary?> _speech = new(() =>
+        {
+            var found = SpeechLibrary.Find(out string? problem);
+            if (problem != null) Android.Util.Log.Warn("KillerNotes", problem);
+            return found;
+        });
+        internal override ISpeech? Speech => _speech.Value;
+
         internal override Avalonia.Thickness? FullScreenEdges(double scale)
         {
             if (OperatingSystem.IsAndroidVersionAtLeast(30)) return null;
@@ -47,6 +56,12 @@ namespace KillerNotes.Phone
 
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };
+
+        internal override void StayAwake(bool on)
+        {
+            if (on) activity.Window?.AddFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
+            else activity.Window?.ClearFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
+        }
 
         internal override void HideFromSwitcher(bool hide)
         {
