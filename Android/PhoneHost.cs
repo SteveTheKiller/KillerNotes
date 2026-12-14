@@ -60,7 +60,8 @@ namespace KillerNotes.Phone
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
                 // Avalonia asks for bars that a swipe brings back for a moment. Android then takes no Back swipe.
-                if (on && window.InsetsController is { } bars) bars.SystemBarsBehavior = (int)Android.Views.WindowInsetsControllerBehavior.Default;
+                // 1 is BEHAVIOR_DEFAULT, a name that Android only has from 12 on. In 11 it is BEHAVIOR_SHOW_BARS_BY_SWIPE.
+                if (on && window.InsetsController is { } bars) bars.SystemBarsBehavior = 1;
             }
             else if (on && SwipesBack) window.AddFlags(Android.Views.WindowManagerFlags.Fullscreen);
             else window.ClearFlags(Android.Views.WindowManagerFlags.Fullscreen);
