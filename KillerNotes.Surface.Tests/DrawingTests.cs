@@ -60,6 +60,42 @@ namespace KillerNotes.Surface.Tests
             Assert.Equal(TopOfFirstLetter(stage, 1), TopOfFirstLetter(stage, 0));
         });
 
+        // Quotes and blocks of code are sections with an edge, a ground and room inside.
+        [Theory]
+        [InlineData("abc", true)]
+        [InlineData("אבג", false)]
+        public Task AQuoteHasItsLineOnTheSideWhereTheTextStarts(string text, bool onTheLeft)
+        {
+            var quote = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(text)))
+                .With("BorderThickness", "3,0,0,0").With("Padding", "10,0,0,0").With("BorderBrush", "#FF2040C0").With("Margin", "0,0,0,8");
+            return Stage.Run(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run(text)), quote, NoteNode.Paragraph(NoteNode.Run(text))), stage =>
+            {
+                stage.Window.FocusManager!.Focus(null);
+                Keep(stage, onTheLeft ? "quote" : "quote-rtl");
+                var (plain, quoted, after) = (stage.Surface.CaretRect(new(0, 0)), stage.Surface.CaretRect(new(1, 0)), stage.Surface.CaretRect(new(2, 0)));
+                Assert.Equal(onTheLeft ? 13 : -13, quoted.X - plain.X, 1.0);
+                Assert.Equal(quoted.Y - plain.Y + 8, after.Y - quoted.Y, 1.0);
+                double edge = onTheLeft ? plain.X : stage.Surface.Bounds.Width - stage.Surface.Page.Right - 3;
+                Assert.Equal(3 * (int)quoted.Height, Ink(stage, new Rect(Math.Round(edge), quoted.Y, 3, (int)quoted.Height)));
+                Assert.Equal(0, Ink(stage, new Rect(Math.Round(edge), plain.Y, 3, 2)));
+            });
+        }
+
+        [Fact]
+        public Task TheGroundOfABlockOfCodeIsOneBoxAroundAllOfItsLines()
+        {
+            var code = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("a"), NoteNode.Create(NodeKind.LineBreak), NoteNode.Run("bb")).With("FontFamily", "Consolas"))
+                .With("Background", "#FF8080A0").With("Padding", "8,6,8,6");
+            return Stage.Run(NoteNode.Create(NodeKind.Section, code, NoteNode.Paragraph(NoteNode.Run("after"))), stage =>
+            {
+                stage.Window.FocusManager!.Focus(null);
+                Keep(stage, "code");
+                var (first, after) = (stage.Surface.CaretRect(new(0, 0)), stage.Surface.CaretRect(new(1, 0)));
+                var box = new Rect(first.X - 8, first.Y - 6, stage.Surface.Bounds.Width - stage.Surface.Page.Left - stage.Surface.Page.Right, after.Y - first.Y + 6);
+                Assert.Equal((int)box.Width * (int)box.Height, Ink(stage, new Rect(box.X, box.Y, (int)box.Width, (int)box.Height)));
+            });
+        }
+
         [Fact]
         public Task ABulletIsBesideTheMiddleOfItsLetters() => Stage.Run("<L><I><P>nÉg</P></I></L>", stage =>
         {
