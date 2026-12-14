@@ -47,11 +47,32 @@ namespace KillerNotes.Phone
         });
         internal override ISpeech? Speech => _speech.Value;
 
+        // Android before 11 takes no Back swipe while an app hides the navigation bar.
+        internal override bool CanHideNavigation => OperatingSystem.IsAndroidVersionAtLeast(30) || !SwipesBack;
+
+        /// <summary>The phone is set to swipes instead of navigation buttons. Xiaomi had them before Android did.</summary>
+        private bool SwipesBack => Android.Provider.Settings.Secure.GetInt(activity.ContentResolver, "navigation_mode", 0) == 2
+            || Android.Provider.Settings.Global.GetInt(activity.ContentResolver, "force_fsg_nav_bar", 0) == 1;
+
+        internal override void FullScreenSet(bool on)
+        {
+            if (activity.Window is not { } window) return;
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            {
+                // Avalonia asks for bars that a swipe brings back for a moment. Android then takes no Back swipe.
+                if (on && window.InsetsController is { } bars) bars.SystemBarsBehavior = (int)Android.Views.WindowInsetsControllerBehavior.Default;
+            }
+            else if (on && SwipesBack) window.AddFlags(Android.Views.WindowManagerFlags.Fullscreen);
+            else window.ClearFlags(Android.Views.WindowManagerFlags.Fullscreen);
+        }
+
         internal override Avalonia.Thickness? FullScreenEdges(double scale)
         {
             if (OperatingSystem.IsAndroidVersionAtLeast(30)) return null;
-            return activity.Window?.DecorView.RootWindowInsets?.DisplayCutout is { } cut
-                ? new(cut.SafeInsetLeft / scale, cut.SafeInsetTop / scale, cut.SafeInsetRight / scale, cut.SafeInsetBottom / scale) : default(Avalonia.Thickness);
+            var insets = activity.Window?.DecorView.RootWindowInsets;
+            double shown = CanHideNavigation ? 0 : insets?.StableInsetBottom ?? 0;
+            return insets?.DisplayCutout is { } cut
+                ? new(cut.SafeInsetLeft / scale, cut.SafeInsetTop / scale, cut.SafeInsetRight / scale, Math.Max(shown, cut.SafeInsetBottom) / scale) : new(0, 0, 0, shown / scale);
         }
 
         internal override bool HasKeyboard =>
