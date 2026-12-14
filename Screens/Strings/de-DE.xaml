@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">Ein Sprachmodell macht auf diesem Telefon aus Aufnahmen Text. Nur das Modell wird heruntergeladen, und nichts wird hochgeladen.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Gesprochene Sprache</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Wie die App</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Tipp: Wischen über die Notiz öffnet diese Leiste auch, und Zurückwischen schließt sie.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tipp: Eine Notiz gedrückt halten, um sie zu teilen, zu verschieben, zu färben oder zu löschen.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tipp: Geht dieses Handy verloren, sind auch die Notizen darauf weg. Eine Kopie woanders aufbewahren: {0} > {1}.</sys:String>
 </ResourceDictionary>

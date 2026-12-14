@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">Model řeči převádí nahrávky na text přímo v tomto telefonu. Stahuje se jen model a nic se neodesílá.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Mluvený jazyk</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Stejný jako aplikace</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Tip: tento panel otevřete i přejetím prstem přes poznámku a přejetím zpět ho zavřete.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tip: podržte prst na poznámce a můžete ji sdílet, přesunout, obarvit nebo smazat.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tip: když ztratíte tento telefon, ztratíte i poznámky v něm. Uložte si kopii jinam: {0} > {1}.</sys:String>
 </ResourceDictionary>

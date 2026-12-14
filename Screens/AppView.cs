@@ -406,6 +406,30 @@ namespace KillerNotes.Screens
             _toastEnds.Start();
         }
 
+        // ---- Tips ----
+
+        internal const string ShowTips = "ShowTips", TipsSeen = "TipsSeen";
+
+        private bool IsNewTip(string key)
+        {
+            var tips = new TipState(Settings.Is(ShowTips, true), Settings[TipsSeen] ?? "");
+            if (!tips.TakeTip(key)) return false;
+            Settings[TipsSeen] = tips.Seen;
+            return true;
+        }
+
+        /// <summary>Somebody opened the panel. The first tip that helps here and is not known yet is shown,
+        /// so they come one at a time.</summary>
+        internal void PanelTip(bool swiped)
+        {
+            // A swipe needs no explaining to whoever just made one, and beside the note there is none.
+            if (!IsWide && IsNewTip("panel") && !swiped) { Toast(Kit.W["Phone_TipPanel"]); return; }
+            int notes = NoteStore.List<NoteRecord>().Count;
+            if (notes > 0 && !NoteStore.IsReadOnly && IsNewTip("hold")) Toast(Kit.W["Phone_TipHold"]);
+            // By now there is something worth losing.
+            else if (notes >= 10 && IsNewTip("copy")) Toast(Kit.W.Of("Phone_TipCopy", Kit.W["TT_Databases"], Kit.W["Phone_SaveCopy"]));
+        }
+
         // ---- Notes ----
 
         internal bool ShowNote(long id)
@@ -572,7 +596,9 @@ namespace KillerNotes.Screens
             double moved = e.GetPosition(this).X - _swipeFrom.X, speed = moved / Math.Max(1, e.Timestamp - _swipeSince);
             // A flick is enough. A slow drag has to pass the middle.
             bool open = Math.Abs(speed) > 0.45 ? speed > 0 : _slide.X > -Wide / 2;
+            bool wasOpen = _panelOpen;
             if (open) OpenPanel(); else ClosePanel();
+            if (open && !wasOpen) PanelTip(swiped: true);
         }
 
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)

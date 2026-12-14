@@ -8,8 +8,8 @@
 // (Shell/Shortcuts.cs). Replaying keeps one code path per action: the row runs exactly what
 // pressing its keys runs, with the same guards.
 //
-// TipState is the other half of the onboarding: one-sentence tips in the status line the first
-// time a feature is used, each once, all off from App Settings.
+// TipState (TipState.cs) is the other half of the onboarding: one-sentence tips in the status line
+// the first time a feature is used, each once, all off from App Settings.
 
 using System;
 using System.Collections.Generic;
@@ -66,16 +66,5 @@ namespace KillerNotes.Services
             }
             return !(modifiers == ModifierKeys.None && ContextKeys.Contains(key));
         }
-    }
-
-    /// <summary>Which one-time tips have been shown, and whether tips are on.</summary>
-    internal sealed class TipState(bool showTips, string seen)
-    {
-        private readonly HashSet<string> _seen = new(seen.Split([','], StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
-
-        public string Seen => string.Join(",", _seen.OrderBy(s => s, StringComparer.Ordinal));
-
-        /// <summary>True the first time a tip is asked for while tips are on; it is then seen.</summary>
-        public bool TakeTip(string key) => showTips && _seen.Add(key);
     }
 }

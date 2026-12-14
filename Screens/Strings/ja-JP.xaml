@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">音声モデルがこのスマートフォン上で録音を文字に起こします。ダウンロードするのはモデルだけで、何もアップロードされません。</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">話す言語</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">アプリと同じ</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">ヒント：ノートの上をスワイプしてもこのパネルが開き、逆向きにスワイプすると閉じます。</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">ヒント：ノートを長押しすると、共有、移動、色付け、削除ができます。</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">ヒント：このスマートフォンをなくすと、中のノートも失われます。別の場所にコピーを残しましょう：{0} > {1}</sys:String>
 </ResourceDictionary>

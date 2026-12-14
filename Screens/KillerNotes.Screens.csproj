@@ -36,6 +36,11 @@
     <Compile Include="..\Services\CalcEngine.cs" Link="CalcEngine.cs" />
   </ItemGroup>
 
+  <!-- Each tip is shown once, by the same rule (AppView.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Services\TipState.cs" Link="TipState.cs" />
+  </ItemGroup>
+
   <!-- The ink of Trash Polka, drawn by the Windows app's own code (InkCanvas.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />

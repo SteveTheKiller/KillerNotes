@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">En talmodell gör om inspelningar till text på den här telefonen. Bara modellen laddas ner och inget laddas upp.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Talat språk</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Samma som appen</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Tips: ett svep över anteckningen öppnar också den här panelen, och ett svep tillbaka stänger den.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tips: håll fingret på en anteckning för att dela, flytta, färga eller ta bort den.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tips: tappar du bort telefonen försvinner också anteckningarna i den. Ha en kopia någon annanstans: {0} > {1}.</sys:String>
 </ResourceDictionary>

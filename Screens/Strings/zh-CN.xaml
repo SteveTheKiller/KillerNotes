@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">语音模型在本手机上将录音转为文字。只会下载模型，不会上传任何内容。</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">所说的语言</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">与应用相同</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">提示：在笔记上滑动也能打开此面板，反向滑动即可关闭。</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">提示：长按笔记即可分享、移动、设置颜色或删除。</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">提示：如果这部手机丢失，其中的笔记也会丢失。请在别处保留一份副本：{0} > {1}。</sys:String>
 </ResourceDictionary>

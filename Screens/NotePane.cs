@@ -81,7 +81,7 @@ namespace KillerNotes.Screens
             Children.Add(_bar);
 
             // Small and out of the way, and still there for whoever cannot swipe or has the screen read out.
-            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), () => _app.OpenPanel(), 15);
+            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), () => { _app.OpenPanel(); _app.PanelTip(swiped: false); }, 15);
             _panelButton.Width = _panelButton.Height = 42;
             _panelButton.MinWidth = _panelButton.MinHeight = 42;
             _panelButton.CornerRadius = new(21);

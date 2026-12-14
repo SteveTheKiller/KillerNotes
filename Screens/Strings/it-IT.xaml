@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">Un modello vocale trasforma le registrazioni in testo su questo telefono. Viene scaricato solo il modello e nulla viene caricato.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Lingua parlata</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Come l'app</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Suggerimento: anche scorrendo il dito sulla nota si apre questo pannello, e scorrendo all'indietro si chiude.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Suggerimento: tieni il dito su una nota per condividerla, spostarla, colorarla o eliminarla.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Suggerimento: se perdi questo telefono, perdi anche le sue note. Tieni una copia altrove: {0} > {1}.</sys:String>
 </ResourceDictionary>

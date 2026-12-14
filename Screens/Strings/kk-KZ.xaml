@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">Сөзді тану моделі аудиожазбаларды осы телефонда мәтінге айналдырады. Тек модель жүктеп алынады, ешнәрсе жүктеп салынбайды.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Сөйлеу тілі</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Қолданба тілімен бірдей</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Кеңес: жазбаның үстінен саусақпен сырғытсаңыз да осы панель ашылады, кері сырғытсаңыз жабылады.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Кеңес: жазбаны бөлісу, жылжыту, бояу немесе жою үшін оны басып тұрыңыз.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Кеңес: бұл телефон жоғалса, ондағы жазбалар да жоғалады. Көшірмесін басқа жерде сақтаңыз: {0} > {1}.</sys:String>
 </ResourceDictionary>

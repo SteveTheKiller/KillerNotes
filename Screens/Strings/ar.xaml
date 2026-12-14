@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">يحوّل نموذج الكلام التسجيلات إلى نص على هذا الهاتف. يُنزَّل النموذج فقط، ولا يُرفع أي شيء.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">لغة الكلام</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">نفس لغة التطبيق</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">نصيحة: السحب عبر الملاحظة يفتح هذه اللوحة أيضًا، والسحب في الاتجاه المعاكس يغلقها.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">نصيحة: اضغط مطولاً على ملاحظة لمشاركتها أو نقلها أو تلوينها أو حذفها.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">نصيحة: إذا ضاع هذا الهاتف ضاعت ملاحظاته معه. احتفظ بنسخة في مكان آخر: {0} > {1}.</sys:String>
 </ResourceDictionary>

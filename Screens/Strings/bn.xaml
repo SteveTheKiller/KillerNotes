@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">স্পিচ মডেল এই ফোনেই রেকর্ডিংকে লেখায় রূপান্তর করে। শুধু মডেলটি ডাউনলোড হয়, কিছুই আপলোড হয় না।</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">কথা বলার ভাষা</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">অ্যাপের ভাষাই</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">টিপ: নোটের ওপর আঙুল টেনে সোয়াইপ করলেও এই প্যানেল খোলে, আর উল্টো দিকে সোয়াইপ করলে বন্ধ হয়।</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">টিপ: কোনো নোট শেয়ার করতে, সরাতে, রঙ দিতে বা মুছতে সেটির ওপর আঙুল চেপে ধরে রাখুন।</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">টিপ: এই ফোন হারালে এর নোটও হারিয়ে যাবে। অন্য কোথাও একটি কপি রাখুন: {0} > {1}।</sys:String>
 </ResourceDictionary>

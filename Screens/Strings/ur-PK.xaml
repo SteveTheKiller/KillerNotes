@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">اسپیچ ماڈل اسی فون پر ریکارڈنگز کو متن میں بدلتا ہے۔ صرف ماڈل ڈاؤن لوڈ ہوتا ہے اور کچھ بھی اپ لوڈ نہیں ہوتا۔</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">بولی جانے والی زبان</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">ایپ کی زبان</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">ٹپ: نوٹ پر سوائپ کرنے سے بھی یہ پینل کھلتا ہے، اور الٹی سمت میں سوائپ کرنے سے بند ہو جاتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">ٹپ: کسی نوٹ کو شیئر کرنے، منتقل کرنے، رنگ دینے یا حذف کرنے کے لیے اسے دبا کر رکھیں۔</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">ٹپ: اگر یہ فون گم ہو جائے تو اس کے نوٹس بھی ضائع ہو جائیں گے۔ ایک نقل کہیں اور رکھیں: {0} > {1}۔</sys:String>
 </ResourceDictionary>

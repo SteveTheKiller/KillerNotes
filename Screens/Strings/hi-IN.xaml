@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">स्पीच मॉडल इसी फ़ोन पर रिकॉर्डिंग को टेक्स्ट में बदलता है। सिर्फ़ मॉडल डाउनलोड होता है, कुछ भी अपलोड नहीं होता।</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">बोली जाने वाली भाषा</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">ऐप की भाषा</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">सुझाव: नोट पर स्वाइप करने से भी यह पैनल खुलता है, और उल्टी दिशा में स्वाइप करने से बंद होता है।</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">सुझाव: किसी नोट को साझा करने, ले जाने, रंगने या हटाने के लिए उसे दबाकर रखें।</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">सुझाव: यह फ़ोन खो गया तो इसके नोट भी खो जाएँगे। एक प्रतिलिपि कहीं और रखें: {0} > {1}।</sys:String>
 </ResourceDictionary>

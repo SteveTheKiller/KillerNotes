@@ -66,4 +66,9 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">A speech model turns recordings into text on this phone. Only the model is downloaded, and nothing is uploaded.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Spoken language</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Same as the app</sys:String>
+
+    <!-- {0} is the button "Manage databases" and {1} is "Save a copy". -->
+    <sys:String x:Key="Str_Phone_TipPanel">Tip: a swipe across the note opens this panel too, and a swipe back closes it.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tip: hold a finger on a note to share, move, color or delete it.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tip: if this phone is lost, its notes are lost too. Keep a copy somewhere else: {0} > {1}.</sys:String>
 </ResourceDictionary>

@@ -62,4 +62,8 @@
     <sys:String x:Key="Str_Phone_SpeechBlurb">Model ucapan mengubah rekaman menjadi teks di ponsel ini. Hanya modelnya yang diunduh, dan tidak ada yang diunggah.</sys:String>
     <sys:String x:Key="Str_Phone_Spoken">Bahasa yang diucapkan</sys:String>
     <sys:String x:Key="Str_Phone_SpokenSame">Sama dengan aplikasi</sys:String>
+
+    <sys:String x:Key="Str_Phone_TipPanel">Tips: mengusap catatan juga membuka panel ini, dan mengusap ke arah sebaliknya menutupnya.</sys:String>
+    <sys:String x:Key="Str_Phone_TipHold">Tips: tahan jari pada catatan untuk membagikan, memindahkan, mewarnai, atau menghapusnya.</sys:String>
+    <sys:String x:Key="Str_Phone_TipCopy">Tips: jika ponsel ini hilang, catatannya ikut hilang. Simpan salinan di tempat lain: {0} > {1}.</sys:String>
 </ResourceDictionary>

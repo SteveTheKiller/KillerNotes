@@ -380,6 +380,7 @@ namespace KillerNotes.Screens
 
             all.Children.Add(Heading(W["Settings_Behavior"]));
             Switch(W["Settings_NewNoteInBody"], W["Phone_NewNoteInBodyHint"], "NewNoteInBody");
+            Switch(W["About_ShowTips"], null, AppView.ShowTips, true);
 
             if (App.Host.Speech != null)
             {
