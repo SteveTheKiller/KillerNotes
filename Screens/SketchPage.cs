@@ -124,7 +124,7 @@ namespace KillerNotes.Screens
             {
                 var face = Swatch(color);
                 _swatches.Add((color, face));
-                _colors.Children.Add(K.Button(face, ColorPicker.Hex(color), () => Board.Ink = color, Small));
+                _colors.Children.Add(K.Button(face, ColorPicker.Spoken(W, color),() => Board.Ink = color, Small));
             }
         }
 

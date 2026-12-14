@@ -55,6 +55,14 @@ namespace System.Windows
         public VerticalAlignment VerticalAlignment { get; set; }
         public void SetResourceReference(object property, string name) { }
     }
+
+    /// <summary>The Windows app looks up its texts and colors here. These screens have Words and Palette.</summary>
+    internal sealed class Application
+    {
+        internal static Application? Current => null;
+        internal Dictionary<string, object> Resources { get; } = [];
+        internal object? TryFindResource(string name) => Resources.GetValueOrDefault(name);
+    }
 }
 
 namespace System.Windows.Controls

@@ -347,7 +347,7 @@ namespace KillerNotes.Screens.Tests
                 await Menu(other, "Unpin");
                 Assert.False(Row(other).Pinned);
 
-                await Menu(other, "#9A6AE8");
+                await Menu(other, "Purple, 9A6AE8");
                 Assert.Equal("#9A6AE8", Row(other).TitleColor);
 
                 // The open note and one that is not open take different ways.

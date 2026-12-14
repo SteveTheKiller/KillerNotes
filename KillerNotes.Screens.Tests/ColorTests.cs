@@ -187,6 +187,33 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // "#DD504B" alone would be read out one sign at a time.
+        [Theory]
+        [InlineData("EnUS", "Red, DD504B", "White, FFFFFF", "Gray, 9A9A9A")]
+        [InlineData("De", "Rot, DD504B", "Weiß, FFFFFF", "Grau, 9A9A9A")]
+        public async Task AColorIsReadOutAsAWord(string language, string red, string white, string gray)
+        {
+            Start(language: language);
+            await Phone.Run(Folder, phone =>
+            {
+                string[] Names() => [.. phone.App.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => AutomationProperties.GetName(b) ?? "")];
+                Sheets.Note(phone.App, Rack());
+                phone.Settle();
+                Assert.Contains(red, Names());
+                Assert.DoesNotContain(Names(), n => n.Contains('#'));
+                phone.Tap(phone.App.Kit.W["Dlg_PickColor"]);
+                Assert.Contains(white, Names());
+                Assert.Contains(gray, Names());
+                Assert.DoesNotContain(Names(), n => n.Contains('#'));
+                phone.App.CloseAll();
+
+                phone.App.Show(new SketchPage(phone.App, phone.App.Note));
+                phone.Settle();
+                Assert.Contains(red, Names());
+                Assert.DoesNotContain(Names(), n => n.Contains('#'));
+            }, Width, Height);
+        }
+
         [Fact]
         public async Task AColorIsKeptForTheNextTime()
         {
@@ -196,11 +223,11 @@ namespace KillerNotes.Screens.Tests
                 OpenPicker(phone);
                 phone.Type("Hex color", "123456");
                 phone.Tap("Replace");
-                phone.Tap("#FFFFFF");
+                phone.Tap("White, FFFFFF");
                 phone.App.Back();
                 phone.App.Back();
                 OpenPicker(phone);
-                phone.Tap("#123456");
+                phone.Tap("Blue, 123456");
                 phone.Tap("OK");
                 Assert.Equal("#123456", Rack().TitleColor);
                 Assert.Equal("#DD504B,#E8962C,#E8D44B,#1EA54C,#50AEE8,#9A6AE8,#E85CA8,#9A9A9A,#123456", phone.App.Settings["UserSwatches"]);   // as the Windows app writes it
@@ -279,7 +306,7 @@ namespace KillerNotes.Screens.Tests
                     var card = ((Dialog)phone.App.Front!).Card;
                     double Edge(Control c, double x) => c.TranslatePoint(new(x, 0), phone.Window)!.Value.X;
                     var (left, right) = (Math.Min(Edge(card, 0), Edge(card, card.Bounds.Width)) + card.Padding.Left, Math.Max(Edge(card, 0), Edge(card, card.Bounds.Width)) - card.Padding.Right);
-                    var tiles = card.GetVisualDescendants().OfType<Grid>().Where(g => g.Children.Any(c => AutomationProperties.GetName(c)?.StartsWith('#') == true)).SelectMany(g => g.Children).ToList();
+                    var tiles = card.GetVisualDescendants().OfType<Grid>().Where(g => g.Children.Any(c => AutomationProperties.GetName(c)?.EndsWith(", DD504B") == true)).SelectMany(g => g.Children).ToList();
                     Assert.NotEmpty(tiles);
                     Assert.All(tiles, t =>
                     {

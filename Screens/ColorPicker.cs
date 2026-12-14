@@ -23,6 +23,11 @@ namespace KillerNotes.Screens
 
         internal static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
+        /// <summary>What a screen reader says for a color, such as "Red, DD504B", as in the Windows app
+        /// (Controls/SpokenColor.cs).</summary>
+        internal static string Spoken(Words w, Color c) =>
+            w["Swatch_" + Controls.SpokenColor.FamilyKey(System.Windows.Media.Color.FromRgb(c.R, c.G, c.B))] + ", " + Hex(c)[1..];
+
         private static bool Reads(string? text, out Color color)
         {
             string digits = (text ?? "").Trim().TrimStart('#');
@@ -72,7 +77,7 @@ namespace KillerNotes.Screens
 
             Tile(none.Name, null, k.Icon(now == null ? "tick" : none.Icon, now == null ? 22 : 16), now == null, () => picked(null));
             var all = ready.Select(Color.Parse).Distinct().ToList();
-            foreach (var color in all) Tile(Hex(color), new SolidColorBrush(color), color == now ? Tick(color) : null, color == now, () => picked(Hex(color)));
+            foreach (var color in all) Tile(Spoken(w, color), new SolidColorBrush(color), color == now ? Tick(color) : null, color == now, () => picked(Hex(color)));
 
             var own = now is { } other && !all.Contains(other) ? now : null;
             var rainbow = new LinearGradientBrush { StartPoint = new(0, 0, RelativeUnit.Relative), EndPoint = new(1, 0, RelativeUnit.Relative) };
@@ -187,7 +192,7 @@ namespace KillerNotes.Screens
                 {
                     int slot = i;
                     var color = all[i];
-                    Slot(new Control(), Hex(color), () =>
+                    Slot(new Control(), Spoken(w, color), () =>
                     {
                         if (!replaces) { Take(color); return; }
                         all[slot] = Now();

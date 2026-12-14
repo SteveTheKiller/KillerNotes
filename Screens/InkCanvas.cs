@@ -39,7 +39,8 @@ namespace System.Windows
 
 namespace System.Windows.Media
 {
-    internal readonly record struct Color(byte A, byte R, byte G, byte B)
+    // Public because Controls/SpokenColor.cs is.
+    public readonly record struct Color(byte A, byte R, byte G, byte B)
     {
         public static Color FromArgb(byte a, byte r, byte g, byte b) => new(a, r, g, b);
         public static Color FromRgb(byte r, byte g, byte b) => new(255, r, g, b);

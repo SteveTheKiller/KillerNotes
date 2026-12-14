@@ -183,7 +183,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Tap("Rectangle");
                 Draw(phone, 0.1, 0.2, 0.4, 0.4);
                 phone.Tap("Fill shapes");
-                phone.Tap("#DD504B");
+                phone.Tap("Red, DD504B");
                 phone.Tap("Ellipse");
                 Draw(phone, 0.5, 0.2, 0.9, 0.4);
                 phone.Tap("Polygon");
@@ -224,11 +224,11 @@ namespace KillerNotes.Screens.Tests
                 phone.Picture("31-colors");
                 phone.Type("Hex color", "#123456");
                 phone.Tap("Replace");
-                phone.Tap("#FFFFFF");
+                phone.Tap("White, FFFFFF");
                 phone.Type("Hex color", "#000000");
                 phone.Tap("OK");
                 Assert.Equal(Avalonia.Media.Colors.Black, Board(phone).Ink);
-                phone.Find("#123456");   // what was kept is on the pad at once
+                phone.Find("Blue, 123456");   // what was kept is on the pad at once
                 phone.Picture("31-own-color");
                 Assert.Equal(SketchTool.Pen, Board(phone).Tool);   // nobody picks a color for the eraser
                 Touch(phone, 0.8, 0.8);

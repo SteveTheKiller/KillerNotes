@@ -44,6 +44,11 @@
     <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
   </ItemGroup>
 
+  <!-- What a screen reader calls a color (ColorPicker.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\SpokenColor.cs" Link="SpokenColor.cs" />
+  </ItemGroup>
+
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
        is one copy of each. Texts only a phone needs are in Strings here. -->
   <ItemGroup>
