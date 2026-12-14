@@ -24,6 +24,10 @@ namespace KillerNotes.Screens.Tests
     {
         internal override string DataFolder => folder;
         internal override string Version => "1.8.3";
+        internal (string Publisher, string Thumbprint)? Signed { get; set; }
+        internal override (string Publisher, string Thumbprint)? Signature => Signed;
+        internal string? App { get; set; }
+        internal override string? AppFile => App;
         internal override bool HasKeyboard => true;   // no on-screen keyboard exists here
         internal override IFingerprint? Fingerprint => Finger;
         internal override Action<string, string>? Share => (path, _) => Shared.Add(path);

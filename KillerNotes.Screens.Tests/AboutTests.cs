@@ -1,0 +1,48 @@
+using Xunit;
+
+namespace KillerNotes.Screens.Tests
+{
+    public sealed class AboutTests : WithDatabase
+    {
+        private const string Thumbprint = "3F2A9C0071D5E84B6A1C9D3E5F7082B4C6D8EAFC0E1F2031425364758697A8B9";
+
+        [Theory]
+        [InlineData("Black", "EnUS", 360, 720)]
+        [InlineData("TrashPolka", "EnUS", 360, 720)]
+        [InlineData("Light", "HeIL", 360, 720)]
+        [InlineData("98SE", "De", 720, 360)]
+        public async Task TheAboutPageSaysWhatTheAppIsWhoSignedItAndWhereItComesFrom(string theme, string language, double width, double height)
+        {
+            string file = Path.Combine(Folder, "app.apk");
+            File.WriteAllText(file, "abc");
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.Host.Signed = ("Example Publisher", Thumbprint);
+                phone.Host.App = file;
+                phone.App.Show(new AboutPage(phone.App));
+                phone.Settle();
+
+                string about = phone.Texts().Single(t => t.Contains("Killer Tools", StringComparison.Ordinal));
+                Assert.Equal(2, about.Split("GPLv3").Length);   // said once
+                Assert.True(phone.Shows("1.8.3"));
+                Assert.True(phone.Shows("Example Publisher"));
+                Assert.True(phone.Shows(Thumbprint));
+                // The published SHA-256 of "abc".
+                await phone.Until(() => phone.Shows("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"));
+                phone.Find("killertools.net");
+                phone.Find("github.com/SteveTheKiller/KillerNotes");
+                phone.Picture($"20-{theme}-about");
+                Assert.DoesNotContain(phone.Texts(), t => t.Contains("EXE", StringComparison.Ordinal));
+            }, width, height);
+        }
+
+        [Fact]
+        public Task AnUnsignedBuildSaysSo() => Phone.Run(Folder, phone =>
+        {
+            phone.App.Show(new AboutPage(phone.App));
+            phone.Settle();
+            Assert.True(phone.Shows("(not signed or chain failed)"));
+        });
+    }
+}

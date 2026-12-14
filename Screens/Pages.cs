@@ -425,20 +425,64 @@ namespace KillerNotes.Screens
     {
         internal AboutPage(AppView app) : base(app)
         {
-            var link = K.TextButton("Killer Tools", () => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://killertools.net")));
-            link.HorizontalAlignment = HorizontalAlignment.Left;
-            link.Padding = default;
+            var signature = app.Host.Signature;
+            var sum = Code(W["About_Computing"]);
+            var facts = new StackPanel { Spacing = 14, Children = { Fact(W["About_Version"], K.Text(app.Host.Version, 15, "PrimaryBrush")) } };
+            facts.Children.Add(Fact(W["About_Publisher"], K.Text(signature?.Publisher ?? W["About_Unsigned"], 15)));
+            if (signature is { } signed) facts.Children.Add(Fact(W["About_Thumbprint"], Code(signed.Thumbprint)));
+            // The Windows app is an EXE and this one is an APK. The rest of the label is the same.
+            if (app.Host.AppFile is { } file)
+            {
+                facts.Children.Add(Fact(W["About_Sha"].Replace("EXE", "APK", StringComparison.Ordinal), sum));
+                _ = Sum(file, sum);
+            }
             Child = Titled(W["About_Title"], new StackPanel
             {
                 Spacing = 14, Margin = new(0, 10, 0, 0),
                 Children =
                 {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15, Children = { Kit.AppIcon(58), K.Wordmark(26) } },
-                    K.Text(W["About_DescA"] + "GPLv3 Killer Tools" + W["About_DescB"], 14.5, "MutedTextBrush"),
-                    link,
-                    new StackPanel { Children = { K.Text(W["About_Version"], 12, "DimTextBrush"), K.Text(app.Host.Version, 15, "PrimaryBrush") } },
+                    K.Text(W["About_DescA"] + "Killer Tools" + W["About_DescB"], 14.5, "MutedTextBrush"),
+                    new StackPanel { Children = { Link("killertools.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
+                    new Border
+                    {
+                        Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
+                        BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
+                    },
                 },
             });
+        }
+
+        private StackPanel Fact(string name, Control value) => new() { Spacing = 2, Children = { K.Text(name, 12, "DimTextBrush"), value } };
+
+        // Letters and digits that mean the same in every language, so they always read from left to right.
+        private TextBlock Code(string text)
+        {
+            var code = K.Text(text, 12.5, "MutedTextBrush");
+            code.FlowDirection = FlowDirection.LeftToRight;
+            return code;
+        }
+
+        private Tap Link(string address)
+        {
+            var link = K.TextButton(address, () => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address)));
+            link.HorizontalAlignment = HorizontalAlignment.Left;
+            link.Padding = default;
+            link.MinHeight = 40;
+            return link;
+        }
+
+        private async Task Sum(string file, TextBlock into)
+        {
+            try
+            {
+                into.Text = await Task.Run(() =>
+                {
+                    using var bytes = File.OpenRead(file);
+                    return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+                });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Host.Log(ex); into.Text = ex.Message; }
         }
     }
 }

@@ -1,5 +1,8 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Android.App;
 using Android.Content;
+using Android.Content.PM;
 using Android.Content.Res;
 using Android.Graphics;
 using Android.Media;
@@ -17,6 +20,19 @@ namespace KillerNotes.Phone
         internal override string DataFolder { get; } = activity.FilesDir!.AbsolutePath;
         internal override string CacheFolder { get; } = activity.CacheDir!.AbsolutePath;
         internal override string Version { get; } = activity.PackageManager!.GetPackageInfo(activity.PackageName!, 0)!.VersionName ?? "";
+        internal override string? AppFile => activity.ApplicationInfo?.SourceDir;
+
+        internal override (string Publisher, string Thumbprint)? Signature
+        {
+            get
+            {
+                var signers = activity.PackageManager!.GetPackageInfo(activity.PackageName!, PackageInfoFlags.SigningCertificates)?.SigningInfo?.GetApkContentsSigners();
+                if (signers is not { Length: > 0 } || signers[0].ToByteArray() is not { } bytes) return null;
+                using var certificate = X509CertificateLoader.LoadCertificate(bytes);
+                return (certificate.GetNameInfo(X509NameType.SimpleName, forIssuer: false), Convert.ToHexString(SHA256.HashData(bytes)));
+            }
+        }
+
         internal override IFingerprint? Fingerprint { get; } = new Fingerprint(activity);
         internal override Action<string, string>? Share => Send;
 

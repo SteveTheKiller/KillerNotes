@@ -12,6 +12,13 @@ namespace KillerNotes.Screens
 
         internal virtual string Version => "";
 
+        /// <summary>Who signed the app, and the SHA-256 of the certificate. The system has checked the
+        /// signature before it installed the app. Null when there is none.</summary>
+        internal virtual (string Publisher, string Thumbprint)? Signature => null;
+
+        /// <summary>The file the app was installed from.</summary>
+        internal virtual string? AppFile => null;
+
         /// <summary>Hands a file to the system's share menu. Null where there is none.</summary>
         internal virtual Action<string, string>? Share => null;
 
