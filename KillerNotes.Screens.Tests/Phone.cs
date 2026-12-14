@@ -23,7 +23,7 @@ namespace KillerNotes.Screens.Tests
     internal sealed class TestHost(string folder) : Host
     {
         internal override string DataFolder => folder;
-        internal override string Version => "1.8.3";
+        internal override string Version => "2.0.0";
         internal (string Publisher, string Thumbprint)? Signed { get; set; }
         internal override (string Publisher, string Thumbprint)? Signature => Signed;
         internal string? App { get; set; }

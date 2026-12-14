@@ -4,7 +4,7 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.8.3] - Unreleased
+## [2.0.0] - Unreleased
 
 ### Fixed
 
@@ -24,6 +24,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Pointing at a note tab that isn't open draws a faded gray line where the open tab's accent line goes.
 - In the Black theme, panes are lighter than the window behind them and menus are lighter than the panes, so each one stands out.
 - On a right-click menu with five tiles, the last two spread across the card instead of leaving a blank spot, and a menu of one or two tiles is only as wide as they are.
+
+### Added
+
+- KillerNotes for Android, for phones and tablets with Android 10 or newer. It is the whole app and not a viewer: encrypted notepads, groups and tags, sketches, recordings and dictation on the phone itself, Markdown, themes and every language. It opens a copy of a notepad from Windows, and the two do not sync.
 
 ## [1.8.2] - 2026-12-09
 
