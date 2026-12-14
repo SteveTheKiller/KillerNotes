@@ -103,6 +103,149 @@ namespace KillerNotes.Screens.Tests
             }, Width, 480);
         }
 
+        // ---- The film grain ----
+
+        [Theory]
+        [InlineData("Dark", "EnUS", true)]
+        [InlineData("Delirium", "De", true)]   // no accents, and so no pills beside the themes
+        [InlineData("98SE", "EnUS", false)]
+        [InlineData("Light", "HeIL", true)]
+        public async Task TheFilmGrainIsOnTheGroundsAndCanBeTurnedOff(string theme, string language, bool has)
+        {
+            Start(theme, language);
+            await Phone.Run(Folder, phone =>
+            {
+                var app = phone.App;
+                var w = app.Kit.W;
+                // A line one pixel wide where there is nothing else. On a plain ground it has one color, and on one that
+                // changes from top to bottom as many as without the grain.
+                int Line(Control ground, double x, double y, int tall)
+                {
+                    var at = ground.TranslatePoint(new(ground.Bounds.Width * x, ground.Bounds.Height * y), phone.Window)!.Value;
+                    return phone.ColorsIn(new PixelRect((int)at.X, (int)at.Y, 1, tall));
+                }
+                var all = new Dictionary<string, int>();
+                void Look()
+                {
+                    app.CloseAll();
+                    app.ClosePanel(atOnce: true);
+                    phone.Settle();
+                    all["note"] = Line(app, 0.5, 0.6, 60);
+                    app.OpenPanel();
+                    phone.Settle();
+                    all["panel"] = Line(app.Side, 0.4, 0.6, 60);
+                    app.ClosePanel(atOnce: true);
+                    Sheets.Note(app, Rack());
+                    phone.Settle();
+                    all["card"] = Line(((Dialog)app.Front!).Card, 0.02, 0.3, 60);
+                    app.CloseAll();
+                    app.Show(new SettingsPage(app));
+                    phone.Settle();
+                    all["page"] = Line(app.Front!, 0.02, 0.4, 60);
+                    app.CloseAll();
+                }
+                Look();
+                var with = new Dictionary<string, int>(all);
+                phone.Picture($"67-{theme}-note");
+                app.OpenPanel();
+                phone.Picture($"67-{theme}-panel");
+                app.ClosePanel(atOnce: true);
+
+                Sheets.Theme(app);
+                phone.Picture($"67-{theme}-menu");
+                Assert.InRange(phone.Middle(phone.Find(w["Theme_FilmGrain"])).Y, Height / 2, Height - 24);
+                phone.Tap(w["Theme_FilmGrain"]);
+                Assert.Equal("0", app.Settings["FilmGrain"]);   // as the Windows app writes it
+                phone.Picture($"67-{theme}-menu-off");
+                Look();
+                phone.Picture($"67-{theme}-off");
+                foreach (var (ground, colors) in with)
+                    if (has) Assert.True(colors > all[ground] + 10, $"{ground} has {colors} colors, and {all[ground]} without the grain");
+                    else Assert.Equal(all[ground], colors);
+                Assert.Equal(1, all["note"]);
+                Assert.Equal(1, all["card"]);
+
+                // It stays off in another theme, and comes back.
+                Sheets.Theme(app);
+                phone.Settle();
+                phone.Tap(w["Theme_Cyanotic"]);
+                Look();
+                Assert.Equal(1, all["note"]);
+                Sheets.Theme(app);
+                phone.Settle();
+                phone.Tap(w["Theme_FilmGrain"]);
+                Look();
+                Assert.True(all["note"] > 10);
+            }, Width, Height);
+        }
+
+        // What stands over the note or beside it covers the ground, and so has the grain itself.
+        [Fact]
+        public async Task EveryBarHasTheFilmGrainToo()
+        {
+            Start("Dark");
+            await Phone.Run(Folder, phone =>
+            {
+                var app = phone.App;
+                void Check(Control bar, string name)
+                {
+                    phone.Picture("68-" + name);
+                    var grain = bar.GetVisualDescendants().OfType<Grain>().First();
+                    Assert.Equal(bar.Bounds.Size.Deflate(((Border)bar).BorderThickness), grain.Bounds.Size);
+                    Assert.Same(grain, bar.GetVisualChildren().First());   // under everything that is read
+                }
+                app.Note.Surface!.Focus();
+                app.PlaceKeyboard(true, new(0, 440, Width, 280));
+                phone.Settle();
+                Check(app.Note.Bar!, "format");
+                app.PlaceKeyboard(false, default);
+                app.Note.OpenFind();
+                phone.Settle();
+                Check(app.Note.Find!, "find");
+                app.Note.CloseExtras();
+                app.Note.ToggleCalculator();
+                phone.Settle();
+                Check(app.Note.GetVisualDescendants().OfType<Calculator>().Single(), "calculator");
+                app.Note.CloseCalculator();
+                app.Toast("Saved");
+                phone.Settle();
+                Check(app.GetVisualDescendants().OfType<Border>().Single(b => AutomationProperties.GetName(b) == "Saved"), "toast");
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task TheFilmGrainFitsThePhoneHeldSideways()
+        {
+            Start("Black");
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Theme(phone.App);
+                phone.Picture("67-Black-sideways");
+                Assert.InRange(phone.Middle(phone.Find("Film Grain")).Y, Width / 2, Width - 24);
+                phone.App.Back();
+                phone.Picture("67-Black-sideways-note");
+            }, Height, Width);
+        }
+
+        // The ink of Trash Polka is drawn on another thread, and the grain lies over it.
+        [Fact]
+        public async Task TrashPolkaHasItsPicturesAndTheFilmGrain()
+        {
+            Start("TrashPolka");
+            await Phone.Run(Folder, async phone =>
+            {
+                await phone.Until(() => phone.App.Background is Avalonia.Media.ImageBrush { Stretch: Avalonia.Media.Stretch.None });
+                phone.Picture("67-TrashPolka-note");
+                // One behind the note. Two would make it stronger than on the panel.
+                Assert.Single(phone.App.GetVisualDescendants().OfType<Grain>(), g => !g.GetVisualAncestors().Any(a => a is Grained));
+                phone.App.OpenPanel();
+                phone.Picture("67-TrashPolka-panel");
+                phone.App.ClosePanel(atOnce: true);
+                Sheets.Theme(phone.App);
+                phone.Picture("67-TrashPolka-menu");
+            }, Width, Height);
+        }
+
         // The accents share the height there is, so nothing is behind the edge and there is no shadow.
         [Fact]
         public async Task TheAccentsThatAllFitHaveNoShadow()

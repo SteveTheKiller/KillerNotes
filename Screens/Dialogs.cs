@@ -8,7 +8,7 @@ using Avalonia.Media;
 namespace KillerNotes.Screens
 {
     /// <summary>Something that covers the whole screen, with a title and a way back at the top.</summary>
-    internal class Page : Border
+    internal class Page : Grained
     {
         protected AppView App { get; }
         protected Kit K => App.Kit;
@@ -18,6 +18,7 @@ namespace KillerNotes.Screens
         {
             App = app;
             Background = app.Kit.Ground("BackgroundBrush");
+            Cover(app.Kit);
         }
 
         /// <summary>Puts what was made on the page into the note, because the note is being saved or put away.
@@ -212,24 +213,39 @@ namespace KillerNotes.Screens
             return dialog;
         }
 
-        /// <summary>A card with the caller's own content below its title. What is beside the content stays
-        /// in sight while the content scrolls.</summary>
-        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null, double width = 420)
+        /// <summary>A card with the caller's own content below its title. What is beside or below the content
+        /// stays in sight while the content scrolls.</summary>
+        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null, Control? below = null, double width = 420)
         {
             var head = Head(app.Kit, title, body);
             Panel all = head;
-            if (beside == null) head.Children.Add(content);
+            if (beside == null && below == null) head.Children.Add(content);
             else
             {
                 DockPanel.SetDock(head, Dock.Top);
                 head.Margin = new(4, 2, 4, 8);
-                // Both reach the edges of the card, and their shadows with them.
-                double room = Kit.CardPadding, round = app.Kit.CardCorner;
-                var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Child = new Scroller(beside, new(6, 0, room, room), new(0, 0, round, 0)) { Margin = new(0, 0, -room, -room) } };
-                Grid.SetColumn(edge, 1);
-                all = new DockPanel { Children = { head, new Grid { ColumnDefinitions = new("*,Auto"), Children = { new Scroller(content, new(room, 0, 6, room), new(0, 0, 0, round)) { Margin = new(-room, 0, 0, -room) }, edge } } } };
+                var both = new DockPanel { Children = { head } };
+                // What scrolls reaches the edges of the card, and its shadow too. With something below, it ends there.
+                double room = Kit.CardPadding, end = room, round = app.Kit.CardCorner;
+                if (below != null)
+                {
+                    (end, round) = (0, 0);
+                    var foot = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(0, 1, 0, 0), Margin = new(-room, 0), Padding = new(room, 4, room, 0), Child = below };
+                    DockPanel.SetDock(foot, Dock.Bottom);
+                    both.Children.Add(foot);
+                }
+                var columns = new Grid { ColumnDefinitions = new("*,Auto") };
+                columns.Children.Add(new Scroller(content, new(room, 0, beside == null ? room : 6, end), new(0, 0, beside == null ? round : 0, round)) { Margin = new(-room, 0, beside == null ? -room : 0, -end) });
+                if (beside != null)
+                {
+                    var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Child = new Scroller(beside, new(6, 0, room, end), new(0, 0, round, 0)) { Margin = new(0, 0, -room, -end) } };
+                    Grid.SetColumn(edge, 1);
+                    columns.Children.Add(edge);
+                }
+                both.Children.Add(columns);
+                all = both;
             }
-            var dialog = new Dialog(app, all, scrolls: beside == null);
+            var dialog = new Dialog(app, all, scrolls: beside == null && below == null);
             dialog.Card.MaxWidth = width;
             app.Show(dialog, closed);
             return dialog;

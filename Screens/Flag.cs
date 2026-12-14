@@ -54,6 +54,7 @@ namespace System.Windows
         public bool IsHitTestVisible { get; set; }
         public VerticalAlignment VerticalAlignment { get; set; }
         public void SetResourceReference(object property, string name) { }
+        public object? FindName(string name) => null;
     }
 
     /// <summary>The Windows app looks up its texts and colors here. These screens have Words and Palette.</summary>
@@ -93,7 +94,7 @@ namespace System.Windows.Shapes
 
 namespace System.Windows.Media
 {
-    internal enum Stretch { Fill }
+    internal enum Stretch { Fill, None }
 
     internal static class ColorConverter
     {

@@ -12,7 +12,7 @@ using NotePicture = KillerNotes.Documents.NotePicture;
 namespace KillerNotes.Screens
 {
     /// <summary>One row of tools right above the keyboard, in the Windows app's order. It scrolls sideways.</summary>
-    internal sealed class FormatBar : Border
+    internal sealed class FormatBar : Grained
     {
         internal const double Tall = 48;
         internal static readonly string[] TextColors= ["#DD504B", "#E8962C", "#1EA54C", "#50AEE8", "#9A9A9A"];
@@ -33,6 +33,7 @@ namespace KillerNotes.Screens
             Background = K.Ground("MenuBackgroundBrush");
             BorderBrush = K.P["MenuBorderBrush"];
             BorderThickness = new(0, 1, 0, 0);
+            Cover(K);
             _size = K.Text("13", 16, "MenuTextBrush");
             Fill();
             Child = new ScrollViewer { Content = _row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };

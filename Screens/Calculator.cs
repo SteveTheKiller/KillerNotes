@@ -12,7 +12,7 @@ namespace KillerNotes.Screens
 {
     /// <summary>The Killculator below the note, in the place of the on-screen keyboard, so the number is
     /// seen going into the note. The arithmetic is the Windows app's own (Services/CalcEngine.cs).</summary>
-    internal sealed class Calculator : Border
+    internal sealed class Calculator : Grained
     {
         // The face, what the engine calls it, and the text that names it. Digits name themselves.
         private static readonly (string Face, string Token, string? Name)[] Keypad =
@@ -38,6 +38,7 @@ namespace KillerNotes.Screens
             Background = K.Ground("BackgroundBrush");
             BorderBrush = K.P["MenuBorderBrush"];
             BorderThickness = new(0, 1, 0, 0);
+            Cover(K);
             Focusable = true;
             FocusAdorner = null;
             // Numbers and their keys read from left to right in every language.

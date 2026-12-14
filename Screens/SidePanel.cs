@@ -18,7 +18,7 @@ using KillerNotes.Services;
 namespace KillerNotes.Screens
 {
     /// <summary>The app's name, the search, the notes and the icon rail on the inner edge.</summary>
-    internal sealed class SidePanel : Border
+    internal sealed class SidePanel : Grained
     {
         internal const double RailWidth = 50;
 
@@ -56,6 +56,7 @@ namespace KillerNotes.Screens
             Background = K.Ground("BackgroundBrush");
             BorderBrush = K.P.Flat("PaneBorderBrush");
             BorderThickness = new(0, 0, 1, 0);
+            Cover(K);
             _all = new Grid { ColumnDefinitions = new("*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
             // On a narrow screen it gets smaller, never cut off.

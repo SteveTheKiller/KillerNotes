@@ -44,6 +44,11 @@
     <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
   </ItemGroup>
 
+  <!-- The film grain, the same way (Grain.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\GrainTexture.cs" Link="GrainTexture.cs" />
+  </ItemGroup>
+
   <!-- What a screen reader calls a color (ColorPicker.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\SpokenColor.cs" Link="SpokenColor.cs" />

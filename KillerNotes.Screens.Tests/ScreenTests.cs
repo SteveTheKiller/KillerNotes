@@ -957,7 +957,8 @@ namespace KillerNotes.Screens.Tests
         public async Task TrashPolkaHasItsInkAndOtherThemesHaveNone()
         {
             Remember(Fill());
-            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark" };
+            // The film grain has tests of its own (ColorTests.cs) and would be counted here too.
+            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark", ["FilmGrain"] = "0" };
             await Phone.Run(Folder, async phone =>
             {
                 // A strip below the last line of the note, where nothing but the page is.

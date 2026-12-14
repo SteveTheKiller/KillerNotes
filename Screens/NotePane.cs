@@ -64,8 +64,9 @@ namespace KillerNotes.Screens
             _scroll?.Content = null;
             Children.Clear();
             (_find, _selection, _banner) = (null, null, null);
-            // The ink is one picture over the whole screen, also behind the status bar, so the app has it.
-            Background = K.HasInk ? Brushes.Transparent : K.P["PaneBrush"];
+            // The ground is one over the whole screen, also behind the status bar, so the app has it with its ink
+            // and its grain. This still takes the finger everywhere.
+            Background = Brushes.Transparent;
 
             _scroll = new Scroller { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             SetRow(_scroll, 2);
@@ -532,7 +533,9 @@ namespace KillerNotes.Screens
             string text = _problem.Length > 0 ? _problem : Reason();
             if (text.Length == 0) return;
             var line = K.Text(text, 13.5, "MenuTextBrush");
-            _banner = new Border { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
+            var banner = new Grained { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
+            banner.Cover(K);
+            _banner = banner;
             AutomationProperties.SetLiveSetting(_banner, AutomationLiveSetting.Polite);
             SetRow(_banner, 0);
             Children.Insert(0, _banner);
@@ -634,7 +637,7 @@ namespace KillerNotes.Screens
 
     /// <summary>Cut, copy and paste over the selected text, and the way into a link. A recording has a
     /// list of what can be done with it above them.</summary>
-    internal sealed class SelectionBar : Border
+    internal sealed class SelectionBar : Grained
     {
         internal SelectionBar(AppView app, NotePane pane)
         {
@@ -700,6 +703,7 @@ namespace KillerNotes.Screens
             BorderBrush = k.P["MenuBorderBrush"];
             BorderThickness = new(1);
             CornerRadius = k.P.Corner("PanelCornerRadius");
+            Cover(k);
             BoxShadow = BoxShadows.Parse("0 4 16 0 #90000000");
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Top;
@@ -712,7 +716,7 @@ namespace KillerNotes.Screens
     }
 
     /// <summary>Looks for words in the open note.</summary>
-    internal sealed class FindBar : Border
+    internal sealed class FindBar : Grained
     {
         private readonly AppView _app;
         private readonly NotePane _pane;
@@ -748,6 +752,7 @@ namespace KillerNotes.Screens
             Child = row;
             Padding = new(10, 6, 4, 6);
             Background = k.Ground("BackgroundBrush");
+            Cover(k);
         }
 
         internal string Count => _count.Text ?? "";

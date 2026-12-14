@@ -28,7 +28,7 @@ namespace KillerNotes.Screens
         internal const double PanelWidth = 350;
 
         private readonly Grid _root = new() { ColumnDefinitions = new("Auto,*") };
-        private readonly Panel _noteHost = new(), _beside = new(), _over = new(), _front = new();
+        private readonly Panel _grain = new(), _noteHost = new(),_beside = new(), _over = new(), _front = new();
         private readonly Border _scrim = new() { Background = new SolidColorBrush(Colors.Black, 0.66), IsVisible = false, Opacity = 0 };
         private readonly TranslateTransform _slide = new();
         private readonly List<Layer> _layers = [];
@@ -59,7 +59,7 @@ namespace KillerNotes.Screens
             _over.HorizontalAlignment = HorizontalAlignment.Left;
             _over.RenderTransform = _slide;
             _scrim.Tapped += (_, _) => ClosePanel();
-            Content = _root;
+            Content = new Panel { Children = { _grain, _root } };
             AddHandler(PointerPressedEvent, SwipePressed, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, SwipeMoved, RoutingStrategies.Tunnel, true);
             AddHandler(PointerReleasedEvent, SwipeReleased, RoutingStrategies.Tunnel, true);
@@ -89,7 +89,7 @@ namespace KillerNotes.Screens
                 _ink = Ink.Has(palette) ? new Ink(palette, Host.Log) : null;
                 DrawInk();
             }
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink);
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { HasGrain = Settings.Is(Grain.Setting, true) };
         }
 
         private Ink? _ink;
@@ -112,6 +112,8 @@ namespace KillerNotes.Screens
             FontFamily = Kit.Sans;
             Foreground = Kit.P.Flat("TextBrush");
             Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.P.Flat("PaneBrush");
+            _grain.Children.Clear();
+            _grain.Children.Add(new Grain(Kit));
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
             Note.Build();
@@ -363,7 +365,7 @@ namespace KillerNotes.Screens
         {
             if (_toast != null) _root.Children.Remove(_toast);
             _toastEnds?.Stop();
-            _toast = new Border
+            var toast = new Grained
             {
                 Child = Kit.Text(text, 14.5, "MenuTextBrush"),
                 Background = Kit.Ground("MenuBackgroundBrush"),
@@ -377,7 +379,9 @@ namespace KillerNotes.Screens
                 VerticalAlignment = VerticalAlignment.Bottom,
                 IsHitTestVisible = false,
             };
-            AutomationProperties.SetLiveSetting(_toast, AutomationLiveSetting.Polite);
+            toast.Cover(Kit);
+            _toast = toast;
+            AutomationProperties.SetLiveSetting(_toast,AutomationLiveSetting.Polite);
             AutomationProperties.SetName(_toast, text);
             Grid.SetColumnSpan(_toast, 2);
             _root.Children.Add(_toast);

@@ -483,7 +483,11 @@ namespace KillerNotes.Screens
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
                 all.Children.Add(row);
             }
-            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: pills);
+            string name = w["Theme_FilmGrain"];
+            var grain = k.Switch(k.HasGrain, name, on => Grain.Turn(app, on));
+            Grid.SetColumn(grain, 1);
+            var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(name), grain } };
+            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: pills, below: line);
         }
     }
 }

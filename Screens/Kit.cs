@@ -78,6 +78,7 @@ namespace KillerNotes.Screens
         /// <summary>What a page, the panel or a card stands on: the theme's color, with its ink if it has any.</summary>
         internal IBrush Ground(string name) => ink?[name] ?? P[name];
         internal bool HasInk => ink != null;
+        internal bool HasGrain { get; set; } = true;
 
         internal TextBlock Text(string text, double size = 16, string color = "TextBrush", TextWrapping wrap = TextWrapping.Wrap) => new()
         {
@@ -310,17 +311,22 @@ namespace KillerNotes.Screens
         internal double CardCorner => Math.Max(0, CardRadius - 1);
 
         /// <summary>The card that menus and questions are on.</summary>
-        internal Border Card(Control content) => new()
+        internal Border Card(Control content)
         {
-            Child = content,
-            Background = Ground("MenuBackgroundBrush"),
-            BorderBrush = P["MenuBorderBrush"],
-            BorderThickness = new(1),
-            CornerRadius = new(CardRadius),
-            BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
-            Padding = new(CardPadding),
-            MaxWidth = 420,
-        };
+            var card = new Grained
+            {
+                Child = content,
+                Background = Ground("MenuBackgroundBrush"),
+                BorderBrush = P["MenuBorderBrush"],
+                BorderThickness = new(1),
+                CornerRadius = new(CardRadius),
+                BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
+                Padding = new(CardPadding),
+                MaxWidth = 420,
+            };
+            card.Cover(this);
+            return card;
+        }
 
         /// <summary>One row of a list to choose from.</summary>
         internal Tap Row(string text, Action action, string? icon = null, bool isChosen = false, string? hint = null, Control? before = null, Control? after = null)

@@ -71,12 +71,14 @@ namespace KillerNotes.Screens
             _more = K.Button(new Panel(), W["Sketch_MoreColors"].TrimEnd('.', '…'), MoreColors, Small);
             _options = Options();
 
-            _chosenBar = new Border
+            var chosen = new Grained
             {
                 Child = new ScrollViewer { Content = _chosen, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled },
                 Background = K.Ground("MenuBackgroundBrush"), BorderBrush = K.P["MenuBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(8),
             };
+            chosen.Cover(K);
+            _chosenBar = chosen;
             _all.Children.AddRange([_top, Board, _chosenBar, _tools, _options]);
             Child = _all;
             Board.Changed += Follow;
