@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">فنگر پرنٹ استعمال کریں</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">پاس ورڈ استعمال کریں</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} کو غیر مقفل کریں</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes کو مائیکروفون استعمال کرنے کی اجازت نہیں ہے۔ آپ فون کی ترتیبات میں اس کی اجازت دے سکتے ہیں۔</sys:String>
 </ResourceDictionary>

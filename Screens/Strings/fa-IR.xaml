@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">استفاده از اثر انگشت</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">استفاده از گذرواژه</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">باز کردن قفل {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes اجازه استفاده از میکروفون را ندارد. می‌توانید در تنظیمات گوشی به آن اجازه دهید.</sys:String>
 </ResourceDictionary>

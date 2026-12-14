@@ -31,6 +31,8 @@ namespace KillerNotes.Screens.Tests
         internal override bool HasKeyboard => true;   // no on-screen keyboard exists here
         internal override IFingerprint? Fingerprint => Finger;
         internal override Action<string, string>? Share => (path, _) => Shared.Add(path);
+        internal TestSound Ears { get; } = new();
+        internal override ISound? Sound => Ears;
 
         internal TestFinger? Finger { get; set; }
         internal List<string> Shared { get; } = [];
@@ -39,6 +41,46 @@ namespace KillerNotes.Screens.Tests
 
         internal override void HideFromSwitcher(bool hide) => Hidden = hide;
         internal override void Log(Exception problem) => Problems.Add(problem);
+    }
+
+    /// <summary>A microphone that hears what the test says, and a speaker that says where it is.</summary>
+    internal sealed class TestSound : ISound
+    {
+        private Action<byte[]>? _heard;
+
+        internal bool IsAllowed { get; set; } = true;
+        internal bool IsThere { get; set; } = true;
+        internal Speaker? Plays { get; private set; }
+        internal byte[]? Decoded { get; set; }
+
+        public Task<bool> MayRecord() => Task.FromResult(IsAllowed);
+        public bool IsRecording => _heard != null;
+        public bool Record(Action<byte[]> heard) { if (IsThere) _heard = heard; return IsThere; }
+        public void StopRecording() => _heard = null;
+        internal void Vanish() => _heard = null;
+        public byte[]? ToWav(byte[] flac) => Decoded;
+
+        /// <summary>A tone of this strength for this long.</summary>
+        internal void Say(int ms, double loud) => _heard!(Tone(ms, loud));
+
+        internal static byte[] Tone(int ms, double loud)
+        {
+            var pcm = new byte[ms * 32];
+            for (int i = 0; i < pcm.Length / 2; i++)
+                BitConverter.TryWriteBytes(pcm.AsSpan(i * 2), (short)(Math.Sin(i / 6.0) * loud * 32000));
+            return pcm;
+        }
+
+        public IPlaying? Play(byte[] wav, int fromMs) => Plays = new Speaker(wav) { PositionMs = fromMs };
+
+        internal sealed class Speaker(byte[] wav) : IPlaying
+        {
+            internal byte[] Wav => wav;
+            public int PositionMs { get; set; }
+            public bool IsDone { get; set; }
+            internal bool IsStopped { get; private set; }
+            public void Stop() => IsStopped = true;
+        }
     }
 
     internal sealed class TestFinger : IFingerprint

@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">指紋を使う</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">パスワードを使う</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} のロックを解除</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes にはマイクの使用が許可されていません。スマートフォンの設定で許可できます。</sys:String>
 </ResourceDictionary>

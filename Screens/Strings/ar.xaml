@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">استخدام بصمة الإصبع</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">استخدام كلمة المرور</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">إلغاء قفل {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">لا يُسمح لـ KillerNotes باستخدام الميكروفون. يمكنك السماح بذلك في إعدادات الهاتف.</sys:String>
 </ResourceDictionary>

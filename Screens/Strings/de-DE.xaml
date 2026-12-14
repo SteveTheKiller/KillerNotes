@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">Fingerabdruck verwenden</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Passwort verwenden</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} entsperren</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes darf das Mikrofon nicht verwenden. Das lässt sich in den Einstellungen des Telefons erlauben.</sys:String>
 </ResourceDictionary>

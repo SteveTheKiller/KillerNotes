@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">По отпечатку пальца</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Ввести пароль</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Разблокировать {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes не разрешено использовать микрофон. Это можно разрешить в настройках телефона.</sys:String>
 </ResourceDictionary>

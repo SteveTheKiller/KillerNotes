@@ -207,15 +207,31 @@ namespace KillerNotes.Screens
             if (await done.Task is not { } chosen) return;
             Try(app, "St_ShareFailed", () =>
             {
-                string folder = System.IO.Path.Combine(app.Host.CacheFolder, "shared");
-                // What was shared before has been read by the other app long ago.
-                if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-                Directory.CreateDirectory(folder);
-                string path = System.IO.Path.Combine(folder, FileName(NameOf(app, note.Title)) + ".knote");
+                string path = ToShare(app, NameOf(app, note.Title) + ".knote");
                 NoteStore.ExportNote(note.Id, path, chosen.Length > 0 ? chosen : null);
                 app.Host.Share!(path, "application/octet-stream");
             });
         }
+
+        // Where a file goes that another app is given.
+        private static string ToShare(AppView app, string name)
+        {
+            string folder = System.IO.Path.Combine(app.Host.CacheFolder, "shared");
+            // What was shared before has been read by the other app long ago.
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+            Directory.CreateDirectory(folder);
+            string ending = System.IO.Path.GetExtension(name);
+            return System.IO.Path.Combine(folder, FileName(name[..^ending.Length]) + ending);
+        }
+
+        /// <summary>Hands a recording to another app, as it is stored.</summary>
+        internal static void Share(AppView app, Attachment recording) => Try(app, "St_ShareFailed", () =>
+        {
+            string ending = AudioCodec.ExtensionFor(recording.Payload);
+            string path = ToShare(app, (app.Note.Title?.Text is { Length: > 0 } title ? title : app.Kit.W["Dict_Chip"]) + ending);
+            File.WriteAllBytes(path, recording.Payload);
+            app.Host.Share!(path, ending == ".flac" ? "audio/flac" : "audio/wav");
+        });
 
         private static async Task Export(AppView app, NoteRecord note)
         {

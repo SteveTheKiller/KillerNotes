@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">Саусақ ізін пайдалану</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Құпия сөзді пайдалану</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Құлпын ашу: {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes қолданбасына микрофонды пайдалануға рұқсат берілмеген. Оған телефон баптауларында рұқсат бере аласыз.</sys:String>
 </ResourceDictionary>

@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">Bruk fingeravtrykk</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Bruk passord</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Lås opp {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes har ikke lov til å bruke mikrofonen. Du kan tillate det i telefonens innstillinger.</sys:String>
 </ResourceDictionary>

@@ -35,6 +35,8 @@ namespace KillerNotes.Phone
 
         internal override IFingerprint? Fingerprint { get; } = new Fingerprint(activity);
         internal override Action<string, string>? Share => Send;
+        internal override ISound? Sound => Microphone;
+        internal Sound Microphone { get; } = new(activity);
 
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };

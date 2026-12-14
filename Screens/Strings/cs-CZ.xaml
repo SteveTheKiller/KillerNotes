@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">Použít otisk prstu</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Použít heslo</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Odemknout {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes nesmí používat mikrofon. Můžete to povolit v nastavení telefonu.</sys:String>
 </ResourceDictionary>

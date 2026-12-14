@@ -26,11 +26,19 @@ namespace KillerNotes.Phone
     {
         private AppView? _app;
         private ScreenOff? _screen;
+        private PhoneHost? _host;
+
+        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+        {
+            base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            _host?.Microphone.Answered(requestCode, grantResults);
+        }
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
-            _app = new AppView(new PhoneHost(this));
+            _host = new PhoneHost(this);
+            _app = new AppView(_host);
             Content = _app;
             _screen = new ScreenOff(_app.ScreenLocked);
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
@@ -53,7 +61,7 @@ namespace KillerNotes.Phone
             if (_screen != null) UnregisterReceiver(_screen);
             // Android can keep the process, and the next window starts from the beginning.
             _app?.Ended();
-            (_screen, _app) = (null, null);
+            (_screen, _app, _host) = (null, null, null);
             base.OnDestroy();
         }
 

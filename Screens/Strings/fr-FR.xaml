@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">Utiliser l'empreinte digitale</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">Utiliser le mot de passe</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">Déverrouiller {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes n'est pas autorisé à utiliser le microphone. Vous pouvez l'autoriser dans les paramètres du téléphone.</sys:String>
 </ResourceDictionary>

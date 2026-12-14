@@ -20,6 +20,10 @@ namespace KillerNotes.Screens
             Background = app.Kit.Ground("BackgroundBrush");
         }
 
+        /// <summary>Puts what was made on the page into the note, because the note is being saved or put away.
+        /// False when that did not work.</summary>
+        internal virtual bool Keep(bool say = false) => true;
+
         /// <summary>The title row and, below it, whatever scrolls.</summary>
         protected Control Titled(string title, Control content, params Control[] tools)
         {

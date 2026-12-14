@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">שימוש בטביעת אצבע</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">שימוש בסיסמה</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">ביטול הנעילה של {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">ל-KillerNotes אין הרשאה להשתמש במיקרופון. אפשר לאשר זאת בהגדרות הטלפון.</sys:String>
 </ResourceDictionary>

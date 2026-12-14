@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">আঙুলের ছাপ ব্যবহার করুন</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">পাসওয়ার্ড ব্যবহার করুন</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} আনলক করুন</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes-এর মাইক্রোফোন ব্যবহারের অনুমতি নেই। ফোনের সেটিংসে আপনি অনুমতি দিতে পারেন।</sys:String>
 </ResourceDictionary>

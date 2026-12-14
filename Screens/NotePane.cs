@@ -227,8 +227,7 @@ namespace KillerNotes.Screens
         /// <summary>Opens a new sheet, or a picture of the note to draw on.</summary>
         internal void OpenSketchPad(NotePosition at = default, NoteNode? picture = null)
         {
-            string no = Current == null ? W["St_CalcNoNote"] : Current.IsMarkdown ? W["St_MarkdownNoObjects"] : Current.CanEdit ? "" : Reason();
-            if (no.Length > 0) { _app.Toast(no); return; }
+            if (!TakesPictures()) return;
             HideKeyboard();
             try
             {
@@ -236,6 +235,68 @@ namespace KillerNotes.Screens
                 _app.Show(page, page.Closed);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); _app.Toast(W["St_OnlyImages"]); }
+        }
+
+        // Says why when the open note cannot hold a drawing or a recording.
+        private bool TakesPictures()
+        {
+            string no = Current == null ? W["St_CalcNoNote"] : Current.IsMarkdown ? W["St_MarkdownNoObjects"] : Current.CanEdit ? "" : Reason();
+            if (no.Length > 0) _app.Toast(no);
+            return no.Length == 0;
+        }
+
+        // ---- Dictation ----
+
+        internal void OpenDictation()
+        {
+            if (_app.Host.Sound == null || !TakesPictures()) return;
+            HideKeyboard();
+            _app.Player.Stop();
+            var page = new DictationPage(_app, this);
+            _app.Show(page, page.Closed);
+        }
+
+        /// <summary>Puts a recording of the note on the pad.</summary>
+        internal async Task EditRecording(NotePosition at, NoteNode picture, Attachment recording)
+        {
+            if (!TakesPictures() || await Heard(recording) is not { } wav) return;
+            // Reading a long one takes a moment, and something else may be open by then.
+            if (_app.Front != null || Editor is not { } editor || !ReferenceEquals(editor.PictureAt(at), picture)) return;
+            HideKeyboard();
+            _app.Player.Stop();
+            var page = new DictationPage(_app, this, at, picture, wav);
+            _app.Show(page, page.Closed);
+        }
+
+        private (string Hash, byte[] Wav)? _heard;   // the one that was played last
+
+        // A recording as sound. Says so when it cannot be had.
+        private async Task<byte[]?> Heard(Attachment recording)
+        {
+            if (_heard?.Hash == recording.Hash) return _heard.Value.Wav;
+            var wav = await Sounds.Open(_app.Host, recording);
+            if (wav == null) _app.Toast(W["Dict_Missing"]);
+            else if (Current != null) _heard = (recording.Hash, wav);
+            return wav;
+        }
+
+        /// <summary>The recording that a picture in the note stands for, also in a note that can only be read.</summary>
+        internal Attachment? RecordingOf(NoteNode picture) =>
+            !Attachments.TryParseMarker(picture["ToolTip"], out var kind, out string hash) || kind != AttachmentKind.Recording ? null
+                : Current?.Held(hash) ?? NoteStore.GetAttachment(hash);
+
+        internal bool IsPlaying(Attachment recording) => _app.Player.IsPlaying && IsOn(recording);
+
+        /// <summary>It is this one that plays or was paused.</summary>
+        internal bool IsOn(Attachment recording) => _heard?.Hash == recording.Hash && _app.Player.Holds(_heard.Value.Wav);
+
+        internal async Task PlayOrPause(Attachment recording)
+        {
+            if (IsPlaying(recording)) { _app.Player.Pause(); return; }
+            int from = IsOn(recording) ? _app.Player.At : 0;
+            var note = Current;
+            if (await Heard(recording) is not { } wav || _app.IsAway || _app.Front != null || !ReferenceEquals(note, Current)) return;
+            if (!_app.Player.Play(wav, from)) _app.Toast(W["Dict_Missing"]);
         }
 
         /// <summary>The picture that is selected, if nothing else is.</summary>
@@ -293,6 +354,8 @@ namespace KillerNotes.Screens
             _dirty = false;
             _problem = "";
             _seen = null;
+            _app.Player.Stop();
+            _heard = null;
             Surface?.Header = null;
             _scroll?.Content = null;
             (Surface, Current, _title) = (null, null, null);
@@ -451,6 +514,10 @@ namespace KillerNotes.Screens
             HideSelectionBar();
             if (Editor is not { } editor || !ReferenceEquals(e.Source, Surface)) return;
             if (editor.HasSelection ? PictureHere() != null : LinkHere() != null) ShowSelectionBar();
+            // The arrow at the start of a recording plays it. The rest of it only brings up the bar.
+            var at = e.GetPosition(Surface);
+            if (_app.Host.Sound != null && PictureHere() is { } here && RecordingOf(here.Picture) is { } recording
+                && Surface!.PictureAt(at) is { Rect: var rect } && at.X < rect.X + rect.Height * Sounds.ArrowPart) _ = PlayOrPause(recording);
         }
 
         /// <summary>The address or the note that a link at the caret leads to.</summary>
@@ -521,11 +588,31 @@ namespace KillerNotes.Screens
                 var tap = k.TextButton(text ?? w[key], action, "MenuTextBrush");
                 tap.Focusable = false;   // the note keeps the keyboard
                 row.Children.Add(tap);
+                _last = tap;
             }
             bool some = surface.Editor.HasSelection, writable = !surface.IsReadOnly;
             if (pane.LinkHere() is { } link) Add("Btn_Open", link.Open, w["Btn_Open"] + ": " + (link.Text.Length > 28 ? link.Text[..27] + "…" : link.Text));
-            if (writable && pane.PictureHere() is { } here && pane.Current!.HeldBy(here.Picture) is null or { Kind: AttachmentKind.Sketch })
-                Add("Sketch_Title", () => pane.OpenSketchPad(here.At, here.Picture));
+            if (pane.PictureHere() is { } here)
+            {
+                bool isSound = Attachments.TryParseMarker(here.Picture["ToolTip"], out var kind, out _) && kind == AttachmentKind.Recording;
+                if (isSound && app.Host.Sound != null && pane.RecordingOf(here.Picture) is { } recording)
+                {
+                    Add("Dict_Play", () => _ = pane.PlayOrPause(recording));
+                    var play = _last!;
+                    _follow = () =>
+                    {
+                        string name = w[pane.IsPlaying(recording) ? "Dict_Pause" : "Dict_Play"];
+                        // The marks around it keep the two times in this order where text runs from right to left.
+                        ((TextBlock)play.Content!).Text = name + "  " + (pane.IsOn(recording)
+                            ? $"⁦{DurationText.Format(app.Player.At)} / {DurationText.Format(recording.DurationMs)}⁩" : DurationText.Format(recording.DurationMs));
+                        AutomationProperties.SetName(play, name);
+                    };
+                    _follow();
+                    if (writable) Add("Dict_EditRec", () => _ = pane.EditRecording(here.At, here.Picture, recording), w["Dict_EditRec"].TrimEnd('.', '…'));
+                    if (app.Host.Share != null) Add("Dict_Share", () => Sheets.Share(app, recording));
+                }
+                else if (writable && !isSound) Add("Sketch_Title", () => pane.OpenSketchPad(here.At, here.Picture));
+            }
             if (some && writable) Add("Ctx_Cut", () => { _ = surface.Cut(); pane.HideSelectionBar(); });
             if (some) Add("Ctx_Copy", () => { _ = surface.Copy(); pane.HideSelectionBar(); });
             if (writable) Add("Ctx_Paste", () => { _ = surface.Paste(); pane.HideSelectionBar(); });
@@ -538,7 +625,13 @@ namespace KillerNotes.Screens
             BoxShadow = BoxShadows.Parse("0 4 16 0 #90000000");
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Top;
+            if (_follow == null) return;
+            AttachedToVisualTree += (_, _) => app.Player.Moved += _follow;
+            DetachedFromVisualTree += (_, _) => app.Player.Moved -= _follow;
         }
+
+        private readonly Action? _follow;   // keeps the time of a recording right
+        private Tap? _last;
     }
 
     /// <summary>Looks for words in the open note.</summary>

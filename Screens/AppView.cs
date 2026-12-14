@@ -48,6 +48,7 @@ namespace KillerNotes.Screens
             Settings.Serve(host.DataFolder);
             _locks = new LockRules(Settings, _now);
             Kit = MakeKit();
+            Player = new Player(host);
             Note = new NotePane(this);
             Side = new SidePanel(this);
 
@@ -69,6 +70,7 @@ namespace KillerNotes.Screens
         internal Kit Kit { get; private set; }
         internal NotePane Note { get; }
         internal SidePanel Side { get; }
+        internal Player Player { get; }
 
         /// <summary>Off in tests, which look at the app between two frames.</summary>
         internal static bool Moves = true;
@@ -223,14 +225,14 @@ namespace KillerNotes.Screens
         /// changes. False when the note could not be saved, and then everything stays.</summary>
         internal bool PutAway(bool save = true)
         {
-            if (save && !(KeepDrawing() && Note.SaveNow())) return false;
+            if (save && !(KeepPages() && Note.SaveNow())) return false;
             Note.Clear();
             Side.Clear();
             return true;
         }
 
-        // What is on an open sketchpad, into the note.
-        private bool KeepDrawing() => _layers.All(layer => layer.View is not SketchPage pad || pad.Keep());
+        // What is on an open sketchpad or being recorded, into the note.
+        private bool KeepPages() => _layers.All(layer => layer.View is not Page page || page.Keep());
 
         private bool _working, _lockAfterwards;
 
@@ -280,7 +282,8 @@ namespace KillerNotes.Screens
         internal void Left()
         {
             IsAway = true;
-            KeepDrawing();
+            KeepPages();
+            Player.Stop();
             Note.SaveNow();
             if (_locks.Left()) Lock();
         }
@@ -566,6 +569,7 @@ namespace KillerNotes.Screens
                     case Key.N: NewNote(); e.Handled = true; break;
                     case Key.F: Note.OpenFind(); e.Handled = true; break;
                     case Key.S: Note.SaveNow(); e.Handled = true; break;
+                    case Key.M: Note.OpenDictation(); e.Handled = true; break;
                 }
             else if (e.Key == Key.F5) { Note.ToggleCalculator(); e.Handled = true; }
             else if (e.Key == Key.F7) { Note.OpenSketchPad(); e.Handled = true; }

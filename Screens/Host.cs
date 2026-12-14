@@ -24,6 +24,9 @@ namespace KillerNotes.Screens
 
         internal virtual IFingerprint? Fingerprint => null;
 
+        /// <summary>The microphone and the speaker. Null where there are none.</summary>
+        internal virtual ISound? Sound => null;
+
         /// <summary>True while a real keyboard is attached.</summary>
         internal virtual bool HasKeyboard => false;
 

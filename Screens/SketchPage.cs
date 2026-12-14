@@ -307,7 +307,7 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>Puts what was drawn into the note. False when that did not work.</summary>
-        internal bool Keep(bool say = false)
+        internal override bool Keep(bool say = false)
         {
             _writing?.Invoke();
             Board.Finish();

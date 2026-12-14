@@ -125,16 +125,17 @@ namespace KillerNotes.Screens
             Put(_count, 4, 0);
 
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
-            foreach (var (icon, name, action) in new (string, string, Action)[]
+            foreach (var (icon, name, action) in new (string Icon, string, Action)[]
             {
                 ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
                 ("sketchpad", W.Name("TT_SketchRail"), () => OverNote(() => _app.Note.OpenSketchPad())),
+                ("microphone", W["Dict_Title"], () => OverNote(_app.Note.OpenDictation)),
                 ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
                 ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
                 ("theme", W["TT_Theme"], () => Sheets.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
-            }) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
+            }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
             Put(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
             Child = _all;

@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">使用指紋</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">使用密碼</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">解鎖 {0}</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes 沒有使用麥克風的權限。您可以在手機設定中允許。</sys:String>
 </ResourceDictionary>

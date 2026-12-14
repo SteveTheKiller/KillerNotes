@@ -10,4 +10,7 @@
     </provider>
   </application>
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+  <!-- For dictation. The phone asks the first time Record is pressed, and the rest works without it. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

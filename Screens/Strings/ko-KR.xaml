@@ -57,4 +57,5 @@
     <sys:String x:Key="Str_Phone_UseFingerprint">지문 사용</sys:String>
     <sys:String x:Key="Str_Phone_UsePassword">암호 사용</sys:String>
     <sys:String x:Key="Str_Phone_UnlockTitle">{0} 잠금 해제</sys:String>
+    <sys:String x:Key="Str_Phone_MicDenied">KillerNotes에 마이크 사용 권한이 없습니다. 휴대전화 설정에서 허용할 수 있습니다.</sys:String>
 </ResourceDictionary>
