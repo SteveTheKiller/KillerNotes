@@ -11,7 +11,7 @@ namespace KillerNotes.Surface.Tests
         private static void Keep(Stage stage, string name)
         {
             if (Environment.GetEnvironmentVariable("KN_SURFACE_PNG_DIR") is { Length: > 0 } folder)
-                stage.Draw()!.Save(Path.Combine(folder, name + ".png"));
+                stage.Draw()!.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
 
         /// <summary>How many pixels of a part of the surface are not the plain background.</summary>
