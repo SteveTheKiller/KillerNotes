@@ -172,12 +172,16 @@ namespace KillerNotes.Screens.Tests
                 Assert.InRange(phone.Reach(phone.Find("Open a copy from a computer")).Y, 0, line);
                 phone.App.CloseAll();
 
+                phone.Host.Edges = new(0, 24, 0, 0);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
                 phone.App.Show(new UnlockPage(phone.App));
                 phone.Settle();
                 phone.Picture("51-side-unlock");
+                // The password can be typed without scrolling to it first.
                 double other = phone.Find("Use another database").TranslatePoint(default, phone.Window)!.Value.Y;
-                Assert.InRange(phone.Reach(phone.Find("Unlock")).Y, 0, other);
-                phone.Picture("51-side-unlock-end");
+                var unlock = phone.Find("Unlock");
+                Assert.InRange(unlock.TranslatePoint(new(0, unlock.Bounds.Height), phone.Window)!.Value.Y, 200, other);
             }, 720, 360);
         }
 

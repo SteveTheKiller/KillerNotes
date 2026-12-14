@@ -32,9 +32,13 @@ namespace KillerNotes.Screens.Tests
                 Assert.InRange(phone.Middle(tools).X, 0, width);
                 Assert.True(phone.Shows("1.8.3"));
                 Assert.True(phone.Shows("Example Publisher"));
-                Assert.True(phone.Shows(Thumbprint));
+                Assert.True(phone.Shows("3F2A9C0071D5E84B6A1C9D3E5F7082B4\nC6D8EAFC0E1F2031425364758697A8B9"));
                 // The published SHA-256 of "abc".
-                await phone.Until(() => phone.Shows("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"));
+                const string sum = "BA7816BF8F01CFEA414140DE5DAE2223\nB00361A396177A9CB410FF61F20015AD";
+                await phone.Until(() => phone.Shows(sum));
+                var lines = phone.App.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == sum);
+                Assert.Equal(2, lines.TextLayout.TextLines.Count);
+                Assert.Equal(sum.Replace("\n", ""), AutomationProperties.GetName(lines));
                 phone.Find("killernotes.net");
                 phone.Find("github.com/SteveTheKiller/KillerNotes");
                 phone.Picture($"20-{theme}-about");
