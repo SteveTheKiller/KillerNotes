@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
+using Android.Views;
 using Avalonia;
 using Avalonia.Android;
 using Avalonia.Themes.Simple;
@@ -33,6 +34,11 @@ namespace KillerNotes.Phone
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
             _host?.Microphone.Answered(requestCode, grantResults);
         }
+
+        // Avalonia reads the Back key as Escape, and then Android reports Back as well: one press would close
+        // two things, or close the calculator and leave the app. Only Android's report is let through.
+        public override bool DispatchKeyEvent(KeyEvent? e) =>
+            e is { KeyCode: Keycode.Back } ? e.Dispatch(this, Window?.DecorView.KeyDispatcherState, this) : base.DispatchKeyEvent(e);
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
