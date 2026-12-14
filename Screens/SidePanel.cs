@@ -127,6 +127,7 @@ namespace KillerNotes.Screens
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in new (string, string, Action)[]
             {
+                ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
                 ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
                 ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
@@ -152,7 +153,11 @@ namespace KillerNotes.Screens
 
         private void OnNote(Action action)
         {
-            if (_app.Note.Current == null) return;
+            if (_app.Note.Current != null) OverNote(action);
+        }
+
+        private void OverNote(Action action)
+        {
             if (!_app.IsWide) _app.ClosePanel();
             action();
         }

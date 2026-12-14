@@ -36,7 +36,7 @@ namespace KillerNotes.Screens
         internal NotePane(AppView app)
         {
             _app = app;
-            RowDefinitions = new("Auto,Auto,*,Auto");
+            RowDefinitions = new("Auto,Auto,*,Auto,Auto");
             _save = new DispatcherTimer { Interval = SaveAfter };
             _save.Tick += (_, _) => SaveNow();
             _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
@@ -90,8 +90,9 @@ namespace KillerNotes.Screens
             _panelButton.HorizontalAlignment = HorizontalAlignment.Right;
             _panelButton.VerticalAlignment = VerticalAlignment.Top;
             if (AppView.Moves) _panelButton.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
-            SetRowSpan(_panelButton, 4);
+            SetRowSpan(_panelButton, 5);
             Children.Add(_panelButton);
+            if (_calculator != null) { _calculator = null; OpenCalculator(); }
 
             Dress();
             ShowBanner();
@@ -171,9 +172,54 @@ namespace KillerNotes.Screens
             if (_bar == null) return;
             bool typing = Surface is { IsFocused: true } && Current?.CanEdit == true && _find == null;
             _bar.IsVisible = typing && (_app.IsKeyboardOpen || _app.Host.HasKeyboard);
+            // The calculator makes room for the on-screen keyboard and is back when that is gone.
+            bool counts = _calculator != null && !_app.IsKeyboardOpen;
+            _calculator?.IsVisible = counts;
+            _calculator?.Place(_app.Bounds.Height, _app.Safe.Bottom);
             // With a real keyboard it stands at the bottom of the screen, where the system draws its own bar.
-            _bar.Padding = new(0, 0, 0, _app.Safe.Bottom);
-            _bar.Height = FormatBar.Tall + _app.Safe.Bottom;
+            double below = counts ? 0 : _app.Safe.Bottom;
+            _bar.Padding = new(0, 0, 0, below);
+            _bar.Height = FormatBar.Tall + below;
+        }
+
+        // ---- The calculator ----
+
+        private Calculator? _calculator;
+        private CalcEngine _counting = new();
+
+        internal bool IsCalculatorOpen => _calculator != null;
+
+        internal void ToggleCalculator()
+        {
+            if (CloseCalculator()) return;
+            HideKeyboard();
+            OpenCalculator();
+            Kit.Focus(_calculator!);
+        }
+
+        private void OpenCalculator()
+        {
+            _calculator = new Calculator(_app, this, _counting);
+            SetRow(_calculator, 4);
+            Children.Add(_calculator);
+            PlaceBar();
+        }
+
+        /// <summary>True when it was open. Its number is there again next time.</summary>
+        internal bool CloseCalculator()
+        {
+            if (_calculator == null) return false;
+            Children.Remove(_calculator);
+            _calculator = null;
+            PlaceBar();
+            return true;
+        }
+
+        /// <summary>Forgets what was counted too, when the notes are locked.</summary>
+        internal void PutCalculatorAway()
+        {
+            CloseCalculator();
+            _counting = new();
         }
 
         // ---- Opening and closing ----

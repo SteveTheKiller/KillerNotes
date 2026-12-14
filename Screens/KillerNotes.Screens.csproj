@@ -29,6 +29,11 @@
     <Compile Include="..\Services\LinkPolicy.cs" Link="LinkPolicy.cs" />
   </ItemGroup>
 
+  <!-- And the calculator counts the same way in each. -->
+  <ItemGroup>
+    <Compile Include="..\Services\CalcEngine.cs" Link="CalcEngine.cs" />
+  </ItemGroup>
+
   <!-- The ink of Trash Polka, drawn by the Windows app's own code (InkCanvas.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />

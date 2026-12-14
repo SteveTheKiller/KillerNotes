@@ -268,6 +268,7 @@ namespace KillerNotes.Screens
             }
             NoteStore.Close();
             CloseAll();
+            Note.PutCalculatorAway();
             ClosePanel(atOnce: true);
             Show(new UnlockPage(this), canBack: false);
         }
@@ -340,7 +341,7 @@ namespace KillerNotes.Screens
             }
             if (Note.CloseExtras()) return true;
             if (_panelOpen && !IsWide) { ClosePanel(); return true; }
-            return false;
+            return Note.CloseCalculator();
         }
 
         /// <summary>A line that says what happened and goes away by itself.</summary>
@@ -503,7 +504,7 @@ namespace KillerNotes.Screens
         private void SwipePressed(object? sender, PointerPressedEventArgs e)
         {
             _swipeMayStart = e.Pointer.Type == PointerType.Touch && e.Pointer.IsPrimary && !IsWide && NoteStore.IsOpen && _layers.Count == 0
-                && !(e.Source is Visual v && v.GetSelfAndVisualAncestors().Any(a => a is FormatBar));
+                && !(e.Source is Visual v && v.GetSelfAndVisualAncestors().Any(a => a is FormatBar or Calculator));
             (_swipeFrom, _swipeSince) = (e.GetPosition(this), e.Timestamp);
         }
 
@@ -562,6 +563,7 @@ namespace KillerNotes.Screens
                     case Key.F: Note.OpenFind(); e.Handled = true; break;
                     case Key.S: Note.SaveNow(); e.Handled = true; break;
                 }
+            else if (e.Key == Key.F5) { Note.ToggleCalculator(); e.Handled = true; }
             else if (e.Key == Key.F9) { if (_panelOpen) ClosePanel(); else OpenPanel(); e.Handled = true; }
         }
     }
