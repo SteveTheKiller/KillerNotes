@@ -877,12 +877,14 @@ namespace KillerNotes.Screens.Tests
                     phone.Picture("13-title-" + language + (text[0] == 'F' ? "-english" : "-hebrew"));
                     var layout = title.GetVisualDescendants().OfType<TextPresenter>().Single();
                     double left = layout.TranslatePoint(new(0, 0), phone.Window)!.Value.X, right = layout.TranslatePoint(new(layout.Bounds.Width, 0), phone.Window)!.Value.X;
-                    if (language == "HeIL") Assert.True(Math.Min(left, right) >= 46); else Assert.True(Math.Max(left, right) <= 366);
+                    // The button of the panel is on the panel's side.
+                    if (language == "HeIL") Assert.True(Math.Max(left, right) <= 412 - 50); else Assert.True(Math.Min(left, right) >= 50);
                     // In a full line that reads right to left, the space it was wrapped at pushes the first
                     // letter out of the box by that much. It must not be cut off.
                     if (text[0] == 'F') continue;
-                    double widest = layout.TextLayout.TextLines.Max(l => l.Start + l.WidthIncludingTrailingWhitespace);
-                    Assert.True(widest > layout.Bounds.Width + 1);
+                    bool IsPushed() => layout.TextLayout.TextLines.Max(l => l.Start + l.WidthIncludingTrailingWhitespace) > layout.Bounds.Width + 1;
+                    for (int more = 1; more < 40 && !IsPushed(); more++) { title.Text = new string('ו', more) + " " + text; phone.Settle(); }
+                    Assert.True(IsPushed());
                     Assert.DoesNotContain(layout.GetVisualAncestors().TakeWhile(a => a != phone.App.Note.Surface), a => a.ClipToBounds);
                 }
             });

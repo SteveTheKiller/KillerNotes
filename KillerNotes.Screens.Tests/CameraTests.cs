@@ -66,7 +66,8 @@ namespace KillerNotes.Screens.Tests
             {
                 Put(phone, hole);
                 Assert.True(Top(phone, "TT_ExpandSidebar") < 54);
-                Assert.True(Place(phone, phone.App.Note.Title!).Y < 54);
+                foreach (string key in new[] { "Phone_Undo", "Phone_Redo", "TT_FindRail", "Card_NewNote" }) Assert.True(Top(phone, key) < 54, key);
+                Assert.True(Place(phone, phone.App.Note.Title!).Y >= 54);
                 IsClear(phone, hole, phone.App.Note, name + "note");
 
                 phone.App.OpenPanel();
@@ -95,31 +96,101 @@ namespace KillerNotes.Screens.Tests
             }, width, 900);
         }
 
+        // Out of full screen there is no such line, and the button of the panel stands before the title.
         [Theory]
-        [InlineData("Northwind Dental - quarterly review", "EnUS")]
-        [InlineData("Northwind Dental - quarterly review", "HeIL")]
-        [InlineData("סקירה רבעונית של המרפאה בצפון העיר", "EnUS")]
-        [InlineData("סקירה", "EnUS")]
-        [InlineData("Printers", "HeIL")]
-        [InlineData("", "EnUS")]
-        public async Task ATitleThatDoesNotFitBesideTheCameraIsBelowIt(string title, string language)
+        [InlineData("Northwind Dental - quarterly review of the year", "EnUS", false)]
+        [InlineData("Northwind Dental - quarterly review of the year", "HeIL", false)]
+        [InlineData("סקירה רבעונית של המרפאה בצפון העיר ובדרומה", "EnUS", false)]
+        [InlineData("Printers", "HeIL", true)]
+        [InlineData("", "EnUS", true)]
+        public async Task ThePanelButtonIsOnThePanelsSideAndScrollsAwayWithTheTitle(string title, string language, bool numbers)
         {
             Prepare(title, language: language);
-            var hole = new Rect(185, 0, 42, 54);
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["FullScreen"] = "0", ["LineNumbers"] = numbers ? "1" : "0" };
             await Phone.Run(Folder, phone =>
             {
-                Put(phone, hole);
-                IsClear(phone, hole, phone.App.Note, $"title-{title.Length}-{language}");
-                Assert.Equal(0, phone.App.Note.Margin.Top);   // the text scrolls over the whole screen either way
+                string open = phone.App.Kit.W.Name("TT_ExpandSidebar");
+                phone.Picture($"chevron-{title.Length}-{language}");
+                var button = Place(phone, phone.Find(open));
+                Assert.True(language == "HeIL" ? button.Right > 395 : button.X < 16, button.ToString());
+                var text = phone.App.Note.Title!.GetVisualDescendants().OfType<TextPresenter>().Single();
+                if (title.Length > 0)
+                    foreach (var line in text.TextLayout.HitTestTextRange(0, title.Length))
+                        Assert.False(line.TransformToAABB(text.TransformToVisual(phone.Window)!.Value).Intersects(button), $"{line} {button}");
+                Assert.Throws<InvalidOperationException>(() => phone.Find(phone.App.Kit.W.Name("TT_FindRail")));
 
-                // It moves as it is typed.
-                phone.App.Note.Title!.Text = "Printers on the second floor of the main office";
+                phone.App.Note.Editor!.MoveTo(new(1, 0));
+                phone.App.Note.Editor!.Insert(string.Concat(Enumerable.Repeat("More of it\n", 80)));
                 phone.Settle();
-                IsClear(phone, hole, phone.App.Note, $"typed-{title.Length}-{language}");
-                phone.App.Note.Title!.Text = "Printer";
+                var scroll = phone.App.Note.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Content is KillerNotes.Surface.NoteSurface);
+                scroll.Offset = new(0, 300);
                 phone.Settle();
-                IsClear(phone, hole, phone.App.Note, $"short-{title.Length}-{language}");
+                Assert.True(Place(phone, phone.Find(open)).Bottom < 0);
+                phone.Picture($"chevron-scrolled-{title.Length}-{language}");
+                scroll.Offset = default;
+                phone.Settle();
+                phone.Tap(open);
+                Assert.True(phone.App.IsPanelOpen);
             }, 411, 900);
+        }
+
+        [Fact]
+        public async Task TheLineInFullScreenUndoesFindsAndMakesNotes()
+        {
+            Prepare("Printers");
+            await Phone.Run(Folder, phone =>
+            {
+                Put(phone, new Rect(185, 0, 42, 54));
+                var note = phone.App.Note;
+                Assert.False(phone.Find("Undo").IsEnabled);
+                Assert.False(phone.Find("Redo").IsEnabled);
+                note.Editor!.Insert("More ");
+                phone.Settle();
+                phone.Tap("Undo");
+                Assert.DoesNotContain("More", NoteInlines.Text(note.Editor!.Blocks[0].Node));
+                phone.Tap("Redo");
+                Assert.Contains("More", NoteInlines.Text(note.Editor!.Blocks[0].Node));
+                Assert.False(phone.Find("Redo").IsEnabled);
+
+                string find = phone.App.Kit.W.Name("TT_FindRail"), make = phone.App.Kit.W["Card_NewNote"];
+                var at = phone.Middle(phone.Find(find));   // the box it opens has the same name
+                phone.Tap(at);
+                Assert.NotNull(note.Find);
+                phone.Tap(at);
+                Assert.Null(note.Find);
+
+                long was = note.Current!.Id;
+                phone.Tap(make);
+                Assert.NotEqual(was, note.Current!.Id);
+                Assert.False(phone.Find("Undo").IsEnabled);
+
+                // The line stays where it is while the note scrolls under it.
+                note.Editor!.Insert(string.Concat(Enumerable.Repeat("More of it\n", 80)));
+                phone.Settle();
+                Assert.True(Top(phone, "TT_ExpandSidebar") is >= 0 and < 54);
+                phone.Picture("line-scrolled");
+
+                phone.App.Settings.Set("FullScreen", false);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                Assert.Throws<InvalidOperationException>(() => phone.Find(make));
+            }, 411, 900);
+        }
+
+        // A phone on its side has no height to give away.
+        [Fact]
+        public async Task OnItsSideThereIsNoSuchLine()
+        {
+            Prepare("Printers");
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Host.Edges = new(40, 0, 0, 0);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                phone.Picture("line-side");
+                Assert.Throws<InvalidOperationException>(() => phone.Find("Undo"));
+                Assert.NotNull(phone.Find("Expand sidebar"));
+            }, 900, 411);
         }
 
         [Fact]
@@ -134,10 +205,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Settle();
                 Assert.True(Place(phone, phone.App.Note.Find!).Y >= 54);
                 IsClear(phone, hole, phone.App.Note, "find");
-                phone.App.Note.CloseExtras();
-                phone.Settle();
-                Assert.Equal(0, phone.App.Note.Margin.Top);
-                IsClear(phone, hole, phone.App.Note, "found");
+                Assert.Equal(0, phone.App.Note.Margin.Top);   // the line keeps its place
             }, 411, 900);
         }
 

@@ -36,7 +36,7 @@ namespace KillerNotes.Screens
         internal NotePane(AppView app)
         {
             _app = app;
-            RowDefinitions = new("Auto,Auto,*,Auto,Auto");
+            RowDefinitions = new("Auto,Auto,Auto,*,Auto,Auto");
             _save = new DispatcherTimer { Interval = SaveAfter };
             _save.Tick += (_, _) => SaveNow();
             _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
@@ -69,19 +69,21 @@ namespace KillerNotes.Screens
             Background = Brushes.Transparent;
 
             _scroll = new Scroller { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-            SetRow(_scroll, 2);
+            SetRow(_scroll, 3);
             Children.Add(_scroll);
 
             _empty = new Border { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Opacity = LogoOpacity, Child = Kit.AppIcon(96), IsVisible = Current == null, IsHitTestVisible = false };
-            SetRow(_empty, 2);
+            SetRow(_empty, 3);
             Children.Add(_empty);
 
             _bar = new FormatBar(_app, this) { IsVisible = false };
-            SetRow(_bar, 3);
+            SetRow(_bar, 4);
             Children.Add(_bar);
 
             // Small and out of the way, and still there for whoever cannot swipe or has the screen read out.
-            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), () => { _app.OpenPanel(); _app.PanelTip(swiped: false); }, 15);
+            // It is on the panel's side, before the title, and scrolls away with that, or it would cover the
+            // beginning of the lines.
+            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), OpenPanel, 15);
             _panelButton.Width = _panelButton.Height = 42;
             _panelButton.MinWidth = _panelButton.MinHeight = 42;
             _panelButton.CornerRadius = new(21);
@@ -90,16 +92,67 @@ namespace KillerNotes.Screens
             _panelButton.Colors(K.Veil(0.09), K.P.Flat("RowHoverBrush"));
             _panelButton.Focusable = false;
             _panelButton.Opacity = 0.65;
-            _panelButton.HorizontalAlignment = HorizontalAlignment.Right;
+            _panelButton.HorizontalAlignment = HorizontalAlignment.Left;
             _panelButton.VerticalAlignment = VerticalAlignment.Top;
+            _panelButton.Margin = new(ButtonEdge, 8, 0, 0);
+            var scrolled = new TranslateTransform();
+            _panelButton.RenderTransform = scrolled;
+            _scroll.PropertyChanged += (_, change) => { if (change.Property == ScrollViewer.OffsetProperty) scrolled.Y = -((Vector)change.NewValue!).Y; };
             if (AppView.Moves) _panelButton.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
-            SetRowSpan(_panelButton, 5);
-            Children.Add(_panelButton);
+            var beside = new Panel { ClipToBounds = true, Children = { _panelButton } };
+            SetRow(beside, 3);
+            Children.Add(beside);
+            BuildLine();
             if (_calculator != null) { _calculator = null; OpenCalculator(); }
 
             Dress();
             ShowBanner();
             Place();
+        }
+
+        private void OpenPanel()
+        {
+            _app.OpenPanel();
+            _app.PanelTip(swiped: false);
+        }
+
+        // ---- The line at the top in full screen ----
+
+        private const double ButtonEdge = 8, LineTall = 50, LineTool = 44;
+        private DockPanel? _line;
+        private Tap? _linePanel, _undo, _redo, _findButton, _newNote;
+
+        // Three buttons before a camera and two behind it. The note scrolls under the line.
+        private void BuildLine()
+        {
+            _line = new DockPanel { Margin = new(6, 0), LastChildFill = false, IsVisible = false };
+            Tap Put(string icon, string name, Action action, Dock side, double size = 19)
+            {
+                var tap = K.IconButton(icon, name, action, size, LineTool);
+                tap.Focusable = false;   // the keyboard stays for whoever is typing
+                DockPanel.SetDock(tap, side);
+                _line.Children.Add(tap);
+                return tap;
+            }
+            _linePanel = Put("right", W.Name("TT_ExpandSidebar"), OpenPanel, Dock.Left, 15);
+            _undo = Put("undo", W["Phone_Undo"], () => Editor?.Undo(), Dock.Left);
+            _redo = Put("redo", W["Phone_Redo"], () => Editor?.Redo(), Dock.Left);
+            _newNote = Put("plus", W["Card_NewNote"], () => _app.NewNote(), Dock.Right, 18);
+            _findButton = Put("search", W.Name("TT_FindRail"), () => { if (_find == null) OpenFind(); else CloseExtras(); }, Dock.Right);
+            Children.Insert(0, _line);
+        }
+
+        // A phone on its side has no height to give away.
+        private bool HasLine => _app.Settings.Is("FullScreen") && NoteStore.IsOpen && _app.Tall >= 480;
+
+        private void FollowLine()
+        {
+            if (_line == null) return;
+            bool writes = Current?.CanEdit == true && !IsRendered;
+            _undo!.IsEnabled = writes && Editor!.CanUndo;
+            _redo!.IsEnabled = writes && Editor!.CanRedo;
+            _findButton!.IsEnabled = Current != null;
+            _newNote!.IsVisible = !NoteStore.IsReadOnly;
         }
 
         // Puts the note in, with a title line and the colors of the theme.
@@ -116,6 +169,7 @@ namespace KillerNotes.Screens
             _title.IsReadOnly = !Current.CanEdit;
             _title.Foreground = TitleBrush(color);
             TurnTitle();
+            _title.Margin = new(0, 0, 0, 14);
             _title.SizeChanged += (_, _) => TurnTitle();   // the numbers of the lines take some of its width
             _title.Cursor = new Cursor(StandardCursorType.Ibeam);
             AutomationProperties.SetName(_title, W["A11y_NoteTitle"]);
@@ -159,28 +213,11 @@ namespace KillerNotes.Screens
             if (_title == null) return;
             var direction = ParagraphLayout.Reading(_title.Text ?? "") ?? FlowDirection;
             _title.FlowDirection = direction;
-            bool along = direction == FlowDirection;
-            var (padding, margin) = (along ? new Thickness(0, 0, 46, 0) : new(46, 0, 0, 0), new Thickness(0, 0, 0, 14));
-            if (Around is { } hole && Shown is { } shown)
-            {
-                // It stands beside the camera, on the side it begins at, if one line of it fits there.
-                // Otherwise it begins below the camera and the panel button, with the whole width.
-                double left = shown.Left, width = Bounds.Width - left - shown.Right;
-                double room = along ? hole.Left - 4 - left : left + width - 46 - hole.Right - 4;
-                var line = new TextBlock { Text = _title.Text is { Length: > 0 } text ? text : _title.PlaceholderText, FontFamily = Kit.Sans, FontSize = _title.FontSize };
-                line.Measure(Size.Infinity);
-                if (line.DesiredSize.Width + 4 <= room)
-                {
-                    padding = along ? new(0, 0, Math.Max(0, width - room), 0) : new(46, 0, Math.Max(0, width - 46 - room), 0);
-                    margin = new(0, 0, 0, Math.Max(14, hole.Bottom + 4 - shown.Page.Top - line.DesiredSize.Height));
-                }
-                else (padding, margin) = (default, new(0, Math.Max(hole.Bottom, 50) + 4 - shown.Page.Top, 0, 14));
-            }
-            (_title.Padding, _title.Margin) = (padding, margin);
+            // Beside the open panel there is no button. Under the panel the title stays where it is.
+            bool isBeside = !HasLine && !(_app.IsWide && _app.IsPanelOpen);
+            double room = isBeside && Shown is { } shown ? Math.Max(0, ButtonEdge + 42 + 8 - shown.Left) : 0;
+            _title.Padding = direction == FlowDirection ? new(room, 0, 0, 0) : new(0, 0, room, 0);
         }
-
-        // The camera, where the note is the first thing under the edge of the screen.
-        private Rect? Around => _find == null && _banner == null ? _app.Hole : null;
 
         private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
 
@@ -190,9 +227,12 @@ namespace KillerNotes.Screens
             if (_panelButton == null) return;
             var safe = _app.Safe;
             double left = _app.IsWide && _app.IsPanelOpen ? 0 : safe.Left;
-            Margin = new(left, Around == null ? safe.Top : 0, safe.Right, 0);
-            _panelButton.Margin = new(0, 8, 10, 0);
-            _panelButton.IsVisible = !_app.IsPanelOpen && NoteStore.IsOpen;
+            Margin = new(left, HasLine ? _app.HeadTop : safe.Top, safe.Right, 0);
+            _panelButton.IsVisible = !HasLine && !_app.IsPanelOpen && NoteStore.IsOpen;
+            _line!.IsVisible = HasLine;
+            _line.Height = Math.Max(LineTall, _app.Hole?.Bottom ?? 0);
+            _linePanel!.IsVisible = !(_app.IsWide && _app.IsPanelOpen);
+            FollowLine();
             PlaceBar();
             TurnTitle();
         }
@@ -211,7 +251,7 @@ namespace KillerNotes.Screens
             _bar.Padding = new(0, 0, 0, below);
             _bar.Height = FormatBar.Tall + below;
             // What stands below the note keeps clear of the system's bar. With nothing there, the note does.
-            Shown?.Page = new(18, 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
+            Shown?.Page = new(18, HasLine ? 6 : 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
         }
 
         // ---- The calculator ----
@@ -232,7 +272,7 @@ namespace KillerNotes.Screens
         private void OpenCalculator()
         {
             _calculator = new Calculator(_app, this, _counting);
-            SetRow(_calculator, 4);
+            SetRow(_calculator, 5);
             Children.Add(_calculator);
             PlaceBar();
         }
@@ -536,6 +576,7 @@ namespace KillerNotes.Screens
         {
             if (Editor is not { } editor) return;
             _bar?.Follow();
+            FollowLine();
             if (!editor.HasSelection && !IsSelecting) HideSelectionBar();
             if (ReferenceEquals(editor.Note, _seen ?? Current?.Note)) return;   // only the caret moved
             _seen = editor.Note;
@@ -621,11 +662,11 @@ namespace KillerNotes.Screens
             string text = Current == null ? "" : _problem.Length > 0 ? _problem : Reason();
             if (text.Length == 0) { Place(); return; }
             var line = K.Text(text, 13.5, "MenuTextBrush");
-            var banner = new Grained { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9, 62, 9) };
+            var banner = new Grained { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9) };
             banner.Cover(K);
             _banner = banner;
             AutomationProperties.SetLiveSetting(_banner, AutomationLiveSetting.Polite);
-            SetRow(_banner, 0);
+            SetRow(_banner, 1);
             Children.Insert(0, _banner);
             Place();
         }
@@ -637,7 +678,7 @@ namespace KillerNotes.Screens
             if (Shown == null) return;
             HideSelectionBar();
             _selection = new SelectionBar(_app, this);
-            SetRow(_selection, 2);
+            SetRow(_selection, 3);
             Children.Add(_selection);
             PlaceSelectionBar();
         }
@@ -654,9 +695,8 @@ namespace KillerNotes.Screens
             if (tall > room) { HideSelectionBar(); return; }
             double above = first.Y - 12 - tall, below = last.Bottom + 12;
             // Where it fits on neither side, it stands on the side that has more room.
-            double top = (Around?.Bottom ?? 0) + 4;   // never under the camera
-            double y = above >= top ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : top;
-            _selection.Margin = new(12, Math.Clamp(y, top, Math.Max(top, room - tall - 4)), 12, 0);
+            double y = above >= 4 ? above : below + tall <= room - 4 || room - last.Bottom >= first.Y ? below : 4;
+            _selection.Margin = new(12, Math.Clamp(y, 4, Math.Max(4, room - tall - 4)), 12, 0);
         }
 
         internal void ShowSelection() => ShowSelectionBar();
@@ -717,7 +757,7 @@ namespace KillerNotes.Screens
             Show(rendered: false);   // what is found is marked in the source
             HideSelectionBar();
             _find = new FindBar(_app, this);
-            SetRow(_find, 1);
+            SetRow(_find, 2);
             Children.Add(_find);
             Place();
             _find.Start();

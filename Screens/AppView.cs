@@ -491,6 +491,9 @@ namespace KillerNotes.Screens
         internal bool IsWide => Bounds.Width >= TabletWidth && Bounds.Height + _keyboard >= TabletHeight;
         internal bool IsPanelOpen => _panelOpen;
 
+        /// <summary>The height of the app, also while the keyboard covers some of it.</summary>
+        internal double Tall => Bounds.Height;
+
         private double Wide => Math.Min(Math.Min(PanelWidth + Safe.Left, Math.Max(300, Bounds.Width * 0.85)), Math.Max(0, Bounds.Width - 44));
 
         private bool _wasWide;
