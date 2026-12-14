@@ -50,6 +50,14 @@ namespace KillerNotes.Phone
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
         }
 
+        // Android before 11 brings the bars back for a question such as the one about the microphone, and
+        // then leaves them there, over the app.
+        public override void OnWindowFocusChanged(bool hasFocus)
+        {
+            base.OnWindowFocusChanged(hasFocus);
+            if (hasFocus && _app?.Settings.Is("FullScreen") == true) _app.ApplyFullScreen();
+        }
+
         protected override void OnStart()
         {
             base.OnStart();
