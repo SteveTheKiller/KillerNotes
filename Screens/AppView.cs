@@ -164,7 +164,8 @@ namespace KillerNotes.Screens
 
         private void PlaceSafely()
         {
-            Safe = TopLevel.GetTopLevel(this)?.InsetsManager?.SafeAreaPadding ?? default;
+            var top = TopLevel.GetTopLevel(this);
+            Safe = (Settings.Is("FullScreen") ? Host.FullScreenEdges(top?.RenderScaling ?? 1) : null) ?? top?.InsetsManager?.SafeAreaPadding ?? default;
             if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
             _root.Margin = new(0, 0, 0, _keyboard);
             Note.Place();
@@ -175,6 +176,7 @@ namespace KillerNotes.Screens
         internal void ApplyFullScreen()
         {
             if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insets) insets.IsSystemBarVisible = !Settings.Is("FullScreen");
+            PlaceSafely();
         }
 
         /// <summary>Opens the database, or asks for its password first.</summary>

@@ -100,6 +100,58 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        // Android before 11 goes on saying how tall its bars are when they are hidden.
+        [Fact]
+        public async Task FullScreenKeepsNoRoomForTheBars()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Host.Edges = new(0, 30, 0, 0);   // a camera in the screen is still there
+                phone.App.ApplyFullScreen();
+                Assert.Equal(default, phone.App.Safe);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                Assert.Equal(new Thickness(0, 30, 0, 0), phone.App.Safe);
+                Assert.Equal(30, phone.App.Note.Margin.Top);
+            });
+        }
+
+        [Theory]
+        [InlineData("Black", "EnUS")]
+        [InlineData("Dark", "EnUS")]
+        [InlineData("TrashPolka", "EnUS")]
+        [InlineData("98SE", "De")]
+        [InlineData("Light", "HeIL")]
+        [InlineData("Blood", "EnUS")]
+        public async Task TheCopyrightIsAtTheBottomOfTheNoteUntilSomethingNeedsTheRoom(string theme, string language)
+        {
+            const string copyright = "© 2026 Steve the Killer";
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
+            await Phone.Run(Folder, async phone =>
+            {
+                var line = phone.Find(copyright);
+                Assert.InRange(phone.Middle(line).Y, 692, 720);
+                Assert.Equal(180, phone.Middle(line).X, 1.0);
+                if (theme == "TrashPolka") await phone.Until(() => phone.ColorsIn(new(20, 420, 320, 250)) > 20);   // its ink
+                phone.Picture($"50-{theme}-footer");
+
+                phone.App.Note.ToggleCalculator();
+                phone.Settle();
+                Assert.False(phone.Shows(copyright));
+                phone.App.Note.ToggleCalculator();
+                phone.Settle();
+                Assert.True(phone.Shows(copyright));
+
+                phone.App.Note.Surface!.Focus();
+                phone.Settle();
+                Assert.True(phone.App.Note.Bar!.IsVisible);
+                Assert.False(phone.Shows(copyright));
+            }, 360, 720);
+        }
+
         [Fact]
         public async Task LookingAtANoteIsNotAnEdit()
         {

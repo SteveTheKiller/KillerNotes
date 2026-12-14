@@ -38,6 +38,13 @@ namespace KillerNotes.Phone
         internal override ISound? Sound => Microphone;
         internal Sound Microphone { get; } = new(activity);
 
+        internal override Avalonia.Thickness? FullScreenEdges(double scale)
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(30)) return null;
+            return activity.Window?.DecorView.RootWindowInsets?.DisplayCutout is { } cut
+                ? new(cut.SafeInsetLeft / scale, cut.SafeInsetTop / scale, cut.SafeInsetRight / scale, cut.SafeInsetBottom / scale) : default(Avalonia.Thickness);
+        }
+
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };
 

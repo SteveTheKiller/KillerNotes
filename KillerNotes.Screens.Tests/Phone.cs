@@ -34,6 +34,9 @@ namespace KillerNotes.Screens.Tests
         internal TestSound Ears { get; } = new();
         internal override ISound? Sound => Ears;
 
+        internal Thickness? Edges { get; set; }
+        internal override Thickness? FullScreenEdges(double scale) => Edges;
+
         internal TestFinger? Finger { get; set; }
         internal List<string> Shared { get; } = [];
         internal bool Hidden { get; private set; }

@@ -30,6 +30,10 @@ namespace KillerNotes.Screens
         /// <summary>True while a real keyboard is attached.</summary>
         internal virtual bool HasKeyboard => false;
 
+        /// <summary>What the camera takes of the screen while the system's bars are hidden. Only where the
+        /// system goes on counting a hidden bar as covered, which Android did before 11. Otherwise null.</summary>
+        internal virtual Avalonia.Thickness? FullScreenEdges(double scale) => null;
+
         /// <summary>Keeps the picture of the app in the list of open apps empty.</summary>
         internal virtual void HideFromSwitcher(bool hide) { }
 
