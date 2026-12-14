@@ -469,8 +469,8 @@ namespace KillerNotes.Screens
                 // They fill the height of the card, and scroll where that is too low for them.
                 pills.Loaded += (_, _) =>
                 {
-                    if (pills.FindAncestorOfType<ScrollViewer>() is not { } scroll) return;
-                    void Fit() => pills.MinHeight = scroll.Viewport.Height;
+                    if (pills.FindAncestorOfType<Scroller>() is not { } scroll) return;
+                    void Fit() => pills.MinHeight = Math.Max(0, scroll.Viewport.Height - scroll.Room);
                     scroll.SizeChanged += (_, _) => Fit();
                     Fit();
                 };

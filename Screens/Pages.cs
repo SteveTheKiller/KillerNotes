@@ -27,7 +27,7 @@ namespace KillerNotes.Screens
                 Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
                 Children = { Brand(), new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
             };
-            Child = new DockPanel { Children = { Copyright(), new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
+            Child = new DockPanel { Children = { Copyright(), new Scroller(all) } };
         }
     }
 
@@ -78,7 +78,7 @@ namespace KillerNotes.Screens
             other.HorizontalAlignment = HorizontalAlignment.Center;
             other.Margin = new(0, 0, 0, 8);
             DockPanel.SetDock(other, Dock.Bottom);
-            Child = new DockPanel { Children = { Copyright(), other,new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
+            Child = new DockPanel { Children = { Copyright(), other, new Scroller(all) } };
         }
 
         private bool _asking;

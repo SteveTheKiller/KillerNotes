@@ -71,6 +71,70 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // ---- The shadow where something scrolls ----
+
+        [Theory]
+        [InlineData("Dark", 1)]
+        [InlineData("98SE", 0)]
+        public async Task WhatGoesOnHasAShadowWhereItDoes(string theme, double full)
+        {
+            Start(theme);
+            await Phone.Run(Folder, phone =>
+            {
+                void Check(Action show, string name)
+                {
+                    show();
+                    phone.Settle();
+                    var scroll = phone.App.Front!.GetVisualDescendants().OfType<Scroller>().First();
+                    Assert.Equal((0, full), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    phone.Picture($"66-{theme}-{name}");
+                    scroll.Offset = new(0, (scroll.Extent.Height - scroll.Viewport.Height) / 2);
+                    phone.Settle();
+                    Assert.Equal((full, full), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    phone.Picture($"66-{theme}-{name}-middle");
+                    scroll.ScrollToEnd();
+                    phone.Settle();
+                    Assert.Equal((full, 0), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    phone.App.Back();
+                    phone.Settle();
+                }
+                Check(() => Sheets.Language(phone.App), "language");
+                Check(() => phone.App.Show(new SettingsPage(phone.App)), "settings");
+            }, Width, 480);
+        }
+
+        // The accents share the height there is, so nothing is behind the edge and there is no shadow.
+        [Fact]
+        public async Task TheAccentsThatAllFitHaveNoShadow()
+        {
+            Start();
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Theme(phone.App);
+                phone.Settle();
+                var accents = phone.Find("Magenta").FindAncestorOfType<Scroller>()!;
+                Assert.Equal((0d, 0d), (accents.ShadowAbove, accents.ShadowBelow));
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task ALongNoteAndItsListHaveTheShadowToo()
+        {
+            long id = Add("Long", Notes.From(string.Concat(Enumerable.Range(1, 60).Select(i => $"<P>line {i}</P>"))));
+            for (int i = 0; i < 30; i++) Add("Note " + i, Notes.From("<P>x</P>"));
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["LastNote"] = NoteStore.ActiveDbFile + "|" + id, ["Theme"] = "Dark" };
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Settle();
+                Assert.Equal(1, phone.App.Note.GetVisualDescendants().OfType<Scroller>().Single().ShadowBelow);
+                phone.Picture("66-note");
+                phone.App.OpenPanel();
+                phone.Settle();
+                Assert.Contains(phone.App.Side.GetVisualDescendants().OfType<Scroller>(), s => s.ShadowBelow == 1);
+                phone.Picture("66-list");
+            }, Width, Height);
+        }
+
         // ---- The color picker ----
 
         private static NoteRecord Rack() => NoteStore.List<NoteRecord>().Single();

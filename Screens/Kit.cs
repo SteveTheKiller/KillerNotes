@@ -283,6 +283,13 @@ namespace KillerNotes.Screens
             return image;
         }
 
+        internal const double CardPadding = 14;
+
+        private double CardRadius => Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5);
+
+        /// <summary>The corners of what reaches a card's edge, just inside of its line.</summary>
+        internal double CardCorner => Math.Max(0, CardRadius - 1);
+
         /// <summary>The card that menus and questions are on.</summary>
         internal Border Card(Control content) => new()
         {
@@ -290,9 +297,9 @@ namespace KillerNotes.Screens
             Background = Ground("MenuBackgroundBrush"),
             BorderBrush = P["MenuBorderBrush"],
             BorderThickness = new(1),
-            CornerRadius = new(Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5)),
+            CornerRadius = new(CardRadius),
             BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
-            Padding = new(14),
+            Padding = new(CardPadding),
             MaxWidth = 420,
         };
 

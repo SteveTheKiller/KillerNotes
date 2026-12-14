@@ -67,7 +67,7 @@ namespace KillerNotes.Screens
             // The ink is one picture over the whole screen, also behind the status bar, so the app has it.
             Background = K.HasInk ? Brushes.Transparent : K.P["PaneBrush"];
 
-            _scroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+            _scroll = new Scroller { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             SetRow(_scroll, 2);
             Children.Add(_scroll);
 

@@ -117,7 +117,7 @@ namespace KillerNotes.Screens
                 ItemTemplate = new FuncDataTemplate<Shown>((shown, _) => shown == null ? null : Draw(shown.Row)),
             };
             _rows.Clear();
-            _scroll = new ScrollViewer { Content = list, Margin = new(12, 0, 0, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            _scroll = new Scroller(list) { Margin = new(12, 0, 0, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             Put(_scroll, 3, 0);
 
             _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
@@ -136,7 +136,7 @@ namespace KillerNotes.Screens
                 ("theme", W["TT_Theme"], () => Sheets.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
-            Put(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+            Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
             Child = _all;
             Place();
