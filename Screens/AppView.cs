@@ -115,8 +115,11 @@ namespace KillerNotes.Screens
                 insets.DisplayEdgeToEdgePreference = true;
                 // This comes after every layout. The keyboard's own event does not come when another app
                 // covers this one and takes the keyboard away with it.
-                insets.SafeAreaChanged += (_, _) => PlaceKeyboard(top.InputPane?.State == InputPaneState.Open, top.InputPane?.OccludedRect ?? default);
+                insets.SafeAreaChanged += (_, _) => PlaceAgain();
+                // Android tells how high its bars are before the window knows its scale, and not again after.
+                top.ScalingChanged += (_, _) => PlaceAgain();
             }
+            void PlaceAgain() => PlaceKeyboard(top.InputPane?.State == InputPaneState.Open, top.InputPane?.OccludedRect ?? default);
             if (top.InputPane is { } keyboard) keyboard.StateChanged += (_, change) => PlaceKeyboard(change.NewState == InputPaneState.Open, change.EndRect);
             top.BackRequested += (_, back) => back.Handled = Back();
             PlaceSafely();
