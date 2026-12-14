@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -390,8 +391,8 @@ namespace KillerNotes.Surface
 
             internal double Widest { get; init; } = double.PositiveInfinity;
 
-            internal static TextRunProperties Properties(CharacterLook look, TextDecorationCollection? decorations, IBrush? background, BaselineAlignment baseline) =>
-                new GenericTextRunProperties(new Typeface(look.Family, look.Style, look.Weight), look.Size, decorations, look.Text, background, baseline);
+            internal static TextRunProperties Properties(CharacterLook look, TextDecorationCollection? decorations, IBrush? background, BaselineAlignment baseline, Typeface? font = null) =>
+                new GenericTextRunProperties(font ?? new Typeface(look.Family, look.Style, look.Weight),look.Size, decorations, look.Text, background, baseline);
 
             internal void Add(NoteNode parent, CharacterLook look, NoteLook note, List<string>? decorations = null, IBrush? background = null)
             {
@@ -405,8 +406,11 @@ namespace KillerNotes.Surface
                         if (node.Text.Length == 0) continue;
                         // What a failed parse leaves is Top, which places every run by the height of its own ink.
                         if (!Enum.TryParse(node["BaselineAlignment"], out BaselineAlignment baseline)) baseline = BaselineAlignment.Baseline;
-                        Add(new TextCharacters(node.Text, Properties(inside, Decorations(lines), behind, baseline)),
-                            new Style(inside, string.Join(",", lines ?? []), behind?.ToString() ?? "", baseline));
+                        var (properties, style) = (Properties(inside, Decorations(lines), behind, baseline), new Style(inside, string.Join(",", lines ?? []), behind?.ToString() ?? "", baseline));
+                        int other = _last is { } last && last != (inside.Weight, inside.Style) ? StartInAnotherFont(node.Text, properties.Typeface, out var font) : Nothing(out font);
+                        _last = (inside.Weight, inside.Style);
+                        if (other > 0) Add(new TextCharacters(node.Text[..other], Properties(inside, Decorations(lines), behind, baseline, font)), style);
+                        if (other < node.Text.Length) Add(new TextCharacters(node.Text[other..], properties), style);
                     }
                     else if (node.Kind == NodeKind.Hyperlink)
                         Add(node, inside with { Text = note.Link }, note, [.. lines ?? [], "Underline"], behind);
@@ -414,6 +418,30 @@ namespace KillerNotes.Surface
                     else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, BaselineAlignment.Baseline)), ("line break", inside));
                     else Add(new PictureRun(node, Widest, note, Properties(inside, null, null, BaselineAlignment.Baseline)), node);
                 }
+            }
+
+            private (FontWeight, FontStyle)? _last;
+
+            private static int Nothing(out Typeface font)
+            {
+                font = default;
+                return 0;
+            }
+
+            /// <summary>How much of the start of a text has letters its font lacks, and the font that has them.
+            /// Avalonia would go on with the one it found for the text before, and with that one's weight, so
+            /// that a bold word in a plain line of Hebrew or Japanese was not bold.</summary>
+            private static int StartInAnotherFont(string text, Typeface own, out Typeface font)
+            {
+                if (!FontManager.Current.TryGetGlyphTypeface(own, out var glyphs)) return Nothing(out font);
+                // Spaces at the start do not count as letters of its own font there either.
+                int spaces = text.Length - text.AsSpan().TrimStart().Length, length = spaces;
+                foreach (var letter in text.AsSpan(spaces).EnumerateRunes())
+                {
+                    if (Rune.IsWhiteSpace(letter) || glyphs.CharacterToGlyphMap.ContainsGlyph(letter.Value)) break;
+                    length += letter.Utf16SequenceLength;
+                }
+                return length > spaces && FontManager.Current.TryMatchCharacter(Rune.GetRuneAt(text, spaces).Value, own.Style, own.Weight, own.Stretch, own.FontFamily, null, out font) ? length : Nothing(out font);
             }
 
             private void Add(TextRun run, object style)

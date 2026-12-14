@@ -60,6 +60,29 @@ namespace KillerNotes.Surface.Tests
             Assert.Equal(TopOfFirstLetter(stage, 1), TopOfFirstLetter(stage, 0));
         });
 
+        // Letters that come from another font than the note's have to be as bold as the rest.
+        [Theory]
+        [InlineData("nnn")]
+        [InlineData("קודם")]
+        [InlineData("первый")]
+        [InlineData("最初に")]
+        public Task ABoldWordInAPlainLineIsBold(string word) => Stage.Run($"<P>{word} {word} {word}</P><P>{word} <B>{word}</B> {word}</P>", stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            Keep(stage, "bold-" + (int)word[0]);
+            int Word(int block, int which)
+            {
+                int start = which * (word.Length + 1);
+                var (a, b) = (stage.Surface.CaretRect(new(block, start)), stage.Surface.CaretRect(new(block, start + word.Length)));
+                return Ink(stage, new Rect(Math.Min(a.X, b.X), a.Y, Math.Abs(a.X - b.X), a.Height));
+            }
+            var (plain, bold) = (Word(0, 1), Word(1, 1));
+            Assert.True(bold > plain * 1.15, $"{bold} pixels when bold and {plain} when not.");
+            // Where a letter begins between two pixels changes the count a little, so this asks which it is nearer to.
+            foreach (int which in new[] { 0, 2 })
+                Assert.True(Math.Abs(Word(1, which) - plain) < Math.Abs(Word(1, which) - bold), $"Word {which} has {Word(1, which)} pixels, with {plain} for plain and {bold} for bold.");
+        });
+
         // Quotes and blocks of code are sections with an edge, a ground and room inside.
         [Theory]
         [InlineData("abc", true)]
