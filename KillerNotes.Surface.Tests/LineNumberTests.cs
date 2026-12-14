@@ -66,6 +66,31 @@ namespace KillerNotes.Surface.Tests
         });
 
         [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task SwitchingThemOnOrTurningThePhoneLeavesTheTextWhereItWas(bool turn) => Stage.Run(string.Concat(Enumerable.Range(1, 600).Select(i => $"<P>{i} {(i % 3 == 0 ? Long : "")}</P>")), stage =>
+        {
+            stage.Editor.MoveTo(new(449, 0));
+            stage.Draw();
+            stage.Editor.MoveTo(new(0, 0));
+            stage.Draw();
+            while (stage.Surface.CaretRect(new(449, 0)).Y > 100) { stage.Surface.Offset += new Vector(0, 80); stage.Draw(); }
+            double was = stage.Surface.CaretRect(new(449, 0)).Y;
+            if (turn)
+            {
+                stage.Window.FocusManager!.Focus(null);
+                stage.Window.Width = 600;
+                stage.Draw();
+            }
+            else
+            {
+                Number(stage);
+                Assert.Contains(stage.Surface.NumbersOnScreen(), n => n.Number == 450);
+            }
+            Assert.InRange(stage.Surface.CaretRect(new(449, 0)).Y, was - 60, was + 60);
+        }, width: 300);
+
+        [Theory]
         [InlineData(FlowDirection.LeftToRight)]
         [InlineData(FlowDirection.RightToLeft)]
         public unsafe Task TheyStandWhereTheAppStartsItsLines(FlowDirection way) => Stage.Run("<P></P><P></P>", stage =>

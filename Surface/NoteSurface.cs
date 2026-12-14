@@ -160,6 +160,8 @@ namespace KillerNotes.Surface
                 InvalidateMeasure();   // the header stands in line with the text
             }
             if (!fresh && _blocks.Count == nodes.Count && ReferenceEquals(_shown, _laidOut)) return;
+            // Every height is about to change, so the place in the note is kept and not the distance to it.
+            var (first, part) = fresh && _laidOut != null && _offset > _tops[0] ? Place() : (-1, 0);
             if (fresh) _blocks.Clear();
 
             int same = 0, end = 0;
@@ -177,6 +179,19 @@ namespace KillerNotes.Surface
             foreach (var block in Editor.Blocks) _firsts[block.Path[0] + 1]++;
             for (int i = 0; i < _blocks.Count; i++) _firsts[i + 1] += _firsts[i];
             Stack();
+            if (first < 0 || _blocks.Count == 0) return;
+            first = Math.Min(first, _blocks.Count - 1);
+            _offset = _tops[first];
+            _offset += Sure(first).Height * part;
+        }
+
+        /// <summary>The element at the top of the screen, and how much of it is above.</summary>
+        private (int Element, double Part) Place()
+        {
+            int at = Array.BinarySearch(_tops, _offset);
+            at = Math.Clamp(at >= 0 ? at : ~at - 1, 0, Math.Max(0, _tops.Length - 2));
+            double height = at + 1 < _tops.Length ? _tops[at + 1] - _tops[at] : 0;
+            return (at, height > 0 ? Math.Clamp((_offset - _tops[at]) / height, 0, 1) : 0);
         }
 
         private NoteNode? _laidOut;
