@@ -53,7 +53,7 @@ namespace KillerNotes.Screens
         internal TextBox? Title => _title;
         internal FormatBar? Bar => _bar;
         internal FindBar? Find => _find;
-        internal bool IsSelecting => Surface?.IsSelecting == true;
+        internal bool IsSelecting => Shown?.IsSelecting == true;
 
         // ---- Building ----
 
@@ -125,25 +125,27 @@ namespace KillerNotes.Screens
             _title.TextChanged += (_, _) => { TurnTitle(); CheckTitle(); };
             _title.KeyDown += (_, e) =>
             {
-                if (e.Key is not (Key.Enter or Key.Down) || Surface == null) return;
+                if (e.Key is not (Key.Enter or Key.Down) || Shown is not { } shown) return;
                 e.Handled = true;
-                Surface.Focus();
-                Editor!.MoveTo(default);
+                shown.Focus();
+                shown.Editor.MoveTo(default);
             };
             // It wraps and never scrolls. Cutting it at its edge only cuts letters, as in a full line that reads
             // right to left, which the space at its end pushes out a little.
             _title.Loaded += (box, _) => { foreach (var part in ((TextBox)box!).GetSelfAndVisualDescendants()) part.ClipToBounds = false; };
             _title.GotFocus += (_, _) => PlaceBar();
             _title.LostFocus += (_, _) => PlaceBar();
-            Surface.Header = _title;
-            Surface.FontFamily = Kit.Sans;
-            Surface.FontSize = 16;
-            Surface.Foreground = K.P.Flat("TextBrush");
-            Surface.Accent = K.P.Color("PrimaryBrush");
+            var shown = Shown!;
+            shown.Header = _title;
+            shown.FontFamily = Kit.Sans;
+            shown.FontSize = 16;
+            shown.Foreground = K.P.Flat("TextBrush");
+            shown.Accent = K.P.Color("PrimaryBrush");
             Surface.IsReadOnly = !Current.CanEdit;
-            Surface.NameOf = part => part.Kind == NodeKind.Table ? "" : W[RecordingOf(part) != null ? "Dict_Chip" : "SketchCard_Image"];
+            _drawn?.IsReadOnly = true;
+            shown.NameOf = part => part.Kind == NodeKind.Table ? "" : W[RecordingOf(part) != null ? "Dict_Chip" : "SketchCard_Image"];
             NameSurface();
-            _scroll.Content = Surface;
+            _scroll.Content = shown;
         }
 
         // The title reads the way of its first letter, like the lines under it. The room for the panel
@@ -184,7 +186,7 @@ namespace KillerNotes.Screens
             _bar.Padding = new(0, 0, 0, below);
             _bar.Height = FormatBar.Tall + below;
             // What stands below the note keeps clear of the system's bar. With nothing there, the note does.
-            Surface?.Page = new(18, 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
+            Shown?.Page = new(18, 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
         }
 
         // ---- The calculator ----
@@ -353,20 +355,17 @@ namespace KillerNotes.Screens
             Clear();
             Current = note;
             Surface = new NoteSurface(note.Note);
-            Surface.GotFocus += (_, _) => PlaceBar();
-            Surface.LostFocus += (_, _) => PlaceBar();
-            Surface.Held += ShowSelectionBar;
-            Surface.Tapped += SurfaceTapped;
-            // Once the new size is settled: the phone was turned, or the keyboard came or went.
-            Surface.SizeChanged += (_, _) => Dispatcher.UIThread.Post(PlaceSelectionBar);
-            Surface.PictureTapped = PictureTapped;
+            Listen(Surface);
             Editor!.Changed += EditorChanged;
             _title = null;
             if (_empty != null) _empty.IsVisible = false;
+            // Markdown opens as it was looked at last. One with nothing in it is there to be written.
+            if (note.IsMarkdown && _app.Settings["PreviewMode"] == "Rendered" && !string.IsNullOrWhiteSpace(MarkdownNote.TextOf(note.Note))) Draw();
             Dress();
             ShowBanner();
             Place();
             _bar?.Follow();
+            _app.Side.FollowNote();
             return true;
         }
 
@@ -413,12 +412,12 @@ namespace KillerNotes.Screens
             _seen = null;
             _app.Player.Stop();
             _heard = null;
-            Surface?.Header = null;
-            _scroll?.Content = null;
-            (Surface, Current, _title) = (null, null, null);
+            Leave();
+            (Surface, _drawn, Current, _title) = (null, null, null, null);
             if (_empty != null) _empty.IsVisible = true;
             ShowBanner();
             PlaceBar();
+            _app.Side.FollowNote();
         }
 
         /// <summary>Loads the open note again after something else changed it in the database.</summary>
@@ -439,7 +438,7 @@ namespace KillerNotes.Screens
         internal void HideKeyboard()
         {
             HideSelectionBar();
-            if (TopLevel.GetTopLevel(this)?.FocusManager is { } focus && (Surface?.IsFocused == true || _title?.IsFocused == true || _find != null)) focus.Focus(null);
+            if (TopLevel.GetTopLevel(this)?.FocusManager is { } focus && (Shown?.IsFocused == true || _title?.IsFocused == true || _find != null)) focus.Focus(null);
         }
 
         /// <summary>The note's own title color was changed in its menu.</summary>
@@ -455,6 +454,55 @@ namespace KillerNotes.Screens
             SaveNow();
         }
 
+        // ---- Markdown as it looks ----
+
+        // What the source describes, over the source. Nothing is ever saved from it: Surface and Editor stay
+        // the source's, whichever of the two is on the screen.
+        private NoteSurface? _drawn;
+
+        internal bool IsRendered => _drawn != null;
+
+        /// <summary>The note as it is on the screen.</summary>
+        internal NoteSurface? Shown => _drawn ?? Surface;
+
+        /// <summary>Shows a Markdown note as it looks, or its source again.</summary>
+        internal void Show(bool rendered)
+        {
+            if (Current?.IsMarkdown != true || rendered == IsRendered) return;
+            CloseExtras();
+            HideKeyboard();
+            Leave();
+            if (rendered) Draw(); else _drawn = null;
+            Dress();
+            Place();
+            _app.Side.FollowNote();
+        }
+
+        private void Draw()
+        {
+            _drawn = new NoteSurface(MarkdownView.ToNote(MarkdownNote.TextOf(Editor!.Note)));
+            Listen(_drawn);
+        }
+
+        // The title stands on the one that is on the screen.
+        private void Leave()
+        {
+            Surface?.Header = null;
+            _drawn?.Header = null;
+            _scroll?.Content = null;
+        }
+
+        private void Listen(NoteSurface surface)
+        {
+            surface.GotFocus += (_, _) => PlaceBar();
+            surface.LostFocus += (_, _) => PlaceBar();
+            surface.Held += ShowSelectionBar;
+            surface.Tapped += SurfaceTapped;
+            // Once the new size is settled: the phone was turned, or the keyboard came or went.
+            surface.SizeChanged += (_, _) => Dispatcher.UIThread.Post(PlaceSelectionBar);
+            surface.PictureTapped = PictureTapped;
+        }
+
         // ---- Saving ----
 
         private NoteNode? _seen;
@@ -467,6 +515,12 @@ namespace KillerNotes.Screens
             if (ReferenceEquals(editor.Note, _seen ?? Current?.Note)) return;   // only the caret moved
             _seen = editor.Note;
             Touched();
+            // The calculator writes into the source while its looks are on the screen.
+            if (!IsRendered) return;
+            Leave();
+            Draw();
+            Dress();
+            Place();
         }
 
         // The text box tells of a change a moment later, and of the text it was made with too.
@@ -481,7 +535,7 @@ namespace KillerNotes.Screens
         // A screen reader calls the note by its title.
         private void NameSurface()
         {
-            if (Surface != null) AutomationProperties.SetName(Surface, _title?.Text is { Length: > 0 } title ? title : W["Untitled"]);
+            if (Shown is { } shown) AutomationProperties.SetName(shown,_title?.Text is { Length: > 0 } title ? title : W["Untitled"]);
         }
 
         private void Touched()
@@ -555,7 +609,7 @@ namespace KillerNotes.Screens
 
         private void ShowSelectionBar()
         {
-            if (Surface == null || Editor == null) return;
+            if (Shown == null) return;
             HideSelectionBar();
             _selection = new SelectionBar(_app, this);
             SetRow(_selection, 2);
@@ -565,12 +619,12 @@ namespace KillerNotes.Screens
 
         private void PlaceSelectionBar()
         {
-            if (_selection == null || Surface == null || Editor == null) return;
-            var first = Surface.CaretRect(Editor.Start);
-            var last = Surface.CaretRect(Editor.End);
+            if (_selection == null || Shown is not { } shown) return;
+            var first = shown.CaretRect(shown.Editor.Start);
+            var last = shown.CaretRect(shown.Editor.End);
             _selection.Margin = default;   // or where it stood before counts as part of its height
-            _selection.Measure(new(Math.Max(0, Surface.Bounds.Width - 24), double.PositiveInfinity));
-            double tall = _selection.DesiredSize.Height, room = Surface.Bounds.Height;
+            _selection.Measure(new(Math.Max(0, shown.Bounds.Width - 24), double.PositiveInfinity));
+            double tall = _selection.DesiredSize.Height, room = shown.Bounds.Height;
             // A keyboard on a phone held sideways leaves less room than it needs.
             if (tall > room) { HideSelectionBar(); return; }
             double above = first.Y - 12 - tall, below = last.Bottom + 12;
@@ -590,7 +644,7 @@ namespace KillerNotes.Screens
         private void SurfaceTapped(object? sender, TappedEventArgs e)
         {
             HideSelectionBar();
-            if (Editor is not { } editor || !ReferenceEquals(e.Source, Surface)) return;
+            if (Shown?.Editor is not { } editor || !ReferenceEquals(e.Source, Shown)) return;
             if (editor.HasSelection ? PictureHere() != null : LinkHere() != null) ShowSelectionBar();
             // The arrow at the start of a recording plays it. The rest of it only brings up the bar.
             var at = e.GetPosition(Surface);
@@ -601,7 +655,7 @@ namespace KillerNotes.Screens
         /// <summary>The address or the note that a link at the caret leads to.</summary>
         internal (string Text, Action Open)? LinkHere()
         {
-            if (Editor is not { } editor) return null;
+            if (Shown?.Editor is not { } editor) return null;
             if (editor.LinkAtCaret()?["NavigateUri"] is { } address)
                 return (address, () => Browse(address));
             var block = editor.Blocks[editor.Start.Block];
@@ -634,6 +688,7 @@ namespace KillerNotes.Screens
         internal void OpenFind()
         {
             if (Surface == null || _find != null) return;
+            Show(rendered: false);   // what is found is marked in the source
             HideSelectionBar();
             _find = new FindBar(_app, this);
             SetRow(_find, 1);
@@ -660,7 +715,7 @@ namespace KillerNotes.Screens
     {
         internal SelectionBar(AppView app, NotePane pane)
         {
-            var (k, w, surface) = (app.Kit, app.Kit.W, pane.Surface!);
+            var (k, w, surface) = (app.Kit, app.Kit.W, pane.Shown!);
             var row = new WrapPanel();
             var list = new StackPanel();
             void Add(string key, Action action, string? text = null)

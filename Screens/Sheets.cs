@@ -408,7 +408,7 @@ namespace KillerNotes.Screens
             {
                 var label = k.Text(text, level == 1 ? 16.5 : 15.5, level == 1 ? "TextBrush" : "MutedTextBrush", TextWrapping.NoWrap);
                 label.Margin = new(6 + (Math.Min(level, 4) - 1) * 18, 0, 6, 0);
-                var row = k.Button(label, text, () => { app.Close(dialog); editor.MoveTo(new(block, 0)); });
+                var row = k.Button(label, text, () => { app.Close(dialog); app.Note.Show(rendered: false); editor.MoveTo(new(block, 0)); });
                 row.HorizontalAlignment = HorizontalAlignment.Stretch;
                 row.HorizontalContentAlignment = HorizontalAlignment.Left;
                 rows.Children.Add(row);
