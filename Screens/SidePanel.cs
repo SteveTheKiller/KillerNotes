@@ -53,12 +53,17 @@ namespace KillerNotes.Screens
         internal void Build()
         {
             string search = _searched = _search?.Text ?? "";
-            Background = K.P["BackgroundBrush"];
+            Background = K.Ground("BackgroundBrush");
             BorderBrush = K.P.Flat("PaneBorderBrush");
             BorderThickness = new(0, 0, 1, 0);
             _all = new Grid { ColumnDefinitions = new("*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
-            var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), K.Wordmark(20) } };
+            // On a narrow screen it gets smaller, never cut off.
+            var brand = new Viewbox
+            {
+                StretchDirection = StretchDirection.DownOnly,
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), K.Wordmark(20) } },
+            };
             var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
             about.Padding = new(2, 0);

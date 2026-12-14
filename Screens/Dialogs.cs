@@ -17,7 +17,7 @@ namespace KillerNotes.Screens
         protected Page(AppView app)
         {
             App = app;
-            Background = app.Kit.P["BackgroundBrush"];
+            Background = app.Kit.Ground("BackgroundBrush");
         }
 
         /// <summary>The title row and, below it, whatever scrolls.</summary>
@@ -74,12 +74,12 @@ namespace KillerNotes.Screens
     /// <summary>A card in the middle of the screen. Touching beside it closes it.</summary>
     internal sealed class Dialog : Panel
     {
-        internal Dialog(AppView app, Control content, bool atBottom = false)
+        internal Dialog(AppView app, Control content, bool atBottom = false, bool scrolls = true)
         {
             var scrim = new Border { Background = new SolidColorBrush(Colors.Black, 0.55) };
             scrim.Tapped += (_, _) => app.Close(this);
             Children.Add(scrim);
-            Card = app.Kit.Card(new ScrollViewer { Content = content, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden });
+            Card = app.Kit.Card(scrolls ? new ScrollViewer { Content = content, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden } : content);
             Card.Margin = new(18, app.Safe.Top + 18, 18, app.Safe.Bottom + 18);
             Card.HorizontalAlignment = HorizontalAlignment.Stretch;
             Card.VerticalAlignment = atBottom ? VerticalAlignment.Bottom : VerticalAlignment.Center;
@@ -167,12 +167,23 @@ namespace KillerNotes.Screens
             return dialog;
         }
 
-        /// <summary>A card with the caller's own content below its title.</summary>
-        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null)
+        /// <summary>A card with the caller's own content below its title. What is beside the content stays
+        /// in sight while the content scrolls.</summary>
+        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null)
         {
-            var all = Head(app.Kit, title, body);
-            all.Children.Add(content);
-            var dialog = new Dialog(app, all);
+            var head = Head(app.Kit, title, body);
+            Panel all = head;
+            if (beside == null) head.Children.Add(content);
+            else
+            {
+                DockPanel.SetDock(head, Dock.Top);
+                head.Margin = new(4, 2, 4, 8);
+                var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Padding = new(6, 0, 0, 0), Margin = new(6, 0, 0, 0), Child = Scroll(beside) };
+                Grid.SetColumn(edge, 1);
+                all = new DockPanel { Children = { head, new Grid { ColumnDefinitions = new("*,Auto"), Children = { Scroll(content), edge } } } };
+            }
+            static ScrollViewer Scroll(Control inside) => new() { Content = inside, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden };
+            var dialog = new Dialog(app, all, scrolls: beside == null);
             app.Show(dialog, closed);
             return dialog;
         }

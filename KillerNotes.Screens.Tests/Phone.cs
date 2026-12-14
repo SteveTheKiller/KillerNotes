@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -105,6 +106,18 @@ namespace KillerNotes.Screens.Tests
                 Directory.CreateDirectory(folder);
                 frame.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
+        }
+
+        /// <summary>How many different colors are in a part of the screen.</summary>
+        internal int ColorsIn(PixelRect part)
+        {
+            Settle();
+            using var frame = Window.CaptureRenderedFrame()!;
+            var pixels = new uint[part.Width * part.Height];
+            var pinned = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+            try { frame.CopyPixels(part, pinned.AddrOfPinnedObject(), pixels.Length * 4, part.Width * 4); }
+            finally { pinned.Free(); }
+            return pixels.Distinct().Count();
         }
 
         internal IEnumerable<string> Texts() => App.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.Length > 0).Select(t => t.Text!);

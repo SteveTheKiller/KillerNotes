@@ -62,7 +62,8 @@ namespace KillerNotes.Screens
             _scroll?.Content = null;
             Children.Clear();
             (_find, _selection, _banner) = (null, null, null);
-            Background = K.P["PaneBrush"];
+            // The ink is one picture over the whole screen, also behind the status bar, so the app has it.
+            Background = K.HasInk ? Brushes.Transparent : K.P["PaneBrush"];
 
             _scroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
             SetRow(_scroll, 2);
@@ -449,7 +450,7 @@ namespace KillerNotes.Screens
             if (writable) Add("Ctx_Paste", () => { _ = surface.Paste(); pane.HideSelectionBar(); });
             Add("Ctx_SelectAll", () => { surface.Editor.SelectAll(); pane.HideSelectionBar(); pane.ShowSelection(); });
             Child = row;
-            Background = k.P["MenuBackgroundBrush"];
+            Background = k.Ground("MenuBackgroundBrush");
             BorderBrush = k.P["MenuBorderBrush"];
             BorderThickness = new(1);
             CornerRadius = k.P.Corner("PanelCornerRadius");
@@ -495,7 +496,7 @@ namespace KillerNotes.Screens
             row.Children.Add(k.Field(_box, k.Icon("search", 16, "DimTextBrush"), height: 44));
             Child = row;
             Padding = new(10, 6, 4, 6);
-            Background = k.P["BackgroundBrush"];
+            Background = k.Ground("BackgroundBrush");
         }
 
         internal string Count => _count.Text ?? "";

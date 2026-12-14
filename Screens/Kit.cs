@@ -63,7 +63,7 @@ namespace KillerNotes.Screens
 
     /// <summary>Makes the app's controls in one theme and one language. After a change of either, a new
     /// one builds the screens again.</summary>
-    internal sealed class Kit(Palette palette, Words words)
+    internal sealed class Kit(Palette palette, Words words, Ink? ink = null)
     {
         internal static readonly FontFamily Sans = new("avares://KillerNotes.Screens/Assets/KillerSansUI-Regular.ttf#Killer Sans UI, $Default");
         private static readonly FontFamily Lacquer = new("avares://KillerNotes.Screens/Assets/Lacquer-Regular.ttf#Lacquer, $Default");
@@ -74,6 +74,10 @@ namespace KillerNotes.Screens
 
         internal Palette P { get; } = palette;
         internal Words W { get; } = words;
+
+        /// <summary>What a page, the panel or a card stands on: the theme's color, with its ink if it has any.</summary>
+        internal IBrush Ground(string name) => ink?[name] ?? P[name];
+        internal bool HasInk => ink != null;
 
         internal TextBlock Text(string text, double size = 16, string color = "TextBrush", TextWrapping wrap = TextWrapping.Wrap) => new()
         {
@@ -138,7 +142,7 @@ namespace KillerNotes.Screens
             {
                 tap.BorderBrush = P["PrimaryBrush"];
                 tap.BorderThickness = new(1);
-                tap.Colors(P["BackgroundBrush"], P["PrimaryBrush"]);
+                tap.Colors(ink?[Ink.Button] ?? P["BackgroundBrush"], P["PrimaryBrush"]);
             }
             else tap.Colors(P["PrimaryBrush"], Pressed(P.Color("PrimaryBrush")));
         }
@@ -283,7 +287,7 @@ namespace KillerNotes.Screens
         internal Border Card(Control content) => new()
         {
             Child = content,
-            Background = P["MenuBackgroundBrush"],
+            Background = Ground("MenuBackgroundBrush"),
             BorderBrush = P["MenuBorderBrush"],
             BorderThickness = new(1),
             CornerRadius = new(Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5)),

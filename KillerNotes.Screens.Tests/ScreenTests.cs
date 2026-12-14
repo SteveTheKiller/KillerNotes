@@ -727,6 +727,71 @@ namespace KillerNotes.Screens.Tests
             return (At(0), At(box.Text!.Length));
         }
 
+        // The size of a Redmi 6, the smallest phone this is tried on.
+        private const double SmallWidth = 360, SmallHeight = 720;
+
+        [Theory]
+        [InlineData("Black")]
+        [InlineData("TrashPolka")]   // the last in the list
+        public async Task TheColorsOfAThemeStandBelowEachOtherAndAllShow(string theme)
+        {
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme };
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Theme(phone.App);
+                phone.Picture($"14-{theme}-colors");
+                var places = Palette.Accents.Select(a => phone.Middle(phone.Find(a))).ToList();
+                Assert.All(places, p => Assert.Equal(places[0].X, p.X, 1));
+                Assert.All(places, p => Assert.InRange(p.Y, 24, SmallHeight - 24));
+                for (int i = 1; i < places.Count; i++) Assert.True(places[i].Y - places[i - 1].Y >= 40, "too close for a finger");
+                phone.Tap("Teal");
+                Assert.Equal("Teal", phone.App.Kit.P.Accent);
+                Assert.Equal(theme, phone.App.Kit.P.Theme);
+            }, SmallWidth, SmallHeight);
+        }
+
+        [Fact]
+        public async Task TheNameOfTheAppFitsTheSmallestPanel()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Picture("14-small-panel");
+                var end = phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Notes" && t.IsEffectivelyVisible);
+                double right = end.TranslatePoint(new(end.Bounds.Width, 0), phone.Window)!.Value.X;
+                var button = phone.Find("About KillerNotes");
+                Assert.True(right <= button.TranslatePoint(new(button.Bounds.Width, 0), phone.Window)!.Value.X + 0.5, $"it ends at {right}");
+            }, SmallWidth, SmallHeight);
+        }
+
+        [Fact]
+        public async Task TrashPolkaHasItsInkAndOtherThemesHaveNone()
+        {
+            Remember(Fill());
+            var settings = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark" };
+            await Phone.Run(Folder, async phone =>
+            {
+                // A strip below the last line of the note, where nothing but the page is.
+                int Colors() => phone.ColorsIn(new(20, 600, 300, 80));
+                Assert.Equal(1, Colors());
+                phone.App.Settings["Theme"] = "TrashPolka";
+                phone.App.Restyle();
+                await phone.Until(() => Colors() > 20);
+                phone.Picture("15-ink-note");
+                phone.App.OpenPanel();
+                phone.Picture("15-ink-panel");
+                phone.App.ClosePanel();
+                phone.App.Show(new AboutPage(phone.App));
+                phone.Picture("15-ink-page");
+                phone.App.CloseAll();
+                phone.App.Settings["Theme"] = "Dark";
+                phone.App.Restyle();
+                await phone.Until(() => Colors() == 1);
+            }, SmallWidth, SmallHeight);
+        }
+
         [Theory]
         [InlineData("Dark", "EnUS")]
         [InlineData("Light", "EnUS")]

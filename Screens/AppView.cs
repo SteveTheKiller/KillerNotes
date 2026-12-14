@@ -79,7 +79,20 @@ namespace KillerNotes.Screens
         {
             string theme = Settings["Theme"] ?? "Black";
             var palette = new Palette(theme, Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)));
+            if (_ink?.IsFor(palette) != true)
+            {
+                _ink?.Stop();
+                _ink = Ink.Has(palette) ? new Ink(palette, Host.Log) : null;
+                DrawInk();
+            }
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink);
+        }
+
+        private Ink? _ink;
+
+        private void DrawInk()
+        {
+            if (TopLevel.GetTopLevel(this) is { } top) _ink?.Draw(Bounds.Size, top.RenderScaling);
         }
 
         /// <summary>Draws everything again after a change of theme, accent, language or a setting that shows.
@@ -94,7 +107,7 @@ namespace KillerNotes.Screens
         {
             FontFamily = Kit.Sans;
             Foreground = Kit.P.Flat("TextBrush");
-            Background = Kit.P.Flat("PaneBrush");
+            Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.P.Flat("PaneBrush");
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
             Note.Build();
@@ -109,6 +122,7 @@ namespace KillerNotes.Screens
         {
             base.OnAttachedToVisualTree(e);
             if (TopLevel.GetTopLevel(this) is not { } top) return;
+            top.ScalingChanged += (_, _) => DrawInk();
             TopLevel.SetAutoSafeAreaPadding(this, false);
             if (top.InsetsManager is { } insets)
             {
@@ -337,7 +351,7 @@ namespace KillerNotes.Screens
             _toast = new Border
             {
                 Child = Kit.Text(text, 14.5, "MenuTextBrush"),
-                Background = Kit.P["MenuBackgroundBrush"],
+                Background = Kit.Ground("MenuBackgroundBrush"),
                 BorderBrush = Kit.P["MenuBorderBrush"],
                 BorderThickness = new(1),
                 CornerRadius = new(8),
@@ -425,6 +439,7 @@ namespace KillerNotes.Screens
                 _panelOpen = IsWide ? Settings["SidebarCollapsed"] != "1" : Note.Current == null && NoteStore.IsOpen;
             }
             PlacePanel();
+            DrawInk();
         }
 
         private void PlacePanel()

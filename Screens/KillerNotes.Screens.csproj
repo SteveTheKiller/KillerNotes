@@ -29,6 +29,11 @@
     <Compile Include="..\Services\LinkPolicy.cs" Link="LinkPolicy.cs" />
   </ItemGroup>
 
+  <!-- The ink of Trash Polka, drawn by the Windows app's own code (InkCanvas.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
+  </ItemGroup>
+
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
        is one copy of each. Texts only a phone needs are in Strings here. -->
   <ItemGroup>

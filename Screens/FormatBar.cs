@@ -31,7 +31,7 @@ namespace KillerNotes.Screens
         internal FormatBar(AppView app, NotePane pane)
         {
             (_app, _pane) = (app, pane);
-            Background = K.P["MenuBackgroundBrush"];
+            Background = K.Ground("MenuBackgroundBrush");
             BorderBrush = K.P["MenuBorderBrush"];
             BorderThickness = new(0, 1, 0, 0);
             _size = K.Text("13", 16, "MenuTextBrush");

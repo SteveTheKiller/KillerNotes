@@ -423,7 +423,8 @@ namespace KillerNotes.Screens
         internal static void Language(AppView app) => Dialogs.List(app, app.Kit.W["TT_Language"], Words.Languages.Select(l =>
             (Words.NameOf(l.File), (string?)null, l.Name == app.Kit.W.Language, (Action)(() => { app.Settings["Locale"] = l.Name; app.Restyle(); }))));
 
-        /// <summary>The themes by name and, for those that have them, the accents as dots.</summary>
+        /// <summary>The themes by name and, for those that have them, the accents as dots below each other
+        /// at the end, as in the Windows app.</summary>
         internal static void Theme(AppView app)
         {
             var (k, w) = (app.Kit, app.Kit.W);
@@ -437,9 +438,10 @@ namespace KillerNotes.Screens
                 if (accent != null || Palette.HasAccents(theme)) Theme(app);
             }
             var all = new StackPanel();
+            StackPanel? dots = null;
             if (Palette.HasAccents(k.P.Theme))
             {
-                var dots = new WrapPanel { Margin = new(0, 0, 0, 6) };
+                dots = new StackPanel();
                 foreach (string accent in Palette.Accents)
                 {
                     var color = new Palette(k.P.Theme, accent).Color("PrimaryBrush");
@@ -447,15 +449,16 @@ namespace KillerNotes.Screens
                     var dot = new Border { Width = 32, Height = 32, CornerRadius = new(16), BorderThickness = new(chosen ? 2 : 0), BorderBrush = k.P.Flat("TextBrush"), Child = new Ellipse { Fill = new SolidColorBrush(color), Width = 24, Height = 24 } };
                     dots.Children.Add(k.Button(dot, accent, () => Again(k.P.Theme, accent), 46));
                 }
-                all.Children.Add(dots);
             }
             foreach (string theme in Palette.Themes)
             {
                 var colors = new Palette(theme, app.Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
                 var sample = new Border { Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1), Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Flat("PrimaryBrush") } };
-                all.Children.Add(k.Row(w["Theme_" + (theme == "98SE" ? "SE98" : theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample));
+                var row = k.Row(w["Theme_" + (theme == "98SE" ? "SE98" : theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
+                if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
+                all.Children.Add(row);
             }
-            dialog = Dialogs.Custom(app, w["TT_Theme"], all);
+            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: dots);
         }
     }
 }
