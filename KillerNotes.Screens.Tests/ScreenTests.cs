@@ -125,31 +125,85 @@ namespace KillerNotes.Screens.Tests
         [InlineData("98SE", "De")]
         [InlineData("Light", "HeIL")]
         [InlineData("Blood", "EnUS")]
-        public async Task TheCopyrightIsAtTheBottomOfTheNoteUntilSomethingNeedsTheRoom(string theme, string language)
+        public async Task TheCopyrightIsOnTheOpeningScreensAndInAboutButNotUnderTheNote(string theme, string language)
         {
             const string copyright = "© 2026 Steve the Killer";
             Remember(Fill());
             _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
             await Phone.Run(Folder, async phone =>
             {
-                var line = phone.Find(copyright);
-                Assert.InRange(phone.Middle(line).Y, 692, 720);
-                Assert.Equal(180, phone.Middle(line).X, 1.0);
-                if (theme == "TrashPolka") await phone.Until(() => phone.ColorsIn(new(20, 420, 320, 250)) > 20);   // its ink
-                phone.Picture($"50-{theme}-footer");
-
-                phone.App.Note.ToggleCalculator();
-                phone.Settle();
                 Assert.False(phone.Shows(copyright));
-                phone.App.Note.ToggleCalculator();
-                phone.Settle();
-                Assert.True(phone.Shows(copyright));
+                if (theme == "TrashPolka") await phone.Until(() => phone.ColorsIn(new(20, 420, 320, 250)) > 20);   // its ink
+                phone.Picture($"50-{theme}-note");
 
-                phone.App.Note.Surface!.Focus();
+                foreach (var (name, page) in new (string, Page)[] { ("welcome", new WelcomePage(phone.App)), ("unlock", new UnlockPage(phone.App)) })
+                {
+                    phone.App.Show(page);
+                    phone.Settle();
+                    var line = phone.Find(copyright);
+                    Assert.InRange(phone.Middle(line).Y, 692, 720);
+                    Assert.Equal(180, phone.Middle(line).X, 1.0);
+                    phone.Picture($"50-{theme}-{name}");
+
+                    phone.App.PlaceKeyboard(true, new(0, 420, 360, 300));
+                    phone.Settle();
+                    Assert.False(phone.Shows(copyright));
+                    phone.App.PlaceKeyboard(false, default);
+                    phone.App.CloseAll();
+                }
+
+                phone.App.Show(new AboutPage(phone.App));
+                phone.Settle();
+                Assert.Equal(180, phone.Reach(phone.Find(copyright)).X, 1.0);
+                phone.Picture($"50-{theme}-about");
+            }, 360, 720);
+        }
+
+        [Fact]
+        public async Task OnItsSideTheOpeningScreensStillReachEveryButton()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.Show(new WelcomePage(phone.App));
+                phone.Settle();
+                phone.Picture("51-side-welcome");
+                double line = phone.Find("© 2026 Steve the Killer").TranslatePoint(default, phone.Window)!.Value.Y;
+                Assert.InRange(phone.Reach(phone.Find("Open a copy from a computer")).Y, 0, line);
+                phone.App.CloseAll();
+
+                phone.App.Show(new UnlockPage(phone.App));
+                phone.Settle();
+                phone.Picture("51-side-unlock");
+                double other = phone.Find("Use another database").TranslatePoint(default, phone.Window)!.Value.Y;
+                Assert.InRange(phone.Reach(phone.Find("Unlock")).Y, 0, other);
+                phone.Picture("51-side-unlock-end");
+            }, 720, 360);
+        }
+
+        // Nothing stands below the note any more, so its own end has to stay above the navigation buttons.
+        [Fact]
+        public async Task TheEndOfTheNoteIsClearOfTheNavigationButtons()
+        {
+            Remember(Fill());
+            await Phone.Run(Folder, phone =>
+            {
+                phone.Host.Edges = new(0, 0, 0, 48);
+                phone.App.Settings.Set("FullScreen", true);
+                phone.App.ApplyFullScreen();
+                phone.Settle();
+                Assert.Equal(88, phone.App.Note.Surface!.Page.Bottom);
+
+                phone.App.Note.ToggleCalculator();   // it is clear of them itself
+                phone.Settle();
+                Assert.Equal(40, phone.App.Note.Surface!.Page.Bottom);
+                phone.App.Note.ToggleCalculator();
+
+                phone.App.Note.Surface!.Focus();     // and so is the format bar
                 phone.Settle();
                 Assert.True(phone.App.Note.Bar!.IsVisible);
-                Assert.False(phone.Shows(copyright));
-            }, 360, 720);
+                Assert.Equal(40, phone.App.Note.Surface!.Page.Bottom);
+            });
         }
 
         [Fact]

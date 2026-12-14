@@ -185,7 +185,7 @@ namespace KillerNotes.Screens.Tests
         internal void Tap(string name) => Tap(Reach(Find(name)));
 
         // A person scrolls to it first.
-        private Point Reach(Control target)
+        internal Point Reach(Control target)
         {
             target.BringIntoView();
             Settle();

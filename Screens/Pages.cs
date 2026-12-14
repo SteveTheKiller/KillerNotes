@@ -24,14 +24,12 @@ namespace KillerNotes.Screens
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
             note.TextAlignment = TextAlignment.Center;
-            Child = new ScrollViewer
+            var all = new StackPanel
             {
-                Content = new StackPanel
-                {
-                    Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
-                    Children = { Kit.AppIcon(96), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
-                },
+                Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
+                Children = { Kit.AppIcon(96), sign, new Border { Height = 12 }, K.Primary(W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes")), copy, note },
             };
+            Child = new DockPanel { Children = { Copyright(), new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
         }
     }
 
@@ -78,9 +76,9 @@ namespace KillerNotes.Screens
                 W["Pw_OtherDb"], () => app.Show(new DatabasesPage(app)));
             other.Padding = new(14, 0);
             other.HorizontalAlignment = HorizontalAlignment.Center;
-            other.Margin = new(0, 0, 0, 14);
+            other.Margin = new(0, 0, 0, 8);
             DockPanel.SetDock(other, Dock.Bottom);
-            Child = new DockPanel { Children = { other, new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
+            Child = new DockPanel { Children = { Copyright(), other,new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden } } };
         }
 
         private bool _asking;
@@ -450,6 +448,7 @@ namespace KillerNotes.Screens
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
                         BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
                     },
+                    Copyright(),
                 },
             });
         }
@@ -468,8 +467,6 @@ namespace KillerNotes.Screens
             AutomationProperties.SetName(text, W["About_DescA"] + tools + W["About_DescB"]);
             return text;
         }
-
-        private void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
 
         private StackPanel Fact(string name, Control value) => new() { Spacing = 2, Children = { K.Text(name, 12, "DimTextBrush"), value } };
 

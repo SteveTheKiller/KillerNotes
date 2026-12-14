@@ -24,6 +24,30 @@ namespace KillerNotes.Screens
         /// False when that did not work.</summary>
         internal virtual bool Keep(bool say = false) => true;
 
+        private Tap? _copyright;
+
+        /// <summary>Keeps the page clear of what the system draws, and of the keyboard.</summary>
+        internal void Place()
+        {
+            Padding = App.Safe;
+            _copyright?.IsVisible = !App.IsKeyboardOpen;
+        }
+
+        protected void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
+
+        /// <summary>What a phone has in place of the footer of the Windows app.</summary>
+        protected Control Copyright()
+        {
+            var text = K.Text("© 2026 Steve the Killer", 13, "MutedTextBrush", TextWrapping.NoWrap);
+            (text.FlowDirection, text.Opacity) = (FlowDirection.LeftToRight, 0.8);
+            _copyright = K.Button(text, text.Text!, () => Open("thekiller.net"), 28);
+            _copyright.Padding = new(12, 0);
+            _copyright.HorizontalAlignment = HorizontalAlignment.Center;
+            AutomationProperties.SetControlTypeOverride(_copyright, Avalonia.Automation.Peers.AutomationControlType.Hyperlink);
+            DockPanel.SetDock(_copyright, Dock.Bottom);
+            return _copyright;
+        }
+
         /// <summary>The title row and, below it, whatever scrolls.</summary>
         protected Control Titled(string title, Control content, params Control[] tools)
         {

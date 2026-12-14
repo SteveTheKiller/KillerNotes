@@ -24,8 +24,7 @@ namespace KillerNotes.Screens
         private readonly AppView _app;
         private readonly DispatcherTimer _save, _wake;
         private TextBox? _title;
-        private const double FooterTall = 28;
-        private Tap? _panelButton, _footer;
+        private Tap? _panelButton;
         private ScrollViewer? _scroll;
         private FormatBar? _bar;
         private Border? _banner, _empty;
@@ -79,17 +78,6 @@ namespace KillerNotes.Screens
             _bar = new FormatBar(_app, this) { IsVisible = false };
             SetRow(_bar, 3);
             Children.Add(_bar);
-
-            // The footer of the Windows app has no room on a phone, except for this line.
-            var copyright = K.Text("© 2026 Steve the Killer", 13, "MutedTextBrush", TextWrapping.NoWrap);
-            (copyright.FlowDirection, copyright.Opacity) = (FlowDirection.LeftToRight, 0.8);
-            _footer = K.Button(copyright, copyright.Text!, () => Browse("https://thekiller.net"), FooterTall);
-            _footer.Padding = new(12, 0);
-            _footer.Focusable = false;
-            _footer.HorizontalAlignment = HorizontalAlignment.Center;
-            AutomationProperties.SetControlTypeOverride(_footer, Avalonia.Automation.Peers.AutomationControlType.Hyperlink);
-            SetRow(_footer, 4);
-            Children.Add(_footer);
 
             // Small and out of the way, and still there for whoever cannot swipe or has the screen read out.
             _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), () => _app.OpenPanel(), 15);
@@ -193,10 +181,8 @@ namespace KillerNotes.Screens
             double below = counts ? 0 : _app.Safe.Bottom;
             _bar.Padding = new(0, 0, 0, below);
             _bar.Height = FormatBar.Tall + below;
-            // It makes room for the keyboard, the format bar and the calculator.
-            _footer!.IsVisible = !_bar.IsVisible && !counts && !_app.IsKeyboardOpen && NoteStore.IsOpen;
-            _footer.Margin = new(0, 0, 0, _app.Safe.Bottom);
-            Surface?.Page = new(18, 12, 18, 40);   // whatever stands below the note keeps clear of the system's bar
+            // What stands below the note keeps clear of the system's bar. With nothing there, the note does.
+            Surface?.Page = new(18, 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
         }
 
         // ---- The calculator ----

@@ -156,7 +156,7 @@ namespace KillerNotes.Screens
         /// <summary>How much of the window's height is behind the on-screen keyboard.</summary>
         internal static double Covered(double height, Rect keyboard) => keyboard.Height > 0 ? Math.Max(0, height - keyboard.Top) : 0;
 
-        private void PlaceKeyboard(bool open, Rect keyboard)
+        internal void PlaceKeyboard(bool open, Rect keyboard)
         {
             _keyboard = open && TopLevel.GetTopLevel(this) is { } top ? Covered(top.ClientSize.Height, keyboard) : 0;
             PlaceSafely();
@@ -170,7 +170,7 @@ namespace KillerNotes.Screens
             _root.Margin = new(0, 0, 0, _keyboard);
             Note.Place();
             Side.Place();
-            foreach (var layer in _layers) if (layer.View is Page page) page.Padding = Safe;
+            foreach (var layer in _layers) if (layer.View is Page page) page.Place();
         }
 
         internal void ApplyFullScreen()
@@ -320,7 +320,7 @@ namespace KillerNotes.Screens
 
         internal void Show(Control view, Action? closed = null, bool canBack = true)
         {
-            if (view is Page page) page.Padding = Safe;
+            if (view is Page page) page.Place();
             _layers.Add(new(view, closed, canBack));
             _front.Children.Add(view);
         }
