@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
@@ -725,6 +726,24 @@ namespace KillerNotes.Screens.Tests
             var presenter = box.GetVisualDescendants().OfType<TextPresenter>().Single();
             double At(int letter) => presenter.TranslatePoint(presenter.TextLayout.HitTestTextPosition(letter).TopLeft, window)!.Value.X;
             return (At(0), At(box.Text!.Length));
+        }
+
+        [Theory]
+        [InlineData("TrashPolka", "#D7263D", "#FFFFFF")]
+        [InlineData("Mourning", "#FFB199", "#1E1F22")]
+        public async Task TheOpenNoteIsFilledInTheListAsInTheWindowsApp(string theme, string fill, string text)
+        {
+            Remember(Fill());
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme };
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Picture($"16-{theme}-open-note");
+                var row = phone.App.Side.GetVisualDescendants().OfType<Tap>().Single(t => t.Background is ISolidColorBrush ground && ground.Color == Color.Parse(fill) && ground.Opacity == 1
+                    && t.GetVisualDescendants().OfType<TextBlock>().Any(b => b.Text!.StartsWith("Northwind Dental -")));
+                var snippet = row.GetVisualDescendants().OfType<TextBlock>().Single(b => b.Text!.StartsWith("Two offices"));
+                Assert.Equal(Color.Parse(text), ((ISolidColorBrush)snippet.Foreground!).Color);
+            }, SmallWidth, SmallHeight);
         }
 
         // The size of a Redmi 6, the smallest phone this is tried on.

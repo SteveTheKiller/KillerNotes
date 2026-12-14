@@ -73,6 +73,22 @@ namespace KillerNotes.Screens
             return Math.Max(x, y) / Math.Min(x, y);
         }
 
+        /// <summary>The color itself where it can be read on a fill of the theme, and otherwise the nearest
+        /// lighter or darker one that can (Controls/SelectedTitleConverter.cs).</summary>
+        internal Color Readable(Color wanted, string ground)
+        {
+            Color[] under = Brush(ground) is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [Color(ground)];
+            double Score(Color color) => under.Min(g => Contrast(color, g));
+            var end = Score(Colors.White) >= Score(Colors.Black) ? Colors.White : Colors.Black;
+            for (int step = 0; step < 255; step++)
+            {
+                byte Toward(byte from, byte to) => (byte)Math.Round(from + (to - from) * step / 255.0);
+                var color = Avalonia.Media.Color.FromRgb(Toward(wanted.R, end.R), Toward(wanted.G, end.G), Toward(wanted.B, end.B));
+                if (Score(color) >= 4.5) return color;
+            }
+            return end;
+        }
+
         private IImmutableBrush Brush(string name)
         {
             if (_brushes.TryGetValue(name, out var brush)) return brush;

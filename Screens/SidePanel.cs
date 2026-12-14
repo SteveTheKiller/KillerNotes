@@ -267,18 +267,26 @@ namespace KillerNotes.Screens
             string title = note.Title.Length > 0 ? note.Title : W["Untitled"];
             var words = new StackPanel { Spacing = 1 };
             var name = K.Text(title, 16, wrap: TextWrapping.NoWrap);
-            name.Foreground = note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
+            name.Foreground = open ? Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(K.P.Readable(own, "SelectionBg")) : K.P.Flat("SelectionFg")
+                : note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
             if (note.Pinned)
             {
-                var pin = K.Icon("pin", 13, "PrimaryBrush");
+                var pin = K.Icon("pin", 13, open ? "SelectionFg" : "PrimaryBrush");
                 DockPanel.SetDock(pin, Dock.Right);
                 words.Children.Add(new DockPanel { Children = { pin, name } });
             }
             else words.Children.Add(name);
             if (Density < 2)
             {
-                if (note.Snippet.Length > 0 && Density == 0) words.Children.Add(K.Text(note.Snippet, 13, "MutedTextBrush", TextWrapping.NoWrap));
-                words.Children.Add(K.Text(Date(note), 12, "DimTextBrush", TextWrapping.NoWrap));
+                if (note.Snippet.Length > 0 && Density == 0) words.Children.Add(Line(note.Snippet, 13, "MutedTextBrush", 0.91));
+                words.Children.Add(Line(Date(note), 12, "DimTextBrush", 0.78));
+            }
+            // On the filled row of the open note these are its one text color, a little fainter than the title.
+            TextBlock Line(string text, double size, string color, double onFill)
+            {
+                var line = K.Text(text, size, open ? "SelectionFg" : color, TextWrapping.NoWrap);
+                if (open) line.Opacity = onFill;
+                return line;
             }
             var tags = NoteStore.SplitTags(note.Tags);
             if (tags.Length > 0 && Density == 0)
@@ -292,7 +300,8 @@ namespace KillerNotes.Screens
             tap.Padding = Density == 2 ? new(8, 4) : new(8, 7);
             tap.BorderThickness = new(1);
             tap.BorderBrush = open ? K.P["PrimaryBrush"] : Brushes.Transparent;
-            tap.Colors(open ? new SolidColorBrush(K.P.Color("PrimaryBrush"), 0.18) : null, K.P.Flat("RowHoverBrush"));
+            if (open) tap.Colors(K.P["SelectionBg"], Kit.Pressed(K.P.Color("SelectionBg")));
+            else tap.Colors(null, K.P.Flat("RowHoverBrush"));
             return new HoldTap(_app, tap, () => Sheets.Note(_app, note)) { Margin = new(0, 1, 2, 1) };
         }
 

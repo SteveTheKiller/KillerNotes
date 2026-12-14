@@ -35,6 +35,24 @@ namespace KillerNotes.Screens.Tests
             Assert.True(Palette.Contrast(palette.Color("OnPrimaryBrush"), palette.Color("PrimaryBrush")) >= 3, "text on a button");
         }
 
+        [Theory]
+        [MemberData(nameof(Looks))]
+        public void ATitleOfAnyColorCanBeReadOnTheOpenNote(string theme, string accent)
+        {
+            var palette = new Palette(theme, accent);
+            Color[] grounds = palette["SelectionBg"] is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [palette.Color("SelectionBg")];
+            foreach (string color in new[] { "#FFFFFF", "#111111", "#2DB5A0", "#E8483F", "#F0C060", "#D7263D" })
+            {
+                var title = palette.Readable(Color.Parse(color), "SelectionBg");
+                double best = Math.Max(grounds.Min(g => Palette.Contrast(Colors.White, g)), grounds.Min(g => Palette.Contrast(Colors.Black, g)));
+                Assert.True(grounds.Min(g => Palette.Contrast(title, g)) >= Math.Min(4.5, best) - 0.01, $"{color} became {title}");
+            }
+        }
+
+        [Fact]
+        public void AColorThatCanBeReadStaysAsItIs() =>
+            Assert.Equal(Colors.White, new Palette("TrashPolka", "Red").Readable(Colors.White, "SelectionBg"));
+
         [Fact]
         public void AnAccentChangesTheThemeItBelongsTo()
         {
