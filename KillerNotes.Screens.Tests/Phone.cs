@@ -43,8 +43,9 @@ namespace KillerNotes.Screens.Tests
         public bool Holds(string name) => Kept.ContainsKey(name);
         public Task<bool> Keep(string name, string password, string title, string cancel) { Kept[name] = password; return Task.FromResult(true); }
         internal bool Refuses { get; init; }
+        internal bool Drops { get; init; }   // as a phone does after another finger was registered
         internal int Asked { get; private set; }
-        public Task<string?> Get(string name, string title, string cancel) { Asked++; return Task.FromResult(Refuses ? null : Kept.GetValueOrDefault(name)); }
+        public Task<string?> Get(string name, string title, string cancel) { Asked++; if (Drops) Forget(name); return Task.FromResult(Refuses ? null : Kept.GetValueOrDefault(name)); }
         public void Forget(string name) => Kept.Remove(name);
     }
 

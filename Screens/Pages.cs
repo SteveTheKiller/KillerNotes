@@ -40,6 +40,7 @@ namespace KillerNotes.Screens
         private readonly TextBox _box;
         private readonly TextBlock _wrong;
         private readonly Tap _unlock;
+        private readonly StackPanel? _byFinger;
         private readonly string _file = NoteStore.ActiveDbFile;
 
         internal UnlockPage(AppView app) : base(app)
@@ -67,10 +68,9 @@ namespace KillerNotes.Screens
                 round.BorderBrush = K.P.Flat("InputBorderBrush");
                 round.HorizontalAlignment = HorizontalAlignment.Center;
                 round.Margin = new(0, 24, 0, 0);
-                all.Children.Add(round);
                 var label = K.Text(W["Phone_UseFingerprint"], 13.5, "MutedTextBrush");
                 label.HorizontalAlignment = HorizontalAlignment.Center;
-                all.Children.Add(label);
+                all.Children.Add(_byFinger = new StackPanel { Spacing = 12, Children = { round, label } });
                 AttachedToVisualTree += (_, _) => Greet();
             }
             var other = K.Button(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Text(W["Pw_OtherDb"], 16, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") } },
@@ -110,6 +110,8 @@ namespace KillerNotes.Screens
         {
             _wrong.Text = text;
             _wrong.IsVisible = true;
+            // The phone may not have the password anymore.
+            if (_byFinger != null) _byFinger.IsVisible = App.Host.Fingerprint?.Holds(_file) == true;
         }
 
         internal async Task Unlock(string password, bool fromFinger = false)

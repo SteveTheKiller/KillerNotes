@@ -542,6 +542,28 @@ namespace KillerNotes.Screens.Tests
             }, finger: finger);
         }
 
+        [Theory]
+        [InlineData(true)]    // the phone gave the password up
+        [InlineData(false)]   // the password was changed on another device
+        public async Task AFingerprintThatNoLongerWorksIsNotOfferedAgain(bool drops)
+        {
+            Remember(Fill());
+            NoteStore.SetPassword("test-password-1");
+            string file = NoteStore.ActiveDbFile;
+            NoteStore.Close();
+            var finger = new TestFinger { Drops = drops };
+            finger.Kept[file] = "another-password";
+            await Phone.Run(Folder, async phone =>
+            {
+                await phone.Until(() => !finger.Holds(file) && phone.Texts().Any(t => t.StartsWith(drops ? "The fingerprints on this phone" : "Wrong password")));
+                phone.Settle();
+                Assert.DoesNotContain("Use fingerprint", phone.Texts());
+                phone.Type("Password", "test-password-1");
+                phone.Tap("Unlock");
+                await phone.Until(() => phone.App.Note.Current != null);
+            }, finger: finger);
+        }
+
         [Fact]
         public async Task TheFirstRunMakesADatabase()
         {
