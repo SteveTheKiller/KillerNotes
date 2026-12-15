@@ -48,7 +48,7 @@ namespace KillerNotes.Screens
         {
             var s = App.Settings;
             var all = new StackPanel();
-            all.Children.Add(Line(W["Bk_Folder"], s[PhoneBackup.FolderNameSetting] ?? W["Bk_NoFolder"], K.Icon("right", 14, "MutedTextBrush"), () => _ = PickFolder()));
+            all.Children.Add(Line(W["Bk_Folder"], s[PhoneBackup.FolderNameSetting] ?? W["Bk_PickFolderTitle"], K.Icon("right", 14, "MutedTextBrush"), () => _ = PickFolder()));
 
             int days = PhoneBackup.Days(s[PhoneBackup.DaysSetting]);
             string Every(int d) => W[d == 1 ? "Bk_Daily" : d == 7 ? "Bk_Weekly" : "About_IdleLockOff"];

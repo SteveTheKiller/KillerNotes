@@ -389,7 +389,7 @@ namespace KillerNotes.Screens
             }
 
             all.Children.Add(Heading(W["Bk_Title"]));
-            all.Children.Add(Line(W["Bk_Title"], BackupsPage.Summary(App), K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new BackupsPage(App), Fill)));
+            all.Children.Add(Line(BackupsPage.Summary(App), null, K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new BackupsPage(App), Fill)));
 
             all.Children.Add(Heading(W["Trash"]));
             int days = TrashRetention.Days;
