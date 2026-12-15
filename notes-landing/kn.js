@@ -45,7 +45,9 @@
         var labelText = heroDict['ui_' + english] || english;
         if (label.textContent !== labelText) label.textContent = labelText;
       }
-      if (value && !value.classList.contains('hash')) {
+      // A value that holds an element (the checksums button) translates itself through data-i18n;
+      // rewriting its text here would throw the button away.
+      if (value && !value.classList.contains('hash') && !value.firstElementChild) {
         if (!value.hasAttribute('data-en-value')) value.setAttribute('data-en-value', value.textContent);
         var englishValue = value.getAttribute('data-en-value');
         var valueText = heroDict.kn_single_exe ? englishValue.replace(/single exe$/, heroDict.kn_single_exe) : englishValue;
