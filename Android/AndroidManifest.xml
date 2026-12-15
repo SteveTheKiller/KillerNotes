@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
-  <!-- Notes stay out of Google's backup and out of a move to another phone. Copies are made by hand. -->
+  <!-- Notes stay out of Google's backup and out of a move to another phone. Copies are made by hand.
+       Uninstalling asks whether to keep the notebook (hasFragileUserData); updates keep it anyway. -->
   <application android:label="KillerNotes" android:icon="@mipmap/app_icon" android:supportsRtl="true"
-               android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
+               android:hasFragileUserData="true" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
               android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
