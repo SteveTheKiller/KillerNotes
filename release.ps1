@@ -132,6 +132,9 @@ if ($releaseDate -ne $changelogDate) {
 }
 Write-Host "Release date: $releaseDate"
 
+$androidKey = if ($env:KILLER_ANDROID_KEY) { $env:KILLER_ANDROID_KEY } else { [Environment]::GetEnvironmentVariable('KILLER_ANDROID_KEY', 'User') }
+if (-not $androidKey -or -not (Test-Path $androidKey)) { Fail 'KILLER_ANDROID_KEY has to name the Android signing key file.' }
+
 Write-Host 'Preflight OK'
 
 # The Microsoft Store listing installs the versioned installer the Cloudflare Worker serves from
@@ -359,13 +362,22 @@ if ($lameSrc) {
 # verifies the download against it; WITHOUT it the "Update" button falls back to just opening
 # the releases page. Line format is "<filename>  <sha256>" - the updater matches the line that
 # starts with KillerNotes.exe and takes the LAST whitespace token as the hash.
+# The Android app is built and checked before any release fact is written, because the landing
+# page and SHA256SUMS.txt list it. Its name carries no version so the site's link never goes stale.
+Step "Building the Android app"
+try { & (Join-Path $PSScriptRoot 'build\package-android.ps1') -Version $Version -OutputDir $outDir }
+catch { Fail $_.Exception.Message }
+$apk = Join-Path $outDir 'KillerNotes.apk'
+if (-not (Test-Path $apk)) { Fail "Android app not produced: $apk" }
+$apkMB = '{0:N1} MB' -f ((Get-Item $apk).Length / 1MB)
+
 Step "Writing SHA256SUMS.txt"
 # Size and hash both come from the exe in its FINAL, signed state - this is the file people
 # actually download, so it is what the landing page must describe.
 $exeMB = '{0:N1} MB' -f ((Get-Item $exe).Length / 1MB)
 Write-Host "Signed KillerNotes.exe is $exeMB"
 $sumsFile = Join-Path $outDir 'SHA256SUMS.txt'
-$sumsAssets = @($exe, $srcZip)
+$sumsAssets = @($exe, $apk, $srcZip)
 if ($lameAsset) { $sumsAssets += $lameAsset }
 $sumsLines = foreach ($asset in $sumsAssets) {
     $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
@@ -375,7 +387,7 @@ Set-Content -Path $sumsFile -Encoding ascii -Value ($sumsLines -join "`r`n")
 Write-Host ($sumsLines -join "`n")
 
 # --- 7b. Landing page release info (notes-landing) ---
-# The hero block (version, released date, size, sha256) and the verEgg footer on
+# The hero block (version, released date), the checksums dialog and the verEgg footer on
 # every page carry release facts the script already knows, so they are rewritten
 # here and committed BEFORE the tag - the tag always matches the live site data.
 # ReadAllText/WriteAllText keep the files BOM-less UTF-8 (PS 5.1 Set-Content -Encoding UTF8 adds a BOM).
@@ -391,8 +403,21 @@ if ($DryRun) {
     $indexRaw   = [System.IO.File]::ReadAllText($indexPath)
     $indexNew   = Edit-SiteFact $indexRaw 'KillerNotes v[0-9]+\.[0-9]+\.[0-9]+' "KillerNotes v$Version" 'the hero version'
     $indexNew   = Edit-SiteFact $indexNew '(<span class="k">released</span>&nbsp;<span class="v">)[0-9]{4}-[0-9]{2}-[0-9]{2}' ('${1}' + $releaseDate) 'the hero released date'
-    $indexNew   = Edit-SiteFact $indexNew '(<span class="k">size</span>&nbsp;<span class="v">)[^<]*' ('${1}' + $exeMB + ' single exe') 'the hero size row'
-    $indexNew   = Edit-SiteFact $indexNew '<span class="v hash"><span>[0-9a-f]{32}</span><span>[0-9a-f]{32}</span></span>' ('<span class="v hash"><span>' + $exeHash.Substring(0, 32) + '</span><span>' + $exeHash.Substring(32, 32) + '</span></span>') 'the hero sha256 block'
+    # The checksums dialog lists every download. The block between its two markers is rewritten
+    # whole, so a file added or dropped here never leaves a stale row behind. The hero version edit
+    # above also moves the dialog's "KillerNotes vX" line, since it replaces every match.
+    $sumRow = {
+        param([string]$Path, [string]$Label, [string]$Size)
+        $h = (Get-FileHash $Path -Algorithm SHA256).Hash.ToLower()
+        '<div class="sum"><span class="sum-file">' + (Split-Path $Path -Leaf) + '</span><span class="sum-meta">' + $Label + ', ' + $Size +
+            '</span><span class="v hash">' + $h.Substring(0, 32) + '<br>' + $h.Substring(32, 32) + '</span></div>'
+    }
+    $sumRows = @(
+        (& $sumRow $exe 'Windows 10/11 x64' $exeMB),
+        (& $sumRow $apk 'Android 10 or newer' $apkMB),
+        (& $sumRow $srcZip 'Source code' $srcZipMB)
+    ) -join "`n"
+    $indexNew   = Edit-SiteFact $indexNew '(?s)(<!-- sums: release\.ps1 writes this list -->\r?\n).*?(\r?\n<!-- /sums -->)' ('${1}' + $sumRows.Replace('$', '$$') + '${2}') 'the checksums list'
     if ($indexNew -ne $indexRaw) { [System.IO.File]::WriteAllText($indexPath, $indexNew) }
 
     # technical.html states the exe size twice in prose (the Distribution paragraph and the
@@ -470,7 +495,7 @@ Write-Host "Notes written to $notesFile ($($notes.Count) lines)"
 
 if ($DryRun) {
     Step "DryRun: stopping before tag and release"
-    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
+    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
     exit 0
 }
 
@@ -483,7 +508,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'Tag push failed' }
 
 # --- 10. GitHub release ---
 Step "Creating GitHub release"
-$releaseAssets = @($exe, $srcZip, $sumsFile)
+$releaseAssets = @($exe, $apk, $srcZip, $sumsFile)
 if ($lameAsset) { $releaseAssets += $lameAsset }   # LGPL source for the bundled LAME encoder
 gh release create $Tag @releaseAssets --title "KillerNotes $Tag" --notes-file $notesFile --verify-tag
 if ($LASTEXITCODE -ne 0) { Fail 'gh release create failed' }
