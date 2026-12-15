@@ -325,6 +325,8 @@ namespace KillerNotes.Screens
             KeepPages();
             Player.Stop();
             Note.SaveNow();
+            // Before locking: the backup takes the database first and copies it through a connection of its own.
+            BackupsPage.IfDue(this);
             if (_locks.Left()) Lock();
         }
 

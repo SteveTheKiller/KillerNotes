@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">টিপ: নোটের ওপর আঙুল টেনে সোয়াইপ করলেও এই প্যানেল খোলে, আর উল্টো দিকে সোয়াইপ করলে বন্ধ হয়।</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">টিপ: কোনো নোট শেয়ার করতে, সরাতে, রঙ দিতে বা মুছতে সেটির ওপর আঙুল চেপে ধরে রাখুন।</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">টিপ: এই ফোন হারালে এর নোটও হারিয়ে যাবে। অন্য কোথাও একটি কপি রাখুন: {0} > {1}।</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">অ্যাপ ছেড়ে যাওয়ার সময় শেষ ব্যাকআপ এতটা পুরোনো হলে একটি ব্যাকআপ তৈরি হয়।</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">এই ডেটাবেসের কোনো পাসওয়ার্ড নেই, তাই ফোল্ডারটি খুলতে পারে এমন যে কেউ এর ব্যাকআপ পড়তে পারে।</sys:String>
 </ResourceDictionary>

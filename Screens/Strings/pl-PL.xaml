@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Wskazówka: przesunięcie palcem po notatce też otwiera ten panel, a przesunięcie w drugą stronę go zamyka.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Wskazówka: przytrzymaj palec na notatce, aby ją udostępnić, przenieść, pokolorować lub usunąć.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Wskazówka: jeśli zgubisz ten telefon, stracisz też zapisane w nim notatki. Trzymaj kopię w innym miejscu: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Kopia zapasowa powstaje po wyjściu z aplikacji, jeśli ostatnia jest tak stara.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Ta baza danych nie ma hasła, więc każdy, kto może otworzyć folder, może odczytać jej kopie.</sys:String>
 </ResourceDictionary>

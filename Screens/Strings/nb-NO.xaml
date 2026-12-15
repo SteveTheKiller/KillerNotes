@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Tips: et sveip over notatet åpner også dette panelet, og et sveip tilbake lukker det.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Tips: hold en finger på et notat for å dele, flytte, fargelegge eller slette det.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Tips: mister du denne telefonen, mister du også notatene på den. Ta vare på en kopi et annet sted: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">En sikkerhetskopi lages når du forlater appen og den siste er så gammel.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Denne databasen har ikke passord, så alle som kan åpne mappen, kan lese sikkerhetskopiene.</sys:String>
 </ResourceDictionary>

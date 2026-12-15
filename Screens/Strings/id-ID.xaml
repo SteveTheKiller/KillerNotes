@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Tips: mengusap catatan juga membuka panel ini, dan mengusap ke arah sebaliknya menutupnya.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Tips: tahan jari pada catatan untuk membagikan, memindahkan, mewarnai, atau menghapusnya.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Tips: jika ponsel ini hilang, catatannya ikut hilang. Simpan salinan di tempat lain: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Cadangan dibuat saat Anda meninggalkan aplikasi dan cadangan terakhir sudah selama ini.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Basis data ini tidak memiliki kata sandi, jadi siapa pun yang dapat membuka folder dapat membaca cadangannya.</sys:String>
 </ResourceDictionary>

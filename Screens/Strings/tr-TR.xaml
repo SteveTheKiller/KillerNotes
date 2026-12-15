@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">İpucu: notun üzerinde parmağınızı kaydırmak da bu paneli açar, ters yöne kaydırmak kapatır.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">İpucu: bir notu paylaşmak, taşımak, renklendirmek veya silmek için parmağınızı üzerinde basılı tutun.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">İpucu: bu telefon kaybolursa içindeki notlar da kaybolur. Başka bir yerde bir kopya bulundurun: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Uygulamadan ayrıldığınızda son yedek bu kadar eskiyse bir yedek alınır.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Bu veritabanının parolası yok, bu yüzden klasörü açabilen herkes yedeklerini okuyabilir.</sys:String>
 </ResourceDictionary>

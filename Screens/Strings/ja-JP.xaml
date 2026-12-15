@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">ヒント：ノートの上をスワイプしてもこのパネルが開き、逆向きにスワイプすると閉じます。</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">ヒント：ノートを長押しすると、共有、移動、色付け、削除ができます。</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">ヒント：このスマートフォンをなくすと、中のノートも失われます。別の場所にコピーを残しましょう：{0} > {1}</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">アプリを離れたとき、前回のバックアップがこれだけ古ければバックアップを作成します。</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">このデータベースにはパスワードがないため、フォルダーを開ける人なら誰でもバックアップを読めます。</sys:String>
 </ResourceDictionary>

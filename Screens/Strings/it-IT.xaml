@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Suggerimento: anche scorrendo il dito sulla nota si apre questo pannello, e scorrendo all'indietro si chiude.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Suggerimento: tieni il dito su una nota per condividerla, spostarla, colorarla o eliminarla.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Suggerimento: se perdi questo telefono, perdi anche le sue note. Tieni una copia altrove: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Un backup viene creato quando esci dall'app e l'ultimo ha questa età.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Questo database non ha una password, quindi chiunque possa aprire la cartella può leggerne i backup.</sys:String>
 </ResourceDictionary>

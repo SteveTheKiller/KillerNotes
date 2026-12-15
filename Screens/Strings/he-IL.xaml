@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">טיפ: גם החלקה על פני ההערה פותחת את החלונית הזאת, והחלקה חזרה סוגרת אותה.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">טיפ: לחיצה ארוכה על הערה מאפשרת לשתף, להעביר, לצבוע או למחוק אותה.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">טיפ: אם הטלפון הזה יאבד, גם ההערות שבו יאבדו. כדאי לשמור עותק במקום אחר: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">גיבוי נוצר כשיוצאים מהאפליקציה והגיבוי האחרון ישן כל כך.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">למסד הנתונים הזה אין סיסמה, ולכן כל מי שיכול לפתוח את התיקייה יכול לקרוא את הגיבויים שלו.</sys:String>
 </ResourceDictionary>

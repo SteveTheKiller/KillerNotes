@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">팁: 메모 위를 쓸어 넘겨도 이 패널이 열리고, 반대로 쓸어 넘기면 닫힙니다.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">팁: 메모를 길게 누르면 공유하거나 옮기거나 색을 지정하거나 삭제할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">팁: 이 휴대폰을 잃어버리면 메모도 함께 사라집니다. 다른 곳에 사본을 보관하세요: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">앱을 떠날 때 마지막 백업이 이만큼 오래되었으면 백업을 만듭니다.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">이 데이터베이스에는 암호가 없으므로 폴더를 열 수 있는 사람은 누구나 백업을 읽을 수 있습니다.</sys:String>
 </ResourceDictionary>

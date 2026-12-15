@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">提示：在筆記上滑動也能開啟此面板，反向滑動即可關閉。</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">提示：長按筆記即可分享、移動、設定顏色或刪除。</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">提示：如果這支手機遺失，其中的筆記也會遺失。請在別處保留一份副本：{0} > {1}。</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">離開應用程式時，如果上次備份已這麼久，就會建立一個備份。</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">此資料庫沒有密碼，因此任何能開啟該資料夾的人都能讀取它的備份。</sys:String>
 </ResourceDictionary>

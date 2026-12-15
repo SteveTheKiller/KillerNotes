@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Tip: tento panel otevřete i přejetím prstem přes poznámku a přejetím zpět ho zavřete.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Tip: podržte prst na poznámce a můžete ji sdílet, přesunout, obarvit nebo smazat.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Tip: když ztratíte tento telefon, ztratíte i poznámky v něm. Uložte si kopii jinam: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Záloha se vytvoří, když aplikaci opustíte a poslední záloha je takto stará.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Tato databáze nemá heslo, takže její zálohy může číst každý, kdo otevře složku.</sys:String>
 </ResourceDictionary>

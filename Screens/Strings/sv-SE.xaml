@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Tips: ett svep över anteckningen öppnar också den här panelen, och ett svep tillbaka stänger den.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Tips: håll fingret på en anteckning för att dela, flytta, färga eller ta bort den.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Tips: tappar du bort telefonen försvinner också anteckningarna i den. Ha en kopia någon annanstans: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">En säkerhetskopia görs när du lämnar appen och den senaste är så här gammal.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Den här databasen har inget lösenord, så alla som kan öppna mappen kan läsa dess säkerhetskopior.</sys:String>
 </ResourceDictionary>

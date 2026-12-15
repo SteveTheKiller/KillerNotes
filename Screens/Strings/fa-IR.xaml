@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">نکته: کشیدن انگشت روی یادداشت هم این پنل را باز می‌کند و کشیدن در جهت مخالف آن را می‌بندد.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">نکته: برای هم‌رسانی، جابه‌جایی، رنگ کردن یا حذف یک یادداشت، انگشت خود را روی آن نگه دارید.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">نکته: اگر این گوشی گم شود، یادداشت‌های آن هم از دست می‌رود. یک نسخه در جای دیگری نگه دارید: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">وقتی از برنامه خارج می‌شوید و آخرین پشتیبان به این اندازه قدیمی است، یک پشتیبان ساخته می‌شود.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">این پایگاه داده گذرواژه ندارد، پس هر کسی که بتواند پوشه را باز کند می‌تواند پشتیبان‌های آن را بخواند.</sys:String>
 </ResourceDictionary>

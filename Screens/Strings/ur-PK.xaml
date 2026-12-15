@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">ٹپ: نوٹ پر سوائپ کرنے سے بھی یہ پینل کھلتا ہے، اور الٹی سمت میں سوائپ کرنے سے بند ہو جاتا ہے۔</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">ٹپ: کسی نوٹ کو شیئر کرنے، منتقل کرنے، رنگ دینے یا حذف کرنے کے لیے اسے دبا کر رکھیں۔</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">ٹپ: اگر یہ فون گم ہو جائے تو اس کے نوٹس بھی ضائع ہو جائیں گے۔ ایک نقل کہیں اور رکھیں: {0} > {1}۔</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">ایپ چھوڑنے پر، اگر پچھلا بیک اپ اتنا پرانا ہو، تو ایک بیک اپ بنتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">اس ڈیٹا بیس کا کوئی پاس ورڈ نہیں، اس لیے فولڈر کھول سکنے والا کوئی بھی اس کے بیک اپ پڑھ سکتا ہے۔</sys:String>
 </ResourceDictionary>

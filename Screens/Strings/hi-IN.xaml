@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">सुझाव: नोट पर स्वाइप करने से भी यह पैनल खुलता है, और उल्टी दिशा में स्वाइप करने से बंद होता है।</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">सुझाव: किसी नोट को साझा करने, ले जाने, रंगने या हटाने के लिए उसे दबाकर रखें।</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">सुझाव: यह फ़ोन खो गया तो इसके नोट भी खो जाएँगे। एक प्रतिलिपि कहीं और रखें: {0} > {1}।</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">ऐप छोड़ने पर, अगर पिछला बैकअप इतना पुराना है, तो एक बैकअप बनता है।</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">इस डेटाबेस का कोई पासवर्ड नहीं है, इसलिए फ़ोल्डर खोल सकने वाला कोई भी व्यक्ति इसके बैकअप पढ़ सकता है।</sys:String>
 </ResourceDictionary>

@@ -388,6 +388,9 @@ namespace KillerNotes.Screens
                 all.Children.Add(Line(W["Whisper_Title"], W["Phone_SpeechHint"], K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new SpeechPage(App))));
             }
 
+            all.Children.Add(Heading(W["Bk_Title"]));
+            all.Children.Add(Line(W["Bk_Title"], BackupsPage.Summary(App), K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new BackupsPage(App), Fill)));
+
             all.Children.Add(Heading(W["Trash"]));
             int days = TrashRetention.Days;
             string Days(int d) => d == 0 ? W["Phone_KeepForever"] : W.Of("Phone_Days", d);

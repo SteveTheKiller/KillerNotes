@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Mẹo: vuốt ngang qua ghi chú cũng mở bảng này, và vuốt ngược lại sẽ đóng nó.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Mẹo: nhấn giữ một ghi chú để chia sẻ, di chuyển, tô màu hoặc xóa.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Mẹo: nếu mất điện thoại này, ghi chú trong đó cũng mất. Hãy giữ một bản sao ở nơi khác: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Một bản sao lưu được tạo khi bạn rời ứng dụng và bản gần nhất đã cũ như vậy.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Cơ sở dữ liệu này không có mật khẩu, nên ai mở được thư mục cũng đọc được các bản sao lưu.</sys:String>
 </ResourceDictionary>

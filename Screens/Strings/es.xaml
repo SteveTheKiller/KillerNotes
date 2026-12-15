@@ -66,4 +66,6 @@
     <sys:String x:Key="Str_Phone_TipPanel">Consejo: deslizar el dedo sobre la nota también abre este panel, y deslizarlo en sentido contrario lo cierra.</sys:String>
     <sys:String x:Key="Str_Phone_TipHold">Consejo: mantenga el dedo sobre una nota para compartirla, moverla, darle color o eliminarla.</sys:String>
     <sys:String x:Key="Str_Phone_TipCopy">Consejo: si pierde este teléfono, también pierde sus notas. Guarde una copia en otro lugar: {0} > {1}.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupWhen">Se hace una copia de seguridad al salir de la aplicación si la última tiene esta antigüedad.</sys:String>
+    <sys:String x:Key="Str_Phone_BackupPlain">Esta base de datos no tiene contraseña, así que cualquiera que pueda abrir la carpeta puede leer sus copias.</sys:String>
 </ResourceDictionary>
