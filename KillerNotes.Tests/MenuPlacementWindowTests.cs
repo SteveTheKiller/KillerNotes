@@ -28,11 +28,17 @@ namespace KillerNotes.Tests
         [InlineData(true)]
         public void ARightClickCardOpensAtTheCursor(bool rightToLeft) => CardColorBehaviorTests.WithShell((_, _) =>
         {
+            // The language sets the direction, as in the app: once LayoutDirection.Install has run (App.OnStartup, or
+            // an earlier test in the same process), every menu takes the language's direction as it opens, whatever
+            // was set on the menu itself.
+            var previous = KillerNotes.Services.LocaleManager.Current;
+            KillerNotes.Services.LayoutDirection.Install();
+            KillerNotes.Services.LocaleManager.Apply(rightToLeft ? KillerNotes.Services.Locale.Ar : KillerNotes.Services.Locale.EnUS);
             var direction = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             var host = new Window { Content = new Border(), Width = 900, Height = 500, Left = 40, Top = 40,
                 ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, FlowDirection = direction };
             host.Show();
-            var menu = new ContextMenu { FlowDirection = direction };
+            var menu = new ContextMenu();
             foreach (string header in new[] { "Copy", "Paste", "Select all" }) menu.Items.Add(new MenuItem { Header = header });
             try
             {
@@ -65,6 +71,7 @@ namespace KillerNotes.Tests
             {
                 menu.IsOpen = false;
                 host.Close();
+                KillerNotes.Services.LocaleManager.Apply(previous);
             }
         });
 

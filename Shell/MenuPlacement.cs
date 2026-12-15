@@ -76,10 +76,17 @@ namespace KillerNotes.Shell
                 var halo = Application.Current?.TryFindResource("MenuHaloMargin") as Thickness?
                            ?? new Thickness(0);
 
+                // A menu usually takes its direction from the element it opened on, and
+                // LayoutDirection leaves an inherited value that already matches the language
+                // alone. Dropping the target drops that inheritance, so a right-to-left menu fell
+                // back to left to right and opened on the wrong side of the cursor. Keep it as a
+                // value of the menu's own.
+                var direction = menu.FlowDirection;
                 menu.Placement = PlacementMode.AbsolutePoint;
                 menu.PlacementTarget = null;
+                if (menu.FlowDirection != direction) menu.FlowDirection = direction;
                 menu.HorizontalOffset = MenuLeft(screen.X / device.M11, halo,
-                    menu.FlowDirection == FlowDirection.RightToLeft);
+                    direction == FlowDirection.RightToLeft);
                 menu.VerticalOffset = screen.Y / device.M22 - halo.Top + MenuGap;
                 menu.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
                     new Action(() => SnapToCursor(menu, screen, halo)));

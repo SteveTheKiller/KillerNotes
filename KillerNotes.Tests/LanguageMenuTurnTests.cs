@@ -29,6 +29,9 @@ namespace KillerNotes.Tests
             var previous = LocaleManager.Current;
             LayoutDirection.Install();   // App.OnStartup does this; windows and menus take the language's direction
             window.Left = 900; window.Top = 40; window.Width = 1000; window.Height = 760;
+            // On top, so the real clicks land on this window and not on another app's window over the rail (the
+            // lab desktop runs other apps; Windows does not let a test process take the foreground by itself).
+            window.Topmost = true;
             window.Show();
             window.Activate();
             var menu = (ContextMenu)window.FindName("LangMenu");
