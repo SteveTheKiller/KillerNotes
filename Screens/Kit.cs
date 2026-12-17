@@ -272,17 +272,20 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>The app's name as its sign: one word in typewriter, one in paint.</summary>
+        // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
+        // drop the bigger word below the smaller one.
         internal Control Wordmark(double size)
         {
-            var sign = new StackPanel
+            var sign = new TextBlock
             {
-                Orientation = Orientation.Horizontal,
                 FlowDirection = FlowDirection.LeftToRight,
-                Children =
-                {
-                    new TextBlock { Text = "Killer", FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush"), VerticalAlignment = VerticalAlignment.Center },
-                    new TextBlock { Text = "Notes", FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo"), VerticalAlignment = VerticalAlignment.Center, Margin = new(1, 0, 0, 0) },
-                },
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.NoWrap,
+            };
+            sign.Inlines = new Avalonia.Controls.Documents.InlineCollection
+            {
+                new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
+                new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") },
             };
             return sign;
         }

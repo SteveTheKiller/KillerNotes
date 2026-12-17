@@ -948,7 +948,7 @@ namespace KillerNotes.Screens.Tests
             {
                 phone.App.OpenPanel();
                 phone.Picture("14-small-panel");
-                var end = phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Notes" && t.IsEffectivelyVisible);
+                var end = phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.Inlines?.OfType<Avalonia.Controls.Documents.Run>().Any(r => r.Text == "Notes") == true && t.IsEffectivelyVisible);
                 double right = end.TranslatePoint(new(end.Bounds.Width, 0), phone.Window)!.Value.X;
                 var button = phone.Find("About KillerNotes");
                 Assert.True(right <= button.TranslatePoint(new(button.Bounds.Width, 0), phone.Window)!.Value.X + 0.5, $"it ends at {right}");
