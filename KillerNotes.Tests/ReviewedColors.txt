@@ -29,9 +29,11 @@
 #   - LanguageFlags.cs (KillerUI kit file, 2026-12-07): the white letter drawn on a flag, part of the flag's artwork
 #   - LanguageMenu.cs (KillerUI kit file, 2026-12-09): the divider's fade mask, black fading to transparent;
 #     CapCenterMargin.cs measures the label's line height with a second Brushes.Black, also never painted
+#   - AccessibleControls.cs (KillerUI kit file, 2026-12-18): the focus ring's gray when a theme has no TextBrush,
+#     compiled only in the Linux build, where SystemColors does not exist
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
-Controls/AccessibleControls.cs	3
+Controls/AccessibleControls.cs	4
 Controls/AppStyles.xaml	1
 Controls/CapCenterMargin.cs	2
 Controls/CardBuilder.cs	10

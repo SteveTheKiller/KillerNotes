@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace KillerNotes.Controls
 {
@@ -40,7 +41,7 @@ namespace KillerNotes.Controls
         private static ResizeEdges _edges;
         private static Point _sizeStart;            // the pointer at the press, in device pixels
         private static Rect _sizeStartRect;         // the window at the press, in its DIPs then
-        private static System.Windows.Media.Matrix _sizeToDevice;   // that DIP scale, held for the whole drag
+        private static Matrix _sizeToDevice;   // that DIP scale, held for the whole drag
 
         public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
             "IsEnabled", typeof(bool), typeof(AltDrag), new PropertyMetadata(true));
@@ -175,7 +176,7 @@ namespace KillerNotes.Controls
         /// <summary>The window's new bounds in device pixels, worked out entirely in the DIP scale the
         /// drag started in (<paramref name="toDevice"/>). A window pulled onto a monitor with another
         /// scale changes its own DIPs mid-drag; holding the starting scale keeps the edge on the pointer.</summary>
-        internal static Int32Rect DeviceBounds(Rect startDip, Point startPx, Point nowPx, System.Windows.Media.Matrix toDevice,
+        internal static Int32Rect DeviceBounds(Rect startDip, Point startPx, Point nowPx, Matrix toDevice,
             ResizeEdges edges, Size min, Size max)
         {
             var fromDevice = toDevice;

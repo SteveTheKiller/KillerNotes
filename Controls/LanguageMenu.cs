@@ -99,7 +99,7 @@ namespace KillerNotes.Controls
                 IsHitTestVisible = false,
                 OpacityMask = new LinearGradientBrush
                 {
-                    StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
+                    StartPoint = KillerNotes.Services.GradientPoint.At(0, 0), EndPoint = KillerNotes.Services.GradientPoint.At(0, 1),
                     GradientStops =
                     {
                         new GradientStop(Colors.Transparent, 0),
