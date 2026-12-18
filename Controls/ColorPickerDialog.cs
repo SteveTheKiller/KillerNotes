@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using KillerFamily.Accessibility;
 
@@ -152,7 +153,7 @@ namespace KillerNotes.Controls
                 BorderThickness = new Thickness(1),
                 CornerRadius = radius,
                 Margin = new Thickness(14),
-                Effect = shadowOp <= 0 ? null : new System.Windows.Media.Effects.DropShadowEffect
+                Effect = shadowOp <= 0 ? null : new DropShadowEffect
                 { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 3, Direction = 270, Opacity = shadowOp }
             };
             // Top 4: the square sits as close under the caption band as KillerPDF's does (6px gap, -2).
@@ -229,12 +230,12 @@ namespace KillerNotes.Controls
             var pickRow = new DockPanel { LastChildFill = true };
             _svHue = new Rectangle { Height = SvH };
             var svWhite = new Rectangle { Height = SvH, IsHitTestVisible = false,
-                Fill = new LinearGradientBrush(Color.FromArgb(255, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 0) };
+                Fill = Ramp(Color.FromArgb(255, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), down: false) };
             var svBlack = new Rectangle { Height = SvH, IsHitTestVisible = false,
-                Fill = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(255, 0, 0, 0), 90) };
+                Fill = Ramp(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(255, 0, 0, 0), down: true) };
             _svThumb = new Canvas { Height = SvH, IsHitTestVisible = false };
             var svDot = new Ellipse { Width = 12, Height = 12, Stroke = Brushes.White, StrokeThickness = 2, Fill = Brushes.Transparent,
-                Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 0, Opacity = 0.8 } };
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 0, Opacity = 0.8 } };
             _svThumb.Children.Add(svDot);
             _svGrid = new Grid { Height = SvH };
             var svGrid = _svGrid;
@@ -308,7 +309,12 @@ namespace KillerNotes.Controls
                 Height = SwatchRowHeight, HorizontalAlignment = HorizontalAlignment.Stretch,
                 Background = R("BackgroundBrush"), BorderBrush = R("InputBorderBrush"), BorderThickness = new Thickness(1),
                 // No Cursor here: the crosshair belongs to the capture window that opens on click.
-                Content = CrosshairIcon(), Template = MakeBtnTemplate()
+                Content = CrosshairIcon(),
+#if NET48
+                Template = MakeBtnTemplate()
+#else
+                Template = KillerFamily.Compat.EyedropperLook.Template(R("ChipHoverBrush"))
+#endif
             };
             System.Windows.Automation.AutomationProperties.SetName(eyedrop, L("Str_TT_Eyedropper", "Pick a color from anywhere on screen"));
             eyedrop.Click += (_, _) => RunEyedropper();
@@ -316,6 +322,9 @@ namespace KillerNotes.Controls
             System.Windows.Automation.AutomationProperties.SetAcceleratorKey(eyedrop, "Alt+E");
             Grid.SetColumn(eyedrop, 2);
             topRow.Children.Add(eyedrop);
+#if !NET48
+            OfferEyedropper(eyedrop);
+#endif
             panel.Children.Add(topRow);
 
             var fieldRow = new Grid { Margin = new Thickness(0, 8, 0, 0) };
@@ -424,6 +433,19 @@ namespace KillerNotes.Controls
 
         // ---- Eyedropper (desktop-wide) ----
 
+#if !NET48
+        /// <summary>The preview has the whole row until the desktop says that it can pick a color.</summary>
+        private async void OfferEyedropper(Button eyedrop)
+        {
+            eyedrop.Visibility = Visibility.Collapsed;
+            Grid.SetColumnSpan(_newSwatch, 3);
+            if (!await KillerFamily.Compat.ScreenColor.Offered) return;
+            Grid.SetColumnSpan(_newSwatch, 1);
+            eyedrop.Visibility = Visibility.Visible;
+        }
+
+        private async void RunEyedropper() { if (await KillerFamily.Compat.ScreenColor.Pick() is { } picked) SetFromColor(picked); }
+#else
         private void RunEyedropper()
         {
             var capture = new Window
@@ -466,9 +488,11 @@ namespace KillerNotes.Controls
             capture.ShowDialog();
         }
 
-        // ---- Saved swatches ----
         [DllImport("user32.dll")]
         private static extern bool SetCursorPos(int x, int y);
+#endif
+
+        // ---- Saved swatches ----
 
         // Shared with the SketchPad tool strip so both show the same slots and the picker's
         // Replace / Reset edits them for both.
@@ -594,7 +618,10 @@ namespace KillerNotes.Controls
             Background = R("TextFieldBrush"), Foreground = R("TextBrush"),
             BorderBrush = R("InputBorderBrush"), BorderThickness = new Thickness(1),
             CaretBrush = R("TextBrush"), SelectionBrush = R("PrimaryBrush"),
-            Padding = new Thickness(4, 0, 4, 0), Template = MakeTextBoxTemplate()
+            Padding = new Thickness(4, 0, 4, 0),
+#if NET48
+            Template = MakeTextBoxTemplate()
+#endif
         };
 
         /// <summary>
@@ -641,9 +668,13 @@ namespace KillerNotes.Controls
             var ring = new Ellipse { Width = 15, Height = 15, StrokeThickness = 2,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Fill = Brushes.Transparent };
-            foreach (var shape in new Shape[] { vertical, horizontal, ring })
+            foreach (var shape in new FrameworkElement[] { vertical, horizontal, ring })
+#if !NET48
+                shape.SetResourceReference(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty, "PrimaryBrush");   // the button's resting color
+#else
                 shape.SetBinding(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty,
                     new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) });
+#endif
             g.Children.Add(vertical);
             g.Children.Add(horizontal);
             g.Children.Add(ring);
@@ -691,6 +722,7 @@ namespace KillerNotes.Controls
             return b;
         }
 
+#if NET48
         private static ControlTemplate MakeTextBoxTemplate()
         {
             var b = new FrameworkElementFactory(typeof(Border));
@@ -769,11 +801,21 @@ namespace KillerNotes.Controls
             t.Triggers.Add(pressed);
             return t;
         }
+#endif
 
         private static LinearGradientBrush HueStripBrush()
         {
-            var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            var g = new LinearGradientBrush { StartPoint = Services.GradientPoint.At(0, 0), EndPoint = Services.GradientPoint.At(0, 1) };
             for (int i = 0; i <= 6; i++) g.GradientStops.Add(new GradientStop(HsvToRgb(i * 60, 1, 1), i / 6.0));
+            return g;
+        }
+
+        /// <summary>One color running into another, to the right or down.</summary>
+        private static LinearGradientBrush Ramp(Color from, Color to, bool down)
+        {
+            var g = new LinearGradientBrush { StartPoint = Services.GradientPoint.At(0, 0), EndPoint = Services.GradientPoint.At(down ? 0 : 1, down ? 1 : 0) };
+            g.GradientStops.Add(new GradientStop(from, 0));
+            g.GradientStops.Add(new GradientStop(to, 1));
             return g;
         }
 
@@ -823,10 +865,12 @@ namespace KillerNotes.Controls
             return Color.FromRgb((byte)Math.Round((r + m) * 255), (byte)Math.Round((g + m) * 255), (byte)Math.Round((b + m) * 255));
         }
 
+#if NET48
         [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X; public int Y; }
         [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
         [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
         [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
         [DllImport("gdi32.dll")] private static extern uint GetPixel(IntPtr hdc, int x, int y);
+#endif
     }
 }

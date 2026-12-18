@@ -173,7 +173,7 @@ namespace KillerNotes.Services
                 if (!flat && d["PaneEdgeBrush"] is SolidColorBrush divider)
                 {
                     var c = divider.Color;
-                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    var fade = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
                     fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
                     fade.GradientStops.Add(new GradientStop(c, 0.6));
                     fade.GradientStops.Add(new GradientStop(c, 1));

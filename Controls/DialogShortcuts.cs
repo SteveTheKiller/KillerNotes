@@ -76,9 +76,13 @@ namespace KillerNotes.Controls
         {
             var d = source as DependencyObject;
             while (d != null && d is not ListBoxItem)
+#if NET48 || WINDOWS
                 d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
                     ? System.Windows.Media.VisualTreeHelper.GetParent(d)
                     : LogicalTreeHelper.GetParent(d);
+#else
+                d = System.Windows.Media.VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d);
+#endif
             return d != null;
         }
 

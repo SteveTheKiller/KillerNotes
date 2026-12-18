@@ -78,7 +78,7 @@ namespace KillerNotes.Services
         public static double Radius(string key, double fallback)
         {
             var v = System.Windows.Application.Current?.TryFindResource(key);
-            if (v is System.Windows.CornerRadius cr) return cr.TopLeft;
+            if (v is CornerRadius cr) return cr.TopLeft;
             if (v is double d) return d;
             return fallback;
         }
@@ -716,8 +716,8 @@ namespace KillerNotes.Services
             // 'FontFamily'", the Mourning theme-switch crash.
             if (!combined.Contains("DetailsNameFont"))
                 combined["DetailsNameFont"] =
-                    Application.Current?.TryFindResource("BrandSansFont") as System.Windows.Media.FontFamily
-                    ?? new System.Windows.Media.FontFamily("Consolas");
+                    Application.Current?.TryFindResource("BrandSansFont") as FontFamily
+                    ?? new FontFamily("Consolas");
             // The About card's content inset - 0 like the old AboutCaptionMargin the wrapper
             // borrowed; 98SE adds top room under the caption band.
             SetIfAbsent("AboutContentMargin", new Thickness(0));
@@ -830,7 +830,7 @@ namespace KillerNotes.Services
                 var c = solid.Color;
                 var top = c;
                 var bottom = Color.FromArgb(c.A, (byte)(c.R * 0.84), (byte)(c.G * 0.84), (byte)(c.B * 0.84));
-                var gradient = new LinearGradientBrush(top, bottom, 90);
+                var gradient = GradientPoint.Down(top, bottom);
                 gradient.Freeze();
                 return gradient;
             }
@@ -967,7 +967,7 @@ namespace KillerNotes.Services
             SetIfAbsent("ComboChevMargin", new Thickness(5, 0, 0, 0));
             SetIfAbsent("ComboChevGlyphMargin", new Thickness(0, 1, 0, 0));
             SetIfAbsent("ComboChevGlyph", "\uE70D");
-            SetIfAbsent("ComboChevFont", new System.Windows.Media.FontFamily("Segoe MDL2 Assets"));
+            SetIfAbsent("ComboChevFont", new FontFamily("Segoe MDL2 Assets"));
             // The footer STATUS cell's inner inset. Deliberately its own key rather than reusing
             // FooterCellPadding, which belongs to the version cell and carries a different number.
             // Default is the literal MainWindow.xaml had, so the twelve rounded themes do not move.
@@ -1243,8 +1243,8 @@ namespace KillerNotes.Services
                 // fill - and 98SE gets the black bold E8BB on the gray caption-button face with
                 // no hover change at all.
                 combined["AboutCloseGlyph"] = flat ? "\uE8BB" : "\u2715";
-                combined["AboutCloseFont"]  = flat ? new System.Windows.Media.FontFamily("Segoe MDL2 Assets")
-                                                   : new System.Windows.Media.FontFamily("Segoe UI");
+                combined["AboutCloseFont"]  = flat ? new FontFamily("Segoe MDL2 Assets")
+                                                   : new FontFamily("Segoe UI");
                 // 8 on 98SE: the 16x14 caption button has a 2 px bevel all round, and at the old
                 // 11 the bold X filled the whole face, jammed against the left highlight and the
                 // bottom shadow. 8 draws it centered with the bevel clear, the Win98 proportion.
@@ -1492,7 +1492,7 @@ namespace KillerNotes.Services
                 if (combined["TabActiveRingBrush"] is SolidColorBrush ring)
                 {
                     var c = ring.Color;
-                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    var fade = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
                     fade.GradientStops.Add(new GradientStop(c, 0));
                     fade.GradientStops.Add(new GradientStop(c, 0.3));
                     fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1));
@@ -1547,7 +1547,7 @@ namespace KillerNotes.Services
                 if (!flatDivider && combined.Contains("PaneEdgeBrush") && combined["PaneEdgeBrush"] is SolidColorBrush divider)
                 {
                     var c = divider.Color;
-                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    var fade = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
                     fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
                     fade.GradientStops.Add(new GradientStop(c, 0.6));
                     fade.GradientStops.Add(new GradientStop(c, 1));

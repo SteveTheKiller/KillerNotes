@@ -27,7 +27,7 @@ namespace KillerNotes.Services
                     top = Color.FromRgb((byte)Math.Max(selected.R, top.R - 1),
                         (byte)Math.Max(selected.G, top.G - 1), (byte)Math.Max(selected.B, top.B - 1));
             }
-            Brush fill = flat ? new SolidColorBrush(selected) : new LinearGradientBrush(top, selected, 90);
+            Brush fill = flat ? new SolidColorBrush(selected) : GradientPoint.Down(top, selected);
             fill.Freeze();
             palette["DatabaseSelectionBrush"] = fill;
             palette["DatabaseSelectionTextBrush"] = selectedText;

@@ -152,7 +152,7 @@ namespace KillerNotes.Shell
         internal static void CenterSwatches(KillerFamily.Controls.SwatchRow row)
         {
             row.HorizontalAlignment = HorizontalAlignment.Center;
-            row.RenderTransform = new System.Windows.Media.TranslateTransform(3, 0);
+            row.RenderTransform = new TranslateTransform(3, 0);
         }
 
         /// <summary>A fixed tile grid for a small card: the tiles fill rows of three in order.</summary>

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using KillerNotes.Services;
 
 namespace KillerNotes;
@@ -34,6 +35,17 @@ internal static class Program
     private static int Main(string[] args)
     {
         App.Args = args;
-        return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().StartWithClassicDesktopLifetime(args);
+        return AppBuilder.Configure<App>().UsePlatformDetect().With(new FontManagerOptions
+        {
+            DefaultFamilyName = "avares://KillerNotes/Fonts/#Killer Sans UI",
+            // The Windows faces the themes name, as their closest faces here.
+            FontFamilyMappings = new Dictionary<string, Avalonia.Media.FontFamily>
+            {
+                ["Segoe MDL2 Assets"] = new("avares://KillerNotes/Fonts/#Killer Icons"),
+                ["Marlett"] = new("avares://KillerNotes/Fonts/#Killer Icons"),
+                ["Segoe UI"] = new("avares://KillerNotes/Fonts/#Killer Sans UI"),
+                ["Microsoft Sans Serif"] = new("Liberation Sans"), ["Consolas"] = new("Liberation Mono"), ["Courier New"] = new("Liberation Mono"),
+            },
+        }).StartWithClassicDesktopLifetime(args);
     }
 }

@@ -163,6 +163,29 @@ namespace System.Windows.Input
         public static Avalonia.Input.IInputElement? FocusedElement => Root?.FocusManager?.GetFocusedElement();
         /// <summary>Avalonia has no empty focus, so the window itself takes it, which holds nothing to type into.</summary>
         public static void ClearFocus() => Root?.Focus();
+        /// <summary>
+        /// Caps, Num and Scroll Lock, read from the keyboard's lights, which Linux shows every user under
+        /// /sys/class/leds. Any keyboard with the light on counts. No light to read (a system without one,
+        /// or another key) answers false, which is what the warnings that ask take as nothing to say.
+        /// </summary>
+        public static bool IsKeyToggled(Avalonia.Input.Key key)
+        {
+            string? light = key switch
+            {
+                Avalonia.Input.Key.CapsLock => "capslock",
+                Avalonia.Input.Key.NumLock => "numlock",
+                Avalonia.Input.Key.Scroll => "scrolllock",
+                _ => null,
+            };
+            if (light == null) return false;
+            try
+            {
+                foreach (string led in Directory.EnumerateDirectories("/sys/class/leds", "*::" + light))
+                    if (File.ReadAllText(Path.Combine(led, "brightness")).Trim() is { Length: > 0 } level && level != "0") return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return false;
+        }
     }
     public enum MouseDevice { Primary }
     public enum CaptureMode { None, Element, SubTree }
