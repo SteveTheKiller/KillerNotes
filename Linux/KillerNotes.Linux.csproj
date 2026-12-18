@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KillerNotes for Linux: the Windows app's own source, compiled through KillerUI's Linux kit, with the
+       note itself drawn by Surface, the editor the Android app uses. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>KillerNotes</AssemblyName><RootNamespace>KillerNotes</RootNamespace>
+    <EnableDefaultItems>false</EnableDefaultItems><Version>2.0.0</Version><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NoWarn>$(NoWarn);AVALONIA_WAYLAND_FORCE_CSD;CS0067;CS0169;CS0414;CS0649</NoWarn>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <StartupObject>KillerNotes.Program</StartupObject>
+    <StripSymbols>true</StripSymbols>
+    <!-- Set here rather than on the command line, where it would reach the engine's net48 build too. -->
+    <PublishAot Condition="'$(KnNative)' == 'true'">true</PublishAot>
+    <DefineConstants Condition="'$(KnNative)' == 'true'">$(DefineConstants);KNNATIVE</DefineConstants>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" /><PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.X11" Version="12.2.1" /><PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" /><PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
+    <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
+    <!-- Shared with the Windows app, same file on disk. -->
+    <Compile Include="..\Services\AppInfo.cs;..\Services\AppTheme.cs;..\Services\ColorContrast.cs;..\Services\FilmGrain.cs;..\Services\LayoutDirection.cs;..\Services\LayoutDirection.Wiring.cs;..\Services\LocaleManager.cs;..\Services\MirroredKeys.cs;..\Services\ReleaseNotes.cs;..\Services\SingleFlight.cs;..\Services\ThemeAccentRules.cs;..\Services\ThemeManager.cs;..\Services\TranslationFileReader.cs;..\Services\UiFontStack.cs;..\Services\WebLink.cs" />
+    <Compile Include="..\Controls\AccentShadow.cs;..\Controls\AccessibleControls.cs;..\Controls\Anim.cs;..\Controls\Bevel.cs;..\Controls\CapCenterMargin.cs;..\Controls\CardBuilder.cs;..\Controls\ColorPickerDialog.cs;..\Controls\ComboDrop.cs;..\Controls\ConfirmDialog.xaml.cs;..\Controls\AppSettingsDialog.xaml.cs;..\Controls\FileDialog*.cs;..\Controls\FolderNameRule.cs;..\Controls\FolderTree.cs;..\Controls\Picker.cs;..\Controls\PickerAcceptRule.cs;..\Controls\PickerListingWork.cs;..\Controls\ScrollEdgeVisibilityConverter.cs;..\Controls\ThumbViewportFloorConverter.cs;..\Controls\DialogChrome.cs;..\Controls\DialogTitleBar.xaml.cs;..\Controls\DragCursors.cs;..\Controls\FadeCompletion.cs;..\Controls\FooterLink.cs;..\Controls\GlyphContentConverter.cs;..\Controls\GlyphInk.cs;..\Controls\GrainTexture.cs;..\Controls\LanguageFlags.cs;..\Controls\LanguageMenu.cs;..\Controls\LastChildConverter.cs;..\Controls\OverlayFocus.cs;..\Controls\PasswordDialog.xaml.cs;..\Controls\PickerBorder.cs;..\Controls\TabSurfaceBorder.cs;..\Controls\TabTitleScroll.cs;..\Controls\TooltipTextConverter.cs;..\Controls\TrashPolkaInk.cs;..\Controls\WheelScroll.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+  </ItemGroup>
+  <!-- translate.py turns the WPF XAML into gen before every build; nothing under gen is edited or committed.
+       Kit is KillerUI's Linux/Kit, copied: change it there first. -->
+  <ItemGroup>
+    <AvaloniaXaml Include="App.axaml" />
+    <AvaloniaXaml Include="gen\**\*.axaml" Link="%(RecursiveDir)%(Filename).xaml" />
+    <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="Kit\KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
+    <AvaloniaResource Include="..\Resources\*.ico;..\Resources\*.png" Link="Resources\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishAot)' == 'true'">
+    <TrimmerRootAssembly Include="KillerNotes" /><TrimmerRootAssembly Include="KillerNotes.Engine" /><TrimmerRootAssembly Include="KillerNotes.Surface" />
+  </ItemGroup>
+</Project>
