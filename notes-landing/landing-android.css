@@ -31,6 +31,8 @@ html .android .fx-list .feature-card + .feature-card { margin-top: 14px; }
   html[data-theme] body.kp-tabbed .content .android > .feature-stage,
   html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
   .android-phones { order: -1; }
+  /* Stacked, the phones stay phone-sized instead of filling the whole card. */
+  .android-phones { max-width: 640px; margin-inline: auto; }
 }
 /* On a phone the pictures would be too small to read side by side, so they slide. */
 @media (max-width: 560px) {
