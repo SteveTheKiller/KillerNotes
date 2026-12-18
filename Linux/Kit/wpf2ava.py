@@ -198,6 +198,8 @@ def style(e,key=None):
     for k in kids(e):
         if k.tagName=='Setter':
             if t=='DataGrid' and k.getAttribute('Property') in('Template','CanUserAddRows','CanUserDeleteRows','SelectionUnit'): dropped['setter '+k.getAttribute('Property')]+=1; continue
+            if k.getAttribute('Property')=='Template' and k.getAttribute('Value'):   # a template the dictionary keeps under a key
+                ch.append(El('Setter',{'Property':'Template','Value':k.getAttribute('Value')})); continue
             if k.getAttribute('Property')=='Template':
                 tm,s2=template(kids(kids(k)[0])[0]); st+=s2; ch.append(El('Setter',{'Property':'Template'},[tm])); continue
             x=setter(k)
