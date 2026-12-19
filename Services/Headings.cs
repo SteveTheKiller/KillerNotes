@@ -16,8 +16,10 @@
 // three can never disagree about which lines are headings.
 
 using System;
+#if NET48
 using System.Windows;
 using System.Windows.Documents;
+#endif
 
 namespace KillerNotes.Services
 {

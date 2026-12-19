@@ -40,4 +40,16 @@
     <ProjectReference Include="..\Screens\KillerNotes.Screens.csproj" />
   </ItemGroup>
 
+  <!-- The demo notepad of the test app, as in Android\KillerNotes.Android.csproj. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);PHONE_DEMO</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Android\DemoNotepad.cs" Link="Demo\DemoNotepad.cs" />
+    <Compile Include="..\Shell\DemoMode.cs" Link="Demo\DemoMode.cs" />
+    <Compile Include="..\Linux\DemoMode.Linux.cs" Link="Demo\DemoMode.Linux.cs" />
+    <Compile Include="..\Services\Headings.cs" Link="Demo\Headings.cs" />
+    <AvaloniaResource Include="..\Resources\Demo\*.png" Link="Resources\Demo\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

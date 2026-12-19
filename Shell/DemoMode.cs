@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+#if !PHONE_DEMO
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+#endif
 using KillerNotes.Models;
 using KillerNotes.Services;
 #if !NET48
@@ -16,6 +18,7 @@ namespace KillerNotes.Shell
     // database (demo-notes.db) is recreated on every demo launch and filled with the
     // fabricated notes below; the real notes.db is never opened. Only reachable through
     // the launch flag - no button, safe to leave in a shipped build (KillerScan pattern).
+    // The phone's test app makes the same notes with PHONE_DEMO set (Android\DemoNotepad.cs).
     //
     // Client names are fictional and every address uses the TEST-NET documentation ranges.
     // Embedded pictures are existing public Killer Tools demo screenshots.
@@ -388,6 +391,7 @@ namespace KillerNotes.Shell
                 tags: "Follow-up");
             Add("Scratch", 0.05, DemoScratch(), tags: "Urgent, Waiting on vendor");
 
+#if !PHONE_DEMO
             SearchBox.Text = "";
             RefreshList();
             if (showcase >= 0)
@@ -398,6 +402,7 @@ namespace KillerNotes.Shell
                 _syncingSelection = false;
             }
             StatusText.Text = $"{_notes.Count} notes";
+#endif
         }
 
         // ---- Small builders (concrete brushes on purpose: XamlPackage blobs cannot

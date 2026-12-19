@@ -1,5 +1,7 @@
 // What the sample notes of Shell/DemoMode.cs are built from, where the Windows half there makes a FlowDocument.
+// The phone's test app uses it too.
 using System.Globalization;
+using Avalonia;
 using Avalonia.Platform;
 using KillerNotes.Documents;
 using KillerNotes.Models;
@@ -73,7 +75,7 @@ public partial class MainWindow
     /// <summary>Adds one of the app's own screenshots and its caption.</summary>
     private static void AddPhoto(SampleNote note, string fileName, string caption, double maxWidth = 520)
     {
-        using var file = AssetLoader.Open(new Uri("avares://KillerNotes/Resources/Demo/" + fileName));
+        using var file = AssetLoader.Open(new Uri($"avares://{typeof(MainWindow).Assembly.GetName().Name}/Resources/Demo/{fileName}"));
         using var bytes = new MemoryStream();
         file.CopyTo(bytes);
         note.Blocks.Add(OnItsOwnLine(SamplePicture(new NotePicture(bytes.ToArray(), "png"), maxWidth)));
