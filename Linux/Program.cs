@@ -12,6 +12,11 @@ public partial class App : Application
     internal static string[] Args = [];
     /// <summary>Started with --quick-note, as the desktop file's Quick note action does.</summary>
     internal static bool PendingQuickNote => QuickCapture.IsQuickNoteLaunch(Args);
+    /// <summary>The file the app was started with, opened once the notepad is (Sharing.cs).</summary>
+    internal static string? PendingOpenFile = null;
+    /// <summary>The package puts the app in place, so there is no portable copy that could install itself.</summary>
+    internal static bool IsPortable() => false;
+    internal static bool InstallAndRelaunch(bool wantDesktop) => false;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -31,12 +36,14 @@ public partial class App : Application
     }
 }
 
-internal static class Program
+/// <summary>Not called Program: the command line's own Program is compiled in too, and the window calls it.</summary>
+internal static class Startup
 {
     [STAThread]
     private static int Main(string[] args)
     {
         App.Args = args;
+        App.PendingOpenFile = args.FirstOrDefault(File.Exists) is { } file ? Path.GetFullPath(file) : null;
         return AppBuilder.Configure<App>().UsePlatformDetect().With(new FontManagerOptions
         {
             DefaultFamilyName = "avares://KillerNotes/Fonts/#Killer Sans UI",

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -38,6 +39,9 @@ namespace KillerNotes.Controls
         {
             _noteId = noteId;
             InitializeComponent();
+#if !NET48
+            PreviewHost.Child = Preview;
+#endif
             DialogShortcuts.Button(this, RestoreBtn, "Enter", Key.Enter);
             DialogShortcuts.Bind(this, RestoreBtn, "Ctrl+R", Key.R, ModifierKeys.Control, () => Restore_Click(this, new RoutedEventArgs()));
             DialogShortcuts.Describe(RestoreBtn, "Enter / Ctrl+R");
@@ -68,7 +72,7 @@ namespace KillerNotes.Controls
                 row.Children.Add(when);
                 row.Children.Add(meta);
                 var item = new ListBoxItem { Tag = v, Content = row, ToolTip = v.Title.Length > 0 ? v.Title : null };
-                System.Windows.Automation.AutomationProperties.SetName(item, when.Text + meta.Text + " " + v.Title);
+                AutomationProperties.SetName(item, when.Text + meta.Text + " " + v.Title);
                 VersionList.Items.Add(item);
             }
 
@@ -85,6 +89,25 @@ namespace KillerNotes.Controls
         private NoteStore.HistoryEntry? Selected =>
             VersionList.SelectedItem is ListBoxItem { Tag: NoteStore.HistoryEntry e } ? e : null;
 
+#if !NET48
+        private readonly Shell.NoteView Preview = new() { IsReadOnly = true, Margin = new Thickness(8) };
+
+        private void VersionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            RestoreBtn.IsEnabled = Selected != null && !NoteStore.IsReadOnly;
+            Preview.Open(Selected is { } chosen && NoteStore.LoadVersion(chosen.Id) is { } version ? Content(version.Format, version.Content, version.Plain) : Shell.NoteContent.Empty);
+
+            static Documents.NoteNode Content(int format, byte[]? content, string plain)
+            {
+                try
+                {
+                    if (format == Models.Note.FormatMarkdown) return Documents.MarkdownNote.ToNote(MarkdownBlob.Decode(content));
+                    return content == null ? Shell.NoteContent.Empty : Documents.NotePackage.Read(content);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { return Documents.MarkdownNote.ToNote(plain); }   // its plain text is still there
+            }
+        }
+#else
         private void VersionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             Preview.Document = new FlowDocument();
@@ -121,8 +144,9 @@ namespace KillerNotes.Controls
                 doc.Blocks.Add(new Paragraph(new Run(version.Value.Plain)));
             }
         }
+#endif
 
-        private void VersionList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void VersionList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             // Only a row restores: a double-click on the scroll bar or the blank part of the list
             // would otherwise replace the note with whichever version is selected.

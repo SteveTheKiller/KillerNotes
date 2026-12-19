@@ -30,11 +30,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+#if NET48
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+#else
+using KillerNotes.Documents;
+#endif
 
 namespace KillerNotes.Services
 {
@@ -131,8 +135,17 @@ namespace KillerNotes.Services
         public static (string Key, string Hash) SourceOf(string path)
         {
             string full = Path.GetFullPath(path);
-            return (full.ToLowerInvariant(), Hex(File.ReadAllBytes(full)));
+            return (KeyOf(full), Hex(File.ReadAllBytes(full)));
         }
+
+        // On Linux, Note.md and note.md are two files, and Notes and notes two folders.
+#if NET48
+        private const StringComparison PathCase = StringComparison.OrdinalIgnoreCase;
+        private static string KeyOf(string path) => path.ToLowerInvariant();
+#else
+        private const StringComparison PathCase = StringComparison.Ordinal;
+        private static string KeyOf(string path) => path;
+#endif
 
         /// <summary>A file's text by its byte order mark: UTF-16 and UTF-32 files (Notepad's
         /// Unicode, PowerShell 5's Out-File) decode as such, anything without a mark as UTF-8.</summary>
@@ -149,7 +162,7 @@ namespace KillerNotes.Services
             byte[] bytes = File.ReadAllBytes(path);
             string text = Decode(bytes).TrimStart('﻿').Replace("\r\n", "\n");
             string hash = Hex(bytes);
-            string key = path.ToLowerInvariant();
+            string key = KeyOf(path);
             var (front, body) = plainText ? (new Dictionary<string, object>(), text) : SplitFrontMatter(text);
             bool already = state.Sources.Contains(key + "|" + hash);
             // An already-imported note's files still count as used, so they are not listed as
@@ -287,7 +300,7 @@ namespace KillerNotes.Services
         {
             if (local.StartsWith(@"\\", StringComparison.Ordinal)) return false;
             string prefix = root.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
-            return local.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+            return local.StartsWith(prefix, PathCase);
         }
 
         // ---- Front matter ----
@@ -427,6 +440,7 @@ namespace KillerNotes.Services
                 }
                 else
                 {
+#if NET48
                     var doc = MarkdownConvert.ToDocument(body, 13, tables: true);
                     PlaceMedia(doc.Blocks, media, item.Attachments);
                     doc.FontFamily = new FontFamily("Segoe UI");
@@ -436,6 +450,11 @@ namespace KillerNotes.Services
                     range.Save(ms, DataFormats.XamlPackage);
                     item.Content = ms.ToArray();
                     item.Plain = range.Text;
+#else
+                    var doc = PlaceMedia(Screens.MarkdownView.ToNote(body, toKeep: true), media, item.Attachments).With("FontFamily", "Segoe UI").With("FontSize", "13");
+                    item.Content = NotePackage.Write(doc);
+                    item.Plain = NoteText.Of(doc);
+#endif
                 }
                 item.Links = WikiLinks.Parse(item.Plain);
                 prepared.Add(item);
@@ -471,7 +490,7 @@ namespace KillerNotes.Services
                     if (m.Groups[1].Value == "!") return m.Value;
                     string dest = m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value;
                     if (LocalPath(dest, dir) is not string local || !NoteExts.Contains(Path.GetExtension(local))) return m.Value;
-                    if (!local.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return m.Value;
+                    if (!local.StartsWith(root + Path.DirectorySeparatorChar, PathCase)) return m.Value;
                     if (titleFor(local.Substring(root.Length + 1)) is not string title) return m.Value;
                     string text = m.Groups[2].Value;
                     return Link(title, text.Length == 0 ? title : text);
@@ -509,6 +528,39 @@ namespace KillerNotes.Services
 
         private static readonly Regex TokenRx = new("(\\d+)", RegexOptions.Compiled);
 
+#if !NET48
+        /// <summary>The note with pictures and recordings where its media tokens were.</summary>
+        private static NoteNode PlaceMedia(NoteNode node, Dictionary<string, string> media, List<Attachment> attachments) =>
+            node.Children.Count == 0 ? node : node.WithChildren([.. node.Children.SelectMany(child =>
+                child.Kind == NodeKind.Run && TokenRx.IsMatch(child.Text) ? Pieces(child, media, attachments) : [PlaceMedia(child, media, attachments)])]);
+
+        private static IEnumerable<NoteNode> Pieces(NoteNode run, Dictionary<string, string> media, List<Attachment> attachments)
+        {
+            int last = 0;
+            foreach (Match m in TokenRx.Matches(run.Text))
+            {
+                if (m.Index > last) yield return run.WithText(run.Text.Substring(last, m.Index - last));
+                if (media.TryGetValue(m.Value, out var path))
+                    // A file named like a picture that does not decode keeps its name in the text.
+                    yield return Embed(path, attachments) is { } picture ? NoteNode.Create(NodeKind.InlineUIContainer, picture) : run.WithText("[" + Path.GetFileName(path) + "]");
+                last = m.Index + m.Length;
+            }
+            if (last < run.Text.Length) yield return run.WithText(run.Text.Substring(last));
+        }
+
+        private static NoteNode? Embed(string path, List<Attachment> attachments)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            if (RecordingExts.Contains(Path.GetExtension(path)))
+            {
+                var recording = new Attachment(AttachmentKind.Recording, bytes, AudioCodec.DurationMs(bytes));
+                if (!attachments.Any(a => a.Hash == recording.Hash)) attachments.Add(recording);
+                return PictureFile.Recording(recording.Hash);
+            }
+            try { return PictureFile.ToNode(bytes, Path.GetExtension(path)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        }
+#else
         /// <summary>Replaces media tokens in the converted document with pictures and recording
         /// markers (the chip comes back from the marker when the note opens).</summary>
         private static void PlaceMedia(BlockCollection blocks, Dictionary<string, string> media, List<Attachment> attachments)
@@ -601,5 +653,6 @@ namespace KillerNotes.Services
                 return null;   // not a picture after all
             }
         }
+#endif
     }
 }

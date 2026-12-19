@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -62,15 +63,14 @@ namespace KillerNotes.Shell
             }
             bool animate = SystemParameters.ClientAreaAnimation;
             var duration = new Duration(TimeSpan.FromMilliseconds(animate ? 140 : 0));
-            var easing = new System.Windows.Media.Animation.CubicEase
-                { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
             foreach (var element in new FrameworkElement[] { TitleSearchFlyout, SidebarReplaceRow })
             {
                 double current = element.Opacity;
                 double target = open ? 1 : 0;
                 element.Opacity = target;
-                var fade = new System.Windows.Media.Animation.DoubleAnimation(current, target, duration)
-                    { EasingFunction = easing, FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop };
+                var fade = new DoubleAnimation(current, target, duration)
+                    { EasingFunction = easing, FillBehavior = FillBehavior.Stop };
                 if (!open) fade.Completed += (_, _) =>
                 {
                     if (version == _sidebarReplaceAnimationVersion && !_sidebarReplaceOpen)
@@ -81,7 +81,7 @@ namespace KillerNotes.Shell
             // The search box never moves: the panel fades in around it with the same 4px of panel
             // on every side, and the Replace row fades in with the panel as one piece. (Sliding the
             // panel and nudging the box up 2px left the box off-center against the panel's edge.)
-            SidebarReplaceRow.RenderTransform = new System.Windows.Media.TranslateTransform(0, TitleSearchSlot.ActualHeight);
+            SidebarReplaceRow.RenderTransform = new TranslateTransform(0, TitleSearchSlot.ActualHeight);
         }
 
         private void SidebarReplaceAll_Click(object sender, RoutedEventArgs e)
@@ -99,20 +99,17 @@ namespace KillerNotes.Shell
             if (!SaveCurrentNote(refreshList: false)) return;
 
             // ---- Scan: which notes, and how many matches in each ----
-            var affected = new List<(long Id, string Title, string BodyBefore, FlowDocument Doc,
-                                     List<(int Start, int Length)> Hits,
-                                     List<(int Offset, TextPointer Start, int Length)> Runs)>();
+            var affected = new List<(long Id, string Title, NoteBody Body, List<(int Start, int Length)> Hits)>();
             foreach (var note in NoteStore.List(search))
             {
                 byte[]? blob = NoteStore.LoadContent(note.Id);
                 if (blob == null) continue;
-                FlowDocument doc;
-                try { doc = LoadDocBlob(blob); }
+                NoteBody body;
+                try { body = NoteBody.Load(blob); }
                 catch { continue; }   // an unreadable note is skipped, never corrupted
-                var (plain, runs) = FlattenDoc(doc);
-                var hits = LiteralHits(plain, term);
+                var hits = LiteralHits(body.Plain, term);
                 if (hits.Count == 0) continue;
-                affected.Add((note.Id, note.Title, plain, doc, hits, runs));
+                affected.Add((note.Id, note.Title, body, hits));
             }
             if (affected.Count == 0) { FlashStatus(Loc("Str_St_FindNoMatches")); return; }
 
@@ -144,20 +141,17 @@ namespace KillerNotes.Shell
             var updates = new List<(long Id, byte[] Content, string Plain)>();
             foreach (var a in affected)
             {
-                ApplyHits(a.Runs, a.Hits, repl);
-                var whole = new TextRange(a.Doc.ContentStart, a.Doc.ContentEnd);
-                using var ms = new MemoryStream();
-                whole.Save(ms, DataFormats.XamlPackage);
+                a.Body.Replace(a.Hits, repl);
                 // Stored plain = document text plus the note's sketch labels, the same recipe
                 // SaveCurrentNote uses, so search keeps finding labeled diagrams afterward.
-                string stored = whole.Text;
+                string stored = a.Body.Text;
                 string labels = SketchLabelTextFor(a.Id);
                 if (labels.Length > 0) stored = stored + "\n" + labels;
-                updates.Add((a.Id, ms.ToArray(), stored));
+                updates.Add((a.Id, a.Body.Package(), stored));
             }
             NoteStore.UpdateContents(updates);
             foreach (var a in affected)
-                NoteStore.SetLinks(a.Id, WikiLinks.Parse(new TextRange(a.Doc.ContentStart, a.Doc.ContentEnd).Text));
+                NoteStore.SetLinks(a.Id, WikiLinks.Parse(a.Body.Text));
 
             long openId = _currentId;
             bool touchedOpen = openId >= 0 && affected.Any(a => a.Id == openId);
@@ -171,7 +165,7 @@ namespace KillerNotes.Shell
                 // The entry can sit on the stack long after the replace; a note edited since
                 // keeps its new text and the undo is dropped rather than writing over it.
                 if (!NoteStore.RestoreContentsIfUnchanged(before, written)) throw new ActionUndoStaleException();
-                foreach (var a in affected) NoteStore.SetLinks(a.Id, WikiLinks.Parse(a.BodyBefore));
+                foreach (var a in affected) NoteStore.SetLinks(a.Id, WikiLinks.Parse(a.Body.Plain));
                 long cur = _currentId;
                 RefreshList();
                 if (cur >= 0 && before.Any(r => r.Id == cur)) OpenNote(cur);
@@ -183,16 +177,7 @@ namespace KillerNotes.Shell
 
         // ---- Helpers ----
 
-        /// <summary>A XamlPackage blob as an off-screen FlowDocument.</summary>
-        private static FlowDocument LoadDocBlob(byte[] blob)
-        {
-            var doc = new FlowDocument();
-            var range = new TextRange(doc.ContentStart, doc.ContentEnd);
-            using var ms = new MemoryStream(blob);
-            range.Load(ms, DataFormats.XamlPackage);
-            return doc;
-        }
-
+#if NET48
         /// <summary>Flattens a document to text plus the run map back into it - the same walk
         /// as the find bar's RebuildFindPlain (FindBar.cs), so offsets mean the same thing.</summary>
         private static (string Plain, List<(int Offset, TextPointer Start, int Length)> Runs)
@@ -223,6 +208,7 @@ namespace KillerNotes.Shell
             }
             return (sb.ToString(), runs);
         }
+#endif
 
         /// <summary>Non-overlapping, case-insensitive literal matches - each character can be
         /// replaced at most once, unlike the find bar's overlapping COUNT.</summary>
@@ -241,6 +227,7 @@ namespace KillerNotes.Shell
             return hits;
         }
 
+#if NET48
         /// <summary>Applies the replacement to every hit, BACK-TO-FRONT so each earlier offset
         /// is still valid when its turn comes - the run map was built once, before any edit.</summary>
         private static void ApplyHits(List<(int Offset, TextPointer Start, int Length)> runs,
@@ -274,6 +261,7 @@ namespace KillerNotes.Shell
             return runStart.GetPositionAtOffset(offset - runOffset,
                 end ? LogicalDirection.Backward : LogicalDirection.Forward);
         }
+#endif
 
         /// <summary>A note's sketch text labels from its stored payloads, one per line - the
         /// store-side twin of CollectSketchLabelText (Editor.Sketch.cs), for notes that are not
@@ -290,7 +278,7 @@ namespace KillerNotes.Shell
                 .ToList();
             if (payloads.Count == 0) payloads = NoteStore.LoadSketches(noteId).Values.ToList();
             foreach (var payload in payloads)
-                foreach (var o in SketchModel.Deserialize(payload))
+                foreach (var o in SketchData.Deserialize(payload))
                     if (o.Kind == SketchKind.Text && !string.IsNullOrWhiteSpace(o.Text))
                         parts.Add(o.Text!.Trim());
             return string.Join("\n", parts);

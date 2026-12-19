@@ -97,6 +97,13 @@ namespace KillerNotes.Documents
         public NoteNode WithProperty(RawXaml old, RawXaml changed) =>
             new(this) { Properties = [.. Properties.Select(p => ReferenceEquals(p, old) ? changed : p)] };
 
+        /// <summary>The node with a property set to what only an element can say. The plain value of it goes.</summary>
+        public NoteNode WithProperty(string name, RawXaml value)
+        {
+            var bare = With(name, null);
+            return new(bare) { Properties = [.. bare.Properties, value] };
+        }
+
         /// <summary>The node with a property set to a plain value, or cleared with null. Either way
         /// the same property written as an element goes, since a note cannot hold both.</summary>
         public NoteNode With(string name, string? value)

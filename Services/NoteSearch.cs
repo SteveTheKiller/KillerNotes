@@ -8,6 +8,7 @@ namespace KillerNotes.Services
 {
     public static class NoteSearch
     {
+#if NET48
         public static FlowDocument LoadDocument(byte[]? blob, int format)
         {
             var doc = new FlowDocument();
@@ -27,6 +28,7 @@ namespace KillerNotes.Services
             }
             return doc;
         }
+#endif
 
         public static int CountMatches(string text, string query) => CollectWordMatches(text, query).Count;
 

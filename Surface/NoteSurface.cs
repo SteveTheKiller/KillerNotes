@@ -61,6 +61,23 @@ namespace KillerNotes.Surface
         /// <summary>The empty space around the note. It scrolls with it.</summary>
         internal Thickness Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
 
+        /// <summary>How wide the page is when that is not as wide as the view, which then also moves sideways.
+        /// NaN for a page that fits.</summary>
+        internal double PageWidth
+        {
+            get => _pageWidth;
+            set
+            {
+                if (value.Equals(_pageWidth)) return;
+                _pageWidth = value;
+                InvalidateArrange();
+                InvalidateVisual();
+            }
+        }
+
+        private double _pageWidth = double.NaN;
+        private double Paper => double.IsFinite(_pageWidth) ? Math.Max(_pageWidth, _viewport.Width) : _viewport.Width;
+
         /// <summary>Something that stands above the first line and scrolls away with it, such as a title.</summary>
         internal Control? Header
         {
@@ -138,7 +155,8 @@ namespace KillerNotes.Surface
             if (size != _viewport && IsFocused && !_followCaret && _blocks.Count > 0 && CaretRect(Editor.Caret) is var caret)
                 _followCaret = caret.Bottom > 0 && caret.Y < _viewport.Height;
             _viewport = size;
-            UpdateLayout(size.Width);
+            UpdateLayout(Paper);
+            SlideTo(_across);
             _header?.Arrange(new(Left, Page.Top, Math.Max(0, size.Width - Left - Right), _header.DesiredSize.Height));
             if (_tops[0] != Top) Stack();
             if (_followCaret) { _followCaret = false; ShowCaret(); }
@@ -302,28 +320,44 @@ namespace KillerNotes.Surface
 
         private Size _viewport;
         private double _offset;
+        private double _across;   // how far a page wider than the view has moved to the left
 
         private double Total => _tops[^1] + Page.Bottom;
 
+        /// <summary>Where the page's own left edge is drawn, plus the empty space beside the text.</summary>
+        private double TextLeft => Left - _across;
+
+        private void SlideTo(double across)
+        {
+            across = Math.Clamp(across, 0, Math.Max(0, Paper - _viewport.Width));
+            _column += _across - across;   // Up and Down keep to the same letters
+            _across = across;
+        }
+
         public event EventHandler? ScrollInvalidated;
-        public Size Extent => new(_viewport.Width, Math.Max(_viewport.Height, Total));
+        public Size Extent => new(Paper,Math.Max(_viewport.Height, Total));
         public Size Viewport => _viewport;
         public bool CanHorizontallyScroll { get; set; }
         public bool CanVerticallyScroll { get; set; } = true;
         public bool IsLogicalScrollEnabled => true;
-        public Size ScrollSize => new(0, Math.Round(FontSize * 1.35 * 3));
-        public Size PageScrollSize => new(0, Math.Max(20, _viewport.Height - 40));
+        public Size ScrollSize => new(Math.Round(FontSize * 4), Math.Round(FontSize * 1.35 * 3));
+        public Size PageScrollSize => new(Math.Max(20, _viewport.Width - 40), Math.Max(20, _viewport.Height - 40));
 
         public Vector Offset
         {
-            get => new(0, _offset);
+            get => new(_across, _offset);
             set
             {
-                if (Math.Abs(value.Y - _offset) < 0.01 || _blocks.Count == 0) return;
-                double up = _offset - value.Y;
-                // Dragging the scroll bar goes straight to a place. Anything shorter is a distance.
-                if (up > 0 && up < _viewport.Height * 2 && value.Y > 0) ScrollUp(up); else _offset = value.Y;
-                LayOutScreen();
+                bool down = Math.Abs(value.Y - _offset) >= 0.01, across = Math.Abs(value.X - _across) >= 0.01;
+                if (!down && !across || _blocks.Count == 0) return;
+                if (across) SlideTo(value.X);
+                if (down)
+                {
+                    double up = _offset - value.Y;
+                    // Dragging the scroll bar goes straight to a place. Anything shorter is a distance.
+                    if (up > 0 && up < _viewport.Height * 2 && value.Y > 0) ScrollUp(up); else _offset = value.Y;
+                    LayOutScreen();
+                }
                 InvalidateVisual();
                 RaiseScrollInvalidated(EventArgs.Empty);
                 _composer.RaisePlace();
@@ -348,6 +382,11 @@ namespace KillerNotes.Surface
             var caret = CaretRect(Editor.Caret);
             if (caret.Y < 4) _offset = _offset + caret.Y <= Top ? 0 : _offset + caret.Y - 4;
             else if (caret.Bottom > _viewport.Height - 4) _offset += Math.Min(caret.Bottom - _viewport.Height + 4, caret.Y - 4);
+            // Sideways it shows some of what is ahead, and goes all the way back as soon as the caret fits there.
+            double ahead = Math.Min(80, _viewport.Width / 4), x = caret.X + _across;
+            if (x + ahead <= _viewport.Width) SlideTo(0);
+            else if (caret.X < Left) SlideTo(x - Left - ahead);
+            else if (caret.X > _viewport.Width - Right - 4) SlideTo(x - _viewport.Width + Right + ahead);
         }
 
         // ---- Places ----
@@ -362,7 +401,7 @@ namespace KillerNotes.Surface
         {
             int element = ElementOf(block);
             var place = Sure(element).Places[block - _firsts[element]];
-            return (place, place.Rect.Position + new Point(Left, _tops[element] - _offset));
+            return (place, place.Rect.Position + new Point(TextLeft, _tops[element] - _offset));
         }
 
         /// <summary>For questions that come before the next layout, such as those of a keyboard.</summary>
@@ -388,7 +427,7 @@ namespace KillerNotes.Surface
             if (y >= _tops[^1]) return Editor.EndOfNote;
             int element = ElementAt(Math.Max(y, Top));
             var layout = Sure(element);
-            var inside = new Point(point.X - Left,y - _tops[element]);
+            var inside = new Point(point.X - TextLeft, y - _tops[element]);
 
             static double Away(double at, double from, double to) => at < from ? from - at : at > to ? at - to : 0;
             // An edge two cells share belongs to the one it starts.
@@ -414,10 +453,14 @@ namespace KillerNotes.Surface
             context.FillRectangle(Brushes.Transparent, new(Bounds.Size));   // so that clicks land here
             if (_blocks.Count == 0) return;
             double bottom = _viewport.Height;
+            DrawNumbers(context);
+            // Line numbers stand still when the page moves sideways, and the text goes out of sight beside them.
+            using var _ = context.PushClip(_numberWidth == 0 || _across == 0 ? new Rect(_viewport)
+                : new Rect(NumbersAtRight ? 0 : Left, 0, Math.Max(0, _viewport.Width - (NumbersAtRight ? Right : Left)), _viewport.Height));
             var (start, end) = (Editor.Start, Editor.End);
             for (int i = ElementAt(_offset); i < _blocks.Count && _tops[i] - _offset <= bottom; i++)
             {
-                var at = new Point(Left, _tops[i] - _offset);
+                var at = new Point(TextLeft, _tops[i] - _offset);
                 _blocks[i].DrawBehind(context, at);
                 if (start != end)
                     foreach (var place in _blocks[i].Places)
@@ -427,10 +470,51 @@ namespace KillerNotes.Surface
                         DrawSelection(context, place, at, block == start.Block ? start.Offset : 0, block == end.Block ? end.Offset : null);
                     }
                 _blocks[i].DrawText(context, at, 0, bottom);
+                foreach (var place in _blocks[i].Places) DrawMarks(context, place, at, _firsts[i] + place.Block);
             }
-            DrawNumbers(context);
             DrawComposition(context);
             if (_caretOn && IsFocused && start == end) context.FillRectangle(Look.Text, CaretRect(Editor.Caret));
+        }
+
+        // ---- What a search found ----
+
+        private (NotePosition From, NotePosition To)[] _marks = [];
+        private int _currentMark = -1;
+        private NoteNode? _marked;
+
+        /// <summary>Both are painted over the text, so they have to be see-through.</summary>
+        internal IBrush MarkBrush { get; set; } = new ImmutableSolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xD5, 0x4F));
+        internal IBrush CurrentMarkBrush { get; set; } = new ImmutableSolidColorBrush(Color.FromArgb(0x66, 0xFF, 0x8A, 0x00));
+
+        /// <summary>Marks places in the note, given in order. The one numbered current gets an outline too. They go
+        /// with the next edit, which moves the text from under them.</summary>
+        internal void SetMarks(IEnumerable<(NotePosition From, NotePosition To)> marks, int current)
+        {
+            (_marks, _currentMark, _marked) = ([.. marks], current, Editor.Note);
+            InvalidateVisual();
+        }
+
+        private void DrawMarks(DrawingContext context, PlacedBlock place, Point at, int block)
+        {
+            if (_marks.Length == 0 || place.Text == null || !ReferenceEquals(_marked, _shown)) return;
+            int low = 0;
+            for (int high = _marks.Length; low < high;)
+            {
+                int middle = (low + high) / 2;
+                if (_marks[middle].From.Block < block) low = middle + 1; else high = middle;
+            }
+            at += place.Rect.Position;
+            for (; low < _marks.Length && _marks[low].From.Block == block; low++)
+            {
+                var (from, to) = _marks[low];
+                bool isCurrent = low == _currentMark;
+                foreach (var rect in place.Text.Range(from.Offset, to.Block == block ? to.Offset : place.Text.Length))
+                {
+                    var r = rect.Translate(at);
+                    if (r.Bottom < 0 || r.Y > _viewport.Height) continue;
+                    context.DrawRectangle(isCurrent ? CurrentMarkBrush : MarkBrush, isCurrent ? new Pen(Look.Text, 2) : null, r);
+                }
+            }
         }
 
         private void DrawSelection(DrawingContext context, PlacedBlock place, Point at, int from, int? to)

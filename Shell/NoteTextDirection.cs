@@ -29,6 +29,7 @@ namespace KillerNotes.Shell
 
         private void InitNoteTextDirection()
         {
+#if NET48
             Editor.PreviewTextInput += (_, e) =>
             {
                 if (_applyingDirection || Editor.IsReadOnly || !Editor.Selection.IsEmpty || string.IsNullOrEmpty(e.Text)) return;
@@ -49,6 +50,7 @@ namespace KillerNotes.Shell
                     ApplyBodyDirection();
                 }));
             };
+#endif
             TitleBox.TextChanged += (_, _) => ApplyTitleDirection();
         }
 
@@ -60,12 +62,14 @@ namespace KillerNotes.Shell
             ApplyBodyDirection();
         }
 
+#if NET48   // Linux\Editor.Linux.cs has its own
         private void ApplyBodyDirection()
         {
             _applyingDirection = true;
             try { NoteTextDirection.Apply(Editor.Document, CurrentIsMarkdown, LayoutDirection.Current); }
             finally { _applyingDirection = false; }
         }
+#endif
 
         private void ApplyTitleDirection()
         {

@@ -22,6 +22,10 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using KillerNotes.Services;
+#if !NET48
+using KillerNotes.Documents;
+using Paragraph = KillerNotes.Shell.NoteLine;
+#endif
 
 namespace KillerNotes.Shell
 {
@@ -37,6 +41,7 @@ namespace KillerNotes.Shell
             var paras = ParagraphsInSelection();   // Checklist.cs
             if (paras.Count == 0) return;
             level = Math.Max(0, Math.Min(Headings.MaxLevel, level));
+#if NET48
             bool md = UsesMarkdownTools;
             Editor.BeginChange();   // one undo step for the whole selection
             try
@@ -48,6 +53,10 @@ namespace KillerNotes.Shell
                 }
             }
             finally { Editor.EndChange(); }
+#else
+            if (UsesMarkdownTools) MarkdownSource.EachLine(Editor.Engine, line => Headings.SetMarkdownLevel(line, level));
+            else Editor.Engine.SetHeading(level);
+#endif
             MarkDirty();
             Editor.Focus();
             QueueOutlineRefresh();
@@ -58,12 +67,17 @@ namespace KillerNotes.Shell
         private void Heading_Click(object sender, RoutedEventArgs e)
         {
             if (_currentId < 0 || _currentInTrash || NoteStore.IsReadOnly) return;
-            int current = Editor.CaretPosition.Paragraph is Paragraph p ? HeadingLevelOf(p) : 0;
+            int current = CaretLine is Paragraph p ? HeadingLevelOf(p) : 0;
             SetHeadingLevel((current + 1) % (Headings.MaxLevel + 1));
         }
 
         private int HeadingLevelOf(Paragraph p) =>
-            UsesMarkdownTools ? Headings.LevelOfMarkdown(TextOf(p)) : Headings.LevelOf(p, Editor.FontSize);
+            UsesMarkdownTools ? Headings.LevelOfMarkdown(TextOf(p)) : RichHeadingLevel(p);
+
+#if NET48
+        private Paragraph? CaretLine => Editor.CaretPosition.Paragraph;
+        private System.Collections.Generic.IEnumerable<Paragraph> NoteLines => AllParagraphs(Editor.Document.Blocks);   // Checklist.cs
+        private int RichHeadingLevel(Paragraph p) => Headings.LevelOf(p, Editor.FontSize);
 
         private void SetRichHeading(Paragraph p, int level)
         {
@@ -103,6 +117,7 @@ namespace KillerNotes.Shell
             new TextRange(p.ContentStart, p.ContentEnd).Text = next;
             Editor.CaretPosition = p.ContentEnd.GetInsertionPosition(LogicalDirection.Backward);
         }
+#endif
 
         // ---- Outline pane ----
 
@@ -172,13 +187,12 @@ namespace KillerNotes.Shell
             // too, as the preview shows them, alongside any heading-styled paragraphs.
             bool storedMd = CurrentIsMarkdown;
             bool readMd = storedMd || _docKind == DocKind.Markdown;
-            double base_ = Editor.FontSize;
             int count = 0;
-            foreach (var p in AllParagraphs(Editor.Document.Blocks))   // Checklist.cs
+            foreach (var p in NoteLines)
             {
                 string text = TextOf(p);
                 int mdLevel = readMd ? Headings.LevelOfMarkdown(text) : 0;
-                int level = mdLevel > 0 ? mdLevel : storedMd ? 0 : Headings.LevelOf(p, base_);
+                int level = mdLevel > 0 ? mdLevel : storedMd ? 0 : RichHeadingLevel(p);
                 if (level == 0) continue;
                 string label = (mdLevel > 0 ? text[(mdLevel + 1)..] : text).Trim();
                 if (label.Length == 0) continue;
@@ -207,7 +221,7 @@ namespace KillerNotes.Shell
                 var item = new ListBoxItem { Content = row, Tag = target };
                 AutomationProperties.SetName(item, label);
                 OutlineList.Items.Add(item);
-                if (ReferenceEquals(target, selectedParagraph)) item.IsSelected = true;
+                if (target.Equals(selectedParagraph)) item.IsSelected = true;
                 count++;
             }
             OutlineEmpty.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -248,9 +262,13 @@ namespace KillerNotes.Shell
             {
                 if (_previewMode != PreviewMode.Rendered)
                 {
+#if NET48
                     var rect = p.ContentStart.GetCharacterRect(LogicalDirection.Forward);
                     Editor.ScrollToVerticalOffset(Editor.VerticalOffset + rect.Top - 8);
                     Editor.CaretPosition = p.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+#else
+                    if (!Editor.GoToLine(p)) throw new InvalidOperationException();   // an edit replaced the line
+#endif
                 }
                 if (PreviewOpen) ScrollPreviewToHeading(p);
                 if (_previewMode == PreviewMode.Rendered) _previewViewer?.Focus();
@@ -266,18 +284,23 @@ namespace KillerNotes.Shell
         /// repeated headings land on the right one) and scrolls it to the top.</summary>
         private void ScrollPreviewToHeading(Paragraph heading)
         {
-            var sv = PreviewScroller();
-            if (sv == null || _previewViewer?.Document is not FlowDocument doc) return;
             string wanted = Headings.PlainHeading(TextOf(heading));
             if (wanted.Length == 0) return;
-            int nth = AllParagraphs(Editor.Document.Blocks)
-                .TakeWhile(p => !ReferenceEquals(p, heading))
+            int nth = NoteLines
+                .TakeWhile(p => !p.Equals(heading))
                 .Count(p => Headings.PlainHeading(TextOf(p)) == wanted);
+#if !NET48
+            if (_previewViewer is { } preview && preview.Lines.Where(p => Headings.PlainHeading(TextOf(p)) == wanted).Skip(nth).FirstOrDefault() is { } twin)
+                preview.GoToLine(twin);
+#else
+            var sv = PreviewScroller();
+            if (sv == null || _previewViewer?.Document is not FlowDocument doc) return;
             var target = AllParagraphs(doc.Blocks).Where(p => Headings.PlainHeading(TextOf(p)) == wanted).Skip(nth).FirstOrDefault();
             if (target == null) return;
             var rect = target.ContentStart.GetCharacterRect(LogicalDirection.Forward);
             if (rect.IsEmpty) return;
             sv.ScrollToVerticalOffset(sv.VerticalOffset + rect.Top - 8);
+#endif
         }
     }
 }

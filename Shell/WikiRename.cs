@@ -26,7 +26,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using KillerNotes.Controls;
@@ -138,20 +137,16 @@ namespace KillerNotes.Shell
                 }
 
                 // ---- Rich text: the same document surgery as the cross-note replace ----
-                var doc = LoadDocBlob(blob);
-                var (plain, runs) = FlattenDoc(doc);
-                var hits = MatchingSpans(plain, from);
+                var body = NoteBody.Load(blob);
+                var hits = MatchingSpans(body.Plain, from);
                 if (hits.Count == 0) return null;
                 // The WHOLE bracketed span is replaced, not the title inside it: a link may be
                 // written [[ Old Title ]] and the brackets have to be rebuilt around the new one.
-                ApplyHits(runs, [.. hits.Select(h => (h.Start, h.Length))], wrapped);
-                var whole = new TextRange(doc.ContentStart, doc.ContentEnd);
-                using var ms = new MemoryStream();
-                whole.Save(ms, DataFormats.XamlPackage);
+                body.Replace([.. hits.Select(h => (h.Start, h.Length))], wrapped);
                 return new RenameEdit
                 {
                     Id = srcId, Title = srcTitle, Hits = hits.Count,
-                    BodyBefore = plain, Content = ms.ToArray(), BodyAfter = whole.Text,
+                    BodyBefore = body.Plain, Content = body.Package(), BodyAfter = body.Text,
                 };
             }
             catch { return null; }

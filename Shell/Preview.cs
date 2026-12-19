@@ -37,13 +37,18 @@ namespace KillerNotes.Shell
 
         // Created on first preview open and dropped on Source, so an idle window carries no
         // second document. Read-only viewer with selection, so Ctrl+A / Ctrl+C still work.
+#if NET48
         private FlowDocumentScrollViewer? _previewViewer;
+#else
+        private NoteView? _previewViewer;   // Linux/Preview.Linux.cs makes it and fills it
+#endif
         private DispatcherTimer? _previewRefreshTimer;
 
         // The preview's body size and face, matching what the page used before.
         private const double PreviewFontSize = 13;
         private const string PreviewFont = "Segoe UI";
 
+#if NET48
         private FlowDocumentScrollViewer PreviewViewerLazy()
         {
             if (_previewViewer == null)
@@ -142,6 +147,7 @@ namespace KillerNotes.Shell
             }
             catch { /* no browser - ignore */ }
         }
+#endif
 
         /// <summary>The top meets the format bar; only the outer bottom corners are rounded.</summary>
         private void ApplyPreviewCorners()
@@ -155,7 +161,11 @@ namespace KillerNotes.Shell
         }
 
         private string EditorPlainText() =>
+#if NET48
             new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd).Text;
+#else
+            Documents.NoteText.Of(Editor.Engine.Note);
+#endif
 
         /// <summary>App-wide switch for the markdown/HTML detection (#14). On unless turned off.
         /// The detector itself is the real fix for the false positives - this is the blunt "stop
@@ -466,6 +476,7 @@ namespace KillerNotes.Shell
             _previewMinimumPolicy.Queue(this, PreviewMinimumWidth, PreviewWorkAreaWidth);
         }
 
+#if NET48
         private double PreviewWorkAreaWidth()
         {
             IntPtr monitor = MonitorFromWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle, MONITOR_DEFAULTTONEAREST);
@@ -565,10 +576,11 @@ namespace KillerNotes.Shell
 
         private static bool IsCodeFont(FontFamily? f) =>
             f != null && f.Source.IndexOf("Consolas", StringComparison.OrdinalIgnoreCase) >= 0;
+#endif
 
         // Theme color as #RRGGBB for the HTML export (ImportExport.cs).
         private string BrushHex(string key, string fallback) =>
-            TryFindResource(key) is System.Windows.Media.SolidColorBrush b
+            TryFindResource(key) is SolidColorBrush b
                 ? $"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}"
                 : fallback;
     }

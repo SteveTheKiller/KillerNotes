@@ -42,7 +42,7 @@ namespace KillerNotes.Shell
 
             SaveNotePosition();   // remember where the outgoing note was left (1.1.1)
 
-            using var documentLoad = new NoteDocumentLoad(Editor);
+            using var documentLoad = BeginDocumentLoad();   // what this puts in the editor is never an undo step
             _loadingNote = true;
             try
             {
@@ -55,50 +55,7 @@ namespace KillerNotes.Shell
                     App.SetSetting("LastNote", $"{NoteStore.ActiveDbFile}|{id}");
                 TitleBox.Text = meta.Title;
 
-                DeselectImage();          // ImageResize.cs (handles must not outlive the document swap)
-                StopEmbeddedPlayback();   // Editor.Dictation.cs (same reason - and audio from the note
-                                          // you just navigated away from must not keep playing)
-                Editor.Document.Blocks.Clear();
-                var blob = NoteStore.LoadContent(id);
-                // Content type decides how the blob is read (1.3.0). It comes off the row metadata
-                // rather than a second query, and must be set before the load so a markdown blob is
-                // never handed to the XamlPackage deserializer.
-                _currentFormat = meta.Format;
-                SetTrashReadOnly(meta.IsDeleted);   // Trash.cs - before ApplyFormatMode, which reads it
-                if (CurrentIsMarkdown)
-                {
-                    LoadMarkdownIntoEditor(blob);   // Markdown.cs
-                }
-                else if (blob != null)
-                {
-                    var range = new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd);
-                    using var ms = new MemoryStream(blob);
-                    try
-                    {
-                        range.Load(ms, DataFormats.XamlPackage);
-                    }
-                    catch (Exception ex)
-                    {
-                        // A blob the XamlPackage deserializer rejects must NEVER reach the dispatcher
-                        // unhandled. OpenStartupNote runs this before the window is usable, so the
-                        // throw killed the process on every launch with no way back in - the only
-                        // recoveries were editing the registry or deleting the database. Seen with a
-                        // markdown blob (format 1, raw UTF-8) written by 1.3.0 and read by 1.2.1,
-                        // which predates the format column and so reads every blob as a XamlPackage.
-                        // The note is left unloaded and _loadFailed blocks the save path.
-                        Editor.Document.Blocks.Clear();
-                        _loadFailed = true;
-                        _loadError = ex.Message;
-                    }
-                }
-                NormalizeThemeColors(Editor.Document);   // Editor.cs (default text follows the live theme)
-                NormalizeContentFont(Editor.Document);   // Fonts.cs (baked save-time font must not defeat the ContentFont slot)
-                ApplyImageQuality(Editor.Document);      // ImageResize.cs (Fant scaling on loaded images)
-                ApplyFloatCursors(Editor.Document);      // Editor.Float.cs (grab hand on already-floated objects)
-                EnsureEditableTail();   // Editor.cs (rule/table as last block traps the caret)
-                ApplyFormatMode();      // Markdown.cs (hide the format bar over a plain-text note)
-                LoadSyntaxHighlightState(meta.SyntaxHighlight);   // SyntaxHighlighting.cs (per-note flag, off by default)
-                ApplyWordWrap(_wordWrap);   // Editor.cs (re-assert the word-wrap page width after the load)
+                LoadIntoEditor(id, meta);   // Editor.Document.cs, or Linux/Editor.Linux.cs
                 ApplyNoteTextDirection();   // NoteTextDirection.cs (each line reads its own way)
             }
             catch (Exception ex)
@@ -118,18 +75,13 @@ namespace KillerNotes.Shell
             ShowEditor(true);
             OnNoteOpenedInEditor(meta);   // NoteTabs.cs - its tab, or its tab comes forward
             RefreshOutline();     // Headings.cs - the outline is per note too
-            // The TextSelection object SURVIVES Blocks.Clear() + range.Load and renormalizes its
-            // pointers into the NEW note's content - so switching notes could carry a ghost
-            // selection that highlighted arbitrary text in the note being opened (seen as opaque
-            // blocks over the words, 2026-08-08). Collapse it before restoring the position;
-            // RestoreNotePosition only collapses it when a saved caret exists.
-            Editor.Selection.Select(Editor.Document.ContentStart, Editor.Document.ContentStart);
+            CollapseSelection();   // Editor.Document.cs - RestoreNotePosition only does it when a saved caret exists
             RestoreNotePosition(id);   // reopen where the note was left, not at the top (1.1.1)
             UpdatePreviewState();   // Preview.cs (md/html detection for this note)
             RestorePreviewMode();   // Preview.cs (the mode last picked, on a note that can preview)
-            LinkSketchPayloads(id);   // SketchPad: re-attach sketch strokes to their images (Editor.cs)
-            if (!CurrentIsMarkdown && !_loadFailed) ReviveRecordings(id);   // Editor.RecordingStore.cs
+            ReattachPayloads(id);   // Editor.Document.cs (sketch strokes and recordings)
             // Last, so the message is not overwritten by anything above it.
+            if (NoteIsViewOnly) StatusText.Text = ViewOnlyReason;
             if (_currentInTrash) StatusText.Text = Loc("Str_St_InTrash");
             if (_loadFailed) StatusText.Text = string.Format(Loc("Str_St_NoteLoadFailed"), _loadError);
         }
@@ -142,8 +94,7 @@ namespace KillerNotes.Shell
         private void SaveNotePosition()
         {
             if (_currentId < 0 || !NoteStore.IsOpen) return;
-            int caret = Editor.Document.ContentStart.GetOffsetToPosition(Editor.CaretPosition);
-            NoteStore.SetNotePosition(_currentId, caret, Editor.VerticalOffset);
+            NoteStore.SetNotePosition(_currentId, CaretSymbol, Editor.VerticalOffset);
         }
 
         /// <summary>Invalidates in-flight scroll-restore retry chains. The id guard alone is not
@@ -155,9 +106,7 @@ namespace KillerNotes.Shell
         {
             int token = ++_restoreToken;
             var (caret, scroll) = NoteStore.GetNotePosition(id);
-            if (caret > 0 &&
-                Editor.Document.ContentStart.GetPositionAtOffset(caret) is TextPointer p)
-                Editor.CaretPosition = p;
+            if (caret > 0) PutCaretAtSymbol(caret);
             if (scroll > 0)
             {
                 // Deferred AND retried. The freshly loaded document has no layout yet, so an
@@ -228,48 +177,17 @@ namespace KillerNotes.Shell
             if (!NoteStore.IsOpen || NoteStore.IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             if (_loadFailed) return false;
 
-            // NEVER serialize mid-drag. A float drag re-parents the Floater between paragraphs on
-            // every mouse move (ReanchorFloater) and appends anchor paragraphs as it goes
-            // (GrowAnchorsTo); walking the whole TextContainer with TextRange.Save while that is in
-            // flight asks the RichTextBox's TSF text store for offsets that no longer map to a
-            // node, and WPF answers with Environment.FailFast - a hard kill with exit code 0, no
-            // exception and no Windows error report, which is exactly why the app "just closes"
-            // with nothing to catch (see the FailFast note in GrowAnchorsTo).
-            //
-            // It only bites when the pointer pauses mid-gesture: continuous movement keeps
-            // restarting the 2 second timer, so a drag that stops moving for two seconds while the
-            // button is still down is the case that fires. Deferred, not dropped - the release
-            // handler marks the note dirty again and the save lands immediately after the drop.
-            if (_dragFloater != null || _armedObject != null || _dragDial != null)
+            // NEVER serialize mid-drag (EditorGestureInFlight, Editor.Document.cs). Deferred, not
+            // dropped: the release handler marks the note dirty again and the save lands
+            // immediately after the drop.
+            if (EditorGestureInFlight)
             {
                 _saveTimer.Start();
                 return false;
             }
 
-            byte[] blob;
-            string bodyText;
             var attachments = new System.Collections.Generic.List<Attachment>();
-            if (CurrentIsMarkdown)
-            {
-                // Markdown notes store their source text, not a XamlPackage. The blob and the
-                // search projection are the same bytes (Markdown.cs).
-                blob = MarkdownBlobFromEditor(out bodyText);
-            }
-            else
-            {
-                // Marks sketches and stores recording chips as marked pictures, so both survive
-                // the note format (Editor.RecordingStore.cs, Services/Attachments.cs).
-                blob = SerializeRichDocument(attachments);
-                bodyText = new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd).Text;
-
-                // Syntax colors are a transient view over the user's real formatting and must not
-                // be stored. They used to be stripped off the LIVE document before this serialize
-                // and repainted after, which meant a full clear and re-tokenize of the whole note
-                // inside every 2 second autosave - the thing that made a long highlighted script
-                // crawl while being edited. The editor now keeps its paint and its incremental
-                // cache, and the colors come out of the stored bytes instead (SyntaxStrip.cs).
-                if (_syntaxHighlight) blob = SyntaxStrip.Remove(blob, SyntaxPalette());
-            }
+            byte[] blob = EditorContentForSave(attachments, out string bodyText);   // Editor.Document.cs
             // Sketch text labels ride at the END of the stored plain text (Editor.Sketch.cs), so
             // a labeled diagram is searchable without its labels ever displacing the snippet.
             string sketchLabels = CollectSketchLabelText();
@@ -348,9 +266,10 @@ namespace KillerNotes.Shell
         private bool CanEditCurrentNote(bool explain = true)
         {
             if (_currentId < 0) return false;
-            if (!_currentInTrash && !NoteStore.IsReadOnly) return true;
+            if (!_currentInTrash && !NoteIsViewOnly && !NoteStore.IsReadOnly) return true;
             if (explain)
-                StatusText.Text = _currentInTrash ? Loc("Str_St_InTrash") : string.Format(Loc("Str_St_ReadOnly"), NoteStore.ReadOnlyOwner);
+                StatusText.Text = _currentInTrash ? Loc("Str_St_InTrash")
+                    : NoteStore.IsReadOnly ? string.Format(Loc("Str_St_ReadOnly"), NoteStore.ReadOnlyOwner) : ViewOnlyReason;
             return false;
         }
 
@@ -368,7 +287,7 @@ namespace KillerNotes.Shell
         {
             // A trashed note or a read-only database: nothing done on screen may reach the save,
             // and a dirty flag that can never save would also block switching notes.
-            if (_loadingNote || _applyingSyntax || _applyingDirection || _currentId < 0 || _currentInTrash || NoteStore.IsReadOnly) return;
+            if (_loadingNote || IsPaintingEditor || _applyingDirection || _currentId < 0 || _currentInTrash || NoteIsViewOnly || NoteStore.IsReadOnly) return;
             _dirty = true;
             SetSaveState(SaveIndicator.Unsaved);   // SaveState.cs
             _lastActionWasOrg = false;   // a text edit is now the most recent undoable thing (ActionUndo.cs)
@@ -382,9 +301,10 @@ namespace KillerNotes.Shell
             MarkDirty();
             if (!_loadingNote) RenameActiveTab(TitleBox.Text);   // NoteTabs.cs
         }
-        private void Editor_TextChanged(object sender, TextChangedEventArgs e)
+
+        /// <summary>The note's text or formatting changed, by typing or by a command.</summary>
+        private void OnEditorEdited()
         {
-            if (_swappingChips) return;   // a save or load trading chips for markers (Editor.RecordingStore.cs)
             MarkDirty();
             QueueOutlineRefresh();   // Headings.cs (debounced; no-op while the pane is closed)
             // Only marks the find bar's flattened copy of the note stale - it does not re-walk

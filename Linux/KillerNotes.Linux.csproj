@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);AVALONIA_WAYLAND_FORCE_CSD;CS0067;CS0169;CS0414;CS0649</NoWarn>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
-    <StartupObject>KillerNotes.Program</StartupObject>
+    <StartupObject>KillerNotes.Startup</StartupObject>
     <StripSymbols>true</StripSymbols>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks><!-- GlobalHotkeys.cs reads X11's events -->
     <!-- Set here rather than on the command line, where it would reach the engine's net48 build too. -->
@@ -21,6 +21,7 @@
     <PackageReference Include="Avalonia" Version="12.2.1" /><PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageReference Include="Avalonia.X11" Version="12.2.1" /><PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" /><PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
   </ItemGroup>
@@ -30,20 +31,23 @@
     <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStyleDialog.xaml.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
     <!-- The sketch pad draws with WPF ink, and dictation's window records into the WPF editor. -->
     <WpfEditor Include="..\Controls\Sketch\**\*.cs;..\Models\SketchModel.cs;..\Controls\Dictation\**\*.cs" />
-    <!-- Paste cleaning for the RichTextBox's XamlPackage, and note drags carried by WPF's data object. -->
-    <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Shell\NoteDragData.cs" />
-    <!-- Folder import turns Markdown files into FlowDocuments (Services\FolderImporter.cs). -->
-    <WpfEditor Include="..\Shell\FolderImport.cs" />
-    <WpfEditor Include="..\Services\DocumentReplacement.cs;..\Services\FolderImporter.cs;..\Services\Headings.cs;..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownExport.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteSearch.cs;..\Services\NoteTextDirection.cs;..\Services\PreviewDocument.cs;..\Services\RuleAppearance.cs;..\Services\Sketch.cs;..\Services\TableAppearance.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs;..\Services\TemplateText.cs" />
-    <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\DemoMode.cs;..\Shell\Editor*.cs;..\Shell\FindBar.cs;..\Shell\Fonts.cs;..\Shell\FormatBarState.cs;..\Shell\GlobalReplace.cs;..\Shell\Groups.DragDrop.cs;..\Shell\Headings.cs;..\Shell\ImageResize.cs;..\Shell\ImportExport.cs;..\Shell\LineNumbers.cs;..\Shell\Links.cs;..\Shell\Markdown.cs;..\Shell\McpCommands.cs;..\Shell\Preview.cs;..\Shell\SyntaxAudit.cs;..\Shell\SyntaxHighlighting.cs;..\Shell\WikiLinkComplete.cs;..\Shell\WikiLinkNav.cs" />
+    <!-- Paste cleaning and syntax colors in the RichTextBox's XamlPackage. -->
+    <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Services\SyntaxStrip.cs" />
+    <!-- The engine's note tree has its own of these: NoteHtml, NoteHtmlFile, NoteMarkdown and NoteMarkdownFile. -->
+    <WpfEditor Include="..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteTextDirection.cs;..\Services\Sketch.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs" />
+    <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\DemoMode.cs;..\Shell\Fonts.cs;..\Shell\FormatBarState.cs;..\Shell\ImageResize.cs;..\Shell\LineNumbers.cs;..\Shell\SyntaxAudit.cs;..\Shell\SyntaxHighlighting.cs" />
+    <WpfEditor Include="..\Shell\Editor.cs;..\Shell\Editor.Clipboard.cs;..\Shell\Editor.Dictation.cs;..\Shell\Editor.Document.cs;..\Shell\Editor.Float.cs;..\Shell\Editor.Format.cs;..\Shell\Editor.RecordingStore.cs;..\Shell\Editor.Rules.cs;..\Shell\Editor.Sketch.cs;..\Shell\Editor.TableEdit.cs;..\Shell\Editor.TableStyle.cs;..\Shell\EditorSelectionText.cs" />
   </ItemGroup>
   <!-- Windows itself: the window frame, the tray, the taskbar, the registry, updates and signatures. -->
   <ItemGroup>
     <WindowsOnly Include="..\Shell\Chrome.cs;..\Shell\Chrome.Extras.cs;..\Shell\CloseToTray.cs;..\Shell\CloseToTray.Extras.cs" />
     <WindowsOnly Include="..\Services\UpdateService.cs;..\Services\StartupRegistration.cs;..\Services\ShellIcons.cs;..\Services\CodeSignature.cs" />
     <WindowsOnly Include="..\Controls\TaskbarIdentity.cs;..\Controls\DwmChrome.cs;..\Controls\HighContrastResources.cs;..\Controls\AltDrag.cs;..\Controls\WorkAreaFit.cs;..\Controls\CursorTooltipPlacement.cs" />
+    <WindowsOnly Include="..\Services\ExecutableDeployment.cs;..\Services\ReleaseIdentity.cs;..\Services\UpdateImagePublication.cs;..\Services\UninstallScript.cs" />
+    <!-- Snap layouts and the tilt wheel are window messages. Windows' own recorder and speech are COM. -->
+    <WindowsOnly Include="..\Controls\SnapLayouts.cs;..\Shell\TiltWheel.cs;..\Services\DictationRecorder.cs" />
     <!-- The kit carries its own Linux version of these. -->
-    <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs" />
+    <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs;..\Controls\TrashPolkaMotif.cs;..\Controls\TrashPolkaRaster.cs;..\Controls\AccessibilityAudit.cs" />
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
     <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
     <WindowsOnly Include="..\Services\TrustedUpdate.cs" />
@@ -56,7 +60,7 @@
     <!-- Shared with the Windows app, same file on disk. -->
     <Compile Include="..\Services\**\*.cs;..\Controls\**\*.cs;..\Shell\*.cs;..\Features\**\*.cs;..\Models\**\*.cs" Exclude="@(WpfEditor);@(WindowsOnly)" />
     <Compile Remove="@(EngineFile)" />
-    <Compile Include="..\Screens\Settings.cs;..\KillerNotes.Cli\Program.cs" />
+    <Compile Include="..\Screens\Settings.cs;..\Screens\OpenNote.cs;..\Screens\MarkdownView.cs;..\Screens\SketchShapes.cs;..\KillerNotes.Cli\Program.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
@@ -69,6 +73,7 @@
     <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
     <AvaloniaResource Include="Kit\KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
     <AvaloniaResource Include="..\Resources\*.ico;..\Resources\*.png" Link="Resources\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\Resources\Demo\*.png" Link="Resources\Demo\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(PublishAot)' == 'true'">
     <TrimmerRootAssembly Include="KillerNotes" /><TrimmerRootAssembly Include="KillerNotes.Engine" /><TrimmerRootAssembly Include="KillerNotes.Surface" />

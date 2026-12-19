@@ -11,6 +11,14 @@ namespace KillerNotes.Services
 
         internal static bool IsLinkTag(uint tag) => tag is MountPoint or SymbolicLink;
 
+#if !NET48
+        /// <summary>A folder that cannot be read counts as a link, so a walk does not follow it.</summary>
+        internal static bool IsLink(string folder)
+        {
+            try { return new System.IO.DirectoryInfo(folder).LinkTarget != null; }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return true; }
+        }
+#else
         /// <summary>A folder whose tag cannot be read counts as a link, so a walk does not follow it.</summary>
         internal static bool IsLink(string folder)
         {
@@ -35,5 +43,6 @@ namespace KillerNotes.Services
 
         [DllImport("kernel32.dll")]
         private static extern bool FindClose(IntPtr find);
+#endif
     }
 }

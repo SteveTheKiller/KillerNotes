@@ -8,6 +8,10 @@ using System.Windows.Media;
 
 namespace KillerNotes.Services
 {
+    internal enum TableLines { Grid, Thick, Rows, Outline, None }
+
+    internal enum TableSpacing { Compact, Normal, Roomy }
+
     internal enum TableLinePattern { Solid, Dotted, Dashed }
 
     internal sealed class TableAppearance
@@ -37,6 +41,7 @@ namespace KillerNotes.Services
         }
     }
 
+#if NET48
     internal static partial class TableStyle
     {
         internal static void ApplyAppearance(Table table, TableAppearance appearance)
@@ -212,4 +217,5 @@ namespace KillerNotes.Services
                 else cell.BorderBrush = PatternBrush(pattern);
         }
     }
+#endif
 }

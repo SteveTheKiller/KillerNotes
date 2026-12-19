@@ -20,7 +20,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -343,9 +342,9 @@ namespace KillerNotes.Shell
         /// <summary>Wraps the first occurrence of <paramref name="title"/> in another note with
         /// [[brackets]], turning a mention into a real link.
         ///
-        /// Uses the SAME machinery as cross-note replace (GlobalReplace.cs): load the blob into an
-        /// off-screen FlowDocument, flatten it to text plus a run map, apply the edit through that
-        /// map, and write it back with the stored plain rebuilt the same way SaveCurrentNote does.
+        /// Uses the SAME machinery as cross-note replace (NoteBody.cs): load the note off screen,
+        /// apply the edit there, and write it back with the stored plain rebuilt the same way
+        /// SaveCurrentNote does.
         /// Nothing new is invented for it, so it inherits the sketch-label handling and the
         /// single-transaction, single-undo behavior.</summary>
         private void LinkMention(long noteId, string title)
@@ -358,29 +357,25 @@ namespace KillerNotes.Shell
             byte[]? blob = NoteStore.LoadContent(noteId);
             if (blob == null) return;
 
-            FlowDocument doc;
-            try { doc = LoadDocBlob(blob); }
+            NoteBody body;
+            try { body = NoteBody.Load(blob); }
             catch { return; }   // an unreadable note is left alone, never half-rewritten
 
-            var (plain, runs) = FlattenDoc(doc);
-            var hits = LiteralHits(plain, title);
+            var hits = LiteralHits(body.Plain, title);
             if (hits.Count == 0) { FlashStatus(Loc("Str_St_MentionGone")); RefreshBacklinks(); return; }
 
             // FIRST occurrence only. Linking every mention in a note is noise - one link is what
             // makes the connection, and the rest are just the word appearing again.
             var before = NoteStore.CaptureRow(noteId);
-            ApplyHits(runs, [hits[0]], WikiLinks.Wrap(title));
+            body.Replace([hits[0]], WikiLinks.Wrap(title));
 
-            var whole = new TextRange(doc.ContentStart, doc.ContentEnd);
-            using var ms = new MemoryStream();
-            whole.Save(ms, DataFormats.XamlPackage);
-            string stored = whole.Text;
+            string text = body.Text, stored = text;
             string labels = SketchLabelTextFor(noteId);
             if (labels.Length > 0) stored = stored + "\n" + labels;
 
-            byte[] linked = ms.ToArray();
+            byte[] linked = body.Package();
             NoteStore.UpdateContents([(noteId, linked, stored)]);
-            NoteStore.SetLinks(noteId, WikiLinks.Parse(whole.Text));
+            NoteStore.SetLinks(noteId, WikiLinks.Parse(text));
 
             if (before != null)
                 PushUndo(() =>

@@ -24,6 +24,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using KillerNotes.Services;
 
 namespace KillerNotes.Shell
@@ -43,8 +44,8 @@ namespace KillerNotes.Shell
                 Child = new Border
                 {
                     Child = _wlList,
-                    Background = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("MenuBackgroundBrush"),
-                    BorderBrush = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("MenuBorderBrush"),
+                    Background = (Brush?)Application.Current?.TryFindResource("MenuBackgroundBrush"),
+                    BorderBrush = (Brush?)Application.Current?.TryFindResource("MenuBorderBrush"),
                     BorderThickness = new Thickness(1),
                     Padding = new Thickness(2),
                 },
@@ -114,10 +115,15 @@ namespace KillerNotes.Shell
         /// link does not reopen the list when you type after it.</summary>
         private string? WikiQueryBeforeCaret()
         {
+#if NET48
             var caret = Editor.CaretPosition;
             var para = caret?.Paragraph;
             if (caret == null || para == null) return null;
             string before = new TextRange(para.ContentStart, caret).Text;
+#else
+            if (Editor.CaretLine is not { } line) return null;
+            string before = line.Text[..Editor.Engine.Caret.Offset];
+#endif
             int open = before.LastIndexOf("[[", StringComparison.Ordinal);
             if (open < 0) return null;
             string query = before[(open + 2)..];
@@ -130,7 +136,11 @@ namespace KillerNotes.Shell
             if (_wlPopup == null) return;
             try
             {
+#if NET48
                 var r = Editor.CaretPosition.GetCharacterRect(LogicalDirection.Forward);
+#else
+                var r = Editor.CaretRect;
+#endif
                 // Offsets are in the Editor's own coordinate space and so is the caret rect, so
                 // the app-wide scale applies to both equally and needs no compensation here -
                 // unlike a context menu, which is placed from the mouse in screen space.
@@ -144,6 +154,16 @@ namespace KillerNotes.Shell
         private void AcceptWikiCompletion()
         {
             if (_wlList?.SelectedItem is not string title) { CloseWikiCompletion(); return; }
+#if !NET48
+            var editor = Editor.Engine;
+            var at = editor.Caret;
+            CloseWikiCompletion();
+            if (at.Offset < _wlQueryLen + 2) return;
+            editor.Select(new(at.Block, at.Offset - _wlQueryLen - 2), at);
+            editor.Insert(WikiLinks.Wrap(title));   // one undo step, as below
+            MarkDirty();
+        }
+#else
             var caret = Editor.CaretPosition;
             // +2 for the brackets themselves, so the whole "[[query" is replaced rather than
             // leaving a second pair behind.
@@ -189,5 +209,6 @@ namespace KillerNotes.Shell
             }
             return chars == 0 ? p : null;
         }
+#endif
     }
 }

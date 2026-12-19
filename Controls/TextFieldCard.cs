@@ -27,6 +27,7 @@ namespace KillerNotes.Controls
         {
             if (_registered) return;
             _registered = true;
+#if NET48
             foreach (var type in new[] { typeof(TextBox), typeof(PasswordBox) })
             {
                 // Before the stock editor menu: a pointer or keyboard request assigns the card first.
@@ -40,6 +41,14 @@ namespace KillerNotes.Controls
                 EventManager.RegisterClassHandler(type, FrameworkElement.ContextMenuOpeningEvent,
                     new ContextMenuEventHandler((sender, _) => Fill(sender)), handledEventsToo: true);
             }
+#else
+            // One request covers the right button, the Apps key and Shift+F10, and it reaches the box before its menu opens.
+            Avalonia.Input.InputElement.ContextRequestedEvent.AddClassHandler<Avalonia.Controls.TextBox>((box, _) =>
+            {
+                Assign(box);
+                Fill(box);
+            }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+#endif
         }
 
         /// <summary>The Apps key or Shift+F10. WPF reports F10 as Key.System with the F10 in SystemKey, so a check

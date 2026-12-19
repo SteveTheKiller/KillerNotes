@@ -51,7 +51,8 @@ namespace KillerNotes.Documents
                 return span.WithChildren(Set(node.Children, property, value, Own(span, property) ?? around));
             })];
 
-        private static string? Plain(string property) => property is "FontWeight" or "FontStyle" ? "Normal" : null;
+        /// <summary>What text shows when nothing sets the property, for those that XAML has a word for.</summary>
+        internal static string? Plain(string property) => property is "FontWeight" or "FontStyle" ? "Normal" : null;
 
         private static NoteNode Cleared(NoteNode span, string property) =>
             (span.Kind, property) is (NodeKind.Bold, "FontWeight") or (NodeKind.Italic, "FontStyle")

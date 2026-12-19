@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
-using System.Windows.Ink;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -27,14 +26,15 @@ namespace KillerNotes.Shell
         private DispatcherTimer? _fontSizeApplyTimer;
         private int _pendingFontSize;
         private long _pendingFontSizeNote = -1;
-        private TextPointer? _pendingFontSizeStart;
-        private TextPointer? _pendingFontSizeEnd;
+        private Func<bool>? _pendingFontSizeStands;   // true while the text it was chosen for is still selected
         private bool _fontSizeDragging;
+#if NET48
         private int _viewportAnchorOffset;
         private double _viewportAnchorY;
         private long _viewportAnchorNote = -1;
         private int _viewportRestoreToken;
         private bool _restoringViewportAnchor;
+#endif
 
         /// <summary>Called once from InitEditor: restores the remembered editor zoom and
         /// wires Ctrl+wheel. Zoom is a view setting (LayoutTransform), not note content.</summary>
@@ -46,6 +46,7 @@ namespace KillerNotes.Shell
                 Editor.LayoutTransform = new ScaleTransform(_editorZoom, _editorZoom);
             }
             Editor.PreviewMouseWheel += Editor_PreviewMouseWheel;
+#if NET48
             Editor.AddHandler(ScrollViewer.ScrollChangedEvent,
                 new ScrollChangedEventHandler((_, e) =>
                 {
@@ -57,14 +58,18 @@ namespace KillerNotes.Shell
             {
                 if (e.WidthChanged) RestoreViewportAnchorAfterReflow();
             };
+#endif
             InitFontSizeSlider();
             // Keep the size dropdown showing the size under the caret/selection.
             Editor.SelectionChanged += (_, _) => UpdateFontSizeDisplay();
             InitFormatBarState();         // the on face for the formats that are on (FormatBarState.cs)
+#if NET48
             InitSelectionTextOverlay();   // 98SE white-on-navy selection (EditorSelectionText.cs)
+#endif
             InitFindBar();                // in-note find match highlights (FindBar.cs)
         }
 
+#if NET48
         private void CaptureViewportAnchor()
         {
             if (_currentId < 0 || Editor.Document == null) return;
@@ -104,6 +109,7 @@ namespace KillerNotes.Shell
 
             Dispatcher.BeginInvoke(new Action(Restore), DispatcherPriority.Loaded);
         }
+#endif
 
         private void Editor_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
@@ -198,8 +204,8 @@ namespace KillerNotes.Shell
         {
             _pendingFontSize = size;
             _pendingFontSizeNote = _currentId;
-            _pendingFontSizeStart = Editor.Selection.Start;
-            _pendingFontSizeEnd = Editor.Selection.End;
+            var (start, end) = (Editor.Selection.Start, Editor.Selection.End);
+            _pendingFontSizeStands = () => start.CompareTo(Editor.Selection.Start) == 0 && end.CompareTo(Editor.Selection.End) == 0;
             _fontSizeApplyTimer?.Stop();
             // A pause while holding the thumb must not reformat a huge selection mid-drag.
             if (!_fontSizeDragging) _fontSizeApplyTimer?.Start();
@@ -210,9 +216,7 @@ namespace KillerNotes.Shell
             if (_fontSizeDragging) return;
             bool apply = _pendingFontSizeNote >= 0 && _pendingFontSizeNote == _currentId &&
                          !Editor.IsReadOnly && !_loadingNote && !_currentInTrash &&
-                         _pendingFontSizeStart != null && _pendingFontSizeEnd != null &&
-                         _pendingFontSizeStart.CompareTo(Editor.Selection.Start) == 0 &&
-                         _pendingFontSizeEnd.CompareTo(Editor.Selection.End) == 0;
+                         _pendingFontSizeStands?.Invoke() == true;
             int size = _pendingFontSize;
             CancelPendingFontSize();
             if (apply) ApplyFontSize(size, focusEditor: false);
@@ -222,7 +226,7 @@ namespace KillerNotes.Shell
         {
             _fontSizeApplyTimer?.Stop();
             _pendingFontSizeNote = -1;
-            _pendingFontSizeStart = _pendingFontSizeEnd = null;
+            _pendingFontSizeStands = null;
         }
 
         // Hover the dropdown and scroll to step through the size ladder - no click needed.
@@ -293,8 +297,12 @@ namespace KillerNotes.Shell
         private const int MaxSpellCheckChars = 50_000;
 
         private bool NoteTooBigForSpellCheck()
+#if NET48
             => new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd)
                    .Text.Length > MaxSpellCheckChars;
+#else
+            => Editor.Engine.Flat.Length > MaxSpellCheckChars;
+#endif
 
         private void Spell_Click(object sender, RoutedEventArgs e)
         {
@@ -345,7 +353,11 @@ namespace KillerNotes.Shell
         private void ApplyWordWrap(bool wrap)
         {
             _wordWrap = wrap;
+#if NET48
             Editor.Document.PageWidth = wrap ? double.NaN : NoWrapPageWidth;
+#else
+            Editor.PageWidth = wrap ? double.NaN : NoWrapPageWidth;
+#endif
             UpdatePagePadding();
         }
 
@@ -359,9 +371,13 @@ namespace KillerNotes.Shell
 
         private void InitPageWidth()
         {
+#if NET48
             Thickness own = Editor.Document.PagePadding;
             if (!double.IsNaN(own.Left) && !double.IsNaN(own.Right) && !double.IsNaN(own.Top) && !double.IsNaN(own.Bottom))
                 _basePagePadding = own;
+#else
+            _basePagePadding = Editor.PagePadding;
+#endif
             Editor.SizeChanged += (_, _) => UpdatePagePadding();
             // The vertical scrollbar coming or going changes the viewport width without resizing
             // the editor, so SizeChanged alone left the column off center by half a scrollbar.
@@ -419,7 +435,11 @@ namespace KillerNotes.Shell
                 ? PageWidth.Padding(_pageWidth, Editor.ViewportWidth, _basePagePadding)
                 : _basePagePadding;
             want = WithTitleInset(want, _titleInset);   // room for the title riding the note (DockedTitle.cs)
+#if NET48
             if (Editor.Document.PagePadding != want) Editor.Document.PagePadding = want;
+#else
+            if (Editor.PagePadding != want) Editor.PagePadding = want;
+#endif
         }
     }
 }

@@ -316,7 +316,7 @@ namespace KillerNotes.Surface
             var caret = CaretRect(Editor.Caret);
             _column ??= caret.X;
             double step = way * PageScrollSize.Height;
-            Offset = new(0, Math.Clamp(_offset + step, 0, Math.Max(0, Total - _viewport.Height)));
+            Offset = new(_across, Math.Clamp(_offset + step, 0, Math.Max(0, Total - _viewport.Height)));
             return PositionAt(new(_column.Value, Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4))));
         }
 
@@ -342,10 +342,16 @@ namespace KillerNotes.Surface
             await clipboard.SetTextAsync(text);
         }
 
+        /// <summary>Asked to paste before the text is, unless it was copied here. Whoever takes it returns true.</summary>
+        internal Func<IClipboard, Task<bool>>? Pasting { get; set; }
+
         internal async Task Paste()
         {
-            if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard || await clipboard.TryGetTextAsync() is not { Length: > 0 } text) return;
-            if (_copied is { } copied && copied.Text == text) Editor.Paste(copied.Note); else Editor.Insert(text);
+            if (IsReadOnly || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+            string? text = await clipboard.TryGetTextAsync();
+            if (text is { Length: > 0 } && _copied is { } copied && copied.Text == text) Editor.Paste(copied.Note);
+            else if (Pasting != null && await Pasting(clipboard)) return;
+            else if (text is { Length: > 0 }) Editor.Insert(text);
         }
     }
 }

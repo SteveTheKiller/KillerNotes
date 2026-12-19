@@ -125,13 +125,23 @@ namespace KillerNotes.Shell
                     int target = format == "markdown" ? Note.FormatMarkdown : Note.FormatRich;
                     if (source.Format != target)
                     {
+#if NET48
                         var document = source.IsMarkdown ? RichDocumentFromMarkdown(MarkdownBlob.Decode(NoteStore.LoadContent(result.Id)), 14) : LoadNoteDocument(result.Id);
                         var losses = target == Note.FormatMarkdown ? MarkdownConvert.Losses(document) : [];
+#else
+                        var document = source.IsMarkdown ? RenderedMarkdown(MarkdownBlob.Decode(NoteStore.LoadContent(result.Id))) : LoadNoteDocument(result.Id);
+                        var losses = target == Note.FormatMarkdown ? NoteMarkdown.Losses(document) : [];
+#endif
                         if (losses.Count > 0 && !allowLoss) throw new InvalidOperationException("Conversion loses formatting. Review these features and pass --allow-loss: " + string.Join(", ", losses));
                         NoteStore.Snapshot(result.Id, force: true);
                         string plain; byte[] blob;
+#if NET48
                         if (target == Note.FormatMarkdown) { plain = MarkdownConvert.FromDocument(document); blob = MarkdownBlob.Encode(plain); }
                         else { var range = new TextRange(document.ContentStart, document.ContentEnd); plain = range.Text; using var stream = new MemoryStream(); range.Save(stream, DataFormats.XamlPackage); blob = stream.ToArray(); }
+#else
+                        if (target == Note.FormatMarkdown) { plain = NoteMarkdown.Of(document); blob = MarkdownBlob.Encode(plain); }
+                        else { plain = DocumentText(document); blob = Documents.NotePackage.Write(document); }
+#endif
                         NoteStore.SetFormat(result.Id, target, blob, plain); NoteStore.SetLinks(result.Id, WikiLinks.Parse(plain));
                         RefreshList(); if (_currentId == result.Id) OpenNote(result.Id);
                     }

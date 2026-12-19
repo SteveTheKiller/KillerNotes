@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Ink;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -68,7 +67,14 @@ namespace KillerNotes.Shell
             // selection spans table cells (setting Text across cells throws).
             try
             {
+#if NET48
                 sel.Text = list;
+#else
+                var editor = Editor.Engine;
+                if (!Documents.NoteTree.SameCell(editor.Note, editor.Blocks[editor.Start.Block], editor.Blocks[editor.LastSelected]))
+                    throw new InvalidOperationException("The selection spans table cells.");
+                editor.Insert(list);
+#endif
                 StatusText.Text = string.Format(Loc("Str_St_ListMade"), items.Length);
                 MarkDirty();
             }
@@ -79,6 +85,7 @@ namespace KillerNotes.Shell
             }
         }
 
+#if NET48   // Linux/Editor.Objects.Linux.cs puts pictures in and takes drops there
         private void InsertImageAtCaret(BitmapSource src)
         {
             // Markdown notes store text, so an image here would vanish at the next save
@@ -211,6 +218,6 @@ namespace KillerNotes.Shell
             }
             return false;
         }
-
+#endif
     }
 }

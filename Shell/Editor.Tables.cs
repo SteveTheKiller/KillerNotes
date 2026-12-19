@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Ink;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -28,14 +27,18 @@ namespace KillerNotes.Shell
         private const int TblMaxRows = 6;
         private int _tblCols, _tblRows;
         private int _tblOpenedAt;   // TickCount when the popup opened (click-through guard)
+#if NET48
         private (Table Table, int ColumnIndex, double StartX, double StartWidth)? _tableResize;
+#endif
 
         private void InitTableSizePicker()
         {
+#if NET48
             Editor.PreviewMouseMove += Editor_TableResizeMove;
             Editor.PreviewMouseLeftButtonDown += Editor_TableResizeDown;
             Editor.PreviewMouseLeftButtonUp += Editor_TableResizeUp;
             Editor.LostMouseCapture += (_, _) => _tableResize = null;
+#endif
 
             // Opening on mouse-down must not let the same button-up dismiss the picker.
             // Outside presses and window deactivation own dismissal instead of popup capture.
@@ -69,6 +72,7 @@ namespace KillerNotes.Shell
             }
         }
 
+#if NET48
         // Direct table-wall resizing. WPF FlowDocument tables do not expose resize handles,
         // so the editor detects the internal boundary from the first row's laid-out content
         // positions and changes the corresponding TableColumn width while dragging.
@@ -199,6 +203,7 @@ namespace KillerNotes.Shell
                     foreach (ListItem item in list.ListItems)
                         foreach (Table nested in Tables(item.Blocks)) yield return nested;
         }
+#endif
 
         // e.Handled keeps the Button from capturing the mouse, so a held drag delivers
         // MouseEnter/MouseUp to the popup cells instead of dying inside the button.
@@ -310,13 +315,21 @@ namespace KillerNotes.Shell
                 lines.Add("| " + string.Join(" | ", Enumerable.Range(1,cols).Select(i => Loc("Str_TableStyle_Column")+" "+i)) + " |");
                 lines.Add("| " + string.Join(" | ", Enumerable.Repeat("---",cols)) + " |");
                 for (int row=1; row<rows; row++) lines.Add("| " + string.Join(" | ", Enumerable.Repeat("",cols)) + " |");
+#if NET48
                 MarkdownEditing.InsertBlock(Editor,string.Join("\n",lines));
+#else
+                Documents.MarkdownSource.InsertBlock(Editor.Engine, string.Join("\n", lines));
+#endif
                 MarkDirty();
                 return;
             }
             // A table cannot survive in a markdown note's stored text (Markdown.cs).
             if (RejectsObject()) return;
 
+#if !NET48
+            Editor.Engine.InsertTable(rows, cols);   // puts the caret in the first cell and shows it
+            Editor.Focus();
+#else
             Table table = BuildTable(rows, cols);   // Editor.TableEdit.cs, shared with table paste
 
             var para = Editor.CaretPosition.Paragraph;
@@ -329,6 +342,7 @@ namespace KillerNotes.Shell
             Editor.CaretPosition = firstCell.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
             Editor.Focus();
             firstCell.BringIntoView();
+#endif
         }
 
         // Sidebar rail SketchPad button (MainWindow.xaml) - same action as F7 / Ctrl+Shift+D.

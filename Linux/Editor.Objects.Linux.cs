@@ -1,0 +1,164 @@
+// Pictures, pasting, dropping files and the editor's card. On Windows: Editor.Insert.cs, Editor.Clipboard.cs,
+// ImageResize.cs, Editor.TableEdit.cs and the card's half of Editor.Float.cs.
+using System.Globalization;
+using System.Text;
+using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using Bitmap = Avalonia.Media.Imaging.Bitmap;
+
+namespace KillerNotes.Shell;
+
+public partial class MainWindow
+{
+    private readonly ContextMenu EditorCard = NoteCards.Menu();   // EditorCard.cs fills it as it opens
+
+    private void InitObjects()
+    {
+        Editor.ContextMenu = EditorCard;
+        Editor.PreviewMouseRightButtonDown += (_, e) =>
+        {
+            _ctxObject = Editor.Surface.PictureAt(e.GetPosition(Editor))?.At;
+            _editorContextFromMouse = true;
+        };
+        Editor.ContextMenuOpening += (_, _) =>
+        {
+            // What was right-clicked belongs to this opening only, never to a later one by the keyboard.
+            if (!_editorContextFromMouse) _ctxObject = null;
+            _editorContextFromMouse = false;
+            bool onObject = _ctxObject != null, hasText = Editor.Selection.Text.Any(c => !char.IsWhiteSpace(c));
+            UpdateTableMenu(onObject);
+            FillEditorCard(onObject, hasText, CtxRecording() != null);
+        };
+        Editor.Pasting = PasteObjects;
+        Editor.AllowDrop = true;
+        Editor.PreviewDragOver += (_, e) =>
+        {
+            if (!_noteDragOut && !e.DataTransfer.Contains(DataFormat.File) && !e.DataTransfer.Contains(DataFormat.Bitmap)) return;
+            e.DragEffects = _noteDragOut ? DragDropEffects.None : DragDropEffects.Copy;
+            e.Handled = true;
+        };
+        Editor.PreviewDrop += (_, e) => { if (HandleEditorDrop(e)) e.Handled = true; };
+    }
+
+    // ---- The picture the card is about ----
+
+    private NotePosition? _ctxObject;
+    private bool _editorContextFromMouse;
+
+    private bool PictureClicked => CtxPicture is { } picture && HeldBy(picture)?.Kind != AttachmentKind.Recording;
+    private NoteNode? CtxPicture => _ctxObject is { } at ? Editor.Engine.PictureAt(at) : null;
+
+    /// <summary>The sketch or recording that a picture stands for, or null for a plain picture.</summary>
+    private Attachment? HeldBy(NoteNode picture) =>
+        Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) ? HeldAttachment(hash) : null;
+
+    /// <summary>The recording the card was opened on, or null.</summary>
+    private Attachment? CtxRecording() =>
+        CtxPicture is { } picture && HeldBy(picture) is { Kind: AttachmentKind.Recording } recording ? recording : null;
+
+    private async void EditorCopyMenuItem_Click(object? sender, RoutedEventArgs e)
+    {
+        if (PictureClicked && CtxPicture?.Picture is { } picture && Clipboard is { } clipboard)
+        {
+            try { await clipboard.SetBitmapAsync(new Bitmap(new MemoryStream(picture.Bytes))); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { FlashStatus(Loc("Str_St_ClipBusy")); }
+            return;
+        }
+        await Editor.Surface.Copy();
+    }
+
+    // ---- Putting pictures in ----
+
+    // A markdown note stores text, so a picture would be gone at the next save.
+    private bool InsertPicture(byte[] bytes, string extension) =>
+        CanEditCurrentNote() && !RejectsObject() && Editor.Engine.InsertInline(PictureFile.ToNode(bytes, extension));
+
+    private bool InsertPictureFile(string path)
+    {
+        try { return InsertPicture(File.ReadAllBytes(path), Path.GetExtension(path)); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return false; }   // not a picture, or not readable
+    }
+
+    private void InsertImageBtn_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_currentId < 0) { StatusText.Text = Loc("Str_St_CalcNoNote"); return; }
+        var dialog = new Controls.FileDialog(Controls.FileDialogMode.Open)
+        {
+            Title = Loc("Str_TT_Image"), Filter = "Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp", CheckFileExists = true, ShowPreview = true,
+        };
+        if (dialog.ShowDialog(this) != true || !CanEditCurrentNote() || RejectsObject()) return;
+        if (!InsertPictureFile(dialog.FileName)) StatusText.Text = Loc("Str_St_OnlyImages");
+        Editor.Focus();
+    }
+
+    // ---- Dropping files ----
+
+    /// <summary>Puts dropped pictures where they were let go. Documents become notes of their own. Also the drop
+    /// on the window with no note open (Notes.EmptyState.cs). True when the drop was taken.</summary>
+    private bool HandleEditorDrop(DragEventArgs e)
+    {
+        if (_noteDragOut) return true;   // a note dragged out of this window and let go in it
+        if (_currentId < 0) return false;
+        if (Editor.IsEffectivelyVisible) Editor.Engine.MoveTo(Editor.PositionAt(e.GetPosition(Editor)));
+
+        string[] files = [.. (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>()];
+        if (files.Length > 0)
+        {
+            if (files.Where(IsDocImport).ToArray() is { Length: > 0 } documents) { ImportFiles(documents); return true; }
+            if (RejectsObject()) return true;
+            bool any = false;
+            foreach (string file in files.Where(f => PictureFile.Extensions.Contains(Path.GetExtension(f).ToLowerInvariant()))) any |= InsertPictureFile(file);
+            if (!any) StatusText.Text = Loc("Str_St_OnlyImages");
+            return true;
+        }
+        if (e.DataTransfer.Contains(DataFormat.Text) || e.DataTransfer.TryGetBitmap() is not { } dropped) return false;
+        using (dropped) InsertPicture(PictureFile.Png(dropped), "png");
+        return true;
+    }
+
+    // ---- Pasting ----
+
+    private const int LargestHtml = 2_000_000;
+    private static readonly DataFormat<byte[]> HtmlFormat = DataFormat.CreateBytesPlatformFormat("text/html");
+
+    /// <summary>Pastes what is more than plain text: rows and cells, formatted text and pictures. False leaves the
+    /// text to the surface.</summary>
+    private async Task<bool> PasteObjects(IClipboard clipboard)
+    {
+        long note = _currentId;
+        if (note < 0 || !CanEditCurrentNote()) return true;
+        if (CurrentIsMarkdown) return false;
+        string? text = await clipboard.TryGetTextAsync(), html = Html(await clipboard.TryGetValueAsync(HtmlFormat));
+        Bitmap? picture = string.IsNullOrEmpty(text) && html == null ? await clipboard.TryGetBitmapAsync() : null;
+        if (note != _currentId || !CanEditCurrentNote()) return true;   // another note opened while the clipboard was read
+
+        if (picture != null)
+        {
+            using (picture) InsertPicture(PictureFile.Png(picture), "png");
+            return true;
+        }
+        bool inCell = CellAt(Editor.Selection.Start) != null;
+        var grid = html != null ? TableGrid.FromHtml(html, tableOnly: !inCell) : null;
+        if (grid == null && inCell && text is { Length: <= LargestHtml }) grid = TableGrid.FromText(text);
+        if (grid != null) return Editor.Engine.PasteGrid(grid);
+        // A whole page's formatting is worth keeping. A bare run of text takes the look of the line it goes into.
+        if (html == null || !MarkdownDetection.HasHtml(html)) return false;
+        var pasted = NoteHtml.ToNote(html);
+        if (pasted.Children is [{ Kind: NodeKind.Paragraph } only] && only.Children.All(n => n.Kind == NodeKind.Run && n.Attributes.Count == 0)) return false;
+        Editor.Engine.Paste(pasted);
+        return true;
+    }
+
+    // Firefox writes UTF-16 and Chromium UTF-8, and either may put a null at the end.
+    private static string? Html(byte[]? data)
+    {
+        if (data is not { Length: > 0 and <= LargestHtml * 2 }) return null;
+        string html = data is [0xFF, 0xFE, ..] ? Encoding.Unicode.GetString(data, 2, data.Length - 2)
+            : data.Length > 1 && data[1] == 0 ? Encoding.Unicode.GetString(data) : Encoding.UTF8.GetString(data);
+        html = CfHtmlFragment(html.TrimEnd('\0'));   // Links.cs
+        return html.Length is 0 or > LargestHtml ? null : html;
+    }
+}

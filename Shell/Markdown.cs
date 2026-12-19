@@ -39,6 +39,7 @@ namespace KillerNotes.Shell
         private bool CurrentIsMarkdown => _currentFormat == Note.FormatMarkdown;
         private bool UsesMarkdownTools => CurrentIsMarkdown || _docKind == DocKind.Markdown;
 
+#if NET48   // Linux/Editor.Linux.cs loads and saves a markdown note itself
         // ---- Load / save ----
 
         /// <summary>Fills the editor from a markdown blob: one Paragraph per line, no
@@ -58,6 +59,7 @@ namespace KillerNotes.Shell
             plain = MarkdownBlob.TextOf(Editor.Document);
             return MarkdownBlob.Encode(plain);
         }
+#endif
 
         // ---- Mode gating ----
 
@@ -116,16 +118,21 @@ namespace KillerNotes.Shell
         private void ConvertToMarkdown(Note note)
         {
             byte[]? blob = NoteStore.LoadContent(note.Id);
+#if NET48
             var doc = new FlowDocument();
             if (blob != null)
             {
                 using var ms = new MemoryStream(blob);
                 new TextRange(doc.ContentStart, doc.ContentEnd).Load(ms, DataFormats.XamlPackage);
             }
+            var losses = MarkdownConvert.Losses(doc);
+#else
+            var doc = blob is { Length: > 0 } ? Documents.NotePackage.Read(blob) : NoteContent.Empty;
+            var losses = NoteMarkdown.Losses(doc);
+#endif
 
             // Name what will not survive BEFORE anything is rewritten. An empty list still gets
             // a confirmation, because the conversion is not undoable through the editor's stack.
-            var losses = MarkdownConvert.Losses(doc);
             string body = losses.Count == 0
                 ? Loc("Str_Dlg_ToMarkdownBody")
                 : Loc("Str_Dlg_ToMarkdownBody") + "\n\n" +
@@ -141,12 +148,18 @@ namespace KillerNotes.Shell
             // Capture the original bytes BEFORE the rewrite so Ctrl+Z can put them back exactly.
             // A re-serialized document would not be byte-identical to what was stored.
             byte[] beforeBlob = blob ?? [];
+#if NET48
             string beforePlain = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
 
             string source = MarkdownBlob.TextOf(doc);
             string md = DetectMarkdownGlobally && PreviewDocument.IsMarkdown(source)
                 ? source
                 : MarkdownConvert.FromDocument(doc);
+#else
+            string beforePlain = Documents.NoteText.Of(doc);
+            string source = PlainSource(doc);
+            string md = DetectMarkdownGlobally && MarkdownDetection.IsMarkdown(source) ? source : NoteMarkdown.Of(doc);
+#endif
             NoteStore.SetFormat(note.Id, Note.FormatMarkdown, MarkdownBlob.Encode(md), md);
             PushConvertUndo(note, Note.FormatRich, beforeBlob, beforePlain);
             FinishConvert(note, Note.FormatMarkdown);
@@ -168,19 +181,33 @@ namespace KillerNotes.Shell
 
             byte[] beforeBlob = blob ?? [];
 
+#if NET48
             var doc = RichDocumentFromMarkdown(md, Editor.FontSize);
             var range = new TextRange(doc.ContentStart, doc.ContentEnd);
             using var ms = new MemoryStream();
             range.Save(ms, DataFormats.XamlPackage);
             NoteStore.SetFormat(note.Id, Note.FormatRich, ms.ToArray(), range.Text);
+#else
+            var doc = Screens.MarkdownView.ToNote(md, toKeep: true);
+            NoteStore.SetFormat(note.Id, Note.FormatRich, Documents.NotePackage.Write(doc), Documents.NoteText.Of(doc));
+#endif
             PushConvertUndo(note, Note.FormatMarkdown, beforeBlob, md);
             FinishConvert(note, Note.FormatRich);
         }
 
+#if NET48
         /// <summary>The rich document a markdown note converts to. Pipe tables become real tables:
         /// the rich editor has them, and flattening them to loose paragraphs lost the structure.</summary>
         internal static FlowDocument RichDocumentFromMarkdown(string markdown, double fontSize)
             => MarkdownConvert.ToDocument(markdown, fontSize, tables: true);
+#else
+        /// <summary>The note's text when it has nothing but text, or "" when it holds a picture.</summary>
+        private static string PlainSource(Documents.NoteNode note)
+        {
+            try { return Documents.MarkdownNote.TextOf(note); }
+            catch (InvalidOperationException) { return ""; }
+        }
+#endif
 
         /// <summary>Registers the conversion as ONE app-level undo step (ActionUndo.cs), the same
         /// way a cross-note replace does. The original blob is restored verbatim rather than

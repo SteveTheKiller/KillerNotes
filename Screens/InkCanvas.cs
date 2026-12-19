@@ -6,6 +6,15 @@ using M = Avalonia.Media;
 // the few of them it uses, under their own names and drawing with Avalonia, so that the same file draws
 // the same picture here and there is one copy of it.
 
+namespace KillerNotes.Services
+{
+    /// <summary>Services/GradientPoint.cs for the drawing types below, whose gradients always run in 0 to 1.</summary>
+    internal static class GradientPoint
+    {
+        internal static System.Windows.Point At(double x, double y) => new(x, y);
+    }
+}
+
 namespace System.Windows
 {
     internal record struct Point(double X, double Y)
@@ -19,8 +28,8 @@ namespace System.Windows
     internal record struct Vector(double X, double Y)
     {
         public readonly double Length => Math.Sqrt(X * X + Y * Y);
-        public void Normalize() { double length = Length; (X, Y) = (X / length, Y / length); }
         public static Vector operator *(Vector v, double by) => new(v.X * by, v.Y * by);
+        public static Vector operator /(Vector v, double by) => new(v.X / by, v.Y / by);
         public static Vector operator +(Vector a, Vector b) => new(a.X + b.X, a.Y + b.Y);
     }
 
@@ -197,7 +206,7 @@ namespace System.Windows.Media
         public void PushClip(RectangleGeometry area) => _layers.Push(new((to, _) => to.PushClip(area.Area.Here)));
         public void PushOpacity(double opacity) => _layers.Push(new((to, _) => to.PushOpacity(opacity)));
         public void PushTransform(RotateTransform turn) => _layers.Push(new((to, _) => to.PushTransform(turn.Here)));
-        public void PushOpacityMask(Brush mask) => _layers.Push(new((to, covers) => to.PushOpacityMask(mask.Here, covers)));
+        public void PushOpacityMask(Brush mask, Rect area) => _layers.Push(new((to, covers) => to.PushOpacityMask(mask.Here, covers == default ? area.Here : covers)));
 
         public void Pop()
         {

@@ -20,7 +20,7 @@ namespace KillerNotes.Services
         /// <summary>The rule KillerNotes has always drawn: one pixel of solid #5A5A5A.</summary>
         internal static readonly RuleAppearance Default = new(TableLinePattern.Solid, 1, Color.FromRgb(0x5a, 0x5a, 0x5a));
 
-        internal string ToSetting() => FormattableString.Invariant($"{Pattern}|{Thickness}|{Color}");
+        internal string ToSetting() => FormattableString.Invariant($"{Pattern}|{Thickness}|#{Color.A:X2}{Color.R:X2}{Color.G:X2}{Color.B:X2}");
 
         internal static RuleAppearance FromSetting(string? value)
         {
@@ -39,6 +39,7 @@ namespace KillerNotes.Services
         }
     }
 
+#if NET48
     /// <summary>
     /// Draws a rule's style onto its paragraph and reads it back. A rule is an empty paragraph with
     /// a bottom border (Editor.Rules.cs). WPF borders are always solid, so dotted and dashed rules
@@ -142,4 +143,5 @@ namespace KillerNotes.Services
             };
         }
     }
+#endif
 }

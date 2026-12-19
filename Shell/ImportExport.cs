@@ -95,6 +95,7 @@ namespace KillerNotes.Shell
                 : string.Format(Loc("Str_St_ImportedN"), made);
         }
 
+#if NET48   // Linux/ImportExport.Linux.cs has the Linux app's
         /// <summary>Serializes a built document into a brand-new note. The editor's font
         /// is stamped on the root so code-built notes (imports, demo data) do not bake
         /// the FlowDocument default serif into the blob.</summary>
@@ -162,6 +163,7 @@ namespace KillerNotes.Shell
             doc.Blocks.Add(para);
             return CreateNoteFromDocument(Path.GetFileNameWithoutExtension(path), doc);
         }
+#endif
 
         // ---- Drop targets (sidebar list; the empty state and editor route here too) ----
 
@@ -209,7 +211,7 @@ namespace KillerNotes.Shell
         {
             bool saved = SaveCurrentNote(refreshList: false);
             if (!saved && n.Id != _currentId) return;
-            if (!saved && (_loadFailed || _dragFloater != null || _armedObject != null || _dragDial != null)) return;
+            if (!saved && (_loadFailed || EditorGestureInFlight)) return;
 
             var dlg = new Controls.FileDialog(Controls.FileDialogMode.Save)
             {
@@ -223,11 +225,8 @@ namespace KillerNotes.Shell
                 string ext = Path.GetExtension(dlg.FileName).ToLowerInvariant();
                 // .rtf and .html are rendered formats: a markdown note goes out converted from its
                 // source, the same as the MCP export, never as its per-line source view.
-                FlowDocument doc = ext is ".rtf" or ".html"
-                    ? saved ? LoadExportDocument(n.Id)
-                      : CurrentIsMarkdown ? MarkdownConvert.ToDocument(new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd).Text.Replace("\r\n", "\n"), 14)
-                      : Editor.Document
-                    : saved ? LoadNoteDocument(n.Id) : Editor.Document;
+                bool rendered = ext is ".rtf" or ".html";
+                var doc = !saved ? OpenExportDocument(rendered) : rendered ? LoadExportDocument(n.Id) : LoadNoteDocument(n.Id);
                 bool imagesSkipped = false;
                 switch (ext)
                 {
@@ -237,7 +236,7 @@ namespace KillerNotes.Shell
                         AtomicFile.Write(dlg.FileName, staged =>
                         {
                             using var fs = File.Create(staged);
-                            new TextRange(doc.ContentStart, doc.ContentEnd).Save(fs, DataFormats.Rtf);
+                            WriteRtf(doc, fs);
                         });
                         break;
                     case ".html":
@@ -251,7 +250,7 @@ namespace KillerNotes.Shell
                         // extracts inline images to a sibling <name>.assets/ folder.
                         if (saved ? NoteStore.GetFormat(n.Id) == Note.FormatMarkdown : CurrentIsMarkdown)
                         {
-                            string source = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
+                            string source = DocumentText(doc);
                             AtomicFile.Write(dlg.FileName, staged => File.WriteAllText(staged, source, Encoding.UTF8));
                         }
                         else
@@ -269,7 +268,7 @@ namespace KillerNotes.Shell
                         NoteStore.ExportNote(n.Id, dlg.FileName, password: null);
                         break;
                     default:
-                        string text = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
+                        string text = DocumentText(doc);
                         AtomicFile.Write(dlg.FileName, staged => File.WriteAllText(staged, text, Encoding.UTF8));
                         break;
                 }
@@ -280,13 +279,24 @@ namespace KillerNotes.Shell
             catch (Exception ex) { StatusText.Text = string.Format(Loc("Str_St_ExportFailed"), ex.Message); }
         }
 
+#if NET48
+        private static FlowDocument RenderedMarkdown(string source) => MarkdownConvert.ToDocument(source, 14);
+
+        /// <summary>The open note with edits that could not be saved.</summary>
+        private FlowDocument OpenExportDocument(bool rendered) =>
+            rendered && CurrentIsMarkdown ? RenderedMarkdown(DocumentText(Editor.Document).Replace("\r\n", "\n")) : Editor.Document;
+
+        private static string DocumentText(FlowDocument document) => new TextRange(document.ContentStart, document.ContentEnd).Text;
+
+        private static void WriteRtf(FlowDocument document, Stream file) => new TextRange(document.ContentStart, document.ContentEnd).Save(file, DataFormats.Rtf);
+
         /// <summary>A saved note as the .html and .rtf exports render it. A markdown note is
         /// converted from its source, as the MCP export does, rather than loaded as the
         /// per-line source view (which a legacy raw markdown blob cannot even load as).</summary>
         internal static FlowDocument LoadExportDocument(long id)
         {
             if (NoteStore.GetFormat(id) != Note.FormatMarkdown) return LoadNoteDocument(id);
-            return MarkdownConvert.ToDocument(MarkdownBlob.Decode(NoteStore.LoadContent(id) ?? []), 14);
+            return RenderedMarkdown(MarkdownBlob.Decode(NoteStore.LoadContent(id) ?? []));
         }
 
         private static FlowDocument LoadNoteDocument(long id)
@@ -320,6 +330,6 @@ namespace KillerNotes.Shell
                 BrushHex("TextBrush", "#e0e0e0"),
                 BrushHex("PrimaryBrush", "#B982E3"),
                 BrushHex("CardBorderBrush", "#3a3a3a"));
-
+#endif
     }
 }

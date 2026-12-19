@@ -78,8 +78,8 @@ namespace KillerNotes.Shell
                     {
                         if (NoteSearch.CountMatches(NoteStore.LoadPlain(note.Id), GlobalSearchTerm) > 0)
                         {
-                            var doc = NoteSearch.LoadDocument(NoteStore.LoadContent(note.Id), note.Format);
-                            if (NoteSearch.FindMatches(FlattenDoc(doc).Plain, GlobalSearchTerm).Count > 0) return next;
+                            var body = NoteBody.Load(NoteStore.LoadContent(note.Id), note.Format);
+                            if (NoteSearch.FindMatches(body.Plain, GlobalSearchTerm).Count > 0) return next;
                         }
                     }
                     catch { }   // Skip unreadable notes and results that only match sketch labels.

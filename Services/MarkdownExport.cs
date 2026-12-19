@@ -5,7 +5,11 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.RegularExpressions;
+#if NET48
 using System.Windows.Documents;
+#else
+using KillerNotes.Documents;
+#endif
 
 namespace KillerNotes.Services
 {
@@ -24,8 +28,18 @@ namespace KillerNotes.Services
     {
         /// <summary>Writes the export. Returns true when something embedded was left out. The
         /// last two arguments stand in for the disk in tests.</summary>
+#if NET48
         internal static bool Write(FlowDocument doc, string path, Func<string, Attachment?>? attachments = null,
-            Action<string, byte[]>? writeAsset = null, Action<string, string>? publish = null)
+            Action<string, byte[]>? writeAsset = null, Action<string, string>? publish = null) =>
+            Write(path, (full, assets) => MarkdownWriter.FromDocument(doc, full, attachments, assets), writeAsset, publish);
+#else
+        internal static bool Write(NoteNode note, string path, Func<string, Attachment?>? attachments = null,
+            Action<string, byte[]>? writeAsset = null, Action<string, string>? publish = null) =>
+            Write(path, (full, assets) => NoteMarkdownFile.Of(note, full, attachments, assets), writeAsset, publish);
+#endif
+
+        private static bool Write(string path, Func<string, MarkdownAssets, (string Markdown, int Lost)> text,
+            Action<string, byte[]>? writeAsset, Action<string, string>? publish)
         {
             path = Path.GetFullPath(path);
             var assets = new MarkdownAssets(path, writeAsset ?? File.WriteAllBytes);
@@ -34,7 +48,7 @@ namespace KillerNotes.Services
             try
             {
                 string markdown;
-                (markdown, lost) = MarkdownWriter.FromDocument(doc, path, attachments, assets);
+                (markdown, lost) = text(path, assets);
                 if (assets.Failure != null && File.Exists(path)) ExceptionDispatchInfo.Capture(assets.Failure).Throw();
                 previous = assets.LinkedFrom(path);
                 (publish ?? PublishText)(path, markdown);

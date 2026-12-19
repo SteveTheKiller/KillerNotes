@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Runtime.Serialization;
-using System.Windows.Documents;
+using System.Windows.Media;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
@@ -164,14 +164,14 @@ namespace KillerNotes.Shell
         {
             if (_currentId == note.Id && !SaveCurrentNote(false)) throw new IOException(StatusText.Text);
             byte[] blob = NoteStore.LoadContent(note.Id) ?? [];
-            var doc = note.Format == Note.FormatMarkdown ? MarkdownConvert.ToDocument(MarkdownBlob.Decode(blob), 14) : LoadNoteDocument(note.Id);
+            var doc = note.Format == Note.FormatMarkdown ? RenderedMarkdown(MarkdownBlob.Decode(blob)) : LoadNoteDocument(note.Id);
             switch (Path.GetExtension(output).ToLowerInvariant())
             {
                 case ".rtf":
                     AtomicFile.Write(output, staged =>
                     {
                         using var stream = new FileStream(staged, FileMode.CreateNew);
-                        new TextRange(doc.ContentStart, doc.ContentEnd).Save(stream, System.Windows.DataFormats.Rtf);
+                        WriteRtf(doc, stream);
                     });
                     break;
                 case ".html":
@@ -185,7 +185,7 @@ namespace KillerNotes.Shell
                     break;
                 case ".knote": NoteStore.ExportNote(note.Id, output, null); break;
                 case ".txt":
-                    string text = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
+                    string text = DocumentText(doc);
                     AtomicFile.Write(output, staged => File.WriteAllText(staged, text, Encoding.UTF8));
                     break;
                 default: throw new ArgumentException("Output must end in .txt, .md, .html, .rtf, or .knote");
@@ -196,7 +196,6 @@ namespace KillerNotes.Shell
         // One row by id, not the whole list: a live note is one that is not in the trash, the
         // same rule List() applies with no search.
         private static Note RequireNote(long id) => NoteStore.GetNote(id) is { Deleted: null } note ? note : throw new InvalidOperationException("The note was not found");
-        private static string DocumentText(FlowDocument document) => new TextRange(document.ContentStart, document.ContentEnd).Text;
         private static long TakeId(List<string> values) => long.TryParse(Take(values, "--id", true), NumberStyles.None, CultureInfo.InvariantCulture, out long id) && id > 0 ? id : throw new ArgumentException("Invalid note id");
         /// <summary>Removes one option and its value. Arguments are read as option/value pairs
         /// from the start, so a value that happens to look like an option ("--title" as note
@@ -237,7 +236,7 @@ namespace KillerNotes.Shell
         private static void RequireEmpty(List<string> values) { if (values.Count != 0) throw new ArgumentException("Invalid command arguments"); }
         private static string ValidateText(string value, string name, int maximum) => !string.IsNullOrWhiteSpace(value) && value.Length <= maximum ? value : throw new ArgumentException("Invalid " + name);
         private static string ValidateOptionalText(string value, string name, int maximum) => value.Length <= maximum ? value : throw new ArgumentException("Invalid " + name);
-        private static string ValidateColor(string color) { try { _ = System.Windows.Media.ColorConverter.ConvertFromString(color); return color; } catch { throw new ArgumentException("Color must be a named color or #RRGGBB value"); } }
+        private static string ValidateColor(string color) { try { _ = ColorConverter.ConvertFromString(color); return color; } catch { throw new ArgumentException("Color must be a named color or #RRGGBB value"); } }
         // The drive is checked before the file is looked at: even asking whether \\host\share\x
         // exists opens the SMB session that hands over the hash.
         private static string ValidateInputFile(string path, string[] extensions, long maximum) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full)) throw new ArgumentException("Invalid input file"); var info = new FileInfo(full); if (!info.Exists || info.Length > maximum || !extensions.Contains(info.Extension, StringComparer.OrdinalIgnoreCase)) throw new ArgumentException("Invalid input file"); return full; }
@@ -249,8 +248,14 @@ namespace KillerNotes.Shell
         private static bool IsLocalDisk(string full)
         {
             if (full.StartsWith(@"\\", StringComparison.Ordinal)) return false;
-            try { return new DriveInfo(Path.GetPathRoot(full)!).DriveType != DriveType.Network; }
-            catch (ArgumentException) { return false; }
+            string? disk = Path.GetPathRoot(full);
+#if !NET48
+            // Everything is under one root here and a share is mounted somewhere below it, so it is the folder that
+            // gets asked: the nearest one there is, for an output that has yet to be made.
+            for (disk = full; disk != null && !Path.Exists(disk); disk = Path.GetDirectoryName(disk)) { }
+#endif
+            try { return new DriveInfo(disk!).DriveType != DriveType.Network; }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { return false; }
         }
         /// <summary>An export folder: new, or an existing folder with nothing in it. The exporter writes the names it planned, so a folder with files would have them overwritten.</summary>
         private static string ValidateOutputFolder(string path) { string full = Path.GetFullPath(path); if (!Path.IsPathRooted(path) || !IsLocalDisk(full) || File.Exists(full) || !Directory.Exists(Path.GetDirectoryName(full)) || (Directory.Exists(full) && Directory.EnumerateFileSystemEntries(full).Any())) throw new ArgumentException("Export output must be a new or empty folder"); return full; }

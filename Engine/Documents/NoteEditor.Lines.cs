@@ -100,9 +100,6 @@ namespace KillerNotes.Documents
 
         // ---- Horizontal rules ----
 
-        private static readonly NoteNode Rule = NoteNode.Paragraph().With("FontSize", "2").With("Margin", "0,8,0,8")
-            .With("BorderThickness", "0,0,0,1").With("BorderBrush", "#FF5A5A5A");
-
         /// <summary>An empty line with a border at the bottom and text too small to see.</summary>
         internal static bool IsRule(NoteNode node)
         {
@@ -112,15 +109,29 @@ namespace KillerNotes.Documents
         }
 
         /// <summary>A horizontal rule under the line the caret is on, with the caret on the line below it.</summary>
-        internal bool InsertRule()
+        internal bool InsertRule(NoteRule? style = null)
         {
+            var rule = (style ?? NoteRule.Default).Create();
             // Beside the list or the table the caret is in, and not inside it.
             int[] top = [Blocks[Caret.Block].Path[0]];
             var node = NoteTree.At(_note, top, 1);
             bool last = top[0] == _note.Children.Count - 1;
-            var note = NoteTree.Replace(_note, top, 1, last ? [node, Rule, NoteNode.Paragraph().With("Margin", "0,0,0,0")] : [node, Rule]);
+            var note = NoteTree.Replace(_note, top, 1, last ? [node, rule, NoteNode.Paragraph().With("Margin", "0,0,0,0")] : [node, rule]);
             int under = NoteTree.BlocksOf(note).FindIndex(b => b.Path[0] == top[0] + 2);
             return Commit(note, new(under, 0));
+        }
+
+        private IEnumerable<NoteBlock> RulesSelected => Blocks.Skip(Start.Block).Take(End.Block - Start.Block + 1).Where(b => IsRule(b.Node));
+
+        /// <summary>The styles of the rules in the selection, in order.</summary>
+        internal IReadOnlyList<NoteRule> SelectedRules => [.. RulesSelected.Select(b => NoteRule.Read(b.Node))];
+
+        /// <summary>Gives every rule in the selection a style, and returns how many there are.</summary>
+        internal int StyleRules(NoteRule style)
+        {
+            var (note, rules) = (_note, RulesSelected.ToList());
+            foreach (var rule in rules) note = NoteTree.Replace(note, rule.Path, rule.Path.Length, style.Apply(rule.Node));
+            return Commit(note, Anchor, Caret) ? rules.Count : 0;
         }
 
         /// <summary>Nothing can be typed on a rule, so a caret that comes to one goes on past it.</summary>

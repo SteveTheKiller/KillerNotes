@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using KillerNotes.Controls;
 using KillerNotes.Models;
@@ -55,7 +57,9 @@ namespace KillerNotes.Shell
         // from re-walking the note on every keystroke.
         private string _findPlain = "";
         private bool _findPlainStale = true;
+#if NET48
         private readonly List<(int Offset, TextPointer Start, int Length)> _findRuns = [];
+#endif
         private DispatcherOperation? _findRefreshOperation;
 
         private const double FindBarMs = 160;
@@ -120,6 +124,9 @@ namespace KillerNotes.Shell
         /// whole note however large. Embedded objects separate searchable text so a replacement
         /// cannot consume an image or recording between two text runs.
         /// </summary>
+#if !NET48
+        private void RebuildFindPlain() => (_findPlain, _findPlainStale) = (Editor.Engine.Flat, false);
+#else
         private void RebuildFindPlain()
         {
             _findRuns.Clear();
@@ -172,6 +179,7 @@ namespace KillerNotes.Shell
             var (runOffset, runStart, _) = _findRuns[found];
             return runStart.GetPositionAtOffset(offset - runOffset, LogicalDirection.Forward);
         }
+#endif
 
         // ── Searching ────────────────────────────────────────────
 
@@ -339,29 +347,20 @@ namespace KillerNotes.Shell
                     // loading a document: this walk runs on the UI thread, between two F3 presses.
                     hits.Clear();
                     CollectFindHits(NoteStore.LoadPlain(note.Id), hits);
-                    FlowDocument? doc = null;
+                    NoteBody? body = null;
                     if (hits.Count > 0)
                     {
-                        byte[]? blob = NoteStore.LoadContent(note.Id);
-                        try
-                        {
-                            if (note.Format == 1)
-                            {
-                                doc = new FlowDocument();
-                                MarkdownBlob.Fill(doc, MarkdownBlob.Decode(blob));
-                            }
-                            else if (blob != null) doc = LoadDocBlob(blob);
-                        }
+                        try { body = NoteBody.Load(NoteStore.LoadContent(note.Id), note.Format); }
                         catch { }   // an unreadable candidate must not interrupt navigation
                     }
-                    if (doc != null)
+                    if (body != null)
                     {
                         hits.Clear();
-                        CollectFindHits(FlattenDoc(doc).Plain, hits);
+                        CollectFindHits(body.Plain, hits);
                         if (hits.Count > 0) return next;
                     }
                 }
-                next = (next + direction + _notes.Count) % _notes.Count;
+                next = (next+ direction + _notes.Count) % _notes.Count;
             }
             return -1;
         }
@@ -377,12 +376,18 @@ namespace KillerNotes.Shell
             if (index < 0 || index >= FindHits.Count) return;
             // Explicit search navigation supersedes a note's deferred reading-position restore.
             _restoreToken++;
+#if NET48
             var p = PointerForOffset(FindHits[index].Start);
             if (p == null) return;
+#endif
             try
             {
+#if NET48
                 Rect r = p.GetCharacterRect(LogicalDirection.Forward);
                 if (r.IsEmpty) return;
+#else
+                Rect r = Editor.Surface.CaretRect(Editor.Engine.AtFlat(FindHits[index].Start));
+#endif
                 // Only scroll when it is actually off screen, so stepping between two matches on
                 // the same screen does not jog the view.
                 if (r.Top < 0 || r.Bottom > Editor.ActualHeight)
@@ -406,10 +411,18 @@ namespace KillerNotes.Shell
 
         private void RepaintFindMatches()
         {
+#if !NET48
+            var surface = Editor.Surface;
+            if (!FindIsOpen) { surface.SetMarks([], -1); return; }
+            if (TryFindResource("FindMatchBrush") is Brush match) surface.MarkBrush = match;
+            if (TryFindResource("FindCurrentMatchBrush") is Brush current) surface.CurrentMarkBrush = current;
+            surface.SetMarks(FindHits.Select(h => (Editor.Engine.AtFlat(h.Start), Editor.Engine.AtFlat(h.Start + h.Length))), FindCurrentIndex);
+#else
             var layer = AdornerLayer.GetAdornerLayer(Editor);
             if (layer?.GetAdorners(Editor) is { } list)
                 foreach (var a in list)
                     if (a is FindMatchAdorner f) { f.RepaintAfterLayout(); return; }
+#endif
         }
 
         // ── Open / close ─────────────────────────────────────────
@@ -426,6 +439,7 @@ namespace KillerNotes.Shell
                 CancelGlobalSearchPreview();
                 ThemeManager.ThemeChanged -= RepaintFindAfterThemeChange;
             };
+#if NET48
             Editor.Loaded += (_, _) =>
             {
                 var layer = AdornerLayer.GetAdornerLayer(Editor);
@@ -436,6 +450,7 @@ namespace KillerNotes.Shell
                         if (a is FindMatchAdorner) return;   // Loaded refires; never stack two
                 layer.Add(new FindMatchAdorner(Editor, this));
             };
+#endif
 
             EnableFindBarDrag(FindGrip);
 
@@ -576,14 +591,12 @@ namespace KillerNotes.Shell
                 if (!_findPlaced) { ApplySavedFindBarPosition(); _findPlaced = true; }
                 else ClampFindBar();
 
-                var fade = new System.Windows.Media.Animation.DoubleAnimation(
-                    0, 1, TimeSpan.FromMilliseconds(FindBarMs))
+                var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(FindBarMs))
                 {
-                    EasingFunction = new System.Windows.Media.Animation.CubicEase
-                    { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
                 FindBar.BeginAnimation(UIElement.OpacityProperty, fade);
-            }), System.Windows.Threading.DispatcherPriority.Loaded);
+            }), DispatcherPriority.Loaded);
 
             FindBox.Focus();
             FindBox.SelectAll();
@@ -607,11 +620,9 @@ namespace KillerNotes.Shell
 
             // Fade out rather than blink away; on completion collapse it and drop the animation
             // so the next open starts from a clean Opacity.
-            var fade = new System.Windows.Media.Animation.DoubleAnimation(
-                FindBar.Opacity, 0, TimeSpan.FromMilliseconds(FindBarMs - 20))
+            var fade = new DoubleAnimation(FindBar.Opacity, 0, TimeSpan.FromMilliseconds(FindBarMs - 20))
             {
-                EasingFunction = new System.Windows.Media.Animation.CubicEase
-                { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn }
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             };
             fade.Completed += (_, _) =>
             {
@@ -646,11 +657,10 @@ namespace KillerNotes.Shell
 
         /// <summary>Enter steps forward, Shift+Enter back - the find box's own convention, kept
         /// separate from the window-level F3 so it works while the box has the keyboard.</summary>
-        private void FindBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        private void FindBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != System.Windows.Input.Key.Enter) return;
-            StepFind((System.Windows.Input.Keyboard.Modifiers
-                      & System.Windows.Input.ModifierKeys.Shift) != 0 ? -1 : 1);
+            if (e.Key != Key.Enter) return;
+            StepFind((Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -1 : 1);
             e.Handled = true;
         }
 
@@ -668,8 +678,7 @@ namespace KillerNotes.Shell
                 ReplaceRow.Visibility = Visibility.Visible;
                 // The card just got taller; pull it back inside the note body if it was parked
                 // against the bottom edge. After layout, so the new height is real.
-                Dispatcher.BeginInvoke(new Action(ClampFindBar),
-                    System.Windows.Threading.DispatcherPriority.Loaded);
+                Dispatcher.BeginInvoke(new Action(ClampFindBar), DispatcherPriority.Loaded);
             }
             ReplaceBox.Focus();
             ReplaceBox.SelectAll();
@@ -711,7 +720,7 @@ namespace KillerNotes.Shell
             // Refresh after the edit before choosing the next match. The next hit must be
             // past the replacement even when it still contains the term ("a" -> "aa").
             int resumeAt = hit.Start + repl.Length;
-            DocumentReplacement.Apply(Editor, new[] { (hit.Start, hit.Length, repl) });
+            ApplyReplacements(new[] { (hit.Start, hit.Length, repl) });
             RunFind();
 
             if (_findHits.Count > 0)
@@ -759,12 +768,19 @@ namespace KillerNotes.Shell
             // TextChanged storm until EndChange, so the cache invalidation runs once.
             var edits = new List<(int Start, int Length, string Text)>();
             for (int i = 0; i < hits.Count; i++) edits.Add((hits[i].Start, hits[i].Length, repls[i]));
-            int applied = DocumentReplacement.Apply(Editor, edits);
+            int applied = ApplyReplacements(edits);
 
             RunFind();
 
             FlashStatus(string.Format(Loc("Str_St_Replaced"), applied));
         }
+
+        private int ApplyReplacements(IReadOnlyList<(int Start, int Length, string Text)> edits) =>
+#if NET48
+            DocumentReplacement.Apply(Editor, edits);
+#else
+            Editor.Engine.Replace(edits);
+#endif
 
         /// <summary>Toggles one of the three match options; the family Tag="on" lights it.</summary>
         private void FindOption_Click(object sender, RoutedEventArgs e)
@@ -778,11 +794,10 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>Enter in the replace box replaces the current match; Ctrl+Enter replaces all.</summary>
-        private void ReplaceBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        private void ReplaceBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != System.Windows.Input.Key.Enter) return;
-            if ((System.Windows.Input.Keyboard.Modifiers
-                 & System.Windows.Input.ModifierKeys.Control) != 0)
+            if (e.Key != Key.Enter) return;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
                 ReplaceAll_Click(this, new RoutedEventArgs());
             else
                 ReplaceCurrent_Click(this, new RoutedEventArgs());
@@ -793,9 +808,12 @@ namespace KillerNotes.Shell
         internal bool FindIsOpen => (_findOpen || HasGlobalSearch) && !_loadingNote && !_findPlainStale;
         internal IReadOnlyList<(int Start, int Length)> FindHits => _findOpen || !HasGlobalSearch ? _findHits : _globalFindHits;
         internal int FindCurrentIndex => _findOpen ? _findIndex : _globalFindIndex;
+#if NET48
         internal TextPointer? FindPointerFor(int offset) => PointerForOffset(offset);
+#endif
     }
 
+#if NET48
     /// <summary>
     /// Paints the match highlights. Same contract as SelectionTextAdorner: hit-test invisible,
     /// never touches the document, and clamps to the viewport - GetCharacterRect on a position
@@ -887,4 +905,5 @@ namespace KillerNotes.Shell
             dc.Pop();
         }
     }
+#endif
 }

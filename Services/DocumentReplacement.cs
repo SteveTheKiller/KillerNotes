@@ -8,15 +8,6 @@ namespace KillerNotes.Services
     {
         internal const char ObjectBoundary = '\uFFFC';
 
-        internal static bool ContainsObject(TextPointer start, TextPointer end)
-        {
-            for (TextPointer? p = start; p != null && p.CompareTo(end) < 0;
-                p = p.GetNextContextPosition(LogicalDirection.Forward))
-                if (p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.EmbeddedElement)
-                    return true;
-            return false;
-        }
-
         public static string Substitute(System.Text.RegularExpressions.Regex regex, string input,
             int start, int length, string replacement)
         {
@@ -24,6 +15,16 @@ namespace KillerNotes.Services
             try { return match.Success && match.Index == start && match.Length == length
                 ? match.Result(replacement) : replacement; }
             catch (System.ArgumentException) { return replacement; }
+        }
+
+#if NET48   // NoteEditor.Replace on Linux
+        internal static bool ContainsObject(TextPointer start, TextPointer end)
+        {
+            for (TextPointer? p = start; p != null && p.CompareTo(end) < 0;
+                p = p.GetNextContextPosition(LogicalDirection.Forward))
+                if (p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.EmbeddedElement)
+                    return true;
+            return false;
         }
 
         public static int Apply(RichTextBox editor, IReadOnlyList<(int Start, int Length, string Text)> edits)
@@ -85,5 +86,6 @@ namespace KillerNotes.Services
             }
             return null;
         }
+#endif
     }
 }

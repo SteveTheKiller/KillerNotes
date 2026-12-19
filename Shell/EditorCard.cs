@@ -46,7 +46,7 @@ namespace KillerNotes.Shell
                     Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => ApplicationCommands.Cut.Execute(null, Editor),
                         !Editor.IsReadOnly && !Editor.Selection.IsEmpty),
                     Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", EditorCopyMenuItem_Click,
-                        _ctxObject is Image || !Editor.Selection.IsEmpty),
+                        PictureClicked || !Editor.Selection.IsEmpty),
                     Act("paste", "", "Str_Ctx_Paste", "Ctrl+V", () => ApplicationCommands.Paste.Execute(null, Editor),
                         ApplicationCommands.Paste.CanExecute(null, Editor)),
                 },
@@ -155,9 +155,18 @@ namespace KillerNotes.Shell
         /// <summary>With nothing selected, List acts on the line the caret is on (1.8.0).</summary>
         private void SelectCaretLine()
         {
+#if NET48
             if (!Editor.Selection.IsEmpty || Editor.CaretPosition.Paragraph is not Paragraph line) return;
             Editor.Selection.Select(line.ContentStart, line.ContentEnd);
+#else
+            if (Editor.Selection.IsEmpty && Editor.CaretLine is { } line) Editor.Engine.Select(new(line.Block, 0), new(line.Block, line.Text.Length));
+#endif
         }
+
+#if NET48
+        /// <summary>The right-click was on an image, which Copy then copies as one.</summary>
+        private bool PictureClicked => _ctxObject is Image;
+#endif
 
         /// <summary>The markdown tools a markdown note's card carries, writable notes only.</summary>
         private CardTile[] MarkdownTiles()

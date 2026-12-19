@@ -1,8 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+#if NET48
 using System.Windows;
 using System.Windows.Documents;
+#else
+using KillerNotes.Documents;
+using KillerNotes.Shell;
+#endif
 
 namespace KillerNotes.Services
 {
@@ -33,6 +38,7 @@ namespace KillerNotes.Services
                 }
                 else
                 {
+#if NET48
                     var doc = new FlowDocument();
                     if (blob != null)
                     {
@@ -47,6 +53,14 @@ namespace KillerNotes.Services
                     range.Save(outMs, DataFormats.XamlPackage);
                     content = outMs.ToArray();
                     plain = range.Text;
+#else
+                    var note = blob == null ? NoteContent.Empty : NotePackage.Read(blob);
+                    string sourceText = NoteText.Of(note);
+                    if (sourcePlain.StartsWith(sourceText, StringComparison.Ordinal)) labelTail = sourcePlain.Substring(sourceText.Length);
+                    if (expand) note = TemplateText.Expand(note, now);
+                    content = NotePackage.Write(note);
+                    plain = NoteText.Of(note);
+#endif
                 }
                 return NoteStore.AddCopy(tpl, newTitle, group, now, content, expand ? plain + labelTail : sourcePlain, linkText: plain);
             }

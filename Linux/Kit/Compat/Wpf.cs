@@ -5,6 +5,7 @@ using System.Globalization;
 using Avalonia.Collections;
 using Avalonia.Data;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using System.Windows;
 
 namespace KillerFamily.Compat;
@@ -155,7 +156,9 @@ public class UserControl : Avalonia.Controls.UserControl
     protected void SetResourceReference(AvaloniaProperty property, object key) => WpfExtensions.SetResourceReference(this, property, key);
     public EventHook<System.Windows.Input.MouseWheelEventArgs> PreviewMouseWheel { get => ((Avalonia.Controls.Control)this).PreviewMouseWheel; set { } }
     protected EventHook<ContextMenuEventArgs> ContextMenuOpening { get => ((Avalonia.Controls.Control)this).ContextMenuOpening; set { } }
-    protected static readonly MouseRoute MouseLeftButtonDownEvent = new("down", false, true), MouseLeftButtonUpEvent = new("up", false, true);
+    protected static readonly MouseRoute MouseLeftButtonDownEvent = new("down", false, true), MouseLeftButtonUpEvent = new("up", false, true), PreviewMouseRightButtonUpEvent = new("up", true, RightOnly: true);
+    public double ActualWidth => Bounds.Width;
+    public double ActualHeight => Bounds.Height;
     // WPF falls back to the application's resources even before the control is in a window.
     protected object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key) ?? (Avalonia.Application.Current is { } app ? WpfExtensions.TryFindResource(app, key) : null);
     public object FindResource(object key) => TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
@@ -221,28 +224,107 @@ public static class BindingOperations
     public static bool IsDataBound(AvaloniaObject target, AvaloniaProperty property) => Bound.TryGetValue(target, out var bound) && bound == property;
     public static void SetBinding(AvaloniaObject target, AvaloniaProperty property, Binding binding)
     {
-        var source = binding.RelativeSource != null ? target : (AvaloniaObject)binding.Source!;
+        var values = Values(target, property, binding);
         if (binding.Converter is { } converter)
         {
             // One way through the converter, which gets the target's type and the parameter as WPF gives them.
-            var read = AvaloniaPropertyRegistry.Instance.FindRegistered(source, binding.Path) ?? property;
-            target.Bind(property, new Converted(source.GetObservable(read),
+            target.Bind(property, new Converted(values,
                 value => converter.Convert(value!, property.PropertyType, binding.ConverterParameter!, CultureInfo.CurrentCulture)));
-        }
-        else if (binding.Path is "ActualWidth" or "ActualHeight")   // here a part of Bounds, not a property of its own
-        {
-            bool width = binding.Path == "ActualWidth";
-            target.Bind(property, source.GetObservable(Visual.BoundsProperty, at => (object?)(width ? at.Width : at.Height)));
         }
         else
         {
-            // A path Avalonia has under another name reads the property it is bound to.
-            var from = AvaloniaPropertyRegistry.Instance.FindRegistered(source, binding.Path) ?? property;
-            target.Bind(property, source.GetObservable(from));
-            if (binding.Mode == BindingMode.TwoWay)
+            target.Bind(property, values);
+            if (binding.Mode == BindingMode.TwoWay && Source(target, binding) is AvaloniaObject source && Read(source, binding.Path, property) is { } from)
                 target.PropertyChanged += (_, e) => { if (e.Property == property) source.SetCurrentValue(from, e.NewValue); };
         }
         Bound.AddOrUpdate(target, property);
+    }
+    public static void SetBinding(AvaloniaObject target, AvaloniaProperty property, System.Windows.Data.MultiBinding binding)
+    {
+        target.Bind(property, new Joined([.. binding.Bindings.Select(one => Values(target, property, one))],
+            values => binding.Converter!.Convert(values!, property.PropertyType, binding.ConverterParameter!, CultureInfo.CurrentCulture)));
+        Bound.AddOrUpdate(target, property);
+    }
+
+    private static object? Source(AvaloniaObject target, Binding binding) => binding.RelativeSource != null ? target : binding.Source;
+    /// <summary>The property a path names. One Avalonia has under another name reads the property it is bound to.</summary>
+    private static AvaloniaProperty Read(AvaloniaObject source, PropertyPath path, AvaloniaProperty bound) =>
+        path.Property ?? AvaloniaPropertyRegistry.Instance.FindRegistered(source, path.Path) ?? bound;
+    private static IObservable<object?> Values(AvaloniaObject target, AvaloniaProperty property, Binding binding)
+    {
+        if (binding.RelativeSource is { Mode: System.Windows.Data.RelativeSourceMode.FindAncestor } above) return new FromAbove((Visual)target, above, source => Of(source));
+        return Source(target, binding) is AvaloniaObject source ? Of(source) : new FromModel(binding.Source!, binding.Path.Path);
+
+        IObservable<object?> Of(AvaloniaObject source)
+        {
+            if (binding.Path.Path is not ("ActualWidth" or "ActualHeight")) return source.GetObservable(Read(source, binding.Path, property));
+            bool width = binding.Path.Path == "ActualWidth";   // here a part of Bounds, not a property of its own
+            return source.GetObservable(Visual.BoundsProperty, at => (object?)(width ? at.Width : at.Height));
+        }
+    }
+
+    private sealed class Ending(Action end) : IDisposable { public void Dispose() => end(); }
+    private sealed class Taking(Action<object?> take) : IObserver<object?>
+    {
+        public void OnNext(object? value) => take(value);
+        public void OnError(Exception error) { }
+        public void OnCompleted() { }
+    }
+
+    /// <summary>Follows an element above the target, which is only there while the target is in a window.</summary>
+    private sealed class FromAbove(Visual target, System.Windows.Data.RelativeSource above, Func<AvaloniaObject, IObservable<object?>> of) : IObservable<object?>
+    {
+        public IDisposable Subscribe(IObserver<object?> observer)
+        {
+            IDisposable? link = null;
+            void Attach()
+            {
+                link?.Dispose();
+                link = target.GetVisualAncestors().Where(one => above.AncestorType!.IsInstanceOfType(one)).ElementAtOrDefault(above.AncestorLevel - 1) is { } source
+                    ? of(source).Subscribe(new Taking(observer.OnNext)) : null;
+            }
+            void Attached(object? sender, VisualTreeAttachmentEventArgs e) => Attach();
+            void Detached(object? sender, VisualTreeAttachmentEventArgs e) { link?.Dispose(); link = null; }
+            target.AttachedToVisualTree += Attached;
+            target.DetachedFromVisualTree += Detached;
+            Attach();
+            return new Ending(() => { target.AttachedToVisualTree -= Attached; target.DetachedFromVisualTree -= Detached; link?.Dispose(); });
+        }
+    }
+
+    /// <summary>Follows a property of a plain object that tells of its changes.</summary>
+    private sealed class FromModel(object source, string path) : IObservable<object?>
+    {
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The app names the property in its own code, which keeps it.")]
+        private object? Now() => source.GetType().GetProperty(path)?.GetValue(source);
+        public IDisposable Subscribe(IObserver<object?> observer)
+        {
+            void Changed(object? sender, PropertyChangedEventArgs e) { if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == path) observer.OnNext(Now()); }
+            var tells = source as INotifyPropertyChanged;
+            if (tells != null) tells.PropertyChanged += Changed;
+            observer.OnNext(Now());
+            return new Ending(() => { if (tells != null) tells.PropertyChanged -= Changed; });
+        }
+    }
+
+    /// <summary>The newest value of each, joined again whenever one changes.</summary>
+    private sealed class Joined(IObservable<object?>[] parts, Func<object?[], object?> join) : IObservable<object?>
+    {
+        public IDisposable Subscribe(IObserver<object?> observer)
+        {
+            var values = new object?[parts.Length];
+            Array.Fill(values, AvaloniaProperty.UnsetValue);
+            bool ready = false;
+            var links = new IDisposable[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int at = i;
+                links[i] = parts[i].Subscribe(new Taking(value => { values[at] = value; if (ready) observer.OnNext(join([.. values])); }));
+            }
+            ready = true;
+            observer.OnNext(join([.. values]));
+            return new Ending(() => { foreach (var link in links) link.Dispose(); });
+        }
     }
 
     private sealed class Converted(IObservable<object?> inner, Func<object?, object?> map) : IObservable<object?>

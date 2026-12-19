@@ -37,6 +37,9 @@ namespace KillerNotes.Shell
 
         private void InitRuleFlyout()
         {
+#if !NET48
+            RuleFlyoutPanel.Background = Brushes.Transparent;   // the gaps between the swatches count as the card
+#endif
             foreach (var pattern in new[] { TableLinePattern.Solid, TableLinePattern.Dotted, TableLinePattern.Dashed })
                 RulePatternRow.Children.Add(RuleChoice("Str_TableStyle_" + pattern, () => _ruleShown with { Pattern = pattern }));
             for (int i = 0; i < RuleAppearance.Weights.Length; i++)
@@ -100,10 +103,19 @@ namespace KillerNotes.Shell
             if (button.Contains(pointer)) return true;
             var corridor = new Rect(new Point(button.Left, button.Bottom), new Point(button.Right, Math.Max(button.Bottom, card.Top)));
             if (corridor.Contains(pointer)) return true;
+#if NET48
             card.Inflate(Slack, Slack);
+#else
+            card = card.Inflate(Slack);
+#endif
             return card.Contains(pointer);
         }
 
+#if !NET48
+        // A desktop does not say where the pointer is between the app's windows. The card's panel is painted
+        // (InitRuleFlyout), so nothing inside the card reads as outside, and two checks in a row cover the corridor.
+        private bool PointerInRuleFlyout() => FmtRuleBtn.IsMouseOver || RuleFlyoutCard.IsMouseOver;
+#else
         private bool PointerInRuleFlyout()
         {
             if (!GetCursorPos(out CursorPoint cursor) || PresentationSource.FromVisual(RuleFlyoutCard) == null
@@ -121,6 +133,7 @@ namespace KillerNotes.Shell
 
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool GetCursorPos(out CursorPoint point);
+#endif
 
         private Button RuleChoice(string nameKey, Func<RuleAppearance> choose)
         {
@@ -138,14 +151,19 @@ namespace KillerNotes.Shell
             if (_currentId < 0 || UsesMarkdownTools) return;
             // A selection holding rules shows the first one's style, so the flyout reads what it
             // is about to change; otherwise it shows the style the next rule will get.
-            _ruleShown = RuleStyle.RulesIn(Editor.Document.Blocks, Editor.Selection).Select(RuleStyle.Read).FirstOrDefault()
-                         ?? CurrentRuleStyle();
+            _ruleShown = SelectedRuleStyle() ?? CurrentRuleStyle();
             RefreshRuleFlyout();
             RulePopup.IsOpen = true;
             if (RulePopup.Child is UIElement card) Anim.FadeIn(card);
             _ruleOutsideTicks = 0;
             _ruleLeave.Start();
         }
+
+#if NET48
+        private RuleAppearance? SelectedRuleStyle() =>
+            RuleStyle.RulesIn(Editor.Document.Blocks, Editor.Selection).Select(RuleStyle.Read).FirstOrDefault();
+        private int RestyleSelectedRules(RuleAppearance appearance) => RuleStyle.Restyle(Editor, Editor.Selection, appearance);
+#endif
 
         private void CloseRuleFlyout()
         {
@@ -157,7 +175,7 @@ namespace KillerNotes.Shell
         {
             _ruleShown = appearance;
             App.SetSetting(RuleStyleSetting, appearance.ToSetting());
-            if (CanEditCurrentNote() && RuleStyle.Restyle(Editor, Editor.Selection, appearance) > 0) MarkDirty();
+            if (CanEditCurrentNote() && RestyleSelectedRules(appearance) > 0) MarkDirty();
             RefreshRuleFlyout();
         }
 

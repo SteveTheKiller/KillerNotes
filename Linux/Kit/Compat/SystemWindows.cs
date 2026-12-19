@@ -6,7 +6,13 @@ namespace System.Windows
 {
     public enum Visibility { Visible, Hidden, Collapsed }
     /// <summary>Linux has no system highlight to read, so this is Windows' own default blue.</summary>
-    public static class SystemColors { public static IBrush HighlightBrush { get; } = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD7)); }
+    public static class SystemColors
+    {
+        public static Color HighlightColor => Color.FromRgb(0x00, 0x78, 0xD7);
+        public static IBrush HighlightBrush { get; } = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(HighlightColor);
+        public static IBrush HighlightTextBrush => Avalonia.Media.Brushes.White;
+        public static IBrush WindowTextBrush => Avalonia.Media.Brushes.Black;
+    }
     public static class Application { public static Avalonia.Application? Current => Avalonia.Application.Current; }
     public static class FlowDirection { public const Avalonia.Media.FlowDirection LeftToRight = Avalonia.Media.FlowDirection.LeftToRight, RightToLeft = Avalonia.Media.FlowDirection.RightToLeft; }
     public static class FontWeights
@@ -115,18 +121,45 @@ namespace System.IO
 namespace System.Windows.Data
 {
     /// <summary>The code-side bindings the shared files make: a property following the same one of another element.</summary>
-    public sealed class Binding(string path)
+    public sealed class Binding
     {
+        public Binding() { }
+        public Binding(string path) => Path = new(path);
         public static readonly object DoNothing = Avalonia.Data.BindingOperations.DoNothing;
-        public string Path => path;
+        public PropertyPath Path { get; set; } = new("");
         public object? Source { get; set; }
         public BindingMode Mode { get; set; }
-        /// <summary>Only Self is used: the binding reads the element it is set on.</summary>
         public RelativeSource? RelativeSource { get; set; }
         public IValueConverter? Converter { get; set; }
         public object? ConverterParameter { get; set; }
     }
-    public sealed class RelativeSource { public static RelativeSource Self { get; } = new(); }
+    /// <summary>One value made from several bindings, read one way.</summary>
+    public sealed class MultiBinding
+    {
+        public List<Binding> Bindings { get; } = [];
+        public KillerFamily.Compat.IMultiValueConverter? Converter { get; set; }
+        public object? ConverterParameter { get; set; }
+    }
+    public enum RelativeSourceMode { Self, FindAncestor }
+    /// <summary>The element a binding reads: the one it is set on, or the nearest one of a type above it.</summary>
+    public sealed class RelativeSource(RelativeSourceMode mode, Type? ancestor = null, int level = 1)
+    {
+        public static RelativeSource Self { get; } = new(RelativeSourceMode.Self);
+        public RelativeSourceMode Mode => mode;
+        public Type? AncestorType => ancestor;
+        public int AncestorLevel => level;
+    }
+}
+namespace System.Windows
+{
+    /// <summary>What a binding reads, by name or as the property itself.</summary>
+    public sealed class PropertyPath
+    {
+        public PropertyPath(string path) => Path = path;
+        public PropertyPath(AvaloniaProperty property) => (Path, Property) = (property.Name, property);
+        public string Path { get; }
+        internal AvaloniaProperty? Property { get; }
+    }
 }
 namespace System.Windows.Input
 {
@@ -263,6 +296,7 @@ namespace System.Windows.Threading
         public static Avalonia.Threading.DispatcherPriority Render => Avalonia.Threading.DispatcherPriority.Render;
         public static Avalonia.Threading.DispatcherPriority ApplicationIdle => Avalonia.Threading.DispatcherPriority.ApplicationIdle;
         public static Avalonia.Threading.DispatcherPriority Input => Avalonia.Threading.DispatcherPriority.Input;
+        public static Avalonia.Threading.DispatcherPriority Send => Avalonia.Threading.DispatcherPriority.Send;
     }
 }
 namespace System.Windows.Documents { public class Run : Avalonia.Controls.Documents.Run; }
@@ -287,7 +321,18 @@ namespace System.Windows.Automation
 }
 namespace System.Windows.Shell
 {
-    public sealed class WindowChrome { public double CaptionHeight { get; set; } public static WindowChrome? GetWindowChrome(Avalonia.Controls.Window _) => null; public static void SetIsHitTestVisibleInChrome(StyledElement e, bool on) => KillerFamily.Compat.Wpf.SetInChrome(e, on); }
+    /// <summary>The frame of a window that draws its own. Here it is the resize edge; the rest is kept and read back only.</summary>
+    public sealed class WindowChrome
+    {
+        public double CaptionHeight { get; set; }
+        public Thickness ResizeBorderThickness { get; set; }
+        public CornerRadius CornerRadius { get; set; }
+        public Thickness GlassFrameThickness { get; set; }
+        public bool UseAeroCaptionButtons { get; set; }
+        public static WindowChrome? GetWindowChrome(Avalonia.Controls.Window window) => KillerFamily.Compat.ResizeEdge.Of(window);
+        public static void SetWindowChrome(Avalonia.Controls.Window window, WindowChrome chrome) => KillerFamily.Compat.ResizeEdge.Set(window, chrome);
+        public static void SetIsHitTestVisibleInChrome(StyledElement e, bool on) => KillerFamily.Compat.Wpf.SetInChrome(e, on);
+    }
 }
 namespace System.Windows.Automation.Peers
 {
@@ -334,7 +379,12 @@ namespace System.Windows.Media.Animation
         internal virtual void Started() { }
         /// <summary>Forever starts the run over each time it ends, as a spinner does; anything else runs once.</summary>
         public RepeatBehavior RepeatBehavior { get; set; }
+        /// <summary>Each run goes there and back again.</summary>
+        public bool AutoReverse { get; set; }
+        /// <summary>Stop gives the property back its own value at the end; HoldEnd leaves it at the last one.</summary>
+        public FillBehavior FillBehavior { get; set; }
     }
+    public enum FillBehavior { HoldEnd, Stop }
     public readonly record struct RepeatBehavior(bool IsForever)
     {
         public static RepeatBehavior Forever => new(true);
@@ -365,6 +415,7 @@ namespace System.Windows.Media.Animation
         public EasingFunctionBase? EasingFunction { get; set; }
         public event EventHandler? CurrentStateInvalidated;
         public DoubleAnimation(double from, double to, Duration length) : this(from, to, length.TimeSpan) { }
+        public DoubleAnimation(double to, Duration length) : this(to, length.TimeSpan) { }
         internal override double? Start => From;
         internal override double End => to;
         internal override TimeSpan Span => length;

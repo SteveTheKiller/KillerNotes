@@ -25,6 +25,21 @@ namespace KillerNotes.Documents
             return ChangeText((block, inlines) => NoteFormat.Set(inlines, property, value, Around(block, property)));
         }
 
+        /// <summary>Makes every selected character, or the next one typed, larger or smaller by this much, each from
+        /// the size it has. As in WPF's IncreaseFontSize, none gets smaller than one point.</summary>
+        internal bool StepFontSize(double by)
+        {
+            const string size = "FontSize";
+            string Stepped(string? now) => Math.Min(1638, Math.Max(0.75, (double.TryParse(now, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double was) ? was : BodySize) + by)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            List<NoteNode> Walk(IEnumerable<NoteNode> nodes, string? around) => [.. nodes.Select(node => node.Kind == NodeKind.Run
+                ? node.With(size, Stepped(NoteFormat.Own(node, size) ?? around))
+                : NoteInlines.IsSpan(node.Kind) ? node.WithChildren(Walk(node.Children, NoteFormat.Own(node, size) ?? around)) : node)];
+
+            if (!HasSelection) return Remember(size, Stepped(FormatAtStart(size)));
+            return ChangeText((block, inlines) => Walk(inlines, Around(block, size)));
+        }
+
         internal bool ToggleBold() => SetFormat("FontWeight", FormatAtStart("FontWeight") == "Bold" ? "Normal" : "Bold");
         internal bool ToggleItalic() => SetFormat("FontStyle", FormatAtStart("FontStyle") == "Italic" ? "Normal" : "Italic");
 
@@ -59,6 +74,45 @@ namespace KillerNotes.Documents
 
         internal IReadOnlyList<string> DecorationsAtStart() =>
             [.. ChainAtStart(Blocks[Start.Block]).SelectMany(NoteFormat.DecorationsOf).Distinct()];
+
+        /// <summary>What all of the selected text shows for a property, as FormatAtStart gives it. False when
+        /// parts of it differ.</summary>
+        internal bool FormatAcross(string property, out string? value)
+        {
+            string? first = value = FormatAtStart(property);
+            return !HasSelection || Across(block => Around(block, property),
+                (around, node) => NoteFormat.Own(node, property) ?? (NoteFormat.Inherits(property) ? around : null))
+                .All(shown => (shown ?? NoteFormat.Plain(property)) == (first ?? NoteFormat.Plain(property)));
+        }
+
+        /// <summary>Underline and Strikethrough where all of the selected text has them, or where the next text
+        /// typed would.</summary>
+        internal IReadOnlyList<string> DecorationsAcross()
+        {
+            if (!HasSelection)
+                return [.. new[] { "Underline", "Strikethrough" }.Where(d => _pending.TryGetValue(DecorationPrefix + d, out string? on) ? on != null : DecorationsAtStart().Contains(d))];
+            var all = Across<IEnumerable<string>>(_ => [], (around, node) => around.Concat(NoteFormat.DecorationsOf(node))).ToList();
+            return all.Count == 0 ? [] : [.. all.Aggregate((a, b) => a.Intersect(b)).Distinct()];
+        }
+
+        // What each selected run shows, worked out from the line's own value down through the spans it is in.
+        private IEnumerable<T> Across<T>(Func<NoteBlock, T> line, Func<T, NoteNode, T> inside)
+        {
+            IEnumerable<T> Walk(IEnumerable<NoteNode> nodes, T around)
+            {
+                foreach (var node in nodes)
+                    if (node.Kind == NodeKind.Run) { if (node.Text.Length > 0) yield return inside(around, node); }
+                    else if (NoteInlines.IsSpan(node.Kind)) foreach (var shown in Walk(node.Children, inside(around, node))) yield return shown;
+            }
+            var (start, end) = (Start, End);
+            for (int i = start.Block; i <= end.Block; i++)
+            {
+                var block = Blocks[i];
+                if (!block.IsParagraph) continue;
+                var selected = NoteInlines.Slice(block.Node.Children, i == start.Block ? start.Offset : 0, i == end.Block ? end.Offset : block.Length);
+                foreach (var shown in Walk(selected, line(block))) yield return shown;
+            }
+        }
 
         // The run at the start of the selection and the spans around it, outermost first.
         private List<NoteNode> ChainAtStart(NoteBlock block)

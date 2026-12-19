@@ -111,6 +111,31 @@ public partial class MainWindow
         return probe.Taken.Count > 0;
     }
 
+    /// <summary>Adds the text to the note open in the editor, through the editor, then saves. Text that cannot be
+    /// saved is taken out again, and the quick note keeps it.</summary>
+    private void AppendToOpenNote(string text)
+    {
+        if (!CanEditCurrentNote()) throw new InvalidOperationException(StatusText.Text);
+        if (_loadFailed) throw new InvalidOperationException(_loadError);
+        string[] lines = text.Replace("\r\n", "\n").Trim('\n').Split('\n');
+        if (CurrentIsMarkdown) lines = ["", .. lines];   // the blank line between
+        bool wasDirty = _dirty;
+        if (!Editor.Engine.Append(lines)) throw new InvalidOperationException(ViewOnlyReason);
+        MarkDirty();
+        bool saved = false;
+        try { saved = SaveCurrentNote(refreshList: false); }
+        finally
+        {
+            if (!saved)
+            {
+                Editor.Engine.TakeBack();
+                _dirty = wasDirty;
+                if (!wasDirty) _saveTimer.Stop();
+            }
+        }
+        if (!saved) throw new InvalidOperationException(StatusText.Text);
+    }
+
     private void ReleaseHotkeys()
     {
         _portalRound++;

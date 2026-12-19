@@ -89,23 +89,31 @@ namespace KillerNotes.Screens
             }
             else
             {
-                byte[] content = NotePackage.Write(note);
-                string text = NoteText.Of(note);
-                var held = Attachments.MarkersIn(content).Where(_attachments.ContainsKey).Select(hash => _attachments[hash]).ToList();
-                string labels = Labels(note);
+                var (content, text, held) = Pack(note, Held);
+                string labels = Labels(note, Held);
                 NoteStore.SaveEditorState(Id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held);
             }
             (Title, Note) = (title, note);
             return true;
         }
 
+        /// <summary>Everything held for the note, also what it no longer shows.</summary>
+        internal IReadOnlyCollection<Attachment> AllHeld => _attachments.Values;
+
+        /// <summary>A rich note as it is stored, its text, and the sketches and recordings that its pictures name.</summary>
+        internal static (byte[] Content, string Text, List<Attachment> Held) Pack(NoteNode note, Func<string, Attachment?> held)
+        {
+            byte[] content = NotePackage.Write(note);
+            return (content, NoteText.Of(note), [.. Attachments.MarkersIn(content).Select(held).OfType<Attachment>()]);
+        }
+
         /// <summary>The words inside the note's sketches. They are stored after its own text, as the Windows
         /// app does it, so that a search finds them and the first line stays the note's.</summary>
-        private string Labels(NoteNode note)
+        internal static string Labels(NoteNode note, Func<string, Attachment?> held)
         {
             var labels = new List<string>();
             foreach (var picture in note.Descendants().Where(n => n.Kind == NodeKind.Image))
-                if (HeldBy(picture) is { Kind: AttachmentKind.Sketch } sketch)
+                if (Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && held(hash) is { Kind: AttachmentKind.Sketch } sketch)
                     foreach (var o in SketchData.Deserialize(sketch.Payload))
                         if (o.Kind == SketchKind.Text && !string.IsNullOrWhiteSpace(o.Text)) labels.Add(o.Text!.Trim());
             return string.Join("\n", labels);

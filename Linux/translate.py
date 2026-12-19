@@ -59,12 +59,26 @@ def main_window():
             if a.getAttribute('x:Name')!='EditorAdornerHost': continue
             host=e.ownerDocument.createElement('Border'); host.setAttribute('x:Name','EditorHost'); host.setAttribute('Grid.Column','1')
             a.parentNode.replaceChild(host,a); w.hand['editor host']+=1
+        # Its format buttons run commands of the RichTextBox there; Linux/Editor.Tools.Linux.cs hooks their clicks.
+        for b in list(e.getElementsByTagName('Button')):
+            if not b.getAttribute('Command').startswith('EditingCommands.'): continue
+            b.removeAttribute('Command'); b.removeAttribute('CommandTarget'); w.hand['format button']+=1
         if not w.hand['editor host']: raise SystemExit('translate: MainWindow.xaml no longer has EditorAdornerHost')
         return e
     w.load=named; w.window('Shell/MainWindow'); w.load=load
 w.run('MainWindow.xaml',main_window)
 w.run('NoteTabStrip.xaml',lambda:(w.write('Shell/NoteTabStrip.axaml',w.control(w.begin('Shell/NoteTabStrip'))),w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)))
 w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog','BackupDialog',
-    'DatabasesDialog','GroupManagerWindow','HistoryDialog','InputDialog','QuickNoteWindow','TagsDialog')])
+    'DatabasesDialog','GroupManagerWindow','InputDialog','QuickNoteWindow','TagsDialog')])
+def history():
+    load=w.load
+    def hosted(p):
+        # The old version is shown by the note view, which the dialog's Linux half puts in here.
+        e=load(p); box=next((b for b in e.getElementsByTagName('RichTextBox') if b.getAttribute('x:Name')=='Preview'),None)
+        if box is None: raise SystemExit('translate: HistoryDialog.xaml no longer has its Preview')
+        host=e.ownerDocument.createElement('Border'); host.setAttribute('x:Name','PreviewHost'); box.parentNode.replaceChild(host,box)
+        return e
+    w.load=hosted; w.dialog('Controls/HistoryDialog'); w.load=load
+w.run('HistoryDialog.xaml',history)
 w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerNotes.Controls','DialogTitleBar',True)))
 w.report()

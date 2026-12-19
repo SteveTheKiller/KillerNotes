@@ -27,19 +27,8 @@ namespace KillerNotes.Services
                                             string bg, string fg, string accent, string border)
         {
             var sb = new StringBuilder();
-            sb.Append("<!DOCTYPE html><html><head><meta charset=\"utf-8\"/><title>")
-              .Append(Html(title)).Append("</title><style>")
-              .Append($"body{{background:{bg};color:{fg};font-family:'Segoe UI',sans-serif;")
-              .Append("font-size:13px;max-width:900px;margin:24px auto;padding:0 16px}")
-              .Append($"a{{color:{accent}}}")
-              .Append($"table{{border-collapse:collapse}}td,th{{border:1px solid {border};padding:3px 8px}}")
-              .Append("code{font-family:Consolas,monospace}img{max-width:100%}")
-              .Append($"hr{{border:none;border-top:1px solid {border}}}")
-              .Append("p{margin:0 0 2px 0}")
-              .Append("</style></head><body>");
             foreach (var block in doc.Blocks) AppendBlock(sb, block, true);
-            sb.Append("</body></html>");
-            return sb.ToString();
+            return NoteHtmlFile.Page(sb.ToString(), title, bg, fg, accent, border);
         }
 
         /// <summary>Renders the document as an HTML fragment for the clipboard, so a copy pasted

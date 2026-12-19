@@ -1,0 +1,204 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using KillerNotes.Documents;
+
+namespace KillerNotes.Services
+{
+    /// <summary>A stored rich note as an HTML page, or as a fragment for the clipboard. The page is what HtmlExport
+    /// makes of the same note in WPF (NoteFileTests holds the two to each other). A picture goes in as the file it
+    /// was stored as.</summary>
+    internal static class NoteHtmlFile
+    {
+        /// <summary>The page around a note's HTML, in the theme's colors.</summary>
+        internal static string Page(string body, string title, string bg, string fg, string accent, string border) =>
+            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/><title>" + Html(title) + "</title><style>" +
+            $"body{{background:{bg};color:{fg};font-family:'Segoe UI',sans-serif;" +
+            "font-size:13px;max-width:900px;margin:24px auto;padding:0 16px}" +
+            $"a{{color:{accent}}}" +
+            $"table{{border-collapse:collapse}}td,th{{border:1px solid {border};padding:3px 8px}}" +
+            "code{font-family:Consolas,monospace}img{max-width:100%}" +
+            $"hr{{border:none;border-top:1px solid {border}}}" +
+            "p{margin:0 0 2px 0}" +
+            "</style></head><body>" + body + "</body></html>";
+
+        /// <param name="colors">Whether colors somebody chose go along. They are for the page: on the clipboard, text
+        /// in a light color would land on somebody's white paper.</param>
+        internal static string Of(NoteNode note, bool colors)
+        {
+            var html = new StringBuilder();
+            var look = TextLook.Plain.In(note);
+            foreach (var block in note.Children) Block(html, block, look, null, colors);
+            return html.ToString();
+        }
+
+        // ---- Blocks ----
+
+        /// <param name="ground">The nearest color somebody put behind the text.</param>
+        private static void Block(StringBuilder html, NoteNode block, TextLook around, string? ground, bool colors)
+        {
+            var look = around.In(block);
+            ground = Chosen(block["Background"]) ?? ground;
+            switch (block.Kind)
+            {
+                case NodeKind.Paragraph when look.Size <= 2 && TextLook.Side(block["BorderThickness"], 3) > 0:
+                    var rule = NoteRule.Read(block);
+                    html.Append(rule with { Color = rule.Color.ToUpperInvariant() } == NoteRule.Default ? "<hr/>" : FormattableString.Invariant(
+                        $"<hr style=\"border:none;border-top:{rule.Thickness}px {rule.Pattern.ToString().ToLowerInvariant()} {Rgb(rule.Color)}\"/>"));
+                    break;
+                case NodeKind.Paragraph:
+                    html.Append(colors ? "<p>" : "<p style=\"margin:0\">");
+                    if (!colors && block.Children.All(n => n.Kind == NodeKind.Run && n.Text.Length == 0)) html.Append("<br/>");
+                    else foreach (var inline in block.Children) Inline(html, inline, look, ground, colors, false, false);
+                    html.Append("</p>");
+                    break;
+                case NodeKind.List:
+                    string style = block["MarkerStyle"] ?? "Disc";
+                    string? type = style switch { "LowerLatin" => "a", "UpperLatin" => "A", "LowerRoman" => "i", "UpperRoman" => "I", _ => null };
+                    string tag = style == "Decimal" || type != null ? "ol" : "ul";
+                    html.Append('<').Append(tag);
+                    if (type != null) html.Append(" type=\"").Append(type).Append('"');
+                    if (tag == "ol" && TextLook.Number(block["StartIndex"]) is double start and > 1) html.Append(" start=\"").Append(start.ToString(CultureInfo.InvariantCulture)).Append('"');
+                    html.Append('>');
+                    foreach (var item in block.Children) Contained(html, "li", item, look, ground, colors);
+                    html.Append("</").Append(tag).Append('>');
+                    break;
+                case NodeKind.Table:
+                    html.Append("<table>");
+                    foreach (var group in block.Children)
+                        foreach (var row in group.Children)
+                        {
+                            html.Append("<tr>");
+                            foreach (var cell in row.Children)
+                                Contained(html, "td", cell, look.In(group).In(row), Chosen(row["Background"]) ?? Chosen(group["Background"]) ?? ground, colors);
+                            html.Append("</tr>");
+                        }
+                    html.Append("</table>");
+                    break;
+                case NodeKind.Section:
+                    foreach (var child in block.Children) Block(html, child, look, ground, colors);
+                    break;
+                case NodeKind.BlockUIContainer:
+                    Picture(html, block);
+                    break;
+            }
+        }
+
+        /// <summary>A list item or a table cell. A paragraph alone in it needs no tag of its own.</summary>
+        private static void Contained(StringBuilder html, string tag, NoteNode holder, TextLook around, string? ground, bool colors)
+        {
+            var look = around.In(holder);
+            ground = Chosen(holder["Background"]) ?? ground;
+            bool several = holder.Children.Count(n => n.Kind == NodeKind.Paragraph) > 1;
+            html.Append('<').Append(tag).Append('>');
+            foreach (var block in holder.Children)
+                if (block.Kind == NodeKind.Paragraph && !several)
+                    foreach (var inline in block.Children) Inline(html, inline, look.In(block), Chosen(block["Background"]) ?? ground, colors, false, false);
+                else Block(html, block, look, ground, colors);
+            html.Append("</").Append(tag).Append('>');
+        }
+
+        private static void Picture(StringBuilder html, NoteNode holder)
+        {
+            if (TextLook.PictureIn(holder)?.Picture is not { } file) return;
+            string type = file.Extension switch { "jpg" => "jpeg", "tif" => "tiff", var other => other };
+            html.Append("<img src=\"data:image/").Append(Attribute(type)).Append(";base64,").Append(Convert.ToBase64String(file.Bytes)).Append("\"/>");
+        }
+
+        // ---- What is in a line ----
+
+        private static void Inline(StringBuilder html, NoteNode inline, TextLook around, string? ground, bool colors, bool under, bool strike)
+        {
+            var look = around.In(inline);
+            ground = Chosen(inline["Background"]) ?? ground;
+            if (inline.Kind != NodeKind.Hyperlink)   // a link is always underlined
+            {
+                var decorations = NoteFormat.DecorationsOf(inline);
+                under |= decorations.Contains("Underline");
+                strike |= decorations.Contains("Strikethrough");
+            }
+            switch (inline.Kind)
+            {
+                case NodeKind.Run:
+                    Run(html, inline, look, ground, colors, under, strike);
+                    break;
+                case NodeKind.LineBreak:
+                    html.Append("<br/>");
+                    break;
+                case NodeKind.Floater or NodeKind.Figure:
+                    html.Append("<div style=\"float:").Append(inline.Kind == NodeKind.Floater && inline["HorizontalAlignment"] == "Right" ? "right" : "left").Append("\">");
+                    foreach (var block in inline.Children) Block(html, block, look, ground, colors);
+                    html.Append("</div>");
+                    break;
+                case var kind when NoteInlines.IsSpan(kind):
+                    string? href = kind == NodeKind.Hyperlink ? LinkPolicy.AllowedHref(Uri.TryCreate(inline["NavigateUri"], UriKind.Absolute, out var uri) ? uri : null) : null;
+                    if (href != null) html.Append("<a href=\"").Append(Attribute(href)).Append("\" target=\"_blank\" rel=\"noopener\">");
+                    foreach (var child in inline.Children) Inline(html, child, look, ground, colors, under, strike);
+                    if (href != null) html.Append("</a>");
+                    break;
+                default:
+                    Picture(html, inline);
+                    break;
+            }
+        }
+
+        private static void Run(StringBuilder html, NoteNode run, TextLook look, string? ground, bool colors, bool under, bool strike)
+        {
+            string style = "";
+            if (colors)
+            {
+                if (Ink(run, look, ground) is { } ink) style += "color:" + Rgb(ink) + ";";
+                if (Chosen(run["Background"]) is { } behind) style += "background:" + Rgb(behind) + ";";
+            }
+            bool bold = look.Weight >= 600, code = TextLook.IsCode(look.Font);
+            if (style.Length > 0) html.Append("<span style=\"").Append(style).Append("\">");
+            html.Append(bold ? "<b>" : "").Append(look.Italic ? "<i>" : "").Append(under ? "<u>" : "").Append(strike ? "<s>" : "").Append(code ? "<code>" : "");
+            html.Append(Html(run.Text));
+            html.Append(code ? "</code>" : "").Append(strike ? "</s>" : "").Append(under ? "</u>" : "").Append(look.Italic ? "</i>" : "").Append(bold ? "</b>" : "");
+            if (style.Length > 0) html.Append("</span>");
+        }
+
+        // ---- Colors, which are stored as #AARRGGBB ----
+
+        /// <summary>The color a run keeps in a file. Dark letters stay dark on a light marker, and everything else in a
+        /// theme's own color follows the page.</summary>
+        internal static string? Ink(NoteNode run, TextLook look, string? ground)
+        {
+            bool onLight = ground != null && Luminance(ground) >= 0.5;
+            string? ink = run["Foreground"];
+            return ink != null ? onLight || !IsOfATheme(ink) ? ink : null
+                : onLight && IsOfATheme(look.Ink) && Luminance(look.Ink) < 0.5 ? look.Ink : null;
+        }
+
+        internal static string? Chosen(string? color) => color != null && !IsOfATheme(color) ? color : null;
+
+        /// <summary>Black, white and the grays near them are what the theme gave the text when it was saved, not
+        /// colors somebody chose (Editor.Format.cs, IsNeutralColor).</summary>
+        private static bool IsOfATheme(string color)
+        {
+            if (Channels(color) is not var (a, r, g, b)) return true;
+            if (a == 0) return true;
+            if (Math.Max(Math.Abs(r - g), Math.Max(Math.Abs(g - b), Math.Abs(r - b))) > 24) return false;
+            return Luminance(color) is < 0.2 or >= 0.6;
+        }
+
+        private static (int A, int R, int G, int B)? Channels(string color) =>
+            color.Length == 9 && color[0] == '#' && uint.TryParse(color.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint argb)
+                ? ((int)(argb >> 24), (int)(argb >> 16 & 255), (int)(argb >> 8 & 255), (int)(argb & 255)) : null;
+
+        private static double Luminance(string color)
+        {
+            static double Linear(int v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+            return Channels(color) is var (_, r, g, b) ? 0.2126 * Linear(r) + 0.7152 * Linear(g) + 0.0722 * Linear(b) : 0;
+        }
+
+        internal static string Rgb(string color) => Channels(color) is var (_, r, g, b) ? $"#{r:X2}{g:X2}{b:X2}" : "#000000";
+
+        // ---- Text ----
+
+        private static string Html(string s) => s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+        private static string Attribute(string s) => Html(s).Replace("\"", "&quot;").Replace("'", "&#39;");
+    }
+}

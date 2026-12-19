@@ -123,10 +123,10 @@ namespace KillerNotes.Surface
             width -= margin.Left + margin.Right;
             if (NoteEditor.IsRule(node))
             {
+                var style = NoteRule.Read(node);
                 double line = Math.Max(1, CharacterLook.Sides(node["BorderThickness"]).Bottom);
-                // Dots and dashes are stored as a drawing, and are drawn as a plain line here.
                 var area = new Rect(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), line + 2);
-                _fills.Add((new(area.X, area.Bottom - line, area.Width, line), CharacterLook.Brush(node["BorderBrush"]) ?? _note.Faint));
+                _fills.Add((new(area.X, area.Bottom - line, area.Width, line), Ink(style) ?? _note.Faint));
                 if (!_inTable) Lines.Add(area.Bottom + _note.Size * 0.3);
                 Places.Add(new(_blocks++, area, Layout(node, around, width, double.PositiveInfinity), null));
                 return margin.Top + area.Height + margin.Bottom;
@@ -135,6 +135,19 @@ namespace KillerNotes.Surface
             if (!_inTable) Lines.Add(at.Y + margin.Top + text.Baseline);
             Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
             return margin.Top + text.Height + margin.Bottom;
+        }
+
+        // Dots and dashes are a gradient with no blend in it, repeated along the line.
+        private static IBrush? Ink(NoteRule style)
+        {
+            if (CharacterLook.Brush(style.Color) is not ISolidColorBrush ink || style.Pattern == RulePattern.Solid) return CharacterLook.Brush(style.Color);
+            double gap = style.Dash / style.Period;
+            var none = Color.FromArgb(0, ink.Color.R, ink.Color.G, ink.Color.B);
+            return new LinearGradientBrush
+            {
+                StartPoint = new(0, 0, RelativeUnit.Absolute), EndPoint = new(style.Period, 0, RelativeUnit.Absolute), SpreadMethod = GradientSpreadMethod.Repeat,
+                GradientStops = [new(ink.Color, 0), new(ink.Color, gap), new(none, gap), new(none, 1)],
+            }.ToImmutable();
         }
 
         private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width, double enough)

@@ -11,6 +11,8 @@ using Markdig.Syntax.Inlines;
 
 namespace KillerNotes.Screens
 {
+    using Inline = Markdig.Syntax.Inlines.Inline;   // in here, where it wins over the Linux app's own Inline
+
     /// <summary>
     /// Markdown as the note it describes, only to be looked at. It is read by the same rules as in the
     /// Windows app (Services/MarkdownConvert.cs): HTML stays text, pictures are named and never fetched,
@@ -28,15 +30,22 @@ namespace KillerNotes.Screens
 
         private static readonly (string, string)[] Plain = [];
 
-        internal static NoteNode ToNote(string markdown)
+        /// <param name="toKeep">For a note that is stored, not only looked at: code is then one paragraph, as the
+        /// Windows app stores it.</param>
+        internal static NoteNode ToNote(string markdown, bool toKeep = false)
         {
             List<NoteNode> blocks;
             try { blocks = [.. Markdown.Parse(markdown, Pipeline).SelectMany(Blocks)]; }
             // Such as quotes in quotes a few hundred times. The words are still there to read.
             catch (Exception ex) when (ex is not OutOfMemoryException) { blocks = [Lines(markdown.ReplaceLineEndings("\n").Split('\n'))]; }
             if (blocks.Count == 0) blocks.Add(NoteNode.Paragraph());
-            return NoteNode.Create(NodeKind.Section, [.. blocks]);
+            return NoteNode.Create(NodeKind.Section, [.. toKeep ? blocks.Select(Kept) : blocks]);
         }
+
+        private static NoteNode Kept(NoteNode block) =>
+            block.Kind == NodeKind.Paragraph ? block :
+            block.Kind == NodeKind.Section && block["Background"] == Ground ? block.Children[0].With("Padding", "8,6,8,6").With("Margin", Under) :
+            block.WithChildren([.. block.Children.Select(Kept)]);
 
         private static string Size(double scale) => Math.Round(NoteEditor.BodySize * scale, 2).ToString(CultureInfo.InvariantCulture);
 

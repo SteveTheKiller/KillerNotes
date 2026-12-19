@@ -48,6 +48,7 @@ namespace KillerNotes.Services
             return 0;
         }
 
+#if NET48
         /// <summary>The heading level of a rich-text paragraph: its whole text must share one
         /// size and be bold throughout. An empty paragraph is never a heading.</summary>
         public static int LevelOf(Paragraph p, double base_)
@@ -58,6 +59,7 @@ namespace KillerNotes.Services
             bool bold = range.GetPropertyValue(TextElement.FontWeightProperty) is FontWeight w && w == FontWeights.Bold;
             return LevelOf(size, bold, base_);
         }
+#endif
 
         // ---- Markdown ----
 

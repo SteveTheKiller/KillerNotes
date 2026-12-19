@@ -104,6 +104,9 @@ namespace KillerNotes.Shell
         /// caller's dispatcher.</summary>
         private static Task<T> RunOnSta<T>(Func<T> work)
         {
+#if !NET48
+            return Task.Run(work);   // no such thing here, and nothing that would need it
+#else
             var done = new TaskCompletionSource<T>();
             var thread = new Thread(() =>
             {
@@ -115,6 +118,7 @@ namespace KillerNotes.Shell
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             return done.Task;
+#endif
         }
 
         /// <summary>The preview: what goes where, what is new, what clashes, what stays behind.

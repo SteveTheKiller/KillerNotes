@@ -13,12 +13,18 @@ namespace KillerNotes.Services
 
         public static bool IsMarkdown(string source) => MarkdownDetection.IsMarkdown(source);
 
-        public static FlowDocument Render(string source, double fontSize)
+#if NET48
+        public static FlowDocument Render(string source, double fontSize) => HtmlConvert.ToDocument(Html(source), fontSize);
+#else
+        public static Documents.NoteNode Render(string source) => NoteHtml.ToNote(Html(source));
+#endif
+
+        private static string Html(string source)
         {
             // Preserve technical placeholders while leaving code examples untouched.
             string prepared = MarkdownDetection.Tokens.Replace(source, token => token.Value.StartsWith("<") &&
                 !MarkdownDetection.HtmlTag.IsMatch(token.Value) ? WebUtility.HtmlEncode(token.Value) : token.Value);
-            return HtmlConvert.ToDocument(Markdown.ToHtml(prepared, Pipeline), fontSize);
+            return Markdown.ToHtml(prepared, Pipeline);
         }
     }
 }

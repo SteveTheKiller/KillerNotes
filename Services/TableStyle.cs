@@ -8,10 +8,6 @@ using System.Windows.Media;
 
 namespace KillerNotes.Services
 {
-    internal enum TableLines { Grid, Thick, Rows, Outline, None }
-
-    internal enum TableSpacing { Compact, Normal, Roomy }
-
     /// <summary>The Table menu's look and size options. Everything here is stored on the table
     /// itself (border thickness, cell padding, column widths), so it saves with the note. A
     /// FlowDocument row has no height of its own and always fits its text, so row spacing works

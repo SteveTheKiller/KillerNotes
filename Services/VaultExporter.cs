@@ -244,6 +244,7 @@ namespace KillerNotes.Services
             }
             else
             {
+#if NET48
                 var doc = new FlowDocument();
                 if (blob != null)
                 {
@@ -255,6 +256,11 @@ namespace KillerNotes.Services
                 (body, outcome.MediaLost) = MarkdownWriter.FromDocument(doc, path, source.GetAttachment);
                 // Pictures are carried as files, so only what markdown has no way to say is a loss.
                 outcome.Losses = MarkdownConvert.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
+#else
+                var doc = blob == null ? Documents.NoteNode.Create(Documents.NodeKind.Section) : Documents.NotePackage.Read(blob);
+                (body, outcome.MediaLost) = NoteMarkdownFile.Of(doc, path, source.GetAttachment);
+                outcome.Losses = NoteMarkdown.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
+#endif
             }
             body = RewriteLinks(body, linkFor);
             // UTF-8 with no BOM. A BOM shows as stray characters at the top of the first heading

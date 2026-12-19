@@ -19,7 +19,10 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+#if NET48
 using System.Windows.Documents;
+#endif
+using KillerNotes.Documents;
 
 namespace KillerNotes.Services
 {
@@ -48,6 +51,12 @@ namespace KillerNotes.Services
             });
         }
 
+        /// <summary>A stored note with the tokens in every run filled.</summary>
+        public static NoteNode Expand(NoteNode note, DateTime now) =>
+            note.Kind == NodeKind.Run ? note.WithText(Expand(note.Text, now))
+            : note.Children.Count == 0 ? note : note.WithChildren([.. note.Children.Select(child => Expand(child, now))]);
+
+#if NET48
         /// <summary>Fills the tokens in every run of a document, in place.</summary>
         public static void ExpandDocument(FlowDocument doc, DateTime now)
         {
@@ -92,5 +101,6 @@ namespace KillerNotes.Services
                     break;
             }
         }
+#endif
     }
 }

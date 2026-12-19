@@ -55,14 +55,20 @@ namespace KillerNotes.Shell
         /// the same way SaveCurrentNote measures the text it parses, so the two agree.</summary>
         private string? TargetUnder(Point pt)
         {
+#if NET48
             try
             {
                 var pos = Editor.GetPositionFromPoint(pt, true);
                 return pos == null ? null : TargetAtPosition(pos);
             }
             catch (InvalidOperationException) { return null; }   // document changed under the hit test
+#else
+            var at = Editor.PositionAt(pt);
+            return Editor.LineAt(at.Block) is { } line ? WikiLinks.TargetAt(line.Text, at.Offset) : null;
+#endif
         }
 
+#if NET48
         /// <summary>The link target at a position, found in the paragraph that holds it. A link
         /// never crosses a line ending, so the paragraph is all there is to search, and this runs
         /// on every mouse move while Ctrl is down: a large note's whole text is not copied each time.</summary>
@@ -73,6 +79,7 @@ namespace KillerNotes.Shell
             int offset = new TextRange(paragraph.ContentStart, pos).Text.Length;
             return WikiLinks.TargetAt(text, offset);
         }
+#endif
 
         /// <summary>Opens the note a link points at. An unresolved target OFFERS TO CREATE IT
         /// rather than doing nothing: writing the link before the note exists is the normal way

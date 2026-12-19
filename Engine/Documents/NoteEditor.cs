@@ -92,6 +92,19 @@ namespace KillerNotes.Documents
             return true;
         }
 
+        /// <summary>Undoes the last step for good, for a change that turned out not to be possible. Redo
+        /// does not bring it back.</summary>
+        internal bool TakeBack()
+        {
+            if (!Undo()) return false;
+            _redo.Pop();
+            return true;
+        }
+
+        /// <summary>Puts lines of their own below everything in the note. The caret stays where it is.</summary>
+        internal bool Append(IReadOnlyList<string> lines) => lines.Count > 0 && Commit(
+            _note.WithChildren([.. _note.Children, .. lines.Select(l => l.Length == 0 ? NoteNode.Paragraph() : NoteNode.Paragraph(NoteNode.Run(l)))]), Anchor, Caret);
+
         /// <summary>Makes everything the action does one undo step.</summary>
         internal void Group(Action edits)
         {

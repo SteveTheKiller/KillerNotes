@@ -34,8 +34,11 @@ namespace KillerNotes.Shell
     //    every link follows the live theme.
     public partial class MainWindow
     {
+        // Ctrl+K, linking as you type and the paste are the RichTextBox's below; Linux/Editor.Tools.Linux.cs has the
+        // Linux app's.
         private void InitLinks()
         {
+#if NET48
             Editor.IsDocumentEnabled = true;   // Hyperlinks are interactive while editable
             Editor.AddHandler(Hyperlink.RequestNavigateEvent,
                 new System.Windows.Navigation.RequestNavigateEventHandler((_, e) =>
@@ -43,6 +46,15 @@ namespace KillerNotes.Shell
                     OpenLink(e.Uri);
                     e.Handled = true;
                 }));
+#else
+            // The surface opens nothing itself; Ctrl+Click is looked for before it moves the caret.
+            Editor.PreviewMouseLeftButtonDown += (_, e) =>
+            {
+                if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control) || Editor.LinkAt(e.GetPosition(Editor)) is not { } address) return;
+                e.Handled = true;
+                OpenLink(Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri : null);
+            };
+#endif
             // Auto-link runs BEFORE the space/enter inserts, while the word is complete.
             Editor.PreviewKeyDown += (_, e) =>
             {
@@ -65,6 +77,7 @@ namespace KillerNotes.Shell
         private void MarkdownLink_ToolTipOpening(object sender, ToolTipEventArgs e) =>
             ((Button)sender).ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Loc("Str_Ctx_Link"),"Ctrl+K");
 
+#if NET48
         private void LinkShortcut()
         {
             if (!CanEditCurrentNote()) return;
@@ -166,6 +179,7 @@ namespace KillerNotes.Shell
                 return paragraph.ContentEnd;
             }
         }
+#endif
 
         /// <summary>Bare "thekiller.net" style input gets https:// prepended; anything
         /// that then is not an absolute http(s)/mailto URI is rejected.</summary>
@@ -189,6 +203,7 @@ namespace KillerNotes.Shell
             return "";
         }
 
+#if NET48
         private static Hyperlink? FindLink(TextPointer? pos)
         {
             for (var d = pos?.Parent as DependencyObject; d != null;
@@ -309,6 +324,7 @@ namespace KillerNotes.Shell
             if (i is Span s && i is not Hyperlink)
                 foreach (var c in s.Inlines.SelectMany(InlineTree)) yield return c;
         }
+#endif
 
         /// <summary>Pulls the fragment out of a CF_HTML payload. The header's byte
         /// offsets are unreliable after decoding, so the marker comments are used.</summary>
@@ -322,6 +338,7 @@ namespace KillerNotes.Shell
             return body >= 0 ? cf[body..] : cf;
         }
 
+#if NET48
         /// <summary>The paste converter's inlines in document order (its tests read these).</summary>
         internal static List<Inline> HtmlFragmentToInlines(string html) =>
             InlinesOf(HtmlFragmentToBlocks(html, Headings.DefaultBase)).ToList();
@@ -545,5 +562,6 @@ namespace KillerNotes.Shell
             EndBlock();
             return top;
         }
+#endif
     }
 }
