@@ -26,7 +26,8 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 ## Requirements
 
 - Windows 10 or 11 (x64)
-- Nothing else to install. The app is one exe on .NET Framework 4.8, which ships with Windows.
+- Nothing else to install on Windows. The app is one exe on .NET Framework 4.8, which ships with Windows.
+- Android 10 or newer, on a 64-bit phone or tablet
 
 ## Download
 
@@ -44,6 +45,12 @@ choco install killernotes
 
 - Prebuilt binary: <https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.exe>
 - Source (GPL3 corresponding source for this release): <https://github.com/SteveTheKiller/KillerNotes/releases/latest>
+
+### Android
+
+Download [KillerNotes.apk](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk) on the phone and open it. Android asks once to allow installs from the app you downloaded it with. The app doesn't check for updates, so install a newer .apk over the old one. Your notes stay.
+
+It is the full app, with encrypted notepads, groups and tags, Markdown, sketches, recordings, dictation on the phone itself, and the same themes and languages as on Windows. It doesn't sync. The phone opens a copy of a notepad from your PC, and changes stay in that copy.
 
 ## Screenshots
 
