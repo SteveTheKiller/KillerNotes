@@ -424,7 +424,11 @@ def conv(e,intemplate=False):
         if r: ch.append(r)
     if tag=='Track':
         for c in ch:
-            if isinstance(c,El) and c.tag in('Track.DecreaseRepeatButton','Track.IncreaseRepeatButton'): c.tag=c.tag.replace('RepeatButton','Button')
+            if isinstance(c,El) and c.tag in('Track.DecreaseRepeatButton','Track.IncreaseRepeatButton'):
+                c.tag=c.tag.replace('RepeatButton','Button')
+                if in_slider(e):   # Avalonia's slider finds its track by these names, and without them a click on it does nothing
+                    for b in c.ch:
+                        if isinstance(b,El) and 'x:Name' not in b.a: b.a.setdefault('Name','PART_'+c.tag[6:])
     if a.pop('ContentSource',None)=='Header': a['Content']='{TemplateBinding Header}'; a['ContentTemplate']='{TemplateBinding HeaderTemplate}'
     if tag=='ContentPresenter' and intemplate:
         a.setdefault('Content','{TemplateBinding Content}'); a.setdefault('ContentTemplate','{TemplateBinding ContentTemplate}')
