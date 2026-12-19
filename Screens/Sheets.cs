@@ -150,10 +150,10 @@ namespace KillerNotes.Screens
             {
                 if (app.Note.Current is { } current && current.Id == note.Id)
                 {
-                    if (!current.CanEdit) { app.Toast(current.Reason(w)); return; }
+                    if (!current.CanEdit) { app.Toast(w.Reason(current)); return; }
                     app.Note.Retitle(title);
                 }
-                else if (OpenNote.Load(note.Id) is { } open && !open.Save(title, open.Note) && !open.CanEdit) app.Toast(open.Reason(w));
+                else if (OpenNote.Load(note.Id) is { } open && !open.Save(title, open.Note) && !open.CanEdit) app.Toast(w.Reason(open));
                 app.Side.Refresh();
             });
         }

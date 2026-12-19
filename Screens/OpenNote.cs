@@ -30,16 +30,6 @@ namespace KillerNotes.Screens
 
         internal bool CanEdit => Why == State.Ready;
 
-        /// <summary>Why the note cannot be changed, for whoever tries. Empty when it can be.</summary>
-        internal string Reason(Words w) => Why switch
-        {
-            State.InTrash => w["St_InTrash"],
-            State.DatabaseReadOnly => w.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?"),
-            State.OldAttachments => w["Phone_OldAttachments"],
-            State.Unreadable => w.Of("St_NoteLoadFailed", Problem),
-            _ => "",
-        };
-
         internal static NoteNode Empty => NoteNode.Create(NodeKind.Section, NoteNode.Paragraph().With("Margin", "0,0,0,0"));
 
         /// <summary>Null when there is no such note any more.</summary>

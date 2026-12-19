@@ -46,6 +46,16 @@ namespace KillerNotes.Screens
         /// "Bold (Ctrl+B)" is "Bold".</summary>
         internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（].*$", "", RegexOptions.Singleline);
 
+        /// <summary>Why a note cannot be changed, for whoever tries. Empty when it can be.</summary>
+        internal string Reason(OpenNote note) => note.Why switch
+        {
+            OpenNote.State.InTrash => this["St_InTrash"],
+            OpenNote.State.DatabaseReadOnly => Of("St_ReadOnly", Services.NoteStore.ReadOnlyOwner ?? "?"),
+            OpenNote.State.OldAttachments => this["Phone_OldAttachments"],
+            OpenNote.State.Unreadable => Of("St_NoteLoadFailed", note.Problem),
+            _ => "",
+        };
+
         internal IReadOnlyCollection<string> Keys => _texts.Keys;
 
         /// <summary>What a language calls itself.</summary>

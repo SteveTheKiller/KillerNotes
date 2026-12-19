@@ -647,7 +647,7 @@ namespace KillerNotes.Screens
         // ---- What has to be said above the note ----
 
         // Why the open note cannot be changed.
-        private string Reason() => Current?.Reason(W) ?? "";
+        private string Reason() => Current is { } note ? W.Reason(note) : "";
 
         private void ShowBanner()
         {
