@@ -183,6 +183,41 @@ namespace KillerNotes.Tests
             Assert.DoesNotContain("kn-sec001", Xaml(PackageSanitizer.WithoutOutsideReferences(blob)));
         });
 
+        /// <summary>A few hundred kilobytes can unpack to gigabytes. The paste keeps its text.</summary>
+        [Fact]
+        public void APackageThatUnpacksToFarTooMuchIsNotPasted() => Sta.Run(() =>
+        {
+            var data = new DataObject();
+            data.SetData(DataFormats.XamlPackage, new MemoryStream(PictureBlob(x => x)));
+            data.SetData(DataFormats.UnicodeText, "lure");
+            long before = PackageParts.LargestPackage;
+            PackageParts.LargestPackage = 100;
+            IDataObject? clean;
+            try { clean = PackageSanitizer.SanitizePaste(data); }
+            finally { PackageParts.LargestPackage = before; }
+
+            Assert.NotNull(clean);
+            Assert.False(clean!.GetDataPresent(DataFormats.XamlPackage));
+            Assert.False(clean.GetDataPresent(DataFormats.Xaml));
+            Assert.Equal("lure", clean.GetData(DataFormats.UnicodeText));
+        });
+
+        /// <summary>A zip whose list of content types is cut off. No editor can read it either.</summary>
+        [Fact]
+        public void APackageWithABrokenTypeListDoesNotEndTheApp() => Sta.Run(() =>
+        {
+            var ms = new MemoryStream();
+            using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+                foreach (string name in new[] { "[Content_Types].xml", "Xaml/Document.xaml" })
+                    using (var w = new StreamWriter(zip.CreateEntry(name).Open())) w.Write("<Types");
+            byte[] blob = ms.ToArray();
+            Assert.Same(blob, PackageSanitizer.WithoutOutsideReferences(blob));
+            Assert.Throws<InvalidDataException>(() => PackageParts.ReadXaml(blob));
+            var data = new DataObject();
+            data.SetData(DataFormats.XamlPackage, new MemoryStream(blob));
+            Assert.Null(PackageSanitizer.SanitizePaste(data));
+        });
+
         private static byte[] WithDamagedPart(byte[] blob)
         {
             var ms = new MemoryStream();

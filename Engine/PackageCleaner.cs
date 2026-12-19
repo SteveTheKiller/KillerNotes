@@ -20,7 +20,8 @@ namespace KillerNotes.Services
         private static readonly string[] SourceAttributes = ["Source", "UriSource", "ImageSource", "BaseUri", "NavigateUri"];
 
         /// <summary>The blob with every outside reference removed, or the same array when it had
-        /// none or is not a package this can read.</summary>
+        /// none or is not a package this can read. One that unpacks to far too much throws
+        /// PackageTooLargeException.</summary>
         internal static byte[] WithoutOutsideReferences(byte[] blob)
         {
             if (!PackageParts.IsPackage(blob)) return blob;

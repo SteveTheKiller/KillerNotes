@@ -6,6 +6,10 @@ using System.IO.Compression;
 
 namespace KillerNotes.Services
 {
+    /// <summary>A package unpacks to more than a note can be. It is not a damaged one, which can be kept as it is:
+    /// nothing could look through this one, so it must not be stored or pasted.</summary>
+    internal sealed class PackageTooLargeException() : Exception("The note is too large to open safely.");
+
     /// <summary>
     /// The XAML files inside a stored rich note, which is a XamlPackage: a zip by the Open Packaging
     /// rules. .NET Framework reads those itself; elsewhere the zip is read directly, so the engine
@@ -13,6 +17,10 @@ namespace KillerNotes.Services
     /// </summary>
     internal static class PackageParts
     {
+        /// <summary>The most one part may unpack to, and all of them together. A few hundred kilobytes can be
+        /// made to unpack to gigabytes, and no note has that much in it.</summary>
+        internal static long LargestPart = 256L * 1024 * 1024, LargestPackage = 1024L * 1024 * 1024;
+
         /// <summary>A XamlPackage is a zip, so it opens with the local file header signature.
         /// Markdown source starting with those four bytes is not a case worth chasing: "PK\x03\x04"
         /// carries two control characters no editor produces.</summary>
@@ -32,7 +40,7 @@ namespace KillerNotes.Services
                 foreach (var part in package.GetParts().Where(p => IsXaml(p.Uri.OriginalString)))
                     found.Add(Text(part.GetStream(FileMode.Open, FileAccess.Read)));
             }
-            catch (FileFormatException ex) { throw new InvalidDataException(ex.Message, ex); }
+            catch (Exception ex) when (ex is FileFormatException or System.Xml.XmlException) { throw new InvalidDataException(ex.Message, ex); }
 #else
             using var zip = new ZipArchive(ms, ZipArchiveMode.Read);
             foreach (var entry in zip.Entries.Where(e => IsXaml(e.FullName))) found.Add(Text(entry.Open()));
@@ -48,6 +56,7 @@ namespace KillerNotes.Services
             var ms = new MemoryStream();
             ms.Write(blob, 0, blob.Length);
             bool changed = false;
+            long left = LargestPackage;
 #if NETFRAMEWORK
             try
             {
@@ -55,7 +64,7 @@ namespace KillerNotes.Services
                 var damaged = new List<Uri>();
                 using (var source = Package.Open(new MemoryStream(blob, writable: false), FileMode.Open, FileAccess.Read))
                     foreach (var part in source.GetParts())
-                        if (Bytes(() => part.GetStream(FileMode.Open, FileAccess.Read)) is not { } bytes) damaged.Add(part.Uri);
+                        if (Bytes(() => part.GetStream(FileMode.Open, FileAccess.Read), ref left) is not { } bytes) damaged.Add(part.Uri);
                         else if (rewrite(part.Uri.OriginalString, bytes) is { } replaced) fresh[part.Uri] = replaced;
                 if (fresh.Count == 0) return null;
                 using var package = Package.Open(ms, FileMode.Open, FileAccess.ReadWrite);
@@ -68,21 +77,30 @@ namespace KillerNotes.Services
                 }
                 changed = true;
             }
-            catch (FileFormatException ex) { throw new InvalidDataException(ex.Message, ex); }
+            catch (Exception ex) when (ex is FileFormatException or System.Xml.XmlException) { throw new InvalidDataException(ex.Message, ex); }
 #else
+            // The packaging rules let one part be stored in pieces, which Windows would put
+            // back together and this would not see. WPF never writes them, so they go.
+            static bool IsPiece(ZipArchiveEntry entry) => entry.FullName.EndsWith(".piece", StringComparison.OrdinalIgnoreCase);
+            // Read first, and opened for writing only with something to write: an archive that is open
+            // for writing unpacks all of a part at once, before anything can count it.
+            var fresh = new Dictionary<int, byte[]>();
+            using (var zip = new ZipArchive(new MemoryStream(blob, writable: false), ZipArchiveMode.Read))
+                for (int i = 0; i < zip.Entries.Count; i++)
+                    if (IsPiece(zip.Entries[i])) changed = true;
+                    else if (Bytes(zip.Entries[i].Open, ref left) is { } bytes && rewrite(zip.Entries[i].FullName, bytes) is { } replaced) fresh[i] = replaced;
+            if (fresh.Count == 0 && !changed) return null;
             using (var zip = new ZipArchive(ms, ZipArchiveMode.Update, leaveOpen: true))
             {
-                foreach (var entry in zip.Entries.ToList())
+                var entries = zip.Entries.ToList();
+                foreach (var part in fresh)
                 {
-                    // The packaging rules let one part be stored in pieces, which Windows would put
-                    // back together and this would not see. WPF never writes them, so they go.
-                    if (entry.FullName.EndsWith(".piece", StringComparison.OrdinalIgnoreCase)) { entry.Delete(); changed = true; continue; }
-                    if (Bytes(entry.Open) is not { } bytes || rewrite(entry.FullName, bytes) is not { } fresh) continue;
-                    using var write = entry.Open();
+                    using var write = entries[part.Key].Open();
                     write.SetLength(0);
-                    write.Write(fresh, 0, fresh.Length);
-                    changed = true;
+                    write.Write(part.Value, 0, part.Value.Length);
                 }
+                foreach (var piece in entries.Where(IsPiece)) piece.Delete();
+                changed = true;
             }
 #endif
             return changed ? ms.ToArray() : null;
@@ -97,13 +115,19 @@ namespace KillerNotes.Services
         }
 
         // Null when the part's data is damaged or packed in a way this cannot read.
-        private static byte[]? Bytes(Func<Stream> open)
+        // Counted while unpacking, because the size a zip gives for a part is not to be trusted.
+        private static byte[]? Bytes(Func<Stream> open, ref long left)
         {
             try
             {
                 using var part = open();
                 var copy = new MemoryStream();
-                part.CopyTo(copy);
+                var buffer = new byte[81920];
+                for (int n; (n = part.Read(buffer, 0, buffer.Length)) > 0;)
+                {
+                    if (copy.Length + n > LargestPart || (left -= n) < 0) throw new PackageTooLargeException();
+                    copy.Write(buffer, 0, n);
+                }
                 return copy.ToArray();
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or NotSupportedException) { return null; }

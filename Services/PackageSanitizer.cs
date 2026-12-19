@@ -18,15 +18,19 @@ namespace KillerNotes.Services
         /// and WPF's native paste would load it as-is.</summary>
         public static System.Windows.IDataObject? SanitizePaste(System.Windows.IDataObject data)
         {
-            byte[]? clean = CleanedPackage(data);
+            byte[]? clean = null;
+            bool tooLarge = false;
+            try { clean = CleanedPackage(data); }
+            catch (PackageTooLargeException) { tooLarge = true; }   // the paste still has its text
             // A dirty package's plain Xaml twin can name the same outside picture, so it never
             // travels with a cleaned package; on its own it goes only when it names one itself.
-            bool dropXaml = clean != null || XamlNamesOutsidePicture(data);
+            bool dropXaml = tooLarge || clean != null || XamlNamesOutsidePicture(data);
             if (clean == null && !dropXaml) return null;
             var copy = new System.Windows.DataObject();
             foreach (string format in data.GetFormats(false))
             {
                 if (clean != null && format == System.Windows.DataFormats.XamlPackage) { copy.SetData(format, new MemoryStream(clean)); continue; }
+                if (tooLarge && format == System.Windows.DataFormats.XamlPackage) continue;
                 if (dropXaml && format == System.Windows.DataFormats.Xaml) continue;
                 try { copy.SetData(format, data.GetData(format, false)); }
                 catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException) { }

@@ -104,5 +104,34 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(1, copies.Count(x => x.Contains("host")));   // the original, which this user wrote
             Assert.All(copies, x => Assert.Contains("lure", x));
         }
+
+        [Theory]
+        [InlineData(1000, 100000, false)]   // one part too large
+        [InlineData(100000, 1000, false)]   // all of them together
+        [InlineData(100000, 100000, true)]
+        public void ASharedNoteThatUnpacksToFarTooMuchStaysOut(long part, long package, bool comesIn)
+        {
+            byte[] body = Packages.With("<Section><Paragraph><Run>hi</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph></Section>",
+                ("Xaml/Image1.png", new byte[5000]));
+            string file = Path.Combine(_folder, "shared.knote");
+            NoteStore.ExportNote(Add("Shared", body, "hi"), file, null);
+            var before = (PackageParts.LargestPart, PackageParts.LargestPackage);
+            (PackageParts.LargestPart, PackageParts.LargestPackage) = (part, package);
+            try
+            {
+                if (comesIn) NoteStore.ImportNotes(file, null);
+                else Assert.Throws<PackageTooLargeException>(() => NoteStore.ImportNotes(file, null));
+            }
+            finally { (PackageParts.LargestPart, PackageParts.LargestPackage) = before; }
+            Assert.Equal(comesIn ? 2 : 1, NoteStore.List<NoteRecord>().Count());
+        }
+
+        [Fact]
+        public void FreeSpaceIsReadWhereTheNotepadIs()
+        {
+            string folder = NoteStore.SpaceFolder(Path.Combine(_folder, "notes.db"));
+            Assert.Equal(OperatingSystem.IsWindows() ? Path.GetPathRoot(_folder) : _folder, folder);
+            Assert.True(new DriveInfo(folder).AvailableFreeSpace > 0);
+        }
     }
 }
