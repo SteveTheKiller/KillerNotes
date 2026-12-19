@@ -138,7 +138,8 @@ namespace KillerNotes.Controls.Sketch
             Application.Current?.TryFindResource("TextBrush") is SolidColorBrush b ? b.Color : Colors.Black;
         private const double EraseRadius = 11;
 
-        private static SolidColorBrush R(string key) => (SolidColorBrush)Application.Current.Resources[key];
+        // Not Resources[key]: on Linux that leaves out the merged dictionaries, where the theme lives.
+        private static SolidColorBrush R(string key) => (SolidColorBrush)Application.Current.TryFindResource(key)!;
         private static string L(string key, string fallback) => Application.Current.TryFindResource(key) as string ?? fallback;
 
         public SketchPadWindow(Window? owner, Action<IReadOnlyList<SketchObject>, int, int> print)

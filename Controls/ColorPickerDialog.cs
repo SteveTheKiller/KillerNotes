@@ -91,7 +91,8 @@ namespace KillerNotes.Controls
         /// TitleBarBrush as a LinearGradientBrush, and the hard cast threw InvalidCastException the
         /// moment this dialog opened on one of them. Nothing here needs the concrete type - every
         /// caller assigns it to a Background/BorderBrush/Foreground, all of which take Brush.</summary>
-        private static Brush? R(string key) => Application.Current.Resources[key] as Brush;
+        // Not Resources[key]: on Linux that leaves out the merged dictionaries, where the theme lives.
+        private static Brush? R(string key) => Application.Current.TryFindResource(key) as Brush;
         private static string L(string key, string fallback) =>
             Application.Current.TryFindResource(key) as string ?? fallback;
 
