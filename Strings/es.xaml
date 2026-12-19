@@ -655,6 +655,9 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_QA_Documents">Documentos</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Descargas</sys:String>
     <sys:String x:Key="Str_QA_Home">Inicio</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disco local</sys:String>
+    <sys:String x:Key="Str_QA_Music">Música</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Vídeos</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Imágenes</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} carpeta(s), {1} archivo(s)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Ubicaciones recientes</sys:String>
@@ -704,6 +707,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Quitar cortes</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Deshacer edición</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Editado. Reprodúzcalo o transcríbalo de nuevo.</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">La nota ha cambiado. No se aplicó el enlace.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Solo se puede enlazar texto - seleccione palabras, no una imagen o grabación</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">Seleccionar todo</sys:String>

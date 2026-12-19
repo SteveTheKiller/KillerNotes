@@ -653,6 +653,9 @@
     <sys:String x:Key="Str_QA_Documents">ドキュメント</sys:String>
     <sys:String x:Key="Str_QA_Downloads">ダウンロード</sys:String>
     <sys:String x:Key="Str_QA_Home">ホーム</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">ローカル ディスク</sys:String>
+    <sys:String x:Key="Str_QA_Music">ミュージック</sys:String>
+    <sys:String x:Key="Str_QA_Videos">ビデオ</sys:String>
     <sys:String x:Key="Str_QA_Pictures">ピクチャ</sys:String>
     <sys:String x:Key="Str_Sum_Counts">フォルダー {0} 個、ファイル {1} 個</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">最近使った場所</sys:String>
@@ -702,6 +705,7 @@
     <sys:String x:Key="Str_Dict_ClearCuts">分割をクリア</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">編集を元に戻す</sys:String>
     <sys:String x:Key="Str_Dict_Edited">編集しました。再生するか、もう一度文字起こししてください。</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">ノートが変更されました。リンクは適用されませんでした。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">リンクにできるのはテキストのみです - 画像や録音ではなく単語を選択してください</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">すべて選択</sys:String>

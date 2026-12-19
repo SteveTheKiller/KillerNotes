@@ -198,6 +198,9 @@
     <sys:String x:Key="Str_QA_Documents">Dokumen</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Unduhan</sys:String>
     <sys:String x:Key="Str_QA_Home">Beranda</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disk Lokal</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Video</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Gambar</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} folder, {1} file</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Lokasi terbaru</sys:String>
@@ -720,6 +723,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Dlg_LinkEdit">Edit tautan - kosongkan alamat untuk melepas tautan</sys:String>
     <sys:String x:Key="Str_Btn_Link">Tautan</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Itu tidak tampak seperti alamat web</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Catatan berubah. Tautan tidak diterapkan.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Hanya teks yang dapat ditautkan - pilih kata, bukan gambar atau rekaman</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Tidak dapat membuka tautan</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Pilih warna</sys:String>

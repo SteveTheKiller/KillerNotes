@@ -141,6 +141,20 @@ namespace KillerNotes.Tests
             Assert.All(used, key => Assert.Contains(key, keys));
         }
 
+        /// <summary>A key no language file has is shown to the user as it stands.</summary>
+        [Fact]
+        public void EveryStringTheCodeLooksUpExistsInEnglish()
+        {
+            var keys = XDocument.Load(Path.Combine(Root(), "Strings", "en-US.xaml")).Root!.Elements()
+                .Select(e => (string?)e.Attribute(X + "Key")).OfType<string>().ToHashSet();
+            var used = new[] { "Shell", "Controls", "Features", "Services" }
+                .SelectMany(folder => Directory.GetFiles(Path.Combine(Root(), folder), "*.cs", SearchOption.AllDirectories))
+                .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"\bLoc\(""(Str_[A-Za-z0-9_]*[A-Za-z0-9])""\s*[,)]")
+                    .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value)).Distinct().ToList();
+            Assert.True(used.Count > 100, $"only {used.Count} keys found");
+            Assert.Equal("", string.Join(" ", used.Except(keys)));
+        }
+
         [Fact]
         public void SwatchRowRingsTheCurrentColorAndReportsTheChosenOne() => Sta.Run(() =>
         {

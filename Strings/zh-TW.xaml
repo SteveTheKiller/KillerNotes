@@ -655,6 +655,9 @@
     <sys:String x:Key="Str_QA_Documents">文件</sys:String>
     <sys:String x:Key="Str_QA_Downloads">下載</sys:String>
     <sys:String x:Key="Str_QA_Home">主資料夾</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">本機磁碟</sys:String>
+    <sys:String x:Key="Str_QA_Music">音樂</sys:String>
+    <sys:String x:Key="Str_QA_Videos">影片</sys:String>
     <sys:String x:Key="Str_QA_Pictures">圖片</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} 個資料夾，{1} 個檔案</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">最近的位置</sys:String>
@@ -704,6 +707,7 @@
     <sys:String x:Key="Str_Dict_ClearCuts">清除切段</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">復原編輯</sys:String>
     <sys:String x:Key="Str_Dict_Edited">已編輯。可以播放，或再次轉錄。</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">筆記已變更，未套用連結。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">只有文字可以加連結 - 請選取文字，而非圖片或錄音</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">全選</sys:String>

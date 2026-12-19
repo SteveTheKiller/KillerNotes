@@ -199,6 +199,9 @@
     <sys:String x:Key="Str_QA_Documents">Документы</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Загрузки</sys:String>
     <sys:String x:Key="Str_QA_Home">Домашняя папка</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Локальный диск</sys:String>
+    <sys:String x:Key="Str_QA_Music">Музыка</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Видео</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Изображения</sys:String>
     <sys:String x:Key="Str_Sum_Counts">папок: {0}, файлов: {1}</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Недавние места</sys:String>
@@ -718,6 +721,7 @@
     <sys:String x:Key="Str_Dlg_LinkEdit">Изменить ссылку - очистите адрес, чтобы убрать её</sys:String>
     <sys:String x:Key="Str_Btn_Link">Ссылка</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Это не похоже на веб-адрес</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Заметка изменилась. Ссылка не применена.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Ссылку можно поставить только на текст - выделите слова, а не изображение или запись</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Не удалось открыть ссылку</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Выберите цвет</sys:String>

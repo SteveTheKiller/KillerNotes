@@ -204,6 +204,9 @@
     <sys:String x:Key="Str_QA_Documents">المستندات</sys:String>
     <sys:String x:Key="Str_QA_Downloads">التنزيلات</sys:String>
     <sys:String x:Key="Str_QA_Home">الرئيسي</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">القرص المحلي</sys:String>
+    <sys:String x:Key="Str_QA_Music">الموسيقى</sys:String>
+    <sys:String x:Key="Str_QA_Videos">مقاطع الفيديو</sys:String>
     <sys:String x:Key="Str_QA_Pictures">الصور</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} مجلد، {1} ملف</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">المواقع الأخيرة</sys:String>
@@ -735,6 +738,7 @@
     <sys:String x:Key="Str_Dlg_LinkEdit">تحرير الرابط - امسح العنوان لإزالة الرابط</sys:String>
     <sys:String x:Key="Str_Btn_Link">رابط</sys:String>
     <sys:String x:Key="Str_St_LinkBad">لا يبدو هذا عنوان ويب</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">تغيرت الملاحظة. لم يُطبَّق الرابط.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">يمكن ربط النص فقط - حدد كلمات، وليس صورة أو تسجيلًا</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">تعذر فتح الرابط</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">اختيار لون</sys:String>

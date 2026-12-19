@@ -654,6 +654,9 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_QA_Documents">Dokumente</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Downloads</sys:String>
     <sys:String x:Key="Str_QA_Home">Benutzerordner</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokaler Datenträger</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videos</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Bilder</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} Ordner, {1} Datei(en)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Zuletzt verwendete Orte</sys:String>
@@ -703,6 +706,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Schnitte entfernen</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Bearbeitung rückgängig</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Bearbeitet. Abspielen oder erneut transkribieren.</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Die Notiz wurde geändert. Der Link wurde nicht übernommen.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Nur Text kann verlinkt werden - Wörter auswählen, kein Bild und keine Aufnahme</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">Alles auswählen</sys:String>

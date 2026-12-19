@@ -196,6 +196,9 @@
     <sys:String x:Key="Str_QA_Documents">Dokument</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Hämtade filer</sys:String>
     <sys:String x:Key="Str_QA_Home">Hem</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokal disk</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videor</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Bilder</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} mapp(ar), {1} fil(er)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Senaste platser</sys:String>
@@ -719,6 +722,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Dlg_LinkEdit">Redigera länk - töm adressen för att ta bort länken</sys:String>
     <sys:String x:Key="Str_Btn_Link">Länk</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Det ser inte ut som en webbadress</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Anteckningen har ändrats. Länken tillämpades inte.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Bara text kan länkas - markera ord, inte en bild eller inspelning</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Det gick inte att öppna länken</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Välj en färg</sys:String>

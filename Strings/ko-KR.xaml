@@ -196,6 +196,9 @@
     <sys:String x:Key="Str_QA_Documents">문서</sys:String>
     <sys:String x:Key="Str_QA_Downloads">다운로드</sys:String>
     <sys:String x:Key="Str_QA_Home">홈</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">로컬 디스크</sys:String>
+    <sys:String x:Key="Str_QA_Music">음악</sys:String>
+    <sys:String x:Key="Str_QA_Videos">비디오</sys:String>
     <sys:String x:Key="Str_QA_Pictures">사진</sys:String>
     <sys:String x:Key="Str_Sum_Counts">폴더 {0}개, 파일 {1}개</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">최근 위치</sys:String>
@@ -719,6 +722,7 @@
     <sys:String x:Key="Str_Dlg_LinkEdit">링크 편집 - 주소를 지우면 링크가 제거됩니다</sys:String>
     <sys:String x:Key="Str_Btn_Link">링크</sys:String>
     <sys:String x:Key="Str_St_LinkBad">웹 주소가 아닌 것 같습니다</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">메모가 변경되었습니다. 링크를 적용하지 않았습니다.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">텍스트에만 링크를 걸 수 있습니다 - 이미지나 녹음이 아닌 단어를 선택하세요</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">링크를 열 수 없습니다</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">색 선택</sys:String>

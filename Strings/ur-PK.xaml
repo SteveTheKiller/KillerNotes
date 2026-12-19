@@ -198,6 +198,9 @@
     <sys:String x:Key="Str_QA_Documents">دستاویزات</sys:String>
     <sys:String x:Key="Str_QA_Downloads">ڈاؤن لوڈز</sys:String>
     <sys:String x:Key="Str_QA_Home">ہوم</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">مقامی ڈسک</sys:String>
+    <sys:String x:Key="Str_QA_Music">موسیقی</sys:String>
+    <sys:String x:Key="Str_QA_Videos">ویڈیوز</sys:String>
     <sys:String x:Key="Str_QA_Pictures">تصاویر</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} فولڈر، {1} فائلیں</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">حالیہ مقامات</sys:String>
@@ -720,6 +723,7 @@
     <sys:String x:Key="Str_Dlg_LinkEdit">لنک ایڈٹ کریں - لنک ہٹانے کے لیے پتہ مٹا دیں</sys:String>
     <sys:String x:Key="Str_Btn_Link">لنک</sys:String>
     <sys:String x:Key="Str_St_LinkBad">یہ ویب ایڈریس نہیں لگتا</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">نوٹ بدل گیا۔ لنک لاگو نہیں ہوا۔</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">صرف متن کو لنک کیا جا سکتا ہے - الفاظ منتخب کریں، تصویر یا ریکارڈنگ نہیں</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">لنک نہیں کھل سکا</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">رنگ منتخب کریں</sys:String>

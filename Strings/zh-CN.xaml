@@ -653,6 +653,9 @@
     <sys:String x:Key="Str_QA_Documents">文档</sys:String>
     <sys:String x:Key="Str_QA_Downloads">下载</sys:String>
     <sys:String x:Key="Str_QA_Home">主目录</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">本地磁盘</sys:String>
+    <sys:String x:Key="Str_QA_Music">音乐</sys:String>
+    <sys:String x:Key="Str_QA_Videos">视频</sys:String>
     <sys:String x:Key="Str_QA_Pictures">图片</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} 个文件夹，{1} 个文件</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">最近的位置</sys:String>
@@ -702,6 +705,7 @@
     <sys:String x:Key="Str_Dict_ClearCuts">清除切分</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">撤销编辑</sys:String>
     <sys:String x:Key="Str_Dict_Edited">已编辑。可回放，或重新转写。</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">笔记已更改，未应用链接。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">只有文字可以添加链接 - 请选择文字，而不是图片或录音</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">全选</sys:String>

@@ -216,6 +216,9 @@
     <sys:String x:Key="Str_QA_Documents">Dokumenter</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Nedlastinger</sys:String>
     <sys:String x:Key="Str_QA_Home">Hjem</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokal disk</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musikk</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videoer</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Bilder</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} mappe(r), {1} fil(er)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Nylige steder</sys:String>
@@ -752,6 +755,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Dlg_LinkEdit">Rediger lenke - tøm adressen for å fjerne lenken</sys:String>
     <sys:String x:Key="Str_Btn_Link">Lenke</sys:String>
     <sys:String x:Key="Str_St_LinkBad">Det ser ikke ut som en nettadresse</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Notatet ble endret. Lenken ble ikke brukt.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Bare tekst kan lenkes - merk ord, ikke et bilde eller et opptak</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Kunne ikke åpne lenken</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Velg en farge</sys:String>
