@@ -10,6 +10,8 @@ namespace KillerNotes;
 public partial class App : Application
 {
     internal static string[] Args = [];
+    /// <summary>Started with --quick-note, as the desktop file's Quick note action does.</summary>
+    internal static bool PendingQuickNote => QuickCapture.IsQuickNoteLaunch(Args);
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 

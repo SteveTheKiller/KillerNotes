@@ -16,8 +16,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+#if NET48
 using System.Windows;
 using System.Windows.Documents;
+#else
+using KillerNotes.Documents;
+#endif
 
 namespace KillerNotes.Services
 {
@@ -88,6 +92,7 @@ namespace KillerNotes.Services
                 NoteStore.SaveEditorState(id, note.Title, MarkdownBlob.Encode(merged), merged, WikiLinks.Parse(merged), []);
                 return;
             }
+#if NET48
             var doc = new FlowDocument();
             if (NoteStore.LoadContent(id) is byte[] blob)
             {
@@ -99,10 +104,19 @@ namespace KillerNotes.Services
             var range = new TextRange(doc.ContentStart, doc.ContentEnd);
             using var output = new MemoryStream();
             range.Save(output, DataFormats.XamlPackage);
+            byte[] content = output.ToArray();
+            string shown = range.Text;
+#else
+            var doc = NoteStore.LoadContent(id) is byte[] blob ? NotePackage.Read(blob) : NoteNode.Create(NodeKind.Section);
+            doc = doc.WithChildren([.. doc.Children, .. text.Split('\n').Select(line =>
+                line.Length > 0 ? NoteNode.Paragraph(NoteNode.Run(line)) : NoteNode.Paragraph())]);
+            byte[] content = NotePackage.Write(doc);
+            string shown = NoteText.Of(doc);
+#endif
             // The stored plain text plus the new lines: it keeps the sketch labels search reads.
             // Links come from the document text alone, because a [[...]] drawn in a sketch is not a link.
             string plain = NoteStore.LoadPlain(id).TrimEnd() + "\n" + text;
-            NoteStore.SaveEditorState(id, note.Title, output.ToArray(), plain, WikiLinks.Parse(range.Text), []);
+            NoteStore.SaveEditorState(id, note.Title, content, plain, WikiLinks.Parse(shown), []);
         }
     }
 

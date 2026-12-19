@@ -12,6 +12,9 @@
 //   - the taskbar jump list and KillerNotes.exe --quick-note (a running copy gets it by pipe),
 //   - a global shortcut, Win+Alt+N by default, limited to five Win+Alt choices or off.
 //
+// The Linux app shares this file. Its shortcuts are in Linux/QuickNote.Linux.cs, and adding to the
+// open note belongs to its editor.
+//
 // A locked or read-only notepad keeps the draft in the window with the reason and, when locked,
 // an Unlock button. Esc closes and keeps the draft for next time; it lives in memory only, never
 // in settings, because the notepad it is headed for may be encrypted. A lock holds it for its own
@@ -20,11 +23,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+#if NET48
+using System.Runtime.InteropServices;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Shell;
+#endif
 using KillerNotes.Controls;
 using KillerNotes.Features.Security;
 using KillerNotes.Services;
@@ -165,6 +171,7 @@ namespace KillerNotes.Shell
             ShowTipOnce("quick");   // SaveState.cs
         }
 
+#if NET48
         /// <summary>Adds the text to the note open in the editor, through the editor, then saves.</summary>
         private void AppendToOpenNote(string text)
         {
@@ -218,17 +225,21 @@ namespace KillerNotes.Shell
         private const int ShowHotkeyId = HotkeyId + 2;   // HotkeyId + 1 is the probe
         private const int WM_HOTKEY = 0x0312;
 
+        private void ReleaseHotkeys()
+        {
+            if (_hotkeySource == null) return;
+            UnregisterHotKey(_hotkeySource.Handle, HotkeyId);
+            UnregisterHotKey(_hotkeySource.Handle, ShowHotkeyId);
+            _hotkeySource.Dispose();
+        }
+#endif
+
         private void InitQuickNote()
         {
             ApplyJumpList();
             Closed += (_, _) =>
             {
-                if (_hotkeySource != null)
-                {
-                    UnregisterHotKey(_hotkeySource.Handle, HotkeyId);
-                    UnregisterHotKey(_hotkeySource.Handle, ShowHotkeyId);
-                    _hotkeySource.Dispose();
-                }
+                ReleaseHotkeys();
                 _quickNote?.Close();
             };
             string saved = QuickNoteHotkey.Effective(App.GetSetting(QuickNoteHotkey.Setting));
@@ -241,6 +252,7 @@ namespace KillerNotes.Shell
             _tray.RefreshIcon();
         }
 
+#if NET48
         /// <summary>The taskbar's right-click Quick note task. Rebuilt on a language switch.</summary>
         private void ApplyJumpList()
         {
@@ -309,6 +321,7 @@ namespace KillerNotes.Shell
             UnregisterHotKey(HotkeySource().Handle, ProbeId);
             return false;
         }
+#endif
 
         // ---- App Settings options (AppSettings.cs) ----
 
@@ -322,18 +335,21 @@ namespace KillerNotes.Shell
             AboutDetectMarkdown.IsChecked = DetectMarkdownGlobally;              // Preview.cs (#14)
             string current = QuickNoteHotkey.Effective(App.GetSetting(QuickNoteHotkey.Setting));
             AboutQuickHotkeyCombo.Items.Clear();
-            AboutQuickHotkeyCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = Loc("Str_About_HotkeyOff"), Tag = "" });
+            AboutQuickHotkeyCombo.Items.Add(new ComboBoxItem { Content = Loc("Str_About_HotkeyOff"), Tag = "" });
             foreach (string choice in QuickNoteHotkey.Choices)
-                AboutQuickHotkeyCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = choice, Tag = choice });
+                AboutQuickHotkeyCombo.Items.Add(new ComboBoxItem { Content = choice, Tag = choice });
             AboutQuickHotkeyCombo.SelectedIndex = Math.Max(0, Array.IndexOf(QuickNoteHotkey.Choices, current) + 1);
             if (hotkeyNote != null) SetHotkeyNote(hotkeyNote);
             string currentShow = ShowWindowHotkey.Effective(App.GetSetting(ShowWindowHotkey.Setting));
             AboutShowHotkeyCombo.Items.Clear();
-            AboutShowHotkeyCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = Loc("Str_About_HotkeyOff"), Tag = "" });
+            AboutShowHotkeyCombo.Items.Add(new ComboBoxItem { Content = Loc("Str_About_HotkeyOff"), Tag = "" });
             foreach (string choice in ShowWindowHotkey.Choices)
-                AboutShowHotkeyCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = choice, Tag = choice });
+                AboutShowHotkeyCombo.Items.Add(new ComboBoxItem { Content = choice, Tag = choice });
             AboutShowHotkeyCombo.SelectedIndex = Math.Max(0, Array.IndexOf(ShowWindowHotkey.Choices, currentShow) + 1);
             if (showNote != null) SetShowHotkeyNote(showNote);
+#if !NET48
+            ShowDesktopKeys();
+#endif
             _initializingQuickOptions = false;
         }
 
@@ -341,8 +357,11 @@ namespace KillerNotes.Shell
         /// other apps come and go while KillerNotes runs.</summary>
         private void AboutQuickHotkey_DropDownOpened(object sender, EventArgs e)
         {
-            if (sender is not System.Windows.Controls.ComboBox combo) return;
-            foreach (var item in combo.Items.OfType<System.Windows.Controls.ComboBoxItem>())
+            if (sender is not ComboBox combo) return;
+#if !NET48
+            if (OnWayland) return;   // the desktop never says what other apps hold
+#endif
+            foreach (var item in combo.Items.OfType<ComboBoxItem>())
             {
                 if (item.Tag is not string choice || choice.Length == 0) continue;
                 bool held = HotkeyHeldElsewhere(choice);
@@ -363,9 +382,9 @@ namespace KillerNotes.Shell
             _tray.RefreshIcon();
         }
 
-        private void AboutQuickHotkey_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void AboutQuickHotkey_Changed(object sender, SelectionChangedEventArgs e)
         {
-            if (_initializingQuickOptions || AboutQuickHotkeyCombo.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string choice }) return;
+            if (_initializingQuickOptions || AboutQuickHotkeyCombo.SelectedItem is not ComboBoxItem { Tag: string choice }) return;
             string? taken = RegisterQuickHotkey(choice);
             if (taken != null)
             {
@@ -388,9 +407,9 @@ namespace KillerNotes.Shell
             AboutShowHotkeyNote.Visibility = note == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private void AboutShowHotkey_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void AboutShowHotkey_Changed(object sender, SelectionChangedEventArgs e)
         {
-            if (_initializingQuickOptions || AboutShowHotkeyCombo.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string choice }) return;
+            if (_initializingQuickOptions || AboutShowHotkeyCombo.SelectedItem is not ComboBoxItem { Tag: string choice }) return;
             string? taken = RegisterShowHotkey(choice);
             if (taken != null)
             {
@@ -406,7 +425,9 @@ namespace KillerNotes.Shell
             SetShowHotkeyNote(null);
         }
 
+#if NET48
         [DllImport("user32.dll", SetLastError = true)] private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+#endif
     }
 }

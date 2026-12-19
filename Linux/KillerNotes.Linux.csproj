@@ -11,6 +11,7 @@
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <StartupObject>KillerNotes.Program</StartupObject>
     <StripSymbols>true</StripSymbols>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><!-- GlobalHotkeys.cs reads X11's events -->
     <!-- Set here rather than on the command line, where it would reach the engine's net48 build too. -->
     <PublishAot Condition="'$(KnNative)' == 'true'">true</PublishAot>
     <DefineConstants Condition="'$(KnNative)' == 'true'">$(DefineConstants);KNNATIVE</DefineConstants>
@@ -46,8 +47,6 @@
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
     <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
     <WindowsOnly Include="..\Services\TrustedUpdate.cs" />
-    <!-- The quick note answers a Win32 global hotkey. -->
-    <WindowsOnly Include="..\Shell\QuickNote.cs;..\Controls\QuickNoteWindow.xaml.cs" />
   </ItemGroup>
   <!-- The engine compiles these, as it does for the Windows app. -->
   <Import Project="..\Engine\EngineFiles.props" />

@@ -65,6 +65,6 @@ def main_window():
 w.run('MainWindow.xaml',main_window)
 w.run('NoteTabStrip.xaml',lambda:(w.write('Shell/NoteTabStrip.axaml',w.control(w.begin('Shell/NoteTabStrip'))),w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)))
 w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog','BackupDialog',
-    'DatabasesDialog','GroupManagerWindow','HistoryDialog','InputDialog','TagsDialog')])
+    'DatabasesDialog','GroupManagerWindow','HistoryDialog','InputDialog','QuickNoteWindow','TagsDialog')])
 w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerNotes.Controls','DialogTitleBar',True)))
 w.report()

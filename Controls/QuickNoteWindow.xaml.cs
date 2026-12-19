@@ -92,6 +92,17 @@ namespace KillerNotes.Controls
 
         private void Unlock_Click(object sender, RoutedEventArgs e) => UnlockRequested?.Invoke();
 
+#if !NET48
+        private async void Paste_Click(object sender, RoutedEventArgs e)
+        {
+            string? text = null;
+            try { if (Clipboard is { } board) text = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board); }
+            catch { /* the app that held the clipboard went away */ }
+            if (string.IsNullOrEmpty(text)) return;
+            NoteBox.SelectedText = text;
+            NoteBox.Focus();
+        }
+#else
         private void Paste_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -104,6 +115,7 @@ namespace KillerNotes.Controls
             }
             catch (System.Runtime.InteropServices.ExternalException) { /* another app holds the clipboard */ }
         }
+#endif
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
