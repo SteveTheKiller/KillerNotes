@@ -26,6 +26,12 @@
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
   </ItemGroup>
 
+  <!-- Anything that touches the note store needs a native SQLCipher beside it:
+       -p:SqlCipherLibrary=/path/to/libe_sqlcipher.so -->
+  <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">
+    <None Include="$(SqlCipherLibrary)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Linux\KillerNotes.Linux.csproj" />
   </ItemGroup>

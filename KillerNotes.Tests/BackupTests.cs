@@ -181,6 +181,14 @@ namespace KillerNotes.Tests
             Assert.True(File.Exists(unrelated));
         }
 
+        /// <summary>One file on Windows, however its name is typed, so its copies stay one group.</summary>
+        [Fact]
+        public void BothSpellingsOfANameAreOneGroupOfCopies()
+        {
+            static string Identity(string name) => BackupService.GroupStem(name).Split('~')[1];
+            Assert.Equal(Identity("Notes.db"), Identity("notes.db"));
+        }
+
         [Fact]
         public void DueWhenNeverBackedUpOrOlderThanTheInterval()
         {

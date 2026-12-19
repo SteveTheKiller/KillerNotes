@@ -11,15 +11,60 @@ namespace KillerNotes.Shell;
 
 public partial class MainWindow
 {
-    /// <summary>What a line came out as, and what it was read with. A line is an object that never changes, so this
-    /// holds for as long as the line is in the note.</summary>
-    private sealed record ReadLine(CodeLanguage LanguageBefore, bool CommentBefore, CodeLanguage Language, bool InComment);
+    /// <summary>Reads the lines of a note for their colors, as many at a time as there is time for. A line is an object
+    /// that never changes, so what it came out as holds for as long as it is in the note and follows the same lines.</summary>
+    internal sealed class LineColors
+    {
+        private sealed record ReadLine(CodeLanguage LanguageBefore, bool CommentBefore, (int Start, string? Language)[]? Fences, CodeLanguage Language, bool InComment);
+
+        private readonly Dictionary<NoteNode, ReadLine> _read = new(ReferenceEqualityComparer.Instance);
+
+        internal bool IsEmpty => _read.Count == 0;
+        internal void Clear() => _read.Clear();
+
+        internal void Keep(HashSet<NoteNode> inNote)
+        {
+            foreach (var gone in _read.Keys.Where(line => !inNote.Contains(line)).ToList()) _read.Remove(gone);
+        }
+
+        /// <summary>Adds the colors of every line that needs new ones. Returns the line it got to before isOut said
+        /// to stop, or the number of lines.</summary>
+        /// <param name="fences">The parts of a line by the Markdown code fences above it, or null when the note is not Markdown.</param>
+        /// <param name="context">The language of the note as a whole, for its first lines.</param>
+        internal int Read(IReadOnlyList<NoteNode> lines, Func<int, List<(int Start, string Text, string? Language)>>? fences, CodeLanguage context,
+            Func<string, bool> isOut, List<(NoteNode, NoteTint[])> tints)
+        {
+            bool inComment = false;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i];
+                // In markdown the fences above a line decide its language, and reading those is quick.
+                var parts = fences?.Invoke(i);
+                (int, string?)[]? fenced = parts == null ? null : [.. parts.Select(p => (p.Start, p.Language))];
+                if (_read.TryGetValue(line, out var read) && read.LanguageBefore == context && read.CommentBefore == inComment
+                    && (fenced == null ? read.Fences == null : read.Fences != null && fenced.SequenceEqual(read.Fences)))
+                {
+                    (context, inComment) = (read.Language, read.InComment);
+                    continue;
+                }
+                string text = ParagraphCodeText(line).TrimEnd('\r', '\n');
+                if (isOut(text)) return i;
+                var (languageBefore, commentBefore) = (context, inComment);
+                List<(int Start, int Length, Color Color)> tokens = [];
+                if (text.Length <= MaxHighlightChars && !string.IsNullOrWhiteSpace(text))
+                    tokens = parts != null ? CollectMarkdownTokens(parts, ref context, ref inComment) : CollectMixedSyntaxTokens(text, ref context, ref inComment);
+                _read[line] = new(languageBefore, commentBefore, fenced, context, inComment);
+                tints.Add((line, [.. tokens.OrderBy(t => t.Start).Select(t => new NoteTint(t.Start, t.Length, new ImmutableSolidColorBrush(t.Color)))]));
+            }
+            return lines.Count;
+        }
+    }
 
     // Colors for a line this long take longer than a key may, so after an edit it keeps its old ones for a moment.
     private const int LongLine = 2000;
     private static readonly TimeSpan AtOnce = TimeSpan.FromMilliseconds(8);
 
-    private readonly Dictionary<NoteNode, ReadLine> _linesRead = new(ReferenceEqualityComparer.Instance);
+    private readonly LineColors _linesRead = new();
     private DispatcherTimer? _syntaxTimer;
 
     /// <summary>The note, its colors or the theme changed.</summary>
@@ -41,7 +86,7 @@ public partial class MainWindow
         _syntaxTimer?.Stop();
         if (!_syntaxHighlight)
         {
-            if (_linesRead.Count > 0) Editor.Surface.Tint([.. Editor.Lines.Select(line => (line.Node, Array.Empty<NoteTint>()))]);
+            if (!_linesRead.IsEmpty) Editor.Surface.Tint([.. Editor.Lines.Select(line => (line.Node, Array.Empty<NoteTint>()))]);
             _linesRead.Clear();
             return;
         }
@@ -50,40 +95,21 @@ public partial class MainWindow
         var tints = new List<(NoteNode, NoteTint[])>();
 
         var inNote = new HashSet<NoteNode>(_syntaxFlat, ReferenceEqualityComparer.Instance);
-        foreach (var gone in _linesRead.Keys.Where(line => !inNote.Contains(line)).ToList()) _linesRead.Remove(gone);
+        _linesRead.Keep(inNote);
         bool isMarkdown = CurrentIsMarkdown || DocumentLooksMarkdown();
-        var context = DocumentLanguage();
-        bool inComment = false, isDone = true;
         var clock = Stopwatch.StartNew();
-        for (int i = 0; i < _syntaxFlat.Count; i++)
+        int at = _linesRead.Read(_syntaxFlat, isMarkdown ? i => { FenceLanguageAt(i); return _fenceParts[i]; } : null, DocumentLanguage(),
+            text => clock.Elapsed > AtOnce || (isEdit && text.Length > LongLine), tints);
+        if (at < _syntaxFlat.Count)
         {
-            var line = _syntaxFlat[i];
-            // In markdown the fences above a line decide its language, and reading those is quick.
-            if (!isMarkdown && _linesRead.TryGetValue(line, out var read) && read.LanguageBefore == context && read.CommentBefore == inComment)
-            {
-                (context, inComment) = (read.Language, read.InComment);
-                continue;
-            }
-            string text = ParagraphCodeText(line).TrimEnd('\r', '\n');
-            if (clock.Elapsed > AtOnce || (isEdit && text.Length > LongLine))
-            {
-                // The line that was here before the edit stands in the same place, counted from the start or the end.
-                foreach (int place in new[] { i, was.Count - (_syntaxFlat.Count - i) })
-                    if (place >= 0 && place < was.Count && Editor.Surface.TintsOf(line).Count == 0 && Editor.Surface.TintsOf(was[place]) is { Count: > 0 } old && !inNote.Contains(was[place]))
-                    { tints.Add((line, NoteTint.Moved(old, ParagraphCodeText(was[place]), ParagraphCodeText(line)))); break; }
-                isDone = false;
-                break;
-            }
-            var (languageBefore, commentBefore) = (context, inComment);
-            List<(int Start, int Length, Color Color)> tokens = [];
-            if (isMarkdown) FenceLanguageAt(i);
-            if (text.Length <= MaxHighlightChars && !string.IsNullOrWhiteSpace(text))
-                tokens = isMarkdown ? CollectMarkdownTokens(_fenceParts[i], ref context, ref inComment) : CollectMixedSyntaxTokens(text, ref context, ref inComment);
-            _linesRead[line] = new(languageBefore, commentBefore, context, inComment);
-            tints.Add((line, [.. tokens.OrderBy(t => t.Start).Select(t => new NoteTint(t.Start, t.Length, new ImmutableSolidColorBrush(t.Color)))]));
+            var line = _syntaxFlat[at];
+            // The line that was here before the edit stands in the same place, counted from the start or the end.
+            foreach (int place in new[] { at, was.Count - (_syntaxFlat.Count - at) })
+                if (place >= 0 && place < was.Count && Editor.Surface.TintsOf(line).Count == 0 && Editor.Surface.TintsOf(was[place]) is { Count: > 0 } old && !inNote.Contains(was[place]))
+                { tints.Add((line, NoteTint.Moved(old, ParagraphCodeText(was[place]), ParagraphCodeText(line)))); break; }
         }
         Editor.Surface.Tint(tints);
-        if (isDone) return;
+        if (at == _syntaxFlat.Count) return;
         _syntaxTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Background, (_, _) => ApplySyntaxHighlighting(isEdit: false));
         _syntaxTimer.Interval = TimeSpan.FromMilliseconds(isEdit && clock.Elapsed <= AtOnce ? 350 : 15);
         _syntaxTimer.Start();

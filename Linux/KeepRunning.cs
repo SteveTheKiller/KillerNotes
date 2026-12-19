@@ -17,7 +17,7 @@ internal sealed partial class CloseToTray
     private Func<bool> _isEnabled = null!;
     private Func<bool>? _canExit, _keepIcon;
     private KeptTrayIcon _icon = null!;
-    private bool _exiting, _iconShown;
+    private bool _exiting;
 
     /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, so the glyph and the keys are for Windows.</summary>
     internal sealed record TrayItem(Func<string> Header, Action Run, string Glyph = "", Func<string?>? Keys = null);
@@ -67,14 +67,14 @@ internal sealed partial class CloseToTray
         _exiting = false;   // still here only when the close was called off
     }
 
-    /// <summary>The icon shows while the window is put away, and also beside it when "keep an icon" is on.</summary>
+    /// <summary>The icon comes when the window is first put away, or at once when "keep an icon" is on. It then stays until
+    /// the window closes for good, because Ubuntu's tray keeps showing an icon that was taken back.</summary>
     internal void RefreshIcon()
     {
         if (_keepIcon?.Invoke() == true || !_window.IsVisible) ShowIcon();
-        else if (_iconShown) { _icon.Remove(); _iconShown = false; }
     }
 
-    private void ShowIcon() => _iconShown = _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit")) || _iconShown;
+    private void ShowIcon() => _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit"));
 
     /// <summary>A dialog waiting for an answer. A desktop can close the window behind it, which would put the dialog away unanswered.</summary>
     private Avalonia.Controls.Window? AskingDialog() => _window.OwnedWindows.LastOrDefault(w => w.IsVisible);

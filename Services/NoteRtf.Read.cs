@@ -102,6 +102,7 @@ namespace KillerNotes.Services
             private readonly List<byte> _picture = [];
             private int _half = -1, _wide, _high, _scaleX = 100, _scaleY = 100;
             private bool _drawable;
+            private string _pictureKind = "";
 
             internal Reader(byte[] file)
             {
@@ -234,9 +235,13 @@ namespace KillerNotes.Services
                     case "pict" when _now.Part != Part.Skip:
                         _now.Part = Part.Picture;
                         _picture.Clear();
-                        (_half, _wide, _high, _scaleX, _scaleY, _drawable) = (-1, 0, 0, 100, 100, false);
+                        (_half, _wide, _high, _scaleX, _scaleY, _drawable, _pictureKind) = (-1, 0, 0, 100, 100, false, "");
                         return;
-                    case "pngblip" or "jpegblip": _drawable = true; return;
+                    case "pngblip" or "jpegblip": (_drawable, _pictureKind) = (true, word == "pngblip" ? "PNG" : "JPEG"); return;
+                    case "wmetafile": _pictureKind = "WMF"; return;
+                    case "emfblip": _pictureKind = "EMF"; return;
+                    case "dibitmap" or "wbitmap": _pictureKind = "BMP"; return;
+                    case "macpict" or "pmmetafile": _pictureKind = "PICT"; return;
                     case "picwgoal": _wide = value ?? 0; return;
                     case "pichgoal": _high = value ?? 0; return;
                     case "picscalex": _scaleX = value ?? 100; return;
@@ -430,7 +435,12 @@ namespace KillerNotes.Services
                 byte[] file = [.. _picture];
                 _picture.Clear();
                 string type = TypeOf(file);
-                if (!_drawable || type.Length == 0) return;
+                if (!_drawable || type.Length == 0)
+                {
+                    // Nothing here can draw it, so a mark says that the file had a picture in this place.
+                    if (file.Length > 0 && _pictureKind.Length > 0) Place(NoteNode.Run("[" + _pictureKind + "]"));
+                    return;
+                }
                 var picture = NoteNode.Image(new NotePicture(file, type == "pngblip" ? "png" : "jpg")).With("MaxWidth", "640").With("Stretch", "Uniform");
                 double width = _wide * (double)_scaleX / 100 / TwipsPerPixel, height = _high * (double)_scaleY / 100 / TwipsPerPixel;
                 if (width is >= 1 and < 20000 && height is >= 1 and < 20000)
@@ -438,9 +448,15 @@ namespace KillerNotes.Services
                     double fit = Math.Min(1, 640 / width);
                     picture = picture.With("Width", Math.Round(width * fit, 2).ToString(CultureInfo.InvariantCulture)).With("Height", Math.Round(height * fit, 2).ToString(CultureInfo.InvariantCulture));
                 }
+                Place(NoteNode.Create(NodeKind.InlineUIContainer, picture));
+            }
+
+            // Where the picture's group stands, with the link around it.
+            private void Place(NoteNode inline)
+            {
                 var link = _now.Link;
                 _now.Link = _outer.Peek().Link;
-                Add(NoteNode.Create(NodeKind.InlineUIContainer, picture));
+                Add(inline);
                 _now.Link = link;
             }
 

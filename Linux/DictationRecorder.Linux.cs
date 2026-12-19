@@ -22,12 +22,17 @@ internal static class DictationRecorder
     internal static void Pause() => _paused = IsRecording;
     internal static void Resume() => _paused = false;
 
+    /// <summary>The microphone, or why there is none.</summary>
+    internal static Func<(IMicrophone? Microphone, string? Problem)> OpenMicrophone { get; set; } =
+        () => (PulseAudio.Open(records: true, WavEdit.SampleRate, 1, latencyMs: 50, out string? problem), problem);
+
     internal static bool Start()
     {
         if (IsRecording) return true;
         LastError = null;
         if (HoldsDevice && !Release()) return false;
-        if (PulseAudio.Open(records: true, WavEdit.SampleRate, 1, latencyMs: 50, out string? problem) is not { } microphone) { LastError = problem; return false; }
+        var (microphone, problem) = OpenMicrophone();
+        if (microphone == null) { LastError = problem; return false; }
         var take = _take = new Take();
         (_stop, _paused, _drop) = (false, false, false);
         _reader = new Thread(() => Read(microphone, take)) { IsBackground = true, Name = "KillerNotes dictation" };
@@ -36,7 +41,7 @@ internal static class DictationRecorder
         return true;
     }
 
-    private static void Read(PulseAudio microphone, Take take)
+    private static void Read(IMicrophone microphone, Take take)
     {
         using (microphone)
         {
@@ -58,7 +63,8 @@ internal static class DictationRecorder
     {
         if (!IsRecording) return null;
         if (_paused) _drop = true;   // what the pause still holds is not part of it
-        return Release() ? _take.ToWav() : null;
+        Release();   // when the sound server does not answer, what was heard so far is still the take
+        return _take.ToWav();
     }
 
     internal static void Cancel()
@@ -72,7 +78,12 @@ internal static class DictationRecorder
     {
         IsRecording = false;
         _stop = true;
-        if (_reader?.Join(TimeSpan.FromSeconds(3)) == false) { LastError = "The sound server does not answer."; return false; }
+        if (_reader?.Join(TimeSpan.FromSeconds(3)) == false)
+        {
+            _drop = true;   // the take is over, whatever still arrives
+            LastError = "The sound server does not answer.";
+            return false;
+        }
         _reader = null;
         _paused = false;
         return true;

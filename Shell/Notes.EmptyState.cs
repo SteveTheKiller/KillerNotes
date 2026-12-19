@@ -155,6 +155,15 @@ namespace KillerNotes.Shell
             }
         }
 
+        /// <summary>The fade calls the first close off and closes again when it is done. On Linux a logout
+        /// asks through the same event, and calling that off would call off the logout.</summary>
+        internal static bool MayFade(CancelEventArgs e) =>
+#if NET48
+            true;
+#else
+            e is not WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown };
+#endif
+
         // Save on close; Chrome.cs saves window placement in OnClosed.
         protected override void OnClosing(CancelEventArgs e)
         {
@@ -175,7 +184,7 @@ namespace KillerNotes.Shell
                 _closeFadeComplete = false;
                 return;
             }
-            if (!_closeFadeComplete && IsLoaded && RootGrid.Opacity > 0.01)
+            if (!_closeFadeComplete && IsLoaded && RootGrid.Opacity > 0.01 && MayFade(e))
             {
                 e.Cancel = true;
                 var fade = new DoubleAnimation(RootGrid.Opacity, 0,

@@ -2,10 +2,20 @@ using System.Runtime.InteropServices;
 
 namespace KillerNotes.Services;
 
+/// <summary>What a recording is read from.</summary>
+internal interface IMicrophone : IDisposable
+{
+    /// <summary>Fills the array, and waits until it is full. Null when it worked, or else the reason.</summary>
+    string? Read(byte[] data);
+
+    /// <summary>How long it takes from the microphone to here.</summary>
+    double DelayMs { get; }
+}
+
 /// <summary>A stream of 16-bit samples to the speaker or from the microphone, through PulseAudio's simple API. PipeWire
 /// answers the same calls, so this works on every desktop. Each call waits until it is done, so a stream belongs to
 /// a thread of its own.</summary>
-internal sealed class PulseAudio : IDisposable
+internal sealed class PulseAudio : IMicrophone
 {
     private nint _stream;
 
@@ -32,7 +42,7 @@ internal sealed class PulseAudio : IDisposable
 
     /// <summary>Null when it worked, or else the reason.</summary>
     internal string? Write(byte[] data, int from, int count) => Done(pa_simple_write(_stream, in data[from], (nuint)count, out int error), error);
-    internal string? Read(byte[] data) => Done(pa_simple_read(_stream, out data[0], (nuint)data.Length, out int error), error);
+    public string? Read(byte[] data) => Done(pa_simple_read(_stream, out data[0], (nuint)data.Length, out int error), error);
 
     /// <summary>Waits until everything written has been heard.</summary>
     internal void Drain() => pa_simple_drain(_stream, out _);
@@ -41,7 +51,7 @@ internal sealed class PulseAudio : IDisposable
     internal void Flush() => pa_simple_flush(_stream, out _);
 
     /// <summary>How long it takes from here to the speaker, or from the microphone to here.</summary>
-    internal double DelayMs
+    public double DelayMs
     {
         get
         {

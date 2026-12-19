@@ -239,11 +239,13 @@ public partial class MainWindow
         var typed = markdown ? MarkdownSource.LinkAt(editor) : null;
         var existing = markdown ? null : editor.LinkAtCaret();
         bool edits = typed != null || existing != null;
+        var (note, before) = (_currentId, editor.Note);
 
         var dialog = new InputDialog(Loc(edits ? "Str_Dlg_LinkEdit" : "Str_Dlg_LinkAdd"),
             typed?.Address ?? existing?["NavigateUri"] ?? GuessClipboardUrl(), Loc("Str_Btn_Link")) { Owner = this };
         dialog.ShowDialog();
         if (!dialog.Confirmed) return;
+        if (!IsStillOpen(note, editor, before)) { FlashStatus(Loc("Str_St_LinkNoteChanged")); return; }
 
         string raw = dialog.Value.Trim();
         if (raw.Length == 0 && !edits) return;

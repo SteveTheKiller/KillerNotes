@@ -121,12 +121,12 @@ namespace KillerNotes.Services
 
         /// <summary>One file opened from Explorer or Ctrl+O (Shell/Sharing.cs, ImportExport.cs):
         /// the same rules as a folder, with the file's own folder as the root, so it lands
-        /// ungrouped. A .txt is plain text: no front matter, no links to files.</summary>
+        /// ungrouped. Anything but Markdown is plain text: no front matter, no links to files.</summary>
         public static ImportPlan PlanFile(string path, ImportState state, long maxBytes = DefaultMaxBytes)
         {
             string full = Path.GetFullPath(path);
             var plan = new ImportPlan { Folder = Path.GetDirectoryName(full)!, MaxBytes = maxBytes };
-            bool plainText = string.Equals(Path.GetExtension(full), ".txt", StringComparison.OrdinalIgnoreCase);
+            bool plainText = !NoteExts.Contains(Path.GetExtension(full));
             PlanNote(full, Path.GetFileName(full), plainText, state, plan, maxBytes, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
             return Finish(plan, state);
         }
@@ -145,6 +145,26 @@ namespace KillerNotes.Services
 #else
         private const StringComparison PathCase = StringComparison.Ordinal;
         private static string KeyOf(string path) => path;
+
+        /// <summary>The path with every link on the way to it followed, whether or not the file is there.</summary>
+        private static string RealPath(string path)
+        {
+            var rest = new Stack<string>(path.Split(Path.DirectorySeparatorChar).Reverse());
+            string at = Path.GetPathRoot(path)!;
+            if (OperatingSystem.IsWindows()) rest.Pop();   // the drive
+            for (int links = 0; rest.Count > 0;)
+            {
+                string name = rest.Pop();
+                if (name is "" or ".") continue;
+                if (name == "..") { at = Path.GetDirectoryName(at) ?? at; continue; }
+                string next = Path.Combine(at, name);
+                if (new FileInfo(next).LinkTarget is not { } target) { at = next; continue; }
+                if (++links > 40) throw new IOException("Too many links: " + path);
+                if (Path.IsPathRooted(target)) { at = Path.GetPathRoot(target)!; target = target.Substring(at.Length); }
+                foreach (string part in target.Split(Path.DirectorySeparatorChar).Reverse()) rest.Push(part);
+            }
+            return at;
+        }
 #endif
 
         /// <summary>A file's text by its byte order mark: UTF-16 and UTF-32 files (Notepad's
@@ -225,7 +245,14 @@ namespace KillerNotes.Services
                     plan.Skipped.Add(new ImportSkip(Rel(dir), "unreadable"));
                     continue;
                 }
-                foreach (string file in files) yield return file;
+                foreach (string file in files)
+                {
+#if !NET48
+                    // One that points at another file of this folder comes in like any other.
+                    if (new FileInfo(file).LinkTarget != null && !(File.Exists(file) && Inside(file, root))) { plan.Skipped.Add(new ImportSkip(Rel(file), "link")); continue; }
+#endif
+                    yield return file;
+                }
                 foreach (string sub in folders)
                 {
                     if (Path.GetFileName(sub).StartsWith(".", StringComparison.Ordinal)) continue;
@@ -290,18 +317,36 @@ namespace KillerNotes.Services
                 destination.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)) return null;
             int hash = destination.IndexOf('#');
             if (hash > 0) destination = destination.Substring(0, hash);
-            try { return Path.GetFullPath(Path.Combine(dir, Uri.UnescapeDataString(destination).Replace('/', Path.DirectorySeparatorChar))); }
+            try
+            {
+                string path = Path.GetFullPath(Path.Combine(dir, Uri.UnescapeDataString(destination).Replace('/', Path.DirectorySeparatorChar)));
+#if !NET48
+                // Written on Windows, where a backslash parts folders. Here it can also be in a file's name, so that one goes first.
+                if (destination.Contains('\\') && !File.Exists(path))
+                    path = Path.GetFullPath(Path.Combine(dir, Uri.UnescapeDataString(destination).Replace('\\', Path.DirectorySeparatorChar)));
+#endif
+                return path;
+            }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return null; }
         }
 
         /// <summary>True when a resolved path sits under the imported folder. A note can only bring
-        /// in files from the folder the user chose, never from elsewhere on the disk or a share.</summary>
+        /// in files from the folder the user chose, never from elsewhere on the disk or a share,
+        /// and on Linux, where they are common, not through a link either.</summary>
         private static bool Inside(string local, string root)
         {
             if (local.StartsWith(@"\\", StringComparison.Ordinal)) return false;
-            string prefix = root.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
-            return local.StartsWith(prefix, PathCase);
+            if (!Under(local, root)) return false;
+#if NET48
+            return true;
+#else
+            try { return Under(RealPath(local), RealPath(root)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+#endif
         }
+
+        private static bool Under(string path, string folder) =>
+            path.StartsWith(folder.TrimEnd('\\', '/') + Path.DirectorySeparatorChar, PathCase);
 
         // ---- Front matter ----
 
@@ -402,13 +447,15 @@ namespace KillerNotes.Services
             token.ThrowIfCancellationRequested();
             // Link targets: a note's path without .md, and its file name when that is unique.
             var byPath = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var note in plan.Notes) byPath[StripExt(note.File)] = note.Title;
+            // Two notes can differ only in case on Linux, so the exact path goes first.
+            var byExactPath = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var note in plan.Notes) byPath[StripExt(note.File)] = byExactPath[StripExt(note.File)] = note.Title;
             var byName = plan.Notes.GroupBy(n => Path.GetFileNameWithoutExtension(n.File), StringComparer.OrdinalIgnoreCase)
                 .Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single().Title, StringComparer.OrdinalIgnoreCase);
             string? TitleFor(string target)
             {
                 target = target.Trim().Replace('\\', '/');
-                if (byPath.TryGetValue(StripExt(target), out var t)) return t;
+                if (byExactPath.TryGetValue(StripExt(target), out var t) || byPath.TryGetValue(StripExt(target), out t)) return t;
                 return byName.TryGetValue(Path.GetFileNameWithoutExtension(target), out t) ? t : null;
             }
 

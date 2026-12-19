@@ -4,8 +4,8 @@ using Tmds.DBus.Protocol;
 namespace KillerNotes;
 
 /// <summary>Says when the desktop locks its screen and when the computer is about to sleep, for Lock now's
-/// "lock with the computer". Desktops announce a lock in one of three ways, so all three are heard: the two screen
-/// savers' ActiveChanged on the user's bus, and the login manager's Lock for this session. Sleep comes from the login
+/// "lock with the computer". Desktops announce a lock in one of two ways, so both are heard: their screen
+/// saver's ActiveChanged on the user's bus, and the login manager's Lock for this session. Sleep comes from the login
 /// manager's PrepareForSleep, and a delay inhibitor holds the sleep back until the notepad has locked.</summary>
 internal static class ScreenLock
 {
@@ -35,7 +35,7 @@ internal static class ScreenLock
         {
             var bus = DBusConnection.Session;
             await bus.ConnectAsync();
-            foreach (string saver in new[] { "org.freedesktop.ScreenSaver", "org.gnome.ScreenSaver" })
+            foreach (string saver in new[] { "org.freedesktop.ScreenSaver", "org.gnome.ScreenSaver", "org.cinnamon.ScreenSaver", "org.mate.ScreenSaver", "org.xfce.ScreenSaver" })
                 await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Interface = saver, Member = "ActiveChanged" },
                     static (m, _) => m.GetBodyReader().ReadBool(),
                     (Exception? lost, bool on, object? _, object? _) => { if (lost == null && on) Tell(); }, null, null, false, ObserverFlags.None);

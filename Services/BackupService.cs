@@ -86,8 +86,14 @@ namespace KillerNotes.Services
 
         /// <summary>The per-database setting name: the database's full path, so two data folders
         /// holding the same file name keep separate stamps.</summary>
-        private static string KeyFor(string prefix, string dbFile) =>
-            prefix + ":" + Path.GetFullPath(Path.Combine(NoteStore.DbDir, dbFile)).ToLowerInvariant();
+        private static string KeyFor(string prefix, string dbFile)
+        {
+            string path = Path.GetFullPath(Path.Combine(NoteStore.DbDir, dbFile));
+            return prefix + ":" + (IgnoresCase ? path.ToLowerInvariant() : path);
+        }
+
+        // Where Notes.db and notes.db are two files, each has its own backups.
+        private static bool IgnoresCase => NoteStore.FileCase == StringComparison.OrdinalIgnoreCase;
 
         private static string Stamp(DateTime when) => when.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
@@ -100,7 +106,7 @@ namespace KillerNotes.Services
             // 1.3.1 to 1.5: one stamp for whichever database backed up last.
             if (Settings.Get(LastSetting) is not string raw) return null;
             int sep = raw.IndexOf('|');
-            if (sep <= 0 || !string.Equals(raw[..sep], dbFile, StringComparison.OrdinalIgnoreCase)) return null;
+            if (sep <= 0 || !string.Equals(raw[..sep], dbFile, NoteStore.FileCase)) return null;
             return DateTime.TryParse(raw[(sep + 1)..], CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : null;
         }
 
@@ -162,7 +168,7 @@ namespace KillerNotes.Services
                 EngineHost.MachineId() ?? throw new IOException("Cannot identify the local backup source machine.");
             using var hash = SHA256.Create();
             string identity = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(
-                authority.ToUpperInvariant() + "|" + path.ToUpperInvariant()))).Replace("-", "");
+                authority.ToUpperInvariant() + "|" + (IgnoresCase ? path.ToUpperInvariant() : path)))).Replace("-", "");
             // Reserve the timestamp, a full int collision counter, extension and pending GUID
             // within Windows' 255-character filename component limit.
             string label = Stem(dbFile);
@@ -187,8 +193,8 @@ namespace KillerNotes.Services
                 var m = StampSuffix.Match(name);
                 if (!m.Success) continue;
                 string owner = name[..m.Index];
-                if (!string.Equals(owner, stem, StringComparison.OrdinalIgnoreCase) &&
-                    !(includeLegacy && string.Equals(owner, legacy, StringComparison.OrdinalIgnoreCase))) continue;
+                if (!string.Equals(owner, stem, NoteStore.FileCase) &&
+                    !(includeLegacy && string.Equals(owner, legacy, NoteStore.FileCase))) continue;
                 list.Add(new FileInfo(path));
             }
             return [.. list.OrderByDescending(f => Path.GetFileNameWithoutExtension(f.Name), StringComparer.Ordinal)];
@@ -221,7 +227,7 @@ namespace KillerNotes.Services
             {
                 string name = Path.GetFileName(path);
                 var m = PendingSuffix.Match(name);
-                if (!m.Success || !string.Equals(name[..m.Index], stem, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!m.Success || !string.Equals(name[..m.Index], stem, NoteStore.FileCase)) continue;
                 try
                 {
                     if (DateTime.UtcNow - File.GetLastWriteTimeUtc(path) > PendingGrace) File.Delete(path);
@@ -239,7 +245,7 @@ namespace KillerNotes.Services
             BackupNow(folder, dbFile, now, keep, CaptureLive(dbFile));
 
         public static NoteStore.BackupSource? CaptureLive(string dbFile) =>
-            NoteStore.IsOpen && string.Equals(dbFile, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase)
+            NoteStore.IsOpen && NoteStore.IsActiveFile(dbFile)
                 ? NoteStore.CaptureBackupSource() : null;
 
         public static string BackupNow(string folder, string dbFile, DateTime now, int keep, NoteStore.BackupSource? live)
@@ -457,9 +463,9 @@ namespace KillerNotes.Services
 
         public static NoteStore.StoreCensus? CensusFor(string dbFile)
         {
-            if (NoteStore.IsOpen && string.Equals(dbFile, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase))
+            if (NoteStore.IsOpen && NoteStore.IsActiveFile(dbFile))
                 return NoteStore.Census();
-            return _census is { } c && string.Equals(c.Db, dbFile, StringComparison.OrdinalIgnoreCase) ? c.Census : null;
+            return _census is { } c && string.Equals(c.Db, dbFile, NoteStore.FileCase) ? c.Census : null;
         }
 
         /// <summary>Copies a backup into the data folder as a NEW database, never over the one

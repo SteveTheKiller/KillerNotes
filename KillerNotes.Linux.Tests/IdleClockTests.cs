@@ -13,6 +13,7 @@ namespace KillerNotes.Linux.Tests
     }
 
     /// <summary>The idle lock counts from the last key, click, wheel turn or pointer move, in a window that exists only in memory.</summary>
+    [Collection("Headless")]
     public sealed class IdleClockTests
     {
         [Fact]

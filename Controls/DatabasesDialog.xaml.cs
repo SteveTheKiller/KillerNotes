@@ -173,7 +173,7 @@ namespace KillerNotes.Controls
                 var fi = new FileInfo(f);
                 string name = fi.Name;
                 if (demo && !string.Equals(name, NoteStore.DemoDbFile, StringComparison.OrdinalIgnoreCase)) continue;
-                bool active = string.Equals(name, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase);
+                bool active = NoteStore.IsActiveFile(name);
                 bool enc = NoteStore.IsEncryptedFile(f);
 
                 // Name and metadata are separate TextBlocks so inline rename can swap
@@ -410,7 +410,7 @@ namespace KillerNotes.Controls
                 File.Move(Path.Combine(NoteStore.DbDir, oldName), dest);
                 // Renaming the active file must retarget the setting or the app would
                 // silently create a fresh empty db at the old name on reopen.
-                if (string.Equals(oldName, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase))
+                if (NoteStore.IsActiveFile(oldName))
                     App.SetSetting("ActiveDatabase", newName);
                 RefreshDbList(newName);
                 DlgStatus.Text = string.Format(Loc("Str_Db_Renamed"), oldName, newName);

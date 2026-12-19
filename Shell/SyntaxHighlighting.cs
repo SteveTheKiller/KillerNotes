@@ -448,7 +448,7 @@ namespace KillerNotes.Shell
         }
 #endif
 
-        private enum CodeLanguage
+        internal enum CodeLanguage
         {
             Plain, PowerShell, Html, Xaml, Xml, Vue, Json, Yaml, Markdown,
             Sql, CSharp, Python, JavaScript, TypeScript, Css, Bash

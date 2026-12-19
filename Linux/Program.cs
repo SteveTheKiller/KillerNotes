@@ -20,10 +20,10 @@ public partial class App : Application
     internal static bool IsPortable() => false;
     internal static bool InstallAndRelaunch(bool wantDesktop) => false;
 
-    private static readonly string[] Opens = [".kndb", ".knote", ".md", ".markdown", ".txt", ".rtf", ".log", ".html", ".htm"];
-    /// <summary>The full path of a file the app opens, because a second launch hands it to a copy running in another folder.</summary>
+    /// <summary>The full path of a file the app was started with, because a second launch hands it to a copy running in
+    /// another folder. Any name will do: the desktop offers the app for all plain text, with an extension or without.</summary>
     internal static string? FileFrom(IEnumerable<string> args) =>
-        args.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a) && Opens.Contains(Path.GetExtension(a).ToLowerInvariant())) is { } file ? Path.GetFullPath(file) : null;
+        args.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a)) is { } file ? Path.GetFullPath(file) : null;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 

@@ -17,6 +17,11 @@ public partial class MainWindow
 
     private void TableStyle_Click(object? sender, RoutedEventArgs e) => ShowTableStyle();
 
+    /// <summary>For after a dialog: the app can lock, and another program can change the note, while one is open. False
+    /// when the note is no longer the one the dialog was opened for.</summary>
+    private bool IsStillOpen(long id, NoteEditor engine, NoteNode note) =>
+        _currentId == id && CanEditCurrentNote() && ReferenceEquals(Editor.Engine, engine) && ReferenceEquals(engine.Note, note);
+
     private void ShowTableStyle(TableSizingMode initialSizing = TableSizingMode.Keep)
     {
         var cell = _tblMenuCell ?? CellAt(Editor.Selection.Start);
@@ -40,8 +45,7 @@ public partial class MainWindow
             };
             dialog.ShowDialog();
             if (!dialog.Confirmed) return;
-            // The app can lock, and another program can change the note, while the dialog is open.
-            if (_currentId != note || !CanEditCurrentNote() || !ReferenceEquals(Editor.Engine, engine) || !ReferenceEquals(engine.Note, before))
+            if (!IsStillOpen(note, engine, before))
             {
                 FlashStatus(Loc("Str_TableStyle_ScopeChanged"));
                 return;

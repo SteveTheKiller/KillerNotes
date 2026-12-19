@@ -217,7 +217,7 @@ namespace KillerNotes.Features.Security
                     var pick = new DatabasesDialog { Owner = _host.Window };
                     pick.ShowDialog();
                     if (pick.SelectedDatabase != null &&
-                        !string.Equals(pick.SelectedDatabase, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase))
+                        !NoteStore.IsActiveFile(pick.SelectedDatabase))
                     {
                         App.SetSetting("ActiveDatabase", pick.SelectedDatabase);
                         _dbPassword = null;
@@ -298,7 +298,7 @@ namespace KillerNotes.Features.Security
             dlg.ShowDialog();
 
             if (dlg.SelectedDatabase != null &&
-                !string.Equals(dlg.SelectedDatabase, NoteStore.ActiveDbFile, StringComparison.OrdinalIgnoreCase))
+                !NoteStore.IsActiveFile(dlg.SelectedDatabase))
             {
                 App.SetSetting("ActiveDatabase", dlg.SelectedDatabase);
                 ForgetSessionPassword();   // different file - its password is not ours to try

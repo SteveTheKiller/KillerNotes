@@ -55,6 +55,10 @@ namespace KillerNotes.Services
 
         public static string DbPath => Path.Combine(DbDir, ActiveDbFile);
 
+        /// <summary>How file names compare: Notes.db and notes.db are one file on Windows and two elsewhere.</summary>
+        internal static StringComparison FileCase => OnWindows ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        internal static bool IsActiveFile(string? name) => string.Equals(name, ActiveDbFile, FileCase);
+
         public static bool IsOpen => _db != null;
         internal static object? OpenSession => _db;
         public static bool HasPassword => _password != null;
@@ -529,6 +533,14 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             tx.Commit();
         }
 
+        /// <summary>What to ask for the free space beside a file: its drive on Windows. Elsewhere every path has the
+        /// root "/", which can be another disk, so it is the file's own folder.</summary>
+        internal static string SpaceFolder(string file)
+        {
+            string full = Path.GetFullPath(file);
+            return (OnWindows ? Path.GetPathRoot(full) : Path.GetDirectoryName(full))!;
+        }
+
         /// <summary>Rebuilds notes with the content blob as its last column (1.7.0), once per
         /// notepad and again only if a later column is ever added after it. SQLite stores a row's
         /// values in column order and reaches a value after a large blob only by walking the
@@ -540,8 +552,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         /// ones included, is captured and recreated.</summary>
         private static void EnsureContentLast()
         {
-            var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(DbPath))!);
-            if (drive.AvailableFreeSpace < new FileInfo(DbPath).Length) return;
+            if (new DriveInfo(SpaceFolder(DbPath)).AvailableFreeSpace < new FileInfo(DbPath).Length) return;
             var cols = new List<(string Name, string Type, bool NotNull, string? Default, bool Pk)>();
             using (var cmd = _db!.CreateCommand())
             {

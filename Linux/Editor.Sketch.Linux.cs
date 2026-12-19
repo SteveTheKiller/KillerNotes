@@ -32,11 +32,15 @@ public partial class MainWindow
             ShowSketchPad();
             _sketchSession = new SketchSession(_currentId);
             _sketchEditTarget = picture;
-            if (HeldBy(picture) is { Kind: AttachmentKind.Sketch } sketch)
-                _sketchPad!.LoadObjects(SketchModel.Deserialize(sketch.Payload), shown.PixelSize.Width, shown.PixelSize.Height);
+            if (SketchIn(HeldBy(picture)) is { } objects) _sketchPad!.LoadObjects(objects, shown.PixelSize.Width, shown.PixelSize.Height);
             else _sketchPad!.LoadImageAsBackdrop(shown);
         }
     }
+
+    /// <summary>The objects of a held sketch, or null when there are none to edit. The picture is then what gets drawn
+    /// on: an empty sheet would replace it.</summary>
+    internal static List<SketchObject>? SketchIn(Attachment? held) =>
+        held is { Kind: AttachmentKind.Sketch } sketch && SketchModel.Deserialize(sketch.Payload) is { Count: > 0 } objects ? objects : null;
 
     private void PutSketchInNote(IReadOnlyList<SketchObject> objects, int w, int h)
     {

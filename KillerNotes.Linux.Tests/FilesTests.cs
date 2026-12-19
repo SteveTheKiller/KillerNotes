@@ -1,0 +1,182 @@
+using System.Text;
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using KillerNotes.Shell;
+using Xunit;
+
+namespace KillerNotes.Linux.Tests
+{
+    /// <summary>Folders, files and links as Linux has them: names that differ only in case, backslashes in a link,
+    /// and links that point somewhere else.</summary>
+    public sealed class FilesTests : IDisposable
+    {
+        private static readonly byte[] Dot = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        private readonly string _home = Directory.CreateTempSubdirectory("kn-files-").FullName;
+        private readonly string _vault;
+
+        public FilesTests() => _vault = Directory.CreateDirectory(Path.Combine(_home, "vault")).FullName;
+
+        public void Dispose()
+        {
+            NoteStore.DbDirOverride = null;
+            Directory.Delete(_home, true);
+        }
+
+        private string Put(string name, string text) => Put(name, Encoding.UTF8.GetBytes(text));
+
+        private string Put(string name, byte[] bytes)
+        {
+            string path = Path.Combine(_home, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, bytes);
+            return path;
+        }
+
+        private ImportPlan Plan() => FolderImporter.Plan(_vault, new ImportState([], [], []), CancellationToken.None);
+        private static List<PreparedImport> Prepare(ImportPlan plan) => FolderImporter.Prepare(plan, null, CancellationToken.None);
+
+        // ---- Folder import ----
+
+        [Fact]
+        public void APictureLinkedWithABackslashComesIn()
+        {
+            Put("vault/img/a.png", Dot);
+            Put("outside.png", Dot);
+            Put("vault/note.md", "![dot](img\\a.png)\n![no](..\\outside.png)");
+            var plan = Plan();
+            Assert.Equal("outside", Assert.Single(plan.Skipped).Reason);
+            Assert.Contains("Image", Encoding.Latin1.GetString(Prepare(plan).Single().Content!));
+        }
+
+        [Fact]
+        public void AFileWithARealBackslashInItsNameIsFoundFirst()
+        {
+            if (OperatingSystem.IsWindows()) return;   // no such name there
+            Put("vault/a\\b.png", Dot);
+            Put("vault/note.md", "![dot](a\\b.png)");
+            Assert.Empty(Plan().Skipped);
+        }
+
+        [Fact]
+        public void NothingOutsideTheFolderComesInThroughALink()
+        {
+            if (OperatingSystem.IsWindows()) return;   // making a link needs rights there
+            File.CreateSymbolicLink(Path.Combine(_vault, "secret.md"), Put("secret.md", "# Secret"));
+            File.CreateSymbolicLink(Path.Combine(_vault, "pic.png"), Put("pic.png", Dot));
+            Put("elsewhere/inside.png", Dot);
+            Directory.CreateSymbolicLink(Path.Combine(_vault, "linked"), Path.Combine(_home, "elsewhere"));
+            File.CreateSymbolicLink(Path.Combine(_vault, "lost.md"), Path.Combine(_home, "gone.md"));
+            Put("vault/real/real.md", "# Real");
+            Put("vault/real/real.png", Dot);
+            File.CreateSymbolicLink(Path.Combine(_vault, "alias.md"), Path.Combine(_vault, "real", "real.md"));
+            File.CreateSymbolicLink(Path.Combine(_vault, "alias.png"), "real/real.png");
+            Put("vault/note.md", "![a](pic.png) ![b](linked/inside.png) ![c](alias.png)");
+
+            var plan = Plan();
+            Assert.Equal(["alias.md", "note.md", "real/real.md"], plan.Notes.Select(n => n.File));
+            Assert.Equal(["linked", "lost.md", "pic.png", "secret.md"], plan.Skipped.Where(s => s.Reason == "link").Select(s => s.File));
+            Assert.Equal(["note.md: linked/inside.png", "note.md: pic.png"], plan.Skipped.Where(s => s.Reason == "outside").Select(s => s.File).Order());
+            string text = Prepare(plan).Single(n => n.Title == "note").Plain;
+            Assert.Contains("pic.png", text);
+            Assert.Contains("linked/inside.png", text);
+            Assert.DoesNotContain("alias.png", text);
+        }
+
+        [Fact]
+        public void AFolderReachedThroughALinkIsImportedAsAnyOther()
+        {
+            if (OperatingSystem.IsWindows()) return;
+            Put("vault/a.png", Dot);
+            Put("vault/note.md", "![a](a.png)");
+            string link = Path.Combine(_home, "shortcut");
+            Directory.CreateSymbolicLink(link, _vault);
+            var plan = FolderImporter.Plan(link, new ImportState([], [], []), CancellationToken.None);
+            Assert.Single(plan.Notes);
+            Assert.Empty(plan.Skipped);
+
+            File.CreateSymbolicLink(Path.Combine(_home, "one.md"), Path.Combine(_vault, "note.md"));
+            Assert.Single(FolderImporter.PlanFile(Path.Combine(_home, "one.md"), new ImportState([], [], [])).Notes);   // somebody picked it
+        }
+
+        [Fact]
+        public void LinksGoToTheNoteWithExactlyThatName()
+        {
+            if (OperatingSystem.IsWindows()) return;   // one file there
+            Put("vault/Plan.md", "---\ntitle: Plan A\n---\nx");
+            Put("vault/plan.md", "---\ntitle: Plan B\n---\nx");
+            Put("vault/Sub/Trip.md", "x");
+            Put("vault/note.md", "[[Plan]] [[plan]] [x](Plan.md) [y](plan.md) [[PLAN]] [[sub/trip]] [[TRIP]]");
+            string text = Prepare(Plan()).Single(n => n.Title == "note").Plain;
+            Assert.StartsWith("[[Plan A|Plan]] [[Plan B|plan]] [[Plan A|x]] [[Plan B|y]] [[Plan ", text);
+            Assert.EndsWith("|PLAN]] [[Trip|sub/trip]] [[Trip|TRIP]]", text);
+        }
+
+        // ---- Files the desktop hands over ----
+
+        [Fact]
+        public void EveryFileTheDesktopChoosesIsTaken()
+        {
+            string todo = Put("TODO", "milk"), text = Put("notes.text", "milk");
+            Assert.Equal(todo, App.FileFrom([todo]));
+            Assert.Equal(text, App.FileFrom(["--x11", text]));
+            Assert.Null(App.FileFrom([Path.Combine(_home, "missing"), "--quick-note", _home]));
+
+            var note = Assert.Single(FolderImporter.PlanFile(Put("TODO", "---\n[[x]](y.md)"), new ImportState([], [], [])).Notes);
+            Assert.Equal((true, "---\n[[x]](y.md)", "TODO"), (note.PlainText, note.Body, note.Title));
+        }
+
+        // ---- Backups ----
+
+        [Fact]
+        public void NotepadsThatDifferOnlyInCaseKeepTheirOwnBackups()
+        {
+            if (OperatingSystem.IsWindows()) return;
+            var settings = new Dictionary<string, string>();
+            var (machine, before) = (EngineHost.MachineId, BackupService.Settings);
+            EngineHost.MachineId = () => "test-machine";
+            BackupService.Settings = new(name => settings.GetValueOrDefault(name), (name, value) => settings[name] = value, name => settings.Remove(name));
+            try
+            {
+                NoteStore.DbDirOverride = Directory.CreateDirectory(Path.Combine(_home, "data")).FullName;
+                Put("data/Notes.db", "one");
+                Put("data/notes.db", "two");
+                Assert.NotEqual(BackupService.GroupStem("Notes.db"), BackupService.GroupStem("notes.db"));
+
+                string folder = Path.Combine(_home, "backups");
+                var day = new DateTime(2026, 12, 1, 8, 0, 0);
+                for (int i = 0; i < 5; i++) BackupService.BackupNow(folder, "Notes.db", day.AddDays(i), 10);
+                Assert.Null(BackupService.LastBackup("notes.db"));
+                BackupService.BackupNow(folder, "notes.db", day.AddDays(9), 10);
+                Assert.Equal(day.AddDays(4), BackupService.LastBackup("Notes.db"));
+
+                BackupService.Prune(folder, "notes.db", 1);
+                Assert.Equal(5, BackupService.ListBackups(folder, "Notes.db").Count);
+                Assert.Equal("two", File.ReadAllText(Assert.Single(BackupService.ListBackups(folder, "notes.db")).FullName));
+            }
+            finally { (EngineHost.MachineId, BackupService.Settings) = (machine, before); }
+        }
+
+        // ---- Rich Text ----
+
+        private static string Rtf(string body) => NoteText.Of(NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1\ansi before " + body + @" after\par}")));
+
+        [Theory]
+        [InlineData(@"{\pict\wmetafile8\picwgoal300\pichgoal300 0100090000}", "before [WMF] after")]
+        [InlineData(@"{\pict\emfblip\picwgoal300\pichgoal300 0100000000}", "before [EMF] after")]
+        [InlineData(@"{\pict\dibitmap0\picwgoal300\pichgoal300 2800000000}", "before [BMP] after")]
+        [InlineData(@"{\pict\pngblip 00}", "before [PNG] after")]
+        [InlineData(@"{\v {\pict\wmetafile8 0100090000}}", "before  after")]
+        [InlineData(@"{\pict\wmetafile8 }", "before  after")]
+        public void APictureThatCannotBeShownLeavesAMark(string picture, string text) => Assert.Equal(text, Rtf(picture).Trim());
+
+        [Fact]
+        public void ThePictureItselfNeedsNoMark()
+        {
+            string png = Convert.ToHexString(Dot);
+            var note = NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1 a{\*\shppict{\pict\pngblip " + png + @"}}{\nonshppict{\pict\wmetafile8 0100090000}}b\par}"));
+            Assert.DoesNotContain("[", NoteText.Of(note));
+            Assert.Contains("Image", Encoding.Latin1.GetString(NotePackage.Write(note)));
+        }
+    }
+}

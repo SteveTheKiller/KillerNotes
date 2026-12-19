@@ -1,0 +1,200 @@
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using KillerFamily.Shell;
+using KillerNotes.Controls;
+using KillerNotes.Documents;
+using KillerNotes.Engine.Tests;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using KillerNotes.Shell;
+using KillerNotes.Surface;
+using Xunit;
+using CompatWindow = KillerFamily.Compat.Window;
+
+namespace KillerNotes.Linux.Tests
+{
+    /// <summary>The main window's parts, in windows that exist only in memory.</summary>
+    [Collection("Headless")]   // one at a time: they share the app's statics
+    public sealed class WindowTests
+    {
+        private static async Task Run(Action test)
+        {
+            using var session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+            await session.Dispatch(test, CancellationToken.None);
+        }
+
+        private static void Settle() => Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        // ---- The note ----
+
+        [Fact]
+        public Task PicturesMoveInEveryNoteNotOnlyTheFirst() => Run(() =>
+        {
+            var view = new NoteView();
+            var (grab, held) = (new Cursor(StandardCursorType.Help), new Cursor(StandardCursorType.No));
+            view.Surface.MovesPictures = true;
+            (view.Surface.GrabCursor, view.Surface.HeldCursor) = (grab, held);
+            view.Open(Notes.From("<P>another</P>"));
+            Assert.True(view.Surface.MovesPictures);
+            Assert.Same(grab, view.Surface.GrabCursor);
+            Assert.Same(held, view.Surface.HeldCursor);
+
+            var preview = new NoteView();
+            preview.Open(Notes.From("<P>preview</P>"));
+            Assert.False(preview.Surface.MovesPictures);
+        });
+
+        private static Func<int, List<(int Start, string Text, string? Language)>> Fences(IReadOnlyList<string> lines)
+        {
+            var reader = new MarkdownFence();
+            var parts = lines.Select(reader.ReadParagraph).ToList();
+            return i => parts[i];
+        }
+
+        [Fact]
+        public Task ALongMarkdownNoteGetsItsColorsToTheEnd() => Run(() =>
+        {
+            string[] text = [.. Enumerable.Range(0, 5000).Select(i => "# Heading " + i)];
+            NoteNode[] lines = [.. text.Select(t => NoteNode.Paragraph(NoteNode.Run(t)))];
+            var colors = new MainWindow.LineColors();
+            var tints = new List<(NoteNode Line, NoteTint[] Tints)>();
+            int passes = 0, at = 0;
+            while (at < lines.Length && passes++ < 100)
+            {
+                int left = 100;
+                at = colors.Read(lines, Fences(text), MainWindow.CodeLanguage.Markdown, _ => left-- == 0, tints);
+            }
+            Assert.Equal((5000, 50), (at, passes));
+            Assert.Equal(5000, tints.Count);   // none of them twice
+            Assert.Same(lines[^1], tints[^1].Line);
+            Assert.NotEmpty(tints[^1].Tints);
+        });
+
+        [Fact]
+        public Task AnotherFenceGivesTheLinesUnderItNewColors() => Run(() =>
+        {
+            string[] text = ["```sql", "SELECT name FROM users", "```", "# Heading"];
+            NoteNode[] lines = [.. text.Select(t => NoteNode.Paragraph(NoteNode.Run(t)))];
+            var colors = new MainWindow.LineColors();
+            List<(NoteNode Line, NoteTint[] Tints)> first = [], second = [], third = [];
+            colors.Read(lines, Fences(text), MainWindow.CodeLanguage.Markdown, _ => false, first);
+            text[0] = "```text";
+            lines[0] = NoteNode.Paragraph(NoteNode.Run(text[0]));
+            colors.Read(lines, Fences(text), MainWindow.CodeLanguage.Markdown, _ => false, second);
+            Assert.Contains(second, t => ReferenceEquals(t.Line, lines[1]) && t.Tints.Length < first[1].Tints.Length);
+            colors.Read(lines, Fences(text), MainWindow.CodeLanguage.Markdown, _ => false, third);
+            Assert.Empty(third);
+        });
+
+        [Fact]
+        public Task OnlyASketchWithSomethingInItOpensAsOne() => Run(() =>
+        {
+            byte[] json = SketchModel.Serialize([new SketchObject { Kind = SketchKind.Text, Text = "label" }]);
+            static Attachment Held(byte[] payload) => new(AttachmentKind.Sketch, payload);
+            Assert.Equal("label", Assert.Single(MainWindow.SketchIn(Held(json))!).Text);
+            Assert.Null(MainWindow.SketchIn(Held([1, 2, 3, 4])));
+            Assert.Null(MainWindow.SketchIn(Held(json[..(json.Length / 2)])));
+            Assert.Null(MainWindow.SketchIn(null));
+        });
+
+        // ---- Size and place ----
+
+        [Theory]
+        [InlineData(WindowState.Maximized)]
+        [InlineData(WindowState.FullScreen)]
+        public Task AMaximizedWindowRemembersItsNormalSize(WindowState state) => Run(() =>
+        {
+            var window = new CompatWindow { Width = 1000, Height = 700 };
+            window.Show();
+            Settle();
+            window.WindowState = state;
+            (window.Width, window.Height) = (1920, 1080);   // as the platform's resize leaves them
+            Settle();
+            string saved = "";
+            WindowPlacement.Save(window, (_, value) => saved = value);
+            Assert.Contains(",1000,700,", saved);
+
+            window.WindowState = WindowState.Normal;
+            (window.Width, window.Height) = (900, 600);
+            Settle();
+            Assert.Equal(new Size(900, 600), window.RestoreBounds.Size);
+            window.Close();
+        });
+
+        // ---- Leaving ----
+
+        private static CancelEventArgs Closing(WindowCloseReason reason) => (CancelEventArgs)Activator.CreateInstance(typeof(WindowClosingEventArgs),
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public, null, [reason, false], null)!;
+
+        [Theory]
+        [InlineData(WindowCloseReason.WindowClosing, true)]
+        [InlineData(WindowCloseReason.Undefined, true)]
+        [InlineData(WindowCloseReason.ApplicationShutdown, false)]
+        [InlineData(WindowCloseReason.OSShutdown, false)]
+        public Task LoggingOutDoesNotWaitForTheFade(WindowCloseReason reason, bool fades) => Run(() => Assert.Equal(fades, MainWindow.MayFade(Closing(reason))));
+
+        [Fact]
+        public Task OneTrayIconLastsUntilTheWindowIsClosedForGood() => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            window.Show();
+            Assert.True(TrayIcon.GetIcons(Application.Current!) is null or { Count: 0 });
+            TrayIcon? only = null;
+            for (int i = 0; i < 5; i++)
+            {
+                Assert.True(tray.KeepRunning(new CancelEventArgs()));
+                var icon = Assert.Single(TrayIcon.GetIcons(Application.Current!)!);
+                only ??= icon;
+                Assert.Same(only, icon);
+                tray.ShowWindow();
+                Assert.Same(only, Assert.Single(TrayIcon.GetIcons(Application.Current!)!));
+            }
+            window.Close();
+            Assert.True(TrayIcon.GetIcons(Application.Current!) is null or { Count: 0 });
+        });
+
+        // ---- Dictation ----
+
+        private sealed class StallingMicrophone(int parts) : IMicrophone
+        {
+            internal ManualResetEventSlim Stalls { get; } = new();
+            internal ManualResetEventSlim GoOn { get; } = new();
+            private int _left = parts;
+            public double DelayMs => 0;
+            public void Dispose() { }
+            public string? Read(byte[] data)
+            {
+                if (_left-- > 0) { Array.Fill(data, (byte)7); return null; }
+                Stalls.Set();
+                GoOn.Wait();
+                return "gone";
+            }
+        }
+
+        [Fact]
+        public void WhatWasSaidIsKeptWhenTheSoundServerStopsAnswering()
+        {
+            var microphone = new StallingMicrophone(20);
+            var before = DictationRecorder.OpenMicrophone;
+            DictationRecorder.OpenMicrophone = () => (microphone, null);
+            try
+            {
+                Assert.True(DictationRecorder.Start());
+                Assert.True(microphone.Stalls.Wait(5000));
+                byte[]? wav = DictationRecorder.Stop();
+                Assert.NotNull(wav);
+                Assert.InRange(wav.Length, WavEdit.SampleRate * 2, WavEdit.SampleRate * 2 + 200);
+                Assert.NotNull(DictationRecorder.LastError);
+            }
+            finally
+            {
+                microphone.GoOn.Set();
+                DictationRecorder.OpenMicrophone = before;
+            }
+        }
+    }
+}

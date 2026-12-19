@@ -43,7 +43,8 @@ namespace KillerNotes.Shell
                 AddSharedDatabase(path);
                 return;
             }
-            if (ext is ".md" or ".markdown" or ".txt")
+            // Linux hands over every plain text file, so any other name is one too.
+            if (ext is not (".knote" or ".rtf" or ".log" or ".html" or ".htm") && !ImgExts.Contains(ext))
             {
                 ImportTextFile(path);
                 return;
