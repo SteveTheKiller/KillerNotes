@@ -188,12 +188,17 @@ namespace KillerNotes.Features.About
                 {
                     string shown = hash;
                     ShownValue(ref shown);
-                    _host.Sha256 = shown;
+                    _host.Sha256 = InTwoLines(shown);
                 }));
             });
 
             CheckForUpdate();
         }
+
+        /// <summary>A SHA-256 as two lines of the same length, which are easier to compare than one
+        /// long one. Anything else stays as it is.</summary>
+        internal static string InTwoLines(string hash) =>
+            hash.Length == 64 ? hash.Substring(0, 32) + "\n" + hash.Substring(32) : hash;
 
         private void ShowSignature(bool sigValid, string subject, string thumb)
         {
