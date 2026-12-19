@@ -380,6 +380,7 @@ def conv(e,intemplate=False):
         a['Text']=''; auto['empty text']+=1
     if tag=='Track' and 'Value' not in a and in_slider(e):   # WPF's Track follows its slider by itself
         a.update({'Minimum':'{TemplateBinding Minimum}','Maximum':'{TemplateBinding Maximum}','Value':'{TemplateBinding Value, Mode=TwoWay}'})
+        a.setdefault('Orientation','Horizontal')   # its default there, and Vertical here
     if hk=='ResizeGripDots': a['Cursor']='BottomRightCorner'
     outer=rowtype[0]
     if hk in ROWS: rowtype[0]=ROWS[hk]
