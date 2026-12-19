@@ -132,6 +132,18 @@ if ($releaseDate -ne $changelogDate) {
 }
 Write-Host "Release date: $releaseDate"
 
+# Every release also ships the Linux packages and the Android app, so their inputs are checked here,
+# before anything is built. The Linux packages read their version from their own csproj, so a mismatch
+# would quietly ship the wrong number.
+$linuxCsproj = Get-Content -Path 'Linux\KillerNotes.Linux.csproj' -Raw
+if ($linuxCsproj -notmatch '<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>') { Fail 'No <Version> in Linux\KillerNotes.Linux.csproj' }
+if ($Matches[1] -ne $Version) { Fail "Linux\KillerNotes.Linux.csproj says $($Matches[1]) but KillerNotes.csproj says $Version" }
+if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) { Fail 'WSL is needed to build the Linux packages.' }
+# The package repository is published after the release is public, so its login and signing key are
+# checked here, where -DryRun sees them, instead of failing after the tag.
+try { & (Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt\Test-PublishReady.ps1') }
+catch { Fail "packages.killertools.net could not be published: $($_.Exception.Message)" }
+
 $androidKey = if ($env:KILLER_ANDROID_KEY) { $env:KILLER_ANDROID_KEY } else { [Environment]::GetEnvironmentVariable('KILLER_ANDROID_KEY', 'User') }
 if (-not $androidKey -or -not (Test-Path $androidKey)) { Fail 'KILLER_ANDROID_KEY has to name the Android signing key file.' }
 
@@ -362,8 +374,20 @@ if ($lameSrc) {
 # verifies the download against it; WITHOUT it the "Update" button falls back to just opening
 # the releases page. Line format is "<filename>  <sha256>" - the updater matches the line that
 # starts with KillerNotes.exe and takes the LAST whitespace token as the hash.
-# The Android app is built and checked before any release fact is written, because the landing
-# page and SHA256SUMS.txt list it. Its name carries no version so the site's link never goes stale.
+# The Linux packages and the Android app are built and checked before any release fact is written,
+# because the landing page and SHA256SUMS.txt list them. Their names carry no version so the site's
+# links never go stale.
+Step "Building the Linux packages"
+try { & (Join-Path $PSScriptRoot 'build\package-linux.ps1') -Version $Version -OutputDir $outDir }
+catch { Fail $_.Exception.Message }
+$deb = Join-Path $outDir 'KillerNotes-linux-amd64.deb'
+$rpm = Join-Path $outDir 'KillerNotes-linux-x86_64.rpm'
+$tgz = Join-Path $outDir 'KillerNotes-linux-x86_64.tar.gz'
+foreach ($f in $deb, $rpm, $tgz) { if (-not (Test-Path $f)) { Fail "Linux package not produced: $f" } }
+$debMB = '{0:N1} MB' -f ((Get-Item $deb).Length / 1MB)
+$rpmMB = '{0:N1} MB' -f ((Get-Item $rpm).Length / 1MB)
+$tgzMB = '{0:N1} MB' -f ((Get-Item $tgz).Length / 1MB)
+
 Step "Building the Android app"
 try { & (Join-Path $PSScriptRoot 'build\package-android.ps1') -Version $Version -OutputDir $outDir }
 catch { Fail $_.Exception.Message }
@@ -377,7 +401,7 @@ Step "Writing SHA256SUMS.txt"
 $exeMB = '{0:N1} MB' -f ((Get-Item $exe).Length / 1MB)
 Write-Host "Signed KillerNotes.exe is $exeMB"
 $sumsFile = Join-Path $outDir 'SHA256SUMS.txt'
-$sumsAssets = @($exe, $apk, $srcZip)
+$sumsAssets = @($exe, $deb, $rpm, $tgz, $apk, $srcZip)
 if ($lameAsset) { $sumsAssets += $lameAsset }
 $sumsLines = foreach ($asset in $sumsAssets) {
     $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
@@ -414,6 +438,9 @@ if ($DryRun) {
     }
     $sumRows = @(
         (& $sumRow $exe 'Windows 10/11 x64' $exeMB),
+        (& $sumRow $deb 'Debian, Ubuntu x64' $debMB),
+        (& $sumRow $rpm 'Fedora, openSUSE Leap 16, Tumbleweed x64' $rpmMB),
+        (& $sumRow $tgz 'Any Linux x64' $tgzMB),
         (& $sumRow $apk 'Android 10 or newer' $apkMB),
         (& $sumRow $srcZip 'Source code' $srcZipMB)
     ) -join "`n"
@@ -495,7 +522,7 @@ Write-Host "Notes written to $notesFile ($($notes.Count) lines)"
 
 if ($DryRun) {
     Step "DryRun: stopping before tag and release"
-    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
+    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), the Linux .deb ($debMB), .rpm ($rpmMB) and .tar.gz ($tgzMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
     exit 0
 }
 
@@ -508,10 +535,20 @@ if ($LASTEXITCODE -ne 0) { Fail 'Tag push failed' }
 
 # --- 10. GitHub release ---
 Step "Creating GitHub release"
-$releaseAssets = @($exe, $apk, $srcZip, $sumsFile)
+$releaseAssets = @($exe, $deb, $rpm, $tgz, $apk, $srcZip, $sumsFile)
 if ($lameAsset) { $releaseAssets += $lameAsset }   # LGPL source for the bundled LAME encoder
 gh release create $Tag @releaseAssets --title "KillerNotes $Tag" --notes-file $notesFile --verify-tag
 if ($LASTEXITCODE -ne 0) { Fail 'gh release create failed' }
+
+Step "Publishing the Linux packages to packages.killertools.net"
+# The shared Killer Tools package repository. The release is already public, so a failure here is
+# reported with the retry command instead of failing the release.
+$packageRepo = Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt\Publish-Release.ps1'
+try { & $packageRepo -Repo KillerNotes -Tag $Tag -Deb $deb -Rpm $rpm }
+catch {
+    Write-Host "WARNING: packages.killertools.net was not updated: $($_.Exception.Message)" -ForegroundColor Yellow
+    Write-Host "Retry only this step with: & '$packageRepo' -Repo KillerNotes -Tag $Tag -Deb '$deb' -Rpm '$rpm'" -ForegroundColor Yellow
+}
 
 Step "Refreshing thekiller.net software page"
 gh workflow run deploy.yml --repo SteveTheKiller/thekiller-site
