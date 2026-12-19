@@ -34,7 +34,7 @@ public sealed class ThemeMotif : AvaloniaObject
     internal static void Retune() => Retuned?.Invoke();
 
     /// <summary>What a border was last painted with. Each border gets one, however often its part changes.</summary>
-    private sealed class State { public Rect Last; public bool Painted, HadBackground; }
+    private sealed class State { public Rect Last; public bool Painted, HadBackground, Waiting; public IBrush? Ink; }
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Decorator, State> States = [];
 
     static ThemeMotif()
@@ -57,6 +57,14 @@ public sealed class ThemeMotif : AvaloniaObject
         e.Loaded += (_, _) => { Follow(); Again(); };
         e.Unloaded += (_, _) => { ThemeManager.ThemeChanged -= Again; Retuned -= Again; };
         e.LayoutUpdated += (_, _) => Paint(e, state);
+        // The app can put its plain brush back over the ink while the border stays where it is, as a document pane does
+        // when its tab strip comes or goes. The ink goes on again before the next frame.
+        e.PropertyChanged += (_, change) =>
+        {
+            if (change.Property != Border.BackgroundProperty || !state.Painted || state.Waiting || ReferenceEquals(change.NewValue, state.Ink)) return;
+            state.Waiting = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { state.Waiting = false; Again(); }, Avalonia.Threading.DispatcherPriority.Render);
+        };
         if (e.IsLoaded) Follow();
     }
 
@@ -95,14 +103,15 @@ public sealed class ThemeMotif : AvaloniaObject
         if (!Pieces.TryGetValue(id, out var picture)) Pieces[id] = picture = Draw(id.Item1, accent.Color, face.Color, opacity, screen, dpi);
         if (!state.Painted) { state.HadBackground = e.IsSet(Border.BackgroundProperty); state.Painted = true; }
         // Set through the property, because a Border and the compat layer's DrawnBorder share it but not a base class with it.
-        e.SetValue(Border.BackgroundProperty, new ImageBrush(picture)
+        state.Ink = new ImageBrush(picture)
         {
             // The place is measured in the window, the border in its own units. The two differ when the app is scaled.
             Stretch = Stretch.Fill,
             SourceRect = new RelativeRect(place, RelativeUnit.Absolute), DestinationRect = new RelativeRect(new Rect(e.Bounds.Size), RelativeUnit.Absolute),
             // A right-to-left window draws everything in it mirrored; the ink is turned back so it stays the same picture.
             Transform = map.M11 < 0 ? new ScaleTransform(-1, 1) : null, TransformOrigin = RelativePoint.Center,
-        });
+        };
+        e.SetValue(Border.BackgroundProperty, state.Ink);
     }
 
     private static RenderTargetBitmap Draw(int seed, Color accent, Color face, double opacity, Size screen, double dpi)
