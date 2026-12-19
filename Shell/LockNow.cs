@@ -128,9 +128,7 @@ namespace KillerNotes.Shell
             CancelBackgroundJob();             // VaultExport.cs - an export or import reads with the notepad's key
             _dictation?.StopForLock();       // the microphone is never live behind a locked screen
             CloseWindowsForLock(includeTools: true);
-#if NET48
             HoldQuickDraft();                // QuickNote.cs - for its own notepad; the locked screen reaches ShowQuickNote
-#endif
             CancelGlobalSearchPreview();     // GlobalSearch.cs
             _globalMatchCounts.Clear();
             _globalFindHits.Clear();

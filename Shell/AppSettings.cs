@@ -40,9 +40,7 @@ namespace KillerNotes.Shell
         private void InitAppSettingsValues()
         {
             AboutIdleLockCombo.SelectionChanged += AboutIdleLock_Changed;
-#if NET48
             AboutQuickHotkeyCombo.SelectionChanged += AboutQuickHotkey_Changed;
-#endif
             AboutShowHotkeyCombo.SelectionChanged += AboutShowHotkey_Changed;
             AboutDetectMarkdown.Click += AboutDetectMarkdown_Click;
             foreach (var (name, control) in new (string, FrameworkElement)[]
@@ -96,16 +94,11 @@ namespace KillerNotes.Shell
             dialog.NewNoteInBodyBox.Click += (_, _) =>
                 App.SetSetting(NewNoteInBodySetting, dialog.NewNoteInBodyBox.IsChecked == true ? "1" : "0");
             Mirror(dialog.IdleLockCombo, AboutIdleLockCombo);
-#if NET48
             Mirror(dialog.QuickHotkeyCombo, AboutQuickHotkeyCombo);
-            dialog.QuickHotkeyCombo.DropDownOpened += (_, args) => RecheckHotkeys(dialog.QuickHotkeyCombo, AboutQuickHotkeyCombo, args);
-            FollowNote(dialog.QuickHotkeyNote, AboutQuickHotkeyNote);
-#else
-            // Linux has no quick note, so its shortcut row is not shown.
-            dialog.QuickHotkeyLabel.IsVisible = dialog.QuickHotkeyCombo.IsVisible = dialog.QuickHotkeyNote.IsVisible = false;
-#endif
             Mirror(dialog.ShowHotkeyCombo, AboutShowHotkeyCombo);
+            dialog.QuickHotkeyCombo.DropDownOpened += (_, args) => RecheckHotkeys(dialog.QuickHotkeyCombo, AboutQuickHotkeyCombo, args);
             dialog.ShowHotkeyCombo.DropDownOpened += (_, args) => RecheckHotkeys(dialog.ShowHotkeyCombo, AboutShowHotkeyCombo, args);
+            FollowNote(dialog.QuickHotkeyNote, AboutQuickHotkeyNote);
             FollowNote(dialog.ShowHotkeyNote, AboutShowHotkeyNote);
 
             _appSettings = dialog;
