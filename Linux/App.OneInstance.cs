@@ -23,23 +23,25 @@ public partial class App
 
     /// <summary>False when another copy is running. The folder holds settings and, unless moved, the notes, so nobody
     /// but its owner may look inside: a new file gets the account's umask, which lets others read it on most systems.</summary>
-    internal static bool Claim()
+    internal static bool Claim() => (_running = Claim(Folder)) != null;
+
+    /// <summary>The lock on this settings folder, held until it is disposed. Null when another copy has it.</summary>
+    internal static FileStream? Claim(string folder)
     {
         const UnixFileMode Mine = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
-        Directory.CreateDirectory(Folder);
-        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(Folder, Mine);
-        try { _running = new FileStream(Path.Combine(Folder, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-        catch (IOException) { return false; }
-        return true;
+        Directory.CreateDirectory(folder);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(folder, Mine);
+        try { return new FileStream(Path.Combine(folder, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (IOException) { return null; }
     }
 
     /// <summary>Sends the running copy what this launch was for. It is escaped, since a Linux file name can hold a line
     /// break. The wait covers a copy that is still starting.</summary>
-    internal static bool HandOver(string message)
+    internal static bool HandOver(string message, string? to = null)
     {
         try
         {
-            using var pipe = new NamedPipeClientStream(".", LaunchPipe, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            using var pipe = new NamedPipeClientStream(".", to ?? LaunchPipe, PipeDirection.Out, PipeOptions.CurrentUserOnly);
             pipe.Connect(5000);
             using var write = new StreamWriter(pipe) { AutoFlush = true };
             write.WriteLine(Uri.EscapeDataString(message));

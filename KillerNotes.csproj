@@ -59,10 +59,10 @@
     <None Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
     <Page Remove="Screens\**;KillerNotes.Screens.Tests\**;Android\**" />
     <!-- The Linux app builds the shared source through KillerUI's Linux kit. -->
-    <Compile Remove="Linux\**" />
-    <EmbeddedResource Remove="Linux\**" />
-    <None Remove="Linux\**" />
-    <Page Remove="Linux\**" />
+    <Compile Remove="Linux\**;KillerNotes.Linux.Tests\**" />
+    <EmbeddedResource Remove="Linux\**;KillerNotes.Linux.Tests\**" />
+    <None Remove="Linux\**;KillerNotes.Linux.Tests\**" />
+    <Page Remove="Linux\**;KillerNotes.Linux.Tests\**" />
   </ItemGroup>
 
   <!-- The part of KillerNotes that needs no window is its own project, Engine\KillerNotes.Engine.csproj,

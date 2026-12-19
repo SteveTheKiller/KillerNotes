@@ -24,6 +24,7 @@
     <PackageReference Include="Markdig" Version="1.6.0" />
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
+    <InternalsVisibleTo Include="KillerNotes.Linux.Tests" />
   </ItemGroup>
   <!-- The WPF note editor: RichTextBox and its FlowDocument, with everything built on them. Surface is the editor
        here, and Linux\Editor.Linux.cs gives the window what these files gave it. -->

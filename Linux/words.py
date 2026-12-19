@@ -137,7 +137,7 @@ QUICK={
  'bn':'টিপ: মূল উইন্ডো ছাড়াই দ্রুত নোট খুলতে ডক বা টাস্কবারে KillerNotes আইকনে রাইট-ক্লিক করুন।',
  'cs-CZ':'Tip: klikněte pravým tlačítkem na ikonu KillerNotes v doku nebo na panelu a otevřete Rychlou poznámku bez hlavního okna.',
  'de-DE':'Tipp: Ein Rechtsklick auf das KillerNotes-Symbol im Dock oder in der Taskleiste öffnet die Schnellnotiz ohne das Hauptfenster.',
- 'en-US':'Tip: right-click the KillerNotes icon in the dock or taskbar to open Quick note without the main window.',
+ 'en-US':'Tip: right-click KillerNotes in the dock or taskbar to open Quick note without the main window.',
  'es':'Consejo: haz clic derecho en el icono de KillerNotes en el dock o la barra de tareas para abrir la Nota rápida sin la ventana principal.',
  'fa-IR':'نکته: برای باز کردن «یادداشت سریع» بدون پنجره اصلی، روی نماد KillerNotes در داک یا نوار وظیفه راست‌کلیک کنید.',
  'fr-FR':"Astuce : un clic droit sur l'icône de KillerNotes dans le dock ou la barre des tâches ouvre la Note rapide sans la fenêtre principale.",
