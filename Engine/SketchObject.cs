@@ -5,7 +5,7 @@ using KillerNotes.Services;
 namespace KillerNotes.Models
 {
     // SketchPad object model. A sketch is a List<SketchObject>; it serializes to JSON
-    // (DataContractJson, built into .NET) and rides the same per-note side table the old ink used.
+    // (with the serializer built into .NET) and rides the same per-note side table the old ink used.
     // Legacy ISF payloads still load: Deserialize detects them and EngineHost.ReadInk turns each
     // stroke into a Freehand object, so existing sketches keep working.
 
@@ -43,7 +43,7 @@ namespace KillerNotes.Models
         // that leaves a member out (a hand-made or foreign .knote, a clipboard envelope) would
         // carry null points or a zero width. Fill those in with the defaults a new object has.
         [OnDeserialized]
-        private void FillMissing(StreamingContext _)
+        internal void FillMissing(StreamingContext _)
         {
             Pts ??= [];
             Color ??= "#FF50AEE8";
@@ -59,9 +59,15 @@ namespace KillerNotes.Models
         };
     }
 
+#if !NET48
+    [System.Text.Json.Serialization.JsonSerializable(typeof(List<SketchObject>))]
+    internal sealed partial class SketchJson : System.Text.Json.Serialization.JsonSerializerContext;
+#endif
+
     /// <summary>A sketch as it is stored.</summary>
     internal static class SketchData
     {
+#if NET48
         private static readonly DataContractJsonSerializer Ser = new(typeof(List<SketchObject>));
 
         internal static byte[] Serialize(IEnumerable<SketchObject> objs)
@@ -71,6 +77,32 @@ namespace KillerNotes.Models
             return ms.ToArray();
         }
 
+        private static List<SketchObject>? Read(byte[] payload)
+        {
+            using var ms = new MemoryStream(payload);
+            return (List<SketchObject>?)Ser.ReadObject(ms);
+        }
+#else
+        // Off Windows the app can be a native build, where .NET's data contracts fail on a list. The
+        // names are the same either way, so every system reads the others' sketches.
+        private static readonly System.Text.Json.Serialization.Metadata.JsonTypeInfo<List<SketchObject>> Ser =
+            new SketchJson(new System.Text.Json.JsonSerializerOptions
+            {
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,   // pictures are base64, full of plus signs
+                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+            }).ListSketchObject;
+
+        internal static byte[] Serialize(IEnumerable<SketchObject> objs) =>
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new List<SketchObject>(objs), Ser);
+
+        private static List<SketchObject>? Read(byte[] payload)
+        {
+            var objs = System.Text.Json.JsonSerializer.Deserialize(payload, Ser);
+            if (objs != null) foreach (var o in objs) o?.FillMissing(default);
+            return objs;
+        }
+#endif
+
         // JSON (a serialized List) starts with '['; anything else is a legacy ISF ink payload.
         internal static List<SketchObject> Deserialize(byte[]? payload)
         {
@@ -79,8 +111,7 @@ namespace KillerNotes.Models
             {
                 try
                 {
-                    using var ms = new MemoryStream(payload);
-                    var objs = (List<SketchObject>?)Ser.ReadObject(ms) ?? [];
+                    var objs = Read(payload) ?? [];
                     objs.RemoveAll(o => o == null);   // a null entry in the array has nothing to draw
                     return objs;
                 }
