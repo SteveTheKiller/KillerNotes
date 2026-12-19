@@ -533,7 +533,15 @@ public sealed class DrawingContext(Avalonia.Media.DrawingContext dc) : IDisposab
         dc.PushOpacityMask(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Colors.Black, opacity), new Rect(-20000, -20000, 60000, 60000));
     public void DrawGlyphRun(IBrush brush, GlyphRun run) => dc.DrawGlyphRun(brush, run.Run);
     public void DrawText(Avalonia.Media.FormattedText text, Point at) => dc.DrawText(text, at);
-    public void DrawImage(IImage image, Rect area) => dc.DrawImage(image, area);
+    /// <summary>This records into a DrawingGroup, where Avalonia throws for a picture. A brush that fills the
+    /// same area is recorded instead, and comes out pixel for pixel the same.</summary>
+    internal bool Recorded { get; init; }
+    public void DrawImage(IImage image, Rect area)
+    {
+        if (Recorded && image is Avalonia.Media.IImageBrushSource picture)
+            dc.DrawRectangle(new Avalonia.Media.ImageBrush(picture) { Stretch = Avalonia.Media.Stretch.Fill }, null, area);
+        else dc.DrawImage(image, area);
+    }
     public void DrawDrawing(Avalonia.Media.Drawing drawing) => drawing.Draw(dc);
     /// <summary>WPF sets scaling on a drawing group; Avalonia pushes it for what is drawn next, until Pop.</summary>
     public void PushBitmapScaling(BitmapScalingMode mode) => _pushed.Push(dc.PushRenderOptions(new Avalonia.Media.RenderOptions

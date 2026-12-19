@@ -57,7 +57,7 @@ def watched(b,v):
     rest=path.group(2) if path else ''
     bound=path and ({'True':'{Binding %s%s}','False':'{Binding !%s%s}','{x:Null}':'{Binding %s%s, Converter={x:Static ObjectConverters.IsNull}}',
                      '':'{Binding %s%s, Converter={x:Static StringConverters.IsNullOrEmpty}}'}.get(v)
-                    or ('{Binding %s%s, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='+v+'}' if re.fullmatch(r'\w+',v) else None))
+                    or ('{Binding %s%s, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='+(v if re.fullmatch(r'\w+',v) else "'%s'"%v)+'}' if re.fullmatch(r'[\w /]+',v) else None))
     if not bound: raise SystemExit('wpf2ava: no rule for the data trigger on %s = %s'%(b,v))
     of=re.search(r'(?:ElementName=|AncestorType=)([\w:]+)',rest)   # the same path on two elements is two things
     return 'dt-'+re.sub(r'[^A-Za-z0-9]','',path.group(1)+(v or 'Empty')+(of.group(1) if of else '')),bound%(path.group(1),rest)
