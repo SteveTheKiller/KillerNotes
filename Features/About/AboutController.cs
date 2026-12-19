@@ -188,20 +188,20 @@ namespace KillerNotes.Features.About
                 {
                     string shown = hash;
                     ShownValue(ref shown);
-                    _host.Sha256 = InTwoLines(shown);
+                    _host.Sha256 = shown;
                 }));
             });
 
             CheckForUpdate();
         }
 
-        /// <summary>A SHA-256 as two lines of the same length, which are easier to compare than one
-        /// long one. Anything else stays as it is.</summary>
-        internal static string InTwoLines(string hash) =>
-            hash.Length == 64 ? hash.Substring(0, 32) + "\n" + hash.Substring(32) : hash;
-
         private void ShowSignature(bool sigValid, string subject, string thumb)
         {
+#if !NET48 && !WINDOWS
+            // A Linux program carries no signature to read the publisher from, so the card names them itself.
+            _host.Publisher = AppInfo.SignerName;
+            _host.AliasVisible = true;
+#else
             AdjustSignature(ref sigValid, ref subject, ref thumb);
             _host.Publisher = sigValid ? subject : _host.Loc("Str_About_Unsigned");
 
@@ -212,6 +212,7 @@ namespace KillerNotes.Features.About
             string shownThumb = thumb;
             ShownValue(ref shownThumb);
             _host.Thumbprint = shownThumb;
+#endif
         }
 
         /// <summary>Opens the release page for the running version.</summary>

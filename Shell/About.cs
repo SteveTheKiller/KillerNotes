@@ -48,10 +48,9 @@ namespace KillerNotes.Shell
 
         void IAboutHost.ShowCard()
         {
-#if !NET48
-            // A Linux program carries no signature inside it; the checksum is what there is to compare.
-            foreach (var value in new[] { AboutPublisherBlock, AboutThumbprintBlock })
-                if (value.Parent is Avalonia.Controls.Panel row) row.IsVisible = false;
+#if !NET48 && !WINDOWS
+            // A Linux program has no certificate inside it; the checksum is what there is to compare.
+            if (AboutThumbprintBlock.Parent is Avalonia.Controls.Panel row) row.IsVisible = false;
 #endif
             bool handled = false;
             ShowingCard(ref handled);
