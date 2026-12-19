@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- KillerNotes for Linux, as a 64-bit .deb for Ubuntu 22.04, Debian 12 and newer, an .rpm for Fedora, openSUSE Leap 16 and Tumbleweed, and a .tar.gz that runs from any folder. Both packages install in /opt/KillerNotes. It has the Windows app's layout and features and opens the same notepads.
 - KillerNotes for Android, for phones and tablets with Android 10 or newer. It is the whole app and not a viewer: encrypted notepads, groups and tags, sketches, recordings and dictation on the phone itself, Markdown, themes and every language. It opens a copy of a notepad from Windows, and the two do not sync.
 
 ## [1.8.2] - 2026-12-09

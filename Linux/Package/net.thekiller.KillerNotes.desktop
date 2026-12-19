@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=KillerNotes
+GenericName=Notes
+Comment=Searchable, encrypted notes in one file
+Exec=/opt/KillerNotes/KillerNotes %f
+Icon=killernotes
+Terminal=false
+Categories=Office;
+Keywords=note;notes;notepad;markdown;sketch;dictation;
+MimeType=application/x-killernotes;text/markdown;text/plain;text/html;application/rtf;
+StartupWMClass=KillerNotes
+Actions=QuickNote;Exit;
+
+[Desktop Action QuickNote]
+Name=Quick note
+Exec=/opt/KillerNotes/KillerNotes --quick-note
+
+[Desktop Action Exit]
+Name=Exit
+Exec=/opt/KillerNotes/KillerNotes --exit

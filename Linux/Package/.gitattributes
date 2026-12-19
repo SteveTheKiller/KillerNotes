@@ -1,0 +1,2 @@
+# These run and install on Linux, which takes a carriage return as part of the text.
+* text eol=lf

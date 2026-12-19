@@ -27,6 +27,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 
 - Windows 10 or 11 (x64)
 - Nothing else to install on Windows. The app is one exe on .NET Framework 4.8, which ships with Windows.
+- Linux: 64-bit Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer. No .NET install needed.
 - Android 10 or newer, on a 64-bit phone or tablet
 
 ## Download
@@ -45,6 +46,39 @@ choco install killernotes
 
 - Prebuilt binary: <https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.exe>
 - Source (GPL3 corresponding source for this release): <https://github.com/SteveTheKiller/KillerNotes/releases/latest>
+
+### Linux
+
+64-bit only, for Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer. Add the Killer Tools repository once, and KillerNotes installs and updates with the rest of your system.
+
+On Ubuntu and Debian, with apt:
+
+```sh
+curl -fsSL https://packages.killertools.net/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg > /dev/null
+curl -fsSL https://packages.killertools.net/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources > /dev/null
+sudo apt update
+sudo apt install killernotes
+```
+
+On Fedora, with dnf:
+
+```sh
+sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
+sudo dnf install killernotes
+```
+
+On openSUSE Leap 16 or Tumbleweed, with zypper:
+
+```sh
+sudo zypper addrepo https://packages.killertools.net/killertools.repo
+sudo zypper install killernotes
+```
+
+You can also download a package and install it from the folder you saved it in. Use the [.deb](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes-linux-amd64.deb) with `sudo apt install ./KillerNotes-linux-amd64.deb`, or the [.rpm](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes-linux-x86_64.rpm) with `sudo dnf install ./KillerNotes-linux-x86_64.rpm`. On any other distribution, unpack [KillerNotes-linux-x86_64.tar.gz](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes-linux-x86_64.tar.gz) and run `KillerNotes` from its folder. Its `install-menu-entry.sh` adds it to your menu.
+
+Either package installs in `/opt/KillerNotes`, adds the `killernotes` command and a menu entry, and needs no .NET install. Remove one with `sudo apt remove killernotes`, `sudo dnf remove killernotes` or `sudo zypper remove killernotes`. Your notes stay.
+
+A package from the repository updates with the rest of the system. A .deb or .rpm installed by hand and the .tar.gz are updated by hand. The Linux build never checks GitHub for updates.
 
 ### Android
 
