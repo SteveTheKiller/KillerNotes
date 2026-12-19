@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
@@ -584,7 +585,7 @@ namespace KillerNotes.Shell
             DropdownPlacement.Attach(TableSizePopup, TableBtn);
         }
 
-        private void FormatBarMenu_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        private void FormatBarMenu_KeyDown(object sender, KeyEventArgs e)
         {
             if (sender is not ContextMenu menu) return;
             var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;

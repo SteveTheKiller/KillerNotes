@@ -1,3 +1,4 @@
+#if NET48
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -116,3 +117,69 @@ namespace KillerNotes.Shell
         }
     }
 }
+#else
+namespace KillerNotes.Shell
+{
+    /// <summary>The same dock for the Linux app: Avalonia draws a control's children in the order of its visual list.</summary>
+    public sealed class FormatBarDock : Avalonia.Controls.Control
+    {
+        private Avalonia.Controls.Control? _bar, _content;
+        private bool _docked;
+
+        [Avalonia.Metadata.Content]
+        public Avalonia.Controls.Control? Content { get => _content; set => Swap(ref _content, value); }
+
+        public Avalonia.Controls.Control? Bar { get => _bar; set => Swap(ref _bar, value); }
+
+        public bool Docked
+        {
+            get => _docked;
+            set
+            {
+                if (_docked == value) return;
+                _docked = value;
+                Reattach();
+                InvalidateMeasure();
+            }
+        }
+
+        private void Swap(ref Avalonia.Controls.Control? slot, Avalonia.Controls.Control? value)
+        {
+            if (ReferenceEquals(slot, value)) return;
+            if (slot is not null) LogicalChildren.Remove(slot);
+            slot = value;
+            if (value is not null) LogicalChildren.Add(value);
+            Reattach();
+            InvalidateMeasure();
+        }
+
+        // Docked, the bar comes first so Tab reaches it before the title. Floating, it is drawn last to stay on top.
+        private void Reattach()
+        {
+            VisualChildren.Clear();
+            if (_docked && _bar is not null) VisualChildren.Add(_bar);
+            if (_content is not null) VisualChildren.Add(_content);
+            if (!_docked && _bar is not null) VisualChildren.Add(_bar);
+        }
+
+        protected override Size MeasureOverride(Size available)
+        {
+            _bar?.Measure(new Size(available.Width, double.PositiveInfinity));
+            _content?.Measure(new Size(available.Width, double.PositiveInfinity));
+            Size bar = _bar?.DesiredSize ?? default, content = _content?.DesiredSize ?? default;
+            double width = Math.Max(bar.Width, content.Width);
+            double height = _docked ? bar.Height + content.Height : Math.Max(bar.Height, content.Height);
+            return new Size(double.IsInfinity(available.Width) ? width : Math.Min(width, available.Width), height);
+        }
+
+        protected override Size ArrangeOverride(Size final)
+        {
+            double barHeight = _bar?.DesiredSize.Height ?? 0;
+            _bar?.Arrange(new Rect(0, 0, final.Width, barHeight));
+            double top = _docked ? barHeight : 0;
+            _content?.Arrange(new Rect(0, top, final.Width, Math.Max(0, final.Height - top)));
+            return final;
+        }
+    }
+}
+#endif

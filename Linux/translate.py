@@ -39,6 +39,32 @@ def but(f,*pairs):
 # The edit-field template serves the text and password boxes, which are both TextBox here, and names their properties.
 w.run('AppStyles.xaml',but(lambda:w.dictionary('Controls/AppStyles.xaml'),
     ('<ControlTemplate TargetType="TemplatedControl" x:Key="EditFieldTemplate">','<ControlTemplate TargetType="TextBox" x:Key="EditFieldTemplate">')))
-w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog')])
+def main_window():
+    load=w.load
+    def named(p):
+        e=load(p)
+        # The ink is drawn by a Border here, so a grid that carries it gets one behind its content.
+        for g in list(e.getElementsByTagName('Grid')):
+            if not g.getAttribute('controls:ThemeMotif.Part'): continue
+            face=e.ownerDocument.createElement('Border'); face.setAttribute('IsHitTestVisible','False')
+            for side in('Row','Column'): face.setAttribute('Grid.%sSpan'%side,'99')
+            for k in('Background','controls:ThemeMotif.Part','controls:ThemeMotif.BaseBrush'):
+                if g.hasAttribute(k): face.setAttribute(k,g.getAttribute(k)); g.removeAttribute(k)
+            if face.hasAttribute('Background'): g.setAttribute('Background','Transparent')
+            first=next((k for k in w.kids(g) if not k.tagName.startswith('Grid.')),None)
+            g.insertBefore(face,first); w.hand['ink behind a grid']+=1
+        # The note editor is Surface on Linux: the RichTextBox and its adorner layer leave an empty host that the
+        # window's Linux half fills.
+        for a in list(e.getElementsByTagName('AdornerDecorator')):
+            if a.getAttribute('x:Name')!='EditorAdornerHost': continue
+            host=e.ownerDocument.createElement('Border'); host.setAttribute('x:Name','EditorHost'); host.setAttribute('Grid.Column','1')
+            a.parentNode.replaceChild(host,a); w.hand['editor host']+=1
+        if not w.hand['editor host']: raise SystemExit('translate: MainWindow.xaml no longer has EditorAdornerHost')
+        return e
+    w.load=named; w.window('Shell/MainWindow'); w.load=load
+w.run('MainWindow.xaml',main_window)
+w.run('NoteTabStrip.xaml',lambda:(w.write('Shell/NoteTabStrip.axaml',w.control(w.begin('Shell/NoteTabStrip'))),w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)))
+w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog','BackupDialog',
+    'DatabasesDialog','GroupManagerWindow','HistoryDialog','InputDialog','TagsDialog')])
 w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerNotes.Controls','DialogTitleBar',True)))
 w.report()

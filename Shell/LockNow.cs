@@ -141,10 +141,7 @@ namespace KillerNotes.Shell
             }
             ((ISecurityHost)this).ClearEditor();
             _dirty = false;
-            Editor.Document.Blocks.Clear();
-            // Undo would otherwise step back into the note that was just put away.
-            Editor.IsUndoEnabled = false;
-            Editor.IsUndoEnabled = true;
+            ForgetEditorContent();           // Editor.cs - and its undo, which would step back into the note just put away
             TitleBox.Text = "";
             _findPlain = "";
             _findPlainStale = true;
@@ -208,7 +205,7 @@ namespace KillerNotes.Shell
         /// <summary>The open note's edits go into the held store, with the audio of any recording
         /// not saved yet: that lives only in the editor's memory, which reopening a note forgets.</summary>
         private void HoldOpenEdits() =>
-            _heldEdits.Hold(LockedEdits.Capture(Editor.Document, _currentId, TitleBox.Text, NoteStore.DatabaseId,
+            _heldEdits.Hold(LockedEdits.Capture(OpenContent, _currentId, TitleBox.Text, NoteStore.DatabaseId,
                 _currentFormat, _notes.FirstOrDefault(n => n.Id == _currentId)?.Created, _recordingCache?.Values));
 
         /// <summary>Puts edits held through an automatic lock back into their notes, once their own
@@ -242,7 +239,7 @@ namespace KillerNotes.Shell
 
         private bool PutBack(LockedEdits held)
         {
-            if (!held.TryRestore(Editor.Document, _currentId, NoteStore.DatabaseId)) return false;
+            if (!held.TryRestore(OpenContent, _currentId, NoteStore.DatabaseId)) return false;
             foreach (var recording in held.Recordings) Remember(recording);
             _heldEdits.Done(held);
             TitleBox.Text = held.Title;
@@ -376,6 +373,7 @@ namespace KillerNotes.Shell
         /// their database's key gone they cannot be saved anywhere, so the answer is no: the window
         /// comes back to say why. A prompt cannot do this job, since a session end does not wait
         /// for one, and the window's own close confirmation arrives too late to stop it.</summary>
+#if NET48
         private void KeepSessionForHeldEdits(object sender, SessionEndingCancelEventArgs e)
         {
             if (e.Cancel || !_heldEdits.Any) return;
@@ -383,6 +381,7 @@ namespace KillerNotes.Shell
             _tray.ShowWindow();
             StatusText.Text = Loc("Str_St_SessionHeld");
         }
+#endif
 
         // ---- The lock button and the locked screen ----
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows.Media;
 
 namespace KillerNotes.Shell
 {
@@ -33,7 +34,7 @@ namespace KillerNotes.Shell
         /// <summary>The note's title color ("" for none), so the tab's label matches its sidebar row.</summary>
         public string TitleColor { get => _titleColor; internal set { value ??= ""; if (_titleColor == value) return; _titleColor = value; Notify(); } }
         public bool HasTitleColor => TitleColor.Length > 0;
-        public System.Windows.Media.Brush? TitleBrush
+        public Brush? TitleBrush
         {
             get
             {

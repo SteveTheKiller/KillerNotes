@@ -200,11 +200,13 @@ namespace KillerNotes.Shell
             if (e.HeightChanged && Math.Abs(ActualHeight - _lastHeight) > 0.01) { _lastHeight = ActualHeight; BandChanged?.Invoke(); }
         }
 
+#if NET48
         protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
         {
             base.OnDpiChanged(oldDpi, newDpi);
             BandChanged?.Invoke();
         }
+#endif
 
         /// <summary>Lays the strip out again after the set, the active tab or the width changed.</summary>
         public void Refresh()

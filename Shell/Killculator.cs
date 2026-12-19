@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
@@ -51,7 +52,7 @@ namespace KillerNotes.Shell
         private bool _kalcWired;
 
         /// <summary>Grip on the pad's top edge: a free vertical stretch, height only.</summary>
-        private void KalcGrip_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+        private void KalcGrip_DragDelta(object sender, DragDeltaEventArgs e)
         {
             if (!_kalcOpen) return;
             double wanted = KalcPanel.ActualHeight - e.VerticalChange;   // up (negative) grows it

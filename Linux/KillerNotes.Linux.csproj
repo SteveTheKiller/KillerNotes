@@ -23,14 +23,41 @@
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
   </ItemGroup>
+  <!-- The WPF note editor: RichTextBox and its FlowDocument, with everything built on them. Surface is the editor
+       here, and Linux\Editor.Linux.cs gives the window what these files gave it. -->
+  <ItemGroup>
+    <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStyleDialog.xaml.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
+    <!-- The sketch pad draws with WPF ink, and dictation's window records into the WPF editor. -->
+    <WpfEditor Include="..\Controls\Sketch\**\*.cs;..\Models\SketchModel.cs;..\Controls\Dictation\**\*.cs" />
+    <!-- Paste cleaning for the RichTextBox's XamlPackage, and note drags carried by WPF's data object. -->
+    <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Shell\NoteDragData.cs" />
+    <!-- Folder import turns Markdown files into FlowDocuments (Services\FolderImporter.cs). -->
+    <WpfEditor Include="..\Shell\FolderImport.cs" />
+    <WpfEditor Include="..\Services\DocumentReplacement.cs;..\Services\FolderImporter.cs;..\Services\Headings.cs;..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownExport.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteSearch.cs;..\Services\NoteTextDirection.cs;..\Services\PreviewDocument.cs;..\Services\RuleAppearance.cs;..\Services\Sketch.cs;..\Services\TableAppearance.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs;..\Services\TemplateText.cs" />
+    <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\DemoMode.cs;..\Shell\Editor*.cs;..\Shell\FindBar.cs;..\Shell\Fonts.cs;..\Shell\FormatBarState.cs;..\Shell\GlobalReplace.cs;..\Shell\Groups.DragDrop.cs;..\Shell\Headings.cs;..\Shell\ImageResize.cs;..\Shell\ImportExport.cs;..\Shell\LineNumbers.cs;..\Shell\Links.cs;..\Shell\Markdown.cs;..\Shell\McpCommands.cs;..\Shell\Preview.cs;..\Shell\SyntaxAudit.cs;..\Shell\SyntaxHighlighting.cs;..\Shell\WikiLinkComplete.cs;..\Shell\WikiLinkNav.cs" />
+  </ItemGroup>
+  <!-- Windows itself: the window frame, the tray, the taskbar, the registry, updates and signatures. -->
+  <ItemGroup>
+    <WindowsOnly Include="..\Shell\Chrome.cs;..\Shell\Chrome.Extras.cs;..\Shell\CloseToTray.cs;..\Shell\CloseToTray.Extras.cs" />
+    <WindowsOnly Include="..\Services\UpdateService.cs;..\Services\StartupRegistration.cs;..\Services\ShellIcons.cs;..\Services\CodeSignature.cs" />
+    <WindowsOnly Include="..\Controls\TaskbarIdentity.cs;..\Controls\DwmChrome.cs;..\Controls\HighContrastResources.cs;..\Controls\AltDrag.cs;..\Controls\WorkAreaFit.cs;..\Controls\CursorTooltipPlacement.cs" />
+    <!-- The kit carries its own Linux version of these. -->
+    <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs" />
+    <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
+    <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
+    <WindowsOnly Include="..\Services\TrustedUpdate.cs" />
+    <!-- The quick note answers a Win32 global hotkey. -->
+    <WindowsOnly Include="..\Shell\QuickNote.cs;..\Controls\QuickNoteWindow.xaml.cs" />
+  </ItemGroup>
+  <!-- The engine compiles these, as it does for the Windows app. -->
+  <Import Project="..\Engine\EngineFiles.props" />
+  <!-- Declared after the lists above, which MSBuild has to have read before it can leave them out. -->
   <ItemGroup>
     <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
     <!-- Shared with the Windows app, same file on disk. -->
-    <Compile Include="..\Services\AppInfo.cs;..\Services\AppTheme.cs;..\Services\ColorContrast.cs;..\Services\FilmGrain.cs;..\Services\LayoutDirection.cs;..\Services\LayoutDirection.Wiring.cs;..\Services\LocaleManager.cs;..\Services\MirroredKeys.cs;..\Services\ReleaseNotes.cs;..\Services\SingleFlight.cs;..\Services\ThemeAccentRules.cs;..\Services\ThemeManager.cs;..\Services\TranslationFileReader.cs;..\Services\UiFontStack.cs;..\Services\WebLink.cs;..\Services\BidiText.cs;..\Services\GradientPoint.cs;..\Services\DatabaseRowPalette.cs;..\Services\SaveFileNamePolicy.cs" />
-    <Compile Include="..\Screens\Settings.cs" />
-    <Compile Include="..\Controls\DialogShortcuts.cs;..\Controls\PressableBorder.cs;..\Controls\SpokenColor.cs;..\Controls\SwatchRow.cs" />
-    <Compile Include="..\Controls\AccentShadow.cs;..\Controls\AccessibleControls.cs;..\Controls\Anim.cs;..\Controls\Bevel.cs;..\Controls\CapCenterMargin.cs;..\Controls\CardBuilder.cs;..\Controls\ColorPickerDialog.cs;..\Controls\ComboDrop.cs;..\Controls\ConfirmDialog.xaml.cs;..\Controls\AppSettingsDialog.xaml.cs;..\Controls\FileDialog*.cs;..\Controls\FolderNameRule.cs;..\Controls\FolderTree.cs;..\Controls\Picker.cs;..\Controls\PickerAcceptRule.cs;..\Controls\PickerListingWork.cs;..\Controls\ScrollEdgeVisibilityConverter.cs;..\Controls\ThumbViewportFloorConverter.cs;..\Controls\DialogChrome.cs;..\Controls\DialogTitleBar.xaml.cs;..\Controls\DragCursors.cs;..\Controls\FadeCompletion.cs;..\Controls\FooterLink.cs;..\Controls\GlyphContentConverter.cs;..\Controls\GlyphInk.cs;..\Controls\GrainTexture.cs;..\Controls\LanguageFlags.cs;..\Controls\LanguageMenu.cs;..\Controls\LastChildConverter.cs;..\Controls\OverlayFocus.cs;..\Controls\PasswordDialog.xaml.cs;..\Controls\PickerBorder.cs;..\Controls\TabSurfaceBorder.cs;..\Controls\TabTitleScroll.cs;..\Controls\TooltipTextConverter.cs;..\Controls\TrashPolkaInk.cs;..\Controls\WheelScroll.cs" />
-    <Compile Include="..\Shell\FlyoutPlacement.cs;..\Shell\SidebarSide.cs;..\Shell\NoteCards.cs" />
+    <Compile Include="..\Services\**\*.cs;..\Controls\**\*.cs;..\Shell\*.cs;..\Features\**\*.cs;..\Models\**\*.cs" Exclude="@(WpfEditor);@(WindowsOnly)" />
+    <Compile Remove="@(EngineFile)" />
+    <Compile Include="..\Screens\Settings.cs;..\KillerNotes.Cli\Program.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />

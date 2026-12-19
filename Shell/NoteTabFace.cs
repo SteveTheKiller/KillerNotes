@@ -21,7 +21,8 @@ namespace KillerNotes.Shell
 
         public NoteTabFace() => DataContextChanged += OnDataContextChanged;
 
-        protected override AutomationPeer OnCreateAutomationPeer() => new NoteTabFacePeer(this);
+        // Named in full: the Linux app's own AutomationPeer is Avalonia's, and the kit's tab face takes the WPF-shaped one.
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new NoteTabFacePeer(this);
 
         internal NoteTab? Tab => _tab;
 
@@ -39,11 +40,13 @@ namespace KillerNotes.Shell
             bool active = _tab?.IsActive ?? false;
             if (active == _wasActive) return;
             _wasActive = active;
+#if NET48
             if (UIElementAutomationPeer.FromElement(this) is AutomationPeer peer)
             {
                 peer.RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, !active, active);
                 if (active) peer.RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);
             }
+#endif
         }
 
         internal void SelectFromAutomation()
@@ -53,16 +56,19 @@ namespace KillerNotes.Shell
                 if (node is NoteTabStrip strip) { strip.SelectFromAutomation(_tab.NoteId); return; }
         }
 
-        private sealed class NoteTabFacePeer : FrameworkElementAutomationPeer, ISelectionItemProvider
+        private sealed class NoteTabFacePeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer, ISelectionItemProvider
         {
             internal NoteTabFacePeer(NoteTabFace owner) : base(owner) { }
 
             private NoteTabFace Face => (NoteTabFace)Owner;
 
-            protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.TabItem;
+            protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+                => System.Windows.Automation.Peers.AutomationControlType.TabItem;
             protected override string GetClassNameCore() => nameof(NoteTabFace);
+#if NET48
             protected override bool IsControlElementCore() => true;
             protected override bool IsContentElementCore() => true;
+#endif
 
             public override object? GetPattern(PatternInterface patternInterface)
                 => patternInterface == PatternInterface.SelectionItem ? this : base.GetPattern(patternInterface);

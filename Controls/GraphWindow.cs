@@ -47,6 +47,7 @@ using KillerNotes.Shell;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
@@ -530,10 +531,10 @@ namespace KillerNotes.Controls
         private static CornerRadius CardRadius() =>
             Application.Current?.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(7);
 
-        private static System.Windows.Media.Effects.DropShadowEffect? CardShadowOrNull()
+        private static DropShadowEffect? CardShadowOrNull()
         {
             if (Application.Current?.TryFindResource("PaneShadowOpacity") is not double o || o <= 0) return null;
-            return new System.Windows.Media.Effects.DropShadowEffect
+            return new DropShadowEffect
             {
                 Color = Colors.Black,
                 BlurRadius = 16,
@@ -818,7 +819,7 @@ namespace KillerNotes.Controls
             var ghostBrush = Res("MutedTextBrush", Color.FromRgb(0x88, 0x88, 0x88));
             // ONE frozen shadow for every node. Frozen means WPF can share it across the whole
             // canvas instead of tracking one per element, which matters when there are hundreds.
-            var dotShadow = new System.Windows.Media.Effects.DropShadowEffect
+            var dotShadow = new DropShadowEffect
             {
                 Color = Colors.Black, BlurRadius = 5, ShadowDepth = 1.5, Direction = 270,
                 Opacity = 0.45, RenderingBias = System.Windows.Media.Effects.RenderingBias.Performance,

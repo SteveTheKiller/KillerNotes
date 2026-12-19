@@ -19,6 +19,18 @@ namespace KillerNotes.Shell
     // built-in EditingCommands, wired straight from the format bar in XAML.
     public partial class MainWindow
     {
+        /// <summary>The open note's document, as the shared shell files hold and restore it (LockNow.cs). The Linux
+        /// app's is a NoteContent drawn by Surface (Linux/Editor.Linux.cs).</summary>
+        private FlowDocument OpenContent => Editor.Document;
+
+        /// <summary>Empties the editor and its undo, which would otherwise step back into the note just put away.</summary>
+        private void ForgetEditorContent()
+        {
+            Editor.Document.Blocks.Clear();
+            Editor.IsUndoEnabled = false;
+            Editor.IsUndoEnabled = true;
+        }
+
         private void InitEditor()
         {
             // The ring sits just outside the text area, in the gap under the title rule and on

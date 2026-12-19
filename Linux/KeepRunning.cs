@@ -1,0 +1,141 @@
+using Tmds.DBus.Protocol;
+
+namespace KillerFamily.Shell;
+
+/// <summary>
+/// Closing the window can leave the app running when "Close to tray" is on. Desktops with a tray then show an icon
+/// (the kit's KeptTrayIcon). Plain GNOME has no tray, so there the way back is opening the app again, which reaches
+/// the running one. The Windows half is Shell/CloseToTray.cs; this one keeps its names, so the shared shell calls it
+/// the same way.
+/// </summary>
+internal sealed partial class CloseToTray
+{
+    private const string Service = "org.freedesktop.Notifications", Root = "/org/freedesktop/Notifications";
+    private Window _window = null!;
+    private string _appName = "";
+    private Func<string, string> _loc = null!;
+    private Func<bool> _isEnabled = null!;
+    private Func<bool>? _canExit, _keepIcon;
+    private KeptTrayIcon _icon = null!;
+    private bool _exiting, _iconShown;
+
+    /// <summary>A row of the Windows tray card. The Linux tray shows Open and Exit only.</summary>
+    internal sealed record TrayItem(Func<string> Header, Action Run, string Glyph = "", Func<string?>? Keys = null);
+
+    internal static CloseToTray Attach(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled,
+        Func<bool>? canExit = null, IReadOnlyList<TrayItem>? items = null, Func<bool>? keepIcon = null,
+        Func<uint, bool>? notifyIcon = null, Func<string?>? openKeys = null, Func<Avalonia.Controls.Control>? brand = null)
+    {
+        var tray = new CloseToTray { _window = window, _appName = appName, _loc = loc, _isEnabled = isEnabled, _canExit = canExit, _keepIcon = keepIcon };
+        tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit);
+        window.Opened += (_, _) => tray.RefreshIcon();
+        window.Closed += (_, _) => tray._icon.Remove();
+        return tray;
+    }
+    internal static Avalonia.Controls.Control Brand(Avalonia.Controls.Control icon, string lead, string accent) => icon;
+
+    /// <summary>Puts the window away instead of closing it when the setting is on. Call it first in OnClosing.
+    /// Windows calls it HideInstead; the kit keeps that name as a stub for apps with no Linux tray.</summary>
+    internal bool KeepRunning(System.ComponentModel.CancelEventArgs e)
+    {
+        if (_exiting || e.Cancel || !_isEnabled() || e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
+        e.Cancel = true;
+        if (AskingDialog() is { } dialog) { dialog.Activate(); return true; }
+        _window.CloseWhatHangsOnIt();
+        _window.Hide();
+        ShowIcon();   // without a tray, opening the app again is the way back
+        return true;
+    }
+
+    internal void ShowWindow()
+    {
+        if (!_window.IsVisible) _window.Show();
+        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        (AskingDialog() ?? _window).Activate();
+        RefreshIcon();
+    }
+
+    /// <summary>Exit on the icon: the window comes back and closes the normal way, so it can still ask about unsaved or held edits.</summary>
+    internal void Exit()
+    {
+        if (_canExit != null && !_canExit()) return;
+        ShowWindow();
+        if (AskingDialog() is { } dialog) { dialog.Activate(); return; }
+        _exiting = true;
+        _window.Close();
+        _exiting = false;   // still here only when the close was called off
+    }
+
+    /// <summary>The icon shows while the window is put away, and also beside it when "keep an icon" is on.</summary>
+    internal void RefreshIcon()
+    {
+        if (_keepIcon?.Invoke() == true || !_window.IsVisible) ShowIcon();
+        else if (_iconShown) { _icon.Remove(); _iconShown = false; }
+    }
+
+    private void ShowIcon() => _iconShown = _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit")) || _iconShown;
+
+    /// <summary>A dialog waiting for an answer. A desktop can close the window behind it, which would put the dialog away unanswered.</summary>
+    private Avalonia.Controls.Window? AskingDialog() => _window.OwnedWindows.LastOrDefault(w => w.IsVisible);
+
+    // ---- Notifications ----
+
+    private uint _shown;
+    private bool _listening, _markup, _capable;
+    private readonly SemaphoreSlim _sending = new(1, 1);
+
+    /// <summary>Shows a desktop notification; clicking it brings the window back. A newer one takes the place of the last.</summary>
+    internal bool Notify(string title, string text)
+    {
+        _ = Send(title, text);
+        return true;
+    }
+
+    private async Task Send(string title, string text)
+    {
+        await _sending.WaitAsync();
+        try
+        {
+            var bus = DBusConnection.Session;
+            await bus.ConnectAsync();
+            if (!_listening)
+            {
+                await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Interface = Service, Path = Root, Member = "ActionInvoked" },
+                    static (m, _) => m.GetBodyReader().ReadUInt32(),
+                    (Exception? lost, uint id, object? _, object? _) => { if (lost == null && id == _shown) Avalonia.Threading.Dispatcher.UIThread.Post(ShowWindow); }, null, null, false, ObserverFlags.None);
+                _listening = true;
+            }
+            if (!_capable)
+            {
+                _markup = (await bus.CallMethodAsync(Capabilities(bus), static (m, _) => m.GetBodyReader().ReadArrayOfString(), null)).Contains("body-markup");
+                _capable = true;
+            }
+            string body = _markup ? text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;") : text;
+            _shown = await bus.CallMethodAsync(Message(bus, title, body), static (m, _) => m.GetBodyReader().ReadUInt32(), null);
+        }
+        catch { }   // no session bus or nothing showing notifications
+        finally { _sending.Release(); }
+
+        static MessageBuffer Capabilities(DBusConnection bus)
+        {
+            using var w = bus.GetMessageWriter();
+            w.WriteMethodCallHeader(Service, Root, Service, "GetCapabilities", null, MessageFlags.None);
+            return w.CreateMessage();
+        }
+    }
+
+    private MessageBuffer Message(DBusConnection bus, string title, string body)
+    {
+        using var w = bus.GetMessageWriter();
+        w.WriteMethodCallHeader(Service, Root, Service, "Notify", "susssasa{sv}i", MessageFlags.None);
+        w.WriteString(_appName);
+        w.WriteUInt32(_shown);
+        w.WriteString("killernotes");
+        w.WriteString(title);
+        w.WriteString(body);
+        w.WriteArray(new[] { "default", string.Format(_loc("Str_Tray_Open"), _appName) });
+        w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "KillerNotes" });
+        w.WriteInt32(-1);
+        return w.CreateMessage();
+    }
+}

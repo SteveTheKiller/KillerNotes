@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
+#if NET48
+using System.Windows.Documents;
+using HeldDocument = System.Windows.Documents.FlowDocument;
+#else
+using HeldDocument = KillerNotes.Shell.NoteContent;   // the Linux app's note, drawn by Surface
+#endif
 
 namespace KillerNotes.Features.Security
 {
@@ -20,7 +25,7 @@ namespace KillerNotes.Features.Security
     /// </summary>
     internal sealed class LockedEdits
     {
-        private readonly FlowDocument _held = new();
+        private readonly HeldDocument _held = new();
 
         internal long NoteId { get; private set; }
         internal string Title { get; }
@@ -43,7 +48,7 @@ namespace KillerNotes.Features.Security
             Recordings = recordings?.ToList() ?? [];
         }
 
-        internal static LockedEdits Capture(FlowDocument editor, long noteId, string title, string? database, int format,
+        internal static LockedEdits Capture(HeldDocument editor, long noteId, string title, string? database, int format,
             DateTime? created = null, IEnumerable<Attachment>? recordings = null)
         {
             var edits = new LockedEdits(noteId, title, database, format, created, recordings);
@@ -74,15 +79,18 @@ namespace KillerNotes.Features.Security
 
         /// <summary>Puts the edits back over what the unlock loaded, but only into their own note
         /// of their own database. Returns false, and keeps holding them, for anything else.</summary>
-        internal bool TryRestore(FlowDocument editor, long openNoteId, string? openDatabase)
+        internal bool TryRestore(HeldDocument editor, long openNoteId, string? openDatabase)
         {
             if (openNoteId != NoteId || Database == null || !string.Equals(openDatabase, Database, StringComparison.Ordinal))
                 return false;
+#if NET48
             editor.Blocks.Clear();
-            Move(_held, editor);
+#endif
+            Move(_held, editor);   // on Linux the held note replaces the loaded one whole
             return true;
         }
 
+#if NET48
         private static void Move(FlowDocument from, FlowDocument to)
         {
             foreach (var block in from.Blocks.ToList())
@@ -91,5 +99,8 @@ namespace KillerNotes.Features.Security
                 to.Blocks.Add(block);
             }
         }
+#else
+        private static void Move(HeldDocument from, HeldDocument to) => from.MoveTo(to);
+#endif
     }
 }

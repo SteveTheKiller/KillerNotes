@@ -326,7 +326,11 @@ namespace KillerNotes.Shell
     }
 
     /// <summary>Draws a list of flat runs, each snapped to whole device pixels (MainWindow.UpdateRetroTabStrip).</summary>
+#if NET48
     public sealed class RetroTabPainter : FrameworkElement
+#else
+    public sealed class RetroTabPainter : KillerFamily.Compat.DrawnElement
+#endif
     {
         private List<(Rect Rect, Brush Brush)> _runs = [];
 

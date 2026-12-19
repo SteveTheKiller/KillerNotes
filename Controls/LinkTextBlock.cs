@@ -28,6 +28,7 @@ namespace KillerNotes.Controls
             };
         }
 
+#if NET48
         protected override void OnInitialized(EventArgs e)
         {
             base.OnInitialized(e);
@@ -35,6 +36,10 @@ namespace KillerNotes.Controls
             if (TemplatedParent == null && ReadLocalValue(StyleProperty) == System.Windows.DependencyProperty.UnsetValue)
                 SetResourceReference(StyleProperty, typeof(TextBlock));
         }
+#else
+        // Avalonia matches styles by StyleKey, so a subclass names the TextBlock styles it takes.
+        protected override Type StyleKeyOverride => typeof(TextBlock);
+#endif
 
         /// <summary>The link's action, run by Enter, Space and the screen reader's invoke command. A footer
         /// link leaves it unset: FooterLink handles its keys, and the invoke command raises FooterLink's Click.</summary>

@@ -142,11 +142,13 @@ def data_triggers(trigs,root):
             b=c.getAttribute('Binding'); v=c.getAttribute('Value')
             over=re.match(r'\{Binding (IsMouseOver|IsPointerOver), ElementName=(\w+)\}$',b)
             if over and over.group(2)==name and v=='True': sel+=':pointerover'; continue
-            path=re.match(r'\{Binding ([\w.]+)\}$',b)
-            bound=path and {'True':'{Binding %s}','False':'{Binding !%s}','{x:Null}':'{Binding %s, Converter={x:Static ObjectConverters.IsNull}}'}.get(v)
+            path=re.match(r'\{Binding ([\w.]+)((?:, .*)?)\}$',b)   # the path, then anything else the binding names
+            rest=path.group(2) if path else ''
+            bound=path and ({'True':'{Binding %s%s}','False':'{Binding !%s%s}','{x:Null}':'{Binding %s%s, Converter={x:Static ObjectConverters.IsNull}}'}.get(v)
+                            or ('{Binding %s%s, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='+v+'}' if re.fullmatch(r'\w+',v) else None))
             if not bound: raise SystemExit('wpf2ava: no rule for the data trigger on %s = %s'%(b,v))
             k='dt-'+re.sub(r'[^A-Za-z0-9]','',path.group(1)+v)
-            root.a['Classes.'+k]=bound%path.group(1); sel+='.'+k
+            root.a['Classes.'+k]=bound%(path.group(1),rest); sel+='.'+k
         groups=collections.OrderedDict()
         for s in kids(t):
             if s.tagName!='Setter': continue

@@ -159,7 +159,11 @@ namespace KillerNotes.Shell
         protected override void OnClosing(CancelEventArgs e)
         {
             // Close to system tray: hide before the fade, the note save and closing the store.
+#if NET48
             if (_tray.HideInstead(e)) return;
+#else
+            if (_tray.KeepRunning(e)) return;   // Linux/KeepRunning.cs, named as Killendar's is beside the kit's stub
+#endif
             if (!ConfirmQuitWhileLocked()) { e.Cancel = true; return; }   // LockNow.cs
             CancelBackgroundJob();   // VaultExport.cs - an export removes its partial folder, an import writes nothing
             if (!SaveCurrentNote(refreshList: false))
