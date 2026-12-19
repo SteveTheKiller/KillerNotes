@@ -22,6 +22,7 @@ namespace KillerNotes.Documents
         /// more than one splits it, and the first and last join the two halves.</summary>
         internal bool Paste(NoteNode note)
         {
+            note = NoteTree.WithoutEmpty(note);
             if (note.Children.Count == 0) return false;
             if (HasSelection)
             {
@@ -30,15 +31,17 @@ namespace KillerNotes.Documents
             }
             var block = Blocks[Caret.Block];
             var pasted = note.Children.ToList();
-            if (!block.IsParagraph)
+            if (HoldsNoText(block))
             {
-                bool before = Caret.Offset == 0;
+                bool before = IsBefore(block);
                 var with = before ? pasted.Concat([block.Node]) : new[] { block.Node }.Concat(pasted);
                 return CommitPaste(With(block, [.. with]), note, Caret.Block + (before ? 0 : 1));
             }
 
             var (left, right) = NoteInlines.Split(block.Node.Children, Caret.Offset);
-            if (pasted.Count == 1 && pasted[0].Kind == NodeKind.Paragraph)
+            // A rule takes no text, so it is put between lines like a list or a table.
+            bool TakesText(NoteNode pastedLine) => pastedLine.Kind == NodeKind.Paragraph && !IsRule(pastedLine);
+            if (pasted.Count == 1 && TakesText(pasted[0]))
             {
                 // An empty line takes the pasted one whole, with its alignment and spacing.
                 var line = block.Length == 0 ? pasted[0] : block.Node.WithChildren(NoteInlines.Join(left, pasted[0].Children, right));
@@ -50,7 +53,7 @@ namespace KillerNotes.Documents
             var end = new NotePosition(caret.Count - 1, caret[caret.Count - 1].Length);
             if (NoteInlines.Length(left) > 0)
             {
-                if (pasted[0].Kind == NodeKind.Paragraph)
+                if (TakesText(pasted[0]))
                 {
                     if (end.Block == 0) end = new(0, end.Offset + NoteInlines.Length(left));
                     pasted[0] = block.Node.WithChildren(NoteInlines.Join(left, pasted[0].Children));
@@ -64,7 +67,7 @@ namespace KillerNotes.Documents
             if (NoteInlines.Length(right) > 0)
             {
                 int last = pasted.Count - 1;
-                if (pasted[last].Kind == NodeKind.Paragraph) pasted[last] = pasted[last].WithChildren(NoteInlines.Join(pasted[last].Children, right));
+                if (TakesText(pasted[last])) pasted[last] = pasted[last].WithChildren(NoteInlines.Join(pasted[last].Children, right));
                 else pasted.Add(block.Node.WithChildren(right));
             }
             return Commit(WithLineAtEnd(With(block, [.. pasted])), new(first + end.Block, end.Offset));

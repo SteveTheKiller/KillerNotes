@@ -56,7 +56,7 @@ namespace KillerNotes.Documents
         {
             _pending[property] = value;
             _typingRun = null;
-            Changed?.Invoke();
+            Tell();
             return true;
         }
 
@@ -187,13 +187,13 @@ namespace KillerNotes.Documents
         {
             if (!HasSelection)
             {
-                if (address != null || LinkAtCaret() is not { } link) return false;
+                if (address != null || LinkAtCaret() == null) return false;
                 var block = Blocks[Caret.Block];
-                return Commit(With(block, block.Node.WithChildren(NoteInlines.Join(Unlinked(block.Node.Children, link)))), Caret);
+                return Commit(With(block, block.Node.WithChildren(NoteInlines.Join(UnlinkedAt(block.Node.Children, Math.Max(1, Caret.Offset))))), Caret);
             }
             return ChangeText((_, inlines) =>
             {
-                var plain = Unlinked(inlines, null);
+                var plain = Unlinked(inlines);
                 return address == null || plain.Count == 0 ? plain
                     : [NoteNode.Create(NodeKind.Hyperlink, [.. plain]).With("NavigateUri", address)];
             });
@@ -201,15 +201,26 @@ namespace KillerNotes.Documents
 
         internal NoteNode? LinkAtCaret() => ChainAtStart(Blocks[Start.Block]).FirstOrDefault(n => n.Kind == NodeKind.Hyperlink);
 
-        // Without one link, or without any. What was inside stays.
-        private static List<NoteNode> Unlinked(IReadOnlyList<NoteNode> nodes, NoteNode? only)
+        // Without any link. What was inside stays.
+        private static List<NoteNode> Unlinked(IReadOnlyList<NoteNode> nodes)
         {
             var plain = new List<NoteNode>();
             foreach (var node in nodes)
-                if (node.Kind == NodeKind.Hyperlink && (only == null || ReferenceEquals(node, only))) plain.AddRange(node.Children);
-                else if (NoteInlines.IsSpan(node.Kind)) plain.Add(node.WithChildren(Unlinked(node.Children, only)));
+                if (node.Kind == NodeKind.Hyperlink) plain.AddRange(node.Children);
+                else if (NoteInlines.IsSpan(node.Kind)) plain.Add(node.WithChildren(Unlinked(node.Children)));
                 else plain.Add(node);
             return plain;
+        }
+
+        // Without the link ChainAtStart finds at a place. It goes by the place, because a link that was pasted
+        // twice is the same node twice.
+        private static List<NoteNode> UnlinkedAt(IReadOnlyList<NoteNode> nodes, int at)
+        {
+            int i = 0;
+            for (int length; i < nodes.Count - 1 && (length = NoteInlines.Length(nodes[i])) < at; i++) at -= length;
+            if (i >= nodes.Count || !NoteInlines.IsSpan(nodes[i].Kind)) return [.. nodes];
+            IReadOnlyList<NoteNode> inside = nodes[i].Kind == NodeKind.Hyperlink ? nodes[i].Children : [nodes[i].WithChildren(UnlinkedAt(nodes[i].Children, at))];
+            return [.. nodes.Take(i), .. inside, .. nodes.Skip(i + 1)];
         }
     }
 }

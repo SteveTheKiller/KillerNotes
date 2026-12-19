@@ -163,9 +163,13 @@ namespace KillerNotes.Documents
 
         // ---- Columns ----
 
-        internal static int ColumnCount(NoteNode table) => Rows(table).Select(r => r.Children.Sum(Span)).DefaultIfEmpty(0).Max();
+        // More than any real table has. A damaged note can ask for billions.
+        private const int MostColumns = 1000;
 
-        private static int Span(NoteNode cell) => int.TryParse(cell["ColumnSpan"], out int span) ? Math.Max(1, span) : 1;
+        internal static int ColumnCount(NoteNode table) => Math.Min(MostColumns, Rows(table).Select(r => r.Children.Sum(Span)).DefaultIfEmpty(0).Max());
+
+        /// <summary>How many columns a cell covers.</summary>
+        internal static int Span(NoteNode cell) => int.TryParse(cell["ColumnSpan"], out int span) ? Math.Max(1, Math.Min(MostColumns, span)) : 1;
 
         /// <summary>The width each column was given, and null for one that shares what is left.</summary>
         internal static double?[] Widths(NoteNode table)

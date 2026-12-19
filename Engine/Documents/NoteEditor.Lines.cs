@@ -53,7 +53,7 @@ namespace KillerNotes.Documents
                 // An empty line has nothing to format yet. What is typed on it next will be.
                 if (anchor == caret && Blocks[caret.Block].Length == 0) return;
                 (Anchor, Caret) = (anchor, caret);
-                Changed?.Invoke();
+                Tell();
             });
             return !ReferenceEquals(note, _note) || _pending.Count > 0;
         }

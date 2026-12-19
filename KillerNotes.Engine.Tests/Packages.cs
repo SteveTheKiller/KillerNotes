@@ -24,6 +24,17 @@ namespace KillerNotes.Engine.Tests
             return ms.ToArray();
         }
 
+        /// <summary>The same with one more part, such as a picture.</summary>
+        internal static byte[] With(string xaml, (string Name, byte[] Bytes) part)
+        {
+            var ms = new MemoryStream();
+            byte[] package = With(xaml);
+            ms.Write(package, 0, package.Length);
+            using (var zip = new ZipArchive(ms, ZipArchiveMode.Update, leaveOpen: true))
+            using (var entry = zip.CreateEntry(part.Name).Open()) entry.Write(part.Bytes, 0, part.Bytes.Length);
+            return ms.ToArray();
+        }
+
         internal static string Text(byte[] package, string mainPart = Main)
         {
             using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);

@@ -122,7 +122,7 @@ namespace KillerNotes.Surface
         // An app that runs right to left draws its controls mirrored. This one draws letters.
         protected override bool BypassFlowDirectionPolicies => true;
 
-        private NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
+        internal NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
             new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader }.For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

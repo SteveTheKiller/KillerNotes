@@ -17,7 +17,8 @@ namespace KillerNotes.Documents
         private NoteNode _note;
         private string? _typingRun;   // the kind of typing the last undo step can still take in
         private int _group;
-        private bool _groupSaved;
+        private bool _groupSaved, _groupChanged;
+        private State _groupStart;
 
         internal NoteEditor(NoteNode note)
         {
@@ -25,8 +26,13 @@ namespace KillerNotes.Documents
             if (Blocks.Count == 0) SetNote(note.WithChildren([NoteNode.Paragraph()]));
         }
 
-        /// <summary>Raised after the note, the selection or both have changed.</summary>
+        /// <summary>Raised after the note, the selection or both have changed, and once for a whole Group.</summary>
         internal event Action? Changed;
+
+        private void Tell()
+        {
+            if (_group > 0) _groupChanged = true; else Changed?.Invoke();
+        }
 
         internal NoteNode Note => _note;
         internal IReadOnlyList<NoteBlock> Blocks => _blocks ??= NoteTree.BlocksOf(_note);
@@ -49,7 +55,7 @@ namespace KillerNotes.Documents
             (Anchor, Caret) = (Inside(anchor), Inside(caret));
             _typingRun = null;
             _pending.Clear();
-            Changed?.Invoke();
+            Tell();
         }
 
         private NotePosition Inside(NotePosition p)
@@ -108,9 +114,16 @@ namespace KillerNotes.Documents
         /// <summary>Makes everything the action does one undo step.</summary>
         internal void Group(Action edits)
         {
-            if (_group++ == 0) _groupSaved = false;
+            if (_group++ == 0) (_groupSaved, _groupChanged, _groupStart) = (false, false, Now());
             try { edits(); }
-            finally { if (--_group == 0) _typingRun = null; }
+            finally
+            {
+                if (--_group == 0)
+                {
+                    _typingRun = null;
+                    if (_groupChanged) Changed?.Invoke();
+                }
+            }
         }
 
         private State Now() => new(_note, Anchor, Caret);
@@ -121,7 +134,7 @@ namespace KillerNotes.Documents
             (Anchor, Caret) = (state.Anchor, state.Caret);
             _typingRun = null;
             _pending.Clear();
-            Changed?.Invoke();
+            Tell();
         }
 
         private void SetNote(NoteNode note)
@@ -138,16 +151,18 @@ namespace KillerNotes.Documents
             bool joins = _group > 0 ? _groupSaved : typing != null && typing == _typingRun;
             if (!joins)
             {
-                _undo.Add(Now());
+                // A group may have moved the selection about before its first change.
+                _undo.Add(_group > 0 ? _groupStart : Now());
                 if (_undo.Count > UndoLimit) _undo.RemoveAt(0);
             }
             _groupSaved = true;
             _redo.Clear();
             SetNote(note);
+            if (anchor == caret) anchor = caret = PastRules(caret);
             (Anchor, Caret) = (Inside(anchor), Inside(caret));
             _typingRun = typing;
             _pending.Clear();
-            Changed?.Invoke();
+            Tell();
             return true;
         }
 
@@ -177,14 +192,19 @@ namespace KillerNotes.Documents
             return true;
         }
 
+        // A picture on a line of its own, or a rule, which only has the caret when there is nothing else in the note.
+        private static bool HoldsNoText(NoteBlock block) => !block.IsParagraph || IsRule(block.Node);
+
+        private bool IsBefore(NoteBlock block) => Caret.Offset == 0 && !block.IsParagraph;
+
         private bool InsertInLine(string text, bool typing)
         {
             var block = Blocks[Caret.Block];
-            if (!block.IsParagraph)
+            if (HoldsNoText(block))
             {
-                // Beside a picture that has its own line, text gets a line of its own.
+                // Text beside one gets a line of its own.
                 var line = NoteNode.Paragraph(NoteNode.Run(text));
-                bool before = Caret.Offset == 0;
+                bool before = IsBefore(block);
                 return Commit(before ? With(block, line, block.Node) : With(block, block.Node, line),
                     new(Caret.Block + (before ? 0 : 1), text.Length));
             }
@@ -192,9 +212,8 @@ namespace KillerNotes.Documents
             List<NoteNode> changed;
             if (_pending.Count > 0)
             {
-                var (before, after) = NoteInlines.Split(inlines, Caret.Offset);
                 var run = NoteInlines.Runs(NoteInlines.Insert(inlines, Caret.Offset, "\u0001")).First(r => r.Text.IndexOf('\u0001') >= 0).WithText(text);
-                changed = NoteInlines.Join(before, [Pending(run)], after);
+                changed = NoteInlines.InsertRun(inlines, Caret.Offset, Pending(run));
             }
             else changed = NoteInlines.Insert(inlines, Caret.Offset, text);
             return Commit(With(block, block.Node.WithChildren(changed)), new(Caret.Block, Caret.Offset + text.Length), typing ? "type" : null);
@@ -209,10 +228,10 @@ namespace KillerNotes.Documents
                 return true;
             }
             var block = Blocks[Caret.Block];
-            if (!block.IsParagraph)
+            if (HoldsNoText(block))
             {
                 var line = NoteNode.Paragraph();
-                return Caret.Offset == 0
+                return IsBefore(block)
                     ? Commit(With(block, line, block.Node), new(Caret.Block + 1, 0))
                     : Commit(With(block, block.Node, line), new(Caret.Block + 1, 0));
             }
@@ -251,10 +270,10 @@ namespace KillerNotes.Documents
                 return true;
             }
             var block = Blocks[Caret.Block];
-            if (!block.IsParagraph)
+            if (HoldsNoText(block))
             {
                 var line = NoteNode.Paragraph(inline);
-                bool first = Caret.Offset == 0;
+                bool first = IsBefore(block);
                 return Commit(first ? With(block, line, block.Node) : With(block, block.Node, line), new(Caret.Block + (first ? 0 : 1), 1));
             }
             var (before, after) = NoteInlines.Split(block.Node.Children, Caret.Offset);
@@ -297,8 +316,10 @@ namespace KillerNotes.Documents
         /// <summary>Two lines become one, in the place of the first.</summary>
         private static NoteNode JoinLines(NoteNode note, NoteBlock first, NoteBlock last, bool keepLastFormat)
         {
-            // An empty line disappears into the one below it, which keeps its own alignment and spacing.
-            var format = keepLastFormat && first.Length == 0 ? last.Node : first.Node;
+            // An empty line disappears into the one below it, which keeps its own alignment and spacing. A rule
+            // never passes on its look, which no text could be read in.
+            var format = IsRule(last.Node) ? IsRule(first.Node) ? NoteNode.Paragraph() : first.Node
+                : IsRule(first.Node) || (keepLastFormat && first.Length == 0) ? last.Node : first.Node;
             var joined = format.WithChildren(NoteInlines.Join(first.Node.Children, last.Node.Children));
 
             // Anything under the same list item as the second line comes along, such as a nested list.

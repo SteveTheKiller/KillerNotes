@@ -139,6 +139,20 @@ namespace KillerNotes.Documents
             return result;
         }
 
+        /// <summary>Puts a run with formatting of its own in. It stays in a link it is put into the middle of, and
+        /// cuts any other span in two, whose formatting it may not want.</summary>
+        internal static List<NoteNode> InsertRun(IReadOnlyList<NoteNode> nodes, int at, NoteNode run)
+        {
+            for (int i = 0, start = 0, length; i < nodes.Count; i++, start += length)
+            {
+                length = Length(nodes[i]);
+                if (nodes[i].Kind == NodeKind.Hyperlink && at > start && at < start + length)
+                    return [.. nodes.Take(i), nodes[i].WithChildren(InsertRun(nodes[i].Children, at - start, run)), .. nodes.Skip(i + 1)];
+            }
+            var (before, after) = Split(nodes, at);
+            return Join(before, [run], after);
+        }
+
         /// <summary>Every run in a row, however deep in spans.</summary>
         internal static IEnumerable<NoteNode> Runs(IEnumerable<NoteNode> nodes) => nodes.SelectMany(Runs);
 

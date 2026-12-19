@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -105,12 +106,19 @@ namespace KillerNotes.Surface
             if (!IsOwn(e) || e.Pointer.Type != PointerType.Touch) return;
             var at = PositionAt(e.GetPosition(this));
             // The box of a checklist line. Ticking it needs no keyboard.
-            if (at.Offset <= 1 && e.GetPosition(this).X <= CaretRect(new(at.Block, 1)).X + 6 && Editor.FlipBox(at.Block)) return;
+            if (at.Offset <= 1 && IsOnFirst(at.Block, e.GetPosition(this).X) && Editor.FlipBox(at.Block)) return;
             if (PictureAt(e.GetPosition(this)) is { } touched && PictureTapped?.Invoke(touched.At, touched.Picture, touched.Rect) == true) return;
             Focus();
             _column = null;
             Editor.MoveTo(at);
             if (!IsReadOnly) _composer.AskForKeyboard();
+        }
+
+        // On the first character of a line or in the margin before it, with some room for a finger.
+        private bool IsOnFirst(int block, double x)
+        {
+            double start = CaretRect(new(block, 0)).X, end = CaretRect(new(block, 1)).X;
+            return end < start ? x >= end - 6 : x <= end + 6;
         }
 
         /// <summary>A finger touched a picture, which starts at this position and is drawn here on the surface.
@@ -170,8 +178,10 @@ namespace KillerNotes.Surface
             var caret = Editor.Caret;
             switch (key)
             {
-                case Key.Left: Go(Editor.HasSelection && !shift ? Editor.Start : Step(caret, -1), shift); return true;
-                case Key.Right: Go(Editor.HasSelection && !shift ? Editor.End : Step(caret, 1), shift); return true;
+                case Key.Left or Key.Right:
+                    int way = Way(key);
+                    Go(Editor.HasSelection && !shift ? way < 0 ? Editor.Start : Editor.End : Step(caret, way), shift);
+                    return true;
                 case Key.Up: Go(Row(-1), shift, keepColumn: true); return true;
                 case Key.Down: Go(Row(1), shift, keepColumn: true); return true;
                 case Key.PageUp: Go(Page_(-1), shift, keepColumn: true); return true;
@@ -190,8 +200,7 @@ namespace KillerNotes.Surface
         {
             switch (key)
             {
-                case Key.Left: Go(Word(Editor.Caret, -1), shift); return true;
-                case Key.Right: Go(Word(Editor.Caret, 1), shift); return true;
+                case Key.Left or Key.Right: Go(Word(Editor.Caret, Way(key)), shift); return true;
                 case Key.Home: Go(default, shift); return true;
                 case Key.End: Go(Editor.EndOfNote, shift); return true;
                 case Key.Back: DeleteTo(Word(Editor.Caret, -1)); return true;
@@ -253,6 +262,13 @@ namespace KillerNotes.Surface
 
         // ---- Steps ----
 
+        // Which way through the text an arrow key goes. A right-to-left line goes on to the left.
+        private int Way(Key key)
+        {
+            CatchUp();
+            return (key == Key.Left) == (Find(Editor.Caret.Block).Place.Text?.IsRightToLeft == true) ? 1 : -1;
+        }
+
         private string TextOf(int block) => Editor.Blocks[block].IsParagraph ? NoteInlines.Text(Editor.Blocks[block].Node) : "￼";
 
         private NotePosition Step(NotePosition from, int way)
@@ -264,7 +280,9 @@ namespace KillerNotes.Surface
             return from.Offset < text.Length ? new(from.Block, TextSteps.Next(text, from.Offset)) : from.Block + 1 < Editor.Blocks.Count ? new(from.Block + 1, 0) : from;
         }
 
-        private static int KindOf(char c) => char.IsWhiteSpace(c) ? 0 : char.IsLetterOrDigit(c) || char.IsSurrogate(c) || c is '_' or '\'' or '’' || c is >= '̀' and < 'Ͱ' ? 1 : 2;
+        private static int KindOf(char c) => char.IsWhiteSpace(c) ? 0 : char.IsLetterOrDigit(c) || char.IsSurrogate(c) || c is '_' or '\'' or '’' ||
+            // The marks on a letter and the two joiners are part of its word.
+            c is '\u200C' or '\u200D' || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark ? 1 : 2;
 
         private NotePosition Word(NotePosition from, int way)
         {
@@ -306,8 +324,8 @@ namespace KillerNotes.Surface
             var caret = CaretRect(Editor.Caret);
             _column ??= caret.X;
             double y = way < 0 ? caret.Y - 1 : caret.Bottom + 1;
-            // Past whatever stands between the rows, such as the edge of a table.
-            for (int i = 0; i < 200 && y + _offset > 0 && y + _offset < Total; i++, y += way * 3)
+            // Past whatever stands between the rows, such as the edge of a table or the rest of a tall cell.
+            for (; y + _offset > 0 && y + _offset < Total; y += way * 3)
             {
                 var at = PositionAt(new(_column.Value, y));
                 var there = CaretRect(at);
@@ -322,7 +340,9 @@ namespace KillerNotes.Surface
             _column ??= caret.X;
             double step = way * PageScrollSize.Height;
             Offset = new(_across, Math.Clamp(_offset + step, 0, Math.Max(0, Total - _viewport.Height)));
-            return PositionAt(new(_column.Value, Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4))));
+            var at = PositionAt(new(_column.Value, Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4))));
+            // With no further to scroll, the caret goes the rest of the way.
+            return (way < 0 ? at < Editor.Caret : at > Editor.Caret) ? at : PositionAt(new(_column.Value, (way < 0 ? Top : _tops[^1] - 1) - _offset));
         }
 
         // ---- Clipboard ----

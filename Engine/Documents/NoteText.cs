@@ -61,7 +61,7 @@ namespace KillerNotes.Documents
                 {
                     case NodeKind.Run: text.Append(inline.Text); break;
                     case NodeKind.LineBreak: text.Append(LineEnd); break;
-                    case NodeKind.InlineUIContainer: text.Append(' '); break;
+                    case NodeKind.InlineUIContainer or NodeKind.Image: text.Append(' '); break;
                     case NodeKind.Floater or NodeKind.Figure:
                         text.Append(LineEnd);
                         Blocks(inline, text);

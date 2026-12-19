@@ -319,7 +319,7 @@ namespace KillerNotes.Surface
                     var cells = new List<(NoteNode Node, double X, double Width, int Places, int Fills)>();
                     foreach (var cell in row.Children)
                     {
-                        int span = Math.Max(1, (int)(CharacterLook.Number(cell["ColumnSpan"]) ?? 1));
+                        int span = NoteTableStyle.Span(cell);
                         double wide = columns.Skip(column).Take(span).Sum();
                         column += span;
                         double x = leftward ? left + all - done - wide : left + done;
@@ -402,8 +402,7 @@ namespace KillerNotes.Surface
         /// <summary>Columns with a width get it, and the rest share what is left.</summary>
         private static double[] Columns(NoteNode table, double width)
         {
-            int count = table.Children.SelectMany(g => g.Children)
-                .Select(r => r.Children.Sum(c => Math.Max(1, (int)(CharacterLook.Number(c["ColumnSpan"]) ?? 1)))).DefaultIfEmpty(1).Max();
+            int count = NoteTableStyle.ColumnCount(table);
             var named = table.Property("Columns")?.Element.Elements().Select(c => (string?)c.Attribute("Width")).ToList() ?? [];
             var columns = new double[Math.Max(1, count)];
             var shares = new double[columns.Length];

@@ -565,7 +565,9 @@ namespace KillerNotes.Screens.Tests
             NoteStore.Close();
             await Phone.Run(Folder, async phone =>
             {
-                using var inTheWay = new FileStream(Path.Combine(Folder, "settings.json"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                // A folder of that name stops the file on every system. A lock only does on Windows.
+                File.Delete(Path.Combine(Folder, "settings.json"));
+                Directory.CreateDirectory(Path.Combine(Folder, "settings.json"));
                 phone.Find("Password").Focus();
                 phone.Keys("test-password-1");
                 phone.Tap("Unlock");

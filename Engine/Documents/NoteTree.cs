@@ -42,6 +42,27 @@ namespace KillerNotes.Documents
             return blocks;
         }
 
+        /// <summary>The note without the sections, lists and tables that have no place for the caret, which no command
+        /// could reach. An empty table cell gets a line, so that the grid stays.</summary>
+        internal static NoteNode WithoutEmpty(NoteNode node)
+        {
+            if (!Holds(node.Kind)) return node;
+            var children = new List<NoteNode>();
+            bool changed = false;
+            foreach (var child in node.Children)
+            {
+                var kept = WithoutEmpty(child);
+                if (kept.Kind == NodeKind.TableCell && kept.Children.Count == 0) kept = kept.WithChildren([NoteNode.Paragraph()]);
+                changed |= !ReferenceEquals(kept, child);
+                // A row can be empty when every cell in it is covered from above.
+                if (kept.Kind is NodeKind.Section or NodeKind.List or NodeKind.ListItem or NodeKind.Table && !HasLine(kept)) changed = true;
+                else children.Add(kept);
+            }
+            return changed ? node.WithChildren(children) : node;
+        }
+
+        private static bool HasLine(NoteNode node) => !Holds(node.Kind) || node.Children.Any(HasLine);
+
         internal static NoteNode At(NoteNode root, int[] path, int depth)
         {
             for (int i = 0; i < depth; i++) root = root.Children[path[i]];

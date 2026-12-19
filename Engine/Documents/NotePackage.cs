@@ -67,7 +67,7 @@ namespace KillerNotes.Documents
             {
                 var root = Xml(Part(_document)).Root!;
                 if (root.Name != Wpf + "Section") throw new InvalidDataException("The document is not a note.");
-                return Node(root, 0);
+                return NoteTree.WithoutEmpty(Node(root, 0));
             }
 
             private ZipArchiveEntry Part(string name) =>
@@ -84,12 +84,26 @@ namespace KillerNotes.Documents
                 return picture;
             }
 
-            private RawXaml Raw(XElement x)
+            private RawXaml Raw(XElement x, int depth)
             {
+                RefuseDeeper(x, depth);
                 Dictionary<string, NotePicture>? pictures = null;
                 foreach (var a in x.DescendantsAndSelf().Attributes().Where(a => PictureName.IsMatch(a.Value)))
                     if (_parts.ContainsKey(_folder + a.Value.Substring(2))) (pictures ??= [])[a.Value] = Picture(a.Value);
                 return new RawXaml(new XElement(x), pictures);
+            }
+
+            // Without a call for each level, because copying and writing an element have one and run out of stack.
+            private static void RefuseDeeper(XElement x, int depth)
+            {
+                for (var at = x; ;)
+                {
+                    if (depth > DeepestNesting) throw new InvalidDataException("The note is nested too deeply.");
+                    if (at.Elements().FirstOrDefault() is { } inner) { at = inner; depth++; continue; }
+                    while (at != x && !at.ElementsAfterSelf().Any()) { at = at.Parent!; depth--; }
+                    if (at == x) return;
+                    at = at.ElementsAfterSelf().First();
+                }
             }
 
             private NoteNode Node(XElement x, int depth)
@@ -97,16 +111,18 @@ namespace KillerNotes.Documents
                 if (depth > DeepestNesting) throw new InvalidDataException("The note is nested too deeply.");
                 if (x.Name.Namespace != Wpf || !Enum.TryParse(x.Name.LocalName, out NodeKind kind) ||
                     kind == NodeKind.Unknown || kind.ToString() != x.Name.LocalName)
-                    return NoteNode.Unknown(Raw(x));
+                    return NoteNode.Unknown(Raw(x, depth));
 
+                NotePicture? picture = null;
                 var attributes = new List<KeyValuePair<XName, string>>();
                 foreach (var a in x.Attributes())
-                    if (a.Name != "xmlns") attributes.Add(new(a.Name, a.Value));
+                    // Not how WPF writes a picture, but it reads one written so.
+                    if (kind == NodeKind.Image && a.Name == "Source" && PictureName.IsMatch(a.Value) && _parts.ContainsKey(_folder + a.Value.Substring(2))) picture = Picture(a.Value);
+                    else if (a.Name != "xmlns") attributes.Add(new(a.Name, a.Value));
 
                 var children = new List<NoteNode>();
                 var properties = new List<RawXaml>();
                 var text = new StringBuilder();
-                NotePicture? picture = null;
                 foreach (var child in x.Nodes())
                     switch (child)
                     {
@@ -117,7 +133,7 @@ namespace KillerNotes.Documents
                         case XElement e when kind == NodeKind.Image && e.Name == Wpf + "Image.Source" && PlainSource(e) is { } source:
                             picture = Picture(source);
                             break;
-                        case XElement e when e.Name.LocalName.IndexOf('.') >= 0: properties.Add(Raw(e)); break;
+                        case XElement e when e.Name.LocalName.IndexOf('.') >= 0: properties.Add(Raw(e, depth + 1)); break;
                         case XElement e when kind == NodeKind.Run: throw new InvalidDataException("An element inside a run: " + e.Name.LocalName);
                         case XElement e: children.Add(Node(e, depth + 1)); break;
                     }

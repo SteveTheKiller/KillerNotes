@@ -58,7 +58,7 @@ namespace KillerNotes.Surface
             if (NoteFormat.Own(node, "FontFamily") is { Length: > 0 } family)
                 look = look with { Family = string.Equals(family, Note.StoredFamily, StringComparison.OrdinalIgnoreCase) ? Note.Family : new FontFamily(Available(family)) };
             if (Number(node["FontSize"]) is > 0 and < 1000 and var size) look = look with { Size = size * Note.Size / Note.StoredSize };
-            if (NoteFormat.Own(node, "FontWeight") is { } weight) look = look with { Weight = Enum.TryParse(weight, out FontWeight w) ? w : FontWeight.Normal };
+            if (NoteFormat.Own(node, "FontWeight") is { } weight) look = look with { Weight = Enum.TryParse(weight, out FontWeight w) && (int)w is >= 1 and <= 999 ? w : FontWeight.Normal };
             if (NoteFormat.Own(node, "FontStyle") is { } style) look = look with { Style = Enum.TryParse(style, out FontStyle s) ? s : FontStyle.Normal };
             if (Parse(node["Foreground"]) is { } text)
                 look = IsOfATheme(text) ? look with { Text = Note.Text, Ink = text } : look with { Text = new SolidColorBrush(text).ToImmutable(), Ink = null };
@@ -178,6 +178,8 @@ namespace KillerNotes.Surface
         internal int Length => _text.Length;
         internal double Height => Math.Ceiling(_tops[^1]);   // whole pixels, so that lines stand evenly
         internal double Baseline => _tops[0] + _rows[0].Line.Baseline;
+
+        internal bool IsRightToLeft => _properties.FlowDirection == FlowDirection.RightToLeft;
 
         /// <summary>How far in its first row starts.</summary>
         internal double Indent => _rows[0].X;
@@ -665,14 +667,23 @@ namespace KillerNotes.Surface
     /// <summary>A picture in a note, or a gray box in place of something that cannot be drawn yet.</summary>
     internal sealed class NoteImage
     {
-        private static readonly ConditionalWeakTable<NotePicture, Bitmap> Decoded = [];
+        // A photo takes fifty megabytes unpacked, so no more of it is kept than a sharp screen shows. The size
+        // is the one the whole picture has.
+        private sealed record Unpacked(Bitmap Bitmap, Size Size, int Pixels);
+
+        private const double Sharp = 3, SharpEnough = 2;   // pixels for each unit it is drawn wide
+
+        private static readonly ConditionalWeakTable<NotePicture, Unpacked> Decoded = [];
         private readonly Bitmap? _bitmap;
         private readonly IDrawnPicture? _drawn;
 
         internal Size Size { get; }
 
         /// <summary>How wide it can be without being blown up.</summary>
-        internal double Pixels => _bitmap?.PixelSize.Width ?? double.PositiveInfinity;
+        internal double Pixels { get; } = double.PositiveInfinity;
+
+        /// <summary>How wide it is in memory.</summary>
+        internal int DecodedWidth => _bitmap?.PixelSize.Width ?? 0;
 
         /// <summary>Where it is drawn while somebody pulls at its corner, counted from its own place. Nothing around it
         /// moves until that is over.</summary>
@@ -687,18 +698,41 @@ namespace KillerNotes.Surface
                 Size = full * Math.Min(1, Math.Max(1, widest) / full.Width);
                 return;
             }
-            if (image?.Picture is { } picture && !Decoded.TryGetValue(picture, out _bitmap))
-            {
-                try { Decoded.Add(picture, _bitmap = new Bitmap(new MemoryStream(picture.Bytes))); }
-                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException) { }
-            }
-            var own = _bitmap?.Size ?? new Size(64, 24);
+            Unpacked? known = null;
+            bool whole = false;
+            if (image?.Picture is { } picture && !Decoded.TryGetValue(picture, out known)) whole = (known = Unpack(picture)) != null;
+            var own = known?.Size ?? new Size(64, 24);
             double? width = CharacterLook.Number(image?["Width"]), height = CharacterLook.Number(image?["Height"]);
             double ratio = own.Width > 0 ? own.Height / own.Width : 1;
             double w = width ?? (height is { } h && ratio > 0 ? h / ratio : own.Width);
             Size = new(Math.Clamp(w, 1, 8000), Math.Clamp(height ?? w * ratio, 1, 8000));
             if (CharacterLook.Number(image?["MaxWidth"]) is > 0 and var most) widest = Math.Min(widest, most);
             if (Size.Width > widest) Size = new(Math.Max(1, widest), Math.Max(1, Size.Height * widest / Size.Width));
+            if (known == null) return;
+            if (!whole && known.Bitmap.PixelSize.Width < Math.Min(known.Pixels, Size.Width * SharpEnough) && Unpack(image!.Picture!) is { } again)
+                (known, whole) = (again, true);
+            if (whole)
+            {
+                double enough = Math.Ceiling(Size.Width * Sharp);
+                if (known.Pixels > enough * 1.25)
+                {
+                    var small = known.Bitmap.CreateScaledBitmap(new((int)enough, Math.Max(1, (int)Math.Round(known.Bitmap.PixelSize.Height * enough / known.Pixels))));
+                    known.Bitmap.Dispose();
+                    known = known with { Bitmap = small };
+                }
+                Decoded.AddOrUpdate(image!.Picture!, known);
+            }
+            (_bitmap, Pixels) = (known.Bitmap, known.Pixels);
+        }
+
+        private static Unpacked? Unpack(NotePicture picture)
+        {
+            try
+            {
+                var bitmap = new Bitmap(new MemoryStream(picture.Bytes));
+                return new(bitmap, bitmap.Size, bitmap.PixelSize.Width);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException) { return null; }
         }
 
         internal void Draw(DrawingContext context, Rect at, IBrush faint)

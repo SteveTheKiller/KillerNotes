@@ -62,7 +62,7 @@ namespace KillerNotes.Surface.Tests
                     Assert.True(Math.Abs(a.X - b.X) < 0.01 && Math.Abs(a.Y - b.Y) < 0.01, $"{offset} is at {b}, not {a}");
                 }
                 for (int start = 0; start < text.Length - 900; start += 611)
-                    Assert.Equal(whole.HitTestTextRange(start, 900).Sum(r => r.Width), layout.Range(start, start + 900).Sum(r => r.Width), 1);
+                    Assert.Equal(whole.HitTestTextRange(start, 900).Sum(r => r.Width), layout.Range(start, start + 900).Sum(r => r.Width), tolerance: 0.1);
             }
         });
 
