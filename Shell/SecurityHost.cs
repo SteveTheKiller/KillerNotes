@@ -52,7 +52,9 @@ namespace KillerNotes.Shell
             OpenStartupNote();   // Notes.cs - the app always opens into a note
             HoldTabs(false);
             RestoreLockedEdits();   // LockNow.cs - edits an automatic lock could not save
+#if NET48
             RestoreQuickDraft();    // QuickNote.cs - this notepad's own draft, held through the lock
+#endif
             _heldTools.ReturnFor(ToolOwner);   // LockNow.cs - this notepad's own tools only
             UpdateBackupHealth();   // Backup.cs - the footer warning is per notepad
         }

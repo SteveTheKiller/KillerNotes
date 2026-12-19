@@ -69,9 +69,11 @@ namespace KillerNotes.Shell
             // Shortcut rows (list view) are built from KsTable into two columns - clear both and rebuild.
             BuildShortcutRows();                     // Shortcuts.cs (clears both columns itself)
             InitLockOptions();                       // LockNow.cs (idle choices are built in code)
+#if NET48   // Linux has no quick note
             InitQuickNoteOptions();                  // QuickNote.cs (shortcut choices)
             ApplyJumpList();                         // QuickNote.cs (the taskbar's Quick note task)
             RefreshQuickNoteState();
+#endif
             if (_overlayFocus.ActiveOverlay == ShortcutsOverlay) FocusKeyboardOverlay();
 
             // Keyboard map: rebuilt lazily on next open; if already built, repaint the

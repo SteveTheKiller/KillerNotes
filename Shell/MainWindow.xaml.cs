@@ -56,8 +56,12 @@ namespace KillerNotes.Shell
             // one is set, and "Keep an icon in the system tray" keeps it there while the window is open too.
             _tray = KillerFamily.Shell.CloseToTray.Attach(this, Services.AppInfo.DisplayName, Loc,
                 () => AboutController.CloseToTrayEnabled, TrayCanExit,
+#if NET48
                 [new KillerFamily.Shell.CloseToTray.TrayItem(() => Loc("Str_Quick_Title"), ShowQuickNote, "",
                     () => NullIfEmpty(Services.QuickNoteHotkey.Effective(App.GetSetting(Services.QuickNoteHotkey.Setting))))],
+#else
+                [],   // Linux has no quick note
+#endif
                 () => KeepTrayIcon,
                 openKeys: () => NullIfEmpty(Services.ShowWindowHotkey.Effective(App.GetSetting(Services.ShowWindowHotkey.Setting))),
                 brand: () => KillerFamily.Shell.CloseToTray.Brand(new AppIcon { Source = TitleIcon.Source }, "Killer", "Notes"));
@@ -117,7 +121,9 @@ namespace KillerNotes.Shell
             InitLanguageMenu();                                  // Localization.cs (kit LanguageMenu on the rail)
             InitShortcuts();                                     // Shortcuts.cs (hotkeys + F1 overlay)
             InitLockNow();                                       // LockNow.cs (Windows lock, sleep, idle)
+#if NET48
             InitQuickNote();                                     // QuickNote.cs (jump list, tray icon, shortcut)
+#endif
             InitAppScale();                                      // AppScale.cs (restore app-wide size)
             InitPreviewMinimum();
             InitLineNumbers();                                   // LineNumbers.cs (optional gutter)
@@ -145,7 +151,9 @@ namespace KillerNotes.Shell
                     {
                         OpenDatabase();               // Security.cs (unlock prompt if encrypted)
                         HandlePendingOpenFile();      // Sharing.cs (double-clicked .kndb/.knote/.md/.txt)
+#if NET48
                         if (App.PendingQuickNote) ShowQuickNote();   // QuickNote.cs (--quick-note, jump list)
+#endif
                         if (DemoMode && DemoFresh) GenerateDemoNotes();   // DemoMode.cs (--demo, fresh db only)
                     }
                     finally { HideDatabaseLoading(loading); }
