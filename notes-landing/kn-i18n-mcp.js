@@ -1,0 +1,227 @@
+// KillerMCP 2.0 on the MCP page, in every language. The English text is in mcp.html.
+// Load after the other kn-i18n files and before kn.js.
+(function () {
+  var keys = ["mcp_linux", "kn_tool_7_t", "kn_tool_7_b", "kn_tool_8_t", "kn_tool_8_b", "kn_limit_1"];
+  var texts = {
+  "es": [
+      "KillerMCP también funciona en Linux de 64 bits, pero sus herramientas de KillerNotes necesitan Windows por ahora. <a href=\"https://killertools.net/mcp\">Descargas e instalación para Linux</a>",
+      "Plantillas y recuperación",
+      "Crear notas a partir de plantillas, abrir la nota de hoy, fijar notas y restaurar notas o versiones guardadas.",
+      "Convertir, importar y respaldar",
+      "Convertir una nota entre Markdown y texto enriquecido, moverla a la papelera, importar una carpeta de notas, exportar todas las notas o guardar una copia de seguridad del vault.",
+      "Se necesita KillerNotes 1.3.1 o posterior. Algunas herramientas aparecen solo cuando el KillerNotes instalado las admite."
+  ],
+  "fr": [
+      "KillerMCP fonctionne aussi sous Linux 64 bits, mais ses outils KillerNotes nécessitent Windows pour le moment. <a href=\"https://killertools.net/mcp\">Téléchargements et installation pour Linux</a>",
+      "Modèles et récupération",
+      "Créer des notes à partir de modèles, ouvrir la note du jour, épingler des notes, et restaurer des notes ou des versions enregistrées.",
+      "Convertir, importer et sauvegarder",
+      "Convertir une note entre Markdown et texte enrichi, la déplacer dans la corbeille, importer un dossier de notes, exporter toutes les notes ou enregistrer une sauvegarde du vault.",
+      "KillerNotes 1.3.1 ou plus récent est nécessaire. Certains outils n'apparaissent que si le KillerNotes installé les prend en charge."
+  ],
+  "de": [
+      "KillerMCP läuft auch unter 64-Bit-Linux, aber die KillerNotes-Tools brauchen vorerst Windows. <a href=\"https://killertools.net/mcp\">Linux-Downloads und Einrichtung</a>",
+      "Vorlagen und Wiederherstellung",
+      "Notizen aus Vorlagen erstellen, die heutige Notiz öffnen, Notizen anheften sowie Notizen oder gespeicherte Versionen wiederherstellen.",
+      "Konvertieren, importieren und sichern",
+      "Eine Notiz zwischen Markdown und Rich Text umwandeln, in den Papierkorb verschieben, einen Ordner mit Notizen importieren, alle Notizen exportieren oder eine Vault-Sicherung speichern.",
+      "KillerNotes 1.3.1 oder neuer ist erforderlich. Manche Tools erscheinen nur, wenn das installierte KillerNotes sie unterstützt."
+  ],
+  "it": [
+      "KillerMCP funziona anche su Linux a 64 bit, ma i suoi strumenti di KillerNotes per ora richiedono Windows. <a href=\"https://killertools.net/mcp\">Download e configurazione per Linux</a>",
+      "Modelli e recupero",
+      "Creare note da modelli, aprire la nota di oggi, fissare note e ripristinare note o versioni salvate.",
+      "Convertire, importare ed eseguire il backup",
+      "Convertire una nota tra Markdown e testo formattato, spostarla nel cestino, importare una cartella di note, esportare tutte le note o salvare un backup del vault.",
+      "È richiesto KillerNotes 1.3.1 o successivo. Alcuni strumenti compaiono solo se il KillerNotes installato li supporta."
+  ],
+  "pt": [
+      "O KillerMCP também funciona no Linux de 64 bits, mas as ferramentas do KillerNotes por enquanto precisam do Windows. <a href=\"https://killertools.net/mcp\">Downloads e configuração para Linux</a>",
+      "Modelos e recuperação",
+      "Criar notas a partir de modelos, abrir a nota de hoje, fixar notas e restaurar notas ou versões salvas.",
+      "Converter, importar e fazer backup",
+      "Converter uma nota entre Markdown e texto formatado, movê-la para a lixeira, importar uma pasta de notas, exportar todas as notas ou salvar um backup do cofre.",
+      "O KillerNotes 1.3.1 ou mais recente é necessário. Algumas ferramentas só aparecem quando o KillerNotes instalado é compatível com elas."
+  ],
+  "ru": [
+      "KillerMCP работает и в 64-разрядном Linux, но его инструменты KillerNotes пока требуют Windows. <a href=\"https://killertools.net/mcp\">Загрузки и настройка для Linux</a>",
+      "Шаблоны и восстановление",
+      "Создавайте заметки из шаблонов, открывайте заметку на сегодня, закрепляйте заметки и восстанавливайте заметки или сохранённые версии.",
+      "Преобразование, импорт и резервное копирование",
+      "Преобразуйте заметку между Markdown и форматированным текстом, переносите её в корзину, импортируйте папку с заметками, экспортируйте все заметки или сохраняйте резервную копию хранилища.",
+      "Требуется KillerNotes 1.3.1 или новее. Некоторые инструменты появляются, только если установленный KillerNotes их поддерживает."
+  ],
+  "pl": [
+      "KillerMCP działa też w 64-bitowym systemie Linux, ale jego narzędzia KillerNotes na razie wymagają Windows. <a href=\"https://killertools.net/mcp\">Pobieranie i konfiguracja dla systemu Linux</a>",
+      "Szablony i odzyskiwanie",
+      "Twórz notatki z szablonów, otwieraj dzisiejszą notatkę, przypinaj notatki oraz przywracaj notatki lub zapisane wersje.",
+      "Konwersja, import i kopia zapasowa",
+      "Konwertuj notatkę między Markdown a tekstem sformatowanym, przenoś ją do kosza, importuj folder z notatkami, eksportuj wszystkie notatki lub zapisuj kopię zapasową magazynu.",
+      "Wymagany jest KillerNotes 1.3.1 lub nowszy. Niektóre narzędzia pojawiają się tylko wtedy, gdy zainstalowany KillerNotes je obsługuje."
+  ],
+  "cs": [
+      "KillerMCP běží také na 64bitovém Linuxu, ale jeho nástroje KillerNotes zatím vyžadují Windows. <a href=\"https://killertools.net/mcp\">Stažení a nastavení pro Linux</a>",
+      "Šablony a obnova",
+      "Vytváření poznámek ze šablon, otevření dnešní poznámky, připínání poznámek a obnovení poznámek nebo uložených verzí.",
+      "Převod, import a záloha",
+      "Převod poznámky mezi Markdownem a formátovaným textem, přesun do koše, import složky s poznámkami, export všech poznámek nebo uložení zálohy vaultu.",
+      "Je nutný KillerNotes 1.3.1 nebo novější. Některé nástroje se zobrazí jen tehdy, když je nainstalovaný KillerNotes podporuje."
+  ],
+  "tr": [
+      "KillerMCP 64 bit Linux'ta da çalışır, ancak KillerNotes araçları şimdilik Windows gerektirir. <a href=\"https://killertools.net/mcp\">Linux indirmeleri ve kurulum</a>",
+      "Şablonlar ve geri alma",
+      "Şablonlardan not oluşturun, bugünün notunu açın, notları sabitleyin ve notları ya da kayıtlı sürümleri geri yükleyin.",
+      "Dönüştürme, içe aktarma ve yedekleme",
+      "Bir notu Markdown ile zengin metin arasında dönüştürün, çöp kutusuna taşıyın, bir not klasörünü içe aktarın, tüm notları dışa aktarın ya da vault yedeği kaydedin.",
+      "KillerNotes 1.3.1 veya daha yenisi gerekir. Bazı araçlar yalnızca yüklü KillerNotes bunları destekliyorsa görünür."
+  ],
+  "uk": [
+      "KillerMCP працює і в 64-бітному Linux, але його інструменти KillerNotes поки потребують Windows. <a href=\"https://killertools.net/mcp\">Завантаження та налаштування для Linux</a>",
+      "Шаблони й відновлення",
+      "Створюйте нотатки із шаблонів, відкривайте сьогоднішню нотатку, закріплюйте нотатки та відновлюйте нотатки або збережені версії.",
+      "Перетворення, імпорт і резервне копіювання",
+      "Перетворюйте нотатку між Markdown і форматованим текстом, переміщуйте її в кошик, імпортуйте теку з нотатками, експортуйте всі нотатки або зберігайте резервну копію сховища.",
+      "Потрібен KillerNotes 1.3.1 або новіший. Деякі інструменти з'являються, лише якщо встановлений KillerNotes їх підтримує."
+  ],
+  "sv": [
+      "KillerMCP fungerar också på 64-bitars Linux, men KillerNotes-verktygen kräver Windows tills vidare. <a href=\"https://killertools.net/mcp\">Linux-nedladdningar och installation</a>",
+      "Mallar och återställning",
+      "Skapa anteckningar från mallar, öppna dagens anteckning, fäst anteckningar och återställ anteckningar eller sparade versioner.",
+      "Konvertera, importera och säkerhetskopiera",
+      "Konvertera en anteckning mellan Markdown och rik text, flytta den till papperskorgen, importera en mapp med anteckningar, exportera alla anteckningar eller spara en säkerhetskopia av valvet.",
+      "KillerNotes 1.3.1 eller senare krävs. Vissa verktyg visas bara när den installerade KillerNotes stöder dem."
+  ],
+  "nb": [
+      "KillerMCP kjører også på 64-bit Linux, men KillerNotes-verktøyene krever Windows foreløpig. <a href=\"https://killertools.net/mcp\">Linux-nedlastinger og oppsett</a>",
+      "Maler og gjenoppretting",
+      "Opprett notater fra maler, åpne dagens notat, fest notater og gjenopprett notater eller lagrede versjoner.",
+      "Konverter, importer og ta sikkerhetskopi",
+      "Konverter et notat mellom Markdown og rik tekst, flytt det til papirkurven, importer en mappe med notater, eksporter alle notater eller lagre en sikkerhetskopi av hvelvet.",
+      "KillerNotes 1.3.1 eller nyere kreves. Noen verktøy vises bare når den installerte KillerNotes støtter dem."
+  ],
+  "hu": [
+      "A KillerMCP 64 bites Linuxon is fut, de a KillerNotes-eszközei egyelőre Windowst igényelnek. <a href=\"https://killertools.net/mcp\">Linux-letöltések és beállítás</a>",
+      "Sablonok és helyreállítás",
+      "Jegyzetek létrehozása sablonokból, a mai jegyzet megnyitása, jegyzetek kitűzése, valamint jegyzetek vagy mentett verziók visszaállítása.",
+      "Átalakítás, importálás és biztonsági mentés",
+      "Jegyzet átalakítása Markdown és formázott szöveg között, áthelyezése a kukába, jegyzetmappa importálása, az összes jegyzet exportálása vagy a tároló biztonsági másolatának mentése.",
+      "KillerNotes 1.3.1 vagy újabb szükséges. Egyes eszközök csak akkor jelennek meg, ha a telepített KillerNotes támogatja őket."
+  ],
+  "ja": [
+      "KillerMCP は 64 ビット Linux でも動作しますが、KillerNotes のツールは当面 Windows が必要です。<a href=\"https://killertools.net/mcp\">Linux のダウンロードとセットアップ</a>",
+      "テンプレートと復元",
+      "テンプレートからノートを作成し、今日のノートを開き、ノートを固定し、ノートや保存済みのバージョンを復元します。",
+      "変換、取り込み、バックアップ",
+      "ノートを Markdown とリッチテキストの間で変換し、ゴミ箱に移動し、ノートのフォルダーを取り込み、すべてのノートをエクスポートし、Vault のバックアップを保存します。",
+      "KillerNotes 1.3.1 以降が必要です。一部のツールは、インストールされている KillerNotes が対応している場合にのみ表示されます。"
+  ],
+  "ko": [
+      "KillerMCP는 64비트 Linux에서도 실행되지만, KillerNotes 도구는 당분간 Windows가 필요합니다. <a href=\"https://killertools.net/mcp\">Linux 다운로드 및 설정</a>",
+      "템플릿과 복구",
+      "템플릿으로 메모를 만들고, 오늘의 메모를 열고, 메모를 고정하고, 메모나 저장된 버전을 복원합니다.",
+      "변환, 가져오기, 백업",
+      "메모를 Markdown과 서식 있는 텍스트 사이에서 변환하고, 휴지통으로 옮기고, 메모 폴더를 가져오고, 모든 메모를 내보내고, 볼트 백업을 저장합니다.",
+      "KillerNotes 1.3.1 이상이 필요합니다. 일부 도구는 설치된 KillerNotes가 지원할 때만 나타납니다."
+  ],
+  "vi": [
+      "KillerMCP cũng chạy trên Linux 64 bit, nhưng các công cụ KillerNotes hiện cần Windows. <a href=\"https://killertools.net/mcp\">Tải xuống và cài đặt cho Linux</a>",
+      "Mẫu và khôi phục",
+      "Tạo ghi chú từ mẫu, mở ghi chú hôm nay, ghim ghi chú, và khôi phục ghi chú hoặc các phiên bản đã lưu.",
+      "Chuyển đổi, nhập và sao lưu",
+      "Chuyển một ghi chú giữa Markdown và văn bản có định dạng, chuyển nó vào thùng rác, nhập một thư mục ghi chú, xuất mọi ghi chú hoặc lưu bản sao lưu kho.",
+      "Cần KillerNotes 1.3.1 trở lên. Một số công cụ chỉ xuất hiện khi KillerNotes đã cài hỗ trợ chúng."
+  ],
+  "id": [
+      "KillerMCP juga berjalan di Linux 64-bit, tetapi alat KillerNotes-nya untuk saat ini memerlukan Windows. <a href=\"https://killertools.net/mcp\">Unduhan dan penyiapan Linux</a>",
+      "Templat dan pemulihan",
+      "Buat catatan dari templat, buka catatan hari ini, sematkan catatan, serta pulihkan catatan atau versi tersimpan.",
+      "Konversi, impor, dan cadangkan",
+      "Konversi catatan antara Markdown dan teks kaya, pindahkan ke tempat sampah, impor folder catatan, ekspor semua catatan, atau simpan cadangan vault.",
+      "KillerNotes 1.3.1 atau lebih baru diperlukan. Beberapa alat hanya muncul jika KillerNotes yang terpasang mendukungnya."
+  ],
+  "bn": [
+      "KillerMCP 64-বিট Linux-এও চলে, তবে এর KillerNotes টুলের জন্য আপাতত Windows দরকার। <a href=\"https://killertools.net/mcp\">Linux ডাউনলোড ও সেটআপ</a>",
+      "টেমপ্লেট ও পুনরুদ্ধার",
+      "টেমপ্লেট থেকে নোট তৈরি করুন, আজকের নোট খুলুন, নোট পিন করুন এবং নোট বা সংরক্ষিত সংস্করণ পুনরুদ্ধার করুন।",
+      "রূপান্তর, ইমপোর্ট ও ব্যাকআপ",
+      "Markdown ও রিচ টেক্সটের মধ্যে নোট রূপান্তর করুন, ট্র্যাশে সরান, নোটের একটি ফোল্ডার ইমপোর্ট করুন, সব নোট এক্সপোর্ট করুন বা ভল্টের ব্যাকআপ সংরক্ষণ করুন।",
+      "KillerNotes 1.3.1 বা নতুনতর সংস্করণ দরকার। কিছু টুল কেবল তখনই দেখা যায় যখন ইনস্টল করা KillerNotes সেগুলো সমর্থন করে।"
+  ],
+  "kk": [
+      "KillerMCP 64 биттік Linux жүйесінде де жұмыс істейді, бірақ оның KillerNotes құралдарына әзірге Windows қажет. <a href=\"https://killertools.net/mcp\">Linux үшін жүктеп алу және орнату</a>",
+      "Үлгілер және қалпына келтіру",
+      "Үлгілерден жазба жасау, бүгінгі жазбаны ашу, жазбаларды бекіту және жазбаларды немесе сақталған нұсқаларды қалпына келтіру.",
+      "Түрлендіру, импорттау және сақтық көшірме",
+      "Жазбаны Markdown мен пішімделген мәтін арасында түрлендіру, себетке жылжыту, жазбалар қалтасын импорттау, барлық жазбаны экспорттау немесе қойманың сақтық көшірмесін сақтау.",
+      "KillerNotes 1.3.1 немесе жаңасы қажет. Кейбір құралдар орнатылған KillerNotes оларды қолдағанда ғана көрінеді."
+  ],
+  "sl": [
+      "KillerMCP deluje tudi v 64-bitnem sistemu Linux, vendar njegova orodja KillerNotes zaenkrat zahtevajo Windows. <a href=\"https://killertools.net/mcp\">Prenosi in namestitev za Linux</a>",
+      "Predloge in obnovitev",
+      "Ustvarjajte zapiske iz predlog, odprite današnji zapisek, pripnite zapiske ter obnovite zapiske ali shranjene različice.",
+      "Pretvorba, uvoz in varnostna kopija",
+      "Pretvorite zapisek med Markdown in obogatenim besedilom, ga premaknite v koš, uvozite mapo zapiskov, izvozite vse zapiske ali shranite varnostno kopijo beležnice.",
+      "Potreben je KillerNotes 1.3.1 ali novejši. Nekatera orodja se pojavijo le, če nameščeni KillerNotes zanje nudi podporo."
+  ],
+  "hi": [
+      "KillerMCP 64-बिट Linux पर भी चलता है, लेकिन इसके KillerNotes टूल को फ़िलहाल Windows चाहिए। <a href=\"https://killertools.net/mcp\">Linux डाउनलोड और सेटअप</a>",
+      "टेम्पलेट और रिकवरी",
+      "टेम्पलेट से नोट बनाएँ, आज का नोट खोलें, नोट पिन करें, और नोट या सहेजे गए संस्करण बहाल करें।",
+      "बदलें, आयात करें और बैकअप लें",
+      "किसी नोट को Markdown और रिच टेक्स्ट के बीच बदलें, उसे ट्रैश में भेजें, नोट का कोई फ़ोल्डर आयात करें, सभी नोट निर्यात करें, या वॉल्ट का बैकअप सहेजें।",
+      "KillerNotes 1.3.1 या नया चाहिए। कुछ टूल तभी दिखते हैं जब इंस्टॉल किया गया KillerNotes उन्हें सपोर्ट करता है।"
+  ],
+  "zh-cn": [
+      "KillerMCP 也能在 64 位 Linux 上运行，但它的 KillerNotes 工具目前需要 Windows。<a href=\"https://killertools.net/mcp\">Linux 下载与设置</a>",
+      "模板与恢复",
+      "用模板创建笔记，打开今天的笔记，固定笔记，并恢复笔记或已保存的版本。",
+      "转换、导入与备份",
+      "在 Markdown 与富文本之间转换笔记，将笔记移到回收站，导入笔记文件夹，导出所有笔记，或保存保管库备份。",
+      "需要 KillerNotes 1.3.1 或更高版本。只有已安装的 KillerNotes 支持某些工具时，这些工具才会出现。"
+  ],
+  "zh": [
+      "KillerMCP 也能在 64 位元 Linux 上執行，但它的 KillerNotes 工具目前需要 Windows。<a href=\"https://killertools.net/mcp\">Linux 下載與設定</a>",
+      "範本與還原",
+      "用範本建立筆記，開啟今天的筆記，釘選筆記，並還原筆記或已儲存的版本。",
+      "轉換、匯入與備份",
+      "在 Markdown 與富文字之間轉換筆記，將筆記移到資源回收筒，匯入筆記資料夾，匯出所有筆記，或儲存保管庫備份。",
+      "需要 KillerNotes 1.3.1 或更高版本。只有已安裝的 KillerNotes 支援某些工具時，這些工具才會出現。"
+  ],
+  "ar": [
+      "يعمل KillerMCP أيضًا على Linux 64 بت، لكن أدوات KillerNotes فيه تحتاج إلى Windows حاليًا. <a href=\"https://killertools.net/mcp\">تنزيلات Linux وإعداده</a>",
+      "القوالب والاستعادة",
+      "أنشئ ملاحظات من القوالب، وافتح ملاحظة اليوم، وثبّت الملاحظات، واستعد الملاحظات أو النسخ المحفوظة.",
+      "التحويل والاستيراد والنسخ الاحتياطي",
+      "حوّل ملاحظة بين Markdown والنص المنسّق، وانقلها إلى سلة المحذوفات، واستورد مجلدًا من الملاحظات، وصدّر كل الملاحظات، أو احفظ نسخة احتياطية من المخزن.",
+      "يتطلب KillerNotes 1.3.1 أو أحدث. تظهر بعض الأدوات فقط عندما يدعمها KillerNotes المثبّت."
+  ],
+  "he": [
+      "KillerMCP פועל גם ב-Linux של 64 סיביות, אבל כלי KillerNotes שלו זקוקים כרגע ל-Windows. <a href=\"https://killertools.net/mcp\">הורדות והגדרה ל-Linux</a>",
+      "תבניות ושחזור",
+      "יוצרים הערות מתבניות, פותחים את הערת היום, מצמידים הערות ומשחזרים הערות או גרסאות שמורות.",
+      "המרה, ייבוא וגיבוי",
+      "ממירים הערה בין Markdown לטקסט עשיר, מעבירים אותה לפח, מייבאים תיקייה של הערות, מייצאים את כל ההערות או שומרים גיבוי של הכספת.",
+      "נדרש KillerNotes 1.3.1 ואילך. חלק מהכלים מופיעים רק כש-KillerNotes המותקן תומך בהם."
+  ],
+  "fa": [
+      "KillerMCP روی Linux 64 بیتی هم اجرا می‌شود، اما ابزارهای KillerNotes آن فعلاً به Windows نیاز دارند. <a href=\"https://killertools.net/mcp\">دانلودها و راه‌اندازی Linux</a>",
+      "الگوها و بازیابی",
+      "از الگوها یادداشت بسازید، یادداشت امروز را باز کنید، یادداشت‌ها را سنجاق کنید و یادداشت‌ها یا نسخه‌های ذخیره‌شده را بازیابی کنید.",
+      "تبدیل، درون‌ریزی و پشتیبان‌گیری",
+      "یک یادداشت را بین Markdown و متن غنی تبدیل کنید، به سطل زباله ببرید، پوشه‌ای از یادداشت‌ها را درون‌ریزی کنید، همه یادداشت‌ها را برون‌بری کنید یا نسخه پشتیبان vault را ذخیره کنید.",
+      "KillerNotes 1.3.1 یا جدیدتر لازم است. برخی ابزارها فقط زمانی دیده می‌شوند که KillerNotes نصب‌شده از آن‌ها پشتیبانی کند."
+  ],
+  "ur": [
+      "KillerMCP 64 بٹ Linux پر بھی چلتا ہے، لیکن اس کے KillerNotes ٹولز کو فی الحال Windows درکار ہے۔ <a href=\"https://killertools.net/mcp\">Linux ڈاؤن لوڈز اور سیٹ اپ</a>",
+      "ٹیمپلیٹس اور بحالی",
+      "ٹیمپلیٹس سے نوٹس بنائیں، آج کا نوٹ کھولیں، نوٹس پن کریں، اور نوٹس یا محفوظ شدہ ورژن بحال کریں۔",
+      "تبدیل کریں، درآمد کریں اور بیک اپ لیں",
+      "کسی نوٹ کو Markdown اور رچ ٹیکسٹ کے درمیان تبدیل کریں، اسے ٹریش میں بھیجیں، نوٹس کا کوئی فولڈر درآمد کریں، تمام نوٹس برآمد کریں، یا والٹ کا بیک اپ محفوظ کریں۔",
+      "KillerNotes 1.3.1 یا نیا درکار ہے۔ کچھ ٹولز صرف اسی وقت نظر آتے ہیں جب انسٹال شدہ KillerNotes انہیں سپورٹ کرتا ہو۔"
+  ]
+  };
+  Object.keys(texts).forEach(function (locale) {
+    if (!I18N[locale]) return;
+    keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+  });
+}());
