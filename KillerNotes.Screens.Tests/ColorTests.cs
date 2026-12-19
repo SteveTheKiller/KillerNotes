@@ -45,6 +45,41 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // 485 is the width of a Pixel 8a with its text a step smaller. Blood takes no accent.
+        [Theory]
+        [InlineData("Dark", "EnUS", 485, 1078)]
+        [InlineData("Blood", "EnUS", 485, 1078)]
+        [InlineData("98SE", "EnUS", 485, 1078)]
+        [InlineData("TrashPolka", "EnUS", 485, 1078)]
+        [InlineData("Light", "HeIL", 485, 1078)]
+        [InlineData("Dark", "De", 360, 720)]
+        [InlineData("Dark", "EnUS", 720, 360)]
+        public async Task TheThemeMenuIsAsWideAsItsContents(string theme, string language, double width, double height)
+        {
+            Start(theme, language);
+            await Phone.Run(Folder, phone =>
+            {
+                Sheets.Theme(phone.App);
+                phone.Picture($"60-{theme}-{language}-{width}-menu");
+                var w = phone.App.Kit.W;
+                var card = phone.App.GetVisualDescendants().OfType<Dialog>().Single().Card;
+                Assert.Equal(width / 2, phone.Middle(card).X, 1.0);
+
+                var names = Palette.Themes.Select(t => w["Theme_" + (t == "98SE" ? "SE98" : t)]).ToHashSet();
+                var texts = phone.App.GetVisualDescendants().OfType<TextBlock>().ToList();
+                var rows = texts.Where(t => t.Text != null && names.Contains(t.Text)).ToList();
+                Assert.Equal(names.Count, rows.Count);
+                Assert.All(rows, t => Assert.Single(t.TextLayout.TextLines));
+
+                Assert.All(rows, t => Assert.Equal(28, t.FindAncestorOfType<Tap>()!.Padding.Right));
+                // The widest line of the menu, a name or the film grain switch, leaves no empty space.
+                double free = rows.Max(t => t.Bounds.Width) - rows.Max(t => t.TextLayout.Width);
+                var grain = texts.Single(t => t.Text == w["Theme_FilmGrain"]);
+                double beside = grain.Bounds.Width - grain.TextLayout.Width;
+                Assert.True(Math.Min(free, beside) < 2, $"the card is {card.Bounds.Width} wide, with {free} empty beside the names and {beside} beside the switch");
+            }, width, height);
+        }
+
         // The five that take an accent are at the top, as in the Windows app (Shell/ThemeFlyout.cs), and the
         // accents are only there while one of them is in use.
         [Fact]
