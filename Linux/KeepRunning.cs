@@ -135,7 +135,7 @@ internal sealed partial class CloseToTray
         w.WriteString(title);
         w.WriteString(body);
         w.WriteArray(new[] { "default", string.Format(_loc("Str_Tray_Open"), _appName) });
-        w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "KillerNotes" });
+        w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = KillerNotes.PortalHotkeys.AppId });
         w.WriteInt32(-1);
         return w.CreateMessage();
     }

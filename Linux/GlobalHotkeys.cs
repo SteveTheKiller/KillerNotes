@@ -297,16 +297,27 @@ internal sealed class PortalHotkeys : IDisposable
     /// run from a folder writes its own, pointing at itself.</summary>
     private static void EnsureDesktopFile(string command)
     {
-        string name = AppId + ".desktop";
         string home = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } h ? h
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
-        var folders = (Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is { Length: > 0 } d ? d : "/usr/local/share:/usr/share")
-            .Split(':', StringSplitOptions.RemoveEmptyEntries).Prepend(home);
-        if (folders.Any(folder => File.Exists(Path.Combine(folder, "applications", name)))) return;
+        EnsureDesktopFile(command, home, (Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is { Length: > 0 } d ? d : "/usr/local/share:/usr/share")
+            .Split(':', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>The account's own file wins over a package's, so one a folder copy wrote earlier is taken away once the
+    /// package is there. It would hide the package's menu entry. One without NoDisplay was put there on purpose.</summary>
+    internal static void EnsureDesktopFile(string command, string home, IEnumerable<string> system)
+    {
+        string name = AppId + ".desktop", own = Path.Combine(home, "applications", name);
         try
         {
+            if (system.Any(folder => File.Exists(Path.Combine(folder, "applications", name))))
+            {
+                if (File.Exists(own) && File.ReadLines(own).Contains("NoDisplay=true")) File.Delete(own);
+                return;
+            }
+            if (File.Exists(own)) return;
             Directory.CreateDirectory(Path.Combine(home, "applications"));
-            File.WriteAllText(Path.Combine(home, "applications", name),
+            File.WriteAllText(own,
                 $"[Desktop Entry]\nType=Application\nName=KillerNotes\nExec=\"{command}\"\nIcon=killernotes\nCategories=Office;\nStartupWMClass=KillerNotes\nNoDisplay=true\n");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }

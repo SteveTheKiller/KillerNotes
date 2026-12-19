@@ -125,7 +125,8 @@ internal static class Startup
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (OperatingSystem.IsLinux())
             app = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 } && !args.Contains("--x11")
-                ? app.With(new WaylandPlatformOptions { GlProfiles = [], ForceDrawnDecorations = true }).UseWayland()
+                // The app id names the menu entry, so the dock groups the window under KillerNotes' icon.
+                ? app.With(new WaylandPlatformOptions { GlProfiles = [], ForceDrawnDecorations = true, AppId = PortalHotkeys.AppId }).UseWayland()
                 : app.With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
         return app.StartWithClassicDesktopLifetime(args);
     }
