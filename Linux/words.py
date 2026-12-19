@@ -131,6 +131,37 @@ TIP={
  'sv-SE':'Det sker automatiskt när skärmen låses eller datorn går i viloläge.','tr-TR':'Ekranın kilitlenmesi ya da bilgisayarın uykuya geçmesi bunu kendiliğinden yapar.','uk-UA':"Блокування екрана чи сон комп'ютера роблять це самі.",
  'ur-PK':'اسکرین کے لاک یا کمپیوٹر کے سلیپ ہونے پر یہ خود ہو جاتا ہے۔','vi-VN':'Khóa màn hình hoặc cho máy ngủ cũng tự làm việc này.','zh-CN':'屏幕锁定或电脑睡眠时也会自动这样做。','zh-TW':'螢幕鎖定或電腦睡眠時也會自動這樣做。',
 }
+# Not every desktop has a tray, so this tip names the app's icon. The package's desktop file carries the Quick note action it means.
+QUICK={
+ 'ar':'نصيحة: انقر بزر الماوس الأيمن على أيقونة KillerNotes في الشريط لفتح «ملاحظة سريعة» دون النافذة الرئيسية.',
+ 'bn':'টিপ: মূল উইন্ডো ছাড়াই দ্রুত নোট খুলতে ডক বা টাস্কবারে KillerNotes আইকনে রাইট-ক্লিক করুন।',
+ 'cs-CZ':'Tip: klikněte pravým tlačítkem na ikonu KillerNotes v doku nebo na panelu a otevřete Rychlou poznámku bez hlavního okna.',
+ 'de-DE':'Tipp: Ein Rechtsklick auf das KillerNotes-Symbol im Dock oder in der Taskleiste öffnet die Schnellnotiz ohne das Hauptfenster.',
+ 'en-US':'Tip: right-click the KillerNotes icon in the dock or taskbar to open Quick note without the main window.',
+ 'es':'Consejo: haz clic derecho en el icono de KillerNotes en el dock o la barra de tareas para abrir la Nota rápida sin la ventana principal.',
+ 'fa-IR':'نکته: برای باز کردن «یادداشت سریع» بدون پنجره اصلی، روی نماد KillerNotes در داک یا نوار وظیفه راست‌کلیک کنید.',
+ 'fr-FR':"Astuce : un clic droit sur l'icône de KillerNotes dans le dock ou la barre des tâches ouvre la Note rapide sans la fenêtre principale.",
+ 'he-IL':'טיפ: לחיצה ימנית על הסמל של KillerNotes בשורת המשימות פותחת הערה מהירה בלי החלון הראשי.',
+ 'hi-IN':'सुझाव: मुख्य विंडो के बिना त्वरित नोट खोलने के लिए डॉक या टास्कबार में KillerNotes आइकन पर राइट-क्लिक करें।',
+ 'hu-HU':'Tipp: kattintson a jobb gombbal a KillerNotes ikonjára a dokkban vagy a tálcán, és a Gyorsjegyzet a főablak nélkül nyílik meg.',
+ 'id-ID':'Tips: klik kanan ikon KillerNotes di dok atau bilah tugas untuk membuka Catatan cepat tanpa jendela utama.',
+ 'it-IT':"Suggerimento: fai clic destro sull'icona di KillerNotes nel dock o nella barra delle applicazioni per aprire la Nota rapida senza la finestra principale.",
+ 'ja-JP':'ヒント：ドックやタスクバーの KillerNotes アイコンを右クリックすると、メインウィンドウなしでクイックノートを開けます。',
+ 'kk-KZ':'Кеңес: «Жылдам жазбаны» негізгі терезесіз ашу үшін тапсырмалар тақтасындағы KillerNotes белгішесін тінтуірдің оң жақ түймесімен басыңыз.',
+ 'ko-KR':'팁: 독이나 작업 표시줄의 KillerNotes 아이콘을 오른쪽 클릭하면 기본 창 없이 빠른 메모를 열 수 있습니다.',
+ 'nb-NO':'Tips: høyreklikk på KillerNotes-ikonet i dokken eller på oppgavelinjen for å åpne Hurtignotat uten hovedvinduet.',
+ 'pl-PL':'Wskazówka: kliknij prawym przyciskiem ikonę KillerNotes w doku lub na pasku zadań, aby otworzyć Szybką notatkę bez głównego okna.',
+ 'pt-BR':'Dica: clique com o botão direito no ícone do KillerNotes na doca ou na barra de tarefas para abrir a Nota rápida sem a janela principal.',
+ 'ru-RU':'Совет: щёлкните правой кнопкой значок KillerNotes в доке или на панели задач, чтобы открыть «Быструю заметку» без главного окна.',
+ 'sl-SI':'Namig: z desnim klikom na ikono KillerNotes v doku ali opravilni vrstici odprete Hitri zapisek brez glavnega okna.',
+ 'sv-SE':'Tips: högerklicka på KillerNotes-ikonen i dockan eller aktivitetsfältet för att öppna Snabbanteckning utan huvudfönstret.',
+ 'tr-TR':'İpucu: Hızlı notu ana pencere olmadan açmak için rıhtımdaki veya görev çubuğundaki KillerNotes simgesine sağ tıklayın.',
+ 'uk-UA':'Порада: клацніть правою кнопкою значок KillerNotes у доку або на панелі завдань, щоб відкрити «Швидку нотатку» без головного вікна.',
+ 'ur-PK':'ٹپ: مرکزی ونڈو کے بغیر فوری نوٹ کھولنے کے لیے ڈاک یا ٹاسک بار میں KillerNotes کے آئیکن پر رائٹ کلک کریں۔',
+ 'vi-VN':'Mẹo: nhấp chuột phải vào biểu tượng KillerNotes trên dock hoặc thanh tác vụ để mở Ghi chú nhanh mà không cần cửa sổ chính.',
+ 'zh-CN':'提示：右键点击程序坞或任务栏中的 KillerNotes 图标，可在不打开主窗口的情况下打开快速笔记。',
+ 'zh-TW':'提示：在 Dock 或工作列的 KillerNotes 圖示上按右鍵，可在不開主視窗的情況下開啟快速筆記。',
+}
 # Nothing on Linux uses these.
 UNUSED=('Str_Whisper_Unavailable',)
 
@@ -145,6 +176,7 @@ def said(language,s):
         if not first or first.end()==len(t): raise SystemExit('words: the lock tip of %s is not two sentences'%language)
         return first.group()+('' if language.startswith(('ja','zh')) else ' ')+TIP[language]
     put('Str_Tip_lock',tip)
+    put('Str_Tip_quick',lambda _:QUICK[language])
     if language=='id-ID': put('Str_About_DescB',lambda t:t.replace(' untuk Windows',''))
     left=[k for k,v in re.findall(r'x:Key="(\w+)"[^>]*>([^<]*)<',s) if re.search(r'Windows|Explorer|\bTeams\b',v) and k not in UNUSED]
     if left: raise SystemExit('words: %s still names Windows in %s'%(language,', '.join(left)))
