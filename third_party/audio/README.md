@@ -99,7 +99,7 @@ The Linux app uses `libFLAC.so`, `libmp3lame.so` and `libkn_speech.so` with whis
 the tarballs in this folder. They are not kept in git. On a Linux host, from the repository root:
 
 ```sh
-third_party/audio/linux/make-audio.sh third_party/audio/linux/lib
+bash third_party/audio/linux/make-audio.sh third_party/audio/linux/lib
 ```
 
 The script refuses a tarball whose hash differs from the ones listed here, and fails when the result

@@ -77,7 +77,7 @@ provider and defines, so a notepad opens on either system. It is not kept in git
 host, from the repository root:
 
 ```sh
-third_party/sqlcipher/make-libe_sqlcipher.sh third_party/sqlcipher/libe_sqlcipher.so
+bash third_party/sqlcipher/make-libe_sqlcipher.sh third_party/sqlcipher/libe_sqlcipher.so
 ```
 
 The script downloads the tarballs, refuses one whose hash differs from the table above, and checks
