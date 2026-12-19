@@ -21,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The find bar's whole word button shows its icon.
 - In 98SE, the note search stays clear of the icon rail, whichever side the sidebar is on.
 - The file picker's list view no longer cuts off the bottom of letters and icons.
+- Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
 

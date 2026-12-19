@@ -27,9 +27,31 @@ namespace KillerNotes.Shell
                     !ShortcutSearchBox.IsKeyboardFocused) e.Handled = true;   // the F1 search box takes typing (ShortcutSearch.cs)
             };
             PreviewKeyUp += (_, _) => KbSyncLayerFromModifiers();   // KeyboardMap.cs
+#if NET48
+            InitSizeResetKey();
+#endif
             InitializeActionShortcutSurfaces();
             BuildShortcutRows();
         }
+
+#if NET48
+        private bool _zeroKeyDown;
+
+        /// <summary>Windows keeps Ctrl+Shift+0 for switching the input language and takes its key-down,
+        /// so only the key-up arrives. The missing press is raised then, and goes where a press would.</summary>
+        private void InitSizeResetKey()
+        {
+            AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) => _zeroKeyDown |= e.Key == Key.D0), handledEventsToo: true);
+            AddHandler(Keyboard.PreviewKeyUpEvent, new KeyEventHandler((_, e) =>
+            {
+                if (e.Key != Key.D0) return;
+                if (!_zeroKeyDown && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+                    (e.OriginalSource as IInputElement ?? this).RaiseEvent(
+                        new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                _zeroKeyDown = false;
+            }), handledEventsToo: true);
+        }
+#endif
 
         /// <summary>Category order for the list, the same order the keyboard map reads.</summary>
         private static readonly string[] ShortcutCatOrder = ["File", "Note", "Format", "Edit", "Search", "View", "Help"];
