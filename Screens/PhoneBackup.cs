@@ -42,12 +42,34 @@ namespace KillerNotes.Screens
         internal static string FileName(string dbFile, DateTime when) =>
             Path.GetFileNameWithoutExtension(dbFile) + "-" + when.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture) + Ending;
 
-        /// <summary>The backups of one database among the names in a folder, newest first.</summary>
+        // Files that were begun and not finished yet. When the app is ended during a copy, the name stays here,
+        // as the half of a file under it looks like any other backup. No file name can have a slash in it.
+        private static string PendingSetting(string dbFile) => "BackupPending|" + dbFile;
+
+        private static List<string> Pending(string dbFile) => [.. (EngineHost.GetSetting(PendingSetting(dbFile)) ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries)];
+
+        private static void SetPending(string dbFile, List<string> names)
+        {
+            if (names.Count == 0) EngineHost.RemoveSetting(PendingSetting(dbFile));
+            else EngineHost.SetSetting(PendingSetting(dbFile), string.Join('/', names));
+        }
+
+        /// <summary>The whole backups of one database among the names in a folder, newest first.</summary>
         internal static List<string> Of(IEnumerable<string> names, string dbFile)
         {
+            var half = Pending(dbFile);
             var mine = new Regex("^" + Regex.Escape(Path.GetFileNameWithoutExtension(dbFile)) + @"-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d{2,})?" + Regex.Escape(Ending) + "$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            return [.. names.Where(n => mine.IsMatch(n)).OrderByDescending(n => n[..^Ending.Length], StringComparer.Ordinal)];
+            return [.. names.Where(n => mine.IsMatch(n) && !half.Contains(n, StringComparer.OrdinalIgnoreCase)).OrderByDescending(n => n[..^Ending.Length], StringComparer.Ordinal)];
+        }
+
+        /// <summary>Removes the copies that were on their way into a folder or a file when the app was ended.
+        /// They have the names that this app gives them, and a new one may be in use.</summary>
+        internal static void ClearStaging(string cacheFolder, DateTime now)
+        {
+            if (!Directory.Exists(cacheFolder)) return;
+            foreach (string file in Directory.EnumerateFiles(cacheFolder))
+                if (Guid.TryParseExact(Path.GetFileName(file), "N", out _) && now - File.GetLastWriteTime(file) > TimeSpan.FromHours(1)) File.Delete(file);
         }
 
         /// <summary>Writes a backup of the open database into the folder, then deletes all but the newest
@@ -60,7 +82,17 @@ namespace KillerNotes.Screens
         /// the copy reads the file through a connection of its own.</summary>
         internal static async Task<string> Run(IBackupFolder folder, string cacheFolder, DateTime now, int keep, NoteStore.BackupSource source, string dbFile)
         {
-            var names = await folder.Names();
+            IReadOnlyList<string> names = await folder.Names();
+            // What was cut off the last time goes first. Where that does not work, it stays marked.
+            var pending = Pending(dbFile);
+            pending.RemoveAll(half => !names.Contains(half, StringComparer.OrdinalIgnoreCase));
+            foreach (string half in pending.ToList())
+            {
+                try { await folder.Delete(half); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                pending.Remove(half);
+                names = [.. names.Where(n => !string.Equals(n, half, StringComparison.OrdinalIgnoreCase))];
+            }
             string name = FileName(dbFile, now);
             for (int i = 2; names.Contains(name, StringComparer.OrdinalIgnoreCase); i++)
                 name = FileName(dbFile, now)[..^Ending.Length] + "-" + i.ToString("00", CultureInfo.InvariantCulture) + Ending;
@@ -70,6 +102,7 @@ namespace KillerNotes.Screens
             try
             {
                 await Task.Run(() => NoteStore.BackupFrom(source, staging));
+                SetPending(dbFile, [.. pending, name]);
                 try
                 {
                     await using var to = await folder.Create(name);
@@ -78,9 +111,11 @@ namespace KillerNotes.Screens
                 }
                 catch
                 {
-                    try { await folder.Delete(name); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                    try { await folder.Delete(name); SetPending(dbFile, pending); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                     throw;
                 }
+                SetPending(dbFile, pending);
             }
             finally { File.Delete(staging); }
 

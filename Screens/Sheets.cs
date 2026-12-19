@@ -44,7 +44,7 @@ namespace KillerNotes.Screens
                 Dialogs.List(app, title,
                 [
                     (w["Ctx_Restore"], "restore", false, () => { NoteStore.Restore(note.Id); if (app.Note.Current?.Id == note.Id) app.Note.Reload(); app.Side.Refresh(); app.Toast(w["St_NoteRestored"]); }),
-                    (w["Ctx_DeleteForever"], "trash", false, () => _ = DeleteForever(app, note)),
+                    (w["Ctx_DeleteForever"], "trash", false, () => app.Watch(DeleteForever(app, note))),
                 ]);
                 return;
             }
@@ -52,7 +52,7 @@ namespace KillerNotes.Screens
             Dialog dialog = null!;
             void Then(Action action) { app.Close(dialog); action(); }
             var head = new DockPanel();
-            var delete = k.IconButton("trash", w["Ctx_DeleteNote"], () => Then(() => _ = Delete(app, note)));
+            var delete = k.IconButton("trash", w["Ctx_DeleteNote"], () => Then(() => app.Watch(Delete(app, note))));
             delete.IsVisible = !NoteStore.IsReadOnly;
             DockPanel.SetDock(delete, Dock.Right);
             head.Children.Add(delete);
@@ -86,10 +86,10 @@ namespace KillerNotes.Screens
             if (!NoteStore.IsReadOnly)
             {
                 Tile(note.Pinned ? "unpin" : "pin", note.Pinned ? "Card_Unpin" : "Card_Pin", () => { NoteStore.SetPinned(note.Id, !note.Pinned); app.Side.Refresh(); });
-                Tile("rename", "Card_Rename", () => _ = Rename(app, note));
+                Tile("rename", "Card_Rename", () => app.Watch(Rename(app, note)));
             }
-            if (app.Host.Share != null) Tile("share", "Card_Share", () => _ = Share(app, note));
-            Tile("export", "Card_Export", () => _ = Export(app, note));
+            if (app.Host.Share != null) Tile("share", "Card_Share", () => app.Watch(Share(app, note)));
+            Tile("export", "Card_Export", () => app.Watch(Export(app, note)));
             Tile("history", "Card_History", () => History(app, note));
             if (!NoteStore.IsReadOnly)
             {
@@ -150,10 +150,10 @@ namespace KillerNotes.Screens
             {
                 if (app.Note.Current is { } current && current.Id == note.Id)
                 {
-                    if (!current.CanEdit) { app.Toast(w["Phone_OldAttachments"]); return; }
+                    if (!current.CanEdit) { app.Toast(current.Reason(w)); return; }
                     app.Note.Retitle(title);
                 }
-                else if (OpenNote.Load(note.Id) is { } open && !open.Save(title, open.Note)) app.Toast(w[open.Why == OpenNote.State.OldAttachments ? "Phone_OldAttachments" : "St_InTrash"]);
+                else if (OpenNote.Load(note.Id) is { } open && !open.Save(title, open.Note) && !open.CanEdit) app.Toast(open.Reason(w));
                 app.Side.Refresh();
             });
         }
@@ -200,13 +200,33 @@ namespace KillerNotes.Screens
             });
         }
 
+        private static string SharedFolder(AppView app) => System.IO.Path.Combine(app.Host.CacheFolder, "shared");
+
+        /// <summary>Removes what another app was given, which is no longer behind the password of the notes.
+        /// That app may still be reading it when this one is left or locked, so it goes when the app starts,
+        /// and when somebody is back some minutes later.</summary>
+        internal static void ForgetShared(AppView app, bool atOnce)
+        {
+            if (!atOnce && (_sharedAt is not { } at || app.Host.SinceStart - at < TimeSpan.FromMinutes(10))) return;
+            _sharedAt = null;
+            try
+            {
+                if (Directory.Exists(SharedFolder(app))) Directory.Delete(SharedFolder(app), recursive: true);
+                if (atOnce) PhoneBackup.ClearStaging(app.Host.CacheFolder, DateTime.Now);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { app.Host.Log(ex); }
+        }
+
+        private static TimeSpan? _sharedAt;
+
         // Where a file goes that another app is given.
         private static string ToShare(AppView app, string name)
         {
-            string folder = System.IO.Path.Combine(app.Host.CacheFolder, "shared");
+            string folder = SharedFolder(app);
             // What was shared before has been read by the other app long ago.
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
             Directory.CreateDirectory(folder);
+            _sharedAt = app.Host.SinceStart;
             string ending = System.IO.Path.GetExtension(name);
             return System.IO.Path.Combine(folder, FileName(name[..^ending.Length]) + ending);
         }
@@ -230,7 +250,7 @@ namespace KillerNotes.Screens
             {
                 if (NoteStore.LoadContent(note.Id) is not { } content) return;
                 string text = note.IsMarkdown ? MarkdownNote.Decode(content) : NoteText.Of(NotePackage.Read(content));
-                var file = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = FileName(NameOf(app, note.Title)), DefaultExtension = ending, FileTypeChoices = [type] });
+                var file = await app.Pick(() => files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = FileName(NameOf(app, note.Title)), DefaultExtension = ending, FileTypeChoices = [type] }));
                 if (file == null) return;
                 await using (var to = await file.OpenWriteAsync())
                     await to.WriteAsync(Encoding.UTF8.GetBytes(text));
@@ -296,7 +316,7 @@ namespace KillerNotes.Screens
                 if (!mine.Contains(tag, StringComparer.OrdinalIgnoreCase)) mine.Add(tag);
                 Set();
             }
-            choices.Add((w["Phone_NewTag"], "plus", false, () => _ = Add()));
+            choices.Add((w["Phone_NewTag"], "plus", false, () => app.Watch(Add())));
             Dialogs.List(app, w["Card_Tags"], choices);
         }
 
@@ -309,7 +329,8 @@ namespace KillerNotes.Screens
             var choices = new List<(string, string?, bool, Action)> { (w["Card_NoGroup"], "close", note.Notebook.Length == 0, () => Move("")) };
             choices.AddRange(NoteStore.ListGroupTree().OrderBy(g => g.Path, StringComparer.CurrentCultureIgnoreCase).Select(g =>
                 (Spoken(g.Path), (string?)"group", string.Equals(g.Path, note.Notebook, StringComparison.OrdinalIgnoreCase), (Action)(() => Move(g.Path)))));
-            choices.Add((w["Ctx_NewGroup"], "plus", false, async () => { if (await NewGroup(app, "") is { } made) Move(made); }));
+            async Task MoveToNew() { if (await NewGroup(app, "") is { } made) Move(made); }
+            choices.Add((w["Ctx_NewGroup"], "plus", false, () => app.Watch(MoveToNew())));
             Dialogs.List(app, w["Card_Group"], choices);
         }
 
@@ -341,10 +362,10 @@ namespace KillerNotes.Screens
             Dialogs.List(app, group.Name,
             [
                 (w["Ctx_NewNoteInGroup"], "plus", false, () => app.NewNote(group: group.Path)),
-                (w["Ctx_NewSubgroup"], "group", false, () => _ = NewGroup(app, group.Path)),
-                (w["Ctx_RenameGroup"], "rename", false, () => _ = RenameGroup(app, group)),
+                (w["Ctx_NewSubgroup"], "group", false, () => app.Watch(NewGroup(app, group.Path))),
+                (w["Ctx_RenameGroup"], "rename", false, () => app.Watch(RenameGroup(app, group))),
                 (w["Ctx_GroupColor"], "theme", false, () => ColorGroup(app, group)),
-                (w["Ctx_DeleteGroup"], "trash", false, () => _ = DeleteGroup(app, group)),
+                (w["Ctx_DeleteGroup"], "trash", false, () => app.Watch(DeleteGroup(app, group))),
             ]);
         }
 

@@ -173,7 +173,10 @@ namespace KillerNotes.Screens
             foreach (var (tool, icon, _) in Tools) Light(_tool[tool], Board.Tool == tool, color => K.Icon(icon, 20, color));
             Light(_fill, Board.IsFilling, color => new Border { Width = 22, Height = 18, BorderBrush = K.P.Flat(color), BorderThickness = new(1.6), Background = Board.IsFilling ? K.P.Flat(color) : null });
             _width.Content = new Rectangle { Width = 24, Height = Board.Thickness, RadiusX = Board.Thickness / 2, RadiusY = Board.Thickness / 2, Fill = K.P.Flat("TextBrush") };
-            _alpha.Content = K.Text(Math.Round(Board.FillAlpha / 2.55).ToString(CultureInfo.InvariantCulture) + "%", 13, "MutedTextBrush", TextWrapping.NoWrap);
+            string alpha = Math.Round(Board.FillAlpha / 2.55).ToString(CultureInfo.InvariantCulture) + "%";
+            _alpha.Content = K.Text(alpha, 13, "MutedTextBrush", TextWrapping.NoWrap);
+            AutomationProperties.SetName(_width, W.Name("Sketch_Width") + " " + Board.Thickness.ToString(CultureInfo.CurrentCulture));
+            AutomationProperties.SetName(_alpha, W.Name("Sketch_Opacity") + " " + alpha);
             // The last one opens the picker, and shows a color that only came from there.
             Border? own = _swatches.Any(s => s.Color == Board.Ink) ? null : Swatch(Board.Ink);
             _more.Content = own ?? K.Icon("theme", 20);
@@ -193,6 +196,7 @@ namespace KillerNotes.Screens
             _lit[tap] = isOn;
             tap.Content = face(isOn ? K.OnPrimary : "TextBrush");
             tap.BorderThickness = default;
+            K.SayOn(tap, isOn);
             if (isOn) K.MakePrimary(tap); else tap.Colors(null, K.Veil(0.14));
         }
 
@@ -351,7 +355,7 @@ namespace KillerNotes.Screens
         internal static async Task<(byte[] Bytes, string Extension)?> Pick(AppView app, Control from, string title)
         {
             if (TopLevel.GetTopLevel(from)?.StorageProvider is not { } files) return null;
-            var picked = await files.OpenFilePickerAsync(new() { Title = title, FileTypeFilter = [Avalonia.Platform.Storage.FilePickerFileTypes.ImageAll] });
+            var picked = await app.Pick(() => files.OpenFilePickerAsync(new() { Title = title, FileTypeFilter = [Avalonia.Platform.Storage.FilePickerFileTypes.ImageAll] }));
             if (picked.Count == 0) return null;
             try
             {

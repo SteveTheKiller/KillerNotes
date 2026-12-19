@@ -89,7 +89,7 @@ namespace KillerNotes.Screens
         private async Task PickFolder()
         {
             if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } files) return;
-            var picked = await files.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = W["Bk_PickFolderTitle"] });
+            var picked = await App.Pick(() => files.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = W["Bk_PickFolderTitle"] }));
             if (picked.Count == 0) return;
             string? bookmark = picked[0].CanBookmark ? await picked[0].SaveBookmarkAsync() : null;
             if (bookmark == null) { App.Toast(W.Of("Bk_Failed", picked[0].Name)); return; }
@@ -101,7 +101,7 @@ namespace KillerNotes.Screens
         private static async Task<IBackupFolder?> Folder(AppView app)
         {
             if (app.Settings[PhoneBackup.FolderSetting] is not { } bookmark || TopLevel.GetTopLevel(app)?.StorageProvider is not { } files) return null;
-            return await files.OpenFolderBookmarkAsync(bookmark) is { } folder ? new PickedFolder(folder) : null;
+            return await app.Host.BackupFolder(files, bookmark);
         }
 
         private async Task BackUpNow()
@@ -111,8 +111,25 @@ namespace KillerNotes.Screens
             Fill();
         }
 
-        /// <summary>Backs up the open database. Returns the name written, or null after saying what went wrong.</summary>
+        // The one that is being written. A second beside it would copy the same notes and push out an older one.
+        private static Task? _running;
+
+        /// <summary>Backs up the open database, after one that is still being written. Returns the name
+        /// written, or null after saying what went wrong.</summary>
         private static async Task<string?> Run(AppView app, bool by)
+        {
+            while (_running is { } other) await other;
+            var written = new TaskCompletionSource();
+            _running = written.Task;
+            try { return await Write(app, by); }
+            finally
+            {
+                _running = null;
+                written.SetResult();
+            }
+        }
+
+        private static async Task<string?> Write(AppView app, bool by)
         {
             var w = app.Kit.W;
             if (NoteStore.CaptureBackupSource() is not { } source) return null;
@@ -138,10 +155,10 @@ namespace KillerNotes.Screens
         /// connection of its own, so locking the app meanwhile does not stop it.</summary>
         internal static void IfDue(AppView app)
         {
-            if (!NoteStore.IsOpen || app.Settings[PhoneBackup.FolderSetting] == null) return;
+            if (_running != null || !NoteStore.IsOpen || app.Settings[PhoneBackup.FolderSetting] == null) return;
             int days = PhoneBackup.Days(app.Settings[PhoneBackup.DaysSetting]);
             if (!PhoneBackup.IsDue(Last(app.Settings, NoteStore.ActiveDbFile), days, DateTime.UtcNow)) return;
-            _ = Run(app, by: false);
+            app.Watch(Run(app, by: false));
         }
 
         private async Task ChooseRestore()

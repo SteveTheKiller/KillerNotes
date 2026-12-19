@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Automation;
@@ -646,14 +647,7 @@ namespace KillerNotes.Screens
         // ---- What has to be said above the note ----
 
         // Why the open note cannot be changed.
-        private string Reason() => Current?.Why switch
-        {
-            OpenNote.State.InTrash => W["St_InTrash"],
-            OpenNote.State.DatabaseReadOnly => W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?"),
-            OpenNote.State.OldAttachments => W["Phone_OldAttachments"],
-            OpenNote.State.Unreadable => W.Of("St_NoteLoadFailed", Current.Problem),
-            _ => "",
-        };
+        private string Reason() => Current?.Reason(W) ?? "";
 
         private void ShowBanner()
         {
@@ -726,7 +720,7 @@ namespace KillerNotes.Screens
                 return (address, () => Browse(address));
             var block = editor.Blocks[editor.Start.Block];
             if (block.IsParagraph && WikiLinks.TargetAt(NoteInlines.Text(block.Node), editor.Start.Offset) is { } title)
-                return (title, () => _ = Follow(title));
+                return (title, () => _app.Watch(Follow(title)));
             return null;
         }
 
@@ -864,6 +858,7 @@ namespace KillerNotes.Screens
         private readonly TextBlock _count;
         private List<(NotePosition Start, NotePosition End)> _found = [];
         private int _at = -1;
+        private NoteNode? _searched;   // the note as it was when they were found
 
         internal FindBar(AppView app, NotePane pane)
         {
@@ -909,6 +904,7 @@ namespace KillerNotes.Screens
             if (text != null) _box.Text = text;
             if (_pane.Editor is not { } editor) return;
             _found = Matches(editor, _box.Text ?? "");
+            _searched = editor.Note;
             _at = -1;
             Go(0);
         }
@@ -921,8 +917,15 @@ namespace KillerNotes.Screens
             {
                 if (!editor.Blocks[b].IsParagraph) continue;
                 string line = NoteInlines.Text(editor.Blocks[b].Node);
-                for (int at = 0; (at = line.IndexOf(text, at, StringComparison.CurrentCultureIgnoreCase)) >= 0; at += Math.Max(1, text.Length))
-                    found.Add((new(b, at), new(b, Math.Min(line.Length, at + text.Length))));
+                // What is found can be longer or shorter than what was typed, as signs that nobody sees do not
+                // count. Typed alone, such a sign is found everywhere with no length at all.
+                for (int at = 0, length; at < line.Length; at += length)
+                {
+                    int next = CultureInfo.CurrentCulture.CompareInfo.IndexOf(line.AsSpan(at), text, CompareOptions.IgnoreCase, out length);
+                    if (next < 0 || length == 0) break;
+                    at += next;
+                    found.Add((new(b, at), new(b, at + length)));
+                }
             }
             return found;
         }
@@ -931,9 +934,14 @@ namespace KillerNotes.Screens
         {
             if (_pane.Editor is not { } editor) return;
             var w = _app.Kit.W;
+            // The note was changed since, so what was found may be somewhere else by now.
+            bool isNew = !ReferenceEquals(editor.Note, _searched);
+            if (isNew) (_found, _searched) = (Matches(editor, _box.Text ?? ""), editor.Note);
             if (_found.Count == 0) { _count.Text = string.IsNullOrEmpty(_box.Text) ? "" : w["St_FindNoMatches"]; return; }
             // The first one from where the reader is, then one after another and around the end.
             if (_at < 0) _at = Math.Max(0, _found.FindIndex(f => f.Start >= editor.Start));
+            else if (isNew && way < 0) _at = _found.FindLastIndex(f => f.End <= editor.Start) is >= 0 and int before ? before : _found.Count - 1;
+            else if (isNew) _at = Math.Max(0, _found.FindIndex(f => f.Start >= editor.End));
             else _at = (_at + way + _found.Count) % _found.Count;
             editor.Select(_found[_at].Start, _found[_at].End);
             _count.Text = w.Of("St_FindMatches", _at + 1, _found.Count);

@@ -46,7 +46,8 @@ namespace KillerNotes.Screens
             _now = now ?? (() => DateTimeOffset.Now);
             Settings = new Settings(Path.Combine(host.DataFolder, "settings.json"), host.Log);
             Settings.Serve(host.DataFolder);
-            _locks = new LockRules(Settings, _now);
+            _locks = new LockRules(Settings, _now, () => host.SinceStart);
+            Sheets.ForgetShared(this, atOnce: true);
             Kit = MakeKit();
             Player = new Player(host);
             Speech = new SpeechStore(this);
@@ -92,7 +93,21 @@ namespace KillerNotes.Screens
                 _ink = Ink.Has(palette) ? new Ink(palette, Host.Log) : null;
                 DrawInk();
             }
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { HasGrain = Settings.Is(Grain.Setting, true) };
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { HasGrain = Settings.Is(Grain.Setting, true), Failed = Failed };
+        }
+
+        /// <summary>Something a tap started went wrong, such as writing to a disk that is full. It says so, and the app goes on.</summary>
+        private void Failed(Exception problem)
+        {
+            Host.Log(problem);
+            Toast(Kit.W.Of("Phone_SaveFailed", problem.Message));
+        }
+
+        /// <summary>The same for work that nobody waits for.</summary>
+        internal async void Watch(Task work)
+        {
+            try { await work; }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Failed(ex); }
         }
 
         private Ink? _ink;
@@ -300,10 +315,39 @@ namespace KillerNotes.Screens
 
         // ---- Locking ----
 
+        /// <summary>Opens the database with its password and shows its notes. Returns what went wrong, if
+        /// anything did. When the app had to lock meanwhile, it asks for the password again.</summary>
+        internal async Task<Exception?> Unlock(string password)
+        {
+            Exception? problem = null;
+            _locks.IsOpening = true;
+            // Making the key from the password takes a phone a noticeable moment.
+            try { await Task.Run(() => NoteStore.Open(password)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { problem = ex; }
+            finally { _locks.IsOpening = false; }
+            bool locks = _lockAfterwards;
+            _lockAfterwards = false;
+            if (problem != null) return problem;
+            if (!locks) { Opened(); return null; }
+            NoteStore.Close();
+            CloseAll();
+            Show(new UnlockPage(this), canBack: false);
+            return null;
+        }
+
+        /// <summary>Shows one of the system's own pickers. It covers the app like any other app would, and what
+        /// is picked there has to find the notes still open.</summary>
+        internal async Task<T> Pick<T>(Func<Task<T>> picker)
+        {
+            _locks.IsPicking = true;
+            try { return await picker(); }
+            finally { _locks.IsPicking = false; }
+        }
+
         /// <summary>Saves and puts the app behind its password. Nothing of the note stays on the screen.</summary>
         internal void Lock()
         {
-            if (_working) { _lockAfterwards = true; return; }
+            if (_working || _locks.IsOpening) { _lockAfterwards = true; return; }
             if (!NoteStore.HasPassword) return;
             if (!PutAway())
             {
@@ -326,14 +370,16 @@ namespace KillerNotes.Screens
             Player.Stop();
             Note.SaveNow();
             // Before locking: the backup takes the database first and copies it through a connection of its own.
-            BackupsPage.IfDue(this);
+            if (!_locks.IsOpening) BackupsPage.IfDue(this);
             if (_locks.Left()) Lock();
         }
 
         /// <summary>The window is going away for good. Another one may follow in the same process.</summary>
         internal void Ended()
         {
-            PutAway();
+            // A note that cannot be saved goes with the window. Kept, it would be saved again and again, and in
+            // the end into whatever database the next window has open.
+            if (!PutAway()) PutAway(save: false);
             NoteStore.Close();
         }
 
@@ -343,6 +389,7 @@ namespace KillerNotes.Screens
         internal void Returned()
         {
             IsAway = false;
+            Sheets.ForgetShared(this, atOnce: false);
             if (_locks.Returned()) Lock();
             else (Front as UnlockPage)?.Greet();
         }
@@ -391,6 +438,8 @@ namespace KillerNotes.Screens
         /// <summary>Back, from the button or the gesture. False leaves it to the system, which leaves the app.</summary>
         internal bool Back()
         {
+            // Leaving can end the window, and with it the database that the work is done on.
+            if (_working || _locks.IsOpening) return true;
             if (_layers.Count > 0)
             {
                 if (!_layers[^1].CanBack) return false;
@@ -649,6 +698,12 @@ namespace KillerNotes.Screens
         {
             base.OnKeyDown(e);
             if (e.Handled) return;
+            try { Press(e); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Failed(ex); }
+        }
+
+        private void Press(KeyEventArgs e)
+        {
             if (e.Key == Key.Escape) { e.Handled = Back(); return; }
             if (_layers.Count > 0 || !NoteStore.IsOpen) return;
             if (e.KeyModifiers == KeyModifiers.Control)

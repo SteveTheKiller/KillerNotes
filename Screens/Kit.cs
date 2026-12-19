@@ -114,10 +114,21 @@ namespace KillerNotes.Screens
         {
             var tap = new Tap { Content = content, MinWidth = size, MinHeight = size, CornerRadius = P.Corner() };
             tap.Colors(null, new ImmutableSolidColorBrush(P.Color("TextBrush"), 0.14));
-            tap.Click += (_, _) => action();
+            // What a tap does can fail, as on a full disk, and nothing above this would catch it.
+            tap.Click += (_, _) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (Failed != null && ex is not OutOfMemoryException) { Failed(ex); }
+            };
             AutomationProperties.SetName(tap, name);
             return tap;
         }
+
+        /// <summary>Hears what went wrong in a button.</summary>
+        internal Action<Exception>? Failed { get; init; }
+
+        /// <summary>Whether a choice is on, for a screen reader. Everybody else sees it by its color.</summary>
+        internal void SayOn(Control control, bool isOn) => AutomationProperties.SetItemStatus(control, isOn ? W["Db_FlagActive"] : "");
 
         internal Tap IconButton(string icon, string name, Action action, double size = 20, double touch = Finger, string color = "TextBrush") =>
             Button(Icon(icon, size, color), name, action, touch);

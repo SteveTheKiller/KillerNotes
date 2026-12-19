@@ -31,8 +31,18 @@ namespace KillerNotes.Screens
         }
 
         // The same on every system, so that a database can go back to Windows under its name.
-        private static string Clean(string name) =>
-            new string([.. name.Where(c => c >= ' ' && !"\\/:*?\"<>|".Contains(c))]).Trim().TrimEnd('.');
+        private static string Clean(string name)
+        {
+            name = new string([.. name.Where(c => c >= ' ' && !"\\/:*?\"<>|".Contains(c))]).Trim();
+            // Android and Linux take 255 bytes, and the database puts files with longer names beside its own.
+            int length = 0, bytes = 0;
+            foreach (var letter in name.EnumerateRunes())
+            {
+                if ((bytes += letter.Utf8SequenceLength) > 200) break;
+                length += letter.Utf16SequenceLength;
+            }
+            return name[..length].TrimEnd(' ', '.');
+        }
 
         /// <summary>Copies a picked file in as a database of its own and returns its name. Throws
         /// InvalidDataException for a file that is no note database.</summary>

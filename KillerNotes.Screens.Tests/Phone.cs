@@ -23,6 +23,11 @@ namespace KillerNotes.Screens.Tests
     internal sealed class TestHost(string folder) : Host
     {
         internal override string DataFolder => folder;
+        internal override string CacheFolder => Directory.CreateDirectory(Path.Combine(folder, "cache")).FullName;
+        internal TimeSpan Running { get; set; } = TimeSpan.FromDays(3);
+        internal override TimeSpan SinceStart => Running;
+        internal IBackupFolder? Backups { get; set; }
+        internal override Task<IBackupFolder?> BackupFolder(Avalonia.Platform.Storage.IStorageProvider files, string bookmark) => Task.FromResult(Backups);
         internal override string Version => "2.0.0";
         internal (string Publisher, string Thumbprint)? Signed { get; set; }
         internal override (string Publisher, string Thumbprint)? Signature => Signed;

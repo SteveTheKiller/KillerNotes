@@ -12,6 +12,13 @@ namespace KillerNotes.Screens
 
         internal virtual string Version => "";
 
+        /// <summary>The time since the phone was started, with the time it slept. Unlike its clock, nobody can set it.</summary>
+        internal virtual TimeSpan SinceStart => TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+        /// <summary>The folder somebody picked for the backups. Null when it is not there any more.</summary>
+        internal virtual async Task<IBackupFolder?> BackupFolder(Avalonia.Platform.Storage.IStorageProvider files, string bookmark) =>
+            await files.OpenFolderBookmarkAsync(bookmark) is { } folder ? new PickedFolder(folder) : null;
+
         /// <summary>Who signed the app, and the SHA-256 of the certificate. The system has checked the
         /// signature before it installed the app. Null when there is none.</summary>
         internal virtual (string Publisher, string Thumbprint)? Signature => null;

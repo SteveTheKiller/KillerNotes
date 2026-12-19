@@ -76,6 +76,44 @@ namespace KillerNotes.Screens.Tests
             Assert.Empty(Directory.EnumerateFiles(_cache));   // the staging copy is gone
         }
 
+        /// <summary>The app is ended in the middle of the copy, so nothing after it ever happens.</summary>
+        private sealed class CutOffFolder(string path) : IBackupFolder
+        {
+            private readonly DiskFolder _disk = new(path);
+            public Task<IReadOnlyList<string>> Names() => _disk.Names();
+            public async Task<Stream> Create(string name)
+            {
+                await using (var half = await _disk.Create(name)) half.Write(new byte[100]);
+                return await new TaskCompletionSource<Stream>().Task;
+            }
+            public Task<Stream> Open(string name) => _disk.Open(name);
+            public Task Delete(string name) => _disk.Delete(name);
+        }
+
+        [Fact]
+        public async Task ABackupThatWasCutOffIsNoneAndCostsNoGoodOne()
+        {
+            var settings = new Dictionary<string, string>();
+            (EngineHost.GetSetting, EngineHost.SetSetting, EngineHost.RemoveSetting) = (name => settings.GetValueOrDefault(name), (name, value) => settings[name] = value, name => settings.Remove(name));
+            try
+            {
+                var folder = new DiskFolder(_out);
+                for (int day = 0; day < 3; day++) await PhoneBackup.Run(folder, _cache, Monday.AddDays(day), keep: 3);
+                string half = PhoneBackup.FileName(NoteStore.ActiveDbFile, Monday.AddDays(3));
+                _ = PhoneBackup.Run(new CutOffFolder(_out), _cache, Monday.AddDays(3), keep: 3);
+                for (int i = 0; i < 500 && !File.Exists(Path.Combine(_out, half)); i++) await Task.Delay(20);
+                Assert.True(File.Exists(Path.Combine(_out, half)));
+
+                Assert.DoesNotContain(half, PhoneBackup.Of(await folder.Names(), NoteStore.ActiveDbFile));   // nothing to bring back
+
+                await PhoneBackup.Run(folder, _cache, Monday.AddDays(4), keep: 3);
+                Assert.False(File.Exists(Path.Combine(_out, half)));
+                Assert.Equal(new[] { 4, 2, 1 }.Select(day => PhoneBackup.FileName(NoteStore.ActiveDbFile, Monday.AddDays(day))),
+                    PhoneBackup.Of(await folder.Names(), NoteStore.ActiveDbFile));
+            }
+            finally { (EngineHost.GetSetting, EngineHost.SetSetting, EngineHost.RemoveSetting) = (_ => null, (_, _) => { }, _ => { }); }
+        }
+
         [Fact]
         public async Task TwoBackupsInOneMinuteBothStay()
         {

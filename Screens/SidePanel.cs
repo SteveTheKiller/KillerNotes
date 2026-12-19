@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -299,7 +300,7 @@ namespace KillerNotes.Screens
             {
                 _app.Settings.Set("TrashCollapsed", !trash.Collapsed);
                 Refresh();
-            }, 44), () => _ = Sheets.EmptyTrash(_app));
+            }, 44), () => _app.Watch(Sheets.EmptyTrash(_app)));
             row.Tap.HorizontalContentAlignment = HorizontalAlignment.Left;
             row.Tap.Padding = new(2, 0);
             row.Margin = new(0, 8, 0, 0);
@@ -341,6 +342,7 @@ namespace KillerNotes.Screens
                 words.Children.Add(chips);
             }
             var tap = K.Button(words, $"{title}, {W.Of("Card_Edited", Date(note))}", () => _app.ShowNote(note.Id));
+            AutomationProperties.SetItemStatus(tap, string.Join(", ", new[] { open ? W["Db_FlagActive"] : null, note.Pinned ? W["TT_PinBadge"] : null, note.IsDeleted ? W["Trash"] : null }.OfType<string>()));
             tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             tap.Padding = Density == 2 ? new(8, 4) : new(8, 7);
             tap.BorderThickness = new(1);
@@ -380,7 +382,7 @@ namespace KillerNotes.Screens
         [
             (W["Card_NewNote"], "plus", false, () => _app.NewNote()),
             (W["Ctx_NewMarkdownNote"], "braces", false, () => _app.NewNote(NoteRecord.FormatMarkdown)),
-            (W["Ctx_NewGroup"], "group", false, () => _ = Sheets.NewGroup(_app, "")),
+            (W["Ctx_NewGroup"], "group", false, () => _app.Watch(Sheets.NewGroup(_app, ""))),
         ]);
 
         private void ChooseFilter()
@@ -388,10 +390,12 @@ namespace KillerNotes.Screens
             var tags = NoteStore.ListTags();
             if (tags.Count == 0) { _app.Toast(W["Phone_NoTags"]); return; }
             string Term(string tag) => "tag:" + (tag.Contains(' ') ? "\"" + tag + "\"" : tag);
-            Dialogs.List(_app, W["TT_TagChip"], tags.Select(t => (t.Name, (string?)"tag", Search.Contains(Term(t.Name), StringComparison.OrdinalIgnoreCase), (Action)(() =>
+            // Between spaces, as the name of one tag can be how that of another begins.
+            Regex Whole(string tag) => new(@"(?<!\S)" + Regex.Escape(Term(tag)) + @"(?:\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            Dialogs.List(_app, W["TT_TagChip"], tags.Select(t => (t.Name, (string?)"tag", Whole(t.Name).IsMatch(Search), (Action)(() =>
             {
-                string term = Term(t.Name);
-                _search!.Text = Search.Contains(term, StringComparison.OrdinalIgnoreCase) ? Search.Replace(term, "", StringComparison.OrdinalIgnoreCase).Trim() : (Search + " " + term).Trim();
+                var whole = Whole(t.Name);
+                _search!.Text = whole.IsMatch(Search) ? whole.Replace(Search, "").Trim() : (Search + " " + Term(t.Name)).Trim();
             }))));
         }
 

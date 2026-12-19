@@ -18,7 +18,7 @@ namespace KillerNotes.Screens
     {
         internal WelcomePage(AppView app) : base(app)
         {
-            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = DatabasesPage.Import(app), words: true);
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => app.Watch(DatabasesPage.Import(app)), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
             note.TextAlignment = TextAlignment.Center;
@@ -36,7 +36,7 @@ namespace KillerNotes.Screens
     {
         private readonly TextBox _box;
         private readonly TextBlock _wrong;
-        private readonly Tap _unlock;
+        private readonly Tap _unlock, _other;
         private readonly StackPanel? _byFinger;
         private readonly string _file = NoteStore.ActiveDbFile;
 
@@ -72,13 +72,13 @@ namespace KillerNotes.Screens
                 all.Children.Add(_byFinger = new StackPanel { Spacing = 12, Children = { round, label } });
                 AttachedToVisualTree += (_, _) => Greet();
             }
-            var other = K.Button(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Text(W["Pw_OtherDb"], 16, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") } },
+            _other = K.Button(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { K.Text(W["Pw_OtherDb"], 16, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") } },
                 W["Pw_OtherDb"], () => app.Show(new DatabasesPage(app)));
-            other.Padding = new(14, 0);
-            other.HorizontalAlignment = HorizontalAlignment.Center;
-            other.Margin = new(0, 0, 0, 8);
-            DockPanel.SetDock(other, Dock.Bottom);
-            Child = new DockPanel { Children = { Copyright(), other, new Scroller(all) } };
+            _other.Padding = new(14, 0);
+            _other.HorizontalAlignment = HorizontalAlignment.Center;
+            _other.Margin = new(0, 0, 0, 8);
+            DockPanel.SetDock(_other, Dock.Bottom);
+            Child = new DockPanel { Children = { Copyright(), _other, new Scroller(all) } };
         }
 
         private bool _asking;
@@ -115,31 +115,27 @@ namespace KillerNotes.Screens
 
         internal async Task Unlock(string password, bool fromFinger = false)
         {
-            if (password.Length == 0 || !_unlock.IsEnabled) return;
-            _unlock.IsEnabled = false;
+            // Another page may have come up over this one while the finger was asked for.
+            if (password.Length == 0 || !_unlock.IsEnabled || !ReferenceEquals(App.Front, this)) return;
+            // Choosing another database now would change it under the one that is being opened.
+            _unlock.IsEnabled = _other.IsEnabled = false;
             _wrong.IsVisible = false;
-            try
-            {
-                // Making the key from the password takes a phone a noticeable moment.
-                await Task.Run(() => NoteStore.Open(password));
-            }
-            catch (SqliteException ex) when (ex.SqliteErrorCode == 26)
+            Exception? problem;
+            try { problem = await App.Unlock(password); }
+            finally { _unlock.IsEnabled = _other.IsEnabled = true; }
+            if (problem == null) _box.Text = "";
+            else if (problem is SqliteException { SqliteErrorCode: 26 })
             {
                 if (fromFinger) App.Host.Fingerprint?.Forget(_file);   // changed on another device
                 Say(W["Pw_WrongPw"]);
                 _box.SelectAll();
                 Kit.Focus(_box);
-                return;
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
+            else
             {
-                App.Host.Log(ex);
-                Say(W.Of("St_OpenDbFailed", ex.Message));
-                return;
+                App.Host.Log(problem);
+                Say(W.Of("St_OpenDbFailed", problem.Message));
             }
-            finally { _unlock.IsEnabled = true; }
-            _box.Text = "";
-            App.Opened();
         }
     }
 
@@ -162,7 +158,7 @@ namespace KillerNotes.Screens
             var create = K.Primary("plus", W["TT_NewDb"], () => Create(App, ""), words: true);
             create.Margin = new(0, 18, 0, 0);
             rows.Children.Add(create);
-            var copy = K.Act("import", W["Phone_OpenCopy"], () => _ = Import(App), words: true);
+            var copy = K.Act("import", W["Phone_OpenCopy"], () => App.Watch(Import(App)), words: true);
             copy.HorizontalAlignment = HorizontalAlignment.Center;
             rows.Children.Add(copy);
             var note = K.Text(W["Phone_CopyNote"], 13.5, "MutedTextBrush");
@@ -174,9 +170,9 @@ namespace KillerNotes.Screens
         private void Menu(Databases.Entry one) => Dialogs.List(App, one.File,
         [
             (W["Btn_Open"], "database", false, () => Open(App, one.File)),
-            (W["Ctx_Rename"], "rename", false, () => _ = Rename(one)),
-            (W["Phone_SaveCopy"], "export", false, () => _ = SaveCopy(one)),
-            (W["Ctx_Delete"], "trash", false, () => _ = Delete(one)),
+            (W["Ctx_Rename"], "rename", false, () => App.Watch(Rename(one))),
+            (W["Phone_SaveCopy"], "export", false, () => App.Watch(SaveCopy(one))),
+            (W["Ctx_Delete"], "trash", false, () => App.Watch(Delete(one))),
         ]);
 
         internal static void Open(AppView app, string file)
@@ -211,7 +207,7 @@ namespace KillerNotes.Screens
             try
             {
                 // Android puts the ending after whatever name it is given.
-                var to = await files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(one.File), DefaultExtension = "db" });
+                var to = await App.Pick(() => files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(one.File), DefaultExtension = "db" }));
                 if (to == null) return;
                 string copy = System.IO.Path.Combine(App.Host.CacheFolder, Guid.NewGuid().ToString("N"));
                 try
@@ -277,8 +273,11 @@ namespace KillerNotes.Screens
                     if (password.Length > 0) NoteStore.SetPassword(password);
                 }, app.Opened, ex =>
                 {
-                    Databases.Delete(file);
+                    // Back to the one before comes first, also when what was begun cannot be removed.
                     Databases.Choose(before);
+                    try { Databases.Delete(file); }
+                    catch (Exception left) when (left is IOException or UnauthorizedAccessException) { app.Host.Log(left); }
+                    if (File.Exists(NoteStore.DbPath)) { app.CloseAll(); app.OpenDatabase(); }
                     app.Toast(w.Of("Db_CreateFailed", ex.Message));
                 });
             });
@@ -290,7 +289,7 @@ namespace KillerNotes.Screens
         {
             var w = app.Kit.W;
             if (TopLevel.GetTopLevel(app)?.StorageProvider is not { } files) return;
-            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = w["Phone_OpenCopy"] });
+            var picked = await app.Pick(() => files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = w["Phone_OpenCopy"] }));
             if (picked.Count == 0) return;
             string file;
             try
@@ -328,7 +327,8 @@ namespace KillerNotes.Screens
             var (again, second) = K.Password(W["A11y_ConfirmPassword"]);
             var wrong = K.Text("", 13.5, "WarnBrush");
             wrong.IsVisible = false;
-            var apply = K.Primary(has ? "tick" : "lock", W[has ? "Btn_Apply" : "Btn_Encrypt"], async () =>
+            var apply = K.Primary(has ? "tick" : "lock", W[has ? "Btn_Apply" : "Btn_Encrypt"], () => app.Watch(Apply()));
+            async Task Apply()
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = W["St_PwMismatch"]; wrong.IsVisible = true; return; }
@@ -344,7 +344,7 @@ namespace KillerNotes.Screens
                     app.Side.Refresh();
                     app.Toast(W[password.Length == 0 ? "St_PwRemoved" : has ? "St_PwChanged" : "St_Encrypted"]);
                 }, ex => app.Toast(W.Of("St_PwFailed", ex.Message)));
-            });
+            }
             foreach (var one in new Control[] { field, again, wrong, K.Text(W["Phone_PasswordLost"], 13, "MutedTextBrush"), apply }) all.Children.Add(one);
             Child = Titled(W["TT_Lock"], NoteStore.IsReadOnly ? K.Text(W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?")) : all);
         }
