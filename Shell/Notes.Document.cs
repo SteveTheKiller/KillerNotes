@@ -250,9 +250,7 @@ namespace KillerNotes.Shell
             else
             {
                 // Repaint the rows in place so the sidebar text stays accurate.
-                _syncingSelection = true;
-                NotesList.Items.Refresh();
-                _syncingSelection = false;
+                RepaintRows();
                 GroupsChanged?.Invoke();
             }
             UpdatePreviewState(preserveScroll: true);   // Preview.cs (re-detect + refresh an open pane)

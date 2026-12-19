@@ -8,6 +8,9 @@ namespace KillerNotes.Shell;
 
 public partial class MainWindow
 {
+    // Every Avalonia control has a Theme of its own. With this one in its place, Theme.Dark means the app's themes.
+    private static new Theme Theme => ThemeManager.Current;
+
     private void InitializeLinux()
     {
         WindowDecorations = Avalonia.Controls.WindowDecorations.None;
@@ -25,6 +28,10 @@ public partial class MainWindow
         InitializeSystemMenu();
         HoldSessionForHeldEdits();
     }
+
+    /// <summary>Every menu shows its shortcuts as it opens, as MenuPlacement.cs has them do on Windows.</summary>
+    private static void HookContextMenuPlacement() =>
+        MenuBase.OpenedEvent.AddClassHandler<ContextMenu>((menu, _) => DescribeMenuShortcuts(menu));
 
     private static bool InChrome(Visual? at)
     {
@@ -51,6 +58,9 @@ public partial class MainWindow
         _tray.ShowWindow();
         return false;
     }
+
+    /// <summary>The launcher entry's Exit, the same as the tray's.</summary>
+    internal void ExitForGood() => _tray.Exit();
 
     private static void MainWindow_SourceInitialized(object? sender, EventArgs e) { }   // no window handle to hook
     private static void InitChromeExtras() { }

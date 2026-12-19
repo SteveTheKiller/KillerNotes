@@ -10,6 +10,11 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using KillerNotes.Controls;
+#if NET48
+using PlainClipboard = System.Windows.Clipboard;
+#else
+using PlainClipboard = KillerFamily.Compat.Clipboard;   // an Avalonia window has a Clipboard property of its own
+#endif
 using KillerNotes.Services;
 
 namespace KillerNotes.Shell
@@ -196,7 +201,7 @@ namespace KillerNotes.Shell
         {
             try
             {
-                var t = Clipboard.GetText()?.Trim() ?? "";
+                var t = PlainClipboard.GetText()?.Trim() ?? "";
                 if (Regex.IsMatch(t, @"^(https?://|www\.)\S+$", RegexOptions.IgnoreCase)) return t;
             }
             catch { /* clipboard busy: no prefill */ }

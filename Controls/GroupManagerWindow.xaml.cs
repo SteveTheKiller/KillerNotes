@@ -97,6 +97,10 @@ namespace KillerNotes.Controls
         {
             _host = host;
             InitializeComponent();
+#if !NET48
+            // Avalonia applies the padding once, where the XAML's 13 counts on twice.
+            SearchBox.Padding = new Thickness(26, 0, 4, 0);
+#endif
             Tree.ItemsSource = _roots;
             UpdateChrome();
             RestoreSavedBounds();
@@ -125,7 +129,7 @@ namespace KillerNotes.Controls
             DialogShortcuts.Bind(this, NewGroupBtn, "Ctrl+G", Key.G, ModifierKeys.Control, NewGroup);
             PreviewKeyDown += Window_PreviewKeyDown;
             Deactivated += (_, _) => { _drag.Release(); _deferredSelection = null; };
-            AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler((_, _) =>
+            this.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((_, _) =>
             {
                 _drag.Release();
                 if (_deferredSelection is { } row)
@@ -470,7 +474,7 @@ namespace KillerNotes.Controls
         // ---- Right-click: the sidebar's own cards ----
 
         private static bool IsMenuKey(KeyEventArgs e) =>
-            e.Key == Key.Apps || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift);
+            e.Key == Key.Apps || (e.SystemKey == Key.F10 &&Keyboard.Modifiers == ModifierKeys.Shift);
 
         private List<long> SelectedIds() => [.. Table.SelectedItems.OfType<NoteRowItem>().Select(r => r.Id)];
 

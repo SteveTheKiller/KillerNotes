@@ -133,9 +133,7 @@ namespace KillerNotes.Shell
             var snap = new List<(long Id, string Tags)> { (note.Id, note.Tags) };
             bool nowAssigned = !TagManager.HasTag(note, tag);
             TagManager.SetAssigned(note, tag, nowAssigned);
-            _syncingSelection = true;
-            NotesList.Items.Refresh();
-            _syncingSelection = false;
+            RepaintRows();   // Notes.Crud.cs
             PushUndo(() => RestoreTags(snap));
             GroupsChanged?.Invoke();
             FlashStatus(string.Format(Loc(nowAssigned ? "Str_St_TagAdded" : "Str_St_TagRemoved"), tag));
@@ -161,9 +159,7 @@ namespace KillerNotes.Shell
             var snap = notes.Select(n => (n.Id, n.Tags)).ToList();
             bool assign = notes.Any(n => !TagManager.HasTag(n, tag));
             foreach (var n in notes) TagManager.SetAssigned(n, tag, assign);
-            _syncingSelection = true;
-            NotesList.Items.Refresh();
-            _syncingSelection = false;
+            RepaintRows();
             PushUndo(() => RestoreTags(snap));
             GroupsChanged?.Invoke();
             FlashStatus(string.Format(Loc(assign ? "Str_St_TagAdded" : "Str_St_TagRemoved"), tag));

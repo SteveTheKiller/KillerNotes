@@ -15,7 +15,7 @@ namespace KillerNotes.Controls
             if (SystemParameters.HighContrast)
                 return values.Length > 1 && values[1] is SolidColorBrush selected && selected.Color == SystemColors.HighlightColor
                     ? SystemColors.HighlightTextBrush : SystemColors.WindowTextBrush;
-            var preferred = values[0] as SolidColorBrush ?? Brushes.White;
+            var preferred = values[0] as SolidColorBrush ?? new SolidColorBrush(Colors.White);
             Color[] ColorsOf(object value) => value switch
             {
                 GradientBrush gradient => [.. gradient.GradientStops.Select(s => s.Color)],

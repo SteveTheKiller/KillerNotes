@@ -20,10 +20,16 @@ namespace KillerNotes.Controls
         internal TableSizing Sizing { get; private set; } = new();
         internal event Action<TableAppearance, TableSizing>? PreviewChanged;
 
+#if NET48
         internal TableStyleDialog(Table table, int column, TableSizingMode initialSizing = TableSizingMode.Keep)
+            : this(TableStyle.ReadAppearance(table), [.. table.Columns.Select(c => c.Width.IsAbsolute ? c.Width.Value : (double?)null)], column, initialSizing) { }
+#endif
+
+        /// <param name="widths">What each column was set to, or null for one that shares the page.</param>
+        internal TableStyleDialog(TableAppearance appearance, double?[] widths, int column, TableSizingMode initialSizing)
         {
             InitializeComponent();
-            Appearance = TableStyle.ReadAppearance(table);
+            Appearance = appearance;
             LayoutBox.SelectedIndex = Appearance.Lines switch { TableLines.Rows => 1, TableLines.Outline => 2, TableLines.None => 3, _ => 0 };
             PatternBox.SelectedIndex = (int)Appearance.Pattern;
             SpacingBox.SelectedIndex = (int)Appearance.Spacing;
@@ -37,7 +43,7 @@ namespace KillerNotes.Controls
             }
             HeaderRowBox.IsChecked = Appearance.HeaderRow;
             HeaderColumnBox.IsChecked = Appearance.HeaderColumn;
-            _widths = table.Columns.Select(c => c.Width.IsAbsolute ? c.Width.Value : 120).ToArray();
+            _widths = [.. widths.Select(w => w ?? 120)];
             for (int i = 0; i < _widths.Length; i++) ColumnBox.Items.Add((i + 1).ToString(CultureInfo.CurrentCulture));
             ColumnBox.SelectedIndex = Math.Max(0, Math.Min(column, _widths.Length - 1));
             WidthBox.Text = (_widths.Length > 0 ? _widths[ColumnBox.SelectedIndex] : 120).ToString(CultureInfo.CurrentCulture);
@@ -55,18 +61,22 @@ namespace KillerNotes.Controls
             string? error = null;
             double thickness = ThicknessBox.SelectedItem is ComboBoxItem { Tag: double weight } ? weight : 1;
             double.TryParse(WidthBox.Text, out double width);
-            if (SizingBox.SelectedIndex == 3 && (ColumnBox.SelectedIndex < 0 || width < 24 || !TableStyle.IsValidColumnWidth(width)))
+            if (SizingBox.SelectedIndex == 3 && (ColumnBox.SelectedIndex < 0 || width < 24 || !Documents.NoteTableStyle.IsColumnWidth(width)))
                 error = "Str_TableStyle_InvalidWidth";
             string message = error == null ? "" : (string)FindResource(error);
+#if NET48
             bool announce = message.Length > 0 && message != ValidationText.Text;
+#endif
             ValidationText.Text = message;
             ValidationText.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
             OkButton.IsEnabled = error == null;
+#if NET48
             // LiveSetting alone announces nothing on .NET Framework; the change has to be raised.
             if (announce)
                 (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(ValidationText)
                  ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(ValidationText))
                     ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
+#endif
             if (error != null) return false;
             Appearance = new TableAppearance {
                 Lines = LayoutBox.SelectedIndex switch { 1 => TableLines.Rows, 2 => TableLines.Outline, 3 => TableLines.None, _ => TableLines.Grid },

@@ -55,10 +55,6 @@ public partial class MainWindow
     private Attachment? HeldBy(NoteNode picture) =>
         Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) ? HeldAttachment(hash) : null;
 
-    /// <summary>The recording the card was opened on, or null.</summary>
-    private Attachment? CtxRecording() =>
-        CtxPicture is { } picture && HeldBy(picture) is { Kind: AttachmentKind.Recording } recording ? recording : null;
-
     private async void EditorCopyMenuItem_Click(object? sender, RoutedEventArgs e)
     {
         if (PictureClicked && CtxPicture?.Picture is { } picture && Clipboard is { } clipboard)
@@ -143,7 +139,7 @@ public partial class MainWindow
         bool inCell = CellAt(Editor.Selection.Start) != null;
         var grid = html != null ? TableGrid.FromHtml(html, tableOnly: !inCell) : null;
         if (grid == null && inCell && text is { Length: <= LargestHtml }) grid = TableGrid.FromText(text);
-        if (grid != null) return Editor.Engine.PasteGrid(grid);
+        if (grid != null) return Editor.Engine.PasteGrid(grid, TableLineColor, NewTableLook, TableShade);
         // A whole page's formatting is worth keeping. A bare run of text takes the look of the line it goes into.
         if (html == null || !MarkdownDetection.HasHtml(html)) return false;
         var pasted = NoteHtml.ToNote(html);

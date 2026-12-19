@@ -170,7 +170,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Inget tal kändes igen i inspelningen.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Det finns ingen text att skriva ut.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transkriberingen misslyckades.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Ingen taligenkänning är installerad, så transkribering är inte tillgänglig. Inspelning och inbäddning fungerar fortfarande.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Transkribering kräver en talmodell. Välj Transkribera efter inspelningen för att ladda ned en. Inspelning och inbäddning fungerar utan den.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Inspelningen kunde inte sparas i den här anteckningen.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Den inspelningen finns inte längre i anteckningen.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Inspelning</sys:String>

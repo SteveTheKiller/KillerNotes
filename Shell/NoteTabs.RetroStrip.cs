@@ -337,7 +337,9 @@ namespace KillerNotes.Shell
         public RetroTabPainter()
         {
             IsHitTestVisible = false;
+#if NET48
             SnapsToDevicePixels = true;
+#endif
         }
 
         internal int RunCount => _runs.Count;

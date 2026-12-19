@@ -42,6 +42,8 @@ namespace KillerNotes.Surface
             _shown = Editor.Note;
             Editor.Changed += EditorChanged;
             Focusable = true;
+            // The caret shows the focus. Without a template of its own, Avalonia draws its default frame.
+            FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<Control>(() => new Border { IsVisible = false });
             ClipToBounds = true;
             Cursor = new Cursor(StandardCursorType.Ibeam);
             _blink = new DispatcherTimer(TimeSpan.FromMilliseconds(530), DispatcherPriority.Background, (_, _) => { _caretOn = !_caretOn; InvalidateVisual(); });
@@ -91,6 +93,26 @@ namespace KillerNotes.Surface
             }
         }
 
+        /// <summary>Gives what the app draws itself in place of a picture, or null for the picture. It is asked whenever
+        /// the line is laid out, so it has to give the same one each time.</summary>
+        internal Func<NoteNode, IDrawnPicture?>? DrawPicture { get; set { field = value; LayOutAgain(); } }
+
+        /// <summary>The color of every table line. Without it they have the color they were stored with.</summary>
+        internal IBrush? TableLines { get; set { if (Equals(field, value)) return; field = value; LayOutAgain(); } }
+
+        /// <summary>The ground of a table's header. Without it that is a faint shade of the text color.</summary>
+        internal IBrush? TableHeader { get; set { if (Equals(field, value)) return; field = value; LayOutAgain(); } }
+
+        private NoteNode? _preview;
+
+        /// <summary>Shows the note as it would be after a change that nobody has confirmed, or as it is. Only the look of
+        /// what is in it may differ.</summary>
+        internal void Preview(NoteNode? note)
+        {
+            _preview = note;
+            Refresh();
+        }
+
         private Control? _header;
         private readonly TranslateTransform _headerPlace = new();
 
@@ -101,7 +123,7 @@ namespace KillerNotes.Surface
         protected override bool BypassFlowDirectionPolicies => true;
 
         private NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
-            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection }.For(Editor.Note);
+            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader }.For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
@@ -126,6 +148,8 @@ namespace KillerNotes.Surface
                 _compose = null;
                 _composer.Abandon();
             }
+            ForgetPicture();
+            _preview = null;
             _column = null;   // Go puts it back for Up and Down
             _caretOn = true;
             _followCaret = true;
@@ -134,7 +158,7 @@ namespace KillerNotes.Surface
 
         private void Refresh()
         {
-            _shown = Composed();
+            _shown = _preview ?? Composed();
             InvalidateArrange();
             InvalidateVisual();
             TellInputMethod();
@@ -185,17 +209,23 @@ namespace KillerNotes.Surface
             int same = 0, end = 0;
             while (same < nodes.Count && same < _blocks.Count && ReferenceEquals(_blocks[same].Node, nodes[same])) same++;
             while (end < nodes.Count - same && end < _blocks.Count - same && ReferenceEquals(_blocks[^(end + 1)].Node, nodes[^(end + 1)])) end++;
-            var changed = new List<BlockLayout>();
-            bool few = nodes.Count - end - same <= 4;
             int replaced = _blocks.Count - end;
+            // A picture that is dragged from one line to another leaves everything between them as it was.
+            var kept = new Dictionary<NoteNode, BlockLayout>();
+            for (int i = same; i < replaced; i++) kept.TryAdd(_blocks[i].Node, _blocks[i]);
+            var changed = new List<BlockLayout>();
+            bool few = nodes.Skip(same).Take(nodes.Count - end - same).Count(n => !kept.ContainsKey(n)) <= 4;
             for (int i = same; i < nodes.Count - end; i++)
-                changed.Add(few ? Exact(nodes[i], replaced > same ? _blocks[Math.Min(i, replaced - 1)] : null, Enough(_tops[Math.Min(i, _blocks.Count)])) : BlockLayout.Guess(nodes[i], Look, Inner));
+                changed.Add(kept.TryGetValue(nodes[i], out var block) ? block
+                    : few ? Exact(nodes[i], replaced > same ? _blocks[Math.Min(i, replaced - 1)] : null, Enough(_tops[Math.Min(i, _blocks.Count)]), [])
+                    : BlockLayout.Guess(nodes[i], Look, Inner));
             _blocks = [.. _blocks.Take(same), .. changed, .. _blocks.Skip(_blocks.Count - end)];
             _laidOut = _shown;
 
             _firsts = new int[_blocks.Count + 1];
-            foreach (var block in Editor.Blocks) _firsts[block.Path[0] + 1]++;
+            foreach (var block in _preview == null ? Editor.Blocks : NoteTree.BlocksOf(_shown)) _firsts[block.Path[0] + 1]++;
             for (int i = 0; i < _blocks.Count; i++) _firsts[i + 1] += _firsts[i];
+            PassFloatsDown();
             Stack();
             if (first < 0 || _blocks.Count == 0) return;
             first = Math.Min(first, _blocks.Count - 1);
@@ -216,7 +246,32 @@ namespace KillerNotes.Surface
 
         private double Inner => Math.Max(40, _width - Left - Right);
 
-        private BlockLayout Exact(NoteNode node, BlockLayout? was, double enough) => new(node, Look.Plain.Inside(_shown), Look, Inner, was, enough);
+        private BlockLayout Exact(NoteNode node, BlockLayout? was, double enough, Beside[] from) => new(node, Look.Plain.Inside(_shown), Look, Inner, was, enough, from);
+
+        private BlockLayout Again(int element, double enough) => _blocks[element] = Exact(_blocks[element].Node, _blocks[element], enough, _blocks[element].From);
+
+        /// <summary>Tells each element what reaches down into it from above. All of those are laid out, on the screen or
+        /// not, and no other element ever has to know.</summary>
+        private void PassFloatsDown()
+        {
+            Beside[] from = [];
+            for (int i = 0; i < _blocks.Count; i++)
+            {
+                var block = _blocks[i];
+                if ((block.IsGuess && (block.HasFloats || from.Length > 0)) || !block.From.SequenceEqual(from))
+                    _blocks[i] = block = Exact(block.Node, block, double.PositiveInfinity, from);
+                from = block.Below;
+            }
+        }
+
+        /// <summary>The first element that has something to draw at a height. One above it can have a picture that
+        /// reaches down here.</summary>
+        private int FirstAt(double y)
+        {
+            int at = ElementAt(y);
+            while (at > 0 && _blocks[at].From.Length > 0) at--;
+            return at;
+        }
 
         /// <summary>How far down an element has to be right: past the screen, with a few lines to spare for
         /// the caret to go to.</summary>
@@ -235,7 +290,7 @@ namespace KillerNotes.Surface
         private BlockLayout Sure(int element)
         {
             if (!_blocks[element].IsGuess) return _blocks[element];
-            _blocks[element] = Exact(_blocks[element].Node, null, Enough(_tops[element]));
+            Again(element, Enough(_tops[element]));
             Stack();
             return _blocks[element];
         }
@@ -268,7 +323,7 @@ namespace KillerNotes.Surface
             if (at < 0) return;
             var was = _blocks[at];
             double offset = _offset;
-            _blocks[at] = Exact(was.Node, was, was.Ready + Piece);
+            Again(at, was.Ready + Piece);
             // What is on the screen stays where it is when this is above it.
             if (_tops[at] + was.Height <= _offset) _offset += _blocks[at].Height - was.Height;
             Stack();
@@ -291,7 +346,7 @@ namespace KillerNotes.Surface
             distance -= _offset - _tops[at];
             while (distance > 0 && at > 0)
             {
-                if (_blocks[--at].IsGuess) _blocks[at] = Exact(_blocks[at].Node, null, double.PositiveInfinity);
+                if (_blocks[--at].IsGuess) Again(at, double.PositiveInfinity);
                 distance -= _blocks[at].Height;
             }
             Stack();
@@ -307,7 +362,7 @@ namespace KillerNotes.Surface
             double y = _tops[first];
             for (int i = first; i < _blocks.Count && y < _offset + _viewport.Height; i++)
             {
-                if (_blocks[i].IsGuess || _blocks[i].Ready < _offset + _viewport.Height - y) { _blocks[i] = Exact(_blocks[i].Node, _blocks[i], Enough(y)); changed = true; }
+                if (_blocks[i].IsGuess || _blocks[i].Ready < _offset + _viewport.Height - y) { Again(i, Enough(y)); changed = true; }
                 y += _blocks[i].Height;
             }
             if (changed) Stack();
@@ -322,7 +377,8 @@ namespace KillerNotes.Surface
         private double _offset;
         private double _across;   // how far a page wider than the view has moved to the left
 
-        private double Total => _tops[^1] + Page.Bottom;
+        // A picture beside the last line can be taller than it.
+        private double Total => _tops[^1] + (_blocks.Count > 0 ? _blocks[^1].Below.Select(b => b.Rect.Bottom).DefaultIfEmpty(0).Max() : 0) + Page.Bottom;
 
         /// <summary>Where the page's own left edge is drawn, plus the empty space beside the text.</summary>
         private double TextLeft => Left - _across;
@@ -376,7 +432,7 @@ namespace KillerNotes.Surface
             // The caret may have gone below what is right so far.
             while (Find(Editor.Caret.Block).Place is { Text: { } text } place && text.Caret(ShownOffset(Editor.Caret)).Bottom is var bottom && bottom > text.Ready)
             {
-                _blocks[element] = Exact(_blocks[element].Node, _blocks[element], place.Rect.Y + bottom + 1);
+                Again(element, place.Rect.Y + bottom + 1);
                 Stack();
             }
             var caret = CaretRect(Editor.Caret);
@@ -458,22 +514,28 @@ namespace KillerNotes.Surface
             using var _ = context.PushClip(_numberWidth == 0 || _across == 0 ? new Rect(_viewport)
                 : new Rect(NumbersAtRight ? 0 : Left, 0, Math.Max(0, _viewport.Width - (NumbersAtRight ? Right : Left)), _viewport.Height));
             var (start, end) = (Editor.Start, Editor.End);
-            for (int i = ElementAt(_offset); i < _blocks.Count && _tops[i] - _offset <= bottom; i++)
+            for (int i = FirstAt(_offset); i < _blocks.Count && _tops[i] - _offset <= bottom; i++)
             {
                 var at = new Point(TextLeft, _tops[i] - _offset);
                 _blocks[i].DrawBehind(context, at);
                 if (start != end)
+                {
                     foreach (var place in _blocks[i].Places)
                     {
                         int block = _firsts[i] + place.Block;
                         if (block < start.Block || block > end.Block) continue;
                         DrawSelection(context, place, at, block == start.Block ? start.Offset : 0, block == end.Block ? end.Offset : null);
                     }
+                    foreach (var beside in _blocks[i].Floats)
+                        if (new NotePosition(_firsts[i] + beside.Block, beside.Offset) is var one && one.CompareTo(start) >= 0 && one.CompareTo(end) < 0)
+                            context.FillRectangle(Look.Selection, beside.Rect.Inflate(NoteFloat.Gutter / 2).Translate(at));
+                }
                 _blocks[i].DrawText(context, at, 0, bottom);
                 foreach (var place in _blocks[i].Places) DrawMarks(context, place, at, _firsts[i] + place.Block);
             }
             DrawComposition(context);
-            if (_caretOn && IsFocused && start == end) context.FillRectangle(Look.Text, CaretRect(Editor.Caret));
+            DrawHandles(context);
+            if (_caretOn && IsFocused && !IsReadOnly && start == end) context.FillRectangle(Look.Text, CaretRect(Editor.Caret));
         }
 
         // ---- What a search found ----

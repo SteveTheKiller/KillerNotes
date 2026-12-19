@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;   // DragDeltaEventArgs / DragComplete
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using KillerNotes.Controls;
+using KillerNotes.Services;
 
 namespace KillerNotes.Shell
 {
@@ -216,6 +217,7 @@ namespace KillerNotes.Shell
         {
             // WPF can route the wheel to the focused list after the pointer has moved
             // over the note. Send both phases through the editor's actual scroller.
+#if NET48
             if (!NotesList.IsMouseOver)
             {
                 if (!Editor.IsMouseOver || FindScroller(Editor) is not ScrollViewer editorScroll) return;
@@ -232,6 +234,7 @@ namespace KillerNotes.Shell
                 }
                 return;
             }
+#endif
             _notesScroll ??= FindDescendant<ScrollViewer>(NotesList);
             if (_notesScroll == null || _notesScroll.ScrollableHeight <= 0) return;
             _notesScroll.ScrollToVerticalOffset(_notesScroll.VerticalOffset - e.Delta);
@@ -301,8 +304,8 @@ namespace KillerNotes.Shell
             var mask = new LinearGradientBrush
             {
                 MappingMode = BrushMappingMode.Absolute,
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(0, viewport.ActualHeight)
+                StartPoint = GradientPoint.Px(0, 0),
+                EndPoint = GradientPoint.Px(0, viewport.ActualHeight)
             };
             if (fadeTop)
             {

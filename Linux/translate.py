@@ -1,23 +1,32 @@
 """Translates KillerNotes' WPF XAML into Linux/gen. Run it before every Linux build.
 The translator itself is the family's, in Kit/wpf2ava.py; this file holds only what is KillerNotes'."""
-import os, sys
+import os, re, sys
 sys.dont_write_bytecode=True
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'Kit'))
 import wpf2ava as w
-w.configure()
-w.themes_and_languages()
+w.configure(namespaces='xmlns:models="using:KillerNotes.Models"',
+ rows={'{Binding Rails}':'models:GroupRail','{Binding Chips}':'models:TagChip',
+  'FontHeaderCombo':'models:FontChoice','FontSidebarCombo':'models:FontChoice','FontContentCombo':'models:FontChoice'})
+import words
+def _languages():
+    real=w.write
+    def write(p,s): real(p,words.said(os.path.basename(p)[:-6],s) if p.startswith('Strings/') else s)
+    w.write=write
+    try: w.themes_and_languages()
+    finally: w.write=real
+_languages()
 w.follow_named()
 # The part of Controls.xaml the Linux app uses: the keys the translated files and the compiled code name, and the
 # styles every control of a type takes. A key that is not here is not translated, so a new use has to add it.
 # The kit's own .axaml.txt files supply BareScrollViewer, ShadowScrollViewer and TooltipTextConverter.
-CONTROLS={'AccentDot','BareButton','BrandSansFont','Card','CardCaptionWidth','CardLabel','CardMenu','CardQuickButton',
+CONTROLS={'AccentDot','AnnotationBarButton','AnnotationBarSeparator','BareButton','BrandSansFont','Card','CardCaptionWidth','CardLabel','CardMenu','CardQuickButton',
  'CardSegment','CardSlot','CardSwatch','CardToggle','ChromeButton','ChromeCloseButton','DangerRed','DarkDataGridCell','DarkTextBox',
- 'DetailsTemplate','DialogCard','DialogPickerTextBox','FlyoutCard','FlyoutGrain','GrainTileBrush','IconTemplate','IsGlyphContent',
+ 'DetailsTemplate','DialogCard','DialogPickerTextBox','FlyoutCard','FolderTreeItem','FolderTreeView','FlyoutGrain','GrainTileBrush','GrungeCalendarNavButton','IconTemplate','IsGlyphContent','IsLastChild',
  'MenuIcon','MenuRowButton','OutlineButton','OutlineInkVisibility','OutlineRestBrush','OverlayCloseButton','PanelIconGrid','PanelListCols',
  'PanelMenuItem','PanelStack','PickerColBtn','PickerMeta','PickerName','PickerPlaceRow','PickerRow','PickerRowContent','PickerViewBtn',
  'PrimaryButton','RailButton','RowTemplate','ScrollBottomCue','ScrollBottomCueBrush','ScrollCueBase','ScrollEdgeVisibility','ScrollLeftCue',
- 'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','TextInputContextMenu','ThemeCheck','ThemeRadio',
- 'ThinSlider','TitleNameButton','ToolbarButton','ViewToggleBtn','WordmarkAccentFont','WordmarkFont',
+ 'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
+ 'ThinSlider','TitleNameButton','ToolbarButton','TreeExpander','ViewToggleBtn','WordmarkAccentFont','WordmarkFont',
  'TextBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox','DarkDataGridRow'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))
 def rewritten(*pairs):
@@ -39,6 +48,20 @@ def but(f,*pairs):
 # The edit-field template serves the text and password boxes, which are both TextBox here, and names their properties.
 w.run('AppStyles.xaml',but(lambda:w.dictionary('Controls/AppStyles.xaml'),
     ('<ControlTemplate TargetType="TemplatedControl" x:Key="EditFieldTemplate">','<ControlTemplate TargetType="TextBox" x:Key="EditFieldTemplate">')))
+plain_load=w.load
+def with_cues(p):
+    """OverlayScrollViewer has its own scroll bar by name, so here a card scrolls with the kit's viewer, which draws the
+    same edge shades. Where the bar stops short of the card's close button, the class below keeps it there."""
+    e=plain_load(p)
+    for s in list(e.getElementsByTagName('ScrollViewer')):
+        if s.getAttribute('Style')!='{StaticResource OverlayScrollViewer}': continue
+        s.setAttribute('Style','{StaticResource ShadowScrollViewer}'); w.hand['overlay scroll viewer']+=1
+        for r in w.kids(s):
+            if r.tagName=='ScrollViewer.Resources' and 'OverlayCloseClearScrollBar' in r.toxml(): s.removeChild(r); s.setAttribute('Classes','clear-of-close')
+    return e
+w.load=with_cues
+CLEAR='''<Window.Styles><Style Selector="ScrollViewer.clear-of-close /template/ ScrollBar#PART_VerticalScrollBar"><Setter Property="Margin" Value="0,32,0,0"/></Style></Window.Styles>
+  '''
 def main_window():
     load=w.load
     def named(p):
@@ -66,10 +89,16 @@ def main_window():
         if not w.hand['editor host']: raise SystemExit('translate: MainWindow.xaml no longer has EditorAdornerHost')
         return e
     w.load=named; w.window('Shell/MainWindow'); w.load=load
-w.run('MainWindow.xaml',main_window)
-w.run('NoteTabStrip.xaml',lambda:(w.write('Shell/NoteTabStrip.axaml',w.control(w.begin('Shell/NoteTabStrip'))),w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)))
+w.run('MainWindow.xaml',but(main_window,('<Window.Resources>',CLEAR+'<Window.Resources>')))
+def tab_strip():
+    body=w.control(w.begin('Shell/NoteTabStrip'))
+    # The strip and the tab face register their properties the WPF way, without a type a compiled binding could read.
+    body,n=re.subn(r'\{Binding (\w+, (?:RelativeSource=\{RelativeSource AncestorType=local:NoteTabStrip\}|ElementName=tabBd))',r'{ReflectionBinding \1',body)
+    w.hand['late-bound to the strip']+=n
+    w.write('Shell/NoteTabStrip.axaml',body); w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)
+w.run('NoteTabStrip.xaml',tab_strip)
 w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog','BackupDialog',
-    'DatabasesDialog','GroupManagerWindow','InputDialog','QuickNoteWindow','TagsDialog')])
+    'DatabasesDialog','GroupManagerWindow','InputDialog','QuickNoteWindow','TableStyleDialog','TagsDialog')])
 def history():
     load=w.load
     def hosted(p):

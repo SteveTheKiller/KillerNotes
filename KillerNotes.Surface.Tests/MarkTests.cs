@@ -23,6 +23,18 @@ namespace KillerNotes.Surface.Tests
             return count;
         }
 
+        [Fact]
+        public Task ANoteOnlyForReadingHasNoCaret() => Stage.Run("<P></P><P>two</P>", stage =>
+        {
+            stage.Surface.Focus();
+            stage.Editor.MoveTo(new(0, 0));
+            var caret = stage.Surface.CaretRect(new(0, 0));
+            Assert.True(Count(stage, caret, p => p != 0xFFFFFF) > 0);
+            stage.Surface.IsReadOnly = true;
+            stage.Surface.InvalidateVisual();
+            Assert.Equal(0, Count(stage, caret, p => p != 0xFFFFFF));
+        });
+
         private static int RuleInk(Stage stage) => Count(stage, new(40, stage.Surface.CaretRect(new(0, 0)).Bottom + 1, 240, 24), p => p != 0xFFFFFF);
 
         [Theory]
@@ -38,6 +50,38 @@ namespace KillerNotes.Surface.Tests
                 Assert.InRange(RuleInk(stage), 240 * 4 * share * 0.9, 240 * 4 * share * 1.1);
             });
         }
+
+        // Long enough in the second case to be wrapped in parts, as a pasted script in one paragraph is.
+        [Theory]
+        [InlineData(1)]
+        [InlineData(700)]
+        public Task ColorsOverALineAreDrawnAndNeverStored(int words) => Stage.Run($"<P>{string.Concat(Enumerable.Repeat("one two ", words))}</P><P>two</P>", stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            static bool Red(uint p) => (p >> 16) > 200 && (p & 0xFFFF) < 0x4040;
+            Rect Word(int from) => new(stage.Surface.CaretRect(new(0, from)).TopLeft, stage.Surface.CaretRect(new(0, from + 3)).BottomRight);
+            var (note, line) = (stage.Editor.Note, stage.Editor.Blocks[0].Node);
+
+            stage.Surface.Tint([(line, [new NoteTint(4, 3, Brushes.Red)])]);
+            Assert.True(Count(stage, Word(4), Red) > 10);
+            Assert.Equal(0, Count(stage, Word(0), Red));
+            Assert.Same(note, stage.Editor.Note);
+
+            stage.Editor.MoveTo(new(1, 0));
+            stage.Editor.Insert("x");   // another line changed, so this one keeps its colors
+            stage.Editor.MoveTo(new(0, 0));
+            Assert.True(Count(stage, Word(4), Red) > 10);
+
+            stage.Surface.Tint([(line, [])]);
+            Assert.Equal(0, Count(stage, new(0, 0, 500, 400), Red));
+        });
+
+        [Theory]
+        [InlineData("if x then", "if yx then", "0+2 6+4")]   // typed before the second color
+        [InlineData("if x then", "i then", "0+1 2+4")]       // taken out across the end of the first
+        [InlineData("if x then", "if x tAhen", "0+2 5+1 7+3")]
+        public void ColorsMoveWithTheTextAroundAnEdit(string was, string now, string expected) =>
+            Assert.Equal(expected, string.Join(' ', NoteTint.Moved([new(0, 2, Brushes.Red), new(5, 4, Brushes.Red)], was, now).Select(t => $"{t.Start}+{t.Length}")));
 
         [Fact]
         public Task FoundTextIsMarkedAndTheCurrentOneStandsOut() => Stage.Run("<P>one two</P><P>two</P>", stage =>

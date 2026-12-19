@@ -169,7 +169,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Nessun parlato riconosciuto in quella registrazione.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Non c'è testo da stampare.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Trascrizione non riuscita.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Nessun riconoscitore vocale installato, quindi la trascrizione non è disponibile. Registrazione e incorporamento funzionano comunque.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">La trascrizione richiede un modello vocale. Dopo la registrazione, scegli Trascrivi per scaricarne uno. Registrazione e incorporamento funzionano anche senza.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Impossibile salvare la registrazione in questa nota.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Quella registrazione non è più in questa nota.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Registrazione</sys:String>

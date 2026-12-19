@@ -32,6 +32,7 @@ namespace KillerNotes.Controls.Sketch
         /// screen reader said nothing (#22); this one reports a pane under its name.</summary>
         private sealed class SketchCanvas : Canvas
         {
+#if NET48
             protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new CanvasPeer(this);
 
             private sealed class CanvasPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
@@ -43,6 +44,16 @@ namespace KillerNotes.Controls.Sketch
                 // Children stay: the text tool's editing box sits on the canvas, and drawn shapes have no peers.
                 protected override bool IsControlElementCore() => true;
             }
+#else
+            protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new CanvasPeer(this);
+
+            private sealed class CanvasPeer(SketchCanvas owner) : Avalonia.Automation.Peers.ControlAutomationPeer(owner)
+            {
+                protected override Avalonia.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+                    => Avalonia.Automation.Peers.AutomationControlType.Pane;
+                protected override bool IsControlElementCore() => true;
+            }
+#endif
         }
         private readonly Action<IReadOnlyList<SketchObject>, int, int> _print;
         // Services.Sketch, QUALIFIED. This file's own namespace is KillerNotes.Controls.Sketch, so
@@ -104,7 +115,7 @@ namespace KillerNotes.Controls.Sketch
         private Point _textAt;
 
         // UI refs.
-        private Border _outerBorder = null!;
+        private KillerNotes.Controls.PickerBorder _outerBorder = null!;
         private Border _bevelLight = null!;
         private Border _bevelDark = null!;
         private FrameworkElement _closeBtn = null!;   // DialogChrome.CloseGlyph - a TextBlock, not a Border
@@ -234,9 +245,9 @@ namespace KillerNotes.Controls.Sketch
             DialogShortcuts.Describe(_closeBtn, "Esc / Alt+F4");
 
             // Drag an image file (or a raw bitmap) anywhere onto the pad to drop it in at that point.
-            AllowDrop = true;
-            DragOver += OnDragOver;
-            Drop += OnDrop;
+            this.AllowDrop = true;
+            this.DragOver += OnDragOver;
+            this.Drop += OnDrop;
 
             StateChanged += (_, _) => UpdateWindowCorners();
             Loaded += (_, _) =>
@@ -364,6 +375,10 @@ namespace KillerNotes.Controls.Sketch
         // at the same model coordinates it would at 100%. That is the whole reason this is a view
         // zoom on the canvas and not a scale baked into the objects.
         private ScrollViewer _zoomHost = null!;
+#if !NET48
+        // Avalonia lays out scaled content in a control of its own rather than on any element.
+        private LayoutTransformControl _zoomLayer = null!;
+#endif
         private ComboBox _zoomBox = null!;
         private ComboBoxItem _customZoomItem = null!;
         private bool _updatingZoomBox;
@@ -373,9 +388,13 @@ namespace KillerNotes.Controls.Sketch
         private void ApplyZoom(double z)
         {
             _zoom = Math.Round(Math.Max(ZoomMin, Math.Min(ZoomMax, z)), 3);
+#if NET48
             _canvas.LayoutTransform = _zoom == 1.0
                 ? Transform.Identity
                 : new System.Windows.Media.ScaleTransform(_zoom, _zoom);
+#else
+            _zoomLayer.LayoutTransform = _zoom == 1.0 ? null : new ScaleTransform(_zoom, _zoom);
+#endif
             UpdateZoomBox();
             GrowCanvasToViewport();
         }
@@ -393,6 +412,8 @@ namespace KillerNotes.Controls.Sketch
                 _customZoomItem.Visibility = selected == null ? Visibility.Visible : Visibility.Collapsed;
                 _customZoomItem.Content = $"{Math.Round(_zoom * 100)}%";
                 _customZoomItem.Tag = _zoom;
+                // Picked again each time: the closed box on Linux keeps what the item said when it was picked.
+                _zoomBox.SelectedItem = null;
                 _zoomBox.SelectedItem = selected ?? _customZoomItem;
             }
             finally { _updatingZoomBox = false; }
@@ -417,10 +438,14 @@ namespace KillerNotes.Controls.Sketch
         /// asked for, so a window resize cannot crop artwork.</summary>
         private void GrowCanvasToViewport()
         {
-            if (_zoomHost == null || _zoom != 1.0) return;
+            if (_zoomHost == null) return;
+#if !NET48
+            if (_zoom != 1.0) SetScrollBars(ScrollBarVisibility.Auto);
+#endif
+            if (_zoom != 1.0) return;
             double vw = _zoomHost.ViewportWidth, vh = _zoomHost.ViewportHeight;
             if (vw < 1 || vh < 1) return;
-            int w = Math.Max(_canvasBaseW, (int)vw), h = Math.Max(_canvasBaseH, (int)vh);
+            int w = _canvasBaseW, h = _canvasBaseH;
             foreach (var item in _objects)
             {
                 var bounds = SketchModel.BoundsOf(item);
@@ -428,11 +453,24 @@ namespace KillerNotes.Controls.Sketch
                 w = Math.Max(w, (int)Math.Ceiling(bounds.Right + stroke));
                 h = Math.Max(h, (int)Math.Ceiling(bounds.Bottom + stroke));
             }
+#if !NET48
+            // With paper exactly as big as the viewport, Avalonia's automatic bars keep taking turns: each one makes room
+            // for itself and so calls for the other. When everything fits the whole area they are off instead.
+            bool fits = w <= _zoomHost.ActualWidth && h <= _zoomHost.ActualHeight;
+            SetScrollBars(fits ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto);
+            if (fits) { vw = _zoomHost.ActualWidth; vh = _zoomHost.ActualHeight; }
+#endif
+            w = Math.Max(w, (int)vw); h = Math.Max(h, (int)vh);
             if (w == _canvasW && h == _canvasH) return;
             _canvasW = w; _canvasH = h;
             _canvas.Width = w; _canvas.Height = h;
             RenderCanvas();
         }
+
+#if !NET48
+        private void SetScrollBars(ScrollBarVisibility bars) =>
+            _zoomHost.HorizontalScrollBarVisibility = _zoomHost.VerticalScrollBarVisibility = bars;
+#endif
 
         /// <summary>Ctrl+wheel zooms. Without Ctrl the wheel keeps its existing meaning, which is
         /// the opacity scrub over a placed image, and otherwise the scroller's own scrolling.</summary>
@@ -475,11 +513,7 @@ namespace KillerNotes.Controls.Sketch
                                     maxH / Math.Max(1, src.PixelHeight));
             if (scale >= 1.0) return src;
 
-            var t = new TransformedBitmap();
-            t.BeginInit();
-            t.Source = src;
-            t.Transform = new System.Windows.Media.ScaleTransform(scale, scale);
-            t.EndInit();
+            var t = new TransformedBitmap(src, new ScaleTransform(scale, scale));
             t.Freeze();
             return t;
         }

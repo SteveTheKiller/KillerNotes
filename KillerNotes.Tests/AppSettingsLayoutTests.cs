@@ -84,7 +84,7 @@ namespace KillerNotes.Tests
             Assert.True(keys.IndexOf("if (HandleLockedKey(e)) return;", StringComparison.Ordinal)
                         < keys.IndexOf("case Key.OemComma when ctrl && !shift:", StringComparison.Ordinal));
             // The font size pair stays on Ctrl+Shift+, and Ctrl+Shift+.
-            Assert.Contains("case Key.OemComma:  System.Windows.Documents.EditingCommands.DecreaseFontSize", keys);
+            Assert.Contains("case Key.OemComma:  EditingCommands.DecreaseFontSize", keys);
 
             string table = Source("Shell", "ShortcutsTable.cs");
             int about = table.IndexOf("new(\"F12\", \"Str_KS_About\", \"Help\"", StringComparison.Ordinal);

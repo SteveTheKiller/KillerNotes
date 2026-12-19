@@ -168,7 +168,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Tidak ada ucapan yang dikenali dalam rekaman itu.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Tidak ada teks untuk dicetak.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transkripsi gagal.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Pengenal ucapan belum terinstal, sehingga transkripsi tidak tersedia. Perekaman dan penyematan tetap berfungsi.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Transkripsi memerlukan model ucapan. Setelah merekam, pilih Transkripsikan untuk mengunduhnya. Perekaman dan penyematan berfungsi tanpa model ini.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Rekaman tidak dapat disimpan ke catatan ini.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Rekaman itu sudah tidak ada di catatan ini.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Merekam</sys:String>

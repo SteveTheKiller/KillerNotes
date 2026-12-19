@@ -18,7 +18,11 @@ namespace KillerNotes.Services
     {
         internal static bool Available
         {
+#if NET48
             get { AudioNativeBootstrap.EnsureLoaded(); return AudioNativeBootstrap.LameAvailable; }
+#else
+            get => NativeLibrary.TryLoad(Lame, typeof(LameCodec).Assembly, null, out _);
+#endif
         }
 
         internal static string? LastError { get; private set; }
@@ -30,7 +34,11 @@ namespace KillerNotes.Services
         /// </summary>
         private const int BitrateKbps = 64;
 
+#if NET48
         private const string Lame = "libmp3lame.dll";
+#else
+        private const string Lame = "mp3lame";   // .NET adds lib and .so
+#endif
 
         [DllImport(Lame, CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr lame_init();
         [DllImport(Lame, CallingConvention = CallingConvention.Cdecl)] private static extern int lame_close(IntPtr gfp);

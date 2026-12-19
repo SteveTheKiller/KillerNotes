@@ -266,17 +266,45 @@ namespace KillerNotes.Cli
             return buffer;
         }
 
+        /// <summary>The commands the app's own exe also answers to.</summary>
+        internal static readonly string[] Commands =
+            ["search", "list", "get", "groups", "tags", "backlinks", "links", "history", "stats",
+             "create", "update", "create-group", "set-group-color", "set-title-color", "import-image",
+             "export", "share", "export-all", "import-folder", "detect-markdown", "convert", "templates", "create-from-template",
+             "today", "trash-list", "trash", "restore", "pin", "unpin", "version-get", "version-restore",
+             "rename-group", "delete-group", "tag-definitions", "create-tag", "rename-tag", "delete-tag",
+             "set-tag-color", "template-group", "daily-group", "backup-now", "permanent-delete", "empty-trash"];
+
+        /// <summary>The name of the pipe the running app answers these commands on.</summary>
+        internal static string BridgeName =>
+#if NET48
+            $"KillerNotes-MCP-{Process.GetCurrentProcess().SessionId}";
+#else
+            // A terminal and the desktop are two sessions on Linux, so the settings folder names it instead.
+            "KillerNotes-MCP-" + App.FolderId;
+#endif
+
         private static int ForwardWrite(string[] args, string? pipeName)
         {
             try
             {
-                string name = pipeName ?? $"KillerNotes-MCP-{Process.GetCurrentProcess().SessionId}";
+                string name = pipeName ?? BridgeName;
+#if NET48
                 if (!WaitNamedPipe(@"\\.\pipe\" + name, 1) && Marshal.GetLastWin32Error() == 2)
                     throw new TimeoutException("KillerNotes is not running");
                 args = InlineContentFile(args);
                 using var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
                 pipe.Connect(3000);
-                if (!ServerRunsAsCurrentUser(pipe))
+                bool mine = ServerRunsAsCurrentUser(pipe);
+#else
+                args = InlineContentFile(args);
+                // .NET refuses the connection itself when another account holds the other end.
+                using var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                bool mine = true;
+                try { pipe.Connect(3000); }
+                catch (UnauthorizedAccessException) { mine = false; }
+#endif
+                if (!mine)
                 {
                     Console.Error.WriteLine("The KillerNotes bridge is not running as you. Nothing was sent.");
                     return 1;
@@ -292,6 +320,7 @@ namespace KillerNotes.Cli
             catch (IOException ex) { Console.Error.WriteLine("KillerNotes bridge failed: " + ex.Message); return 1; }
         }
 
+#if NET48
         /// <summary>True when the process runs as the signed-in user.</summary>
         /// Fails closed: a process that cannot be opened or read is not trusted.
         internal static bool ProcessRunsAsCurrentUser(uint pid)
@@ -344,6 +373,7 @@ namespace KillerNotes.Cli
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool WaitNamedPipe(string name, uint timeout);
+#endif
 
         /// <summary>Reads KillerNotes' answer once the request has been written.</summary>
         internal static int ReadAnswer(Stream pipe, TimeSpan deadline)

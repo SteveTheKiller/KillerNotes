@@ -626,7 +626,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Dict_NoSpeech">V této nahrávce nebyla rozpoznána žádná řeč.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Není zde žádný text k vytištění.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Přepis selhal.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Není nainstalováno žádné rozpoznávání řeči, přepis proto není k dispozici. Nahrávání a vkládání funguje dál.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Přepis potřebuje model řeči. Po nahrání zvolte Přepsat a stáhněte si ho. Nahrávání a vkládání funguje i bez něj.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Nahrávku se nepodařilo uložit do této poznámky.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tato nahrávka již v poznámce není.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Nahrávka</sys:String>

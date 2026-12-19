@@ -180,7 +180,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Không nhận dạng được giọng nói trong bản ghi âm này.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Không có văn bản để in.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Chuyển thành văn bản thất bại.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Chưa cài đặt bộ nhận dạng giọng nói nên không thể chuyển thành văn bản. Ghi âm và nhúng vẫn hoạt động.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Cần có mô hình giọng nói để chuyển thành văn bản. Sau khi ghi âm, chọn Chuyển thành văn bản để tải một mô hình. Ghi âm và nhúng vẫn hoạt động khi không có mô hình.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Không thể lưu bản ghi âm vào ghi chú này.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Bản ghi âm đó không còn trong ghi chú này.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Bản ghi âm</sys:String>

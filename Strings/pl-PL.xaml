@@ -132,7 +132,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">W tym nagraniu nie rozpoznano mowy.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Nie ma tekstu do wstawienia.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Przepisywanie nie powiodło się.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Nie zainstalowano rozpoznawania mowy, więc przepisywanie jest niedostępne. Nagrywanie i osadzanie nadal działają.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Przepisywanie wymaga modelu mowy. Po nagraniu wybierz Przepisz, aby go pobrać. Nagrywanie i osadzanie działają bez niego.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Nie udało się zapisać nagrania w tej notatce.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tego nagrania już nie ma w tej notatce.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Nagranie</sys:String>

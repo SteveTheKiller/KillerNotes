@@ -180,7 +180,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Ingen tale ble gjenkjent i opptaket.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Det er ingen tekst å skrive ut.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transkriberingen mislyktes.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Ingen talegjenkjenner er installert, så transkribering er ikke tilgjengelig. Opptak og innbygging fungerer fortsatt.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Transkribering krever en talemodell. Velg Transkriber etter opptaket for å laste ned en. Opptak og innbygging fungerer uten.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Opptaket kunne ikke lagres i dette notatet.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Opptaket finnes ikke lenger i dette notatet.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Opptak</sys:String>

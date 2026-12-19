@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Media;
 using KillerNotes.Documents;
+using KillerNotes.Services;
 
 namespace KillerNotes.Surface
 {
@@ -19,6 +20,12 @@ namespace KillerNotes.Surface
         internal Rect? Cell { get; set; }
     }
 
+    /// <summary>The room a picture beside the text takes, in the element it was put in or in one below.</summary>
+    internal readonly record struct Beside(Rect Rect, bool Right);
+
+    /// <summary>A picture beside the text. It belongs to a position in a block.</summary>
+    internal sealed record PlacedFloat(int Block, int Offset, Rect Rect, NoteImage Image);
+
     /// <summary>
     /// One of the elements a note is made of, laid out with everything inside it: a paragraph, a whole
     /// list or a whole table. Until it comes near the screen only its height is guessed. Paragraphs
@@ -26,15 +33,17 @@ namespace KillerNotes.Surface
     /// </summary>
     internal sealed class BlockLayout
     {
-        private const double ListIndent = 24;
+        internal const double ListIndent = 24;
 
-        private sealed record Known(ParagraphLayout Layout, CharacterLook Around, double Width, NoteLook Note);
+        private sealed record Known(ParagraphLayout Layout, CharacterLook Around, double Width, NoteLook Note, NoteTint[]? Tints, List<Band>? Bands);
         private static readonly ConditionalWeakTable<NoteNode, Known> Paragraphs = [];
 
         private readonly List<(Rect Rect, IBrush Brush)> _fills = [];
         private readonly List<(ParagraphLayout Text, Point At)> _markers = [];
         private readonly NoteLook _note;
-        private readonly double _enough;
+        private readonly double _enough, _width;
+        private readonly List<Beside> _beside = [];
+        private double _indent;   // how far in the list is that is being put in place
         private BlockLayout? _was;
         private int _blocks;
 
@@ -42,6 +51,17 @@ namespace KillerNotes.Surface
         internal double Height { get; }
         internal bool IsGuess { get; }
         internal List<PlacedBlock> Places { get; } = [];
+
+        /// <summary>The pictures beside the text that belong to this element.</summary>
+        internal List<PlacedFloat> Floats { get; } = [];
+
+        /// <summary>Whether there are any, without laying it out.</summary>
+        internal bool HasFloats { get; }
+
+        /// <summary>What reaches down into it from the elements above, and from it into the one below. Each is counted
+        /// from the top of the element it reaches into.</summary>
+        internal Beside[] From { get; } = [];
+        internal Beside[] Below { get; } = [];
 
         /// <summary>The baseline of each line that has a number of its own. A table is one of them.</summary>
         internal List<double> Lines { get; } = [];
@@ -54,14 +74,20 @@ namespace KillerNotes.Surface
         /// <summary>What is above this height is right. Infinity once everything is.</summary>
         internal double Ready { get; } = double.PositiveInfinity;
 
-        private BlockLayout(NoteNode node, double height, NoteLook note) => (Node, Height, IsGuess, _note) = (node, height, true, note);
+        private BlockLayout(NoteNode node, double height, NoteLook note) => (Node, Height, IsGuess, _note, HasFloats) = (node, height, true, note, HoldsFloat(node));
 
         /// <param name="was">What an edit put this in the place of, if anything. It only saves work.</param>
         /// <param name="enough">How far down it has to be right after an edit.</param>
-        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width, BlockLayout? was, double enough)
+        /// <param name="from">What reaches down into it.</param>
+        internal BlockLayout(NoteNode node, CharacterLook around, NoteLook note, double width, BlockLayout? was, double enough, Beside[] from)
         {
-            (Node, _note, _was, _enough) = (node, note, was, enough);
+            (Node, _note, _was, _width, From) = (node, note, was, width, from);
+            HasFloats = was != null && ReferenceEquals(was.Node, node) ? was.HasFloats : HoldsFloat(node);
+            // How far the pictures reach down depends on every height in it.
+            _enough = HasFloats || from.Length > 0 ? double.PositiveInfinity : enough;
+            _beside.AddRange(from);
             Height = Place(node, around, new(0, 0), width);
+            Below = [.. _beside.Where(b => b.Rect.Bottom > Height).Select(b => b with { Rect = b.Rect.Translate(new(0, -Height)) })];
             _was = null;
             foreach (var place in Places)
                 if (place.Text != null) Ready = Math.Min(Ready, place.Rect.Y + place.Text.Ready);
@@ -76,9 +102,74 @@ namespace KillerNotes.Surface
             return new(node, Lines(node) * line, note);
         }
 
+        // ---- Pictures beside the text ----
+
+        // One in a table cell stays in its line, because it has no page to stand on there.
+        private static bool HoldsFloat(NoteNode node) => node.Kind != NodeKind.Table &&
+            (node.Kind == NodeKind.Paragraph ? node.Children.Any(NoteFloat.Is) && !NoteEditor.IsRule(node) : NoteTree.Holds(node.Kind) && node.Children.Any(HoldsFloat));
+
+        /// <summary>Puts the pictures of a line on their side of the page, from the top of the line down, or below another
+        /// one that is there already. False when it has none.</summary>
+        private bool PlaceFloats(NoteNode line, double top)
+        {
+            int offset = 0, before = Floats.Count;
+            foreach (var node in line.Children)
+            {
+                if (NoteFloat.Is(node))
+                {
+                    var image = new NoteImage(node, Math.Max(20, _width - NoteFloat.Gutter * 2), _note);
+                    var size = image.Size.Inflate(new Thickness(NoteFloat.Gutter));
+                    var margin = CharacterLook.Sides(node["Margin"]);
+                    bool right = NoteFloat.IsRight(node);
+                    double x = Math.Clamp(right ? _width - margin.Right - size.Width : margin.Left, 0, Math.Max(0, _width - size.Width));
+                    var rect = new Rect(new Point(x, top), size);
+                    while (_beside.FindIndex(b => b.Rect.Intersects(rect)) is >= 0 and var other) rect = rect.WithY(_beside[other].Rect.Bottom);
+                    _beside.Add(new(rect, right));
+                    Floats.Add(new(_blocks, offset, rect.Deflate(NoteFloat.Gutter), image));
+                }
+                offset += NoteInlines.Length(node);
+            }
+            return Floats.Count > before;
+        }
+
+        /// <summary>What stands beside an area from its top down, or null when nothing does.</summary>
+        private List<Band>? Bands(double x, double top, double width)
+        {
+            if (_beside.Count == 0 || _inTable) return null;
+            List<Band>? bands = null;
+            foreach (var (rect, right) in _beside)
+            {
+                if (rect.Bottom <= top) continue;
+                // The bullets of a list stand between the picture and the text.
+                double left = right ? 0 : rect.Right + _indent - x, across = right ? x + width - rect.X : 0;
+                if (left > 0 || across > 0) (bands ??= []).Add(new(Math.Max(0, rect.Y - top), rect.Bottom - top, Math.Max(0, left), Math.Max(0, across)));
+            }
+            return bands;
+        }
+
+        /// <summary>Puts something that is one piece beside the pictures when it fits there, and below them otherwise.</summary>
+        private double Whole(Point at, double width, double least, Func<Point, double, double> place)
+        {
+            if (Bands(at.X, at.Y, width) is not { } bands) return place(at, width);
+            var (skip, left, right) = Band.Find(bands, 0, _note.Size, width, Math.Min(width, least));
+            return skip + place(at + new Point(left, skip), width - left - right);
+        }
+
+        private static double LeastFor(NoteNode table) => Math.Max(160, NoteTableStyle.Widths(table).Sum(w => w ?? NoteTableStyle.MinColumn));
+
         // ---- Putting things in place. Each of these returns the height it took. ----
 
-        private double Place(NoteNode node, CharacterLook around, Point at, double width) => node.Kind switch
+        private double Place(NoteNode node, CharacterLook around, Point at, double width) => _beside.Count == 0 || _inTable ? Put(node, around, at, width) : node.Kind switch
+        {
+            NodeKind.Table => Whole(at, width, LeastFor(node), (to, room) => Put(node, around, to, room)),
+            NodeKind.Section when node.Attributes.Count > 0 => Whole(at, width, 160, (to, room) => Put(node, around, to, room)),
+            NodeKind.Paragraph when NoteEditor.IsRule(node) => Whole(at, width, 40, (to, room) => Put(node, around, to, room)),
+            NodeKind.Paragraph or NodeKind.List => Put(node, around, at, width),
+            _ when NoteTree.Holds(node.Kind) => Put(node, around, at, width),
+            _ => Whole(at, width, new NoteImage(node, Math.Max(20, width), _note).Size.Width, (to, room) => Put(node, around, to, room)),
+        };
+
+        private double Put(NoteNode node, CharacterLook around, Point at, double width) => node.Kind switch
         {
             NodeKind.Paragraph => Paragraph(node, around, at, width),
             NodeKind.List => List(node, around.Inside(node), at, width),
@@ -131,7 +222,9 @@ namespace KillerNotes.Surface
                 Places.Add(new(_blocks++, area, Layout(node, around, width, double.PositiveInfinity), null));
                 return margin.Top + area.Height + margin.Bottom;
             }
-            var text = Layout(node, around, width, _enough - at.Y - margin.Top);
+            bool floats = !_inTable && HasFloats && PlaceFloats(node, at.Y + margin.Top);
+            var bands = Bands(at.X + margin.Left, at.Y + margin.Top, width) ?? (floats ? [] : null);
+            var text = Layout(node, around, width, _enough - at.Y - margin.Top, bands);
             if (!_inTable) Lines.Add(at.Y + margin.Top + text.Baseline);
             Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
             return margin.Top + text.Height + margin.Bottom;
@@ -150,19 +243,22 @@ namespace KillerNotes.Surface
             }.ToImmutable();
         }
 
-        private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width, double enough)
+        private ParagraphLayout Layout(NoteNode node, CharacterLook around, double width, double enough, List<Band>? bands = null)
         {
-            bool isKnown = Paragraphs.TryGetValue(node, out var known) && known.Width == width && known.Around == around && ReferenceEquals(known.Note, _note);
+            NoteTint[]? tints = null;
+            _note.Tints?.TryGetValue(node, out tints);
+            bool isKnown = Paragraphs.TryGetValue(node, out var known) && known.Width == width && known.Around == around && ReferenceEquals(known.Note, _note) && ReferenceEquals(known.Tints, tints) &&
+                (known.Bands == null ? bands == null : bands != null && known.Bands.SequenceEqual(bands));
             if (isKnown && known!.Layout.Ready >= enough) return known.Layout;
             var was = _was != null && _blocks < _was.Places.Count ? _was.Places[_blocks].Text : null;
-            var layout = isKnown ? new ParagraphLayout(known!.Layout, enough) : new ParagraphLayout(node, around, _note, width, was, enough);
-            Paragraphs.AddOrUpdate(node, new(layout, around, width, _note));
+            var layout = isKnown ? new ParagraphLayout(known!.Layout, enough) : new ParagraphLayout(node, around, _note, width, was, enough, bands);
+            Paragraphs.AddOrUpdate(node, new(layout, around, width, _note, tints, bands));
             return layout;
         }
 
         private double Object(NoteNode node, Point at, double width)
         {
-            var image = new NoteImage(node, Math.Max(20, width));
+            var image = new NoteImage(node, Math.Max(20, width), _note);
             if (!_inTable) Lines.Add(at.Y + _note.Size);
             Places.Add(new(_blocks++, new(at, image.Size), null, image));
             return image.Size.Height;
@@ -173,6 +269,8 @@ namespace KillerNotes.Surface
             double height = 0;
             // The markers stand on the side where the text starts.
             bool leftward = ParagraphLayout.Reading(list, look) == FlowDirection.RightToLeft;
+            double outside = _indent;
+            _indent = leftward ? 0 : ListIndent;
             for (int i = 0; i < list.Children.Count; i++)
             {
                 int first = Places.Count;
@@ -184,9 +282,10 @@ namespace KillerNotes.Surface
                 var beside = Places[first];
                 double y = beside.Text is { } line ? beside.Rect.Y + line.Baseline - text.Baseline : beside.Rect.Y;
                 double from = text.Caret(0).X, to = text.Caret(marker.Length).X;
-                double x = leftward ? at.X + width - ListIndent + 6 - Math.Min(from, to) : at.X + ListIndent - 6 - Math.Max(from, to);
+                double x = leftward ? at.X + width - ListIndent + 6 - Math.Min(from, to) : at.X + ListIndent - 6 - Math.Max(from, to) + (beside.Text?.Indent ?? beside.Rect.X - at.X - ListIndent);
                 _markers.Add((text, new(x, y)));
             }
+            _indent = outside;
             return height;
         }
 
@@ -237,12 +336,54 @@ namespace KillerNotes.Surface
                         var rect = new Rect(cells[c].X, y, cells[c].Width, height);
                         for (int i = cells[c].Places; i < (c + 1 < cells.Count ? cells[c + 1].Places : Places.Count); i++) Places[i].Cell ??= rect;
                         // Behind whatever the cell holds, such as a table of its own.
-                        _fills.InsertRange(cells[c].Fills, Box(cells[c].Node, rect, CharacterLook.Behind(row) ?? CharacterLook.Behind(group)));
+                        _fills.InsertRange(cells[c].Fills, Grid(cells[c].Node, rect, Ground(cells[c].Node) ?? Ground(row) ?? Ground(group)));
                     }
                     y += height;
                 }
-            _fills.InsertRange(fill, Box(table, new(left - edge.Left, top, all + edge.Left + edge.Right, y + edge.Bottom - top), null));
+            _fills.InsertRange(fill, Grid(table, new(left - edge.Left, top, all + edge.Left + edge.Right, y + edge.Bottom - top), Ground(table)));
             return y + edge.Bottom + margin.Bottom - at.Y;
+        }
+
+        private IBrush? Ground(NoteNode node) => NoteTableStyle.Shade(node) == null ? CharacterLook.Behind(node)
+            : _note.Header ?? new SolidColorBrush((_note.Text as ISolidColorBrush)?.Color ?? Colors.Gray, 0.12).ToImmutable();
+
+        /// <summary>A table or a cell of one: its ground and its lines, which can be dotted or dashed.</summary>
+        private List<(Rect, IBrush)> Grid(NoteNode node, Rect r, IBrush? ground)
+        {
+            var fills = new List<(Rect, IBrush)>();
+            if (ground != null) fills.Add((r, ground));
+            if ((_note.Lines ?? CharacterLook.Line(NoteTableStyle.LineColor(node), _note)) is not { } line) return fills;
+            var edge = CharacterLook.Sides(node["BorderThickness"]);
+            var pattern = NoteTableStyle.Pattern(node);
+            void Line(Rect place, bool upright)
+            {
+                double thick = upright ? place.Width : place.Height;
+                if (thick <= 0) return;
+                if (pattern == TableLinePattern.Solid || line is not ISolidColorBrush { Color: var ink }) { fills.Add((place, line)); return; }
+                // The Windows app fills these with the squares of a checkerboard, so in a thick line the dots alternate.
+                double run = pattern == TableLinePattern.Dotted ? 1 : 4;
+                for (int i = 0; i * run < thick; i++)
+                {
+                    double part = Math.Min(run, thick - i * run);
+                    fills.Add((upright ? new(place.X + i * run, place.Y, part, place.Height) : new(place.X, place.Y + i * run, place.Width, part), Broken(ink, run, upright, later: i % 2 == 1)));
+                }
+            }
+            Line(new(r.X, r.Y, edge.Left, r.Height), true);
+            Line(new(r.X, r.Y, r.Width, edge.Top), false);
+            Line(new(r.Right - edge.Right, r.Y, edge.Right, r.Height), true);
+            Line(new(r.X, r.Bottom - edge.Bottom, r.Width, edge.Bottom), false);
+            return fills;
+        }
+
+        private static IBrush Broken(Color ink, double run, bool upright, bool later)
+        {
+            var none = Color.FromArgb(0, ink.R, ink.G, ink.B);
+            var (first, second) = later ? (none, ink) : (ink, none);
+            return new LinearGradientBrush
+            {
+                StartPoint = new(0, 0, RelativeUnit.Absolute), EndPoint = upright ? new(0, run * 2, RelativeUnit.Absolute) : new(run * 2, 0, RelativeUnit.Absolute),
+                SpreadMethod = GradientSpreadMethod.Repeat, GradientStops = [new(first, 0), new(first, 0.5), new(second, 0.5), new(second, 1)],
+            }.ToImmutable();
         }
 
         private static List<(Rect, IBrush)> Box(NoteNode node, Rect r, IBrush? behind)
@@ -282,11 +423,15 @@ namespace KillerNotes.Surface
 
         internal void DrawBehind(DrawingContext context, Point at)
         {
-            foreach (var (rect, brush) in _fills) context.FillRectangle(brush, rect.Translate(at));
+            // The dots of a line are counted from where the note starts and not from the window, so they scroll with it.
+            using var _ = context.PushTransform(Matrix.CreateTranslation(at.X, at.Y));
+            foreach (var (rect, brush) in _fills) context.FillRectangle(brush, rect);
         }
 
         internal void DrawText(DrawingContext context, Point at, double from, double to)
         {
+            foreach (var beside in Floats)
+                if (at.Y + beside.Rect.Bottom >= from && at.Y + beside.Rect.Y <= to) beside.Image.Draw(context, beside.Rect.Translate(at), _note.Faint);
             foreach (var (text, place) in _markers)
                 if (at.Y + place.Y + text.Height >= from && at.Y + place.Y <= to) text.Draw(context, at + place, from, to);
             foreach (var place in Places)

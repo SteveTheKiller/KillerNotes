@@ -19,7 +19,7 @@ internal sealed partial class CloseToTray
     private KeptTrayIcon _icon = null!;
     private bool _exiting, _iconShown;
 
-    /// <summary>A row of the Windows tray card. The Linux tray shows Open and Exit only.</summary>
+    /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, so the glyph and the keys are for Windows.</summary>
     internal sealed record TrayItem(Func<string> Header, Action Run, string Glyph = "", Func<string?>? Keys = null);
 
     internal static CloseToTray Attach(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled,
@@ -27,7 +27,8 @@ internal sealed partial class CloseToTray
         Func<uint, bool>? notifyIcon = null, Func<string?>? openKeys = null, Func<Avalonia.Controls.Control>? brand = null)
     {
         var tray = new CloseToTray { _window = window, _appName = appName, _loc = loc, _isEnabled = isEnabled, _canExit = canExit, _keepIcon = keepIcon };
-        tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit);
+        tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit,
+            [.. (items ?? []).Select(i => (i.Header, i.Run))]);
         window.Opened += (_, _) => tray.RefreshIcon();
         window.Closed += (_, _) => tray._icon.Remove();
         return tray;

@@ -168,7 +168,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">اس ریکارڈنگ میں کوئی آواز شناخت نہیں ہوئی۔</sys:String>
     <sys:String x:Key="Str_Dict_NoText">پرنٹ کرنے کے لیے کوئی متن نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Dict_Failed">ٹرانسکرپشن ناکام ہو گئی۔</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">کوئی اسپیچ ریکگنائزر انسٹال نہیں ہے، اس لیے ٹرانسکرپشن دستیاب نہیں۔ ریکارڈنگ اور شامل کرنا اب بھی کام کرتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">ٹرانسکرپشن کے لیے اسپیچ ماڈل درکار ہے۔ ریکارڈ کرنے کے بعد اسے ڈاؤن لوڈ کرنے کے لیے "ٹرانسکرائب کریں" منتخب کریں۔ ریکارڈنگ اور شامل کرنا اس کے بغیر بھی کام کرتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">ریکارڈنگ اس نوٹ میں محفوظ نہیں ہو سکی۔</sys:String>
     <sys:String x:Key="Str_Dict_Missing">وہ ریکارڈنگ اب اس نوٹ میں نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Dict_Chip">ریکارڈنگ جاری ہے</sys:String>

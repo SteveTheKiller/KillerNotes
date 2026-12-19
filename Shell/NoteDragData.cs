@@ -37,7 +37,7 @@ namespace KillerNotes.Shell
             _export = export;
         }
 
-        internal static string DefaultTempRoot => Path.Combine(Path.GetTempPath(), "KillerNotes");
+        internal static string DefaultTempRoot => Services.TempRoot.Folder;
 
         /// <summary>Whether a target has asked for the file, i.e. the note left the app.</summary>
         internal bool FileWritten => _path != null;

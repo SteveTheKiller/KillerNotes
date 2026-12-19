@@ -19,17 +19,17 @@ namespace KillerNotes.Shell
         private NoteTab? _tab;
         private bool _wasActive;
 
-        public NoteTabFace() => DataContextChanged += OnDataContextChanged;
+        public NoteTabFace() => DataContextChanged += (_, _) => Follow(DataContext as NoteTab);
 
         // Named in full: the Linux app's own AutomationPeer is Avalonia's, and the kit's tab face takes the WPF-shaped one.
         protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new NoteTabFacePeer(this);
 
         internal NoteTab? Tab => _tab;
 
-        private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private void Follow(NoteTab? tab)
         {
             if (_tab != null) _tab.PropertyChanged -= OnTabChanged;
-            _tab = e.NewValue as NoteTab;
+            _tab = tab;
             _wasActive = _tab?.IsActive ?? false;
             if (_tab != null) _tab.PropertyChanged += OnTabChanged;
         }

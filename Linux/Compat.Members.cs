@@ -17,6 +17,16 @@ namespace System.Windows.Media.Effects
     public enum RenderingBias { Performance, Quality }
 }
 
+namespace System.Windows.Interop
+{
+    public static class ComponentDispatcher
+    {
+        /// <summary>Whether a dialog is open, with the code that opened it still waiting on it.</summary>
+        public static bool IsThreadModal =>
+            (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Windows.Any(w => w.IsDialog) == true;
+    }
+}
+
 namespace System.Windows.Documents
 {
     /// <summary>Something drawn over another element, at its place and size.</summary>
@@ -73,6 +83,13 @@ namespace KillerNotes
         {
             public double ExtentWidthChange => e.ExtentDelta.X;
             public double ViewportWidthChange => e.ViewportDelta.X;
+            public double ViewportHeightChange => e.ViewportDelta.Y;
+        }
+        extension(Cursors) { public static KillerFamily.Compat.Cursor Pen => Cursors.Cross; }   // no desktop here has a pen
+        extension(ToolTipService)
+        {
+            public static void SetInitialShowDelay(Avalonia.Controls.Control e, int milliseconds) => Avalonia.Controls.ToolTip.SetShowDelay(e, milliseconds);
+            public static void SetShowDuration(Avalonia.Controls.Control e, int milliseconds) { }   // a tip stays here until the pointer leaves
         }
         extension(ScrollViewer viewer) { public double ExtentWidth => viewer.Extent.Width; }
 

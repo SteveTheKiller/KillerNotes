@@ -5,6 +5,10 @@ publish/
 *.user
 *.suo
 
+# The Linux app's native libraries, built by the scripts beside them.
+/third_party/sqlcipher/*.so
+/third_party/audio/linux/lib/
+
 # Project artwork sources (icons ship from Resources/, not from here).
 # Root-anchored: notes-landing/brand/ holds the site's font and icons and MUST be committed.
 /brand/

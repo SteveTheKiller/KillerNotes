@@ -3,8 +3,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shell;
 using KillerNotes.Services;
 
@@ -81,10 +83,10 @@ namespace KillerNotes.Controls.Dictation
             outer.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
             double shadowOp = Application.Current.TryFindResource("PaneShadowOpacity") is double so ? so : 0.60;
             if (shadowOp > 0)
-                outer.Effect = new System.Windows.Media.Effects.DropShadowEffect
+                outer.Effect = new DropShadowEffect
                 {
                     Color = Colors.Black, BlurRadius = 16, ShadowDepth = 5, Direction = 270, Opacity = shadowOp,
-                    RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality,
+                    RenderingBias = RenderingBias.Quality,
                 };
 
             var root = new Grid();
@@ -235,18 +237,18 @@ namespace KillerNotes.Controls.Dictation
                 // the next.
                 var head = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold };
                 head.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-                head.Inlines.Add(new System.Windows.Documents.Run(NameOf(id)));
+                head.Inlines.Add(new Run(NameOf(id)));
 
                 // The size, and "already downloaded", are secondary to the name they follow - so
                 // they are muted and a step smaller rather than sharing the heading's weight.
-                var size = new System.Windows.Documents.Run(have
+                var size = new Run(have
                     ? "   " + L("Str_Whisper_Installed", "already downloaded")
                     : $"   {mb} MB")
                 {
                     FontWeight = FontWeights.Normal,
                     FontSize = 11,
                 };
-                size.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty,
+                size.SetResourceReference(TextElement.ForegroundProperty,
                     have ? "OutlineBtnBrush" : "MutedTextBrush");   // installed reads as the accent
                 head.Inlines.Add(size);
 

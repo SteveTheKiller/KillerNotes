@@ -45,6 +45,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using KillerNotes.Shell;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -503,7 +504,7 @@ namespace KillerNotes.Controls
             return _outerBorder;
         }
 
-        private Border _outerBorder = null!;
+        private PickerBorder _outerBorder = null!;
 
         /// <summary>Rounded floating card normally; squared off and flush - no halo, no shadow -
         /// when maximized or on a flat theme. Copied wholesale from SketchPadWindow, including the
@@ -2127,7 +2128,7 @@ namespace KillerNotes.Controls
                 e.Handled = true;
                 return;
             }
-            if (_keyNode != null && (e.Key == Key.Apps || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)))
+            if (_keyNode != null && (e.Key == Key.Apps || (e.SystemKey == Key.F10 &&Keyboard.Modifiers == ModifierKeys.Shift)))
             {
                 ShowNodeMenuFor(_keyNode);
                 e.Handled = true;
@@ -2494,7 +2495,7 @@ namespace KillerNotes.Controls
         {
             if (NoteCards.Tile(card, id) is not { IsEnabled: true } tile) return;
             tile.Focus();
-            tile.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            tile.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         }
 
         // ── Hold positions ───────────────────────────────────────────────────────────────

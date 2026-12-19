@@ -180,7 +180,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">У цьому записі не розпізнано мовлення.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Немає тексту для вставлення.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Не вдалося розпізнати.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Розпізнавач мовлення не встановлено, тому розпізнавання недоступне. Запис і вбудовування працюють.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Для розпізнавання потрібна модель мовлення. Після запису натисніть «Розпізнати», щоб її завантажити. Запис і вбудовування працюють і без неї.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Не вдалося зберегти запис у цій нотатці.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Цього запису вже немає в нотатці.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Запис</sys:String>

@@ -11,7 +11,7 @@ namespace KillerNotes.Services
         internal static NoteStore.VaultSource Capture(NoteStore.BackupSource origin, string? databaseId,
             object session, CancellationToken cancellation)
         {
-            string folder = Path.Combine(Path.GetTempPath(), "KillerNotes", "vault-" + Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(TempRoot.Folder, "vault-" + Guid.NewGuid().ToString("N"));
             SqliteConnection? destination = null;
             try
             {

@@ -170,7 +170,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">녹음에서 인식된 음성이 없습니다.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">출력할 텍스트가 없습니다.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">텍스트로 변환하지 못했습니다.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">음성 인식기가 설치되어 있지 않아 텍스트 변환을 사용할 수 없습니다. 녹음과 삽입은 계속 사용할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">텍스트로 변환하려면 음성 모델이 필요합니다. 녹음한 뒤 '텍스트로 변환'을 선택해 다운로드하세요. 녹음과 삽입은 모델 없이도 사용할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">녹음을 이 메모에 저장할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">해당 녹음이 이 메모에 더 이상 없습니다.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">녹음</sys:String>

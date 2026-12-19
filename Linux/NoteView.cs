@@ -66,6 +66,7 @@ internal sealed class NoteView : ScrollViewer
         Surface = Dressed(new NoteSurface(note)
         {
             IsReadOnly = readOnly, LineNumbers = numbers, Pasting = Surface.Pasting, MarkBrush = Surface.MarkBrush, CurrentMarkBrush = Surface.CurrentMarkBrush,
+            DrawPicture = Surface.DrawPicture,
         });
         _seen = Engine.Note;
         Content = Surface;
@@ -92,6 +93,8 @@ internal sealed class NoteView : ScrollViewer
     private static void Recolor(NoteSurface surface)
     {
         if (WpfExtensions.TryFindResource(Application.Current!, "PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
+        surface.TableLines = WpfExtensions.TryFindResource(Application.Current!, "TextBrush") as IBrush;
+        surface.TableHeader = WpfExtensions.TryFindResource(Application.Current!, "TableHeaderBrush") as IBrush;
     }
 
     private void EngineChanged()

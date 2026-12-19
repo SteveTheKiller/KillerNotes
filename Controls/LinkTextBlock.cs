@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -18,6 +19,7 @@ namespace KillerNotes.Controls
         public LinkTextBlock()
         {
             Focusable = true;
+#if NET48
             // FocusVisualStyle is never null (WPF's dotted default fills it), so the family ring replaces
             // the default unless the link's style or markup chose its own.
             Loaded += (_, _) =>
@@ -26,6 +28,7 @@ namespace KillerNotes.Controls
                     == System.Windows.BaseValueSource.Default)
                     FocusVisualStyle = KillerFamily.Accessibility.AccessibleControls.FocusStyleFor(this);
             };
+#endif
         }
 
 #if NET48
@@ -57,7 +60,7 @@ namespace KillerNotes.Controls
         {
             if (Invoked != null) Invoked();
             else if (KillerFamily.Controls.FooterLink.GetIsLink(this))
-                RaiseEvent(new System.Windows.RoutedEventArgs(KillerFamily.Controls.FooterLink.ClickEvent, this));
+                RaiseEvent(new RoutedEventArgs(KillerFamily.Controls.FooterLink.ClickEvent, this));
         }
 
         protected override AutomationPeer OnCreateAutomationPeer() => new LinkPeer(this);

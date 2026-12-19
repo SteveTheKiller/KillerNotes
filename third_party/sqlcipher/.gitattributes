@@ -1,0 +1,3 @@
+# These run on Linux, which takes a carriage return as part of the text.
+*.sh text eol=lf
+*.h text eol=lf

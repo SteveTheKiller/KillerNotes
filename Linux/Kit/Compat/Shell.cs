@@ -488,6 +488,13 @@ public class Window : Avalonia.Controls.Window
         AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => LocationChanged?.Invoke(this, EventArgs.Empty);
     }
+    /// <summary>A window that fits its content still keeps its MinWidth and MinHeight, which Avalonia leaves out.</summary>
+    protected override Size MeasureOverride(Size available)
+    {
+        var size = base.MeasureOverride(available);
+        return new(SizeToContent.HasFlag(SizeToContent.Width) ? Math.Max(size.Width, MinWidth) : size.Width,
+            SizeToContent.HasFlag(SizeToContent.Height) ? Math.Max(size.Height, MinHeight) : size.Height);
+    }
     // For a window made in code; the translator sets these for one made in XAML.
     public WindowStyle WindowStyle { get; set { field = value; if (value == WindowStyle.None) WindowDecorations = Avalonia.Controls.WindowDecorations.None; } }
     public bool AllowsTransparency { get; set { field = value; if (value) TransparencyLevelHint = [WindowTransparencyLevel.Transparent]; } }

@@ -39,7 +39,7 @@ namespace KillerNotes.Shell
             get
             {
                 if (!HasTitleColor) return null;
-                try { return new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(TitleColor)); }
+                try { return new SolidColorBrush((Color)ColorConverter.ConvertFromString(TitleColor)); }
                 catch { return null; }
             }
         }

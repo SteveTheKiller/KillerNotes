@@ -35,6 +35,14 @@ namespace KillerNotes.Shell
                     System.Windows.Threading.DispatcherPriority.Input);
         }
 
+        /// <summary>Takes the page down once the notepad has a note. One can arrive without being opened: a quick
+        /// note, the command line, an assistant.</summary>
+        private void HideWelcomeOnceFilled()
+        {
+            if (WelcomePanel == null || WelcomePanel.Visibility != Visibility.Visible || NotepadIsEmpty()) return;
+            ShowWelcome(false);
+        }
+
         /// <summary>True when the open notepad holds no notes, in the trash or out of it.</summary>
         private static bool NotepadIsEmpty() =>
             NoteStore.IsOpen && NoteStore.List().Count == 0 && NoteStore.ListTrash().Count == 0;

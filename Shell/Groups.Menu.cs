@@ -89,7 +89,7 @@ namespace KillerNotes.Shell
                 {
                     Name = name, Height = top ? 24 : 28, Opacity = 0, IsHitTestVisible = false,
                     VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom,
-                    Background = new LinearGradientBrush(stops, new Point(0, 0), new Point(0, 1)),
+                    Background = new LinearGradientBrush { GradientStops = stops, StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) },
                 };
                 if (top)
                 {

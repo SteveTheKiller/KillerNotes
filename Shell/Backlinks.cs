@@ -212,10 +212,16 @@ namespace KillerNotes.Shell
             return Measured(e);
         }
 
-        private static double Measured(FrameworkElement e)
+        /// <summary>An element's width in the row. Avalonia styles an element only once it is in the window, so one
+        /// that is not in the row yet joins it for the measurement.</summary>
+        private double Measured(FrameworkElement e)
         {
+            bool visiting = e.Parent == null;
+            if (visiting) BacklinkRow.Children.Add(e);
             e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return e.DesiredSize.Width;
+            double width = e.DesiredSize.Width;
+            if (visiting) BacklinkRow.Children.Remove(e);
+            return width;
         }
 
         private TextBlock MakeLabel(string textKey, string tipKey)

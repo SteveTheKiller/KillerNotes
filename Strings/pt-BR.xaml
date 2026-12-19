@@ -180,7 +180,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Nenhuma fala foi reconhecida nessa gravação.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Não há texto para inserir.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Falha na transcrição.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Nenhum reconhecedor de fala está instalado, então a transcrição não está disponível. Gravar e incorporar continuam funcionando.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">A transcrição precisa de um modelo de fala. Depois de gravar, escolha Transcrever para baixar um. Gravar e incorporar funcionam sem ele.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Não foi possível salvar a gravação nesta nota.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Essa gravação não está mais nesta nota.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Gravação</sys:String>

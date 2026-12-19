@@ -627,7 +627,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">该录音中未识别到语音。</sys:String>
     <sys:String x:Key="Str_Dict_NoText">没有可打印的文字。</sys:String>
     <sys:String x:Key="Str_Dict_Failed">转写失败。</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">未安装语音识别引擎，因此无法转写。录音和嵌入仍可使用。</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">转写需要语音模型。录音后选择“转写”即可下载。没有模型也可以录音和嵌入。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">无法将录音保存到此笔记。</sys:String>
     <sys:String x:Key="Str_Dict_Missing">该录音已不在此笔记中。</sys:String>
     <sys:String x:Key="Str_Dict_Chip">录音</sys:String>

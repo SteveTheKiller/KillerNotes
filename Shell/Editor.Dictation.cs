@@ -25,7 +25,7 @@ namespace KillerNotes.Shell
         /// (NoteStore.DatabaseId). A lock holds the pad for this one (LockNow.cs).</summary>
         private string? _dictationOwner;
 
-
+#if NET48   // Linux\Editor.Dictation.Linux.cs draws and plays the chip there
         /// <summary>Chip waveform size. Named because the geometry, the track, the progress copy and
         /// its clip all have to agree, and a mismatch shows up as a progress bar that never reaches
         /// the end of the wave.</summary>
@@ -70,6 +70,7 @@ namespace KillerNotes.Shell
             group.Freeze();
             return group;
         }
+#endif
 
         // The RAIL ICON toggles: clicking it with the pad open closes the pad
         // (2026-08-08). F8 keeps bring-to-front semantics.
@@ -90,6 +91,7 @@ namespace KillerNotes.Shell
             new WhisperModelDialog(this).ShowDialog();
         }
 
+#if NET48
         /// <summary>Called from the window ctor. See BuildRecordingChip for why the chip's click has
         /// to be caught on the editor rather than on the chip itself.</summary>
         private void InitDictation()
@@ -130,6 +132,7 @@ namespace KillerNotes.Shell
                 if (ReferenceEquals(d, Editor)) return;
             }
         }
+#endif
 
         private void OpenDictation()
         {
@@ -173,12 +176,17 @@ namespace KillerNotes.Shell
         private void PrintDictationToNote(string text)
         {
             if (!PadBelongsHere() || !CanEditCurrentNote()) return;
+#if NET48
             var caret = Editor.CaretPosition ?? Editor.Document.ContentEnd;
             caret.InsertTextInRun(text);
             // Leave the caret after what was just inserted, so a second print appends rather than
             // stacking backwards on top of itself.
             Editor.CaretPosition = caret.GetPositionAtOffset(text.Length) ?? Editor.Document.ContentEnd;
             MarkDirty();
+#else
+            Editor.Engine.MoveTo(Editor.Engine.Caret);   // what is selected stays in the note, as there
+            Editor.Engine.Insert(text);
+#endif
             Editor.Focus();
         }
 
@@ -206,18 +214,28 @@ namespace KillerNotes.Shell
                     if (!CanEditCurrentNote()) throw new InvalidOperationException(StatusText.Text);
                     // The chip that was opened for editing, when it is still in the note: with two
                     // copies of one recording, the first match by hash may be the other one.
+#if NET48
                     var target = (_recEditChip != null && RecordingRef.Of(_recEditChip)?.Hash == replaceHash &&
                                   DescendantElements(Editor.Document).Contains(_recEditChip) ? _recEditChip : null)
                                  ?? FindChip(replaceHash) ?? throw new InvalidOperationException(Loc("Str_Dict_Missing"));
+#else
+                    var target = PlaceOfRecording(replaceHash) ?? throw new InvalidOperationException(Loc("Str_Dict_Missing"));
+#endif
                     // Keep the stored note, earlier take included, as a version before it changes,
                     // as the closed-note path does: otherwise the next save could leave nothing
                     // pointing at the earlier take and it would be cleaned away.
                     if (!NoteStore.IsReadOnly) NoteStore.Snapshot(editNoteId, force: true);
                     StopEmbeddedPlayback();          // the old audio may still be loaded
                     Remember(recording);
+#if NET48
                     target.Tag = new RecordingRef(recording.Hash, durationMs).ToTag();
                     target.Child = BuildChipBody(recording.Hash, durationMs);
                     MarkDirty();
+#else
+                    var chip = RecordingChip.Picture(recording);
+                    if (!Editor.Engine.ReplacePicture(target, chip)) throw new InvalidOperationException(Loc("Str_Dict_Missing"));
+                    _recEditChip = chip;
+#endif
                     StatusText.Text = Loc("Str_Dict_Replaced");
                 }
                 // The pad outlived a note switch: rewrite the stored note it came from.
@@ -232,13 +250,19 @@ namespace KillerNotes.Shell
             if (RejectsObject()) return null;
 
             Remember(recording);
+#if NET48
             var caret = Editor.CaretPosition ?? Editor.Document.ContentEnd;
             new InlineUIContainer(BuildRecordingChip(recording.Hash, durationMs), caret);
             MarkDirty();
+#else
+            Editor.Engine.MoveTo(Editor.Engine.Caret);
+            if (!Editor.Engine.InsertInline(RecordingChip.Picture(recording))) return null;
+#endif
             Editor.Focus();
             return new EmbeddedRecording(recording.Hash, _currentId, NoteStore.DatabaseId);
         }
 
+#if NET48
         /// <summary>The inline playback chip. Click the play glyph to play, drag the rest of it to
         /// place it; the recording's hash rides in Tag while the note is open, and as a marker when
         /// it is stored (Editor.RecordingStore.cs).</summary>
@@ -408,6 +432,7 @@ namespace KillerNotes.Shell
             if (CtxRecording() is not { } rec || FindChip(rec.Hash) is not { } chip) return;
             ToggleEmbeddedRecording(rec.Hash, chip);
         }
+#endif
 
         private void RecVolumeUp_Click(object sender, RoutedEventArgs e) => StepVolume(+0.1);
         private void RecVolumeDown_Click(object sender, RoutedEventArgs e) => StepVolume(-0.1);
@@ -417,9 +442,13 @@ namespace KillerNotes.Shell
         private void StepVolume(double delta)
         {
             DictationPlayer.Volume = Math.Max(0, Math.Min(1, DictationPlayer.Volume + delta));
+#if NET48
             foreach (var el in DescendantElements(Editor.Document))
                 if (RecordingRef.Of(el) != null && ((Border)el).Child is Grid g && g.Children.Count > 3 && g.Children[3] is Border dial)
                     UpdateDial(dial);
+#else
+            Editor.Surface.InvalidateVisual();
+#endif
             // A playback preference, not note content: no MarkDirty, same as dragging the knob.
             App.SetSetting("DictationVolume", DictationPlayer.Volume.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
             StatusText.Text = string.Format(Loc("Str_Dict_VolumeAt"), (int)Math.Round(DictationPlayer.Volume * 100));
@@ -457,6 +486,7 @@ namespace KillerNotes.Shell
             };
         }
 
+#if NET48
         /// <summary>Finds the chip for a recording by walking the document, for when a remembered
         /// reference has gone stale.</summary>
         private Border? FindChip(string hash)
@@ -477,6 +507,7 @@ namespace KillerNotes.Shell
                     foreach (var nested in DescendantElements(d)) yield return nested;
             }
         }
+#endif
 
         /// <summary>Reopens an embedded recording in the pad. The audio is decoded back to PCM on
         /// the way in, so the pad's slicing works on it exactly as it does on a fresh take. No
@@ -496,6 +527,7 @@ namespace KillerNotes.Shell
             }
         }
 
+#if NET48
         /// <summary>The chip last opened for editing, so its re-embed replaces that chip and not
         /// another copy of the same recording. Only a hint: checked against the document on use.</summary>
         private Border? _recEditChip;
@@ -512,6 +544,7 @@ namespace KillerNotes.Shell
             }
             return null;
         }
+#endif
 
         /// <summary>The note's title plus a short slice of the recording's hash, so two takes in
         /// one note never share a filename.</summary>
@@ -575,7 +608,7 @@ namespace KillerNotes.Shell
             {
                 // Its own folder under TEMP so the file keeps a meaningful name without colliding
                 // with another note's recording of the same number.
-                string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "KillerNotes", "share");
+                string dir = System.IO.Path.Combine(NoteDragData.DefaultTempRoot, "share");
                 System.IO.Directory.CreateDirectory(dir);
                 string path = System.IO.Path.Combine(dir, RecordingFileName(rec, data));
                 System.IO.File.WriteAllBytes(path, data);
@@ -587,6 +620,7 @@ namespace KillerNotes.Shell
             catch (Exception ex) { StatusText.Text = ex.Message; }
         }
 
+#if NET48
         /// <summary>Volume sweep, in degrees either side of straight up. 270 degrees of travel is
         /// the physical-knob convention and leaves a visible dead zone at the bottom, so the
         /// pointer never sits ambiguously between minimum and maximum.</summary>
@@ -764,5 +798,6 @@ namespace KillerNotes.Shell
             }
             _recHash = null;
         }
+#endif
     }
 }

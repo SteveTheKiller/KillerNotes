@@ -12,6 +12,14 @@ public sealed class ThemeMotif : AvaloniaObject
     public static readonly AttachedProperty<MotifPart> PartProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, MotifPart>("Part");
     public static readonly AttachedProperty<string> BaseBrushProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, string>("BaseBrush", "BackgroundBrush");
     public static readonly AttachedProperty<bool> ScreenProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Screen");
+    /// <summary>The page a document is written on, and the rendered view of one. Each has an ink strength of its own,
+    /// which wins over the part's.</summary>
+    public static readonly AttachedProperty<bool> PageProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Page");
+    public static readonly AttachedProperty<bool> PreviewProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Preview");
+    public static void SetPage(Decorator e, bool v) => e.SetValue(PageProperty, v);
+    public static bool GetPage(Decorator e) => e.GetValue(PageProperty);
+    public static void SetPreview(Decorator e, bool v) => e.SetValue(PreviewProperty, v);
+    public static bool GetPreview(Decorator e) => e.GetValue(PreviewProperty);
     public static void SetPart(Decorator e, MotifPart v) => e.SetValue(PartProperty, v);
     public static MotifPart GetPart(Decorator e) => e.GetValue(PartProperty);
     public static void SetBaseBrush(Decorator e, string v) => e.SetValue(BaseBrushProperty, v);
@@ -38,7 +46,8 @@ public sealed class ThemeMotif : AvaloniaObject
         });
         // A tab changes its base and strength along with its part.
         BaseBrushProperty.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
-        ScreenProperty.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
+        foreach (var strength in new[] { ScreenProperty, PageProperty, PreviewProperty })
+            strength.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
     }
 
     private static void Watch(Decorator e, State state)
@@ -78,7 +87,7 @@ public sealed class ThemeMotif : AvaloniaObject
         }
         var part = GetPart(e);
         if (part == MotifPart.Popup) place = new Rect(place.Size);   // menus and cards draw from their own corner
-        double opacity = part == MotifPart.Chrome ? TrashPolkaInk.BackgroundOpacity : part == MotifPart.Popup ? TrashPolkaInk.PopupOpacity : GetScreen(e) ? TrashPolkaInk.ScreenOpacity : TrashPolkaInk.PaneOpacity;
+        double opacity = GetPreview(e) ? TrashPolkaInk.PreviewOpacity : GetPage(e) ? TrashPolkaInk.PageOpacity : part == MotifPart.Chrome ? TrashPolkaInk.BackgroundOpacity : part == MotifPart.Popup ? TrashPolkaInk.PopupOpacity : GetScreen(e) ? TrashPolkaInk.ScreenOpacity : TrashPolkaInk.PaneOpacity;
         var bounds = top.Screens?.Primary?.Bounds.Size ?? new PixelSize(1920, 1080);
         double dpi = top.RenderScaling;
         var screen = new Size(Math.Max(bounds.Width / dpi, top.Bounds.Width), Math.Max(bounds.Height / dpi, top.Bounds.Height));

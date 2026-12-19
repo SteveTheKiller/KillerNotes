@@ -69,19 +69,30 @@ namespace KillerNotes.Shell
                 // Over the sidebar's column, one row down from the band's top, where the selected tab's top edge is.
                 Grid.SetColumn(ClassicSearchBand, Grid.GetColumn(SidebarHost));
                 double top = Application.Current?.TryFindResource("ContentPaneMargin") is Thickness pane ? pane.Top : 0;
-                var margin = new Thickness(0, top + 1, 0, 0);
+                // It ends where the icon rail starts, or its last button runs under the rail's arrow.
+                var margin = new Thickness(_sidebarRight ? RailW : 0, top + 1, _sidebarRight ? 0 : RailW, 0);
                 if (ClassicSearchBand.Margin != margin) ClassicSearchBand.Margin = margin;
                 TitleSearchSlot.Height = ClassicSearchBesideTabs() ? TabBandRoom() : ClassicSearchFieldHeight;
                 // On the face the field lines up with the sidebar under it instead of indenting past a wordmark.
-                TitleNoteSearch.Margin = new Thickness(4, 0, 8, 0);
-                SidebarReplaceRow.Margin = new Thickness(4, 0, 8, 0);
+                // It fills the row, so its buttons stay inside a narrow sidebar.
+                foreach (var row in new FrameworkElement[] { TitleNoteSearch, SidebarReplaceRow })
+                {
+                    row.Width = double.NaN;
+                    row.HorizontalAlignment = HorizontalAlignment.Stretch;
+                    row.Margin = new Thickness(4, 0, 4, 0);
+                }
                 TitleSearchFlyoutHost.Margin = new Thickness(0);
             }
             else
             {
                 TitleSearchSlot.SetResourceReference(HeightProperty, "TitleBarHeight");
-                TitleNoteSearch.Margin = new Thickness(12, 0, 8, 0);
-                SidebarReplaceRow.Margin = new Thickness(12, 0, 8, 0);
+                TitleNoteSearch.Width = _titleSearchExpanded ? 308 : 30;
+                SidebarReplaceRow.Width = 308;
+                foreach (var row in new FrameworkElement[] { TitleNoteSearch, SidebarReplaceRow })
+                {
+                    row.HorizontalAlignment = HorizontalAlignment.Left;
+                    row.Margin = new Thickness(12, 0, 8, 0);
+                }
                 TitleSearchFlyoutHost.Margin = new Thickness(8, 0, 0, 0);
             }
         }

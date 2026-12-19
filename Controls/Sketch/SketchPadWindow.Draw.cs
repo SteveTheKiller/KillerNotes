@@ -74,10 +74,9 @@ namespace KillerNotes.Controls.Sketch
             var box = new System.Windows.Shapes.Rectangle
             {
                 Width = Math.Max(1, r.Width), Height = Math.Max(1, r.Height),
-                Stroke = System.Windows.Media.Brushes.White, StrokeThickness = 1.4,
+                Stroke = Brushes.White, StrokeThickness = 1.4,
                 StrokeDashArray = [4, 3],
-                Fill = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(28, 255, 255, 255)),
+                Fill = new SolidColorBrush(Color.FromArgb(28, 255, 255, 255)),
             };
             Canvas.SetLeft(box, r.X);
             Canvas.SetTop(box, r.Y);
@@ -190,6 +189,23 @@ namespace KillerNotes.Controls.Sketch
         // leaks out to the canvas edge exactly like a real bucket; enclose the area to contain the fill.
         private void BucketFill(Point p)
         {
+            if (Flood(p) is not { } fill) return;
+
+            // Sit the fill behind the strokes (but above any backdrop) so the lines stay as its edges.
+            PushUndo();
+            int at = 0;
+            while (at < _objects.Count && _objects[at].Kind == SketchKind.Image && _objects[at].Backdrop) at++;
+            _objects.Insert(at, fill);
+            RenderCanvas();
+        }
+
+#if !NET48
+        private SketchObject? Flood(Point p) => KillerNotes.Screens.SketchShapes.Flood(_objects, new PixelSize(_canvasW, _canvasH), p,
+            Color.FromArgb(_fillAlpha, _penColor.R, _penColor.G, _penColor.B));
+#else
+        /// <summary>The region around a point in the pen's color, as a picture. Null when it has that color already.</summary>
+        private SketchObject? Flood(Point p)
+        {
             int w = _canvasW, h = _canvasH;
             int cx = Math.Max(0, Math.Min(w - 1, (int)p.X));
             int cy = Math.Max(0, Math.Min(h - 1, (int)p.Y));
@@ -201,7 +217,7 @@ namespace KillerNotes.Controls.Sketch
 
             int fillInt = unchecked((_fillAlpha << 24) | (_penColor.R << 16) | (_penColor.G << 8) | _penColor.B);
             int target = px[cy * w + cx];
-            if (ColorClose(target, fillInt)) return;   // the region is already this color
+            if (ColorClose(target, fillInt)) return null;   // the region is already this color
 
             var region = new int[w * h];
             var stack = new Stack<int>();
@@ -222,7 +238,7 @@ namespace KillerNotes.Controls.Sketch
                 if (y > 0) stack.Push(idx - w);
                 if (y < h - 1) stack.Push(idx + w);
             }
-            if (!any) return;
+            if (!any) return null;
 
             int cw = maxx - minx + 1, ch = maxy - miny + 1;
             var crop = new int[cw * ch];
@@ -231,15 +247,7 @@ namespace KillerNotes.Controls.Sketch
                     crop[y * cw + x] = region[(miny + y) * w + (minx + x)];
             var bmp = BitmapSource.Create(cw, ch, 96, 96, PixelFormats.Bgra32, null, crop, cw * 4);
             bmp.Freeze();
-            string? b64 = ToPngB64(bmp);
-            if (b64 == null) return;
-
-            // Sit the fill behind the strokes (but above any backdrop) so the lines stay as its edges.
-            PushUndo();
-            int at = 0;
-            while (at < _objects.Count && _objects[at].Kind == SketchKind.Image && _objects[at].Backdrop) at++;
-            _objects.Insert(at, new SketchObject { Kind = SketchKind.Image, Img = b64, X = minx, Y = miny, W = cw, H = ch });
-            RenderCanvas();
+            return ToPngB64(bmp) is { } b64 ? new SketchObject { Kind = SketchKind.Image, Img = b64, X = minx, Y = miny, W = cw, H = ch } : null;
         }
 
         private static bool ColorClose(int a, int b)
@@ -250,6 +258,7 @@ namespace KillerNotes.Controls.Sketch
                 && Math.Abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)) <= tol
                 && Math.Abs((a & 0xFF) - (b & 0xFF)) <= tol;
         }
+#endif
 
         // ---- Polygon (multi-click: click each corner, click the first / double-click / Enter to close) ----
 

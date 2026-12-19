@@ -9,7 +9,7 @@ namespace System.Windows
 {
     public static class DataFormats
     {
-        public const string FileDrop = "FileDrop", UnicodeText = "UnicodeText", Text = "Text";
+        public const string FileDrop = "FileDrop", UnicodeText = "UnicodeText", Text = "Text", Bitmap = "Bitmap";
     }
 
     public interface IDataObject
@@ -58,6 +58,7 @@ namespace KillerNotes
             {
                 DataFormats.FileDrop when data.TryGetFiles() is { } files && files.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() is { Length: > 0 } paths => paths,
                 DataFormats.UnicodeText or DataFormats.Text => data.TryGetText(),
+                DataFormats.Bitmap => data.TryGetBitmap(),
                 _ => null,
             };
         }
@@ -68,6 +69,7 @@ namespace KillerNotes
             {
                 DataFormats.FileDrop => data.Contains(DataFormat.File),
                 DataFormats.UnicodeText or DataFormats.Text => data.Contains(DataFormat.Text),
+                DataFormats.Bitmap => data.Contains(DataFormat.Bitmap),
                 _ => false,
             };
         }
@@ -135,6 +137,7 @@ namespace KillerNotes
         extension(Avalonia.Input.Platform.IClipboard board)
         {
             public void SetText(string text) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(board, text);
+            public void SetImage(Avalonia.Media.Imaging.Bitmap picture) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(board, picture);
             public void SetFileDropList(System.Collections.Specialized.StringCollection files) => _ = board.SetDataAsync(DragData.Files(files.OfType<string>()));
         }
     }

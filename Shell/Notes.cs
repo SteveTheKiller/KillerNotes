@@ -93,6 +93,7 @@ namespace KillerNotes.Shell
 
             QueueGlobalSearchPreview();
             StatusText.Text = DefaultStatus();
+            HideWelcomeOnceFilled();   // Welcome.cs
 
             // A search/sort snaps back to the top; in-place edits (collapse/expand, reorder) pass
             // preserveScroll and hold position, since the reconcile leaves the offset alone.
@@ -168,7 +169,7 @@ namespace KillerNotes.Shell
             var sb = new System.Text.StringBuilder();
             foreach (var r in rails)
                 sb.Append(r.Level).Append(':')
-                  .Append(r.Brush is System.Windows.Media.SolidColorBrush b ? b.Color.ToString() : "-").Append(':')
+                  .Append(r.Brush is SolidColorBrush b ? b.Color.ToString() : "-").Append(':')
                   .Append(r.IsLast ? '1' : '0').Append(';');
             return sb.ToString();
         }

@@ -8,6 +8,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using KillerFamily.Controls;
 using KillerNotes.Models;
+#if !NET48
+using Avalonia.Input.Platform;
+#endif
 
 namespace KillerNotes.Controls.Sketch
 {
@@ -315,10 +318,10 @@ namespace KillerNotes.Controls.Sketch
             catch { return null; }
         }
 
-        private static bool HasImageData(IDataObject d)
+        private static bool HasImageData(DragEventArgs e)
         {
-            if (d.GetDataPresent(DataFormats.Bitmap)) return true;
-            if (d.GetData(DataFormats.FileDrop) is string[] files)
+            if (e.Data.GetDataPresent(DataFormats.Bitmap)) return true;
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
                 foreach (var f in files)
                     if (Array.IndexOf(ImgExts, System.IO.Path.GetExtension(f).ToLowerInvariant()) >= 0) return true;
             return false;
@@ -326,7 +329,7 @@ namespace KillerNotes.Controls.Sketch
 
         private void OnDragOver(object sender, DragEventArgs e)
         {
-            e.Effects = HasImageData(e.Data) ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Effects = HasImageData(e) ? DragDropEffects.Copy : DragDropEffects.None;
             e.Handled = true;
         }
 
@@ -391,11 +394,15 @@ namespace KillerNotes.Controls.Sketch
             var hit = keyboard ? _sel : HitPick(Clamp(Mouse.GetPosition(_canvas)));
             if (hit != null && _tool == Tool.Select) { _sel = hit; RenderCanvas(); }
 
-            var menu = BuildCanvasCard(hit, hit == null && ClipboardHasImage());
-            _canvas.ContextMenu = menu;
-            Point at = hit != null ? SketchModel.BoundsOf(hit).BottomLeft
-                : new Point((_zoomHost.HorizontalOffset + 8) / _zoom, (_zoomHost.VerticalOffset + 8) / _zoom);
-            CardBuilder.Open(menu, _canvas, keyboard, new Rect(at, new Size(0, 0)));
+            void Open(bool canPaste)
+            {
+                var menu = BuildCanvasCard(hit, canPaste);
+                _canvas.ContextMenu = menu;
+                Point at = hit != null ? SketchModel.BoundsOf(hit).BottomLeft
+                    : new Point((_zoomHost.HorizontalOffset + 8) / _zoom, (_zoomHost.VerticalOffset + 8) / _zoom);
+                CardBuilder.Open(menu, _canvas, keyboard, new Rect(at, new Size(0, 0)));
+            }
+            if (hit != null) Open(false); else AskForClipboardImage(Open);
             e.Handled = true;
         }
 
@@ -502,12 +509,15 @@ namespace KillerNotes.Controls.Sketch
             RenderCanvas();
         }
 
+#if NET48
         // Another program holding the clipboard open makes WPF throw rather than answer; to the
         // pad that is the same as there being no image to paste.
-        private static bool ClipboardHasImage()
+        private static void AskForClipboardImage(Action<bool> then)
         {
-            try { return Clipboard.ContainsImage(); }
-            catch { return false; }
+            bool isThere;
+            try { isThere = Clipboard.ContainsImage(); }
+            catch { isThere = false; }
+            then(isThere);
         }
 
         private void PasteImage()
@@ -517,5 +527,23 @@ namespace KillerNotes.Controls.Sketch
             catch { /* clipboard busy - nothing to paste */ }
             if (src != null) AddImage(src, null);
         }
+#else
+        // Here the program that copied is asked for it, so the answer comes a moment later.
+        private async void AskForClipboardImage(Action<bool> then)
+        {
+            bool isThere = false;
+            try { isThere = Clipboard is { } board && (await board.GetDataFormatsAsync()).Contains(DataFormat.Bitmap); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            if (IsVisible) then(isThere);
+        }
+
+        private async void PasteImage()
+        {
+            BitmapSource? src = null;
+            try { if (Clipboard is { } board) src = await board.TryGetBitmapAsync(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            if (src != null && IsVisible) AddImage(src, null);
+        }
+#endif
     }
 }

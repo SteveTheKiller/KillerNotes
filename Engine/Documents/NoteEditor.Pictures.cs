@@ -26,11 +26,18 @@ namespace KillerNotes.Documents
         internal bool ReplacePicture(NotePosition at, NoteNode picture)
         {
             if (PictureAt(at) is not { } old) return false;
+            return Commit(WithHolder(at, holder => Swap(holder, old, picture)), Anchor, Caret);
+        }
+
+        // The note with a change to what holds the picture at a position.
+        private NoteNode WithHolder(NotePosition at, Func<NoteNode, NoteNode> change)
+        {
             var block = Blocks[at.Block];
-            if (!block.IsParagraph) return Commit(With(block, Swap(block.Node, old, picture)), Anchor, Caret);
+            if (!block.IsParagraph) return With(block, change(block.Node));
+            var holder = HolderAt(at)!;
             var (before, rest) = NoteInlines.Split(block.Node.Children, at.Offset);
             var (one, after) = NoteInlines.Split(rest, 1);
-            return Commit(With(block, block.Node.WithChildren(NoteInlines.Join(before, [.. one.Select(n => Swap(n, old, picture))], after))), Anchor, Caret);
+            return With(block, block.Node.WithChildren(NoteInlines.Join(before, [.. one.Select(n => Swap(n, holder, change(holder)))], after)));
         }
 
         private static NoteNode Swap(NoteNode node, NoteNode old, NoteNode with) =>

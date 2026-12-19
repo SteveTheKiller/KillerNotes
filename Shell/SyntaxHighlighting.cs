@@ -8,6 +8,9 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
+#if !NET48
+using Paragraph = KillerNotes.Documents.NoteNode;   // Linux\SyntaxHighlighting.Linux.cs colors the engine's lines; the language rules here are shared
+#endif
 
 namespace KillerNotes.Shell
 {
@@ -62,6 +65,7 @@ namespace KillerNotes.Shell
             SynComment, SynString, SynNumber, SynVariable, SynType, SynOperator, SynKeyword,
         ];
         private bool _syntaxHighlight;
+#if NET48
         private bool _applyingSyntax;
         // The paragraphs currently carrying token colors. Restoring one CLEARS its local
         // foregrounds (RestoreParagraphForeground) - never re-applies a captured brush. The old
@@ -83,6 +87,7 @@ namespace KillerNotes.Shell
         // <# ... #> help header spans a dozen paragraphs and the comment regex only ever sees
         // one of them at a time.
         private readonly Dictionary<Paragraph, (string Text, CodeLanguage Lang, long Version, bool OpenComment, CodeLanguage InputLang, bool InputComment)> _syntaxSeen = [];
+#endif
         // Bumped on every edit path (QueueSyntaxHighlighting); a pass revalidates a paragraph
         // by text compare only when its stored version is stale, then re-stamps it.
         private long _syntaxDocVersion;
@@ -90,9 +95,11 @@ namespace KillerNotes.Shell
         // pattern): scroll passes run once per FRAME, and re-walking a 6000-block document per
         // frame is allocation churn for nothing when the structure has not changed.
         private List<Paragraph> _syntaxFlat = [];
+#if NET48
         private readonly Dictionary<Paragraph, int> _syntaxFlatIndex = [];
         private bool _syntaxFlatDirty = true;
         private bool _syntaxRepaintQueued;
+#endif
         private long _fenceVersion = -1;
         private KillerNotes.Services.MarkdownFence _fenceReader = new();
         private readonly List<CodeLanguage?> _fenceLanguages = [];
@@ -123,6 +130,7 @@ namespace KillerNotes.Shell
         // per-line tokenisation the same way.
         private const int MaxHighlightChars = 20000;
         private static readonly TimeSpan SynRegexTimeout = TimeSpan.FromMilliseconds(250);
+#if NET48
         private readonly DispatcherTimer _syntaxTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
 
         private void InitSyntaxHighlighting()
@@ -144,6 +152,7 @@ namespace KillerNotes.Shell
             Editor.AddHandler(ScrollViewer.ScrollChangedEvent,
                 new ScrollChangedEventHandler((_, _) => { if (_syntaxHighlight) RepaintSyntaxSoon(); }));
         }
+#endif
 
         /// <summary>Applies the opening note's stored toggle. The state is per-note METADATA
         /// (notes.syntax), not something the document carries: it lived on FlowDocument.Tag
@@ -178,6 +187,7 @@ namespace KillerNotes.Shell
         {
         }
 
+#if NET48
         private void QueueSyntaxHighlighting()
         {
             // Every caller of this path is an EDIT (or a toggle/note switch), so the document
@@ -400,34 +410,13 @@ namespace KillerNotes.Shell
                             _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
                             continue;
                         }
-                        // A markdown note is markdown on every line, so skip detection for one
-                        // (Markdown.cs). Detection is per paragraph, and an ordinary prose line
-                        // between two headings carries no signal of its own - it came back Plain
-                        // and lost its list and emphasis markers while its neighbors kept theirs.
-                        if (markdown)
-                        {
-                            var tokens = new List<(int Start, int Length, Color Color)>();
-                            foreach (var part in _fenceParts[i])
-                            {
-                                CodeLanguage partLanguage = part.Language == null ? CodeLanguage.Markdown :
-                                    Enum.TryParse(part.Language, out CodeLanguage parsed) ? parsed : CodeLanguage.Plain;
-                                if (partLanguage == CodeLanguage.Markdown || partLanguage != context) inComment = false;
-                                bool comment = inComment;
-                                inComment = comment ? !ClosesBlockComment(part.Text, partLanguage) : OpensBlockComment(part.Text, partLanguage);
-                                context = partLanguage;
-                                foreach (var token in CollectSyntaxTokens(part.Text, partLanguage, comment))
-                                    tokens.Add((part.Start + token.Start, token.Length, token.Color));
-                            }
-                            _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
-                            if (tokens.Count > 0) { _syntaxColored.Add(p); PaintTokens(p, text, tokens, context); }
-                            continue;
-                        }
-                        var mixedTokens = CollectMixedSyntaxTokens(text, ref context, ref inComment);
+                        var tokens = markdown ? CollectMarkdownTokens(_fenceParts[i], ref context, ref inComment)
+                                              : CollectMixedSyntaxTokens(text, ref context, ref inComment);
                         _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
-                        if (mixedTokens.Count > 0)
+                        if (tokens.Count > 0)
                         {
                             _syntaxColored.Add(p);
-                            PaintTokens(p, text, mixedTokens, context);
+                            PaintTokens(p, text, tokens, context);
                         }
                     }
                 }
@@ -457,11 +446,34 @@ namespace KillerNotes.Shell
             catch (InvalidOperationException) { }
             return 0;
         }
+#endif
 
         private enum CodeLanguage
         {
             Plain, PowerShell, Html, Xaml, Xml, Vue, Json, Yaml, Markdown,
             Sql, CSharp, Python, JavaScript, TypeScript, Css, Bash
+        }
+
+        // A markdown note is markdown on every line, so there is no detection for one
+        // (Markdown.cs). Detection is per paragraph, and an ordinary prose line
+        // between two headings carries no signal of its own - it came back Plain
+        // and lost its list and emphasis markers while its neighbors kept theirs.
+        private static List<(int Start, int Length, Color Color)> CollectMarkdownTokens(
+            List<(int Start, string Text, string? Language)> parts, ref CodeLanguage context, ref bool inComment)
+        {
+            var tokens = new List<(int Start, int Length, Color Color)>();
+            foreach (var part in parts)
+            {
+                CodeLanguage partLanguage = part.Language == null ? CodeLanguage.Markdown :
+                    Enum.TryParse(part.Language, out CodeLanguage parsed) ? parsed : CodeLanguage.Plain;
+                if (partLanguage == CodeLanguage.Markdown || partLanguage != context) inComment = false;
+                bool comment = inComment;
+                inComment = comment ? !ClosesBlockComment(part.Text, partLanguage) : OpensBlockComment(part.Text, partLanguage);
+                context = partLanguage;
+                foreach (var token in CollectSyntaxTokens(part.Text, partLanguage, comment))
+                    tokens.Add((part.Start + token.Start, token.Length, token.Color));
+            }
+            return tokens;
         }
 
         // Pasting or Shift+Enter can put an entire runbook in one paragraph. Its LineBreaks
@@ -617,12 +629,14 @@ namespace KillerNotes.Shell
             return _docLang;
         }
 
+#if NET48
         private void HighlightParagraph(Paragraph paragraph, string s, CodeLanguage language,
                                         bool wholeIsComment = false)
         {
             _syntaxColored.Add(paragraph);
             PaintTokens(paragraph, s, CollectSyntaxTokens(s, language, wholeIsComment), language);
         }
+#endif
 
         private static List<(int Start, int Length, Color Color)> CollectSyntaxTokens(string s, CodeLanguage language, bool wholeIsComment)
         {
@@ -737,6 +751,7 @@ namespace KillerNotes.Shell
             return tokens;
         }
 
+#if NET48
         /// <summary>Resolves every token boundary in one walk and paints back to front. Split out
         /// so the whole-paragraph comment path can reuse it with a single token.</summary>
         private void PaintTokens(Paragraph paragraph, string s,
@@ -773,6 +788,7 @@ namespace KillerNotes.Shell
             if (watch != null) AuditTiming("paint", watch.Elapsed.TotalMilliseconds, tokens.Count);
             if (SyntaxAudit) AuditParagraph(paragraph, s, tokens, language);
         }
+#endif
 
         private static void Add(List<(int Start, int Length, Color Color)> dst, string text, string pattern, Color color, RegexOptions options = RegexOptions.None)
         {
@@ -892,6 +908,7 @@ namespace KillerNotes.Shell
             catch (RegexMatchTimeoutException) { return false; }
         }
 
+#if NET48
         /// <summary>Removes every LOCAL foreground inside the paragraph, so its text falls back
         /// to the theme-inherited editor brush - correct on whatever theme is active NOW and
         /// after every future switch. (The flip side: a user-applied text color inside a
@@ -1046,5 +1063,6 @@ namespace KillerNotes.Shell
                 if (i is Run r) yield return r;
                 else if (i is Span s) foreach (var r2 in Runs(s.Inlines)) yield return r2;
         }
+#endif
     }
 }

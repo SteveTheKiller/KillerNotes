@@ -60,6 +60,7 @@ namespace KillerNotes.Surface
             if (_finger != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
             Focus();
             _column = null;
+            if (PressPicture(e)) { e.Handled = true; return; }
             var at = PositionAt(e.GetPosition(this));
             if (e.ClickCount == 2) SelectWord(at);
             else if (e.ClickCount >= 3) Editor.Select(new(at.Block, 0), new(at.Block, int.MaxValue));
@@ -75,7 +76,7 @@ namespace KillerNotes.Surface
         protected override void OnPointerMoved(PointerEventArgs e)
         {
             base.OnPointerMoved(e);
-            if (!_selecting) return;
+            if (MovePicture(e) || !_selecting) return;
             var at = PositionAt(e.GetPosition(this));
             if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
         }
@@ -83,6 +84,7 @@ namespace KillerNotes.Surface
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
+            if (e.InitialPressMouseButton == MouseButton.Left && ReleasePicture()) { e.Handled = true; return; }
             if (!_selecting) return;
             _selecting = false;
             e.Pointer.Capture(null);
@@ -92,6 +94,7 @@ namespace KillerNotes.Surface
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
             base.OnPointerCaptureLost(e);
+            LetGo();
             _selecting = false;
         }
 
@@ -117,16 +120,15 @@ namespace KillerNotes.Surface
         /// <summary>The picture drawn at a point on the surface, or null.</summary>
         internal (NotePosition At, NoteNode Picture, Rect Rect)? PictureAt(Point point)
         {
+            CatchUp();
+            if (FloatUnder(point) is { } beside) return beside;
             var near = PositionAt(point);
             // The nearest position is at either end of it.
             for (int offset = Math.Max(0, near.Offset - 1); offset <= near.Offset; offset++)
             {
                 var at = new NotePosition(near.Block, offset);
                 if (Editor.PictureAt(at) is not { } picture) continue;
-                var (place, origin) = Find(at.Block);
-                var rect = place.Text == null ? new Rect(origin, place.Rect.Size)
-                    : place.Text.Range(ShownOffset(at), ShownOffset(at) + 1).Select(r => r.Translate(origin)).FirstOrDefault();
-                if (rect.Contains(point)) return (at, picture, rect);
+                if (Shown(at) is var (rect, _) && rect.Contains(point)) return (at, picture, rect);
             }
             return null;
         }
@@ -156,6 +158,7 @@ namespace KillerNotes.Surface
         {
             base.OnKeyDown(e);
             if (e.Handled || !IsOwn(e)) return;
+            if (PictureKey(e)) { e.Handled = true; return; }
             bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
             if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
             if (e.Key is not (Key.Up or Key.Down or Key.PageUp or Key.PageDown)) _column = null;
@@ -255,6 +258,8 @@ namespace KillerNotes.Surface
         private NotePosition Step(NotePosition from, int way)
         {
             string text = TextOf(from.Block);
+            // Nobody sees where in the line a picture beside it is.
+            while (Editor.IsFloat(way < 0 ? new(from.Block, from.Offset - 1) : from)) from = new(from.Block, from.Offset + way);
             if (way < 0) return from.Offset > 0 ? new(from.Block, TextSteps.Previous(text, from.Offset)) : from.Block > 0 ? new(from.Block - 1, int.MaxValue) : from;
             return from.Offset < text.Length ? new(from.Block, TextSteps.Next(text, from.Offset)) : from.Block + 1 < Editor.Blocks.Count ? new(from.Block + 1, 0) : from;
         }

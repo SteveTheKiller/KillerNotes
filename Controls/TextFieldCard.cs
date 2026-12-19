@@ -63,7 +63,7 @@ namespace KillerNotes.Controls
 
         private static void Fill(object sender)
         {
-            if (sender is Control { ContextMenu: { Tag: Tag } menu } box) Fill(menu, box);
+            if (sender is Control { ContextMenu: { Tag: Tag } menu } box) Fill((ContextMenu)menu, box);
         }
 
         /// <summary>Fills a text box's card for the box as it is now, for the opening card and for tests.</summary>

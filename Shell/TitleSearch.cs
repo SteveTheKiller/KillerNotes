@@ -17,12 +17,16 @@ namespace KillerNotes.Shell
         {
             _titleSearchAutoHide = App.GetSetting("TitleSearchCollapsed") == "1";
             SetTitleSearchExpanded(!_titleSearchAutoHide);
-            AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) =>
+            this.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) =>
             {
                 if (!IsTitleSearchTarget(e.OriginalSource as DependencyObject)) CollapseEmptyTitleSearch();
             }), handledEventsToo: true);
+#if NET48
             AddHandler(Keyboard.LostKeyboardFocusEvent,
                 new KeyboardFocusChangedEventHandler((_, _) => QueueTitleSearchAutoHide()), handledEventsToo: true);
+#else
+            AddHandler(LostFocusEvent, (_, _) => QueueTitleSearchAutoHide(), handledEventsToo: true);
+#endif
             SearchBox.TextChanged += (_, _) => QueueTitleSearchAutoHide();
             Deactivated += (_, _) => CollapseEmptyTitleSearch();
         }

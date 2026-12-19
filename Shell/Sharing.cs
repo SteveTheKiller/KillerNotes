@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Data.Sqlite;
 using KillerNotes.Controls;
 using KillerNotes.Models;
@@ -222,7 +225,7 @@ namespace KillerNotes.Shell
 
         private void ShareNote_Click(object sender, RoutedEventArgs e)
         {
-            var n = ((sender as System.Windows.Controls.MenuItem)?.DataContext as Note)
+            var n = ((sender as MenuItem)?.DataContext as Note)
                     ?? SidebarSelectedNote();
             if (n == null) return;
             if (!SaveCurrentNote(refreshList: false)) return;
@@ -276,18 +279,18 @@ namespace KillerNotes.Shell
         /// the previous note that Windows held until another click dropped it (DragGate.cs).
         /// Called once from the constructor.</summary>
         private void WireDragRelease() =>
-            AddHandler(UIElement.MouseLeftButtonUpEvent,
-                new System.Windows.Input.MouseButtonEventHandler((_, _) => { _noteDrag.Release(); _groupDrag.Release(); }),
+            this.AddHandler(UIElement.MouseLeftButtonUpEvent,
+                new MouseButtonEventHandler((_, _) => { _noteDrag.Release(); _groupDrag.Release(); }),
                 handledEventsToo: true);
 
         private static Note? NoteUnderMouse(object source)
         {
             var d = source as DependencyObject;
-            while (d != null && d is not System.Windows.Controls.ListBoxItem)
-                d = System.Windows.Media.VisualTreeHelper.GetParent(d);
+            while (d != null && d is not ListBoxItem)
+                d = VisualTreeHelper.GetParent(d);
             // A trashed note is not draggable: it has no place in the order and should not be
             // handed to Explorer as a .knote either (Trash.cs).
-            return d is System.Windows.Controls.ListBoxItem { DataContext: Note { IsDeleted: false } n } ? n : null;
+            return d is ListBoxItem { DataContext: Note { IsDeleted: false } n } ? n : null;
         }
 
         private void NotesList_PreviewMouseMove(object sender, System.Windows.Input.MouseEventArgs e)

@@ -4,10 +4,20 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using KillerNotes.Documents;
 using KillerNotes.Models;
+using KillerNotes.Services;
 
 namespace KillerNotes.Screens
 {
+    // The Linux app gives these names to its WPF look-alikes (Linux/Kit/Compat/Usings.cs).
+    using DrawingContext = Avalonia.Media.DrawingContext;
+    using FormattedText = Avalonia.Media.FormattedText;
+    using Pen = Avalonia.Media.Pen;
+    using PenLineCap = Avalonia.Media.PenLineCap;
+    using StreamGeometry = Avalonia.Media.StreamGeometry;
+    using Typeface = Avalonia.Media.Typeface;
+
     /// <summary>
     /// Draws the objects of a sketch, finds them under a finger and rubs them out. It follows the Windows
     /// app's SketchModel.cs rule for rule, since either app opens what the other one has drawn. The
@@ -311,6 +321,28 @@ namespace KillerNotes.Screens
             var file = new MemoryStream();
             picture.Save(file, PngBitmapEncoderOptions.Default);
             return file.ToArray();
+        }
+
+        /// <summary>The picture that stands for a sketch in a note. In the place of an old one it keeps the size that
+        /// one had there, unless the sheet has another shape now.</summary>
+        internal static NoteNode InNote(NotePicture file, PixelSize sheet, Attachment sketch, NoteNode? old)
+        {
+            NoteNode made;
+            if (old == null) made = NoteNode.Image(file).With("MaxWidth", "640").With("Stretch", "Uniform");
+            else
+            {
+                made = NoteNode.Read(NodeKind.Image, old.Attributes, old.Properties, old.Children, old.Text, file);
+                PixelSize was;
+                using (var picture = new Bitmap(new MemoryStream(old.Picture!.Bytes))) was = picture.PixelSize;
+                bool hasWidth = double.TryParse(old["Width"], NumberStyles.Float, CultureInfo.InvariantCulture, out double width);
+                if (Math.Abs((double)was.Width / was.Height - (double)sheet.Width / sheet.Height) > 0.01)
+                {
+                    made = made.With("Height", null);
+                    if (hasWidth) made = made.With("Width", Math.Round(Math.Min(width, sheet.Width), 2).ToString(CultureInfo.InvariantCulture));
+                }
+                if (!hasWidth && old["MaxWidth"] == null && old["Height"] == null) made = made.With("MaxWidth", "640");
+            }
+            return made.With("ToolTip", Attachments.Marker(sketch.Kind, sketch.Hash));
         }
 
         /// <summary>Colors the area around a point up to the lines that surround it, and returns that area

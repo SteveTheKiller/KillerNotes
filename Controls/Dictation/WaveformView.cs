@@ -13,7 +13,12 @@ namespace KillerNotes.Controls.Dictation
     /// A FrameworkElement with an OnRender override rather than a Canvas full of Rectangles: the
     /// live view repaints five times a second and would otherwise churn hundreds of visuals.
     /// </summary>
-    internal sealed class WaveformView : FrameworkElement
+    internal sealed class WaveformView :
+#if NET48
+        FrameworkElement
+#else
+        KillerFamily.Compat.DrawnElement
+#endif
     {
         private float[] _peaks = [];
 
@@ -165,6 +170,18 @@ namespace KillerNotes.Controls.Dictation
             return Brushes.Gray;
         }
 
+        private static Brush Faded(Brush brush, double opacity)
+        {
+#if NET48
+            Brush faded = brush.Clone();
+            faded.Opacity = opacity;
+            faded.Freeze();
+            return faded;
+#else
+            return brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, opacity) : brush;
+#endif
+        }
+
         protected override void OnRender(DrawingContext dc)
         {
             double w = ActualWidth, h = ActualHeight;
@@ -175,10 +192,7 @@ namespace KillerNotes.Controls.Dictation
             dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
 
             double mid = h / 2;
-            var rule = Rule();
-            rule = rule.Clone();
-            rule.Opacity = 0.35;
-            rule.Freeze();
+            var rule = Faded(Rule(), 0.35);
             // A center line, so an empty or silent stretch still reads as "audio", not as a bug.
             dc.DrawRectangle(rule, null, new Rect(0, Math.Floor(mid), w, 1));
 
@@ -187,10 +201,7 @@ namespace KillerNotes.Controls.Dictation
             if (_selected >= 0)
             {
                 var (from, to) = SegmentBounds(_selected);
-                var sel = Ink().Clone();
-                sel.Opacity = 0.18;
-                sel.Freeze();
-                dc.DrawRectangle(sel, null, new Rect(from * w, 0, Math.Max(1, (to - from) * w), h));
+                dc.DrawRectangle(Faded(Ink(), 0.18), null, new Rect(from * w, 0, Math.Max(1, (to - from) * w), h));
             }
 
             if (_peaks.Length == 0) return;
@@ -229,23 +240,11 @@ namespace KillerNotes.Controls.Dictation
             var ink = Ink();
             // Bars ahead of the playhead are the same color at reduced opacity rather than a
             // different brush - on a themed palette a second color reads as a second meaning.
-            Brush ahead = ink;
-            if (_progress >= 0)
-            {
-                ahead = ink.Clone();
-                ahead.Opacity = 0.3;
-                ahead.Freeze();
-            }
+            Brush ahead = _progress >= 0 ? Faded(ink, 0.3) : ink;
             double playX = _progress >= 0 ? _progress * w : -1;
 
             var coreInk = Core();
-            Brush coreAhead = coreInk;
-            if (_progress >= 0)
-            {
-                coreAhead = coreInk.Clone();
-                coreAhead.Opacity = 0.3;
-                coreAhead.Freeze();
-            }
+            Brush coreAhead = _progress >= 0 ? Faded(coreInk, 0.3) : coreInk;
 
             for (int i = 0; i < count; i++)
             {

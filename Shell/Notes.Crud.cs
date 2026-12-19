@@ -184,9 +184,25 @@ namespace KillerNotes.Shell
                 if (copy != null) copy.TitleColor = hex;
             if (n.Id == _currentId) ApplyTitleColor(n);
             if (_tabs.Find(n.Id) is { } tab) tab.TitleColor = hex;   // NoteTabs.cs: the tab's label matches
-            // Repaint rows in place; the title DataTrigger re-evaluates on refresh.
+            RepaintRows();
+        }
+
+        /// <summary>Repaints the sidebar's rows in place, so their titles, colors and tags read the notes again.</summary>
+        private void RepaintRows()
+        {
             _syncingSelection = true;
+#if NET48
             NotesList.Items.Refresh();
+#else
+            // Rows out of view are made from their note when they scroll in.
+            foreach (var row in NotesList.GetRealizedContainers().OfType<ContentControl>())
+                if (row.Presenter is { } face)
+                {
+                    var note = face.DataContext;
+                    face.DataContext = null;
+                    face.DataContext = note;
+                }
+#endif
             _syncingSelection = false;
         }
 

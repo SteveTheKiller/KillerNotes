@@ -188,7 +188,7 @@ namespace KillerNotes.Shell
             range.Save(ms, DataFormats.XamlPackage);
             NoteStore.SetFormat(note.Id, Note.FormatRich, ms.ToArray(), range.Text);
 #else
-            var doc = Screens.MarkdownView.ToNote(md, toKeep: true);
+            var doc = KillerNotes.Screens.MarkdownView.ToNote(md, toKeep: true);
             NoteStore.SetFormat(note.Id, Note.FormatRich, Documents.NotePackage.Write(doc), Documents.NoteText.Of(doc));
 #endif
             PushConvertUndo(note, Note.FormatMarkdown, beforeBlob, md);

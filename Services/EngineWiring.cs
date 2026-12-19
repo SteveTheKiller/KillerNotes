@@ -19,14 +19,20 @@ namespace KillerNotes.Services
             EngineHost.GetSetting = App.GetSetting;
             EngineHost.SetSetting = App.SetSetting;
             EngineHost.RemoveSetting = App.RemoveSetting;
+#if NET48
             EngineHost.LoadDatabaseLibrary = SqlCipherBootstrap.EnsureLoaded;
             EngineHost.LoadFlac = () => { AudioNativeBootstrap.EnsureLoaded(); return AudioNativeBootstrap.FlacAvailable; };
             EngineHost.ReadInk = SketchModel.FromIsf;
             EngineHost.RealPath = FinalPath;
             EngineHost.MachineId = () =>
                 Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography", "MachineGuid", null) as string;
+#else
+            // The libraries lie beside the app on Linux, and the engine's own defaults do the rest.
+            EngineHost.LoadFlac = () => NativeLibrary.TryLoad("FLAC", typeof(EngineWiring).Assembly, null, out _);
+#endif
         }
 
+#if NET48
         private static string FinalPath(string path)
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -38,5 +44,6 @@ namespace KillerNotes.Services
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern uint GetFinalPathNameByHandle(SafeFileHandle file, StringBuilder path, uint length, uint flags);
+#endif
     }
 }

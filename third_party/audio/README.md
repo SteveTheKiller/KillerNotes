@@ -93,6 +93,19 @@ name the module was loaded under, and `AudioNativeBootstrap` loads them by these
 Add whatever lands here to the release checklist's dependency review, alongside
 `dotnet list package --vulnerable --include-transitive`.
 
+## Linux libraries
+
+The Linux app uses `libFLAC.so`, `libmp3lame.so` and `libkn_speech.so` with whisper.cpp, built from
+the tarballs in this folder. They are not kept in git. On a Linux host, from the repository root:
+
+```sh
+third_party/audio/linux/make-audio.sh third_party/audio/linux/lib
+```
+
+The script refuses a tarball whose hash differs from the ones listed here, and fails when the result
+needs a glibc newer than 2.35, the one in Ubuntu 22.04. `Linux/KillerNotes.Linux.csproj` copies the
+libraries beside the app.
+
 ## FLAC verification, October 20, 2026
 
 The 1.5.0 Windows x64 build preserves byte-exact PCM through the production encoder and

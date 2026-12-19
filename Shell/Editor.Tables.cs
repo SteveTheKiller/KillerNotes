@@ -66,7 +66,7 @@ namespace KillerNotes.Shell
                 cell.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
                 cell.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
                 cell.MouseEnter += TableCell_MouseEnter;
-                cell.MouseLeftButtonUp += TableCell_Commit;    // release after press-drag
+                cell.MouseLeftButtonUp += TableCell_Release;   // release after press-drag
                 cell.MouseLeftButtonDown += TableCell_Commit;  // click in hover mode
                 TableSizeCells.Children.Add(cell);
             }
@@ -272,16 +272,18 @@ namespace KillerNotes.Shell
             }
         }
 
+        // Click-through guard: a quick click on the toolbar button releases over the
+        // popup a moment later, which used to insert a table by accident. A release
+        // within 300ms of opening just leaves the flyout open (for hovering the grid
+        // or typing a custom size); the press-hold-DRAG gesture takes longer than
+        // that, so it still commits on release.
+        private void TableCell_Release(object sender, MouseButtonEventArgs e)
+        {
+            if (Environment.TickCount - _tblOpenedAt >= 300) TableCell_Commit(sender, e);
+        }
+
         private void TableCell_Commit(object sender, MouseButtonEventArgs e)
         {
-            // Click-through guard: a quick click on the toolbar button releases over the
-            // popup a moment later, which used to insert a table by accident. A release
-            // within 300ms of opening just leaves the flyout open (for hovering the grid
-            // or typing a custom size); the press-hold-DRAG gesture takes longer than
-            // that, so it still commits on release.
-            if (e.RoutedEvent == MouseLeftButtonUpEvent &&
-                Environment.TickCount - _tblOpenedAt < 300) return;
-
             TableSizePopup.IsOpen = false;
             if (_tblCols > 0 && _tblRows > 0) InsertTable(_tblRows, _tblCols);
             e.Handled = true;
@@ -327,7 +329,7 @@ namespace KillerNotes.Shell
             if (RejectsObject()) return;
 
 #if !NET48
-            Editor.Engine.InsertTable(rows, cols);   // puts the caret in the first cell and shows it
+            Editor.Engine.InsertTable(rows, cols, TableLineColor, NewTableLook, TableShade);   // puts the caret in the first cell and shows it
             Editor.Focus();
 #else
             Table table = BuildTable(rows, cols);   // Editor.TableEdit.cs, shared with table paste

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -202,8 +203,7 @@ namespace KillerNotes.Shell
                  d = (d is Visual ? VisualTreeHelper.GetParent(d) : null) ?? LogicalTreeHelper.GetParent(d))
             {
                 if (ReferenceEquals(d, FormatBar)) return true;
-                if (d is System.Windows.Controls.Primitives.ButtonBase or System.Windows.Controls.Primitives.Selector
-                    or System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.Primitives.Thumb) return false;
+                if (d is ButtonBase or Selector or TextBoxBase or Thumb) return false;
             }
             return false;
         }
@@ -500,8 +500,8 @@ namespace KillerNotes.Shell
 
         /// <summary>The floating bar's shadow: none on 98SE, whose floating toolbars never cast one, with the tabs on
         /// top, below or hidden.</summary>
-        private Effect? FloatingBarShadow() =>
-            Services.ThemeManager.Current == Services.Theme.SE98 ? null : TryFindResource("ShadowBar") as Effect;
+        private DropShadowEffect? FloatingBarShadow() =>
+            Services.ThemeManager.Current == Services.Theme.SE98 ? null : TryFindResource("ShadowBar") as DropShadowEffect;
 
         /// <summary>Lays the bar out for the saved placement. Docking shows a minimized bar in full
         /// without forgetting the choice, so it comes back minimized when it floats again.</summary>
@@ -588,23 +588,22 @@ namespace KillerNotes.Shell
         private void FormatBarMenu_KeyDown(object sender, KeyEventArgs e)
         {
             if (sender is not ContextMenu menu) return;
-            var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
-            var mods = System.Windows.Input.Keyboard.Modifiers;
-            if (mods == System.Windows.Input.ModifierKeys.None && key == System.Windows.Input.Key.F6)
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            var mods = Keyboard.Modifiers;
+            if (mods == ModifierKeys.None && key == Key.F6)
             {
                 e.Handled = true;
                 if (!e.IsRepeat) { menu.IsOpen = false; ToggleFormatBar(); }
             }
-            else if (mods == System.Windows.Input.ModifierKeys.Alt && key == System.Windows.Input.Key.B)
+            else if (mods == ModifierKeys.Alt && key == Key.B)
             {
                 e.Handled = true;
                 if (!e.IsRepeat) { menu.IsOpen = false; ToggleFormatBarPlacement(); }
             }
-            else if (ReferenceEquals(menu, FormatBar.ContextMenu) && mods == System.Windows.Input.ModifierKeys.Alt &&
-                     key >= System.Windows.Input.Key.D0 && key <= System.Windows.Input.Key.D3)
+            else if (ReferenceEquals(menu, FormatBar.ContextMenu) && mods == ModifierKeys.Alt && key is >= Key.D0 and <= Key.D3)
             {
                 if (!_fmtCardHeadings) return;
-                int level = key - System.Windows.Input.Key.D0;
+                int level = key - Key.D0;
                 e.Handled = true;
                 if (!e.IsRepeat) { menu.IsOpen = false; SetHeadingLevel(level); }
             }

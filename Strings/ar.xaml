@@ -174,7 +174,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">لم يتم التعرف على أي كلام في هذا التسجيل.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">لا يوجد نص للطباعة.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">فشل التحويل إلى نص.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">لا يوجد مُعرِّف كلام مثبّت، لذا فالتحويل إلى نص غير متاح. التسجيل والتضمين يعملان كالمعتاد.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">التحويل إلى نص يحتاج إلى نموذج كلام. بعد التسجيل، اختر «تحويل إلى نص» لتنزيل نموذج. التسجيل والتضمين يعملان من دونه.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">تعذر حفظ التسجيل في هذه الملاحظة.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">هذا التسجيل لم يعد في هذه الملاحظة.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">جارٍ التسجيل</sys:String>

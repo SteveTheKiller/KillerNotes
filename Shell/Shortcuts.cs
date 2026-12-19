@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -173,7 +175,7 @@ namespace KillerNotes.Shell
 
             // Alt+Shift+Left / Right: which side the sidebar docks to (SidebarDock.cs). The arrow
             // of the side it is already on collapses or expands it instead.
-            if (e.Key == Key.System && Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift)
+            if (Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift)
                 && e.SystemKey is Key.Left or Key.Right)
             {
                 // The arrow of the side you see: mirrored, the "left" sidebar shows on the right.
@@ -187,11 +189,13 @@ namespace KillerNotes.Shell
             // Alt+key arrives as Key.System with the real key in SystemKey (Alt traditionally
             // reaches for the window menu bar), so none of these can be cased on e.Key in the
             // switch below - they have to be handled up here, and handled to swallow the menu.
+            // Linux never reports Key.System and repeats the key itself in SystemKey, so the tests
+            // here read SystemKey and the modifiers only, which holds on both.
             //
             // Alt exists as a layer at all because the F row filled up. Line numbers held F11
             // while being the most minor toggle in the app, and a bare F key is worth more than
             // that - it went to Alt+L and gave F11 back for fullscreen.
-            if (e.Key == Key.System && !ctrl && !shift && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+            if (!ctrl && !shift && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
             {
                 switch (e.SystemKey)
                 {
@@ -244,13 +248,18 @@ namespace KillerNotes.Shell
             // its two sibling pads sat on F7 and F5. Sort cycling gave up the key because it is the
             // most redundant thing on the row: the three sort buttons are always visible in the
             // sidebar and the sort context menu offers the same modes. It keeps Ctrl+F10 below.
-            if (e.Key == Key.System && e.SystemKey == Key.F10 && !ctrl && !shift
+            if (e.SystemKey == Key.F10 && !ctrl && !shift
                 && !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
             {
                 OpenDictation();   // Editor.Dictation.cs (modeless mic + transcription window)
                 e.Handled = true;
                 return;
             }
+#if !NET48
+            // Everything below reads e.Key, which Windows sets to Key.System while Alt is down. Here the plain key
+            // would come through, and Alt+F6 would do what F6 does.
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return;
+#endif
 
             // Ctrl+Enter prints the Killculator readout into the note; Ctrl+Shift+Enter prints the
             // whole running equation (Killculator.cs).
@@ -296,11 +305,8 @@ namespace KillerNotes.Shell
                         // reads the same on Light, 98SE and every dark theme. The background
                         // SWATCH row is deliberately left alone - those six are a general
                         // background-color palette, tuned dark on purpose, not highlighter presets.
-                        ApplyToSelection(System.Windows.Documents.TextElement.BackgroundProperty,
-                            new System.Windows.Media.SolidColorBrush(
-                                System.Windows.Media.Color.FromRgb(0xFF, 0xEB, 0x3B)));
-                        ApplyToSelection(System.Windows.Documents.TextElement.ForegroundProperty,
-                            System.Windows.Media.Brushes.Black);
+                        ApplyToSelection(TextElement.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xEB, 0x3B)));
+                        ApplyToSelection(TextElement.ForegroundProperty, Brushes.Black);
                         e.Handled = true; return;
                     case Key.R: InsertRule_Click(this, new RoutedEventArgs()); e.Handled = true; return;
                     case Key.J: ConvertSelectionToList(); e.Handled = true; return;
@@ -311,8 +317,8 @@ namespace KillerNotes.Shell
                     case Key.T: InsertTable(3, 3); e.Handled = true; return;   // Editor.cs (default size; the drag picker still sizes freely)
                     // Explicit rather than relying on the RichTextBox built-ins, so the
                     // combo works with focus anywhere (title box, sidebar), like the rest.
-                    case Key.OemPeriod: System.Windows.Documents.EditingCommands.IncreaseFontSize.Execute(null, Editor); e.Handled = true; return;
-                    case Key.OemComma:  System.Windows.Documents.EditingCommands.DecreaseFontSize.Execute(null, Editor); e.Handled = true; return;
+                    case Key.OemPeriod: EditingCommands.IncreaseFontSize.Execute(null, Editor); e.Handled = true; return;
+                    case Key.OemComma:  EditingCommands.DecreaseFontSize.Execute(null, Editor); e.Handled = true; return;
                 }
             }
 
@@ -554,7 +560,11 @@ namespace KillerNotes.Shell
         private void CloseKeyboardOverlay(UIElement overlay)
         {
             var previous = _overlayFocus.Close(overlay);
-            if (OverlayFocusScope.CanRestore(previous) && Keyboard.Focus(previous) == previous) return;
+            if (OverlayFocusScope.CanRestore(previous))
+            {
+                Keyboard.Focus(previous);
+                if (Keyboard.FocusedElement == previous) return;
+            }
             if (_previewViewer?.IsVisible == true) _previewViewer.Focus();
             else if (Editor.IsVisible) Editor.Focus();
             else NotesList.Focus();

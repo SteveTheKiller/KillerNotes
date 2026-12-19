@@ -178,8 +178,10 @@ namespace KillerNotes.Shell
                 if (templateChosen) return;
                 if (previousFocus is UIElement previous && previous.IsVisible && previous.IsEnabled)
                     previous.Focus();
+#if NET48
                 else if (previousFocus is ContentElement content && content.IsEnabled && content.Focusable)
                     content.Focus();
+#endif
             }), DispatcherPriority.Input);
             menu.IsOpen = true;
         }

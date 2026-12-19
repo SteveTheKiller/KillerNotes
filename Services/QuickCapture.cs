@@ -162,7 +162,15 @@ namespace KillerNotes.Services
     internal static class QuickNoteHotkey
     {
         public const string Setting = "QuickNoteHotkey";
-        public static readonly string[] Choices = ["Win+Alt+N", "Win+Alt+Q", "Win+Alt+J", "Win+Alt+Y", "Win+Alt+Z"];
+        public static readonly string[] Choices = [.. Named("Win+Alt+N", "Win+Alt+Q", "Win+Alt+J", "Win+Alt+Y", "Win+Alt+Z")];
+
+        /// <summary>The same keys under the name this system gives them: Linux calls the Windows key Super.</summary>
+        internal static string[] Named(params string[] keys) =>
+#if NET48
+            keys;
+#else
+            Array.ConvertAll(keys, k => k.Replace("Win+", "Super+"));
+#endif
 
         /// <summary>The shortcut in force: never set means the default, an empty value means off.</summary>
         public static string Effective(string? stored) => stored ?? Choices[0];
@@ -188,7 +196,7 @@ namespace KillerNotes.Services
     internal static class ShowWindowHotkey
     {
         public const string Setting = "ShowWindowHotkey";
-        public static readonly string[] Choices = ["Win+Alt+O", "Win+Alt+S", "Win+Alt+L", "Win+Alt+M", "Win+Alt+X"];
+        public static readonly string[] Choices = [.. QuickNoteHotkey.Named("Win+Alt+O", "Win+Alt+S", "Win+Alt+L", "Win+Alt+M", "Win+Alt+X")];
 
         /// <summary>The shortcut in force: never set means the default, an empty value means off.</summary>
         public static string Effective(string? stored) => stored ?? Choices[0];

@@ -4,7 +4,11 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+#if NET48
 using System.Windows.Ink;
+#else
+using Image = KillerNotes.Documents.NoteNode;   // a picture in the note; Linux\Editor.Sketch.Linux.cs puts it there
+#endif
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -46,6 +50,7 @@ namespace KillerNotes.Shell
             ShowSketchPad();
         }
 
+#if NET48
         // Double-click a placed sketch: edit THAT one. Load its objects; Print replaces it in place.
         private void OpenSketchPadForEdit(Image target, IReadOnlyList<SketchObject> objects)
         {
@@ -67,6 +72,7 @@ namespace KillerNotes.Shell
             _sketchEditTarget = target;
             _sketchPad!.LoadImageAsBackdrop(bs);
         }
+#endif
 
         private void ShowSketchPad()
         {
@@ -117,7 +123,12 @@ namespace KillerNotes.Shell
             // (Markdown.cs). The pad itself stays usable - its copy-to-clipboard still works.
             if (RejectsObject()) return;
             if (w < 1 || h < 1) { w = Sketch.CanvasW; h = Sketch.CanvasH; }   // pad's live canvas size
+            PutSketchInNote(objects, w, h);
+        }
 
+#if NET48
+        private void PutSketchInNote(IReadOnlyList<SketchObject> objects, int w, int h)
+        {
             var bmp = SketchModel.RenderObjects(objects, w, h);
             var payload = SketchModel.Serialize(objects);
 
@@ -179,6 +190,6 @@ namespace KillerNotes.Shell
             if (Editor.Document.Blocks.LastBlock is not Paragraph p || p.FontSize == 2)
                 Editor.Document.Blocks.Add(new Paragraph());
         }
-
+#endif
     }
 }

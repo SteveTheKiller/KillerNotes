@@ -11,15 +11,6 @@ namespace KillerNotes.Services
 {
     internal enum TableStyleCommitResult { Unchanged, Applied, TargetChanged }
 
-    internal enum TableSizingMode { Keep, FitPage, FitContent, ColumnWidth }
-
-    internal sealed class TableSizing
-    {
-        internal TableSizingMode Mode { get; set; }
-        internal int Column { get; set; }
-        internal double Width { get; set; }
-    }
-
     internal sealed class TableStyleSession : IDisposable
     {
         private readonly RichTextBox _editor;

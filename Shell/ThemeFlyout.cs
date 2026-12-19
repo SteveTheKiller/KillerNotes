@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using KillerNotes.Controls;
 using KillerNotes.Services;
 using KillerFamily.Accessibility;
@@ -46,8 +47,9 @@ namespace KillerNotes.Shell
         {
             e.Handled = true;
             if (sender == ThemeButton) { OpenThemeMenu(); return; }
-            if (sender == DictationRailBtn) FillDictationCard(DictationRailBtn.ContextMenu);   // ContextCards.cs
-            if (sender is not FrameworkElement { ContextMenu: { } menu }) return;
+            if (sender is not FrameworkElement { ContextMenu: { } opened }) return;
+            var menu = (ContextMenu)opened;
+            if (sender == DictationRailBtn) FillDictationCard(menu);   // ContextCards.cs
             FlyoutPlacement.UsePane(ContentPane);
             if (sender == DictationRailBtn)
                 FlyoutPlacement.AttachBesideButton(menu, DictationRailBtn);
@@ -102,7 +104,7 @@ namespace KillerNotes.Shell
                 IsHitTestVisible = false,
                 OpacityMask = new LinearGradientBrush
                 {
-                    StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+                    StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(1, 0),
                     GradientStops =
                     {
                         new GradientStop(Colors.Transparent, 0),
@@ -232,7 +234,7 @@ namespace KillerNotes.Shell
                     Height = double.NaN,
                     VerticalAlignment = VerticalAlignment.Stretch,
                     Margin = new Thickness(0, 0, 0, i == 7 ? 0 : 8),
-                    RenderTransformOrigin = new Point(0.5, 0.5),
+                    RenderTransformOrigin = GradientPoint.At(0.5, 0.5),
                     RenderTransform = new ScaleTransform(),
                     Focusable = true,
                 };
@@ -301,23 +303,23 @@ namespace KillerNotes.Shell
 
             // Do not reuse the resource Freezables here. After 98SE resolves their dynamic
             // opacity to zero, reattaching those same objects can leave them permanently flat.
-            ContentPane.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            ContentPane.Effect = new DropShadowEffect
             {
                 Color = Colors.Black,
                 BlurRadius = 16,
                 ShadowDepth = 5,
                 Direction = 270,
                 Opacity = .60,
-                RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality
+                RenderingBias = RenderingBias.Quality
             };
-            FormatBar.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            FormatBar.Effect = new DropShadowEffect
             {
                 Color = Colors.Black,
                 BlurRadius = 6,
                 ShadowDepth = 3,
                 Direction = 270,
                 Opacity = .38,
-                RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality
+                RenderingBias = RenderingBias.Quality
             };
         }
 
@@ -386,7 +388,7 @@ namespace KillerNotes.Shell
                         new DoubleAnimation(pop ? 1.03 : 1, TimeSpan.FromMilliseconds(100)));
                 }
                 dot.Effect = pop
-                    ? new System.Windows.Media.Effects.DropShadowEffect
+                    ? new DropShadowEffect
                     { Color = Colors.Black, BlurRadius = 4, ShadowDepth = 1, Opacity = 0.25 }
                     : null;
             }

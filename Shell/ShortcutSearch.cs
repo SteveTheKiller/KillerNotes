@@ -78,6 +78,15 @@ namespace KillerNotes.Shell
             Dispatcher.BeginInvoke(new Action(() => SendGesture(modifiers, key)), DispatcherPriority.Input);
         }
 
+#if !NET48
+        /// <summary>Gives the keys to what has the focus, through the window's own handlers as a pressed key goes.</summary>
+        private void SendGesture(ModifierKeys modifiers, Key key)
+        {
+            var target = Keyboard.FocusedElement as Interactive ?? this;
+            foreach (var step in new[] { KeyDownEvent, KeyUpEvent })
+                target.RaiseEvent(new KeyEventArgs { RoutedEvent = step, Source = target, Key = key, KeyModifiers = step == KeyDownEvent ? modifiers : ModifierKeys.None });
+        }
+#else
         private static void SendGesture(ModifierKeys modifiers, Key key)
         {
             var mods = new (ModifierKeys Flag, ushort Vk)[]
@@ -127,5 +136,6 @@ namespace KillerNotes.Shell
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint SendInput(uint count, INPUT[] inputs, int size);
+#endif
     }
 }

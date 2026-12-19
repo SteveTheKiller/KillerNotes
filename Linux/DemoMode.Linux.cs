@@ -1,10 +1,11 @@
-// What the sample notes of Shell/DemoMode.cs are built from. On Windows: Shell/DemoMode.Parts.cs.
+// What the sample notes of Shell/DemoMode.cs are built from, where the Windows half there makes a FlowDocument.
 using System.Globalization;
 using Avalonia.Platform;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Screens;
 using KillerNotes.Services;
+using StoredNote = KillerNotes.Screens.OpenNote;   // the window has a method of that name
 
 namespace KillerNotes.Shell;
 
@@ -27,11 +28,11 @@ public partial class MainWindow
     private static long CreateSample(string title, SampleNote sample)
     {
         Attachment? Held(string hash) => SampleSketches.GetValueOrDefault(hash);
-        var (content, text, held) = OpenNote.Pack(sample.Note, Held);
+        var (content, text, held) = StoredNote.Pack(sample.Note, Held);
         long id = NoteStore.Create(title, content, text);
         if (held.Count == 0) return id;
         // The words in a sketch go after the note's own, so a search finds them (StoredNote.Labels).
-        string labels = OpenNote.Labels(sample.Note, Held);
+        string labels = StoredNote.Labels(sample.Note, Held);
         NoteStore.SaveEditorState(id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held);
         return id;
     }

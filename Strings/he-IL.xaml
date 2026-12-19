@@ -151,7 +151,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">לא זוהה דיבור בהקלטה הזו.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">אין טקסט להדפסה.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">התמלול נכשל.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">לא מותקן מזהה דיבור, ולכן התמלול אינו זמין. הקלטה והטמעה עדיין פועלות.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">לתמלול נדרש מודל דיבור. אחרי ההקלטה יש לבחור ״תמלול״ כדי להוריד מודל. הקלטה והטמעה פועלות גם בלעדיו.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">לא ניתן היה לשמור את ההקלטה בהערה הזו.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">ההקלטה הזו כבר אינה בהערה.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">הקלטה</sys:String>

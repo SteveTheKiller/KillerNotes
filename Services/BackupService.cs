@@ -415,7 +415,7 @@ namespace KillerNotes.Services
         /// SqliteException for the caller to ask again.</summary>
         public static RestoreCheck TestRestore(string backupPath, string? password)
         {
-            string work = Path.Combine(Path.GetTempPath(), "KillerNotes", "restore-test-" + Guid.NewGuid().ToString("N"));
+            string work = Path.Combine(TempRoot.Folder, "restore-test-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             try
             {

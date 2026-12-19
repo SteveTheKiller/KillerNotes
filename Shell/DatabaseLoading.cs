@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
@@ -25,7 +26,7 @@ namespace KillerNotes.Shell
                 StrokeDashArray = [5.5, 3.5],
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 0, 0, 14),
-                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransformOrigin = Services.GradientPoint.At(0.5, 0.5),
                 Stroke = Brushes.White,
                 RenderTransform = rotation
             };
@@ -49,7 +50,7 @@ namespace KillerNotes.Shell
             var overlay = new Border
             {
                 Background = new SolidColorBrush(Color.FromArgb(190, 0x12, 0x12, 0x12)),
-                Child = panel, Cursor = System.Windows.Input.Cursors.Wait
+                Child = panel, Cursor = Cursors.Wait
             };
             Panel.SetZIndex(overlay, 10050);
             return overlay;

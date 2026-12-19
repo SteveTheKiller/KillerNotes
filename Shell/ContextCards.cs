@@ -39,7 +39,7 @@ namespace KillerNotes.Shell
             new(glyph, Loc(caption), keys, () => SetSort(field, defaultAsc: DefaultAscending(field)))
             { Id = field, Checked = _sortField == field };
 
-        private void SortBtn_ContextMenuOpening(object sender, ContextMenuEventArgs e) => PlaceSortCard(FillSortCard(SortBtn.ContextMenu));   // Notes.Sort.cs
+        private void SortBtn_ContextMenuOpening(object sender, ContextMenuEventArgs e) => PlaceSortCard(FillSortCard((ContextMenu)SortBtn.ContextMenu!));   // Notes.Sort.cs
 
         /// <summary>The search icon's card: show or hide the search bar (Alt+F3).</summary>
         internal ContextMenu BuildSearchIconCard() => FillSearchIconCard(NoteCards.Menu());
@@ -56,7 +56,7 @@ namespace KillerNotes.Shell
             return card;
         }
 
-        private void SearchIcon_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillSearchIconCard(SearchIconButton.ContextMenu);
+        private void SearchIcon_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillSearchIconCard((ContextMenu)SearchIconButton.ContextMenu!);
 
         /// <summary>The dictation rail button's card: the speech model chooser (Alt+Q).</summary>
         internal ContextMenu BuildDictationCard() => FillDictationCard(NoteCards.Menu());
@@ -75,7 +75,7 @@ namespace KillerNotes.Shell
             new CardTile("", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions" },
         });
 
-        private void BacklinkBar_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillMentionsCard(BacklinkBar.ContextMenu);
+        private void BacklinkBar_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillMentionsCard((ContextMenu)BacklinkBar.ContextMenu!);
 
         /// <summary>Gives a card (a fresh one or the XAML's empty one) the card look and refills its tiles.</summary>
         private static ContextMenu Refill(ContextMenu card, CardTile[] tiles)

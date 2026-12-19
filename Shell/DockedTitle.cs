@@ -59,8 +59,13 @@ namespace KillerNotes.Shell
             TitleScrollHost.PreviewMouseWheel += (_, e) =>
             {
                 if (Keyboard.Modifiers != ModifierKeys.None) return;
+#if NET48
                 Editor.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
                     { RoutedEvent = MouseWheelEvent, Source = Editor });
+#else
+                // 50 a notch, as Avalonia scrolls under the pointer.
+                Editor.ScrollToVerticalOffset(Editor.VerticalOffset - e.Delta * 50.0 / 120);
+#endif
                 e.Handled = true;
             };
             _dockedTitleReady = true;

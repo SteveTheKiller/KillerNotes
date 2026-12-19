@@ -11,7 +11,7 @@ namespace KillerNotes.Shell
     {
         private void InitEditorFade()
         {
-            Editor.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => UpdateEditorFade()), true);
+            Editor.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => UpdateEditorFade()), handledEventsToo: true);
             Editor.SizeChanged += (_, _) => UpdateEditorFade();
         }
 

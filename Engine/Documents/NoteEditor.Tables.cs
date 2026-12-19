@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using KillerNotes.Services;
 
 namespace KillerNotes.Documents
 {
@@ -7,7 +8,9 @@ namespace KillerNotes.Documents
     {
         /// <summary>Puts an empty table under the line the caret is on, outside any list or table that
         /// line is in, with the caret in its first cell.</summary>
-        internal bool InsertTable(int rows, int columns, string gridColor = "#FF808080")
+        /// <param name="look">How the table looks, when that is not a plain grid.</param>
+        /// <param name="shade">The color of its header.</param>
+        internal bool InsertTable(int rows, int columns, string gridColor = "#FF808080", TableAppearance? look = null, string? shade = null)
         {
             if (rows < 1 || columns < 1) return false;
             var cell = NoteNode.Create(NodeKind.TableCell, NoteNode.Paragraph())
@@ -15,6 +18,7 @@ namespace KillerNotes.Documents
             var row = NoteNode.Create(NodeKind.TableRow, [.. Enumerable.Repeat(cell, columns)]);
             var table = NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup, [.. Enumerable.Repeat(row, rows)]))
                 .With("CellSpacing", "0").With("Margin", "0,6,0,6").With("BorderThickness", "1,1,0,0").With("BorderBrush", gridColor);
+            if (look != null) table = NoteTableStyle.Apply(table, look, gridColor, shade);
             int at = Blocks[Caret.Block].Path[0] + 1;
             var blocks = _note.Children.ToList();
             blocks.Insert(at, table);
@@ -24,25 +28,27 @@ namespace KillerNotes.Documents
         internal bool InsertRow(bool below)
         {
             if (Cell() is not { } c) return false;
-            var row = NoteTree.At(_note, c.Path, c.Depth - 1);
-            var fresh = row.WithChildren([.. row.Children.Select(cell => EmptyLike(cell))]);
             int[] at = [.. c.Path.Take(c.Depth)];
             if (below) at[c.Depth - 2]++;
-            return CommitTable(ReplaceAt(c.Path, c.Depth - 1, below ? [row, fresh] : [fresh, row]), at, c.Depth);
+            return CommitTable(EditTable(c, table =>
+            {
+                var row = NoteTree.At(table, InTable(c), 2);
+                var fresh = row.WithChildren([.. row.Children.Select(cell => EmptyLike(cell))]);
+                return NoteTree.Replace(table, InTable(c), 2, below ? [row, fresh] : [fresh, row]);
+            }), at, c.Depth);
         }
 
         internal bool InsertColumn(bool after)
         {
             if (Cell() is not { } c) return false;
             int at = c.Path[c.Depth - 1] + (after ? 1 : 0);
-            var table = ChangeRows(NoteTree.At(_note, c.Path, c.Depth - 3), row =>
+            var note = EditTable(c, table => ChangeColumns(ChangeRows(table, row =>
             {
                 var cells = row.Children.ToList();
                 int index = Math.Min(at, cells.Count);
                 cells.Insert(index, EmptyLike(cells[Math.Min(index, cells.Count - 1)]));
                 return row.WithChildren(cells);
-            });
-            table = ChangeColumns(table, columns =>
+            }), columns =>
             {
                 // A column dragged to a width has its neighbor match it. Star and automatic ones share out the rest.
                 int index = Math.Min(at, columns.Count);
@@ -50,10 +56,10 @@ namespace KillerNotes.Documents
                 var fresh = new XElement(columns[0].Name);
                 if (width != null && !width.EndsWith("*", StringComparison.Ordinal)) fresh.SetAttributeValue("Width", width);
                 if (index < columns.Count) columns[index].AddBeforeSelf(fresh); else columns[columns.Count - 1].AddAfterSelf(fresh);
-            });
+            }));
             int[] cell = [.. c.Path.Take(c.Depth)];
             cell[c.Depth - 1] = at;
-            return CommitTable(ReplaceAt(c.Path, c.Depth - 3, table), cell, c.Depth);
+            return CommitTable(note, cell, c.Depth);
         }
 
         /// <summary>Deletes the row the caret is in, and the table with its last row.</summary>
@@ -65,7 +71,7 @@ namespace KillerNotes.Documents
             int[] at = [.. c.Path.Take(c.Depth)];
             var group = NoteTree.At(_note, c.Path, c.Depth - 2);
             if (at[c.Depth - 2] == group.Children.Count - 1 && at[c.Depth - 2] > 0) at[c.Depth - 2]--;
-            return CommitTable(ReplaceAt(c.Path, c.Depth - 1), at, c.Depth);
+            return CommitTable(EditTable(c, t => NoteTree.Replace(t, InTable(c), 2)), at, c.Depth);
         }
 
         /// <summary>Deletes the column the caret is in, and the table with its last column.</summary>
@@ -75,13 +81,13 @@ namespace KillerNotes.Documents
             var table = NoteTree.At(_note, c.Path, c.Depth - 3);
             if (table.Children.SelectMany(g => g.Children).Max(r => r.Children.Count) <= 1) return DeleteTable();
             int at = c.Path[c.Depth - 1];
-            table = ChangeRows(table, row => at < row.Children.Count && row.Children.Count > 1
-                ? row.WithChildren([.. row.Children.Where((_, i) => i != at)]) : row);
-            table = ChangeColumns(table, columns => { if (at < columns.Count && columns.Count > 1) columns[at].Remove(); });
+            var note = EditTable(c, t => ChangeColumns(ChangeRows(t, row => at < row.Children.Count && row.Children.Count > 1
+                ? row.WithChildren([.. row.Children.Where((_, i) => i != at)]) : row),
+                columns => { if (at < columns.Count && columns.Count > 1) columns[at].Remove(); }));
             int[] cell = [.. c.Path.Take(c.Depth)];
             int left = NoteTree.At(_note, c.Path, c.Depth - 1).Children.Count - 1;
             cell[c.Depth - 1] = Math.Max(0, Math.Min(at, left - 1));
-            return CommitTable(ReplaceAt(c.Path, c.Depth - 3, table), cell, c.Depth);
+            return CommitTable(note, cell, c.Depth);
         }
 
         internal bool DeleteTable()
@@ -89,6 +95,28 @@ namespace KillerNotes.Documents
             if (Cell() is not { } c) return false;
             return CommitTable(ReplaceAt(c.Path, c.Depth - 3), [.. c.Path.Take(c.Depth - 3)], c.Depth - 3);
         }
+
+        // ---- Its look ----
+
+        /// <summary>The innermost table around the caret, or null.</summary>
+        internal NoteNode? CaretTable => Cell() is { } c ? NoteTree.At(_note, c.Path, c.Depth - 3) : null;
+
+        /// <summary>The column the caret is in. Only right inside a table.</summary>
+        internal int CaretColumn => Cell() is { } c ? c.Path[c.Depth - 1] : 0;
+
+        /// <summary>What the note would be with another table in the place of the one around the caret. It has to have
+        /// the same cells.</summary>
+        internal NoteNode WithCaretTable(NoteNode table) => Cell() is { } c ? ReplaceAt(c.Path, c.Depth - 3, table) : _note;
+
+        /// <summary>Puts a table with the same cells in the place of the one around the caret.</summary>
+        internal bool SetCaretTable(NoteNode table) =>
+            CaretTable is { } old && !NoteTableStyle.Same(old, table) && Commit(WithCaretTable(table), Caret);
+
+        // A table with a header keeps one through a change of its rows and columns.
+        private NoteNode EditTable((int[] Path, int Depth) c, Func<NoteNode, NoteNode> edit) =>
+            ReplaceAt(c.Path, c.Depth - 3, NoteTableStyle.Edited(NoteTree.At(_note, c.Path, c.Depth - 3), edit));
+
+        private static int[] InTable((int[] Path, int Depth) c) => [.. c.Path.Skip(c.Depth - 3)];
 
         // The innermost cell around the caret: the path of its line, and how deep in it the cell is.
         private (int[] Path, int Depth)? Cell()

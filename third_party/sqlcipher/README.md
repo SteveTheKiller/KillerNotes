@@ -70,6 +70,20 @@ Then run `build-e_sqlcipher.sh` (in this folder). It compiles the amalgamation p
 34 LibTomCrypt files SQLCipher's libtomcrypt provider needs, with the same define set
 SQLitePCL.raw used, and strips the result.
 
+## Build for Linux (x64)
+
+The Linux app loads `libe_sqlcipher.so`, built from the same two source tarballs with the same
+provider and defines, so a notepad opens on either system. It is not kept in git. On a Linux
+host, from the repository root:
+
+```sh
+third_party/sqlcipher/make-libe_sqlcipher.sh third_party/sqlcipher/libe_sqlcipher.so
+```
+
+The script downloads the tarballs, refuses one whose hash differs from the table above, and checks
+the KDF iterations and the exports. `Linux/KillerNotes.Linux.csproj` copies the result beside the app.
+`glibc-compat.h` keeps it loading on distributions older than the build host.
+
 ## Verification checklist (repeat on every rebuild)
 
 - PE32+ x64 DLL; imports limited to KERNEL32, ADVAPI32 and ucrt api-sets

@@ -3219,9 +3219,10 @@
          the pane scrolls HORIZONTALLY - Explorer's List view. Vertical
          orientation is what makes it wrap downward-then-across; the ListBox must also have
          VerticalScrollBarVisibility="Disabled" or the panel gets infinite height and never
-         wraps at all. ItemHeight keeps the columns aligned. -->
+         wraps at all. ItemHeight keeps the columns aligned: 16 for the icon and the text line
+         plus PickerRow's 12 of padding and margin. At 26 the tails of g and j were cut off. -->
     <ItemsPanelTemplate x:Key="PanelListCols">
-        <WrapPanel Orientation="Vertical" ItemHeight="26"/>
+        <WrapPanel Orientation="Vertical" ItemHeight="28"/>
     </ItemsPanelTemplate>
 
     <!-- ICONS view: left-to-right, wrapping down, scrolls vertically. -->

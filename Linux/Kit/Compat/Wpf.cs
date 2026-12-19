@@ -90,9 +90,12 @@ public static class WpfExtensions
     internal static void Follow(AvaloniaObject element, AvaloniaProperty property, IObservable<object?> resource)
     {
         var all = Following.GetOrCreateValue(element);
-        if (all.Remove(property, out var old)) old.Stop();
+        all.Remove(property, out var old);
         var follower = all[property] = new Follower(element, property);
         follower.Link = resource.Subscribe(follower);
+        // Only now, so that asking for the same resource again changes nothing, as in WPF. The other way round the
+        // property drops to its default in between, and code that asks on every layout pass never lets the layout end.
+        old?.Stop();
     }
     private sealed class Follower(AvaloniaObject element, AvaloniaProperty property) : IObserver<object?>
     {
@@ -110,6 +113,8 @@ public static class WpfExtensions
             // which looks like no change at all, and the next theme would then write over it.
             bool below = property.PropertyType.IsValueType && !property.IsDirect;
             if (!below && _set && !Equals(element.GetValue(property), _put)) { Stop(); return; }
+            // The theme has WPF's three states where Avalonia shows or hides.
+            if (value is Visibility shown && property == Visual.IsVisibleProperty) value = shown == Visibility.Visible;
             if (value is NullResource) value = null;
             // A key no theme defines leaves a size or margin at the property's own default, as in WPF, not at the inherited value.
             else if (value == AvaloniaProperty.UnsetValue && property.PropertyType.IsValueType) value = property switch
@@ -189,6 +194,34 @@ public class TextBox : Avalonia.Controls.TextBox
     static TextBox() => TextProperty.OverrideDefaultValue<TextBox>("");
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.TextBox);
     public TextBox() { FocusAdorner = NoAdorner; VerticalScrollBarVisibility = ScrollBarVisibility.Hidden; ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Hidden); }
+    /// <summary>Raised before the setter returns, as WPF's is. Avalonia's own comes a moment later, after a caller that
+    /// set the text under a "loading" flag, or with the handler taken off, has finished. For a key or typed text it
+    /// comes at the end of that input, when the caret is in its new place.</summary>
+    public new event EventHandler<TextChangedEventArgs>? TextChanged;
+    private int _inputs;
+    private bool _changed;
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != TextProperty) return;
+        if (_inputs > 0) _changed = true;
+        else TextChanged?.Invoke(this, new TextChangedEventArgs(TextChangedEvent));
+    }
+    protected override void OnTextInput(TextInputEventArgs e) => Input(() => base.OnTextInput(e));
+    protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e) => Input(() => base.OnKeyDown(e));
+    private void Input(Action handle)
+    {
+        _inputs++;
+        try { handle(); }
+        finally
+        {
+            if (--_inputs == 0 && _changed)
+            {
+                _changed = false;
+                TextChanged?.Invoke(this, new TextChangedEventArgs(TextChangedEvent));
+            }
+        }
+    }
     public void Select(int start, int length) { CaretIndex = start + length; SelectionStart = start; SelectionEnd = start + length; }
     /// <summary>How many characters are selected, whichever way the selection was dragged.</summary>
     public int SelectionLength { get => Math.Abs(SelectionEnd - SelectionStart); set => Select(Math.Min(SelectionStart, SelectionEnd), value); }

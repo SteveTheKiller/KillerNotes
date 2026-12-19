@@ -148,7 +148,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">V posnetku ni bilo prepoznanega govora.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Ni besedila za vstavljanje.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Prepis ni uspel.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Prepoznavalnik govora ni nameščen, zato prepis ni na voljo. Snemanje in vdelava še vedno delujeta.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Za prepis je potreben govorni model. Po snemanju izberite Prepiši, da ga prenesete. Snemanje in vdelava delujeta tudi brez njega.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Posnetka ni bilo mogoče shraniti v ta zapisek.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tega posnetka ni več v zapisku.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Posnetek</sys:String>

@@ -334,6 +334,7 @@ namespace KillerNotes.Documents
         internal bool Backspace()
         {
             if (HasSelection) return DeleteSelection();
+            PastFloats(-1);
             var block = Blocks[Caret.Block];
             if (Caret.Offset > 0)
             {
@@ -363,6 +364,7 @@ namespace KillerNotes.Documents
         internal bool DeleteForward()
         {
             if (HasSelection) return DeleteSelection();
+            PastFloats(1);
             var block = Blocks[Caret.Block];
             if (Caret.Offset < block.Length)
             {

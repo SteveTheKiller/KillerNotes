@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using KillerFamily.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -297,9 +298,9 @@ namespace KillerNotes.Shell
             {
                 var path = new System.Windows.Shapes.Path
                 {
-                    Data = System.Windows.Media.Geometry.Parse("M2,18 V2 L10,10 L18,2 V18 M28,2 V18 M22,12 L28,18 L34,12"),
-                    StrokeThickness = 4, StrokeLineJoin = System.Windows.Media.PenLineJoin.Round,
-                    StrokeStartLineCap = System.Windows.Media.PenLineCap.Square, StrokeEndLineCap = System.Windows.Media.PenLineCap.Square,
+                    Data = Geometry.Parse("M2,18 V2 L10,10 L18,2 V18 M28,2 V18 M22,12 L28,18 L34,12"),
+                    StrokeThickness = 4, StrokeLineJoin = PenLineJoin.Round,
+                    StrokeStartLineCap = PenLineCap.Square, StrokeEndLineCap = PenLineCap.Square,
                 };
                 path.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextBrush");
                 var canvas = new Canvas { Width = 36, Height = 20 };
@@ -308,7 +309,7 @@ namespace KillerNotes.Shell
             }
             else
             {
-                var glyph = new TextBlock { Text = "", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 16 };
+                var glyph = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16 };
                 glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
                 mark = glyph;
             }

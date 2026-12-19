@@ -389,14 +389,15 @@ namespace KillerNotes.Controls.Sketch
     /// </summary>
     internal static class SketchIcons
     {
-        internal static void InkStroke(this Shape s) => Ink(s, Shape.StrokeProperty);
-        internal static void InkFill(this Shape s) => Ink(s, Shape.FillProperty);
+        // For shapes only. They are elements here because the Linux build's Shape is no type of its own.
+        internal static void InkStroke(this FrameworkElement s) => Ink(s, Shape.StrokeProperty);
+        internal static void InkFill(this FrameworkElement s) => Ink(s, Shape.FillProperty);
 
-        private static void Ink(Shape s, DependencyProperty target) =>
+        private static void Ink(FrameworkElement s, DependencyProperty target) =>
             s.SetBinding(target, new System.Windows.Data.Binding(nameof(Control.Foreground))
             {
                 RelativeSource = new System.Windows.Data.RelativeSource(
-                    System.Windows.Data.RelativeSourceMode.FindAncestor) { AncestorType = typeof(Button) }
+                    System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1)
             });
     }
 }

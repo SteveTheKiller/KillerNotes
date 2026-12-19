@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KillerNotes.Services;
 
 namespace KillerNotes.Shell
 {
@@ -149,8 +150,8 @@ namespace KillerNotes.Shell
 
             .. ActionShortcutRows(),
             // Global: works from any app, so it is list-only (no Win key on the drawn keyboard).
-            new("Win+Alt+N", "Str_Quick_Title", "File", []),
-            new("Win+Alt+O", "Str_KS_ShowWindow", "File", []),
+            new(QuickNoteHotkey.Choices[0], "Str_Quick_Title", "File", []),
+            new(ShowWindowHotkey.Choices[0], "Str_KS_ShowWindow", "File", []),
 
             // ---- OTHER WINDOWS ----
             //

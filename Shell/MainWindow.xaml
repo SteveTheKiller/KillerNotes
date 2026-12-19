@@ -1856,7 +1856,10 @@
             <kn:NoteTabStrip x:Name="NoteTabBar" Grid.Column="2" Panel.ZIndex="20" VerticalAlignment="Top" Visibility="Collapsed"/>
             <!-- 98SE: the note search stands at the top of the sidebar, level with the tabs when they are on
                  top, and the sidebar starts under it (ClassicSearchRow.cs). -->
-            <Grid x:Name="ClassicSearchBand" Grid.Column="0" VerticalAlignment="Top" Panel.ZIndex="30" Visibility="Collapsed"/>
+            <Grid x:Name="ClassicSearchBand" Grid.Column="0" VerticalAlignment="Top" Panel.ZIndex="30" Visibility="Collapsed">
+                <!-- The caption's 308 for the field, and its 4px insets. -->
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="316"/></Grid.ColumnDefinitions>
+            </Grid>
             <Canvas x:Name="TabSealLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
                 <!-- 98SE with the bar docked: the card's top is a raised panel down to the bar's bottom, white along
                      the top and left and #808080 then black on the right, and the sunken well frames only the note
@@ -2765,10 +2768,8 @@
                                     ToolTip="{DynamicResource Str_TT_FindCase}"/>
                             <Button x:Name="FindWordBtn" Click="FindOption_Click"
                                     Style="{StaticResource RailButton}" FontSize="11" Width="26" Height="24"
-                                    ToolTip="{DynamicResource Str_TT_FindWord}">
-                                <TextBlock Text="ab" FontFamily="Consolas" FontSize="11"
-                                           TextDecorations="Underline"/>
-                            </Button>
+                                    FontFamily="Consolas" Content="ab"
+                                    ToolTip="{DynamicResource Str_TT_FindWord}"/>
                             <Button x:Name="FindRegexBtn" Click="FindOption_Click"
                                     Style="{StaticResource RailButton}" FontSize="11" Width="26" Height="24"
                                     FontFamily="Consolas" Content=".*"

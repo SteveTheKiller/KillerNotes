@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;   // PlacementMode, for the waveform's editing menu
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shell;
 using System.Windows.Threading;
 using KillerNotes.Services;
@@ -32,7 +33,8 @@ namespace KillerNotes.Controls.Dictation
         /// comes back is the chip now in the note, or null when nothing was placed.</summary>
         private readonly Func<byte[], int, string?, long, string?, EmbeddedRecording?> _embedAudio;
 
-        private Border _outerBorder = null!, _bevelLight = null!, _bevelDark = null!;
+        private PickerBorder _outerBorder = null!;
+        private Border _bevelLight = null!, _bevelDark = null!;
         private Grid _body = null!;   // the padded content grid, for live margin re-apply on theme switch
         private Border _grainB = null!;   // root grain layer - its corner radius tracks the card's
 
@@ -55,9 +57,9 @@ namespace KillerNotes.Controls.Dictation
                 ? r : new CornerRadius(7);
             double so = Application.Current.TryFindResource("PaneShadowOpacity") is double v ? v : 0.60;
             _outerBorder.Effect = so > 0
-                ? new System.Windows.Media.Effects.DropShadowEffect
+                ? new DropShadowEffect
                   { Color = Colors.Black, BlurRadius = 16, ShadowDepth = 5, Direction = 270, Opacity = so,
-                    RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality }
+                    RenderingBias = RenderingBias.Quality }
                 : null;
             _grainB?.CornerRadius = _outerBorder.CornerRadius;
             // Inner pane shadows (waveform, transcript) follow the theme live too.
@@ -232,9 +234,9 @@ namespace KillerNotes.Controls.Dictation
             _outerBorder.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
             double shadowOp = Application.Current.TryFindResource("PaneShadowOpacity") is double so ? so : 0.60;
             if (shadowOp > 0)
-                _outerBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect
+                _outerBorder.Effect = new DropShadowEffect
                 { Color = Colors.Black, BlurRadius = 16, ShadowDepth = 5, Direction = 270, Opacity = shadowOp,
-                  RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality };
+                  RenderingBias = RenderingBias.Quality };
 
             var root = new Grid();
             // Grain via RESOURCE REFERENCES, not values baked at build: a pad built under a
@@ -444,9 +446,7 @@ namespace KillerNotes.Controls.Dictation
             _status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 11, Margin = new Thickness(0, 0, 0, 8) };
             _status.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
             // Say up front when the machine has no recognizer, rather than after a take is recorded.
-            _status.Text = DictationRecorder.RecognizerAvailable()
-                ? L("Str_Dict_Ready", "Ready. Record, then transcribe or embed the audio.")
-                : L("Str_Dict_NoEngine", "No speech recognizer is installed, so transcription is unavailable. Recording and embedding still work.");
+            _status.Text = CanRecognize ? L("Str_Dict_Ready", "Ready. Record, then transcribe or embed the audio.") : NoEngineText;
             Grid.SetRow(_status, 2);
             body.Children.Add(_status);
         }
@@ -478,7 +478,7 @@ namespace KillerNotes.Controls.Dictation
             face.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
             if (Application.Current.TryFindResource("ControlCornerRadius") is CornerRadius tr)
                 face.CornerRadius = tr;
-            _transcript.Background = System.Windows.Media.Brushes.Transparent;
+            _transcript.Background = Brushes.Transparent;
             face.Child = Grained(null, face.CornerRadius);
 
             var stack = new Grid();
@@ -525,13 +525,13 @@ namespace KillerNotes.Controls.Dictation
 
         /// <summary>The family pane shadow, or null on a 0-opacity (flat) theme - never an
         /// invisible effect, which still costs an offscreen surface.</summary>
-        private static System.Windows.Media.Effects.DropShadowEffect? PaneShadowOrNull()
+        private static DropShadowEffect? PaneShadowOrNull()
         {
             double so = Application.Current.TryFindResource("PaneShadowOpacity") is double v ? v : 0.60;
             return so > 0
-                ? new System.Windows.Media.Effects.DropShadowEffect
+                ? new DropShadowEffect
                   { Color = Colors.Black, BlurRadius = 16, ShadowDepth = 5, Direction = 270, Opacity = so,
-                    RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality }
+                    RenderingBias = RenderingBias.Quality }
                 : null;
         }
 
@@ -625,12 +625,13 @@ namespace KillerNotes.Controls.Dictation
                 _wave.SetPeaks(PadPeaks(_wav));
                 _playBtn.IsEnabled = true;
                 _embedBtn.IsEnabled = true;
-                _transcribeBtn.IsEnabled = DictationRecorder.RecognizerAvailable();
+                _transcribeBtn.IsEnabled = true;
 
                 // Transcribe straight away rather than waiting to be asked. Stopping a dictation
                 // take always means "now turn that into text" - the button stays as a way to run it
-                // again, but it is no longer a step you have to remember.
-                if (_transcribeBtn.IsEnabled && transcribe) Transcribe();
+                // again, but it is no longer a step you have to remember. With nothing to recognize
+                // the words, only the first take brings up the offer of a speech model.
+                if (transcribe && (CanRecognize || !_modelOffered)) Transcribe();
                 else _status.Text = L("Str_Dict_Recorded", "Recorded. Transcribe it, embed it, or both.");
                 return;
             }
@@ -698,8 +699,7 @@ namespace KillerNotes.Controls.Dictation
             _elapsed.Text = Format(_durationMs);
             _transcript.Text = "";        // words from the last take, not this recording
 
-            _playBtn.IsEnabled = _embedBtn.IsEnabled = true;
-            _transcribeBtn.IsEnabled = _recognize != null || DictationRecorder.RecognizerAvailable();
+            _playBtn.IsEnabled = _embedBtn.IsEnabled = _transcribeBtn.IsEnabled = true;
             SetButtonFace(_embedBtn, 0xE74E, L("Str_Dict_SaveChanges", "Save changes"));
             _status.Text = L("Str_Dict_Editing", "Editing an embedded recording. Slice it, then save your changes.");
             Activate();
@@ -841,11 +841,20 @@ namespace KillerNotes.Controls.Dictation
 
         /// <summary>Drives the playhead and the Play/Pause caption. Separate from the recording
         /// timer, which is measuring something else entirely.</summary>
-        private System.Windows.Threading.DispatcherTimer? _playTick;
+        private DispatcherTimer? _playTick;
 
         /// <summary>Whether the speech-model offer has already been made this session. Asked once,
         /// not once per take.</summary>
         private bool _modelOffered;
+
+        /// <summary>True when something here can turn speech into text. Without it the Transcribe button still
+        /// works: it offers the download of a speech model.</summary>
+        private bool CanRecognize => _recognize != null || RecognizerInstalled();
+
+        /// <summary>What this machine has, which a test can stand in for.</summary>
+        internal static Func<bool> RecognizerInstalled { get; set; } = DictationRecorder.RecognizerAvailable;
+
+        private static string NoEngineText => L("Str_Dict_NoEngine", "Transcription needs a speech model. After recording, choose Transcribe to download one. Recording and embedding work without it.");
 
         /// <summary>The embedded recording being edited (its payload hash), or null for a new take.
         /// Decides whether Embed replaces or adds. Reset whenever recording starts, because a new
@@ -883,7 +892,7 @@ namespace KillerNotes.Controls.Dictation
         private void StartPlayTick()
         {
             SyncPlayButton();
-            _playTick ??= new System.Windows.Threading.DispatcherTimer
+            _playTick ??= new DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(50),
             };
@@ -962,7 +971,7 @@ namespace KillerNotes.Controls.Dictation
             SyncPlayButton();
         }
 
-        private System.Windows.Threading.DispatcherTimer? _scrubTick;
+        private DispatcherTimer? _scrubTick;
         private double _scrubAt;
 
         /// <summary>A seek restarts playback from the new spot - it reopens the audio device and
@@ -973,7 +982,7 @@ namespace KillerNotes.Controls.Dictation
             _scrubAt = fraction;
             if (_scrubTick == null)
             {
-                _scrubTick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+                _scrubTick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
                 _scrubTick.Tick += (_, _) => { _scrubTick.Stop(); SeekTo(_scrubAt); };
             }
             if (!_scrubTick.IsEnabled) _scrubTick.Start();
@@ -985,18 +994,22 @@ namespace KillerNotes.Controls.Dictation
 
             // One line per native saying whether it embedded, extracted and loaded. If the model
             // chooser does not appear, this says which of the three failed.
+#if NET48
             Services.AudioNativeBootstrap.Trace();
+#endif
 
             // Offer the better engine BEFORE spending time on the worse one. This fires once: after
             // a model is installed, or after the user declines, _modelOffered keeps the pad from
             // nagging on every take.
-            if (_recognize == null && !_modelOffered && DictationRecorder.CanOfferBetterRecognition())
+            // With nothing else to transcribe with, it is offered every time the button is pressed.
+            if (_recognize == null && (!_modelOffered || !CanRecognize) && DictationRecorder.CanOfferBetterRecognition())
             {
                 _modelOffered = true;
                 var dlg = new WhisperModelDialog(this);
                 dlg.ShowDialog();
-                // Either way we carry straight on and transcribe - declining means SAPI, not
-                // nothing, and a user who just waited for a download should not have to ask twice.
+                // We carry straight on and transcribe, since a user who just waited for a download
+                // should not have to ask twice. Declining means SAPI where the machine has it.
+                if (!CanRecognize) { _status.Text = NoEngineText; return; }
             }
 
             _transcribeBtn.IsEnabled = false;

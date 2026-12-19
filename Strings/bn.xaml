@@ -629,7 +629,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">ওই রেকর্ডিংয়ে কোনো কথা শনাক্ত হয়নি।</sys:String>
     <sys:String x:Key="Str_Dict_NoText">প্রিন্ট করার মতো কোনো লেখা নেই।</sys:String>
     <sys:String x:Key="Str_Dict_Failed">প্রতিলিপি ব্যর্থ।</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">কোনো স্পিচ রিকগনাইজার ইনস্টল করা নেই, তাই প্রতিলিপি করা যাবে না। রেকর্ড করা ও যুক্ত করা এখনও কাজ করে।</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">প্রতিলিপির জন্য একটি স্পিচ মডেল দরকার। রেকর্ড করার পরে ডাউনলোড করতে "প্রতিলিপি করুন" বাছুন। রেকর্ড করা ও যুক্ত করা এটি ছাড়াও কাজ করে।</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">রেকর্ডিংটি এই নোটে সংরক্ষণ করা যায়নি।</sys:String>
     <sys:String x:Key="Str_Dict_Missing">ওই রেকর্ডিংটি আর এই নোটে নেই।</sys:String>
     <sys:String x:Key="Str_Dict_Chip">রেকর্ডিং</sys:String>

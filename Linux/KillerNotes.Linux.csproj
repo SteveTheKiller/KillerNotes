@@ -28,15 +28,15 @@
   <!-- The WPF note editor: RichTextBox and its FlowDocument, with everything built on them. Surface is the editor
        here, and Linux\Editor.Linux.cs gives the window what these files gave it. -->
   <ItemGroup>
-    <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStyleDialog.xaml.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
-    <!-- The sketch pad draws with WPF ink, and dictation's window records into the WPF editor. -->
-    <WpfEditor Include="..\Controls\Sketch\**\*.cs;..\Models\SketchModel.cs;..\Controls\Dictation\**\*.cs" />
+    <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
+    <!-- Screens\SketchShapes.cs draws sketches here, by the same rules. -->
+    <WpfEditor Include="..\Models\SketchModel.cs" />
     <!-- Paste cleaning and syntax colors in the RichTextBox's XamlPackage. -->
     <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Services\SyntaxStrip.cs" />
     <!-- The engine's note tree has its own of these: NoteHtml, NoteHtmlFile, NoteMarkdown and NoteMarkdownFile. -->
-    <WpfEditor Include="..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteTextDirection.cs;..\Services\Sketch.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs" />
-    <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\DemoMode.cs;..\Shell\Fonts.cs;..\Shell\FormatBarState.cs;..\Shell\ImageResize.cs;..\Shell\LineNumbers.cs;..\Shell\SyntaxAudit.cs;..\Shell\SyntaxHighlighting.cs" />
-    <WpfEditor Include="..\Shell\Editor.cs;..\Shell\Editor.Clipboard.cs;..\Shell\Editor.Dictation.cs;..\Shell\Editor.Document.cs;..\Shell\Editor.Float.cs;..\Shell\Editor.Format.cs;..\Shell\Editor.RecordingStore.cs;..\Shell\Editor.Rules.cs;..\Shell\Editor.Sketch.cs;..\Shell\Editor.TableEdit.cs;..\Shell\Editor.TableStyle.cs;..\Shell\EditorSelectionText.cs" />
+    <WpfEditor Include="..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteTextDirection.cs;..\Services\Sketch.cs;..\Services\TableAppearance.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs" />
+    <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\FormatBarState.cs;..\Shell\ImageResize.cs;..\Shell\LineNumbers.cs;..\Shell\SyntaxAudit.cs" />
+    <WpfEditor Include="..\Shell\Editor.cs;..\Shell\Editor.Clipboard.cs;..\Shell\Editor.Document.cs;..\Shell\Editor.Float.cs;..\Shell\Editor.Format.cs;..\Shell\Editor.RecordingStore.cs;..\Shell\Editor.Rules.cs;..\Shell\Editor.TableEdit.cs;..\Shell\Editor.TableStyle.cs;..\Shell\EditorSelectionText.cs" />
   </ItemGroup>
   <!-- Windows itself: the window frame, the tray, the taskbar, the registry, updates and signatures. -->
   <ItemGroup>
@@ -45,7 +45,11 @@
     <WindowsOnly Include="..\Controls\TaskbarIdentity.cs;..\Controls\DwmChrome.cs;..\Controls\HighContrastResources.cs;..\Controls\AltDrag.cs;..\Controls\WorkAreaFit.cs;..\Controls\CursorTooltipPlacement.cs" />
     <WindowsOnly Include="..\Services\ExecutableDeployment.cs;..\Services\ReleaseIdentity.cs;..\Services\UpdateImagePublication.cs;..\Services\UninstallScript.cs" />
     <!-- Snap layouts and the tilt wheel are window messages. Windows' own recorder and speech are COM. -->
-    <WindowsOnly Include="..\Controls\SnapLayouts.cs;..\Shell\TiltWheel.cs;..\Services\DictationRecorder.cs" />
+    <WindowsOnly Include="..\Controls\SnapLayouts.cs;..\Shell\TiltWheel.cs;..\Services\DictationRecorder.cs;..\Services\DictationPlayer.cs" />
+    <!-- Unpack or download native libraries. The Linux ones are in the package, beside the app. -->
+    <WindowsOnly Include="..\Services\SqlCipherBootstrap.cs;..\Services\AudioNativeBootstrap.cs;..\Services\SpeechEngine.cs" />
+    <!-- WPF's menu offsets under the app scale. Avalonia opens a menu at the pointer by itself. -->
+    <WindowsOnly Include="..\Shell\MenuPlacement.cs" />
     <!-- The kit carries its own Linux version of these. -->
     <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs;..\Controls\TrashPolkaMotif.cs;..\Controls\TrashPolkaRaster.cs;..\Controls\AccessibilityAudit.cs" />
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
@@ -60,7 +64,11 @@
     <!-- Shared with the Windows app, same file on disk. -->
     <Compile Include="..\Services\**\*.cs;..\Controls\**\*.cs;..\Shell\*.cs;..\Features\**\*.cs;..\Models\**\*.cs" Exclude="@(WpfEditor);@(WindowsOnly)" />
     <Compile Remove="@(EngineFile)" />
-    <Compile Include="..\Screens\Settings.cs;..\Screens\OpenNote.cs;..\Screens\MarkdownView.cs;..\Screens\SketchShapes.cs;..\KillerNotes.Cli\Program.cs" />
+    <Compile Include="..\Screens\Settings.cs;..\Screens\OpenNote.cs;..\Screens\MarkdownView.cs;..\Screens\SketchShapes.cs;..\Screens\Take.cs;..\KillerNotes.Cli\Program.cs;..\App.McpPipe.cs;..\CrashLog.cs" />
+  </ItemGroup>
+  <!-- Built by third_party's scripts when the app is packaged; not kept in git. -->
+  <ItemGroup>
+    <None Include="..\third_party\sqlcipher\*.so;..\third_party\audio\linux\lib\*.so*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
@@ -72,7 +80,7 @@
     <AvaloniaXaml Include="gen\**\*.axaml" Link="%(RecursiveDir)%(Filename).xaml" />
     <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
     <AvaloniaResource Include="Kit\KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
-    <AvaloniaResource Include="..\Resources\*.ico;..\Resources\*.png" Link="Resources\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\Resources\*.ico;..\Resources\*.png;..\Resources\*.cur" Link="Resources\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\Resources\Demo\*.png" Link="Resources\Demo\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(PublishAot)' == 'true'">

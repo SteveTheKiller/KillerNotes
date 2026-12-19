@@ -20,13 +20,14 @@ namespace KillerNotes.Services
     /// The audio format lines up exactly: whisper wants 16kHz mono, which is precisely what
     /// DictationRecorder captures, so there is no resampling anywhere in this path.
     /// </summary>
-    internal static class WhisperSpeech
+    internal static partial class WhisperSpeech
     {
         internal static string? LastError { get; private set; }
 
         /// <summary>True when the engine AND a model have been downloaded.</summary>
         internal static bool Ready => Available && InstalledModel() != null;
 
+#if NET48   // Linux\Speech.Linux.cs has its own Available and Transcribe
         /// <summary>True when the downloaded engine is loaded, whether or not a model is installed.</summary>
         internal static bool Available =>
             AudioNativeBootstrap.EnsureWhisper() && NativeVersion == SupportedNativeVersion;
@@ -43,6 +44,7 @@ namespace KillerNotes.Services
                 catch (BadImageFormatException) { return ""; }
             }
         }
+#endif
 
         // ---- models ----
 
@@ -54,7 +56,11 @@ namespace KillerNotes.Services
         /// </summary>
         internal static readonly (string Id, string File, int Mb, string Note)[] Catalog =
         [
+#if NET48
             ("tiny",  "ggml-tiny.en.bin",   75, "Fastest. A clear step up from Windows dictation, but weaker on names and technical terms."),
+#else
+            ("tiny",  "ggml-tiny.en.bin",   75, "Fastest, but weaker on names and technical terms."),
+#endif
             ("base",  "ggml-base.en.bin",  142, "The usual choice. Accurate enough to correct rather than rewrite, and quick on most machines."),
             ("small", "ggml-small.en.bin", 466, "Most accurate of the three. Noticeably slower on an older laptop."),
         ];
@@ -116,6 +122,7 @@ namespace KillerNotes.Services
             return null;
         }
 
+#if NET48
         // ---- whisper.cpp interop ----
 
         private const string Dll = "libwhisper.dll";
@@ -260,5 +267,6 @@ namespace KillerNotes.Services
             Marshal.Copy(p, buf, 0, len);
             return Encoding.UTF8.GetString(buf);
         }
+#endif
     }
 }

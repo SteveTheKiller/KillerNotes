@@ -23,6 +23,18 @@ namespace KillerNotes.Surface
         /// <summary>The way of the app, for lines that do not say which way they read.</summary>
         internal FlowDirection Direction { get; init; }
 
+        /// <summary>The colors drawn over lines and not stored (NoteSurface.Tint).</summary>
+        internal ConditionalWeakTable<NoteNode, NoteTint[]>? Tints { get; init; }
+
+        /// <summary>What the app draws itself in place of a picture (NoteSurface.DrawPicture).</summary>
+        internal Func<NoteNode, IDrawnPicture?>? Drawn { get; init; }
+
+        /// <summary>The color of every table line (NoteSurface.TableLines).</summary>
+        internal IBrush? Lines { get; init; }
+
+        /// <summary>The ground of a table's header (NoteSurface.TableHeader).</summary>
+        internal IBrush? Header { get; init; }
+
         internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, Direction);
 
         /// <summary>This look for a note, which says on its outermost element what it was saved with.</summary>
@@ -64,6 +76,9 @@ namespace KillerNotes.Surface
 
         internal static IBrush? Brush(string? value) => Parse(value) is { } color ? new SolidColorBrush(color).ToImmutable() : null;
 
+        /// <summary>A color that is only the text of the theme it was saved in gives the text of this one.</summary>
+        internal static IBrush? Line(string? value, NoteLook note) => Parse(value) is { } color && IsOfATheme(color) ? note.Text : Brush(value);
+
         /// <summary>The color behind something, unless it is only the background of the theme it was saved in.</summary>
         internal static IBrush? Behind(NoteNode node) => Parse(node["Background"]) is { } color && !IsOfATheme(color) ? new SolidColorBrush(color).ToImmutable() : null;
 
@@ -95,6 +110,30 @@ namespace KillerNotes.Surface
         }
     }
 
+    /// <summary>A stretch of a paragraph that has something standing beside it, and how far that reaches in from either
+    /// side. Heights are counted from the top of the paragraph.</summary>
+    internal readonly record struct Band(double Top, double Bottom, double Left, double Right)
+    {
+        /// <summary>Less room than this beside a picture is left empty, and the text goes on below it.</summary>
+        internal const double Least = 72;
+
+        /// <summary>The first place from a height down with enough room: how far down it is, and what is taken there.</summary>
+        internal static (double Skip, double Left, double Right) Find(IReadOnlyList<Band> bands, double top, double tall, double width, double least)
+        {
+            for (double at = top; ;)
+            {
+                double left = 0, right = 0, end = double.PositiveInfinity;
+                foreach (var band in bands)
+                {
+                    if (band.Bottom <= at || band.Top >= at + tall) continue;
+                    (left, right, end) = (Math.Max(left, band.Left), Math.Max(right, band.Right), Math.Min(end, band.Bottom));
+                }
+                if (double.IsInfinity(end) || width - left - right >= least) return (at - top, left, right);
+                at = end;
+            }
+        }
+    }
+
     /// <summary>
     /// One paragraph set in lines. A position in it is the same number the engine uses: a character is
     /// one wide, and so is a line break or a picture.
@@ -117,6 +156,12 @@ namespace KillerNotes.Surface
         {
             internal int Start => Base + Line.FirstTextSourceIndex;
             internal int End => Start + Line.Length;   // the last one counts the end of the paragraph too
+
+            /// <summary>How far it is moved in by a picture beside it.</summary>
+            internal double X { get; init; }
+
+            /// <summary>What is left empty above it.</summary>
+            internal double Gap { get; init; }
         }
 
         private const int Long = 4000, Part = 2000, Margin = 32;
@@ -132,21 +177,31 @@ namespace KillerNotes.Surface
 
         internal int Length => _text.Length;
         internal double Height => Math.Ceiling(_tops[^1]);   // whole pixels, so that lines stand evenly
-        internal double Baseline => _rows[0].Line.Baseline;
+        internal double Baseline => _tops[0] + _rows[0].Line.Baseline;
+
+        /// <summary>How far in its first row starts.</summary>
+        internal double Indent => _rows[0].X;
+
+        /// <summary>The width of its longest row.</summary>
+        internal double Longest => _rows.Max(row => row.Line.WidthIncludingTrailingWhitespace);
 
         /// <summary>The rows above this height are right. Infinity once all of them are.</summary>
         internal double Ready => _early < _rows.Count ? _tops[_early] : double.PositiveInfinity;
 
         /// <param name="was">The layout before an edit, if there was one. It only saves work.</param>
         /// <param name="enough">How far down the rows after an edit have to be right.</param>
-        internal ParagraphLayout(NoteNode paragraph, CharacterLook around, NoteLook note, double width, ParagraphLayout? was = null, double enough = double.PositiveInfinity)
+        /// <param name="bands">What stands beside it, which the rows have to go around. With null, a picture that belongs
+        /// beside the text is drawn in its line.</param>
+        internal ParagraphLayout(NoteNode paragraph, CharacterLook around, NoteLook note, double width, ParagraphLayout? was = null, double enough = double.PositiveInfinity,
+            IReadOnlyList<Band>? bands = null)
         {
             _text = NoteInlines.Text(paragraph);
             var look = around.Inside(paragraph);
             look = look with { Direction = Reading(paragraph, _text, look) };
             width = Math.Max(20, width);
-            var source = _source = new Source { Widest = width };
+            var source = _source = new Source { Widest = width, Floats = bands != null };
             source.Add(paragraph, look, note);
+            if (note.Tints?.TryGetValue(paragraph, out var tints) == true) source.Tint(tints);
             var alignment = paragraph["TextAlignment"] switch
             {
                 "Center" => TextAlignment.Center,
@@ -159,6 +214,7 @@ namespace KillerNotes.Surface
             _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
                 Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
             _setting = (width, note, look, alignment);
+            if (bands is { Count: > 0 }) { SetRows(WrapBeside(bands)); return; }
 
             // Right to left text depends on what is far before it, and justified rows on being the last.
             _inParts = Length > Long && look.Direction == FlowDirection.LeftToRight && alignment != TextAlignment.Justify && !HasRightToLeft(_text);
@@ -190,7 +246,8 @@ namespace KillerNotes.Surface
         {
             _rows = rows;
             _tops = new double[rows.Count + 1];
-            for (int i = 0; i < rows.Count; i++) _tops[i + 1] = _tops[i] + rows[i].Line.Height;
+            _tops[0] = rows[0].Gap;
+            for (int i = 0; i < rows.Count; i++) _tops[i + 1] = _tops[i] + rows[i].Line.Height + (i + 1 < rows.Count ? rows[i + 1].Gap : 0);
             _early = rows.FindIndex(row => row.Early) is >= 0 and var early ? early : rows.Count;
         }
 
@@ -233,6 +290,42 @@ namespace KillerNotes.Surface
             text.IndexOfAnyInRange('֐', 'ࣿ') >= 0 || text.IndexOfAnyInRange('יִ', '﷿') >= 0 || text.IndexOfAnyInRange('ﹰ', '﻾') >= 0 ||
             text.IndexOfAny('‏', '‫', '‮') >= 0 || text.IndexOfAny('‪', '‭', '‬') >= 0 || text.IndexOfAnyInRange('⁦', '⁩') >= 0 ||
             text.IndexOfAnyInRange('\uD802', '\uD803') >= 0 || text.IndexOfAnyInRange('\uD83A', '\uD83B') >= 0;
+
+        /// <summary>Each row gets the room there is beside what stands at its height.</summary>
+        private List<Row> WrapBeside(IReadOnlyList<Band> bands)
+        {
+            var rows = new List<Row>();
+            double width = _setting.Width, top = 0;
+            // A row with nothing in it is as high as any other, and says how high to expect them.
+            var empty = new TextLayout(new Source(), _properties, maxWidth: width).TextLines[0];
+            double tall = empty.Height;
+            TextLine? line = null;
+            for (int at = 0; at < Length;)
+            {
+                double least = Math.Min(width, Band.Least), high = tall;
+                while (true)
+                {
+                    var (skip, left, right) = Band.Find(bands, top, high, width, least);
+                    double room = width - left - right;
+                    if (TextFormatter.Current.FormatLine(_source, at, room, _properties, line?.TextLineBreak) is not { Length: > 0 } wrapped) return rows;
+                    // Something that cannot be wrapped, such as a wide picture, goes below as well.
+                    if (left + right > 0 && wrapped.Width > room + 0.5 && least < width) { least = Math.Min(width, wrapped.Width); continue; }
+                    // A row with something tall in it can reach down to one that starts below.
+                    if (wrapped.Height > high) { high = wrapped.Height; continue; }
+                    rows.Add(new(wrapped, 0) { X = left, Gap = skip });
+                    top += skip + wrapped.Height;
+                    at += wrapped.Length;
+                    line = wrapped;
+                    break;
+                }
+            }
+            if (rows.Count == 0 || rows[^1].Line.NewLineLength > 0)
+            {
+                var (skip, left, _) = Band.Find(bands, top, tall, width, Math.Min(width, Band.Least));
+                rows.Add(new(empty, Length) { X = left, Gap = skip });
+            }
+            return rows;
+        }
 
         /// <param name="head">How much of the start is as it was.</param>
         /// <param name="tail">How much of the end is as it was.</param>
@@ -324,7 +417,7 @@ namespace KillerNotes.Surface
             offset = Math.Clamp(offset, 0, Length);
             int at = RowOf(offset);
             var row = _rows[at];
-            return new(row.Line.GetDistanceFromCharacterHit(new(offset - row.Base)), _tops[at], 1, row.Line.Height);
+            return new(row.X + row.Line.GetDistanceFromCharacterHit(new(offset - row.Base)), _tops[at], 1, row.Line.Height);
         }
 
         /// <summary>The offset nearest to a point, never inside a character made of several parts.</summary>
@@ -333,7 +426,7 @@ namespace KillerNotes.Surface
             int at = 0;
             while (at < _rows.Count - 1 && point.Y >= _tops[at + 1]) at++;
             var (row, line) = (_rows[at], _rows[at].Line);
-            var hit = line.GetCharacterHitFromDistance(point.X);
+            var hit = line.GetCharacterHitFromDistance(point.X - row.X);
             int offset = row.Base + hit.FirstCharacterIndex + hit.TrailingLength;
             // Past the end of a row that is not the last one, the place meant is before whatever ended it.
             int end = row.End;
@@ -341,6 +434,15 @@ namespace KillerNotes.Surface
                 if (offset >= end && end > row.Start && (line.NewLineLength > 0 || char.IsWhiteSpace(_text[end - 1]))) offset = end - 1;
             offset = Math.Clamp(offset, 0, Length);
             return offset == 0 ? 0 : TextSteps.Next(_text, TextSteps.Previous(_text, offset));
+        }
+
+        /// <summary>The picture in the line at an offset and where it is drawn, or null.</summary>
+        internal (NoteImage Image, Rect Rect)? ImageAt(int offset)
+        {
+            if (_source.ImageAt(offset) is not { } image) return null;
+            int at = RowOf(offset);
+            // It stands on the line of the letters, and a row is a little higher than that.
+            return (image, new(new Point(Range(offset, offset + 1).First().X, _tops[at] + _rows[at].Line.Baseline - image.Size.Height), image.Size));
         }
 
         internal (int Start, int End) RowAt(int offset)
@@ -361,7 +463,7 @@ namespace KillerNotes.Surface
                 Rect? last = null;
                 foreach (var bounds in row.Line.GetTextBounds(from - row.Base, Math.Min(end, row.End) - from))
                 {
-                    var rect = bounds.Rectangle.WithY(_tops[i]);
+                    var rect = bounds.Rectangle.WithY(_tops[i]).Translate(new(row.X, 0));
                     // One piece where they touch, so that a see-through color shows no seam.
                     if (last is { } before && Math.Abs(before.Right - rect.X) < 0.01) { last = before.WithWidth(before.Width + rect.Width); continue; }
                     if (last != null) yield return last.Value;
@@ -375,7 +477,7 @@ namespace KillerNotes.Surface
         internal void Draw(DrawingContext context, Point at, double from, double to)
         {
             for (int i = 0; i < _rows.Count && at.Y + _tops[i] <= to; i++)
-                if (at.Y + _tops[i + 1] >= from) _rows[i].Line.Draw(context, new(at.X, at.Y + _tops[i]));   // it adds its own indent
+                if (at.Y + _tops[i + 1] >= from) _rows[i].Line.Draw(context, new(at.X + _rows[i].X, at.Y + _tops[i]));   // it adds its own indent
         }
 
         // ---- The text as Avalonia asks for it ----
@@ -390,6 +492,9 @@ namespace KillerNotes.Surface
             private bool _cut;   // the paragraph goes on after this
 
             internal double Widest { get; init; } = double.PositiveInfinity;
+
+            /// <summary>Pictures that belong beside the text are drawn there, and take no room in it.</summary>
+            internal bool Floats { get; init; }
 
             internal static TextRunProperties Properties(CharacterLook look, TextDecorationCollection? decorations, IBrush? background, BaselineAlignment baseline, Typeface? font = null) =>
                 new GenericTextRunProperties(font ?? new Typeface(look.Family, look.Style, look.Weight),look.Size, decorations, look.Text, background, baseline);
@@ -416,6 +521,8 @@ namespace KillerNotes.Surface
                         Add(node, inside with { Text = note.Link }, note, [.. lines ?? [], "Underline"], behind);
                     else if (NoteInlines.IsSpan(node.Kind)) Add(node, inside, note, lines, behind);
                     else if (node.Kind == NodeKind.LineBreak) Add(new TextCharacters("\n", Properties(inside, null, null, BaselineAlignment.Baseline)), ("line break", inside));
+                    // A space with no width, so that the row does not end here and is as high as its text.
+                    else if (Floats && parent.Kind == NodeKind.Paragraph && NoteFloat.Is(node)) Add(new TextCharacters("\u200B", Properties(look, null, null, BaselineAlignment.Baseline)), ("beside", look));
                     else Add(new PictureRun(node, Widest, note, Properties(inside, null, null, BaselineAlignment.Baseline)), node);
                 }
             }
@@ -448,6 +555,30 @@ namespace KillerNotes.Surface
             {
                 _runs.Add((_length, run, style));
                 _length += run.Length;
+            }
+
+            /// <summary>Cuts the runs where a color begins or ends.</summary>
+            internal void Tint(IReadOnlyList<NoteTint> tints)
+            {
+                var runs = _runs.ToArray();
+                _runs.Clear();
+                _length = 0;
+                int next = 0;
+                foreach (var (start, run, style) in runs)
+                {
+                    if (run is not TextCharacters) { Add(run, style); continue; }
+                    for (int at = 0; at < run.Length;)
+                    {
+                        while (next < tints.Count && tints[next].Start + tints[next].Length <= start + at) next++;
+                        bool isIn = next < tints.Count && tints[next].Start <= start + at;
+                        int until = next == tints.Count ? run.Length : (isIn ? tints[next].Start + tints[next].Length : tints[next].Start) - start;
+                        int end = Math.Min(run.Length, until);
+                        var p = run.Properties!;
+                        Add(new TextCharacters(run.Text[at..end].ToString(), isIn ? new GenericTextRunProperties(p.Typeface, p.FontRenderingEmSize, p.TextDecorations, tints[next].Brush, p.BackgroundBrush, p.BaselineAlignment) : p),
+                            isIn ? (style, tints[next].Brush) : style);
+                        at = end;
+                    }
+                }
             }
 
             /// <summary>A piece of it that counts from zero. The text is copied, because a row keeps the text
@@ -507,6 +638,8 @@ namespace KillerNotes.Surface
                 return index == start ? run : new TextCharacters(run.Text.Slice(index - start), run.Properties!);
             }
 
+            internal NoteImage? ImageAt(int index) => index < _length ? (_runs[RunAt(index)].Run as PictureRun)?.Image : null;
+
             private int RunAt(int index)
             {
                 int low = 0, high = _runs.Count - 1;
@@ -520,18 +653,40 @@ namespace KillerNotes.Surface
         }
     }
 
+    /// <summary>Something the app draws in place of a picture, such as a recording's player. Its size never changes.</summary>
+    internal interface IDrawnPicture
+    {
+        Size Size { get; }
+
+        /// <summary>Draws it at its own size from 0, 0.</summary>
+        void Draw(DrawingContext context);
+    }
+
     /// <summary>A picture in a note, or a gray box in place of something that cannot be drawn yet.</summary>
     internal sealed class NoteImage
     {
         private static readonly ConditionalWeakTable<NotePicture, Bitmap> Decoded = [];
         private readonly Bitmap? _bitmap;
+        private readonly IDrawnPicture? _drawn;
 
         internal Size Size { get; }
 
+        /// <summary>How wide it can be without being blown up.</summary>
+        internal double Pixels => _bitmap?.PixelSize.Width ?? double.PositiveInfinity;
+
+        /// <summary>Where it is drawn while somebody pulls at its corner, counted from its own place. Nothing around it
+        /// moves until that is over.</summary>
+        internal Rect? Pulled { get; set; }
+
         /// <param name="widest">The room there is. A wider picture is drawn smaller, and the note keeps its size.</param>
-        internal NoteImage(NoteNode holder, double widest)
+        internal NoteImage(NoteNode holder, double widest, NoteLook note)
         {
             var image = holder.Kind == NodeKind.Image ? holder : holder.Descendants().FirstOrDefault(n => n.Kind == NodeKind.Image);
+            if (image != null && (_drawn = note.Drawn?.Invoke(image)) is { Size: var full })
+            {
+                Size = full * Math.Min(1, Math.Max(1, widest) / full.Width);
+                return;
+            }
             if (image?.Picture is { } picture && !Decoded.TryGetValue(picture, out _bitmap))
             {
                 try { Decoded.Add(picture, _bitmap = new Bitmap(new MemoryStream(picture.Bytes))); }
@@ -548,18 +703,24 @@ namespace KillerNotes.Surface
 
         internal void Draw(DrawingContext context, Rect at, IBrush faint)
         {
-            if (_bitmap != null) context.DrawImage(_bitmap, at);
+            if (Pulled is { } pulled) at = pulled.Translate(at.Position);
+            if (_drawn != null)
+            {
+                double scale = at.Width / _drawn.Size.Width;
+                using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(at.X, at.Y))) _drawn.Draw(context);
+            }
+            else if (_bitmap != null) context.DrawImage(_bitmap, at);
             else context.DrawRectangle(null, new Pen(faint), at.Deflate(0.5));
         }
     }
 
     internal sealed class PictureRun(NoteNode node, double widest, NoteLook note, TextRunProperties properties) : DrawableTextRun
     {
-        private readonly NoteImage _image = new(node, widest);
+        internal NoteImage Image { get; } = new(node, widest, note);
 
         public override TextRunProperties Properties => properties;
-        public override Size Size => _image.Size;
-        public override double Baseline => _image.Size.Height;
-        public override void Draw(DrawingContext context, Point origin) => _image.Draw(context, new(origin, Size), note.Faint);
+        public override Size Size => Image.Size;
+        public override double Baseline => Image.Size.Height;
+        public override void Draw(DrawingContext context, Point origin) => Image.Draw(context, new(origin, Size), note.Faint);
     }
 }

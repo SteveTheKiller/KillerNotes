@@ -5,7 +5,8 @@ namespace KillerNotes.Documents
     {
         /// <summary>Puts a copied grid into the note as one undo step: from the caret's cell on when it is in a
         /// table, which grows to hold it, and as a new table otherwise.</summary>
-        internal bool PasteGrid(IReadOnlyList<string[]> grid, string gridColor = "#FF808080")
+        /// <param name="look">How a new table looks, when that is not a plain grid.</param>
+        internal bool PasteGrid(IReadOnlyList<string[]> grid, string gridColor = "#FF808080", Services.TableAppearance? look = null, string? shade = null)
         {
             if (IsReadOnly || grid.Count == 0 || grid.Max(r => r.Length) is not (> 0 and var width)) return false;
             Group(() =>
@@ -17,7 +18,7 @@ namespace KillerNotes.Documents
                     // An empty line takes the table in its place above it.
                     var line = Blocks[Caret.Block];
                     bool above = line.Path.Length == 1 && line.IsParagraph && line.Length == 0, last = line.Path[0] == _note.Children.Count - 1;
-                    if (!InsertTable(grid.Count, width, gridColor)) return;
+                    if (!InsertTable(grid.Count, width, gridColor, look, shade)) return;
                     if (above)
                     {
                         int at = line.Path[0];
@@ -35,9 +36,20 @@ namespace KillerNotes.Documents
         private void FillCells(IReadOnlyList<string[]> grid, int width)
         {
             if (Cell() is not { } c) return;
-            var table = NoteTree.At(_note, c.Path, c.Depth - 3);
             int group = c.Path[c.Depth - 3], top = c.Path[c.Depth - 2], left = c.Path[c.Depth - 1];
+            var note = EditTable(c, table => Filled(table, grid, width, group, top, left));
 
+            // The caret goes behind the last of what was pasted.
+            int[] end = [.. c.Path.Take(c.Depth)];
+            (end[c.Depth - 2], end[c.Depth - 1]) = (top + grid.Count - 1, left + grid[grid.Count - 1].Length - 1);
+            if (!CommitTable(note, end, c.Depth)) return;
+            int last = Caret.Block;
+            while (last + 1 < Blocks.Count && NoteTree.SameCell(_note, Blocks[Caret.Block], Blocks[last + 1])) last++;
+            MoveTo(new(last, int.MaxValue));
+        }
+
+        private static NoteNode Filled(NoteNode table, IReadOnlyList<string[]> grid, int width, int group, int top, int left)
+        {
             int columns = table.Children.SelectMany(g => g.Children).Max(r => r.Children.Count), extra = left + width - columns;
             if (extra > 0)
             {
@@ -60,14 +72,7 @@ namespace KillerNotes.Documents
             }
             var groups = table.Children.ToList();
             groups[group] = groups[group].WithChildren(rows);
-
-            // The caret goes behind the last of what was pasted.
-            int[] end = [.. c.Path.Take(c.Depth)];
-            (end[c.Depth - 2], end[c.Depth - 1]) = (top + grid.Count - 1, left + grid[grid.Count - 1].Length - 1);
-            if (!CommitTable(ReplaceAt(c.Path, c.Depth - 3, table.WithChildren(groups)), end, c.Depth)) return;
-            int last = Caret.Block;
-            while (last + 1 < Blocks.Count && NoteTree.SameCell(_note, Blocks[Caret.Block], Blocks[last + 1])) last++;
-            MoveTo(new(last, int.MaxValue));
+            return table.WithChildren(groups);
         }
 
         /// <summary>A cell with other text, a line of the note for each line of it, in the look of the old text.</summary>

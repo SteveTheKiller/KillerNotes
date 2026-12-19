@@ -394,7 +394,7 @@ namespace KillerNotes.Controls.Sketch
             bool down = sv.VerticalOffset < sv.ScrollableHeight - 0.5;
             if (h <= 0 || (!up && !down)) { sv.OpacityMask = null; return; }
             double f = System.Math.Min(18 / h, 0.4);
-            var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            var g = new LinearGradientBrush { StartPoint = Services.GradientPoint.At(0, 0), EndPoint = Services.GradientPoint.At(0, 1) };
             g.GradientStops.Add(new GradientStop(up ? Colors.Transparent : Colors.Black, 0));
             g.GradientStops.Add(new GradientStop(Colors.Black, f));
             g.GradientStops.Add(new GradientStop(Colors.Black, 1 - f));
@@ -430,16 +430,21 @@ namespace KillerNotes.Controls.Sketch
             // scroller grows the logical canvas to its own viewport (ZoomHost_SizeChanged), so the
             // "resize the window, get more paper" behavior is unchanged; zoomed in, the canvas is
             // bigger than the viewport and the scrollbars are how you reach the rest of it.
-            _canvas.HorizontalAlignment = HorizontalAlignment.Center;
-            _canvas.VerticalAlignment = VerticalAlignment.Center;
+#if NET48
+            FrameworkElement paper = _canvas;
+#else
+            FrameworkElement paper = _zoomLayer = new LayoutTransformControl { Child = _canvas };
+#endif
+            paper.HorizontalAlignment = HorizontalAlignment.Center;
+            paper.VerticalAlignment = VerticalAlignment.Center;
 
             _zoomHost = new ScrollViewer
             {
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Background = System.Windows.Media.Brushes.Transparent,
+                Background = Brushes.Transparent,
                 Padding = new Thickness(0),
-                Content = _canvas,
+                Content = paper,
             };
             _zoomHost.SetResourceReference(FrameworkElement.StyleProperty, "BareScrollViewer");
             _zoomHost.SizeChanged += (_, _) => GrowCanvasToViewport();
@@ -468,7 +473,16 @@ namespace KillerNotes.Controls.Sketch
             frame.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
             frame.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
             frame.SetResourceReference(Border.BorderThicknessProperty, "AboutPanelBorderThickness");
+#if NET48
             _canvas.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "SketchCanvasKeyboardFocus");
+#else
+            _canvas.FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<UIElement>(() =>
+            {
+                var ring = new Border { BorderThickness = new Thickness(1), Margin = new Thickness(3), IsHitTestVisible = false };
+                ring.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush");
+                return ring;
+            });
+#endif
 
             // The shadow rides a SEPARATE sibling behind the pane, never the pane itself - an
             // Effect applies to an element's whole rendering, children included, and content

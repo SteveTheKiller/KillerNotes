@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -212,9 +213,9 @@ namespace KillerNotes.Shell
         public void Refresh()
         {
             var visibility = IsShown ? Visibility.Visible : Visibility.Collapsed;
-            if (Visibility != visibility)
+            if (this.Visibility != visibility)
             {
-                Visibility = visibility;
+                this.Visibility = visibility;
                 BandChanged?.Invoke();
             }
             if (_set is null) return;
@@ -487,7 +488,7 @@ namespace KillerNotes.Shell
             // The close button keeps its own press; a drag starts only on the tab's face.
             for (var node = e.OriginalSource as DependencyObject; node != null && !ReferenceEquals(node, sender);
                  node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
-                if (node is System.Windows.Controls.Primitives.ButtonBase) return;
+                if (node is ButtonBase) return;
             if (((FrameworkElement)sender).DataContext is not NoteTab tab) return;
             _pressId = tab.NoteId;
             _pressAt = e.GetPosition(TabItems);

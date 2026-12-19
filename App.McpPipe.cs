@@ -10,7 +10,7 @@ namespace KillerNotes
 {
     public partial class App
     {
-        internal static string McpPipeName => $"KillerNotes-MCP-{Process.GetCurrentProcess().SessionId}";
+        internal static string McpPipeName => Program.BridgeName;
 
         internal static McpRequest? ReadMcpRequest(BinaryReader reader)
         {
@@ -160,6 +160,12 @@ namespace KillerNotes
 
         private static readonly TimeSpan McpPipeRetryDelay = TimeSpan.FromSeconds(1);
 
+#if !NET48
+        /// <summary>The server end of a KillerNotes pipe, one instance, asynchronous. .NET makes the socket for this
+        /// account alone, turns away every other one, and fails when the name is already taken.</summary>
+        internal static NamedPipeServerStream CreateOwnerOnlyPipe(string name, PipeDirection direction) =>
+            new(name, direction, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+#else
         /// <summary>The server end of a KillerNotes pipe, one instance, asynchronous.</summary>
         /// The descriptor grants the signed-in user alone, and the first-instance flag refuses a name
         /// another process (another account on a shared PC, say) created first, so a client never
@@ -214,6 +220,7 @@ namespace KillerNotes
         [System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
         private static extern Microsoft.Win32.SafeHandles.SafePipeHandle CreateNamedPipe(string name, uint openMode,
             uint pipeMode, uint maxInstances, uint outBuffer, uint inBuffer, uint defaultTimeout, ref SecurityAttributes attributes);
+#endif
 
         /// <summary>Serves forwarded launches until stopped. Like the MCP loop, a pipe that cannot be
         /// made is retried after a pause, and no failure ends the thread, which would end the process.</summary>
@@ -248,7 +255,7 @@ namespace KillerNotes
             var thread = new Thread(() => RunMcpPipeLoop(
                 // Asynchronous, so disposing the pipe cancels a read a stalled client left pending.
                 () => CreateOwnerOnlyPipe(McpPipeName, PipeDirection.InOut),
-                arguments => Dispatcher.Invoke(() => ((Shell.MainWindow)MainWindow).ExecuteMcpCommand(arguments)),
+                arguments => Dispatcher.Invoke(() => ((Shell.MainWindow)this.MainWindow!).ExecuteMcpCommand(arguments)),
                 Thread.Sleep, CancellationToken.None))
             { IsBackground = true, Name = "KillerNotes MCP pipe" };
             thread.Start();

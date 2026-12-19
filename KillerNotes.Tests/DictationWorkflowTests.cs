@@ -53,6 +53,21 @@ namespace KillerNotes.Tests
             finally { release.Set(); WaitFor(() => transcribe.IsEnabled); pad.Close(); }
         });
 
+        // Transcribe is the way to the speech-model download, so a machine with no recognizer needs it most.
+        [Fact]
+        public void TranscribeStaysOnWhenNothingHereRecognizesSpeech() => CardColorBehaviorTests.WithShell((_, _) =>
+        {
+            var installed = DictationWindow.RecognizerInstalled;
+            DictationWindow.RecognizerInstalled = () => false;
+            var pad = new DictationWindow(null, _ => { }, (_, _, _, _, _) => null);
+            try
+            {
+                Assert.True(pad.LoadForEdit(Silence(2000), "take-a", 1, null));
+                Assert.True(Button(pad, "Alt+T").IsEnabled);
+            }
+            finally { DictationWindow.RecognizerInstalled = installed; pad.Close(); }
+        });
+
         [Fact]
         public void LoadingAnotherRecordingWaitsForTheCurrentTranscription() => CardColorBehaviorTests.WithShell((_, _) =>
         {

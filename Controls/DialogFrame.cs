@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -61,7 +62,7 @@ namespace KillerNotes.Controls
         {
             var frames = BitmapDecoder.Create(new Uri("pack://application:,,,/Resources/kn-icon.ico"),
                 BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
-            icon.Source = frames[0];
+            icon.Source = (ImageSource)frames[0];
             RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.NearestNeighbor);
         }
 
@@ -71,23 +72,23 @@ namespace KillerNotes.Controls
         // the family's six 2x2 dots, or the Win98 diagonal beveled bands on a flat theme.
         public static UIElement ResizeGrip(Window owner)
         {
-            var c = new System.Windows.Controls.Canvas
+            var c = new Canvas
             {
                 Width = 18, Height = 18,
-                Background = System.Windows.Media.Brushes.Transparent,
-                Cursor = System.Windows.Input.Cursors.SizeNWSE,
+                Background = Brushes.Transparent,
+                Cursor = Cursors.SizeNWSE,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Margin = new Thickness(0, 0, 3, 3),
             };
-            var dots = new System.Windows.Controls.Canvas { Width = 18, Height = 18, IsHitTestVisible = false };
+            var dots = new Canvas { Width = 18, Height = 18, IsHitTestVisible = false };
             dots.SetResourceReference(UIElement.VisibilityProperty, "GripDotsVisibility");
             void Dot(double x, double y)
             {
                 var d = new System.Windows.Shapes.Ellipse { Width = 2.4, Height = 2.4 };
                 d.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "MutedTextBrush");
-                System.Windows.Controls.Canvas.SetLeft(d, x);
-                System.Windows.Controls.Canvas.SetTop(d, y);
+                Canvas.SetLeft(d, x);
+                Canvas.SetTop(d, y);
                 dots.Children.Add(d);
             }
             Dot(15, 6);
@@ -97,7 +98,7 @@ namespace KillerNotes.Controls
 
             // Diagonal bands: half-pixel centers so a 1px line lands on one row, each band a
             // dark line with a light one under it - the beveled hatch, not plain strokes.
-            var hatch = new System.Windows.Controls.Canvas { Width = 18, Height = 18, IsHitTestVisible = false };
+            var hatch = new Canvas { Width = 18, Height = 18, IsHitTestVisible = false };
             hatch.SetResourceReference(UIElement.VisibilityProperty, "GripLinesVisibility");
             void Band(double off, string brushKey)
             {
@@ -114,17 +115,23 @@ namespace KillerNotes.Controls
             {
                 e.Handled = true;
                 if (owner.WindowState == WindowState.Maximized) return;
+#if NET48
                 var hwnd = new System.Windows.Interop.WindowInteropHelper(owner).Handle;
                 if (hwnd == IntPtr.Zero) return;
                 ReleaseCapture();
                 SendMessage(hwnd, 0x00A1 /* WM_NCLBUTTONDOWN */, (IntPtr)17 /* HTBOTTOMRIGHT */, IntPtr.Zero);
+#else
+                if (e.Pressed is { } press) owner.BeginResizeDrag(WindowEdge.SouthEast, press);
+#endif
             };
             return c;
         }
 
+#if NET48
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
+#endif
     }
 }

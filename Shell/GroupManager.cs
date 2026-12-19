@@ -8,6 +8,11 @@ using System.Windows.Threading;
 using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
+#if NET48
+using MenuCard = System.Windows.Controls.ContextMenu;
+#else
+using MenuCard = Avalonia.Controls.ContextMenu;   // inside an Avalonia window, ContextMenu is the window's own menu
+#endif
 
 namespace KillerNotes.Shell
 {
@@ -170,8 +175,8 @@ namespace KillerNotes.Shell
                 card.Closed -= Closed;
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    card.ClearValue(ContextMenu.PlacementTargetProperty);
-                    card.ClearValue(ContextMenu.PlacementProperty);
+                    card.ClearValue(MenuCard.PlacementTargetProperty);
+                    card.ClearValue(MenuCard.PlacementProperty);
                     onDone?.Invoke();
                     _managerCardOwner = null;
                     GroupsChanged?.Invoke();

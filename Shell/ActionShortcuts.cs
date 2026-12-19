@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -64,7 +65,9 @@ namespace KillerNotes.Shell
             new("Ctrl+Shift+F9", Key.F9, ModifierKeys.Control | ModifierKeys.Shift, "Str_Dict_EditRec", "Note", w => w.RunRecordingAction(w.RecEdit_Click)),
             new("Ctrl+Shift+F10", Key.F10, ModifierKeys.Control | ModifierKeys.Shift, "Str_Dict_SaveAs", "File", w => w.RunRecordingAction(w.RecSaveAs_Click)),
             new("Ctrl+Shift+F11", Key.F11, ModifierKeys.Control | ModifierKeys.Shift, "Str_Dict_CopyFile", "File", w => w.RunRecordingAction(w.RecCopyFile_Click)),
+#if NET48   // On Linux the package installs the app.
             new("Ctrl+Shift+F12", Key.F12, ModifierKeys.Control | ModifierKeys.Shift, "Str_Btn_Install", "File", w => w.Install_Click(w, new RoutedEventArgs()), "PortableBadge"),
+#endif
             new("Alt+4", Key.D4, ModifierKeys.Alt, "Str_TT_SortTimeOff", "View", w => w.SortTimeBtn_Click(w, new RoutedEventArgs()), "SortBtn"),
             new("Alt+5", Key.D5, ModifierKeys.Alt, "Str_TT_SortAlphaOff", "View", w => w.SortAlphaBtn_Click(w, new RoutedEventArgs()), "SortBtn"),
             new("Alt+6", Key.D6, ModifierKeys.Alt, "Str_TT_SortCustom", "View", w => w.SortCustomBtn_Click(w, new RoutedEventArgs()), "SortBtn"),
@@ -243,7 +246,7 @@ namespace KillerNotes.Shell
             if (!NotesList.SelectedItems.OfType<Note>().Any()) return;
             _noteContextTarget = true;
             _managerCardNotes = null;   // NoteCard.cs
-            var menu = NotesList.ContextMenu;
+            var menu = (ContextMenu)NotesList.ContextMenu!;
             menu.PlacementTarget = NotesList;
             menu.IsOpen = true;
             Dispatcher.BeginInvoke(new Action(() =>
@@ -251,7 +254,7 @@ namespace KillerNotes.Shell
                 if (NoteCards.Tile(menu, tile) is { IsEnabled: true } button)
                 {
                     button.Focus();
-                    button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+                    button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
                 }
             }), System.Windows.Threading.DispatcherPriority.Input);
         }

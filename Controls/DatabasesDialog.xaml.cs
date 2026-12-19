@@ -75,7 +75,11 @@ namespace KillerNotes.Controls
         private static MenuItem MenuRow(string header, RoutedEventHandler click)
         {
             var row = new MenuItem { Header = Loc(header) };
+#if NET48
             row.Click += click;
+#else
+            row.Click += (sender, e) => click(sender!, e);   // Avalonia's Click has its own handler type
+#endif
             return row;
         }
 

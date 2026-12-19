@@ -629,7 +629,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Dict_NoSpeech">Aucune parole n'a été reconnue dans cet enregistrement.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Il n'y a aucun texte à imprimer.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Échec de la transcription.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Aucun moteur de reconnaissance vocale n'est installé, la transcription est donc indisponible. L'enregistrement et l'intégration fonctionnent toujours.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">La transcription nécessite un modèle vocal. Après l'enregistrement, choisissez Transcrire pour en télécharger un. L'enregistrement et l'intégration fonctionnent sans lui.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Impossible d'ajouter l'enregistrement à cette note.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Cet enregistrement ne se trouve plus dans cette note.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Enregistrement</sys:String>

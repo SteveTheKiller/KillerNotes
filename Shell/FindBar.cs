@@ -92,12 +92,12 @@ namespace KillerNotes.Shell
             // Loading and theme/syntax formatting can notify once per run. Scanning the whole
             // note inside each notification makes a large note's load quadratic (#26).
             if ((!_findOpen && !HasGlobalSearch) || _loadingNote || _findRefreshOperation != null) return;
-            _findRefreshOperation = Editor.Dispatcher.BeginInvoke(new Action(() =>
+            _findRefreshOperation = Editor.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
             {
                 _findRefreshOperation = null;
                 if (_findOpen && !_loadingNote) RunFind(keepIndex: true);
                 else if (!_loadingNote) RefreshGlobalHighlights();
-            }), DispatcherPriority.Background);
+            }));
         }
 
         private void CancelFindRefresh()
@@ -579,7 +579,7 @@ namespace KillerNotes.Shell
             // Seed from the editor's selection, the way every find box does, so Ctrl+F on a
             // selected word searches for it immediately. Single-line selections only: a
             // multi-line selection as a search term is never what was meant.
-            string sel = Editor.Selection?.Text ?? "";
+            string sel = Editor.Selection.Text;
             if (sel.Length is > 0 and < 120 && !sel.Contains('\n'))
                 FindBox.Text = sel;
 

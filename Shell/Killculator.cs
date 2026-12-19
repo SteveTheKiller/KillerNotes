@@ -272,6 +272,10 @@ namespace KillerNotes.Shell
         // Insert text at the caret (or the note end if the caret sits where text can't go).
         private void KalcInsert(string text)
         {
+#if !NET48
+            Editor.Engine.MoveTo(Editor.Engine.Caret);   // beside selected text, not over it
+            Editor.Engine.Insert(text);
+#else
             var caret = Editor.CaretPosition?.GetInsertionPosition(LogicalDirection.Forward)
                         ?? Editor.Document.ContentEnd;
             try
@@ -286,6 +290,7 @@ namespace KillerNotes.Shell
                 end.InsertTextInRun(text);
                 Editor.CaretPosition = end;
             }
+#endif
             MarkDirty();
             FlashStatus(Loc("Str_St_CalcPrinted"));
         }

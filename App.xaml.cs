@@ -55,13 +55,7 @@ namespace KillerNotes
             // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
             // Before the uninstall prompts and the first window, so they turn too.
             Services.LayoutDirection.Install();
-            var cliArgs = KillerFamily.CommandLine.CommandLineEntry.GetArguments(e.Args,
-                ["search", "list", "get", "groups", "tags", "backlinks", "links", "history", "stats",
-                 "create", "update", "create-group", "set-group-color", "set-title-color", "import-image",
-                 "export", "share", "export-all", "import-folder", "detect-markdown", "convert", "templates", "create-from-template",
-                 "today", "trash-list", "trash", "restore", "pin", "unpin", "version-get", "version-restore",
-                 "rename-group", "delete-group", "tag-definitions", "create-tag", "rename-tag", "delete-tag",
-                 "set-tag-color", "template-group", "daily-group", "backup-now", "permanent-delete", "empty-trash"]);
+            var cliArgs = KillerFamily.CommandLine.CommandLineEntry.GetArguments(e.Args, KillerNotes.Cli.Program.Commands);
             if (cliArgs != null)
             {
                 Services.CliConsole.AttachToParent();

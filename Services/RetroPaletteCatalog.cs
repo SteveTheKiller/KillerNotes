@@ -44,10 +44,13 @@ namespace KillerNotes.Services
             // One continuous outer-shell material: title, exposed side chrome and footer
             // all resolve the same horizontal gradient, while panes remain solid layers.
             Color chromeRight = Shade(1, .46);
-            var chrome = new LinearGradientBrush(
-                Shade(0, .62), chromeRight, new Point(0, .5), new Point(1, .5));
-            target["BackgroundBrush"] = chrome;
-            target["TitleBarBrush"] = chrome.Clone();
+            LinearGradientBrush Chrome() => new()
+            {
+                StartPoint = GradientPoint.At(0, .5), EndPoint = GradientPoint.At(1, .5),
+                GradientStops = { new GradientStop(Shade(0, .62), 0), new GradientStop(chromeRight, 1) },
+            };
+            target["BackgroundBrush"] = Chrome();
+            target["TitleBarBrush"] = Chrome();
             // Each writing material carries a subdued version of its palette. They remain dark
             // and low-saturation enough for long-form text without collapsing into one shared
             // charcoal: cyan-black, coffee-gray, blue-violet and weathered blue-green.
@@ -142,9 +145,8 @@ namespace KillerNotes.Services
             // Mourning uses the original peach/teal/charcoal/purple composition exactly.
             if (theme == Theme.Mourning)
             {
-                var originalChrome = new SolidColorBrush(Parse("#3b3642"));
-                target["BackgroundBrush"] = originalChrome;
-                target["TitleBarBrush"] = originalChrome.Clone();
+                Brush("BackgroundBrush", Parse("#3b3642"));
+                Brush("TitleBarBrush", Parse("#3b3642"));
                 Brush("SurfaceBrush", Parse("#34373e"));
                 Brush("PaneBrush", Parse("#554c5d"));
                 Brush("BgCanvas", Parse("#554c5d"));

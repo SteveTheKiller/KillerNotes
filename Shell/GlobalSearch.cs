@@ -157,7 +157,7 @@ namespace KillerNotes.Shell
                 }
                 catch { _globalUnreadable++; }
                 // Yield between documents so a new query or window close cancels the scan.
-                _globalSearchOperation = Dispatcher.BeginInvoke(new Action(ScanNext), DispatcherPriority.Background);
+                _globalSearchOperation = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(ScanNext));
             }
             ScanNext();
         }

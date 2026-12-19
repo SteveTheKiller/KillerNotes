@@ -103,9 +103,10 @@ public partial class MainWindow
     {
         Editor.Open(NoteContent.Empty);
         _recordingCache = null;
+        _recEditChip = null;
+        _chips.Clear();
     }
 
-    private static void AbandonEditorGestures() { }   // no drag holds up a save here
 
     // ---- Edits ----
 
@@ -114,6 +115,8 @@ public partial class MainWindow
         EditorHost.Child = Editor;
         Editor.TextChanged += (_, _) => OnEditorEdited();   // Notes.Document.cs
         InitEditorTools();
+        InitSyntaxHighlighting();
+        InitSketches();
     }
 
     private static void ApplyBodyDirection() { }   // Surface reads each line's direction from its letters as it draws

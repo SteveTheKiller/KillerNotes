@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -393,7 +394,7 @@ namespace KillerNotes.Controls
             box.SetResourceReference(Control.BackgroundProperty, "PaneBrush");
             box.SetResourceReference(Control.ForegroundProperty, "TextBrush");
             box.SetResourceReference(Control.BorderBrushProperty, "InputBorderBrush");
-            box.SetResourceReference(System.Windows.Controls.Primitives.TextBoxBase.CaretBrushProperty, "TextBrush");
+            box.SetResourceReference(TextBoxBase.CaretBrushProperty, "TextBrush");
             box.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_TT_TagRename");
             return box;
         }

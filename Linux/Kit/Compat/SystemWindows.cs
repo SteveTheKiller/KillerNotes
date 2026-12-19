@@ -271,7 +271,9 @@ namespace System.Windows.Media
     {
         public static int GetChildrenCount(AvaloniaObject parent) => parent is Visual v ? v.GetVisualChildren().Count() : 0;
         public static AvaloniaObject GetChild(AvaloniaObject parent, int index) => ((Visual)parent).GetVisualChildren().ElementAt(index);
-        public static AvaloniaObject? GetParent(AvaloniaObject child) => (child as Visual)?.GetVisualParent();
+        /// <summary>A window is the top, as in WPF. Avalonia keeps a host above it whose logical parent is the window
+        /// again, so a walk that asks for either parent would never end.</summary>
+        public static AvaloniaObject? GetParent(AvaloniaObject child) => child is TopLevel ? null : (child as Visual)?.GetVisualParent();
         public static Vector GetOffset(Visual visual) => new(visual.Bounds.X, visual.Bounds.Y);
         public static DpiScale GetDpi(Visual visual) => new(TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1);
     }
@@ -295,6 +297,7 @@ namespace System.Windows.Threading
         public static Avalonia.Threading.DispatcherPriority Normal => Avalonia.Threading.DispatcherPriority.Normal;
         public static Avalonia.Threading.DispatcherPriority Render => Avalonia.Threading.DispatcherPriority.Render;
         public static Avalonia.Threading.DispatcherPriority ApplicationIdle => Avalonia.Threading.DispatcherPriority.ApplicationIdle;
+        public static Avalonia.Threading.DispatcherPriority ContextIdle => Avalonia.Threading.DispatcherPriority.ContextIdle;
         public static Avalonia.Threading.DispatcherPriority Input => Avalonia.Threading.DispatcherPriority.Input;
         public static Avalonia.Threading.DispatcherPriority Send => Avalonia.Threading.DispatcherPriority.Send;
     }

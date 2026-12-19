@@ -629,7 +629,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">這段錄音中未辨識到語音。</sys:String>
     <sys:String x:Key="Str_Dict_NoText">沒有可列印的文字。</sys:String>
     <sys:String x:Key="Str_Dict_Failed">轉錄失敗。</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">未安裝語音辨識器，因此無法轉錄。錄音與內嵌仍可使用。</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">轉錄需要語音模型。錄音後選擇「轉錄」即可下載。沒有模型也可以錄音與內嵌。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">無法將錄音儲存到此筆記。</sys:String>
     <sys:String x:Key="Str_Dict_Missing">這段錄音已不在此筆記中。</sys:String>
     <sys:String x:Key="Str_Dict_Chip">錄音</sys:String>

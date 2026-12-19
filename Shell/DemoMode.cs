@@ -6,6 +6,9 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using KillerNotes.Models;
 using KillerNotes.Services;
+#if !NET48
+using FlowDocument = KillerNotes.Shell.SampleNote;   // the builders fenced to Windows below have their Linux half in Linux\DemoMode.Linux.cs
+#endif
 
 namespace KillerNotes.Shell
 {
@@ -41,12 +44,7 @@ namespace KillerNotes.Shell
 
             void Add(string title, double daysAgo, FlowDocument doc, bool feature = false, string? tags = null, string? group = null, string? titleColor = null)
             {
-                long id = CreateNoteFromDocument(title, doc);   // ImportExport.cs
-                // Demo sketches: persist any editable SketchPad payload an image in this doc carries,
-                // keyed by the image's ordinal in document order - the same link OpenNote uses to
-                // re-attach strokes on load (Editor.cs), so a printed demo sketch reopens editable.
-                var sketchByOrd = Sketch.Capture(doc.Blocks);
-                if (sketchByOrd.Count > 0) NoteStore.SaveSketches(id, sketchByOrd);
+                long id = CreateSample(title, doc);
                 // DemoDocMono marks its documents so the code-oriented demo notes open with
                 // highlighting on. The Tag is an in-memory hint only - it is not serialized
                 // with the blob - so the flag is written to the note's metadata here.
@@ -54,8 +52,7 @@ namespace KillerNotes.Shell
                 // Demo notes never pass through SaveCurrentNote, which is where a real note's
                 // wikilinks get indexed - so index them here or the graph and the backlinks strip
                 // open empty on the one database built to show them off.
-                NoteStore.SetLinks(id, WikiLinks.Parse(
-                    new TextRange(doc.ContentStart, doc.ContentEnd).Text));
+                NoteStore.SetLinks(id, WikiLinks.Parse(SampleText(doc)));
                 var created = now.AddDays(-daysAgo);
                 var modified = created.AddHours(2 + (daysAgo % 5) * 7);
                 if (modified > now) modified = now.AddMinutes(-14);
@@ -406,6 +403,20 @@ namespace KillerNotes.Shell
         // ---- Small builders (concrete brushes on purpose: XamlPackage blobs cannot
         //      keep theme-reactive references, same rule as the horizontal-rule insert) ----
 
+#if NET48
+        private static string SampleText(FlowDocument doc) => new TextRange(doc.ContentStart, doc.ContentEnd).Text;
+
+        private static long CreateSample(string title, FlowDocument doc)
+        {
+            long id = CreateNoteFromDocument(title, doc);   // ImportExport.cs
+            // Demo sketches: persist any editable SketchPad payload an image in this doc carries,
+            // keyed by the image's ordinal in document order - the same link OpenNote uses to
+            // re-attach strokes on load (Editor.cs), so a printed demo sketch reopens editable.
+            var sketchByOrd = Sketch.Capture(doc.Blocks);
+            if (sketchByOrd.Count > 0) NoteStore.SaveSketches(id, sketchByOrd);
+            return id;
+        }
+
         private static Paragraph DemoP(string text, bool bold = false, string? color = null)
         {
             var run = new Run(text);
@@ -424,6 +435,7 @@ namespace KillerNotes.Shell
             var p = new Paragraph(new Run(text)) { FontFamily = new FontFamily("Consolas") };
             return p;
         }
+#endif
 
         // Compact builders for the many short demo notes: an intro paragraph plus an optional
         // bullet list (DemoDoc) or a mono command line between them (DemoDocMono).
@@ -447,6 +459,7 @@ namespace KillerNotes.Shell
             return d;
         }
 
+#if NET48
         private static List DemoList(params string[] items)
         {
             var list = new List { MarkerStyle = TextMarkerStyle.Disc };
@@ -487,6 +500,14 @@ namespace KillerNotes.Shell
             table.RowGroups.Add(group);
             return table;
         }
+
+        private static List DemoSteps(params string[] items)
+        {
+            var list = new List { MarkerStyle = TextMarkerStyle.Decimal };
+            foreach (var i in items) list.ListItems.Add(new ListItem(new Paragraph(new Run(i))));
+            return list;
+        }
+#endif
 
         // ---- The notes ----
 
@@ -584,13 +605,6 @@ namespace KillerNotes.Shell
             d.Blocks.Add(DemoH("First week", 2));
             d.Blocks.Add(DemoP("Shadow a senior on the first two site visits. No exceptions.", bold: true));
             return d;
-        }
-
-        private static List DemoSteps(params string[] items)
-        {
-            var list = new List { MarkerStyle = TextMarkerStyle.Decimal };
-            foreach (var i in items) list.ListItems.Add(new ListItem(new Paragraph(new Run(i))));
-            return list;
         }
 
         private static FlowDocument DemoQuarterlyReview()
@@ -864,6 +878,7 @@ namespace KillerNotes.Shell
         //
         // Public app screenshots are embedded so every demo launch has the same reviewed images.
 
+#if NET48
         /// <summary>
         /// One reviewed app screenshot as an in-note Image, or null if it is not there. Decoded and FROZEN with
         /// OnLoad - the same treatment InsertImageAtCaret gives a pasted image, which is what lets
@@ -908,6 +923,7 @@ namespace KillerNotes.Shell
             d.Blocks.Add(p);
             if (caption.Length > 0) d.Blocks.Add(DemoP(caption, color: "#7A8CA3"));
         }
+#endif
 
         private static FlowDocument DemoCalendarReference()
         {
@@ -1245,6 +1261,7 @@ namespace KillerNotes.Shell
         private static SketchObject SkFree(string color, double w, params double[] pts)
             => new() { Kind = SketchKind.Freehand, Color = color, Width = w, Pts = [.. pts] };
 
+#if NET48
         // Flatten a sketch to an editable in-note image (payload attached so double-click reopens it).
         private static Image SketchImage(List<SketchObject> objs)
         {
@@ -1262,6 +1279,7 @@ namespace KillerNotes.Shell
             p.Inlines.Add(new InlineUIContainer(SketchImage(objs)));
             return p;
         }
+#endif
 
         private static FlowDocument DemoRackSketch()
         {

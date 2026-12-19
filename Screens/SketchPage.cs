@@ -321,8 +321,7 @@ namespace KillerNotes.Screens
                 note.Hold(sketch);
                 var file = new NotePicture(png, "png");
                 bool isThere = _picture != null && ReferenceEquals(editor.PictureAt(_at), _picture);
-                var made = (isThere ? InPlaceOf(_picture!, file) : NoteNode.Image(file).With("MaxWidth", "640").With("Stretch", "Uniform"))
-                    .With("ToolTip", Attachments.Marker(sketch.Kind, sketch.Hash));
+                var made = SketchShapes.InNote(file, Board.Sheet, sketch, isThere ? _picture : null);
                 if (isThere) editor.ReplacePicture(_at, made);
                 else
                 {
@@ -341,21 +340,6 @@ namespace KillerNotes.Screens
                 App.Toast(W.Of("Phone_SaveFailed", ex.Message));
                 return false;
             }
-        }
-
-        // The size the old one had in the note stays, unless the sheet has another shape now.
-        private NoteNode InPlaceOf(NoteNode old, NotePicture file)
-        {
-            var made = NoteNode.Read(NodeKind.Image, old.Attributes, old.Properties, old.Children, old.Text, file);
-            PixelSize was;
-            using (var picture = new Bitmap(new MemoryStream(old.Picture!.Bytes))) was = picture.PixelSize;
-            bool hasWidth = double.TryParse(old["Width"], NumberStyles.Float, CultureInfo.InvariantCulture, out double width);
-            if (Math.Abs((double)was.Width / was.Height - (double)Board.Sheet.Width / Board.Sheet.Height) > 0.01)
-            {
-                made = made.With("Height", null);
-                if (hasWidth) made = made.With("Width", Math.Round(Math.Min(width, Board.Sheet.Width), 2).ToString(CultureInfo.InvariantCulture));
-            }
-            return hasWidth || old["MaxWidth"] != null || old["Height"] != null ? made : made.With("MaxWidth", "640");
         }
     }
 

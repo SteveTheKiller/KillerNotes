@@ -23,6 +23,11 @@ namespace KillerNotes.Features.Security
 
         internal static bool IdleDue(int minutes, TimeSpan idle) => minutes > 0 && idle >= TimeSpan.FromMinutes(minutes);
 
+#if !NET48
+        /// <summary>Time since the last input in KillerNotes (Linux\IdleClock.cs). Desktops have no one way to ask
+        /// about the other windows, so working in another program counts as idle here.</summary>
+        internal static TimeSpan SystemIdle() => IdleClock.Elapsed;
+#else
         /// <summary>Time since the last keyboard or mouse input anywhere in this Windows session.</summary>
         internal static TimeSpan SystemIdle()
         {
@@ -43,5 +48,6 @@ namespace KillerNotes.Features.Security
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GetLastInputInfo(ref LastInputInfo info);
+#endif
     }
 }

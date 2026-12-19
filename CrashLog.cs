@@ -47,7 +47,11 @@ namespace KillerNotes
         /// in OnStartup so it covers startup itself, which is where the worst ones live.</summary>
         private void HookCrashLogging()
         {
+#if NET48
             DispatcherUnhandledException += (_, e) => WriteCrashLog("dispatcher", e.Exception);
+#else
+            Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) => WriteCrashLog("dispatcher", e.Exception);
+#endif
             // Background threads: the process is already going down by the time this runs, so
             // there is nothing to do but write.
             AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -86,7 +90,11 @@ namespace KillerNotes
 
         // A quoted path may hold spaces (.NET quotes the path in IO messages); a bare one ends at a space.
         private static readonly System.Text.RegularExpressions.Regex PathPattern = new(
+#if NET48
             @"(?<=')(?:[A-Za-z]:\\|\\\\)[^'\r\n]*(?=')|(?<="")(?:[A-Za-z]:\\|\\\\)[^""\r\n]*(?="")|(?:[A-Za-z]:\\|\\\\)[^\s""'<>|*?\r\n]*",
+#else
+            @"(?<=')/[^'\r\n]*(?=')|(?<="")/[^""\r\n]*(?="")|(?<![\w.)>/])/[^\s""'<>/\r\n]+/[^\s""'<>\r\n]*",
+#endif
             System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
         /// <summary>Masks file paths in an exception's text. An export, attachment or backup path

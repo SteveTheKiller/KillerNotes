@@ -31,6 +31,8 @@
 #     CapCenterMargin.cs measures the label's line height with a second Brushes.Black, also never painted
 #   - AccessibleControls.cs (KillerUI kit file, 2026-12-18): the focus ring's gray when a theme has no TextBrush,
 #     compiled only in the Linux build, where SystemColors does not exist
+#   - SketchPadWindow.Draw.cs (2026-12-18): the fill tool's pen color with its opacity, sketch ink the user picked,
+#     compiled only in the Linux build
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	4
@@ -57,7 +59,7 @@ Controls/LanguageFlags.cs	1
 Controls/LanguageMenu.cs	2
 Controls/SelectedTitleConverter.cs	9
 Controls/Sketch/SketchPadWindow.cs	2
-Controls/Sketch/SketchPadWindow.Draw.cs	3
+Controls/Sketch/SketchPadWindow.Draw.cs	4
 Controls/Sketch/SketchPadWindow.Layout.cs	5
 Controls/Sketch/SketchPadWindow.Render.cs	3
 Controls/TabSurfaceBorder.cs	10

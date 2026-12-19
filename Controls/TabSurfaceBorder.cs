@@ -194,7 +194,7 @@ namespace KillerNotes.Controls
         }
 
         public static readonly DependencyProperty FootEdgeProperty = DependencyProperty.Register(
-            nameof(FootEdge), typeof(BorderBase), typeof(TabSurfaceBorder),
+            nameof(FootEdge), typeof(Border), typeof(TabSurfaceBorder),
             new FrameworkPropertyMetadata(null, (d, _) => ((TabSurfaceBorder)d).MeasureFoot()));
         /// <summary>
         /// The pane whose edge line the foot's curves land on (FilePane.TabFootEdge). Where that line runs is measured, not
@@ -203,9 +203,9 @@ namespace KillerNotes.Controls
         /// placed in whole units landed half a row off it, a blocky ear one pixel above the line at each foot
         /// (Steve, 2026-11-27, bottom tabs at 125%).
         /// </summary>
-        public BorderBase? FootEdge
+        public Border? FootEdge
         {
-            get => (BorderBase?)GetValue(FootEdgeProperty);
+            get => (Border?)GetValue(FootEdgeProperty);
             set => SetValue(FootEdgeProperty, value);
         }
 

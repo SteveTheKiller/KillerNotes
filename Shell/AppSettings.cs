@@ -78,6 +78,10 @@ namespace KillerNotes.Shell
             var dialog = new AppSettingsDialog { Owner = this };
             Bind(dialog.StartWithWindowsBox, AboutStartWithWindows, AboutStartWithWindows_Click);
             Bind(dialog.StartupUpdateBox, AboutStartupUpdateCheck, AboutStartupUpdateCheck_Click);
+#if !NET48
+            // The package manager brings the updates, so there is no check to turn off.
+            dialog.StartupUpdateBox.Visibility = Visibility.Collapsed;
+#endif
             Bind(dialog.WhatsNewBox, AboutWhatsNewCheck, AboutWhatsNewCheck_Click);
             Bind(dialog.ShowTipsBox, AboutShowTips, AboutShowTips_Click);
             Bind(dialog.DetectMarkdownBox, AboutDetectMarkdown, AboutDetectMarkdown_Click);
@@ -112,7 +116,7 @@ namespace KillerNotes.Shell
         {
             shown.SetBinding(ToggleButton.IsCheckedProperty,
                 new Binding(nameof(ToggleButton.IsChecked)) { Source = state, Mode = BindingMode.TwoWay });
-            shown.Click += handler;
+            shown.Click += (sender, e) => handler(sender!, e);
         }
 
         /// <summary>A ComboBoxItem belongs to one list, so the dialog gets copies of the detached
@@ -154,7 +158,7 @@ namespace KillerNotes.Shell
             shown.SetBinding(TextBlock.TextProperty,
                 new Binding(nameof(TextBlock.Text)) { Source = state, Mode = BindingMode.OneWay });
             shown.SetBinding(UIElement.VisibilityProperty,
-                new Binding(nameof(UIElement.Visibility)) { Source = state, Mode = BindingMode.OneWay });
+                new Binding { Path = new PropertyPath(UIElement.VisibilityProperty), Source = state, Mode = BindingMode.OneWay });
         }
     }
 }

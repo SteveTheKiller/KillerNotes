@@ -29,7 +29,11 @@ namespace KillerNotes.Services
 
         // ---- libFLAC interop ----
 
+#if NETFRAMEWORK
         private const string Flac = "libFLAC.dll";
+#else
+        private const string Flac = "FLAC";   // .NET adds lib and .so
+#endif
 
         // Encoder
         [DllImport(Flac, CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr FLAC__stream_encoder_new();

@@ -33,9 +33,25 @@ namespace KillerNotes.Shell
         private bool _fontsBuilt;
         private bool _fontsSyncing;
 
+        // Linux\Fonts.Linux.cs looks fonts up its own way; the dialog and the settings are shared.
+#if NET48
         private static string FontsDir => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "KillerNotes", "Fonts");
+
+        private static FontFamily ImportedFamily(string name) =>
+            new(new Uri(FontsDir + Path.DirectorySeparatorChar), "./#" + name);
+
+        private static IEnumerable<FontFamily> ImportedFamilies() =>
+            Fonts.GetFontFamilies(new Uri(FontsDir + Path.DirectorySeparatorChar));
+
+        /// <summary>The family a font file holds, or null when it cannot show plain text.</summary>
+        private static string? ReadFontFile(string path)
+        {
+            var g = new GlyphTypeface(new Uri(path));
+            return IsReadable(g) ? g.FamilyNames.Values.FirstOrDefault() ?? Path.GetFileNameWithoutExtension(path) : null;
+        }
+#endif
 
         // ---- Startup (MainWindow ctor) ----
 
@@ -80,12 +96,13 @@ namespace KillerNotes.Shell
             {
                 if (v.StartsWith("sys:")) return new FontFamily(v[4..]);
                 if (v.StartsWith("file:") && Directory.Exists(FontsDir))
-                    return new FontFamily(new Uri(FontsDir + Path.DirectorySeparatorChar), "./#" + v[5..]);
+                    return ImportedFamily(v[5..]);
             }
             catch { /* stale setting (deleted file, uninstalled font): fall back to default */ }
             return null;
         }
 
+#if NET48
         /// <summary>Notes saved as XamlPackage bake the editor's font AT SAVE TIME onto
         /// the document - TextRange.Save resolves effective formatting onto EVERY run,
         /// the same reason NormalizeThemeColors (Editor.cs) exists for colors - so a
@@ -151,6 +168,7 @@ namespace KillerNotes.Shell
                 && string.Equals(f.Source, baked, StringComparison.OrdinalIgnoreCase))
                 te.ClearValue(TextElement.FontFamilyProperty);
         }
+#endif
 
         // ---- Readability guard ----
 
@@ -158,8 +176,9 @@ namespace KillerNotes.Shell
 
         /// <summary>A usable text font must map plain letters and digits to real glyphs.
         /// Symbol fonts (Wingdings, Webdings, Marlett...) map none of these.</summary>
-        private static bool IsReadable(GlyphTypeface g) => GuardChars.All(c => g.CharacterToGlyphMap.ContainsKey(c));
+        private static bool IsReadable(GlyphTypeface g) => GuardChars.All(c => g.CharacterToGlyphMap.TryGetValue(c, out _));
 
+#if NET48
         private static bool IsReadableFamily(FontFamily fam)
         {
             try
@@ -170,6 +189,7 @@ namespace KillerNotes.Shell
             catch { }
             return false;   // composite-only or broken family: nothing we could verify
         }
+#endif
 
         // ---- Dialog ----
 
@@ -208,7 +228,7 @@ namespace KillerNotes.Shell
                 if (Directory.Exists(FontsDir))
                 {
                     var seen = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var fam in Fonts.GetFontFamilies(new Uri(FontsDir + Path.DirectorySeparatorChar)))
+                    foreach (var fam in ImportedFamilies())
                     {
                         var name = fam.Source[(fam.Source.IndexOf('#') + 1)..];
                         if (seen.Add(name))
@@ -253,7 +273,11 @@ namespace KillerNotes.Shell
         private static (string Name, FontFamily? Fam) ShippedDefault(string resKey)
         {
             foreach (var d in Application.Current.Resources.MergedDictionaries)
+#if NET48
                 if (d.Contains(resKey) && d[resKey] is FontFamily f)
+#else
+                if (d.TryGetResource(resKey, null, out var shipped) && shipped is FontFamily f)
+#endif
                 {
                     string s = f.Source ?? "";
                     int h = s.IndexOf('#'); if (h >= 0) s = s[(h + 1)..];
@@ -290,8 +314,12 @@ namespace KillerNotes.Shell
         private void FontCombo_Wheel(object sender, MouseWheelEventArgs e)
         {
             if (sender is not ComboBox cb) return;
+#if !NET48
+            if (cb.IsDropDownOpen) return;   // the open list scrolls itself here
+#endif
             e.Handled = true;
 
+#if NET48
             if (cb.IsDropDownOpen)
             {
                 if (cb.Template.FindName("PART_Popup", cb) is System.Windows.Controls.Primitives.Popup p
@@ -305,6 +333,7 @@ namespace KillerNotes.Shell
                 }
                 return;
             }
+#endif
 
             if (cb.ItemsSource is not IList<FontChoice> items || items.Count == 0) return;
             int dir = e.Delta < 0 ? 1 : -1;
@@ -372,11 +401,10 @@ namespace KillerNotes.Shell
                 if (ext != ".ttf" && ext != ".otf") continue;
                 try
                 {
-                    var g = new GlyphTypeface(new Uri(f));
-                    if (!IsReadable(g)) { FlashStatus(Loc("Str_Fonts_Bad")); continue; }
+                    if (ReadFontFile(f) is not { } family) { FlashStatus(Loc("Str_Fonts_Bad")); continue; }
                     Directory.CreateDirectory(FontsDir);
                     File.Copy(f, Path.Combine(FontsDir, Path.GetFileName(f)), overwrite: true);
-                    added = g.FamilyNames.Values.FirstOrDefault() ?? Path.GetFileNameWithoutExtension(f);
+                    added = family;
                 }
                 catch { FlashStatus(Loc("Str_Fonts_Bad")); }
             }

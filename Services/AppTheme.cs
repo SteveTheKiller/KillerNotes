@@ -147,9 +147,9 @@ namespace KillerNotes.Services
             // The sidebar and header slots, which the Fonts dialog can override (Shell/Fonts.cs).
             // Killer Sans UI for the sidebar; Lacquer at 20 for group and Trash headings, raised
             // 5px to center its capitals, except 98SE, which keeps Killer Sans bold at 18.
-            ThemeManager.SetIfAbsent(d, "SidebarFont", new FontFamily(new Uri("pack://application:,,,/"),
+            ThemeManager.SetIfAbsent(d, "SidebarFont", UiFontStack.Family(new Uri("pack://application:,,,/"),
                 "/KillerNotes;component/Fonts/#Killer Sans UI, Segoe UI"));
-            ThemeManager.SetIfAbsent(d, "HeaderFont", new FontFamily(new Uri("pack://application:,,,/"),
+            ThemeManager.SetIfAbsent(d, "HeaderFont", UiFontStack.Family(new Uri("pack://application:,,,/"),
                 flat ? "/KillerNotes;component/Fonts/#Killer Sans" : "/KillerNotes;component/Fonts/#Lacquer"));
             ThemeManager.SetIfAbsent(d, "HeaderFontWeight", flat ? FontWeights.Bold : FontWeights.Normal);
             ThemeManager.SetIfAbsent(d, "HeaderFontSize", flat ? 18.0 : 20.0);

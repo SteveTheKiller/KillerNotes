@@ -629,7 +629,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Dict_NoSpeech">Bu kayıtta konuşma algılanmadı.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Yazdırılacak metin yok.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Yazıya dökme başarısız.</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">Kurulu bir konuşma tanıyıcı yok, bu yüzden yazıya dökme kullanılamıyor. Kaydetme ve gömme çalışmaya devam eder.</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">Yazıya dökmek için bir konuşma modeli gerekir. Kayıttan sonra indirmek için Yazıya dök'ü seçin. Kaydetme ve gömme onsuz da çalışır.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Kayıt bu nota kaydedilemedi.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Bu kayıt artık bu notta değil.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Kayıt</sys:String>

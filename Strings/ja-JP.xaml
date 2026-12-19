@@ -627,7 +627,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">その録音から音声を認識できませんでした。</sys:String>
     <sys:String x:Key="Str_Dict_NoText">印刷するテキストがありません。</sys:String>
     <sys:String x:Key="Str_Dict_Failed">文字起こしに失敗しました。</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">音声認識エンジンがインストールされていないため、文字起こしは利用できません。録音と埋め込みは引き続き使えます。</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">文字起こしには音声モデルが必要です。録音後に「文字起こし」を選ぶとダウンロードできます。録音と埋め込みはモデルがなくても使えます。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">この録音をノートに保存できませんでした。</sys:String>
     <sys:String x:Key="Str_Dict_Missing">その録音はこのノートにもうありません。</sys:String>
     <sys:String x:Key="Str_Dict_Chip">録音</sys:String>

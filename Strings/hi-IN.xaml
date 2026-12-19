@@ -151,7 +151,7 @@
     <sys:String x:Key="Str_Dict_NoSpeech">उस रिकॉर्डिंग में कोई बोली पहचानी नहीं गई।</sys:String>
     <sys:String x:Key="Str_Dict_NoText">प्रिंट करने के लिए कोई टेक्स्ट नहीं है।</sys:String>
     <sys:String x:Key="Str_Dict_Failed">लिखित रूप में बदलना विफल रहा।</sys:String>
-    <sys:String x:Key="Str_Dict_NoEngine">कोई स्पीच रिकॉग्निज़र इंस्टॉल नहीं है, इसलिए लिखित रूप में बदलना उपलब्ध नहीं है। रिकॉर्डिंग और नोट में जोड़ना फिर भी काम करते हैं।</sys:String>
+    <sys:String x:Key="Str_Dict_NoEngine">लिखित रूप देने के लिए स्पीच मॉडल चाहिए। रिकॉर्ड करने के बाद उसे डाउनलोड करने के लिए "लिखित रूप दें" चुनें। रिकॉर्डिंग और नोट में जोड़ना इसके बिना भी काम करते हैं।</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">रिकॉर्डिंग इस नोट में सहेजी नहीं जा सकी।</sys:String>
     <sys:String x:Key="Str_Dict_Missing">वह रिकॉर्डिंग अब इस नोट में नहीं है।</sys:String>
     <sys:String x:Key="Str_Dict_Chip">रिकॉर्डिंग</sys:String>
