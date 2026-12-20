@@ -121,6 +121,24 @@ namespace KillerNotes.Surface.Tests
         }
 
         [Fact]
+        public Task PageDownInALongTableDoesNotLookThroughAllOfIt()
+        {
+            string rows = string.Concat(Enumerable.Range(0, 1500).Select(i => "<R><C><P>" + i + "</P></C><C><P>b</P></C></R>"));
+            return Stage.Run("<T>" + rows + "</T>", stage =>
+            {
+                stage.Editor.MoveTo(stage.Editor.EndOfNote);
+                stage.Draw();
+                stage.Surface.Offset = default;
+                stage.Draw();
+                Assert.Equal(0, stage.Surface.Offset.Y);
+                var time = System.Diagnostics.Stopwatch.StartNew();
+                stage.Press(Key.PageDown);
+                Assert.Equal(2999, stage.Editor.Caret.Block);
+                Assert.InRange(time.ElapsedMilliseconds, 0, 1000);
+            });
+        }
+
+        [Fact]
         public Task DownFromAShortCellBesideATallOneGoesToTheNextRow()
         {
             string tall = string.Concat(Enumerable.Range(0, 60).Select(i => "<P>" + i + "</P>"));

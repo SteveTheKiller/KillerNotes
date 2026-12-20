@@ -354,9 +354,9 @@ namespace KillerNotes.Surface
             {
                 var at = PositionAt(new(_column.Value, y));
                 if (way < 0 ? at < Editor.Caret : at > Editor.Caret) return at;
-                if (_offset == before) break;
+                if (_offset == before || caret.Bottom < 0 || caret.Y > _viewport.Height) break;
             }
-            // With no further to scroll, the caret goes the rest of the way.
+            // With no further to scroll, or from out of sight, the caret goes the rest of the way.
             return PositionAt(new(_column.Value, (way < 0 ? Top : _tops[^1] - 1) - _offset));
         }
 
