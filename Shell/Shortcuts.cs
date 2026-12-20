@@ -35,21 +35,36 @@ namespace KillerNotes.Shell
         }
 
 #if NET48
-        private bool _zeroKeyDown;
+        private bool _zeroKeyDown, _ctrlShiftDown;
 
         /// <summary>Windows keeps Ctrl+Shift+0 for switching the input language and takes its key-down,
-        /// so only the key-up arrives. The missing press is raised then, and goes where a press would.</summary>
+        /// so only the key-up arrives. The missing press is raised then, and goes where a press would.
+        /// Ctrl or Shift can come up before the 0, so the last key-down tells whether both were held.</summary>
         private void InitSizeResetKey()
         {
-            AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) => _zeroKeyDown |= e.Key == Key.D0), handledEventsToo: true);
+            const ModifierKeys both = ModifierKeys.Control | ModifierKeys.Shift;
+            AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) =>
+            {
+                _zeroKeyDown |= e.Key == Key.D0;
+                _ctrlShiftDown = Keyboard.Modifiers == both;
+            }), handledEventsToo: true);
             AddHandler(Keyboard.PreviewKeyUpEvent, new KeyEventHandler((_, e) =>
             {
                 if (e.Key != Key.D0) return;
-                if (!_zeroKeyDown && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-                    (e.OriginalSource as IInputElement ?? this).RaiseEvent(
-                        new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                bool arrived = _zeroKeyDown, held = Keyboard.Modifiers == both, wasHeld = _ctrlShiftDown;
+                _zeroKeyDown = false;
+                _ctrlShiftDown = held;
+                if (arrived) return;
+                var press = new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+                if (held) (e.OriginalSource as IInputElement ?? this).RaiseEvent(press);
+                // The shortcut handler reads the keyboard, where the two are no longer both down, so the size is
+                // reset here, behind the same checks.
+                else if (wasHeld && !WhatsNewOwnsKey(press) && !HandleKeyboardOverlay(press) && !HandleLockedKey(press))
+                    ApplyAppScale(1.0, persist: true);
                 _zeroKeyDown = false;
             }), handledEventsToo: true);
+            // The key-up of a key held while another window comes up goes to that window.
+            Deactivated += (_, _) => _zeroKeyDown = _ctrlShiftDown = false;
         }
 #endif
 

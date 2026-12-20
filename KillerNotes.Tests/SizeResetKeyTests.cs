@@ -33,18 +33,45 @@ namespace KillerNotes.Tests
             Assert.Equal(1.2, Size());
         });
 
-        private static void Raise(Window window, RoutedEvent routed, bool shift)
+        // Ctrl or Shift can come up a moment before 0 does.
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        public void CtrlShiftZeroWorksOnceInEitherReleaseOrder(bool ctrlStillHeld, bool shiftStillHeld) => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            FieldInfo scale = window.GetType().GetField("_appScale", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            double Size() => (double)scale.GetValue(window)!;
+
+            window.ApplyAppScale(1.2);
+            Raise(window, Keyboard.PreviewKeyDownEvent, shift: true, key: Key.LeftShift);
+            Raise(window, Keyboard.PreviewKeyUpEvent, shiftStillHeld, ctrlStillHeld);
+            Assert.Equal(1, Size());
+
+            // The next key-up of a 0 is another key press.
+            window.ApplyAppScale(1.2);
+            Raise(window, Keyboard.PreviewKeyUpEvent, shiftStillHeld, ctrlStillHeld);
+            Assert.Equal(1.2, Size());
+
+            // Keys held while another window comes up are let go there.
+            Raise(window, Keyboard.PreviewKeyDownEvent, shift: true, key: Key.LeftShift);
+            typeof(Window).GetMethod("OnDeactivated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { System.EventArgs.Empty });
+            Raise(window, Keyboard.PreviewKeyUpEvent, shiftStillHeld, ctrlStillHeld);
+            Assert.Equal(1.2, Size());
+        });
+
+        private static void Raise(Window window, RoutedEvent routed, bool shift, bool ctrl = true, Key key = Key.D0)
         {
             var original = new byte[256];
             GetKeyboardState(original);
             var held = new byte[256];
-            held[0x11] = held[0xA2] = 0x80;   // Ctrl and left Ctrl: WPF reads the sided key
+            if (ctrl) held[0x11] = held[0xA2] = 0x80;   // Ctrl and left Ctrl: WPF reads the sided key
             if (shift) held[0x10] = held[0xA0] = 0x80;
             try
             {
                 SetKeyboardState(held);
                 var source = HwndSource.FromHwnd(new WindowInteropHelper(window).EnsureHandle());
-                window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.D0) { RoutedEvent = routed });
+                window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = routed });
             }
             finally { SetKeyboardState(original); }
         }
