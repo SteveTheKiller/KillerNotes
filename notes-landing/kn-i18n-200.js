@@ -1062,4 +1062,38 @@
     var start = Math.max(daily.lastIndexOf('. ', at), daily.lastIndexOf('。', at), daily.lastIndexOf('। ', at), daily.lastIndexOf('۔ ', at));
     I18N[locale].h200_sub = daily.slice(start + 1).trim().replace('Ctrl+F5', 'Ctrl+F3');
   });
+
+  // The RichTextBox is the Windows app's editor only, so the sentence opens by saying so.
+  var editor = {
+    "it": ["L'editor", "Su Windows l'editor"],
+    "es": ["El editor", "En Windows, el editor"],
+    "de": ["Der Editor ist eine", "Unter Windows ist der Editor eine"],
+    "fr": ["L'éditeur", "Sous Windows, l'éditeur"],
+    "ja": ["エディターは", "Windows 版のエディターは"],
+    "tr": ["Düzenleyici,", "Windows'ta düzenleyici,"],
+    "zh": ["編輯器是", "在 Windows 上，編輯器是"],
+    "zh-cn": ["编辑器是", "在 Windows 上，编辑器是"],
+    "bn": ["এডিটরটি", "Windows-এ এডিটরটি"],
+    "hu": ["A szerkesztő", "Windowson a szerkesztő"],
+    "pl": ["Edytorem", "W systemie Windows edytorem"],
+    "cs": ["Editor je", "Ve Windows je editor"],
+    "ru": ["Редактор - это", "В Windows редактор - это"],
+    "uk": ["Редактор - це", "У Windows редактор - це"],
+    "kk": ["Редактор -", "Windows жүйесінде редактор -"],
+    "vi": ["Trình soạn thảo", "Trên Windows, trình soạn thảo"],
+    "nb": ["Redigeringsfeltet er", "På Windows er redigeringsfeltet"],
+    "sv": ["Redigeraren är", "På Windows är redigeraren"],
+    "pt": ["O editor", "No Windows, o editor"],
+    "sl": ["Urejevalnik", "V Windowsu urejevalnik"],
+    "ko": ["편집기는", "Windows에서 편집기는"],
+    "ar": ["المحرر هو", "المحرر على Windows هو"],
+    "he": ["העורך", "ב-Windows העורך"],
+    "fa": ["ویرایشگر", "در Windows ویرایشگر"],
+    "ur": ["ایڈیٹر", "Windows پر ایڈیٹر"],
+    "hi": ["संपादक", "Windows पर संपादक"],
+    "id": ["Editornya", "Di Windows, editornya"]
+  };
+  Object.keys(editor).forEach(function (locale) {
+    I18N[locale].t_arch_p2 = I18N[locale].t_arch_p2.replace(editor[locale][0], editor[locale][1]);
+  });
 }());
