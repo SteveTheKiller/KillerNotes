@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux and Android, pasting copied text with a picture into a Markdown note no longer stops that note from saving.
 - On Linux and Android, cutting text leaves it in the note when the clipboard can't take it.
 - A note title too long for the room beside the format bar ends in "..." instead of being cut off, and shows whole while you type in it.
+- With the format bar docked at the top, the dotted outline around the note shows whole below the bar instead of running up under it.
 - On Linux, Tab with lines selected moves them in, and Shift+Tab moves them out, instead of replacing them.
 - On Linux, more of the editor's keys work as on Windows: `Ctrl+L`, `Ctrl+E`, `Ctrl+R` and `Ctrl+J` align, `Ctrl+]` and `Ctrl+[` change the text size, `Ctrl+Space` clears formatting, `Ctrl+Up` and `Ctrl+Down` move by paragraph, `Insert` types over, `Shift+Insert`, `Ctrl+Insert` and `Shift+Delete` paste, copy and cut, and `Ctrl+S` saves from anywhere in the window.
 - On Linux, Trash Polka's artwork shows in dialogs and menus, and dialogs have the theme's round corners.

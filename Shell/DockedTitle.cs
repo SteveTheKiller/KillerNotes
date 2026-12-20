@@ -95,6 +95,9 @@ namespace KillerNotes.Shell
                     FormatBarHost.Content = TitleArea;
                 }
                 _titleInEditor = ride;
+#if NET48
+                PlaceEditorFocusRing(titleAbove: !ride);   // Editor.cs
+#endif
                 // Moving the title out of the tree drops its focus; a rename in progress keeps it.
                 if (hadFocus) Dispatcher.BeginInvoke(new Action(() => TitleBox.Focus()),
                     System.Windows.Threading.DispatcherPriority.Input);
