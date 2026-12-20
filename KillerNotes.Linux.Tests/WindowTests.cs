@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media;
 using KillerFamily.Shell;
 using KillerNotes.Controls;
 using KillerNotes.Documents;
@@ -98,6 +99,30 @@ namespace KillerNotes.Linux.Tests
             Assert.Null(MainWindow.SketchIn(Held([1, 2, 3, 4])));
             Assert.Null(MainWindow.SketchIn(Held(json[..(json.Length / 2)])));
             Assert.Null(MainWindow.SketchIn(null));
+        });
+
+        // ---- Tab titles ----
+
+        [Theory]
+        [InlineData("Visual notebook - Killer Tools", 300, FlowDirection.RightToLeft, true)]
+        [InlineData("Visual notebook - Killer Tools", 300, FlowDirection.LeftToRight, true)]
+        [InlineData("\u05E8\u05E9\u05D9\u05DE\u05EA \u05E7\u05E0\u05D9\u05D5\u05EA", 300, FlowDirection.RightToLeft, false)]
+        [InlineData("\u05E8\u05E9\u05D9\u05DE\u05EA \u05E7\u05E0\u05D9\u05D5\u05EA", 300, FlowDirection.LeftToRight, false)]
+        [InlineData("Plan", 40, FlowDirection.RightToLeft, false)]   // it fits, so it stays on the window's side
+        [InlineData("2026-12-19", 300, FlowDirection.RightToLeft, false)]   // no letter to go by
+        public Task ATabTitleTooLongForItsTabShowsItsBeginning(string text, double length, FlowDirection window, bool keepsItsLeft) => Run(() =>
+        {
+            var title = new TextBlock { Text = text, Width = length };
+            var clip = new Border { Width = 100, ClipToBounds = true, Child = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { title } } };
+            TabTitleScroll.SetHoverSource(clip, clip);
+            var shown = new Window { Width = 400, Height = 100, FlowDirection = window, Content = clip };
+            shown.Show();
+            Settle();
+            Rect At(Visual part) => new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(shown)!.Value);
+            Assert.Equal(length, title.Bounds.Width);
+            if (keepsItsLeft) Assert.Equal(At(clip).Left, At(title).Left, 1);
+            else Assert.Equal(At(clip).Right, At(title).Right, 1);
+            shown.Close();
         });
 
         // ---- Size and place ----

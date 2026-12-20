@@ -17,7 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
 - In the medium sidebar view, the open-tab dot sits under a markdown note's M↓ mark instead of on top of it.
 - A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
-- In the right-to-left languages, the sidebar, Linked from, submenu, menu tile and calendar arrows point the way they open, and the What's new notes, which are in English, read left to right.
+- In the right-to-left languages, the sidebar, Linked from, submenu, menu tile and calendar arrows point the way they open, a long note title in English shows its beginning on its tab, and the What's new notes, which are in English, read left to right.
 - The "This notepad is empty" page goes away when a quick note, the command line or an assistant adds the first note.
 - On a computer with no Windows speech recognizer, Transcribe in the dictation window works and offers a speech model to download.
 - The find bar's whole word button shows its icon.

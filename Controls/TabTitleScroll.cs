@@ -69,13 +69,27 @@ namespace KillerNotes.Controls
         private static void OnClipSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Border clip || TitleIn(clip) is not TextBlock title) return;
+            FollowText(clip, title);
             UpdateFade(clip, title);
             if (GetHoverSource(clip) is not { IsMouseOver: true }) Reset(title, animate: false);
         }
 
         /// <summary>
-        /// Fades the title's cut-off end: the right edge at rest, the left edge while it is scrolled
-        /// to its end, so the last letters show in full and the hidden start fades instead.
+        /// A cut-off title runs the way its own text reads, whatever the window's direction. In a right-to-left
+        /// window the clip holds on to the title's right end, which is where an English title finishes, so its
+        /// beginning was the part cut off. One that fits keeps the window's direction and its place in the tab.
+        /// </summary>
+        private static void FollowText(Border clip, TextBlock title)
+        {
+            if (Overflow(clip, title) > 0 && KillerNotes.Services.BidiText.ReadsRightToLeft(title.Text) is { } rightToLeft)
+                clip.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            else
+                clip.ClearValue(FrameworkElement.FlowDirectionProperty);
+        }
+
+        /// <summary>
+        /// Fades the title's cut-off end, which is the right edge for a title that reads left to right. While it is
+        /// scrolled to its end the other edge fades, so the last letters show in full and the hidden start fades instead.
         /// </summary>
         private static void UpdateFade(Border clip, TextBlock title, bool scrolled = false)
         {
