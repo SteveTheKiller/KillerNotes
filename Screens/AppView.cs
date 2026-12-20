@@ -181,8 +181,8 @@ namespace KillerNotes.Screens
         internal async Task StartUp()
         {
             await _unfinished;
-            if (BeforeStart != null) await BeforeStart();
-            Start();
+            if (BeforeStart != null && !_isOver) await BeforeStart();
+            if (!_isOver) Start();
         }
 
         private double _keyboard;
@@ -390,6 +390,8 @@ namespace KillerNotes.Screens
         /// <summary>The window is going away for good. Another one may follow in the same process.</summary>
         internal void Ended()
         {
+            _isOver = true;
+            if (!_unfinished.IsCompleted) return;   // it has opened nothing yet, and the database is still the last one's
             if (_working || _locks.IsOpening)
             {
                 // The database is in use, and closing it now would break off a change of password.
@@ -400,6 +402,7 @@ namespace KillerNotes.Screens
             End();
         }
 
+        private bool _isOver;
         private TaskCompletionSource? _ended;
 
         // What a window that is gone still does with the database. The next one waits for it.

@@ -257,6 +257,31 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
+        public async Task AWindowThatEndsWhileItWaitsForTheLastOneOpensNothing()
+        {
+            Remember(Note());
+            await Phone.Run(Folder, async phone =>
+            {
+                using var go = new ManualResetEventSlim();
+                var work = phone.App.Work(() => { go.Wait(); NoteStore.SetPassword(null); }, () => { }, _ => { });
+                phone.App.Ended();
+                var again = new AppView(phone.Host, () => phone.Now);
+                var window = new Window { Width = 412, Height = 892, Content = again };
+                window.Show();
+                phone.Settle();
+                again.Ended();
+                Assert.True(NoteStore.IsOpen);   // the work still needs it
+                go.Set();
+                await phone.Until(() => work.IsCompleted);
+                await Task.Delay(200);
+                phone.Settle();
+                Assert.Empty(phone.Host.Problems);
+                Assert.False(NoteStore.IsOpen);
+                window.Close();
+            });
+        }
+
+        [Fact]
         public async Task EndingTheAppWhileItUnlocksLeavesTheNotesLocked()
         {
             Protect(Note());
