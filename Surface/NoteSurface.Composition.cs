@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
@@ -13,6 +14,7 @@ namespace KillerNotes.Surface
         private Composer _composer = null!;
         private string? _compose;
         private int _composeCaret;
+        private bool _typesOver;   // the Insert key: a typed character takes the place of the next one in its line
 
         protected override void OnTextInput(TextInputEventArgs e)
         {
@@ -26,6 +28,12 @@ namespace KillerNotes.Surface
             _column = null;
             _compose = null;
             int expected = _composer.Selection.Start + typed.Length;
+            if (_typesOver && !IsReadOnly && !Editor.HasSelection && text != "\n")
+            {
+                var (from, to) = (Editor.Caret, Editor.Caret);
+                for (int i = new StringInfo(text).LengthInTextElements; i > 0 && to.Offset < Editor.Blocks[to.Block].Length; i--) to = Step(to, 1);
+                if (to.Block == from.Block && to != from) Editor.Select(from, to);
+            }
             Editor.Insert(text);
             _composer.Typed(expected);
         }

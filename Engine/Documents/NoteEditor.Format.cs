@@ -54,6 +54,28 @@ namespace KillerNotes.Documents
             return ChangeText((_, inlines) => NoteFormat.SetDecoration(inlines, decoration, on));
         }
 
+        private static readonly string[] CharacterFormats =
+            ["FontWeight", "FontStyle", "FontSize", "FontFamily", "Foreground", "Background", "BaselineAlignment"];
+        private static readonly string[] LineFormats = ["Underline", "Strikethrough"];
+
+        /// <summary>Takes every character format off the selection, or off the next text typed. Links stay.</summary>
+        internal bool ClearFormats()
+        {
+            if (!HasSelection)
+            {
+                foreach (string property in CharacterFormats) _pending[property] = null;
+                foreach (string line in LineFormats) _pending[DecorationPrefix + line] = null;
+                _typingRun = null;
+                Tell();
+                return true;
+            }
+            return ChangeText((block, inlines) =>
+            {
+                var plain = CharacterFormats.Aggregate(inlines.ToList(), (now, property) => NoteFormat.Set(now, property, null, Around(block, property)));
+                return LineFormats.Aggregate(plain, (now, line) => NoteFormat.SetDecoration(now, line, on: false));
+            });
+        }
+
         private bool Remember(string property, string? value)
         {
             _pending[property] = value;

@@ -191,6 +191,8 @@ namespace KillerNotes.Surface
                 case Key.End: Go(new(caret.Block, RowOf(caret).End), shift); return true;
                 case Key.Enter: if (shift) Editor.BreakLine(); else Editor.BreakParagraph(); return true;
                 case Key.Back: Editor.Backspace(); return true;
+                case Key.Insert: if (shift) _ = Paste(); else _typesOver = !_typesOver; return true;
+                case Key.Delete when shift: _ = Cut(); return true;
                 case Key.Delete: if (_composer.IsReplacing) Editor.DeleteToReplace(); else Editor.DeleteForward(); return true;
                 case Key.Tab: Tab(shift); return true;
                 default: return false;
@@ -204,6 +206,9 @@ namespace KillerNotes.Surface
                 case Key.Left or Key.Right: Go(Word(Editor.Caret, Way(key)), shift); return true;
                 case Key.Home: Go(default, shift); return true;
                 case Key.End: Go(Editor.EndOfNote, shift); return true;
+                case Key.Up: Go(Editor.Caret is { Offset: 0, Block: > 0 } top ? new(top.Block - 1, 0) : new(Editor.Caret.Block, 0), shift); return true;
+                case Key.Down: Go(Editor.Caret.Block + 1 < Editor.Blocks.Count ? new(Editor.Caret.Block + 1, 0) : Editor.EndOfNote, shift); return true;
+                case Key.Space when !shift: if (!IsTextOnly) Editor.ClearFormats(); return true;
                 case Key.Back: DeleteTo(Word(Editor.Caret, -1)); return true;
                 case Key.Delete: DeleteTo(Word(Editor.Caret, 1)); return true;
                 case Key.A: Editor.SelectAll(); return true;
@@ -212,7 +217,7 @@ namespace KillerNotes.Surface
                 case Key.B: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "**"); else Editor.ToggleBold(); return true;
                 case Key.I: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "*"); else Editor.ToggleItalic(); return true;
                 case Key.U: if (!IsTextOnly) Editor.ToggleDecoration("Underline"); return true;
-                case Key.C: _ = Copy(); return true;
+                case Key.C or Key.Insert: _ = Copy(); return true;
                 case Key.X: _ = Cut(); return true;
                 case Key.V: _ = Paste(); return true;
                 default: return false;

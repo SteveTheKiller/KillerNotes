@@ -15,6 +15,13 @@ public partial class MainWindow
     private void InitEditorTools()
     {
         Editor.PreviewKeyDown += Editor_ToolKeys;
+        // Save works wherever the keyboard is, as the command binding in Shell\Editor.cs does.
+        KeyDown += (_, e) =>
+        {
+            if (e.Handled || e.Key != Key.S || e.KeyModifiers != KeyModifiers.Control) return;
+            e.Handled = true;
+            if (SaveCurrentNote()) StatusText.Text = Loc("Str_St_Saved");
+        };
         InitLinks();   // a tilted wheel, and Shift with a plain one, already scroll sideways in Avalonia
         InitEditorFade();
         InitTableSizePicker();
@@ -42,12 +49,17 @@ public partial class MainWindow
     {
         Action? run = (e.KeyModifiers, e.Key) switch
         {
-            (KeyModifiers.Control, Key.S) => () => { if (SaveCurrentNote()) StatusText.Text = Loc("Str_St_Saved"); },
             (KeyModifiers.Control, Key.B) => ToggleBold,
             (KeyModifiers.Control, Key.I) => ToggleItalic,
             (KeyModifiers.Control, Key.U) => ToggleUnderline,
             (KeyModifiers.Control | KeyModifiers.Shift, Key.L) => () => ToggleList(numbered: false),
             (KeyModifiers.Control | KeyModifiers.Shift, Key.N) => () => ToggleList(numbered: true),
+            (KeyModifiers.Control, Key.L) => () => Align("Left"),
+            (KeyModifiers.Control, Key.E) => () => Align("Center"),
+            (KeyModifiers.Control, Key.R) => () => Align("Right"),
+            (KeyModifiers.Control, Key.J) => () => Align("Justify"),
+            (KeyModifiers.Control, Key.OemCloseBrackets) => () => EditingCommands.IncreaseFontSize.Execute(null, Editor),
+            (KeyModifiers.Control, Key.OemOpenBrackets) => () => EditingCommands.DecreaseFontSize.Execute(null, Editor),
             _ => null,
         };
         if (run == null) return;
@@ -70,6 +82,9 @@ public partial class MainWindow
 
     /// <summary>Markdown has no underline, so there it does nothing, as on Windows.</summary>
     private void ToggleUnderline() => Edit(editor => { if (!UsesMarkdownTools) editor.ToggleDecoration("Underline"); });
+
+    /// <summary>Markdown has no alignment either.</summary>
+    private void Align(string side) => Edit(editor => { if (!UsesMarkdownTools) editor.SetParagraphFormat("TextAlignment", side); });
 
     private void ToggleList(bool numbered) => Edit(editor =>
     {
