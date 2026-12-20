@@ -285,13 +285,14 @@ namespace KillerNotes.Screens
         /// <summary>The app's name as its sign: one word in typewriter, one in paint.</summary>
         // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
         // drop the bigger word below the smaller one.
-        internal Control Wordmark(double size)
+        internal TextBlock Wordmark(double size)
         {
             var sign = new TextBlock
             {
                 FlowDirection = FlowDirection.LeftToRight,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.NoWrap,
+                ClipToBounds = false,   // the painted letters hang below the line
             };
             sign.Inlines = new Avalonia.Controls.Documents.InlineCollection
             {
@@ -299,6 +300,22 @@ namespace KillerNotes.Screens
                 new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") },
             };
             return sign;
+        }
+
+        /// <summary>The icon with the name beside it, the middle of its letters level with the middle of the icon.
+        /// Both typefaces keep more room above their letters than below, so a centered line looks low.</summary>
+        internal Control Brand(double icon, double size, double gap)
+        {
+            var line = new FormattedText("KillerNotes", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Punktype), size, Brushes.Black);   // without a brush there is no outline
+            line.SetFontFamily(Lacquer, 6, 5);
+            line.SetFontSize(size * 1.48, 6, 5);
+            var sign = Wordmark(size);
+            sign.Measure(Size.Infinity);
+            var shown = sign.TextLayout.TextLines[0];
+            double low = line.BuildGeometry(default)!.Bounds.Center.Y - line.Baseline + shown.Baseline - shown.Height / 2;
+            low += icon * 2.5 / 256;   // kn-icon.png is drawn 2.5 of its 256 pixels above its own middle
+            sign.Margin = new(0, -low, 0, low);
+            return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), sign } };
         }
 
         internal TextBlock Painted(string text, double size, IBrush brush) => new()

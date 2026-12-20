@@ -452,7 +452,7 @@ namespace KillerNotes.Screens
                 Spacing = 14, Margin = new(0, 10, 0, 0),
                 Children =
                 {
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15, Children = { Kit.AppIcon(58), K.Wordmark(26) } },
+                    K.Brand(58, 26, 15),
                     Description(),
                     new StackPanel { Children = { Link("killernotes.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
                     new Border
