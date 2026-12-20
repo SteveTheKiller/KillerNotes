@@ -17,6 +17,12 @@
     <DefineConstants Condition="'$(KnNative)' == 'true'">$(DefineConstants);KNNATIVE</DefineConstants>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
+  <!-- About shows the Windows project's release date, so the two never disagree. -->
+  <PropertyGroup>
+    <WindowsProject>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../KillerNotes.csproj'))</WindowsProject>
+    <ReleaseDate>$([System.Text.RegularExpressions.Regex]::Match($(WindowsProject), '&lt;ReleaseDate&gt;([^&lt;]+)').Groups[1].Value)</ReleaseDate>
+  </PropertyGroup>
+  <ItemGroup><AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" /></ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" /><PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageReference Include="Avalonia.X11" Version="12.2.1" /><PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
