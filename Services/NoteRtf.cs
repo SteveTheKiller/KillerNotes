@@ -230,7 +230,9 @@ namespace KillerNotes.Services
                 {
                     case NodeKind.Run:
                         if (inline.Text.Length == 0) break;
-                        bool raised = inline["BaselineAlignment"] == "Superscript", lowered = inline["BaselineAlignment"] == "Subscript";
+                        // 2.0.0 kept Ctrl+= as Typography.Variants; NoteHtmlFile.ShiftTag reads both.
+                        string? shift = NoteHtmlFile.ShiftTag(inline);
+                        bool raised = shift == "sup", lowered = shift == "sub";
                         // The reader makes raised and lowered letters smaller by itself.
                         double size = raised || lowered ? Math.Max(look.Size, around.Size) : look.Size;
                         _text.Append("{\\f").Append(Font(look.Font)).Append("\\fs").Append((int)Math.Round(Math.Max(1, Math.Min(1000, size)) * 1.5));

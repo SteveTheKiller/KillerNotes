@@ -195,7 +195,16 @@ namespace KillerNotes.Tests
             p.Inlines.Add(Shifted("2", FontVariants.Subscript));
             p.Inlines.Add(new Run("O and x"));
             p.Inlines.Add(Shifted("n", FontVariants.Superscript));
-            return new FlowDocument(p);
+            // And as 2.0.1 stores them.
+            Run Stored(string text, BaselineAlignment shift) => new(text) { BaselineAlignment = shift, FontSize = 8 };
+            var q = new Paragraph();
+            q.Inlines.Add(new Run("CO"));
+            q.Inlines.Add(Stored("2", BaselineAlignment.Subscript));
+            q.Inlines.Add(new Run(" and E=mc"));
+            q.Inlines.Add(Stored("2", BaselineAlignment.Superscript));
+            var d = new FlowDocument(p);
+            d.Blocks.Add(q);
+            return d;
         }
 
         private static FlowDocument OddNote()

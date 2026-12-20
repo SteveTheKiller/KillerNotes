@@ -143,10 +143,17 @@ namespace KillerNotes.Services
             }
         }
 
-        /// <summary>sub or sup for a run that Ctrl+= or Ctrl+Shift+= made subscript or superscript in WPF's editor.</summary>
-        internal static string? ShiftTag(NoteNode run) => ShiftTag(run["Typography.Variants"]);
+        /// <summary>sub or sup for a subscript or superscript run: BaselineAlignment as 2.0.1 stores it, or the
+        /// Typography.Variants 2.0.0 kept.</summary>
+        internal static string? ShiftTag(NoteNode run) => ShiftTag(run["BaselineAlignment"]) ?? ShiftTag(run["Typography.Variants"]);
 
-        internal static string? ShiftTag(string? variants) => variants switch { "Subscript" => "sub", "Superscript" => "sup", _ => null };
+        internal static string? ShiftTag(string? shift) => shift switch { "Subscript" => "sub", "Superscript" => "sup", _ => null };
+
+#if NET48
+        internal static string? ShiftTag(System.Windows.Documents.Run run) =>
+            ShiftTag(run.ReadLocalValue(System.Windows.Documents.Inline.BaselineAlignmentProperty) is System.Windows.BaselineAlignment b ? b.ToString() : null)
+            ?? ShiftTag(run.ReadLocalValue(System.Windows.Documents.Typography.VariantsProperty) is System.Windows.FontVariants v ? v.ToString() : null);
+#endif
 
         private static void Run(StringBuilder html, NoteNode run, TextLook look, string? ground, bool colors, bool under, bool strike)
         {

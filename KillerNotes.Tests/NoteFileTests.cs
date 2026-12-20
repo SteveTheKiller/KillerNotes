@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using KillerNotes.Documents;
 using KillerNotes.Services;
@@ -60,6 +61,14 @@ namespace KillerNotes.Tests
             var note = NotePackage.Read(NoteCorpus.Build()["variants"]);
             Assert.Contains("H<sub>2</sub>O and x<sup>n</sup>", NoteHtmlFile.Of(note, colors: false));
             Assert.Contains("H<sub>2</sub>O and x<sup>n</sup>", NoteMarkdownFile.Of(note, @"C:\x\a.md", null).Markdown);
+            Assert.Contains("CO<sub>2</sub> and E=mc<sup>2</sup>", NoteHtmlFile.Of(note, colors: false));
+            Assert.Contains("CO<sub>2</sub> and E=mc<sup>2</sup>", NoteMarkdownFile.Of(note, @"C:\x\a.md", null).Markdown);
+            var document = NoteCorpus.Load(NoteCorpus.Build()["variants"]);
+            Assert.Contains("CO<sub>2</sub> and E=mc<sup>2</sup>", HtmlExport.FragmentFromDocument(document));
+
+            // RTF from the Linux and Android writer: a 2.0.0 note exported before it was ever saved again keeps its subscript.
+            string Shifts(byte[] rtf) => string.Concat(System.Text.RegularExpressions.Regex.Matches(Encoding.ASCII.GetString(rtf), @"\\(sub|super)\b").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value + ";"));
+            using (var file = new MemoryStream()) { NoteRtf.Write(note, file); Assert.Equal("sub;super;sub;super;", Shifts(file.ToArray())); }
         });
 
         [Fact]
