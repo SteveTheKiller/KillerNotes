@@ -410,7 +410,8 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     protected void SetValue(DependencyPropertyKey key, object? value) => SetValue(key.DependencyProperty, value);
     protected override Size MeasureOverride(Size available) => LayoutHelper.MeasureChild(Child, available, Padding, BorderThickness);
     protected override Size ArrangeOverride(Size final) => LayoutHelper.ArrangeChild(Child, final, Padding, BorderThickness);
-    public sealed override void Render(Avalonia.Media.DrawingContext context) => OnRender(context);
+    private Avalonia.Media.DrawingContext _on = null!;   // takes a rectangle with four corners of its own, which WPF's context has no call for
+    public sealed override void Render(Avalonia.Media.DrawingContext context) { _on = context; OnRender(context); }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -425,7 +426,15 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point) => HitTestCore(new(point)) != null;
     protected virtual void OnRender(DrawingContext dc)
     {
-        Thickness b = BorderThickness; var all = new Rect(RenderSize);
+        Thickness b = BorderThickness; var all = new Rect(RenderSize); CornerRadius r = CornerRadius;
+        if (r != default && b.IsUniform)
+        {
+            // One stroke around, its radius down the middle of it, as WPF's Border draws round corners.
+            RoundedRect Round(Rect area, double by) => new(area, Math.Max(0, r.TopLeft + by), Math.Max(0, r.TopRight + by), Math.Max(0, r.BottomRight + by), Math.Max(0, r.BottomLeft + by));
+            if (Background != null) _on.DrawRectangle(Background, null, Round(all.Deflate(b), -b.Left / 2));
+            if (BorderBrush != null && b.Left > 0) _on.DrawRectangle(null, new Avalonia.Media.Pen(BorderBrush, b.Left), Round(all.Deflate(b.Left / 2), 0));
+            return;
+        }
         if (Background != null) dc.DrawRectangle(Background, null, all.Deflate(b));
         if (BorderBrush == null) return;
         if (b.Left > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, 0, b.Left, all.Height));
