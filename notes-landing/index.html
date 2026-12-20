@@ -360,7 +360,8 @@ html[data-yellow-outline] .lin-term .p {
 <span class="p">$ </span>sudo apt install killernotes</code></pre>
 <pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
 <span class="p">$ </span>sudo dnf install killernotes</code></pre>
-<pre hidden><code><span class="p">$ </span>sudo zypper addrepo https://packages.killertools.net/killertools.repo
+<pre hidden><code><span class="p">$ </span>sudo zypper addrepo -f https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo zypper --gpg-auto-import-keys refresh killertools
 <span class="p">$ </span>sudo zypper install killernotes</code></pre>
 </div>
 </div>
