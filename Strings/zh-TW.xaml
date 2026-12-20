@@ -1065,14 +1065,14 @@
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes 安裝了兩份。現在移除目前使用者的另一份副本嗎？&#10;&#10;你的筆記和設定不會被移除。</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes 安裝了兩份。移除目前使用者的這份副本並改用所有使用者的副本嗎？&#10;&#10;你的筆記和設定不會被移除。</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes 已為這台電腦的所有使用者安裝。將改為開啟那份副本。</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">是</sys:String>
+    <sys:String x:Key="Str_Btn_No">否</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">安裝失敗：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes 仍在執行。請先關閉，然後再試一次。</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">解除安裝無法要求系統管理員權限：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">要解除安裝 KillerNotes 嗎？</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">你的筆記會保留。</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">解除安裝</sys:String>
     <sys:String x:Key="Str_Lock_Locked">你的筆記已鎖定。</sys:String>
     <sys:String x:Key="Str_Lock_Now">立即鎖定</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">結束並遺失未儲存的編輯？</sys:String>

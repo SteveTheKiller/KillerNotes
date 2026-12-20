@@ -1073,14 +1073,14 @@
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes установлен дважды. Удалить сейчас другую копию для этого пользователя?&#10;&#10;Ваши заметки и настройки не будут удалены.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes установлен дважды. Удалить эту копию для этого пользователя и перейти на копию для всех пользователей?&#10;&#10;Ваши заметки и настройки не будут удалены.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes уже установлен для всех пользователей этого компьютера. Вместо этого откроется та копия.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Да</sys:String>
+    <sys:String x:Key="Str_Btn_No">Нет</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">Не удалось установить:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">Приложение KillerNotes всё ещё запущено. Закройте его и повторите попытку.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">Удаление не смогло запросить права администратора:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">Удалить KillerNotes?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">Ваши заметки будут сохранены.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Удалить</sys:String>
     <sys:String x:Key="Str_Lock_Locked">Заметки заблокированы.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Заблокировать сейчас</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">Выйти и потерять несохранённые изменения?</sys:String>

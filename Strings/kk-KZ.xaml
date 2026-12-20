@@ -1073,14 +1073,14 @@
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes екі рет орнатылған. Осы пайдаланушыға арналған екінші көшірмені қазір жою керек пе?&#10;&#10;Жазбаларыңыз бен баптауларыңыз жойылмайды.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes екі рет орнатылған. Осы пайдаланушыға арналған осы көшірмені жойып, барлық пайдаланушыларға арналған көшірмеге ауысу керек пе?&#10;&#10;Жазбаларыңыз бен баптауларыңыз жойылмайды.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes бұл компьютерде барлық пайдаланушылар үшін орнатылып қойған. Оның орнына сол көшірме ашылады.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Иә</sys:String>
+    <sys:String x:Key="Str_Btn_No">Жоқ</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">Орнату сәтсіз аяқталды:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes әлі жұмыс істеп тұр. Оны жауып, қайталап көріңіз.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">Жою әкімші рұқсатын сұрай алмады:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">KillerNotes жою керек пе?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">Жазбаларыңыз сақталады.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Жою</sys:String>
     <sys:String x:Key="Str_Lock_Locked">Жазбалар құлыпталған.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Қазір құлыптау</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">Шығып, сақталмаған өзгерістерді жоғалту керек пе?</sys:String>

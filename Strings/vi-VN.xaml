@@ -1116,14 +1116,14 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes đang được cài hai lần. Gỡ bản sao còn lại cho người dùng này ngay bây giờ?&#10;&#10;Ghi chú và cài đặt của bạn sẽ không bị xóa.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes đang được cài hai lần. Gỡ bản sao này của người dùng này và chuyển sang bản sao cho mọi người dùng?&#10;&#10;Ghi chú và cài đặt của bạn sẽ không bị xóa.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes đã được cài cho mọi người dùng trên máy này. Bản sao đó sẽ được mở thay thế.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Có</sys:String>
+    <sys:String x:Key="Str_Btn_No">Không</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">Cài đặt thất bại:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes vẫn đang chạy. Hãy đóng ứng dụng rồi thử lại.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">Trình gỡ cài đặt không thể yêu cầu quyền quản trị:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">Gỡ cài đặt KillerNotes?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">Ghi chú của bạn sẽ được giữ lại.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Gỡ cài đặt</sys:String>
     <sys:String x:Key="Str_Lock_Locked">Ghi chú của bạn đã bị khóa.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Khóa ngay</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">Thoát và mất các thay đổi chưa lưu?</sys:String>

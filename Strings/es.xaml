@@ -1066,14 +1066,14 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes está instalado dos veces. ¿Quitar ahora la otra copia de este usuario?&#10;&#10;Tus notas y ajustes no se eliminarán.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes está instalado dos veces. ¿Quitar esta copia de este usuario y cambiar a la copia para todos los usuarios?&#10;&#10;Tus notas y ajustes no se eliminarán.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes ya está instalado para todos los usuarios en este equipo. Se abrirá esa copia en su lugar.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Sí</sys:String>
     <sys:String x:Key="Str_Btn_No">No</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">La instalación falló:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes sigue abierta. Ciérrala e inténtalo de nuevo.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">La desinstalación no pudo solicitar acceso de administrador:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">¿Desinstalar KillerNotes?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">Tus notas se conservarán.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Desinstalar</sys:String>
     <sys:String x:Key="Str_Lock_Locked">Tus notas están bloqueadas.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Bloquear ahora</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">¿Salir y perder los cambios sin guardar?</sys:String>

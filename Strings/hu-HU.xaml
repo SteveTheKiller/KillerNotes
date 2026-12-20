@@ -1091,14 +1091,14 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">A KillerNotes kétszer van telepítve. Eltávolítja most a másik, csak ehhez a felhasználóhoz tartozó példányt?&#10;&#10;A jegyzetei és beállításai megmaradnak.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">A KillerNotes kétszer van telepítve. Eltávolítja ezt a csak ehhez a felhasználóhoz tartozó példányt, és átvált a minden felhasználóhoz tartozóra?&#10;&#10;A jegyzetei és beállításai megmaradnak.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">A KillerNotes ezen a gépen már telepítve van minden felhasználó számára. Helyette az a példány nyílik meg.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Igen</sys:String>
+    <sys:String x:Key="Str_Btn_No">Nem</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">A telepítés nem sikerült:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">A KillerNotes még fut. Zárja be, és próbálja újra.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">Az eltávolítás nem tudott rendszergazdai hozzáférést kérni:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">Eltávolítja a KillerNotes alkalmazást?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">A jegyzetei megmaradnak.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Eltávolítás</sys:String>
     <sys:String x:Key="Str_Lock_Locked">A jegyzetek zárolva vannak.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Zárolás most</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">Kilép, és elvesznek a mentetlen módosítások?</sys:String>

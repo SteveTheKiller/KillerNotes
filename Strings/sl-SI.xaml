@@ -652,7 +652,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Dlg_LinkEdit">Uredi povezavo. Izpraznite naslov, da jo odstranite</sys:String>
     <sys:String x:Key="Str_Btn_Link">Povezava</sys:String>
     <sys:String x:Key="Str_St_LinkBad">To ni videti kot spletni naslov</sys:String>
-    <sys:String x:Key="Str_St_LinkNoteChanged">Beležka se je spremenila. Povezava ni bila uporabljena.</sys:String>
+    <sys:String x:Key="Str_St_LinkNoteChanged">Zapisek se je spremenil. Povezava ni bila uporabljena.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Povezavo lahko dodate le besedilu. Izberite besede, ne slike ali posnetka</sys:String>
     <sys:String x:Key="Str_St_LinkFailed">Povezave ni bilo mogoče odpreti</sys:String>
     <sys:String x:Key="Str_Dlg_PickColor">Izberite barvo</sys:String>
@@ -1184,7 +1184,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_TableStyle_Column">Stolpec</sys:String>
     <sys:String x:Key="Str_TableStyle_Width">Širina</sys:String>
     <sys:String x:Key="Str_TableStyle_InvalidWidth">Vnesite širino stolpca od 24 do 1000000.</sys:String>
-    <sys:String x:Key="Str_TableStyle_ScopeChanged">Beležka se je spremenila. Slog tabele ni bil uporabljen.</sys:String>
+    <sys:String x:Key="Str_TableStyle_ScopeChanged">Zapisek se je spremenil. Slog tabele ni bil uporabljen.</sys:String>
     <sys:String x:Key="Str_TableStyle_DefaultFailed">Privzetega sloga tabele ni bilo mogoče shraniti.</sys:String>
     <!-- 1.7.0 card menus (NoteCard.cs, GroupCard.cs), the New and library buttons, and the group manager. -->
     <sys:String x:Key="Str_Card_Actions">Dejanja</sys:String>

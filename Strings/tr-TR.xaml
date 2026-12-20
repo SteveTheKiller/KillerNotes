@@ -1065,14 +1065,14 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes iki kez kurulu. Bu kullanıcıya ait diğer kopya şimdi kaldırılsın mı?&#10;&#10;Notlarınız ve ayarlarınız kaldırılmaz.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes iki kez kurulu. Bu kullanıcıya ait bu kopya kaldırılıp tüm kullanıcılara ait kopyaya geçilsin mi?&#10;&#10;Notlarınız ve ayarlarınız kaldırılmaz.</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes bu bilgisayarda tüm kullanıcılar için zaten kurulu. Bunun yerine o kopya açılacak.</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">Evet</sys:String>
+    <sys:String x:Key="Str_Btn_No">Hayır</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">Kurulum başarısız oldu:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes hâlâ çalışıyor. Kapatıp yeniden deneyin.</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">Kaldırma işlemi yönetici erişimi isteyemedi:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">KillerNotes kaldırılsın mı?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">Notlarınız korunacak.</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Kaldır</sys:String>
     <sys:String x:Key="Str_Lock_Locked">Notlarınız kilitli.</sys:String>
     <sys:String x:Key="Str_Lock_Now">Şimdi kilitle</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">Çıkılsın ve kaydedilmemiş değişiklikler kaybolsun mu?</sys:String>

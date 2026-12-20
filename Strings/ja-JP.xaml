@@ -1063,14 +1063,14 @@
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes が 2 つインストールされています。このユーザー用のもう一方のコピーを今すぐ削除しますか？&#10;&#10;ノートと設定は削除されません。</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes が 2 つインストールされています。このユーザー用のコピーを削除して、すべてのユーザー用のコピーに切り替えますか？&#10;&#10;ノートと設定は削除されません。</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes はこの PC のすべてのユーザー用に既にインストールされています。代わりにそのコピーを開きます。</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">はい</sys:String>
+    <sys:String x:Key="Str_Btn_No">いいえ</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">インストールに失敗しました：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes がまだ実行中です。閉じてからもう一度お試しください。</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">アンインストールで管理者権限を要求できませんでした：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">KillerNotes をアンインストールしますか？</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">ノートは保持されます。</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">アンインストール</sys:String>
     <sys:String x:Key="Str_Lock_Locked">ノートはロックされています。</sys:String>
     <sys:String x:Key="Str_Lock_Now">今すぐロック</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">終了して未保存の編集を破棄しますか？</sys:String>

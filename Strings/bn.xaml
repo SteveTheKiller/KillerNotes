@@ -1065,14 +1065,14 @@
     <sys:String x:Key="Str_Dlg_InstalledTwiceUser" xml:space="preserve">KillerNotes দুবার ইনস্টল করা আছে। অন্য শুধু-এই-ব্যবহারকারীর কপিটি এখন সরাবেন?&#10;&#10;আপনার নোট ও সেটিংস সরানো হবে না।</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledTwiceSwitch" xml:space="preserve">KillerNotes দুবার ইনস্টল করা আছে। এই শুধু-এই-ব্যবহারকারীর কপিটি সরিয়ে সব-ব্যবহারকারীর কপিতে যাবেন?&#10;&#10;আপনার নোট ও সেটিংস সরানো হবে না।</sys:String>
     <sys:String x:Key="Str_Dlg_InstalledForAllUsers">KillerNotes এই পিসিতে সব ব্যবহারকারীর জন্য আগেই ইনস্টল করা আছে। তার বদলে সেই কপিটি খুলবে।</sys:String>
-    <sys:String x:Key="Str_Btn_Yes">Yes</sys:String>
-    <sys:String x:Key="Str_Btn_No">No</sys:String>
+    <sys:String x:Key="Str_Btn_Yes">হ্যাঁ</sys:String>
+    <sys:String x:Key="Str_Btn_No">না</sys:String>
     <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">ইনস্টলেশন ব্যর্থ হয়েছে:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppRunning">KillerNotes এখনও চলছে। এটি বন্ধ করে আবার চেষ্টা করুন।</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallElevateFailed" xml:space="preserve">আনইনস্টল প্রশাসকের অনুমতি চাইতে পারেনি:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">KillerNotes আনইনস্টল করবেন?</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallKeepNotes">আপনার নোট রাখা হবে।</sys:String>
-    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">আনইনস্টল করুন</sys:String>
     <sys:String x:Key="Str_Lock_Locked">আপনার নোট লক করা আছে।</sys:String>
     <sys:String x:Key="Str_Lock_Now">এখনই লক করুন</sys:String>
     <sys:String x:Key="Str_Lock_QuitHead">বের হয়ে অসংরক্ষিত সম্পাদনা হারাবেন?</sys:String>
