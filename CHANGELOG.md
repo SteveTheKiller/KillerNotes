@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A note title too long for the room beside the format bar ends in "..." instead of being cut off, and shows whole while you type in it.
 - With the format bar docked at the top, the dotted outline around the note shows whole below the bar instead of running up under it.
 - On Linux, the note shows the dotted outline when Tab moves into it, as on Windows, and a click hides it.
+- The dotted outline around the note goes away once you start typing, and comes back the next time Tab moves into the note.
 - On Linux, Tab with lines selected moves them in, and Shift+Tab moves them out, instead of replacing them.
 - On Linux, more of the editor's keys work as on Windows: `Ctrl+L`, `Ctrl+E`, `Ctrl+R` and `Ctrl+J` align, `Ctrl+]` and `Ctrl+[` change the text size, `Ctrl+Space` clears formatting, `Ctrl+Up` and `Ctrl+Down` move by paragraph, `Insert` types over, `Shift+Insert`, `Ctrl+Insert` and `Shift+Delete` paste, copy and cut, and `Ctrl+S` saves from anywhere in the window.
 - On Linux, Trash Polka's artwork shows in dialogs and menus, and dialogs have the theme's round corners.

@@ -98,6 +98,10 @@ internal sealed class NoteView : ScrollViewer
         surface.LostFocus += (_, _) => ShowRing(false);
         // The surface handles its own presses, so the ring hears them before it does.
         surface.AddHandler(PointerPressedEvent, (_, _) => ShowRing(false), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        // Typing hides it too: the caret shows where you are. The next Tab into the note brings it back.
+        surface.AddHandler(TextInputEvent, (_, _) => ShowRing(false), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        surface.AddHandler(KeyDownEvent, (_, e) => { if (e.Key is Avalonia.Input.Key.Back or Avalonia.Input.Key.Delete or Avalonia.Input.Key.Enter) ShowRing(false); },
+            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         Recolor(surface);
         return surface;
     }

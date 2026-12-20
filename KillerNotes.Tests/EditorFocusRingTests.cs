@@ -81,6 +81,12 @@ namespace KillerNotes.Tests
                 // Clear of the bar and of 98SE's sunken frame, whose two lines sit on the note's top edge right under it.
                 if (docked) Assert.True(r.Top >= b.Bottom + 1.5, $"The ring's top is at {r.Top:0.#}, on or under the bar that ends at {b.Bottom:0.#}.");
                 Assert.True(r.Left >= e.Left - 0.5 && r.Right <= e.Right + 0.5, $"The ring runs {r.Left:0.#}-{r.Right:0.#} past the note's {e.Left:0.#}-{e.Right:0.#}.");
+
+                // Typing hides it: the caret shows where you are.
+                editor.RaiseEvent(new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, editor, "x"))
+                    { RoutedEvent = TextCompositionManager.PreviewTextInputEvent });
+                Settle(window);
+                Assert.True(!Rings(window).Any(f => f.ActualWidth > e.Width / 2), "The ring stays while you type in the note.");
             }
             finally
             {

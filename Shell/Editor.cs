@@ -55,9 +55,20 @@ namespace KillerNotes.Shell
             Editor.FocusVisualStyle = focusStyle;
         }
 
+        private void HideEditorFocusRing()
+        {
+            var layer = AdornerLayer.GetAdornerLayer(Editor);
+            foreach (var adorner in layer?.GetAdorners(Editor) ?? [])
+                if (adorner.GetType().Name.Contains("FocusVisual")) adorner.Visibility = Visibility.Hidden;
+        }
+
         private void InitEditor()
         {
             PlaceEditorFocusRing(titleAbove: true);
+            // Typing hides the keyboard's ring: the caret shows where you are. WPF draws a new one at the next
+            // keyboard move into the note.
+            Editor.PreviewTextInput += (_, _) => HideEditorFocusRing();
+            Editor.PreviewKeyDown += (_, e) => { if (e.Key is Key.Back or Key.Delete or Key.Enter) HideEditorFocusRing(); };
 
             DataObject.AddPastingHandler(Editor, Editor_OnPaste);
             MarkdownEditing.Attach(Editor, () => UsesMarkdownTools);

@@ -50,6 +50,16 @@ namespace KillerNotes.Linux.Window.Tests
                 if (docked) Assert.True(r.Top >= bar.Bottom + 1.5, $"The ring's top is at {r.Top:0.#}, on or under the bar that ends at {bar.Bottom:0.#}.");
                 Assert.True(r.Left >= note.Left - 0.5 && r.Right <= note.Right + 0.5, $"The ring runs {r.Left:0.#}-{r.Right:0.#} past the note's {note.Left:0.#}-{note.Right:0.#}.");
 
+                // Typing hides it too; the caret shows where you are. Tab back into the note brings it back.
+                real.Type("x");
+                real.Settle();
+                Assert.True(Ring(real, note) == null, "The ring stays while you type in the note.");
+                real.Press(Key.Back);
+                real.Click(real.Named<TextBox>("TitleBox"));
+                for (int i = 0; i < 40 && !real.Surface.IsFocused; i++) { real.Press(Key.Tab); real.Settle(); }
+                real.Settle();
+                Assert.True(Ring(real, note) != null, "Tab back into the note doesn't bring the ring back.");
+
                 real.Click(real.Surface);
                 real.Settle();
                 Assert.True(Ring(real, note) == null, "A click into the note shows the keyboard's ring.");
