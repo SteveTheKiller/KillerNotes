@@ -363,12 +363,36 @@ namespace KillerNotes.Shell
 
         protected override void OnRender(DrawingContext dc)
         {
+#if !NET48
+            var to = ToDevice();
+#endif
             foreach (var (rect, brush) in _runs)
             {
+#if NET48
                 dc.PushGuidelineSet(new GuidelineSet([rect.Left, rect.Right], [rect.Top, rect.Bottom]));
                 dc.DrawRectangle(brush, null, rect);
                 dc.Pop();
+#else
+                dc.DrawRectangle(brush, null, OnWholePixels(rect, to));
+#endif
             }
         }
+
+#if !NET48
+        // What WPF's guidelines do: off 100% a run ended partway into a pixel, and the page's white top line showed through
+        // under the open tab as a faint line.
+        private Avalonia.Matrix ToDevice() => Avalonia.Controls.TopLevel.GetTopLevel(this) is { } top
+            && Avalonia.VisualExtensions.TransformToVisual(this, top) is { } map
+            ? map * Avalonia.Matrix.CreateScale(top.RenderScaling, top.RenderScaling) : Avalonia.Matrix.Identity;
+
+        private static Rect OnWholePixels(Rect area, Avalonia.Matrix to)
+        {
+            if (to.M12 != 0 || to.M21 != 0 || to.M11 == 0 || to.M22 == 0) return area;
+            double X(double x) => (Math.Floor(x * to.M11 + to.M31 + 0.5) - to.M31) / to.M11;
+            double Y(double y) => (Math.Floor(y * to.M22 + to.M32 + 0.5) - to.M32) / to.M22;
+            double left = X(area.Left), right = X(area.Right), top = Y(area.Top), bottom = Y(area.Bottom);
+            return right > left && bottom > top ? new Rect(left, top, right - left, bottom - top) : area;
+        }
+#endif
     }
 }

@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, Tab with lines selected moves them in, and Shift+Tab moves them out, instead of replacing them.
 - On Linux, more of the editor's keys work as on Windows: `Ctrl+L`, `Ctrl+E`, `Ctrl+R` and `Ctrl+J` align, `Ctrl+]` and `Ctrl+[` change the text size, `Ctrl+=` marks subscript, `Ctrl+Space` clears formatting, `Ctrl+Up` and `Ctrl+Down` move by paragraph, `Insert` types over, `Shift+Insert`, `Ctrl+Insert` and `Shift+Delete` paste, copy and cut, and `Ctrl+S` saves from anywhere in the window.
 - On Linux, Trash Polka's artwork shows in dialogs and menus, and dialogs have the theme's round corners.
+- On Linux in 98SE, the open tab runs straight into the note at every app size, with no faint line under it.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 
 ### Changed

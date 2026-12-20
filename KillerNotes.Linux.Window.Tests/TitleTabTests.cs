@@ -223,6 +223,50 @@ namespace KillerNotes.Linux.Window.Tests
             finally { await Open(real, 2, 1200); }
         });
 
+        // The open tab and the pane under it are one surface, with no line between them, at every app size. Off 100% a
+        // border that ended partway down a pixel row let what lies under it show through as a faint line.
+        [Theory]
+        [InlineData(Services.Theme.SE98, 1.00)]
+        [InlineData(Services.Theme.SE98, 1.10)]
+        [InlineData(Services.Theme.SE98, 1.25)]
+        public Task TheOpenTabRunsIntoThePaneWithNoLine(Services.Theme theme, double scale) => RealWindow.Run(async real =>
+        {
+            var main = (MainWindow)real.Window;
+            var previous = Services.ThemeManager.Current;
+            try
+            {
+                Services.ThemeManager.Apply(theme);
+                await Open(real, 2, 1200);
+                main.ApplyAppScale(scale);
+                for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(30); }
+                var open = Faces(real).Single(f => ((NoteTab)f.DataContext!).NoteId == real.NoteId);
+                // Both corners through the app scale's transform: Bounds alone is the unscaled size.
+                var tab = new Rect(open.TranslatePoint(new Point(), real.Window)!.Value, open.TranslatePoint(new Point(open.Bounds.Width, open.Bounds.Height), real.Window)!.Value);
+                real.Shoot($"open-tab-{theme}-{scale * 100:0}");
+                using var picture = real.Picture();
+                using var pixels = picture.Lock();
+                (int R, int G, int B) At(int x, int y)
+                {
+                    unsafe
+                    {
+                        byte* p = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
+                        return (p[2], p[1], p[0]);
+                    }
+                }
+                // Down the middle of the tab, from inside it into the page: the tab's face runs on unbroken over the
+                // two rows of page face under it (NoteTabs.RetroStrip.cs), before the page's gray rule.
+                int middle = (int)(tab.Left + tab.Width / 2), bottom = (int)Math.Round(tab.Bottom);
+                var pane = At(middle, bottom - 3);
+                for (int y = bottom - 2; y <= bottom + 1; y++)
+                {
+                    var c = At(middle, y);
+                    Assert.True(Math.Abs(c.R - pane.R) + Math.Abs(c.G - pane.G) + Math.Abs(c.B - pane.B) <= 12,
+                        $"{theme} at {scale:P0}: row {y} under the open tab {tab} is {c}, the pane {pane}.");
+                }
+            }
+            finally { main.ApplyAppScale(1.0); Services.ThemeManager.Apply(previous); }
+        });
+
         [Fact]
         public Task TheSearchBoxKeepsItsWidthWhileItIsInUse() => RealWindow.Run(async real =>
         {
