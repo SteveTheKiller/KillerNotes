@@ -797,14 +797,19 @@ namespace KillerNotes.Surface
         internal ShiftedRun In(IBrush ink) => new(letter, new GenericTextRunProperties(small.Typeface, small.FontRenderingEmSize,
             small.TextDecorations, ink, small.BackgroundBrush, small.BaselineAlignment), down);
 
+        // The box takes in most of the move: enough that a raised letter on a note's first line isn't cut off at its top
+        // (the space above a letter's ink in its own box covers the rest), and no more, so the line keeps its height.
+        private double Up => down ? 0 : small.FontRenderingEmSize * 0.55;
+        private double Moved => down ? small.FontRenderingEmSize * 0.225 : Up - small.FontRenderingEmSize * 0.9;   // a lowered one has the descenders' room
+
         public override int Length => letter.Length;
         public override TextRunProperties Properties => small;
-        public override Size Size => new(_layout.WidthIncludingTrailingWhitespace, _layout.Height);
-        public override double Baseline => _layout.Baseline;
+        public override Size Size => new(_layout.WidthIncludingTrailingWhitespace, _layout.Height + Up);
+        public override double Baseline => _layout.Baseline + Up;
         public override void Draw(DrawingContext context, Point origin)
         {
-            if (small.BackgroundBrush is { } behind) context.FillRectangle(behind, new Rect(origin, Size));
-            _layout.Draw(context, origin + new Point(0, small.FontRenderingEmSize * (down ? 0.225 : -0.9)));
+            if (small.BackgroundBrush is { } behind) context.FillRectangle(behind, new Rect(origin + new Point(0, Up), new Size(Size.Width, _layout.Height)));
+            _layout.Draw(context, origin + new Point(0, Moved));
         }
     }
 
