@@ -517,8 +517,39 @@
     "Sianotik di ponsel: lemari server yang digambar di SketchPad."
   ]
   };
+  // The slideshow's picture of three phones side by side.
+  var trio = {
+    "sl": "Light, Delirium in Greed na treh telefonih: dva odprta zapiska in seznam zapiskov.",
+    "it": "Light, Delirium e Greed su tre telefoni: due note aperte e l'elenco delle note.",
+    "hu": "Light, Delirium és Greed három telefonon: két megnyitott jegyzet és a jegyzetlista.",
+    "pl": "Light, Delirium i Greed na trzech telefonach: dwie otwarte notatki i lista notatek.",
+    "cs": "Light, Delirium a Greed na třech telefonech: dvě otevřené poznámky a seznam poznámek.",
+    "es": "Light, Delirium y Greed en tres teléfonos: dos notas abiertas y la lista de notas.",
+    "de": "Light, Delirium und Greed auf drei Handys: zwei geöffnete Notizen und die Notizliste.",
+    "fr": "Light, Delirium et Greed sur trois téléphones : deux notes ouvertes et la liste des notes.",
+    "ja": "3 台のスマートフォンの Light、Delirium、Greed：開いた 2 つのノートとノート一覧。",
+    "tr": "Üç telefonda Light, Delirium ve Greed: iki açık not ve not listesi.",
+    "zh": "三支手機上的 Light、Delirium 和 Greed：兩則開啟的筆記與筆記清單。",
+    "zh-cn": "三部手机上的 Light、Delirium 和 Greed：两条打开的笔记和笔记列表。",
+    "bn": "তিনটি ফোনে Light, Delirium ও Greed: দুটি খোলা নোট এবং নোটের তালিকা।",
+    "ru": "Light, Delirium и Greed на трёх телефонах: две открытые заметки и список заметок.",
+    "kk": "Үш телефондағы Light, Delirium және Greed: ашық екі жазба мен жазбалар тізімі.",
+    "vi": "Light, Delirium và Greed trên ba điện thoại: hai ghi chú đang mở và danh sách ghi chú.",
+    "uk": "Light, Delirium і Greed на трьох телефонах: дві відкриті нотатки та список нотаток.",
+    "nb": "Light, Delirium og Greed på tre telefoner: to åpne notater og notatlisten.",
+    "pt": "Light, Delirium e Greed em três celulares: duas notas abertas e a lista de notas.",
+    "sv": "Ljust, Delirium och Girighet på tre mobiler: två öppna anteckningar och anteckningslistan.",
+    "ko": "휴대폰 세 대의 밝게, 섬망, 탐욕 테마: 열린 노트 두 개와 노트 목록.",
+    "ar": "فاتح والهذيان والجشع على ثلاثة هواتف: ملاحظتان مفتوحتان وقائمة الملاحظات.",
+    "he": "בהיר, הזיה וחמדנות בשלושה טלפונים: שתי הערות פתוחות ורשימת ההערות.",
+    "fa": "\u200fLight، Delirium و Greed روی سه گوشی: دو یادداشت باز و فهرست یادداشت‌ها.",
+    "ur": "تین فونز پر ہلکا، ہذیان اور لالچ: دو کھلے نوٹس اور نوٹس کی فہرست۔",
+    "hi": "तीन फ़ोनों पर हल्का, प्रलाप और लालच: दो खुले नोट और नोटों की सूची।",
+    "id": "Terang, Delirium, dan Keserakahan di tiga ponsel: dua catatan yang terbuka dan daftar catatan."
+  };
   Object.keys(texts).forEach(function (locale) {
     if (!I18N[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    I18N[locale].shot_and_trio = trio[locale];
   });
 }());
