@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - Note tabs in the title bar fill its height and are wider, up to 165px. As the bar fills up, the tabs and the note search get narrower, then the rest of the tabs go in the overflow menu, then the search folds to its icon, and the tabs take their own row only when not even one fits. With one note open there is no tab strip. App Settings no longer has Tabs in title bar whenever they fit. Tabs in title bar in the window menu still turns them off.
+- The keyboard focus outline is a thicker accent ring with black and white edges, as Windows 11 draws it, and a click hides it.
 
 ### Added
 
