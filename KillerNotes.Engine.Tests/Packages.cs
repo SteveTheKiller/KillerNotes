@@ -9,6 +9,7 @@ namespace KillerNotes.Engine.Tests
         private const string Types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
             "<Default Extension=\"xaml\" ContentType=\"application/vnd.ms-wpf.xaml+xml\"/>" +
             "<Default Extension=\"dat\" ContentType=\"application/vnd.ms-wpf.xaml+xml\"/>" +
+            "<Default Extension=\"png\" ContentType=\"image/png\"/>" +   // Windows passes over a part without a type
             "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/></Types>";
 
         internal static byte[] With(string xaml, string mainPart = Main)

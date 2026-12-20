@@ -24,6 +24,7 @@ namespace KillerNotes.Engine.Tests
             Assert.NotNull(next);
         }
 
+#if NET   // the .NET Framework build runs on Windows only, and these are about the lock elsewhere
         /// <summary>Another computer can take the lock in the moment it is let go. Its lock has to hold from then on.
         /// Here that is another process, which has the file open and waits for it.</summary>
         [Fact]
@@ -56,7 +57,7 @@ namespace KillerNotes.Engine.Tests
         public void ALockThatStaysCanBeTakenByEveryoneInTheFolder()
         {
             if (OperatingSystem.IsWindows()) return;
-            string notepad = _path[..^".lock".Length];
+            string notepad = Notepad;
             File.WriteAllText(notepad, "");
             try
             {
@@ -67,10 +68,16 @@ namespace KillerNotes.Engine.Tests
             finally { File.Delete(notepad); }
         }
 
+        private bool IsOpenIn(System.Diagnostics.Process process) =>
+            Directory.GetFiles($"/proc/{process.Id}/fd").Any(f => File.ResolveLinkTarget(f, false)?.FullName == _path);
+#endif
+
+        private string Notepad => _path.Substring(0, _path.Length - ".lock".Length);
+
         [Fact]
         public void TheLockOfANotepadThatIsGoneGoesToo()
         {
-            string notepad = _path[..^".lock".Length];
+            string notepad = Notepad;
             using (NoteStore.TryAcquireLock(_path))
             {
                 NoteStore.DropLock(notepad);
@@ -81,9 +88,6 @@ namespace KillerNotes.Engine.Tests
             NoteStore.DropLock(notepad);
             Assert.False(File.Exists(_path));
         }
-
-        private bool IsOpenIn(System.Diagnostics.Process process) =>
-            Directory.GetFiles($"/proc/{process.Id}/fd").Any(f => File.ResolveLinkTarget(f, false)?.FullName == _path);
 
         /// <summary>Only Windows gives a share its own root. Checks the network mounts this machine
         /// has, so it proves nothing where there are none.</summary>

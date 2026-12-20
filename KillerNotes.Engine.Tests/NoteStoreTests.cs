@@ -130,7 +130,7 @@ namespace KillerNotes.Engine.Tests
         public void FreeSpaceIsReadWhereTheNotepadIs()
         {
             string folder = NoteStore.SpaceFolder(Path.Combine(_folder, "notes.db"));
-            Assert.Equal(OperatingSystem.IsWindows() ? Path.GetPathRoot(_folder) : _folder, folder);
+            Assert.Equal(Environment.OSVersion.Platform == PlatformID.Win32NT ? Path.GetPathRoot(_folder) : _folder, folder);
             Assert.True(new DriveInfo(folder).AvailableFreeSpace > 0);
         }
     }
