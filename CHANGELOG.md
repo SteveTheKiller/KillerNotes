@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Searching in Greek finds words that end in ς whichever case you type, so ΣΊΣΥΦΟΣ finds Σίσυφος, in the sidebar, in Find and in wikilinks.
 - A crafted shared note can no longer hide a picture on a network share or web address from the check that removes those on import, and one made to unpack to gigabytes is turned away instead of filling the computer's memory.
+- An export finishes while notes are being saved, instead of starting over with each save until it gives up.
 - A title color picked from the sidebar stays on the note's title when you leave the note and come back, instead of turning white until the second visit.
 - The tab overflow list shows colored notes in their colors, like their tabs.
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
