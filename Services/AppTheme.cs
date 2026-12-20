@@ -149,8 +149,7 @@ namespace KillerNotes.Services
             // 5px to center its capitals, except 98SE, which keeps Killer Sans bold at 18.
             ThemeManager.SetIfAbsent(d, "SidebarFont", UiFontStack.Family(new Uri("pack://application:,,,/"),
                 "/KillerNotes;component/Fonts/#Killer Sans UI, Segoe UI"));
-            ThemeManager.SetIfAbsent(d, "HeaderFont", UiFontStack.Family(new Uri("pack://application:,,,/"),
-                flat ? "/KillerNotes;component/Fonts/#Killer Sans" : "/KillerNotes;component/Fonts/#Lacquer"));
+            ThemeManager.SetIfAbsent(d, "HeaderFont", HeaderFont(flat));
             ThemeManager.SetIfAbsent(d, "HeaderFontWeight", flat ? FontWeights.Bold : FontWeights.Normal);
             ThemeManager.SetIfAbsent(d, "HeaderFontSize", flat ? 18.0 : 20.0);
             // 1.8.0: 3px less air over and under a group's name than before, with the capitals still centered.
@@ -188,6 +187,11 @@ namespace KillerNotes.Services
             // The Databases dialog's rows (Services/DatabaseRowPalette.cs).
             DatabaseRowPalette.Complete(d);
         }
+
+        /// <summary>The group names' font. Lacquer has no Cyrillic or Greek, so Killer Sans UI comes after it.</summary>
+        internal static FontFamily HeaderFont(bool flat) => UiFontStack.Family(new Uri("pack://application:,,,/"),
+            flat ? "/KillerNotes;component/Fonts/#Killer Sans"
+                 : "/KillerNotes;component/Fonts/#Lacquer, /KillerNotes;component/Fonts/#Killer Sans UI");
 
         private static Color Mix(Color a, Color b, double t) => Color.FromArgb(255,
             (byte)Math.Round(a.R + (b.R - a.R) * t), (byte)Math.Round(a.G + (b.G - a.G) * t), (byte)Math.Round(a.B + (b.B - a.B) * t));
