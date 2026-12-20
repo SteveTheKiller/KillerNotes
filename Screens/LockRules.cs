@@ -16,7 +16,7 @@ namespace KillerNotes.Screens
 
         internal int Minutes => settings.Number(AfterMinutes, 5);
 
-        /// <summary>A password is being checked. Whether the database is open with it shows only later.</summary>
+        /// <summary>A password is being checked or set. Whether the database is open with it shows only later.</summary>
         internal bool IsOpening { get; set; }
 
         /// <summary>The system's picker, which this app asked for, is what covers it.</summary>

@@ -180,6 +180,7 @@ namespace KillerNotes.Screens
 
         internal async Task StartUp()
         {
+            await _unfinished;
             if (BeforeStart != null) await BeforeStart();
             Start();
         }
@@ -307,16 +308,18 @@ namespace KillerNotes.Screens
             var wait = new Border { Background = new SolidColorBrush(Colors.Black, 0.6), Child = Kit.Card(Kit.Text(Kit.W["Phone_Working"], 17)) };
             ((Control)wait.Child).HorizontalAlignment = HorizontalAlignment.Center;
             ((Control)wait.Child).VerticalAlignment = VerticalAlignment.Center;
-            _working = true;
+            // The work may give the database its password, so that there is something to lock afterwards.
+            _working = _locks.IsOpening = true;
             Show(wait, canBack: false);
             Exception? problem = null;
             try { await Task.Run(work); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { Host.Log(ex); problem = ex; }
-            _working = false;
+            _working = _locks.IsOpening = false;
             Close(wait);
             try { if (problem == null) done(); else failed(problem); }
             // Nobody waits for this task, so nobody else would hear of it.
             catch (Exception ex) when (ex is not OutOfMemoryException) { Host.Log(ex); Toast(ex.Message); }
+            if (_ended != null) { End(); return; }
             if (!_lockAfterwards) return;
             _lockAfterwards = false;
             Lock();
@@ -336,6 +339,7 @@ namespace KillerNotes.Screens
             finally { _locks.IsOpening = false; }
             bool locks = _lockAfterwards;
             _lockAfterwards = false;
+            if (_ended != null) { End(); return null; }
             if (problem != null) return problem;
             if (!locks) { Opened(); return null; }
             NoteStore.Close();
@@ -386,10 +390,31 @@ namespace KillerNotes.Screens
         /// <summary>The window is going away for good. Another one may follow in the same process.</summary>
         internal void Ended()
         {
+            if (_working || _locks.IsOpening)
+            {
+                // The database is in use, and closing it now would break off a change of password.
+                _ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                _unfinished = _ended.Task;
+                return;
+            }
+            End();
+        }
+
+        private TaskCompletionSource? _ended;
+
+        // What a window that is gone still does with the database. The next one waits for it.
+        private static Task _unfinished = Task.CompletedTask;
+
+        private void End()
+        {
             // A note that cannot be saved goes with the window. Kept, it would be saved again and again, and in
             // the end into whatever database the next window has open.
-            if (!PutAway()) PutAway(save: false);
-            NoteStore.Close();
+            try
+            {
+                if (!PutAway()) PutAway(save: false);
+                NoteStore.Close();
+            }
+            finally { _ended?.TrySetResult(); }
         }
 
         /// <summary>Nobody is looking at the app, so it asks for nothing.</summary>

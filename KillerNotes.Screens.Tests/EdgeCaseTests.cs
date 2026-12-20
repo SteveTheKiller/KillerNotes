@@ -125,6 +125,41 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task NotesThatWereStillBeingEncryptedDoNotStayOpen(bool byScreen)
+        {
+            Remember(Note());
+            new Settings(Path.Combine(Folder, "settings.json")).Set(LockRules.AfterMinutes, 0);
+            await Phone.Run(Folder, async phone =>
+            {
+                using var go = new ManualResetEventSlim();
+                var work = phone.App.Work(() => { go.Wait(); NoteStore.SetPassword(Password); }, () => { }, _ => { });
+                if (byScreen) phone.App.ScreenLocked(); else phone.App.Left();
+                go.Set();
+                await phone.Until(() => work.IsCompleted);
+                Assert.False(NoteStore.IsOpen);
+                Assert.IsType<UnlockPage>(phone.App.Front);
+            });
+        }
+
+        [Fact]
+        public async Task WhatGoesWrongAfterTheRightPasswordIsSaid()
+        {
+            Raw("CREATE TRIGGER full BEFORE INSERT ON notes BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+            NoteStore.Open();   // sees the trigger
+            NoteStore.SetPassword(Password);
+            NoteStore.Close();
+            new Settings(Path.Combine(Folder, "settings.json")).Set("Started", true);
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.Type("Password", Password);
+                phone.Tap("Unlock");
+                await phone.Until(() => phone.Shows("disk full"));
+            });
+        }
+
         // The system's picker is another app to Android, which puts this one in the background for it.
         [Theory]
         [InlineData(1, false, true)]
@@ -184,6 +219,54 @@ namespace KillerNotes.Screens.Tests
                 go.Set();
                 await phone.Until(() => work.IsCompleted);
                 Assert.Null(phone.App.Front);
+            });
+        }
+
+        [Fact]
+        public async Task EndingTheAppInTheMiddleOfItsWorkLetsTheWorkFinish()
+        {
+            long id = Note();
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                using var go = new ManualResetEventSlim();
+                bool told = false;
+                var work = phone.App.Work(() => { go.Wait(); NoteStore.SetPassword(Password); }, () => told = true, _ => { });
+                phone.App.Left();
+                phone.App.Ended();
+
+                // Android opens the app again before the work is done.
+                var again = new AppView(phone.Host, () => phone.Now);
+                var window = new Window { Width = 412, Height = 892, Content = again };
+                window.Show();
+                phone.Settle();
+                Assert.Null(again.Front);
+                Assert.Null(again.Note.Current);
+
+                go.Set();
+                await phone.Until(() => work.IsCompleted);
+                Assert.Empty(phone.Host.Problems);
+                Assert.True(told);
+                await phone.Until(() => again.Front is UnlockPage);
+                Assert.False(NoteStore.IsOpen);
+                NoteStore.Open(Password);
+                Assert.Equal("Plan", NoteStore.GetNote<NoteRecord>(id)!.Title);
+                NoteStore.Close();
+                window.Close();
+            });
+        }
+
+        [Fact]
+        public async Task EndingTheAppWhileItUnlocksLeavesTheNotesLocked()
+        {
+            Protect(Note());
+            await Phone.Run(Folder, async phone =>
+            {
+                var unlocking = phone.App.Unlock(Password);
+                phone.App.Left();
+                phone.App.Ended();
+                await phone.Until(() => unlocking.IsCompleted);
+                Assert.False(NoteStore.IsOpen);
             });
         }
 

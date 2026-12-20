@@ -45,11 +45,11 @@ namespace KillerNotes.Screens
             var circle =new Border { Width = 44, Height = 44, CornerRadius = new(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
             var what = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(_file, 16.5), K.Text(W["Pw_UnlockHead"], 13, "MutedTextBrush") } };
             (var field, _box) = K.Password(W["A11y_Password"]);
-            _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ = Unlock(_box.Text ?? ""); } };
+            _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; app.Watch(Unlock(_box.Text ?? "")); } };
             _wrong = K.Text("", 14, "WarnBrush");
             _wrong.IsVisible = false;
             AutomationProperties.SetLiveSetting(_wrong, AutomationLiveSetting.Assertive);
-            _unlock = K.Primary("unlock", W["Btn_Unlock"], () => _ = Unlock(_box.Text ?? ""));
+            _unlock = K.Primary("unlock", W["Btn_Unlock"], () => app.Watch(Unlock(_box.Text ?? "")));
             var database = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } };
             var all = new StackPanel { Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center };
             var brand = Brand(isLow =>
@@ -61,7 +61,7 @@ namespace KillerNotes.Screens
             all.Children.AddRange([brand, database, field, _wrong, _unlock]);
             if (app.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
             {
-                var round = K.IconButton("fingerprint", W["Phone_UseFingerprint"], () => _ = UseFingerprint(), 34, 72, "PrimaryBrush");
+                var round = K.IconButton("fingerprint", W["Phone_UseFingerprint"], () => app.Watch(UseFingerprint()), 34, 72, "PrimaryBrush");
                 round.CornerRadius = new(36);
                 round.BorderThickness = new(1);
                 round.BorderBrush = K.P.Flat("InputBorderBrush");
@@ -87,7 +87,7 @@ namespace KillerNotes.Screens
         internal void Greet()
         {
             if (App.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
-                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!App.IsAway) _ = UseFingerprint(); }, Avalonia.Threading.DispatcherPriority.Background);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!App.IsAway) App.Watch(UseFingerprint()); }, Avalonia.Threading.DispatcherPriority.Background);
         }
 
         private async Task UseFingerprint()
@@ -372,7 +372,7 @@ namespace KillerNotes.Screens
             all.Children.Add(Heading(W["Settings_Lock"]));
             if (App.Host.Fingerprint is { IsReady: true } finger)
                 all.Children.Add(Line(W["Phone_Fingerprint"], W[NoteStore.HasPassword ? "Phone_FingerprintHint" : "Phone_NeedsPassword"],
-                    NoteStore.HasPassword ? K.Switch(finger.Holds(NoteStore.ActiveDbFile), W["Phone_Fingerprint"], on => _ = Fingerprint(finger, on)) : null));
+                    NoteStore.HasPassword ? K.Switch(finger.Holds(NoteStore.ActiveDbFile), W["Phone_Fingerprint"], on => App.Watch(Fingerprint(finger, on))) : null));
             Switch(W["Phone_LockScreen"], null, LockRules.OnScreenLock, true);
             int minutes = s.Number(LockRules.AfterMinutes, 5);
             string After(int m) => m < 0 ? W["About_IdleLockOff"] : m == 0 ? W["Phone_AtOnce"] : m == 1 ? W["Phone_OneMinute"] : W.Of("About_IdleLockMinutes", m);
