@@ -18,12 +18,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A group name too long for the sidebar ends in "..." like a note title, with its count still showing, instead of running off the edge.
 - In the medium sidebar view, the open-tab dot sits under a markdown note's M↓ mark instead of on top of it.
 - A window snapped to half the screen keeps its 1px edge on Windows 11, so it stands out from the window beside it.
-- In the right-to-left languages, the sidebar, Linked from, submenu, menu tile and calendar arrows point the way they open, a long note title in English shows its beginning on its tab, and the What's new notes, which are in English, read left to right.
+- In the right-to-left languages, the sidebar, Linked from, submenu, menu tile and calendar arrows point the way they open, a right-click card opens to the left of the pointer, a long note title in English shows its beginning on its tab, and the What's new notes, which are in English, read left to right.
 - The "This notepad is empty" page goes away when a quick note, the command line or an assistant adds the first note.
 - On a computer with no Windows speech recognizer, Transcribe in the dictation window works and offers a speech model to download.
 - The find bar's whole word button shows its icon.
 - In 98SE, the note search stays clear of the icon rail, whichever side the sidebar is on.
-- The file picker's list view no longer cuts off the bottom of letters and icons, and a name too long for its column or its icon ends in "...".
+- The file picker shows pictures as thumbnails, names your folders in the app's language, no longer cuts off the bottom of letters and icons in its list view, and ends a name too long for its column or its icon in "...".
 - Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
