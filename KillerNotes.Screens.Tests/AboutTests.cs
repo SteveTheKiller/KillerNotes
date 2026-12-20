@@ -30,7 +30,7 @@ namespace KillerNotes.Screens.Tests
                 var about = tools.GetVisualAncestors().OfType<TextBlock>().First();
                 Assert.Equal(2, AutomationProperties.GetName(about)!.Split("GPLv3").Length);   // said once
                 Assert.InRange(phone.Middle(tools).X, 0, width);
-                Assert.True(phone.Shows("2.0.0"));
+                Assert.True(phone.Shows("2.0.1"));
                 Assert.True(phone.Shows("Example Publisher"));
                 Assert.True(phone.Shows("3F2A9C0071D5E84B6A1C9D3E5F7082B4\nC6D8EAFC0E1F2031425364758697A8B9"));
                 // The published SHA-256 of "abc".

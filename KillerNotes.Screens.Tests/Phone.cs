@@ -28,7 +28,7 @@ namespace KillerNotes.Screens.Tests
         internal override TimeSpan SinceStart => Running;
         internal IBackupFolder? Backups { get; set; }
         internal override Task<IBackupFolder?> BackupFolder(Avalonia.Platform.Storage.IStorageProvider files, string bookmark) => Task.FromResult(Backups);
-        internal override string Version => "2.0.0";
+        internal override string Version => "2.0.1";
         internal (string Publisher, string Thumbprint)? Signed { get; set; }
         internal override (string Publisher, string Thumbprint)? Signature => Signed;
         internal string? App { get; set; }

@@ -4,6 +4,7 @@ obj/
 publish/
 *.user
 *.suo
+.wrangler/
 
 # The Linux app's native libraries, built by the scripts beside them.
 /third_party/sqlcipher/*.so
