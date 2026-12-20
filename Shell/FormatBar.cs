@@ -67,6 +67,7 @@ namespace KillerNotes.Shell
             // The bar also changes width on its own (the preview chip appears on a markdown
             // note), and the title has to move with its edge.
             FormatBar.SizeChanged += (_, _) => ClearTitleOfFormatBar();
+            InitTitleTrim();   // NoteTitleTrim.cs
 
             Dispatcher.BeginInvoke(new Action(() =>
             {

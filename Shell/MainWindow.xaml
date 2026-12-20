@@ -1980,6 +1980,12 @@
                         </ControlTemplate>
                     </TextBox.Template>
                 </TextBox>
+                <!-- A title the box can't hold, ending in an ellipsis like a tab's, shown in place of the box's text
+                     while the title isn't being typed in (NoteTitleTrim.cs). -->
+                <TextBlock x:Name="TitleTrim" Visibility="Collapsed" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"
+                           Text="{Binding Text, ElementName=TitleBox}" Foreground="{Binding Foreground, ElementName=TitleBox}"
+                           FontFamily="{Binding FontFamily, ElementName=TitleBox}" FontSize="17" FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
                 <!-- The view selector stays available when the format bar is hidden. -->
                 <ComboBox x:Name="PreviewTitleBtn" Grid.Column="1" Style="{StaticResource {x:Type ComboBox}}" Visibility="Collapsed"
                           Width="Auto" HorizontalAlignment="Right" Margin="0,10,12,4" VerticalAlignment="Center" FontFamily="{DynamicResource UiFont}" FontSize="11"
