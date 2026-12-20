@@ -125,6 +125,25 @@ namespace KillerNotes.Linux.Tests
             shown.Close();
         });
 
+        [Fact]
+        public Task ATabTitleThatGrowsTooLongShowsItsBeginning() => Run(() =>
+        {
+            var title = new TextBlock { Text = "Plan", Width = 40 };
+            var clip = new Border { Width = 100, ClipToBounds = true, Child = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { title } } };
+            TabTitleScroll.SetHoverSource(clip, clip);
+            var shown = new Window { Width = 400, Height = 100, FlowDirection = FlowDirection.RightToLeft, Content = clip };
+            shown.Show();
+            Settle();
+            Assert.Equal(FlowDirection.RightToLeft, clip.FlowDirection);
+            (title.Text, title.Width) = ("Plan for the summer", 300);
+            Settle();
+            Assert.Equal(FlowDirection.LeftToRight, clip.FlowDirection);
+            (title.Text, title.Width) = ("Plan", 40);
+            Settle();
+            Assert.Equal(FlowDirection.RightToLeft, clip.FlowDirection);
+            shown.Close();
+        });
+
         // ---- Size and place ----
 
         [Theory]
