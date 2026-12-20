@@ -93,7 +93,9 @@ namespace KillerNotes.Shell
                 {
                     Click("wrap", "", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
                     Click("syntax", "", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
+#if NET48   // Linux has no spell checker to turn on
                     Click("spell", "", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled },
+#endif
                     NoteCards.Flyout("", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
                 });
                 if (PreviewMenuItem.Visibility == Visibility.Visible)
