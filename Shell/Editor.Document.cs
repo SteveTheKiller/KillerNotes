@@ -57,6 +57,7 @@ namespace KillerNotes.Shell
             }
             NormalizeThemeColors(Editor.Document);   // Editor.cs (default text follows the live theme)
             NormalizeContentFont(Editor.Document);   // Fonts.cs (baked save-time font must not defeat the ContentFont slot)
+            ShiftedText.Normalize(Editor.Document);  // 2.0.0's subscript, drawn and later saved as 2.0.1 stores it
             ApplyImageQuality(Editor.Document);      // ImageResize.cs (Fant scaling on loaded images)
             ApplyFloatCursors(Editor.Document);      // Editor.Float.cs (grab hand on already-floated objects)
             EnsureEditableTail();   // Editor.cs (rule/table as last block traps the caret)

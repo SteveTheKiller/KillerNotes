@@ -49,7 +49,7 @@ namespace KillerNotes.Surface
     /// <param name="Ink">The text color as stored, when it is only the one of a theme.</param>
     /// <param name="Ground">The color somebody put behind the text.</param>
     internal sealed record CharacterLook(NoteLook Note, FontFamily Family, double Size, FontWeight Weight, FontStyle Style, IBrush Text, FlowDirection Direction,
-        Color? Ink = null, Color? Ground = null)
+        Color? Ink = null, Color? Ground = null, string? Variant = null)
     {
         internal CharacterLook Inside(NoteNode node)
         {
@@ -66,6 +66,9 @@ namespace KillerNotes.Surface
             // The highlighter puts black on yellow, and that black has to stay.
             if (look is { Ink: { } ink, Ground: { } behind } && Luminance(behind) >= 0.5 && Luminance(ink) < 0.5)
                 look = look with { Text = new SolidColorBrush(ink).ToImmutable() };
+            // 2.0.0 kept Ctrl+= as WPF's Typography.Variants; it is drawn as 2.0.1 stores it (below).
+            if (NoteFormat.Own(node, NoteEditor.Variants) is { } variant)
+                look = look with { Variant = variant is "Subscript" or "Superscript" ? variant : null };
             if (node["FlowDirection"] is { } direction)
                 look = look with { Direction = direction == "RightToLeft" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
             return look;
@@ -520,6 +523,15 @@ namespace KillerNotes.Surface
                         if (node.Text.Length == 0) continue;
                         // What a failed parse leaves is Top, which places every run by the height of its own ink.
                         if (!Enum.TryParse(node["BaselineAlignment"], out BaselineAlignment baseline)) baseline = BaselineAlignment.Baseline;
+                        // A 2.0.0 note keeps Ctrl+= as Typography.Variants, which few fonts have letters for. It is
+                        // drawn as 2.0.1 stores it: two thirds the size, lowered or raised.
+                        if (inside.Variant is { } variant && node["BaselineAlignment"] is null)
+                            (inside, baseline) = (inside with { Size = inside.Size * 2 / 3 }, variant == "Subscript" ? BaselineAlignment.Subscript : BaselineAlignment.Superscript);
+                        if (baseline is BaselineAlignment.Subscript or BaselineAlignment.Superscript)
+                        {
+                            AddShifted(node.Text, inside, Decorations(lines), behind, baseline == BaselineAlignment.Subscript);
+                            continue;
+                        }
                         var (properties, style) = (Properties(inside, Decorations(lines), behind, baseline), new Style(inside, string.Join(",", lines ?? []), behind?.ToString() ?? "", baseline));
                         int other = _last is { } last && last != (inside.Weight, inside.Style) ? StartInAnotherFont(node.Text, properties.Typeface, out var font) : Nothing(out font);
                         _last = (inside.Weight, inside.Style);
@@ -560,6 +572,18 @@ namespace KillerNotes.Surface
                 return length > spaces && FontManager.Current.TryMatchCharacter(Rune.GetRuneAt(text, spaces).Value, own.Style, own.Weight, own.Stretch, own.FontFamily, null, out font) ? length : Nothing(out font);
             }
 
+            // Subscript and superscript, one letter at a time so the caret and the selection go between them as between
+            // any letters. A letter outside the basic plane is two characters.
+            private void AddShifted(string text, CharacterLook look, TextDecorationCollection? decorations, IBrush? behind, bool down)
+            {
+                var small = Properties(look, decorations, behind, BaselineAlignment.Baseline);
+                for (int at = 0; at < text.Length; at += char.IsHighSurrogate(text[at]) && at + 1 < text.Length ? 2 : 1)
+                {
+                    int length = char.IsHighSurrogate(text[at]) && at + 1 < text.Length ? 2 : 1;
+                    Add(new ShiftedRun(text.Substring(at, length), small, down), ("shifted", look, down));
+                }
+            }
+
             private void Add(TextRun run, object style)
             {
                 _runs.Add((_length, run, style));
@@ -575,6 +599,13 @@ namespace KillerNotes.Surface
                 int next = 0;
                 foreach (var (start, run, style) in runs)
                 {
+                    if (run is ShiftedRun shifted)
+                    {
+                        while (next < tints.Count && tints[next].Start + tints[next].Length <= start) next++;
+                        bool tinted = next < tints.Count && tints[next].Start <= start;
+                        Add(tinted ? shifted.In(tints[next].Brush) : run, tinted ? (style, tints[next].Brush) : style);
+                        continue;
+                    }
                     if (run is not TextCharacters) { Add(run, style); continue; }
                     for (int at = 0; at < run.Length;)
                     {
@@ -752,6 +783,28 @@ namespace KillerNotes.Surface
             }
             else if (_bitmap != null) context.DrawImage(_bitmap, at);
             else context.DrawRectangle(null, new Pen(faint), at.Deflate(0.5));
+        }
+    }
+
+    /// <summary>
+    /// A subscript or superscript letter, already at its smaller size. Its box sits on the line, so the line keeps its
+    /// height, and the letter is drawn lowered or raised by as much of its size as WPF moves it on Windows.
+    /// </summary>
+    internal sealed class ShiftedRun(string letter, TextRunProperties small, bool down) : DrawableTextRun
+    {
+        private readonly TextLayout _layout = new(letter, small.Typeface, small.FontRenderingEmSize, small.ForegroundBrush, textDecorations: small.TextDecorations);
+
+        internal ShiftedRun In(IBrush ink) => new(letter, new GenericTextRunProperties(small.Typeface, small.FontRenderingEmSize,
+            small.TextDecorations, ink, small.BackgroundBrush, small.BaselineAlignment), down);
+
+        public override int Length => letter.Length;
+        public override TextRunProperties Properties => small;
+        public override Size Size => new(_layout.WidthIncludingTrailingWhitespace, _layout.Height);
+        public override double Baseline => _layout.Baseline;
+        public override void Draw(DrawingContext context, Point origin)
+        {
+            if (small.BackgroundBrush is { } behind) context.FillRectangle(behind, new Rect(origin, Size));
+            _layout.Draw(context, origin + new Point(0, small.FontRenderingEmSize * (down ? 0.225 : -0.9)));
         }
     }
 

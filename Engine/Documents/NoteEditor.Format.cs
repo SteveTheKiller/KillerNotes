@@ -45,10 +45,50 @@ namespace KillerNotes.Documents
         internal bool ToggleBold() => SetFormat("FontWeight", FormatAtStart("FontWeight") == "Bold" ? "Normal" : "Bold");
         internal bool ToggleItalic() => SetFormat("FontStyle", FormatAtStart("FontStyle") == "Italic" ? "Normal" : "Italic");
 
-        /// <summary>Ctrl+=, as in WPF's editor, in the same Typography.Variants the Windows app saves.</summary>
-        internal bool ToggleSubscript() => SetFormat(Variants, FormatAtStart(Variants) == "Subscript" ? null : "Subscript");
+        /// <summary>Ctrl+= and Ctrl+Shift+=. Stored as RTF and WPF's BaselineAlignment store them, with a size two thirds of
+        /// the text's, which every version on every system draws. Off gives the text back the size it had.</summary>
+        internal bool ToggleSubscript() => ToggleShift("Subscript");
+        internal bool ToggleSuperscript() => ToggleShift("Superscript");
 
+        /// <summary>Typography.Variants, where 2.0.0 kept Ctrl+=. Read as the same thing, and taken off with it.</summary>
         internal const string Variants = "Typography.Variants";
+
+        internal bool IsShifted(string shift) => (FormatAtStart("BaselineAlignment") ?? FormatAtStart(Variants)) == shift;
+
+        private const double Shrink = 2.0 / 3;
+
+        private bool ToggleShift(string shift)
+        {
+            const string size = "FontSize", baseline = "BaselineAlignment";
+            bool on = !IsShifted(shift);
+            static string Number(double value) => Math.Round(value, 4).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            static double? Parse(string? value) => double.TryParse(value, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : null;
+            // The size the text has without the shift: its own, or what it is in, and a 2.0.0 shift never had a size.
+            string? Plain(NoteNode run, string? around) => NoteFormat.Own(run, baseline) is "Subscript" or "Superscript"
+                && Parse(NoteFormat.Own(run, size)) is { } small
+                ? ((Parse(around) ?? BodySize) is var a && Math.Abs(small / Shrink - a) < 0.01 ? null : Number(Math.Round(small / Shrink, 2)))
+                : NoteFormat.Own(run, size);
+            NoteNode Change(NoteNode run, string? around)
+            {
+                string? plain = Plain(run, around);
+                run = run.With(Variants, null).With(baseline, on ? shift : null).With(size, plain);
+                return on && Parse(plain ?? around ?? BodySize.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } full
+                    ? run.With(size, Number(full * Shrink)) : run;
+            }
+            List<NoteNode> Walk(IEnumerable<NoteNode> nodes, string? around) => [.. nodes.Select(node => node.Kind == NodeKind.Run
+                ? Change(node, around)
+                : NoteInlines.IsSpan(node.Kind) ? node.WithChildren(Walk(node.Children, NoteFormat.Own(node, size) ?? around)) : node)];
+
+            if (!HasSelection)
+            {
+                var typed = Change(NoteNode.Run("").With(size, _pending.TryGetValue(size, out string? p) ? p : null), FormatAtStart(size));
+                _pending[Variants] = null;
+                _pending[baseline] = typed[baseline];
+                return Remember(size, typed[size] ?? Around(Blocks[Start.Block], size));
+            }
+            return ChangeText((block, inlines) => Walk(inlines, Around(block, size)));
+        }
 
         /// <summary>Underline or Strikethrough, each on its own.</summary>
         internal bool ToggleDecoration(string decoration)

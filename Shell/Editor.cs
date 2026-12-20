@@ -97,6 +97,12 @@ namespace KillerNotes.Shell
             Editor.PreviewDragOver += Editor_PreviewDragOver;
             Editor.PreviewDrop += Editor_PreviewDrop;
 
+            // Ctrl+= and Ctrl+Shift+=: WPF's own write Typography.Variants, which few fonts draw. ShiftedText.cs.
+            Editor.CommandBindings.Add(new CommandBinding(EditingCommands.ToggleSubscript,
+                (_, _) => { if (!Editor.IsReadOnly) ShiftedText.Toggle(Editor, BaselineAlignment.Subscript); }));
+            Editor.CommandBindings.Add(new CommandBinding(EditingCommands.ToggleSuperscript,
+                (_, _) => { if (!Editor.IsReadOnly) ShiftedText.Toggle(Editor, BaselineAlignment.Superscript); }));
+
             // Ctrl+S saves immediately (autosave runs 2s after the last change anyway).
             CommandBindings.Add(new CommandBinding(ApplicationCommands.Save, (_, _) =>
             {

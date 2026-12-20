@@ -497,6 +497,47 @@ namespace KillerNotes.Engine.Tests
             _ => true,
         };
 
+        // ---- Subscript and superscript ----
+
+        // Stored as WPF's editor and RTF store them, BaselineAlignment and a size two thirds of the text's, so every
+        // version on every system draws them. Off gives back the size the text had, and again on doesn't shrink it more.
+        [Theory]
+        [InlineData(null, null, "8", null)]            // the note's 12
+        [InlineData("24", null, "16", null)]           // a heading's paragraph size
+        [InlineData(null, "18", "12", "18")]           // a size of its own
+        public void SubscriptIsSmallerAndLowAndOffGivesTheSizeBack(string? line, string? own, string on, string? off)
+        {
+            var run = NoteNode.Run("2");
+            if (own != null) run = run.With("FontSize", own);
+            var p = NoteNode.Paragraph(NoteNode.Run("H"), run, NoteNode.Run("O"));
+            if (line != null) p = p.With("FontSize", line);
+            var e = new NoteEditor(NoteNode.Create(NodeKind.Section, p).With("FontSize", "12"));
+            e.Select(new(0, 1), new(0, 2));
+            NoteNode Two() => e.Note.Children[0].Children.First(r => r.Text.Contains('2'));   // off joins it to the H and O
+
+            Assert.True(e.ToggleSubscript());
+            Assert.Equal(("Subscript", on), (Two()["BaselineAlignment"], Two()["FontSize"]));
+            Assert.True(e.ToggleSuperscript());
+            Assert.Equal(("Superscript", on), (Two()["BaselineAlignment"], Two()["FontSize"]));
+            Assert.True(e.ToggleSuperscript());
+            Assert.Equal((null, off), (Two()["BaselineAlignment"], Two()["FontSize"]));
+            for (int i = 0; i < 4; i++) e.ToggleSubscript();
+            Assert.Equal((null, off), (Two()["BaselineAlignment"], Two()["FontSize"]));
+        }
+
+        // A 2.0.0 note holds Ctrl+= as Typography.Variants. It counts as subscript, and off takes it away.
+        [Fact]
+        public void OldSubscriptCountsAsSubscriptAndGoesOff()
+        {
+            var e = new NoteEditor(NoteNode.Create(NodeKind.Section,
+                NoteNode.Paragraph(NoteNode.Run("H"), NoteNode.Run("2").With(NoteEditor.Variants, "Subscript"))).With("FontSize", "12"));
+            e.Select(new(0, 1), new(0, 2));
+            Assert.True(e.IsShifted("Subscript"));
+            e.ToggleSubscript();
+            var two = e.Note.Children[0].Children.First(r => r.Text.Contains('2'));
+            Assert.Equal((null, null, null), (two[NoteEditor.Variants], two["BaselineAlignment"], two["FontSize"]));
+        }
+
         private static NoteEditor Open(string note, int line, int at) => Open(note, line, at, line, at);
 
         private static NoteEditor Open(string note, int fromLine, int from, int toLine, int to)
