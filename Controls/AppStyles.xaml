@@ -400,7 +400,7 @@
                     <Grid>
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -426,7 +426,7 @@
                                PopupAnimation="Fade" Placement="Bottom">
                             <Border Background="{DynamicResource MenuBackgroundBrush}"
                                     BorderBrush="{DynamicResource MenuBorderBrush}"
-                                    BorderThickness="1" CornerRadius="4" Padding="2" Margin="0,2,6,6"
+                                    BorderThickness="1" CornerRadius="{DynamicResource FlyoutCornerRadius}" Padding="2" Margin="0,2,6,6"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                     MaxHeight="260">
                                 <Border.Effect>
