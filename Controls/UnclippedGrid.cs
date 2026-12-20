@@ -13,7 +13,7 @@ namespace KillerFamily.Layout
     /// </summary>
     public sealed class UnclippedGrid : Grid
     {
-#if NET48
+#if NET48 || WINDOWS
         protected override Geometry? GetLayoutClip(Size layoutSlotSize)
             => ClipToBounds ? base.GetLayoutClip(layoutSlotSize) : null;
 #endif   // Avalonia clips only on ClipToBounds already.

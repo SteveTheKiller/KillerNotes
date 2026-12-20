@@ -112,8 +112,9 @@ namespace KillerNotes.Controls
                         if (pointer.Y < menu.ActualHeight / 2) rise = -6;
                     }
                     catch (InvalidOperationException) { }
-                    // After the template's own fade has started on this Loaded, so this one replaces it.
-                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() => SlideInY(root, rise)));
+                    // After the template's own fade has started on this Loaded, so this one replaces it, and ahead of
+                    // the next frame: at a priority below rendering the menu showed in place, then jumped back to glide.
+                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => SlideInY(root, rise)));
                 }));
         }
 #endif

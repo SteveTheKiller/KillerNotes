@@ -367,6 +367,8 @@ def conv(e,intemplate=False):
     if used and used.group(1) in WATCH: a.update(WATCH[used.group(1)])
     if used and used.group(1) in watching: a.update(watching[used.group(1)])
     if used and used.group(1)=='PickerRowContent': a.pop('Theme')   # an empty style
+    # Avalonia keeps the space a line wrapped at, which pushes a full right-to-left line up to 3px past the name. The tile has room.
+    if used and used.group(1)=='PickerName' and a.get('TextWrapping')=='Wrap': a['ClipToBounds']='False'
     if tag=='Popup':
         if a.get('Placement')=='Bottom': a['Placement']='BottomEdgeAlignedLeft'
         # WPF lines up the card, not the shadow room around it.
