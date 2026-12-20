@@ -172,7 +172,16 @@ namespace KillerNotes.Screens
             if (_started) return;
             _started = true;
             // After the first picture, so the app shows up before it asks for a password.
-            Dispatcher.UIThread.Post(Start, DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => Watch(StartUp()), DispatcherPriority.Background);
+        }
+
+        /// <summary>Has to be done before the first database opens.</summary>
+        internal Func<Task>? BeforeStart { get; set; }
+
+        internal async Task StartUp()
+        {
+            if (BeforeStart != null) await BeforeStart();
+            Start();
         }
 
         private double _keyboard;
@@ -370,7 +379,7 @@ namespace KillerNotes.Screens
             Player.Stop();
             Note.SaveNow();
             // Before locking: the backup takes the database first and copies it through a connection of its own.
-            if (!_locks.IsOpening) BackupsPage.IfDue(this);
+            if (!_locks.IsOpening && !_working) BackupsPage.IfDue(this);
             if (_locks.Left()) Lock();
         }
 

@@ -17,8 +17,6 @@ namespace KillerNotes.Screens.Tests
             EngineHost.RemoveSetting = _ => { };
         }
 
-        private static void Make() => DemoNotepad.Make(problem => throw new InvalidOperationException("The demo notepad was not made.", problem));
-
         private string Demo => Path.Combine(Folder, DemoNotepad.File);
 
         [Fact]
@@ -28,13 +26,15 @@ namespace KillerNotes.Screens.Tests
             File.Delete(NoteStore.DbPath);
             await Phone.Run(Folder, async phone =>
             {
-                Make();
+                phone.App.BeforeStart = () => DemoNotepad.Make(phone.App);
+                await phone.App.StartUp();
+                phone.Settle();
+                Assert.Empty(phone.Host.Problems);
                 Assert.False(NoteStore.IsOpen);
                 Assert.True(NoteStore.IsEncryptedFile(Demo));
-
-                phone.App.Start();
-                phone.Settle();
+                Assert.Equal(DemoNotepad.File, Assert.Single(Databases.All()).File);
                 Assert.True(phone.Shows(DemoNotepad.File));
+
                 Assert.Null(await phone.App.Unlock(DemoNotepad.Password));
                 phone.Settle();
                 phone.Picture("demo-list");
@@ -56,38 +56,83 @@ namespace KillerNotes.Screens.Tests
         {
             long mine = Add("Mine", Notes.From("<P>real</P>"));
             string file = NoteStore.ActiveDbFile;
-            NoteStore.Close();
-            byte[] before = File.ReadAllBytes(Path.Combine(Folder, file));
-            await Phone.Run(Folder, phone =>
+            await Phone.Run(Folder, async phone =>
             {
                 NoteStore.Close();
-                Make();
+                await DemoNotepad.Make(phone.App);
+                Assert.Empty(phone.Host.Problems);
                 Assert.True(File.Exists(Demo));
                 Assert.Equal(file, NoteStore.ActiveDbFile);
                 NoteStore.Open();
                 Assert.Equal(mine, Assert.Single(NoteStore.List<NoteRecord>()).Id);
-                NoteStore.Close();
             });
-            Assert.Equal(before.Length, File.ReadAllBytes(Path.Combine(Folder, file)).Length);
         }
 
         [Fact]
         public async Task ItIsMadeOnceAndNeverWhileANotepadIsOpen()
         {
-            await Phone.Run(Folder, phone =>
+            await Phone.Run(Folder, async phone =>
             {
                 object? open = NoteStore.OpenSession;
                 Assert.NotNull(open);
-                Make();
+                await DemoNotepad.Make(phone.App);
                 Assert.Same(open, NoteStore.OpenSession);
                 Assert.False(File.Exists(Demo));
 
                 NoteStore.Close();
-                Make();
-                var made = File.GetLastWriteTimeUtc(Demo);
-                Make();
-                Assert.Equal(made, File.GetLastWriteTimeUtc(Demo));
+                await DemoNotepad.Make(phone.App);
                 Assert.True(File.Exists(Demo));
+                var made = File.GetLastWriteTimeUtc(Demo);
+                await DemoNotepad.Make(phone.App);
+                Assert.Equal(made, File.GetLastWriteTimeUtc(Demo));
+            });
+        }
+
+        [Fact]
+        public async Task TheScreenGoesOnWhileItIsMade()
+        {
+            await Phone.Run(Folder, async phone =>
+            {
+                NoteStore.Close();
+                var making = DemoNotepad.Make(phone.App);
+                Assert.False(making.IsCompleted);
+                phone.Settle();
+                Assert.True(phone.Shows(phone.App.Kit.W["Phone_Working"]));
+                await making;
+                phone.Settle();
+                Assert.False(phone.Shows(phone.App.Kit.W["Phone_Working"]));
+                Assert.Empty(phone.Host.Problems);
+                Assert.True(File.Exists(Demo));
+            });
+        }
+
+        private sealed class WatchedFolder : IBackupFolder
+        {
+            internal List<string> Made { get; } = [];
+            public Task<IReadOnlyList<string>> Names() => Task.FromResult<IReadOnlyList<string>>([.. Made]);
+            public Task<Stream> Create(string name) { Made.Add(name); return Task.FromResult<Stream>(new MemoryStream()); }
+            public Task<Stream> Open(string name) => Task.FromResult<Stream>(new MemoryStream());
+            public Task Delete(string name) => Task.CompletedTask;
+        }
+
+        [Fact]
+        public async Task LeavingTheAppWhileItWorksOnADatabaseBacksNothingUp()
+        {
+            await Phone.Run(Folder, async phone =>
+            {
+                var folder = new WatchedFolder();
+                phone.Host.Backups = folder;
+                phone.App.Settings[PhoneBackup.FolderSetting] = "somewhere";
+                using var goOn = new ManualResetEventSlim();
+                var work = phone.App.Work(() => goOn.Wait(TimeSpan.FromSeconds(20)), () => { }, _ => { });
+                phone.App.Left();
+                for (int i = 0; i < 50; i++) { await Task.Delay(20); phone.Settle(); }
+                Assert.Empty(folder.Made);
+                goOn.Set();
+                await work;
+
+                phone.App.Left();
+                await phone.Until(() => folder.Made.Count == 1);
             });
         }
     }

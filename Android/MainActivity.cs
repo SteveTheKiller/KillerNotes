@@ -46,7 +46,8 @@ namespace KillerNotes.Phone
             _host = new PhoneHost(this);
             _app = new AppView(_host);
 #if PHONE_DEMO
-            DemoNotepad.Make(_host.Log);   // the app opens its notepad only after this
+            var app = _app;
+            app.BeforeStart = () => DemoNotepad.Make(app);
 #endif
             Content = _app;
             _screen = new ScreenOff(_app.ScreenLocked);

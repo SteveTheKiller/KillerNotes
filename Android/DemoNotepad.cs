@@ -13,33 +13,33 @@ namespace KillerNotes.Phone
 
         /// <summary>Makes the notepad when it is not there, before the app opens one. A phone without any
         /// notepad starts on it; otherwise the one in use stays in use.</summary>
-        internal static void Make(Action<Exception> log)
+        internal static Task Make(AppView app)
         {
-            string made = Path.Combine(NoteStore.DbDir, File), unfinished = Path.Combine(NoteStore.DbDir, Unfinished);
-            if (NoteStore.IsOpen || System.IO.File.Exists(made)) return;
+            string made = Path.Combine(NoteStore.DbDir, File);
+            if (NoteStore.IsOpen || System.IO.File.Exists(made)) return Task.CompletedTask;
             bool isFirst = Databases.All().Count == 0;
+            // A phone needs seconds for it. When it fails, the app starts without it and tries again next time.
+            return app.Work(() => Fill(made), () => { if (isFirst) Databases.Choose(File); }, _ => { });
+        }
+
+        private static void Fill(string made)
+        {
+            string unfinished = Path.Combine(NoteStore.DbDir, Unfinished);
+            System.IO.File.Delete(unfinished);
+            System.IO.File.Delete(unfinished + "-journal");
+            NoteStore.DemoDbFile = Unfinished;
             try
             {
-                Remove(unfinished);
-                NoteStore.DemoDbFile = Unfinished;
                 NoteStore.Open(Password);
                 Shell.MainWindow.FillWithDemoNotes();
                 NoteStore.Close();
                 System.IO.File.Move(unfinished, made);
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { log(ex); }
             finally
             {
                 NoteStore.Close();
                 NoteStore.DemoDbFile = null;
             }
-            if (isFirst && System.IO.File.Exists(made)) Databases.Choose(File);
-        }
-
-        private static void Remove(string file)
-        {
-            System.IO.File.Delete(file);
-            System.IO.File.Delete(file + "-journal");
         }
     }
 }
