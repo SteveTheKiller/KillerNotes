@@ -43,6 +43,18 @@ namespace KillerNotes.Phone
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            Begin();
+        }
+
+        private bool _isInSight, _isOver;
+
+        // The window before this one may still be changing the password. Until it is done, this one shows
+        // nothing of the notes and has nothing that could lock or close them.
+        private async void Begin()
+        {
+            bool waits = !AppView.LastOne.IsCompleted;
+            await AppView.LastOne;
+            if (_isOver) return;
             _host = new PhoneHost(this);
             _app = new AppView(_host);
 #if PHONE_DEMO
@@ -52,6 +64,7 @@ namespace KillerNotes.Phone
             Content = _app;
             _screen = new ScreenOff(_app.ScreenLocked);
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
+            if (waits && !_isInSight) _app.Left();
         }
 
         // Android before 11 brings the bars back for a question such as the one about the microphone, and
@@ -65,17 +78,20 @@ namespace KillerNotes.Phone
         protected override void OnStart()
         {
             base.OnStart();
+            _isInSight = true;
             _app?.Returned();
         }
 
         protected override void OnStop()
         {
+            _isInSight = false;
             _app?.Left();
             base.OnStop();
         }
 
         protected override void OnDestroy()
         {
+            _isOver = true;
             if (_screen != null) UnregisterReceiver(_screen);
             // Android can keep the process, and the next window starts from the beginning.
             _app?.Ended();

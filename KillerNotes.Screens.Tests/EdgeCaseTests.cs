@@ -235,20 +235,20 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Left();
                 phone.App.Ended();
 
-                // Android opens the app again before the work is done.
-                var again = new AppView(phone.Host, () => phone.Now);
-                var window = new Window { Width = 412, Height = 892, Content = again };
-                window.Show();
-                phone.Settle();
-                Assert.Null(again.Front);
-                Assert.Null(again.Note.Current);
+                // Android opens the app again before the work is done. The host waits with the next window.
+                Assert.False(AppView.LastOne.IsCompleted);
+                Assert.True(NoteStore.IsOpen);
 
                 go.Set();
-                await phone.Until(() => work.IsCompleted);
+                await phone.Until(() => AppView.LastOne.IsCompleted);
+                Assert.True(work.IsCompleted);
                 Assert.Empty(phone.Host.Problems);
                 Assert.True(told);
-                await phone.Until(() => again.Front is UnlockPage);
                 Assert.False(NoteStore.IsOpen);
+
+                var window = new Window { Width = 412, Height = 892, Content = new AppView(phone.Host, () => phone.Now) };
+                window.Show();
+                await phone.Until(() => ((AppView)window.Content).Front is UnlockPage);
                 NoteStore.Open(Password);
                 Assert.Equal("Plan", NoteStore.GetNote<NoteRecord>(id)!.Title);
                 NoteStore.Close();
@@ -257,27 +257,23 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
-        public async Task AWindowThatEndsWhileItWaitsForTheLastOneOpensNothing()
+        public async Task AnAppThatEndedOpensNoDatabaseAnyMore()
         {
             Remember(Note());
-            await Phone.Run(Folder, async phone =>
+            await Phone.Run(Folder, phone =>
             {
-                using var go = new ManualResetEventSlim();
-                var work = phone.App.Work(() => { go.Wait(); NoteStore.SetPassword(null); }, () => { }, _ => { });
+                string before = NoteStore.ActiveDbFile;
                 phone.App.Ended();
-                var again = new AppView(phone.Host, () => phone.Now);
-                var window = new Window { Width = 412, Height = 892, Content = again };
-                window.Show();
-                phone.Settle();
-                again.Ended();
-                Assert.True(NoteStore.IsOpen);   // the work still needs it
-                go.Set();
-                await phone.Until(() => work.IsCompleted);
-                await Task.Delay(200);
-                phone.Settle();
-                Assert.Empty(phone.Host.Problems);
-                Assert.False(NoteStore.IsOpen);
-                window.Close();
+                NoteStore.Open();   // the next window
+
+                // What was still being brought in when the first one ended is there now.
+                DatabasesPage.Open(phone.App, "brought-in.db");
+                phone.App.OpenDatabase();
+
+                Assert.Equal(before, NoteStore.ActiveDbFile);
+                Assert.True(NoteStore.IsOpen);
+                Assert.Null(phone.App.Note.Current);
+                NoteStore.Close();
             });
         }
 

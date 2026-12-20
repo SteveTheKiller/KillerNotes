@@ -177,6 +177,7 @@ namespace KillerNotes.Screens
 
         internal static void Open(AppView app, string file)
         {
+            if (app.IsOver) return;   // a copy that was still coming in when the app was left is in the list next time
             if (file == NoteStore.ActiveDbFile && NoteStore.IsOpen) { app.CloseAll(); return; }
             if (!app.PutAway()) return;
             Databases.Choose(file);

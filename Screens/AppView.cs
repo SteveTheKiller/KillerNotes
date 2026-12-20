@@ -180,7 +180,6 @@ namespace KillerNotes.Screens
 
         internal async Task StartUp()
         {
-            await _unfinished;
             if (BeforeStart != null && !_isOver) await BeforeStart();
             if (!_isOver) Start();
         }
@@ -253,6 +252,7 @@ namespace KillerNotes.Screens
 
         internal void OpenDatabase()
         {
+            if (_isOver) return;   // the database belongs to the next window now
             try
             {
                 if (NoteStore.IsEncrypted()) { Show(new UnlockPage(this), canBack: false); return; }
@@ -391,7 +391,6 @@ namespace KillerNotes.Screens
         internal void Ended()
         {
             _isOver = true;
-            if (!_unfinished.IsCompleted) return;   // it has opened nothing yet, and the database is still the last one's
             if (_working || _locks.IsOpening)
             {
                 // The database is in use, and closing it now would break off a change of password.
@@ -402,11 +401,15 @@ namespace KillerNotes.Screens
             End();
         }
 
+        /// <summary>This window has ended. What it was still waiting for must not touch the database any more.</summary>
+        internal bool IsOver => _isOver;
+
         private bool _isOver;
         private TaskCompletionSource? _ended;
-
-        // What a window that is gone still does with the database. The next one waits for it.
         private static Task _unfinished = Task.CompletedTask;
+
+        /// <summary>What a window that is gone still does with the database. The next one is made when it is done.</summary>
+        internal static Task LastOne => _unfinished;
 
         private void End()
         {
