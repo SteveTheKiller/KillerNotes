@@ -286,7 +286,7 @@ namespace KillerNotes.Shell
                 ApplyToSelection(TextElement.BackgroundProperty, new SolidColorBrush(dlg.SelectedColor));
         }
 
-        // ---- Spell check (per note, off by default; Windows spell checking APIs) ----
+        // ---- Spell check (per note, off by default; Windows spell checking APIs, and the installed dictionaries on Linux) ----
 
         // WPF's spell checker walks the WHOLE document on the UI thread. On a huge pasted
         // script it grinds for minutes before the first squiggle appears, which reads as
@@ -313,6 +313,13 @@ namespace KillerNotes.Shell
                 FlashStatus(Loc("Str_St_SpellTooBig"));
                 return;
             }
+#if !NET48
+            if (on && !SpellingSwitch.CanCheck)   // Linux\SpellCheck.cs
+            {
+                FlashStatus(string.Format(Loc("Str_St_SpellNoDictionary"), SpellingSwitch.Package));
+                return;
+            }
+#endif
             ApplySpellCheck(on);
             NoteStore.SetSpellCheck(_currentId, on);
             if (_notes.FirstOrDefault(n => n.Id == _currentId) is Note meta) meta.SpellCheck = on;

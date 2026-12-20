@@ -28,6 +28,7 @@
     <InternalsVisibleTo Include="KillerNotes.Screens" />
     <InternalsVisibleTo Include="KillerNotes.Screens.Tests" />
     <InternalsVisibleTo Include="KillerNotes.Linux.Tests" />
+    <InternalsVisibleTo Include="KillerNotes.Linux.Window.Tests" />
   </ItemGroup>
 
 </Project>

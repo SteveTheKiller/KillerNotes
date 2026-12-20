@@ -349,9 +349,7 @@ namespace KillerNotes.Shell
                     case Key.J: ConvertSelectionToList(); e.Handled = true; return;
                     case Key.W: WordWrap_Click(this, new RoutedEventArgs()); e.Handled = true; return;   // Editor.cs (moved off F9)
                     case Key.C: TitleColorPick_Click(this, new RoutedEventArgs()); e.Handled = true; return;   // Notes.cs (selected note)
-#if NET48
                     case Key.P: Spell_Click(this, new RoutedEventArgs()); e.Handled = true; return;   // Editor.cs (per-note spell check)
-#endif
                     case Key.E: SyntaxHighlight_Click(this, new RoutedEventArgs()); e.Handled = true; return;
                     case Key.T: InsertTable(3, 3); e.Handled = true; return;   // Editor.cs (default size; the drag picker still sizes freely)
                     // Explicit rather than relying on the RichTextBox built-ins, so the

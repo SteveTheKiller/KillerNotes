@@ -66,7 +66,7 @@ internal sealed class NoteView : ScrollViewer
         Surface = Dressed(new NoteSurface(note)
         {
             IsReadOnly = readOnly, LineNumbers = numbers, Pasting = Surface.Pasting, MarkBrush = Surface.MarkBrush, CurrentMarkBrush = Surface.CurrentMarkBrush,
-            DrawPicture = Surface.DrawPicture, MovesPictures = Surface.MovesPictures, GrabCursor = Surface.GrabCursor, HeldCursor = Surface.HeldCursor,
+            Misspelled = Surface.Misspelled, DrawPicture = Surface.DrawPicture, MovesPictures =Surface.MovesPictures, GrabCursor = Surface.GrabCursor, HeldCursor = Surface.HeldCursor,
         });
         _seen = Engine.Note;
         Content = Surface;
@@ -168,10 +168,8 @@ internal sealed class NoteView : ScrollViewer
     /// <summary>Takes a paste that is more than text (NoteSurface.Pasting).</summary>
     internal Func<Avalonia.Input.Platform.IClipboard, Task<bool>>? Pasting { set => Surface.Pasting = value; }
 
-    /// <summary>The note's own spelling switch. It is stored with the note as on Windows, and nothing here checks
-    /// spelling yet.</summary>
-    internal SpellingSwitch SpellCheck { get; } = new();
-    internal sealed class SpellingSwitch { internal bool IsEnabled { get; set; } }
+    /// <summary>The note's own spelling switch (SpellCheck.cs). It is stored with the note.</summary>
+    internal SpellingSwitch SpellCheck => field ??= new(this);
 
     internal bool CanUndo => Engine.CanUndo;
     internal void Undo() => Engine.Undo();

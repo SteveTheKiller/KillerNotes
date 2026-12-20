@@ -163,6 +163,23 @@ QUICK={
  'zh-CN':'提示：右键点击程序坞或任务栏中的 KillerNotes 图标，可在不打开主窗口的情况下打开快速笔记。',
  'zh-TW':'提示：在 Dock 或工作列的 KillerNotes 圖示上按右鍵，可在不開主視窗的情況下開啟快速筆記。',
 }
+# Windows brings its own spell checker. {0} is the start of a package's name.
+NODICTIONARY={
+ 'ar':'لا يوجد قاموس إملائي مثبت. ابحث في الحزم عن {0}','bn':'কোনো বানান অভিধান ইনস্টল করা নেই। প্যাকেজে {0} খুঁজুন',
+ 'cs-CZ':'Není nainstalovaný žádný slovník pravopisu. Vyhledejte v balíčcích {0}','de-DE':'Kein Wörterbuch für die Rechtschreibprüfung installiert. Suche in den Paketen nach {0}',
+ 'en-US':'No spelling dictionary is installed. Search your packages for {0}','es':'No hay ningún diccionario ortográfico instalado. Busque {0} en los paquetes',
+ 'fa-IR':'هیچ واژه‌نامه‌ای برای غلط‌یابی نصب نیست. در بسته‌ها {0} را جستجو کنید','fr-FR':"Aucun dictionnaire orthographique n'est installé. Cherchez {0} dans les paquets",
+ 'he-IL':'לא מותקן מילון איות. חפשו {0} בחבילות','hi-IN':'वर्तनी का कोई शब्दकोश इंस्टॉल नहीं है। पैकेजों में {0} खोजें',
+ 'hu-HU':'Nincs telepítve helyesírási szótár. Keressen rá a csomagok között: {0}','id-ID':'Tidak ada kamus ejaan yang terpasang. Cari {0} di paket sistem',
+ 'it-IT':'Nessun dizionario ortografico installato. Cerca {0} tra i pacchetti','ja-JP':'スペルチェック用の辞書がインストールされていません。パッケージで {0} を検索してください',
+ 'kk-KZ':'Емле сөздігі орнатылмаған. Бумалардан {0} іздеңіз','ko-KR':'맞춤법 사전이 설치되어 있지 않습니다. 패키지에서 {0} 항목을 검색하세요',
+ 'nb-NO':'Ingen ordliste for stavekontroll er installert. Søk etter {0} blant pakkene','pl-PL':'Nie zainstalowano słownika pisowni. Wyszukaj w pakietach {0}',
+ 'pt-BR':'Nenhum dicionário ortográfico está instalado. Procure {0} nos pacotes','ru-RU':'Словарь для проверки орфографии не установлен. Найдите в пакетах {0}',
+ 'sl-SI':'Slovar za preverjanje črkovanja ni nameščen. Med paketi poiščite {0}','sv-SE':'Ingen ordlista för stavningskontroll är installerad. Sök efter {0} bland paketen',
+ 'tr-TR':'Yüklü bir yazım sözlüğü yok. Paketlerde {0} arayın','uk-UA':'Словник для перевірки правопису не встановлено. Знайдіть у пакунках {0}',
+ 'ur-PK':'املا کی کوئی لغت انسٹال نہیں ہے۔ پیکیجز میں {0} تلاش کریں','vi-VN':'Chưa cài từ điển chính tả nào. Hãy tìm {0} trong các gói',
+ 'zh-CN':'未安装拼写词典。请在软件包中搜索 {0}','zh-TW':'未安裝拼字字典。請在套件中搜尋 {0}',
+}
 # Nothing on Linux uses these.
 UNUSED=('Str_Whisper_Unavailable',)
 
@@ -184,10 +201,14 @@ def said(language,s):
     # What the Linux app says that only the phone's texts have.
     here=os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here,'..','Screens','Strings',language+'.xaml'),encoding='utf-8-sig') as f: phone=f.read()
+    def add(key,text):
+        nonlocal s
+        s=s.replace('</ResourceDictionary>','    <x:String x:Key="%s">%s</x:String>\n</ResourceDictionary>'%(key,text))
     for key in PHONE:
         text=re.search(r'x:Key="%s"[^>]*>([^<]*)<'%key,phone)
         if not text: raise SystemExit('words: the phone has no %s in %s'%(key,language))
-        s=s.replace('</ResourceDictionary>','    <x:String x:Key="%s">%s</x:String>\n</ResourceDictionary>'%(key,text.group(1)))
+        add(key,text.group(1))
+    add('Str_St_SpellNoDictionary',NODICTIONARY[language])
     for file in glob.glob(os.path.join(here,'*.cs')):
         with open(file,encoding='utf-8-sig') as f: named=set(re.findall(r'"(Str_\w+)"',f.read()))
         lost=sorted(k for k in named if 'x:Key="%s"'%k not in s)

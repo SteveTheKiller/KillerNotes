@@ -150,12 +150,11 @@ namespace KillerNotes.Linux.Tests
         // ---- Shortcuts ----
 
         [Fact]
-        public Task TheShortcutListLeavesOutSpellCheckWhichIsOnlyOnWindows() => Run(() =>
+        public Task TheShortcutListHasSpellCheck() => Run(() =>
         {
             var table = (Array)typeof(MainWindow).GetField("KsTable", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
             string[] labels = [.. table.Cast<object>().Select(row => (string)row.GetType().GetProperty("Label")!.GetValue(row)!)];
-            Assert.Contains("Str_KS_WordWrap", labels);
-            Assert.DoesNotContain("Str_KS_Spell", labels);
+            Assert.Contains("Str_KS_Spell", labels);
         });
 
         // ---- Size and place ----

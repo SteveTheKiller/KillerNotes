@@ -1,0 +1,148 @@
+using System.Runtime.CompilerServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using KillerNotes.Engine.Tests;
+using KillerNotes.Shell;
+using KillerNotes.Surface;
+using Xunit;
+
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>The app itself, started as --demo starts it.</summary>
+    internal sealed class RealApp : App
+    {
+        // The settings and notepads of the tests, so that none of them can reach the ones of whoever runs them.
+        private static readonly string Home = Path.Combine(Path.GetTempPath(), "kn-window-" + Guid.NewGuid().ToString("N"));
+
+        [ModuleInitializer]
+        internal static void LeaveTheRealFilesAlone()
+        {
+            foreach (string name in new[] { "CONFIG", "DATA", "CACHE", "STATE" })
+                Environment.SetEnvironmentVariable($"XDG_{name}_HOME", Directory.CreateDirectory(Path.Combine(Home, name)).FullName);
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { Directory.Delete(Home, true); } catch (IOException) { } };
+        }
+
+        public static AppBuilder BuildAvaloniaApp()
+        {
+            if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
+            Args = ["--demo"];
+            var builder = AppBuilder.Configure<RealApp>().UseSkia().With(Startup.Fonts([])).UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            // The test session sets the app up itself and leaves it without a lifetime, which is what holds the main window.
+            typeof(AppBuilder).GetField("_lifetime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(builder, new ClassicDesktopStyleApplicationLifetime());
+            return builder;
+        }
+    }
+
+    /// <summary>The main window on the demo notepad, driven by keys, mouse and text as the desktop would send them. All tests
+    /// share it, so each starts with a note of its own.</summary>
+    internal sealed class RealWindow
+    {
+        private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(RealApp), AvaloniaTestIsolationLevel.PerAssembly);
+        private static RealWindow? _shared;
+
+        internal MainWindow Window { get; } = (MainWindow)((IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).MainWindow!;
+
+        internal static Task Run(Action<RealWindow> test) => Run(real => { test(real); return Task.CompletedTask; });
+
+        internal static Task Run(Func<RealWindow, Task> test) => Session.Dispatch(async () =>
+        {
+            if (_shared is not { } real)
+            {
+                real = new RealWindow();
+                (real.Window.Width, real.Window.Height) = (1200, 800);
+                real.Window.Show();
+                await real.Until(() => real.NoteId > 0, "the demo notes");
+                _shared = real;
+            }
+            await test(real);
+            return true;
+        }, CancellationToken.None);
+
+        internal NoteView Editor => Named<NoteView>(null, v => v.IsEffectivelyVisible);
+        internal NoteSurface Surface => Editor.Surface;
+        internal string Note => Notes.Show(Editor.Engine.Note);
+        internal string Status => Named<TextBlock>("StatusText").Text ?? "";
+
+        internal long NoteId => (long)typeof(MainWindow).GetField("_currentId", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(Window)!;
+
+        internal IEnumerable<T> Find<T>() where T : Visual => Window.GetVisualDescendants().OfType<T>();
+
+        internal T Named<T>(string? name, Func<T, bool>? wanted = null) where T : Control => Find<T>().First(c => (name == null || c.Name == name) && wanted?.Invoke(c) != false);
+
+        /// <summary>Lets the window work until something is so.</summary>
+        internal async Task Until(Func<bool> so, string what)
+        {
+            for (int i = 0; i < 250; i++)
+            {
+                Settle();
+                if (so()) return;
+                await Task.Delay(20);
+            }
+            throw new TimeoutException($"Waited 5 seconds for {what}. The status says: {Status}");
+        }
+
+        internal void Settle()
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        internal WriteableBitmap Picture()
+        {
+            Settle();
+            return Window.CaptureRenderedFrame()!;
+        }
+
+        /// <summary>Saves what the window shows, to look at, when KN_WINDOW_SHOTS names a folder.</summary>
+        internal void Shoot(string name)
+        {
+            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) Picture().Save(Path.Combine(folder, name + ".png"));
+        }
+
+        internal void Press(Key key, RawInputModifiers with = RawInputModifiers.None)
+        {
+            Window.KeyPress(key, with, PhysicalKey.None, null);
+            Window.KeyRelease(key, with, PhysicalKey.None, null);
+            Settle();
+        }
+
+        internal void Type(string text)
+        {
+            Window.KeyTextInput(text);
+            Settle();
+        }
+
+        internal void Click(Visual on, MouseButton button = MouseButton.Left) => Click(on, new Rect(on.Bounds.Size).Center, button);
+
+        /// <summary>A click on a place in something, in the window that it is in: a menu has one of its own.</summary>
+        internal void Click(Visual on, Point place, MouseButton button = MouseButton.Left)
+        {
+            var top = TopLevel.GetTopLevel(on)!;
+            var at = on.TranslatePoint(place, top)!.Value;
+            top.MouseMove(at);
+            top.MouseDown(at, button);
+            top.MouseUp(at, button);
+            Settle();
+        }
+
+        /// <summary>A new note with some text typed into it. The caret stays at its end.</summary>
+        internal void WriteNote(string text)
+        {
+            long was = NoteId;
+            Press(Key.N, RawInputModifiers.Control);
+            Assert.NotEqual(was, NoteId);
+            Surface.Focus();
+            Type(text);
+        }
+    }
+}

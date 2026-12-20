@@ -103,9 +103,7 @@ namespace KillerNotes.Shell
             new("Ctrl+Shift+W", "Str_KS_WordWrap", "View", [(KbLayer.CtrlShift, "W", "Str_KS_WordWrap")]),
             new("Ctrl+Shift+E", "Str_KS_Syntax", "View", [(KbLayer.CtrlShift, "E", "Str_KS_Syntax")]),
             new("Ctrl+Shift+C", "Str_KS_TitleColor", "Note", [(KbLayer.CtrlShift, "C", "Str_KS_TitleColor")]),
-#if NET48
             new("Ctrl+Shift+P", "Str_KS_Spell", "Format", [(KbLayer.CtrlShift, "P", "Str_KS_Spell")]),
-#endif
             new("Ctrl+Shift+T", "Str_KS_Table", "Format", [(KbLayer.CtrlShift, "T", "Str_KS_Table")]),
             new("Ctrl+Shift+A", "Str_KS_Theme", "View", [(KbLayer.CtrlShift, "A", "Str_KS_Theme")]),
             new("Ctrl+D", "Str_KS_Density", "View", [(KbLayer.Ctrl, "D", "Str_KS_Density")]),
