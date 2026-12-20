@@ -17,7 +17,7 @@ namespace KillerNotes.Services
         /// there the stack is its first real face; the composite faces and their CJK scale are Windows only.</summary>
         internal static FontFamily Family(Uri fontBase, string stack)
         {
-#if NET48
+#if NET48 || WINDOWS
             return new FontFamily(fontBase, stack);
 #else
             string face = stack.Split(", ").First(f => !(f.EndsWith(" SC") || f.EndsWith(" JP") || f.EndsWith(" KR") || f.EndsWith(" CJK")));
