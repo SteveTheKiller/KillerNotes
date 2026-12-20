@@ -217,6 +217,7 @@ namespace KillerNotes.Surface
                 case Key.B: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "**"); else Editor.ToggleBold(); return true;
                 case Key.I: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "*"); else Editor.ToggleItalic(); return true;
                 case Key.U: if (!IsTextOnly) Editor.ToggleDecoration("Underline"); return true;
+                case Key.OemPlus when !shift: if (!IsTextOnly) Editor.ToggleSubscript(); return true;
                 case Key.C or Key.Insert: _ = Copy(); return true;
                 case Key.X: _ = Cut(); return true;
                 case Key.V: _ = Paste(); return true;

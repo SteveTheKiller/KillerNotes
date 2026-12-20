@@ -45,6 +45,11 @@ namespace KillerNotes.Documents
         internal bool ToggleBold() => SetFormat("FontWeight", FormatAtStart("FontWeight") == "Bold" ? "Normal" : "Bold");
         internal bool ToggleItalic() => SetFormat("FontStyle", FormatAtStart("FontStyle") == "Italic" ? "Normal" : "Italic");
 
+        /// <summary>Ctrl+=, as in WPF's editor, in the same Typography.Variants the Windows app saves.</summary>
+        internal bool ToggleSubscript() => SetFormat(Variants, FormatAtStart(Variants) == "Subscript" ? null : "Subscript");
+
+        internal const string Variants = "Typography.Variants";
+
         /// <summary>Underline or Strikethrough, each on its own.</summary>
         internal bool ToggleDecoration(string decoration)
         {
@@ -55,7 +60,7 @@ namespace KillerNotes.Documents
         }
 
         private static readonly string[] CharacterFormats =
-            ["FontWeight", "FontStyle", "FontSize", "FontFamily", "Foreground", "Background", "BaselineAlignment"];
+            ["FontWeight", "FontStyle", "FontSize", "FontFamily", "Foreground", "Background", "BaselineAlignment", Variants];
         private static readonly string[] LineFormats = ["Underline", "Strikethrough"];
 
         /// <summary>Takes every character format off the selection, or off the next text typed. Links stay.</summary>

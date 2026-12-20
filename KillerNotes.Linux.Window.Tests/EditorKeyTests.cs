@@ -47,6 +47,23 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal("13.75", real.Editor.Engine.FormatAtStart("FontSize"));
         });
 
+        // Ctrl+= makes the selection subscript, as WPF's editor does on Windows, in the same Typography.Variants the
+        // Windows app saves. Again takes it off. The note's fonts have no subscript letters, so on Windows the text
+        // looks the same, and here it does too.
+        [Fact]
+        public Task CtrlAndEqualsMakesTheSelectionSubscript() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("H2O");
+            real.Press(Key.Left);
+            real.Press(Key.Left, Shift);
+            real.Press(Key.OemPlus, Control);
+            await Task.Yield();
+            Assert.Equal("Subscript", real.Editor.Engine.FormatAtStart("Typography.Variants"));
+            Assert.Equal("H2O", Text(real));
+            real.Press(Key.OemPlus, Control);
+            Assert.Null(real.Editor.Engine.FormatAtStart("Typography.Variants"));
+        });
+
         [Fact]
         public Task TheInsertAndDeleteKeysUseTheClipboard() => RealWindow.Run(async real =>
         {
