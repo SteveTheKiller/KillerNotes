@@ -12,7 +12,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux and Android, pasting copied text with a picture into a Markdown note no longer stops that note from saving.
 - On Linux and Android, cutting text leaves it in the note when the clipboard can't take it.
 - On Linux, Tab with lines selected moves them in, and Shift+Tab moves them out, instead of replacing them.
+- On Linux, Trash Polka's artwork shows in dialogs and menus, and dialogs have the theme's round corners.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
+
+### Changed
+
+- Note tabs in the title bar fill its height and are wider, up to 165px. As the bar fills up, the tabs and the note search get narrower, then the rest of the tabs go in the overflow menu, then the search folds to its icon, and the tabs take their own row only when not even one fits. With one note open there is no tab strip. App Settings no longer has Tabs in title bar whenever they fit. Tabs in title bar in the window menu still turns them off.
 
 ### Added
 

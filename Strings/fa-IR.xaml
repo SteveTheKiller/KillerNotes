@@ -521,8 +521,6 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">وقتی یادداشتی شبیه Markdown یا HTML است، پیش‌نمایش پیشنهاد شود (برای همه یادداشت‌ها)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">باز کردن یادداشت‌ها در زبانه</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">وقتی خاموش باشد، یادداشت به‌جای یادداشتی که در حال خواندنش هستید باز می‌شود و نوار زبانه پنهان می‌شود</sys:String>
-    <sys:String x:Key="Str_Settings_TitleTabs">زبانه‌ها در نوار عنوان هر وقت جا شوند</sys:String>
-    <sys:String x:Key="Str_Settings_TitleTabsHint">وقتی خاموش باشد، زبانه‌ها منتظر جا برای سه زبانه می‌مانند تا یادداشت با باز و بسته کردن آن‌ها جابه‌جا نشود</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">شروع یادداشت‌های تازه در متن</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBodyHint">مکان‌نما به‌جای عنوان در متن یادداشت قرار می‌گیرد تا بی‌درنگ بنویسید یا جای‌گذاری کنید</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">تشخیص Markdown و HTML روشن شد</sys:String>

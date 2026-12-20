@@ -134,8 +134,8 @@ namespace KillerNotes.Shell
         /// <summary>Set while App Settings' "Open notes in tabs" is off: the one open note keeps its tab
         /// for the bookkeeping, but the strip is never drawn (Shell/NoteTabs.cs, SetTabbedView).</summary>
         public bool Off { get; set; }
-        /// <summary>Whether the strip shows: any note open in a tab, on an unlocked notepad, with tabs on.</summary>
-        public bool IsShown => !Held && !Off && _set is { Tabs.Count: > 0 };
+        /// <summary>Whether the strip shows: two notes or more open in tabs (KillerUI TitleTabs), on an unlocked notepad, with tabs on.</summary>
+        public bool IsShown => !Held && !Off && _set is { } set && KillerFamily.Windowing.TitleTabs.Shows(set.Tabs.Count);
         internal Border Band => TabBar;
 
         /// <summary>The active tab's face, the element that paints over the card's border row.</summary>
@@ -160,18 +160,21 @@ namespace KillerNotes.Shell
             BandChanged?.Invoke();
         }
 
-        /// <summary>Puts the strip in title bar mode or back in its own row (Shell/TitleBarTabs.cs).</summary>
-        internal void SetTitleBarMode(bool on)
+        /// <summary>Puts the strip in title bar mode, where its tabs fill the height given, or back in its own row
+        /// (Shell/TitleBarTabs.cs).</summary>
+        internal void SetTitleBarMode(bool on, double height = 0)
         {
+            if (on) { if (TabBar.Height != height) TabBar.Height = height; }
+            else if (InTitleBar) TabBar.SetResourceReference(HeightProperty, "TabBandHeight");
             if (InTitleBar == on) return;
             InTitleBar = on;
             ApplyPlacementChrome();
             Refresh();
         }
 
-        // The tab paddings and the close button's margin that set a tab's height. The default tab is about 33px
-        // tall, more than the 29px title bar, so in the title bar each loses its vertical padding down to a few
-        // pixels and the close button overhangs its row a little more. The sides keep the theme's values.
+        // The tab paddings and the close button's margin. The default tab is about 33px tall, more than the 27px it
+        // gets in the title bar, so there each loses its vertical padding down to a few pixels and the close button
+        // overhangs its row a little more, and the title still has its full height. The sides keep the theme's values.
         private static readonly string[] TitleCompactPaddings = ["TabPadding", "TabActivePadding", "TabFocusPadding"];
 
         private void ApplyTitleCompact()
@@ -179,9 +182,15 @@ namespace KillerNotes.Shell
             foreach (string key in TitleCompactPaddings)
             {
                 if (InTitleBar && Application.Current?.TryFindResource(key) is Thickness t)
-                    TabBar.Resources[key] = new Thickness(t.Left, Math.Min(t.Top, 3), t.Right, Math.Min(t.Bottom, 1));
+                    // 2 at the foot puts the title and its close button in the middle of the tab. The open tab's outline
+                    // takes a pixel at the top, so the others leave one there and all of them stay level.
+                    TabBar.Resources[key] = new Thickness(t.Left, key == "TabPadding" ? 1 : 0, t.Right, 2);
                 else TabBar.Resources.Remove(key);
             }
+            // The theme's margins stand each tab a few pixels under the band's top. The title bar's tabs fill the band.
+            if (InTitleBar)
+                foreach (string key in TabPlacementMargins)
+                    if (Application.Current?.TryFindResource(key) is Thickness t) TabBar.Resources[key] = new Thickness(t.Left, 0, t.Right, 0);
             if (InTitleBar && Application.Current?.TryFindResource("TabCloseMargin") is Thickness m)
                 TabBar.Resources["TabCloseMargin"] = new Thickness(m.Left, m.Top - 2, m.Right, m.Bottom - 2);
             else TabBar.Resources.Remove("TabCloseMargin");
@@ -281,8 +290,9 @@ namespace KillerNotes.Shell
                 }
                 else TabBar.Resources.Remove(key);
             }
-            ApplyTitleCompact();
-            ApplyRetroPainted();
+            // Both set some of the same keys, and each clears them where its own look is off, so the one in use goes last.
+            if (InTitleBar) { ApplyRetroPainted(); ApplyTitleCompact(); }
+            else { ApplyTitleCompact(); ApplyRetroPainted(); }
         }
 
         /// <summary>

@@ -152,7 +152,10 @@ namespace KillerNotes.Tests
                 .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"\bLoc\(""(Str_[A-Za-z0-9_]*[A-Za-z0-9])""\s*[,)]")
                     .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value)).Distinct().ToList();
             Assert.True(used.Count > 100, $"only {used.Count} keys found");
-            Assert.Equal("", string.Join(" ", used.Except(keys)));
+            // Texts only the Linux app says, which its build adds in every language.
+            var linux = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(Root(), "Linux", "words.py")), @"\badd\('(Str_\w+)'")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value);
+            Assert.Equal("", string.Join(" ", used.Except(keys).Except(linux)));
         }
 
         [Fact]

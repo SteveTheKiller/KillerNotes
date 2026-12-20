@@ -11,7 +11,7 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // The fit rule of the window card's "Tabs in title bar" (Shell/TitleBarTabs.cs), on its own arithmetic.
+    // The fit rule of the window card's "Tabs in title bar" (Shell/TitleBarTabs.cs), KillerUI's with this strip's buttons.
     // No window: these run anywhere.
     public sealed class TitleBarTabsFitTests
     {
@@ -22,87 +22,24 @@ namespace KillerNotes.Tests
         public void TheTabsGoInTheTitleBarUnlessThatWasTurnedOff(string? saved, bool on) =>
             Assert.Equal(on, MainWindow.TabsInTitleOn(saved));
 
-        private const double Flare = 8;
-        private static double Chrome => NoteTabStrip.ButtonRoom + Flare;
-        private static double Least => MainWindow.TitleTabsShown * MainWindow.TitleTabMin + Chrome + NoteTabStrip.ButtonRoom;
-
+        // One button beside the tabs, the overflow button and the first tab's foot curve: 26 + 26 + 8 around a 100px tab.
         [Theory]
-        [InlineData(1)]
-        [InlineData(2)]
-        [InlineData(3)]
-        public void TheTabsGoUpAsSoonAsEveryOpenOneFits(int tabs)
+        [InlineData(160, 2, true, 160)]
+        [InlineData(159, 2, false, 0)]
+        [InlineData(234, 2, true, 234)]    // two crowded ones, with no overflow button
+        [InlineData(274, 2, true, 274)]    // two at 120
+        [InlineData(800, 3, true, 529)]    // three at 165
+        [InlineData(420, 30, true, 420)]   // three, and the rest in the overflow menu
+        public void TheStripGoesUpWhereOneTabAndItsButtonsFit(double room, int tabs, bool up, double width)
         {
-            double room = tabs * MainWindow.TitleTabMin + Chrome;
-            Assert.False(MainWindow.FitTitleTabs(500, 500 + room - 1, tabs, Flare, true, out _, out _));
-            Assert.True(MainWindow.FitTitleTabs(500, 500 + room, tabs, Flare, true, out double left, out double width));
-            Assert.Equal(500, left, 3);
-            Assert.Equal(room, width, 3);
-        }
-
-        [Fact]
-        public void MoreTabsThanFitStillGoUpWhereThreeAndTheOverflowButtonDo()
-        {
-            foreach (int tabs in new[] { 4, 7, 40 })
-            {
-                Assert.False(MainWindow.FitTitleTabs(0, Least - 1, tabs, Flare, true, out _, out _));
-                Assert.True(MainWindow.FitTitleTabs(0, Least, tabs, Flare, true, out _, out _));
-            }
-        }
-
-        [Fact]
-        public void WithTheOptionOffAStretchShorterThanTheMinimumKeepsTheTabsInTheirRow()
-        {
-            Assert.False(MainWindow.FitTitleTabs(500, 500 + Least - 1, 2, Flare, false, out _, out _));
-            Assert.True(MainWindow.FitTitleTabs(500, 500 + Least, 2, Flare, false, out _, out _));
-        }
-
-        [Fact]
-        public void WithTheOptionOffTheDecisionNeverDependsOnHowManyTabsAreOpen()
-        {
-            // Opening or closing a tab at a borderline width must not move the card between rows.
-            foreach (double room in new[] { Least - 0.5, Least, Least + 40, 900 })
-            {
-                bool one = MainWindow.FitTitleTabs(0, room, 1, Flare, false, out _, out _);
-                foreach (int tabs in new[] { 0, 2, 3, 7, 40 })
-                    Assert.Equal(one, MainWindow.FitTitleTabs(0, room, tabs, Flare, false, out _, out _));
-            }
-        }
-
-        [Fact]
-        public void FewTabsTakeTheWidestTitleTabAndSitAgainstTheRightEnd()
-        {
-            Assert.True(MainWindow.FitTitleTabs(400, 1200, 3, Flare, true, out double left, out double width));
-            Assert.Equal(3 * MainWindow.TitleTabMax + Chrome, width, 3);
-            Assert.Equal(1200 - width, left, 3);
-        }
-
-        [Fact]
-        public void TabsThatDoNotAllFitAtTheirWidestShareTheStretch()
-        {
-            double room = 5 * 100 + Chrome;
-            Assert.True(MainWindow.FitTitleTabs(0, room, 5, Flare, true, out double left, out double width));
-            Assert.Equal(room, width, 3);
-            Assert.Equal(0, left, 3);
-            double each = (width - Chrome) / 5;
-            Assert.InRange(each, MainWindow.TitleTabMin, MainWindow.TitleTabMax);
-        }
-
-        [Fact]
-        public void ManyTabsFillTheStretchAndLeaveTheRestToTheOverflowButton()
-        {
-            double room = Least + 100;
-            Assert.True(MainWindow.FitTitleTabs(0, room, 30, Flare, true, out double left, out double width));
-            Assert.Equal(0, left, 3);
-            Assert.True(width <= room + 0.001, $"the strip is {width:0.#} wide in a {room:0.#} stretch");
-            double strip = width - Chrome - NoteTabStrip.ButtonRoom;
-            int shown = (int)(strip / MainWindow.TitleTabMin + 0.001);
-            Assert.True(shown >= MainWindow.TitleTabsShown, $"only {shown} tabs show beside the overflow button");
-            Assert.InRange(strip / shown, MainWindow.TitleTabMin - 0.001, MainWindow.TitleTabMax + 0.001);
+            Assert.Equal(up, KillerFamily.Windowing.TitleTabs.Fit(500, 500 + room, tabs, 8, NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out var strip));
+            Assert.Equal(width, strip.Width, 3);
+            if (up) Assert.Equal(500 + room - width, strip.Left, 3);
         }
     }
 
     // The real window, off the shell harness: on a wide window with the tabs on top they sit in the title bar,
-    // narrow, after a stretch of empty bar to drag by and before the caption buttons, with their feet tucked into
+    // filling its height, after a stretch of empty bar to drag by and before the caption buttons, with their feet tucked into
     // the note card's top edge. A narrow window, tabs at the bottom, 98SE or the tile turned off puts them back
     // in their own row above the card. Opens a window, so it runs with the window tests, never on Steve's desktop.
     [Collection("Application resources")]
@@ -163,7 +100,7 @@ namespace KillerNotes.Tests
                     }
                     Rect s = Bounds(strip, root), p = Bounds(card, root), t = Bounds(title, root);
                     double grab = s.Left - Bounds(search, root).Right - search.Margin.Right;
-                    if (grab < MainWindow.TitleTabGrab - 0.5) failures.Add($"{when}: only {grab:0.#} of empty title bar is left to drag by.");
+                    if (grab < 119.5) failures.Add($"{when}: only {grab:0.#} of empty title bar is left to drag by.");
                     if (s.Right > Bounds(caption, root).Left + 0.5) failures.Add($"{when}: the strip runs under the caption buttons.");
                     if (s.Left < p.Left - 0.5 || s.Right > p.Right + 0.5) failures.Add($"{when}: the strip reaches past the note card ({s.Left:0.#}-{s.Right:0.#} over {p.Left:0.#}-{p.Right:0.#}).");
                     double tuck = s.Bottom - p.Top;
@@ -172,8 +109,9 @@ namespace KillerNotes.Tests
                     if (p.Top > t.Bottom + 1) failures.Add($"{when}: the card kept the tab row's room above it ({p.Top - t.Bottom:0.#}).");
                     foreach (var face in Faces(strip))
                     {
-                        double w = Bounds(face, root).Width;
-                        if (w > MainWindow.TitleTabMax + 0.5 || w < MainWindow.TitleTabMin - 0.5) failures.Add($"{when}: a tab is {w:0.#} wide.");
+                        Rect f = Bounds(face, root);
+                        if (f.Width is > 165.5 or < 99.5) failures.Add($"{when}: a tab is {f.Width:0.#} wide.");
+                        if (System.Math.Abs(f.Height - (t.Height - 2)) > 0.6) failures.Add($"{when}: a tab is {f.Height:0.#} tall in a {t.Height:0.#} title bar.");
                     }
                 }
 
@@ -200,24 +138,38 @@ namespace KillerNotes.Tests
                     failures.Add($"fifteen tabs in the title bar showed no overflow button (strip {strip.ActualWidth:0.#}, " +
                         $"{Tabs(window).Tabs.Count} tabs, {Tabs(window).Tabs.Count(t => t.IsStripVisible)} shown).");
 
-                // Between the two rules: one open tab fits, three and the overflow button don't.
+                // The default window keeps the tabs up there with the note search narrowed, not folded.
+                window.Width = 1080;
+                InTitle("fifteen tabs at 1080 wide");
+                if (System.Math.Abs(search.ActualWidth - 200) > 1) failures.Add($"The search is {search.ActualWidth:0.#} wide at 1080, want 200.");
+                if (Faces(strip).Count() < 2) failures.Add("Only one tab shows at 1080 wide.");
+                window.Width = 1600;
+
+                // One open note has no strip. The second brings it back, and with room for one tab and its buttons beside
+                // the folded search it stays in the title bar with the other note in the overflow menu.
                 Call(window, "CloseTabsBut", many[many.Count - 1]);
                 Call(window, "AfterTabsChanged");
                 Settle(window);
                 if (Tabs(window).Tabs.Count != 1) failures.Add($"{Tabs(window).Tabs.Count} tabs are open, want one.");
                 double Edge(FrameworkElement e) => Bounds(e, root).Right;
-                double stretch = Bounds(caption, root).Left - Edge(search) - search.Margin.Right - MainWindow.TitleTabGrab - MainWindow.TitleTabGap;
-                window.Width -= stretch - 170;
-                InTitle("one tab in a short stretch");
-                Call(window, "SetTitleTabsWhenOpenFit", false);
-                InRow("one tab in a short stretch with the option off");
-                Call(window, "SetTitleTabsWhenOpenFit", true);
-                InTitle("the option on again");
-                host.OpenNote(a); host.OpenNote(b); host.OpenNote(c); host.OpenNote(many[0]);
-                InRow("more tabs than the short stretch holds");
+                double stretch = Bounds(caption, root).Left - Edge(search) - search.Margin.Right - 120 - 8;
+                if (strip.Visibility != Visibility.Collapsed) failures.Add("The strip shows with one note open.");
+                host.OpenNote(a);
+                if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide beside one note, want 308.");
+                window.Width -= stretch + 278 - 162;   // 308 open, 30 folded
+                InTitle("two tabs in a short stretch");
+                if (System.Math.Abs(search.ActualWidth - 30) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide in the short stretch, want its icon.");
+                if (Faces(strip).Count() != 1) failures.Add($"{Faces(strip).Count()} tabs show in the short stretch, want one.");
+                if (Tabs(window).Tabs.First(t => t.IsStripVisible).NoteId != a) failures.Add("The open note has no tab in the short stretch.");
+                window.Width -= 6;
+                InRow("two tabs a few pixels short");
+                if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide with the tabs in their row, want 308.");
+                window.Width += 6;
+                host.OpenNote(b); host.OpenNote(c); host.OpenNote(many[0]);
+                InTitle("five tabs in a short stretch");
 
-                window.Width = 760;
-                InRow("760 wide");
+                window.Width = window.MinWidth;
+                InRow("the narrowest window");
                 window.Width = 1600;
                 InTitle("back to 1600 wide");
 

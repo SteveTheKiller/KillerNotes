@@ -21,7 +21,7 @@ namespace KillerNotes.Shell
             });
             groups[2].Insert(0, TabsInTitleTile());
             groups[2].Insert(1, new KillerFamily.Controls.CardTile(char.ConvertFromUtf32(0xE773),
-                Loc(_titleSearchAutoHide ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
+                Loc(TitleSearchHides ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
                 () => SearchBarVisibility_Click(this, new RoutedEventArgs()))
             { Id = "SearchBar" });
         }

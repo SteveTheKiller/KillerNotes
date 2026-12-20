@@ -404,7 +404,8 @@
                                                    FontFamily="{DynamicResource UiFont}" FontSize="12"
                                                    Foreground="{DynamicResource DimTextBrush}"/>
                                         <TextBlock Text="{DynamicResource Str_SearchPlaceholder}" Foreground="{DynamicResource DimTextBrush}"
-                                                   FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,8,0">
+                                                   FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,8,0"
+                                                   TextTrimming="CharacterEllipsis">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>

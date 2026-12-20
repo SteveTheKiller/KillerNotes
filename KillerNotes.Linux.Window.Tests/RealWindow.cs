@@ -34,6 +34,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
             Args = ["--demo"];
+            Startup.Defaults();
             var builder = AppBuilder.Configure<RealApp>().UseSkia().With(Startup.Fonts([])).UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
             // The test session sets the app up itself and leaves it without a lifetime, which is what holds the main window.
             typeof(AppBuilder).GetField("_lifetime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
@@ -122,6 +123,11 @@ namespace KillerNotes.Linux.Window.Tests
         internal void Shoot(string name)
         {
             if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) Picture().Save(Path.Combine(folder, name + ".png"));
+        }
+
+        internal static void Shoot(string name, TopLevel window)
+        {
+            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) window.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"));
         }
 
         internal void Press(Key key, RawInputModifiers with = RawInputModifiers.None)

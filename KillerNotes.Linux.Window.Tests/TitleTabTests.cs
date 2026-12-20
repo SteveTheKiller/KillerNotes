@@ -1,0 +1,327 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using KillerNotes.Shell;
+using Xunit;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>The tabs in the title bar, measured in the real window. The numbers are the family's (KillerUI Controls/TitleTabs.cs).</summary>
+    public sealed class TitleTabTests
+    {
+        private static NoteTabStrip Strip(RealWindow real) => real.Find<NoteTabStrip>().Single();
+
+        private static Rect In(RealWindow real, Control c) => new(c.TranslatePoint(new Point(), real.Window)!.Value, c.Bounds.Size);
+
+        private static List<NoteTabFace> Faces(RealWindow real) =>
+            real.Find<NoteTabFace>().Where(f => f.IsEffectivelyVisible).OrderBy(f => In(real, f).X).ToList();
+
+        private static List<Rect> Tabs(RealWindow real) => Faces(real).Select(f => In(real, f)).ToList();
+
+        private static async Task Wide(RealWindow real, double wide)
+        {
+            real.Window.Width = wide;
+            for (int i = 0; i < 5; i++) { real.Settle(); await Task.Delay(20); }
+        }
+
+        private static async Task Open(RealWindow real, int tabs, double wide)
+        {
+            while (Strip(real).Set!.Tabs.Count > tabs)
+            {
+                int was = Strip(real).Set!.Tabs.Count;
+                real.Press(Key.W, RawInputModifiers.Control);
+                await real.Until(() => Strip(real).Set!.Tabs.Count < was, "a tab to close");
+            }
+            while (Strip(real).Set!.Tabs.Count < tabs) real.WriteNote("a note in a tab");
+            await Wide(real, wide);
+        }
+
+        private static bool InTitleBar(RealWindow real) => ReferenceEquals(Strip(real).Parent, TitleBar(real));
+        private static Grid TitleBar(RealWindow real) => real.Named<Grid>("NotesTitleBar");
+
+        private static double ToDragBy(RealWindow real)
+        {
+            var search = real.Named<Control>("TitleNoteSearch");
+            return In(real, Strip(real)).Left - In(real, search).Right - search.Margin.Right;
+        }
+
+        private static bool OpenNoteHasATab(RealWindow real) => Faces(real).Any(f => ((NoteTab)f.DataContext!).NoteId == real.NoteId);
+
+        [Fact]
+        public Task OneNoteHidesTheStripAndTheSecondBringsItBack() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 1, 1700);
+                real.Shoot("tabs-1");
+                Assert.False(Strip(real).IsVisible);
+                await Open(real, 2, 1700);
+                real.Shoot("tabs-2");
+                Assert.True(Strip(real).IsVisible);
+                Assert.Equal(2, Tabs(real).Count);
+                await Open(real, 1, 1700);
+                Assert.False(Strip(real).IsVisible);
+            }
+            finally { real.Window.Width = 1200; }
+        });
+
+        [Fact]
+        public Task TheTabsFillTheTitleBarsHeight() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 2, 1700);
+                Assert.True(InTitleBar(real));
+                Rect bar = In(real, TitleBar(real));
+                Assert.Equal(29, bar.Height, 0.6);
+                Assert.All(Tabs(real), tab =>
+                {
+                    Assert.Equal(27, tab.Height, 0.6);
+                    Assert.Equal(165, tab.Width, 0.6);
+                    Assert.True(tab.Top >= bar.Top + 2, $"A tab starts {tab.Top - bar.Top} under the bar's top.");
+                });
+                // The open tab's title and close button are level with the others'.
+                foreach (string part in new[] { "tabLbl", "tabClose" })
+                {
+                    var tops = real.Find<Control>().Where(c => c.Name == part && c.IsEffectivelyVisible).Select(c => In(real, c).Center.Y).ToList();
+                    Assert.Equal(2, tops.Count);
+                    Assert.Equal(tops[0], tops[1], 0.6);
+                }
+            }
+            finally { real.Window.Width = 1200; }
+        });
+
+        [Fact]
+        public Task TabsThatDoNotFitGoInTheListAndTheStripStaysInTheTitleBar() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 12, 1700);
+                foreach (var (wide, name) in new[] { (1700, "wide"), (1400, "medium"), (1100, "narrow") })
+                {
+                    await Wide(real, wide);
+                    real.Shoot("tabs-12-" + name);
+                    Assert.True(InTitleBar(real), $"At {wide} the tabs left the title bar.");
+                    Assert.All(Tabs(real), tab => Assert.InRange(tab.Width, 99.5, 165.5));
+                    Assert.InRange(Tabs(real).Count, 1, 11);
+                    Assert.True(OpenNoteHasATab(real), $"At {wide} the open note has no tab.");
+                    Assert.True(ToDragBy(real) >= 119.5, $"At {wide} only {ToDragBy(real)} is left to drag by.");
+                    var more = real.Named<Button>("TabOverflowButton");
+                    Assert.True(more.IsVisible);
+                    int hidden = 12 - Tabs(real).Count;
+                    real.Click(more);
+                    await real.Until(() => RealWindow.Shown<MenuItem>().Count() == hidden, $"{hidden} notes in the list at {wide}");
+                    real.Shoot("tabs-12-" + name + "-list");
+                    real.Press(Key.Escape);
+                    await real.Until(() => !RealWindow.Shown<MenuItem>().Any(), "the list to close");
+                }
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        private static double Search(RealWindow real) => real.Named<Control>("TitleNoteSearch").Bounds.Width;
+
+        // The window opens 1080px wide, and the tabs are in its title bar with the search box showing.
+        [Theory]
+        [InlineData(1, 308, 0)]
+        [InlineData(2, 202, 2)]
+        [InlineData(4, 200, 2)]
+        [InlineData(12, 200, 2)]
+        public Task TheDefaultWindowHasItsTabsInTheTitleBar(int notes, double search, int shown) => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, notes, 1080);
+                real.Shoot($"default-{notes}");
+                Assert.Equal(search, Search(real), 1.0);
+                Assert.Equal(shown, Tabs(real).Count);
+                if (notes == 1) return;
+                Assert.True(InTitleBar(real));
+                Assert.True(OpenNoteHasATab(real));
+                Assert.InRange(ToDragBy(real), 119.5, 122);
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        // Room is given up in one order: tabs to 120, the search box to 200, tabs to 100, the overflow menu, the search
+        // box to its icon, the strip's own row. It comes back in reverse, and at any one width it is always the same.
+        [Theory]
+        [InlineData(4)]
+        [InlineData(12)]
+        public Task ACrowdedTitleBarGivesUpRoomInOrderAndTakesItBack(int notes) => RealWindow.Run(async real =>
+        {
+            (double Search, int Shown, double Tab, bool Up) Look() =>
+                (Math.Round(Search(real)), Tabs(real).Count, Math.Round(Tabs(real)[0].Width), InTitleBar(real));
+            try
+            {
+                await Open(real, notes, 1700);
+                var down = new Dictionary<double, (double Search, int Shown, double Tab, bool Up)>();
+                string last = "";
+                for (double wide = 1700; wide >= 730; wide -= 10)
+                {
+                    await Wide(real, wide);
+                    var now = down[wide] = Look();
+                    string at = $"At {wide} with {notes} notes ({now})";
+                    Assert.True(OpenNoteHasATab(real), at + " the open note has no tab.");
+                    string step = !now.Up ? "row" : now.Search < 31 ? "icon" : now.Search < 201 ? "small" : now.Search < 307 ? "shrinking" : "full";
+                    if (step != last) real.Shoot($"order-{notes}-{wide}-{step}");
+                    last = step;
+                    // Under 735 or so the title bar itself is a few pixels short of the whole box.
+                    if (!now.Up) { Assert.InRange(now.Search, wide >= 780 ? 308 : 240, 308); continue; }
+                    Assert.True(ToDragBy(real) >= 119.5, at + $" only {ToDragBy(real)} is left to drag by.");
+                    Assert.All(Tabs(real), tab => Assert.InRange(tab.Width, 99.5, 165.5));
+                    // The box keeps its width while the tabs have 120, and no tab is crowded before the box is at 200.
+                    if (now.Search > 201) Assert.True(now.Tab >= 119 && now.Shown == notes, at + " gave up the tabs' room before the search box's.");
+                    if (now.Search is > 201 and < 307) Assert.Equal(120, now.Tab, 1.0);
+                    if (now.Search > 31 && now.Shown < notes) Assert.True(now.Shown >= 2, at + " the search box should have folded.");
+                }
+                Assert.False(down[730].Up);
+                Assert.True(down[800].Up);
+                for (double wide = 740; wide <= 1700; wide += 30)
+                {
+                    await Wide(real, wide);
+                    Assert.Equal(down[wide], Look());
+                }
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        [Fact]
+        public Task TheSearchBoxKeepsItsWidthWhileItIsInUse() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                void Empty() { real.Press(Key.A, RawInputModifiers.Control); real.Press(Key.Back); }
+                // Two notes leave the box its whole width at 1700.
+                await Open(real, 2, 1700);
+                real.Press(Key.F3);
+                real.Type("wire");
+                double was = Search(real);
+                Assert.Equal(308, was, 0.6);
+                await Wide(real, 1000);
+                Assert.Equal(was, Search(real), 0.6);
+                // Emptied, but still the place the next letter goes.
+                Empty();
+                await Wide(real, 990);
+                Assert.Equal(was, Search(real), 0.6);
+                real.Click(real.Surface);
+                await Open(real, 12, 1000);
+                Assert.Equal(30, Search(real), 0.6);
+                Assert.True(InTitleBar(real));
+
+                // The icon opens it again, and it folds once it is left empty.
+                real.Press(Key.F3);
+                await Wide(real, 1000);
+                Assert.Equal(200, Search(real), 0.6);
+                real.Shoot("search-opened-1000");
+                real.Type("wire");
+                real.Click(real.Surface);
+                await Wide(real, 1001);
+                Assert.Equal(200, Search(real), 0.6);
+                real.Click(real.Named<TextBox>("SearchBox"));
+                Empty();
+                real.Click(real.Surface);
+                await Wide(real, 1000);
+                Assert.Equal(30, Search(real), 0.6);
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        [Fact]
+        public Task ASearchBoxFoldedByHandStaysFolded() => RealWindow.Run(async real =>
+        {
+            void Fold() => real.Press(Key.F3, RawInputModifiers.Alt);
+            await Open(real, 2, 1700);
+            Assert.Equal(308, Search(real), 0.6);
+            Fold();
+            try
+            {
+                foreach (double wide in new[] { 1700, 900, 1700 })
+                {
+                    await Wide(real, wide);
+                    Assert.Equal(30, Search(real), 0.6);
+                }
+            }
+            finally { Fold(); real.Click(real.Surface); await Open(real, 2, 1200); }
+        });
+
+        [Fact]
+        public Task TheStripDropsToItsOwnRowOnlyWhenNotEvenOneTabFits() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 12, 1200);
+                double wide = 1200;
+                while (InTitleBar(real) && wide > 600) await Wide(real, wide -= 10);
+                while (!InTitleBar(real) && wide < 1200) await Wide(real, ++wide);
+                // The last width in the title bar: one tab at its narrowest, its curve and two buttons, and the room to drag.
+                Assert.Equal(160, Strip(real).Bounds.Width, 1.0);
+                Assert.Equal(30, Search(real), 0.6);
+                Assert.Equal(120, ToDragBy(real), 1.0);
+                Assert.Single(Tabs(real));
+                Assert.True(OpenNoteHasATab(real));
+                real.Shoot($"tabs-12-last-{wide}");
+                await Wide(real, wide - 1);
+                Assert.False(InTitleBar(real));
+                Assert.True(OpenNoteHasATab(real));
+                Assert.Equal(308, Search(real), 0.6);
+                real.Shoot($"tabs-12-row-{wide - 1}");
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        [Fact]
+        public Task AppSettingsHasNoSecondTitleBarTabsSwitch() => RealWindow.Run(async real =>
+        {
+            // The key comes back only once the dialog closes, so what looks at the dialog starts before it.
+            var looked = Look();
+            real.Press(Key.OemComma, RawInputModifiers.Control);
+            await looked;
+
+            async Task Look()
+            {
+                await Task.Delay(200);
+                await real.Until(() => RealWindow.Shown<CheckBox>().Any(b => b.Name == "TabbedViewBox"), "App Settings");
+                var boxes = RealWindow.Shown<CheckBox>().ToList();
+                var dialog = (Avalonia.Controls.Window)TopLevel.GetTopLevel(boxes[0])!;
+                RealWindow.Shoot("settings", dialog);
+                Assert.DoesNotContain(boxes, b => b.Name == "TitleTabsBox");
+                // The next box follows Open notes in tabs at the same step as the box above it.
+                double Top(string name) => boxes.Single(b => b.Name == name).TranslatePoint(new Point(), dialog)!.Value.Y;
+                Assert.Equal(Top("TabbedViewBox") - Top("DetectMarkdownBox"), Top("NewNoteInBodyBox") - Top("TabbedViewBox"), 1.0);
+                dialog.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+            }
+        });
+
+        [Fact]
+        public Task TheWindowCardKeepsTheTabsInTheirOwnRow() => RealWindow.Run(async real =>
+        {
+            async Task Toggle()
+            {
+                real.Click(TitleBar(real), new Point(real.Window.Width / 2, 10), MouseButton.Right);
+                await real.Choose("Tabs in title bar");
+                await Wide(real, 1700);
+            }
+            try
+            {
+                // With a single note open, when there is no strip to click on.
+                await Open(real, 1, 1700);
+                await Toggle();
+                Assert.Equal("0", App.GetSetting("TabsInTitleBar"));
+                Assert.False(Strip(real).IsVisible);
+                await Open(real, 2, 1700);
+                Assert.True(Strip(real).IsVisible);
+                Assert.False(InTitleBar(real));
+                real.Shoot("tabs-2-off");
+                await Open(real, 1, 1700);
+                Assert.False(Strip(real).IsVisible);
+                await Toggle();
+                Assert.Equal("1", App.GetSetting("TabsInTitleBar"));
+                await Open(real, 2, 1700);
+                Assert.True(InTitleBar(real));
+            }
+            finally { real.Window.Width = 1200; }
+        });
+    }
+}

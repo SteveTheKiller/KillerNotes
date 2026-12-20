@@ -576,8 +576,6 @@
     <sys:String x:Key="Str_TT_PreviewGlobal">Жазба markdown немесе HTML тәрізді болса, алдын ала қарауды ұсыну (барлық жазбалар)</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Жазбаларды қойындыларда ашу</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Өшірулі болса, жазба оқып отырған жазбаның орнына ашылады, ал қойындылар жолағы жасырылады</sys:String>
-    <sys:String x:Key="Str_Settings_TitleTabs">Сыйған кезде қойындылар тақырып жолында</sys:String>
-    <sys:String x:Key="Str_Settings_TitleTabsHint">Өшірулі болса, қойындылар үшеуіне орын болғанша күтеді, сондықтан оларды ашып-жапқанда жазба жылжымайды</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Жаңа жазбаларды мәтіннен бастау</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBodyHint">Курсор тақырыптың орнына жазба мәтінінде тұрады, сондықтан бірден жазуға не қоюға болады</sys:String>
     <sys:String x:Key="Str_St_PreviewGlobalOn">markdown және HTML анықтау қосулы</sys:String>

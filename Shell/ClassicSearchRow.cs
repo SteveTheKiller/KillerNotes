@@ -86,8 +86,10 @@ namespace KillerNotes.Shell
             else
             {
                 TitleSearchSlot.SetResourceReference(HeightProperty, "TitleBarHeight");
-                TitleNoteSearch.Width = _titleSearchExpanded ? 308 : 30;
-                SidebarReplaceRow.Width = 308;
+                // Back from the sidebar it has no width of its own; otherwise it keeps the one the tabs left it (TitleSearch.cs).
+                if (!_titleSearchExpanded) TitleNoteSearch.Width = SearchFolded;
+                else if (double.IsNaN(TitleNoteSearch.Width)) TitleNoteSearch.Width = SearchWidest;
+                SidebarReplaceRow.Width = SearchWidest;
                 foreach (var row in new FrameworkElement[] { TitleNoteSearch, SidebarReplaceRow })
                 {
                     row.HorizontalAlignment = HorizontalAlignment.Left;

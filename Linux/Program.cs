@@ -90,6 +90,15 @@ public partial class App : Application
 /// <summary>Not called Program: the command line's own Program is compiled in too, and the window calls it.</summary>
 internal static class Startup
 {
+    /// <summary>What WPF's controls do that Avalonia's don't, set before the first one is made. The window tests start the app their own way and call this too.</summary>
+    internal static void Defaults()
+    {
+        // WPF lets a button draw outside its own box; Avalonia cuts it off there (theme radios sit 8 px to the left).
+        Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
+        // A WPF list takes the keyboard itself, so a dialog can open with its results ready for the arrows and Enter.
+        Avalonia.Input.InputElement.FocusableProperty.OverrideDefaultValue<Avalonia.Controls.ListBox>(true);
+    }
+
     /// <summary>The app's own fonts, and the Windows faces the themes name as their closest faces here. One that is installed keeps its
     /// name: the system also picks it for scripts the app's own faces lack, and a stand-in without those letters would leave the text blank.</summary>
     internal static FontManagerOptions Fonts(IEnumerable<string> installed)
@@ -133,11 +142,7 @@ internal static class Startup
             return App.HandOver(exit ? App.Exit : App.PendingQuickNote ? QuickCapture.PipeMessage : App.PendingOpenFile ?? "") ? 0 : 1;
         if (exit) return 0;   // nothing was running
 
-        // WPF lets a button draw outside its own box; Avalonia cuts it off there (theme radios sit 8 px to the left).
-        Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
-        // A WPF list takes the keyboard itself, so a dialog can open with its results ready for the arrows and Enter.
-        Avalonia.Input.InputElement.FocusableProperty.OverrideDefaultValue<Avalonia.Controls.ListBox>(true);
-
+        Defaults();
         var app = AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts(SkiaSharp.SKFontManager.Default.GetFontFamilies()))
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));

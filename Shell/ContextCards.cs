@@ -48,8 +48,8 @@ namespace KillerNotes.Shell
         {
             Refill(card, new[]
             {
-                new CardTile(_titleSearchAutoHide ? "" : "",
-                    Loc(_titleSearchAutoHide ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
+                new CardTile(TitleSearchHides ? "" : "",
+                    Loc(TitleSearchHides ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
                     () => SearchBarVisibility_Click(this, new RoutedEventArgs())) { Id = "searchbar" },
             });
             card.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;

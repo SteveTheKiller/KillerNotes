@@ -116,9 +116,10 @@ namespace KillerNotes.Tests
                 // Back on: the open note is the first tab and the next one opens beside it.
                 Call(window, "SetTabbedView", true);
                 Pump(window);
-                Assert.Equal(Visibility.Visible, strip.Visibility);
+                Assert.Equal(Visibility.Collapsed, strip.Visibility);   // one tab alone has no strip
                 host.OpenNote(a);
                 Pump(window);
+                Assert.Equal(Visibility.Visible, strip.Visibility);
                 Assert.Equal(new[] { c, a }, Ids(window));
                 Assert.True(Row(window, c).IsOpenInTab);
             }
@@ -179,7 +180,7 @@ namespace KillerNotes.Tests
         // Three tabs, laid out, with the strip and each tab's cell left edge in the strip's own space.
         private static (NoteTabStrip Strip, long A, long B, long C, double Cell) ThreeTabs(MainWindow window, KillerNotes.Controls.IGroupManagerHost host)
         {
-            window.Width = 1100; window.Height = 720;
+            window.Width = 1500; window.Height = 720;   // room for all three in the title bar
             MarkdownAuthoringTests.Ready(window);
             long a = NoteStore.Create("Drag A"), b = NoteStore.Create("Drag B"), c = NoteStore.Create("Drag C");
             Call(window, "RefreshList", false);
@@ -243,9 +244,9 @@ namespace KillerNotes.Tests
         // More tabs than the strip holds, so some sit in the overflow list.
         private static NoteTabStrip Crowded(MainWindow window, KillerNotes.Controls.IGroupManagerHost host)
         {
-            window.Width = 1100; window.Height = 720;
+            window.Width = 1400; window.Height = 720;
             MarkdownAuthoringTests.Ready(window);
-            var ids = Enumerable.Range(1, 10).Select(i => NoteStore.Create("Crowd " + i)).ToArray();
+            var ids =Enumerable.Range(1, 10).Select(i => NoteStore.Create("Crowd " + i)).ToArray();
             Call(window, "RefreshList", false);
             foreach (long id in ids) host.OpenNote(id);
             host.OpenNote(ids[0]);
@@ -351,15 +352,16 @@ namespace KillerNotes.Tests
         public void TheStripMovesBelowTheCardAndTheCardMakesRoomOnThatSide() => CardColorBehaviorTests.WithShell((window, host) =>
         {
             MarkdownAuthoringTests.Ready(window);
-            long a = NoteStore.Create("Placed");
+            long a = NoteStore.Create("Placed"), b = NoteStore.Create("Beside it");   // one note alone has no strip
             Call(window, "RefreshList", false);
             host.OpenNote(a);
+            host.OpenNote(b);
             Pump(window);
             var strip = (NoteTabStrip)window.FindName("NoteTabBar");
             var card = (FrameworkElement)window.FindName("NotePaneFace");
             try
             {
-                Call(window, "SetTabsInTitleBar", false);   // the strip's own row, where one tab would go up
+                Call(window, "SetTabsInTitleBar", false);   // the strip's own row, where two tabs would go up
                 Call(window, "SetTabPlacement", false);
                 Pump(window);
                 Assert.Equal(VerticalAlignment.Top, strip.VerticalAlignment);
