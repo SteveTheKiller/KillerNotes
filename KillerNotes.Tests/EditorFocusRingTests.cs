@@ -78,7 +78,8 @@ namespace KillerNotes.Tests
                 Assert.NotNull(ring);
                 Rect r = Bounds(ring!, root), b = Bounds(bar, root), e = Bounds(editor, root);
                 Assert.True(r.Width > e.Width / 2, $"The widest ring is {r.Width:0.#} wide, not the note's.");
-                if (docked) Assert.True(r.Top >= b.Bottom - 0.5, $"The ring's top is at {r.Top:0.#}, under the bar that ends at {b.Bottom:0.#}.");
+                // Clear of the bar and of 98SE's sunken frame, whose two lines sit on the note's top edge right under it.
+                if (docked) Assert.True(r.Top >= b.Bottom + 1.5, $"The ring's top is at {r.Top:0.#}, on or under the bar that ends at {b.Bottom:0.#}.");
                 Assert.True(r.Left >= e.Left - 0.5 && r.Right <= e.Right + 0.5, $"The ring runs {r.Left:0.#}-{r.Right:0.#} past the note's {e.Left:0.#}-{e.Right:0.#}.");
             }
             finally
