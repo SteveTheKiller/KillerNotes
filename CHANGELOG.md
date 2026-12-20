@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux and Android, a sketch or recording that is cut from one note and pasted into another keeps its drawing or sound.
 - On Linux and Android, pasting copied text with a picture into a Markdown note no longer stops that note from saving.
 - On Linux and Android, cutting text leaves it in the note when the clipboard can't take it.
+- Subscript and superscript stay subscript and superscript in HTML and Markdown exports.
 - A note title too long for the room beside the format bar ends in "..." instead of being cut off, and shows whole while you type in it.
 - With the format bar docked at the top, the dotted outline around the note shows whole below the bar instead of running up under it.
 - On Linux, the note shows the dotted outline when Tab moves into it, as on Windows, and a click hides it.

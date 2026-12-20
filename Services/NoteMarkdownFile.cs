@@ -222,7 +222,7 @@ namespace KillerNotes.Services
             switch (inline.Kind)
             {
                 case NodeKind.Run:
-                    Run(inline.Text, look, TextLook.IsCode(font), under, strike);
+                    Run(inline.Text, look, TextLook.IsCode(font), under, strike, NoteHtmlFile.ShiftTag(inline));
                     break;
                 case NodeKind.LineBreak:
                     _text.Append("  " + End);
@@ -249,16 +249,16 @@ namespace KillerNotes.Services
             }
         }
 
-        private void Run(string words, TextLook look, bool code, bool under, bool strike)
+        private void Run(string words, TextLook look, bool code, bool under, bool strike, string? shift)
         {
             string text = code ? words : MarkdownEscape.Text(words), core = text.Trim();
             if (core.Length == 0) { _text.Append(text); return; }
             string emphasis = (look.Weight >= 600 ? "**" : "") + (look.Italic ? "*" : "");
             // Signs hug the words, so the spaces at either end stay outside them.
             _text.Append(text, 0, text.Length - text.TrimStart().Length);
-            _text.Append(strike ? "~~" : "").Append(emphasis).Append(under ? "<u>" : "").Append(code ? "`" : "");
+            _text.Append(shift != null ? $"<{shift}>" : "").Append(strike ? "~~" : "").Append(emphasis).Append(under ? "<u>" : "").Append(code ? "`" : "");
             _text.Append(core);
-            _text.Append(code ? "`" : "").Append(under ? "</u>" : "").Append(emphasis).Append(strike ? "~~" : "");
+            _text.Append(code ? "`" : "").Append(under ? "</u>" : "").Append(emphasis).Append(strike ? "~~" : "").Append(shift != null ? $"</{shift}>" : "");
             _text.Append(text, text.TrimEnd().Length, text.Length - text.TrimEnd().Length);
         }
 

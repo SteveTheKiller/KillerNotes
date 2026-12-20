@@ -143,6 +143,11 @@ namespace KillerNotes.Services
             }
         }
 
+        /// <summary>sub or sup for a run that Ctrl+= or Ctrl+Shift+= made subscript or superscript in WPF's editor.</summary>
+        internal static string? ShiftTag(NoteNode run) => ShiftTag(run["Typography.Variants"]);
+
+        internal static string? ShiftTag(string? variants) => variants switch { "Subscript" => "sub", "Superscript" => "sup", _ => null };
+
         private static void Run(StringBuilder html, NoteNode run, TextLook look, string? ground, bool colors, bool under, bool strike)
         {
             string style = "";
@@ -153,9 +158,12 @@ namespace KillerNotes.Services
             }
             bool bold = look.Weight >= 600, code = TextLook.IsCode(look.Font);
             if (style.Length > 0) html.Append("<span style=\"").Append(style).Append("\">");
+            string? shift = ShiftTag(run);
+            html.Append(shift != null ? $"<{shift}>" : "");
             html.Append(bold ? "<b>" : "").Append(look.Italic ? "<i>" : "").Append(under ? "<u>" : "").Append(strike ? "<s>" : "").Append(code ? "<code>" : "");
             html.Append(Html(run.Text));
             html.Append(code ? "</code>" : "").Append(strike ? "</s>" : "").Append(under ? "</u>" : "").Append(look.Italic ? "</i>" : "").Append(bold ? "</b>" : "");
+            html.Append(shift != null ? $"</{shift}>" : "");
             if (style.Length > 0) html.Append("</span>");
         }
 

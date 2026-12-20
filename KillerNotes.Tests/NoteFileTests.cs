@@ -53,6 +53,15 @@ namespace KillerNotes.Tests
             Assert.Equal("plain\r\n\r\n```\r\ncode\r\n```\r\n", NoteMarkdownFile.Of(note, @"C:\x\a.md", null).Markdown);
         }
 
+        /// <summary>Ctrl+= in the editor: subscript and superscript leave in a page and in Markdown as sub and sup.</summary>
+        [Fact]
+        public void SubscriptAndSuperscriptLeaveAsSubAndSup() => Sta.Run(() =>
+        {
+            var note = NotePackage.Read(NoteCorpus.Build()["variants"]);
+            Assert.Contains("H<sub>2</sub>O and x<sup>n</sup>", NoteHtmlFile.Of(note, colors: false));
+            Assert.Contains("H<sub>2</sub>O and x<sup>n</sup>", NoteMarkdownFile.Of(note, @"C:\x\a.md", null).Markdown);
+        });
+
         [Fact]
         public void EveryNoteOfTheCorpusGivesTheSamePage() => Sta.Run(() =>
         {

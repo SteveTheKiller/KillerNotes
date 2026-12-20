@@ -237,7 +237,9 @@ namespace KillerNotes.Services
             if (colors && r.ReadLocalValue(TextElement.BackgroundProperty) is SolidColorBrush b && b.Color.A > 0)
                 style += $"background:#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2};";
 
+            string? shift = NoteHtmlFile.ShiftTag(r.ReadLocalValue(Typography.VariantsProperty) is FontVariants v ? v.ToString() : null);
             if (style.Length > 0) sb.Append("<span style=\"").Append(style).Append("\">");
+            if (shift != null) sb.Append('<').Append(shift).Append('>');
             if (bold)   sb.Append("<b>");
             if (italic) sb.Append("<i>");
             if (under)  sb.Append("<u>");
@@ -251,6 +253,7 @@ namespace KillerNotes.Services
             if (under)  sb.Append("</u>");
             if (italic) sb.Append("</i>");
             if (bold)   sb.Append("</b>");
+            if (shift != null) sb.Append("</").Append(shift).Append('>');
             if (style.Length > 0) sb.Append("</span>");
         }
 

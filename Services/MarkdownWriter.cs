@@ -284,7 +284,9 @@ namespace KillerNotes.Services
 
             // Emit-order sandwich. Bold + italic combine as ***. Mono is the innermost fence:
             // backticks disable inline formatting inside them, so the emphasis goes around them.
+            string? shift = NoteHtmlFile.ShiftTag(r.ReadLocalValue(Typography.VariantsProperty) is FontVariants v ? v.ToString() : null);
             _sb.Append(lead);
+            if (shift != null) _sb.Append('<').Append(shift).Append('>');
             if (strike) _sb.Append("~~");
             if (bold && italic) _sb.Append("***");
             else if (bold)      _sb.Append("**");
@@ -300,6 +302,7 @@ namespace KillerNotes.Services
             else if (bold)      _sb.Append("**");
             else if (italic)    _sb.Append('*');
             if (strike) _sb.Append("~~");
+            if (shift != null) _sb.Append("</").Append(shift).Append('>');
             _sb.Append(trail);
         }
 

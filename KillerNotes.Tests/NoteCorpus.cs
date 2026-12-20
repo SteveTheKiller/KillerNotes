@@ -78,6 +78,7 @@ namespace KillerNotes.Tests
             notes["noblocks"] = SaveAsNote(new FlowDocument());
             notes["markdown"] = SaveAsNote(MarkdownConvert.ToDocument(MarkdownSource, 13, true));
             notes["html"] = SaveAsNote(HtmlConvert.ToDocument(HtmlSource, 13));
+            notes["variants"] = SaveAsNote(VariantNote());
             foreach (var pair in notes.ToList()) notes["editor-" + pair.Key] = SaveFromEditor(pair.Value);
             notes["long"] = SaveAsNote(Long(5000));
             return notes;
@@ -185,6 +186,18 @@ namespace KillerNotes.Tests
 
         /// <summary>Shapes the editor rarely makes: long numbered lists, cells holding more than one
         /// block, a table inside a table, empty items and a list as the very first thing.</summary>
+        /// <summary>Subscript and superscript as Ctrl+= and Ctrl+Shift+= leave them in WPF's editor.</summary>
+        private static FlowDocument VariantNote()
+        {
+            Run Shifted(string text, FontVariants variant) { var run = new Run(text); Typography.SetVariants(run, variant); return run; }
+            var p = new Paragraph();
+            p.Inlines.Add(new Run("H"));
+            p.Inlines.Add(Shifted("2", FontVariants.Subscript));
+            p.Inlines.Add(new Run("O and x"));
+            p.Inlines.Add(Shifted("n", FontVariants.Superscript));
+            return new FlowDocument(p);
+        }
+
         private static FlowDocument OddNote()
         {
             var d = new FlowDocument();
