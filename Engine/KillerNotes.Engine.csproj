@@ -24,6 +24,8 @@
   <Import Project="EngineFiles.props" />
   <ItemGroup>
     <Compile Include="@(EngineFile)" Link="%(Filename)%(Extension)" />
+    <!-- Windows has its own spell checker. -->
+    <Compile Remove="Spelling\**" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>
 
   <!-- The notes database, at the app's versions (see KillerNotes.csproj for why this provider).
