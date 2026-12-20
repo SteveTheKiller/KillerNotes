@@ -8,7 +8,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 
 ## Features
 
-- Rich text with images, tables, checklists, spell check and line numbers, or Markdown notes from the same format bar
+- Rich text with images, tables, checklists, line numbers and spell check (on Windows), or Markdown notes from the same format bar
 - Tabs above or below the note, or in the title bar
 - Search as you type with filters (tag:, group:, title:, after:, before:, created:, in:trash), saved searches, and find and replace across notes
 - Nested groups, colored tags, pinned notes, templates, daily notes, and a group manager
@@ -17,7 +17,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 - Autosave, version history, a trash, and scheduled backups that are verified and can be test-restored
 - Several databases, each optionally encrypted with SQLCipher, with Lock now, auto-lock, and password-protected .knote and .kndb sharing
 - Offline dictation, SketchPad drawings, recordings, and the Killculator
-- Quick note from the tray, the jump list or Win+Alt+N
+- Quick note from the tray, the jump list or Win+Alt+N, and Super+Alt+N on Linux
 - Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown
 - Screen reader support, whole-app scaling, and an F1 shortcut list with a keyboard map
 - A command line for search, editing, sharing, export, groups, tags, recovery, and backups (`KillerNotes --cli --help`)
@@ -26,8 +26,8 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 ## Requirements
 
 - Windows 10 or 11 (x64)
-- Nothing else to install on Windows. The app is one exe on .NET Framework 4.8, which ships with Windows.
-- Linux: 64-bit Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer. No .NET install needed.
+- Nothing else to install on Windows. The app is one exe on .NET Framework 4.8, which is part of Windows 11 and of Windows 10 since version 1903.
+- Linux: 64-bit Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer, or Tumbleweed. No .NET install needed.
 - Android 10 or newer, on a 64-bit phone or tablet
 
 ## Download
@@ -84,7 +84,7 @@ A package from the repository updates with the rest of the system. A .deb or .rp
 
 Download [KillerNotes.apk](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk) on the phone and open it. Android asks once to allow installs from the app you downloaded it with. The app doesn't check for updates, so install a newer .apk over the old one. Your notes stay.
 
-It is the full app, with encrypted notepads, groups and tags, Markdown, sketches, recordings, dictation on the phone itself, and the same themes and languages as on Windows. It doesn't sync. The phone opens a copy of a notepad from your PC, and changes stay in that copy.
+It is a full editor, with encrypted notepads, groups and tags, Markdown, sketches, recordings, dictation on the phone itself, and the same themes and languages as on Windows. The note graph, templates, saved searches, folder import and the Markdown export of a whole notepad are only in the desktop apps. It doesn't sync. The phone opens a copy of a notepad from your PC, and changes stay in that copy.
 
 ## Screenshots
 
@@ -113,13 +113,15 @@ It is the full app, with encrypted notepads, groups and tags, Markdown, sketches
 |---------|-----|
 | Microsoft.Data.Sqlite.Core | ADO.NET SQLite wrapper (managed) |
 | SQLitePCLRaw.provider.e_sqlcipher | Managed P/Invoke shim to the SQLCipher native (static provider - the bundle's dynamic loader breaks under Costura) |
-| SQLCipher + LibTomCrypt (vendored) | The encryption native itself, built from upstream source in `third_party/sqlcipher/` after the NuGet lib package line was deprecated |
+| SQLCipher + LibTomCrypt (vendored) | The encryption native on Windows and Linux, built from upstream source in `third_party/sqlcipher/` after the NuGet lib package line was deprecated |
+| SQLitePCLRaw.lib.e_sqlcipher.android | The encryption native on Android |
+| Avalonia | The interface of the Linux and Android apps (MIT) |
 | Markdig | Parses Markdown for native preview and rich text conversion (managed, MIT) |
 | PolySharp | net48 polyfills for modern C# syntax (compile-time only) |
 | libFLAC | Lossless storage for embedded recordings (native, BSD-3-Clause) |
 | libmp3lame | MP3 export only, never storage (native, LGPL-2.1 - source shipped with every release) |
-| whisper.cpp (+ ggml) | Offline speech recognition for dictation (native, MIT; downloaded on first use, not bundled) |
+| whisper.cpp (+ ggml) | Offline speech recognition for dictation (native, MIT; downloaded on first use on Windows, included in the Linux and Android apps) |
 
-The audio natives are built from their upstream release tarballs. The tarballs, hashes and build commands are in `third_party/audio/README.md`. Speech models download on demand from whisper.cpp's Hugging Face repository, and the engine from this repository's `speech-engine-1.9.5` release, hash-pinned in `Services/SpeechEngine.cs`. With `third_party/audio/` empty the app still builds, stores recordings as WAV and transcribes with the Windows engine.
+The audio natives are built from their upstream release tarballs. The tarballs, hashes and build commands are in `third_party/audio/README.md`. Speech models download on demand from whisper.cpp's Hugging Face repository. On Windows the engine downloads from this repository's `speech-engine-1.9.5` release, hash-pinned in `Services/SpeechEngine.cs`. With `third_party/audio/` empty the Windows app still builds, and stores recordings as WAV. The Linux and Android builds need it.
 
 Every release runs `dotnet list package --vulnerable --include-transitive`. Costura.Fody embeds every managed dependency and a self-extracting bootstrap carries e_sqlcipher.dll, so the release ships as one signed exe.

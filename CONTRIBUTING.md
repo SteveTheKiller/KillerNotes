@@ -28,7 +28,7 @@ Do not bump versions, change release dates, prepare packages, or rewrite release
 
 ## Testing
 
-Follow the repository's build and test instructions. Add a focused regression test for a reproducible bug when there is a useful test boundary.
+Build the Windows app with `dotnet build KillerNotes.csproj` and the .NET 10 SDK. `test.ps1` runs its tests, and some of them open windows. The Linux app builds on Linux: run `python3 Linux/translate.py`, then build `Linux/KillerNotes.Linux.csproj`. Add a focused regression test for a reproducible bug when there is a useful test boundary.
 
 Test the actual workflow affected by the change. A successful build alone does not prove that a UI, save path, installer, or hardware interaction works. For visible changes, check keyboard and mouse use, supported themes, scaling, and narrow windows where applicable. Include before-and-after images when they help explain the change.
 

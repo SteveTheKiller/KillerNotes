@@ -87,7 +87,7 @@ Two things that will bite a rebuild:
   the export list still names, and the link fails on eight more undefined symbols. The decoder costs
   a few KB and is simply unused.
 
-The DLLs are renamed from their libtool `-12` / `-0` suffixes because `DllImport` resolves by the
+The DLLs are renamed from their libtool `-14` / `-0` suffixes because `DllImport` resolves by the
 name the module was loaded under, and `AudioNativeBootstrap` loads them by these filenames.
 
 Add whatever lands here to the release checklist's dependency review, alongside

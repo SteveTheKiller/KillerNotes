@@ -1,6 +1,6 @@
 # Adding or Improving a KillerNotes Translation
 
-The translatable strings live in `Strings/` - one XAML `ResourceDictionary` per language.
+The translatable strings live in `Strings/` - one XAML `ResourceDictionary` per language. The phone app's own strings are in `Screens/Strings/`, with the same file names and rules. A few texts that differ on Linux are in `Linux/words.py`.
 
 ## File format
 

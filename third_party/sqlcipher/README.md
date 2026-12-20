@@ -3,7 +3,8 @@
 Replaces the deprecated `SQLitePCLRaw.lib.e_sqlcipher` NuGet package, whose entire line
 was marked "legacy, no longer maintained" by its author in 2025. Building from upstream
 source keeps us on current SQLCipher releases; the `SQLitePCLRaw.provider.e_sqlcipher`
-package (a managed P/Invoke shim) still loads this DLL by name exactly as before.
+package (a managed P/Invoke shim) still loads this DLL by name exactly as before. This covers
+Windows and Linux. The Android app uses the `SQLitePCLRaw.lib.e_sqlcipher.android` package.
 
 The recipe reproduces SQLitePCL.raw's own build (github.com/ericsink/cb): the SQLCipher
 amalgamation compiled with the LibTomCrypt crypto provider and AES-256-CBC, so the file
