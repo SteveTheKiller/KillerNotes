@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.0] - Unreleased
 
+2.0.0 brings KillerNotes to Linux and Android, puts note tabs in the title bar when they fit, and fixes Greek search, checks on shared notes and right-to-left arrows.
+
 ### Fixed
 
 - Searching in Greek finds words that end in ς whichever case you type, so ΣΊΣΥΦΟΣ finds Σίσυφος, in the sidebar, in Find and in wikilinks.
