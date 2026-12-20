@@ -147,7 +147,7 @@
 
 <section class="tech-sec" id="architecture">
 <h2 data-i18n="t_arch_h">Architecture</h2>
-<p data-i18n="t_arch_p1">Requires .NET Framework 4.8 (x64). The app's other dependencies are packaged in one executable. C# / WPF, SQLite FTS5, SQLCipher AES-256.</p>
+<p data-i18n="t_arch_p1">The Windows app requires .NET Framework 4.8 (x64) and is a single executable. The Linux and Android apps use .NET 10 and Avalonia and need no .NET installed. All three use C#, SQLite FTS5 and SQLCipher AES-256.</p>
 <p data-i18n="t_arch_p2">The editor is a WPF RichTextBox working on a real FlowDocument, which is what makes inline images and true tables first-class citizens rather than attachments. Everything else - search, storage, encryption, sharing - lives underneath it in a SQLite database.</p>
 </section>
 
@@ -351,8 +351,8 @@
 <h2 data-i18n="t_spec_h">Specs</h2>
 <table class="spec-table">
 <tr><th data-i18n="t_spec_r1k">Spec</th><th data-i18n="t_spec_r1v">Value</th></tr>
-<tr><td data-i18n="t_spec_r2k">Platform</td><td data-i18n="t_spec_r2v">Windows 10/11, x64</td></tr>
-<tr><td data-i18n="t_spec_r3k">Stack</td><td data-i18n="t_spec_r3v">C# / WPF / .NET Framework 4.8 (x64)</td></tr>
+<tr><td data-i18n="t_spec_r2k">Platform</td><td>Windows 10/11 x64, Linux x64, Android 10+ (64-bit)</td></tr>
+<tr><td data-i18n="t_spec_r3k">Stack</td><td>C#; WPF / .NET Framework 4.8 (Windows), Avalonia / .NET 10 (Linux, Android)</td></tr>
 <tr><td data-i18n="t_spec_r4k">Storage</td><td data-i18n="t_spec_r4v">SQLite via Microsoft.Data.Sqlite; one database file per notepad in a configurable data folder (default %APPDATA%\KillerNotes)</td></tr>
 <tr><td data-i18n="t_spec_r5k">Search</td><td data-i18n="s160_spec_search">SQLite FTS5, external-content index, prefix matching as you type; filters and saved searches</td></tr>
 <tr><td data-i18n="t_spec_r6k">Encryption</td><td data-i18n="t_spec_r6v">SQLCipher (AES-256), whole-database, opt-in per database</td></tr>
@@ -364,9 +364,9 @@
 <tr><td data-i18n="t_spec_r12k">Drawing</td><td data-i18n="t_spec_r12v">SketchPad vector object list, flattened to an image in the note and reopenable for editing</td></tr>
 <tr><td data-i18n="t_spec_r13k">Themes</td><td data-i18n="t_spec_r13v">14 (98SE, Trash Polka, Black, Blood, Cyanotic, Dark, Decay, Delirium, Ectoplasm, Greed, Light, Malaise, Mourning, Sepulchre), live-switchable with per-theme accents</td></tr>
 <tr><td data-i18n="t_spec_r14k">Languages</td><td data-i18n="t_spec_r14v">28 (en, ar, bn, cs, de, es, fa, fr, he, hi, hu, id, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, ur, vi, zh-Hans, zh-Hant), live-switchable, right-to-left for ar, fa, he and ur, en-US fallback</td></tr>
-<tr><td data-i18n="t_spec_r15k">Share formats</td><td data-i18n="t_spec_r15v">.knote (single note), .kndb (whole database), HKCU file associations</td></tr>
+<tr><td data-i18n="t_spec_r15k">Share formats</td><td data-i18n="t_spec_r15v">.knote (single note), .kndb (whole database), file associations per user or for all users</td></tr>
 <tr><td data-i18n="t_spec_r16k">Import</td><td data-i18n="s160_spec_import">.txt, .log, .md, .html, .htm, .rtf, png/jpg/jpeg/gif/bmp images; folders of Markdown notes (KillerNotes export, Obsidian vault, other apps)</td></tr>
-<tr><td data-i18n="t_spec_r17k">Export</td><td data-i18n="s160_spec_export">.txt, .rtf, self-contained .html; whole notepad as a dated Markdown folder with attachments, report and manifest; notes also share as .knote</td></tr>
+<tr><td data-i18n="t_spec_r17k">Export</td><td>.md, <span data-i18n="s160_spec_export">.txt, .rtf, self-contained .html; whole notepad as a dated Markdown folder with attachments, report and manifest; notes also share as .knote</span></td></tr>
 <tr><td data-i18n="t_spec_r18k">Network use</td><td data-i18n="s160_spec_net">None, except the update check (at launch unless turned off, and from the About panel), the optional self-update download (GitHub), and the speech engine (GitHub) and models (Hugging Face) you choose to download</td></tr>
 <tr><td data-i18n="t_spec_r19k">Distribution</td><td data-i18n="t_spec_r19v">Single signed exe (~13.8 MB); portable, per-user install, or /silent (all users when run as administrator)</td></tr>
 <tr><td data-i18n="t_spec_r20k">License</td><td data-i18n="t_spec_r20v">GPLv3; source zip attached to every release</td></tr>
@@ -379,7 +379,7 @@
 <section class="tech-sec" id="encryption">
 <h2 data-i18n="t_enc_h">Encryption</h2>
 <p data-i18n="t_enc_p1">Password protection is whole-database encryption with <b>SQLCipher</b> (AES-256), not an application-level gate. When a password is set, every byte of the file is encrypted at rest - notes, images, the search index, the metadata, all of it. A KillerNotes database with a password is unreadable in any SQLite tool without the key.</p>
-<p data-i18n="t_enc_p2">Setting, changing, or removing the password rebuilds the database through SQLCipher's export path into a fresh file, then atomically swaps it in. There is no plaintext temp copy of an encrypted database left behind.</p><p data-i18n="s160_t_lock"><b>Lock now</b> (<code>Ctrl+Shift+U</code>, or the lock button's menu) saves the open note, hides every note and closes the notepad until the password is entered again, without quitting. A notepad with a password also locks when Windows locks or sleeps, and optionally after 5 to 60 minutes with no input. Edits that could not be saved before an automatic lock come back after the unlock.</p>
+<p data-i18n="t_enc_p2">Setting, changing, or removing the password rebuilds the database through SQLCipher's export path into a fresh file, then atomically swaps it in. There is no plaintext temp copy of an encrypted database left behind.</p><p data-i18n="s160_t_lock"><b>Lock now</b> (<code>Ctrl+Shift+U</code>, or the lock button's menu) saves the open note, hides every note and closes the notepad until the password is entered again, without quitting. A notepad with a password also locks when Windows locks or sleeps, and optionally after 5 to 60 minutes with no input. Edits that could not be saved before an automatic lock come back after the unlock.</p><p data-i18n="x200_lock">On Linux it also locks with the screen and before sleep, and idle time counts only the use of KillerNotes.</p>
 <h3 data-i18n="t_enc_h1" id="fineprint">The honest fine print</h3>
 <ul class="blurb-list">
 <li data-i18n="t_enc_l1">A database with no password set is a normal SQLite file - encryption is opt-in per database, one click on the title-bar lock.</li>
@@ -395,7 +395,7 @@
 <li data-i18n="t_share_l1"><b>.knote</b> - a single shared note. Under the hood it is literally a one-note KillerNotes database, optionally SQLCipher-encrypted with its own share password. The recipient double-clicks it and the note imports into their current notepad (prompting for the password if one was set).</li>
 <li data-i18n="t_share_l2"><b>.kndb</b> - a whole database. Its encryption travels with it: if the notepad had a password, the recipient needs it. Double-clicking adds it to the data folder and switches to it; the previous notepad stays available in Manage databases.</li>
 </ul>
-<p data-i18n="t_share_p2">Both extensions register per-user (HKCU only - no admin rights) with their own icons. Dragging a note out of the sidebar uses the standard shell file-drop mechanism, so Teams, Outlook, and Explorer all accept it like a real file, because it is one.</p>
+<p data-i18n="t_share_p2">Both extensions register with their own icons, for your account with no admin rights, or for every account when KillerNotes is installed for all users. A note dragged out of the sidebar is a real file to Teams, Outlook and Explorer.</p>
 <p data-i18n="t_share_p3">The deliberately avoided extension: <b>.kdb</b> belongs to KeePass, and a tech's file manager should never confuse the two.</p>
 </section>
 
@@ -404,7 +404,7 @@
 <h3 data-i18n="t_fmt_h1" id="import">In</h3>
 <p data-i18n="t_fmt_p1">Ctrl+O or drop files anywhere sensible: <code>.txt</code> / <code>.log</code> / <code>.md</code> import as text notes, <code>.rtf</code> loads natively with formatting intact, images land inline, and <code>.html</code> / <code>.htm</code> import as source - which the preview pane then renders, same as the markdown story: source in the editor, preview to view. Each file becomes its own note titled by its filename.</p><p data-i18n="s160_t_folder"><code>Alt+Shift+I</code> imports a whole folder of Markdown notes: a KillerNotes export, an Obsidian vault, or another app's export. Folders become groups, front matter supplies titles, tags, dates, pins and colors, links are pointed at the imported notes, and local pictures and WAV or FLAC audio come along. A preview lists what will happen and what is skipped before anything changes, the import lands in one step or not at all, and importing the same folder again skips what already came in. The CLI and MCP offer the same import as <code>import-folder</code>. KillerNotes is also listed under Open with for <code>.md</code>, <code>.txt</code>, <code>.rtf</code>, <code>.log</code> and <code>.html</code> without becoming their default app; opening one imports it by the same rules, and opening the same unchanged file again opens the note it became.</p>
 <h3 data-i18n="t_fmt_h2" id="export">Out</h3>
-<p data-i18n="t_fmt_p2">Any note exports as plain text, as <code>.rtf</code> (WordPad/Word-compatible, images included), or as a standalone theme-styled HTML page built by a purpose-built FlowDocument-to-HTML converter: paragraphs, lists, tables, character formatting, colors, and images embedded as base64 data URIs - one self-contained file.</p>
+<p data-i18n="t_fmt_p2">Any note exports as plain text, as <code>.rtf</code> (WordPad/Word-compatible, images included), or as a standalone theme-styled HTML page built by a purpose-built FlowDocument-to-HTML converter: paragraphs, lists, tables, character formatting, colors, and images embedded as base64 data URIs - one self-contained file.</p><p data-i18n="x200_md">A single note also exports as Markdown.</p>
 <h3 data-i18n="t_fmt_h3" id="vault">Vault export</h3>
 <p data-i18n="s160_t_vault">The whole database also exports as a folder of <code>.md</code> files, each export in its own folder named after the notepad and the time. Groups become nested subfolders, and each file opens with front matter listing the title, tags, created and modified times, KillerNotes id, pin and title color - editors that do not recognize it simply show it as text. Pictures, sketches and recordings are written beside each note, titles become filenames with anything Windows will not accept cleaned up, and links whose file name had to change are rewritten so they still land. <code>killernotes-export.json</code> lists every note and its files, and <code>export-report.md</code> says what was lost, what is never exported, and how a read-back check of every file went.</p>
 <p data-i18n="s160_t_vault2">Rich-text notes are converted on the way out, so the folder is the whole notepad rather than only the notes that were already markdown. Nothing in the database is modified, and what Markdown could not carry is named in the report instead of dropped silently. The export runs in the background with Cancel, a canceled export leaves nothing behind, and exporting a password notepad warns first that the files are plain text.</p>
@@ -425,7 +425,7 @@
 <p data-i18n="t_audio_p2">Recordings are stored as <b>FLAC</b> (libFLAC, BSD-3-Clause) - lossless and roughly half the size of WAV. Lossless is the point rather than a nicety: slicing a recording and saving it again is bit-identical every time, so editing the same take repeatedly costs nothing. MP3 (libmp3lame) is offered on <i>export</i> only, where the copy is one-way and universal playability is what matters; storing MP3 would mean every edit was a decode and re-encode, compounding generation loss. The format is detected per recording from its first four bytes, so recordings made before FLAC keep working with no conversion pass.</p>
 <h3 data-i18n="t_audio_h2" id="speech">Speech recognition</h3>
 <p data-i18n="t_audio_p3">Transcription uses <b>whisper.cpp</b> (MIT) running locally. It replaced System.Speech, which is SAPI's desktop dictation engine - a command-and-control model from the Windows 7 era that was not misconfigured but simply at its ceiling, producing confident nonsense on unfamiliar words rather than admitting uncertainty. System.Speech remains as the fallback when no model is installed.</p>
-<p data-i18n="s160_t_engine">The whisper engine is not inside the exe. It downloads with the first speech model, from KillerNotes' own GitHub release, in the build for the processor (AVX2, AVX, SSE4.2 or baseline), and is checked against hashes pinned in the app before it loads. The <i>model</i> is 75 to 466 MB, so it is downloaded on demand from whisper.cpp's own repository after you pick a size. Nothing is downloaded without being asked, and nothing is uploaded at any point - the audio never leaves the machine.</p>
+<p data-i18n="s160_t_engine">The whisper engine is not inside the exe. It downloads with the first speech model, from KillerNotes' own GitHub release, in the build for the processor (AVX2, AVX, SSE4.2 or baseline), and is checked against hashes pinned in the app before it loads. The <i>model</i> is 75 to 466 MB, so it is downloaded on demand from whisper.cpp's own repository after you pick a size. Nothing is downloaded without being asked, and nothing is uploaded at any point - the audio never leaves the machine.</p><p data-i18n="t200_engine">The engine is included on Linux and Android, where only the model is downloaded.</p>
 <p data-i18n="t_audio_p5">Three models are offered. The chooser names the file each one downloads, so a copy on disk can always be identified and checked against upstream:</p>
 <table class="spec-table model-table">
 <tr><th data-i18n="t_audio_r1k">Choice</th><th data-i18n="t_audio_r1v">File</th><th data-i18n="t_audio_r1x2">Size</th><th data-i18n="t_audio_r1x3">Notes</th></tr>
@@ -433,7 +433,7 @@
 <tr><td data-i18n="t_audio_r3k">Recommended</td><td data-i18n="t_audio_r3v"><code>ggml-base.en.bin</code></td><td data-i18n="t_audio_r3x2">142 MB</td><td data-i18n="t_audio_r3x3">The usual choice. Accurate enough to correct rather than rewrite, and quick on most machines.</td></tr>
 <tr><td data-i18n="t_audio_r4k">Most accurate</td><td data-i18n="t_audio_r4v"><code>ggml-small.en.bin</code></td><td data-i18n="t_audio_r4x2">466 MB</td><td data-i18n="t_audio_r4x3">Most accurate of the three. Noticeably slower on an older laptop.</td></tr>
 </table>
-<p data-i18n="s160_t_models">All three are the English-only (<code>.en</code>) builds, pulled from <code>huggingface.co/ggerganov/whisper.cpp</code> - whisper.cpp's own repository, not a mirror - and written to <code>%LOCALAPPDATA%\KillerNotes\models</code>, where they stay across updates. When more than one is present the largest wins. Delete a file to reclaim the space; the chooser reopens from the right-click menu on the microphone in the sidebar rail, or with <code>Alt+Q</code>.</p>
+<p data-i18n="s160_t_models">All three are the English-only (<code>.en</code>) builds, pulled from <code>huggingface.co/ggerganov/whisper.cpp</code> - whisper.cpp's own repository, not a mirror - and written to <code>%LOCALAPPDATA%\KillerNotes\models</code>, where they stay across updates. The one you chose is used, or the largest if that one is gone. Delete a file to reclaim the space; the chooser reopens from the right-click menu on the microphone in the sidebar rail, or with <code>Alt+Q</code>.</p>
 <p data-i18n="t_audio_p7">All three audio natives are cross-compiled from their upstream release tarballs rather than taken from a mirror; the tarballs, hashes and exact build commands are in the source tree, and LAME's LGPL source is attached to every release.</p>
 </section>
 
@@ -450,7 +450,7 @@
 <h3 data-i18n="t_tools_h3" id="killculator">Killculator</h3>
 <p data-i18n="t_tools_p6">A calculator docked in the row beneath the notes list, opened with <code>F5</code>. It is a themed WPF control rather than a shell-out to calc.exe, so it follows the palette and the keyboard. <code>Ctrl+Enter</code> prints the current result into the note; <code>Ctrl+Shift+Enter</code> prints the whole running equation, which is the one that matters when the note has to show the working rather than the answer.</p>
 <h3 data-i18n="t_tools_h4" id="spellcheck">Spell check</h3>
-<p data-i18n="t_tools_p7">Per note, off by default (<code>Ctrl+Shift+P</code>), using Windows' own spell checking. WPF's checker walks the whole document on the UI thread, so notes over 50,000 characters decline the toggle with a status message rather than hanging the app - a pasted script is not what spell check is for anyway.</p>
+<p data-i18n="t_tools_p7">Per note, off by default (<code>Ctrl+Shift+P</code>), using Windows' own spell checking. WPF's checker walks the whole document on the UI thread, so notes over 50,000 characters decline the toggle with a status message rather than hanging the app - a pasted script is not what spell check is for anyway.</p><p data-i18n="x200_spell">Spell check is in the Windows app only.</p>
 <h3 data-i18n="t_tools_h5" id="floating">Floating placement</h3>
 <p data-i18n="t_tools_p8">Images and recordings can be dragged out of the text flow to float, with text wrapping down the side. The mechanism is a FlowDocument <code>Floater</code>, chosen after <code>Figure</code> failed twice: Figure is the element that carries offsets and <code>WrapDirection.Both</code>, but an editable RichTextBox implements only a subset of FlowDocument layout and ignores both. Floater is the part it does implement properly. A Floater has no offset of its own, so horizontal position is a margin snapped to a twelve-column grid - twelve because it divides cleanly by 2, 3, 4 and 6 - and vertical position is <i>which paragraph the object is anchored in</i>, since a Floater reserves its column from its anchor downward. Dragging re-homes the anchor live, and the text lines are themselves the vertical grid.</p>
 </section>
@@ -459,12 +459,12 @@
 <h2 data-i18n="t_loc_h">Localization</h2>
 <p data-i18n="t_loc_p1">The interface ships in twenty-eight languages: English, Arabic, Bengali, Czech, German, Spanish, Persian, French, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian (Bokmål), Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian, Urdu, Vietnamese, Simplified Chinese, Traditional Chinese, Slovenian and Swedish. Arabic, Hebrew, Persian and Urdu lay the whole interface out right to left. Switching is live - no restart, no relaunch - because every string is a <code>DynamicResource</code> lookup against a merged ResourceDictionary that is swapped in place, the same mechanism the themes use.</p>
 <p data-i18n="t_loc_p2">Translation covers the whole surface, not just the menus: dialogs, tooltips, context menus, the status bar, the keyboard-shortcut overlay and its visual keyboard map. The shortcut <i>keycaps</i> stay in English on purpose - a key is a physical thing, and translating "Ctrl" helps nobody - while their descriptions are translated.</p>
-<p data-i18n="t_loc_p3">Each locale is one XAML file in <code>Strings/</code>, so adding a language means adding a file and an entry to the picker, with no code change. Missing keys fall back to en-US rather than rendering blank, so a partial translation degrades to English instead of breaking the layout.</p>
+<p data-i18n="t_loc_p3">Each language is one XAML file in <code>Strings/</code>, plus a small code change that adds it to the language list. Missing keys fall back to en-US instead of rendering blank.</p>
 </section>
 
 <section class="tech-sec" id="privacy">
 <h2 data-i18n="t_priv_h">Privacy</h2>
-<p data-i18n="s160_privacy">Notes and audio stay local unless you export or share them. No account, cloud sync, telemetry or ads. Updates and the speech engine come from GitHub, and speech models from Hugging Face; the speech downloads happen only when requested.</p>
+<p data-i18n="s160_privacy">Notes and audio stay local unless you export or share them. No account, cloud sync, telemetry or ads. Updates and the speech engine come from GitHub, and speech models from Hugging Face; the speech downloads happen only when requested.</p><p data-i18n="t200_net">The Linux and Android apps have no update check.</p>
 </section>
 
 <section class="tech-sec" id="distribution">
@@ -537,9 +537,10 @@
 </div>
 </dialog>
 <script src="landing-tabs.js?v=6"></script>
-<script src="kn-i18n.js?v=32"></script>
-<script src="kn-i18n-170.js?v=7"></script>
-<script src="kn-i18n-ar.js?v=2"></script><script src="kn-i18n-he.js?v=2"></script><script src="kn-i18n-fa.js?v=2"></script><script src="kn-i18n-ur.js?v=2"></script><script src="kn-i18n-hi.js?v=2"></script><script src="kn-i18n-id.js?v=2"></script>
+<script src="kn-i18n.js?v=34"></script>
+<script src="kn-i18n-170.js?v=8"></script>
+<script src="kn-i18n-ar.js?v=4"></script><script src="kn-i18n-he.js?v=4"></script><script src="kn-i18n-fa.js?v=4"></script><script src="kn-i18n-ur.js?v=4"></script><script src="kn-i18n-hi.js?v=4"></script><script src="kn-i18n-id.js?v=4"></script>
+<script src="kn-i18n-200.js?v=1"></script>
 <script src="trash-polka.js?v=1"></script>
 <script src="kn.js?v=16"></script>
 <script>

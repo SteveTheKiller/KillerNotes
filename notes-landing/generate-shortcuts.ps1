@@ -32,10 +32,21 @@ $labels = $dictionaries[$locale]
 $rows = [Collections.Generic.List[object]]::new()
 $layers = [ordered]@{ base=[ordered]@{}; ctrl=[ordered]@{}; ctrlshift=[ordered]@{}; alt=[ordered]@{}; altshift=[ordered]@{} }
 $pattern = 'new\("(?<keys>[^"]*)",\s*"(?<label>[^"]*)",\s*"(?<category>[^"]+)",\s*\[(?<caps>[\s\S]*?)\](?:,\s*Listed:\s*(?<listed>false))?\)'
+# The two shortcuts that work from any app take their keys from the first choice of their own list.
+$globalKeys = @{}
+$capture = [IO.File]::ReadAllText((Join-Path $appRoot 'Services\QuickCapture.cs'))
+foreach ($match in [regex]::Matches($capture, 'class (?<name>\w+Hotkey)\b[\s\S]*?Choices = \[\.\. (?:\w+\.)?Named\("(?<keys>[^"]+)"')) {
+    $globalKeys[$match.Groups['name'].Value] = $match.Groups['keys'].Value
+}
 foreach ($name in @('ShortcutsTable.cs', 'DialogShortcutRows.cs', 'PickerShortcutRows.cs')) {
     $path = Join-Path $appRoot "Shell\$name"
     if (!(Test-Path -LiteralPath $path)) { continue }
     $source = [IO.File]::ReadAllText($path)
+    foreach ($match in [regex]::Matches($source, '(?<name>\w+Hotkey)\.Choices\[0\]')) {
+        $keys = $globalKeys[$match.Groups['name'].Value]
+        if (!$keys) { throw "No keys found for $($match.Value) in Services\QuickCapture.cs" }
+        $source = $source.Replace($match.Value, "`"$keys`"")
+    }
     $scope = 'Main window'
     foreach ($match in [regex]::Matches($source, $pattern)) {
         $label = Get-Label $match.Groups['label'].Value
