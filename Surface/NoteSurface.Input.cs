@@ -280,9 +280,18 @@ namespace KillerNotes.Surface
             return from.Offset < text.Length ? new(from.Block, TextSteps.Next(text, from.Offset)) : from.Block + 1 < Editor.Blocks.Count ? new(from.Block + 1, 0) : from;
         }
 
-        private static int KindOf(char c) => char.IsWhiteSpace(c) ? 0 : char.IsLetterOrDigit(c) || char.IsSurrogate(c) || c is '_' or '\'' or '’' ||
-            // The marks on a letter and the two joiners are part of its word.
-            c is '\u200C' or '\u200D' || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark ? 1 : 2;
+        private static int KindOf(string text, int at)
+        {
+            // A mark and the two joiners belong to the character before them, be it a letter or an emoji, and so
+            // does what a joiner ties to it.
+            while (at > 0 && !char.IsWhiteSpace(text[at - 1]) && (IsMark(text[at]) || text[at - 1] == '\u200D' || char.IsLowSurrogate(text[at]) || IsSkinTone(at))) at--;
+            char c = text[at];
+            return char.IsWhiteSpace(c) ? 0 : char.IsLetterOrDigit(c) || char.IsSurrogate(c) || IsMark(c) || c is '_' or '\'' or '’' ? 1 : 2;
+
+            bool IsSkinTone(int i) => text[i] == '\uD83C' && i + 1 < text.Length && text[i + 1] is >= '\uDFFB' and <= '\uDFFF';
+            static bool IsMark(char c) => c is '\u200C' or '\u200D' ||
+                char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
+        }
 
         private NotePosition Word(NotePosition from, int way)
         {
@@ -291,14 +300,14 @@ namespace KillerNotes.Surface
             if (way < 0)
             {
                 if (at == 0) return Step(from, -1);
-                while (at > 0 && KindOf(text[at - 1]) == 0) at--;
-                for (int kind = at > 0 ? KindOf(text[at - 1]) : 0; at > 0 && KindOf(text[at - 1]) == kind; at--) { }
+                while (at > 0 && KindOf(text, at - 1) == 0) at--;
+                for (int kind = at > 0 ? KindOf(text, at - 1) : 0; at > 0 && KindOf(text, at - 1) == kind; at--) { }
             }
             else
             {
                 if (at == text.Length) return Step(from, 1);
-                for (int kind = KindOf(text[at]); at < text.Length && kind != 0 && KindOf(text[at]) == kind; at++) { }
-                while (at < text.Length && KindOf(text[at]) == 0) at++;
+                for (int kind = KindOf(text, at); at < text.Length && kind != 0 && KindOf(text, at) == kind; at++) { }
+                while (at < text.Length && KindOf(text, at) == 0) at++;
             }
             return new(from.Block, at);
         }
@@ -308,10 +317,10 @@ namespace KillerNotes.Surface
             string text = TextOf(at.Block);
             if (text.Length == 0) { Editor.MoveTo(at); return; }
             int start = Math.Min(at.Offset, text.Length - 1);
-            if (start > 0 && at.Offset > 0 && KindOf(text[start]) != 1 && KindOf(text[at.Offset - 1]) == 1) start--;   // just past the word
-            int kind = KindOf(text[start]), end = start;
-            while (start > 0 && KindOf(text[start - 1]) == kind) start--;
-            while (end < text.Length && KindOf(text[end]) == kind) end++;
+            if (start > 0 && at.Offset > 0 && KindOf(text, start) != 1 && KindOf(text, at.Offset - 1) == 1) start--;   // just past the word
+            int kind = KindOf(text, start), end = start;
+            while (start > 0 && KindOf(text, start - 1) == kind) start--;
+            while (end < text.Length && KindOf(text, end) == kind) end++;
             Editor.Select(new(at.Block, start), new(at.Block, end));
         }
 
@@ -338,11 +347,17 @@ namespace KillerNotes.Surface
         {
             var caret = CaretRect(Editor.Caret);
             _column ??= caret.X;
-            double step = way * PageScrollSize.Height;
+            double step = way * PageScrollSize.Height, before = _offset;
             Offset = new(_across, Math.Clamp(_offset + step, 0, Math.Max(0, Total - _viewport.Height)));
-            var at = PositionAt(new(_column.Value, Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4))));
+            // Past the rest of a tall cell or picture, where there is no other place for the caret.
+            for (double y = Math.Clamp(caret.Center.Y, 4, Math.Max(4, _viewport.Height - 4)); y + _offset > 0 && y + _offset < Total; y += way * 3)
+            {
+                var at = PositionAt(new(_column.Value, y));
+                if (way < 0 ? at < Editor.Caret : at > Editor.Caret) return at;
+                if (_offset == before) break;
+            }
             // With no further to scroll, the caret goes the rest of the way.
-            return (way < 0 ? at < Editor.Caret : at > Editor.Caret) ? at : PositionAt(new(_column.Value, (way < 0 ? Top : _tops[^1] - 1) - _offset));
+            return PositionAt(new(_column.Value, (way < 0 ? Top : _tops[^1] - 1) - _offset));
         }
 
         // ---- Clipboard ----

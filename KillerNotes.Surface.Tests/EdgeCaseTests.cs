@@ -86,7 +86,39 @@ namespace KillerNotes.Surface.Tests
             Assert.Equal("a ", NoteInlines.Text(stage.Editor.Blocks[0].Node));
         });
 
+        // Some signs become an emoji only through an unseen character after them.
+        [Theory]
+        [InlineData("\u2764\uFE0F")]
+        [InlineData("\u261D\U0001F3FD")]
+        [InlineData("\u2764\uFE0F\u200D\U0001F525")]
+        [InlineData("\U0001F468\u200D\u2764\uFE0F\u200D\U0001F468")]
+        public Task AnEmojiMadeOfSeveralCharactersStaysWhole(string emoji) => Stage.Run("<P>a " + emoji + "</P>", stage =>
+        {
+            var at = stage.At(0, 2);
+            stage.Click(at);
+            stage.ClickAgain(at);
+            Assert.Equal((2, 2 + emoji.Length), (stage.Editor.Start.Offset, stage.Editor.End.Offset));
+            stage.Press(Key.End);
+            stage.Press(Key.Back, Ctrl);
+            Assert.Equal("a ", NoteInlines.Text(stage.Editor.Blocks[0].Node));
+        });
+
         // ---- Moving through the note ----
+
+        [Fact]
+        public Task PageDownAndPageUpFromAShortCellBesideATallOneGoToTheNextRow()
+        {
+            string tall = string.Concat(Enumerable.Range(0, 60).Select(i => "<P>" + i + "</P>"));
+            string after = string.Concat(Enumerable.Range(0, 60).Select(i => "<P>" + i + "</P>"));
+            return Stage.Run("<P>start</P><T><R><C><P>a</P></C><C><P>b</P></C></R><R><C><P>short</P></C><C>" + tall + "</C></R><R><C><P>next</P></C><C><P>c</P></C></R></T>" + after, stage =>
+            {
+                stage.Editor.MoveTo(new(3, 1));
+                stage.Press(Key.PageDown);
+                Assert.Equal(64, stage.Editor.Caret.Block);
+                stage.Press(Key.PageUp);
+                Assert.InRange(stage.Editor.Caret.Block, 1, 3);
+            });
+        }
 
         [Fact]
         public Task DownFromAShortCellBesideATallOneGoesToTheNextRow()
