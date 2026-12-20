@@ -68,9 +68,13 @@ namespace KillerNotes.Services
                 if (result == SQLitePCL.raw.SQLITE_DONE) break;
                 if (result != SQLitePCL.raw.SQLITE_OK && result != SQLitePCL.raw.SQLITE_BUSY && result != SQLitePCL.raw.SQLITE_LOCKED)
                     throw new IOException("The export snapshot could not finish (SQLite " + result + ").");
-                int remaining = SQLitePCL.raw.sqlite3_backup_remaining(backup);
-                if (remaining > lastRemaining) restarts++;
-                lastRemaining = remaining;
+                if (result == SQLitePCL.raw.SQLITE_OK)
+                {
+                    // A step that copied pages and left as many as before started over too.
+                    int remaining = SQLitePCL.raw.sqlite3_backup_remaining(backup);
+                    if (remaining >= lastRemaining) restarts++;
+                    lastRemaining = remaining;
+                }
                 afterStep?.Invoke();
                 // Each step releases the source read lock, leaving room for live saves.
                 if (cancellation.WaitHandle.WaitOne(result == SQLitePCL.raw.SQLITE_OK ? 1 : 20))

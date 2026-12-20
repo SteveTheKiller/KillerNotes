@@ -67,8 +67,11 @@ namespace KillerNotes.Tests
     
         // Every live save restarts an online backup from the first page. A vault that takes
         // longer to copy than the gap between saves must still finish instead of timing out.
-        [Fact]
-        public void ACopyThatKeepsRestartingStillFinishes()
+        // A save that only changes pages leaves the file as long as it was, and restarts the copy all the same.
+        [Theory]
+        [InlineData("INSERT INTO t VALUES (randomblob(10))")]
+        [InlineData("UPDATE t SET v = randomblob(3000) WHERE rowid = 1")]
+        public void ACopyThatKeepsRestartingStillFinishes(string save)
         {
             using var store = new TempStore();
             string folder = Path.Combine(Path.GetTempPath(), "kn-backup-" + Guid.NewGuid().ToString("N"));
@@ -90,9 +93,9 @@ namespace KillerNotes.Tests
                 int saves = 0;
                 using (var backup = SQLitePCL.raw.sqlite3_backup_init(destination.Handle!, "main", reader.Handle!, "main"))
                     VaultSnapshot.Copy(backup, () => { }, CancellationToken.None, TimeSpan.FromSeconds(20),
-                        afterStep: () => { saves++; Exec(writer, "INSERT INTO t VALUES (randomblob(10))"); });
+                        afterStep: () => { saves++; Exec(writer, save); });
 
-                Assert.True(saves > 0);
+                Assert.InRange(saves, 1, 10);
                 using var count = destination.CreateCommand();
                 count.CommandText = "SELECT count(*) FROM t";
                 Assert.True((long)count.ExecuteScalar()! >= 1500);
