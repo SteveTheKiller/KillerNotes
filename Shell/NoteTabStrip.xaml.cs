@@ -116,15 +116,15 @@ namespace KillerNotes.Shell
         /// <summary>
         /// Set while the strip sits in the title bar (Shell/TitleBarTabs.cs). Its tabs land inside the card's
         /// top edge there, clear of both corners, so no tab counts as an end tab and both ends keep their
-        /// foot curves. The strip leaves room on its left for the first tab's curve, and the tabs go compact
-        /// so they stand inside the title bar's height.
+        /// foot curves. The strip leaves room for a curve left of the first tab and right of the last, and the
+        /// tabs go compact so they stand inside the title bar's height.
         /// </summary>
         public bool InTitleBar { get; private set; }
 
-        /// <summary>The room left of the first tab for its foot curve while the strip is in the title bar.</summary>
+        /// <summary>The room at each end of the tabs for a foot curve while the strip is in the title bar.</summary>
         internal double TitleFlareRoom => InTitleBar ? FlareRoom() : 0;
 
-        /// <summary>The first tab's foot curve reaches this far past its side (the theme's tab corner radius).</summary>
+        /// <summary>A tab's foot curve reaches this far past its side (the theme's tab corner radius).</summary>
         internal double FlareRoom() =>TryFindResource("TabCornerRadius") is CornerRadius r && r.TopLeft > 0 ? Math.Ceiling(r.TopLeft) : 8;
 
         public bool TabsAtBottom { get; private set; }
@@ -230,7 +230,7 @@ namespace KillerNotes.Shell
             if (_set is null) return;
             var tabs = _set.Tabs;
             double min = TabMin > 0 ? TabMin : 160, max = Math.Max(min, TabMax);
-            double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - ButtonRoom - TitleFlareRoom);
+            double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - ButtonRoom - 2 * TitleFlareRoom);
             // The small allowance keeps a strip sized for exactly this many tabs (the title bar's) from overflowing on rounding.
             bool overflow = (available + 0.01) / min < tabs.Count;
             int count = overflow ? Math.Max(1, (int)((available - ButtonRoom + 0.01) / min)) : tabs.Count;

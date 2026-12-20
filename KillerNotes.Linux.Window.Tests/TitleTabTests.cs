@@ -120,12 +120,48 @@ namespace KillerNotes.Linux.Window.Tests
             finally { await Open(real, 2, 1200); }
         });
 
+        // The open tab's sides curve out at the foot. Compared with a place further out on the same rows.
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        public Task TheOpenTabHasBothItsFeet(int which) => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 2, 1700);
+                real.Click(Faces(real)[which], new Point(30, 12));
+                await Wide(real, 1700);
+                var tab = Tabs(real)[which];
+                real.Shoot($"foot-{which}");
+                using var picture = real.Picture();
+                double left = Brightness(picture, new(tab.Left - 3, tab.Bottom - 4, 3, 3)), right = Brightness(picture, new(tab.Right, tab.Bottom - 4, 3, 3));
+                double bar = Brightness(picture, new(tab.Right, tab.Top + 8, 3, 3));
+                Assert.True(left > bar + 3, $"The left foot is {left:0.0} bright, the bar {bar:0.0}.");
+                Assert.True(right > bar + 3, $"The right foot is {right:0.0} bright, the bar {bar:0.0}.");
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        private static unsafe double Brightness(Avalonia.Media.Imaging.WriteableBitmap picture, Rect at)
+        {
+            using var pixels = picture.Lock();
+            double sum = 0;
+            int count = 0;
+            for (int y = (int)at.Top; y < (int)at.Top + (int)at.Height; y++)
+                for (int x = (int)Math.Round(at.Left); x < (int)Math.Round(at.Left) + (int)at.Width; x++, count++)
+                {
+                    byte* pixel = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
+                    sum += (pixel[0] + pixel[1] + pixel[2]) / 3.0;
+                }
+            return sum / count;
+        }
+
         private static double Search(RealWindow real) => real.Named<Control>("TitleNoteSearch").Bounds.Width;
 
         // The window opens 1080px wide, and the tabs are in its title bar with the search box showing.
         [Theory]
         [InlineData(1, 308, 0)]
-        [InlineData(2, 202, 2)]
+        [InlineData(2, 200, 2)]
         [InlineData(4, 200, 2)]
         [InlineData(12, 200, 2)]
         public Task TheDefaultWindowHasItsTabsInTheTitleBar(int notes, double search, int shown) => RealWindow.Run(async real =>
@@ -177,7 +213,7 @@ namespace KillerNotes.Linux.Window.Tests
                     if (now.Search > 31 && now.Shown < notes) Assert.True(now.Shown >= 2, at + " the search box should have folded.");
                 }
                 Assert.False(down[730].Up);
-                Assert.True(down[800].Up);
+                Assert.True(down[810].Up);
                 for (double wide = 740; wide <= 1700; wide += 30)
                 {
                     await Wide(real, wide);
@@ -255,8 +291,8 @@ namespace KillerNotes.Linux.Window.Tests
                 double wide = 1200;
                 while (InTitleBar(real) && wide > 600) await Wide(real, wide -= 10);
                 while (!InTitleBar(real) && wide < 1200) await Wide(real, ++wide);
-                // The last width in the title bar: one tab at its narrowest, its curve and two buttons, and the room to drag.
-                Assert.Equal(160, Strip(real).Bounds.Width, 1.0);
+                // The last width in the title bar: one tab at its narrowest, a curve at each end and two buttons, and the room to drag.
+                Assert.Equal(168, Strip(real).Bounds.Width, 1.0);
                 Assert.Equal(30, Search(real), 0.6);
                 Assert.Equal(120, ToDragBy(real), 1.0);
                 Assert.Single(Tabs(real));

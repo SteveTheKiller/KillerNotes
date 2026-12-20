@@ -22,17 +22,17 @@ namespace KillerNotes.Tests
         public void TheTabsGoInTheTitleBarUnlessThatWasTurnedOff(string? saved, bool on) =>
             Assert.Equal(on, MainWindow.TabsInTitleOn(saved));
 
-        // One button beside the tabs, the overflow button and the first tab's foot curve: 26 + 26 + 8 around a 100px tab.
+        // One button beside the tabs, the overflow button and a foot curve at each end: 26 + 26 + 8 + 8 around a 100px tab.
         [Theory]
-        [InlineData(160, 2, true, 160)]
-        [InlineData(159, 2, false, 0)]
-        [InlineData(234, 2, true, 234)]    // two crowded ones, with no overflow button
-        [InlineData(274, 2, true, 274)]    // two at 120
-        [InlineData(800, 3, true, 529)]    // three at 165
+        [InlineData(168, 2, true, 168)]
+        [InlineData(167, 2, false, 0)]
+        [InlineData(242, 2, true, 242)]    // two crowded ones, with no overflow button
+        [InlineData(282, 2, true, 282)]    // two at 120
+        [InlineData(800, 3, true, 537)]    // three at 165
         [InlineData(420, 30, true, 420)]   // three, and the rest in the overflow menu
         public void TheStripGoesUpWhereOneTabAndItsButtonsFit(double room, int tabs, bool up, double width)
         {
-            Assert.Equal(up, KillerFamily.Windowing.TitleTabs.Fit(500, 500 + room, tabs, 8, NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out var strip));
+            Assert.Equal(up, KillerFamily.Windowing.TitleTabs.Fit(500, 500 + room, tabs, 16, NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out var strip));
             Assert.Equal(width, strip.Width, 3);
             if (up) Assert.Equal(500 + room - width, strip.Left, 3);
         }
@@ -156,7 +156,7 @@ namespace KillerNotes.Tests
                 if (strip.Visibility != Visibility.Collapsed) failures.Add("The strip shows with one note open.");
                 host.OpenNote(a);
                 if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide beside one note, want 308.");
-                window.Width -= stretch + 278 - 162;   // 308 open, 30 folded
+                window.Width -= stretch + 278 - 170;   // 308 open, 30 folded; one crowded tab takes 168 with its curves and buttons
                 InTitle("two tabs in a short stretch");
                 if (System.Math.Abs(search.ActualWidth - 30) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide in the short stretch, want its icon.");
                 if (Faces(strip).Count() != 1) failures.Add($"{Faces(strip).Count()} tabs show in the short stretch, want one.");

@@ -80,7 +80,8 @@ namespace KillerFamily.Windowing
         /// Fits the strip between two points of the title bar, right-aligned on the second. False when it has to go in
         /// its own row.
         /// </summary>
-        /// <param name="before">Room the strip needs left of its first tab, for that tab's foot curve.</param>
+        /// <param name="before">Room the strip needs at the ends of its tabs: a foot curve left of the first one and
+        /// another right of the last, or the open tab loses a foot there.</param>
         /// <param name="button">Width of the new tab button, 0 without one.</param>
         /// <param name="overflow">Width of the overflow button, which takes its room only when not every tab fits. 0 for
         /// a strip without an overflow menu, where either all tabs fit or the strip goes in its own row.</param>

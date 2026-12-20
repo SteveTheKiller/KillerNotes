@@ -128,9 +128,10 @@ namespace KillerNotes.Shell
             return fits;
         }
 
-        // The strip runs from the first tab's foot curve to the new note button, the overflow button before it.
+        // The strip runs from the first tab's foot curve to the new note button, the last tab's curve and the overflow
+        // button before it.
         private bool FitStrip(double from, double to, out TitleTabStrip strip) =>
-            TitleTabs.Fit(from, to, _tabs.Tabs.Count, NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out strip);
+            TitleTabs.Fit(from, to, _tabs.Tabs.Count, 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out strip);
 
         /// <summary>
         /// The width the note search gets beside the open tabs, by the order in the header. With fold off it is the width
@@ -143,7 +144,7 @@ namespace KillerNotes.Shell
             double UpTo(double from) => Math.Max(SearchNarrowest, Math.Min(SearchWidest, Math.Floor(from - TitleTabs.Grab - searchLeft)));
             double Start(double search) => Math.Max(searchLeft + search + TitleTabs.Grab, page);
 
-            double wanted = to - TitleTabs.Room(_tabs.Tabs.Count, NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom);
+            double wanted = to - TitleTabs.Room(_tabs.Tabs.Count, 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom);
             double roomy = UpTo(wanted);
             if (Start(roomy) <= wanted) return roomy;
             // Nothing narrower than this helps when the page's own edge holds the strip back.

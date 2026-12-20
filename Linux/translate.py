@@ -99,6 +99,9 @@ def tab_strip():
     # The strip and the tab face register their properties the WPF way, without a type a compiled binding could read.
     body,n=re.subn(r'\{Binding (\w+, (?:RelativeSource=\{RelativeSource AncestorType=local:NoteTabStrip\}|ElementName=tabBd))',r'{ReflectionBinding \1',body)
     w.hand['late-bound to the strip']+=n
+    # The open tab's feet curve out past the first and last tab. WPF does not cut a list at its own edge.
+    body,n=re.subn(r'(<ItemsControl\b[^>]*x:Name="TabItems")',r'\1 ClipToBounds="False"',body)
+    if n!=1: raise SystemExit('translate: NoteTabStrip.xaml no longer has TabItems')
     w.write('Shell/NoteTabStrip.axaml',body); w.hooks('Shell/NoteTabStrip','KillerNotes.Shell','NoteTabStrip',True)
 w.run('NoteTabStrip.xaml',tab_strip)
 w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','PasswordDialog','AppSettingsDialog','FileDialog','BackupDialog',
