@@ -37,5 +37,19 @@ namespace KillerNotes.Linux.Tests
                 Assert.Equal(font, string.Join(", ", fonts));
             }, CancellationToken.None);
         }
+
+        /// <summary>The system also picks an installed font for letters the app's own lack, and a stand-in under its name would leave them blank.</summary>
+        [Fact]
+        public void AWindowsFontThatIsInstalledKeepsItsName()
+        {
+            var none = Startup.Fonts([]).FontFamilyMappings!;
+            Assert.Contains("Segoe UI", none);
+            Assert.Contains("Courier New", none);
+            var some = Startup.Fonts(["segoe ui", "Courier New", "Segoe MDL2 Assets"]).FontFamilyMappings!;
+            Assert.DoesNotContain("Segoe UI", some);
+            Assert.DoesNotContain("Courier New", some);
+            Assert.Contains("Consolas", some);
+            Assert.Contains("Segoe MDL2 Assets", some);   // the app draws its icons itself, whatever is installed
+        }
     }
 }
