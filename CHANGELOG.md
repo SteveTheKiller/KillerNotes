@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.1] - Unreleased
 
+### Added
+
+- Spell check on Linux, for one note at a time as on Windows (`Ctrl+Shift+P`). It uses the hunspell dictionaries installed on your system, in the languages of the app and the desktop.
+
 ## [2.0.0] - 2026-12-20
 
 2.0.0 brings KillerNotes to Linux and Android, puts note tabs in the title bar when they fit, and fixes Greek search, checks on shared notes and right-to-left arrows.
