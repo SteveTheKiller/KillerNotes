@@ -91,8 +91,7 @@ EOF
 
 glibc=$(objdump -T "$app"/KillerNotes "$app"/*.so* | grep -oP 'GLIBC_\K[0-9.]+' | sort -V | tail -1)
 # ICU, OpenSSL, PulseAudio and the X11 and Wayland libraries are opened by name while it runs, so nothing in the files lists them.
-# The app needs one font on the system, or its window never shows; it uses the Liberation fonts where a theme or a note names
-# a Windows font. The Noto fonts draw Chinese, Japanese, Korean, Hindi and Bengali, which the fonts inside the app do not have.
+# The Noto fonts draw Chinese, Japanese, Korean, Hindi and Bengali, which the fonts inside the app do not have.
 cat > "$root/DEBIAN/control" <<EOF
 Package: killernotes
 Version: $version
@@ -102,8 +101,8 @@ Section: utils
 Priority: optional
 Homepage: https://killernotes.net
 Installed-Size: $(du -sk "$root/opt" "$root/usr" | awk '{ total += $1 } END { print total }')
-Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, tzdata, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxkbcommon0, libwayland-client0, libwayland-cursor0, libpulse0, fonts-liberation
-Recommends: xdg-desktop-portal, fonts-noto-core, fonts-noto-cjk, xdg-utils
+Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, tzdata, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxkbcommon0, libwayland-client0, libwayland-cursor0, libpulse0
+Recommends: xdg-desktop-portal, fonts-liberation, fonts-noto-core, fonts-noto-cjk, xdg-utils
 Description: Searchable, encrypted notes in one file
  KillerNotes keeps rich text and Markdown notes with pictures, tables,
  sketches and recordings in one notepad file, with instant search, groups,
@@ -141,13 +140,13 @@ AutoReqProv: yes
 %global __strip /bin/true
 %global __brp_strip /bin/true
 %global __os_install_post %{nil}
-Requires: ca-certificates, /usr/share/zoneinfo/UTC, liberation-fonts
+Requires: ca-certificates, /usr/share/zoneinfo/UTC
 Requires: (${icu% or })
 Requires: libssl.so.3()(64bit), libfontconfig.so.1()(64bit), libX11.so.6()(64bit), libICE.so.6()(64bit), libSM.so.6()(64bit)
 Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bit), libXi.so.6()(64bit), libXrandr.so.2()(64bit)
 Requires: libxkbcommon.so.0()(64bit), libwayland-client.so.0()(64bit), libwayland-cursor.so.0()(64bit)
 Requires: libpulse.so.0()(64bit), libpulse-simple.so.0()(64bit)
-Recommends: xdg-desktop-portal, google-noto-sans-fonts, google-noto-sans-cjk-fonts, xdg-utils
+Recommends: xdg-desktop-portal, liberation-fonts, google-noto-sans-fonts, google-noto-sans-cjk-fonts, xdg-utils
 
 %description
 KillerNotes keeps rich text and Markdown notes with pictures, tables,

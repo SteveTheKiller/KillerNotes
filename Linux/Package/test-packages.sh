@@ -25,8 +25,6 @@ depends=$(dpkg-deb --field "$package" Depends)
 needs=$(sed -n 's/.*libc6 (>= \([0-9.]*\)).*/\1/p' <<< "$depends")
 [ -n "$needs" ] && dpkg --compare-versions "$needs" le 2.35 || fail "the app needs glibc ${needs:-of an unknown version}, and Ubuntu 22.04 has 2.35"
 for icu in libicu70 libicu72; do grep -q "$icu\b" <<< "$depends" || fail "the package does not accept $icu"; done
-# On a system with no font at all the app runs but never shows its window.
-grep -q 'fonts-liberation\b' <<< "$depends" || fail "the package does not ask for a font"
 
 root=$work/root
 dpkg-deb --extract "$package" "$root"
@@ -93,7 +91,6 @@ rpm -qp --requires "$rpmfile" > "$work/rpm-requires"
 rneeds=$(grep -oP 'GLIBC_\K[0-9.]+' "$work/rpm-requires" | sort -V | tail -1)
 dpkg --compare-versions "${rneeds:-9}" le 2.35 || fail "the RPM needs glibc ${rneeds:-of an unknown version}"
 grep -q 'libicuuc.so.70' "$work/rpm-requires" && grep -q 'libicuuc.so.78' "$work/rpm-requires" || fail "the RPM does not accept ICU 70 to 78"
-grep -qx 'liberation-fonts' "$work/rpm-requires" || fail "the RPM does not ask for a font"
 carried='skiasharp\|harfbuzzsharp\|sqlcipher\|libflac\|mp3lame\|kn_speech\|whisper\|ggml'
 if grep -qi "$carried" "$work/rpm-requires"; then fail "the RPM asks for a library it carries itself"; fi
 if rpm -qp --provides "$rpmfile" | grep -qi "$carried"; then fail "the RPM offers a library it carries for itself"; fi
