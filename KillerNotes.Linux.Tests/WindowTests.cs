@@ -109,7 +109,10 @@ namespace KillerNotes.Linux.Tests
         [InlineData("\u05E8\u05E9\u05D9\u05DE\u05EA \u05E7\u05E0\u05D9\u05D5\u05EA", 300, FlowDirection.RightToLeft, false)]
         [InlineData("\u05E8\u05E9\u05D9\u05DE\u05EA \u05E7\u05E0\u05D9\u05D5\u05EA", 300, FlowDirection.LeftToRight, false)]
         [InlineData("Plan", 40, FlowDirection.RightToLeft, false)]   // it fits, so it stays on the window's side
-        [InlineData("2026-12-19", 300, FlowDirection.RightToLeft, false)]   // no letter to go by
+        [InlineData("20261219143022", 300, FlowDirection.RightToLeft, true)]   // no letter to go by, and digits run left to right
+        [InlineData("2026-12-19 14-30-22", 300, FlowDirection.RightToLeft, true)]
+        [InlineData("\u0662\u0660\u0662\u0666-\u0661\u0662-\u0661\u0669", 300, FlowDirection.LeftToRight, false)]   // Arabic digits with dashes start at the right
+        [InlineData("---", 300, FlowDirection.RightToLeft, false)]
         public Task ATabTitleTooLongForItsTabShowsItsBeginning(string text, double length, FlowDirection window, bool keepsItsLeft) => Run(() =>
         {
             var title = new TextBlock { Text = text, Width = length };
