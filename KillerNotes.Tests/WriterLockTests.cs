@@ -17,5 +17,17 @@ namespace KillerNotes.Tests
         {
             Assert.Null(NoteStore.TryAcquireLock(path));
         }
+
+        [Fact]
+        public void The_lock_file_goes_away_when_it_is_let_go_and_nobody_can_take_it_before()
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "kn-lock-" + System.Guid.NewGuid().ToString("N") + ".lock");
+            var first = NoteStore.TryAcquireLock(path)!;
+            Assert.Null(NoteStore.TryAcquireLock(path));
+            NoteStore.ReleaseLock(first);
+            Assert.False(System.IO.File.Exists(path));
+            var next = NoteStore.TryAcquireLock(path)!;
+            NoteStore.ReleaseLock(next);
+        }
     }
 }

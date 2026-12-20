@@ -50,22 +50,36 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
-        /// <summary>The lock stays in the folder, so whoever may write the notepad has to be able to take it too.</summary>
+        /// <summary>The lock stays in the folder there, so whoever gets into the folder has to be able to take it,
+        /// whatever group they are in and whatever rights the notepad had.</summary>
         [Fact]
-        public void TheLockCanBeTakenByEveryoneWhoMayWriteTheNotepad()
+        public void ALockThatStaysCanBeTakenByEveryoneInTheFolder()
         {
-            if (OperatingSystem.IsWindows()) return;   // the folder's own rights count there
+            if (OperatingSystem.IsWindows()) return;
             string notepad = _path[..^".lock".Length];
-            const UnixFileMode ours = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.GroupWrite;
             File.WriteAllText(notepad, "");
             try
             {
-                File.SetUnixFileMode(notepad, ours);
-                using var held = NoteStore.TryAcquireLock(_path);
-                Assert.NotNull(held);
-                Assert.Equal(ours, File.GetUnixFileMode(_path));
+                File.SetUnixFileMode(notepad, UnixFileMode.UserRead);
+                NoteStore.ReleaseLock(NoteStore.TryAcquireLock(_path)!);
+                Assert.True(File.GetUnixFileMode(_path).HasFlag(UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite));
             }
             finally { File.Delete(notepad); }
+        }
+
+        [Fact]
+        public void TheLockOfANotepadThatIsGoneGoesToo()
+        {
+            string notepad = _path[..^".lock".Length];
+            using (NoteStore.TryAcquireLock(_path))
+            {
+                NoteStore.DropLock(notepad);
+                Assert.True(File.Exists(_path));   // somebody is using it
+            }
+            NoteStore.DropLock(notepad);
+            Assert.False(File.Exists(_path));
+            NoteStore.DropLock(notepad);
+            Assert.False(File.Exists(_path));
         }
 
         private bool IsOpenIn(System.Diagnostics.Process process) =>

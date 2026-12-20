@@ -408,6 +408,7 @@ namespace KillerNotes.Controls
             try
             {
                 File.Move(Path.Combine(NoteStore.DbDir, oldName), dest);
+                NoteStore.DropLock(Path.Combine(NoteStore.DbDir, oldName));
                 // Renaming the active file must retarget the setting or the app would
                 // silently create a fresh empty db at the old name on reopen.
                 if (NoteStore.IsActiveFile(oldName))
@@ -450,6 +451,7 @@ namespace KillerNotes.Controls
             try
             {
                 File.Delete(Path.Combine(NoteStore.DbDir, name));
+                NoteStore.DropLock(Path.Combine(NoteStore.DbDir, name));
                 RefreshDbList();
                 DlgStatus.Text = string.Format(Loc("Str_Db_Deleted"), name);
             }
@@ -521,6 +523,7 @@ namespace KillerNotes.Controls
                             string dest = Path.Combine(full, Path.GetFileName(f));
                             if (File.Exists(dest)) { failed++; continue; }   // never clobber
                             File.Move(f, dest);
+                            NoteStore.DropLock(f);
                         }
                         catch { failed++; }
                     }

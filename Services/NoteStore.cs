@@ -85,8 +85,8 @@ namespace KillerNotes.Services
         // Two SQLite writers on one file over SMB is how databases corrupt, and the
         // single-instance mutex only covers THIS machine. On a network data folder a lock
         // file beside the database claims the single writer: the owner keeps it open until it
-        // closes the database, and anyone else meanwhile opens read-only. The file itself
-        // stays and means nothing while nobody has it open, so a crashed host leaves no lock.
+        // closes the database, and anyone else meanwhile opens read-only. The file means
+        // nothing while nobody has it open, so a crashed host leaves no lock.
 
         private static string LockPath => DbPath + ".lock";
         private static FileStream? _lockStream;
@@ -132,7 +132,7 @@ namespace KillerNotes.Services
                 // Windows still lets the others read whose it is. Elsewhere .NET has only two locks,
                 // and anything but None is the shared one, which would let a second writer in; the
                 // price there is that the read-only notice cannot name the owner.
-                stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, OnWindows ? FileShare.Read : FileShare.None);
+                stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, OnWindows ? FileShare.Read | FileShare.Delete : FileShare.None);
                 stream.SetLength(0);
                 byte[] owner = System.Text.Encoding.UTF8.GetBytes(Environment.MachineName + "\n" +
                     Environment.UserName + "\n" + DateTime.UtcNow.ToString("o"));
@@ -152,16 +152,16 @@ namespace KillerNotes.Services
             }
         }
 
-        // The lock file stays in the folder, so everyone who may write the database has to be able to open
-        // it. Only its owner can change that, and a share may know no such rights.
+        // Off Windows the lock file stays in the folder, so everyone who gets into the folder has to be able to
+        // open it. Only its owner can change that, and a share may know no such rights.
         private static void ShareLock(string path)
         {
 #if NET
             if (OperatingSystem.IsWindows()) return;
             try
             {
-                string database = path.Substring(0, path.Length - ".lock".Length);
-                if (File.Exists(database)) File.SetUnixFileMode(path, File.GetUnixFileMode(database));
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.GroupWrite
+                    | UnixFileMode.OtherRead | UnixFileMode.OtherWrite);
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
 #endif
@@ -176,9 +176,26 @@ namespace KillerNotes.Services
 
         internal static void ReleaseLock(FileStream stream)
         {
-            // The file stays. Another computer may have the lock a moment after this, and off Windows even an
-            // open file can be deleted: a third computer would then make a new one and write as well.
+            // Windows lets nobody else open the file until it is gone. Elsewhere another computer may have it open
+            // already and have the lock a moment after this. A third one would make a new file and write as well,
+            // so there the file stays.
+            if (OnWindows) DeleteLock(stream.Name);
             stream.Dispose();
+        }
+
+        /// <summary>Takes away the lock file of a database that was deleted, renamed or moved, unless somebody has it.</summary>
+        internal static void DropLock(string database)
+        {
+            string path = database + ".lock";
+            if (!File.Exists(path)) return;
+            using var held = TryAcquireLock(path);
+            if (held != null) DeleteLock(path);
+        }
+
+        private static void DeleteLock(string path)
+        {
+            try { File.Delete(path); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { /* a leftover file can be claimed by the next one */ }
         }
 
         // ---- Open / close ----
@@ -216,6 +233,7 @@ namespace KillerNotes.Services
             string dest = Path.Combine(DbDir,
                 $"{Path.GetFileNameWithoutExtension(ActiveDbFile)}-locked-{DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)}.db");
             File.Move(src, dest);
+            DropLock(src);
             return dest;
         }
 
@@ -311,7 +329,7 @@ namespace KillerNotes.Services
             _password = null;
             IsReadOnly = false;
             ReadOnlyOwner = null;
-            ReleaseLock();   // clean close clears the lock; a crash leaves it for the stale-lock path
+            ReleaseLock();
             // Release the pooled handle so the file can be swapped (password changes).
             SqliteConnection.ClearAllPools();
         }
