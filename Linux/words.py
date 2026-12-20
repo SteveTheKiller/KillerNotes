@@ -1,7 +1,8 @@
 """What a few texts say on Linux where the Windows app names Windows or its Explorer. translate.py puts them into the
 language files it writes. A language or a text that is missing here stops the build."""
-import re
+import glob, os, re
 
+PHONE=('Str_Phone_OldAttachments',)
 KEYS=('Str_About_StartWithWindows','Str_About_LockWithWindows','Str_About_IdleLock','Str_Db_BadName','Str_FD_FolderReserved','Str_St_SessionHeld','Str_Whisper_Blurb',
  'Str_TT_Explorer','Str_Ctx_Reveal','Str_TT_CopyFile','Str_Db_Copied')
 SAID={
@@ -180,4 +181,15 @@ def said(language,s):
     if language=='id-ID': put('Str_About_DescB',lambda t:t.replace(' untuk Windows',''))
     left=[k for k,v in re.findall(r'x:Key="(\w+)"[^>]*>([^<]*)<',s) if re.search(r'Windows|Explorer|\bTeams\b',v) and k not in UNUSED]
     if left: raise SystemExit('words: %s still names Windows in %s'%(language,', '.join(left)))
+    # What the Linux app says that only the phone's texts have.
+    here=os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here,'..','Screens','Strings',language+'.xaml'),encoding='utf-8-sig') as f: phone=f.read()
+    for key in PHONE:
+        text=re.search(r'x:Key="%s"[^>]*>([^<]*)<'%key,phone)
+        if not text: raise SystemExit('words: the phone has no %s in %s'%(key,language))
+        s=s.replace('</ResourceDictionary>','    <x:String x:Key="%s">%s</x:String>\n</ResourceDictionary>'%(key,text.group(1)))
+    for file in glob.glob(os.path.join(here,'*.cs')):
+        with open(file,encoding='utf-8-sig') as f: named=set(re.findall(r'"(Str_\w+)"',f.read()))
+        lost=sorted(k for k in named if 'x:Key="%s"'%k not in s)
+        if lost: raise SystemExit('words: %s has no %s, which %s names'%(language,', '.join(lost),os.path.basename(file)))
     return s
