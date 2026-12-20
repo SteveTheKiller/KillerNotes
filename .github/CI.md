@@ -1,8 +1,9 @@
 # Pull request CI
 
-The local workflow `workflows/pr-build-test.yml` restores and builds the application and runs the
-existing regression suites on GitHub-hosted Windows 2025. Publication is separately authorized;
-these local definitions have not run on GitHub. Logs and test results are retained for seven days.
+The workflow `workflows/pr-build-test.yml` runs on every pull request to `main`. On GitHub-hosted
+Windows 2025 it builds the Windows application and runs the KillerNotes.Tests suite. It does not
+build or test the Linux and Android apps or run their tests. Logs and test results are retained for
+seven days.
 Official checkout, setup-dotnet, and upload-artifact actions are pinned to immutable commit hashes.
 
 It uses only `pull_request`, `contents: read`, and checkout with persisted credentials disabled.
