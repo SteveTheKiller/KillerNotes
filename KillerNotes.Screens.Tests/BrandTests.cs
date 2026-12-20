@@ -28,21 +28,22 @@ namespace KillerNotes.Screens.Tests
                 phone.App.OpenPanel();
                 phone.Settle();
                 phone.Picture($"brand-{theme}-panel");
-                Check(phone.App.Side);
+                Check(phone.App.Side, 48);
                 phone.App.ClosePanel(atOnce: true);
                 phone.App.Show(new AboutPage(phone.App));
                 phone.Settle();
                 phone.Picture($"brand-{theme}-about");
-                Check(phone.App.Front!);
+                Check(phone.App.Front!, 64);
             }, width, 800);
         }
 
         // Drawn alone on nothing, so every pixel that is not clear is the icon or a letter.
-        private static void Check(Visual within)
+        private static void Check(Visual within, double tall)
         {
             var name = within.GetVisualDescendants().OfType<TextBlock>().First(t => t.Inlines is { Count: 2 });
             var brand = (StackPanel)name.Parent!;
             var icon = brand.Children.OfType<Image>().Single();
+            Assert.Equal(tall, icon.Bounds.Height);
             var size = new PixelSize((int)(brand.Bounds.Width * Scale), (int)(brand.Bounds.Height * Scale));
             using var bitmap = new RenderTargetBitmap(size, new Vector(96 * Scale, 96 * Scale));
             bitmap.Render(brand);
@@ -54,8 +55,13 @@ namespace KillerNotes.Screens.Tests
             int edge = (int)((icon.Bounds.Right + name.Bounds.Left) / 2 * Scale);
             var (iconTop, iconBottom) = Rows(0, edge);
             var (nameTop, nameBottom) = Rows(edge, size.Width);
-            string measured = $"icon {iconTop:0.##} to {iconBottom:0.##}, name {nameTop:0.##} to {nameBottom:0.##} of {brand.Bounds.Height:0.##}";
-            Assert.True(Math.Abs((iconTop + iconBottom) - (nameTop + nameBottom)) / 2 <= 0.75, "the middles differ: " + measured);
+            double letter = name.Inlines![0].FontSize;
+            // The K alone. A right-to-left screen mirrors the row and not the name in it, so there the K is at the far end.
+            int wide = (int)(letter * 0.45 * Scale), left = (int)(brand.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft ? name.Bounds.Right * Scale - wide : name.Bounds.Left * Scale);
+            var (killTop, baseline) = Rows(left, left + wide);
+            string measured = $"icon {iconTop:0.##} to {iconBottom:0.##}, K {killTop:0.##} to {baseline:0.##}, name {nameTop:0.##} to {nameBottom:0.##} of {brand.Bounds.Height:0.##}";
+            Assert.True(Math.Abs((iconTop + iconBottom) - (killTop + baseline)) / 2 <= 0.75, "the middles differ: " + measured);
+            Assert.True(iconBottom - baseline >= letter * 0.5, "the icon does not hang below the name: " + measured);
             Assert.True(iconBottom - iconTop >= nameBottom - nameTop, "the icon is smaller than the name: " + measured);
             // A letter that is drawn to the very edge was cut off there.
             Assert.True(nameTop > 0 && nameBottom < brand.Bounds.Height - 0.25, "the name is cut off: " + measured);

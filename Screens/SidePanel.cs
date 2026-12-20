@@ -64,7 +64,7 @@ namespace KillerNotes.Screens
             var brand = new Viewbox
             {
                 StretchDirection = StretchDirection.DownOnly,
-                Child = K.Brand(40, 20, 9),
+                Child = K.Brand(48, 20, 9),
             };
             var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
