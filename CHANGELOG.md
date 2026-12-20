@@ -4,7 +4,7 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-20
 
 2.0.0 brings KillerNotes to Linux and Android, puts note tabs in the title bar when they fit, and fixes Greek search, checks on shared notes and right-to-left arrows.
 
@@ -22,7 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On a computer with no Windows speech recognizer, Transcribe in the dictation window works and offers a speech model to download.
 - The find bar's whole word button shows its icon.
 - In 98SE, the note search stays clear of the icon rail, whichever side the sidebar is on.
-- The file picker's list view no longer cuts off the bottom of letters and icons.
+- The file picker's list view no longer cuts off the bottom of letters and icons, and a name too long for its column ends in "...".
 - Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
