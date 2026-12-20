@@ -93,7 +93,9 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Shoot(name);
                 Assert.True(high.Top < plain.Top - 1, $"{name}: the ink starts at {high.Top}, a plain letter's at {plain.Top}.");
                 Assert.True(high.Bottom < plain.Bottom - 2, $"{name}: the ink ends at {high.Bottom}, a plain letter's at {plain.Bottom}.");
-                Assert.Equal(plain.Next, high.Next);
+                // The line makes room for the raise, as WPF's does (4 px at 13 px there), so the letter stays whole on a
+                // note's first line.
+                Assert.InRange(high.Next - plain.Next, 1, 5);
                 real.Press(Key.Left);
                 real.Press(Key.Left, Shift);
                 real.Press(Key.OemPlus, Control);   // on, as subscript
