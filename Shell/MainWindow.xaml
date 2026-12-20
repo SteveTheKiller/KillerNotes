@@ -3408,7 +3408,8 @@
                                 </Grid>
                             </StackPanel>
                             <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,0,0,0"
+                                <!-- 24px tall, so it hangs 1px past 98SE's 22px row on both sides: squeezed into it, the label leaves the box's middle. -->
+                                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,-1,12,-1" Padding="8,0,0,0"
                                           Style="{StaticResource ThemeCheck}" FontSize="11"
                                           Click="WhatsNewShowCheck_Click">
                                     <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/>

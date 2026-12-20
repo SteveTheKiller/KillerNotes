@@ -140,6 +140,44 @@ namespace KillerNotes.Tests
             finally { ThemeManager.Apply(previous); }
         });
 
+        [Theory]
+        [InlineData(Theme.Dark, 0.5)]
+        [InlineData(Theme.Light, 0.5)]
+        [InlineData(Theme.SE98, 0.5)]
+        public void TheBoxesLabelIsLevelWithTheBox(Theme theme, double allowed) => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            Theme previous = ThemeManager.Current;
+            try
+            {
+                MarkdownAuthoringTests.Ready(window);
+                var notes = ReleaseNotes.LoadEmbedded(typeof(MainWindow).Assembly, AppInfo.Version)!;
+                typeof(MainWindow).GetMethod("ShowWhatsNew", Any, null, new[] { typeof(ReleaseNotes) }, null)!.Invoke(window, new object[] { notes });
+                ThemeManager.Apply(theme);
+                var check = (CheckBox)window.FindName("WhatsNewShowCheck");
+                var label = (TextBlock)check.Content;
+                label.Text = "HHHH";   // capitals only, so the ink's middle is theirs
+                Pump(window);
+                window.UpdateLayout();
+                Pump(window);
+                var overlay = (UIElement)window.FindName("WhatsNewOverlay");
+                overlay.BeginAnimation(UIElement.OpacityProperty, null);
+                overlay.Opacity = 1;
+                window.UpdateLayout();
+
+                var root = (FrameworkElement)window.Content;
+                var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                Rect words = Bounds(label, root), box = Bounds((FrameworkElement)check.Template.FindName("ring", check), root);
+                Color ink = ((SolidColorBrush)label.Foreground).Color;
+                double foot = InkFoot(bitmap, words.Left, words.Right, words.Top, words.Bottom, ink), head = double.NaN;
+                for (double to = words.Top + 1; double.IsNaN(head) && to <= words.Bottom; to++) head = InkFoot(bitmap, words.Left, words.Right, words.Top, to, ink) - 1;
+                double off = (head + foot) / 2 - (box.Top + box.Bottom) / 2;
+                _output.WriteLine($"{theme}: capitals {head} to {foot}, box {box.Top:0.##} to {box.Bottom:0.##}, off {off:0.##}, row {check.ActualHeight:0.##}");
+                Assert.True(Math.Abs(off) <= allowed, $"{theme}: the label sits {off:0.##} px off the middle of its box.");
+            }
+            finally { ThemeManager.Apply(previous); }
+        });
+
         // The lowest row in the box with at least two pixels of the text's color.
         private static double InkFoot(BitmapSource bitmap, double left, double right, double top, double bottom, Color ink)
         {
