@@ -48,11 +48,15 @@ def but(f,*pairs):
 # The edit-field template serves the text and password boxes, which are both TextBox here, and names their properties.
 w.run('AppStyles.xaml',but(lambda:w.dictionary('Controls/AppStyles.xaml'),
     ('<ControlTemplate TargetType="TemplatedControl" x:Key="EditFieldTemplate">','<ControlTemplate TargetType="TextBox" x:Key="EditFieldTemplate">')))
-plain_load=w.load
+plain_load=w.load; lowered=[]
 def with_cues(p):
     """OverlayScrollViewer has its own scroll bar by name, so here a card scrolls with the kit's viewer, which draws the
     same edge shades. Where the bar stops short of the card's close button, the class below keeps it there."""
     e=plain_load(p)
+    # The wordmark's two fonts sit higher in their line here than in WPF, so less lift puts "Killer" where Windows has it.
+    # The main window's bar is shorter than a dialog's caption, which makes half a pixel of difference.
+    for t in e.getElementsByTagName('TranslateTransform'):
+        if t.getAttribute('Y')=='-5': t.setAttribute('Y','-1.1' if p.startswith('Shell/') else '-0.6'); lowered.append(p)
     for s in list(e.getElementsByTagName('ScrollViewer')):
         if s.getAttribute('Style')!='{StaticResource OverlayScrollViewer}': continue
         s.setAttribute('Style','{StaticResource ShadowScrollViewer}'); w.hand['overlay scroll viewer']+=1
@@ -110,4 +114,6 @@ def history():
     w.load=hosted; w.dialog('Controls/HistoryDialog'); w.load=load
 w.run('HistoryDialog.xaml',history)
 w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerNotes.Controls','DialogTitleBar',True)))
+if sorted(lowered)!=['Controls/ConfirmDialog.xaml','Controls/DialogTitleBar.xaml','Controls/FileDialog.xaml']+['Shell/MainWindow.xaml']*2:
+    raise SystemExit('translate: the wordmarks are not where they were: %s'%lowered)
 w.report()
