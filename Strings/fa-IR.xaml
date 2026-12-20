@@ -404,7 +404,7 @@
     <sys:String x:Key="Str_About_Thumbprint">اثر انگشت گواهی</sys:String>
     <sys:String x:Key="Str_About_Sha">SHA-256 فایل EXE</sys:String>
     <sys:String x:Key="Str_About_DescA" xml:space="preserve">یادداشت‌هایی که پابه‌پای شما می‌آیند. یک دفترچه یادداشت رمزگذاری‌شده و قابل جستجو با متن غنی، تصاویر درون‌خطی، جدول‌های واقعی و جستجوی فوری در تمام متن، که همه‌چیز در آن به‌طور خودکار در یک فایل ذخیره می‌شود. ابزاری با مجوز GPLv3 از مجموعه </sys:String>
-    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> است.</sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve">&#x200F; است.</sys:String>
     <sys:String x:Key="Str_About_Computing">در حال محاسبه...</sys:String>
     <sys:String x:Key="Str_About_UpdateAvailable">به‌روزرسانی در دسترس است: {0}</sys:String>
     <sys:String x:Key="Str_About_Unsigned">(امضا نشده یا زنجیره ناموفق بود)</sys:String>

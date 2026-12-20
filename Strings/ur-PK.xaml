@@ -455,7 +455,7 @@
     <sys:String x:Key="Str_About_Thumbprint">سرٹیفکیٹ تھمب پرنٹ</sys:String>
     <sys:String x:Key="Str_About_Sha">EXE SHA-256</sys:String>
     <sys:String x:Key="Str_About_DescA" xml:space="preserve">ایسے نوٹس جو آپ کا ساتھ دیں۔ تلاش کے قابل، انکرپٹڈ نوٹ پیڈ جس میں رچ ٹیکسٹ، ان لائن تصاویر، اصل ٹیبلز اور فوری فل ٹیکسٹ تلاش ہے، اور سب کچھ ایک ہی فائل میں خود بخود محفوظ ہوتا ہے۔ ایک GPLv3 </sys:String>
-    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> یوٹیلیٹی۔</sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve">&#x200F; یوٹیلیٹی۔</sys:String>
     <sys:String x:Key="Str_About_Computing">حساب ہو رہا ہے...</sys:String>
     <sys:String x:Key="Str_About_UpdateAvailable">اپ ڈیٹ دستیاب ہے: {0}</sys:String>
     <sys:String x:Key="Str_About_Unsigned">(دستخط شدہ نہیں یا سلسلہ ناکام)</sys:String>

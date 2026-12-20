@@ -462,8 +462,8 @@
     <sys:String x:Key="Str_About_Publisher">الناشر</sys:String>
     <sys:String x:Key="Str_About_Thumbprint">بصمة الشهادة</sys:String>
     <sys:String x:Key="Str_About_Sha">SHA-256 للملف التنفيذي</sys:String>
-    <sys:String x:Key="Str_About_DescA" xml:space="preserve">ملاحظات تواكب عملك. دفتر ملاحظات مشفّر وقابل للبحث، بنص منسق وصور مضمّنة وجداول حقيقية وبحث فوري في النص الكامل، وكل ذلك يُحفظ تلقائيًا في ملف واحد. ترخيص GPLv3 </sys:String>
-    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> أداة.</sys:String>
+    <sys:String x:Key="Str_About_DescA" xml:space="preserve">ملاحظات تواكب عملك. دفتر ملاحظات مشفّر وقابل للبحث، بنص منسق وصور مضمّنة وجداول حقيقية وبحث فوري في النص الكامل، وكل ذلك يُحفظ تلقائيًا في ملف واحد. أداة بترخيص GPLv3 من </sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve">&#x200F;.</sys:String>
     <sys:String x:Key="Str_About_Computing">جارٍ الحساب...</sys:String>
     <sys:String x:Key="Str_About_UpdateAvailable">يتوفر تحديث: {0}</sys:String>
     <sys:String x:Key="Str_About_Unsigned">(غير موقّع أو فشلت سلسلة الشهادات)</sys:String>

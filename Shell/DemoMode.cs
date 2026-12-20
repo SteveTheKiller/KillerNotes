@@ -401,7 +401,7 @@ namespace KillerNotes.Shell
                 NotesList.SelectedItem = _notes.Find(n => n.Id == showcase);
                 _syncingSelection = false;
             }
-            StatusText.Text = $"{_notes.Count} notes";
+            StatusText.Text = string.Format(Loc("Str_St_NotesCount"), _notes.Count);
 #endif
         }
 

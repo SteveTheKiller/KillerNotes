@@ -404,7 +404,7 @@
     <sys:String x:Key="Str_About_Thumbprint">טביעת האצבע של האישור</sys:String>
     <sys:String x:Key="Str_About_Sha">SHA-256 של ה-EXE</sys:String>
     <sys:String x:Key="Str_About_DescA" xml:space="preserve">הערות שעומדות בקצב. פנקס מוצפן וניתן לחיפוש, עם טקסט עשיר, תמונות בתוך הטקסט, טבלאות אמיתיות וחיפוש מיידי בכל הטקסט, והכול נשמר אוטומטית בקובץ אחד. כלי שירות ברישיון GPLv3 מבית </sys:String>
-    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> בקוד פתוח.</sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve">&#x200F; בקוד פתוח.</sys:String>
     <sys:String x:Key="Str_About_Computing">מחשב...</sys:String>
     <sys:String x:Key="Str_About_UpdateAvailable">עדכון זמין: {0}</sys:String>
     <sys:String x:Key="Str_About_Unsigned">(לא חתום או שרשרת האימות נכשלה)</sys:String>
