@@ -84,15 +84,12 @@ namespace KillerNotes.Services
         // ---- Network share safeguard ----
         // Two SQLite writers on one file over SMB is how databases corrupt, and the
         // single-instance mutex only covers THIS machine. On a network data folder a lock
-        // file beside the database claims the single writer: the owner writes it on open
-        // and deletes it on clean close; anyone else finding a live foreign lock opens
-        // read-only. A crashed host leaves its lock behind - the read-only warning names
-        // the host so the user can delete the .lock file once they know that machine is
-        // not actually using it.
+        // file beside the database claims the single writer: the owner keeps it open until it
+        // closes the database, and anyone else meanwhile opens read-only. The file itself
+        // stays and means nothing while nobody has it open, so a crashed host leaves no lock.
 
         private static string LockPath => DbPath + ".lock";
         private static FileStream? _lockStream;
-        private static string? _ownedLockPath;   // captured at acquire: DbPath can change before Close
 
         private static readonly bool OnWindows = System.Runtime.InteropServices.RuntimeInformation
             .IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows);
@@ -142,6 +139,7 @@ namespace KillerNotes.Services
                 stream.Write(owner, 0, owner.Length);
                 stream.Flush(true);
                 File.SetAttributes(path, FileAttributes.Hidden);
+                ShareLock(path);
                 return stream;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
@@ -154,20 +152,33 @@ namespace KillerNotes.Services
             }
         }
 
+        // The lock file stays in the folder, so everyone who may write the database has to be able to open
+        // it. Only its owner can change that, and a share may know no such rights.
+        private static void ShareLock(string path)
+        {
+#if NET
+            if (OperatingSystem.IsWindows()) return;
+            try
+            {
+                string database = path.Substring(0, path.Length - ".lock".Length);
+                if (File.Exists(database)) File.SetUnixFileMode(path, File.GetUnixFileMode(database));
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+#endif
+        }
+
         private static void ReleaseLock()
         {
             if (_lockStream == null) return;
-            _lockStream.Dispose();
+            ReleaseLock(_lockStream);
             _lockStream = null;
-            string? path = _ownedLockPath;
-            _ownedLockPath = null;
-            if (path == null) return;
-            try
-            {
-                File.SetAttributes(path, FileAttributes.Normal);
-                File.Delete(path);
-            }
-            catch { /* a leftover file can be claimed after its handle closes */ }
+        }
+
+        internal static void ReleaseLock(FileStream stream)
+        {
+            // The file stays. Another computer may have the lock a moment after this, and off Windows even an
+            // open file can be deleted: a third computer would then make a new one and write as well.
+            stream.Dispose();
         }
 
         // ---- Open / close ----
@@ -220,8 +231,7 @@ namespace KillerNotes.Services
             if (network)
             {
                 _lockStream = TryAcquireLock(LockPath);
-                if (_lockStream != null) _ownedLockPath = LockPath;
-                else if (!File.Exists(DbPath)) throw new IOException("Network database lock unavailable");
+                if (_lockStream == null && !File.Exists(DbPath)) throw new IOException("Network database lock unavailable");
             }
             bool readOnly = network && _lockStream == null;
             string? owner = readOnly ? ReadLockOwner(LockPath) : null;

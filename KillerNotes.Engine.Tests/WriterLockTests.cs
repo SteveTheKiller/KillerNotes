@@ -24,6 +24,53 @@ namespace KillerNotes.Engine.Tests
             Assert.NotNull(next);
         }
 
+        /// <summary>Another computer can take the lock in the moment it is let go. Its lock has to hold from then on.
+        /// Here that is another process, which has the file open and waits for it.</summary>
+        [Fact]
+        public async Task AWriterWhoTakesTheLockAsItIsLetGoKeepsTheOthersOut()
+        {
+            if (!OperatingSystem.IsLinux()) return;   // flock is how the lock works there
+            var first = NoteStore.TryAcquireLock(_path)!;
+            var start = new System.Diagnostics.ProcessStartInfo("flock") { RedirectStandardInput = true, RedirectStandardOutput = true };
+            foreach (string part in new[] { _path, "-c", "echo mine; read done" }) start.ArgumentList.Add(part);
+            using var other = System.Diagnostics.Process.Start(start)!;
+            try
+            {
+                for (int i = 0; i < 100 && !IsOpenIn(other); i++) await Task.Delay(50);
+                Assert.True(IsOpenIn(other));
+                NoteStore.ReleaseLock(first);
+                Assert.Equal("mine", await other.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(10)));
+                using var third = NoteStore.TryAcquireLock(_path);
+                Assert.Null(third);
+            }
+            finally
+            {
+                other.StandardInput.WriteLine();
+                other.WaitForExit(5000);
+            }
+        }
+
+        /// <summary>The lock stays in the folder, so whoever may write the notepad has to be able to take it too.</summary>
+        [Fact]
+        public void TheLockCanBeTakenByEveryoneWhoMayWriteTheNotepad()
+        {
+            if (OperatingSystem.IsWindows()) return;   // the folder's own rights count there
+            string notepad = _path[..^".lock".Length];
+            const UnixFileMode ours = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.GroupWrite;
+            File.WriteAllText(notepad, "");
+            try
+            {
+                File.SetUnixFileMode(notepad, ours);
+                using var held = NoteStore.TryAcquireLock(_path);
+                Assert.NotNull(held);
+                Assert.Equal(ours, File.GetUnixFileMode(_path));
+            }
+            finally { File.Delete(notepad); }
+        }
+
+        private bool IsOpenIn(System.Diagnostics.Process process) =>
+            Directory.GetFiles($"/proc/{process.Id}/fd").Any(f => File.ResolveLinkTarget(f, false)?.FullName == _path);
+
         /// <summary>Only Windows gives a share its own root. Checks the network mounts this machine
         /// has, so it proves nothing where there are none.</summary>
         [Fact]
