@@ -202,6 +202,20 @@ namespace KillerNotes.Tests
             Assert.Equal("lure", clean.GetData(DataFormats.UnicodeText));
         });
 
+        /// <summary>WPF throws when a paste is given an object with nothing in it.</summary>
+        [Fact]
+        public void APackageThatIsTooLargeAndAloneCancelsThePaste() => Sta.Run(() =>
+        {
+            var data = new DataObject();
+            data.SetData(DataFormats.XamlPackage, new MemoryStream(PictureBlob(x => x)));
+            long before = PackageParts.LargestPackage;
+            PackageParts.LargestPackage = 100;
+            var paste = new DataObjectPastingEventArgs(data, false, DataFormats.XamlPackage);
+            try { PackageSanitizer.SanitizePaste(paste); }
+            finally { PackageParts.LargestPackage = before; }
+            Assert.True(paste.CommandCancelled);
+        });
+
         /// <summary>A zip whose list of content types is cut off. No editor can read it either.</summary>
         [Fact]
         public void APackageWithABrokenTypeListDoesNotEndTheApp() => Sta.Run(() =>

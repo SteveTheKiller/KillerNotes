@@ -38,6 +38,15 @@ namespace KillerNotes.Services
             return copy;
         }
 
+        /// <summary>Cleans a paste that is under way. With nothing left to paste it is canceled, since WPF
+        /// throws when it is given an object without any format.</summary>
+        public static void SanitizePaste(System.Windows.DataObjectPastingEventArgs e)
+        {
+            if (SanitizePaste(e.DataObject) is not { } clean) return;
+            if (clean.GetFormats(false).Length == 0) e.CancelCommand();
+            else e.DataObject = clean;
+        }
+
         // The pasted package with its outside references removed, or null when there is no
         // package, it cannot be read, or it was already clean.
         private static byte[]? CleanedPackage(System.Windows.IDataObject data)

@@ -88,7 +88,8 @@ namespace KillerNotes.Shell
         {
             // A XamlPackage from anywhere but this app can name a picture on a share or the web,
             // which the native paste would fetch: clean it the same way an import is cleaned.
-            if (Services.PackageSanitizer.SanitizePaste(e.DataObject) is { } clean) e.DataObject = clean;
+            Services.PackageSanitizer.SanitizePaste(e);
+            if (e.CommandCancelled) return;
             if (CurrentIsMarkdown) return;   // MarkdownEditing projects every paste to text.
             // Copied tables, and rows of data pasted into a table (Editor.TableEdit.cs). A
             // KillerNotes copy (XamlPackage) keeps the native paste unless it lands in a table.
