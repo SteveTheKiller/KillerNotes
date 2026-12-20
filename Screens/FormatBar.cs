@@ -280,7 +280,8 @@ namespace KillerNotes.Screens
             if (_isMarkdown) { MarkdownTyping.Link(editor, href); return; }
             editor.Group(() =>
             {
-                if (link != null) SelectLink(editor, link);
+                // Changing a link's address sets it again over all of its text.
+                if (link != null) editor.SelectLinkAtCaret();
                 else if (!editor.HasSelection)
                 {
                     // Nothing selected: the address itself becomes the text.
@@ -291,18 +292,6 @@ namespace KillerNotes.Screens
                 editor.SetLink(href);
                 editor.MoveTo(editor.End);
             });
-        }
-
-        // Changing a link's address sets it again over all of its text.
-        private static void SelectLink(NoteEditor editor, NoteNode link)
-        {
-            int block = editor.Start.Block, at = 0;
-            foreach (var node in editor.Blocks[block].Node.Children)
-            {
-                int length = NoteInlines.Length(node);
-                if (ReferenceEquals(node, link)) { editor.Select(new(block, at), new(block, at + length)); return; }
-                at += length;
-            }
         }
 
         internal static string? Address(string text)

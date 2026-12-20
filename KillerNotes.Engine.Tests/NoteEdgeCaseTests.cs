@@ -112,6 +112,26 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("<P><A>link</A></P><P>linkone two<A>link</A></P>", Notes.Show(e.Note));
         }
 
+        [Fact]
+        public void TheLinkAtTheCaretIsSelectedWhenItWasPastedTwice()
+        {
+            var e = new NoteEditor(Notes.From("<P><A>link</A></P><P>one two</P>"));
+            e.Select(new(0, 0), new(0, 4));
+            var link = e.Copy();
+            e.MoveTo(new(1, 0));
+            e.Paste(link);
+            e.MoveTo(new(1, 11));
+            e.Paste(link);
+            e.MoveTo(new(1, 13));
+            Assert.True(e.SelectLinkAtCaret());
+            Assert.Equal((11, 15), (e.Start.Offset, e.End.Offset));
+            e.MoveTo(new(1, 2));
+            Assert.True(e.SelectLinkAtCaret());
+            Assert.Equal((0, 4), (e.Start.Offset, e.End.Offset));
+            e.MoveTo(new(1, 7));
+            Assert.False(e.SelectLinkAtCaret());
+        }
+
         // ---- Undo ----
 
         [Fact]

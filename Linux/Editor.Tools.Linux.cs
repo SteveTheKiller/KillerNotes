@@ -256,7 +256,7 @@ public partial class MainWindow
             editor.Group(() =>
             {
                 var (anchor, caret) = (editor.Anchor, editor.Caret);
-                SelectLinkAtCaret(existing);
+                editor.SelectLinkAtCaret();
                 editor.SetLink(address?.AbsoluteUri);
                 editor.Select(anchor, caret);
             });
@@ -288,24 +288,6 @@ public partial class MainWindow
             });
         }
         Editor.Focus();
-    }
-
-    private void SelectLinkAtCaret(NoteNode link)
-    {
-        var editor = Editor.Engine;
-        int block = editor.Start.Block;
-        if (Start(editor.Blocks[block].Node.Children, 0) is { } at) editor.Select(new(block, at), new(block, at + NoteInlines.Length(link)));
-
-        int? Start(IReadOnlyList<NoteNode> nodes, int from)
-        {
-            foreach (var node in nodes)
-            {
-                if (ReferenceEquals(node, link)) return from;
-                if (Start(node.Children, from) is { } inside) return inside;
-                from += NoteInlines.Length(node);
-            }
-            return null;
-        }
     }
 
     /// <summary>Makes the address just typed a link, before the space or the Enter that ends it goes in.</summary>

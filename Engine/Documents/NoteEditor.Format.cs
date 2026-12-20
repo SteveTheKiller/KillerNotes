@@ -115,16 +115,20 @@ namespace KillerNotes.Documents
         }
 
         // The run at the start of the selection and the spans around it, outermost first.
-        private List<NoteNode> ChainAtStart(NoteBlock block)
+        private List<NoteNode> ChainAtStart(NoteBlock block) => ChainAtStart(block, out _);
+
+        private List<NoteNode> ChainAtStart(NoteBlock block, out List<int> starts)
         {
             var chain = new List<NoteNode>();
-            int at = HasSelection && Start.Offset < block.Length ? Start.Offset + 1 : Math.Max(1, Start.Offset);
+            starts = [];
+            int at = HasSelection && Start.Offset < block.Length ? Start.Offset + 1 : Math.Max(1, Start.Offset), start = 0;
             var nodes = block.IsParagraph ? block.Node.Children : [];
             while (nodes.Count > 0)
             {
                 int i = 0;
-                for (int length; i < nodes.Count - 1 && (length = NoteInlines.Length(nodes[i])) < at; i++) at -= length;
+                for (int length; i < nodes.Count - 1 && (length = NoteInlines.Length(nodes[i])) < at; i++) { at -= length; start += length; }
                 chain.Add(nodes[i]);
+                starts.Add(start);
                 nodes = NoteInlines.IsSpan(nodes[i].Kind) ? nodes[i].Children : [];
             }
             return chain;
@@ -200,6 +204,19 @@ namespace KillerNotes.Documents
         }
 
         internal NoteNode? LinkAtCaret() => ChainAtStart(Blocks[Start.Block]).FirstOrDefault(n => n.Kind == NodeKind.Hyperlink);
+
+        /// <summary>Selects all of the link at the caret. It goes by the place, because a link that was pasted twice
+        /// is the same node twice.</summary>
+        internal bool SelectLinkAtCaret()
+        {
+            int block = Start.Block, from = 0;
+            foreach (var node in ChainAtStart(Blocks[block], out var starts))
+            {
+                if (node.Kind == NodeKind.Hyperlink) { Select(new(block, starts[from]), new(block, starts[from] + NoteInlines.Length(node))); return true; }
+                from++;
+            }
+            return false;
+        }
 
         // Without any link. What was inside stays.
         private static List<NoteNode> Unlinked(IReadOnlyList<NoteNode> nodes)
