@@ -16,6 +16,14 @@ internal sealed class NoteView : ScrollViewer
     private NoteNode _seen;
     private Thickness _page = new(13, 0, 13, 24);
     private double _pageWidth = double.NaN;
+    private readonly KillerFamily.Accessibility.FocusRing _ring = new() { Inset = 2, Margin = RingBelowTitle };
+
+    // Where the Windows editor's ring sits (Editor.cs PlaceEditorFocusRing): just outside the text with the title above
+    // the note, and 2 px inside its top edge, like its sides, while the title rides in the note under a docked bar.
+    private static readonly Thickness RingBelowTitle = new(2, -4, 2, -2), RingUnderBar = new(2, 2, 2, -2);
+
+    /// <summary>Places the ring for where the title is. DockedTitle.cs calls this as the title moves.</summary>
+    internal void PlaceFocusRing(bool titleAbove) => _ring.Margin = titleAbove ? RingBelowTitle : RingUnderBar;
 
     /// <param name="font">The theme's name for the font the note is in.</param>
     internal NoteView(string font = "ContentFont")
@@ -85,8 +93,21 @@ internal sealed class NoteView : ScrollViewer
         surface.SetResourceReference(NoteSurface.FontFamilyProperty, _font);
         surface.SetResourceReference(NoteSurface.ForegroundProperty, "TextBrush");
         surface.Editor.Changed += EngineChanged;
+        // The ring shows only for the keyboard, as on Windows; a click into the note shows the caret alone.
+        surface.GotFocus += (_, e) => ShowRing(e.NavigationMethod is Avalonia.Input.NavigationMethod.Tab or Avalonia.Input.NavigationMethod.Directional);
+        surface.LostFocus += (_, _) => ShowRing(false);
+        // The surface handles its own presses, so the ring hears them before it does.
+        surface.AddHandler(PointerPressedEvent, (_, _) => ShowRing(false), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         Recolor(surface);
         return surface;
+    }
+
+    // The ring goes around the view, not the surface, which is as tall as the whole note.
+    private void ShowRing(bool show)
+    {
+        if (show == (Avalonia.Controls.Primitives.AdornerLayer.GetAdorner(this) != null)) return;
+        Avalonia.Controls.Primitives.AdornerLayer.SetIsClipEnabled(_ring, false);
+        Avalonia.Controls.Primitives.AdornerLayer.SetAdorner(this, show ? _ring : null);
     }
 
     private void Recolor() => Recolor(Surface);
