@@ -567,6 +567,10 @@ namespace KillerNotes.Screens
             // Once the new size is settled: the phone was turned, or the keyboard came or went.
             surface.SizeChanged += (_, _) => Dispatcher.UIThread.Post(PlaceSelectionBar);
             surface.PictureTapped = PictureTapped;
+            surface.TextOnly = () => Current?.IsMarkdown == true;
+            surface.Holding = hash => Current?.Held(hash) ?? (NoteStore.IsOpen ? NoteStore.GetAttachment(hash) : null);
+            surface.TakeIn = attachment => Current?.Hold(attachment);
+            surface.CopyFailed = () => _app.Toast(W["St_ClipBusy"]);
         }
 
         // ---- Saving ----

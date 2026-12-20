@@ -65,7 +65,8 @@ internal sealed class NoteView : ScrollViewer
         Engine.Changed -= EngineChanged;
         Surface = Dressed(new NoteSurface(note)
         {
-            IsReadOnly = readOnly, LineNumbers = numbers, Pasting = Surface.Pasting, MarkBrush = Surface.MarkBrush, CurrentMarkBrush = Surface.CurrentMarkBrush,
+            IsReadOnly = readOnly, LineNumbers = numbers, Pasting = Surface.Pasting, TextOnly = Surface.TextOnly,
+            Holding = Surface.Holding, TakeIn = Surface.TakeIn, CopyFailed = Surface.CopyFailed, MarkBrush = Surface.MarkBrush, CurrentMarkBrush = Surface.CurrentMarkBrush,
             Misspelled = Surface.Misspelled, DrawPicture = Surface.DrawPicture, MovesPictures =Surface.MovesPictures, GrabCursor = Surface.GrabCursor, HeldCursor = Surface.HeldCursor,
         });
         _seen = Engine.Note;

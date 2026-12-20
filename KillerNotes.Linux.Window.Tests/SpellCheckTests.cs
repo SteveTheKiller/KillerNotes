@@ -88,16 +88,8 @@ namespace KillerNotes.Linux.Window.Tests
             Install();
             real.WriteNote("see teh cat ");
             real.Click(real.Surface, real.Surface.CaretRect(new(0, 9)).Center, MouseButton.Right);
-            TextBlock? tile = null;
-            await real.Until(() => (tile = Shown().FirstOrDefault(t => t.Text == "Spelling")) != null, "the Spelling tile");
-            real.Click(tile!);
+            await real.Choose("Spelling");
             await real.Until(() => Red(real, 4, 7) > 5, "the line under the word");
         });
-
-        private static readonly List<TopLevel> Opened = [];
-        static SpellCheckTests() => Control.LoadedEvent.AddClassHandler<TopLevel>((top, _) => Opened.Add(top));
-
-        // The card is in a window of its own.
-        private static IEnumerable<TextBlock> Shown() => Opened.SelectMany(top => top.GetVisualDescendants().OfType<TextBlock>()).Where(t => t.IsEffectivelyVisible);
     }
 }

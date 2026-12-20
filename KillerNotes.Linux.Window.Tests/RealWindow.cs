@@ -57,6 +57,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             if (_shared is not { } real)
             {
+                Control.LoadedEvent.AddClassHandler<TopLevel>((top, _) => { if (!Tops.Contains(top)) Tops.Add(top); });
                 real = new RealWindow();
                 (real.Window.Width, real.Window.Height) = (1200, 800);
                 real.Window.Show();
@@ -66,6 +67,20 @@ namespace KillerNotes.Linux.Window.Tests
             await test(real);
             return true;
         }, CancellationToken.None);
+
+        // Menus, cards and dialogs are in windows of their own.
+        private static readonly List<TopLevel> Tops = [];
+
+        /// <summary>What can be seen in any of the app's windows.</summary>
+        internal static IEnumerable<T> Shown<T>() where T : Control => Tops.SelectMany(top => top.GetVisualDescendants().OfType<T>()).Where(c => c.IsEffectivelyVisible);
+
+        /// <summary>Clicks a tile, button or row by the text on it, once it is there.</summary>
+        internal async Task Choose(string text)
+        {
+            TextBlock? found = null;
+            await Until(() => (found = Shown<TextBlock>().LastOrDefault(t => t.Text == text)) != null, $"\"{text}\"");
+            Click(found!);
+        }
 
         internal NoteView Editor => Named<NoteView>(null, v => v.IsEffectivelyVisible);
         internal NoteSurface Surface => Editor.Surface;

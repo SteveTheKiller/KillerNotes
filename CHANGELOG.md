@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.1] - Unreleased
 
+### Fixed
+
+- On Linux and Android, a sketch or recording that is cut from one note and pasted into another keeps its drawing or sound.
+- On Linux and Android, pasting copied text with a picture into a Markdown note no longer stops that note from saving.
+- On Linux and Android, cutting text leaves it in the note when the clipboard can't take it.
+- On Linux, Tab with lines selected moves them in, and Shift+Tab moves them out, instead of replacing them.
+- On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
+
 ### Added
 
 - Spell check on Linux, for one note at a time as on Windows (`Ctrl+Shift+P`). It uses the hunspell dictionaries installed on your system, in the languages of the app and the desktop.

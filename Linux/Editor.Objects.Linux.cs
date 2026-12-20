@@ -33,6 +33,8 @@ public partial class MainWindow
             FillEditorCard(onObject, hasText, CtxRecording() != null);
         };
         Editor.Pasting = PasteObjects;
+        (Editor.Surface.TextOnly, Editor.Surface.Holding, Editor.Surface.TakeIn) = (() => CurrentIsMarkdown, HeldAttachment, Remember);
+        Editor.Surface.CopyFailed = () => FlashStatus(Loc("Str_St_ClipBusy"));
         Editor.AllowDrop = true;
         Editor.PreviewDragOver += (_, e) =>
         {

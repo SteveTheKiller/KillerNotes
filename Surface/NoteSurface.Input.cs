@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using KillerNotes.Documents;
+using KillerNotes.Services;
 
 namespace KillerNotes.Surface
 {
@@ -208,11 +209,11 @@ namespace KillerNotes.Surface
                 case Key.A: Editor.SelectAll(); return true;
                 case Key.Z: if (shift) Editor.Redo(); else Editor.Undo(); return true;
                 case Key.Y: Editor.Redo(); return true;
-                case Key.B: Editor.ToggleBold(); return true;
-                case Key.I: Editor.ToggleItalic(); return true;
-                case Key.U: Editor.ToggleDecoration("Underline"); return true;
+                case Key.B: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "**"); else Editor.ToggleBold(); return true;
+                case Key.I: if (IsTextOnly) MarkdownSource.ToggleInline(Editor, "*"); else Editor.ToggleItalic(); return true;
+                case Key.U: if (!IsTextOnly) Editor.ToggleDecoration("Underline"); return true;
                 case Key.C: _ = Copy(); return true;
-                case Key.X: _ = Copy(); Editor.DeleteSelection(); return true;
+                case Key.X: _ = Cut(); return true;
                 case Key.V: _ = Paste(); return true;
                 default: return false;
             }
@@ -237,7 +238,18 @@ namespace KillerNotes.Surface
             int cell = NoteTree.DepthOf(Editor.Note, block.Path, NodeKind.TableCell), item = NoteTree.DepthOf(Editor.Note, block.Path, NodeKind.ListItem);
             if (item > cell) { if (back) Editor.Outdent(); else Editor.Indent(); }
             else if (cell > 0) NextCell(block, cell, back);
-            else if (!back) Editor.Insert("\t");
+            else if (!Editor.HasSelection) { if (!back) Editor.Insert("\t"); else if (Editor.Caret.Offset == 0) MoveLines(back); }
+            else MoveLines(back);
+        }
+
+        // What is selected moves in or out and stays selected. A note of plain text has only its text to do that with.
+        private void MoveLines(bool back)
+        {
+            if (!IsTextOnly) { Editor.IndentLines(back, text => ParagraphLayout.Reading(text) == Avalonia.Media.FlowDirection.RightToLeft); return; }
+            int first = Editor.Start.Block, last = Editor.LastSelected;
+            bool selected = Editor.HasSelection;
+            MarkdownSource.EachLine(Editor, line => !back ? line.Length > 0 ? "\t" + line : line : line.StartsWith('\t') ? line[1..] : line);
+            if (selected) Editor.Select(new(first, 0), new(last, int.MaxValue));
         }
 
         private void NextCell(NoteBlock block, int cell, bool back)
@@ -363,23 +375,54 @@ namespace KillerNotes.Surface
         // ---- Clipboard ----
 
         // What was copied last, so that pasting it here keeps its formatting.
-        private static (string Text, NoteNode Note)? _copied;
+        // The sketches and recordings in it come along: cutting one can remove it from the notepad.
+        private static (string Text, NoteNode Note, List<Attachment> Held)? _copied;
+
+        /// <summary>The note keeps text and nothing else, as one in markdown does.</summary>
+        internal Func<bool>? TextOnly { get; set; }
+        private bool IsTextOnly => TextOnly?.Invoke() == true;
+
+        /// <summary>Finds the sketch or recording that a picture stands for, by its hash.</summary>
+        internal Func<string, Attachment?>? Holding { get; set; }
+
+        /// <summary>Takes one that comes with a paste, to be saved with the note.</summary>
+        internal Action<Attachment>? TakeIn { get; set; }
+
+        /// <summary>Told when the clipboard did not take what was to be copied.</summary>
+        internal Action? CopyFailed { get; set; }
 
         internal async Task Cut()
         {
-            await Copy();
-            Editor.DeleteSelection();
+            if (IsReadOnly || !Editor.HasSelection) return;
+            var (note, anchor, caret) = (Editor.Note, Editor.Anchor, Editor.Caret);
+            // Only now is it safe to remove the text. After an edit in the meantime it is something else that is selected.
+            if (await Copy() && ReferenceEquals(note, Editor.Note) && anchor == Editor.Anchor && caret == Editor.Caret) Editor.DeleteSelection();
         }
 
-        internal async Task Copy()
+        /// <summary>False when nothing was copied.</summary>
+        internal async Task<bool> Copy()
         {
-            if (!Editor.HasSelection || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+            if (!Editor.HasSelection) return false;
             var note = Editor.Copy();
             string text = NoteText.Of(note).Replace("\r\n", Environment.NewLine);
             // A part of one line is copied without a line end.
             if (note.Children.Count == 1 && note.Children[0].Kind == NodeKind.Paragraph) text = text[..^Environment.NewLine.Length];
-            _copied = (text, note);
-            await clipboard.SetTextAsync(text);
+            var held = new List<Attachment>();
+            foreach (var picture in note.Descendants())
+                if (picture.Kind == NodeKind.Image && Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && Holding?.Invoke(hash) is { } attachment)
+                    held.Add(attachment);
+            try
+            {
+                if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) throw new InvalidOperationException("There is no clipboard.");
+                await clipboard.SetTextAsync(text);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                CopyFailed?.Invoke();
+                return false;
+            }
+            _copied = (text, note, held);
+            return true;
         }
 
         /// <summary>Asked to paste before the text is, unless it was copied here. Whoever takes it returns true.</summary>
@@ -389,7 +432,12 @@ namespace KillerNotes.Surface
         {
             if (IsReadOnly || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
             string? text = await clipboard.TryGetTextAsync();
-            if (text is { Length: > 0 } && _copied is { } copied && copied.Text == text) Editor.Paste(copied.Note);
+            if (text is { Length: > 0 } && !IsTextOnly && _copied is { } copied && copied.Text == text)
+            {
+                if (IsReadOnly) return;   // another note since the clipboard was asked
+                if (TakeIn != null) copied.Held.ForEach(TakeIn);
+                Editor.Paste(copied.Note);
+            }
             else if (Pasting != null && await Pasting(clipboard)) return;
             else if (text is { Length: > 0 }) Editor.Insert(text);
         }

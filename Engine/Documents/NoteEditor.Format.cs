@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace KillerNotes.Documents
 {
     // Character and paragraph formatting, and links.
@@ -176,6 +178,29 @@ namespace KillerNotes.Documents
             for (int i = Start.Block; i <= LastSelected; i++)
                 if (Blocks[i].IsParagraph && Blocks[i].Node[property] != value)
                     note = NoteTree.Replace(note, Blocks[i].Path, Blocks[i].Path.Length, Blocks[i].Node.With(property, value));
+            return Commit(note, Anchor, Caret);
+        }
+
+        private const double IndentStep = 20;   // what WPF's Tab moves a paragraph by
+
+        /// <summary>Moves every selected line in from the side it starts at, or back out. The lines of a list keep
+        /// the place the list gives them.</summary>
+        internal bool IndentLines(bool back, Func<string, bool> startsRight)
+        {
+            var note = _note;
+            for (int i = Start.Block; i <= LastSelected; i++)
+            {
+                var (path, line) = (Blocks[i].Path, Blocks[i].Node);
+                if (!Blocks[i].IsParagraph || NoteTree.DepthOf(_note, path, NodeKind.ListItem) > NoteTree.DepthOf(_note, path, NodeKind.TableCell)) continue;
+                string[] sides = (line["Margin"] ?? "Auto").Split(',');
+                if (sides.Length != 4) sides = [sides[0], sides[sides.Length > 1 ? 1 : 0], sides[0], sides[sides.Length > 1 ? 1 : 0]];
+                int side = startsRight(NoteInlines.Text(line)) ? 2 : 0;
+                double.TryParse(sides[side], NumberStyles.Float, CultureInfo.InvariantCulture, out double now);   // Auto is none
+                double next = Math.Max(0, now + (back ? -IndentStep : IndentStep));
+                if (next == now) continue;
+                sides[side] = next.ToString(CultureInfo.InvariantCulture);
+                note = NoteTree.Replace(note, path, path.Length, line.With("Margin", string.Join(",", sides)));
+            }
             return Commit(note, Anchor, Caret);
         }
 
