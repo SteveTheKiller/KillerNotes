@@ -447,6 +447,13 @@ namespace KillerNotes.Surface
             return (image, new(new Point(Range(offset, offset + 1).First().X, _tops[at] + _rows[at].Line.Baseline - image.Size.Height), image.Size));
         }
 
+        /// <summary>The height of the line the letters stand on, in the row of a position.</summary>
+        internal double BaselineAt(int offset)
+        {
+            int row = RowOf(offset);
+            return _tops[row] + _rows[row].Line.Baseline;
+        }
+
         internal (int Start, int End) RowAt(int offset)
         {
             var row = _rows[RowOf(offset)];

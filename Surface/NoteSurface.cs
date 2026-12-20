@@ -39,7 +39,7 @@ namespace KillerNotes.Surface
         internal NoteSurface(NoteNode note)
         {
             Editor = new NoteEditor(note);
-            _shown = Editor.Note;
+            _shown = _spelled = Editor.Note;
             Editor.Changed += EditorChanged;
             Focusable = true;
             // The caret shows the focus. Without a template of its own, Avalonia draws its default frame.
@@ -150,6 +150,7 @@ namespace KillerNotes.Surface
             }
             ForgetPicture();
             _preview = null;
+            FollowTyping();
             _column = null;   // Go puts it back for Up and Down
             _caretOn = true;
             _followCaret = true;
@@ -531,7 +532,11 @@ namespace KillerNotes.Surface
                             context.FillRectangle(Look.Selection, beside.Rect.Inflate(NoteFloat.Gutter / 2).Translate(at));
                 }
                 _blocks[i].DrawText(context, at, 0, bottom);
-                foreach (var place in _blocks[i].Places) DrawMarks(context, place, at, _firsts[i] + place.Block);
+                foreach (var place in _blocks[i].Places)
+                {
+                    DrawSpelling(context, place, at, _firsts[i] + place.Block);
+                    DrawMarks(context, place, at, _firsts[i] + place.Block);
+                }
             }
             DrawComposition(context);
             DrawHandles(context);
