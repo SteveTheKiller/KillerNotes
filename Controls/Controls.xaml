@@ -3169,14 +3169,16 @@
 
     <!-- LIST view row: real 16px shell icon + name, sized so columns line up when the panel
          wraps vertically. Fixed Width is what makes the columns even; without it every column
-         is as wide as its longest name and the grid looks ragged. -->
+         is as wide as its longest name and the grid looks ragged. The name gets the width that
+         is left, so a long one ends in "..." instead of being cut off mid-letter, or losing its
+         beginning when it reads against the window's direction. -->
     <DataTemplate x:Key="RowTemplate">
-        <StackPanel Orientation="Horizontal" Style="{StaticResource PickerRowContent}" Width="210">
-            <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+        <DockPanel Style="{StaticResource PickerRowContent}" Width="210">
+            <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                    Margin="0,0,8,0" SnapsToDevicePixels="True"
                    RenderOptions.BitmapScalingMode="NearestNeighbor"/>
             <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
-        </StackPanel>
+        </DockPanel>
     </DataTemplate>
 
     <!-- ICONS view: 32px icon above a centered, wrapping name. Genuinely different from the
@@ -3200,12 +3202,12 @@
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="150"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+            <DockPanel Grid.Column="0">
+                <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                        Margin="0,0,8,0" SnapsToDevicePixels="True"
                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
-            </StackPanel>
+            </DockPanel>
             <!-- The marks keep "78 KB" and the date before its time in a right-to-left window. -->
             <TextBlock Grid.Column="1" Text="{Binding SizeLabel, Converter={x:Static svc:BidiText.NumberConverter}}" Style="{StaticResource PickerMeta}" TextAlignment="Right" Margin="0,0,10,0"/>
             <TextBlock Grid.Column="2" Text="{Binding ModifiedLabel, Converter={x:Static svc:BidiText.NumberConverter}}" Style="{StaticResource PickerMeta}" Margin="10,0,0,0"/>
