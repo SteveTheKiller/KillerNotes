@@ -37,6 +37,7 @@ public partial class App : Application
         ToolTip.VerticalOffsetProperty.OverrideDefaultValue<Control>(14);
         ContentControl.ContentProperty.Changed.AddClassHandler<ToolTip>((tip, _) => KillerFamily.Layout.TooltipTextConverter.SetWrapContent(tip, true));
         KillerFamily.Compat.TreeExtensions.TrackInput();
+        Controls.AltDrag.Register();   // Alt+drag moves and sizes any window, as on Windows
         Features.Security.IdleClock.Watch();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         KillerFamily.Theming.AccentShadow.Initialize();
