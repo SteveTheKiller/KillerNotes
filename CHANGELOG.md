@@ -31,7 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, text pasted from an app that offers RTF but no HTML keeps its formatting, as on Windows.
 - On Linux, a window saved on a bigger screen opens no bigger than the screens it opens on, as on Windows.
 - On Linux, the color picker's eyedropper also works on X11 desktops that have no screenshot portal.
-- On Linux, HTML and RTF exports write a recording as its name and length, as the Windows HTML export does, instead of a picture of its player.
+- On Linux, HTML and RTF exports and copies write a recording as its name and length, as Windows does in HTML, instead of a picture of its player.
 - On Linux, a paragraph draws its background, border and padding, as on Windows, so code in the Markdown preview sits on the code tint.
 - On Linux, the file manager tells KillerNotes databases and shared notes apart, with their own icons.
 - On Linux, dictation listens in the app's language, with the speech models for that language, as on the phone.
