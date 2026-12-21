@@ -31,7 +31,7 @@ internal static partial class WhisperSpeech
             using var listener = speech.Open(model);
             foreach (var (from, to) in SpeechModels.Pieces(sound))
                 if (WavEdit.Extract(sound, from, to) is { } piece && SpeechModels.Samples(piece) is { } samples)
-                    text.Append(listener.Hear(samples, "en", _ => true)?.TrimEnd());   // the models offered are the English ones
+                    text.Append(listener.Hear(samples, Language, _ => true)?.TrimEnd());
             return text.ToString().Trim();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { LastError = ex.Message; return null; }

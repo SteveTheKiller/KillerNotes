@@ -54,16 +54,27 @@ namespace KillerNotes.Services
         /// overwhelmingly the UI language. Sizes are the real download sizes, shown to the user
         /// because a 466 MB surprise is not acceptable.
         /// </summary>
+#if NET48
         internal static readonly (string Id, string File, int Mb, string Note)[] Catalog =
         [
-#if NET48
             ("tiny",  "ggml-tiny.en.bin",   75, "Fastest. A clear step up from Windows dictation, but weaker on names and technical terms."),
-#else
-            ("tiny",  "ggml-tiny.en.bin",   75, "Fastest, but weaker on names and technical terms."),
-#endif
             ("base",  "ggml-base.en.bin",  142, "The usual choice. Accurate enough to correct rather than rewrite, and quick on most machines."),
             ("small", "ggml-small.en.bin", 466, "Most accurate of the three. Noticeably slower on an older laptop."),
         ];
+#else
+        // Linux has no recognizer of its own to fall back on for other languages, so it offers the models for the
+        // app's language, as the phone does (Engine/SpeechModels.cs): English ones in English, the ones for all
+        // languages otherwise. Their download sizes differ from the English ones by a few MB at most.
+        internal static (string Id, string File, int Mb, string Note)[] Catalog =>
+        [
+            ("tiny",  SpeechModels.FileFor("tiny", Language),   75, "Fastest, but weaker on names and technical terms."),
+            ("base",  SpeechModels.FileFor("base", Language),  142, "The usual choice. Accurate enough to correct rather than rewrite, and quick on most machines."),
+            ("small", SpeechModels.FileFor("small", Language), 466, "Most accurate of the three. Noticeably slower on an older laptop."),
+        ];
+
+        /// <summary>The code whisper has for the app's language.</summary>
+        internal static string Language => SpeechModels.LanguageFor(System.Globalization.CultureInfo.CurrentUICulture.Name);
+#endif
 
         /// <summary>Where models live: in the app's local data, so uninstalling it takes them along,
         /// but NOT under the per-version native folder. Before 1.6.0 they did, and every update
@@ -115,11 +126,18 @@ namespace KillerNotes.Services
         internal static string? InstalledModel()
         {
             string? want = App.GetSetting("WhisperModel");
+#if !NET48
+            // The chosen size in the app's language, or else the most accurate one that suits it: an English model
+            // writes nonsense for any other language, so it is never used for one.
+            string size = want is { Length: > 0 } && want.Split('-', '.') is { Length: > 1 } parts ? parts[1] : "base";
+            return SpeechModels.Choose(size, Language, IsInstalled) is { } file ? PathFor(file) : null;
+#else
             if (!string.IsNullOrEmpty(want) && IsInstalled(want!)) return PathFor(want!);
 
             for (int i = Catalog.Length - 1; i >= 0; i--)
                 if (IsInstalled(Catalog[i].File)) return PathFor(Catalog[i].File);
             return null;
+#endif
         }
 
 #if NET48
