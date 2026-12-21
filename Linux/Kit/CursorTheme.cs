@@ -53,11 +53,12 @@ internal static class CursorTheme
     private static bool _placing;
 
     /// <summary>Every tooltip that opens at the pointer opens below the desktop's arrow (TipOffset), unless its control
-    /// says where. Calling it again does nothing.</summary>
+    /// says where. It also asks GNOME's portal for the pointer theme and size, once. Calling it again does nothing.</summary>
     internal static void PlaceTips()
     {
         if (_placing) return;
         _placing = true;
+        AskPortal();
         double? last = null;
         Avalonia.Controls.ToolTip.ToolTipOpeningEvent.AddClassHandler<Avalonia.Controls.Control>((control, _) =>
         {
@@ -80,20 +81,78 @@ internal static class CursorTheme
         return Math.Max(0, bottom - image.HotY + 1) / scale + 4;
     }
 
-    /// <summary>The desktop's cursor size: XCURSOR_SIZE, KDE's kcminputrc, GTK's settings.ini, or 24.</summary>
-    internal static int Size(string? xcursorSize, string? kcminputrc, string? gtk)
+    /// <summary>The desktop's cursor size: XCURSOR_SIZE, then the size GNOME's portal gives (any desktop but KDE), KDE's
+    /// kcminputrc, GTK's settings.ini, or 24.</summary>
+    internal static int Size(string? xcursorSize, string? kcminputrc, string? gtk, string? desktop = null, int? portal = null)
     {
-        static int? Number(string? text) => int.TryParse(text?.Trim(), out int n) && n is >= 8 and <= 256 ? n : null;
-        static string? Key(string? ini, string key) => ini?.Split('\n').Select(l => l.Trim()).Where(l => l.IndexOf('=') > 0)
-            .Where(l => l[..l.IndexOf('=')].Trim() == key).Select(l => l[(l.IndexOf('=') + 1)..]).FirstOrDefault();
-        return Number(xcursorSize) ?? Number(Key(kcminputrc, "cursorSize")) ?? Number(Key(gtk, "gtk-cursor-theme-size")) ?? 24;
+        static int? Number(string? text) => int.TryParse(text?.Trim(), out int n) && Fits(n) ? n : null;
+        static bool Fits(int n) => n is >= 8 and <= 256;
+        int? fromPortal = !Kde(desktop) && portal is int p && Fits(p) ? p : null;
+        return Number(xcursorSize) ?? fromPortal ?? Number(Key(kcminputrc, "cursorSize")) ?? Number(Key(gtk, "gtk-cursor-theme-size")) ?? 24;
     }
+
+    /// <summary>
+    /// The desktop's pointer theme: XCURSOR_THEME, then KDE's kcminputrc on KDE; on any other desktop the theme GNOME's
+    /// portal gives, which GNOME keeps only in dconf. Then kcminputrc, GTK's settings.ini, or the system's "default".
+    /// </summary>
+    internal static string Chosen(string? xcursorTheme, string? desktop, string? portal, string? kcminputrc, string? gtk)
+    {
+        if (xcursorTheme is { Length: > 0 }) return xcursorTheme;
+        if (!Kde(desktop) && portal is { Length: > 0 }) return portal;
+        return Value(Key(kcminputrc, "cursorTheme")) ?? Value(Key(gtk, "gtk-cursor-theme-name")) ?? "default";
+
+        static string? Value(string? text) => text?.Trim() is { Length: > 0 } value ? value : null;
+    }
+
+    private static bool Kde(string? desktop) => desktop?.Split(':').Any(d => d.Equals("KDE", StringComparison.OrdinalIgnoreCase)) == true;
+
+    private static string? Key(string? ini, string key) => ini?.Split('\n').Select(l => l.Trim()).Where(l => l.IndexOf('=') > 0)
+        .Where(l => l[..l.IndexOf('=')].Trim() == key).Select(l => l[(l.IndexOf('=') + 1)..]).FirstOrDefault();
 
     private static int Size()
     {
         string config = Config();
-        return Size(Environment.GetEnvironmentVariable("XCURSOR_SIZE"), Text(Path.Combine(config, "kcminputrc")), Text(Path.Combine(config, "gtk-3.0", "settings.ini")));
+        return Size(Environment.GetEnvironmentVariable("XCURSOR_SIZE"), Text(Path.Combine(config, "kcminputrc")), Text(Path.Combine(config, "gtk-3.0", "settings.ini")),
+            Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portalSize is > 0 and int size ? size : null);
     }
+
+    // What GNOME's portal said of the pointer, once at startup (PlaceTips): null and 0 until it answers, and where there is none.
+    private static volatile string? _portalTheme;
+    private static volatile int _portalSize;
+
+    private static void AskPortal() => _ = Task.Run(async () =>
+    {
+        try
+        {
+            if (Tmds.DBus.Protocol.DBusAddress.Session is not { } address) return;
+            using var bus = new Tmds.DBus.Protocol.DBusConnection(address);
+            await bus.ConnectAsync();
+            var size = await Ask(bus, "cursor-size");
+            if (size.Type == Tmds.DBus.Protocol.VariantValueType.Int32) _portalSize = size.GetInt32();
+            var theme = await Ask(bus, "cursor-theme");
+            if (theme.Type == Tmds.DBus.Protocol.VariantValueType.String) _portalTheme = theme.GetString();
+        }
+        catch (Exception e) { System.Diagnostics.Trace.WriteLine(e.Message); }   // no portal: the files decide
+
+        // Portals older than version 2 have only Read, which wraps the answer once more.
+        static async Task<Tmds.DBus.Protocol.VariantValue> Ask(Tmds.DBus.Protocol.DBusConnection bus, string key)
+        {
+            Tmds.DBus.Protocol.VariantValue value;
+            try { value = await bus.CallMethodAsync(Read(bus, "ReadOne", key), static (m, _) => m.GetBodyReader().ReadVariantValue()); }
+            catch (Tmds.DBus.Protocol.DBusErrorReplyException) { value = await bus.CallMethodAsync(Read(bus, "Read", key), static (m, _) => m.GetBodyReader().ReadVariantValue()); }
+            while (value.Type == Tmds.DBus.Protocol.VariantValueType.Variant) value = value.GetVariantValue();
+            return value;
+        }
+
+        static Tmds.DBus.Protocol.MessageBuffer Read(Tmds.DBus.Protocol.DBusConnection bus, string method, string key)
+        {
+            using var writer = bus.GetMessageWriter();
+            writer.WriteMethodCallHeader("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", method, "ss");
+            writer.WriteString("org.gnome.desktop.interface");
+            writer.WriteString(key);
+            return writer.CreateMessage();
+        }
+    });
 
     private static string Config() => Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } c ? c
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
@@ -153,25 +212,12 @@ internal static class CursorTheme
         return Look(theme, 0);
     }
 
-    // XCURSOR_THEME, then KDE's own setting, then GTK's, then the system's "default" theme.
+    // The pointer theme as Chosen picks it from this desktop's settings.
     private static string Theme()
     {
-        if (Environment.GetEnvironmentVariable("XCURSOR_THEME") is { Length: > 0 } set) return set;
-        string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } c ? c
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
-        return Setting(Path.Combine(config, "kcminputrc"), "cursorTheme") ?? Setting(Path.Combine(config, "gtk-3.0", "settings.ini"), "gtk-cursor-theme-name") ?? "default";
-    }
-
-    private static string? Setting(string file, string key)
-    {
-        try
-        {
-            if (!File.Exists(file)) return null;
-            foreach (string line in File.ReadLines(file))
-                if (line.IndexOf('=') is > 0 and var eq && line[..eq].Trim() == key && line[(eq + 1)..].Trim() is { Length: > 0 } value) return value;
-        }
-        catch (IOException) { }
-        return null;
+        string config = Config();
+        return Chosen(Environment.GetEnvironmentVariable("XCURSOR_THEME"), Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portalTheme,
+            Text(Path.Combine(config, "kcminputrc")), Text(Path.Combine(config, "gtk-3.0", "settings.ini")));
     }
 
     // libXcursor's path: XCURSOR_PATH, or the user's icons, ~/.icons, the data folders' icons and /usr/share/pixmaps.

@@ -56,6 +56,29 @@ namespace KillerNotes.Linux.Tests
             Assert.Equal(24, CursorTheme.Size(null, null, null));
         }
 
+        // GNOME keeps its pointer theme in dconf, which apps read through the desktop portal, and writes no GTK file. The
+        // system's "default" theme can be one without a pencil (Adwaita), so the pen would come up as a crosshair.
+        [Fact]
+        public void ThePointerThemeIsTheDesktops()
+        {
+            const string gtk = "[Settings]\ngtk-cursor-theme-name=DMZ-White\n";
+            Assert.Equal("Yaru", CursorTheme.Chosen(null, "ubuntu:GNOME", "Yaru", null, gtk));
+            Assert.Equal("breeze_cursors", CursorTheme.Chosen(null, "KDE", "Adwaita", "[Mouse]\ncursorTheme=breeze_cursors\n", gtk));
+            Assert.Equal("DMZ-White", CursorTheme.Chosen(null, "labwc:wlroots", null, null, gtk));
+            Assert.Equal("whiteglass", CursorTheme.Chosen("whiteglass", "GNOME", "Yaru", null, gtk));
+            Assert.Equal("default", CursorTheme.Chosen(null, null, null, null, null));
+        }
+
+        // GNOME's large pointer (Accessibility, Cursor Size) is in dconf too.
+        [Fact]
+        public void GnomesPointerSizeComesFromThePortal()
+        {
+            const string gtk = "[Settings]\ngtk-cursor-theme-size=40\n";
+            Assert.Equal(48, CursorTheme.Size(null, null, gtk, "ubuntu:GNOME", 48));
+            Assert.Equal(40, CursorTheme.Size(null, null, gtk, "KDE", 48));
+            Assert.Equal(32, CursorTheme.Size("32", null, gtk, "GNOME", 48));
+        }
+
         [Fact]
         public void AFileThatIsNoCursorGivesNone() => Assert.Null(CursorTheme.Read([1, 2, 3, 4, 5, 6], 24));
 
