@@ -24,5 +24,38 @@ namespace KillerNotes.Linux.Window.Tests
             }
             finally { dialog.Close(); real.Window.Activate(); real.Settle(); }
         });
+
+        // As Explorer's are Windows' own: files by their type, folders, the home folder and disks, from the desktop's theme.
+        [Fact]
+        public Task TheIconsAreTheDesktops() => RealWindow.Run(async real =>
+        {
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Small("/tmp/notes.txt", false));
+            Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Small("/tmp/some folder", true));
+            Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Place(home));
+            Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Place("/"));
+            Assert.NotSame(Services.ShellIcons.Small("/tmp/notes.txt", false), Services.ShellIcons.Small("/tmp/song.mp3", false));
+            // Read for the screen's pixels: 16 at 100%, 20 at 125%, the same size on screen either way.
+            try
+            {
+                foreach (var (scale, pixels) in new[] { (1.0, 16), (1.25, 20) })
+                {
+                    Services.IconTheme.Scale = scale;
+                    var icon = (Avalonia.Media.Imaging.Bitmap)Services.ShellIcons.Small("/tmp/notes.txt", false)!;
+                    Assert.Equal(new Avalonia.PixelSize(pixels, pixels), icon.PixelSize);
+                    Assert.Equal(16, icon.Size.Width, 3);
+                }
+            }
+            finally { Services.IconTheme.Scale = 1; }
+            var dialog = new FileDialog(FileDialogMode.Open);
+            try
+            {
+                dialog.Prepare();
+                dialog.Show();
+                for (int i = 0; i < 12; i++) { real.Settle(); await Task.Delay(50); }
+                RealWindow.Shoot("file-window-icons", dialog);
+            }
+            finally { dialog.Close(); real.Window.Activate(); real.Settle(); }
+        });
     }
 }

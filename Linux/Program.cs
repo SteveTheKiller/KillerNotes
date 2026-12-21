@@ -61,11 +61,15 @@ public partial class App : Application
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
         KillerFamily.Accessibility.DesktopMotion.Watch();
+        KillerNotes.Services.IconTheme.Watch();
         if (Args.Contains("--demo", StringComparer.OrdinalIgnoreCase)) StartDemo();
         else ClearLeftovers();
 
         var window = new Shell.MainWindow();
         ((IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!).MainWindow = window;
+        // File window icons are read for the screen's own pixels, as Windows hands them out for its scale.
+        window.Opened += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;
+        window.ScalingChanged += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;
         // Wayland has no window to put away before it is shown.
         if (Args.Contains(KillerFamily.Deployment.StartupRegistration.MinimizedArgument) || PendingQuickNote)
             window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => window.WindowState = WindowState.Minimized);
