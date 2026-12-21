@@ -94,6 +94,20 @@ namespace KillerNotes.Surface.Tests
             Assert.All(edges, e => Assert.InRange(e, edges[^1] - 1, edges[^1] + 1));
         });
 
+        // As in WPF, a right-to-left box is mirrored whole: its margin, like its edges and padding, starts from the right.
+        [Fact]
+        public Task ARightToLeftMarginStartsFromTheRight() => Stage.Run(NoteNode.Create(NodeKind.Section,
+            NoteNode.Paragraph(NoteNode.Run("שלום")),
+            NoteNode.Paragraph(NoteNode.Run("שלום")).With("Margin", "100,0,0,0")), stage =>
+        {
+            if (Environment.GetEnvironmentVariable("KN_DIRECTION_PNG_DIR") is { Length: > 0 } folder)
+            {
+                using var file = File.Create(Path.Combine(folder, "rtl-margin.png"));
+                stage.Draw()!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+            Assert.InRange(CaretAt(stage, 0) - CaretAt(stage, 1), 99, 101);
+        });
+
         [Fact]
         public Task ABulletStandsWhereItsTextStarts() => Stage.Run("<L><I><P>שלום</P></I></L>", stage =>
         {
