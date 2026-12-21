@@ -14,7 +14,7 @@ namespace KillerNotes.Linux.Tests
             throw new DirectoryNotFoundException("the repository");
         }
 
-        public static TheoryData<string> Languages() => [.. Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml").Select(Path.GetFileName)!];
+        public static TheoryData<string> Languages() => [.. Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml").Select(file => Path.GetFileName(file))];
 
         [Theory]
         [MemberData(nameof(Languages))]

@@ -1,19 +1,26 @@
+using System.Runtime.InteropServices;
 using Tmds.DBus.Protocol;
 using Avalonia.Layout;
 
 namespace KillerFamily.Compat
 {
     /// <summary>Asks the desktop for the color under the next click. Only the desktop may read the screen on Wayland,
-    /// so this goes through its portal, and a desktop without one has no eyedropper.</summary>
+    /// so this goes through its portal. An X11 desktop without one is read directly, as X11 lets any app do.</summary>
     internal static class ScreenColor
     {
         private const string Portal = "org.freedesktop.portal.Desktop", Root = "/org/freedesktop/portal/desktop", Screenshot = "org.freedesktop.portal.Screenshot";
         private static Task<bool>? _offered;
 
-        /// <summary>Whether the desktop has a color picker. Asked once.</summary>
+        private static Task<bool>? _portal;
+
+        /// <summary>Whether there is a color picker: the desktop's, or an X11 screen to read. Asked once.</summary>
         internal static Task<bool> Offered => _offered ??= Ask();
 
-        private static async Task<bool> Ask()
+        private static async Task<bool> Ask() => await HasPortal() || X11.Usable;
+
+        private static Task<bool> HasPortal() => _portal ??= AskPortal();
+
+        private static async Task<bool> AskPortal()
         {
             try
             {
@@ -36,6 +43,7 @@ namespace KillerFamily.Compat
         /// <summary>The color the user clicked, or null when they left without one.</summary>
         internal static async Task<Color?> Pick()
         {
+            if (!await HasPortal()) return await X11.Pick();
             try
             {
                 // Its own connection: the shared one does not tell its name, which is part of the answer's address.
@@ -66,6 +74,105 @@ namespace KillerFamily.Compat
                 if (body.ReadUInt32() != 0 || !body.ReadDictionaryOfStringToVariantValue().TryGetValue("color", out var rgb)) return null;
                 byte At(int i) => (byte)Math.Round(Math.Clamp(rgb.GetItem(i).GetDouble(), 0, 1) * 255);
                 return Color.FromRgb(At(0), At(1), At(2));
+            }
+        }
+
+        /// <summary>A screen pixel as a color: each channel is the pixel's bits under its mask, spread to a full byte.</summary>
+        internal static Color FromPixel(ulong pixel, ulong red, ulong green, ulong blue)
+        {
+            return Color.FromRgb(Channel(red), Channel(green), Channel(blue));
+
+            byte Channel(ulong mask)
+            {
+                if (mask == 0) return 0;
+                int shift = System.Numerics.BitOperations.TrailingZeroCount(mask);
+                return (byte)Math.Round((double)((pixel & mask) >> shift) * 255 / (mask >> shift));
+            }
+        }
+
+        /// <summary>The eyedropper on an X11 desktop with no portal. The next click anywhere is caught under a crosshair,
+        /// the way X11's own color pickers do it, and the pixel under it is read off the screen. Escape or another button
+        /// leaves. No window opens.</summary>
+        private static class X11
+        {
+            private const string Lib = "libX11.so.6";
+            private const int KeyPress = 2, ButtonPress = 4, GrabModeAsync = 1, ZPixmap = 2;
+            [DllImport(Lib)] private static extern IntPtr XOpenDisplay(IntPtr name);
+            [DllImport(Lib)] private static extern int XCloseDisplay(IntPtr display);
+            [DllImport(Lib)] private static extern IntPtr XDefaultRootWindow(IntPtr display);
+            [DllImport(Lib)] private static extern IntPtr XCreateFontCursor(IntPtr display, uint shape);
+            [DllImport(Lib)] private static extern int XFreeCursor(IntPtr display, IntPtr cursor);
+            [DllImport(Lib)] private static extern int XGrabPointer(IntPtr display, IntPtr window, bool ownerEvents, uint mask, int pointerMode, int keyboardMode, IntPtr confineTo, IntPtr cursor, IntPtr time);
+            [DllImport(Lib)] private static extern int XUngrabPointer(IntPtr display, IntPtr time);
+            [DllImport(Lib)] private static extern int XGrabKeyboard(IntPtr display, IntPtr window, bool ownerEvents, int pointerMode, int keyboardMode, IntPtr time);
+            [DllImport(Lib)] private static extern int XUngrabKeyboard(IntPtr display, IntPtr time);
+            [DllImport(Lib)] private static extern int XNextEvent(IntPtr display, IntPtr evt);
+            [DllImport(Lib)] private static extern byte XKeysymToKeycode(IntPtr display, IntPtr keysym);
+            [DllImport(Lib)] private static extern IntPtr XGetImage(IntPtr display, IntPtr drawable, int x, int y, uint width, uint height, UIntPtr planes, int format);
+            [DllImport(Lib)] private static extern UIntPtr XGetPixel(IntPtr image, int x, int y);
+            [DllImport(Lib)] private static extern int XDestroyImage(IntPtr image);
+
+            /// <summary>An X11 session (not X11 apps under Wayland, which can't see the other windows) with a display to open.</summary>
+            internal static bool Usable
+            {
+                get
+                {
+                    if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"))) return false;
+                    try
+                    {
+                        IntPtr display = XOpenDisplay(IntPtr.Zero);
+                        if (display == IntPtr.Zero) return false;
+                        XCloseDisplay(display);
+                        return true;
+                    }
+                    catch { return false; }   // no libX11
+                }
+            }
+
+            internal static Task<Color?> Pick() => Task.Run(() =>
+            {
+                try { return Catch(); }
+                catch { return null; }   // no libX11, or the display went away
+            });
+
+            private static Color? Catch()
+            {
+                IntPtr display = XOpenDisplay(IntPtr.Zero);
+                if (display == IntPtr.Zero) return null;
+                IntPtr cursor = IntPtr.Zero, evt = Marshal.AllocHGlobal(192);   // an XEvent is 24 longs
+                try
+                {
+                    IntPtr root = XDefaultRootWindow(display);
+                    cursor = XCreateFontCursor(display, 34);   // the crosshair
+                    if (XGrabPointer(display, root, false, 1 << 2, GrabModeAsync, GrabModeAsync, IntPtr.Zero, cursor, IntPtr.Zero) != 0) return null;   // someone else holds the pointer
+                    XGrabKeyboard(display, root, false, GrabModeAsync, GrabModeAsync, IntPtr.Zero);
+                    byte escape = XKeysymToKeycode(display, 0xff1b);
+                    while (true)
+                    {
+                        XNextEvent(display, evt);
+                        int type = Marshal.ReadInt32(evt);
+                        // Key and button events share a layout: the root position at 72 and 76, the key or button at 84.
+                        if (type == KeyPress && Marshal.ReadInt32(evt, 84) == escape) return null;
+                        if (type != ButtonPress) continue;
+                        if (Marshal.ReadInt32(evt, 84) != 1) return null;
+                        IntPtr image = XGetImage(display, root, Marshal.ReadInt32(evt, 72), Marshal.ReadInt32(evt, 76), 1, 1, new UIntPtr(ulong.MaxValue), ZPixmap);
+                        if (image == IntPtr.Zero) return null;
+                        try
+                        {
+                            // The image's red, green and blue masks sit at 56, 64 and 72.
+                            return FromPixel((ulong)XGetPixel(image, 0, 0), (ulong)Marshal.ReadInt64(image, 56), (ulong)Marshal.ReadInt64(image, 64), (ulong)Marshal.ReadInt64(image, 72));
+                        }
+                        finally { XDestroyImage(image); }
+                    }
+                }
+                finally
+                {
+                    XUngrabKeyboard(display, IntPtr.Zero);
+                    XUngrabPointer(display, IntPtr.Zero);
+                    if (cursor != IntPtr.Zero) XFreeCursor(display, cursor);
+                    XCloseDisplay(display);
+                    Marshal.FreeHGlobal(evt);
+                }
             }
         }
     }
