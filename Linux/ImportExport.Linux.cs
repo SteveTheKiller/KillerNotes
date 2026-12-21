@@ -47,11 +47,16 @@ public partial class MainWindow
 
     private static string DocumentText(NoteNode note) => Documents.NoteText.Of(note);   // NoteText alone is the window's own method
 
-    private static void WriteRtf(NoteNode note, Stream file) => NoteRtf.Write(note, file, PictureFile.ToPng);
+    private static void WriteRtf(NoteNode note, Stream file) => NoteRtf.Write(RecordingsAsText(note), file, PictureFile.ToPng);
 
     private Attachment? RecordingPayload(string hash) => HeldAttachment(hash);
 
+    /// <summary>Recordings as Windows exports them: their word and length, not the picture of the chip.</summary>
+    private static NoteNode RecordingsAsText(NoteNode note) => RecordingText.Of(note,
+        hash => NoteStore.IsOpen ? NoteStore.GetAttachment(hash)?.DurationMs : null,
+        Application.Current?.TryFindResource("Str_Dict_Chip") as string ?? "Recording");
+
     private string DocumentToHtml(NoteNode note, string title) =>
-        NoteHtmlFile.Page(NoteHtmlFile.Of(note, colors: true), title,
+        NoteHtmlFile.Page(NoteHtmlFile.Of(RecordingsAsText(note), colors: true), title,
             BrushHex("PaneBrush", "#1c1c1c"), BrushHex("TextBrush", "#e0e0e0"), BrushHex("PrimaryBrush", "#B982E3"), BrushHex("CardBorderBrush", "#3a3a3a"));
 }
