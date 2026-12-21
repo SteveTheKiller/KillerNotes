@@ -7,6 +7,7 @@ namespace KillerNotes.Documents
         /// comes without the list or table around it.</summary>
         internal NoteNode Copy()
         {
+            if (CellBlock is { } cells) return CopyCells(cells);
             var first = Blocks[Start.Block];
             if (Start.Block == End.Block && first.IsParagraph)
                 return _note.WithChildren([first.Node.WithChildren(NoteInlines.Slice(first.Node.Children, Start.Offset, End.Offset))]);

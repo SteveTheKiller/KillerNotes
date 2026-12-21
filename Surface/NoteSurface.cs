@@ -516,6 +516,8 @@ namespace KillerNotes.Surface
             using var _ = context.PushClip(_numberWidth == 0 || _across == 0 ? new Rect(_viewport)
                 : new Rect(NumbersAtRight ? 0 : Left, 0, Math.Max(0, _viewport.Width - (NumbersAtRight ? Right : Left)), _viewport.Height));
             var (start, end) = (Editor.Start, Editor.End);
+            var cells = Editor.CellBlock;
+            var shaded = new HashSet<Rect>();   // a cell with several lines is shaded once
             for (int i = FirstAt(_offset); i < _blocks.Count && _tops[i] - _offset <= bottom; i++)
             {
                 var at = new Point(TextLeft, _tops[i] - _offset);
@@ -526,6 +528,13 @@ namespace KillerNotes.Surface
                     {
                         int block = _firsts[i] + place.Block;
                         if (block < start.Block || block > end.Block) continue;
+                        // A block of cells is shown as its whole cells.
+                        if (cells is { } chosen)
+                        {
+                            if (place.Cell is { } cell && Editor.InCellBlock(chosen, block) && shaded.Add(cell.Translate(at)))
+                                context.FillRectangle(Look.Selection, cell.Translate(at));
+                            continue;
+                        }
                         DrawSelection(context, place, at, block == start.Block ? start.Offset : 0, block == end.Block ? end.Offset : null);
                     }
                     foreach (var beside in _blocks[i].Floats)

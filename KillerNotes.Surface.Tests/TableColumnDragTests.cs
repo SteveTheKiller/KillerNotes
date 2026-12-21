@@ -102,6 +102,28 @@ namespace KillerNotes.Surface.Tests
             stage.Window.MouseUp(wall, MouseButton.Left);
         });
 
+        private static unsafe uint PixelAt(Stage stage, Point at)
+        {
+            stage.Window.FocusManager!.Focus(null);
+            var picture = stage.Draw()!;
+            // A folder to look at the pictures in.
+            if (Environment.GetEnvironmentVariable("KN_TABLE_PNG_DIR") is { Length: > 0 } folder)
+                using (var file = File.Create(Path.Combine(folder, $"cells-{Guid.NewGuid():N}.png"))) picture.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            using var frame = picture.Lock();
+            return ((uint*)(frame.Address + (int)at.Y * frame.RowBytes))[(int)at.X] & 0xFFFFFF;
+        }
+
+        [Fact]
+        public Task ABlockOfCellsIsShownAsWholeCells() => Stage.Run(Shared(), stage =>
+        {
+            // Beside the text of the bottom right cell, where a selection of text alone never reaches.
+            var four = stage.At(Block(stage, "four"), 4);
+            var beside = new Point(four.X + 30, four.Y + 6);
+            uint plain = PixelAt(stage, beside);
+            stage.Editor.Select(new(Block(stage, "two"), 0), new(Block(stage, "four"), 4));
+            Assert.NotEqual(plain, PixelAt(stage, beside));
+        });
+
         private static NoteNode Table(Stage stage) => stage.Editor.Note.Descendants().First(n => n.Kind == NodeKind.Table);
 
         private static int Block(Stage stage, string text) =>

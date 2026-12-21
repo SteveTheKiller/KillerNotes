@@ -152,13 +152,13 @@ namespace KillerNotes.Linux.Window.Tests
             real.WriteNote("");
             real.Editor.Engine.Paste(NoteHtml.ToNote("<table><tr><td>aa</td><td>bb</td></tr></table><p>ddd</p>"));
             int Block(string text) => real.Editor.Engine.Blocks.Select((b, i) => (b, i)).First(x => x.b.IsParagraph && NoteInlines.Text(x.b.Node) == text).i;
-            // From the middle of one cell into the next: cells never join, so no line goes away.
+            // From one cell into the next takes the two cells whole, as a block of cells.
             real.Editor.Engine.Select(new NotePosition(Block("aa"), 1), new NotePosition(Block("bb"), 1));
             int dd = Block("ddd");
             await DragSelection(real, At(real, new NotePosition(dd, 1)), RawInputModifiers.None);
             var lines = real.Editor.Engine.Blocks.Where(b => b.IsParagraph).Select(b => NoteInlines.Text(b.Node)).ToList();
-            // Cells go in as cells, splitting the line where they were let go.
-            Assert.Equal(["a", "b", "d", "a", "b", "dd"], lines.Where(l => l.Length > 0));
+            // The cells they came from are left empty, and they go in as cells, splitting the line where they were let go.
+            Assert.Equal(["d", "aa", "bb", "dd"], lines.Where(l => l.Length > 0));
         });
 
         [Fact]

@@ -340,6 +340,24 @@ namespace KillerNotes.Engine.Tests
         // ---- Copy and paste ----
 
         [Fact]
+        public void ASelectionFromOneCellToAnotherCopiesTheBlockOfCellsBetweenThem()
+        {
+            // From the top right cell down to the bottom right one: the right column, without the left one's c.
+            var e = Open(Grid, 1, 0, 3, 1);
+            Assert.Equal("<T><R><C><P>b</P></C></R><R><C><P>d</P></C></R></T>", Notes.Show(e.Copy()));
+        }
+
+        [Fact]
+        public void DeletingABlockOfCellsEmptiesOnlyThoseCells()
+        {
+            var e = Open(Grid, 1, 0, 3, 1);
+            e.DeleteSelection();
+            Is(e, "<T><R><C><P>a</P></C><C><P></P></C></R><R><C><P>c</P></C><C><P></P></C></R></T><P></P>");
+            e.Undo();
+            Is(e, Grid);
+        }
+
+        [Fact]
         public void AWordCopiedOutOfAListPastesWithoutTheBullet()
         {
             var e = Open("<L><I><P>one <B>two</B></P></I></L><P>x</P>", 0, 2, 0, 6);
@@ -419,7 +437,7 @@ namespace KillerNotes.Engine.Tests
                     ("picture", () => e.InsertInline(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture([1, 2, 3], "png"))))),
                     ("copy", () =>
                     {
-                        if (!e.HasSelection) return;
+                        if (!e.HasSelection || e.CellBlock != null) return;
                         string text = Flat(e), taken = text.Substring(FlatAt(e, e.Start), FlatAt(e, e.End) - FlatAt(e, e.Start));
                         var copy = e.Copy();
                         Assert.Equal(taken, Flat(new NoteEditor(copy)));
@@ -444,6 +462,8 @@ namespace KillerNotes.Engine.Tests
                         string? Typed(string s) => text.Substring(0, from) + s + text.Substring(to);
                         string? want = name switch
                         {
+                            // A block of cells is not a stretch of the plain text; its own tests cover it.
+                            _ when e.CellBlock != null && name is not ("move" or "select") => null,
                             "type" => Typed("x"), "paste" => Typed("pqr"), "enter" => Typed(""), "line" or "picture" => Typed("￼"),
                             "back" or "delete" when e.HasSelection => Typed(""),
                             "copy" or "back" or "delete" or "no row" or "no column" => null,

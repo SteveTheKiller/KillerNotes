@@ -287,6 +287,7 @@ namespace KillerNotes.Documents
         internal bool DeleteSelection()
         {
             if (!HasSelection) return false;
+            if (CellBlock is { } cells) return WholeTable(cells) ? DeleteTableOf(cells) : DeleteCells(cells);
             if (Delete(Start, End)) return true;
             MoveTo(Start);
             return false;
