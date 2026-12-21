@@ -52,8 +52,7 @@ namespace KillerNotes.Services
             return WebUtility.HtmlDecode(m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value);
         }
 
-        /// <summary>One part of the note while it is being read. A NoteNode cannot be added to.</summary>
-        // Takes off the line break at the very end, looking into the last part when that holds more (a link, bold).
+        /// <summary>Takes off the line break at the very end, looking into the last part when that holds more (a link, bold).</summary>
         private static void DropLastBreak(List<Part> parts)
         {
             if (parts is not [.., var last]) return;
@@ -61,6 +60,7 @@ namespace KillerNotes.Services
             else DropLastBreak(last.Inside);
         }
 
+        /// <summary>One part of the note while it is being read. A NoteNode cannot be added to.</summary>
         private sealed class Part(NodeKind kind, params (string Name, string Value)[] look)
         {
             internal readonly List<Part> Inside = [];
