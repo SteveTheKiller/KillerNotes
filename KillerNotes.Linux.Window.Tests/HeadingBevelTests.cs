@@ -61,6 +61,29 @@ namespace KillerNotes.Linux.Window.Tests
                         if (System.Math.Abs(r - shaded.R) <= 6 && System.Math.Abs(p[1] - shaded.G) <= 6 && System.Math.Abs(b - shaded.B) <= 6) below++;
                     }
             Assert.True(below == 0, $"nothing of the bevel shows under the wordmark ({below} pixels)");
+
+            // The control: switched off, the bevel's rims go and the letters' pixels change, so what was counted above is
+            // the bevel drawing. (The shaded color alone can't be the control: the shadow under the accent letters
+            // blends to it at their edges too.)
+            KillerFamily.Theming.Bevel.SetEnabled(wordmark, false);
+            try
+            {
+                for (int i = 0; i < 3; i++) { real.Settle(); await Task.Delay(40); }
+                Assert.Null(Avalonia.Controls.Primitives.AdornerLayer.GetAdorner(wordmark));
+                using var plain = real.Picture();
+                using var plainPixels = plain.Lock();
+                int changed = 0;
+                for (int y = (int)(at.Y * scale); y < (int)((at.Y + wordmark.Bounds.Height) * scale); y++)
+                    for (int x = (int)(at.X * scale); x < (int)((at.X + wordmark.Bounds.Width) * scale); x++)
+                        unsafe
+                        {
+                            byte* p = (byte*)plainPixels.Address + y * plainPixels.RowBytes + x * 4;
+                            byte* q = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
+                            if (System.Math.Abs(p[0] - q[0]) + System.Math.Abs(p[1] - q[1]) + System.Math.Abs(p[2] - q[2]) > 30) changed++;
+                        }
+                Assert.True(changed >= 20, $"switching the bevel off changes the letters ({changed} pixels)");
+            }
+            finally { KillerFamily.Theming.Bevel.SetEnabled(wordmark, true); real.Settle(); }
         });
     }
 }

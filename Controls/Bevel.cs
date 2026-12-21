@@ -34,6 +34,9 @@ namespace KillerFamily.Theming
             if (!(bool)args.NewValue)
             {
                 target.ClearValue(UIElement.EffectProperty);
+#if !(NET48 || WINDOWS)
+                if (target is TextBlock lettering) Rims.Put(lettering, false);   // Linux draws the bevel as rims, not an effect
+#endif
                 return;
             }
             target.Loaded += Refresh;
