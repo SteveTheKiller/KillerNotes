@@ -30,25 +30,45 @@ internal sealed class MimeIcons
     }
 
     /// <summary>The desktop's own, or nothing where shared-mime-info isn't installed.</summary>
-    internal static MimeIcons? FromSystem()
+    internal static MimeIcons? FromSystem() => FromFolders(IconTheme.DataFolders());
+
+    /// <summary>
+    /// The databases of every data folder together, as the shared-mime-info spec reads them: a person's own (from
+    /// update-mime-database for their programs) beside the system's, and the earlier folder winning a tie.
+    /// </summary>
+    internal static MimeIcons? FromFolders(IEnumerable<string> folders)
     {
-        foreach (string folder in IconTheme.DataFolders())
+        MimeIcons? all = null;
+        foreach (string folder in folders)
         {
             string globs = Path.Combine(folder, "mime", "globs2");
             if (!File.Exists(globs)) continue;
             try
             {
                 string generic = Path.Combine(folder, "mime", "generic-icons");
-                return Parse(File.ReadLines(globs), File.Exists(generic) ? File.ReadLines(generic) : []);
+                var one = Parse(File.ReadLines(globs), File.Exists(generic) ? File.ReadLines(generic) : []);
+                all ??= new MimeIcons();
+                all._globs.AddRange(one._globs);
+                foreach (var (type, icon) in one._generic) all._generic.TryAdd(type, icon);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
-        return null;
+        return all;
     }
+
+    // A folder lists the same names over and over, and rows ask for them on every look, so each is worked out once.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<string>> _known = new(StringComparer.Ordinal);
 
     /// <summary>The icon names for a file, most particular first: its type's own icon, then the generic one.</summary>
     internal IReadOnlyList<string> Names(string fileName)
+    {
+        if (_known.TryGetValue(fileName, out var known)) return known;
+        if (_known.Count > 4096) _known.Clear();
+        return _known[fileName] = Work(fileName);
+    }
+
+    private IReadOnlyList<string> Work(string fileName)
     {
         string? type = null;
         int weight = -1, length = -1;
@@ -60,7 +80,7 @@ internal sealed class MimeIcons
         return [type.Replace('/', '-'), generic];
     }
 
-    // shared-mime-info's patterns are shell globs; * and ? are what they use.
+    // shared-mime-info's patterns are shell globs: *, ? and [ ] classes.
     private static bool Matches(string name, string pattern, bool exactCase)
     {
         var compare = exactCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
@@ -79,11 +99,40 @@ internal sealed class MimeIcons
                 return false;
             }
             if (name.Length == 0) return false;
+            int close = pattern[0] == '[' ? pattern.IndexOf(']') : -1;
+            if (close > 1)
+            {
+                if (!InClass(name[0], pattern[1..close], exactCase)) return false;
+                name = name[1..];
+                pattern = pattern[(close + 1)..];
+                continue;
+            }
             if (pattern[0] != '?' && (exactCase ? name[0] != pattern[0] : char.ToLowerInvariant(name[0]) != char.ToLowerInvariant(pattern[0]))) return false;
             name = name[1..];
             pattern = pattern[1..];
         }
         return name.Length == 0;
+    }
+
+    // The letters of a [ ] class, with a-z ranges and ! or ^ for "none of these".
+    private static bool InClass(char letter, ReadOnlySpan<char> set, bool exactCase)
+    {
+        bool none = set.Length > 0 && set[0] is '!' or '^';
+        if (none) set = set[1..];
+        char at = exactCase ? letter : char.ToLowerInvariant(letter);
+        bool found = false;
+        for (int i = 0; i < set.Length && !found; i++)
+        {
+            char low = exactCase ? set[i] : char.ToLowerInvariant(set[i]);
+            if (i + 2 < set.Length && set[i + 1] == '-')
+            {
+                char high = exactCase ? set[i + 2] : char.ToLowerInvariant(set[i + 2]);
+                found = at >= low && at <= high;
+                i += 2;
+            }
+            else found = at == low;
+        }
+        return found != none;
     }
 }
 
@@ -101,8 +150,22 @@ internal static partial class IconTheme
     private static bool _watching;
 
     /// <summary>The desktop's icon theme: KDE's own setting, or the one the desktop portal or GTK's settings name.</summary>
-    internal static string Name => Chosen(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portal,
-        Text(Path.Combine(Config(), "kdeglobals")), Text(Path.Combine(Config(), "gtk-3.0", "settings.ini")));
+    /// Rows ask for icons on every look, so the files are read again only every ten seconds, which still follows a change.
+    internal static string Name
+    {
+        get
+        {
+            var (name, read) = _name;
+            if (name != null && Environment.TickCount64 - read < 10_000) return name;
+            name = Chosen(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portal,
+                Text(Path.Combine(Config(), "kdeglobals")), Text(Path.Combine(Config(), "gtk-3.0", "settings.ini")));
+            _name = (name, Environment.TickCount64);
+            return name;
+        }
+    }
+
+    private static (string? Name, long Read) _name;
+    private static volatile bool _noReader;   // gdk-pixbuf isn't there: the drawn icons stand in
 
     /// <summary>
     /// Which theme a desktop uses. KDE keeps its own in kdeglobals, with breeze when none is set. GNOME keeps its in
@@ -157,7 +220,7 @@ internal static partial class IconTheme
                 try { value = await Ask(bus, "ReadOne"); }
                 catch (Tmds.DBus.Protocol.DBusErrorReplyException) { value = await Ask(bus, "Read"); }
                 while (value.Type == Tmds.DBus.Protocol.VariantValueType.Variant) value = value.GetVariantValue();
-                if (value.Type == Tmds.DBus.Protocol.VariantValueType.String) _portal = value.GetString();
+                if (value.Type == Tmds.DBus.Protocol.VariantValueType.String) (_portal, _name) = (value.GetString(), default);
             }
             catch (Exception e) { System.Diagnostics.Trace.WriteLine(e.Message); }   // no portal: the files decide
         });
@@ -274,6 +337,7 @@ internal static partial class IconTheme
     /// <summary>The file read by gdk-pixbuf at a size, as rows of red, green, blue and alpha bytes.</summary>
     internal static (int Width, int Height, byte[] Rgba)? Decode(string path, int size)
     {
+        if (_noReader) return null;
         IntPtr pixbuf = IntPtr.Zero, error = IntPtr.Zero;
         try
         {
@@ -298,8 +362,8 @@ internal static partial class IconTheme
             }
             return (width, height, rgba);
         }
-        catch (DllNotFoundException) { return null; }   // no gdk-pixbuf: the drawn icons stay
-        catch (EntryPointNotFoundException) { return null; }
+        catch (DllNotFoundException) { _noReader = true; return null; }   // no gdk-pixbuf: the drawn icons stay
+        catch (EntryPointNotFoundException) { _noReader = true; return null; }
         finally
         {
             if (pixbuf != IntPtr.Zero) g_object_unref(pixbuf);

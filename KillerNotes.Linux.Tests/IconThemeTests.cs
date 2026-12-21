@@ -44,6 +44,37 @@ namespace KillerNotes.Linux.Tests
         }
 
         [Fact]
+        public void ACharacterClassMatchesAnyOfItsLetters()
+        {
+            var types = MimeIcons.Parse(["50:text/x-chdr:*.[hH]", "50:text/x-log:*.log[0-9]"], []);
+            Assert.Equal("text-x-chdr", types.Names("main.h")[0]);
+            Assert.Equal("text-x-log", types.Names("app.log3")[0]);
+            Assert.Equal(["application-x-generic"], types.Names("app.logx"));
+        }
+
+        // update-mime-database for one person's own types writes a small database in ~/.local/share/mime, and the
+        // desktop reads that and the system's together.
+        [Fact]
+        public void EveryDataFolderIsRead()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "kn-mime-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string mine = Path.Combine(root, "mine", "mime"), system = Path.Combine(root, "system", "mime");
+                Directory.CreateDirectory(mine);
+                Directory.CreateDirectory(system);
+                File.WriteAllLines(Path.Combine(mine, "globs2"), ["50:application/x-game-save:*.sav", "50:text/x-mine:*.txt"]);
+                File.WriteAllLines(Path.Combine(system, "globs2"), ["50:text/plain:*.txt", "50:application/zip:*.zip"]);
+                File.WriteAllLines(Path.Combine(system, "generic-icons"), ["application/zip:package-x-generic"]);
+                var types = MimeIcons.FromFolders([Path.Combine(root, "mine"), Path.Combine(root, "system")])!;
+                Assert.Equal("application-x-game-save", types.Names("level.sav")[0]);
+                Assert.Equal(["application-zip", "package-x-generic"], types.Names("photos.zip"));
+                Assert.Equal("text-x-mine", types.Names("notes.txt")[0]);   // the person's own wins a tie
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
+        [Fact]
         public void AnUnknownFileIsAGenericOne() =>
             Assert.Equal(["application-x-generic"], Types.Names("thing.zzz"));
 
