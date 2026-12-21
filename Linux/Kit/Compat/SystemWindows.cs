@@ -31,15 +31,16 @@ namespace System.Windows
     public static class SystemParameters
     {
         public static bool HighContrast => KillerFamily.Accessibility.DesktopContrast.High;
-        public static int WheelScrollLines => 3;
+        /// <summary>Windows' wheel and drag settings; on Linux, the desktop's own (DesktopInput).</summary>
+        public static int WheelScrollLines => KillerFamily.Accessibility.DesktopInput.Current.WheelLines;
         /// <summary>Windows' animation effects switch; on Linux, the desktop's own (DesktopMotion).</summary>
         public static bool ClientAreaAnimation => !KillerFamily.Accessibility.DesktopMotion.Reduced;
         public static double VerticalScrollBarWidth => 17;
         public static Rect WorkArea => Application.Current is { } app && app.MainWindow is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);
         public static double HorizontalScrollBarHeight => 17;
-        public static double MinimumHorizontalDragDistance => 4;
-        public static double MinimumVerticalDragDistance => 4;
+        public static double MinimumHorizontalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
+        public static double MinimumVerticalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
         // The compositor places windows, so any saved place is on the screen. A saved size that is too big is cut down
         // by the window itself once it opens and knows its screen (Window.FitScreen).
         public static double VirtualScreenLeft => -100000;
