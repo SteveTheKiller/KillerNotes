@@ -383,10 +383,12 @@ catch { Fail $_.Exception.Message }
 $deb = Join-Path $outDir 'KillerNotes-linux-amd64.deb'
 $rpm = Join-Path $outDir 'KillerNotes-linux-x86_64.rpm'
 $tgz = Join-Path $outDir 'KillerNotes-linux-x86_64.tar.gz'
-foreach ($f in $deb, $rpm, $tgz) { if (-not (Test-Path $f)) { Fail "Linux package not produced: $f" } }
+$appImage = Join-Path $outDir 'KillerNotes-x86_64.AppImage'
+foreach ($f in $deb, $rpm, $tgz, $appImage) { if (-not (Test-Path $f)) { Fail "Linux package not produced: $f" } }
 $debMB = '{0:N1} MB' -f ((Get-Item $deb).Length / 1MB)
 $rpmMB = '{0:N1} MB' -f ((Get-Item $rpm).Length / 1MB)
 $tgzMB = '{0:N1} MB' -f ((Get-Item $tgz).Length / 1MB)
+$appImageMB = '{0:N1} MB' -f ((Get-Item $appImage).Length / 1MB)
 
 Step "Building the Android app"
 try { & (Join-Path $PSScriptRoot 'build\package-android.ps1') -Version $Version -OutputDir $outDir }
@@ -401,7 +403,7 @@ Step "Writing SHA256SUMS.txt"
 $exeMB = '{0:N1} MB' -f ((Get-Item $exe).Length / 1MB)
 Write-Host "Signed KillerNotes.exe is $exeMB"
 $sumsFile = Join-Path $outDir 'SHA256SUMS.txt'
-$sumsAssets = @($exe, $deb, $rpm, $tgz, $apk, $srcZip)
+$sumsAssets = @($exe, $deb, $rpm, $tgz, $appImage, $apk, $srcZip)
 if ($lameAsset) { $sumsAssets += $lameAsset }
 $sumsLines = foreach ($asset in $sumsAssets) {
     $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
@@ -441,6 +443,7 @@ if ($DryRun) {
         (& $sumRow $deb 'Debian, Ubuntu x64' $debMB),
         (& $sumRow $rpm 'Fedora, openSUSE Leap 16, Tumbleweed x64' $rpmMB),
         (& $sumRow $tgz 'Any Linux x64' $tgzMB),
+        (& $sumRow $appImage 'Any Linux x64, no install' $appImageMB),
         (& $sumRow $apk 'Android 10 or newer' $apkMB),
         (& $sumRow $srcZip 'Source code' $srcZipMB)
     ) -join "`n"
@@ -522,7 +525,7 @@ Write-Host "Notes written to $notesFile ($($notes.Count) lines)"
 
 if ($DryRun) {
     Step "DryRun: stopping before tag and release"
-    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), the Linux .deb ($debMB), .rpm ($rpmMB) and .tar.gz ($tgzMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
+    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), the Linux .deb ($debMB), .rpm ($rpmMB), .tar.gz ($tgzMB) and AppImage ($appImageMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
     exit 0
 }
 
@@ -535,7 +538,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'Tag push failed' }
 
 # --- 10. GitHub release ---
 Step "Creating GitHub release"
-$releaseAssets = @($exe, $deb, $rpm, $tgz, $apk, $srcZip, $sumsFile)
+$releaseAssets = @($exe, $deb, $rpm, $tgz, $appImage, $apk, $srcZip, $sumsFile)
 if ($lameAsset) { $releaseAssets += $lameAsset }   # LGPL source for the bundled LAME encoder
 gh release create $Tag @releaseAssets --title "KillerNotes $Tag" --notes-file $notesFile --verify-tag
 if ($LASTEXITCODE -ne 0) { Fail 'gh release create failed' }
