@@ -106,7 +106,7 @@ namespace KillerNotes.Shell
                 List<string[]>? grid = null;
                 if (e.DataObject.GetDataPresent(DataFormats.Html) &&
                     e.DataObject.GetData(DataFormats.Html) is string cf && cf.Length > 0 && cf.Length <= 2_000_000)
-                    grid = TableGrid.FromHtml(CfHtmlFragment(cf), tableOnly: at == null);
+                    grid = KillerNotes.Services.WebPaste.Grid(CfHtmlFragment(cf), tableOnly: at == null);
                 if (grid == null && at != null &&
                     e.DataObject.GetData(DataFormats.UnicodeText) is string text && text.Length <= 2_000_000)
                     grid = TableGrid.FromText(text);

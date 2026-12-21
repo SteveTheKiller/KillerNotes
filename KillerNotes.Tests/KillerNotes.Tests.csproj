@@ -25,5 +25,6 @@
 
   <ItemGroup>
     <None Include="Fixtures\*.db" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\WebPaste\*.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

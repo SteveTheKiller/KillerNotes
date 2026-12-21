@@ -127,10 +127,9 @@ namespace KillerNotes.Shell
             if ((!e.DataObject.GetDataPresent(DataFormats.XamlPackage) || CellAt(Editor.Selection.Start) != null) &&
                 TryPasteTable(e)) return;
 
-            // CherryTree and browsers put links on the clipboard as HTML + plain text
-            // with no RTF - and WPF's native paste has no HTML path, so those links
-            // died to plain text. Convert the HTML ourselves when it carries links
-            // (Links.cs); everything else stays on the native paste below.
+            // Browsers and CherryTree put HTML and plain text on the clipboard with no RTF,
+            // and WPF's native paste has no HTML path. The same cleanup Linux runs reads the
+            // HTML (Links.cs, Services/WebPaste.cs); a bare line of words stays native.
             if (!e.DataObject.GetDataPresent(DataFormats.Rtf) &&
                 !e.DataObject.GetDataPresent(DataFormats.XamlPackage) &&
                 e.DataObject.GetDataPresent(DataFormats.Html) &&

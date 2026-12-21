@@ -1,0 +1,13 @@
+Web paste fixtures: the text/html a browser puts on the clipboard when part of a page is selected and copied.
+
+Captured 2026-12-21 with headless Chromium (Playwright): the page was loaded, a stretch of it selected from its start
+to the end of the eighth block, copied with the browser's own copy command, and the clipboard's text/html saved as is.
+The inline styles on every element are the browser's own; that is what a real paste carries.
+
+docs.html    MDN Web Docs, "<table>: The Table element", https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/table
+             Content by Mozilla Contributors, CC-BY-SA 2.5. Kept as copied; its one em dash is written as &#8212;.
+readme.html  The bat README on GitHub, https://github.com/sharkdp/bat (MIT or Apache-2.0). Kept as copied.
+news.html    A Global Voices story, https://globalvoices.org/ (December 2026). The markup is as copied; the words and
+             the picture's alt text are replaced with neutral sentences, since the story is a partner's.
+layout.html  A Hacker News item page, https://news.ycombinator.com/item?id=1, a page laid out with tables. The markup
+             is as copied; user names and comments are replaced with neutral words.

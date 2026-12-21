@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
 using System.Threading;
-using System.Windows.Documents;
-using KillerNotes.Shell;
+using KillerNotes.Documents;
+using KillerNotes.Services;
 using Xunit;
 
 namespace KillerNotes.Tests
 {
     /// <summary>
-    /// The CF_HTML paste converter runs synchronously on the UI thread, so every malformed
-    /// fragment must finish promptly. A script or style close tag missing its final '>' used to
-    /// reset the scan to the start of the input and loop forever.
+    /// A web paste is cleaned up on the UI thread (WebPaste.cs), so every malformed fragment must finish promptly. A
+    /// script or style close tag missing its final '>' once reset the scan to the start of the input and looped
+    /// forever. This file is shared: the Linux tests compile it too.
     /// </summary>
     public sealed class HtmlPasteTests
     {
@@ -21,6 +21,8 @@ namespace KillerNotes.Tests
         [InlineData("<script></")]
         [InlineData("<!-- open comment")]
         [InlineData("<b><i><a href='https://a'>a")]
+        [InlineData("<table><tr><td><table><tr><td>a")]
+        [InlineData("</table></td></tr><td>stray")]
         [InlineData("<")]
         [InlineData("")]
         public void MalformedFragmentsFinishPromptly(string html)
@@ -37,8 +39,7 @@ namespace KillerNotes.Tests
             Assert.DoesNotContain("x", text.Replace("before", ""));
         }
 
-        /// <summary>Converts on an STA thread with a deadline and summarizes there, since the
-        /// inlines belong to that thread: the hyperlink count and the plain run text.</summary>
+        /// <summary>Cleans up on another thread with a deadline: the link count and the words.</summary>
         private static (int Links, string Text) ConvertWithin(string html, TimeSpan limit)
         {
             (int, string) result = default;
@@ -47,14 +48,14 @@ namespace KillerNotes.Tests
             {
                 try
                 {
-                    var inlines = MainWindow.HtmlFragmentToInlines(html);
-                    result = (inlines.OfType<Hyperlink>().Count(), string.Concat(inlines.OfType<Run>().Select(r => r.Text)));
+                    var note = WebPaste.ToNote(html);
+                    result = (note.Descendants().Count(n => n.Kind == NodeKind.Hyperlink),
+                        string.Concat(note.Descendants().Where(n => n.Kind == NodeKind.Run).Select(n => n.Text)));
                 }
                 catch (Exception ex) { failure = ex; }
             }) { IsBackground = true };
-            t.SetApartmentState(ApartmentState.STA);
             t.Start();
-            Assert.True(t.Join(limit), $"HTML paste conversion did not finish within {limit.TotalSeconds:0}s for: {html}");
+            Assert.True(t.Join(limit), $"Web paste cleanup did not finish within {limit.TotalSeconds:0}s for: {html}");
             if (failure != null) throw failure;
             return result;
         }

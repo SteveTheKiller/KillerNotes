@@ -191,12 +191,12 @@ public partial class MainWindow
             return true;
         }
         bool inCell = CellAt(Editor.Selection.Start) != null;
-        var grid = html != null ? TableGrid.FromHtml(html, tableOnly: !inCell) : null;
+        var grid = html != null ? WebPaste.Grid(html, tableOnly: !inCell) : null;
         if (grid == null && inCell && text is { Length: <= LargestHtml }) grid = TableGrid.FromText(text);
         if (grid != null) return Editor.Engine.PasteGrid(grid, TableLineColor, NewTableLook, TableShade);
         // A whole page's formatting is worth keeping. A bare run of text takes the look of the line it goes into.
         NoteNode pasted;
-        if (html != null && MarkdownDetection.HasHtml(html)) pasted = NoteHtml.ToNote(html);
+        if (html != null && MarkdownDetection.HasHtml(html)) pasted = WebPaste.ToNote(html);   // the same cleanup as Windows
         // Word processors that offer no HTML, such as AbiWord, still offer RTF, as WordPad does on Windows.
         else if (html == null && await clipboard.Rtf() is { Length: > 5 and <= LargestHtml } rtf)
         {
@@ -205,7 +205,7 @@ public partial class MainWindow
             catch (InvalidDataException) { return false; }
         }
         else return false;
-        if (pasted.Children is [{ Kind: NodeKind.Paragraph } only] && only.Children.All(n => n.Kind == NodeKind.Run && n.Attributes.Count == 0)) return false;
+        if (WebPaste.IsPlain(pasted)) return false;
         Editor.Engine.Paste(pasted);
         return true;
     }

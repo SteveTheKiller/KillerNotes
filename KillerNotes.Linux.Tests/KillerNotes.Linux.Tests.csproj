@@ -26,6 +26,13 @@
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
   </ItemGroup>
 
+  <!-- The web paste cleanup is shared, so its tests and real clipboard pages are too: both ports must agree. -->
+  <ItemGroup>
+    <Compile Include="..\KillerNotes.Tests\WebPasteTests.cs" Link="WebPasteTests.cs" />
+    <Compile Include="..\KillerNotes.Tests\HtmlPasteTests.cs" Link="HtmlPasteTests.cs" />
+    <None Include="..\KillerNotes.Tests\Fixtures\WebPaste\*.html" Link="Fixtures\WebPaste\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Anything that touches the note store needs a native SQLCipher beside it:
        -p:SqlCipherLibrary=/path/to/libe_sqlcipher.so -->
   <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">
