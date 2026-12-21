@@ -124,6 +124,48 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        // Ctrl+F1 again while the package manager is still answering the first gives no second dialog.
+        [Fact]
+        public Task UpdateAskedTwiceWhileThePackageManagerAnswersShowsOneDialog() => RealWindow.Run(async real =>
+        {
+            var (handler, ask) = (UpdateService.Handler, LinuxUpdate.Ask);
+            UpdateService.Handler = new NewerRelease();
+            LinuxUpdate.Ask = (_, _) => { Thread.Sleep(600); return null; };
+            var seen = new HashSet<ConfirmDialog>();
+            try
+            {
+                real.Window.GetType().GetMethod("ShowAboutOverlay", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(real.Window, null);
+                await real.Until(() => real.Named<Avalonia.Controls.Button>("AboutUpdateButton").IsVisible, "the Update row");
+                bool again = false;
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    await Task.Delay(200);   // inside the wait for the first answer
+                    real.Press(Key.F1, RawInputModifiers.Control);
+                    again = true;
+                });
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    for (int i = 0; i < 150; i++)
+                    {
+                        await Task.Delay(30);
+                        foreach (var dialog in Windows().OfType<ConfirmDialog>().Where(w => w.IsVisible).ToList()) { seen.Add(dialog); dialog.Close(); }
+                    }
+                });
+                real.Press(Key.F1, RawInputModifiers.Control);
+                await real.Until(() => again, "the second Ctrl+F1");
+                await Task.Delay(2500);
+                Assert.Single(seen);
+            }
+            finally
+            {
+                (UpdateService.Handler, LinuxUpdate.Ask) = (handler, ask);
+                foreach (var open in Windows().OfType<ConfirmDialog>().Where(w => w.IsVisible).ToList()) open.Close();
+                await CloseAbout(real);
+                real.Window.Activate();
+                real.Settle();
+            }
+        });
+
         /// <summary>Serves one release: its SHA256SUMS.txt and one asset.</summary>
         private sealed class Release(string asset, byte[] file, string sums) : HttpMessageHandler
         {
