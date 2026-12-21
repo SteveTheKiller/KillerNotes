@@ -7,6 +7,7 @@ using Avalonia.Platform.Storage;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
+using KillerNotes.Surface;
 using Bitmap = Avalonia.Media.Imaging.Bitmap;
 
 namespace KillerNotes.Shell;
@@ -39,8 +40,11 @@ public partial class MainWindow
         Editor.AllowDrop = true;
         Editor.PreviewDragOver += (_, e) =>
         {
-            if (!_noteDragOut && !e.DataTransfer.Contains(DataFormat.File) && !e.DataTransfer.Contains(DataFormat.Bitmap)) return;
-            e.DragEffects = _noteDragOut ? DragDropEffects.None : DragDropEffects.Copy;
+            if (NoteSurface.IsOwnDrag(e.DataTransfer)) return;   // text dragged in the notes; the note it is over says
+            if (!_noteDragOut && !e.DataTransfer.Contains(DataFormat.File) && !e.DataTransfer.Contains(DataFormat.Bitmap) && !e.DataTransfer.Contains(DataFormat.Text)) return;
+            // Text only goes into a note that can take it; files can still become notes of their own.
+            bool textOnly = !e.DataTransfer.Contains(DataFormat.File) && !e.DataTransfer.Contains(DataFormat.Bitmap);
+            e.DragEffects = _noteDragOut || (textOnly && !CanEditCurrentNote(explain: false)) ? DragDropEffects.None : DragDropEffects.Copy;
             e.Handled = true;
         };
         Editor.PreviewDrop += (_, e) => { if (HandleEditorDrop(e)) e.Handled = true; };
@@ -100,7 +104,7 @@ public partial class MainWindow
     private bool HandleEditorDrop(DragEventArgs e)
     {
         if (_noteDragOut) return true;   // a note dragged out of this window and let go in it
-        if (_currentId < 0) return false;
+        if (_currentId < 0 || NoteSurface.IsOwnDrag(e.DataTransfer)) return false;
         if (Editor.IsEffectivelyVisible) Editor.Engine.MoveTo(Editor.PositionAt(e.GetPosition(Editor)));
 
         string[] files = [.. (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>()];
@@ -113,9 +117,33 @@ public partial class MainWindow
             if (!any) StatusText.Text = Loc("Str_St_OnlyImages");
             return true;
         }
-        if (e.DataTransfer.Contains(DataFormat.Text) || e.DataTransfer.TryGetBitmap() is not { } dropped) return false;
+        if (e.DataTransfer.Contains(DataFormat.Text))
+        {
+            // Text from another app, kept as formatted as a paste of it would be.
+            var data = e.DataTransfer;
+            _ = DropText(Offer.Of(data), data.TryGetText());
+            return true;
+        }
+        if (e.DataTransfer.TryGetBitmap() is not { } dropped) return false;
         using (dropped) InsertPicture(PictureFile.Png(dropped), "png");
         return true;
+    }
+
+    private async Task DropText(Offer offer, string? text)
+    {
+        if (!CanEditCurrentNote()) return;
+        if (!await PasteObjects(offer) && text is { Length: > 0 } && CanEditCurrentNote()) Editor.Engine.Insert(text);
+        Editor.Focus();
+    }
+
+    /// <summary>What the clipboard or a drop holds, in the forms a paste reads.</summary>
+    private sealed record Offer(Func<Task<string?>> Text, Func<Task<byte[]?>> Html, Func<Task<byte[]?>> Rtf, Func<Task<Bitmap?>> Picture)
+    {
+        internal static Offer Of(IClipboard clipboard) => new(clipboard.TryGetTextAsync, () => clipboard.TryGetValueAsync(HtmlFormat),
+            () => clipboard.TryGetValueAsync(RtfFormat), clipboard.TryGetBitmapAsync);
+
+        internal static Offer Of(IDataTransfer data) => new(() => Task.FromResult(data.TryGetText()), () => Task.FromResult(data.TryGetValue(HtmlFormat)),
+            () => Task.FromResult(data.TryGetValue(RtfFormat)), () => Task.FromResult(data.TryGetBitmap()));
     }
 
     // ---- Copying ----
@@ -143,13 +171,16 @@ public partial class MainWindow
 
     /// <summary>Pastes what is more than plain text: rows and cells, formatted text and pictures. False leaves the
     /// text to the surface.</summary>
-    private async Task<bool> PasteObjects(IClipboard clipboard)
+    private Task<bool> PasteObjects(IClipboard clipboard) => PasteObjects(Offer.Of(clipboard));
+
+    /// <summary>The same for text dropped from another app, where it was let go.</summary>
+    private async Task<bool> PasteObjects(Offer clipboard)
     {
         long note = _currentId;
         if (note < 0 || !CanEditCurrentNote()) return true;
         if (CurrentIsMarkdown) return false;
-        string? text = await clipboard.TryGetTextAsync(), html = Html(await clipboard.TryGetValueAsync(HtmlFormat));
-        Bitmap? picture = string.IsNullOrEmpty(text) && html == null ? await clipboard.TryGetBitmapAsync() : null;
+        string? text = await clipboard.Text(), html = Html(await clipboard.Html());
+        Bitmap? picture = string.IsNullOrEmpty(text) && html == null ? await clipboard.Picture() : null;
         if (note != _currentId || !CanEditCurrentNote()) return true;   // another note opened while the clipboard was read
 
         if (picture != null)
@@ -165,7 +196,7 @@ public partial class MainWindow
         NoteNode pasted;
         if (html != null && MarkdownDetection.HasHtml(html)) pasted = NoteHtml.ToNote(html);
         // Word processors that offer no HTML, such as AbiWord, still offer RTF, as WordPad does on Windows.
-        else if (html == null && await clipboard.TryGetValueAsync(RtfFormat) is { Length: > 5 and <= LargestHtml } rtf)
+        else if (html == null && await clipboard.Rtf() is { Length: > 5 and <= LargestHtml } rtf)
         {
             if (note != _currentId || !CanEditCurrentNote()) return true;
             try { pasted = NoteRtf.Read(rtf); }

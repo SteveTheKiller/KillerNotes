@@ -14,10 +14,18 @@ namespace KillerNotes.Surface
         private bool _selecting;
         private double? _column;   // where Up and Down are heading, kept while only they are pressed
 
+        /// <summary>Hands a drag to the platform and returns what the other side did with it. A test stands in for it.
+        /// Null where the platform has no drag and drop, as on Android: there a press in the selection selects from there.</summary>
+        internal static Func<PointerEventArgs, IDataTransfer, DragDropEffects, Task<DragDropEffects>>? StartDrag { get; set; } =
+            OperatingSystem.IsAndroid() ? null : (press, parcel, allowed) => DragDrop.DoDragDropAsync((PointerPressedEventArgs)press, parcel, allowed);
+
         private void ConnectInput()
         {
             AddHandler(TappedEvent, OnTapped);
             AddHandler(HoldingEvent, OnHolding);
+            AddHandler(DragDrop.DragOverEvent, OnDragOver);
+            AddHandler(DragDrop.DropEvent, OnDrop);
+            DragDrop.SetAllowDrop(this, true);
             _composer = new Composer(this);
             AddHandler(TextInputMethodClientRequestedEvent, (_, e) => { if (IsOwn(e)) e.Client = IsReadOnly ? null : _composer; });
             Avalonia.Input.TextInput.TextInputOptions.SetMultiline(this, true);
@@ -64,6 +72,14 @@ namespace KillerNotes.Surface
             _column = null;
             if (PressPicture(e)) { e.Handled = true; return; }
             var at = PositionAt(e.GetPosition(this));
+            if (e.ClickCount == 1 && StartDrag != null && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && InSelection(at))
+            {
+                // It may be the start of a drag. A press that goes nowhere puts the caret there when it is let go.
+                _dragFrom = (e, e.GetPosition(this), at);
+                e.Pointer.Capture(this);
+                e.Handled = true;
+                return;
+            }
             if (e.ClickCount == 2) SelectWord(at);
             else if (e.ClickCount >= 3) Editor.Select(new(at.Block, 0), new(at.Block, int.MaxValue));
             else
@@ -78,6 +94,17 @@ namespace KillerNotes.Surface
         protected override void OnPointerMoved(PointerEventArgs e)
         {
             base.OnPointerMoved(e);
+            if (_dragFrom is { } from)
+            {
+                var moved = e.GetPosition(this) - from.Point;
+                if (Math.Abs(moved.X) > DragDistance || Math.Abs(moved.Y) > DragDistance)
+                {
+                    _dragFrom = null;
+                    e.Pointer.Capture(null);
+                    _ = DragSelection(from.Press);
+                }
+                return;
+            }
             if (MovePicture(e) || !_selecting) return;
             var at = PositionAt(e.GetPosition(this));
             if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
@@ -86,6 +113,14 @@ namespace KillerNotes.Surface
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
+            if (_dragFrom is { } from)
+            {
+                _dragFrom = null;
+                e.Pointer.Capture(null);
+                Editor.MoveTo(from.At);
+                e.Handled = true;
+                return;
+            }
             if (e.InitialPressMouseButton == MouseButton.Left && ReleasePicture()) { e.Handled = true; return; }
             if (!_selecting) return;
             _selecting = false;
@@ -98,6 +133,7 @@ namespace KillerNotes.Surface
             base.OnPointerCaptureLost(e);
             LetGo();
             _selecting = false;
+            _dragFrom = null;
         }
 
         // ---- Touch ----
@@ -413,9 +449,7 @@ namespace KillerNotes.Surface
         {
             if (!Editor.HasSelection) return false;
             var note = Editor.Copy();
-            string text = NoteText.Of(note).Replace("\r\n", Environment.NewLine);
-            // A part of one line is copied without a line end.
-            if (note.Children.Count == 1 && note.Children[0].Kind == NodeKind.Paragraph) text = text[..^Environment.NewLine.Length];
+            string text = TextOf(note);
             var held = new List<Attachment>();
             foreach (var picture in note.Descendants())
                 if (picture.Kind == NodeKind.Image && Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && Holding?.Invoke(hash) is { } attachment)
@@ -424,14 +458,7 @@ namespace KillerNotes.Surface
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) throw new InvalidOperationException("There is no clipboard.");
                 if (CopyFormats == null) await clipboard.SetTextAsync(text);
-                else
-                {
-                    var item = DataTransferItem.Create(DataFormat.Text, text);
-                    CopyFormats(item, note);
-                    var parcel = new DataTransfer();
-                    parcel.Add(item);
-                    await clipboard.SetDataAsync(parcel);
-                }
+                else await clipboard.SetDataAsync(Parcel(text, note));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -457,6 +484,104 @@ namespace KillerNotes.Surface
             }
             else if (Pasting != null && await Pasting(clipboard)) return;
             else if (text is { Length: > 0 }) Editor.Insert(text);
+        }
+
+        private static string TextOf(NoteNode note)
+        {
+            string text = NoteText.Of(note).Replace("\r\n", Environment.NewLine);
+            // A part of one line is copied without a line end.
+            return note.Children.Count == 1 && note.Children[0].Kind == NodeKind.Paragraph ? text[..^Environment.NewLine.Length] : text;
+        }
+
+        /// <summary>Text, with the other forms other apps read, as a copy or a drag hands it out.</summary>
+        private DataTransfer Parcel(string text, NoteNode note, Action<DataTransferItem>? more = null)
+        {
+            var item = DataTransferItem.Create(DataFormat.Text, text);
+            CopyFormats?.Invoke(item, note);
+            more?.Invoke(item);
+            var parcel = new DataTransfer();
+            parcel.Add(item);
+            return parcel;
+        }
+
+        // ---- Dragging text ----
+
+        private const double DragDistance = 4;   // how far the mouse goes before a press in the selection is a drag
+
+        private (PointerPressedEventArgs Press, Point Point, NotePosition At)? _dragFrom;
+
+        // The drag a note started, so that a drop back into a note moves the text instead of copying it.
+        private static readonly DataFormat<string> OwnDrag = DataFormat.CreateStringApplicationFormat("killernotes-text-drag");
+        private static (string Mark, NoteSurface From, NoteNode Note, NotePosition Start, NotePosition End, bool Taken)? _dragging;
+
+        /// <summary>Whether a drag is one a note started in this process. Its drop belongs to the note it lands in.</summary>
+        internal static bool IsOwnDrag(IDataTransfer data) => _dragging is { } own && data.TryGetValue(OwnDrag) == own.Mark;
+
+        private bool InSelection(NotePosition at) => Editor.HasSelection && at.CompareTo(Editor.Start) > 0 && at.CompareTo(Editor.End) < 0;
+
+        private async Task DragSelection(PointerPressedEventArgs press)
+        {
+            if (!Editor.HasSelection || StartDrag is not { } startDrag) return;
+            var (note, start, end) = (Editor.Note, Editor.Start, Editor.End);
+            var copy = Editor.Copy();
+            string mark = Guid.NewGuid().ToString("N");
+            var parcel = Parcel(TextOf(copy), copy, item => item.Set(OwnDrag, mark));
+            _dragging = (mark, this, copy, start, end, false);
+            // A drop anywhere in this window is this app's: only another app's Move takes the text out of the note.
+            var window = TopLevel.GetTopLevel(this);
+            void Landed(object? sender, DragEventArgs e) { if (_dragging is { } own && IsOwnDrag(e.DataTransfer)) _dragging = own with { Taken = true }; }
+            window?.AddHandler(DragDrop.DropEvent, Landed, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+            DragDropEffects done;
+            try { done = await startDrag(press, parcel, IsReadOnly ? DragDropEffects.Copy : DragDropEffects.Copy | DragDropEffects.Move); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { done = DragDropEffects.None; }
+            finally { window?.RemoveHandler(DragDrop.DropEvent, Landed); }
+            bool taken = _dragging is { Taken: true };
+            _dragging = null;
+            // Another app that moved it takes it out of the note, unless the note changed under the drag.
+            if (taken || done != DragDropEffects.Move || IsReadOnly || !ReferenceEquals(note, Editor.Note)) return;
+            Editor.Select(start, end);
+            Editor.DeleteSelection();
+        }
+
+        private void OnDragOver(object? sender, DragEventArgs e)
+        {
+            if (_dragging is not { } own || !IsOwnDrag(e.DataTransfer)) return;
+            bool copy = e.KeyModifiers.HasFlag(KeyModifiers.Control) || !ReferenceEquals(own.From, this);
+            e.DragEffects = IsReadOnly ? DragDropEffects.None : e.DragEffects & (copy ? DragDropEffects.Copy : DragDropEffects.Move);
+            e.Handled = true;
+        }
+
+        /// <summary>A drag from a note let go in this one: the text moves here, or with Control a copy goes here. One undo takes it back.</summary>
+        private void OnDrop(object? sender, DragEventArgs e)
+        {
+            if (_dragging is not { } own || !IsOwnDrag(e.DataTransfer)) return;
+            e.Handled = true;
+            _dragging = own with { Taken = true };
+            if (IsReadOnly) { e.DragEffects = DragDropEffects.None; return; }
+            var at = PositionAt(e.GetPosition(this));
+            bool move = ReferenceEquals(own.From, this) && !e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            if (move && at.CompareTo(own.Start) >= 0 && at.CompareTo(own.End) <= 0) { Editor.Select(own.Start, own.End); e.DragEffects = DragDropEffects.None; return; }
+            Editor.Group(() =>
+            {
+                if (move)
+                {
+                    // A drop place after the moved text is kept counted from the end of the note, which taking the
+                    // text out leaves as it was, however its lines join or go.
+                    bool after = at.CompareTo(own.End) > 0;
+                    var blocks = Editor.Blocks;
+                    var (linesBelow, fromLineEnd) = (blocks.Count - 1 - at.Block, blocks[at.Block].Length - at.Offset);
+                    Editor.Select(own.Start, own.End);
+                    Editor.DeleteSelection();
+                    if (after)
+                    {
+                        int line = Editor.Blocks.Count - 1 - linesBelow;
+                        at = new(line, Editor.Blocks[line].Length - fromLineEnd);
+                    }
+                }
+                Editor.MoveTo(at);
+                if (Editor.Paste(own.Note)) Editor.Select(at, Editor.Caret);
+            });
+            e.DragEffects = move ? DragDropEffects.Move : DragDropEffects.Copy;
         }
     }
 }
