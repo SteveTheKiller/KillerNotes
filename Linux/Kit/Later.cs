@@ -50,6 +50,8 @@ namespace KillerNotes.Controls
 
         private static void Pressed(Avalonia.Controls.Window window, Avalonia.Input.PointerPressedEventArgs e)
         {
+            // The window manager can keep the release of a size, so a new press means that release isn't coming.
+            _swallowRelease = false;
             if (e.KeyModifiers != Avalonia.Input.KeyModifiers.Alt || !ShouldHandle(window)) return;
             var point = e.GetCurrentPoint(window);
             if (point.Properties.IsLeftButtonPressed)

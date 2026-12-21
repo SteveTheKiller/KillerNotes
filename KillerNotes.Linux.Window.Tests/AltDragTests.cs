@@ -12,6 +12,31 @@ namespace KillerNotes.Linux.Window.Tests
     public sealed class AltDragTests
     {
         [Fact]
+        public Task ARightClickAfterASizeWhoseReleaseTheWindowManagerKeptStillReachesTheWindow() => RealWindow.Run(async real =>
+        {
+            var resize = AltDrag.Resize;
+            AltDrag.Resize = (_, _, _) => { };
+            int released = 0;
+            void Count(object? _, PointerReleasedEventArgs e) { if (e.InitialPressMouseButton == MouseButton.Right) released++; }
+            real.Window.AddHandler(InputElement.PointerReleasedEvent, Count, Avalonia.Interactivity.RoutingStrategies.Bubble);
+            try
+            {
+                await Task.Yield();
+                var window = real.Window;
+                var at = new Point(window.Bounds.Width / 2, window.Bounds.Height / 2);
+                // The window manager takes the pointer for the size, so the release of that press never comes here.
+                window.MouseMove(at, RawInputModifiers.Alt);
+                window.MouseDown(at, MouseButton.Right, RawInputModifiers.Alt);
+                real.Settle();
+                window.MouseDown(at, MouseButton.Right);
+                window.MouseUp(at, MouseButton.Right);
+                real.Settle();
+                Assert.Equal(1, released);
+            }
+            finally { AltDrag.Resize = resize; real.Window.RemoveHandler(InputElement.PointerReleasedEvent, (EventHandler<PointerReleasedEventArgs>)Count); }
+        });
+
+        [Fact]
         public Task AltAndAPressAnywhereHandTheWindowToTheWindowManager() => RealWindow.Run(async real =>
         {
             var moves = new List<Avalonia.Controls.Window>();
