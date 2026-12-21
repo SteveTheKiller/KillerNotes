@@ -21,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, Trash Polka's artwork shows in dialogs and menus, and dialogs have the theme's round corners.
 - On Linux in 98SE, the open tab runs straight into the note at every app size, with no faint line under it.
 - In 98SE, drop-down boxes and their lists have square corners, as the rest of the theme does.
+- On Linux, the Databases window's folder button and Show in folder open the desktop's file manager, with the file picked out where it can do that.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 
 ### Changed

@@ -333,12 +333,7 @@ namespace KillerNotes.Controls
         private void RevealMenu_Click(object sender, RoutedEventArgs e)
         {
             if (SelectedFile is not string name) { Explorer_Click(sender, e); return; }
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    "explorer.exe", $"/select,\"{Path.Combine(NoteStore.DbDir, name)}\"") { UseShellExecute = true });
-            }
-            catch { /* best-effort */ }
+            FileReveal.Item(Path.Combine(NoteStore.DbDir, name));
         }
 
         private void BeginRename(ListBoxItem item)
@@ -471,15 +466,7 @@ namespace KillerNotes.Controls
                 DlgStatus.Text = string.Format(Loc("Str_Bk_Restored"), dlg.RestoredDatabase);
         }
 
-        private void Explorer_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    "explorer.exe", NoteStore.DbDir) { UseShellExecute = true });
-            }
-            catch { /* best-effort */ }
-        }
+        private void Explorer_Click(object sender, RoutedEventArgs e) => FileReveal.Folder(NoteStore.DbDir);
 
         // ---- Change data folder (#6): repoint where the .db files live ----
         // The store is closed while this dialog is up (the caller guarantees it), so the
