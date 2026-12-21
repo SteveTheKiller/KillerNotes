@@ -52,5 +52,33 @@ namespace KillerNotes.Linux.Window.Tests
             // The left and right edges are 4 pixels each, as tall as the box.
             Assert.InRange(redColumns, (int)(6 * scale), (int)(10 * scale));
         });
+
+        [Fact]
+        public Task AParagraphThatReadsLeftwardByItsLettersHasItsEdgesTheOtherWay() => RealWindow.Run(real =>
+        {
+            real.WriteNote("boxed");
+            // No FlowDirection: the Hebrew letters alone turn it, so its start edge is on the right.
+            var boxed = NoteNode.Paragraph(NoteNode.Run("שלום עולם")).With("BorderBrush", "#FFCC2222").With("BorderThickness", "6,0,0,0");
+            real.Editor.Open(NoteNode.Create(NodeKind.Section, boxed));
+            real.Settle();
+            var at = real.Editor.TranslatePoint(new Point(), real.Window)!.Value;
+            double scale = real.Window.RenderScaling;
+            int left = (int)(at.X * scale), top = (int)(at.Y * scale), wide = (int)(real.Editor.Bounds.Width * scale), tall = (int)(real.Editor.Bounds.Height * scale);
+            using var picture = real.Picture();
+            using var pixels = picture.Lock();
+            bool bgra = pixels.Format == Avalonia.Platform.PixelFormat.Bgra8888;
+            int edge = -1;
+            unsafe
+            {
+                for (int x = left; x < left + wide && edge < 0; x++)
+                    for (int y = top; y < top + tall; y++)
+                    {
+                        byte* p = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
+                        (int red, int blue) = bgra ? (p[2], p[0]) : (p[0], p[2]);
+                        if (System.Math.Abs(red - 0xCC) <= 2 && System.Math.Abs(p[1] - 0x22) <= 2 && System.Math.Abs(blue - 0x22) <= 2) { edge = x; break; }
+                    }
+            }
+            Assert.True(edge > left + wide / 2, $"the edge is at {edge}, on the left half of {left}..{left + wide}");
+        });
     }
 }

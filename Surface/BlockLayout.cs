@@ -230,7 +230,7 @@ namespace KillerNotes.Surface
             }
             // A paragraph is a box too, as on Windows: its ground and edges reach across, and its padding keeps the text in.
             var (edge, inner, box) = (CharacterLook.Sides(node["BorderThickness"]), CharacterLook.Sides(node["Padding"]), node);
-            if (ParagraphLayout.Reading(node, around.Inside(node)) == FlowDirection.RightToLeft)
+            if ((edge != default || inner != default) && ParagraphLayout.ReadingOf(node, around) == FlowDirection.RightToLeft)
             {
                 (edge, inner) = (new(edge.Right, edge.Top, edge.Left, edge.Bottom), new(inner.Right, inner.Top, inner.Left, inner.Bottom));
                 box = node.With("BorderThickness", FormattableString.Invariant($"{edge.Left},{edge.Top},{edge.Right},{edge.Bottom}"));

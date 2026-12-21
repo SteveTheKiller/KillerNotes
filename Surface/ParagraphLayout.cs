@@ -271,6 +271,10 @@ namespace KillerNotes.Surface
 
         /// <summary>The first letter of a line decides which way it reads, as it does in the Windows app,
         /// and code reads left to right. A line without letters goes the way around it.</summary>
+        /// <summary>The way one paragraph reads, by its own setting or else its first letter, as its text is laid out.</summary>
+        internal static FlowDirection ReadingOf(NoteNode paragraph, CharacterLook around) =>
+            Reading(paragraph, NoteInlines.Text(paragraph), around.Inside(paragraph));
+
         private static FlowDirection Reading(NoteNode paragraph, string text, CharacterLook look)
         {
             if (text.Length > 0 && IsCode(paragraph, look)) return FlowDirection.LeftToRight;
