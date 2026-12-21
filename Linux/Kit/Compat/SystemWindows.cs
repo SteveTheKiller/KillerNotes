@@ -40,22 +40,12 @@ namespace System.Windows
         public static double HorizontalScrollBarHeight => 17;
         public static double MinimumHorizontalDragDistance => 4;
         public static double MinimumVerticalDragDistance => 4;
-        // All the screens together, in the app's units, as Windows' virtual screen is: a window saved on a bigger screen
-        // is sized down to these. Before any window is up there are no screens to ask, and nothing is held back.
-        public static double VirtualScreenLeft => Desktop().X;
-        public static double VirtualScreenTop => Desktop().Y;
-        public static double VirtualScreenWidth => Desktop().Width;
-        public static double VirtualScreenHeight => Desktop().Height;
-
-        private static Rect Desktop()
-        {
-            var top = Application.Current?.MainWindow ?? (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Windows.FirstOrDefault();
-            var screens = top?.Screens.All;
-            if (screens is not { Count: > 0 }) return new(-100000, -100000, 200000, 200000);
-            var all = screens.Select(s => s.Bounds.ToRect(s.Scaling)).ToList();
-            double left = all.Min(r => r.Left), topEdge = all.Min(r => r.Top);
-            return new(left, topEdge, all.Max(r => r.Right) - left, all.Max(r => r.Bottom) - topEdge);
-        }
+        // The compositor places windows, so any saved place is on the screen. A saved size that is too big is cut down
+        // by the window itself once it opens and knows its screen (Window.FitScreen).
+        public static double VirtualScreenLeft => -100000;
+        public static double VirtualScreenTop => -100000;
+        public static double VirtualScreenWidth => 200000;
+        public static double VirtualScreenHeight => 200000;
         /// <summary>Raised when <see cref="HighContrast"/> changes, as WPF raises it for a Windows contrast theme.</summary>
         public static event ComponentModel.PropertyChangedEventHandler? StaticPropertyChanged;
         internal static void Changed(string name) => StaticPropertyChanged?.Invoke(null, new ComponentModel.PropertyChangedEventArgs(name));

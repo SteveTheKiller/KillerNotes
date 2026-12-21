@@ -20,6 +20,9 @@ namespace KillerNotes.Linux.Tests
         }
 
         [Fact]
+        public void AnIndexedScreenGivesNoColorRatherThanBlack() => Assert.Null(ScreenColor.FromPixel(5, 0, 0, 0));
+
+        [Fact]
         public void ATenBitPixelKeepsItsTopBits() =>
             Assert.Equal(Color.FromRgb(255, 0, 128), ScreenColor.FromPixel((0x3ffUL << 20) | 0x201, 0x3ff00000, 0x000ffc00, 0x000003ff));
     }

@@ -511,6 +511,16 @@ public class Window : Avalonia.Controls.Window
     {
         AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => { KeepNormalBounds(); LocationChanged?.Invoke(this, EventArgs.Empty); };
+        Opened += (_, _) => FitScreen();
+    }
+    /// <summary>A size saved on a bigger screen is cut down to the work area of the screen the window opened on, as
+    /// Windows does it. Both are in the app's units, so a scaled screen is measured the same way as the window.</summary>
+    private void FitScreen()
+    {
+        if (SizeToContent != SizeToContent.Manual || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var room = screen.WorkingArea.ToRect(screen.Scaling);
+        if (Width > room.Width) Width = Math.Max(MinWidth, room.Width);
+        if (Height > room.Height) Height = Math.Max(MinHeight, room.Height);
     }
     /// <summary>A window that fits its content still keeps its MinWidth and MinHeight, which Avalonia leaves out.</summary>
     protected override Size MeasureOverride(Size available)

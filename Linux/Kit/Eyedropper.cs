@@ -43,7 +43,7 @@ namespace KillerFamily.Compat
         /// <summary>The color the user clicked, or null when they left without one.</summary>
         internal static async Task<Color?> Pick()
         {
-            if (!await HasPortal()) return await X11.Pick();
+            if (!await HasPortal()) return X11.Usable ? await X11.Pick() : null;   // also for Alt+E, which skips Offered
             try
             {
                 // Its own connection: the shared one does not tell its name, which is part of the answer's address.
@@ -77,14 +77,15 @@ namespace KillerFamily.Compat
             }
         }
 
-        /// <summary>A screen pixel as a color: each channel is the pixel's bits under its mask, spread to a full byte.</summary>
-        internal static Color FromPixel(ulong pixel, ulong red, ulong green, ulong blue)
+        /// <summary>A screen pixel as a color: each channel is the pixel's bits under its mask, spread to a full byte.
+        /// An indexed screen has no masks, and gives no color rather than black.</summary>
+        internal static Color? FromPixel(ulong pixel, ulong red, ulong green, ulong blue)
         {
+            if (red == 0 || green == 0 || blue == 0) return null;
             return Color.FromRgb(Channel(red), Channel(green), Channel(blue));
 
             byte Channel(ulong mask)
             {
-                if (mask == 0) return 0;
                 int shift = System.Numerics.BitOperations.TrailingZeroCount(mask);
                 return (byte)Math.Round((double)((pixel & mask) >> shift) * 255 / (mask >> shift));
             }
@@ -107,6 +108,7 @@ namespace KillerFamily.Compat
             [DllImport(Lib)] private static extern int XGrabKeyboard(IntPtr display, IntPtr window, bool ownerEvents, int pointerMode, int keyboardMode, IntPtr time);
             [DllImport(Lib)] private static extern int XUngrabKeyboard(IntPtr display, IntPtr time);
             [DllImport(Lib)] private static extern int XNextEvent(IntPtr display, IntPtr evt);
+            [DllImport(Lib)] private static extern int XPending(IntPtr display);
             [DllImport(Lib)] private static extern byte XKeysymToKeycode(IntPtr display, IntPtr keysym);
             [DllImport(Lib)] private static extern IntPtr XGetImage(IntPtr display, IntPtr drawable, int x, int y, uint width, uint height, UIntPtr planes, int format);
             [DllImport(Lib)] private static extern UIntPtr XGetPixel(IntPtr image, int x, int y);
@@ -145,10 +147,19 @@ namespace KillerFamily.Compat
                     IntPtr root = XDefaultRootWindow(display);
                     cursor = XCreateFontCursor(display, 34);   // the crosshair
                     if (XGrabPointer(display, root, false, 1 << 2, GrabModeAsync, GrabModeAsync, IntPtr.Zero, cursor, IntPtr.Zero) != 0) return null;   // someone else holds the pointer
-                    XGrabKeyboard(display, root, false, GrabModeAsync, GrabModeAsync, IntPtr.Zero);
+                    // Without the keyboard, Escape could not leave and keys would reach the app behind.
+                    if (XGrabKeyboard(display, root, false, GrabModeAsync, GrabModeAsync, IntPtr.Zero) != 0) return null;
                     byte escape = XKeysymToKeycode(display, 0xff1b);
+                    // The whole desktop waits on this click, so a pick nobody finishes lets the mouse go after two minutes.
+                    var until = DateTime.UtcNow.AddMinutes(2);
                     while (true)
                     {
+                        if (XPending(display) == 0)
+                        {
+                            if (DateTime.UtcNow > until) return null;
+                            Thread.Sleep(20);
+                            continue;
+                        }
                         XNextEvent(display, evt);
                         int type = Marshal.ReadInt32(evt);
                         // Key and button events share a layout: the root position at 72 and 76, the key or button at 84.
