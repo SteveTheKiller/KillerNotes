@@ -214,6 +214,65 @@ namespace KillerNotes.Linux.Tests
             Assert.True(TrayIcon.GetIcons(Application.Current!) is null or { Count: 0 });
         });
 
+        // Wayland has no request for an app to bring back its own minimized window, and GNOME raises none that asks without
+        // the desktop's activation token, so the tray's Open left a minimized window minimized. A window shown afresh comes
+        // up, so there it is put away and shown again; elsewhere the desktop restores it in place.
+        [Theory]
+        [InlineData(true, 1)]
+        [InlineData(false, 0)]
+        public Task TheTrayBringsBackAMinimizedWindow(bool wayland, int shownAgain) => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            window.Show();
+            window.WindowState = WindowState.Minimized;
+            int opened = 0;
+            window.Opened += (_, _) => opened++;
+            tray.ShowWindow(wayland);
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            Assert.True(window.IsVisible);
+            Assert.Equal(shownAgain, opened);
+            window.Close();
+        });
+
+        // Wayland never tells an app its window was minimized: there it still reads Normal and is only no longer active.
+        // A window in front already is left where it is, so bringing it back doesn't flicker.
+        [Theory]
+        [InlineData(false, 1)]
+        [InlineData(true, 0)]
+        public Task OnWaylandTheTrayBringsBackAWindowThatIsNotActive(bool active, int shownAgain) => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100, ShowActivated = active };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(active, window.IsActive);
+            int opened = 0;
+            window.Opened += (_, _) => opened++;
+            tray.ShowWindow(wayland: true);
+            Assert.Equal(shownAgain, opened);
+            Assert.True(window.IsVisible);
+            window.Close();
+        });
+
+        // A window that started minimized and was maximized when last closed comes back maximized, on Wayland too, and
+        // its first showing again doesn't put it away a second time.
+        [Fact]
+        public Task AWindowStartedMinimizedComesBackMaximizedOnWayland() => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100, WindowState = WindowState.Maximized };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            App.StartMinimized(window);
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(WindowState.Minimized, window.WindowState);
+            tray.ShowWindow(wayland: true);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(WindowState.Maximized, window.WindowState);
+            Assert.True(window.IsVisible);
+            window.Close();
+        });
+
         // ---- Dictation ----
 
         private sealed class StallingMicrophone(int parts) : IMicrophone

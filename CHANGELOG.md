@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the Databases window's folder button and Show in folder open the desktop's file manager, with the file picked out where it can do that.
 - On Linux, Alt+drag moves any of the app's windows from anywhere inside it, and Alt+right-drag sizes it, as on Windows.
 - On Linux, App Settings says when the desktop shows no tray icons, as plain GNOME does, and that its AppIndicator extension brings them.
+- On Linux with Wayland, opening KillerNotes from the tray or launching it again brings back a minimized window, including one that started minimized, and a maximized one comes back maximized.
 - On Linux, copied text keeps its formatting, tables and pictures when pasted into other apps, as on Windows.
 - On Linux, the app checks for new versions as on Windows, and Update and Ctrl+F1 work. A .deb or .rpm install gives the one command that upgrades it and sets up the Killer Tools package repository if it isn't yet. A copy unpacked from the .tar.gz opens the release page.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.

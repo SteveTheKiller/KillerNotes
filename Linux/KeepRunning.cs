@@ -70,10 +70,25 @@ internal sealed partial class CloseToTray
         return true;
     }
 
-    internal void ShowWindow()
+    internal void ShowWindow() => ShowWindow(KillerNotes.App.OnWayland);
+
+    /// <summary>Wayland has no request for an app to bring back its own minimized window, and GNOME raises none that asks
+    /// without the desktop's activation token. It never tells the app its window was minimized either: the window still
+    /// reads Normal and is only no longer active. A window shown afresh comes up, so there one that isn't active is put
+    /// away and shown again, as closing to the tray and opening it does. Its state is set first, while it is still shown,
+    /// so a window that started minimized counts it as its first restore.</summary>
+    internal void ShowWindow(bool wayland)
     {
+        bool minimized = _window.IsVisible && (_window.WindowState == WindowState.Minimized || (wayland && !_window.IsActive));
         if (!_window.IsVisible) _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        if (minimized && wayland)
+        {
+            var state = _window.WindowState;   // a window shown afresh on Wayland comes up Normal
+            _window.Hide();
+            _window.Show();
+            if (_window.WindowState != state) _window.WindowState = state;
+        }
         (AskingDialog() ?? _window).Activate();
         RefreshIcon();
     }

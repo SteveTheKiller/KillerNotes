@@ -12,6 +12,8 @@ public partial class App : Application
 {
     private const string AppName = "KillerNotes";
     internal static string[] Args = [];
+    /// <summary>The window lives on Wayland, not X11 (Startup picks the backend).</summary>
+    internal static bool OnWayland;
     /// <summary>Started with --quick-note, as the desktop file's Quick note action does.</summary>
     internal static bool PendingQuickNote => QuickCapture.IsQuickNoteLaunch(Args);
     /// <summary>Puts the window away before it is shown, so it never flashes up, and brings back a maximized window on
@@ -186,7 +188,7 @@ internal static class Startup
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (OperatingSystem.IsLinux())
-            app = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 } && !args.Contains("--x11")
+            app = (App.OnWayland = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 } && !args.Contains("--x11"))
                 // The app id names the menu entry, so the dock groups the window under KillerNotes' icon.
                 ? app.With(new WaylandPlatformOptions { GlProfiles = [], ForceDrawnDecorations = true, AppId = PortalHotkeys.AppId }).UseWayland()
                 : app.With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
