@@ -35,6 +35,9 @@ namespace KillerNotes.Surface
         /// <summary>The ground of a table's header (NoteSurface.TableHeader).</summary>
         internal IBrush? Header { get; init; }
 
+        /// <summary>The note's colors are the theme's as it is now (NoteSurface.LiveColors).</summary>
+        internal bool Live { get; init; }
+
         internal CharacterLook Plain => new(this, Family, Size, FontWeight.Normal, FontStyle.Normal, Text, Direction);
 
         /// <summary>This look for a note, which says on its outermost element what it was saved with.</summary>
@@ -62,7 +65,7 @@ namespace KillerNotes.Surface
             if (NoteFormat.Own(node, "FontStyle") is { } style) look = look with { Style = Enum.TryParse(style, out FontStyle s) ? s : FontStyle.Normal };
             if (Parse(node["Foreground"]) is { } text)
                 look = IsOfATheme(text) ? look with { Text = Note.Text, Ink = text } : look with { Text = new SolidColorBrush(text).ToImmutable(), Ink = null };
-            if (Parse(node["Background"]) is { } ground && !IsOfATheme(ground)) look = look with { Ground = ground };
+            if (Parse(node["Background"]) is { } ground && Drawn(ground, Note)) look = look with { Ground = ground };
             // The highlighter puts black on yellow, and that black has to stay.
             if (look is { Ink: { } ink, Ground: { } behind } && Luminance(behind) >= 0.5 && Luminance(ink) < 0.5)
                 look = look with { Text = new SolidColorBrush(ink).ToImmutable() };
@@ -83,7 +86,10 @@ namespace KillerNotes.Surface
         internal static IBrush? Line(string? value, NoteLook note) => Parse(value) is { } color && IsOfATheme(color) ? note.Text : Brush(value);
 
         /// <summary>The color behind something, unless it is only the background of the theme it was saved in.</summary>
-        internal static IBrush? Behind(NoteNode node) => Parse(node["Background"]) is { } color && !IsOfATheme(color) ? new SolidColorBrush(color).ToImmutable() : null;
+        internal static IBrush? Behind(NoteNode node, NoteLook note) => Parse(node["Background"]) is { } color && Drawn(color, note) ? new SolidColorBrush(color).ToImmutable() : null;
+
+        // A live color is the theme's own, so even one that looks like a page is meant.
+        private static bool Drawn(Color ground, NoteLook note) => note.Live ? ground.A != 0 : !IsOfATheme(ground);
 
         private static Color? Parse(string? value) => value != null && Color.TryParse(value, out var color) ? color : null;
 
@@ -517,7 +523,7 @@ namespace KillerNotes.Surface
                 {
                     var inside = look.Inside(node);
                     var lines = NoteFormat.DecorationsOf(node) is { Count: > 0 } own ? [.. decorations ?? [], .. own] : decorations;
-                    var behind = CharacterLook.Behind(node) ?? background;
+                    var behind = CharacterLook.Behind(node, note) ?? background;
                     if (node.Kind == NodeKind.Run)
                     {
                         if (node.Text.Length == 0) continue;

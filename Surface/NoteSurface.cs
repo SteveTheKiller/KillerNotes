@@ -103,6 +103,10 @@ namespace KillerNotes.Surface
         /// <summary>The ground of a table's header. Without it that is a faint shade of the text color.</summary>
         internal IBrush? TableHeader { get; set { if (Equals(field, value)) return; field = value; LayOutAgain(); } }
 
+        /// <summary>The note's colors are the theme's as it is now, as in the Markdown preview, so a ground is drawn even
+        /// when it looks like the page of a theme. Without it such a ground is taken for the theme the note was saved in.</summary>
+        internal bool LiveColors { get; set { if (field == value) return; field = value; LayOutAgain(); } }
+
         private NoteNode? _preview;
 
         /// <summary>Shows the note as it would be after a change that nobody has confirmed, or as it is. Only the look of
@@ -123,7 +127,7 @@ namespace KillerNotes.Surface
         protected override bool BypassFlowDirectionPolicies => true;
 
         internal NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
-            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader }.For(Editor.Note);
+            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader, Live = LiveColors }.For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {

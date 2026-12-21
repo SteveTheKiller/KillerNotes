@@ -225,12 +225,23 @@ namespace KillerNotes.Surface
                 Places.Add(new(_blocks++, area, Layout(node, around, width, double.PositiveInfinity), null));
                 return margin.Top + area.Height + margin.Bottom;
             }
-            bool floats = !_inTable && HasFloats && PlaceFloats(node, at.Y + margin.Top);
-            var bands = Bands(at.X + margin.Left, at.Y + margin.Top, width) ?? (floats ? [] : null);
-            var text = Layout(node, around, width, _enough - at.Y - margin.Top, bands);
-            if (!_inTable) Lines.Add(at.Y + margin.Top + text.Baseline);
-            Places.Add(new(_blocks++, new(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), text.Height), text, null));
-            return margin.Top + text.Height + margin.Bottom;
+            // A paragraph is a box too, as on Windows: its ground and edges reach across, and its padding keeps the text in.
+            var (edge, inner, box) = (CharacterLook.Sides(node["BorderThickness"]), CharacterLook.Sides(node["Padding"]), node);
+            if (ParagraphLayout.Reading(node, around.Inside(node)) == FlowDirection.RightToLeft)
+            {
+                (edge, inner) = (new(edge.Right, edge.Top, edge.Left, edge.Bottom), new(inner.Right, inner.Top, inner.Left, inner.Bottom));
+                box = node.With("BorderThickness", FormattableString.Invariant($"{edge.Left},{edge.Top},{edge.Right},{edge.Bottom}"));
+            }
+            double left = margin.Left + edge.Left + inner.Left, top = margin.Top + edge.Top + inner.Top;
+            double inside = Math.Max(0, width - edge.Left - inner.Left - inner.Right - edge.Right);
+            bool floats = !_inTable && HasFloats && PlaceFloats(node, at.Y + top);
+            var bands = Bands(at.X + left, at.Y + top, inside) ?? (floats ? [] : null);
+            var text = Layout(node, around, inside, _enough - at.Y - top, bands);
+            if (!_inTable) Lines.Add(at.Y + top + text.Baseline);
+            Places.Add(new(_blocks++, new(at.X + left, at.Y + top, inside, text.Height), text, null));
+            var rect = new Rect(at.X + margin.Left, at.Y + margin.Top, Math.Max(0, width), edge.Top + inner.Top + text.Height + inner.Bottom + edge.Bottom);
+            _fills.AddRange(Box(box, rect, null));
+            return margin.Top + rect.Height + margin.Bottom;
         }
 
         // Dots and dashes are a gradient with no blend in it, repeated along the line.
@@ -348,7 +359,7 @@ namespace KillerNotes.Surface
             return y + edge.Bottom + margin.Bottom - at.Y;
         }
 
-        private IBrush? Ground(NoteNode node) => NoteTableStyle.Shade(node) == null ? CharacterLook.Behind(node)
+        private IBrush? Ground(NoteNode node) => NoteTableStyle.Shade(node) == null ? CharacterLook.Behind(node, _note)
             : _note.Header ?? new SolidColorBrush((_note.Text as ISolidColorBrush)?.Color ?? Colors.Gray, 0.12).ToImmutable();
 
         /// <summary>A table or a cell of one: its ground and its lines, which can be dotted or dashed.</summary>
@@ -390,10 +401,10 @@ namespace KillerNotes.Surface
             }.ToImmutable();
         }
 
-        private static List<(Rect, IBrush)> Box(NoteNode node, Rect r, IBrush? behind)
+        private List<(Rect, IBrush)> Box(NoteNode node, Rect r, IBrush? behind)
         {
             var fills = new List<(Rect, IBrush)>();
-            if ((CharacterLook.Behind(node) ?? behind) is { } back) fills.Add((r, back));
+            if ((CharacterLook.Behind(node, _note) ?? behind) is { } back) fills.Add((r, back));
             if (CharacterLook.Brush(node["BorderBrush"]) is not { } line) return fills;
             var edge = CharacterLook.Sides(node["BorderThickness"]);
             if (edge.Left > 0) fills.Add((new(r.X, r.Y, edge.Left, r.Height), line));

@@ -12,6 +12,7 @@ public partial class MainWindow
         if (_previewViewer is { } made) return made;
         var viewer = _previewViewer = new NoteView("UiFont") { PagePadding = new Thickness(12, 12, 18, 12) };
         viewer.IsReadOnly = true;
+        viewer.Surface.LiveColors = true;   // Themed puts the theme's colors in as it is now
         viewer.PreviewMouseLeftButtonUp += (_, e) =>
         {
             if (viewer.Selection.IsEmpty && viewer.LinkAt(e.GetPosition(viewer)) is { } address)

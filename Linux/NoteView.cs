@@ -76,6 +76,7 @@ internal sealed class NoteView : ScrollViewer
             IsReadOnly = readOnly, LineNumbers = numbers, Pasting = Surface.Pasting, TextOnly = Surface.TextOnly,
             Holding = Surface.Holding, TakeIn = Surface.TakeIn, CopyFailed = Surface.CopyFailed, CopyFormats = Surface.CopyFormats, MarkBrush = Surface.MarkBrush, CurrentMarkBrush = Surface.CurrentMarkBrush,
             Misspelled = Surface.Misspelled, DrawPicture = Surface.DrawPicture, MovesPictures =Surface.MovesPictures, GrabCursor = Surface.GrabCursor, HeldCursor = Surface.HeldCursor,
+            LiveColors = Surface.LiveColors,
         });
         _seen = Engine.Note;
         Content = Surface;
