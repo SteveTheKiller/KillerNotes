@@ -359,7 +359,17 @@ namespace KillerNotes.Linux.Window.Tests
             real.Press(Key.OemComma, RawInputModifiers.Control);
             await looked;
 
+            // A failed look still closes the dialog, or the modal call never returns and the run hangs with no message.
             async Task Look()
+            {
+                try { await Looking(); }
+                finally
+                {
+                    foreach (var open in ((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Avalonia.Application.Current!.ApplicationLifetime!).Windows.OfType<KillerNotes.Controls.AppSettingsDialog>().Where(w => w.IsVisible).ToList()) open.Close();
+                }
+            }
+
+            async Task Looking()
             {
                 await Task.Delay(200);
                 await real.Until(() => RealWindow.Shown<CheckBox>().Any(b => b.Name == "TabbedViewBox"), "App Settings");
