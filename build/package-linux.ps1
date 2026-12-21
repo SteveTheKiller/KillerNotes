@@ -6,9 +6,10 @@
 # It packs the committed tree (git archive HEAD) into a folder in the WSL home and builds there, so
 # nothing is written into this checkout and the package is built from exactly what gets tagged.
 # WSL needs the .NET 10 SDK, clang, binutils, python3, dpkg-deb, rpmbuild, rpm2cpio, cpio, curl, tclsh,
-# make, gcc, g++ and CMake. A CMake unpacked in ~/kn-whisper/tools, where the phone's speech engine is
+# make, gcc, g++, mksquashfs and CMake. A CMake unpacked in ~/kn-whisper/tools, where the phone's speech engine is
 # built, is used when the system has none.
-# The results are KillerNotes-linux-amd64.deb, KillerNotes-linux-x86_64.rpm and KillerNotes-linux-x86_64.tar.gz.
+# The results are KillerNotes-linux-amd64.deb, KillerNotes-linux-x86_64.rpm, KillerNotes-linux-x86_64.tar.gz and
+# KillerNotes-x86_64.AppImage.
 # The names carry no version, so the landing page can link to releases/latest/download/<name> and never go stale.
 [CmdletBinding()]
 param(
@@ -23,12 +24,14 @@ $assets = [ordered]@{
     "killernotes_${Version}_amd64.deb"              = 'KillerNotes-linux-amd64.deb'
     "killernotes-$Version-1.x86_64.rpm"             = 'KillerNotes-linux-x86_64.rpm'
     "killernotes-$Version-linux-x86_64.tar.gz"      = 'KillerNotes-linux-x86_64.tar.gz'
+    # The app's updater looks for exactly this name in SHA256SUMS.txt (LinuxUpdate.AppImageAsset in Linux/Program.cs).
+    "killernotes-$Version-x86_64.AppImage"          = 'KillerNotes-x86_64.AppImage'
 }
 
 function Fail([string]$Message) { throw "Linux package: $Message" }
 
 if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) { Fail 'WSL is not installed.' }
-$missing = wsl -e bash -lc 'for t in clang objdump python3 dpkg-deb rpmbuild rpm2cpio cpio curl tclsh gcc g++ make; do command -v $t >/dev/null || echo $t; done; command -v cmake >/dev/null || ls ~/kn-whisper/tools/cmake-*/bin/cmake >/dev/null 2>&1 || echo cmake; [ -x "$(command -v dotnet || echo ~/.dotnet/dotnet)" ] || echo dotnet' 2>$null
+$missing = wsl -e bash -lc 'for t in clang objdump python3 dpkg-deb rpmbuild rpm2cpio cpio curl tclsh gcc g++ make mksquashfs; do command -v $t >/dev/null || echo $t; done; command -v cmake >/dev/null || ls ~/kn-whisper/tools/cmake-*/bin/cmake >/dev/null 2>&1 || echo cmake; [ -x "$(command -v dotnet || echo ~/.dotnet/dotnet)" ] || echo dotnet' 2>$null
 if ($LASTEXITCODE -ne 0) { Fail 'WSL did not start.' }
 $missing = @($missing | Where-Object { $_ })
 if ($missing.Count) { Fail "WSL is missing $($missing -join ', '). Install them in WSL first." }

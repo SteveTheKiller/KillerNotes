@@ -36,6 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - Spell check on Linux, for one note at a time as on Windows (`Ctrl+Shift+P`). It uses the hunspell dictionaries installed on your system, in the languages of the app and the desktop.
+- A Linux AppImage, KillerNotes-x86_64.AppImage, that runs without installing and updates itself.
 
 ## [2.0.0] - 2026-12-20
 

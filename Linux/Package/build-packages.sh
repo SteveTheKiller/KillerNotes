@@ -3,8 +3,9 @@
 #   killernotes_<version>_amd64.deb      for Debian and Ubuntu, installs in /opt/KillerNotes
 #   killernotes-<version>-1.x86_64.rpm   for Fedora and openSUSE Leap 16, installs in /opt/KillerNotes
 #   killernotes-<version>-linux-x86_64.tar.gz   a KillerNotes folder that runs where it is unpacked
+#   killernotes-<version>-x86_64.AppImage       the same folder as one file that runs where it is saved
 #   Linux/Package/build-packages.sh <output folder>
-# Run it on 64-bit Linux with the .NET 10 SDK, clang, binutils, python3, dpkg-deb and rpmbuild. The packages ask
+# Run it on 64-bit Linux with the .NET 10 SDK, clang, binutils, python3, dpkg-deb, rpmbuild and mksquashfs. The packages ask
 # for the newest glibc version the app uses. Building on a newer system can raise that; Linux/OlderGlibc.c keeps it
 # at what Ubuntu 22.04 and Debian 12 have, and test-packages.sh refuses a package that needs more.
 # Neither package runs scripts on install or removal; dpkg's and rpm's own triggers pick up the menu entry, the file type and the icon.
@@ -189,3 +190,38 @@ tarball=killernotes-${version}-linux-x86_64.tar.gz
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$work/tar" -czf "$work/$tarball" KillerNotes
 cp --no-preserve=all "$work/$tarball" "$output/$tarball"
 echo "$output/$tarball"
+
+# The AppImage is one file that runs where it is saved: the AppImage starter, then a compressed AppDir holding the same
+# app, libraries, menu entry, file type, icon and notices as the packages. The starter is downloaded like the other
+# Linux binaries and refused unless it is the one third_party/AppImage/VENDORING.md names.
+command -v mksquashfs > /dev/null || { echo "mksquashfs is missing. Install the squashfs-tools package." >&2; exit 1; }
+starter=$work/runtime-x86_64
+curl -fsSL -o "$starter" https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+echo "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  $starter" | sha256sum -c --quiet - \
+    || { echo "The AppImage starter is not the one third_party/AppImage/VENDORING.md names." >&2; exit 1; }
+appdir=$work/AppDir
+mkdir -p "$appdir/usr/lib/killernotes" "$appdir/usr/share"
+cp -a "$app/." "$appdir/usr/lib/killernotes/"
+cp -a "$root/usr/share/applications" "$root/usr/share/mime" "$root/usr/share/icons" "$root/usr/share/doc" "$appdir/usr/share/"
+install -m 644 "$source/third_party/AppImage/LICENSE.txt" "$appdir/usr/share/doc/killernotes/appimage-runtime-LICENSE.txt"
+# An AppImage has no fixed path, so its menu entry names the program, and the desktop's AppImage tools put the path in.
+sed -e 's|^Exec=/opt/KillerNotes/KillerNotes|Exec=KillerNotes|' -e '/^\[Desktop Entry\]$/a X-AppImage-Version='"$version" \
+    "$root/usr/share/applications/$id.desktop" > "$appdir/$id.desktop"
+cp -a "$appdir/$id.desktop" "$appdir/usr/share/applications/$id.desktop"
+cp -a "$root/usr/share/icons/hicolor/256x256/apps/killernotes.png" "$appdir/killernotes.png"
+ln -s killernotes.png "$appdir/.DirIcon"
+tr -d '\r' < "$source/Linux/Package/AppRun" > "$appdir/AppRun"
+chmod 755 "$appdir/AppRun"
+# A build that lost any of these would start, or show, nothing.
+for part in AppRun "$id.desktop" killernotes.png usr/lib/killernotes/KillerNotes usr/lib/killernotes/libe_sqlcipher.so \
+    usr/lib/killernotes/libSkiaSharp.so usr/lib/killernotes/libHarfBuzzSharp.so usr/share/mime/packages/killernotes.xml \
+    usr/share/doc/killernotes/copyright usr/share/doc/killernotes/appimage-runtime-LICENSE.txt; do
+    [ -e "$appdir/$part" ] || { echo "The AppImage would be missing $part." >&2; exit 1; }
+done
+grep -q '^Exec=/opt' "$appdir/$id.desktop" && { echo "The AppImage menu entry still starts /opt/KillerNotes." >&2; exit 1; }
+mksquashfs "$appdir" "$work/files" -root-owned -noappend -comp zstd -Xcompression-level 19 -b 1M -no-progress -quiet
+appimage=killernotes-${version}-x86_64.AppImage
+cat "$starter" "$work/files" > "$work/$appimage"
+cp --no-preserve=all "$work/$appimage" "$output/$appimage"
+chmod 755 "$output/$appimage"
+echo "$output/$appimage"

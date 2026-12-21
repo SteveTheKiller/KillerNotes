@@ -6,9 +6,10 @@ folder=$(realpath "$1") version=$2
 package=$folder/killernotes_${version}_amd64.deb
 rpmfile=$folder/killernotes-${version}-1.x86_64.rpm
 tarball=$folder/killernotes-${version}-linux-x86_64.tar.gz
+appimage=$folder/killernotes-${version}-x86_64.AppImage
 id=net.thekiller.KillerNotes
 libraries='libe_sqlcipher.so libFLAC.so libmp3lame.so libkn_speech.so libwhisper.so.1 libggml.so.0 libggml-base.so.0 libggml-cpu-x64.so libggml-cpu-sse42.so libggml-cpu-sandybridge.so libggml-cpu-haswell.so libSkiaSharp.so libHarfBuzzSharp.so'
-for f in "$package" "$rpmfile" "$tarball"; do [ -f "$f" ] || { echo "FAIL: $f was not built" >&2; exit 1; }; done
+for f in "$package" "$rpmfile" "$tarball" "$appimage"; do [ -f "$f" ] || { echo "FAIL: $f was not built" >&2; exit 1; }; done
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail() { echo "FAIL: $1" >&2; exit 1; }
@@ -123,3 +124,18 @@ grep -m1 '^Exec=' "$menu" | cmp -s - "$work/expected" || fail "the menu entry's 
 [ -f "$work/menu/icons/hicolor/256x256/apps/killernotes.png" ] && [ -f "$work/menu/mime/packages/killernotes.xml" ] || fail "the menu script left out the icon or the file type"
 XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
 echo "PASS: the tarball is one root-owned KillerNotes folder, its command line works, and its script adds and removes a menu entry."
+
+# The AppImage holds the .deb's app, starts it through AppRun, and its menu entry runs the program wherever the file is.
+[ -x "$appimage" ] || fail "the AppImage was not built or is not executable"
+[ "$(head -c 4 "$appimage" | od -An -c | tr -d ' ')" = '177ELF' ] || fail "the AppImage does not start with its starter"
+(cd "$work" && "$appimage" --appimage-extract > /dev/null) || fail "the AppImage did not unpack"
+squash=$work/squashfs-root
+for f in $(cd "$app" && ls); do cmp -s "$app/$f" "$squash/usr/lib/killernotes/$f" || fail "$f differs between the AppImage and the .deb"; done
+aentry=$squash/$id.desktop
+grep -q '^Exec=/' "$aentry" && fail "the AppImage menu entry starts a fixed path"
+grep -qx 'Exec=KillerNotes --quick-note' "$aentry" || fail "the AppImage menu entry has no Quick note"
+[ "$(sed -n '/^\[Desktop Entry\]$/,/^\[/p' "$aentry" | grep -c "^X-AppImage-Version=$version$")" = 1 ] || fail "the AppImage version is not in its menu entry"
+[ -f "$squash/killernotes.png" ] && [ -L "$squash/.DirIcon" ] || fail "the AppImage has no icon"
+[ -s "$squash/usr/share/doc/killernotes/copyright" ] && [ -s "$squash/usr/share/doc/killernotes/appimage-runtime-LICENSE.txt" ] || fail "the AppImage has no licenses"
+env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 TZ=America/New_York timeout 60 "$squash/AppRun" --cli --help | grep -q "killernotes <command>" || fail "the AppImage gives no command line help"
+echo "PASS: the AppImage holds the .deb's app, its menu entry and icon, its licenses, and its command line works."
