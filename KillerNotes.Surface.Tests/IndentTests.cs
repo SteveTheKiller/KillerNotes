@@ -45,8 +45,16 @@ namespace KillerNotes.Surface.Tests
             int next = Enumerable.Range(1, 900).First(i => stage.At(0, i).Y > first.Y + 1);
             var second = stage.At(0, next);
             Assert.Equal(60, first.X - second.X, 1);
-            int third = Enumerable.Range(next + 1, 900).First(i => stage.At(0, i).Y > second.Y + 1);
-            Assert.Equal(second.X, stage.At(0, third).X, 1);
+            // Every later row starts at the margin, also the first row of each part a long paragraph is wrapped in.
+            int length = KillerNotes.Documents.NoteInlines.Length(stage.Editor.Blocks[0].Node);
+            double y = second.Y;
+            for (int i = next + 1; i <= length; i++)
+            {
+                var at = stage.At(0, i);
+                if (at.Y <= y + 1) continue;
+                y = at.Y;
+                Assert.True(System.Math.Abs(at.X - second.X) <= 1, $"the row at offset {i} starts at {at.X}, not {second.X}");
+            }
         });
     }
 }

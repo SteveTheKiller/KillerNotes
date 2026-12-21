@@ -182,6 +182,11 @@ namespace KillerNotes.Surface
         private readonly Source _source;
         private readonly bool _inParts;
         private readonly TextParagraphProperties _properties;
+
+        // The same for every line after the paragraph's first, which a part or an edit can start with: no first-line indent.
+        private readonly TextParagraphProperties _later;
+
+        private TextParagraphProperties For(int at) => at == 0 ? _properties : _later;
         private readonly (double Width, NoteLook Note, CharacterLook Look, TextAlignment Alignment) _setting;
 
         internal int Length => _text.Length;
@@ -224,6 +229,8 @@ namespace KillerNotes.Surface
             var empty = NoteInlines.Runs(paragraph).FirstOrDefault() is { } run && _text.Length == 0 ? look.Inside(run) : look;
             _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
                 Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, FirstIndent(paragraph, width), 0);
+            _later = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
+                Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
             _setting = (width, note, look, alignment);
             if (bands is { Count: > 0 }) { SetRows(WrapBeside(bands)); return; }
 
@@ -242,7 +249,7 @@ namespace KillerNotes.Surface
         /// <summary>The same paragraph, with its rows right down to a height.</summary>
         internal ParagraphLayout(ParagraphLayout was, double enough)
         {
-            (_text, _source, _inParts, _properties, _setting) = (was._text, was._source, was._inParts, was._properties, was._setting);
+            (_text, _source, _inParts, _properties, _later, _setting) = (was._text, was._source, was._inParts, was._properties, was._later, was._setting);
             (_rows, _tops, _early) = (was._rows, was._tops, was._early);
             Finish(enough);
         }
@@ -269,8 +276,6 @@ namespace KillerNotes.Surface
             holder.Descendants().FirstOrDefault(n => n.Kind == NodeKind.Paragraph) is { } first
                 ? Reading(first, NoteInlines.Text(first), look.Inside(first)) : look.Direction;
 
-        /// <summary>The first letter of a line decides which way it reads, as it does in the Windows app,
-        /// and code reads left to right. A line without letters goes the way around it.</summary>
         // How far in the first line starts, as WPF's TextIndent: never past the line it is on.
         private static double FirstIndent(NoteNode paragraph, double width) =>
             CharacterLook.Number(paragraph["TextIndent"]) is > 0 and var indent ? Math.Min(indent, width / 2) : 0;
@@ -279,6 +284,8 @@ namespace KillerNotes.Surface
         internal static FlowDirection ReadingOf(NoteNode paragraph, CharacterLook around) =>
             Reading(paragraph, NoteInlines.Text(paragraph), around.Inside(paragraph));
 
+        /// <summary>The first letter of a line decides which way it reads, as it does in the Windows app,
+        /// and code reads left to right. A line without letters goes the way around it.</summary>
         private static FlowDirection Reading(NoteNode paragraph, string text, CharacterLook look)
         {
             if (text.Length > 0 && IsCode(paragraph, look)) return FlowDirection.LeftToRight;
@@ -326,7 +333,7 @@ namespace KillerNotes.Surface
                 {
                     var (skip, left, right) = Band.Find(bands, top, high, width, least);
                     double room = width - left - right;
-                    if (TextFormatter.Current.FormatLine(_source, at, room, _properties, line?.TextLineBreak) is not { Length: > 0 } wrapped) return rows;
+                    if (TextFormatter.Current.FormatLine(_source, at, room, For(at), line?.TextLineBreak) is not { Length: > 0 } wrapped) return rows;
                     // Something that cannot be wrapped, such as a wide picture, goes below as well.
                     if (left + right > 0 && wrapped.Width > room + 0.5 && least < width) { least = Math.Min(width, wrapped.Width); continue; }
                     // A row with something tall in it can reach down to one that starts below.
@@ -368,7 +375,7 @@ namespace KillerNotes.Surface
                 int from = at, to = Math.Min(Length, from + size);
                 var part = _source.Part(from, to, last: to == Length);
                 TextLine? line = null;
-                while (at < to && TextFormatter.Current.FormatLine(part, at - from, _setting.Width, _properties, line?.TextLineBreak) is { } wrapped)
+                while (at < to && TextFormatter.Current.FormatLine(part, at - from, _setting.Width, For(at), line?.TextLineBreak) is { } wrapped)
                 {
                     var row = new Row(wrapped, from);
                     // Cut off by the end of the part, and not by the width. Spaces all stay on the row they
@@ -399,7 +406,7 @@ namespace KillerNotes.Surface
                 size = at == from ? size * 2 : Part;
             }
             if (rows[^1].Line.NewLineLength > 0)
-                rows.Add(new(new TextLayout(new Source(), _properties, maxWidth: _setting.Width).TextLines[0], Length));
+                rows.Add(new(new TextLayout(new Source(), _later, maxWidth: _setting.Width).TextLines[0], Length));
             return rows;
         }
 
@@ -411,7 +418,7 @@ namespace KillerNotes.Surface
             int at = from;
             for (TextLine? line = null; at < to; at = rows[^1].End)
             {
-                line = TextFormatter.Current.FormatLine(part, at - from, _setting.Width, _properties, line?.TextLineBreak);
+                line = TextFormatter.Current.FormatLine(part, at - from, _setting.Width, For(at), line?.TextLineBreak);
                 if (line is not { Length: > 0 }) return null;
                 rows.Add(new(line, from, true));
             }
