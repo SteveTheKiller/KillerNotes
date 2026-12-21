@@ -12,14 +12,14 @@ namespace KillerNotes.Surface.Tests
 
         // A long paragraph is wrapped a part at a time (ParagraphLayout.Long), and the indent stays with its first line.
         // Beside a picture the rows are wrapped one by one (ParagraphLayout.WrapBeside).
-        private static NoteNode BesideAPicture()
+        private static NoteNode BesideAPicture(string indent = "60")
         {
             using var bitmap = new SkiaSharp.SKBitmap(300, 150);
             bitmap.Erase(SkiaSharp.SKColors.Orange);
             using var file = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
             var picture = NoteFloat.Placed(NoteFloat.Around(NoteNode.Image(new NotePicture(file.ToArray(), "png")).With("Width", "120")), true, 0, 120);
             return NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("short"), picture),
-                NoteNode.Paragraph(NoteNode.Run(string.Join(" ", Enumerable.Repeat("words that wrap", 60)))).With("TextIndent", "60"));
+                NoteNode.Paragraph(NoteNode.Run(string.Join(" ", Enumerable.Repeat("words that wrap", 60)))).With("TextIndent", indent));
         }
 
         [Fact]
@@ -34,6 +34,22 @@ namespace KillerNotes.Surface.Tests
                 using var file = File.Create(Path.Combine(folder, "indent-beside.png"));
                 stage.Draw()!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
+        });
+
+        // The indent is held to half of the line it is on, and beside a picture that line is the room the picture
+        // leaves, not the whole paragraph's width.
+        [Fact]
+        public Task BesideAPictureABigIndentIsHeldToHalfTheRoom() => Stage.Run(BesideAPicture("240"), stage =>
+        {
+            var first = stage.At(1, 0);
+            int next = Enumerable.Range(1, 900).First(i => stage.At(1, i).Y > first.Y + 1);
+            double indent = first.X - stage.At(1, next).X;
+            if (Environment.GetEnvironmentVariable("KN_INDENT_PNG_DIR") is { Length: > 0 } folder)
+            {
+                using var file = File.Create(Path.Combine(folder, "indent-beside-big.png"));
+                stage.Draw()!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+            Assert.InRange(indent, 100, 200);   // the room beside the 120 px picture is under 400, so half is under 200
         });
 
         [Theory]

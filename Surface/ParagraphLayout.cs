@@ -187,6 +187,8 @@ namespace KillerNotes.Surface
         private readonly TextParagraphProperties _later;
 
         private TextParagraphProperties For(int at) => at == 0 ? _properties : _later;
+        // The first line's settings for the room it has: beside a picture the indent is held to half of that room.
+        private readonly Func<double, TextParagraphProperties> _indented;
         private readonly (double Width, NoteLook Note, CharacterLook Look, TextAlignment Alignment) _setting;
 
         internal int Length => _text.Length;
@@ -227,8 +229,9 @@ namespace KillerNotes.Surface
             };
             // An empty line is as high as the text that would be typed on it.
             var empty = NoteInlines.Runs(paragraph).FirstOrDefault() is { } run && _text.Length == 0 ? look.Inside(run) : look;
-            _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
-                Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, FirstIndent(paragraph, width), 0);
+            _indented = room => new GenericTextParagraphProperties(look.Direction, alignment, true, false,
+                Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, FirstIndent(paragraph, room), 0);
+            _properties = _indented(width);
             _later = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
                 Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
             _setting = (width, note, look, alignment);
@@ -333,7 +336,8 @@ namespace KillerNotes.Surface
                 {
                     var (skip, left, right) = Band.Find(bands, top, high, width, least);
                     double room = width - left - right;
-                    if (TextFormatter.Current.FormatLine(_source, at, room, For(at), line?.TextLineBreak) is not { Length: > 0 } wrapped) return rows;
+                    var settings = at == 0 && room < width ? _indented(room) : For(at);
+                    if (TextFormatter.Current.FormatLine(_source, at, room, settings, line?.TextLineBreak) is not { Length: > 0 } wrapped) return rows;
                     // Something that cannot be wrapped, such as a wide picture, goes below as well.
                     if (left + right > 0 && wrapped.Width > room + 0.5 && least < width) { least = Math.Min(width, wrapped.Width); continue; }
                     // A row with something tall in it can reach down to one that starts below.
