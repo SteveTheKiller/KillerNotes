@@ -113,6 +113,9 @@ namespace KillerNotes.Shell
 
         private void Editor_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
+            // A tilt of the wheel moves nothing up or down. On Linux it arrives here, and the note view scrolls it
+            // sideways; on Windows it never does (TiltWheel.cs takes it from the window).
+            if (e.Delta == 0) return;
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
                 SetEditorZoom(_editorZoom + (e.Delta > 0 ? 0.1 : -0.1));
             else
