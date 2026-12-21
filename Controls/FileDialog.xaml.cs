@@ -452,7 +452,13 @@ namespace KillerNotes.Controls
         public bool? ShowDialog(Window? owner)
         {
             if (owner != null && owner.IsVisible) Owner = owner;
+            Prepare();
+            return ShowDialog();
+        }
 
+        /// <summary>Everything ShowDialog sets up before the window shows. Tests show a prepared window without the modal loop.</summary>
+        internal void Prepare()
+        {
             AcceptButton.Content = Loc(_mode switch
             {
                 FileDialogMode.Save   => "Str_Btn_Save",
@@ -521,8 +527,6 @@ namespace KillerNotes.Controls
                 FileNameBox.Select(0, dot > 0 ? dot : seedName.Length);
             }
             else FileNameBox.CaretIndex = FileNameBox.Text.Length;
-
-            return ShowDialog();
         }
 
         // ── Filters ──────────────────────────────────────────────────────────────
@@ -1047,6 +1051,10 @@ namespace KillerNotes.Controls
         /// <summary>Runs on a worker; FolderNode is plain data, so the nodes can be built there.</summary>
         private static List<FolderNode> ReadyDriveNodes()
         {
+#if !(NET48 || WINDOWS)
+            // Every kernel mount is a "drive" to DriveInfo here; the tree starts at the disks people use.
+            return MountedRoots();
+#else
             var roots = new List<FolderNode>();
             DriveInfo[] drives;
             try { drives = DriveInfo.GetDrives(); }
@@ -1061,6 +1069,7 @@ namespace KillerNotes.Controls
                 if (ready) roots.Add(new FolderNode(d));
             }
             return roots;
+#endif
         }
 
         /// <summary>Places-list twin of SyncTreeEdgeFades: same ramp, same rules.</summary>
