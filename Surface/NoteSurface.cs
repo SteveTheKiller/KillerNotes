@@ -100,6 +100,10 @@ namespace KillerNotes.Surface
         /// <summary>The color of every table line. Without it they have the color they were stored with.</summary>
         internal IBrush? TableLines { get; set { if (Equals(field, value)) return; field = value; LayOutAgain(); } }
 
+        /// <summary>A selection shown as a solid band with its letters in one color, as Windows 98 did. Without it the
+        /// selection is a see-through wash of the accent over the text in its own colors.</summary>
+        internal (IBrush Band, IBrush Ink)? SolidSelection { get; set { if (Equals(field, value)) return; field = value; InvalidateVisual(); } }
+
         /// <summary>The ground of a table's header. Without it that is a faint shade of the text color.</summary>
         internal IBrush? TableHeader { get; set { if (Equals(field, value)) return; field = value; LayOutAgain(); } }
 
@@ -546,6 +550,16 @@ namespace KillerNotes.Surface
                             context.FillRectangle(Look.Selection, beside.Rect.Inflate(NoteFloat.Gutter / 2).Translate(at));
                 }
                 _blocks[i].DrawText(context, at, 0, bottom);
+                if (SolidSelection is var (band, ink) && start != end && cells == null)
+                    foreach (var place in _blocks[i].Places)
+                    {
+                        int block = _firsts[i] + place.Block;
+                        if (place.Text == null || block < start.Block || block > end.Block) continue;
+                        var origin = at + place.Rect.Position;
+                        place.Text.DrawChosen(context, origin, block == start.Block ? start.Offset : 0, block == end.Block ? end.Offset : place.Text.Length, band, ink);
+                        // The line end, selected when the selection goes on below.
+                        if (block != end.Block) context.FillRectangle(band, place.Text.Caret(place.Text.Length).WithWidth(5).Translate(origin));
+                    }
                 foreach (var place in _blocks[i].Places)
                 {
                     DrawSpelling(context, place, at, _firsts[i] + place.Block);

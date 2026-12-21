@@ -506,6 +506,37 @@ namespace KillerNotes.Surface
             }
         }
 
+        /// <summary>
+        /// The letters between two places drawn again in one color on a solid band, as Windows 98 showed a selection
+        /// (Shell/EditorSelectionText.cs on Windows). Only text is covered: a picture in the line keeps the see-through
+        /// selection under it, so it still shows.
+        /// </summary>
+        internal void DrawChosen(DrawingContext context, Point at, int start, int end, IBrush band, IBrush ink)
+        {
+            if (end <= start) return;
+            for (int i = RowOf(start); i < _rows.Count && _rows[i].Start < end; i++)
+            {
+                var (row, line) = (_rows[i], _rows[i].Line);
+                var origin = new Point(at.X + row.X, at.Y + _tops[i]);
+                // Where each whole run starts, which the glyphs are placed from.
+                var starts = new Dictionary<TextRun, double>(ReferenceEqualityComparer.Instance);
+                foreach (var bounds in line.GetTextBounds(line.FirstTextSourceIndex, line.Length))
+                    foreach (var part in bounds.TextRunBounds)
+                        if (part.TextRun is { } run && !starts.ContainsKey(run)) starts[run] = part.Rectangle.X;
+                int from = Math.Max(start, row.Start);
+                foreach (var bounds in line.GetTextBounds(from - row.Base, Math.Min(end, row.End) - from))
+                    foreach (var part in bounds.TextRunBounds)
+                    {
+                        if (part.TextRun is not ShapedTextRun shaped || !starts.TryGetValue(shaped, out double left)) continue;
+                        var rect = new Rect(origin.X + part.Rectangle.X, origin.Y, part.Rectangle.Width, bounds.Rectangle.Height);
+                        context.FillRectangle(band, rect);
+                        using var _ = context.PushClip(rect);
+                        using var __ = context.PushTransform(Matrix.CreateTranslation(origin.X + left, origin.Y + line.Baseline - shaped.Baseline));
+                        context.DrawGlyphRun(ink, shaped.GlyphRun);
+                    }
+            }
+        }
+
         /// <summary>Draws the rows that show between two heights.</summary>
         internal void Draw(DrawingContext context, Point at, double from, double to)
         {

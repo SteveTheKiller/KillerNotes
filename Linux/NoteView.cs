@@ -122,6 +122,10 @@ internal sealed class NoteView : ScrollViewer
         if (WpfExtensions.TryFindResource(Application.Current!, "PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
         surface.TableLines = WpfExtensions.TryFindResource(Application.Current!, "TextBrush") as IBrush;
         surface.TableHeader = WpfExtensions.TryFindResource(Application.Current!, "TableHeaderBrush") as IBrush;
+        // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE.
+        surface.SolidSelection = WpfExtensions.TryFindResource(Application.Current!, "EditorSelectionOverlay") is true
+            && WpfExtensions.TryFindResource(Application.Current!, "TextSelectionBrush") is IBrush band
+            && WpfExtensions.TryFindResource(Application.Current!, "TextSelectionTextBrush") is IBrush ink ? (band, ink) : null;
     }
 
     private void EngineChanged()
