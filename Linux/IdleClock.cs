@@ -55,7 +55,7 @@ internal static class IdleClock
         }
         catch { bus = null; }   // no session bus: X11 alone, or KillerNotes' own clock
         bool x11 = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"));
-        // The first source that answers is kept; one that fails once is not asked again.
+        // The bus is connected once; if it restarts, its sources go quiet and X11 or KillerNotes' own clock is used.
         var sources = new List<Func<Task<TimeSpan?>>>();
         if (bus != null)
         {
@@ -65,13 +65,20 @@ internal static class IdleClock
                 static (m, _) => (TimeSpan?)TimeSpan.FromSeconds(m.GetBodyReader().ReadUInt32())));
         }
         if (x11) sources.Add(() => Task.FromResult(X11Idle()));
-        await Poll(sources, idle => _desktop = idle is { } found ? new Answer(found, System.Diagnostics.Stopwatch.StartNew()) : null,
-            wait => Task.Delay(wait), CancellationToken.None);
+        await Poll(sources, Heard, wait => Task.Delay(wait), CancellationToken.None);
+    }
+
+    /// <summary>What a round of asking heard. A round that heard nothing keeps the last answer, which Elapsed stops
+    /// trusting once it is three rounds old, so one dropped call can't hand the lock KillerNotes' own clock while the
+    /// person works in another program.</summary>
+    internal static void Heard(TimeSpan? idle)
+    {
+        if (idle is { } found) _desktop = new Answer(found, System.Diagnostics.Stopwatch.StartNew());
     }
 
     /// <summary>
     /// Asks the sources in order every round, and the first that answers counts. None is ever given up on: at login the
-    /// desktop's idle monitor can come up after KillerNotes, and its bus can restart. A round that hears nothing reports
+    /// desktop's idle monitor can come up after KillerNotes. A round that hears nothing reports
     /// null and waits twice as long as the last, up to five minutes; an answer brings back the ten-second pace.
     /// </summary>
     internal static async Task Poll(IReadOnlyList<Func<Task<TimeSpan?>>> sources, Action<TimeSpan?> report, Func<TimeSpan, Task> wait, CancellationToken stop)

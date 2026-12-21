@@ -98,6 +98,16 @@ namespace KillerNotes.Linux.Tests
         }
 
         [Fact]
+        public void ARoundThatHearsNothingKeepsTheLastAnswerUntilItIsOld()
+        {
+            _ = IdleClock.Elapsed;
+            Thread.Sleep(400);   // KillerNotes' own clock is older than what the desktop says
+            IdleClock.Heard(TimeSpan.Zero);
+            IdleClock.Heard(null);
+            Assert.True(IdleClock.Elapsed < TimeSpan.FromMilliseconds(300), "one dropped call does not bring back KillerNotes' own clock");
+        }
+
+        [Fact]
         public async Task ADesktopThatFailsOnceIsAskedAgain()
         {
             // At login GNOME's idle monitor can answer a moment after KillerNotes first asks.
