@@ -477,7 +477,7 @@ namespace KillerNotes.Controls.Sketch
         /// the opacity scrub over a placed image, and otherwise the scroller's own scrolling.</summary>
         private void ZoomHost_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
-            if ((Keyboard.Modifiers & ModifierKeys.Control) == 0) return;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) == 0 || e.Delta == 0) return;   // a tilt (Linux) is no zoom
             // Multiplicative, so each notch is the same proportional step at every zoom level -
             // a fixed increment crawls when zoomed out and leaps when zoomed in.
             ApplyZoom(_zoom * (e.Delta > 0 ? 1.1 : 1 / 1.1));

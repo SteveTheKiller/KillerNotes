@@ -35,6 +35,25 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
+        public Task ATiltOverTheFontSizeLeavesTheSizeAlone() => RealWindow.Run(real =>
+        {
+            real.WriteNote("sized");
+            real.Press(Key.A, RawInputModifiers.Control);
+            string Sizes() => string.Join(",", real.Editor.Engine.Note.Descendants().Select(n => n["FontSize"]));
+            string before = Sizes();
+            var button = real.Named<Avalonia.Controls.Control>("FontSizeBtn");
+            var at = button.TranslatePoint(new Rect(button.Bounds.Size).Center, real.Window)!.Value;
+            real.Window.MouseWheel(at, new Vector(-1, 0));
+            real.Window.MouseWheel(at, new Vector(1, 0));
+            real.Window.MouseWheel(at, new Vector(1, 0));
+            real.Settle();
+            Assert.Equal(before, Sizes());
+            real.Window.MouseWheel(at, new Vector(0, 1));   // a turn of the wheel still steps it
+            real.Settle();
+            Assert.NotEqual(before, Sizes());
+        });
+
+        [Fact]
         public Task ShiftWithTheWheelScrollsSideways() => RealWindow.Run(real =>
         {
             Wide(real);

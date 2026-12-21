@@ -9,12 +9,15 @@ namespace KillerNotes.Linux.Tests
     /// English ones in English, and the ones for all languages otherwise, as on the phone.</summary>
     public sealed class SpeechLanguageTests
     {
-        private static T In<T>(string culture, Func<T> what)
+        // The app's language, as the language menu sets it, on a desktop in another language: the app's is the one that counts.
+        private static T In<T>(string appLanguage, Func<T> what)
         {
-            var was = CultureInfo.CurrentUICulture;
-            CultureInfo.CurrentUICulture = new CultureInfo(culture);
+            var tag = typeof(LocaleManager).GetProperty(nameof(LocaleManager.LanguageTag))!;
+            var (wasTag, wasCulture) = (LocaleManager.LanguageTag, CultureInfo.CurrentUICulture);
+            tag.SetValue(null, appLanguage);
+            CultureInfo.CurrentUICulture = new CultureInfo(appLanguage.StartsWith("en") ? "fr-FR" : "en-US");
             try { return what(); }
-            finally { CultureInfo.CurrentUICulture = was; }
+            finally { tag.SetValue(null, wasTag); CultureInfo.CurrentUICulture = wasCulture; }
         }
 
         [Fact]

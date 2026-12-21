@@ -359,7 +359,7 @@ namespace KillerNotes.Controls.Sketch
 
         private void OnWheel(object sender, MouseWheelEventArgs e)
         {
-            if (_textBox != null) return;   // ignore the wheel while a label is being typed
+            if (_textBox != null || e.Delta == 0) return;   // ignore the wheel while a label is being typed, and a tilt (Linux)
             var img = ImageUnder(Clamp(e.GetPosition(_canvas)));
             if (img == null) return;   // not over a placed image - leave the wheel alone
             if (!ReferenceEquals(_wheelObj, img)) { PushUndo(); _wheelObj = img; }

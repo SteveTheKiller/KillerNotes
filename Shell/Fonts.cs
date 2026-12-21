@@ -315,7 +315,7 @@ namespace KillerNotes.Shell
         {
             if (sender is not ComboBox cb) return;
 #if !NET48
-            if (cb.IsDropDownOpen) return;   // the open list scrolls itself here
+            if (cb.IsDropDownOpen || e.Delta == 0) return;   // the open list scrolls itself here; a tilt is no step
 #endif
             e.Handled = true;
 

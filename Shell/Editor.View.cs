@@ -235,6 +235,7 @@ namespace KillerNotes.Shell
         // Hover the dropdown and scroll to step through the size ladder - no click needed.
         private void FontSizeBtn_MouseWheel(object sender, MouseWheelEventArgs e)
         {
+            if (e.Delta == 0) return;   // a tilt of the wheel, which Linux hands here: no step up or down
             e.Handled = true;
             if (_currentId < 0) return;
             FlushPendingFontSize();

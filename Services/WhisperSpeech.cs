@@ -73,7 +73,7 @@ namespace KillerNotes.Services
         ];
 
         /// <summary>The code whisper has for the app's language.</summary>
-        internal static string Language => SpeechModels.LanguageFor(System.Globalization.CultureInfo.CurrentUICulture.Name);
+        internal static string Language => SpeechModels.LanguageFor(LocaleManager.LanguageTag);
 #endif
 
         /// <summary>Where models live: in the app's local data, so uninstalling it takes them along,

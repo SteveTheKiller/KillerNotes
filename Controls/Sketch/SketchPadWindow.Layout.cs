@@ -320,7 +320,7 @@ namespace KillerNotes.Controls.Sketch
 
             _railViewport = host;
             // Wheel steps by whole buttons, matching the arrows.
-            _railSv.PreviewMouseWheel += (_, e) => { RailStep(e.Delta < 0 ? +1 : -1); e.Handled = true; };
+            _railSv.PreviewMouseWheel += (_, e) => { if (e.Delta == 0) return; RailStep(e.Delta < 0 ? +1 : -1); e.Handled = true; };   // a tilt (Linux) is no step
             host.SizeChanged += (_, _) => FitRail(host);
             host.Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => FitRail(host)),
                 System.Windows.Threading.DispatcherPriority.Loaded);
