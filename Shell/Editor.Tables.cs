@@ -334,9 +334,7 @@ namespace KillerNotes.Shell
 #else
             Table table = BuildTable(rows, cols);   // Editor.TableEdit.cs, shared with table paste
 
-            var para = Editor.CaretPosition.Paragraph;
-            if (para != null && para.Parent is FlowDocument doc) doc.Blocks.InsertAfter(para, table);
-            else Editor.Document.Blocks.Add(table);
+            PlaceTable(Editor.Document, Editor.CaretPosition.Paragraph, table);
             EnsureEditableTail();
 
             MarkDirty();
@@ -346,6 +344,25 @@ namespace KillerNotes.Shell
             firstCell.BringIntoView();
 #endif
         }
+
+#if NET48
+        /// <summary>A new table goes right after the top-level block that holds the caret line, as on Linux: after the
+        /// whole list when the caret is in a list item, never inside the item and never at the far end of the note.</summary>
+        internal static void PlaceTable(FlowDocument document, Paragraph? caretLine, Table table)
+        {
+            Block? top = caretLine;
+            while (top != null && top.Parent is not FlowDocument)
+                top = top.Parent switch
+                {
+                    Block block => block,
+                    ListItem item => item.List,
+                    TableCell cell => cell.Parent is TableRow { Parent: TableRowGroup { Parent: Table owner } } ? owner : null,
+                    _ => null,
+                };
+            if (top != null && top.Parent == document) document.Blocks.InsertAfter(top, table);
+            else document.Blocks.Add(table);
+        }
+#endif
 
         // Sidebar rail SketchPad button (MainWindow.xaml) - same action as F7 / Ctrl+Shift+D.
     }

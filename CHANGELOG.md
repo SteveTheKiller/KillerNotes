@@ -58,6 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, selected text can be dragged to another place in the note, or copied there with Ctrl held, and out to other apps. Text dropped in from other apps lands where it's let go, with its formatting, as on Windows.
 - On Linux, when the desktop turns on high contrast, the app shows Black with no grain, and it goes back to your theme when high contrast goes off. Neither is saved.
 - Pasting from a web page keeps its headings, lists, bold and italic, links, code, quotes and tables, and leaves the page's fonts, colors, backgrounds and layout behind, the same on Windows and Linux. A page laid out with tables comes in as its text and links instead of a grid of cells.
+- On Windows, a table inserted with the caret in a list goes right after the list, as on Linux, instead of at the end of the note.
 
 ### Changed
 
