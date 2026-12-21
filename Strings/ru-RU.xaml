@@ -682,6 +682,7 @@
     <sys:String x:Key="Str_Dict_Paused">Пауза. Нажмите «Продолжить», чтобы продолжить, или «Остановить», чтобы закончить.</sys:String>
     <!-- Speech model chooser -->
     <sys:String x:Key="Str_Whisper_Title">Модель распознавания речи</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes превращает диктовку в текст с помощью модели речи - она работает целиком на этом компьютере, и ничего никуда не отправляется. Выберите, какую загрузить.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Встроенная диктовка Windows не очень точна. KillerNotes может использовать модель получше - она работает целиком на этом компьютере, и ничего никуда не отправляется. Выберите, какую загрузить.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">Быстрая</sys:String>
     <sys:String x:Key="Str_Whisper_Base">Рекомендуемая</sys:String>

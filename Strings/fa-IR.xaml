@@ -619,6 +619,7 @@
     <sys:String x:Key="Str_Dict_Resume">ادامه</sys:String>
     <sys:String x:Key="Str_Dict_Paused">متوقف شد. برای ادامه، «ادامه» را بزنید، یا برای پایان، «توقف».</sys:String>
     <sys:String x:Key="Str_Whisper_Title">مدل گفتار</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes با یک مدل گفتار، گفتارنویسی را به متن تبدیل می‌کند - این مدل کاملاً روی همین دستگاه اجرا می‌شود و چیزی بارگذاری نمی‌شود. یکی را برای دانلود انتخاب کنید.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">گفتارنویسی داخلی Windows چندان دقیق نیست. KillerNotes می‌تواند به‌جای آن از یک مدل گفتار بهتر استفاده کند - این مدل کاملاً روی همین دستگاه اجرا می‌شود و چیزی بارگذاری نمی‌شود. یکی را برای دانلود انتخاب کنید.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">سریع</sys:String>
     <sys:String x:Key="Str_Whisper_Base">پیشنهادی</sys:String>

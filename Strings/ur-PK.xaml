@@ -684,6 +684,7 @@
     <sys:String x:Key="Str_Dict_Paused">موقوف ہے۔ آگے بڑھنے کے لیے جاری رکھیں دبائیں، یا ختم کرنے کے لیے روکیں۔</sys:String>
     <!-- Speech model chooser -->
     <sys:String x:Key="Str_Whisper_Title">اسپیچ ماڈل</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes ڈکٹیشن کو متن میں بدلنے کے لیے ایک اسپیچ ماڈل استعمال کرتا ہے - یہ پوری طرح اسی مشین پر چلتا ہے اور کچھ اپ لوڈ نہیں ہوتا۔ ڈاؤن لوڈ کرنے کے لیے ایک چنیں۔</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Windows کی بلٹ اِن ڈکٹیشن زیادہ درست نہیں ہے۔ KillerNotes اس کی جگہ بہتر اسپیچ ماڈل استعمال کر سکتا ہے - یہ پوری طرح اسی مشین پر چلتا ہے اور کچھ اپ لوڈ نہیں ہوتا۔ ڈاؤن لوڈ کرنے کے لیے ایک چنیں۔</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">تیز</sys:String>
     <sys:String x:Key="Str_Whisper_Base">تجویز کردہ</sys:String>

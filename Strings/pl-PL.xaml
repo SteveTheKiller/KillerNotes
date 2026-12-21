@@ -597,6 +597,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Dict_Resume">Wznów</sys:String>
     <sys:String x:Key="Str_Dict_Paused">Wstrzymano. Naciśnij Wznów, aby kontynuować, lub Zatrzymaj, aby zakończyć.</sys:String>
     <sys:String x:Key="Str_Whisper_Title">Model mowy</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes zamienia dyktowanie na tekst za pomocą modelu mowy - działa on w całości na tym komputerze i nic nie jest wysyłane. Wybierz jeden do pobrania.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Wbudowane dyktowanie systemu Windows nie jest zbyt dokładne. KillerNotes może zamiast niego użyć lepszego modelu mowy - działa on w całości na tym komputerze i nic nie jest wysyłane. Wybierz jeden do pobrania.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">Szybki</sys:String>
     <sys:String x:Key="Str_Whisper_Base">Zalecany</sys:String>

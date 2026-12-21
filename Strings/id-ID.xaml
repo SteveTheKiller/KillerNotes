@@ -684,6 +684,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Dict_Paused">Dijeda. Tekan Lanjutkan untuk meneruskan, atau Berhenti untuk menyelesaikan.</sys:String>
     <!-- Speech model chooser -->
     <sys:String x:Key="Str_Whisper_Title">Model ucapan</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes mengubah dikte menjadi teks dengan model ucapan - berjalan sepenuhnya di komputer ini, tanpa mengunggah apa pun. Pilih satu untuk diunduh.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Dikte bawaan Windows kurang akurat. KillerNotes dapat memakai model ucapan yang lebih baik - berjalan sepenuhnya di komputer ini, tanpa mengunggah apa pun. Pilih satu untuk diunduh.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">Cepat</sys:String>
     <sys:String x:Key="Str_Whisper_Base">Disarankan</sys:String>

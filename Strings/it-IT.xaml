@@ -682,6 +682,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Dict_Paused">In pausa. Premi Riprendi per continuare o Ferma per terminare.</sys:String>
     <!-- Speech model chooser -->
     <sys:String x:Key="Str_Whisper_Title">Modello vocale</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes trascrive la dettatura con un modello vocale - funziona interamente su questa macchina e nulla viene caricato in rete. Scegline uno da scaricare.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">La dettatura integrata di Windows non è molto accurata. KillerNotes può usare invece un modello vocale migliore - funziona interamente su questa macchina e nulla viene caricato in rete. Scegline uno da scaricare.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">Veloce</sys:String>
     <sys:String x:Key="Str_Whisper_Base">Consigliato</sys:String>

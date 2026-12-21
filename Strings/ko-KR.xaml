@@ -683,6 +683,7 @@
     <sys:String x:Key="Str_Dict_Paused">일시 중지했습니다. 계속하려면 [다시 시작]을, 끝내려면 [중지]를 누르세요.</sys:String>
     <!-- Speech model chooser (WhisperModelDialog.cs, 1.2.0) -->
     <sys:String x:Key="Str_Whisper_Title">음성 모델</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes는 음성 모델로 받아쓰기를 텍스트로 바꿉니다. 모델은 이 컴퓨터에서만 실행되며 아무것도 업로드하지 않습니다. 다운로드할 모델을 선택하세요.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Windows에 기본으로 들어 있는 받아쓰기는 정확도가 높지 않습니다. KillerNotes는 대신 더 나은 음성 모델을 사용할 수 있습니다. 모델은 이 컴퓨터에서만 실행되며 아무것도 업로드하지 않습니다. 다운로드할 모델을 선택하세요.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">빠름</sys:String>
     <sys:String x:Key="Str_Whisper_Base">권장</sys:String>

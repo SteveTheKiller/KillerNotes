@@ -619,6 +619,7 @@
     <sys:String x:Key="Str_Dict_Resume">फिर शुरू करें</sys:String>
     <sys:String x:Key="Str_Dict_Paused">रुका हुआ है। जारी रखने के लिए "फिर शुरू करें" दबाएँ, या पूरा करने के लिए "बंद करें" दबाएँ।</sys:String>
     <sys:String x:Key="Str_Whisper_Title">स्पीच मॉडल</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes डिक्टेशन को टेक्स्ट में बदलने के लिए एक स्पीच मॉडल इस्तेमाल करता है - यह पूरी तरह इसी मशीन पर चलता है और कुछ भी अपलोड नहीं होता। डाउनलोड करने के लिए एक चुनें।</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Windows का अंतर्निर्मित डिक्टेशन बहुत सटीक नहीं है। KillerNotes इसकी जगह बेहतर स्पीच मॉडल इस्तेमाल कर सकता है - यह पूरी तरह इसी मशीन पर चलता है और कुछ भी अपलोड नहीं होता। डाउनलोड करने के लिए एक चुनें।</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">तेज़</sys:String>
     <sys:String x:Key="Str_Whisper_Base">अनुशंसित</sys:String>

@@ -619,6 +619,7 @@
     <sys:String x:Key="Str_Dict_Resume">המשך</sys:String>
     <sys:String x:Key="Str_Dict_Paused">מושהה. יש ללחוץ על המשך כדי להמשיך, או על עצירה כדי לסיים.</sys:String>
     <sys:String x:Key="Str_Whisper_Title">מודל דיבור</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes ממיר הכתבה לטקסט בעזרת מודל דיבור: הוא פועל כולו במחשב הזה, ושום דבר לא מועלה. יש לבחור מודל להורדה.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">ההכתבה המובנית של Windows אינה מדויקת במיוחד. KillerNotes יכול להשתמש במקומה במודל דיבור טוב יותר: הוא פועל כולו במחשב הזה, ושום דבר לא מועלה. יש לבחור מודל להורדה.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">מהיר</sys:String>
     <sys:String x:Key="Str_Whisper_Base">מומלץ</sys:String>

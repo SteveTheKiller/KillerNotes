@@ -700,6 +700,7 @@
 
     <!-- Speech model chooser -->
     <sys:String x:Key="Str_Whisper_Title">نموذج الكلام</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">يستخدم KillerNotes نموذج كلام لتحويل الإملاء إلى نص - يعمل بالكامل على هذا الجهاز ولا يُرفع شيء. اختر نموذجًا لتنزيله.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">الإملاء المدمج في Windows ليس دقيقًا جدًا. يمكن لـ KillerNotes استخدام نموذج كلام أفضل بدلًا منه - يعمل بالكامل على هذا الجهاز ولا يُرفع شيء. اختر نموذجًا لتنزيله.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">سريع</sys:String>
     <sys:String x:Key="Str_Whisper_Base">موصى به</sys:String>

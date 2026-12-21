@@ -713,6 +713,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Dict_Paused">Pause. Trykk Fortsett for å fortsette, eller Stopp for å avslutte.</sys:String>
     <!-- Speech model chooser (WhisperModelDialog.cs, 1.2.0) -->
     <sys:String x:Key="Str_Whisper_Title">Talemodell</sys:String>
+    <sys:String x:Key="Str_Whisper_BlurbLinux">KillerNotes gjør diktering om til tekst med en talemodell - den kjører helt på denne maskinen, og ingenting lastes opp. Velg en å laste ned.</sys:String>
     <sys:String x:Key="Str_Whisper_Blurb">Windows' innebygde diktering er ikke særlig nøyaktig. KillerNotes kan bruke en bedre talemodell i stedet - den kjører helt på denne maskinen, og ingenting lastes opp. Velg en å laste ned.</sys:String>
     <sys:String x:Key="Str_Whisper_Tiny">Rask</sys:String>
     <sys:String x:Key="Str_Whisper_Base">Anbefalt</sys:String>

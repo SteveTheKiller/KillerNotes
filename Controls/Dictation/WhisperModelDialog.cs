@@ -109,8 +109,14 @@ namespace KillerNotes.Controls.Dictation
 
             var blurb = new TextBlock
             {
+#if NET48
                 Text = L("Str_Whisper_Blurb",
                     "Windows' built-in dictation is not very accurate. KillerNotes can use a better speech model instead - it runs entirely on this machine, and nothing is uploaded. Pick one to download."),
+#else
+                // Linux has no built-in dictation to measure the models against.
+                Text = L("Str_Whisper_BlurbLinux",
+                    "KillerNotes uses a speech model to write out dictation - it runs entirely on this machine, and nothing is uploaded. Pick one to download."),
+#endif
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = 12,
                 Margin = new Thickness(0, 0, 0, 12),
