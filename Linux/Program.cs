@@ -14,6 +14,8 @@ public partial class App : Application
     internal static string[] Args = [];
     /// <summary>Started with --quick-note, as the desktop file's Quick note action does.</summary>
     internal static bool PendingQuickNote => QuickCapture.IsQuickNoteLaunch(Args);
+    /// <summary>The demo notepad's switch, in either spelling Windows takes (App.xaml.cs).</summary>
+    internal static bool IsDemo(string[] args) => args.Any(a => a.Equals("--demo", StringComparison.OrdinalIgnoreCase) || a.Equals("/demo", StringComparison.OrdinalIgnoreCase));
     /// <summary>The file the app was started with, opened once the notepad is (Sharing.cs).</summary>
     internal static string? PendingOpenFile = null;
     /// <summary>The package puts the app in place, so there is no portable copy that could install itself.</summary>
@@ -63,7 +65,7 @@ public partial class App : Application
         KillerFamily.Accessibility.DesktopMotion.Watch();
         KillerNotes.Services.IconTheme.Watch();
         KillerNotes.Services.CursorTheme.PlaceTips();
-        if (Args.Contains("--demo", StringComparer.OrdinalIgnoreCase)) StartDemo();
+        if (IsDemo(Args)) StartDemo();
         else ClearLeftovers();
 
         var window = new Shell.MainWindow();
@@ -155,7 +157,7 @@ internal static class Startup
         App.PendingOpenFile = App.FileFrom(args);
         bool exit = args is [App.Exit];
         // Two programs on one notepad are two writers, so a second launch hands over and leaves. A demo has its own notepad.
-        if (!args.Contains("--demo", StringComparer.OrdinalIgnoreCase) && !App.Claim())
+        if (!App.IsDemo(args) && !App.Claim())
             return App.HandOver(exit ? App.Exit : App.PendingQuickNote ? QuickCapture.PipeMessage : App.PendingOpenFile ?? "") ? 0 : 1;
         if (exit) return 0;   // nothing was running
 
