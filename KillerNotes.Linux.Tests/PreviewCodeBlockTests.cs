@@ -24,6 +24,10 @@ namespace KillerNotes.Linux.Tests
         }
 
         [Fact]
+        public void CodeThatEndsInALinkIsOneLineToo() =>
+            Assert.DoesNotContain(Code("<pre><a href=\"https://example.com\">x = 1\n</a></pre>").Descendants(), n => n.Kind == NodeKind.LineBreak);
+
+        [Fact]
         public void AnEmptyLineInsideTheCodeStays() =>
             Assert.Equal(2, Code("```\nx = 1\n\ny = 2\n```").Children.Count(n => n.Kind == NodeKind.LineBreak));
     }

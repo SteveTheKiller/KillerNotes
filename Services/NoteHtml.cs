@@ -53,6 +53,14 @@ namespace KillerNotes.Services
         }
 
         /// <summary>One part of the note while it is being read. A NoteNode cannot be added to.</summary>
+        // Takes off the line break at the very end, looking into the last part when that holds more (a link, bold).
+        private static void DropLastBreak(List<Part> parts)
+        {
+            if (parts is not [.., var last]) return;
+            if (last.Kind == NodeKind.LineBreak) parts.RemoveAt(parts.Count - 1);
+            else DropLastBreak(last.Inside);
+        }
+
         private sealed class Part(NodeKind kind, params (string Name, string Value)[] look)
         {
             internal readonly List<Part> Inside = [];
@@ -254,8 +262,8 @@ namespace KillerNotes.Services
                         break;
 
                     case "pre":
-                        // The newline that ends the last line of code is not another, empty line.
-                        if (_para is { Inside: [.., { Kind: NodeKind.LineBreak }] } code) code.Inside.RemoveAt(code.Inside.Count - 1);
+                        // The newline that ends the last line of code is not another, empty line, even inside a link.
+                        if (_para != null) DropLastBreak(_para.Inside);
                         ClosePara();
                         if (_pre > 0) _pre--;
                         break;
