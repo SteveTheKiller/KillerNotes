@@ -85,7 +85,8 @@ namespace KillerNotes
             public double ViewportWidthChange => e.ViewportDelta.X;
             public double ViewportHeightChange => e.ViewportDelta.Y;
         }
-        extension(Cursors) { public static KillerFamily.Compat.Cursor Pen => Cursors.Cross; }   // no desktop here has a pen
+        // The cursor theme's own pencil, as Windows hands out its pen; a crosshair where the theme has none.
+        extension(Cursors) { public static KillerFamily.Compat.Cursor Pen => KillerNotes.Services.CursorTheme.Named("pencil", KillerNotes.Services.IconTheme.Scale) ?? Cursors.Cross; }
         extension(ToolTipService)
         {
             public static void SetInitialShowDelay(Avalonia.Controls.Control e, int milliseconds) => Avalonia.Controls.ToolTip.SetShowDelay(e, milliseconds);
