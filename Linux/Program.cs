@@ -60,6 +60,7 @@ public partial class App : Application
             ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
+        KillerFamily.Accessibility.DesktopMotion.Watch();
         if (Args.Contains("--demo", StringComparer.OrdinalIgnoreCase)) StartDemo();
         else ClearLeftovers();
 

@@ -32,7 +32,8 @@ namespace System.Windows
     {
         public static bool HighContrast => KillerFamily.Accessibility.DesktopContrast.High;
         public static int WheelScrollLines => 3;
-        public static bool ClientAreaAnimation => true;
+        /// <summary>Windows' animation effects switch; on Linux, the desktop's own (DesktopMotion).</summary>
+        public static bool ClientAreaAnimation => !KillerFamily.Accessibility.DesktopMotion.Reduced;
         public static double VerticalScrollBarWidth => 17;
         public static Rect WorkArea => Application.Current is { } app && app.MainWindow is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);

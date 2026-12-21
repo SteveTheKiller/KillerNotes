@@ -45,7 +45,7 @@ namespace KillerNotes.Linux.Window.Tests
                 RealWindow.Shoot("group-manager-divider", manager);
                 Assert.InRange(panes.ColumnDefinitions[0].ActualWidth, was + 50, was + 70);
             }
-            finally { manager.Close(); }
+            finally { Close(real, manager); }
         });
 
         [Fact]
@@ -61,17 +61,29 @@ namespace KillerNotes.Linux.Window.Tests
                 var rows = panes.GetVisualDescendants().OfType<Grid>()
                     .Where(g => g.DataContext is NoteRowItem && g.ColumnDefinitions.Count == 3).ToList();
                 Assert.NotEmpty(rows);
+                int long_ = 0;
                 foreach (var row in rows)
                 {
                     var title = row.GetVisualDescendants().OfType<TextBlock>().First();
+                    if (title.TranslatePoint(new Point(title.Bounds.Width, 0), row)!.Value.X > row.ColumnDefinitions[0].ActualWidth) long_++;
                     // What the title draws, in window terms, ends where the date column starts.
                     double date = row.TranslatePoint(new Point(row.ColumnDefinitions[0].ActualWidth, 0), manager)!.Value.X;
                     var drawn = title.GetTransformedBounds()!.Value;
                     double right = System.Math.Min(drawn.Clip.Right, drawn.Bounds.TransformToAABB(drawn.Transform).Right);
                     Assert.True(right <= date + 0.5, $"{title.Text} draws to {right}, the date starts at {date}");
                 }
+                Assert.True(long_ > 0, "no title is longer than its cell, so nothing was there to stop");
             }
-            finally { manager.Close(); }
+            finally { Close(real, manager); }
         });
+
+        /// <summary>Closes the manager and gives the main window back its focus, where the next test types.</summary>
+        private static void Close(RealWindow real, Avalonia.Controls.Window manager)
+        {
+            manager.Close();
+            real.Window.Activate();
+            real.Surface.Focus();
+            real.Settle();
+        }
     }
 }
