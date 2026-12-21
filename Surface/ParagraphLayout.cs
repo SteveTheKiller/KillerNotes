@@ -223,7 +223,7 @@ namespace KillerNotes.Surface
             // An empty line is as high as the text that would be typed on it.
             var empty = NoteInlines.Runs(paragraph).FirstOrDefault() is { } run && _text.Length == 0 ? look.Inside(run) : look;
             _properties = new GenericTextParagraphProperties(look.Direction, alignment, true, false,
-                Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, 0, 0);
+                Source.Properties(empty, null, null, BaselineAlignment.Baseline), TextWrapping.Wrap, double.NaN, FirstIndent(paragraph, width), 0);
             _setting = (width, note, look, alignment);
             if (bands is { Count: > 0 }) { SetRows(WrapBeside(bands)); return; }
 
@@ -271,6 +271,10 @@ namespace KillerNotes.Surface
 
         /// <summary>The first letter of a line decides which way it reads, as it does in the Windows app,
         /// and code reads left to right. A line without letters goes the way around it.</summary>
+        // How far in the first line starts, as WPF's TextIndent: never past the line it is on.
+        private static double FirstIndent(NoteNode paragraph, double width) =>
+            CharacterLook.Number(paragraph["TextIndent"]) is > 0 and var indent ? Math.Min(indent, width / 2) : 0;
+
         /// <summary>The way one paragraph reads, by its own setting or else its first letter, as its text is laid out.</summary>
         internal static FlowDirection ReadingOf(NoteNode paragraph, CharacterLook around) =>
             Reading(paragraph, NoteInlines.Text(paragraph), around.Inside(paragraph));
