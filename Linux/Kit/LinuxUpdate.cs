@@ -48,6 +48,20 @@ namespace KillerNotes.Services
             return (LinuxInstall.Tarball, null);
         }
 
+        /// <summary><see cref="Detect"/> away from the window, which keeps drawing and answering while the package manager
+        /// takes its time, as it does under a modal dialog.</summary>
+        internal static (LinuxInstall Kind, string? Package) DetectAside()
+        {
+            var asking = Task.Run(Detect);
+            if (!asking.IsCompleted)
+            {
+                using var done = new CancellationTokenSource();
+                asking.ContinueWith(_ => done.Cancel(), TaskScheduler.Default);
+                Avalonia.Threading.Dispatcher.UIThread.MainLoop(done.Token);
+            }
+            return asking.Result;
+        }
+
         /// <summary>The one line that upgrades <paramref name="package"/>. Where the Killer Tools repo isn't set up yet (the
         /// package came from GitHub), the line sets it up first, so the updates after this one come with the system's.</summary>
         internal static string Command(LinuxInstall kind, string package)
@@ -118,9 +132,15 @@ namespace KillerNotes.Services
                 foreach (string arg in args) info.ArgumentList.Add(arg);
                 using var process = Process.Start(info);
                 if (process == null) return null;
-                string output = process.StandardOutput.ReadToEnd();
-                process.WaitForExit(5000);
-                return process.HasExited && process.ExitCode == 0 ? output : null;
+                // Read as it comes, so the five seconds hold even when the program never closes its output.
+                var output = process.StandardOutput.ReadToEndAsync();
+                _ = process.StandardError.ReadToEndAsync();   // a full error pipe would stall it too
+                if (!process.WaitForExit(5000))
+                {
+                    try { process.Kill(entireProcessTree: true); } catch { }
+                    return null;
+                }
+                return process.ExitCode == 0 && output.Wait(1000) ? output.Result : null;
             }
             catch { return null; }
         }
@@ -144,7 +164,7 @@ namespace KillerNotes.Features.About
         /// <param name="startup">The startup prompt: it says "Not now" and carries the box that turns the check off.</param>
         private bool OtherWay(string tag, bool startup)
         {
-            var (kind, package) = LinuxUpdate.Detect();
+            var (kind, package) = LinuxUpdate.DetectAside();
             if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null) return false;
             string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
             string? command = kind is LinuxInstall.Deb or LinuxInstall.Rpm ? LinuxUpdate.Command(kind, package!) : null;

@@ -24,13 +24,27 @@ namespace KillerNotes.Linux.Window.Tests
                     : new HttpResponseMessage(HttpStatusCode.NotFound));
         }
 
+        // A package manager that hangs, here a program that keeps its output open, is given up on after its five seconds.
+        [Fact]
+        public void AnAnswerThatNeverComesIsGivenUpOn()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            Assert.Null(LinuxUpdate.Ask("sh", ["-c", "sleep 30"]));
+            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 10);
+        }
+
         // Installed from the .deb, with the Killer Tools repo set up: Ctrl+F1 gives the command that upgrades it.
         [Fact]
         public Task ADebInstallGetsItsUpgradeCommand() => RealWindow.Run(async real =>
         {
             var (handler, ask, exists) = (UpdateService.Handler, LinuxUpdate.Ask, LinuxUpdate.Exists);
             UpdateService.Handler = new NewerRelease();
-            LinuxUpdate.Ask = (program, args) => program == "dpkg-query" ? "killernotes: " + args[^1] + "\n" : null;
+            bool askedOnScreen = false;   // a package manager that is slow to answer must not freeze the window
+            LinuxUpdate.Ask = (program, args) =>
+            {
+                askedOnScreen |= Dispatcher.UIThread.CheckAccess();
+                return program == "dpkg-query" ? "killernotes: " + args[^1] + "\n" : null;
+            };
             LinuxUpdate.Exists = path => path == "/etc/apt/sources.list.d/killertools.sources";
             try
             {
@@ -56,6 +70,7 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Press(Key.F1, RawInputModifiers.Control);
                 await real.Until(() => shown != null, "the update dialog");
                 Assert.Contains("sudo apt update && sudo apt install --only-upgrade killernotes", shown);
+                Assert.False(askedOnScreen);
                 var clipboard = TopLevel.GetTopLevel(real.Window)!.Clipboard!;
                 await real.Until(() => clipboard.TryGetTextAsync().Result == "sudo apt update && sudo apt install --only-upgrade killernotes", "the copied command");
             }
