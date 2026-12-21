@@ -103,7 +103,7 @@ Priority: optional
 Homepage: https://killernotes.net
 Installed-Size: $(du -sk "$root/opt" "$root/usr" | awk '{ total += $1 } END { print total }')
 Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, tzdata, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxkbcommon0, libwayland-client0, libwayland-cursor0, libpulse0
-Recommends: xdg-desktop-portal, fonts-liberation, fonts-noto-core, fonts-noto-cjk, xdg-utils
+Recommends: xdg-desktop-portal, fonts-liberation, fonts-noto-core, fonts-noto-cjk, xdg-utils, hunspell-en-us
 Description: Searchable, encrypted notes in one file
  KillerNotes keeps rich text and Markdown notes with pictures, tables,
  sketches and recordings in one notepad file, with instant search, groups,
@@ -148,6 +148,8 @@ Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bi
 Requires: libxkbcommon.so.0()(64bit), libwayland-client.so.0()(64bit), libwayland-cursor.so.0()(64bit)
 Requires: libpulse.so.0()(64bit), libpulse-simple.so.0()(64bit)
 Recommends: xdg-desktop-portal, liberation-fonts, google-noto-sans-fonts, google-noto-sans-cjk-fonts, xdg-utils
+# Spell check's English dictionary: Fedora calls it hunspell-en-US and openSUSE myspell-en_US.
+Recommends: (hunspell-en-US or myspell-en_US)
 
 %description
 KillerNotes keeps rich text and Markdown notes with pictures, tables,
