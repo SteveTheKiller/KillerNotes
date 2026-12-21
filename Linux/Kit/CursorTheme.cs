@@ -11,7 +11,7 @@ internal static class CursorTheme
     /// where its theme has none.</summary>
     internal static KillerFamily.Compat.Cursor? Named(string name, double scale)
     {
-        int size = (int)Math.Round(24 * Math.Clamp(scale, 1, 4));
+        int size = (int)Math.Round(Size() * Math.Clamp(scale, 1, 4));
         var (theme, folders) = (Theme(), Folders());
         var key = (name, size, theme, string.Join(":", folders));
         lock (Made) if (Made.TryGetValue(key, out var known)) return known;
@@ -32,6 +32,77 @@ internal static class CursorTheme
         catch (UnauthorizedAccessException) { }
         lock (Made) Made[key] = made;
         return made;
+    }
+
+    /// <summary>How far below the pointer a tooltip starts, in screen units: 4 below what the desktop's arrow draws, as
+    /// Windows places it (CursorTooltipPlacement.cs). Avalonia's own 20 where the theme can't be read.</summary>
+    internal static double TipOffset(double scale)
+    {
+        scale = Math.Clamp(scale, 1, 4);
+        try
+        {
+            foreach (string name in new[] { "default", "left_ptr" })
+                if (Find(name, Theme(), Folders()) is { } path && Read(File.ReadAllBytes(path), (int)Math.Round(Size() * scale)) is { } image)
+                    return Below(image, scale);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return 20;
+    }
+
+    private static bool _placing;
+
+    /// <summary>Every tooltip that opens at the pointer opens below the desktop's arrow (TipOffset), unless its control
+    /// says where. Calling it again does nothing.</summary>
+    internal static void PlaceTips()
+    {
+        if (_placing) return;
+        _placing = true;
+        double? last = null;
+        Avalonia.Controls.ToolTip.ToolTipOpeningEvent.AddClassHandler<Avalonia.Controls.Control>((control, _) =>
+        {
+            double now = control.GetValue(Avalonia.Controls.ToolTip.VerticalOffsetProperty);
+            bool ours = !control.IsSet(Avalonia.Controls.ToolTip.VerticalOffsetProperty) || now == last;
+            if (!ours || Avalonia.Controls.ToolTip.GetPlacement(control) != Avalonia.Controls.PlacementMode.Pointer) return;
+            double scale = Avalonia.Controls.TopLevel.GetTopLevel(control)?.RenderScaling ?? 1;
+            last = TipOffset(scale) / scale;
+            control.SetCurrentValue(Avalonia.Controls.ToolTip.VerticalOffsetProperty, last.Value);
+        });
+    }
+
+    /// <summary>The rows a cursor image draws below its hot spot, in screen units, and 4 more.</summary>
+    internal static double Below((int Width, int Height, int HotX, int HotY, byte[] Bgra) image, double scale)
+    {
+        int bottom = image.HotY - 1;
+        for (int y = image.Height - 1; y >= 0 && bottom < image.HotY; y--)
+            for (int x = 0; x < image.Width; x++)
+                if (image.Bgra[(y * image.Width + x) * 4 + 3] > 0) { bottom = y; break; }
+        return Math.Max(0, bottom - image.HotY + 1) / scale + 4;
+    }
+
+    /// <summary>The desktop's cursor size: XCURSOR_SIZE, KDE's kcminputrc, GTK's settings.ini, or 24.</summary>
+    internal static int Size(string? xcursorSize, string? kcminputrc, string? gtk)
+    {
+        static int? Number(string? text) => int.TryParse(text?.Trim(), out int n) && n is >= 8 and <= 256 ? n : null;
+        static string? Key(string? ini, string key) => ini?.Split('\n').Select(l => l.Trim()).Where(l => l.IndexOf('=') > 0)
+            .Where(l => l[..l.IndexOf('=')].Trim() == key).Select(l => l[(l.IndexOf('=') + 1)..]).FirstOrDefault();
+        return Number(xcursorSize) ?? Number(Key(kcminputrc, "cursorSize")) ?? Number(Key(gtk, "gtk-cursor-theme-size")) ?? 24;
+    }
+
+    private static int Size()
+    {
+        string config = Config();
+        return Size(Environment.GetEnvironmentVariable("XCURSOR_SIZE"), Text(Path.Combine(config, "kcminputrc")), Text(Path.Combine(config, "gtk-3.0", "settings.ini")));
+    }
+
+    private static string Config() => Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } c ? c
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+
+    private static string? Text(string path)
+    {
+        try { return File.Exists(path) ? File.ReadAllText(path) : null; }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
     }
 
     /// <summary>The image in an Xcursor file whose size is nearest the one asked for, as premultiplied blue, green, red

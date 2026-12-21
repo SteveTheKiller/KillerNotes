@@ -62,6 +62,7 @@ public partial class App : Application
         KillerFamily.Accessibility.DesktopContrast.Watch();
         KillerFamily.Accessibility.DesktopMotion.Watch();
         KillerNotes.Services.IconTheme.Watch();
+        KillerNotes.Services.CursorTheme.PlaceTips();
         if (Args.Contains("--demo", StringComparer.OrdinalIgnoreCase)) StartDemo();
         else ClearLeftovers();
 

@@ -36,6 +36,26 @@ namespace KillerNotes.Linux.Tests
             Assert.Equal(new byte[] { 0x60, 0x50, 0x40, 0xFF }, image.Bgra[..4]);   // blue, green, red, alpha
         }
 
+        // As on Windows (CursorTooltipPlacement.cs): a tooltip starts 4 px below what the cursor draws, so a large one
+        // doesn't cover it.
+        [Fact]
+        public void ATooltipStartsBelowWhatTheArrowDraws()
+        {
+            var bgra = new byte[10 * 10 * 4];
+            for (int y = 2; y <= 7; y++) bgra[(y * 10 + 3) * 4 + 3] = 255;   // drawn from row 2 to row 7
+            Assert.Equal(7 - 2 + 1 + 4, CursorTheme.Below((10, 10, 3, 2, bgra), 1));
+            Assert.Equal((7 - 2 + 1) / 2.0 + 4, CursorTheme.Below((10, 10, 3, 2, bgra), 2));   // at 200% in screen units
+        }
+
+        [Fact]
+        public void TheCursorSizeIsTheDesktops()
+        {
+            Assert.Equal(48, CursorTheme.Size("48", null, null));
+            Assert.Equal(32, CursorTheme.Size(null, "[Mouse]\ncursorSize=32\n", "[Settings]\ngtk-cursor-theme-size=40\n"));
+            Assert.Equal(40, CursorTheme.Size(null, null, "[Settings]\ngtk-cursor-theme-size=40\n"));
+            Assert.Equal(24, CursorTheme.Size(null, null, null));
+        }
+
         [Fact]
         public void AFileThatIsNoCursorGivesNone() => Assert.Null(CursorTheme.Read([1, 2, 3, 4, 5, 6], 24));
 

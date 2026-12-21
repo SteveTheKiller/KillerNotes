@@ -37,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A one-line code block in the Markdown preview is one line tall, on Windows and Linux, without an empty line under it.
 - On Linux, the wordmarks and accented headings have the raised lettering they have on Windows.
 - On Linux, the mouse wheel and drags follow the desktop's own scroll-lines and drag-distance settings.
-- On Linux, the sketch pad's pen shows the desktop's own pencil pointer, as Windows shows its pen.
+- On Linux, the sketch pad's pen shows the desktop's own pencil pointer, as Windows shows its pen, and tooltips open just below the desktop's pointer, so a large one doesn't cover them.
 - On Linux, 98SE shows selected text as a solid block with white letters, as on Windows.
 - On Linux, the file window shows the desktop's own icons for files, folders and disks, names disks by their volume names, and lists only the disks people use.
 - On Linux, the tray menu shows the Open and Quick note shortcuts where the desktop draws them, as the Windows tray card does.
