@@ -133,6 +133,7 @@ namespace KillerNotes.Surface
             }
             if (!_selecting) return;
             _selecting = false;
+            _byWhole = null;
             e.Pointer.Capture(null);
             if (e.Pointer.Type == PointerType.Touch) Held?.Invoke();
         }
@@ -142,6 +143,7 @@ namespace KillerNotes.Surface
             base.OnPointerCaptureLost(e);
             LetGo();
             _selecting = false;
+            _byWhole = null;
             _dragFrom = null;
             ReleaseWall(keep: false);
         }
@@ -202,7 +204,8 @@ namespace KillerNotes.Surface
             Focus();
             SelectWord(PositionAt(e.Position));
             if (_finger == null) return;
-            // Moving on from here selects more instead of scrolling.
+            // Moving on from here selects more instead of scrolling, a character at a time.
+            _byWhole = null;
             _selecting = true;
             _finger.Capture(this);
         }
