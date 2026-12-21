@@ -172,10 +172,42 @@ namespace KillerNotes.Linux.Tests
         }
     }
 
+    /// <summary>A test that needs the desktop's picture reader: skipped, with the reason, where gdk-pixbuf or its SVG
+    /// loader isn't installed, so a bare machine says what is missing instead of failing. The Linux lab machines
+    /// (SN03, SN04) have both, so the tests run there.</summary>
+    public sealed class PictureReaderFactAttribute : FactAttribute
+    {
+        private static readonly string? Missing = Probe();
+
+        public PictureReaderFactAttribute() { if (Missing != null) Skip = Missing; }
+
+        /// <summary>Why the reader can't be used, or null when it can.</summary>
+        internal static string? Probe(string library = "libgdk_pixbuf-2.0.so.0")
+        {
+            if (!System.Runtime.InteropServices.NativeLibrary.TryLoad(library, out var handle))
+                return $"needs gdk-pixbuf ({library}): install libgdk-pixbuf-2.0-0, or run on SN03/SN04";
+            System.Runtime.InteropServices.NativeLibrary.Free(handle);
+            string svg = Path.Combine(Path.GetTempPath(), "kn-probe-" + Guid.NewGuid().ToString("N") + ".svg");
+            try
+            {
+                File.WriteAllText(svg, "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>");
+                return IconTheme.Decode(svg, 8) == null ? "needs gdk-pixbuf's SVG loader: install librsvg2-common, or run on SN03/SN04" : null;
+            }
+            finally { File.Delete(svg); }
+        }
+    }
+
+    public sealed class PictureReaderProbeTests
+    {
+        [Fact]
+        public void AMissingReaderIsNamed() =>
+            Assert.Contains("needs gdk-pixbuf", PictureReaderFactAttribute.Probe("libnot-a-real-reader.so.0"));
+    }
+
     /// <summary>Icon files are read by the desktop's own picture reader, so SVG themes (Adwaita, Breeze) show too.</summary>
     public sealed class IconPictureTests
     {
-        [Fact]
+        [PictureReaderFact]
         public void AnSvgIconIsDrawnAtTheSizeAskedFor()
         {
             string svg = Path.Combine(Path.GetTempPath(), "kn-icon-" + Guid.NewGuid().ToString("N") + ".svg");
@@ -191,7 +223,7 @@ namespace KillerNotes.Linux.Tests
             finally { File.Delete(svg); }
         }
 
-        [Fact]
+        [PictureReaderFact]
         public void AFileThatIsNoPictureGivesNone()
         {
             string bad = Path.Combine(Path.GetTempPath(), "kn-icon-" + Guid.NewGuid().ToString("N") + ".png");
