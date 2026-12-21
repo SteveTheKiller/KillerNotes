@@ -54,10 +54,6 @@ namespace KillerNotes.Surface
 
         /// <summary>The widths each table's columns were given here, and whether its first column is on the right.</summary>
         internal Dictionary<NoteNode, (double[] Widths, bool Leftward)> Tables { get; } = new(ReferenceEqualityComparer.Instance);
-
-        /// <summary>The first column of each table cell, which a cell spanning rows above it can move along.</summary>
-        internal Dictionary<NoteNode, int> CellColumns { get; } = new(ReferenceEqualityComparer.Instance);
-
         /// <summary>The pictures beside the text that belong to this element.</summary>
         internal List<PlacedFloat> Floats { get; } = [];
 
@@ -329,21 +325,22 @@ namespace KillerNotes.Surface
             if (leftward) left = Math.Max(left, at.X + width - margin.Right - edge.Right - all);
             Tables[table] = (columns, leftward);
             int fill = _fills.Count;
-            foreach (var group in table.Children)
+            // A cell that spans rows, as WPF has it: it keeps its columns in the rows below, within its group.
+            var firsts = NoteTableStyle.FirstColumns(table);
+            for (int g = 0; g < table.Children.Count; g++)
             {
-                // A cell that spans rows, as WPF has it: it keeps its columns in the rows below, within its group.
+                var group = table.Children[g];
                 var held = new List<Spanning>();
                 for (int r = 0; r < group.Children.Count; r++)
                 {
                     var row = group.Children[r];
                     double height = 0;
-                    int column = 0;
                     var cells = new List<(NoteNode Node, double X, double Width, int Places, int End, int Fills)>();
-                    foreach (var cell in row.Children)
+                    for (int c = 0; c < row.Children.Count; c++)
                     {
-                        while (held.FirstOrDefault(h => h.Column == column) is { } above) column += above.Span;
-                        int span = NoteTableStyle.Span(cell), down = Math.Min(Rows(cell), group.Children.Count - r);
-                        CellColumns[cell] = column;
+                        var cell = row.Children[c];
+                        int column = firsts[g][r][c];
+                        int span = NoteTableStyle.Span(cell), down = Math.Min(NoteTableStyle.RowSpan(cell), group.Children.Count - r);
                         double wide = columns.Skip(column).Take(span).Sum(), start = columns.Take(column).Sum();
                         double x = leftward ? left + all - start - wide : left + start;
                         var inner = CharacterLook.Sides(cell["Padding"]);
@@ -357,7 +354,6 @@ namespace KillerNotes.Surface
                             cells.Add((cell, x, wide, places, Places.Count, fills));
                             height = Math.Max(height, tall);
                         }
-                        column += span;
                     }
                     // A cell that ends its span in this row makes the row tall enough for what it holds.
                     foreach (var ends in held.Where(h => h.Left == 1)) height = Math.Max(height, ends.Tall - ends.Above);
@@ -402,7 +398,6 @@ namespace KillerNotes.Surface
             internal IBrush? Ground { get; } = ground;
         }
 
-        private static int Rows(NoteNode cell) => int.TryParse(cell["RowSpan"], out int rows) ? Math.Clamp(rows, 1, 1000) : 1;
 
         // Fills go in behind what a cell holds; a cell still waiting to be filled moves along with what it held.
         private void Fill(int at, List<(Rect, IBrush)> fills, List<Spanning> waiting)

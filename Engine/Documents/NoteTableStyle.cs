@@ -166,7 +166,56 @@ namespace KillerNotes.Documents
         // More than any real table has. A damaged note can ask for billions.
         private const int MostColumns = 1000;
 
-        internal static int ColumnCount(NoteNode table) => Math.Min(MostColumns, Rows(table).Select(r => r.Children.Sum(Span)).DefaultIfEmpty(0).Max());
+        internal static int ColumnCount(NoteNode table)
+        {
+            var firsts = FirstColumns(table);
+            int count = 0;
+            for (int g = 0; g < table.Children.Count; g++)
+                for (int r = 0; r < table.Children[g].Children.Count; r++)
+                {
+                    var cells = table.Children[g].Children[r].Children;
+                    for (int c = 0; c < cells.Count; c++) count = Math.Max(count, firsts[g][r][c] + Span(cells[c]));
+                }
+            return Math.Min(MostColumns, count);
+        }
+
+        /// <summary>How many rows a cell covers, in its group.</summary>
+        internal static int RowSpan(NoteNode cell) => int.TryParse(cell["RowSpan"], out int rows) ? Math.Max(1, Math.Min(1000, rows)) : 1;
+
+        /// <summary>The first column of every cell, by group, row and cell, as WPF places them: a cell that spans rows keeps
+        /// its columns in the rows below it, within its group, and the cells there start after them.</summary>
+        internal static int[][][] FirstColumns(NoteNode table)
+        {
+            var groups = new int[table.Children.Count][][];
+            for (int g = 0; g < groups.Length; g++)
+            {
+                var rows = table.Children[g].Children;
+                groups[g] = new int[rows.Count][];
+                var held = new List<(int Column, int Span, int Left)>();
+                for (int r = 0; r < rows.Count; r++)
+                {
+                    var cells = rows[r].Children;
+                    var firsts = groups[g][r] = new int[cells.Count];
+                    int column = 0;
+                    for (int c = 0; c < cells.Count; c++)
+                    {
+                        // Past every held column this cell would start in, however the spans overlap.
+                        for (bool moved = true; moved;)
+                        {
+                            moved = false;
+                            foreach (var h in held)
+                                if (column >= h.Column && column < h.Column + h.Span) { column = h.Column + h.Span; moved = true; }
+                        }
+                        firsts[c] = column;
+                        int down = Math.Min(RowSpan(cells[c]), rows.Count - r);
+                        if (down > 1) held.Add((column, Span(cells[c]), down));
+                        column += Span(cells[c]);
+                    }
+                    held = [.. held.Select(h => (h.Column, h.Span, h.Left - 1)).Where(h => h.Item3 > 0)];
+                }
+            }
+            return groups;
+        }
 
         /// <summary>How many columns a cell covers.</summary>
         internal static int Span(NoteNode cell) => int.TryParse(cell["ColumnSpan"], out int span) ? Math.Max(1, Math.Min(MostColumns, span)) : 1;

@@ -29,6 +29,21 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.True(blue.Bottom >= red.Bottom - 1, $"A ends at {blue.Bottom}, above the bottom of C at {red.Bottom}");
         });
 
+        [Fact]
+        public Task ARowPushedPastTheFirstOneGetsAColumnOfItsOwn() => RealWindow.Run(real =>
+        {
+            real.WriteNote("table");
+            static NoteNode Cell(string text, string ground) => NoteNode.Create(NodeKind.TableCell, NoteNode.Paragraph(NoteNode.Run(text))).With("Background", ground);
+            var table = NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup,
+                NoteNode.Create(NodeKind.TableRow, Cell("A", "#FF3366CC").With("RowSpan", "2"), Cell("B", "#FF22AA44")),
+                NoteNode.Create(NodeKind.TableRow, Cell("C", "#FFCC2222"), Cell("D", "#FFCC9900"))));
+            real.Editor.Open(NoteNode.Create(NodeKind.Section, table, NoteNode.Paragraph(NoteNode.Run("after"))));
+            real.Settle();
+            var (red, gold) = (Bounds(real, 0xCC, 0x22, 0x22), Bounds(real, 0xCC, 0x99, 0x00));
+            // Three columns: D stands beside C, as wide as a column, and inside the page.
+            Assert.True(gold.X >= red.Right - 1 && gold.Width > 100, $"D is at {gold.X}, {gold.Width} wide, beside C ending at {red.Right}");
+        });
+
         // The box around every pixel of one color in the editor.
         private static PixelRect Bounds(RealWindow real, int r, int g, int b)
         {

@@ -45,7 +45,7 @@ namespace KillerNotes.Documents
             int group = path[depth - 3], row = path[depth - 2], cell = path[depth - 1];
             int above = table.Children.Take(group).Sum(g => g.Children.Count);
             var cells = table.Children[group].Children[row].Children;
-            int left = cells.Take(cell).Sum(NoteTableStyle.Span);
+            int left = NoteTableStyle.FirstColumns(table)[group][row][cell];
             return (above + row, left, left + NoteTableStyle.Span(cells[cell]) - 1);
         }
 
@@ -69,18 +69,17 @@ namespace KillerNotes.Documents
         private bool DeleteCells((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block, string? typing = null)
         {
             var table = NoteTree.At(_note, block.Path, block.Depth);
+            var firsts = NoteTableStyle.FirstColumns(table);
             int row = 0;
-            var groups = table.Children.Select(group => group.WithChildren([.. group.Children.Select(line =>
+            var groups = table.Children.Select((group, g) => group.WithChildren([.. group.Children.Select((line, r) =>
             {
                 bool inside = row >= block.Top && row <= block.Bottom;
                 row++;
                 if (!inside) return line;
-                int column = 0;
-                return line.WithChildren([.. line.Children.Select(cell =>
+                return line.WithChildren([.. line.Children.Select((cell, c) =>
                 {
-                    int left = column;
-                    column += NoteTableStyle.Span(cell);
-                    return left <= block.Right && column - 1 >= block.Left ? Emptied(cell) : cell;
+                    int left = firsts[g][r][c];
+                    return left <= block.Right && left + NoteTableStyle.Span(cell) - 1 >= block.Left ? Emptied(cell) : cell;
                 })]);
             })])).ToList();
             // The caret goes to the first of the emptied cells, wherever the selection started.
@@ -104,22 +103,23 @@ namespace KillerNotes.Documents
         private NoteNode CopyCells((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block)
         {
             var table = NoteTree.At(_note, block.Path, block.Depth);
+            var firsts = NoteTableStyle.FirstColumns(table);
             int row = 0;
             var groups = new List<NoteNode>();
-            foreach (var group in table.Children)
+            for (int g = 0; g < table.Children.Count; g++)
             {
+                var group = table.Children[g];
                 var rows = new List<NoteNode>();
-                foreach (var line in group.Children)
+                for (int r = 0; r < group.Children.Count; r++)
                 {
+                    var line = group.Children[r];
                     if (row >= block.Top && row <= block.Bottom)
                     {
-                        int column = 0;
                         var cells = new List<NoteNode>();
-                        foreach (var cell in line.Children)
+                        for (int c = 0; c < line.Children.Count; c++)
                         {
-                            int span = NoteTableStyle.Span(cell);
-                            if (column <= block.Right && column + span - 1 >= block.Left) cells.Add(cell);
-                            column += span;
+                            int column = firsts[g][r][c], span = NoteTableStyle.Span(line.Children[c]);
+                            if (column <= block.Right && column + span - 1 >= block.Left) cells.Add(line.Children[c]);
                         }
                         rows.Add(line.WithChildren(cells));
                     }

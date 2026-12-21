@@ -86,7 +86,8 @@ namespace KillerNotes.Surface
             if (depth < 3) return null;
             var row = NoteTree.At(Editor.Note, path, depth - 1);
             var cell = row.Children[path[depth - 1]];
-            if (NoteTableStyle.Span(cell) != 1 || !layout.CellColumns.TryGetValue(cell, out int column)) return null;
+            if (NoteTableStyle.Span(cell) != 1) return null;
+            int column = NoteTableStyle.FirstColumns(NoteTree.At(Editor.Note, path, depth - 3))[path[depth - 3]][path[depth - 2]][path[depth - 1]];
             // The widths the columns have on screen, so that moving one wall leaves the others where they are.
             if (!layout.Tables.TryGetValue(NoteTree.At(Editor.Note, path, depth - 3), out var table) || column >= table.Widths.Length) return null;
             if (Math.Abs(x - (table.Leftward ? wall.X : wall.Right)) > WallReach) return null;
