@@ -90,7 +90,7 @@ namespace KillerNotes.Shell
             foreach (Theme theme in PickerThemes)
             {
                 var radio = new RadioButton { Content = ThemeName(theme), Tag = theme, GroupName = "ThemeGroup",
-                    Style = (Style)FindResource("ThemeRadio"), IsChecked = ThemeManager.Current == theme };
+                    Style = (Style)FindResource("ThemeRadio"), IsChecked = ThemeManager.Saved == theme };
                 radio.Checked += ThemeRadio_Checked;
                 _themeRadios[theme] = radio;
                 panel.Children.Add(radio);
@@ -275,7 +275,7 @@ namespace KillerNotes.Shell
 
         private void ThemeRadio_Checked(object sender, RoutedEventArgs e)
         {
-            if (sender is not RadioButton { Tag: Theme theme } || theme == ThemeManager.Current) return;
+            if (sender is not RadioButton { Tag: Theme theme } || theme == ThemeManager.Saved) return;
             // The crossfade lives in ThemeManager.Publish, which animates the palette's brushes
             // in place. Nothing here needs to capture or cover the window - see the comment on
             // the live palette for why every snapshot-based version of this throbbed.
@@ -396,7 +396,7 @@ namespace KillerNotes.Shell
 
         private void UpdateAccentStrip(bool animate)
         {
-            var current = ThemeManager.Current;
+            var current = ThemeManager.Saved;   // a stand-in theme has no accents of its own to offer
             bool show = HasAccents(current);
             if (show)
             {
@@ -450,7 +450,7 @@ namespace KillerNotes.Shell
         private bool PickAccent(Border dot)
         {
             if (dot.Tag is not Accent accent) return false;
-            ThemeManager.ApplyAccent(ThemeManager.Current, accent);
+            ThemeManager.ApplyAccent(ThemeManager.Saved, accent);
             RingAccentStrip();
             return true;
         }

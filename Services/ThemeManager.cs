@@ -144,6 +144,8 @@ namespace KillerNotes.Services
         private static Theme? _standIn;
 
         public static Theme Current => _standIn ?? _current;
+        /// <summary>The theme the user picked, which a stand-in shows over. Pickers mark this one.</summary>
+        public static Theme Saved => _current;
         public static Accent AccentChoiceFor(Theme t) => AccentFor(t);
 
         /// <summary>Shows a theme without saving it, or with null goes back to the saved one.</summary>
