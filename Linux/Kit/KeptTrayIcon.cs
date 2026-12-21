@@ -22,8 +22,9 @@ internal sealed class KeptTrayIcon(string appName, Uri picture, Action open, Act
     private KeyGesture? Keys(int item)
     {
         var keys = item == 0 ? openKeys : item <= _rows.Count && rowKeys is { } all && item - 1 < all.Count ? all[item - 1] : null;
-        try { return keys?.Invoke() is { Length: > 0 } text ? KeyGesture.Parse(text) : null; }
-        catch (ArgumentException) { return null; }
+        // Avalonia calls the Super (Windows) key Meta; the app's hotkeys name it Super on Linux and Win on Windows.
+        try { return keys?.Invoke() is { Length: > 0 } text ? KeyGesture.Parse(text.Replace("Super+", "Meta+").Replace("Win+", "Meta+")) : null; }
+        catch (Exception) { return null; }   // a label it can't read is left off; it never costs the tray its icon
     }
 
     /// <summary>Shows the icon, or brings the rows of the one that is there up to date. False when the desktop took none.</summary>

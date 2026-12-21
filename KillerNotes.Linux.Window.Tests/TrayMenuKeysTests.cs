@@ -16,14 +16,16 @@ namespace KillerNotes.Linux.Window.Tests
         public Task EachRowWithAShortcutCarriesIt() => RealWindow.Run(_ =>
         {
             var tray = new KillerFamily.Shell.KeptTrayIcon("KillerNotes", new Uri("avares://KillerNotes/Resources/kn-icon.png"), () => { }, () => { },
-                [(() => "Quick note", () => { })], openKeys: () => "Ctrl+Alt+K", rowKeys: [() => "Ctrl+Alt+N"]);
+                [(() => "Quick note", () => { })], openKeys: () => Services.ShowWindowHotkey.Effective(null),
+                rowKeys: [() => Services.QuickNoteHotkey.Effective(null)]);
             try
             {
                 Assert.True(tray.Show("Open KillerNotes", "Exit"));
                 var rows = TrayIcon.GetIcons(Application.Current!)!.Single().Menu!.Items.OfType<NativeMenuItem>().ToList();
                 Assert.Equal(["Open KillerNotes", "Quick note", "Exit"], rows.Select(r => r.Header));
-                Assert.Equal(KeyGesture.Parse("Ctrl+Alt+K"), rows[0].Gesture);
-                Assert.Equal(KeyGesture.Parse("Ctrl+Alt+N"), rows[1].Gesture);
+                // The app's own defaults, which name the Super key on Linux.
+                Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Alt | KeyModifiers.Meta), rows[0].Gesture);
+                Assert.Equal(new KeyGesture(Key.N, KeyModifiers.Alt | KeyModifiers.Meta), rows[1].Gesture);
                 Assert.Null(rows[2].Gesture);
             }
             finally { tray.Remove(); }

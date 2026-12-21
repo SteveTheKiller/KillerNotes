@@ -35,7 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, a paragraph draws its background, border and padding, as on Windows, so code in the Markdown preview sits on the code tint.
 - On Linux, a paragraph's first-line indent is drawn, as on Windows.
 - A one-line code block in the Markdown preview is one line tall, on Windows and Linux, without an empty line under it.
-- On Linux, the wordmarks have the raised lettering they have on Windows.
+- On Linux, the wordmarks and accented headings have the raised lettering they have on Windows.
 - On Linux, the tray menu shows the Open and Quick note shortcuts where the desktop draws them, as the Windows tray card does.
 - On Linux, Alt+Space then R, M, S, N or X carries out the window card's command, as on Windows.
 - On Linux, the idle lock counts input anywhere on the computer, as on Windows, so working in another app no longer locks the notepad.
