@@ -55,6 +55,9 @@ namespace KillerNotes.Surface
         /// <summary>The widths each table's columns were given here, and whether its first column is on the right.</summary>
         internal Dictionary<NoteNode, (double[] Widths, bool Leftward)> Tables { get; } = new(ReferenceEqualityComparer.Instance);
 
+        /// <summary>The first column of each table cell, which a cell spanning rows above it can move along.</summary>
+        internal Dictionary<NoteNode, int> CellColumns { get; } = new(ReferenceEqualityComparer.Instance);
+
         /// <summary>The pictures beside the text that belong to this element.</summary>
         internal List<PlacedFloat> Floats { get; } = [];
 
@@ -327,36 +330,85 @@ namespace KillerNotes.Surface
             Tables[table] = (columns, leftward);
             int fill = _fills.Count;
             foreach (var group in table.Children)
-                foreach (var row in group.Children)
+            {
+                // A cell that spans rows, as WPF has it: it keeps its columns in the rows below, within its group.
+                var held = new List<Spanning>();
+                for (int r = 0; r < group.Children.Count; r++)
                 {
-                    double done = 0, height = 0;
+                    var row = group.Children[r];
+                    double height = 0;
                     int column = 0;
-                    var cells = new List<(NoteNode Node, double X, double Width, int Places, int Fills)>();
+                    var cells = new List<(NoteNode Node, double X, double Width, int Places, int End, int Fills)>();
                     foreach (var cell in row.Children)
                     {
-                        int span = NoteTableStyle.Span(cell);
-                        double wide = columns.Skip(column).Take(span).Sum();
-                        column += span;
-                        double x = leftward ? left + all - done - wide : left + done;
+                        while (held.FirstOrDefault(h => h.Column == column) is { } above) column += above.Span;
+                        int span = NoteTableStyle.Span(cell), down = Math.Min(Rows(cell), group.Children.Count - r);
+                        CellColumns[cell] = column;
+                        double wide = columns.Skip(column).Take(span).Sum(), start = columns.Take(column).Sum();
+                        double x = leftward ? left + all - start - wide : left + start;
                         var inner = CharacterLook.Sides(cell["Padding"]);
                         var border = CharacterLook.Sides(cell["BorderThickness"]);
                         var pad = new Thickness(inner.Left + border.Left, inner.Top + border.Top, inner.Right + border.Right, inner.Bottom + border.Bottom);
-                        cells.Add((cell, x, wide, Places.Count, _fills.Count));
-                        double tall = Stack(cell, look.Inside(group).Inside(row).Inside(cell), new(x + pad.Left, y + pad.Top), wide - pad.Left - pad.Right);
-                        height = Math.Max(height, tall + pad.Top + pad.Bottom);
-                        done += wide;
+                        int places = Places.Count, fills = _fills.Count;
+                        double tall = Stack(cell, look.Inside(group).Inside(row).Inside(cell), new(x + pad.Left, y + pad.Top), wide - pad.Left - pad.Right) + pad.Top + pad.Bottom;
+                        if (down > 1) held.Add(new(cell, column, span, down, x, wide, y, tall, places, Places.Count, fills, Ground(cell) ?? Ground(row) ?? Ground(group)));
+                        else
+                        {
+                            cells.Add((cell, x, wide, places, Places.Count, fills));
+                            height = Math.Max(height, tall);
+                        }
+                        column += span;
                     }
+                    // A cell that ends its span in this row makes the row tall enough for what it holds.
+                    foreach (var ends in held.Where(h => h.Left == 1)) height = Math.Max(height, ends.Tall - ends.Above);
                     for (int c = cells.Count - 1; c >= 0; c--)
                     {
                         var rect = new Rect(cells[c].X, y, cells[c].Width, height);
-                        for (int i = cells[c].Places; i < (c + 1 < cells.Count ? cells[c + 1].Places : Places.Count); i++) Places[i].Cell ??= rect;
+                        for (int i = cells[c].Places; i < cells[c].End; i++) Places[i].Cell ??= rect;
                         // Behind whatever the cell holds, such as a table of its own.
-                        _fills.InsertRange(cells[c].Fills, Grid(cells[c].Node, rect, Ground(cells[c].Node) ?? Ground(row) ?? Ground(group)));
+                        Fill(cells[c].Fills, Grid(cells[c].Node, rect, Ground(cells[c].Node) ?? Ground(row) ?? Ground(group)), held);
+                    }
+                    foreach (var h in held) { h.Above += height; h.Left--; }
+                    foreach (var ends in held.Where(h => h.Left == 0).OrderByDescending(h => h.Fills).ToList())
+                    {
+                        held.Remove(ends);
+                        var rect = new Rect(ends.X, ends.Top, ends.Width, ends.Above);
+                        for (int i = ends.Places; i < ends.End; i++) Places[i].Cell ??= rect;
+                        Fill(ends.Fills, Grid(ends.Node, rect, ends.Ground), held);
                     }
                     y += height;
                 }
+            }
             _fills.InsertRange(fill, Grid(table, new(left - edge.Left, top, all + edge.Left + edge.Right, y + edge.Bottom - top), Ground(table)));
             return y + edge.Bottom + margin.Bottom - at.Y;
+        }
+
+        /// <summary>A cell that spans rows, waiting for its last one. Left counts the rows still to come, this one included,
+        /// and Above the height of those already done.</summary>
+        private sealed class Spanning(NoteNode node, int column, int span, int left, double x, double width, double top, double tall, int places, int end, int fills, IBrush? ground)
+        {
+            internal NoteNode Node { get; } = node;
+            internal int Column { get; } = column;
+            internal int Span { get; } = span;
+            internal int Left { get; set; } = left;
+            internal double X { get; } = x;
+            internal double Width { get; } = width;
+            internal double Top { get; } = top;
+            internal double Tall { get; } = tall;
+            internal double Above { get; set; }
+            internal int Places { get; } = places;
+            internal int End { get; } = end;
+            internal int Fills { get; set; } = fills;
+            internal IBrush? Ground { get; } = ground;
+        }
+
+        private static int Rows(NoteNode cell) => int.TryParse(cell["RowSpan"], out int rows) ? Math.Clamp(rows, 1, 1000) : 1;
+
+        // Fills go in behind what a cell holds; a cell still waiting to be filled moves along with what it held.
+        private void Fill(int at, List<(Rect, IBrush)> fills, List<Spanning> waiting)
+        {
+            _fills.InsertRange(at, fills);
+            foreach (var w in waiting) if (w.Fills >= at) w.Fills += fills.Count;
         }
 
         private IBrush? Ground(NoteNode node) => NoteTableStyle.Shade(node) == null ? CharacterLook.Behind(node, _note)

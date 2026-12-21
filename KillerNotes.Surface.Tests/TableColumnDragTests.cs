@@ -154,6 +154,30 @@ namespace KillerNotes.Surface.Tests
             finally { NoteSurface.StartDrag = was; }
         });
 
+        [Fact]
+        public Task UnderACellThatSpansRowsTheWallDraggedIsTheCellsOwnColumn()
+        {
+            // "one" spans both rows, so "four" is alone in its row and stands in the second column.
+            static bool Holds(NoteNode cell, string text) => cell.Descendants().Any(p => p.Kind == NodeKind.Paragraph && NoteInlines.Text(p) == text);
+            static NoteNode Span(NoteNode n) => n.Kind switch
+            {
+                NodeKind.TableCell when Holds(n, "one") => n.With("RowSpan", "2"),
+                NodeKind.TableRow => n.WithChildren([.. n.Children.Where(c => !Holds(c, "three")).Select(Span)]),
+                _ => n.Children.Count == 0 ? n : n.WithChildren([.. n.Children.Select(Span)]),
+            };
+            return Stage.Run(Span(Note()), stage =>
+            {
+                stage.Surface.MovesPictures = true;
+                var four = stage.At(Block(stage, "four"), 0);
+                var wall = Enumerable.Range((int)four.X + 20, 200).Select(x => new Point(x, four.Y))
+                    .First(p => stage.Surface.ColumnWallAt(stage.Window.TranslatePoint(p, stage.Surface)!.Value) != null);
+                stage.Window.MouseDown(wall, MouseButton.Left);
+                stage.Window.MouseMove(wall + new Point(40, 0), RawInputModifiers.LeftMouseButton);
+                stage.Window.MouseUp(wall + new Point(40, 0), MouseButton.Left);
+                Assert.Equal([100.0, 140.0], NoteTableStyle.Widths(Table(stage)));
+            });
+        }
+
         private static NoteNode Table(Stage stage) => stage.Editor.Note.Descendants().First(n => n.Kind == NodeKind.Table);
 
         private static int Block(Stage stage, string text) =>
