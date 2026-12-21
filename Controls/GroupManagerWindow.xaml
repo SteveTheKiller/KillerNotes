@@ -148,7 +148,8 @@
                         CornerRadius="{DynamicResource ControlCornerRadius}"
                         Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 
-                <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"
+                <!-- Named, because the Linux translation drops a splitter without a name. -->
+                <GridSplitter x:Name="PanesSplitter" Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"
                               Focusable="False"/>
 
                 <!-- Notes in the selected group: a header row of sort buttons over a list whose rows
@@ -193,7 +194,8 @@
                                                 <ColumnDefinition Width="120"/>
                                                 <ColumnDefinition Width="120"/>
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <!-- Clipped as WPF's grid clips its cells, so on Linux a long title stops at the date. -->
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" ClipToBounds="True">
                                                 <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{Binding ColorBrush}"/>
                                                 <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                                     <TextBlock.Style>
