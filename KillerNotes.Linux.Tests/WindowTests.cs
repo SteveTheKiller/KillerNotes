@@ -255,6 +255,26 @@ namespace KillerNotes.Linux.Tests
             window.Close();
         });
 
+        // A dialog waiting for an answer would lose the window it belongs to if that window were put away and shown again,
+        // so then the window is left in place and the dialog is brought forward.
+        [Fact]
+        public Task OnWaylandAWindowWithADialogOpenIsNotShownAgain() => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100, ShowActivated = false };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            window.Show();
+            var dialog = new CompatWindow { Width = 100, Height = 50, ShowActivated = false };
+            dialog.Show(window);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            int opened = 0;
+            window.Opened += (_, _) => opened++;
+            tray.ShowWindow(wayland: true);
+            Assert.Equal(0, opened);
+            Assert.True(dialog.IsVisible);
+            dialog.Close();
+            window.Close();
+        });
+
         // A window that started minimized and was maximized when last closed comes back maximized, on Wayland too, and
         // its first showing again doesn't put it away a second time.
         [Fact]

@@ -82,7 +82,7 @@ internal sealed partial class CloseToTray
         bool minimized = _window.IsVisible && (_window.WindowState == WindowState.Minimized || (wayland && !_window.IsActive));
         if (!_window.IsVisible) _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
-        if (minimized && wayland)
+        if (minimized && wayland && AskingDialog() == null)   // a waiting dialog would lose the window it belongs to
         {
             var state = _window.WindowState;   // a window shown afresh on Wayland comes up Normal
             _window.Hide();
