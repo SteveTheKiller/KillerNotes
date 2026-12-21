@@ -712,7 +712,7 @@ namespace KillerNotes.Controls
                 if (added.Add(place.Path.TrimEnd('\\'))) found.Add((place.Label.Length > 0 ? place.Label : null, place.Path, false, false));
 
 #if !(NET48 || WINDOWS)
-            foreach (var (label, path) in MountedPlaces())
+            foreach (var (label, path) in MountedPlaces(localDisk))
                 if (added.Add(path)) found.Add((label, path, false, true));
             return found;
 #else
@@ -1041,7 +1041,8 @@ namespace KillerNotes.Controls
         private async Task FillTreeRootsAsync()
         {
             List<FolderNode> roots;
-            try { roots = await OnStaWorker(ReadyDriveNodes, ProbeTimeout, "drives"); }
+            string localDisk = Loc("Str_QA_LocalDisk");
+            try { roots = await OnStaWorker(() => ReadyDriveNodes(localDisk), ProbeTimeout, "drives"); }
             catch { _treeStarted = false; return; }
             foreach (var root in roots) TreeRoots.Add(root);
             // The first listing may have finished before the roots existed, leaving nothing revealed.
@@ -1049,11 +1050,11 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>Runs on a worker; FolderNode is plain data, so the nodes can be built there.</summary>
-        private static List<FolderNode> ReadyDriveNodes()
+        private static List<FolderNode> ReadyDriveNodes(string localDisk)
         {
 #if !(NET48 || WINDOWS)
             // Every kernel mount is a "drive" to DriveInfo here; the tree starts at the disks people use.
-            return MountedRoots();
+            return MountedRoots(localDisk);
 #else
             var roots = new List<FolderNode>();
             DriveInfo[] drives;

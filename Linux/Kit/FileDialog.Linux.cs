@@ -25,13 +25,9 @@ public partial class FileDialog
     }
 
     /// <summary>The system's own disk and whatever is mounted for people, as Windows lists its drives.</summary>
-    private static List<(string? Label, string Path)> MountedPlaces()
+    /// <param name="localDisk">Str_QA_LocalDisk, read by the caller on the interface's thread: this runs on a worker.</param>
+    private static List<(string? Label, string Path)> MountedPlaces(string localDisk)
     {
-        // The tree asks on a worker, and the app's words live on the interface's thread, which only awaits the worker.
-        // With no application there are no words to look up, and its thread isn't touched.
-        string localDisk = Avalonia.Application.Current == null ? Loc("Str_QA_LocalDisk")
-            : Avalonia.Threading.Dispatcher.UIThread.CheckAccess() ? Loc("Str_QA_LocalDisk")
-            : Avalonia.Threading.Dispatcher.UIThread.Invoke(() => Loc("Str_QA_LocalDisk"));
         try { return MountedPlaces(File.ReadLines("/proc/self/mounts"), VolumeLabels(), Device, localDisk); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
@@ -77,8 +73,8 @@ public partial class FileDialog
     }
 
     /// <summary>The roots of the folder tree: the same disks as the places list, named the same way.</summary>
-    internal static List<FolderNode> MountedRoots() =>
-        [.. MountedPlaces().Select(p => FolderNode.Disk(p.Path, p.Label ?? (p.Path == "/" ? "/" : Path.GetFileName(p.Path))))];
+    internal static List<FolderNode> MountedRoots(string localDisk) =>
+        [.. MountedPlaces(localDisk).Select(p => FolderNode.Disk(p.Path, p.Label ?? (p.Path == "/" ? "/" : Path.GetFileName(p.Path))))];
 
     /// <summary>Volume names by device, from udev's links in /dev/disk/by-label.</summary>
     private static Dictionary<string, string> VolumeLabels()
@@ -87,7 +83,9 @@ public partial class FileDialog
         try
         {
             foreach (var link in new DirectoryInfo("/dev/disk/by-label").EnumerateFileSystemInfos())
-                if (link.ResolveLinkTarget(true) is { } device) labels[device.FullName] = LabelName(link.Name);
+                // A disk pulled out while this reads leaves a link that can't be followed; the others still count.
+                try { if (link.ResolveLinkTarget(true) is { } device) labels[device.FullName] = LabelName(link.Name); }
+                catch (IOException) { }
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

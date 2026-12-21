@@ -59,7 +59,7 @@ namespace KillerNotes.Linux.Tests
         public void TheFolderTreeStartsAtTheSameDisks()
         {
             // The machine running the test has /proc and /sys mounted; the tree must not show them.
-            var roots = FileDialog.MountedRoots();
+            var roots = FileDialog.MountedRoots("Local Disk");
             Assert.Contains(roots, r => r.Path == "/");
             Assert.DoesNotContain(roots, r => r.Path.StartsWith("/proc") || r.Path.StartsWith("/sys") || r.Path.StartsWith("/dev"));
         }
