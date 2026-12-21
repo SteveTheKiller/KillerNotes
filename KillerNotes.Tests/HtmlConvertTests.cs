@@ -11,6 +11,32 @@ namespace KillerNotes.Tests
     /// </summary>
     public sealed class HtmlConvertTests
     {
+        /// <summary>A code block in the preview is as many lines as its code: the newline that ends the last line is
+        /// not one more, empty line. Linux reads the same HTML (KillerNotes.Linux.Tests/PreviewCodeBlockTests.cs).</summary>
+        [Fact]
+        public void OneLineOfCodeInThePreviewIsOneLine() => Sta.Run(() =>
+        {
+            var doc = PreviewDocument.Render("```\nx = 1\n```\n\nafter", 14);
+            var code = doc.Blocks.OfType<Paragraph>().First(p => p.Padding.Top > 0);
+            Assert.IsNotType<LineBreak>(code.Inlines.LastInline);
+
+            // Laid out as the preview lays it out, nowhere on screen: the block ends on the line it starts on.
+            var view = new System.Windows.Controls.FlowDocumentScrollViewer { Document = doc, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled };
+            view.Measure(new System.Windows.Size(400, 400));
+            view.Arrange(new System.Windows.Rect(0, 0, 400, 400));
+            view.UpdateLayout();
+            var (start, end) = (code.ContentStart.GetCharacterRect(LogicalDirection.Forward), code.ContentEnd.GetCharacterRect(LogicalDirection.Backward));
+            Assert.Equal(start.Top, end.Top, 1);
+        });
+
+        [Fact]
+        public void TwoLinesOfCodeKeepTheBreakBetweenThem() => Sta.Run(() =>
+        {
+            var code = PreviewDocument.Render("```\nx = 1\ny = 2\n```", 14).Blocks.OfType<Paragraph>().First(p => p.Padding.Top > 0);
+            Assert.Single(code.Inlines.OfType<LineBreak>());
+            Assert.IsType<Run>(code.Inlines.LastInline);
+        });
+
         [Fact]
         public void AnHtmlRuleIsARuleToEveryReader() => Sta.Run(() =>
         {

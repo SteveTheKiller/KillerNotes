@@ -254,6 +254,8 @@ namespace KillerNotes.Services
                         break;
 
                     case "pre":
+                        // The newline that ends the last line of code is not another, empty line.
+                        if (_para is { Inside: [.., { Kind: NodeKind.LineBreak }] } code) code.Inside.RemoveAt(code.Inside.Count - 1);
                         ClosePara();
                         if (_pre > 0) _pre--;
                         break;

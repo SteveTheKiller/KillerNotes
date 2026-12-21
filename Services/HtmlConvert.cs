@@ -313,6 +313,8 @@ namespace KillerNotes.Services
                         break;
 
                     case "pre":
+                        // The newline that ends the last line of code is not another, empty line.
+                        if (_para != null) DropLastBreak(_para.Inlines);
                         ClosePara();
                         if (_pre > 0) _pre--;
                         break;
@@ -428,6 +430,13 @@ namespace KillerNotes.Services
                     return _link.Inlines;
                 }
                 return _para!.Inlines;
+            }
+
+            // The last line break of some inlines, also inside the span (a code or link) they end with.
+            private static void DropLastBreak(InlineCollection inlines)
+            {
+                if (inlines.LastInline is LineBreak last) inlines.Remove(last);
+                else if (inlines.LastInline is Span span) DropLastBreak(span.Inlines);
             }
 
             private void Text(string raw)
