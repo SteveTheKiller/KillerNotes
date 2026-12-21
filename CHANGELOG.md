@@ -29,6 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 - On Linux, a text box's right-click card opens on the first right-click instead of the second.
 - On Linux, text pasted from an app that offers RTF but no HTML keeps its formatting, as on Windows.
+- On Linux, a table column is sized by dragging its wall, as on Windows, and one undo puts it back.
 - On Linux, selected text can be dragged to another place in the note, or copied there with Ctrl held, and out to other apps. Text dropped in from other apps lands where it's let go, with its formatting, as on Windows.
 - On Linux, when the desktop turns on high contrast, the app shows Black with no grain, and it goes back to your theme when high contrast goes off. Neither is saved.
 

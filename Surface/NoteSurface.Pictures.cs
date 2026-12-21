@@ -123,13 +123,13 @@ namespace KillerNotes.Surface
 
         private void HoverPicture(Point point)
         {
-            if (!MovesPictures || IsReadOnly || _selecting || _blocks.Count == 0) return;
+            if (!MovesPictures || IsReadOnly || _selecting || _wall != null || _blocks.Count == 0) return;
             CatchUp();
             var cursor = CornerAt(point) switch
             {
                 0 or 3 => Falling,
                 1 or 2 => Rising,
-                _ => FloatUnder(point) != null ? GrabCursor : null,
+                _ => FloatUnder(point) != null ? GrabCursor : ColumnWallAt(point) != null ? WallCursor : null,
             };
             Show(cursor);
         }

@@ -149,6 +149,7 @@ namespace KillerNotes.Surface
                 _composer.Abandon();
             }
             ForgetPicture();
+            _wall = null;   // a width taken from the note as it was would undo the edit
             _preview = null;
             FollowTyping();
             _column = null;   // Go puts it back for Up and Down

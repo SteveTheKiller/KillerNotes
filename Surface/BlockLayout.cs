@@ -52,6 +52,9 @@ namespace KillerNotes.Surface
         internal bool IsGuess { get; }
         internal List<PlacedBlock> Places { get; } = [];
 
+        /// <summary>The widths each table's columns were given here, and whether its first column is on the right.</summary>
+        internal Dictionary<NoteNode, (double[] Widths, bool Leftward)> Tables { get; } = new(ReferenceEqualityComparer.Instance);
+
         /// <summary>The pictures beside the text that belong to this element.</summary>
         internal List<PlacedFloat> Floats { get; } = [];
 
@@ -310,6 +313,7 @@ namespace KillerNotes.Surface
             bool leftward = ParagraphLayout.Reading(table, look) == FlowDirection.RightToLeft;
             double all = columns.Sum();
             if (leftward) left = Math.Max(left, at.X + width - margin.Right - edge.Right - all);
+            Tables[table] = (columns, leftward);
             int fill = _fills.Count;
             foreach (var group in table.Children)
                 foreach (var row in group.Children)

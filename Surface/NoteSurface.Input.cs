@@ -70,7 +70,7 @@ namespace KillerNotes.Surface
             if (_finger != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
             Focus();
             _column = null;
-            if (PressPicture(e)) { e.Handled = true; return; }
+            if (PressPicture(e) || PressWall(e)) { e.Handled = true; return; }
             var at = PositionAt(e.GetPosition(this));
             if (e.ClickCount == 1 && StartDrag != null && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && InSelection(at))
             {
@@ -105,7 +105,7 @@ namespace KillerNotes.Surface
                 }
                 return;
             }
-            if (MovePicture(e) || !_selecting) return;
+            if (MovePicture(e) || MoveWall(e) || !_selecting) return;
             var at = PositionAt(e.GetPosition(this));
             if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
         }
@@ -122,6 +122,12 @@ namespace KillerNotes.Surface
                 return;
             }
             if (e.InitialPressMouseButton == MouseButton.Left && ReleasePicture()) { e.Handled = true; return; }
+            if (e.InitialPressMouseButton == MouseButton.Left && ReleaseWall(keep: true))
+            {
+                e.Pointer.Capture(null);
+                e.Handled = true;
+                return;
+            }
             if (!_selecting) return;
             _selecting = false;
             e.Pointer.Capture(null);
@@ -134,6 +140,7 @@ namespace KillerNotes.Surface
             LetGo();
             _selecting = false;
             _dragFrom = null;
+            ReleaseWall(keep: false);
         }
 
         // ---- Touch ----
