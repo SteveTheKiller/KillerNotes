@@ -80,14 +80,16 @@ namespace KillerNotes.Surface
                 e.Handled = true;
                 return;
             }
-            if (e.ClickCount == 2) SelectWord(at);
-            else if (e.ClickCount >= 3) Editor.Select(new(at.Block, 0), new(at.Block, int.MaxValue));
-            else
+            _byWhole = null;
+            if (e.ClickCount >= 2)
             {
-                Editor.Select(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Editor.Anchor : at, at);
-                _selecting = true;
-                e.Pointer.Capture(this);
+                if (e.ClickCount == 2) SelectWord(at);
+                else Editor.Select(new(at.Block, 0), new(at.Block, int.MaxValue));
+                _byWhole = (Editor.Start, Editor.End, e.ClickCount >= 3);
             }
+            else Editor.Select(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Editor.Anchor : at, at);
+            _selecting = true;
+            e.Pointer.Capture(this);
             e.Handled = true;
         }
 
@@ -107,7 +109,8 @@ namespace KillerNotes.Surface
             }
             if (MovePicture(e) || MoveWall(e) || !_selecting) return;
             var at = PositionAt(e.GetPosition(this));
-            if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
+            if (_byWhole != null) ExtendWhole(at);
+            else if (at != Editor.Caret) Editor.Select(Editor.Anchor, at);
         }
 
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -375,14 +378,35 @@ namespace KillerNotes.Surface
 
         private void SelectWord(NotePosition at)
         {
+            var (start, end) = WordAt(at);
+            if (start == end) Editor.MoveTo(at); else Editor.Select(start, end);
+        }
+
+        /// <summary>The word, or the run of spaces or marks, a position is in.</summary>
+        private (NotePosition Start, NotePosition End) WordAt(NotePosition at)
+        {
             string text = TextOf(at.Block);
-            if (text.Length == 0) { Editor.MoveTo(at); return; }
+            if (text.Length == 0) return (at, at);
             int start = Math.Min(at.Offset, text.Length - 1);
             if (start > 0 && at.Offset > 0 && KindOf(text, start) != 1 && KindOf(text, at.Offset - 1) == 1) start--;   // just past the word
             int kind = KindOf(text, start), end = start;
             while (start > 0 && KindOf(text, start - 1) == kind) start--;
             while (end < text.Length && KindOf(text, end) == kind) end++;
-            Editor.Select(new(at.Block, start), new(at.Block, end));
+            return (new(at.Block, start), new(at.Block, end));
+        }
+
+        // A drag that goes on from a double or triple click grows by whole words or lines, from the one it took first.
+        private (NotePosition Start, NotePosition End, bool Lines)? _byWhole;
+
+        private (NotePosition Start, NotePosition End) WholeAt(NotePosition at, bool lines) =>
+            lines ? (new(at.Block, 0), new(at.Block, Editor.Blocks[at.Block].Length)) : WordAt(at);
+
+        private void ExtendWhole(NotePosition at)
+        {
+            if (_byWhole is not { } first) return;
+            var (start, end) = WholeAt(at, first.Lines);
+            if (at.CompareTo(first.Start) < 0) Editor.Select(first.End, start);
+            else Editor.Select(first.Start, end.CompareTo(first.End) > 0 ? end : first.End);
         }
 
         private (int Start, int End) RowOf(NotePosition at) =>
