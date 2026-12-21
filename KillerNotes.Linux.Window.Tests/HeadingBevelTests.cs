@@ -13,6 +13,16 @@ namespace KillerNotes.Linux.Window.Tests
     public sealed class HeadingBevelTests
     {
         [Fact]
+        public Task AnAccentedHeadingIsRaisedToo() => RealWindow.Run(_ =>
+        {
+            var heading = new TextBlock { Text = "Heading" };
+            KillerFamily.Theming.HeadingAccent.SetEnabled(heading, true);
+            Assert.True(KillerFamily.Theming.Bevel.GetEnabled(heading), "HeadingAccent raises the heading with the bevel, as on Windows");
+            KillerFamily.Theming.HeadingAccent.SetEnabled(heading, false);
+            Assert.False(KillerFamily.Theming.Bevel.GetEnabled(heading));
+        });
+
+        [Fact]
         public Task TheWordmarkIsRaised() => RealWindow.Run(async real =>
         {
             for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(40); }
