@@ -16,8 +16,11 @@ namespace KillerNotes.Documents
         /// <summary>The first picture's size and its pixels as blue, green, red and alpha, not premultiplied.</summary>
         internal static (int Width, int Height, byte[] Bgra)? Read(byte[] file)
         {
+            // What a broken file can make go wrong. Every size it states is checked before anything is made that big,
+            // so running out of memory is not among them.
             try { return new Reader(file).Picture(); }
-            catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or InvalidDataException or OverflowException) { return null; }
+            catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or InvalidDataException or OverflowException
+                or KeyNotFoundException or IOException) { return null; }
         }
 
         private sealed class Reader(byte[] f)
@@ -41,38 +44,50 @@ namespace KillerNotes.Documents
                 int samples = (int)One(tags, 277, 1), compression = (int)One(tags, 259, 1), photometric = (int)One(tags, 262, 1);
                 int predictor = (int)One(tags, 317, 1), planar = (int)One(tags, 284, 1);
                 var bits = tags.TryGetValue(258, out var b) ? b : [1];
-                if (width <= 0 || height <= 0 || (long)width * height > 100_000_000 || planar != 1) return null;
+                if (width <= 0 || height <= 0 || (long)width * height > 40_000_000 || planar != 1) return null;
                 foreach (uint bit in bits) if (bit != 8) return null;
                 if (photometric is 0 or 1 or 3 ? samples is not (1 or 2) : photometric != 2 || samples is not (3 or 4)) return null;
+                // Tiles, bits in reverse order, floating point predictor and samples that are not whole numbers: read
+                // wrongly they would draw a wrong picture, so they are not read.
+                if (tags.ContainsKey(322) || One(tags, 266, 1) != 1 || predictor is not (1 or 2)) return null;
+                if (tags.TryGetValue(339, out var format) && Array.Exists(format, v => v != 1)) return null;
+                if (!tags.TryGetValue(273, out var offsets) || offsets.Length == 0) return null;
+                uint[] counts;
+                if (tags.TryGetValue(279, out var c)) counts = c;
+                else if (offsets.Length == 1 && offsets[0] <= f.Length) counts = [(uint)(f.Length - offsets[0])];
+                else return null;
+                if (counts.Length < offsets.Length) return null;
 
-                var offsets = tags[273];
-                var counts = tags.TryGetValue(279, out var c) ? c : [(uint)(f.Length - offsets[0])];
-                int rowBytes = width * samples;
-                var data = new MemoryStream();
-                for (int i = 0; i < offsets.Length; i++)
+                int rowBytes = width * samples, size = rowBytes * height;
+                var raw = new byte[size];
+                int filled = 0;
+                for (int i = 0; i < offsets.Length && filled < size; i++)
                 {
-                    var strip = new byte[counts[i]];
-                    Array.Copy(f, offsets[i], strip, 0, strip.Length);
-                    var plain = compression switch
+                    if (offsets[i] > f.Length || counts[i] > f.Length - offsets[i]) return null;
+                    var strip = new ArraySegment<byte>(f, (int)offsets[i], (int)counts[i]);
+                    int room = size - filled;
+                    int got = compression switch
                     {
-                        1 => strip,
-                        32773 => PackBits(strip),
-                        5 => Lzw(strip),
-                        8 or 32946 => Inflate(strip),
-                        _ => null,
+                        1 => Copy(strip, raw, filled, room),
+                        32773 => PackBits(strip, raw, filled, room),
+                        5 => Lzw(strip, raw, filled, room),
+                        8 or 32946 => Inflate(strip, raw, filled, room),
+                        _ => -1,
                     };
-                    if (plain == null) return null;
-                    data.Write(plain, 0, plain.Length);
+                    if (got < 0) return null;
+                    filled += got;
                 }
-                var raw = data.ToArray();
-                if (raw.Length < (long)rowBytes * height) return null;
+                if (filled < size) return null;
                 if (predictor == 2)
                     for (int y = 0; y < height; y++)
                         for (int x = samples; x < rowBytes; x++)
                             raw[y * rowBytes + x] += raw[y * rowBytes + x - samples];
 
-                bool associated = tags.TryGetValue(338, out var extra) && extra[0] == 1;
-                var map = photometric == 3 ? tags[320] : null;
+                // A sample after the colors is see-through only when the file says so; otherwise it is padding.
+                uint extraKind = tags.TryGetValue(338, out var extra) && extra.Length > 0 ? extra[0] : 0;
+                bool associated = extraKind == 1, alpha = extraKind is 1 or 2;
+                uint[]? map = null;
+                if (photometric == 3 && (!tags.TryGetValue(320, out map) || map.Length < 768)) return null;
                 var bgra = new byte[width * height * 4];
                 for (int p = 0, s = 0; p < width * height; p++, s += samples)
                 {
@@ -81,16 +96,16 @@ namespace KillerNotes.Documents
                     {
                         case 2:
                             (r, g, bl) = (raw[s], raw[s + 1], raw[s + 2]);
-                            if (samples == 4) a = raw[s + 3];
+                            if (samples == 4 && alpha) a = raw[s + 3];
                             break;
                         case 3:
                             int n = map!.Length / 3, k = raw[s];
                             (r, g, bl) = ((byte)(map[k] >> 8), (byte)(map[n + k] >> 8), (byte)(map[2 * n + k] >> 8));
-                            if (samples == 2) a = raw[s + 1];
+                            if (samples == 2 && alpha) a = raw[s + 1];
                             break;
                         default:
                             r = g = bl = photometric == 0 ? (byte)(255 - raw[s]) : raw[s];
-                            if (samples == 2) a = raw[s + 1];
+                            if (samples == 2 && alpha) a = raw[s + 1];
                             break;
                     }
                     if (associated && a is > 0 and < 255)
@@ -115,7 +130,8 @@ namespace KillerNotes.Documents
                     int tag = U16(entry), type = U16(entry + 2);
                     uint n = U32(entry + 4);
                     int size = type switch { 1 or 2 or 6 or 7 => 1, 3 or 8 => 2, 4 or 9 => 4, _ => 0 };
-                    if (size == 0 || n > 1 << 24) continue;   // rationals and the like say nothing the pixels need
+                    if (size == 0) continue;   // rationals and the like say nothing the pixels need
+                    if ((long)size * n > f.Length) throw new InvalidDataException();   // more values than the file holds
                     long from = size * n <= 4 ? entry + 8 : U32(entry + 8);
                     var values = new uint[n];
                     for (int k = 0; k < n; k++)
@@ -126,32 +142,55 @@ namespace KillerNotes.Documents
             }
         }
 
-        private static byte[] PackBits(byte[] packed)
+        // Each decoder writes one strip at "at" in the picture's bytes and stops when "room" is filled, whatever the
+        // strip goes on to say, so no file unpacks to more than the picture it states. Each says how much it wrote.
+
+        private static int Copy(ArraySegment<byte> strip, byte[] plain, int at, int room)
         {
-            var plain = new MemoryStream();
-            for (int i = 0; i < packed.Length;)
-            {
-                int n = (sbyte)packed[i++];
-                if (n >= 0) { plain.Write(packed, i, Math.Min(n + 1, packed.Length - i)); i += n + 1; }
-                else if (n != -128 && i < packed.Length) { for (int k = 0; k < 1 - n; k++) plain.WriteByte(packed[i]); i++; }
-            }
-            return plain.ToArray();
+            int n = Math.Min(strip.Count, room);
+            Array.Copy(strip.Array!, strip.Offset, plain, at, n);
+            return n;
         }
 
-        private static byte[] Inflate(byte[] zlib)
+        private static int PackBits(ArraySegment<byte> strip, byte[] plain, int at, int room)
+        {
+            var packed = strip.Array!;
+            int end = strip.Offset + strip.Count, written = 0;
+            for (int i = strip.Offset; i < end && written < room;)
+            {
+                int n = (sbyte)packed[i++];
+                if (n >= 0)
+                {
+                    int copy = Math.Min(Math.Min(n + 1, end - i), room - written);
+                    Array.Copy(packed, i, plain, at + written, copy);
+                    written += copy;
+                    i += n + 1;
+                }
+                else if (n != -128 && i < end)
+                {
+                    for (int k = 0; k < 1 - n && written < room; k++) plain[at + written++] = packed[i];
+                    i++;
+                }
+            }
+            return written;
+        }
+
+        private static int Inflate(ArraySegment<byte> strip, byte[] plain, int at, int room)
         {
             // The zlib wrapper's two bytes come off, which DeflateStream does not read.
-            using var inflate = new DeflateStream(new MemoryStream(zlib, 2, zlib.Length - 2), CompressionMode.Decompress);
-            var plain = new MemoryStream();
-            inflate.CopyTo(plain);
-            return plain.ToArray();
+            if (strip.Count < 2) return -1;
+            using var inflate = new DeflateStream(new MemoryStream(strip.Array!, strip.Offset + 2, strip.Count - 2), CompressionMode.Decompress);
+            int written = 0, got;
+            while (written < room && (got = inflate.Read(plain, at + written, room - written)) > 0) written += got;
+            return written;
         }
 
         // TIFF's LZW: codes most significant bit first, 9 to 12 bits wide, one bit wider a code early.
-        private static byte[] Lzw(byte[] packed)
+        private static int Lzw(ArraySegment<byte> strip, byte[] plain, int at, int room)
         {
             const int Clear = 256, End = 257;
-            var plain = new MemoryStream();
+            var packed = strip.Array!;
+            int written = 0;
             var table = new List<byte[]>(4096);
             void Reset()
             {
@@ -161,26 +200,29 @@ namespace KillerNotes.Documents
                 table.Add([]);
             }
             Reset();
-            int width = 9, bitPos = 0;
+            int width = 9;
+            long bitPos = (long)strip.Offset * 8, bitEnd = ((long)strip.Offset + strip.Count) * 8;
             byte[]? previous = null;
-            while (true)
+            while (written < room)
             {
-                if (bitPos + width > packed.Length * 8) break;
+                if (bitPos + width > bitEnd) break;
                 int code = 0;
                 for (int k = 0; k < width; k++, bitPos++)
-                    code = code << 1 | (packed[bitPos >> 3] >> (7 - (bitPos & 7)) & 1);
+                    code = code << 1 | (packed[bitPos >> 3] >> (7 - (int)(bitPos & 7)) & 1);
                 if (code == End) break;
                 if (code == Clear) { Reset(); width = 9; previous = null; continue; }
                 byte[] entry;
                 if (code < table.Count) entry = table[code];
                 else if (code == table.Count && previous != null) entry = [.. previous, previous[0]];
                 else throw new InvalidDataException();
-                plain.Write(entry, 0, entry.Length);
+                int copy = Math.Min(entry.Length, room - written);
+                Array.Copy(entry, 0, plain, at + written, copy);
+                written += copy;
                 if (previous != null && table.Count < 4096) table.Add([.. previous, entry[0]]);
                 previous = entry;
                 width = table.Count >= 2047 ? 12 : table.Count >= 1023 ? 11 : table.Count >= 511 ? 10 : 9;
             }
-            return plain.ToArray();
+            return written;
         }
     }
 }

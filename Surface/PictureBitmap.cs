@@ -12,7 +12,9 @@ namespace KillerNotes.Surface
     {
         internal static Bitmap Open(byte[] bytes)
         {
-            if (bytes.Length < 4 || !(bytes[0] == 'I' && bytes[1] == 'I' || bytes[0] == 'M' && bytes[1] == 'M'))
+            bool tiff = bytes.Length >= 4 && (bytes[0] == 'I' && bytes[1] == 'I' && bytes[2] == 42 && bytes[3] == 0
+                || bytes[0] == 'M' && bytes[1] == 'M' && bytes[2] == 0 && bytes[3] == 42);
+            if (!tiff)
                 return new Bitmap(new MemoryStream(bytes));
             var (width, height, bgra) = TiffPicture.Read(bytes) ?? throw new ArgumentException("A TIFF this app cannot read.");
             var bitmap = new WriteableBitmap(new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
