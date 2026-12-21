@@ -33,10 +33,16 @@
 #     compiled only in the Linux build, where SystemColors does not exist
 #   - SketchPadWindow.Draw.cs (2026-12-18): the fill tool's pen color with its opacity, sketch ink the user picked,
 #     compiled only in the Linux build
+#   - AccessibleControls.cs again (KillerUI kit file, 2026-12-21): the 2.0.1 focus ring's black and white edges, drawn
+#     either side of the accent ring as Windows 11 draws it, and the high contrast and window text system brushes it
+#     uses (the audit's pattern counts SystemColors too)
+#   - Bevel.cs (KillerUI kit file, 2026-12-21): the Linux rims' lit and shaded colors, worked out from the lettering's
+#     own theme color, compiled only in the Linux build
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
-Controls/AccessibleControls.cs	4
+Controls/AccessibleControls.cs	6
 Controls/AppStyles.xaml	1
+Controls/Bevel.cs	2
 Controls/CapCenterMargin.cs	2
 Controls/CardBuilder.cs	10
 Controls/ColorPickerDialog.cs	16
