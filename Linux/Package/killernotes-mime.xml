@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-killernotes">
-    <comment>KillerNotes notes</comment>
-    <icon name="killernotes"/>
-    <glob pattern="*.knote"/>
+  <mime-type type="application/x-killernotes-database">
+    <comment>KillerNotes Database</comment>
+    <icon name="application-x-killernotes-database"/>
     <glob pattern="*.kndb"/>
+  </mime-type>
+  <mime-type type="application/x-killernotes-note">
+    <comment>KillerNotes Shared Note</comment>
+    <icon name="application-x-killernotes-note"/>
+    <glob pattern="*.knote"/>
   </mime-type>
 </mime-info>

@@ -8,7 +8,7 @@ Icon=killernotes
 Terminal=false
 Categories=Office;
 Keywords=note;notes;notepad;markdown;sketch;dictation;
-MimeType=application/x-killernotes;text/markdown;text/plain;text/html;application/rtf;
+MimeType=application/x-killernotes-database;application/x-killernotes-note;text/markdown;text/plain;text/x-log;text/html;application/rtf;
 StartupWMClass=KillerNotes
 Actions=QuickNote;Exit;
 

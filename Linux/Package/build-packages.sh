@@ -42,6 +42,10 @@ mkdir -p "$root/usr/share/applications"
 python3 "$source/Linux/Package/action-names.py" "$source/Linux/Package/$id.desktop" "$source/Strings" "$root/usr/share/applications/$id.desktop"
 install -D -m 644 "$source/Linux/Package/killernotes-mime.xml" "$root/usr/share/mime/packages/killernotes.xml"
 install -D -m 644 "$source/Resources/kn-icon.png" "$root/usr/share/icons/hicolor/256x256/apps/killernotes.png"
+# A database and a shared note show the icons Explorer gives them.
+mkdir -p "$root/usr/share/icons/hicolor/256x256/mimetypes"
+python3 "$source/Linux/Package/ico-to-png.py" "$source/Resources/kn-db.ico" "$root/usr/share/icons/hicolor/256x256/mimetypes/application-x-killernotes-database.png"
+python3 "$source/Linux/Package/ico-to-png.py" "$source/Resources/kn-note.ico" "$root/usr/share/icons/hicolor/256x256/mimetypes/application-x-killernotes-note.png"
 
 install -m 644 "$source/LICENSE" "$doc/copyright"
 install -m 644 "$source"/Fonts/*OFL.txt "$source"/Fonts/*LICENSE.txt "$source"/third_party/sqlcipher/LICENSE-*.txt "$doc/"
@@ -170,6 +174,8 @@ cp -a "$root/opt" "$root/usr" %{buildroot}/
 /usr/share/applications/$id.desktop
 /usr/share/mime/packages/killernotes.xml
 /usr/share/icons/hicolor/256x256/apps/killernotes.png
+/usr/share/icons/hicolor/256x256/mimetypes/application-x-killernotes-database.png
+/usr/share/icons/hicolor/256x256/mimetypes/application-x-killernotes-note.png
 %doc /usr/share/doc/killernotes
 EOF
 rpmbuild --quiet -bb --define "_topdir $rpmtop" --define "_build_id_links none" "$rpmtop/SPECS/killernotes.spec" > "$work/rpm.log" 2>&1 \
@@ -185,6 +191,7 @@ tree=$work/tar/KillerNotes
 mkdir -p "$tree"
 cp -a "$app/." "$tree/"
 cp -a "$root/usr/share/mime/packages/killernotes.xml" "$root/usr/share/icons/hicolor/256x256/apps/killernotes.png" "$tree/"
+cp -a "$root"/usr/share/icons/hicolor/256x256/mimetypes/application-x-killernotes-*.png "$tree/"
 cp -a "$root/usr/share/applications/$id.desktop" "$tree/menu-entry.txt"
 install -m 755 "$source/Linux/Package/install-menu-entry.sh" "$tree/"
 cp -a "$doc" "$tree/doc"

@@ -31,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, text pasted from an app that offers RTF but no HTML keeps its formatting, as on Windows.
 - On Linux, a window saved on a bigger screen opens no bigger than the screens it opens on, as on Windows.
 - On Linux, the color picker's eyedropper also works on X11 desktops that have no screenshot portal.
+- On Linux, KillerNotes is offered for .log files too, as on Windows, and the file manager tells databases and shared notes apart, with their own icons.
 - On Linux, dictation listens in the app's language, with the speech models for that language, as on the phone.
 - On Linux, tilting the mouse wheel scrolls a wide note sideways, as on Windows.
 - On Linux, TIFF pictures show in notes and can be inserted, dropped or imported, as on Windows.
