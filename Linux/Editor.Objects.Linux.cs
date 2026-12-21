@@ -151,10 +151,12 @@ public partial class MainWindow
     private static readonly DataFormat<byte[]> RtfFormat = DataFormat.CreateBytesPlatformFormat("text/rtf");
 
     /// <summary>A copy from a rich note goes out with its formatting, tables and pictures too, as HTML and RTF, as Windows
-    /// copies it. Each is written only when another app asks for it. A Markdown note's copy stays its text.</summary>
+    /// copies it. Each is written only when another app asks for it. A Markdown note's copy stays its text. A recording goes
+    /// out as its name and length, as the Windows HTML copy writes it.</summary>
     private void CopyFormats(DataTransferItem item, NoteNode note)
     {
         if (CurrentIsMarkdown) return;
+        note = RecordingsAsText(note);   // ImportExport.Linux.cs
         item.Set(HtmlFormat, () => Encoding.UTF8.GetBytes("<meta charset=\"utf-8\">" + NoteHtmlFile.Of(note, colors: false)));
         item.Set(RtfFormat, () =>
         {
