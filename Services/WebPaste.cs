@@ -16,7 +16,7 @@ namespace KillerNotes.Services
     internal static class WebPaste
     {
         private static readonly Regex TableTag = new(@"<(/?)(table|thead|tbody|tfoot|tr|td|th|caption)\b[^>]*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex Presentation = new(@"\brole\s*=\s*[""']?(presentation|none)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Presentation = new(@"\srole\s*=\s*[""']?(presentation|none)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>The note a copied stretch of a web page makes: the clipboard's text/html, a whole page or a fragment.</summary>
         internal static NoteNode ToNote(string html) => NoteHtml.ToNote(Unlayout(html ?? ""));

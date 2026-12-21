@@ -121,6 +121,15 @@ namespace KillerNotes.Tests
             HasNoPageLook(note);
         }
 
+        // Only the role attribute marks a layout table. A page's own data-role (as web frameworks write) does not.
+        [Fact]
+        public void ADataRoleIsNoRole()
+        {
+            var grid = WebPaste.Grid("<table data-role=\"none\"><tr><td>a</td><td>1</td></tr><tr><td>b</td><td>2</td></tr></table>", tableOnly: true);
+            Assert.NotNull(grid);
+            Assert.Equal(2, grid!.Count);
+        }
+
         [Theory]
         [InlineData("<table role=\"presentation\"><tr><td>left</td><td>right</td></tr></table>")]
         [InlineData("<table><tr><td>only cell</td></tr></table>")]
