@@ -28,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the app checks for new versions as on Windows, and Update and Ctrl+F1 work. A .deb or .rpm install gives the one command that upgrades it and sets up the Killer Tools package repository if it isn't yet. A copy unpacked from the .tar.gz opens the release page.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 - On Linux, a text box's right-click card opens on the first right-click instead of the second.
+- On Linux, when the desktop turns on high contrast, the app shows Black with no grain, and it goes back to your theme when high contrast goes off. Neither is saved.
 
 ### Changed
 

@@ -47,7 +47,7 @@ namespace KillerNotes.Services
             Enabled = enabled;
             ThemeManager.SetSetting(SettingKey, enabled ? "1" : "0");
             Publish();
-            ThemeManager.Apply(ThemeManager.Current);
+            ThemeManager.Reload();   // Apply would save a stand-in theme as the chosen one
         }
 
         private static void Publish()

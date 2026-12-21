@@ -52,6 +52,14 @@ public partial class App : Application
         Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerNotes/Controls/AppStyles.xaml")));
         LocaleManager.Initialize();
         FilmGrain.Initialize();
+        // Linux desktops give no contrast palette, so while the desktop asks for high contrast the app shows Black with
+        // no grain and saves neither, and goes back to the saved theme the moment it stops asking.
+        KillerFamily.Accessibility.DesktopContrast.Changed += () =>
+        {
+            System.Windows.SystemParameters.Changed(nameof(System.Windows.SystemParameters.HighContrast));
+            ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
+        };
+        KillerFamily.Accessibility.DesktopContrast.Watch();
         if (Args.Contains("--demo", StringComparer.OrdinalIgnoreCase)) StartDemo();
         else ClearLeftovers();
 
