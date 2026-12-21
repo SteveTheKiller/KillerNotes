@@ -42,6 +42,37 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void ASpanTwoColumnsWideHoldsBothBelow()
+        {
+            var table = NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup,
+                NoteNode.Create(NodeKind.TableRow, Cell("A").With("RowSpan", "2").With("ColumnSpan", "2"), Cell("B")),
+                NoteNode.Create(NodeKind.TableRow, Cell("C"))));
+            Assert.Equal([2], NoteTableStyle.FirstColumns(table)[0][1]);
+        }
+
+        [Fact]
+        public void OverlappingSpansPushACellPastBoth()
+        {
+            // A holds column 0 for three rows, B column 1 for two; C, in the second row, starts after both.
+            var table = NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup,
+                NoteNode.Create(NodeKind.TableRow, Cell("A").With("RowSpan", "3"), Cell("B").With("RowSpan", "2")),
+                NoteNode.Create(NodeKind.TableRow, Cell("C")),
+                NoteNode.Create(NodeKind.TableRow, Cell("D"))));
+            var firsts = NoteTableStyle.FirstColumns(table)[0];
+            Assert.Equal([2], firsts[1]);
+            Assert.Equal([1], firsts[2]);
+        }
+
+        [Fact]
+        public void ASpanStopsAtTheEndOfItsGroup()
+        {
+            var table = NoteNode.Create(NodeKind.Table,
+                NoteNode.Create(NodeKind.TableRowGroup, NoteNode.Create(NodeKind.TableRow, Cell("A").With("RowSpan", "5"), Cell("B"))),
+                NoteNode.Create(NodeKind.TableRowGroup, NoteNode.Create(NodeKind.TableRow, Cell("C"), Cell("D"))));
+            Assert.Equal([0, 1], NoteTableStyle.FirstColumns(table)[1][0]);
+        }
+
+        [Fact]
         public void APictureDroppedInACellBesideTheSpanWidensThatCellsColumn()
         {
             var picture = NoteFloat.Placed(NoteFloat.Around(NoteNode.Image(new NotePicture([1, 2, 3], "png")).With("Width", "100")), right: true, 0, 100);
