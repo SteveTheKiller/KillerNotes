@@ -12,9 +12,11 @@ internal static class IdleClock
 {
     private static readonly System.Diagnostics.Stopwatch Since = System.Diagnostics.Stopwatch.StartNew();
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Longest = TimeSpan.FromMinutes(5);
 
-    // The desktop's last answer, and when it came.
-    private static (TimeSpan Idle, System.Diagnostics.Stopwatch Age)? _desktop;
+    // The desktop's last answer, and when it came. One object, swapped whole, so the UI thread never reads half of one.
+    private sealed record Answer(TimeSpan Idle, System.Diagnostics.Stopwatch Age);
+    private static volatile Answer? _desktop;
     private static bool _asking;
 
     internal static TimeSpan Elapsed
@@ -30,14 +32,15 @@ internal static class IdleClock
     /// KillerNotes is input on the computer, so the shorter one is right.</summary>
     internal static TimeSpan Of(TimeSpan app, TimeSpan? desktop) => desktop is { } d && d < app ? d : app;
 
-    /// <summary>Called once at startup. Handled input counts too.</summary>
-    internal static void Watch()
+    /// <summary>Called once at startup. Handled input counts too. Without <paramref name="desktop"/> only input in
+    /// KillerNotes counts.</summary>
+    internal static void Watch(bool desktop = true)
     {
         InputElement.KeyDownEvent.AddClassHandler<Avalonia.Controls.TopLevel>((_, _) => Since.Restart(), RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<Avalonia.Controls.TopLevel>((_, _) => Since.Restart(), RoutingStrategies.Tunnel, true);
         InputElement.PointerMovedEvent.AddClassHandler<Avalonia.Controls.TopLevel>((_, _) => Since.Restart(), RoutingStrategies.Tunnel, true);
         InputElement.PointerWheelChangedEvent.AddClassHandler<Avalonia.Controls.TopLevel>((_, _) => Since.Restart(), RoutingStrategies.Tunnel, true);
-        if (_asking) return;
+        if (_asking || !desktop) return;
         _asking = true;
         _ = Task.Run(Ask);
     }
@@ -62,15 +65,32 @@ internal static class IdleClock
                 static (m, _) => (TimeSpan?)TimeSpan.FromSeconds(m.GetBodyReader().ReadUInt32())));
         }
         if (x11) sources.Add(() => Task.FromResult(X11Idle()));
-        while (sources.Count > 0)
+        await Poll(sources, idle => _desktop = idle is { } found ? new Answer(found, System.Diagnostics.Stopwatch.StartNew()) : null,
+            wait => Task.Delay(wait), CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Asks the sources in order every round, and the first that answers counts. None is ever given up on: at login the
+    /// desktop's idle monitor can come up after KillerNotes, and its bus can restart. A round that hears nothing reports
+    /// null and waits twice as long as the last, up to five minutes; an answer brings back the ten-second pace.
+    /// </summary>
+    internal static async Task Poll(IReadOnlyList<Func<Task<TimeSpan?>>> sources, Action<TimeSpan?> report, Func<TimeSpan, Task> wait, CancellationToken stop)
+    {
+        var pause = Every;
+        bool silent = false;
+        while (!stop.IsCancellationRequested)
         {
             TimeSpan? idle = null;
-            try { idle = await sources[0](); } catch { }
-            if (idle is { } found) _desktop = (found, System.Diagnostics.Stopwatch.StartNew());
-            else { sources.RemoveAt(0); continue; }
-            await Task.Delay(Every);
+            foreach (var source in sources)
+            {
+                try { idle = await source(); } catch { }
+                if (idle != null) break;
+            }
+            report(idle);
+            pause = idle != null || !silent ? Every : TimeSpan.FromTicks(Math.Min(pause.Ticks * 2, Longest.Ticks));
+            silent = idle == null;
+            await wait(pause);
         }
-        _desktop = null;
     }
 
     private static Task<TimeSpan?> Call(DBusConnection bus, string service, string path, string member, MessageValueReader<TimeSpan?> read)
@@ -80,8 +100,13 @@ internal static class IdleClock
         return bus.CallMethodAsync(w.CreateMessage(), read, null);
     }
 
-    /// <summary>The idle time in an XScreenSaverInfo record: window, state, kind and til_or_since come first.</summary>
-    internal static TimeSpan FromScreenSaverInfo(ReadOnlySpan<byte> record) => TimeSpan.FromMilliseconds(BitConverter.ToUInt64(record[24..32]));
+    /// <summary>The idle time in an XScreenSaverInfo record: window, state, kind and til_or_since come first. Window,
+    /// til_or_since and idle are C longs, as wide as <paramref name="word"/>.</summary>
+    internal static TimeSpan FromScreenSaverInfo(ReadOnlySpan<byte> record, int word)
+    {
+        int at = word * 2 + 8;
+        return TimeSpan.FromMilliseconds(word == 8 ? BitConverter.ToUInt64(record[at..(at + 8)]) : BitConverter.ToUInt32(record[at..(at + 4)]));
+    }
 
     private static TimeSpan? X11Idle()
     {
@@ -94,7 +119,7 @@ internal static class IdleClock
             if (info == IntPtr.Zero || XScreenSaverQueryInfo(display, XDefaultRootWindow(display), info) == 0) return null;
             var record = new byte[32];
             Marshal.Copy(info, record, 0, record.Length);
-            return FromScreenSaverInfo(record);
+            return FromScreenSaverInfo(record, IntPtr.Size);
         }
         catch (DllNotFoundException) { return null; }   // no libXss
         catch (EntryPointNotFoundException) { return null; }
