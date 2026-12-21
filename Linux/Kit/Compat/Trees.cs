@@ -155,7 +155,16 @@ public static class TreeExtensions
         tip.DetachedFromVisualTree += On; return () => tip.DetachedFromVisualTree -= On;
     });
 
-    private static KeyEventArgs? _lastKey;
+    // The key events already counted. Marked on the event itself, weakly, so a key raised while another is still on its
+    // way can't make the first one count twice, and a finished event isn't kept alive.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KeyEventArgs, object> Counted = new();
+
+    private static bool First(KeyEventArgs e)
+    {
+        if (Counted.TryGetValue(e, out _)) return false;
+        Counted.Add(e, e);
+        return true;
+    }
 
     /// <summary>Keeps what WPF tracks by itself: the modifiers, the last kind of input, and the window that has the keyboard.</summary>
     internal static void TrackInput()
@@ -163,17 +172,16 @@ public static class TreeExtensions
         // Keys are read at the first element of their route, once each. A popup drawn in the window (a card, a menu)
         // starts its route at its own host, not at the window, so a TopLevel handler never saw keys pressed in one, and
         // a letter after Alt+Space still read as Alt+letter.
+        // The window is taken at every stop: the first one can be a host above any window.
         InputElement.KeyDownEvent.AddClassHandler<InputElement>((at, e) =>
         {
-            if (ReferenceEquals(e, _lastKey)) return;
-            _lastKey = e;
-            Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
             Keyboard.Root = TopLevel.GetTopLevel(at) ?? Keyboard.Root;
+            if (!First(e)) return;
+            Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
         }, RoutingStrategies.Tunnel, true);
         InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, e) =>
         {
-            if (ReferenceEquals(e, _lastKey)) return;
-            _lastKey = e;
+            if (!First(e)) return;
             Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers;
         }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
