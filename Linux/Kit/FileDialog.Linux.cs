@@ -54,6 +54,9 @@ public partial class FileDialog
         Func<string, string> device, string localDisk)
     {
         var places = new List<(string?, string)>();
+        // A folder mounted twice is listed once, by the mount on top: the kernel lists mounts oldest first, and the last
+        // one on a folder is the one its files come from.
+        var listed = new Dictionary<string, int>(StringComparer.Ordinal);
         string? rootLabel = null;
         foreach (string line in mounts)
         {
@@ -66,7 +69,8 @@ public partial class FileDialog
             labels.TryGetValue(parts[0], out string? label);
             if (label == null && parts[0].StartsWith('/')) labels.TryGetValue(device(parts[0]), out label);
             if (root) rootLabel = label;
-            else places.Add((label, at));
+            else if (listed.TryGetValue(at, out int index)) places[index] = (label, at);
+            else { listed[at] = places.Count; places.Add((label, at)); }
         }
         places.Insert(0, (rootLabel ?? LocalDisk(localDisk), "/"));
         return places;
@@ -92,9 +96,13 @@ public partial class FileDialog
         return labels;
     }
 
-    /// <summary>A volume name as udev writes it in a link's name, with bytes it can't use as \xNN.</summary>
+    /// <summary>
+    /// A volume name as udev writes it in a link's name, with bytes it can't use as \xNN. Those are the name's UTF-8 bytes,
+    /// so a run of them is read together: "Caf\xc3\xa9" is "Café".
+    /// </summary>
     internal static string LabelName(string link) =>
-        System.Text.RegularExpressions.Regex.Replace(link, @"\\x([0-9a-fA-F]{2})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+        System.Text.RegularExpressions.Regex.Replace(link, @"(?:\\x[0-9a-fA-F]{2})+", m =>
+            System.Text.Encoding.UTF8.GetString([.. m.Value.Split("\\x", StringSplitOptions.RemoveEmptyEntries).Select(b => Convert.ToByte(b, 16))]));
 
     // Avalonia gives no field to a named row or column.
     private RowDefinition PlacesRow => ((Avalonia.Controls.Grid)PlacesList.Parent!).RowDefinitions[2];
