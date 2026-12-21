@@ -105,12 +105,20 @@ namespace KillerFamily.Theming
         {
             private readonly TextBlock _text;
 
+            // The edges as last built, and what they were built from: TextBlock makes a new TextLayout whenever its
+            // text, size or width change, so a layout pass anywhere else in the window costs nothing here.
+            private (object? Layout, double Scale, object? Ink) _built;
+            private List<(Avalonia.Media.Geometry Edge, Avalonia.Media.IBrush Color)> _edges = [];
+
             private Rims(TextBlock text)
             {
                 _text = text;
                 IsHitTestVisible = false;
-                text.LayoutUpdated += (_, _) => InvalidateVisual();
+                text.LayoutUpdated += (_, _) => { if (!Equals(_built, Key())) InvalidateVisual(); };
             }
+
+            private (object? Layout, double Scale, object? Ink) Key() =>
+                (_text.TextLayout, TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1, (_text.Foreground as Avalonia.Media.ISolidColorBrush)?.Color);
 
             internal static void Put(TextBlock text, bool on)
             {
@@ -121,7 +129,15 @@ namespace KillerFamily.Theming
 
             public override void Render(Avalonia.Media.DrawingContext context)
             {
-                double pixel = 1 / (TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1);
+                var key = Key();
+                if (!Equals(_built, key)) (_edges, _built) = (Build(key.Scale), key);
+                foreach (var (edge, color) in _edges) context.DrawGeometry(color, null, edge);
+            }
+
+            private List<(Avalonia.Media.Geometry, Avalonia.Media.IBrush)> Build(double scale)
+            {
+                var edges = new List<(Avalonia.Media.Geometry, Avalonia.Media.IBrush)>();
+                double pixel = 1 / scale;
                 var down = Avalonia.Matrix.CreateTranslation(pixel, pixel);
                 var up = Avalonia.Matrix.CreateTranslation(-pixel, -pixel);
                 var padding = _text.Padding;
@@ -137,25 +153,26 @@ namespace KillerFamily.Theming
                             // The run's outline carries its own baseline; runs of other sizes share the line's.
                             var place = Avalonia.Matrix.CreateTranslation(x, top + line.Baseline - shaped.GlyphRun.BaselineOrigin.Y);
                             var letters = shaped.GlyphRun.BuildGeometry();
-                            Rim(context, letters, place, place * down, Lit(color));
-                            Rim(context, letters, place, place * up, Shaded(color));
+                            edges.Add(Rim(letters, place, place * down, Lit(color)));
+                            edges.Add(Rim(letters, place, place * up, Shaded(color)));
                         }
                         if (run is Avalonia.Media.TextFormatting.DrawableTextRun drawn) x += drawn.Size.Width;
                     }
                     top += line.Height;
                 }
+                return edges;
             }
 
             // The part of the letters, placed, that the same letters placed one step over don't cover.
-            private static void Rim(Avalonia.Media.DrawingContext context, Avalonia.Media.Geometry letters,
+            private static (Avalonia.Media.Geometry, Avalonia.Media.IBrush) Rim(Avalonia.Media.Geometry letters,
                 Avalonia.Matrix place, Avalonia.Matrix moved, Avalonia.Media.Color color)
             {
                 var here = letters.Clone();
                 here.Transform = new Avalonia.Media.MatrixTransform(place);
                 var there = letters.Clone();
                 there.Transform = new Avalonia.Media.MatrixTransform(moved);
-                var edge = new Avalonia.Media.CombinedGeometry(Avalonia.Media.GeometryCombineMode.Exclude, here, there);
-                context.DrawGeometry(new Avalonia.Media.SolidColorBrush(color), null, edge);
+                return (new Avalonia.Media.CombinedGeometry(Avalonia.Media.GeometryCombineMode.Exclude, here, there),
+                    new Avalonia.Media.Immutable.ImmutableSolidColorBrush(color));
             }
 
             private static Avalonia.Media.Color Lit(Avalonia.Media.Color c) => Avalonia.Media.Color.FromArgb(c.A,
