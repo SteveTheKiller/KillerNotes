@@ -19,7 +19,8 @@ internal sealed partial class CloseToTray
     private KeptTrayIcon _icon = null!;
     private bool _exiting;
 
-    /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, so the glyph and the keys are for Windows.</summary>
+    /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, so the glyph is for Windows; the keys
+    /// go to the desktop as the row's shortcut.</summary>
     internal sealed record TrayItem(Func<string> Header, Action Run, string Glyph = "", Func<string?>? Keys = null);
 
     internal static CloseToTray Attach(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled,
@@ -28,7 +29,7 @@ internal sealed partial class CloseToTray
     {
         var tray = new CloseToTray { _window = window, _appName = appName, _loc = loc, _isEnabled = isEnabled, _canExit = canExit, _keepIcon = keepIcon };
         tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit,
-            [.. (items ?? []).Select(i => (i.Header, i.Run))]);
+            [.. (items ?? []).Select(i => (i.Header, i.Run))], openKeys: openKeys, rowKeys: [.. (items ?? []).Select(i => i.Keys)]);
         window.Opened += (_, _) => tray.RefreshIcon();
         window.Closed += (_, _) => tray._icon.Remove();
         return tray;
