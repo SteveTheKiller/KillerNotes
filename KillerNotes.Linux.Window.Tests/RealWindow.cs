@@ -73,7 +73,8 @@ namespace KillerNotes.Linux.Window.Tests
         private static readonly List<TopLevel> Tops = [];
 
         /// <summary>What can be seen in any of the app's windows.</summary>
-        internal static IEnumerable<T> Shown<T>() where T : Control => Tops.SelectMany(top => top.GetVisualDescendants().OfType<T>()).Where(c => c.IsEffectivelyVisible);
+        // A closed window keeps its controls, and they still say they're effectively visible, so only open windows count.
+        internal static IEnumerable<T> Shown<T>() where T : Control => Tops.Where(top => top.IsVisible).SelectMany(top => top.GetVisualDescendants().OfType<T>()).Where(c => c.IsEffectivelyVisible);
 
         /// <summary>Clicks a tile, button or row by the text on it, once it is there.</summary>
         internal async Task Choose(string text)
