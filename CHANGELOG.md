@@ -36,6 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, a paragraph's first-line indent is drawn, as on Windows.
 - A one-line code block in the Markdown preview is one line tall, on Windows and Linux, without an empty line under it.
 - On Linux, the wordmarks and accented headings have the raised lettering they have on Windows.
+- On Linux, a notepad started at login is put away before it shows, and comes back maximized if it was saved that way.
 - On Linux, the mouse wheel and drags follow the desktop's own scroll-lines and drag-distance settings.
 - On Linux, the sketch pad's pen shows the desktop's own pencil pointer, as Windows shows its pen, and tooltips open just below the desktop's pointer, so a large one doesn't cover them.
 - On Linux, 98SE shows selected text as a solid block with white letters, as on Windows.
