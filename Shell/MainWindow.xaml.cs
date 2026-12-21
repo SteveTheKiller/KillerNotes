@@ -38,7 +38,7 @@ namespace KillerNotes.Shell
         public MainWindow()
         {
             LoadPageInk();       // PageInk.cs: the Trash Polka page ink, before anything paints
-            TextFieldCard.Register();   // Controls/TextFieldCard.cs: every text box's Cut, Copy and Paste card
+            TextInputMenu.Register();   // Controls/TextInputMenu.cs: every plain text box's Cut, Copy, Paste, Undo, Redo and Select all card
             InitializeComponent();
             // Footer links: wired here, since an attached FooterLink.Click in XAML never reaches the link.
             // Each is a tab stop and answers Enter and Space as well as the mouse.

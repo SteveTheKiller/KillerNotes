@@ -442,7 +442,7 @@
                                                 <SolidColorBrush x:Key="PaneBevelLight2Brush" Color="Transparent"/>
                                             </TextBox.Resources>
                                         </TextBox>
-                                        <!-- Its right-click card is the text box card (Controls/TextFieldCard.cs). -->
+                                        <!-- Its right-click card is the text box card (Controls/TextInputMenu.cs). -->
                                     </Grid>
                                 </Grid>
                             </Border>
@@ -1945,7 +1945,7 @@
                          TextChanged="TitleBox_TextChanged"
                          LostKeyboardFocus="TitleBox_LostKeyboardFocus"
                          PreviewMouseLeftButtonDown="TitleBox_PreviewMouseLeftButtonDown">
-                    <!-- Its right-click card is the text box card (Controls/TextFieldCard.cs). -->
+                    <!-- Its right-click card is the text box card (Controls/TextInputMenu.cs). -->
                     <!-- The title is a heading you can edit, not a form field. The shared
                          DarkTextBox template (Controls/Controls.xaml) draws 98SE's recessed field bevel on every
                          text box whatever its BorderThickness, so the title takes the same template without that

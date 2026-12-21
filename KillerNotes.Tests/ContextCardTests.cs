@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -40,7 +41,6 @@ namespace KillerNotes.Tests
                 ("SearchIcon", window.BuildSearchIconCard(), ["searchbar"]),
                 ("Dictation", window.BuildDictationCard(), ["speechmodel"]),
                 ("Mentions", window.BuildMentionsCard(), ["hidementions"]),
-                ("TextBox", TextFieldCard.Fill(new ContextMenu(), title), ["cut", "copy", "selectall"]),
                 ("OtherDb", dialog.FillOtherDbCard(), ["newdb", "opendb"]),
                 ("Databases", DbCard(), ["rename", "copyfile", "export", "showfile"]),
                 ("Tag", TagsDialog.BuildTagCard("work", "#50AEE8", ColorPickerDialog.UserSwatches(),
@@ -122,7 +122,7 @@ namespace KillerNotes.Tests
                 ((FrameworkElement)window.FindName("SearchIconButton"), ["searchbar"]),
                 ((FrameworkElement)window.FindName("DictationRailBtn"), ["speechmodel"]),
                 ((FrameworkElement)window.FindName("BacklinkBar"), ["hidementions"]),
-                (title, ["cut", "copy", "selectall"]),
+                (title, ["Cut", "Copy", "Select all"]),   // the kit's text box card: tiles by the names a screen reader hears
                 ((FrameworkElement)dialog.FindName("OtherDbButton"), ["newdb", "opendb"]),
             };
             foreach (var (element, ids) in triggers)
@@ -139,7 +139,9 @@ namespace KillerNotes.Tests
                     Assert.True(card != null, element.Name + " has no card after its right-click");
                     Assert.Same(before, card);
                     Assert.DoesNotContain(card!.Items.Cast<object>(), item => item is Separator || item is MenuItem { Header: string });
-                    foreach (string id in ids) Assert.True(NoteCards.Tile(card, id) != null, $"{element.Name} card is missing {id}");
+                    foreach (string id in ids)
+                        Assert.True(element == title ? TextTiles(card).Any(b => b.IsEnabled && AutomationProperties.GetName(b) == id) : NoteCards.Tile(card, id) != null,
+                            $"{element.Name} card is missing {id}");
                 }
                 finally { if (card != null) card.IsOpen = false; }
             }
@@ -248,10 +250,10 @@ namespace KillerNotes.Tests
         [Fact]
         public void ShiftF10AndTheAppsKeyOpenATextBoxCard()
         {
-            Assert.True(TextFieldCard.OpensCard(Key.System, Key.F10, ModifierKeys.Shift));
-            Assert.True(TextFieldCard.OpensCard(Key.Apps, Key.None, ModifierKeys.None));
-            Assert.False(TextFieldCard.OpensCard(Key.System, Key.F10, ModifierKeys.None));                          // the menu bar's key
-            Assert.False(TextFieldCard.OpensCard(Key.System, Key.F10, ModifierKeys.Control | ModifierKeys.Shift));  // Save as
+            Assert.True(TextInputMenu.OpensCard(Key.System, Key.F10, ModifierKeys.Shift));
+            Assert.True(TextInputMenu.OpensCard(Key.Apps, Key.None, ModifierKeys.None));
+            Assert.False(TextInputMenu.OpensCard(Key.System, Key.F10, ModifierKeys.None));                          // the menu bar's key
+            Assert.False(TextInputMenu.OpensCard(Key.System, Key.F10, ModifierKeys.Control | ModifierKeys.Shift));  // Save as
         }
 
         private static ContextMenu DbCard()
@@ -288,15 +290,23 @@ namespace KillerNotes.Tests
             title.Select(0, 0);
             title.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
             var menu = Assert.IsType<ContextMenu>(title.ContextMenu);
-            Assert.Equal(TextFieldCard.Tag, menu.Tag);
-            TextFieldCard.Fill(menu, title);
-            Assert.False(NoteCards.Find(menu, "cut")!.Enabled);   // nothing selected: Cut and Copy keep their spots, dimmed
-            Assert.False(NoteCards.Find(menu, "copy")!.Enabled);
-            CardTileHelper.Run(menu, "selectall");
+            Assert.Equal(TextInputMenu.Tag, menu.Tag);
+            TextInputMenu.Fill(menu, title);
+            Assert.Equal(new[] { "Cut", "Copy", "Paste", "Undo", "Redo", "Select all" }, TextTiles(menu).Select(AutomationProperties.GetName));
+            Assert.False(TextTile(menu, "Cut").IsEnabled);   // nothing selected: Cut and Copy keep their spots, dimmed
+            Assert.False(TextTile(menu, "Copy").IsEnabled);
+            CardTileHelper.Click(TextTile(menu, "Select all"));
             Assert.Equal(5, title.SelectionLength);
-            TextFieldCard.Fill(menu, title);
-            Assert.True(NoteCards.Find(menu, "copy")!.Enabled);
+            TextInputMenu.Fill(menu, title);
+            Assert.True(TextTile(menu, "Copy").IsEnabled);
         });
+
+        /// <summary>The kit text box card's tiles, in order, by the names a screen reader hears.</summary>
+        private static List<Button> TextTiles(ContextMenu menu) =>
+            menu.Items.OfType<MenuItem>().SelectMany(item => Descendants(item.Header as Visual)).OfType<Button>()
+                .Where(b => !string.IsNullOrEmpty(AutomationProperties.GetName(b))).ToList();
+
+        private static Button TextTile(ContextMenu menu, string name) => TextTiles(menu).Single(b => AutomationProperties.GetName(b) == name);
 
         // WPF records a text box's undo only once the box is in a shown window, so this one is shown.
         [Fact]
@@ -308,19 +318,19 @@ namespace KillerNotes.Tests
             {
                 host.Show();
                 box.Focus();
-                var menu = TextFieldCard.Fill(new ContextMenu(), box);
-                Assert.False(NoteCards.Find(menu, "undo")!.Enabled);
-                Assert.False(NoteCards.Find(menu, "redo")!.Enabled);
+                var menu = TextInputMenu.Fill(new ContextMenu(), box);
+                Assert.False(TextTile(menu, "Undo").IsEnabled);
+                Assert.False(TextTile(menu, "Redo").IsEnabled);
                 box.CaretIndex = box.Text.Length;
                 box.SelectedText = "!";   // an edit the box can take back
-                TextFieldCard.Fill(menu, box);
-                Assert.True(NoteCards.Find(menu, "undo")!.Enabled);
-                Assert.False(NoteCards.Find(menu, "redo")!.Enabled);
-                CardTileHelper.Run(menu, "undo");
+                TextInputMenu.Fill(menu, box);
+                Assert.True(TextTile(menu, "Undo").IsEnabled);
+                Assert.False(TextTile(menu, "Redo").IsEnabled);
+                CardTileHelper.Click(TextTile(menu, "Undo"));
                 Assert.Equal("hello", box.Text);
-                TextFieldCard.Fill(menu, box);
-                Assert.True(NoteCards.Find(menu, "redo")!.Enabled);
-                CardTileHelper.Run(menu, "redo");
+                TextInputMenu.Fill(menu, box);
+                Assert.True(TextTile(menu, "Redo").IsEnabled);
+                CardTileHelper.Click(TextTile(menu, "Redo"));
                 Assert.Equal("hello!", box.Text);
             }
             finally { host.Close(); }

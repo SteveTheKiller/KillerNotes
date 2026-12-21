@@ -27,11 +27,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, copied text keeps its formatting, tables and pictures when pasted into other apps, as on Windows.
 - On Linux, the app checks for new versions as on Windows, and Update and Ctrl+F1 work. A .deb or .rpm install gives the one command that upgrades it and sets up the Killer Tools package repository if it isn't yet. A copy unpacked from the .tar.gz opens the release page.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
+- On Linux, a text box's right-click card opens on the first right-click instead of the second.
 
 ### Changed
 
 - Note tabs in the title bar fill its height and are wider, up to 165px. As the bar fills up, the tabs and the note search get narrower, then the rest of the tabs go in the overflow menu, then the search folds to its icon, and the tabs take their own row only when not even one fits. With one note open there is no tab strip. App Settings no longer has Tabs in title bar whenever they fit. Tabs in title bar in the window menu still turns them off.
 - The keyboard focus outline is a thicker accent ring with black and white edges, as Windows 11 draws it, and a click hides it.
+- A text box's right-click card shows its six tiles in two rows of three: Cut, Copy and Paste over Undo, Redo and Select all.
 
 ### Added
 

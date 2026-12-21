@@ -44,9 +44,6 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}"/>
         <Setter Property="SelectionOpacity" Value="0.3"/>
-        <!-- Replaces WPF's built-in Cut/Copy/Paste menu, which is built from the framework theme
-             and ignores this app's ContextMenu/MenuItem styles. -->
-        <Setter Property="ContextMenu" Value="{DynamicResource TextInputContextMenu}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
@@ -111,8 +108,6 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Empty on purpose: Controls/TextFieldCard.cs fills it with the Cut, Copy, Paste and Select all tiles as it opens. -->
-    <ContextMenu x:Key="TextInputContextMenu" x:Shared="False" Tag="TextFieldCard"/>
 
     <!-- New note keeps the classic gray face; its inherited bevel reverses on press. -->
     <Style x:Key="NewNoteButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">

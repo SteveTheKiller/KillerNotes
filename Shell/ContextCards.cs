@@ -8,7 +8,7 @@ namespace KillerNotes.Shell
     // The small right-click cards that were plain menu rows before 1.7.1: the sidebar sort button,
     // the search icon, the dictation rail button and the mentions strip. Each is a NoteCards tile
     // card (family card rules: tiles only, a dimmed tile keeps its spot), the way the Trash header's
-    // card is. The text boxes' Cut, Copy and Paste card is Controls/TextFieldCard.cs.
+    // card is. The text boxes' Cut, Copy, Paste, Undo, Redo and Select all card is Controls/TextInputMenu.cs.
     //
     // Each element keeps an empty card from the XAML on, and its ContextMenuOpening fills that same
     // card. WPF decides whether a right-click or Shift+F10 opens anything from the card the element
