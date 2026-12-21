@@ -521,6 +521,7 @@
     <sys:String x:Key="Str_KS_Rule">إدراج خط أفقي</sys:String>
     <sys:String x:Key="Str_KS_Lists">قائمة نقطية / مرقمة</sys:String>
     <sys:String x:Key="Str_KS_Paste">لصق - نصوص وصور وجداول</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">لصق كنص عادي</sys:String>
     <sys:String x:Key="Str_KS_Delete">حذف الملاحظة المحددة (في القائمة)</sys:String>
     <sys:String x:Key="Str_KS_Esc">إغلاق النافذة المنبثقة / مسح البحث</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">نافذة الرسم البياني</sys:String>
@@ -560,6 +561,7 @@
     <sys:String x:Key="Str_Kb_Italic">مائل</sys:String>
     <sys:String x:Key="Str_Kb_Underline">تسطير</sys:String>
     <sys:String x:Key="Str_Kb_Paste">لصق</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">نص عادي</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">تمييز</sys:String>
     <sys:String x:Key="Str_Kb_Rule">خط أفقي</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">قائمة نقطية</sys:String>

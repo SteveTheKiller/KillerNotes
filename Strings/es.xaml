@@ -287,6 +287,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Insertar regla horizontal</sys:String>
     <sys:String x:Key="Str_KS_Lists">Lista con viñetas / numerada</sys:String>
     <sys:String x:Key="Str_KS_Paste">Pegar - texto, imágenes, tablas</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Pegar como texto sin formato</sys:String>
     <sys:String x:Key="Str_KS_Delete">Eliminar la nota seleccionada (en la lista)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Cerrar el panel / limpiar la búsqueda</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Ventana del grafo</sys:String>
@@ -322,6 +323,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Cursiva</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Subrayado</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Pegar</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Solo texto</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Resaltar</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Regla horizontal</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Lista con viñetas</sys:String>

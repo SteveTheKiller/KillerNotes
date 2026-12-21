@@ -460,6 +460,7 @@
     <sys:String x:Key="Str_KS_Rule">क्षैतिज रेखा डालें</sys:String>
     <sys:String x:Key="Str_KS_Lists">बुलेट / क्रमांकित सूची</sys:String>
     <sys:String x:Key="Str_KS_Paste">पेस्ट करें - टेक्स्ट, चित्र, तालिकाएँ</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">सादे टेक्स्ट के रूप में पेस्ट करें</sys:String>
     <sys:String x:Key="Str_KS_Delete">चुना हुआ नोट हटाएँ (सूची में)</sys:String>
     <sys:String x:Key="Str_KS_Esc">ओवरले बंद करें / खोज साफ़ करें</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">ग्राफ़ विंडो</sys:String>
@@ -497,6 +498,7 @@
     <sys:String x:Key="Str_Kb_Italic">इटैलिक</sys:String>
     <sys:String x:Key="Str_Kb_Underline">रेखांकन</sys:String>
     <sys:String x:Key="Str_Kb_Paste">पेस्ट करें</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">सादा टेक्स्ट</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">हाइलाइट</sys:String>
     <sys:String x:Key="Str_Kb_Rule">क्षैतिज रेखा</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">बुलेट सूची</sys:String>

@@ -509,6 +509,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Infoga vågrät linje</sys:String>
     <sys:String x:Key="Str_KS_Lists">Punktlista/numrerad lista</sys:String>
     <sys:String x:Key="Str_KS_Paste">Klistra in - text, bilder, tabeller</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Klistra in som oformaterad text</sys:String>
     <sys:String x:Key="Str_KS_Delete">Ta bort den markerade anteckningen (i listan)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Stäng överlägget/rensa sökningen</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Graffönster</sys:String>
@@ -548,6 +549,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Kursiv</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Understrykning</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Klistra in</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Bara text</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Färgmarkering</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Vågrät linje</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Punktlista</sys:String>

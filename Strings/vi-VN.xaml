@@ -539,6 +539,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_KS_Rule">Chèn đường kẻ ngang</sys:String>
     <sys:String x:Key="Str_KS_Lists">Danh sách dấu đầu dòng / đánh số</sys:String>
     <sys:String x:Key="Str_KS_Paste">Dán - văn bản, hình ảnh, bảng</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Dán dưới dạng văn bản thuần</sys:String>
     <sys:String x:Key="Str_KS_Delete">Xóa ghi chú đã chọn (trong danh sách)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Đóng lớp phủ / xóa tìm kiếm</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Cửa sổ đồ thị</sys:String>
@@ -578,6 +579,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Kb_Italic">Nghiêng</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Gạch chân</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Dán</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Văn bản thuần</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Tô sáng</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Đường kẻ ngang</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Danh sách dấu đầu dòng</sys:String>

@@ -132,6 +132,7 @@ namespace KillerNotes.Shell
                  (KbLayer.CtrlShift, "D0", "Str_KS_AppSize")]),
             new("Ctrl+X / C", "Str_KS_CutCopy", "Edit", [(KbLayer.Ctrl, "X", "Str_Kb_Cut"), (KbLayer.Ctrl, "C", "Str_Kb_Copy")]),
             new("Ctrl+V", "Str_KS_Paste", "Edit", [(KbLayer.Ctrl, "V", "Str_Kb_Paste")]),
+            new("Ctrl+Shift+V", "Str_KS_PastePlain", "Edit", [(KbLayer.CtrlShift, "V", "Str_Kb_PastePlain")]),
             new("Ctrl+Z / Y", "Str_KS_Undo", "Edit", [(KbLayer.Ctrl, "Z", "Str_Kb_Undo"), (KbLayer.Ctrl, "Y", "Str_Kb_Redo")]),
             new("Ctrl+A", "Str_KS_SelectAll", "Edit", [(KbLayer.Ctrl, "A", "Str_Kb_SelectAll")]),
             new("Ctrl+Home / End", "Str_KS_NoteNav", "Edit", [(KbLayer.Ctrl, "Home", "Str_Kb_NoteTop"), (KbLayer.Ctrl, "End", "Str_Kb_NoteEnd")]),

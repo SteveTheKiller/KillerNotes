@@ -285,6 +285,7 @@
     <sys:String x:Key="Str_KS_Rule">插入水平分隔线</sys:String>
     <sys:String x:Key="Str_KS_Lists">项目符号 / 编号列表</sys:String>
     <sys:String x:Key="Str_KS_Paste">粘贴 - 文字、图片、表格</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">粘贴为纯文本</sys:String>
     <sys:String x:Key="Str_KS_Delete">删除所选笔记 (在列表中)</sys:String>
     <sys:String x:Key="Str_KS_Esc">关闭浮层 / 清除搜索</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">关系图窗口</sys:String>
@@ -320,6 +321,7 @@
     <sys:String x:Key="Str_Kb_Italic">斜体</sys:String>
     <sys:String x:Key="Str_Kb_Underline">下划线</sys:String>
     <sys:String x:Key="Str_Kb_Paste">粘贴</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">纯文本</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">荧光标记</sys:String>
     <sys:String x:Key="Str_Kb_Rule">水平分隔线</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">项目符号列表</sys:String>

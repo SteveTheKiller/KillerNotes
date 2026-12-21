@@ -511,6 +511,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Inserisci linea orizzontale</sys:String>
     <sys:String x:Key="Str_KS_Lists">Elenco puntato / numerato</sys:String>
     <sys:String x:Key="Str_KS_Paste">Incolla - testo, immagini, tabelle</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Incolla come testo semplice</sys:String>
     <sys:String x:Key="Str_KS_Delete">Elimina la nota selezionata (nell'elenco)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Chiudi il pannello / cancella la ricerca</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Finestra del grafo</sys:String>
@@ -550,6 +551,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Corsivo</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Sottolineato</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Incolla</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Solo testo</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Evidenzia</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Linea orizzontale</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Elenco puntato</sys:String>

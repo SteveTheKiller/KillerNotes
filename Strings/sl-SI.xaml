@@ -457,6 +457,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Vstavi vodoravno črto</sys:String>
     <sys:String x:Key="Str_KS_Lists">Označen / oštevilčen seznam</sys:String>
     <sys:String x:Key="Str_KS_Paste">Prilepi besedilo, slike in tabele</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Prilepi kot navadno besedilo</sys:String>
     <sys:String x:Key="Str_KS_Delete">Izbriši izbrani zapisek (na seznamu)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zapri prekrivno okno / počisti iskanje</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafa</sys:String>
@@ -494,6 +495,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Ležeče</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Podčrtano</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Prilepi</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Navadno besedilo</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Označevanje</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Vodoravna črta</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Označen seznam</sys:String>

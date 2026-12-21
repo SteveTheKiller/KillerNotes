@@ -286,6 +286,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Yatay çizgi ekle</sys:String>
     <sys:String x:Key="Str_KS_Lists">Madde işaretli / numaralı liste</sys:String>
     <sys:String x:Key="Str_KS_Paste">Yapıştır - metin, resim, tablo</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Düz metin olarak yapıştır</sys:String>
     <sys:String x:Key="Str_KS_Delete">Seçili notu sil (listede)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Paneli kapat / aramayı temizle</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Grafik penceresi</sys:String>
@@ -321,6 +322,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">İtalik</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Altı çizili</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Yapıştır</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Düz metin</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Vurgula</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Yatay çizgi</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Madde işaretli liste</sys:String>

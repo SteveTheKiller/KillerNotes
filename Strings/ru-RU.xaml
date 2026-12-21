@@ -511,6 +511,7 @@
     <sys:String x:Key="Str_KS_Rule">Вставить горизонтальную линию</sys:String>
     <sys:String x:Key="Str_KS_Lists">Маркированный / нумерованный список</sys:String>
     <sys:String x:Key="Str_KS_Paste">Вставить - текст, изображения, таблицы</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Вставить как обычный текст</sys:String>
     <sys:String x:Key="Str_KS_Delete">Удалить выбранную заметку (в списке)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Закрыть окно / очистить поиск</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Окно графа</sys:String>
@@ -550,6 +551,7 @@
     <sys:String x:Key="Str_Kb_Italic">Курсивный</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Подчеркнуть</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Вставить</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Только текст</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Маркер</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Горизонтальная линия</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Маркированный список</sys:String>

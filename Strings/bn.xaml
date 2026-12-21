@@ -285,6 +285,7 @@
     <sys:String x:Key="Str_KS_Rule">অনুভূমিক রেখা যোগ করুন</sys:String>
     <sys:String x:Key="Str_KS_Lists">বুলেট / সংখ্যায়িত তালিকা</sys:String>
     <sys:String x:Key="Str_KS_Paste">পেস্ট - লেখা, ছবি, টেবিল</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">সাধারণ লেখা হিসেবে পেস্ট</sys:String>
     <sys:String x:Key="Str_KS_Delete">নির্বাচিত নোট মুছুন (তালিকায়)</sys:String>
     <sys:String x:Key="Str_KS_Esc">ওভারলে বন্ধ করুন / সার্চ মুছুন</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">গ্রাফ উইন্ডো</sys:String>
@@ -320,6 +321,7 @@
     <sys:String x:Key="Str_Kb_Italic">ইটালিক</sys:String>
     <sys:String x:Key="Str_Kb_Underline">আন্ডারলাইন</sys:String>
     <sys:String x:Key="Str_Kb_Paste">পেস্ট</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">শুধু লেখা</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">হাইলাইট</sys:String>
     <sys:String x:Key="Str_Kb_Rule">অনুভূমিক রেখা</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">বুলেট তালিকা</sys:String>

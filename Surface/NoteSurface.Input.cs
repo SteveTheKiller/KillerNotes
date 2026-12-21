@@ -269,7 +269,7 @@ namespace KillerNotes.Surface
                 case Key.OemPlus when !shift: if (!IsTextOnly) Editor.ToggleSubscript(); return true;
                 case Key.C or Key.Insert: _ = Copy(); return true;
                 case Key.X: _ = Cut(); return true;
-                case Key.V: _ = Paste(); return true;
+                case Key.V: _ = shift ? PastePlain() : Paste(); return true;
                 default: return false;
             }
         }
@@ -518,6 +518,14 @@ namespace KillerNotes.Surface
             }
             else if (Pasting != null && await Pasting(clipboard)) return;
             else if (text is { Length: > 0 }) Editor.Insert(text);
+        }
+
+        /// <summary>Ctrl+Shift+V: the clipboard's text alone, which takes the look of the line it goes into.</summary>
+        internal async Task PastePlain()
+        {
+            if (IsReadOnly || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+            string? text = await clipboard.TryGetTextAsync();
+            if (text is { Length: > 0 } && !IsReadOnly) Editor.Insert(text);
         }
 
         private static string TextOf(NoteNode note)

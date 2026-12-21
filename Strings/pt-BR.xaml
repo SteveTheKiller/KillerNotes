@@ -538,6 +538,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Inserir linha horizontal</sys:String>
     <sys:String x:Key="Str_KS_Lists">Lista com marcadores / numerada</sys:String>
     <sys:String x:Key="Str_KS_Paste">Colar - texto, imagens, tabelas</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Colar como texto sem formatação</sys:String>
     <sys:String x:Key="Str_KS_Delete">Excluir a nota selecionada (na lista)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fechar sobreposição / limpar pesquisa</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Janela do grafo</sys:String>
@@ -577,6 +578,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Itálico</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Sublinhado</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Colar</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Só texto</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Realçar</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Linha horizontal</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Lista com marcadores</sys:String>

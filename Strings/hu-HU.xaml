@@ -500,6 +500,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_Rule">Szúrjon be vízszintes vonalat</sys:String>
     <sys:String x:Key="Str_KS_Lists">Felsorolásos / számozott lista</sys:String>
     <sys:String x:Key="Str_KS_Paste">Beillesztés - szöveg, képek, táblázatok</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Beillesztés egyszerű szövegként</sys:String>
     <sys:String x:Key="Str_KS_Delete">A kijelölt jegyzet törlése (a listában)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fedvény bezárása / keresés törlése</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Gráf ablak</sys:String>
@@ -539,6 +540,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Kb_Italic">Dőlt</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Aláhúzás</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Beillesztés</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Csak szöveg</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Kiemelés</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Vízszintes vonal</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Felsorolásos lista</sys:String>

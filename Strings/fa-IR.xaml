@@ -460,6 +460,7 @@
     <sys:String x:Key="Str_KS_Rule">درج خط افقی</sys:String>
     <sys:String x:Key="Str_KS_Lists">فهرست گلوله‌ای / شماره‌دار</sys:String>
     <sys:String x:Key="Str_KS_Paste">چسباندن - متن، تصاویر، جدول‌ها</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">چسباندن به‌صورت متن ساده</sys:String>
     <sys:String x:Key="Str_KS_Delete">حذف یادداشت انتخاب‌شده (در فهرست)</sys:String>
     <sys:String x:Key="Str_KS_Esc">بستن پوشش / پاک کردن جستجو</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">پنجره نمودار</sys:String>
@@ -497,6 +498,7 @@
     <sys:String x:Key="Str_Kb_Italic">کج</sys:String>
     <sys:String x:Key="Str_Kb_Underline">زیرخط</sys:String>
     <sys:String x:Key="Str_Kb_Paste">چسباندن</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">متن ساده</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">برجسته‌سازی</sys:String>
     <sys:String x:Key="Str_Kb_Rule">خط افقی</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">فهرست گلوله‌ای</sys:String>

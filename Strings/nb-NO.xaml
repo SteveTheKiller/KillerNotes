@@ -536,6 +536,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Sett inn horisontal strek</sys:String>
     <sys:String x:Key="Str_KS_Lists">Punktliste / nummerert liste</sys:String>
     <sys:String x:Key="Str_KS_Paste">Lim inn - tekst, bilder, tabeller</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Lim inn som ren tekst</sys:String>
     <sys:String x:Key="Str_KS_Delete">Slett det valgte notatet (i listen)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Lukk overlegg / tøm søk</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Grafvindu</sys:String>
@@ -575,6 +576,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Kursiv</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Understreking</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Lim inn</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Ren tekst</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Uthev</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Horisontal strek</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Punktliste</sys:String>

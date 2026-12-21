@@ -460,6 +460,7 @@
     <sys:String x:Key="Str_KS_Rule">הוספת קו אופקי</sys:String>
     <sys:String x:Key="Str_KS_Lists">רשימה עם תבליטים / ממוספרת</sys:String>
     <sys:String x:Key="Str_KS_Paste">הדבקה - טקסט, תמונות, טבלאות</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">הדבקה כטקסט פשוט</sys:String>
     <sys:String x:Key="Str_KS_Delete">מחיקת ההערה שנבחרה (ברשימה)</sys:String>
     <sys:String x:Key="Str_KS_Esc">סגירת שכבת-על / ניקוי החיפוש</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">חלון הגרף</sys:String>
@@ -497,6 +498,7 @@
     <sys:String x:Key="Str_Kb_Italic">נטוי</sys:String>
     <sys:String x:Key="Str_Kb_Underline">קו תחתון</sys:String>
     <sys:String x:Key="Str_Kb_Paste">הדבקה</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">טקסט פשוט</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">סימון</sys:String>
     <sys:String x:Key="Str_Kb_Rule">קו אופקי</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">רשימה עם תבליטים</sys:String>

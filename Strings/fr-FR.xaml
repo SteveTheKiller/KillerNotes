@@ -286,6 +286,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Insérer une règle horizontale</sys:String>
     <sys:String x:Key="Str_KS_Lists">Liste à puces / numérotée</sys:String>
     <sys:String x:Key="Str_KS_Paste">Coller - texte, images, tableaux</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Coller en texte brut</sys:String>
     <sys:String x:Key="Str_KS_Delete">Supprimer la note sélectionnée (dans la liste)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Fermer le panneau / effacer la recherche</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Fenêtre du graphe</sys:String>
@@ -321,6 +322,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Italique</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Souligné</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Coller</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Texte brut</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Surligner</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Règle horizontale</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Liste à puces</sys:String>

@@ -509,6 +509,7 @@
     <sys:String x:Key="Str_KS_Rule">가로줄 삽입</sys:String>
     <sys:String x:Key="Str_KS_Lists">글머리 기호 / 번호 매기기 목록</sys:String>
     <sys:String x:Key="Str_KS_Paste">붙여넣기 - 텍스트, 이미지, 표</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">일반 텍스트로 붙여넣기</sys:String>
     <sys:String x:Key="Str_KS_Delete">선택한 메모 삭제 (목록에서)</sys:String>
     <sys:String x:Key="Str_KS_Esc">오버레이 닫기 / 검색 지우기</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">그래프 창</sys:String>
@@ -548,6 +549,7 @@
     <sys:String x:Key="Str_Kb_Italic">기울임꼴</sys:String>
     <sys:String x:Key="Str_Kb_Underline">밑줄</sys:String>
     <sys:String x:Key="Str_Kb_Paste">붙여넣기</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">텍스트만</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">강조 표시</sys:String>
     <sys:String x:Key="Str_Kb_Rule">가로줄</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">글머리 기호 목록</sys:String>

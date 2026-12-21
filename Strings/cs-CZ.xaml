@@ -390,6 +390,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Vložit vodorovnou čáru</sys:String>
     <sys:String x:Key="Str_KS_Lists">Odrážkový / číslovaný seznam</sys:String>
     <sys:String x:Key="Str_KS_Paste">Vložit - text, obrázky, tabulky</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Vložit jako prostý text</sys:String>
     <sys:String x:Key="Str_KS_Delete">Smazat vybranou poznámku (v seznamu)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zavřít překryv / vymazat hledání</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafu</sys:String>
@@ -429,6 +430,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Kurzíva</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Podtržení</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Vložit</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Prostý text</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Zvýraznění</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Vodorovná čára</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Odrážkový seznam</sys:String>

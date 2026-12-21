@@ -438,6 +438,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Wstaw linię poziomą</sys:String>
     <sys:String x:Key="Str_KS_Lists">Lista punktowana / numerowana</sys:String>
     <sys:String x:Key="Str_KS_Paste">Wklej - tekst, obrazy, tabele</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Wklej jako zwykły tekst</sys:String>
     <sys:String x:Key="Str_KS_Delete">Usuń zaznaczoną notatkę (na liście)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Zamknij nakładkę / wyczyść wyszukiwanie</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Okno grafu</sys:String>
@@ -475,6 +476,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Kursywa</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Podkreślenie</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Wklej</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Zwykły tekst</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Wyróżnienie</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Linia pozioma</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Lista punktowana</sys:String>

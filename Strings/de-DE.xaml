@@ -286,6 +286,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Horizontale Linie einfügen</sys:String>
     <sys:String x:Key="Str_KS_Lists">Aufzählung / nummerierte Liste</sys:String>
     <sys:String x:Key="Str_KS_Paste">Einfügen - Text, Bilder, Tabellen</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Als reinen Text einfügen</sys:String>
     <sys:String x:Key="Str_KS_Delete">Ausgewählte Notiz löschen (in der Liste)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Overlay schließen / Suche leeren</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Graph-Fenster</sys:String>
@@ -321,6 +322,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Kursiv</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Unterstrichen</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Einfügen</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Nur Text</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Hervorheben</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Horizontale Linie</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Aufzählung</sys:String>

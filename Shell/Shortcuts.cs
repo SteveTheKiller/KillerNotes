@@ -352,6 +352,10 @@ namespace KillerNotes.Shell
                     case Key.P: Spell_Click(this, new RoutedEventArgs()); e.Handled = true; return;   // Editor.cs (per-note spell check)
                     case Key.E: SyntaxHighlight_Click(this, new RoutedEventArgs()); e.Handled = true; return;
                     case Key.T: InsertTable(3, 3); e.Handled = true; return;   // Editor.cs (default size; the drag picker still sizes freely)
+#if NET48
+                    // Paste as plain text (Links.cs). Linux's note surface takes the key itself.
+                    case Key.V when Editor.IsKeyboardFocusWithin: PastePlain(); e.Handled = true; return;
+#endif
                     // Explicit rather than relying on the RichTextBox built-ins, so the
                     // combo works with focus anywhere (title box, sidebar), like the rest.
                     case Key.OemPeriod: EditingCommands.IncreaseFontSize.Execute(null, Editor); e.Handled = true; return;

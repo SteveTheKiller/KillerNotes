@@ -301,6 +301,28 @@ namespace KillerNotes.Shell
             finally { box.EndChange(); }
             return true;
         }
+
+        /// <summary>Ctrl+Shift+V: the clipboard's text alone, as on Linux (NoteSurface.PastePlain).</summary>
+        private void PastePlain()
+        {
+            if (!CanEditCurrentNote() || !Clipboard.ContainsText()) return;
+            PastePlainInto(Editor, Clipboard.GetText());
+            MarkDirty();
+        }
+
+        /// <summary>Puts bare text in place of the box's selection. It takes the look of the line it goes into, and
+        /// each of its lines becomes a line.</summary>
+        internal static void PastePlainInto(RichTextBox box, string text)
+        {
+            box.BeginChange();
+            try
+            {
+                box.Selection.Text = text.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", "\r\n");
+                box.CaretPosition = box.Selection.End;
+                box.Selection.Select(box.CaretPosition, box.CaretPosition);
+            }
+            finally { box.EndChange(); }
+        }
 #endif
 
         /// <summary>Pulls the fragment out of a CF_HTML payload. The header's byte

@@ -511,6 +511,7 @@
     <sys:String x:Key="Str_KS_Rule">Көлденең сызық кірістіру</sys:String>
     <sys:String x:Key="Str_KS_Lists">Таңбаланған / нөмірленген тізім</sys:String>
     <sys:String x:Key="Str_KS_Paste">Қою - мәтін, суреттер, кестелер</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Қарапайым мәтін ретінде қою</sys:String>
     <sys:String x:Key="Str_KS_Delete">Таңдалған жазбаны жою (тізімде)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Терезені жабу / іздеуді тазарту</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Граф терезесі</sys:String>
@@ -550,6 +551,7 @@
     <sys:String x:Key="Str_Kb_Italic">Курсив</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Астын сызу</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Қою</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Тек мәтін</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Бояп белгілеу</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Көлденең сызық</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Таңбаланған тізім</sys:String>

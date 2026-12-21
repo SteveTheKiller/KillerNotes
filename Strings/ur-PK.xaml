@@ -513,6 +513,7 @@
     <sys:String x:Key="Str_KS_Rule">افقی لکیر داخل کریں</sys:String>
     <sys:String x:Key="Str_KS_Lists">بلٹ والی / نمبر والی فہرست</sys:String>
     <sys:String x:Key="Str_KS_Paste">چسپاں کریں - متن، تصاویر، ٹیبلز</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">سادہ متن کے طور پر چسپاں کریں</sys:String>
     <sys:String x:Key="Str_KS_Delete">منتخب نوٹ حذف کریں (فہرست میں)</sys:String>
     <sys:String x:Key="Str_KS_Esc">اوورلے بند کریں / تلاش صاف کریں</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">گراف ونڈو</sys:String>
@@ -552,6 +553,7 @@
     <sys:String x:Key="Str_Kb_Italic">ترچھا</sys:String>
     <sys:String x:Key="Str_Kb_Underline">خط کشیدہ</sys:String>
     <sys:String x:Key="Str_Kb_Paste">چسپاں کریں</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">سادہ متن</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">نمایاں کاری</sys:String>
     <sys:String x:Key="Str_Kb_Rule">افقی لکیر</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">بلٹ والی فہرست</sys:String>

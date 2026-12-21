@@ -513,6 +513,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_KS_Rule">Sisipkan garis horizontal</sys:String>
     <sys:String x:Key="Str_KS_Lists">Daftar berpoin / bernomor</sys:String>
     <sys:String x:Key="Str_KS_Paste">Tempel - teks, gambar, tabel</sys:String>
+    <sys:String x:Key="Str_KS_PastePlain">Tempel sebagai teks biasa</sys:String>
     <sys:String x:Key="Str_KS_Delete">Hapus catatan terpilih (di daftar)</sys:String>
     <sys:String x:Key="Str_KS_Esc">Tutup overlay / hapus pencarian</sys:String>
     <sys:String x:Key="Str_KS_SecGraph">Jendela grafik</sys:String>
@@ -552,6 +553,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Kb_Italic">Miring</sys:String>
     <sys:String x:Key="Str_Kb_Underline">Garis Bawah</sys:String>
     <sys:String x:Key="Str_Kb_Paste">Tempel</sys:String>
+    <sys:String x:Key="Str_Kb_PastePlain">Teks biasa</sys:String>
     <sys:String x:Key="Str_Kb_Highlight">Sorot</sys:String>
     <sys:String x:Key="Str_Kb_Rule">Garis horizontal</sys:String>
     <sys:String x:Key="Str_Kb_Bullets">Daftar berpoin</sys:String>
