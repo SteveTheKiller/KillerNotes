@@ -15,6 +15,10 @@ public static class DesktopMotion
     private const string Gnome = "org.gnome.desktop.interface", GnomeKey = "enable-animations";
     private const string Kde = "org.kde.kdeglobals.KDE", KdeKey = "AnimationDurationFactor";
     private static bool _watching;
+    private static DBusConnection? _bus;   // kept for as long as the app runs, so its signals keep coming
+    // Each source keeps its own answer: a GTK portal on a KDE desktop answers GNOME's key with its default, animations on,
+    // and that must not hide KDE's switch.
+    private static bool _gnome, _kde;
 
     /// <summary>True while the desktop asks for less motion.</summary>
     public static bool Reduced { get; private set; }
@@ -32,7 +36,7 @@ public static class DesktopMotion
         try
         {
             if (DBusAddress.Session is not { } address) return;
-            var bus = new DBusConnection(address);   // for as long as the app runs
+            var bus = _bus = new DBusConnection(address);
             await bus.ConnectAsync();
             foreach (var group in new[] { Gnome, Kde })
                 await bus.AddMatchAsync(
@@ -40,26 +44,29 @@ public static class DesktopMotion
                     static (Message message, object? _) =>
                     {
                         var reader = message.GetBodyReader();
-                        string group = reader.ReadString(), key = reader.ReadString();
-                        return Says(group, key, reader.ReadVariantValue());
+                        return (reader.ReadString(), reader.ReadString(), reader.ReadVariantValue());
                     },
-                    static (Notification<bool?> change) => { if (change.HasValue && change.Value is bool reduced) Dispatcher.UIThread.Post(() => Set(reduced)); },
+                    static (Notification<(string Group, string Key, VariantValue Value)> change) =>
+                    {
+                        if (change.HasValue) { var (group, key, value) = change.Value; Dispatcher.UIThread.Post(() => Heard(group, key, value)); }
+                    },
                     emitOnCapturedContext: false);
             foreach (var (group, key) in new[] { (Gnome, GnomeKey), (Kde, KdeKey) })
             {
-                bool? reduced = null;
-                try { reduced = await bus.CallMethodAsync(Read(bus, "ReadOne", group, key), (Message message, object? _) => Says(group, key, message.GetBodyReader().ReadVariantValue())); }
+                VariantValue? value = null;
+                try { value = await bus.CallMethodAsync(Read(bus, "ReadOne", group, key), static (Message message, object? _) => message.GetBodyReader().ReadVariantValue()); }
                 catch (DBusErrorReplyException)
                 {
                     // Portals older than version 2 have only Read; a desktop without the key answers with an error too.
-                    try { reduced = await bus.CallMethodAsync(Read(bus, "Read", group, key), (Message message, object? _) => Says(group, key, message.GetBodyReader().ReadVariantValue())); }
+                    try { value = await bus.CallMethodAsync(Read(bus, "Read", group, key), static (Message message, object? _) => message.GetBodyReader().ReadVariantValue()); }
                     catch (DBusErrorReplyException) { }
                 }
-                if (reduced is bool found) { Dispatcher.UIThread.Post(() => Set(found)); break; }
+                if (value is { } found) Dispatcher.UIThread.Post(() => Heard(group, key, found));
             }
         }
-        catch (Exception e) when (e is DBusExceptionBase or IOException or System.Net.Sockets.SocketException or InvalidOperationException)
+        catch (Exception e)
         {
+            // Without a portal the app keeps its motion, as before it asked.
             System.Diagnostics.Trace.WriteLine(e.Message);
         }
 
@@ -73,13 +80,26 @@ public static class DesktopMotion
         }
     }
 
-    // GNOME says whether animations are on; KDE scales their length, and 0 is none.
-    private static bool? Says(string group, string key, VariantValue value)
+    /// <summary>What the portal said of one setting. GNOME says whether animations are on; KDE scales their length, and
+    /// 0 is none. KDE's portal hands its settings over as text, so the factor is read as text or as a number. A value
+    /// that says nothing usable changes nothing.</summary>
+    internal static void Heard(string group, string key, VariantValue value)
     {
         while (value.Type == VariantValueType.Variant) value = value.GetVariantValue();
-        if (group == Gnome && key == GnomeKey && value.Type == VariantValueType.Bool) return !value.GetBool();
-        if (group == Kde && key == KdeKey && value.Type == VariantValueType.Double) return value.GetDouble() == 0;
-        return null;
+        if (group == Gnome && key == GnomeKey && value.Type == VariantValueType.Bool) _gnome = !value.GetBool();
+        else if (group == Kde && key == KdeKey && Factor(value) is double factor) _kde = factor <= 0;
+        else return;
+        Reduced = _gnome || _kde;
+
+        static double? Factor(VariantValue value) => value.Type switch
+        {
+            VariantValueType.Double => value.GetDouble(),
+            VariantValueType.Int32 => value.GetInt32(),
+            VariantValueType.Int64 => value.GetInt64(),
+            VariantValueType.String when double.TryParse(value.GetString(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double parsed) => parsed,
+            _ => null,
+        };
     }
 
     private static void Set(bool reduced) => Reduced = reduced;

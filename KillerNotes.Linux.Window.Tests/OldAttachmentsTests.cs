@@ -85,6 +85,18 @@ namespace KillerNotes.Linux.Window.Tests
 
             Assert.False(real.Editor.IsReadOnly);
             Assert.Equal(Attachments.Marker(sketch.Kind, sketch.Hash), Pictures(real.Editor.Engine.Note).Single()["ToolTip"]);
+
+            // Its sketch is held while the note is open: taking the picture out, saving, and undoing keeps the sketch.
+            real.Surface.Focus();
+            real.Press(Key.End, RawInputModifiers.Control);
+            real.Press(Key.Back);
+            real.Press(Key.Back);
+            Assert.Empty(Pictures(real.Editor.Engine.Note));
+            Save(real);
+            real.Press(Key.Z, RawInputModifiers.Control);
+            Assert.Single(Pictures(real.Editor.Engine.Note));
+            Save(real);
+            Assert.NotNull(NoteStore.GetAttachment(sketch.Hash));
         });
 
         [Fact]
