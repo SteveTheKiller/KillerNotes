@@ -120,7 +120,8 @@ namespace KillerNotes.Models
             return EngineHost.ReadInk(payload);
         }
 
-        private static bool LooksLikeJson(byte[] b)
+        /// <summary>Whether a payload is a sketch of this kind rather than old ink (ISF), which only the Windows app reads.</summary>
+        internal static bool LooksLikeJson(byte[] b)
         {
             foreach (var t in b)
             {

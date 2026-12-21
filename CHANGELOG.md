@@ -29,6 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 - On Linux, a text box's right-click card opens on the first right-click instead of the second.
 - On Linux, text pasted from an app that offers RTF but no HTML keeps its formatting, as on Windows.
+- On Linux, a note with sketches and recordings from before 1.6.0 opens to be edited, as on Windows: each sketch is back on its picture and the recordings come back at the end. A note with ink from those versions still opens view only.
 - On Linux, turning animations off on the desktop (GNOME or KDE) keeps the long tab titles and the replace row still, as Windows' animation effects switch does.
 - On Linux, the group manager's divider is dragged to share the room between groups and notes, and a long title stops at the date.
 - On Linux, holding Ctrl over a web link shows the hand, as it already did over a link to a note.
