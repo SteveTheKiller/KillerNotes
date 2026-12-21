@@ -183,8 +183,14 @@ namespace KillerNotes.Documents
         internal static int RowSpan(NoteNode cell) => int.TryParse(cell["RowSpan"], out int rows) ? Math.Max(1, Math.Min(1000, rows)) : 1;
 
         /// <summary>The first column of every cell, by group, row and cell, as WPF places them: a cell that spans rows keeps
-        /// its columns in the rows below it, within its group, and the cells there start after them.</summary>
-        internal static int[][][] FirstColumns(NoteNode table)
+        /// its columns in the rows below it, within its group, and the cells there start after them. A node never changes,
+        /// so each table's map is worked out once and shared: callers read it and never write to it.</summary>
+        internal static int[][][] FirstColumns(NoteNode table) => Placed.GetValue(table, Place);
+
+        // Painting a cell selection asks for a cell's column once per block on every frame.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<NoteNode, int[][][]> Placed = new();
+
+        private static int[][][] Place(NoteNode table)
         {
             var groups = new int[table.Children.Count][][];
             for (int g = 0; g < groups.Length; g++)
@@ -233,7 +239,7 @@ namespace KillerNotes.Documents
         {
             var old = table.Property("Columns");
             var columns = old?.Element.Elements().Select(c => new XElement(c)).ToList() ?? [];
-            for (int i = columns.Count; i < ColumnCount(table); i++) columns.Add(new XElement(Wpf + "TableColumn"));
+            for (int i = columns.Count, count = ColumnCount(table); i < count; i++) columns.Add(new XElement(Wpf + "TableColumn"));
             for (int i = 0; i < columns.Count; i++)
                 columns[i].SetAttributeValue("Width", widths == null ? "*" : i < widths.Count ? Number(widths[i]) : columns[i].Attribute("Width")?.Value);
             return table.WithProperty("Columns", new RawXaml(new XElement(Wpf + "Table.Columns", columns), old?.Pictures));
