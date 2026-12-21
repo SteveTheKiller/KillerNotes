@@ -487,6 +487,10 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Baixando...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Baixar e instalar {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">O aplicativo será fechado e reaberto automaticamente.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Para atualizar, execute isto em um terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copiar comando</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Baixe a nova versão na página de lançamento dela.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Abrir página</sys:String>
     <sys:String x:Key="Str_Btn_Update">Atualizar</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Verificar atualizações ao iniciar</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Mostrar atalhos nos menus</sys:String>

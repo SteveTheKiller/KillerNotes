@@ -462,6 +462,10 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Mengunduh...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Unduh dan instal {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Aplikasi akan menutup dan terbuka kembali secara otomatis.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Untuk memperbarui, jalankan ini di terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Salin perintah</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Unduh versi baru dari halaman rilisnya.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Buka halaman</sys:String>
     <sys:String x:Key="Str_Btn_Update">Perbarui</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Periksa pembaruan saat startup</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Tampilkan Pintasan di Menu</sys:String>

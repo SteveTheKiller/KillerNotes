@@ -236,6 +236,10 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Wird heruntergeladen...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">{0} {1} herunterladen und installieren?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Die App wird automatisch geschlossen und neu geöffnet.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Zum Aktualisieren führen Sie dies in einem Terminal aus:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Befehl kopieren</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Laden Sie die neue Version von ihrer Release-Seite herunter.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Seite öffnen</sys:String>
     <sys:String x:Key="Str_Btn_Update">Aktualisieren</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Beim Start nach Updates suchen</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Tastenkürzel in Menüs anzeigen</sys:String>

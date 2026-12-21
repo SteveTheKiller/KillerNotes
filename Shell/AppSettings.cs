@@ -78,10 +78,6 @@ namespace KillerNotes.Shell
             var dialog = new AppSettingsDialog { Owner = this };
             Bind(dialog.StartWithWindowsBox, AboutStartWithWindows, AboutStartWithWindows_Click);
             Bind(dialog.StartupUpdateBox, AboutStartupUpdateCheck, AboutStartupUpdateCheck_Click);
-#if !NET48
-            // The package manager brings the updates, so there is no check to turn off.
-            dialog.StartupUpdateBox.Visibility = Visibility.Collapsed;
-#endif
             Bind(dialog.WhatsNewBox, AboutWhatsNewCheck, AboutWhatsNewCheck_Click);
             Bind(dialog.ShowTipsBox, AboutShowTips, AboutShowTips_Click);
             Bind(dialog.DetectMarkdownBox, AboutDetectMarkdown, AboutDetectMarkdown_Click);

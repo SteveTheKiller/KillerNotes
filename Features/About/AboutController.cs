@@ -134,6 +134,9 @@ namespace KillerNotes.Features.About
 
             // Never stack the prompt on a dialog the user already has open.
             if (!_host.Window.IsVisible || _host.Window.OwnedWindows.Count > 0) return;
+#if !NET48 && !WINDOWS
+            if (OtherWay(tag, startup: true)) return;   // Linux/Kit/LinuxUpdate.cs
+#endif
             var dlg = new ConfirmDialog(
                 string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag),
                 _host.Loc("Str_About_StartupUpdateDetail"),
@@ -236,6 +239,9 @@ namespace KillerNotes.Features.About
         {
             var tag = _updateTag;
             if (string.IsNullOrEmpty(tag) || _updating) return;
+#if !NET48 && !WINDOWS
+            if (OtherWay(tag!, startup: false)) return;   // Linux/Kit/LinuxUpdate.cs
+#endif
 
             var dlg = new ConfirmDialog(
                 string.Format(_host.Loc("Str_About_UpdateHeading"), AppInfo.DisplayName, tag),

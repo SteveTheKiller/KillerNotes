@@ -487,6 +487,10 @@
     <sys:String x:Key="Str_About_Downloading">Завантаження...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Завантажити й встановити {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Застосунок закриється та відкриється знову автоматично.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Щоб оновити, виконайте це в терміналі:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Копіювати команду</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Завантажте нову версію зі сторінки її випуску.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Відкрити сторінку</sys:String>
     <sys:String x:Key="Str_Btn_Update">Оновити</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Перевіряти оновлення під час запуску</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Показувати сполучення клавіш у меню</sys:String>

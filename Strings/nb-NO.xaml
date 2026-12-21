@@ -485,6 +485,10 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Laster ned...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Laste ned og installere {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Appen lukkes og åpnes automatisk igjen.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Kjør dette i en terminal for å oppdatere:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopier kommandoen</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Last ned den nye versjonen fra utgivelsessiden.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Åpne siden</sys:String>
     <sys:String x:Key="Str_Btn_Update">Oppdater</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Se etter oppdateringer ved oppstart</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Vis hurtigtaster i menyer</sys:String>

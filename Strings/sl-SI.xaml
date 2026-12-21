@@ -408,6 +408,10 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Prenašanje...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Prenesem in namestim {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Aplikacija se bo samodejno zaprla in znova odprla.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Za posodobitev v terminalu zaženite:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiraj ukaz</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Novo različico prenesite z njene strani izdaje.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Odpri stran</sys:String>
     <sys:String x:Key="Str_Btn_Update">Posodobi</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Ob zagonu preveri posodobitve</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Prikaži bližnjice v menijih</sys:String>

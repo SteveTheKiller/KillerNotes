@@ -458,6 +458,10 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Laddar ned...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Ladda ned och installera {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Appen stängs och öppnas igen automatiskt.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Kör det här i en terminal för att uppdatera:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiera kommandot</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Ladda ner den nya versionen från dess utgivningssida.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Öppna sidan</sys:String>
     <sys:String x:Key="Str_Btn_Update">Uppdatera</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Sök efter uppdateringar vid start</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Visa kortkommandon i menyer</sys:String>

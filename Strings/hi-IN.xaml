@@ -411,6 +411,10 @@
     <sys:String x:Key="Str_About_Downloading">डाउनलोड हो रहा है...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">{0} {1} डाउनलोड और इंस्टॉल करें?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">ऐप अपने आप बंद होकर फिर से खुलेगा।</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">अपडेट करने के लिए टर्मिनल में यह चलाएं:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">कमांड कॉपी करें</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">नया संस्करण उसके रिलीज़ पेज से डाउनलोड करें।</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">पेज खोलें</sys:String>
     <sys:String x:Key="Str_Btn_Update">अपडेट करें</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">शुरू होते समय अपडेट जाँचें</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">मेनू में शॉर्टकट दिखाएँ</sys:String>

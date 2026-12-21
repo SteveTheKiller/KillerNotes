@@ -449,6 +449,10 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_About_Downloading">Letöltés...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Letölti és telepíti a következőt: {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Az alkalmazás automatikusan bezárul, majd újra megnyílik.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">A frissítéshez futtassa ezt egy terminálban:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Parancs másolása</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Töltse le az új verziót a kiadási oldaláról.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Oldal megnyitása</sys:String>
     <sys:String x:Key="Str_Btn_Update">Frissítés</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Frissítések keresése indításkor</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Billentyűparancsok megjelenítése a menükben</sys:String>

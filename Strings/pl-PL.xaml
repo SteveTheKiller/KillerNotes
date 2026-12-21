@@ -389,6 +389,10 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Pobieranie...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Pobrać i zainstalować {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Aplikacja zamknie się i otworzy ponownie automatycznie.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Aby zaktualizować, uruchom to w terminalu:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiuj polecenie</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Pobierz nową wersję z jej strony wydania.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Otwórz stronę</sys:String>
     <sys:String x:Key="Str_Btn_Update">Aktualizuj</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Sprawdzaj aktualizacje przy uruchamianiu</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Pokazuj skróty w menu</sys:String>

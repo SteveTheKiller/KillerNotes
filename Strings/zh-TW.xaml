@@ -235,6 +235,10 @@
     <sys:String x:Key="Str_About_Downloading">下載中...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">下載並安裝 {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">應用程式會自動關閉並重新開啟。</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">若要更新，請在終端機中執行：</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">複製命令</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">請從發行頁面下載新版本。</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">開啟頁面</sys:String>
     <sys:String x:Key="Str_Btn_Update">更新</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">啟動時檢查更新</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">在功能表中顯示快速鍵</sys:String>

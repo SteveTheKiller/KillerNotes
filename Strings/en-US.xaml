@@ -487,6 +487,10 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Downloading...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Download and install {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">The app will close and reopen automatically.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">To update, run this in a terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copy command</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Download the new version from its release page.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Open page</sys:String>
     <sys:String x:Key="Str_Btn_Update">Update</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Check for updates on startup</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Show Shortcuts in Menus</sys:String>

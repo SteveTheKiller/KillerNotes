@@ -462,6 +462,10 @@
     <sys:String x:Key="Str_About_Downloading">ڈاؤن لوڈ ہو رہا ہے...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">{0} {1} ڈاؤن لوڈ اور انسٹال کریں؟</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">ایپ بند ہو کر خود بخود دوبارہ کھل جائے گی۔</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">اپ ڈیٹ کرنے کے لیے ٹرمینل میں یہ چلائیں:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">کمانڈ کاپی کریں</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نیا ورژن اس کے ریلیز صفحے سے ڈاؤن لوڈ کریں۔</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">صفحہ کھولیں</sys:String>
     <sys:String x:Key="Str_Btn_Update">اپ ڈیٹ</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">شروع ہونے پر اپ ڈیٹس چیک کریں</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">مینیوز میں شارٹ کٹس دکھائیں</sys:String>

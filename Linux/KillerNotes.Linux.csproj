@@ -49,7 +49,7 @@
   <!-- Windows itself: the window frame, the tray, the taskbar, the registry, updates and signatures. -->
   <ItemGroup>
     <WindowsOnly Include="..\Shell\Chrome.cs;..\Shell\Chrome.Extras.cs;..\Shell\CloseToTray.cs;..\Shell\CloseToTray.Extras.cs" />
-    <WindowsOnly Include="..\Services\UpdateService.cs;..\Services\StartupRegistration.cs;..\Services\ShellIcons.cs;..\Services\CodeSignature.cs" />
+    <WindowsOnly Include="..\Services\StartupRegistration.cs;..\Services\ShellIcons.cs;..\Services\CodeSignature.cs" />
     <WindowsOnly Include="..\Controls\TaskbarIdentity.cs;..\Controls\DwmChrome.cs;..\Controls\HighContrastResources.cs;..\Controls\AltDrag.cs;..\Controls\WorkAreaFit.cs;..\Controls\CursorTooltipPlacement.cs" />
     <WindowsOnly Include="..\Services\ExecutableDeployment.cs;..\Services\ReleaseIdentity.cs;..\Services\UpdateImagePublication.cs;..\Services\UninstallScript.cs" />
     <!-- Snap layouts and the tilt wheel are window messages. Windows' own recorder and speech are COM. -->

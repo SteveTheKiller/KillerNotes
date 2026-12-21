@@ -470,6 +470,10 @@
     <sys:String x:Key="Str_About_Downloading">جارٍ التنزيل...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">هل تريد تنزيل {0} {1} وتثبيته؟</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">للتحديث، شغّل هذا الأمر في الطرفية:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">نسخ الأمر</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نزّل الإصدار الجديد من صفحة الإصدار.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">فتح الصفحة</sys:String>
     <sys:String x:Key="Str_Btn_Update">تحديث</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">البحث عن تحديثات عند بدء التشغيل</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">إظهار الاختصارات في القوائم</sys:String>

@@ -340,6 +340,10 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Stahování...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Stáhnout a nainstalovat {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">Aplikace se automaticky zavře a znovu otevře.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Pro aktualizaci spusťte v terminálu:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopírovat příkaz</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Novou verzi stáhněte z její stránky vydání.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Otevřít stránku</sys:String>
     <sys:String x:Key="Str_Btn_Update">Aktualizovat</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">Kontrolovat aktualizace při spuštění</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Zobrazovat zkratky v nabídkách</sys:String>

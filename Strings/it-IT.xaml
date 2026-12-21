@@ -460,6 +460,10 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_About_Downloading">Download in corso...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">Scaricare e installare {0} {1}?</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">L'app si chiuderà e si riaprirà automaticamente.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Per aggiornare, esegui questo in un terminale:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copia comando</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Scarica la nuova versione dalla sua pagina di rilascio.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Apri pagina</sys:String>
     <sys:String x:Key="Str_Btn_Update">Aggiorna</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">All'avvio cerca aggiornamenti</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Mostra le scorciatoie nei menu</sys:String>

@@ -411,6 +411,10 @@
     <sys:String x:Key="Str_About_Downloading">در حال دانلود...</sys:String>
     <sys:String x:Key="Str_About_UpdateHeading">{0} {1} دانلود و نصب شود؟</sys:String>
     <sys:String x:Key="Str_About_UpdateDetail">برنامه بسته می‌شود و به‌طور خودکار دوباره باز می‌شود.</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">برای به‌روزرسانی، این را در پایانه اجرا کنید:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">رونوشت فرمان</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نسخه جدید را از صفحه انتشار آن بارگیری کنید.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">باز کردن صفحه</sys:String>
     <sys:String x:Key="Str_Btn_Update">به‌روزرسانی</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateCheck">بررسی به‌روزرسانی هنگام شروع</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">نمایش میان‌برها در منوها</sys:String>
