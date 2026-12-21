@@ -35,6 +35,7 @@ public partial class MainWindow
         Editor.Pasting = PasteObjects;
         (Editor.Surface.TextOnly, Editor.Surface.Holding, Editor.Surface.TakeIn) = (() => CurrentIsMarkdown, HeldAttachment, Remember);
         Editor.Surface.CopyFailed = () => FlashStatus(Loc("Str_St_ClipBusy"));
+        Editor.Surface.CopyFormats = CopyFormats;
         Editor.AllowDrop = true;
         Editor.PreviewDragOver += (_, e) =>
         {
@@ -115,6 +116,24 @@ public partial class MainWindow
         if (e.DataTransfer.Contains(DataFormat.Text) || e.DataTransfer.TryGetBitmap() is not { } dropped) return false;
         using (dropped) InsertPicture(PictureFile.Png(dropped), "png");
         return true;
+    }
+
+    // ---- Copying ----
+
+    private static readonly DataFormat<byte[]> RtfFormat = DataFormat.CreateBytesPlatformFormat("text/rtf");
+
+    /// <summary>A copy from a rich note goes out with its formatting, tables and pictures too, as HTML and RTF, as Windows
+    /// copies it. Each is written only when another app asks for it. A Markdown note's copy stays its text.</summary>
+    private void CopyFormats(DataTransferItem item, NoteNode note)
+    {
+        if (CurrentIsMarkdown) return;
+        item.Set(HtmlFormat, () => Encoding.UTF8.GetBytes("<meta charset=\"utf-8\">" + NoteHtmlFile.Of(note, colors: false)));
+        item.Set(RtfFormat, () =>
+        {
+            using var file = new MemoryStream();
+            NoteRtf.Write(note, file, PictureFile.ToPng);
+            return file.ToArray();
+        });
     }
 
     // ---- Pasting ----

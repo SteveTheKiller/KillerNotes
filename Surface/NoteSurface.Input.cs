@@ -397,6 +397,9 @@ namespace KillerNotes.Surface
         /// <summary>Told when the clipboard did not take what was to be copied.</summary>
         internal Action? CopyFailed { get; set; }
 
+        /// <summary>Adds a copy's other forms, such as HTML and RTF for other apps. The surface itself knows only text.</summary>
+        internal Action<DataTransferItem, NoteNode>? CopyFormats { get; set; }
+
         internal async Task Cut()
         {
             if (IsReadOnly || !Editor.HasSelection) return;
@@ -420,7 +423,15 @@ namespace KillerNotes.Surface
             try
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) throw new InvalidOperationException("There is no clipboard.");
-                await clipboard.SetTextAsync(text);
+                if (CopyFormats == null) await clipboard.SetTextAsync(text);
+                else
+                {
+                    var item = DataTransferItem.Create(DataFormat.Text, text);
+                    CopyFormats(item, note);
+                    var parcel = new DataTransfer();
+                    parcel.Add(item);
+                    await clipboard.SetDataAsync(parcel);
+                }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {

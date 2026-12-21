@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the Databases window's folder button and Show in folder open the desktop's file manager, with the file picked out where it can do that.
 - On Linux, Alt+drag moves any of the app's windows from anywhere inside it, and Alt+right-drag sizes it, as on Windows.
 - On Linux, App Settings says when the desktop shows no tray icons, as plain GNOME does, and that its AppIndicator extension brings them.
+- On Linux, copied text keeps its formatting, tables and pictures when pasted into other apps, as on Windows.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 
 ### Changed
