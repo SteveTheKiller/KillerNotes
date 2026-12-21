@@ -162,8 +162,16 @@ public partial class MainWindow
         if (grid == null && inCell && text is { Length: <= LargestHtml }) grid = TableGrid.FromText(text);
         if (grid != null) return Editor.Engine.PasteGrid(grid, TableLineColor, NewTableLook, TableShade);
         // A whole page's formatting is worth keeping. A bare run of text takes the look of the line it goes into.
-        if (html == null || !MarkdownDetection.HasHtml(html)) return false;
-        var pasted = NoteHtml.ToNote(html);
+        NoteNode pasted;
+        if (html != null && MarkdownDetection.HasHtml(html)) pasted = NoteHtml.ToNote(html);
+        // Word processors that offer no HTML, such as AbiWord, still offer RTF, as WordPad does on Windows.
+        else if (html == null && await clipboard.TryGetValueAsync(RtfFormat) is { Length: > 5 and <= LargestHtml } rtf)
+        {
+            if (note != _currentId || !CanEditCurrentNote()) return true;
+            try { pasted = NoteRtf.Read(rtf); }
+            catch (InvalidDataException) { return false; }
+        }
+        else return false;
         if (pasted.Children is [{ Kind: NodeKind.Paragraph } only] && only.Children.All(n => n.Kind == NodeKind.Run && n.Attributes.Count == 0)) return false;
         Editor.Engine.Paste(pasted);
         return true;
