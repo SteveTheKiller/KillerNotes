@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using KillerNotes.Shell;
@@ -16,10 +15,14 @@ namespace KillerNotes.Linux.Window.Tests
         public Task ADropDownHasTheThemesCorners(Services.Theme theme, bool square) => RealWindow.Run(async real =>
         {
             var previous = Services.ThemeManager.Current;
+            // The Fonts card shown as it stands: opening it through the app fills its lists from the system's fonts,
+            // which the later tests in this window would then share.
+            var card = real.Named<Control>("FontsOverlay");
             try
             {
                 Services.ThemeManager.Apply(theme);
-                typeof(MainWindow).GetMethod("OpenFontsDialog", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, null);
+                card.IsVisible = true;
+                card.Opacity = 1;
                 for (int i = 0; i < 8; i++) { real.Settle(); await Task.Delay(40); }
                 var combo = real.Named<ComboBox>("FontHeaderCombo");
                 Assert.True(combo.IsEffectivelyVisible);
@@ -40,7 +43,7 @@ namespace KillerNotes.Linux.Window.Tests
                 int corner = Gray(x0, y0), edge = Gray(x0 + 6, y0);
                 Assert.True(square == Math.Abs(corner - edge) <= 8, $"{theme}: the box's corner is {corner}, its top edge {edge}.");
             }
-            finally { Services.ThemeManager.Apply(previous); }
+            finally { card.IsVisible = false; Services.ThemeManager.Apply(previous); real.Settle(); }
         });
     }
 }
