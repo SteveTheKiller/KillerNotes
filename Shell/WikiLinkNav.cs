@@ -43,7 +43,13 @@ namespace KillerNotes.Shell
             Editor.PreviewMouseMove += (_, e) =>
             {
                 if ((Keyboard.Modifiers & ModifierKeys.Control) == 0) return;
-                Editor.Cursor = TargetUnder(e.GetPosition(Editor)) != null ? Cursors.Hand : null;
+                var point = e.GetPosition(Editor);
+#if NET48
+                bool link = TargetUnder(point) != null;   // a web link's hand is the RichTextBox's own
+#else
+                bool link = TargetUnder(point) != null || Editor.LinkAt(point) != null;
+#endif
+                Editor.Cursor = link ? Cursors.Hand : null;
             };
             Editor.PreviewKeyUp += (_, e) =>
             {
