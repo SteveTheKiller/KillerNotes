@@ -61,8 +61,7 @@ namespace KillerNotes.Documents
             int depth = NoteTree.DepthOf(note, path, NodeKind.TableCell);
             if (depth < 3) return null;
             var table = NoteTree.At(note, path, depth - 3);
-            var row = NoteTree.At(note, path, depth - 1);
-            int column = row.Children.Take(path[depth - 1]).Sum(cell => int.TryParse(cell["ColumnSpan"], out int span) ? Math.Max(1, span) : 1);
+            int column = NoteTableStyle.FirstColumns(table)[path[depth - 3]][path[depth - 2]][path[depth - 1]];
             note = NoteTree.Replace(note, path, depth - 3, NoteTableStyle.Widened(table, column, width + NoteFloat.CellRoom));
 
             var cell = NoteTree.At(note, path, depth);

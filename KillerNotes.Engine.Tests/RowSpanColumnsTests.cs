@@ -40,5 +40,17 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal((0, 1, 0, 1), (block.Top, block.Bottom, block.Left, block.Right));
             Assert.True(e.InCellBlock(block, Block("B")));
         }
+
+        [Fact]
+        public void APictureDroppedInACellBesideTheSpanWidensThatCellsColumn()
+        {
+            var picture = NoteFloat.Placed(NoteFloat.Around(NoteNode.Image(new NotePicture([1, 2, 3], "png")).With("Width", "100")), right: true, 0, 100);
+            var e = new NoteEditor(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("x"), picture), Table("C"), NoteNode.Paragraph()));
+            int c = Enumerable.Range(0, e.Blocks.Count).First(i => e.Blocks[i].IsParagraph && NoteInlines.Text(e.Blocks[i].Node) == "C");
+            var moved = e.PutInCell(new(0, 1), c, 100)!;
+            Assert.True(e.Take(moved));
+            // C sits in the second column, beside A; the first column, A's, keeps its width.
+            Assert.Equal([null, 100 + NoteFloat.CellRoom], NoteTableStyle.Widths(e.Note.Children[1]));
+        }
     }
 }
