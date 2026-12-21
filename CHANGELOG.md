@@ -34,6 +34,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, HTML and RTF exports and copies write a recording as its name and length, as Windows does in HTML, instead of a picture of its player.
 - On Linux, a paragraph draws its background, border and padding, as on Windows, so code in the Markdown preview sits on the code tint.
 - On Linux, a paragraph's first-line indent is drawn, as on Windows.
+- On Linux, the idle lock counts input anywhere on the computer, as on Windows, so working in another app no longer locks the notepad.
 - On Linux, a table cell that spans rows keeps its column in the rows below, as on Windows, and dragging a wall under it sizes the right column.
 - On Linux, the file manager tells KillerNotes databases and shared notes apart, with their own icons.
 - On Linux, dictation listens in the app's language, with the speech models for that language, as on the phone.
