@@ -26,13 +26,30 @@ namespace KillerNotes.Linux.Tests
             ["/dev/sdc1"] = "My Photos",
         };
 
+        private static List<(string? Label, string Path)> Places(IEnumerable<string> mounts, Func<string, string>? resolve = null) =>
+            FileDialog.MountedPlaces(mounts, Labels, resolve ?? (device => device), "Local Disk");
+
         [Fact]
         public void OnlyTheDisksPeopleUseAreListed() =>
-            Assert.Equal(["/", "/media/me/STICK", "/run/media/me/My Photos", "/mnt/backup"], FileDialog.MountedPlaces(Mounts, Labels).Select(p => p.Path));
+            Assert.Equal(["/", "/media/me/STICK", "/run/media/me/My Photos", "/mnt/backup"], Places(Mounts).Select(p => p.Path));
 
         [Fact]
         public void EachDiskGoesByItsVolumeName() =>
-            Assert.Equal(["Ubuntu", "TRAVEL", "My Photos", null], FileDialog.MountedPlaces(Mounts, Labels).Select(p => p.Label));
+            Assert.Equal(["Ubuntu", "TRAVEL", "My Photos", null], Places(Mounts).Select(p => p.Label));
+
+        [Fact]
+        public void ASystemDiskWithNoNameIsTheLocalDiskAsOnWindows() =>
+            Assert.Equal("Local Disk (\u200E/\u200E)", Places(["/dev/sda2 / ext4 rw 0 0"])[0].Label);
+
+        [Fact]
+        public void AnEncryptedSystemDiskGoesByTheNameOfTheDeviceItIs()
+        {
+            // An encrypted or LVM system disk is mounted from /dev/mapper; udev's label link points at the dm device.
+            var labels = new Dictionary<string, string> { ["/dev/dm-0"] = "Fedora" };
+            var places = FileDialog.MountedPlaces(["/dev/mapper/luks-1234 / btrfs rw 0 0"], labels,
+                device => device == "/dev/mapper/luks-1234" ? "/dev/dm-0" : device, "Local Disk");
+            Assert.Equal("Fedora", places[0].Label);
+        }
 
         [Fact]
         public void AVolumeNameWithASpaceIsReadAsUdevWritesIt() =>
