@@ -524,7 +524,8 @@ namespace KillerNotes.Surface
         /// <summary>Whether a drag is one a note started in this process. Its drop belongs to the note it lands in.</summary>
         internal static bool IsOwnDrag(IDataTransfer data) => _dragging is { } own && data.TryGetValue(OwnDrag) == own.Mark;
 
-        private bool InSelection(NotePosition at) => Editor.HasSelection && at.CompareTo(Editor.Start) > 0 && at.CompareTo(Editor.End) < 0;
+        private bool InSelection(NotePosition at) => Editor.CellBlock is { } cells ? Editor.InCellBlock(cells, at.Block)
+            : Editor.HasSelection && at.CompareTo(Editor.Start) > 0 && at.CompareTo(Editor.End) < 0;
 
         private async Task DragSelection(PointerPressedEventArgs press)
         {

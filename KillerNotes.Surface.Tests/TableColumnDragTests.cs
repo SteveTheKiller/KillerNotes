@@ -124,6 +124,36 @@ namespace KillerNotes.Surface.Tests
             Assert.NotEqual(plain, PixelAt(stage, beside));
         });
 
+        [Fact]
+        public Task ABlockFromTheTopRightToTheBottomLeftShowsAllFourCells() => Stage.Run(Shared(), stage =>
+        {
+            // The bottom right cell comes after the selection in reading order, but it is in the block.
+            var four = stage.At(Block(stage, "four"), 4);
+            var beside = new Point(four.X + 30, four.Y + 6);
+            uint plain = PixelAt(stage, beside);
+            stage.Editor.Select(new(Block(stage, "two"), 0), new(Block(stage, "three"), 5));
+            Assert.NotEqual(plain, PixelAt(stage, beside));
+        });
+
+        [Fact]
+        public Task APressOnAnyCellOfABlockDragsTheBlock() => Stage.Run(Shared(), stage =>
+        {
+            var was = NoteSurface.StartDrag;
+            bool dragged = false;
+            NoteSurface.StartDrag = (_, _, _) => { dragged = true; return Task.FromResult(DragDropEffects.None); };
+            try
+            {
+                // The bottom right cell is in the block, though it comes after the selection in reading order.
+                stage.Editor.Select(new(Block(stage, "two"), 0), new(Block(stage, "three"), 5));
+                var four = stage.At(Block(stage, "four"), 2);
+                stage.Window.MouseDown(four, MouseButton.Left);
+                stage.Window.MouseMove(four + new Point(20, 0), RawInputModifiers.LeftMouseButton);
+                stage.Window.MouseUp(four + new Point(20, 0), MouseButton.Left);
+                Assert.True(dragged);
+            }
+            finally { NoteSurface.StartDrag = was; }
+        });
+
         private static NoteNode Table(Stage stage) => stage.Editor.Note.Descendants().First(n => n.Kind == NodeKind.Table);
 
         private static int Block(Stage stage, string text) =>

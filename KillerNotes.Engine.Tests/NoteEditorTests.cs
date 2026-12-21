@@ -348,6 +348,47 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void ABlockOfCellsCopiesWithTheWidthsOfItsOwnColumns()
+        {
+            var note = Notes.From(Grid);
+            var table = note.Children[0];
+            var e = new NoteEditor(note.WithChildren([NoteTableStyle.WithWidths(table, [100, 200]), note.Children[1]]));
+            e.Select(new(1, 0), new(3, 1));
+            var copy = e.Copy().Children[0];
+            Assert.Equal([200.0], NoteTableStyle.Widths(copy));
+        }
+
+        [Fact]
+        public void AnEmptiedCellKeepsTheLookOfItsFirstLineForWhatIsTypedNext()
+        {
+            var e = Open("<T><R><C><P>a</P></C><C><P><B>b</B></P></C></R><R><C><P>c</P></C><C><P>d</P></C></R></T><P></P>", 1, 0, 3, 1);
+            e.DeleteSelection();
+            e.Insert("x");
+            Is(e, "<T><R><C><P>a</P></C><C><P><B>x</B></P></C></R><R><C><P>c</P></C><C><P></P></C></R></T><P></P>");
+        }
+
+        [Fact]
+        public void AKeyboardThatReplacesABlockOfCellsEmptiesThemAndTypesInTheFirst()
+        {
+            const string three = "<T><R><C><P>a</P></C><C><P>b</P></C></R><R><C><P>c</P></C><C><P>d</P></C></R><R><C><P>e</P></C><C><P>f</P></C></R></T><P></P>";
+            var e = Open(three, 1, 0, 3, 1);
+            e.DeleteToReplace();
+            e.Insert("x");
+            Is(e, "<T><R><C><P>a</P></C><C><P>x</P></C></R><R><C><P>c</P></C><C><P></P></C></R><R><C><P>e</P></C><C><P>f</P></C></R></T><P></P>");
+            e.Undo();
+            Is(e, three);
+        }
+
+        [Fact]
+        public void AfterABlockOfCellsIsEmptiedTheCaretIsInItsFirstCell()
+        {
+            // From the top right cell to the bottom left one: the top left cell, with two lines, is in the block too.
+            var e = Open("<T><R><C><P>a1</P><P>a2</P></C><C><P>b</P></C></R><R><C><P>c</P></C><C><P>d</P></C></R><R><C><P>e</P></C><C><P>f</P></C></R></T><P></P>", 2, 0, 3, 1);
+            e.DeleteSelection();
+            Assert.Equal(new NotePosition(0, 0), e.Caret);
+        }
+
+        [Fact]
         public void DeletingABlockOfCellsEmptiesOnlyThoseCells()
         {
             var e = Open(Grid, 1, 0, 3, 1);
@@ -463,7 +504,7 @@ namespace KillerNotes.Engine.Tests
                         string? want = name switch
                         {
                             // A block of cells is not a stretch of the plain text; its own tests cover it.
-                            _ when e.CellBlock != null && name is not ("move" or "select") => null,
+                            _ when e.CellBlock != null && name is "type" or "paste" or "enter" or "line" or "picture" or "back" or "delete" => null,
                             "type" => Typed("x"), "paste" => Typed("pqr"), "enter" => Typed(""), "line" or "picture" => Typed("￼"),
                             "back" or "delete" when e.HasSelection => Typed(""),
                             "copy" or "back" or "delete" or "no row" or "no column" => null,

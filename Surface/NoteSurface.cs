@@ -527,14 +527,14 @@ namespace KillerNotes.Surface
                     foreach (var place in _blocks[i].Places)
                     {
                         int block = _firsts[i] + place.Block;
-                        if (block < start.Block || block > end.Block) continue;
-                        // A block of cells is shown as its whole cells.
+                        // A block of cells is shown as its whole cells, which reading order doesn't follow.
                         if (cells is { } chosen)
                         {
                             if (place.Cell is { } cell && Editor.InCellBlock(chosen, block) && shaded.Add(cell.Translate(at)))
                                 context.FillRectangle(Look.Selection, cell.Translate(at));
                             continue;
                         }
+                        if (block < start.Block || block > end.Block) continue;
                         DrawSelection(context, place, at, block == start.Block ? start.Offset : 0, block == end.Block ? end.Offset : null);
                     }
                     foreach (var beside in _blocks[i].Floats)

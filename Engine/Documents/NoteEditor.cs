@@ -295,7 +295,9 @@ namespace KillerNotes.Documents
 
         /// <summary>For keyboards that replace a word by deleting it and then typing: what is typed next
         /// belongs to the same undo step.</summary>
-        internal bool DeleteToReplace() => HasSelection && Delete(Start, End, "type");
+        internal bool DeleteToReplace() => HasSelection && (CellBlock is { } cells
+            ? WholeTable(cells) ? DeleteTableOf(cells, "type") : DeleteCells(cells, "type")
+            : Delete(Start, End, "type"));
 
         private bool Delete(NotePosition from, NotePosition to, string? typing = null, bool keepLastFormat = false)
         {

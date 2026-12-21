@@ -28,12 +28,14 @@ namespace KillerNotes.Documents
         }
 
         /// <summary>Whether a block of the note is in one of the cells of a block of cells.</summary>
-        internal bool InCellBlock((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) cells, int block)
+        internal bool InCellBlock((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) cells, int block) =>
+            Covers(_note, cells, Blocks[block].Path);
+
+        private static bool Covers(NoteNode note, (int[] Path, int Depth, int Top, int Bottom, int Left, int Right) cells, int[] path)
         {
-            var path = Blocks[block].Path;
             int depth = cells.Depth + 3;
             if (path.Length <= depth - 1 || !path.Take(cells.Depth).SequenceEqual(cells.Path.Take(cells.Depth))) return false;
-            var (row, left, right) = Spot(NoteTree.At(_note, cells.Path, cells.Depth), path, depth);
+            var (row, left, right) = Spot(NoteTree.At(note, cells.Path, cells.Depth), path, depth);
             return row >= cells.Top && row <= cells.Bottom && right >= cells.Left && left <= cells.Right;
         }
 
@@ -56,15 +58,15 @@ namespace KillerNotes.Documents
         }
 
         /// <summary>Takes out the table a block of all its cells is in, from the start of its first cell to the end of its last.</summary>
-        private bool DeleteTableOf((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block)
+        private bool DeleteTableOf((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block, string? typing = null)
         {
             var inside = Enumerable.Range(0, Blocks.Count).Where(i => Blocks[i].Path.Length > block.Depth
                 && Blocks[i].Path.Take(block.Depth).SequenceEqual(block.Path.Take(block.Depth))).ToList();
-            return Delete(new(inside[0], 0), new(inside[^1], Blocks[inside[^1]].Length));
+            return Delete(new(inside[0], 0), new(inside[^1], Blocks[inside[^1]].Length), typing);
         }
 
         /// <summary>Empties the cells of a block and leaves the rest of the table as it was.</summary>
-        private bool DeleteCells((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block)
+        private bool DeleteCells((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) block, string? typing = null)
         {
             var table = NoteTree.At(_note, block.Path, block.Depth);
             int row = 0;
@@ -78,11 +80,24 @@ namespace KillerNotes.Documents
                 {
                     int left = column;
                     column += NoteTableStyle.Span(cell);
-                    return left <= block.Right && column - 1 >= block.Left ? cell.WithChildren([NoteNode.Paragraph()]) : cell;
+                    return left <= block.Right && column - 1 >= block.Left ? Emptied(cell) : cell;
                 })]);
             })])).ToList();
-            // The caret goes to the first of the emptied cells, which the selection started in or beside.
-            return Commit(ReplaceAt(block.Path, block.Depth, table.WithChildren(groups)), new(Start.Block, 0));
+            // The caret goes to the first of the emptied cells, wherever the selection started.
+            var note = ReplaceAt(block.Path, block.Depth, table.WithChildren(groups));
+            var lines = NoteTree.BlocksOf(note);
+            int first = Enumerable.Range(0, lines.Count).First(i => Covers(note, block, lines[i].Path));
+            return Commit(note, new(first, 0), typing);
+        }
+
+        /// <summary>A cell with nothing in it but one line, which keeps the look of its first line so that typing in a
+        /// bold header stays bold. Its spans stay, so the table keeps its shape. An empty cell is left as it is.</summary>
+        private static NoteNode Emptied(NoteNode cell)
+        {
+            if (cell.Children is [{ Kind: NodeKind.Paragraph } only] && NoteInlines.Length(only) == 0) return cell;
+            var line = cell.Children.FirstOrDefault(b => b.Kind == NodeKind.Paragraph) ?? NoteNode.Paragraph();
+            var run = NoteInlines.Runs(line).FirstOrDefault();
+            return cell.WithChildren([line.WithChildren(run == null ? [] : [run.WithText("")])]);
         }
 
         /// <summary>The cells of a block, as a table of their own.</summary>
@@ -112,7 +127,12 @@ namespace KillerNotes.Documents
                 }
                 if (rows.Count > 0) groups.Add(group.WithChildren(rows));
             }
-            return _note.WithChildren([table.WithChildren(groups)]);
+            // The columns taken keep their own widths; where the table shares out its width, so does the copy.
+            var widths = NoteTableStyle.Widths(table);
+            bool sized = widths.Length > block.Right && widths.All(w => w != null);
+            var copy = NoteTableStyle.WithWidths(table.WithChildren(groups),
+                sized ? [.. widths.Skip(block.Left).Take(block.Right - block.Left + 1).Select(w => w!.Value)] : null);
+            return _note.WithChildren([copy]);
         }
     }
 }
