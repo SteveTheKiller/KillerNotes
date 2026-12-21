@@ -155,11 +155,27 @@ public static class TreeExtensions
         tip.DetachedFromVisualTree += On; return () => tip.DetachedFromVisualTree -= On;
     });
 
+    private static KeyEventArgs? _lastKey;
+
     /// <summary>Keeps what WPF tracks by itself: the modifiers, the last kind of input, and the window that has the keyboard.</summary>
     internal static void TrackInput()
     {
-        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true; Keyboard.Root = top; }, RoutingStrategies.Tunnel, true);
-        InputElement.KeyUpEvent.AddClassHandler<TopLevel>((_, e) => { Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers; }, RoutingStrategies.Tunnel, true);
+        // Keys are read at the first element of their route, once each. A popup drawn in the window (a card, a menu)
+        // starts its route at its own host, not at the window, so a TopLevel handler never saw keys pressed in one, and
+        // a letter after Alt+Space still read as Alt+letter.
+        InputElement.KeyDownEvent.AddClassHandler<InputElement>((at, e) =>
+        {
+            if (ReferenceEquals(e, _lastKey)) return;
+            _lastKey = e;
+            Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
+            Keyboard.Root = TopLevel.GetTopLevel(at) ?? Keyboard.Root;
+        }, RoutingStrategies.Tunnel, true);
+        InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, e) =>
+        {
+            if (ReferenceEquals(e, _lastKey)) return;
+            _lastKey = e;
+            Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers;
+        }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
         // Ctrl can go down while another window has the keyboard, so the wheel brings its own.
         InputElement.PointerWheelChangedEvent.AddClassHandler<TopLevel>((_, e) => Keyboard.Modifiers = e.KeyModifiers, RoutingStrategies.Tunnel, true);

@@ -35,6 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, a paragraph draws its background, border and padding, as on Windows, so code in the Markdown preview sits on the code tint.
 - On Linux, a paragraph's first-line indent is drawn, as on Windows.
 - A one-line code block in the Markdown preview is one line tall, on Windows and Linux, without an empty line under it.
+- On Linux, Alt+Space then R, M, S, N or X carries out the window card's command, as on Windows.
 - On Linux, the idle lock counts input anywhere on the computer, as on Windows, so working in another app no longer locks the notepad.
 - On Linux, a table cell that spans rows keeps its column in the rows below, as on Windows, and dragging a wall under it sizes the right column.
 - On Linux, the file manager tells KillerNotes databases and shared notes apart, with their own icons.
