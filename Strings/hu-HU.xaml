@@ -1191,6 +1191,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Grp_Inbox">Beérkezett</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Ikon megtartása az értesítési területen</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Az ikon menüjében van Gyorsjegyzet, és az ikon nyitott ablaknál is megmarad.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Ez az asztali környezet nem mutat ikonokat az értesítési területen, így ez a két beállítás nem jelenít meg semmit. GNOME alatt kapcsolja be az AppIndicator bővítményt.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Gyorsjegyzet billentyűparancsa:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">A KillerNotes megjelenítésének billentyűparancsa:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">A KillerNotes megjelenítése, a tálcáról is</sys:String>

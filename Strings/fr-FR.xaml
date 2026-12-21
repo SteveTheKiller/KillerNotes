@@ -1166,6 +1166,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Boîte de réception</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Garder une icône dans la zone de notification</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Le menu de l'icône contient Note rapide, et l'icône reste quand la fenêtre est ouverte.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Ce bureau n'affiche aucune icône dans la zone de notification, donc ces deux réglages n'ont rien à montrer. Sous GNOME, activez l'extension AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Raccourci de note rapide :</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Raccourci pour afficher KillerNotes :</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Afficher KillerNotes, même depuis la zone de notification</sys:String>

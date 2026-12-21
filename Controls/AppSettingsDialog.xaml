@@ -121,6 +121,8 @@
                         <CheckBox x:Name="KeepTrayIconBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_About_KeepTrayIconHint}">
                             <TextBlock Text="{DynamicResource Str_About_KeepTrayIcon}" TextWrapping="Wrap"/>
                         </CheckBox>
+                        <!-- Linux, on a desktop that shows no tray icons (Shell/AppSettings.cs). -->
+                        <TextBlock x:Name="NoTrayNote" Style="{StaticResource SettingsNote}" Text="{DynamicResource Str_Settings_NoTray}"/>
                     </StackPanel>
 
                     <!-- Lock now's automatic triggers (LockNow.cs). They only act on a notepad with

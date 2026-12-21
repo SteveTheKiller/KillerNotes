@@ -1163,6 +1163,7 @@
     <sys:String x:Key="Str_Grp_Inbox">收件箱</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">在系统托盘中保留图标</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">图标菜单中有快速笔记，窗口打开时图标也会保留。</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">此桌面不在系统托盘中显示图标，因此这两项设置没有可显示的内容。在 GNOME 中，请打开 AppIndicator 扩展。</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">快速笔记快捷键：</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">显示 KillerNotes 快捷键：</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">显示 KillerNotes，也可从系统托盘</sys:String>

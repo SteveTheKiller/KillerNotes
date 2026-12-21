@@ -1173,6 +1173,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">In arrivo</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Tieni un'icona nell'area di notifica</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Il menu dell'icona ha Nota rapida, e l'icona resta mentre la finestra è aperta.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Questo desktop non mostra icone nell'area di notifica, quindi queste due impostazioni non hanno nulla da mostrare. Su GNOME, attiva l'estensione AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Scorciatoia per la nota rapida:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Scorciatoia per mostrare KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Mostra KillerNotes, anche dall'area di notifica</sys:String>

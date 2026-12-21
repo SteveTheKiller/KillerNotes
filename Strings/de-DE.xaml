@@ -1165,6 +1165,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Eingang</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Symbol im Infobereich behalten</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Das Menü des Symbols enthält Schnellnotiz, und es bleibt, während das Fenster offen ist.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Dieser Desktop zeigt keine Symbole im Infobereich, daher haben diese beiden Einstellungen nichts anzuzeigen. Unter GNOME schalten Sie die Erweiterung AppIndicator ein.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Tastenkürzel für Schnellnotiz:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Tastenkürzel zum Anzeigen von KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">KillerNotes anzeigen, auch aus dem Infobereich</sys:String>

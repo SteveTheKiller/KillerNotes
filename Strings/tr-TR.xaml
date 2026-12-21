@@ -1165,6 +1165,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Gelen kutusu</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Sistem tepsisinde simge bırak</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Simgenin menüsünde Hızlı not var ve simge pencere açıkken de kalır.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Bu masaüstü sistem tepsisinde simge göstermiyor, bu yüzden bu iki ayarın gösterecek bir şeyi yok. GNOME'da AppIndicator uzantısını açın.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Hızlı not kısayolu:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">KillerNotes'u gösterme kısayolu:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">KillerNotes'u göster, sistem tepsisinden de</sys:String>

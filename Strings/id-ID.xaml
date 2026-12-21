@@ -1172,6 +1172,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Kotak masuk</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Simpan ikon di baki sistem</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Menu ikon memiliki Catatan cepat, dan ikon tetap ada selama jendela terbuka.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Desktop ini tidak menampilkan ikon di baki sistem, jadi kedua pengaturan ini tidak punya apa pun untuk ditampilkan. Di GNOME, aktifkan ekstensi AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Pintasan catatan cepat:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Pintasan tampilkan KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Tampilkan KillerNotes, juga dari baki</sys:String>

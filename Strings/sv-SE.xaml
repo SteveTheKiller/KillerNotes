@@ -1169,6 +1169,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Inkorg</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Behåll en ikon i meddelandefältet</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Ikonens meny har Snabbanteckning, och ikonen finns kvar medan fönstret är öppet.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Det här skrivbordet visar inga ikoner i meddelandefältet, så de här två inställningarna har inget att visa. I GNOME slår du på tillägget AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Kortkommando för snabbanteckning:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Kortkommando för att visa KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Visa KillerNotes, även från meddelandefältet</sys:String>

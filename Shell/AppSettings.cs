@@ -87,6 +87,10 @@ namespace KillerNotes.Shell
             Bind(dialog.DetectMarkdownBox, AboutDetectMarkdown, AboutDetectMarkdown_Click);
             Bind(dialog.CloseToTrayBox, AboutCloseToTray, AboutCloseToTray_Click);
             Bind(dialog.KeepTrayIconBox, AboutKeepTrayIcon, AboutKeepTrayIcon_Click);
+#if !NET48
+            // Plain GNOME shows no tray icons, so the two boxes above would seem to do nothing there.
+            _ = ShowNoTrayNote(dialog);
+#endif
             Bind(dialog.LockWithWindowsBox, AboutLockWithWindows, AboutLockWithWindows_Click);
             // NoteTabs.cs keeps this one's state on the tab strip, so the box reads it and sets it directly.
             dialog.TabbedViewBox.IsChecked = !NoteTabBar.Off;
@@ -107,6 +111,14 @@ namespace KillerNotes.Shell
             try { dialog.ShowDialog(); }
             finally { _appSettings = null; }
         }
+
+#if !NET48
+        private static async System.Threading.Tasks.Task ShowNoTrayNote(AppSettingsDialog dialog)
+        {
+            bool tray = await KillerFamily.Shell.CloseToTray.HasTray();
+            dialog.NoTrayNote.Visibility = tray ? Visibility.Collapsed : Visibility.Visible;
+        }
+#endif
 
         /// <summary>The visible box follows the detached one both ways; its click runs the old
         /// handler, which reads the detached box after the binding has updated it.</summary>

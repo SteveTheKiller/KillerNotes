@@ -1210,6 +1210,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Innboks</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Behold et ikon i systemstatusfeltet</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Ikonets meny har Hurtignotat, og ikonet blir værende mens vinduet er åpent.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">Dette skrivebordet viser ingen ikoner i systemstatusfeltet, så disse to innstillingene har ingenting å vise. I GNOME slår du på utvidelsen AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Snarvei for hurtignotat:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Snarvei for å vise KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Vis KillerNotes, også fra systemstatusfeltet</sys:String>

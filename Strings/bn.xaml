@@ -1165,6 +1165,7 @@
     <sys:String x:Key="Str_Grp_Inbox">ইনবক্স</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">সিস্টেম ট্রেতে একটি আইকন রাখুন</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">আইকনের মেনুতে দ্রুত নোট আছে, আর উইন্ডো খোলা থাকলেও আইকনটি থাকে।</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">এই ডেস্কটপে সিস্টেম ট্রেতে কোনো আইকন দেখায় না, তাই এই দুটি সেটিংয়ের কিছু দেখানোর নেই। GNOME-এ AppIndicator এক্সটেনশনটি চালু করুন।</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">দ্রুত নোটের শর্টকাট:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">KillerNotes দেখানোর শর্টকাট:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">KillerNotes দেখান, সিস্টেম ট্রে থেকেও</sys:String>

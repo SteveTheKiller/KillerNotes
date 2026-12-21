@@ -1172,6 +1172,7 @@
     <sys:String x:Key="Str_Grp_Inbox">ان باکس</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">سسٹم ٹرے میں آئیکن رکھیں</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">آئیکن کے مینیو میں فوری نوٹ ہے، اور ونڈو کھلی ہونے پر بھی یہ رہتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">یہ ڈیسک ٹاپ سسٹم ٹرے میں آئیکن نہیں دکھاتا، اس لیے ان دو ترتیبات کے پاس دکھانے کو کچھ نہیں۔ GNOME پر AppIndicator ایکسٹینشن آن کریں۔</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">فوری نوٹ کا شارٹ کٹ:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">KillerNotes دکھانے کا شارٹ کٹ:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">KillerNotes دکھائیں، ٹرے سے بھی</sys:String>

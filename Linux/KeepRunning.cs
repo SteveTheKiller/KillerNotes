@@ -33,6 +33,27 @@ internal sealed partial class CloseToTray
         window.Closed += (_, _) => tray._icon.Remove();
         return tray;
     }
+    /// <summary>Whether the desktop shows tray icons: something owns the freedesktop tray's watcher on the session bus.
+    /// Plain GNOME has none until the AppIndicator extension is on. Tests stand in for the bus.</summary>
+    internal static Func<Task<bool>> HasTray = async () =>
+    {
+        try
+        {
+            var bus = DBusConnection.Session;
+            await bus.ConnectAsync();
+            return await bus.CallMethodAsync(Asking(bus), static (m, _) => m.GetBodyReader().ReadBool(), null);
+        }
+        catch { return true; }   // no bus to ask: say nothing rather than something wrong
+
+        static MessageBuffer Asking(DBusConnection bus)
+        {
+            using var w = bus.GetMessageWriter();
+            w.WriteMethodCallHeader("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s", MessageFlags.None);
+            w.WriteString("org.kde.StatusNotifierWatcher");
+            return w.CreateMessage();
+        }
+    };
+
     internal static Avalonia.Controls.Control Brand(Avalonia.Controls.Control icon, string lead, string accent) => icon;
 
     /// <summary>Puts the window away instead of closing it when the setting is on. Call it first in OnClosing.

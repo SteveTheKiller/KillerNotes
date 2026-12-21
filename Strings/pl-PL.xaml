@@ -1092,6 +1092,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Skrzynka</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Zostaw ikonę w zasobniku systemowym</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Menu ikony ma Szybką notatkę, a ikona zostaje, gdy okno jest otwarte.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">To środowisko nie pokazuje ikon w zasobniku systemowym, więc te dwa ustawienia nie mają czego pokazać. W GNOME włącz rozszerzenie AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Skrót szybkiej notatki:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Skrót pokazania KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Pokaż KillerNotes, także z zasobnika</sys:String>

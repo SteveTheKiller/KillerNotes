@@ -1072,6 +1072,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Grp_Inbox">Prejeto</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">Obdrži ikono v sistemski vrstici</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">Meni ikone ima Hitri zapisek, ikona pa ostane, ko je okno odprto.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">To namizje ne prikazuje ikon v sistemski vrstici, zato ti dve nastavitvi nimata česa prikazati. V GNOME vklopite razširitev AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">Bližnjica za hitri zapisek:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">Bližnjica za prikaz KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">Prikaži KillerNotes, tudi iz sistemske vrstice</sys:String>

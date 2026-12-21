@@ -1189,6 +1189,7 @@
     <sys:String x:Key="Str_Grp_Inbox">الوارد</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">إبقاء أيقونة في علبة النظام</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">تتضمن قائمة الأيقونة «ملاحظة سريعة»، وتبقى ظاهرة أثناء فتح النافذة.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">لا يعرض سطح المكتب هذا أيقونات في علبة النظام، لذا لا يظهر شيء لهذين الإعدادين. في GNOME، فعّل إضافة AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">اختصار الملاحظة السريعة:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">اختصار إظهار KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">إظهار KillerNotes، ومن علبة النظام أيضًا</sys:String>

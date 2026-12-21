@@ -1076,6 +1076,7 @@
     <sys:String x:Key="Str_Grp_Inbox">इनबॉक्स</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">सिस्टम ट्रे में आइकन रखें</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">आइकन के मेनू में त्वरित नोट है, और विंडो खुली होने पर भी आइकन रहता है।</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">यह डेस्कटॉप सिस्टम ट्रे में आइकन नहीं दिखाता, इसलिए इन दो सेटिंग्स के पास दिखाने को कुछ नहीं है। GNOME पर AppIndicator एक्सटेंशन चालू करें।</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">त्वरित नोट शॉर्टकट:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">KillerNotes दिखाने का शॉर्टकट:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">KillerNotes दिखाएँ, ट्रे से भी</sys:String>

@@ -1165,6 +1165,7 @@
     <sys:String x:Key="Str_Grp_Inbox">收件匣</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">在系統匣中保留圖示</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">圖示選單中有快速筆記，視窗開啟時圖示也會保留。</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">此桌面不會在系統匣中顯示圖示，因此這兩項設定沒有可顯示的內容。在 GNOME 中，請開啟 AppIndicator 擴充功能。</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">快速筆記快速鍵：</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">顯示 KillerNotes 快速鍵：</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">顯示 KillerNotes，也可從系統匣</sys:String>

@@ -1074,6 +1074,7 @@
     <sys:String x:Key="Str_Grp_Inbox">صندوق ورودی</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">نگه داشتن یک نماد در سینی سیستم</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">منوی نماد گزینه «یادداشت سریع» را دارد، و تا زمانی که پنجره باز است باقی می‌ماند.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">این میزکار نمادی در سینی سیستم نشان نمی‌دهد، پس این دو تنظیم چیزی برای نشان دادن ندارند. در GNOME افزونه AppIndicator را روشن کنید.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">میان‌بر یادداشت سریع:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">میان‌بر نمایش KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">نمایش KillerNotes، از سینی هم</sys:String>

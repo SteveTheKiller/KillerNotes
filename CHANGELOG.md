@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In 98SE, drop-down boxes and their lists have square corners, as the rest of the theme does.
 - On Linux, the Databases window's folder button and Show in folder open the desktop's file manager, with the file picked out where it can do that.
 - On Linux, Alt+drag moves any of the app's windows from anywhere inside it, and Alt+right-drag sizes it, as on Windows.
+- On Linux, App Settings says when the desktop shows no tray icons, as plain GNOME does, and that its AppIndicator extension brings them.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
 
 ### Changed

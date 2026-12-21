@@ -1074,6 +1074,7 @@
     <sys:String x:Key="Str_Grp_Inbox">דואר נכנס</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIcon">שמירת סמל במגש המערכת</sys:String>
     <sys:String x:Key="Str_About_KeepTrayIconHint">בתפריט הסמל יש הערה מהירה, והוא נשאר בזמן שהחלון פתוח.</sys:String>
+    <sys:String x:Key="Str_Settings_NoTray">שולחן העבודה הזה לא מציג סמלים במגש המערכת, ולכן לשתי ההגדרות האלה אין מה להציג. ב-GNOME, הפעילו את ההרחבה AppIndicator.</sys:String>
     <sys:String x:Key="Str_About_QuickHotkey">קיצור להערה מהירה:</sys:String>
     <sys:String x:Key="Str_About_ShowHotkey">קיצור להצגת KillerNotes:</sys:String>
     <sys:String x:Key="Str_KS_ShowWindow">הצגת KillerNotes, גם מהמגש</sys:String>
