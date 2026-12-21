@@ -767,7 +767,7 @@ namespace KillerNotes.Surface
         {
             try
             {
-                var bitmap = new Bitmap(new MemoryStream(picture.Bytes));
+                var bitmap = PictureBitmap.Open(picture.Bytes);
                 return new(bitmap, bitmap.Size, bitmap.PixelSize.Width);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException) { return null; }

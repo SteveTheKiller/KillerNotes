@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Headless;
 using KillerNotes.Documents;
@@ -14,6 +15,29 @@ namespace KillerNotes.Surface.Tests
         private static NoteNode NoteOf(params NoteNode[] blocks) => NoteNode.Create(NodeKind.Section, blocks);
 
         private static void Tap(Stage stage, Point at) => stage.Window.TouchEnd(stage.Window.TouchBegin(at), at);
+
+        // 3 by 2, written by Windows' own TIFF encoder: red, green, blue over yellow, cyan and (40, 80, 120).
+        private static readonly byte[] Tiff = Convert.FromBase64String("SUkqABoAAAD/AAAA/wAAAP///wAA//8oUHgOAP4ABAABAAAAAAAAAAABBAABAAAAAwAAAAEBBAABAAAAAgAAAAIBAwADAAAAyAAAAAMBAwABAAAAAQAAAAYBAwABAAAAAgAAABEBBAABAAAACAAAABUBAwABAAAAAwAAABYBBAABAAAAAgAAABcBBAABAAAAEgAAABoBBQABAAAAzgAAABsBBQABAAAA1gAAABwBAwABAAAAAQAAACgBAwABAAAAAgAAAAAAAAAIAAgACAAAdwEA6AMAAAB3AQDoAwAA");
+
+        [Fact]
+        public Task ATiffPictureIsDrawn() => Stage.Run(
+            NoteOf(NoteNode.Paragraph(NoteNode.Image(new NotePicture(Tiff, "tiff")).With("Width", "90").With("Height", "60").With("Stretch", "Fill"))), stage =>
+        {
+            stage.Window.FocusManager!.Focus(null);
+            var caret = stage.Surface.CaretRect(new(0, 0));
+            var corner = stage.InWindow(caret.TopLeft);   // the picture starts the line, so its top is the caret's
+            using var frame = stage.Draw()!.Lock();
+            (byte B, byte G, byte R) At(double x, double y)
+            {
+                int i = (int)(corner.Y + y) * frame.RowBytes + (int)(corner.X + x) * 4;
+                byte first = Marshal.ReadByte(frame.Address, i), green = Marshal.ReadByte(frame.Address, i + 1), third = Marshal.ReadByte(frame.Address, i + 2);
+                return frame.Format == Avalonia.Platform.PixelFormat.Rgba8888 ? (third, green, first) : (first, green, third);
+            }
+            // Near the corners, clear of the blend between the stretched pixels.
+            Assert.Equal((0, 0, 255), At(4, 4));       // red, top left
+            Assert.Equal((255, 0, 0), At(86, 4));      // blue, top right
+            Assert.Equal((0, 255, 255), At(4, 56));    // yellow, bottom left
+        });
 
         [Fact]
         public Task AFingerOnEitherHalfOfAPictureMeansThatPicture() => Stage.Run(

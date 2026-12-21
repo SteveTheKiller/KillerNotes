@@ -9,13 +9,13 @@ internal static class PictureFile
 {
     private const double Widest = 640;
 
-    internal static readonly string[] Extensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+    internal static readonly string[] Extensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff"];
 
-    /// <summary>The file goes in as it is, or as a PNG when the Windows app could not draw it. Throws for what is not
-    /// a picture.</summary>
+    /// <summary>The file goes in as it is, or as a PNG when the Windows app could not draw it, or, for a TIFF, when
+    /// the Linux and Android apps could not. Throws for what is not a picture.</summary>
     internal static NoteNode ToNode(byte[] bytes, string extension)
     {
-        using var picture = new Bitmap(new MemoryStream(bytes));
+        using var picture = KillerNotes.Surface.PictureBitmap.Open(bytes);
         extension = extension.TrimStart('.').ToLowerInvariant();
         if (extension is not ("png" or "jpg" or "jpeg" or "gif" or "bmp")) (bytes, extension) = (Png(picture), "png");
         double width = Math.Min(picture.Size.Width, Widest), height = picture.Size.Height * width / picture.Size.Width;
@@ -35,7 +35,7 @@ internal static class PictureFile
     {
         try
         {
-            using var picture = new Bitmap(new MemoryStream(file));
+            using var picture = KillerNotes.Surface.PictureBitmap.Open(file);
             return Png(picture);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
