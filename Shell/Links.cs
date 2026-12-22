@@ -268,7 +268,7 @@ namespace KillerNotes.Shell
                 if (e.DataObject.GetData(DataFormats.Html) is not string cf ||
                     cf.Length == 0 || cf.Length > 2_000_000) return false;
                 CapturePasteRange();
-                if (!PasteHtmlInto(Editor, cf)) { _pasteDoc = null; return false; }   // no links: native paste
+                if (!PasteHtmlInto(Editor, cf)) { _pasteDoc = null; return false; }   // a bare line of words: native paste
                 e.CancelCommand();
                 MarkDirty();
                 // The same theme tidy-up the native paste gets: pasted neutral colors follow
@@ -305,9 +305,22 @@ namespace KillerNotes.Shell
         /// <summary>Ctrl+Shift+V: the clipboard's text alone, as on Linux (NoteSurface.PastePlain).</summary>
         private void PastePlain()
         {
-            if (!CanEditCurrentNote() || !Clipboard.ContainsText()) return;
-            PastePlainInto(Editor, Clipboard.GetText());
-            MarkDirty();
+            if (CanEditCurrentNote() && PastePlainFrom(Editor, PlainClipboardText)) MarkDirty();
+        }
+
+        /// <summary>The clipboard read Ctrl+Shift+V pastes from: the system clipboard, which a test stands in for.</summary>
+        internal static Func<string?> PlainClipboardText = () => Clipboard.ContainsText() ? Clipboard.GetText() : null;
+
+        /// <summary>Pastes what <paramref name="read"/> gives as bare text. Another app holding the clipboard open makes
+        /// the read throw; then nothing is pasted, as in the quick note.</summary>
+        internal static bool PastePlainFrom(RichTextBox box, Func<string?> read)
+        {
+            string? text;
+            try { text = read(); }
+            catch (System.Runtime.InteropServices.ExternalException) { return false; }
+            if (string.IsNullOrEmpty(text)) return false;
+            PastePlainInto(box, text!);
+            return true;
         }
 
         /// <summary>Puts bare text in place of the box's selection. It takes the look of the line it goes into, and
