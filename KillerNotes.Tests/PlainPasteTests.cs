@@ -10,6 +10,7 @@ namespace KillerNotes.Tests
 {
     /// <summary>Ctrl+Shift+V pastes the clipboard's text alone: no formatting of its own, the look of the line it lands
     /// in, its lines as lines, as on Linux. The box is never shown.</summary>
+    [Collection("Application resources")]
     public class PlainPasteTests
     {
         [Fact]
