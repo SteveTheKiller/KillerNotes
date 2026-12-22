@@ -81,7 +81,7 @@ To run it without installing anything, download [KillerNotes-x86_64.AppImage](ht
 
 Either package installs in `/opt/KillerNotes`, adds the `killernotes` command and a menu entry, and needs no .NET install. Remove one with `sudo apt remove killernotes`, `sudo dnf remove killernotes` or `sudo zypper remove killernotes`. Your notes stay.
 
-KillerNotes checks GitHub for a new version as it does on Windows. The AppImage downloads the new one, checks it against the release's SHA256SUMS.txt, and swaps itself. A .deb or .rpm shows the one command that upgrades it and adds the repository if it isn't set up yet, after which it updates with the rest of the system. The .tar.gz opens the release page.
+KillerNotes checks GitHub for a new version as it does on Windows. The AppImage downloads the new one, checks it against the release's signed SHA256SUMS.txt, and swaps itself. A .deb or .rpm shows the one command that upgrades it and adds the repository if it isn't set up yet, after which it updates with the rest of the system. The .tar.gz opens the release page.
 
 ### Android
 

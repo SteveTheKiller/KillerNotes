@@ -1,6 +1,6 @@
 // Updating on Linux. Services/UpdateService.cs finds the newer release, as on Windows; how this copy gets it depends on how
-// it was installed. An AppImage downloads the new one, checks it against the release's SHA256SUMS.txt and swaps itself, as the
-// Windows exe does. A .deb or .rpm is the package manager's, so the app gives the command that upgrades it. A copy unpacked
+// it was installed. An AppImage downloads the new one, checks it against the release's SHA256SUMS.txt, whose signature has to be
+// the Killer Tools package key's, and swaps itself, as the Windows exe does. A .deb or .rpm is the package manager's, so the app gives the command that upgrades it. A copy unpacked
 // from the .tar.gz opens the release page.
 using System.Diagnostics;
 using KillerNotes.Controls;
@@ -26,11 +26,8 @@ namespace KillerNotes.Services
 
         /// <summary>The AppImage file this copy runs from, or null. Its starter leaves the path in APPIMAGE, and this program
         /// has to be inside the folder it mounted (APPDIR), or the variable came from somewhere else.</summary>
-        internal static Func<string?> AppImage { get; set; } = () =>
-            Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image && Path.IsPathRooted(image) && File.Exists(image)
-            && Environment.GetEnvironmentVariable("APPDIR") is { Length: > 0 } folder
-            && Environment.ProcessPath is { } exe && exe.StartsWith(Path.TrimEndingDirectorySeparator(folder) + "/", StringComparison.Ordinal)
-                ? image : null;
+        internal static Func<string?> AppImage { get; set; } = () => LinuxUpdateRules.RunningAppImage(
+            Environment.GetEnvironmentVariable("APPIMAGE"), Environment.GetEnvironmentVariable("APPDIR"), Environment.ProcessPath);
 
         /// <summary>Starts the swap. Tests keep what would start.</summary>
         internal static Func<ProcessStartInfo, bool> Start { get; set; } = info => Process.Start(info) != null;
@@ -41,10 +38,8 @@ namespace KillerNotes.Services
             if (AppImage() != null) return (LinuxInstall.AppImage, null);
             string exe = Environment.ProcessPath ?? "";
             // "killerapp: /opt/KillerApp/KillerApp" when a package owns the file.
-            if (Ask("dpkg-query", ["-S", exe]) is { } owner && owner.IndexOf(':') is > 0 and var colon)
-                return (LinuxInstall.Deb, owner[..colon].Trim());
-            if (Ask("rpm", ["-qf", "--qf", "%{NAME}", exe]) is { } name && name.Trim() is { Length: > 0 } package && !package.Contains(' '))
-                return (LinuxInstall.Rpm, package);
+            if (LinuxUpdateRules.DebPackage(Ask("dpkg-query", ["-S", LinuxUpdateRules.DpkgPath(exe)])) is { } deb) return (LinuxInstall.Deb, deb);
+            if (LinuxUpdateRules.RpmPackage(Ask("rpm", ["-qf", "--qf", "%{NAME}", exe])) is { } rpm) return (LinuxInstall.Rpm, rpm);
             return (LinuxInstall.Tarball, null);
         }
 
@@ -68,8 +63,8 @@ namespace KillerNotes.Services
         {
             if (kind == LinuxInstall.Deb)
                 return (Exists("/etc/apt/sources.list.d/killertools.sources") ? ""
-                    : $"curl -fsSL {Repo}/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg > /dev/null && "
-                    + $"curl -fsSL {Repo}/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources > /dev/null && ")
+                    : $"sudo curl -fsSL -o /usr/share/keyrings/killertools.gpg {Repo}/killertools.gpg && "
+                    + $"sudo curl -fsSL -o /etc/apt/sources.list.d/killertools.sources {Repo}/killertools.sources && ")
                     + $"sudo apt update && sudo apt install --only-upgrade {package}";
             if (Exists("/usr/bin/zypper"))
                 return (Exists("/etc/zypp/repos.d/killertools.repo") ? "" : $"sudo zypper addrepo {Repo}/killertools.repo && ")
@@ -79,15 +74,22 @@ namespace KillerNotes.Services
         }
 
         /// <summary>Downloads the AppImage for <paramref name="tag"/> beside the running one, checks it against the release's
-        /// SHA256SUMS.txt and only then makes it runnable. Beside it, so the swap is a rename on the same disk. Throws when
-        /// it can't: a folder it can't write to, a failed download, or a checksum that is missing or wrong
+        /// SHA256SUMS.txt, whose signature has to be the Killer Tools package key's (<see cref="ReleaseSignature"/>), and only
+        /// then makes it runnable. Beside it, so the swap is a rename on the same disk. Throws when it can't: a folder it
+        /// can't write to, a failed download, or a signature or checksum that is missing or wrong
         /// (<see cref="UpdateVerificationException"/>).</summary>
         internal static async Task<string> DownloadAsync(string tag)
         {
             if (AppImageAsset is not { } asset || AppImage() is not { } image) throw new InvalidOperationException("This copy is not an AppImage.");
+            ClearLeftovers(image);
             using var http = Handler();
             string release = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/";
-            string sums = await UpdateService.DownloadMetadataAsync(http, new Uri(release + "SHA256SUMS.txt"), UpdateService.DownloadDeadline);
+            byte[] list = await Fetch(http, new Uri(release + "SHA256SUMS.txt"));
+            byte[] signature = await Fetch(http, new Uri(release + "SHA256SUMS.txt.sig"));
+            if (!ReleaseSignature.Verify(list, signature)) throw new UpdateVerificationException("checksum list signature not valid");
+            string sums = System.Text.Encoding.UTF8.GetString(list);
+            Version running = typeof(LinuxUpdate).Assembly.GetName().Version ?? new Version(0, 0);
+            if (!LinuxUpdateRules.SignedReleaseIsNewer(sums, tag, running)) throw new UpdateVerificationException("checksum list is not for a newer release");
             if (UpdateService.ChecksumFor(sums, asset) is not { Length: > 0 } expected) throw new UpdateVerificationException("checksum entry not found");
             string path = Path.Combine(Path.GetDirectoryName(image)!, $".{Path.GetFileName(image)}.update-{Guid.NewGuid():N}");
             string actual = await UpdateService.DownloadToFileAsync(http, new Uri(release + asset), path, UpdateService.MaximumDownloadBytes, UpdateService.DownloadDeadline);
@@ -102,18 +104,50 @@ namespace KillerNotes.Services
         }
 
         /// <summary>Starts a helper that waits for this process to end, puts <paramref name="download"/> in the AppImage's place
-        /// and opens it. It waits, because the app opens once: started while this one runs, it would hand over to it and end.</summary>
+        /// and opens it. It waits, because the app opens once: started while this one runs, it would hand over to it and end.
+        /// When the swap fails it reopens the old copy and leaves a note (<see cref="TakeFailedSwap"/>).</summary>
         internal static void StartSwap(string download)
         {
             string image = AppImage() ?? throw new InvalidOperationException("This copy is not an AppImage.");
             var info = new ProcessStartInfo("sh") { UseShellExecute = false };
             info.ArgumentList.Add("-c");
-            info.ArgumentList.Add("while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; mv -f \"$2\" \"$3\" && exec \"$3\"");
+            info.ArgumentList.Add(LinuxUpdateRules.SwapScript);
             info.ArgumentList.Add("killer-update");
             info.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
             info.ArgumentList.Add(download);
             info.ArgumentList.Add(image);
+            info.ArgumentList.Add(LinuxUpdateRules.FailedSwapNote(image));
             if (!Start(info)) throw new InvalidOperationException("The update helper didn't start.");
+        }
+
+        /// <summary>True once after a swap failed, and takes the note away: this copy then updates through the release page,
+        /// so the user hears the update didn't land and isn't sent round the same failing swap.</summary>
+        internal static bool TakeFailedSwap()
+        {
+            if (AppImage() is not { } image) return false;
+            string note = LinuxUpdateRules.FailedSwapNote(image);
+            if (!File.Exists(note)) return false;
+            try { File.Delete(note); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            return true;
+        }
+
+        /// <summary>Takes away downloads an earlier update left beside the AppImage, which hide with a leading dot.</summary>
+        private static void ClearLeftovers(string image)
+        {
+            try
+            {
+                string folder = Path.GetDirectoryName(image)!;
+                foreach (string name in LinuxUpdateRules.LeftoverDownloads(image, Directory.EnumerateFiles(folder, ".*").Select(Path.GetFileName)!))
+                    UpdateService.DiscardDownload(Path.Combine(folder, name));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+
+        private static async Task<byte[]> Fetch(HttpClient http, Uri url)
+        {
+            using var output = new MemoryStream();
+            await HttpDownload.CopyToAsync(http, url, output, UpdateService.DownloadDeadline, 1024 * 1024).ConfigureAwait(false);
+            return output.ToArray();
         }
 
         private static HttpClient Handler()
@@ -165,7 +199,8 @@ namespace KillerNotes.Features.About
         private bool OtherWay(string tag, bool startup)
         {
             var (kind, package) = LinuxUpdate.DetectAside();
-            if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null) return false;
+            // After a swap that failed, an AppImage updates through the release page, as a tarball does.
+            if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null && !LinuxUpdate.TakeFailedSwap()) return false;
             string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
             string? command = kind is LinuxInstall.Deb or LinuxInstall.Rpm ? LinuxUpdate.Command(kind, package!) : null;
             var dlg = new ConfirmDialog(heading,

@@ -84,6 +84,63 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        // Without the repo set up, the line sets it up first. A download that fails has to stop it there: piped into another
+        // program, it would leave an empty key behind and go on.
+        [Fact]
+        public void TheLineThatSetsUpTheRepoStopsAtAFailedDownload()
+        {
+            var exists = LinuxUpdate.Exists;
+            LinuxUpdate.Exists = _ => false;
+            try
+            {
+                string line = LinuxUpdate.Command(LinuxInstall.Deb, "killernotes");
+                // Run with stand-ins for the programs, none of which touches the system: this curl fails.
+                var run = new System.Diagnostics.ProcessStartInfo("sh") { RedirectStandardOutput = true };
+                run.ArgumentList.Add("-c");
+                run.ArgumentList.Add("sudo() { \"$@\"; }; curl() { return 22; }; tee() { cat > /dev/null; }; apt() { echo apt; }; " + line);
+                using var shell = System.Diagnostics.Process.Start(run)!;
+                Assert.Equal("", shell.StandardOutput.ReadToEnd());
+                shell.WaitForExit();
+                Assert.NotEqual(0, shell.ExitCode);
+            }
+            finally { LinuxUpdate.Exists = exists; }
+        }
+
+        // The new copy can't be moved into place, so the old one opens again and the download doesn't stay beside it.
+        [Fact]
+        public void AnAppImageThatCannotBeSwappedOpensAgain()
+        {
+            string folder = Directory.CreateTempSubdirectory("kn-appimage-").FullName, download = Path.Combine(folder, ".new");
+            string image = Path.Combine(folder, "KillerNotes.AppImage"), opened = Path.Combine(folder, "opened");
+            var (appImage, start) = (LinuxUpdate.AppImage, LinuxUpdate.Start);
+            try
+            {
+                File.WriteAllText(download, "new");
+                File.WriteAllText(image, $"#!/bin/sh\necho old > '{opened}'\n");
+                File.SetUnixFileMode(image, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+                System.Diagnostics.ProcessStartInfo? helper = null;
+                LinuxUpdate.AppImage = () => image;
+                LinuxUpdate.Start = info => { helper = info; return true; };
+                UpdateService.StartSwap(download, "9.9.9");
+                using var gone = System.Diagnostics.Process.Start("true")!;
+                gone.WaitForExit();
+                helper!.ArgumentList[3] = gone.Id.ToString();
+                helper.ArgumentList[1] = "mv() { return 1; }; " + helper.ArgumentList[1];   // a disk that won't take it
+                using var running = System.Diagnostics.Process.Start(helper)!;
+                Assert.True(running.WaitForExit(10_000));
+                Assert.Equal("old", File.Exists(opened) ? File.ReadAllText(opened).Trim() : "nothing");
+                Assert.False(File.Exists(download));
+                // The copy that opens again hears of it once, and Update then goes to the release page.
+                Assert.True(LinuxUpdate.TakeFailedSwap());
+                Assert.False(LinuxUpdate.TakeFailedSwap());
+            }
+            finally
+            {
+                (LinuxUpdate.AppImage, LinuxUpdate.Start) = (appImage, start);
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+
         // Unpacked from the .tar.gz, no package owns it: Ctrl+F1 points at the release page. Cancel, so no browser opens.
         [Fact]
         public Task ATarballCopyIsSentToTheReleasePage() => RealWindow.Run(async real =>
@@ -166,42 +223,69 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
-        /// <summary>Serves one release: its SHA256SUMS.txt and one asset.</summary>
-        private sealed class Release(string asset, byte[] file, string sums) : HttpMessageHandler
+        // A release as release.ps1 writes one, signed by gpg 2.4 with an ed25519 key made for this test, whose private part was
+        // thrown away. The AppImage in it is a script, so opening it can be seen.
+        private static readonly byte[] SignedFile = System.Text.Encoding.ASCII.GetBytes("#!/bin/sh\necho new > \"${0%/*}/opened\"\n");
+        private const string SignedList = "147b0ab2e1eaad7c331a57a2ac58e4413f17aaa1c9d128f2e765fa6a503ea0fc  KillerNotes-x86_64.AppImage\nVersion  9.9.9\n";
+        private static readonly byte[] Signature = Convert.FromHexString(
+            "88750400160A001D162104A4AA3C17E9F0A859C7767A4B5DDCF31A8264699405026B29F65C000A09105DDCF31A82646994C2AB0100A487B206B79D2E811EA0A247904D1313"
+            + "B0F86D8260C309C9BB0E95C4F640178400FB056339A58D53D8B388429F684F5205AE6D4B8C263D2AD94AFC0E3C4F396A4F01");
+        private static readonly byte[] SigningKey = Convert.FromHexString("F828386F2A8482CF4FDF1820D12BA83F5E46D98B78CE17E46DBC71319D5463F5");
+
+        // release.ps1 puts the version on the list's first line, and every copy still finds its own file's checksum below it.
+        [Fact]
+        public void TheVersionLineLeavesEveryChecksumReadable()
+        {
+            string list = "Version  2.0.1\r\nKillerNotes.exe  " + new string('a', 64) + "\r\nKillerNotes-x86_64.AppImage  " + new string('b', 64) + "\r\n";
+            Assert.Equal(new string('a', 64), UpdateService.ChecksumFor(list, "KillerNotes.exe"));
+            Assert.Equal(new string('b', 64), UpdateService.ChecksumFor(list, "KillerNotes-x86_64.AppImage"));
+            Assert.Null(UpdateService.ChecksumFor(list, "Version"));
+        }
+
+        /// <summary>Serves one release: its SHA256SUMS.txt, the list's signature if it has one, and one asset.</summary>
+        private sealed class Release(string asset, byte[] file, string sums, byte[]? signature) : HttpMessageHandler
         {
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
             {
                 string path = request.RequestUri!.AbsolutePath;
                 var answer = path.EndsWith("/v9.9.9/SHA256SUMS.txt") ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(sums) }
+                    : path.EndsWith("/v9.9.9/SHA256SUMS.txt.sig") && signature != null ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(signature) }
                     : path.EndsWith("/v9.9.9/" + asset) ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(file) }
                     : new HttpResponseMessage(HttpStatusCode.NotFound);
                 return Task.FromResult(answer);
             }
         }
 
-        // An AppImage takes the new one only when its checksum matches, beside itself and runnable, and the helper swaps it in
+        // An AppImage takes the new one only when the package key signed the checksums and its own matches, beside itself and runnable, and the helper swaps it in
         // once this process is gone and opens it. The helper here is the real one, on a stand-in AppImage in a folder of its own.
         [Fact]
         public async Task AnAppImageSwapsInTheCheckedDownload()
         {
             string folder = Directory.CreateTempSubdirectory("kn-appimage-").FullName;
             var (handler, appImage, asset, start) = (UpdateService.Handler, LinuxUpdate.AppImage, LinuxUpdate.AppImageAsset, LinuxUpdate.Start);
+            byte[] packageKey = [.. ReleaseSignature.PackageKey];
             try
             {
                 string image = Path.Combine(folder, "KillerNotes.AppImage"), opened = Path.Combine(folder, "opened");
                 File.WriteAllText(image, "old");
-                // The new one is a script, so opening it can be seen.
-                byte[] fresh = System.Text.Encoding.ASCII.GetBytes($"#!/bin/sh\necho new > '{opened}'\n");
-                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fresh)).ToLowerInvariant();
                 LinuxUpdate.AppImage = () => image;
                 LinuxUpdate.AppImageAsset = "KillerNotes-x86_64.AppImage";
 
-                // A checksum for something else: refused, and nothing is left behind.
-                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, fresh, new string('0', 64) + "  KillerNotes-x86_64.AppImage\n");
+                // Signed with a key that isn't the package key: refused, and nothing is left behind.
+                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, SignedFile, SignedList, Signature);
+                await Assert.ThrowsAsync<UpdateVerificationException>(() => UpdateService.DownloadAsync("v9.9.9"));
+
+                // From here the test's own key stands in for it. No signature, a list that was changed, a file that was changed.
+                SigningKey.CopyTo(ReleaseSignature.PackageKey, 0);
+                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, SignedFile, SignedList, null);
+                await Assert.ThrowsAnyAsync<Exception>(() => UpdateService.DownloadAsync("v9.9.9"));
+                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, SignedFile, SignedList.Replace("147b", "247b"), Signature);
+                await Assert.ThrowsAsync<UpdateVerificationException>(() => UpdateService.DownloadAsync("v9.9.9"));
+                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, [.. SignedFile, (byte)'\n'], SignedList, Signature);
                 await Assert.ThrowsAsync<UpdateVerificationException>(() => UpdateService.DownloadAsync("v9.9.9"));
                 Assert.Equal([image], Directory.GetFiles(folder));
 
-                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, fresh, hash + "  KillerNotes-x86_64.AppImage\n");
+                UpdateService.Handler = new Release(LinuxUpdate.AppImageAsset, SignedFile, SignedList, Signature);
                 string download = await UpdateService.DownloadAsync("v9.9.9");
                 Assert.Equal(folder, Path.GetDirectoryName(download));
                 Assert.True(File.GetUnixFileMode(download).HasFlag(UnixFileMode.UserExecute));
@@ -217,11 +301,12 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.False(File.Exists(opened));                    // not while the process it waits for runs
                 Assert.True(running.WaitForExit(10_000));
                 Assert.Equal("new", File.ReadAllText(opened).Trim());
-                Assert.Equal(fresh, File.ReadAllBytes(image));
+                Assert.Equal(SignedFile, File.ReadAllBytes(image));
                 Assert.False(File.Exists(download));
             }
             finally
             {
+                packageKey.CopyTo(ReleaseSignature.PackageKey, 0);
                 (UpdateService.Handler, LinuxUpdate.AppImage, LinuxUpdate.AppImageAsset, LinuxUpdate.Start) = (handler, appImage, asset, start);
                 Directory.Delete(folder, recursive: true);
             }

@@ -409,8 +409,77 @@ $sumsLines = foreach ($asset in $sumsAssets) {
     $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
     '{0}  {1}' -f (Split-Path $asset -Leaf), $hash
 }
+# A Linux AppImage update takes only a signed list that names the release it is offered, so an older signed list can't
+# take an app back a version (KillerUI Linux/Kit/LinuxUpdateRules.cs SignedReleaseIsNewer).
+$sumsLines = @("Version  $Version") + @($sumsLines)
 Set-Content -Path $sumsFile -Encoding ascii -Value ($sumsLines -join "`r`n")
 Write-Host ($sumsLines -join "`n")
+
+# Sign SHA256SUMS.txt with the package key, the one that signs packages.killertools.net. A Linux AppImage update takes
+# only a binary detached signature with SHA-512 (KillerUI Linux/Kit/ReleaseSignature.cs), so there is no --armor and the
+# digest is named. The passphrase is the generic Credential Manager entry KillerTools.PackageSigningPassphrase and reaches
+# WSL's gpg on stdin, never on a command line or in the environment. The helpers are copied from KillerPDF's release.ps1.
+$packageKey = '4E56189FB92F45E209477D2434EB09426BAF83A0'
+function ConvertTo-WslPath([string]$Path) {
+    $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    '/mnt/' + $full.Substring(0, 1).ToLowerInvariant() + $full.Substring(2).Replace('\', '/')
+}
+# A good signature from any key in WSL's keyring is not enough: gpg's VALIDSIG line ends with the signing key's primary
+# fingerprint, and that has to be the package key's.
+function Assert-PackageSignature([string]$Signature, [string]$Data, [string]$Key, [string]$Failure) {
+    $ErrorActionPreference = 'Continue'    # Windows PowerShell 5.1 would stop on gpg's normal stderr text
+    $status = & wsl.exe --exec gpg --batch --status-fd 1 --verify (ConvertTo-WslPath $Signature) (ConvertTo-WslPath $Data) 2> $null
+    $verified = $LASTEXITCODE -eq 0
+    $signer = @($status | Where-Object { $_ -match '^\[GNUPG:\] VALIDSIG ' } | ForEach-Object { ($_ -split ' ')[-1] })
+    if (-not $verified -or $signer.Count -ne 1 -or $signer[0] -ne $Key) { throw $Failure }
+}
+if (-not ('KillerTools.PackageSecret' -as [type])) {
+    Add-Type -Namespace KillerTools -Name PackageSecret -MemberDefinition @'
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+private struct CREDENTIAL
+{
+    public int Flags; public int Type; public System.IntPtr TargetName; public System.IntPtr Comment;
+    public long LastWritten; public int CredentialBlobSize; public System.IntPtr CredentialBlob;
+    public int Persist; public int AttributeCount; public System.IntPtr Attributes;
+    public System.IntPtr TargetAlias; public System.IntPtr UserName;
+}
+[System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+private static extern bool CredReadW(string target, int type, int flags, out System.IntPtr credential);
+[System.Runtime.InteropServices.DllImport("advapi32.dll")]
+private static extern void CredFree(System.IntPtr credential);
+public static string Read(string target)
+{
+    System.IntPtr handle;
+    if (!CredReadW(target, 1, 0, out handle)) return null;
+    try
+    {
+        var credential = (CREDENTIAL)System.Runtime.InteropServices.Marshal.PtrToStructure(handle, typeof(CREDENTIAL));
+        var bytes = new byte[credential.CredentialBlobSize];
+        System.Runtime.InteropServices.Marshal.Copy(credential.CredentialBlob, bytes, 0, bytes.Length);
+        return System.Text.Encoding.Unicode.GetString(bytes);
+    }
+    finally { CredFree(handle); }
+}
+'@
+}
+$sigFile = "$sumsFile.sig"
+if ($SkipSign) {
+    Remove-Item -LiteralPath $sigFile -ErrorAction SilentlyContinue
+    Write-Host "-SkipSign: SHA256SUMS.txt is not signed with the package key." -ForegroundColor Yellow
+} else {
+    $passphrase = [KillerTools.PackageSecret]::Read('KillerTools.PackageSigningPassphrase')
+    if (-not $passphrase) { throw 'The package key''s passphrase is not in Credential Manager as KillerTools.PackageSigningPassphrase.' }
+    Remove-Item -LiteralPath $sigFile -ErrorAction SilentlyContinue
+    try {
+        $passphrase | & wsl.exe --exec gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --digest-algo SHA512 `
+            --local-user $packageKey --detach-sign --output (ConvertTo-WslPath $sigFile) (ConvertTo-WslPath $sumsFile)
+    } finally { $passphrase = $null }
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sigFile)) { throw 'Signing SHA256SUMS.txt with the package key failed.' }
+    Assert-PackageSignature $sigFile $sumsFile $packageKey 'The new SHA256SUMS.txt.sig is not the package key''s signature.'
+    Write-Host "SHA256SUMS.txt signed with the package key: $sigFile" -ForegroundColor Green
+}
+# A -SkipSign build has no signature, so it must not be named in the upload.
+$sumsFiles = @(@($sumsFile, $sigFile) | Where-Object { Test-Path -LiteralPath $_ })
 
 # --- 7b. Landing page release info (notes-landing) ---
 # The hero block (version, released date), the checksums dialog and the verEgg footer on
@@ -525,7 +594,7 @@ Write-Host "Notes written to $notesFile ($($notes.Count) lines)"
 
 if ($DryRun) {
     Step "DryRun: stopping before tag and release"
-    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), the Linux .deb ($debMB), .rpm ($rpmMB), .tar.gz ($tgzMB) and AppImage ($appImageMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and SHA256SUMS.txt"
+    Write-Host "Would create tag $Tag, push it, and publish release with KillerNotes.exe ($exeMB), the Linux .deb ($debMB), .rpm ($rpmMB), .tar.gz ($tgzMB) and AppImage ($appImageMB), KillerNotes.apk ($apkMB), $(Split-Path $srcZip -Leaf) ($srcZipMB), and $(($sumsFiles | Split-Path -Leaf) -join ' and ')"
     exit 0
 }
 
@@ -538,7 +607,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'Tag push failed' }
 
 # --- 10. GitHub release ---
 Step "Creating GitHub release"
-$releaseAssets = @($exe, $deb, $rpm, $tgz, $appImage, $apk, $srcZip, $sumsFile)
+$releaseAssets = @($exe, $deb, $rpm, $tgz, $appImage, $apk, $srcZip) + $sumsFiles
 if ($lameAsset) { $releaseAssets += $lameAsset }   # LGPL source for the bundled LAME encoder
 gh release create $Tag @releaseAssets --title "KillerNotes $Tag" --notes-file $notesFile --verify-tag
 if ($LASTEXITCODE -ne 0) { Fail 'gh release create failed' }
