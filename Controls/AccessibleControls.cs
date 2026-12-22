@@ -399,19 +399,26 @@ namespace KillerFamily.Accessibility
             // keyboard move brings a new one.
             Loaded += (_, _) => HookPresses(true);
             Unloaded += (_, _) => HookPresses(false);
+            // A ring already on screen follows a theme change: each key it reads is a live reference.
+            for (int i = 0; i < ThemeKeys.Length; i++) SetResourceReference(ThemeWatch[i], ThemeKeys[i]);
 #endif
         }
 
 #if NET48 || WINDOWS
+        private static readonly string[] ThemeKeys =
+            { "RetroTabJoinVisibility", "PrimaryBrush", "TextBrush", "BackgroundBrush", "PaneBrush", "ControlCornerRadius" };
+        private static readonly DependencyProperty[] ThemeWatch = ThemeKeys.Select(key => DependencyProperty.Register(
+            "Watch" + key, typeof(object), typeof(FocusRing),
+            new PropertyMetadata(null, (d, _) => { if (((FrameworkElement)d).IsLoaded) ((FocusRing)d).Apply(); }))).ToArray();
         private UIElement? _pressed;
 
         private void HookPresses(bool on)
         {
             if (_pressed != null)
             {
-                _pressed.PreviewMouseDown -= HideOnPress;
-                _pressed.PreviewStylusDown -= HideOnPress;
-                _pressed.PreviewTouchDown -= HideOnPress;
+                _pressed.RemoveHandler(UIElement.PreviewMouseDownEvent, HidePress);
+                _pressed.RemoveHandler(UIElement.PreviewStylusDownEvent, HidePress);
+                _pressed.RemoveHandler(UIElement.PreviewTouchDownEvent, HidePress);
                 _pressed = null;
             }
             if (!on) return;
@@ -419,14 +426,17 @@ namespace KillerFamily.Accessibility
             {
                 if (d is not System.Windows.Documents.Adorner adorner) continue;
                 _pressed = adorner.AdornedElement;
-                _pressed.PreviewMouseDown += HideOnPress;
-                _pressed.PreviewStylusDown += HideOnPress;
-                _pressed.PreviewTouchDown += HideOnPress;
+                // handledEventsToo: a control's own handler can mark a press handled before this one
+                // runs (a document pane taking it for pan or selection), and that press still hides the ring.
+                _pressed.AddHandler(UIElement.PreviewMouseDownEvent, HidePress, handledEventsToo: true);
+                _pressed.AddHandler(UIElement.PreviewStylusDownEvent, HidePress, handledEventsToo: true);
+                _pressed.AddHandler(UIElement.PreviewTouchDownEvent, HidePress, handledEventsToo: true);
                 return;
             }
         }
 
-        private void HideOnPress(object sender, System.Windows.Input.InputEventArgs e) => Visibility = Visibility.Hidden;
+        private RoutedEventHandler HidePress => _hidePress ??= (_, _) => Visibility = Visibility.Hidden;
+        private RoutedEventHandler? _hidePress;
 #endif
 
         internal double Inset
@@ -471,7 +481,7 @@ namespace KillerFamily.Accessibility
             // the ring by its own whole pixel count puts the far edges exactly on the bounds; a pixel size
             // taken from a small sample drifts over a long edge into a gray half-tone or broken dots.
             double deviceWidth = ActualWidth * dpi.DpiScaleX, deviceHeight = ActualHeight * dpi.DpiScaleY;
-            double ox = 0, oy = 0, startX = 0, startY = 0;
+            double ox = 0, oy = 0;
 #if NET48 || WINDOWS
             if (PresentationSource.FromVisual(this)?.RootVisual is Visual root && !ReferenceEquals(root, this) && root.IsAncestorOf(this))
             {
@@ -480,6 +490,7 @@ namespace KillerFamily.Accessibility
                 if (bounds.Height > 0) deviceHeight = bounds.Height * dpi.DpiScaleY;
             }
 #else
+            double startX = 0, startY = 0;
             if (Avalonia.Controls.TopLevel.GetTopLevel(this) is { } top && Avalonia.VisualExtensions.TransformToVisual(this, top) is { } toTop)
             {
                 deviceWidth = ActualWidth * Math.Abs(toTop.M11) * dpi.DpiScaleX;
