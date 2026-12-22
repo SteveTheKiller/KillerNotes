@@ -252,7 +252,7 @@ namespace KillerNotes.Surface
         /// <summary>The same paragraph, with its rows right down to a height.</summary>
         internal ParagraphLayout(ParagraphLayout was, double enough)
         {
-            (_text, _source, _inParts, _properties, _later, _setting) = (was._text, was._source, was._inParts, was._properties, was._later, was._setting);
+            (_text, _source, _inParts, _properties, _later, _indented, _setting) = (was._text, was._source, was._inParts, was._properties, was._later, was._indented, was._setting);
             (_rows, _tops, _early) = (was._rows, was._tops, was._early);
             Finish(enough);
         }

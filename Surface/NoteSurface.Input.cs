@@ -459,7 +459,7 @@ namespace KillerNotes.Surface
         private bool IsTextOnly => TextOnly?.Invoke() == true;
 
         /// <summary>Finds the sketch or recording that a picture stands for, by its hash.</summary>
-        internal Func<string, Attachment?>? Holding { get; set; }
+        internal new Func<string, Attachment?>? Holding { get; set; }
 
         /// <summary>Takes one that comes with a paste, to be saved with the note.</summary>
         internal Action<Attachment>? TakeIn { get; set; }
