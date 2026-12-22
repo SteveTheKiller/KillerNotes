@@ -1,6 +1,7 @@
 #if NET48
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -63,7 +64,7 @@ namespace KillerNotes.Services
                     if (fromRun == toRun) to = rest.ContentEnd;
                 }
                 else if (fromRun != null && fromAt == 0) from = fromRun.ContentStart;
-                foreach (var run in RunsIn(box.Document, from, to).ToList())
+                foreach (var run in RunsIn(from, to).ToList())
                     Set(run, on ? shift : null, Had(run));
                 selection.Select(from, to);
             }
@@ -89,13 +90,38 @@ namespace KillerNotes.Services
         /// note is saved that way the next time it is saved for something else.</summary>
         internal static void Normalize(FlowDocument document)
         {
-            foreach (var run in RunsIn(document, document.ContentStart, document.ContentEnd).ToList())
+            foreach (var run in RunsIn(document.ContentStart, document.ContentEnd).ToList())
                 if (Old(run) is { } old)
                 {
                     if (run.ReadLocalValue(Inline.BaselineAlignmentProperty) is BaselineAlignment own && IsShift(own))
                         run.ClearValue(Typography.VariantsProperty);
                     else Set(run, old, had: false);
                 }
+        }
+
+        /// <summary>A range as RTF. WPF's writer leaves BaselineAlignment out and writes a shift only for
+        /// Typography.Variants, so shifted runs get that, at their full size, in a copy the note never sees.</summary>
+        internal static void SaveRtf(TextRange range, Stream file)
+        {
+            // An edge can sit inside a shifted run, which RunsIn leaves out.
+            if (!new[] { range.Start.Parent, range.End.Parent }.OfType<Run>().Concat(RunsIn(range.Start, range.End)).Any(Had))
+            {
+                range.Save(file, DataFormats.Rtf);
+                return;
+            }
+            using var package = new MemoryStream();
+            range.Save(package, DataFormats.XamlPackage);
+            var document = new FlowDocument();
+            // The loaded range, not the whole copy: that would end part of a line with a paragraph break.
+            var copy = new TextRange(document.ContentStart, document.ContentEnd);
+            copy.Load(package, DataFormats.XamlPackage);
+            foreach (var run in RunsIn(document.ContentStart, document.ContentEnd).Where(Had).ToList())
+            {
+                Typography.SetVariants(run, run.BaselineAlignment == BaselineAlignment.Subscript ? FontVariants.Subscript : FontVariants.Superscript);
+                run.FontSize = Math.Round(run.FontSize / Shrink, 2);
+                run.ClearValue(Inline.BaselineAlignmentProperty);
+            }
+            copy.Save(file, DataFormats.Rtf);
         }
 
         // Shifted in the stored form, where the size is already the smaller one. 2.0.0's form never changed the size.
@@ -122,7 +148,7 @@ namespace KillerNotes.Services
             else if (had || ownSize) run.FontSize = Math.Round(plain, 2);
         }
 
-        private static IEnumerable<Run> RunsIn(FlowDocument document, TextPointer from, TextPointer to)
+        private static IEnumerable<Run> RunsIn(TextPointer from, TextPointer to)
         {
             for (var at = from; at != null && at.CompareTo(to) < 0; at = at.GetNextContextPosition(LogicalDirection.Forward))
                 if (at.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart && at.GetAdjacentElement(LogicalDirection.Forward) is Run run

@@ -72,6 +72,58 @@ namespace KillerNotes.Tests
             Assert.Equal(("Subscript", "8", null), (runs[0]["BaselineAlignment"], runs[0]["FontSize"], runs[0]["Typography.Variants"]));
         });
 
+        // WPF's RTF writer knows a shift only as Typography.Variants, so the stored form has to be handed to it that way,
+        // at the full size: its reader and the Linux and Android one both make the text smaller themselves.
+        [Theory]
+        [InlineData(BaselineAlignment.Subscript, null, null, 12.0)]
+        [InlineData(BaselineAlignment.Superscript, null, null, 12.0)]
+        [InlineData(BaselineAlignment.Subscript, 24.0, null, 24.0)]
+        [InlineData(BaselineAlignment.Superscript, null, 18.0, 18.0)]
+        public void AnRtfExportKeepsTheShiftAndTheSizeAndLeavesTheNoteAlone(BaselineAlignment shift, double? line, double? own, double full) => Sta.Run(() =>
+        {
+            var box = Open(line, own, out var document);
+            ShiftedText.Toggle(box, shift);
+            string before = System.Windows.Markup.XamlWriter.Save(document);
+
+            using var file = new MemoryStream();
+            Shell.MainWindow.WriteRtf(document, file);
+
+            Assert.Equal(before, System.Windows.Markup.XamlWriter.Save(document));
+            AssertRtf(file.ToArray(), shift, full);
+        });
+
+        [Theory]
+        [InlineData(FontVariants.Subscript, BaselineAlignment.Subscript)]
+        [InlineData(FontVariants.Superscript, BaselineAlignment.Superscript)]
+        public void AnOldNoteExportsItsShiftToRtfOpenedOrNot(FontVariants old, BaselineAlignment shift) => Sta.Run(() =>
+        {
+            foreach (bool opened in new[] { false, true })
+            {
+                Open(null, null, out var document);
+                Typography.SetVariants(Two(document), old);
+                if (opened) ShiftedText.Normalize(document);
+                using var file = new MemoryStream();
+                Shell.MainWindow.WriteRtf(document, file);
+                AssertRtf(file.ToArray(), shift, 12);
+            }
+        });
+
+        // Read back by WPF, and by the reader Linux and Android use.
+        internal static void AssertRtf(byte[] rtf, BaselineAlignment shift, double full)
+        {
+            var back = new FlowDocument();
+            new TextRange(back.ContentStart, back.ContentEnd).Load(new MemoryStream(rtf), DataFormats.Rtf);
+            var at = back.ContentStart;
+            while (at != null && !(at.Parent is Run r && r.Text == "2")) at = at.GetNextContextPosition(LogicalDirection.Forward);
+            Assert.NotNull(at);
+            var two = (Run)at!.Parent;
+            Assert.Equal((shift.ToString(), full), (Typography.GetVariants(two).ToString(), System.Math.Round(two.FontSize, 1)));
+
+            var node = Flatten(NoteRtf.Read(rtf)).Single(n => n.Kind == NodeKind.Run && n.Text == "2");
+            Assert.Equal(shift.ToString(), node["BaselineAlignment"]);
+            Assert.Equal(full * 2 / 3, double.Parse(node["FontSize"]!, System.Globalization.CultureInfo.InvariantCulture), 1);
+        }
+
         internal static System.Collections.Generic.IEnumerable<NoteNode> Flatten(NoteNode node) =>
             new[] { node }.Concat(node.Children.SelectMany(Flatten));
     }
@@ -92,6 +144,51 @@ namespace KillerNotes.Tests
             timer.Start();
             System.Windows.Threading.Dispatcher.PushFrame(frame);
         }
+
+        // Copied as RTF for other programs: the whole line, part of it, and the shifted letter alone. The copy adds no
+        // paragraph of its own, and the note and its undo history stay as they were.
+        [Theory]
+        [InlineData(BaselineAlignment.Subscript)]
+        [InlineData(BaselineAlignment.Superscript)]
+        public void CopiedTextKeepsItsShiftInRtf(BaselineAlignment shift) => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            window.Width = 1200; window.Height = 700;
+            MarkdownAuthoringTests.Ready(window);
+            var p = new Paragraph();
+            p.Inlines.Add(new Run("Water H"));
+            p.Inlines.Add(new Run("2") { BaselineAlignment = shift, FontSize = 8 });
+            p.Inlines.Add(new Run("O here"));
+            byte[] blob;
+            var document = new FlowDocument(p) { FontSize = 12 };
+            using (var ms = new MemoryStream()) { new TextRange(document.ContentStart, document.ContentEnd).Save(ms, DataFormats.XamlPackage); blob = ms.ToArray(); }
+            long id = NoteStore.Create("Water", blob, "Water H2O here");
+            typeof(Shell.MainWindow).GetMethod("RefreshList", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
+                null, new[] { typeof(bool) }, null)!.Invoke(window, new object[] { false });
+            host.OpenNote(id);
+            Wait(1);
+
+            var editor = (RichTextBox)window.FindName("Editor");
+            var runs = Inside(editor.Document).OfType<Run>().Where(r => r.Text.Length > 0).ToList();
+            var two = runs.Single(r => r.Text == "2");
+            string before = System.Windows.Markup.XamlWriter.Save(editor.Document);
+            bool undo = editor.CanUndo;
+            foreach (var (from, to, text) in new[]
+            {
+                (runs[0].ContentStart, runs[2].ContentEnd, "Water H2O here"),
+                (runs[0].ContentStart.GetPositionAtOffset(3)!, runs[2].ContentEnd.GetPositionAtOffset(-3)!, "er H2O h"),
+                (two.ContentStart, two.ContentEnd, "2"),
+            })
+            {
+                editor.Selection.Select(from, to);
+                byte[] rtf = System.Text.Encoding.UTF8.GetBytes((string)((Shell.MainWindow)window).BuildSelectionData().GetData(DataFormats.Rtf));
+                ShiftedTextTests.AssertRtf(rtf, shift, 12);
+                var back = NoteRtf.Read(rtf);
+                Assert.Equal(text, string.Concat(ShiftedTextTests.Flatten(back).Where(n => n.Kind == NodeKind.Run).Select(n => n.Text)));
+                Assert.Single(back.Children);
+            }
+            Assert.Equal(before, System.Windows.Markup.XamlWriter.Save(editor.Document));
+            Assert.Equal(undo, editor.CanUndo);
+        });
 
         [Fact]
         public void AnOldNoteOpensUnchangedAndCtrlEqualsShiftsInTheEditor() => CardColorBehaviorTests.WithShell((window, host) =>

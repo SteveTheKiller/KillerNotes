@@ -288,7 +288,7 @@ namespace KillerNotes.Shell
 
         private static string DocumentText(FlowDocument document) => new TextRange(document.ContentStart, document.ContentEnd).Text;
 
-        private static void WriteRtf(FlowDocument document, Stream file) => new TextRange(document.ContentStart, document.ContentEnd).Save(file, DataFormats.Rtf);
+        internal static void WriteRtf(FlowDocument document, Stream file) => ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
 
         /// <summary>A saved note as the .html and .rtf exports render it. A markdown note is
         /// converted from its source, as the MCP export does, rather than loaded as the

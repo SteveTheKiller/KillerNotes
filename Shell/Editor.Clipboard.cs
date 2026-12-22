@@ -183,7 +183,7 @@ namespace KillerNotes.Shell
             try
             {
                 using var rtf = new MemoryStream();
-                range.Save(rtf, DataFormats.Rtf);
+                KillerNotes.Services.ShiftedText.SaveRtf(range, rtf);
                 data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(rtf.ToArray()));
             }
             catch { /* content with no RTF form - plain text still goes up */ }
