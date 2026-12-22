@@ -117,18 +117,39 @@ namespace KillerFamily.Theming
             {
                 _text = text;
                 IsHitTestVisible = false;
-                text.LayoutUpdated += (_, _) => { if (!Equals(_built, Key())) InvalidateVisual(); };
+                text.LayoutUpdated += (_, _) => { if (!_on) return; Stay(); if (!Equals(_built, Key())) InvalidateVisual(); };
             }
 
             private (object? Layout, double Scale, object? Ink) Key() =>
                 (_text.TextLayout, TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1, (_text.Foreground as Avalonia.Media.ISolidColorBrush)?.Color);
 
+            // The layer is a child of the text itself, so it hides, fades and is covered with it. The window's adorner
+            // layer lies over everything: there the edges showed through cards and stayed after their card had closed.
+            private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextBlock, Rims> Layers = new();
+            private bool _on;
+
             internal static void Put(TextBlock text, bool on)
             {
-                var layer = Avalonia.Controls.Primitives.AdornerLayer.GetAdorner(text);
-                if (!on) { if (layer is Rims) Avalonia.Controls.Primitives.AdornerLayer.SetAdorner(text, null); return; }
-                if (layer is not Rims) Avalonia.Controls.Primitives.AdornerLayer.SetAdorner(text, new Rims(text));
+                if (!Layers.TryGetValue(text, out var layer))
+                {
+                    if (!on) return;
+                    Layers.Add(text, layer = new Rims(text));
+                }
+                layer._on = on;
+                if (on) { layer.Stay(); return; }
+                ChildrenOf(text).Remove(layer);
+                (layer._edges, layer._built) = ([], default);
             }
+
+            // Text made of runs drops its children whenever it is arranged, so the layer goes back after each layout.
+            private void Stay()
+            {
+                if (Avalonia.VisualTree.VisualExtensions.GetVisualParent(this) == null) ChildrenOf(_text).Add(this);
+            }
+
+            // The text's own list of children, which Avalonia 12.2 hands out typed as an enumeration.
+            private static Avalonia.Collections.IAvaloniaList<Avalonia.Visual> ChildrenOf(Avalonia.Visual text) =>
+                (Avalonia.Collections.IAvaloniaList<Avalonia.Visual>)Avalonia.VisualTree.VisualExtensions.GetVisualChildren(text);
 
             public override void Render(Avalonia.Media.DrawingContext context)
             {

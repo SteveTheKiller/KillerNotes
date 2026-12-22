@@ -69,7 +69,7 @@ namespace KillerNotes.Linux.Window.Tests
             try
             {
                 for (int i = 0; i < 3; i++) { real.Settle(); await Task.Delay(40); }
-                Assert.Null(Avalonia.Controls.Primitives.AdornerLayer.GetAdorner(wordmark));
+                Assert.Empty(Avalonia.VisualTree.VisualExtensions.GetVisualChildren(wordmark));
                 using var plain = real.Picture();
                 using var plainPixels = plain.Lock();
                 int changed = 0;
