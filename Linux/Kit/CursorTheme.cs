@@ -66,7 +66,7 @@ internal static class CursorTheme
             bool ours = !control.IsSet(Avalonia.Controls.ToolTip.VerticalOffsetProperty) || now == last;
             if (!ours || Avalonia.Controls.ToolTip.GetPlacement(control) != Avalonia.Controls.PlacementMode.Pointer) return;
             double scale = Avalonia.Controls.TopLevel.GetTopLevel(control)?.RenderScaling ?? 1;
-            last = TipOffset(scale) / scale;
+            last = TipOffset(scale);
             control.SetCurrentValue(Avalonia.Controls.ToolTip.VerticalOffsetProperty, last.Value);
         });
     }

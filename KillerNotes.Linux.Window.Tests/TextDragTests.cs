@@ -161,6 +161,61 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal(["d", "aa", "bb", "dd"], lines.Where(l => l.Length > 0));
         });
 
+        // The left two columns are selected. The third column's first cell lies between their first and last cell in the
+        // note, but it is not one of them, so the cells can go there.
+        [Fact]
+        public Task CellsDraggedToACellBesideThemLandInIt() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("");
+            real.Editor.Engine.Paste(NoteHtml.ToNote("<table><tr><td>aa</td><td>bb</td><td>cc</td></tr><tr><td>dd</td><td>ee</td><td>ff</td></tr></table>"));
+            int Block(string text) => real.Editor.Engine.Blocks.Select((b, i) => (b, i)).First(x => x.b.IsParagraph && NoteInlines.Text(x.b.Node) == text).i;
+            real.Editor.Engine.Select(new NotePosition(Block("aa"), 0), new NotePosition(Block("ee"), 2));
+            await DragSelection(real, At(real, new NotePosition(Block("cc"), 2)), RawInputModifiers.None);
+            var lines = real.Editor.Engine.Blocks.Where(b => b.IsParagraph).Select(b => NoteInlines.Text(b.Node)).Where(l => l.Length > 0);
+            Assert.Equal(["cc", "aa", "bb", "dd", "ee", "ff"], lines);
+        });
+
+        [Fact]
+        public Task TheMouseGoesAsFarAsTheDesktopSaysBeforeADragStarts() => RealWindow.Run(async real =>
+        {
+            string config = System.IO.Directory.CreateTempSubdirectory("kn-drag-").FullName;
+            string? was = System.Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            var startDrag = NoteSurface.StartDrag;
+            // The setting is read again every ten seconds.
+            async Task Read(double distance)
+            {
+                for (int i = 0; i < 120 && System.Windows.SystemParameters.MinimumHorizontalDragDistance != distance; i++) await Task.Delay(100);
+                Assert.Equal(distance, System.Windows.SystemParameters.MinimumHorizontalDragDistance);
+            }
+            try
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(config, "kdeglobals"), "[KDE]\nStartDragDist=30\n");
+                System.Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", config);
+                await Read(30);
+                bool started = false;
+                NoteSurface.StartDrag = (_, _, _) => { started = true; return Task.FromResult(DragDropEffects.None); };
+                real.WriteNote("alpha beta gamma");
+                real.Editor.Engine.Select(new NotePosition(0, 6), new NotePosition(0, 11));
+                var from = At(real, new NotePosition(0, 7));
+                await Task.Delay(700);
+                real.Window.MouseMove(from);
+                real.Window.MouseDown(from, MouseButton.Left);
+                real.Window.MouseMove(new Point(from.X + 25, from.Y));
+                Assert.False(started);
+                real.Window.MouseMove(new Point(from.X + 35, from.Y));
+                Assert.True(started);
+                real.Window.MouseUp(from, MouseButton.Left);
+                real.Settle();
+            }
+            finally
+            {
+                NoteSurface.StartDrag = startDrag;
+                System.Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", was);
+                System.IO.Directory.Delete(config, true);
+                await Read(4);
+            }
+        });
+
         [Fact]
         public Task ControlCopiesTheDraggedSelectionInsteadOfMovingIt() => RealWindow.Run(async real =>
         {

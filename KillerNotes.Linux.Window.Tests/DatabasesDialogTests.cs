@@ -36,6 +36,11 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Contains("org.freedesktop.FileManager1.ShowItems", show.ArgumentList);
                 Assert.Contains("array:string:" + new Uri(Path.Combine(NoteStore.DbDir, "notes.db")).AbsoluteUri, show.ArgumentList);
 
+                // dbus-send takes a comma as the end of one file and the start of the next.
+                started.Clear();
+                FileReveal.Item("/tmp/a, b.db");
+                Assert.Contains("array:string:file:///tmp/a%2C%20b.db", Assert.Single(started).ArgumentList);
+
                 // Where no file manager answers that call, the folder opens instead.
                 started.Clear();
                 FileReveal.Start = info => { started.Add(info); return info.FileName != "dbus-send"; };

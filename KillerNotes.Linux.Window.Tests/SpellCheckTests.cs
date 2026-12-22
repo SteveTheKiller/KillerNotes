@@ -82,6 +82,23 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal(0, Red(real, 0, 11));
         });
 
+        // One that names an encoding nobody knows is left out like one that can't be read, and looked at again next time.
+        [Fact]
+        public Task ADictionaryThatCannotBeUsedIsTriedAgainOnceItIsMended() => RealWindow.Run(async real =>
+        {
+            Install();
+            File.WriteAllText(Path.Combine(_folder, "en_US.aff"), "SET no-such-encoding\n");
+            real.WriteNote("see teh cat ");
+            real.Press(Key.P, ControlShift);
+            await Task.Delay(500);
+            real.Settle();
+            Assert.Equal(0, Red(real, 0, 11));
+            real.Press(Key.P, ControlShift);
+            Install();
+            real.Press(Key.P, ControlShift);
+            await real.Until(() => Red(real, 4, 7) > 5, "the line under the word");
+        });
+
         [Fact]
         public Task TheNotesCardHasTheSwitch() => RealWindow.Run(async real =>
         {

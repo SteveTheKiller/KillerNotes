@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 using KillerFamily.Compat;
 using Xunit;
@@ -66,16 +67,19 @@ namespace KillerNotes.Linux.Window.Tests
                 for (int i = 0; i < 48 * 48; i++) Word(i / 48 < 40 ? 0xFF000000 : 0);   // draws rows 0 to 39
                 File.WriteAllBytes(Path.Combine(root, "Big", "cursors", "default"), [.. file]);
                 Avalonia.Controls.ToolTip.SetTip(button, "tip");
+                real.Window.SetRenderScaling(2);
                 ((Avalonia.Controls.Panel)real.Window.GetVisualDescendants().OfType<Avalonia.Controls.Panel>().First()).Children.Add(button);
                 real.Settle();
                 Avalonia.Controls.ToolTip.SetIsOpen(button, true);
                 real.Settle();
-                Assert.Equal(44, Avalonia.Controls.ToolTip.GetVerticalOffset(button) * real.Window.RenderScaling, 1);
+                // The arrow's 40 rows are the screen's own pixels, 20 units at 200%, and 4 units come after them.
+                Assert.Equal(24, Avalonia.Controls.ToolTip.GetVerticalOffset(button), 1);
             }
             finally
             {
                 Avalonia.Controls.ToolTip.SetIsOpen(button, false);
                 (button.Parent as Avalonia.Controls.Panel)?.Children.Remove(button);
+                real.Window.SetRenderScaling(1);
                 real.Settle();
                 Environment.SetEnvironmentVariable("XCURSOR_PATH", path);
                 Environment.SetEnvironmentVariable("XCURSOR_THEME", theme);

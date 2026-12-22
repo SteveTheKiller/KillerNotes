@@ -99,7 +99,7 @@ namespace KillerNotes.Surface
             if (_dragFrom is { } from)
             {
                 var moved = e.GetPosition(this) - from.Point;
-                if (Math.Abs(moved.X) > DragDistance || Math.Abs(moved.Y) > DragDistance)
+                if (Math.Max(Math.Abs(moved.X), Math.Abs(moved.Y)) > DragDistance())
                 {
                     _dragFrom = null;
                     e.Pointer.Capture(null);
@@ -548,7 +548,8 @@ namespace KillerNotes.Surface
 
         // ---- Dragging text ----
 
-        private const double DragDistance = 4;   // how far the mouse goes before a press in the selection is a drag
+        /// <summary>How far the mouse goes before a press in the selection is a drag. The Linux app gives the desktop's setting.</summary>
+        internal static Func<double> DragDistance { get; set; } = () => 4;
 
         private (PointerPressedEventArgs Press, Point Point, NotePosition At)? _dragFrom;
 
@@ -603,23 +604,30 @@ namespace KillerNotes.Surface
             if (IsReadOnly) { e.DragEffects = DragDropEffects.None; return; }
             var at = PositionAt(e.GetPosition(this));
             bool move = ReferenceEquals(own.From, this) && !e.KeyModifiers.HasFlag(KeyModifiers.Control);
-            if (move && at.CompareTo(own.Start) >= 0 && at.CompareTo(own.End) <= 0) { Editor.Select(own.Start, own.End); e.DragEffects = DragDropEffects.None; return; }
+            if (move)
+            {
+                Editor.Select(own.Start, own.End);
+                bool onItself = Editor.CellBlock is { } cells ? Editor.InCellBlock(cells, at.Block) : at.CompareTo(own.Start) >= 0 && at.CompareTo(own.End) <= 0;
+                if (onItself) { e.DragEffects = DragDropEffects.None; return; }
+            }
             Editor.Group(() =>
             {
                 if (move)
                 {
                     // A drop place after the moved text is kept counted from the end of the note, which taking the
-                    // text out leaves as it was, however its lines join or go.
-                    bool after = at.CompareTo(own.End) > 0;
+                    // text out leaves as it was, however its lines join or go. One among the cells of a block, in a
+                    // cell beside them, stays where it is in the table.
                     var blocks = Editor.Blocks;
+                    var path = blocks[at.Block].Path;
+                    bool after = at.CompareTo(own.End) > 0, beside = !after && at.CompareTo(own.Start) > 0;
                     var (linesBelow, fromLineEnd) = (blocks.Count - 1 - at.Block, blocks[at.Block].Length - at.Offset);
-                    Editor.Select(own.Start, own.End);
                     Editor.DeleteSelection();
                     if (after)
                     {
                         int line = Editor.Blocks.Count - 1 - linesBelow;
                         at = new(line, Editor.Blocks[line].Length - fromLineEnd);
                     }
+                    else if (beside) at = new(Enumerable.Range(0, Editor.Blocks.Count).First(i => Editor.Blocks[i].Path.SequenceEqual(path)), at.Offset);
                 }
                 Editor.MoveTo(at);
                 if (Editor.Paste(own.Note)) Editor.Select(at, Editor.Caret);

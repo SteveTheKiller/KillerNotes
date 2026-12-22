@@ -37,7 +37,8 @@ namespace KillerNotes.Services
 #if NET48
             Try(new ProcessStartInfo("explorer.exe", "/select," + Quote(file)) { UseShellExecute = true });
 #else
-            string uri = new Uri(Path.GetFullPath(file)).AbsoluteUri;
+            // To dbus-send a comma ends one item of the array, so a name's own is written as its code.
+            string uri = new Uri(Path.GetFullPath(file)).AbsoluteUri.Replace(",", "%2C");
             var show = new ProcessStartInfo("dbus-send") { UseShellExecute = false };
             foreach (string a in new[] { "--session", "--print-reply", "--dest=org.freedesktop.FileManager1", "--type=method_call",
                 "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", "array:string:" + uri, "string:" })

@@ -50,6 +50,7 @@ internal sealed class SpellingSwitch(NoteView view)
     private static SpellingDictionary? Load(string file)
     {
         try { return SpellingDictionary.Load(file + ".aff", file + ".dic"); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        // One that can't be read or used, such as one in an unknown encoding, never takes the others with it.
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
     }
 }

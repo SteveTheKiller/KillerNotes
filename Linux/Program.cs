@@ -89,6 +89,7 @@ public partial class App : Application
         KillerFamily.Accessibility.DesktopMotion.Watch();
         KillerNotes.Services.IconTheme.Watch();
         KillerNotes.Services.CursorTheme.PlaceTips();
+        KillerNotes.Surface.NoteSurface.DragDistance = () => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
         if (IsDemo(Args)) StartDemo();
         else ClearLeftovers();
 

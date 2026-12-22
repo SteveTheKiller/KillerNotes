@@ -6,7 +6,7 @@ namespace KillerFamily.Accessibility;
 /// </summary>
 public static class DesktopInput
 {
-    private static ((int WheelLines, double DragDistance) Values, long Read) _last = ((3, 4), long.MinValue);
+    private static ((int WheelLines, double DragDistance) Values, long Read) _last = ((3, 4), -10_000);
 
     /// <summary>The current settings. The files are read again at most every ten seconds, which still follows a change.</summary>
     public static (int WheelLines, double DragDistance) Current
