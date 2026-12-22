@@ -224,4 +224,39 @@
     if (!I18N[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
   });
+  // Example requests on the "What it can do" tab.
+  var askKeys = ["kn_ask_links", "kn_ask_today", "kn_ask_backup", "kn_ask_scan"];
+  var asks = {
+    "es": ["killer muestra qué notas enlazan con la nota 42", "killer abre la nota de hoy", "killer haz una copia de seguridad de mis notas", "killer escanea mi red y guarda el informe como nota"],
+    "fr": ["killer montre quelles notes pointent vers la note 42", "killer ouvre la note du jour", "killer sauvegarde mes notes", "killer analyse mon réseau et enregistre le rapport dans une note"],
+    "de": ["killer zeige, welche Notizen auf Notiz 42 verlinken", "killer öffne die heutige Notiz", "killer sichere meine Notizen", "killer scanne mein Netzwerk und speichere den Bericht als Notiz"],
+    "it": ["killer mostra quali note rimandano alla nota 42", "killer apri la nota di oggi", "killer fai il backup delle mie note", "killer scansiona la mia rete e salva il rapporto come nota"],
+    "pt": ["killer mostre quais notas têm link para a nota 42", "killer abra a nota de hoje", "killer faça backup das minhas notas", "killer escaneie minha rede e salve o relatório como nota"],
+    "ru": ["killer покажи, какие заметки ссылаются на заметку 42", "killer открой заметку на сегодня", "killer сделай резервную копию моих заметок", "killer просканируй мою сеть и сохрани отчёт как заметку"],
+    "pl": ["killer pokaż, które notatki prowadzą do notatki 42", "killer otwórz dzisiejszą notatkę", "killer zrób kopię zapasową moich notatek", "killer przeskanuj moją sieć i zapisz raport jako notatkę"],
+    "cs": ["killer ukaž, které poznámky odkazují na poznámku 42", "killer otevři dnešní poznámku", "killer zálohuj moje poznámky", "killer proskenuj mou síť a ulož zprávu jako poznámku"],
+    "tr": ["killer 42 numaralı nota bağlantı veren notları göster", "killer bugünün notunu aç", "killer notlarımı yedekle", "killer ağımı tara ve raporu not olarak kaydet"],
+    "uk": ["killer покажи, які нотатки посилаються на нотатку 42", "killer відкрий сьогоднішню нотатку", "killer зроби резервну копію моїх нотаток", "killer проскануй мою мережу і збережи звіт як нотатку"],
+    "sv": ["killer visa vilka anteckningar som länkar till anteckning 42", "killer öppna dagens anteckning", "killer säkerhetskopiera mina anteckningar", "killer skanna mitt nätverk och spara rapporten som en anteckning"],
+    "nb": ["killer vis hvilke notater som lenker til notat 42", "killer åpne dagens notat", "killer sikkerhetskopier notatene mine", "killer skann nettverket mitt og lagre rapporten som et notat"],
+    "hu": ["killer mutasd, mely jegyzetek hivatkoznak a 42-es jegyzetre", "killer nyisd meg a mai jegyzetet", "killer készíts biztonsági mentést a jegyzeteimről", "killer vizsgáld át a hálózatomat, és mentsd a jelentést jegyzetként"],
+    "ja": ["killer ノート 42 にリンクしているノートを表示して", "killer 今日のノートを開いて", "killer ノートをバックアップして", "killer ネットワークをスキャンしてレポートをノートに保存して"],
+    "ko": ["killer 메모 42에 링크된 메모를 보여 줘", "killer 오늘의 메모를 열어 줘", "killer 내 메모를 백업해 줘", "killer 내 네트워크를 스캔하고 보고서를 메모로 저장해 줘"],
+    "vi": ["killer hiện các ghi chú có liên kết đến ghi chú 42", "killer mở ghi chú hôm nay", "killer sao lưu các ghi chú của tôi", "killer quét mạng của tôi và lưu báo cáo thành ghi chú"],
+    "id": ["killer tampilkan catatan yang menaut ke catatan 42", "killer buka catatan hari ini", "killer cadangkan catatan saya", "killer pindai jaringan saya dan simpan laporannya sebagai catatan"],
+    "bn": ["killer কোন কোন নোটে নোট 42-এর লিংক আছে দেখাও", "killer আজকের নোট খোলো", "killer আমার নোটগুলোর ব্যাকআপ নাও", "killer আমার নেটওয়ার্ক স্ক্যান করে রিপোর্টটি নোট হিসেবে সংরক্ষণ করো"],
+    "kk": ["killer 42-жазбаға сілтейтін жазбаларды көрсет", "killer бүгінгі жазбаны аш", "killer жазбаларымның сақтық көшірмесін жаса", "killer желімді сканерлеп, есепті жазба ретінде сақта"],
+    "sl": ["killer pokaži, kateri zapiski vodijo do zapiska 42", "killer odpri današnji zapisek", "killer naredi varnostno kopijo mojih zapiskov", "killer preglej moje omrežje in shrani poročilo kot zapisek"],
+    "hi": ["killer दिखाओ कि किन नोट में नोट 42 का लिंक है", "killer आज का नोट खोलो", "killer मेरे नोट का बैकअप लो", "killer मेरा नेटवर्क स्कैन करो और रिपोर्ट को नोट के रूप में सहेजो"],
+    "zh-cn": ["killer 显示哪些笔记链接到笔记 42", "killer 打开今天的笔记", "killer 备份我的笔记", "killer 扫描我的网络并把报告保存为笔记"],
+    "zh": ["killer 顯示哪些筆記連結到筆記 42", "killer 開啟今天的筆記", "killer 備份我的筆記", "killer 掃描我的網路並把報告儲存為筆記"],
+    "ar": ["killer اعرض الملاحظات التي ترتبط بالملاحظة 42", "killer افتح ملاحظة اليوم", "killer انسخ ملاحظاتي احتياطيًا", "killer افحص شبكتي واحفظ التقرير كملاحظة"],
+    "he": ["killer הצג אילו הערות מקשרות להערה 42", "killer פתח את ההערה של היום", "killer גבה את ההערות שלי", "killer סרוק את הרשת שלי ושמור את הדוח כהערה"],
+    "fa": ["killer یادداشت‌هایی را که به یادداشت 42 پیوند دارند نشان بده", "killer یادداشت امروز را باز کن", "killer از یادداشت‌هایم نسخه پشتیبان بگیر", "killer شبکه‌ام را اسکن کن و گزارش را به صورت یادداشت ذخیره کن"],
+    "ur": ["killer وہ نوٹس دکھاؤ جن میں نوٹ 42 کا لنک ہو", "killer آج کا نوٹ کھولو", "killer میرے نوٹس کا بیک اپ لو", "killer میرا نیٹ ورک اسکین کرو اور رپورٹ کو نوٹ کے طور پر محفوظ کرو"]
+  };
+  Object.keys(asks).forEach(function (locale) {
+    if (!I18N[locale]) return;
+    askKeys.forEach(function (key, i) { I18N[locale][key] = asks[locale][i]; });
+  });
 }());
