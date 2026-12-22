@@ -190,6 +190,36 @@ namespace KillerNotes.Linux.Tests
             Assert.Equal(size, line.Children.Single(run => run.Text == "2")["FontSize"]);
         }
 
+        private static NoteNode ThroughRtf(NoteNode note)
+        {
+            using var file = new MemoryStream();
+            NoteRtf.Write(note, file);
+            return NoteRtf.Read(file.ToArray());
+        }
+
+        // Exported and read back, raised and lowered letters keep the size they show at, whatever size the paragraph has.
+        [Theory]
+        [InlineData("Subscript", null, "8.6667")]      // in the note's 13
+        [InlineData("Subscript", "26", "17.3333")]     // in a heading
+        [InlineData("Superscript", null, "16")]        // in 24 of its own
+        [InlineData("Subscript", null, "6.6667")]      // in 10 of its own
+        public void RaisedAndLoweredTextKeepsItsSizeThroughRtf(string shift, string? line, string size)
+        {
+            var two = NoteNode.Run("2").With("BaselineAlignment", shift).With("FontSize", size);
+            var note = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("H"), two, NoteNode.Run("O")).With("FontSize", line));
+            var back = ThroughRtf(note).Children[0].Children.Single(run => run.Text == "2");
+            Assert.Equal((shift, size), (back["BaselineAlignment"], back["FontSize"]));
+        }
+
+        // 2.0.0's subscript never changed the size, so its size is already the whole one.
+        [Fact]
+        public void An200SubscriptKeepsItsSizeThroughRtf()
+        {
+            var two = NoteNode.Run("2").With("Typography.Variants", "Subscript").With("FontSize", "24");
+            var note = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("H"), two));
+            Assert.Equal("16", ThroughRtf(note).Children[0].Children.Single(run => run.Text == "2")["FontSize"]);
+        }
+
         // ---- Web page ----
 
         [Fact]

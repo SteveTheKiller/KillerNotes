@@ -28,6 +28,7 @@ namespace KillerNotes.Tests
             "<blockquote>quote<blockquote>deeper<ul><li>item</li></ul></blockquote></blockquote>out",
             "<table><tr><th>a</th><th>b</th></tr><tr><td>1<td><table><tr><td>in</td></tr></table></td></tr></table>end",
             "<table><caption>name</caption><td>no row</td></table><tr><td>no table</td></tr>",
+            "<table><tr><th colspan=100>a</th></tr><tr><td rowspan=2>b</td><td>c</td></tr><tr><td>d</td></tr><tr></tr><tbody><tr><td rowspan=0>e</td><td>f</td></tr></table>",
             "<ul><li></li><li><input type=checkbox checked> done</li><li><input type='checkbox'> open</li></ul>",
             "<div>a  b\n c</div><br><div>  d<br>  e</div><img src=x alt=' a cat '><img src=y>",
             "<li>stray</li></ul></blockquote></table></td>more", "<3 is a heart, a<b is not", "", "   ", "<p></p>", "cut off <b",
@@ -77,7 +78,7 @@ namespace KillerNotes.Tests
                 var at = block.Path.Aggregate((Node: note, Kinds: ""), (walk, step) =>
                 {
                     var node = walk.Node.Children[step];
-                    return (node, walk.Kinds + "/" + node.Kind + Look(node, "MarkerStyle", "StartIndex", "BorderThickness", "Margin"));
+                    return (node, walk.Kinds + "/" + node.Kind + Look(node, "MarkerStyle", "StartIndex", "BorderThickness", "Margin", "ColumnSpan", "RowSpan"));
                 });
                 editor.Select(new(i, 0), new(i, block.Length));
                 string across = string.Join(",", new[] { "FontWeight", "FontStyle", "FontSize", "FontFamily" }.Select(p => Value(p, editor.FormatAtStart(p))));
@@ -93,7 +94,7 @@ namespace KillerNotes.Tests
         private static string Value(string name, string? value) => (name, value) switch
         {
             ("FontWeight" or "FontStyle", "Normal") or ("FontSize", "13") or ("FontFamily", "Georgia") => "",   // what a WPF document writes on itself
-            ("StartIndex", "1") or ("Margin" or "BorderThickness", "0,0,0,0" or "0" or "Auto") => "",
+            ("StartIndex" or "ColumnSpan" or "RowSpan", "1") or ("Margin" or "BorderThickness", "0,0,0,0" or "0" or "Auto") => "",
             // .NET Framework writes 20.15 as 20.150000000000002.
             ("FontSize", { } size) => Math.Round(double.Parse(size, CultureInfo.InvariantCulture), 4).ToString(CultureInfo.InvariantCulture),
             _ => value ?? "",

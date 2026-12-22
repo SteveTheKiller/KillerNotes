@@ -66,6 +66,7 @@ namespace KillerNotes.Services
             internal readonly List<Part> Inside = [];
             internal NodeKind Kind => kind;
             internal string? Text { get; init; }
+            internal int Across = 1, Down = 1;   // the columns and rows a table cell covers
 
             internal Part Add(Part part)
             {
@@ -76,6 +77,8 @@ namespace KillerNotes.Services
             internal NoteNode Note()
             {
                 var node = kind == NodeKind.Run ? NoteNode.Run(Text ?? "") : NoteNode.Create(kind, [.. Inside.Where(p => !p.IsHollow).Select(p => p.Note())]);
+                if (Across > 1) node = node.With("ColumnSpan", Across.ToString(CultureInfo.InvariantCulture));
+                if (Down > 1) node = node.With("RowSpan", Down.ToString(CultureInfo.InvariantCulture));
                 return look.Aggregate(node, (n, p) => n.With(p.Name, p.Value));
             }
 
@@ -86,7 +89,14 @@ namespace KillerNotes.Services
         private sealed class TablePart(Part group)
         {
             internal readonly Part Group = group;
+            internal readonly HtmlSpans<Part> Spans = new();
             internal Part? Row;
+
+            internal void NextRow()
+            {
+                Row = Group.Add(new Part(NodeKind.TableRow));
+                Spans.NextRow();
+            }
         }
 
         private sealed class Reader
@@ -98,6 +108,7 @@ namespace KillerNotes.Services
             private readonly Stack<(Part Blocks, string Tag, int Depth)> _containers = new();
             private readonly Stack<Part> _lists = new();
             private readonly Stack<TablePart> _tables = new();
+            private readonly List<TablePart> _read = [];   // every table, open or not
 
             private Part? _para, _link;
             private string? _href;
@@ -149,6 +160,7 @@ namespace KillerNotes.Services
                     if (closing) Close(name); else Open(name, tag);
                 }
                 while (_containers.Count > 0) FillEmpty(_containers.Pop().Blocks);
+                foreach (var table in _read) table.Spans.Settle((cell, across, down) => (cell.Across, cell.Down) = (across, down));
             }
 
             private void Open(string name, string tag)
@@ -224,13 +236,22 @@ namespace KillerNotes.Services
                         if (_containers.Count >= Deepest) break;
                         _tables.Push(new TablePart(Container.Add(new Part(NodeKind.Table, ("CellSpacing", "0"), ("Margin", "0,0,0,8"), ("BorderBrush", Line), ("BorderThickness", "1,1,0,0")))
                             .Add(new Part(NodeKind.TableRowGroup))));
+                        _read.Add(_tables.Peek());
+                        break;
+
+                    case "thead" or "tbody" or "tfoot":
+                        ClosePara();
+                        if (_tables.Count == 0) break;
+                        PopOpen("td", _tables.Count);
+                        _tables.Peek().Row = null;
+                        _tables.Peek().Spans.EndSection();
                         break;
 
                     case "tr":
                         ClosePara();
                         if (_tables.Count == 0) break;
                         PopOpen("td", _tables.Count);
-                        _tables.Peek().Row = _tables.Peek().Group.Add(new Part(NodeKind.TableRow));
+                        _tables.Peek().NextRow();
                         break;
 
                     case "td" or "th":
@@ -238,10 +259,12 @@ namespace KillerNotes.Services
                         if (_tables.Count == 0) break;
                         var table = _tables.Peek();
                         PopOpen("td", _tables.Count);
-                        table.Row ??= table.Group.Add(new Part(NodeKind.TableRow));
-                        _containers.Push((table.Row.Add(name == "th"
+                        if (table.Row == null) table.NextRow();
+                        var cell = table.Row!.Add(name == "th"
                             ? new Part(NodeKind.TableCell, ("BorderBrush", Line), ("BorderThickness", "0,0,1,1"), ("Padding", "8,3,8,3"), ("FontWeight", "Bold"))
-                            : new Part(NodeKind.TableCell, ("BorderBrush", Line), ("BorderThickness", "0,0,1,1"), ("Padding", "8,3,8,3"))), "td", _tables.Count));
+                            : new Part(NodeKind.TableCell, ("BorderBrush", Line), ("BorderThickness", "0,0,1,1"), ("Padding", "8,3,8,3")));
+                        table.Spans.Add(cell, Attr(tag, "colspan"), Attr(tag, "rowspan"));
+                        _containers.Push((cell, "td", _tables.Count));
                         break;
 
                     default:

@@ -210,6 +210,37 @@ namespace KillerNotes.Tests
         public void AColumnSpanTooLongToBeANumberIsRead() =>
             Assert.Equal(50, WebPaste.Grid("<table><tr><td colspan=99999999999999>a</td></tr><tr><td>b</td><td>c</td></tr></table>", tableOnly: true)![0].Length);
 
+        // The rows below a cell that spans rows start beside it, with an empty cell where it reaches, as below a wide one.
+        [Theory]
+        [InlineData("<tr><td rowspan=2>A</td><td>B</td></tr><tr><td>C</td></tr>", "A|B / |C")]
+        [InlineData("<tr><td>A</td><td rowspan='2'>B</td><td>C</td></tr><tr><td>D</td><td>E</td></tr>", "A|B|C / D||E")]
+        [InlineData("<tr><td>A</td><td rowspan=2>B</td></tr><tr><td>C</td></tr><tr><td>D</td><td>E</td></tr>", "A|B / C| / D|E")]
+        [InlineData("<tr><td rowspan=2 colspan=2>A</td><td>B</td></tr><tr><td>C</td></tr>", "A||B / ||C")]
+        [InlineData("<tr><td rowspan=0>A</td><td>B</td></tr><tr><td>C</td></tr><tr><td>D</td></tr>", "A|B / |C / |D")]
+        [InlineData("<tr><td rowspan=99999999999999>A</td><td>B</td></tr><tr><td>C</td></tr>", "A|B / |C")]
+        [InlineData("<thead><tr><th rowspan=3>A</th><th>B</th></tr></thead><tbody><tr><td>C</td><td>D</td></tr></tbody>", "A|B / C|D")]
+        [InlineData("<tr><td>a</td><td rowspan=2>b</td></tr><tr></tr><tr><td>c</td><td>d</td></tr>", "a|b / c|d")]
+        [InlineData("<tr><td>A</td><td data-rowspan='2' data-colspan='2'>B</td></tr><tr><td>C</td><td>D</td></tr>", "A|B / C|D")]
+        public void ACellThatSpansRowsKeepsTheRowsBelowInLine(string rows, string cells) =>
+            Assert.Equal(cells, Cells(WebPaste.Grid("<table>" + rows + "</table>", tableOnly: true)));
+
+        // Merged cells stay merged in a pasted table (columns x rows), over no more columns and rows than the table has.
+        [Theory]
+        [InlineData("<tr><td rowspan=2>A</td><td>B</td></tr><tr><td>C</td></tr>", "A 1x2|B / C")]
+        [InlineData("<tr><td colspan=2>A</td></tr><tr><td>B</td><td>C</td></tr>", "A 2x1 / B|C")]
+        [InlineData("<tr><td colspan=100>A</td></tr><tr><td>B</td><td>C</td></tr>", "A 2x1 / B|C")]
+        [InlineData("<tr><td rowspan=2>A</td><td colspan=9>B</td></tr><tr><td>C</td><td>D</td></tr>", "A 1x2|B 2x1 / C|D")]
+        [InlineData("<tr><td rowspan=0>A</td><td>B</td></tr><tr><td>C</td></tr><tr><td>D</td></tr>", "A 1x3|B / C / D")]
+        [InlineData("<thead><tr><th rowspan=3>A</th><th>B</th></tr></thead><tbody><tr><td>C</td><td>D</td></tr></tbody>", "A|B / C|D")]
+        [InlineData("<tr><td>a</td><td rowspan=2>b</td></tr><tr></tr><tr><td>c</td><td>d</td></tr>", "a|b / c|d")]
+        [InlineData("<tr><td>A</td><td data-rowspan=2>B</td></tr><tr><td>C</td><td>D</td></tr>", "A|B / C|D")]
+        public void MergedCellsOfAPageStayMerged(string rows, string cells)
+        {
+            var table = All(WebPaste.ToNote("<p>x</p><table>" + rows + "</table>")).Single(n => n.Kind == NodeKind.Table);
+            static string Show(NoteNode cell) => TextOf(cell) + (cell["ColumnSpan"] == null && cell["RowSpan"] == null ? "" : $" {cell["ColumnSpan"] ?? "1"}x{cell["RowSpan"] ?? "1"}");
+            Assert.Equal(cells, string.Join(" / ", All(table).Where(n => n.Kind == NodeKind.TableRow).Select(r => string.Join("|", r.Children.Select(Show)))));
+        }
+
         // Tags that never end must not each be looked for to the end of the page.
         [Theory]
         [InlineData("<td")]

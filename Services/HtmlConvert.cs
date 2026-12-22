@@ -81,7 +81,15 @@ namespace KillerNotes.Services
         {
             public required Table Table;
             public required TableRowGroup Group;
+            public readonly HtmlSpans<TableCell> Spans = new();
             public TableRow? Row;
+
+            public void NextRow()
+            {
+                Row = new TableRow();
+                Group.Rows.Add(Row);
+                Spans.NextRow();
+            }
         }
 
         private sealed class Builder
@@ -94,6 +102,7 @@ namespace KillerNotes.Services
             private readonly Stack<(BlockCollection Blocks, string Tag, int Depth)> _containers = new();
             private readonly Stack<List> _lists = new();
             private readonly Stack<TableCtx> _tables = new();
+            private readonly List<TableCtx> _read = [];   // every table, open or not
 
             private Paragraph? _para;
             private Hyperlink? _link;
@@ -148,6 +157,11 @@ namespace KillerNotes.Services
                     }
 
                     if (closing) Close(name); else Open(name, tag);
+                }
+                foreach (var table in _read)
+                {
+                    table.Spans.Settle((cell, across, down) => (cell.ColumnSpan, cell.RowSpan) = (across, down));
+                    foreach (var row in table.Group.Rows.Where(r => r.Cells.Count == 0).ToList()) table.Group.Rows.Remove(row);
                 }
             }
 
@@ -265,15 +279,23 @@ namespace KillerNotes.Services
                         table.RowGroups.Add(group);
                         Container.Add(table);
                         _tables.Push(new TableCtx { Table = table, Group = group });
+                        _read.Add(_tables.Peek());
                         break;
                     }
+
+                    case "thead" or "tbody" or "tfoot":
+                        ClosePara();
+                        if (_tables.Count == 0) break;
+                        PopOpen("td", _tables.Count);
+                        _tables.Peek().Row = null;
+                        _tables.Peek().Spans.EndSection();
+                        break;
 
                     case "tr":
                         if (_tables.Count == 0) { ClosePara(); break; }
                         ClosePara();
                         PopOpen("td", _tables.Count);
-                        _tables.Peek().Row = new TableRow();
-                        _tables.Peek().Group.Rows.Add(_tables.Peek().Row);
+                        _tables.Peek().NextRow();
                         break;
 
                     case "td" or "th":
@@ -282,7 +304,7 @@ namespace KillerNotes.Services
                         if (_tables.Count == 0) break;
                         var t = _tables.Peek();
                         PopOpen("td", _tables.Count);
-                        if (t.Row == null) { t.Row = new TableRow(); t.Group.Rows.Add(t.Row); }
+                        if (t.Row == null) t.NextRow();
                         var cell = new TableCell
                         {
                             BorderBrush = RuleBrush(),
@@ -290,7 +312,8 @@ namespace KillerNotes.Services
                             Padding = new Thickness(8, 3, 8, 3),
                         };
                         if (name == "th") cell.FontWeight = FontWeights.Bold;
-                        t.Row.Cells.Add(cell);
+                        t.Row!.Cells.Add(cell);
+                        t.Spans.Add(cell, Attr(tag, "colspan"), Attr(tag, "rowspan"));
                         _containers.Push((cell.Blocks, "td", _tables.Count));
                         break;
                     }

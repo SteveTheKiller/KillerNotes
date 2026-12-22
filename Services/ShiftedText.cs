@@ -112,9 +112,16 @@ namespace KillerNotes.Services
             using var package = new MemoryStream();
             range.Save(package, DataFormats.XamlPackage);
             var document = new FlowDocument();
+            // The writer asks the document for the direction of a table.
+            DependencyObject? home = range.Start.Parent;
+            while (home is FrameworkContentElement { Parent: { } above } and not FlowDocument) home = above;
+            if (home is FlowDocument whole) document.FlowDirection = whole.FlowDirection;
             // The loaded range, not the whole copy: that would end part of a line with a paragraph break.
             var copy = new TextRange(document.ContentStart, document.ContentEnd);
             copy.Load(package, DataFormats.XamlPackage);
+            // Part of a line comes without the line, and with it goes the direction.
+            if (range.Start.Paragraph is { } line && line == range.End.Paragraph && copy.Start.Paragraph is { } part)
+                part.FlowDirection = line.FlowDirection;
             foreach (var run in RunsIn(document.ContentStart, document.ContentEnd).Where(Had).ToList())
             {
                 Typography.SetVariants(run, run.BaselineAlignment == BaselineAlignment.Subscript ? FontVariants.Subscript : FontVariants.Superscript);

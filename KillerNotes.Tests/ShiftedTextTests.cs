@@ -108,6 +108,51 @@ namespace KillerNotes.Tests
             }
         });
 
+        // Part of a right-to-left line copied stays right-to-left, as WPF's own writer leaves it without a shift.
+        [Theory]
+        [InlineData(FlowDirection.RightToLeft, true)]
+        [InlineData(FlowDirection.RightToLeft, false)]
+        [InlineData(FlowDirection.LeftToRight, true)]
+        public void PartOfALineKeepsItsDirectionInRtf(FlowDirection direction, bool onTheLine) => Sta.Run(() =>
+        {
+            var box = Open(null, null, out var document);
+            ShiftedText.Toggle(box, BaselineAlignment.Subscript);
+            var p = (Paragraph)document.Blocks.FirstBlock;
+            if (onTheLine) p.FlowDirection = direction; else document.FlowDirection = direction;
+
+            using var file = new MemoryStream();
+            ShiftedText.SaveRtf(new TextRange(Two(document).ContentStart, p.ContentEnd), file);
+            string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
+            Assert.Equal(direction == FlowDirection.RightToLeft, rtf.Contains(@"\rtlch"));
+            Assert.Equal(direction == FlowDirection.LeftToRight, rtf.Contains(@"\ltrch"));
+            AssertRtf(file.ToArray(), BaselineAlignment.Subscript, 12);
+        });
+
+        // In a right-to-left interface the document and every paragraph are right-to-left.
+        [Fact]
+        public void ATableKeepsItsDirectionInRtf() => Sta.Run(() =>
+        {
+            var two = new Run("2") { BaselineAlignment = BaselineAlignment.Subscript, FontSize = 8 };
+            var row = new TableRow();
+            foreach (var p in new[] { new Paragraph(new Run("x")), new Paragraph(two) })
+            {
+                p.FlowDirection = FlowDirection.RightToLeft;
+                row.Cells.Add(new TableCell(p));
+            }
+            var group = new TableRowGroup();
+            group.Rows.Add(row);
+            var table = new Table();
+            table.RowGroups.Add(group);
+            var document = new FlowDocument(table) { FontSize = 12, FlowDirection = FlowDirection.RightToLeft };
+
+            using var file = new MemoryStream();
+            ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
+            string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
+            Assert.Contains(@"\rtlpar", rtf);
+            Assert.DoesNotContain(@"\ltrch", rtf);
+            Assert.DoesNotContain(@"\rtlrow", rtf);
+        });
+
         // Read back by WPF, and by the reader Linux and Android use.
         internal static void AssertRtf(byte[] rtf, BaselineAlignment shift, double full)
         {

@@ -7,7 +7,8 @@
 //
 //   HTML   A copied table from a browser, Excel or Word. Excel's fragment starts AFTER its
 //          <table> tag, so a fragment of bare <tr> rows counts as a table too. colspan cells
-//          are padded with empty cells so the columns stay lined up.
+//          are padded with empty cells so the columns stay lined up, and rowspan cells in the
+//          rows they reach.
 //   Text   Tab separated (Excel's plain text), CSV with quoted fields, or columns lined up
 //          with spaces. Single spaces only split when there are several lines, so a sentence
 //          pasted into one cell stays a sentence.
@@ -36,7 +37,10 @@ namespace KillerNotes.Services
         private static readonly Regex Unfinished = new("<[/a-zA-Z!]", RegexOptions.Compiled);
 
         private static readonly Regex ColSpan = new(
-            @"colspan\s*=\s*[""']?(?<n>\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            @"(?<![\w-])colspan\s*=\s*[""']?(?<n>\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex RowSpan = new(
+            @"(?<![\w-])rowspan\s*=\s*[""']?(?<n>\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         // Nothing up to the end of a page's head is on the page.
         private static readonly Regex HeadEnd = new(@"</head\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -70,20 +74,40 @@ namespace KillerNotes.Services
             int depth = 0;          // table nesting; only the outer table's rows and cells count
             bool outerSeen = false; // Excel's fragment has no <table> tag at all
             bool finished = false;
-            int span = 1;
+            int span = 1, down = 1;
+            var reach = new Dictionary<int, int>();   // by column, the first row a cell above doesn't reach
+            int line = 0;                             // the row in the page, where one without cells counts too
 
+            void NextRow()
+            {
+                row = [];
+                line++;
+            }
+            // Empty cells where one above reaches into this row.
+            void Above()
+            {
+                while (row != null && reach.TryGetValue(row.Count, out int end) && end > line) row.Add("");
+            }
             void CloseCell()
             {
                 if (cell == null || row == null) return;
-                row.Add(Clean(cell.ToString()));
-                for (int i = 1; i < span; i++) row.Add("");
+                Above();
+                for (int i = 0; i < span; i++)
+                {
+                    if (down > 1) reach[row.Count] = Math.Max(line + down, reach.TryGetValue(row.Count, out int held) ? held : 0);
+                    row.Add(i == 0 ? Clean(cell.ToString()) : "");
+                }
                 cell = null;
-                span = 1;
+                span = down = 1;
             }
             void CloseRow()
             {
                 CloseCell();
-                if (row != null && row.Count > 0) rows.Add(row);
+                if (row != null && row.Count > 0)
+                {
+                    Above();
+                    rows.Add(row);
+                }
                 row = null;
             }
 
@@ -111,19 +135,27 @@ namespace KillerNotes.Services
                         break;
                     case "tr" when outer:
                         CloseRow();
-                        if (!close) row = [];
+                        if (!close) NextRow();
                         break;
                     case "td" when outer:
                     case "th" when outer:
                         CloseCell();
                         if (!close)
                         {
-                            row ??= [];
+                            if (row == null) NextRow();
                             cell = new StringBuilder();
                             Match sp = ColSpan.Match(m.Groups["attrs"].Value);
                             // Digits that make no int are a number past the most a cell may take.
                             span = !sp.Success ? 1 : int.TryParse(sp.Groups["n"].Value, out int n) ? Math.Max(1, Math.Min(50, n)) : 50;
+                            // 0 is every row left in the section, and 65534 the most a browser takes.
+                            Match rs = RowSpan.Match(m.Groups["attrs"].Value);
+                            down = !rs.Success ? 1 : int.TryParse(rs.Groups["n"].Value, out int r) && r is > 0 and < 65534 ? r : 65534;
                         }
+                        break;
+                    case "thead" or "tbody" or "tfoot" when outer:
+                        // No cell reaches out of its section.
+                        CloseRow();
+                        reach.Clear();
                         break;
                     case "br":
                         cell?.Append(Break);
