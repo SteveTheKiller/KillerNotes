@@ -30,6 +30,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, copied text keeps its formatting, tables and pictures when pasted into other apps, as on Windows.
 - On Linux, the app checks for new versions as on Windows, and Update and Ctrl+F1 work. A .deb or .rpm install gives the one command that upgrades it and sets up the Killer Tools package repository if it isn't yet. A copy unpacked from the .tar.gz opens the release page.
 - On Android, the bold and italic keys of a keyboard type the Markdown signs in a Markdown note, instead of a format that was gone after the next save.
+- On Android, a group with no notes of its own shows no number beside its name instead of a 0, as on the desktop.
 - On Linux, a text box's right-click card opens on the first right-click instead of the second.
 - On Linux, text pasted from an app that offers RTF but no HTML keeps its formatting, as on Windows.
 - On Linux, a window saved on a bigger screen opens no bigger than the screens it opens on, as on Windows.

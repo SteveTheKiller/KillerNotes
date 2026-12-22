@@ -100,6 +100,24 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        [Fact]
+        public async Task AGroupWithNoNotesOfItsOwnShowsNoNumberAsOnTheDesktop()
+        {
+            NoteStore.AddGroup("Client Sites");
+            NoteStore.AddGroup(NoteStore.GroupPath("Client Sites", "Meadowbrook Vet"), "Client Sites");
+            long id = Add("Printer mapping", Notes.From("<P>Front desk</P>"));
+            NoteStore.SetNoteGroup(id, NoteStore.GroupPath("Client Sites", "Meadowbrook Vet"));
+            Remember(id);
+            await Phone.Run(Folder, phone =>
+            {
+                string[] Words(string name) => [.. phone.Find(name).GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.Length > 0).Select(t => t.Text!)];
+                phone.Tap("Expand sidebar");
+                phone.Picture("2-panel-parent-group");
+                Assert.Contains("1", Words("Meadowbrook Vet, 1"));
+                Assert.DoesNotContain("0", Words("Client Sites"));
+            });
+        }
+
         // Android before 11 goes on saying how tall its bars are when they are hidden.
         [Fact]
         public async Task FullScreenKeepsNoRoomForTheBars()

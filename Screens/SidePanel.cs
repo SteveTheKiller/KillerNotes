@@ -272,11 +272,17 @@ namespace KillerNotes.Screens
             // The name gets all the room there is, and the count stays right behind it.
             var line = new DockPanel { HorizontalSpacing = 9 };
             var arrow = K.Icon(group.Collapsed ? "right" : "down", 12, "MutedTextBrush");
-            var count = Number(group.Count);
             DockPanel.SetDock(arrow, Dock.Left);
-            DockPanel.SetDock(count, Dock.Right);
-            line.Children.AddRange([arrow, count, K.Painted(group.Name, 24, Own(group.Color, "TextBrush"))]);
-            var row = new HoldTap(_app, K.Button(line, $"{group.Name}, {group.Count}", () =>
+            line.Children.Add(arrow);
+            // A group that only holds other groups has no number, as on the desktop.
+            if (group.Count > 0)
+            {
+                var count = Number(group.Count);
+                DockPanel.SetDock(count, Dock.Right);
+                line.Children.Add(count);
+            }
+            line.Children.Add(K.Painted(group.Name, 24, Own(group.Color, "TextBrush")));
+            var row = new HoldTap(_app, K.Button(line, group.Count > 0 ? $"{group.Name}, {group.Count}" : group.Name, () =>
             {
                 NoteStore.SetGroupCollapsed(group.Path, !group.Collapsed);
                 Refresh();
