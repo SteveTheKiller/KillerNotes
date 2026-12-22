@@ -199,6 +199,15 @@ namespace KillerNotes.Engine.Tests
             Wrong(dictionary, "well-knwon e-known");
         }
 
+        [Fact]
+        public async Task AWordOfManyWrongPartsIsReadQuickly()
+        {
+            var dictionary = Dictionary("SET UTF-8\n", "well known");
+            string word = string.Join('-', Enumerable.Repeat("qx", 33));
+            Assert.False(await Task.Run(() => dictionary.IsRight(word)).WaitAsync(TimeSpan.FromSeconds(5)));
+            Right(dictionary, "well-well-known-well");   // a part met again is still right
+        }
+
         // ---- The words of a line ----
 
         private static string Marked(string text, params SpellingDictionary[] dictionaries) =>

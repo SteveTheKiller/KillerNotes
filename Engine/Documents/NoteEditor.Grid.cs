@@ -11,7 +11,8 @@ namespace KillerNotes.Documents
             if (IsReadOnly || grid.Count == 0 || grid.Max(r => r.Length) is not (> 0 and var width)) return false;
             Group(() =>
             {
-                if (NoteTree.DepthOf(_note, Blocks[Start.Block].Path, NodeKind.TableCell) >= 3) MoveTo(Start);
+                if (CellBlock is { } cells) MoveTo(new(Enumerable.Range(0, Blocks.Count).First(i => InCellBlock(cells, i)), 0));
+                else if (NoteTree.DepthOf(_note, Blocks[Start.Block].Path, NodeKind.TableCell) >= 3) MoveTo(Start);
                 else
                 {
                     DeleteSelection();
@@ -36,12 +37,15 @@ namespace KillerNotes.Documents
         private void FillCells(IReadOnlyList<string[]> grid, int width)
         {
             if (Cell() is not { } c) return;
-            int group = c.Path[c.Depth - 3], top = c.Path[c.Depth - 2], left = c.Path[c.Depth - 1];
+            int group = c.Path[c.Depth - 3], top = c.Path[c.Depth - 2];
+            int left = NoteTableStyle.FirstColumns(NoteTree.At(_note, c.Path, c.Depth - 3))[group][top][c.Path[c.Depth - 1]];
             var note = EditTable(c, table => Filled(table, grid, width, group, top, left));
 
             // The caret goes behind the last of what was pasted.
             int[] end = [.. c.Path.Take(c.Depth)];
-            (end[c.Depth - 2], end[c.Depth - 1]) = (top + grid.Count - 1, left + grid[grid.Count - 1].Length - 1);
+            int bottom = top + grid.Count - 1, right = left + Math.Max(1, grid[grid.Count - 1].Length) - 1;
+            var placed = NoteTableStyle.FirstColumns(NoteTree.At(note, c.Path, c.Depth - 3))[group][bottom];
+            (end[c.Depth - 2], end[c.Depth - 1]) = (bottom, Math.Max(0, Array.FindLastIndex(placed, column => column <= right)));
             if (!CommitTable(note, end, c.Depth)) return;
             int last = Caret.Block;
             while (last + 1 < Blocks.Count && NoteTree.SameCell(_note, Blocks[Caret.Block], Blocks[last + 1])) last++;
@@ -50,10 +54,13 @@ namespace KillerNotes.Documents
 
         private static NoteNode Filled(NoteNode table, IReadOnlyList<string[]> grid, int width, int group, int top, int left)
         {
-            int columns = table.Children.SelectMany(g => g.Children).Max(r => r.Children.Count), extra = left + width - columns;
+            var any = table.Children.SelectMany(g => g.Children).SelectMany(r => r.Children).First();
+            int columns = NoteTableStyle.ColumnCount(table), extra = left + width - columns;
             if (extra > 0)
             {
-                table = ChangeRows(table, row => row.WithChildren([.. row.Children, .. Enumerable.Repeat(EmptyLike(row.Children[row.Children.Count - 1]), extra)]));
+                // A row that cells from above cover whole has none of its own.
+                table = ChangeRows(table, row => row.WithChildren([.. row.Children, .. Enumerable.Repeat(EmptyLike(row.Children.LastOrDefault() ?? any), extra)]));
+                columns += extra;
                 table = ChangeColumns(table, all =>
                 {
                     var last = all[all.Count - 1];
@@ -61,14 +68,57 @@ namespace KillerNotes.Documents
                 });
             }
 
+            // Each row's cells by the column they are in. A span past the last row ends there, so that it doesn't
+            // grow with the table.
             var rows = table.Children[group].Children.ToList();
-            while (rows.Count < top + grid.Count) rows.Add(rows[rows.Count - 1].WithChildren([.. rows[rows.Count - 1].Children.Select(EmptyLike)]));
-            for (int r = 0; r < grid.Count; r++)
+            var firsts = NoteTableStyle.FirstColumns(table)[group];
+            int before = rows.Count;
+            var cells = rows.Select((row, r) => row.Children.Select((cell, c) => (Column: firsts[r][c],
+                Cell: NoteTableStyle.RowSpan(cell) > before - r ? NoteTableStyle.WithRowSpan(cell, before - r) : cell))
+                .ToDictionary(c => c.Column, c => c.Cell)).ToList();
+            while (rows.Count < top + grid.Count)
             {
-                var cells = rows[top + r].Children.ToList();
-                while (cells.Count < left + grid[r].Length) cells.Add(EmptyLike(cells[cells.Count - 1]));
-                for (int i = 0; i < grid[r].Length; i++) cells[left + i] = WithText(cells[left + i], grid[r][i]);
-                rows[top + r] = rows[top + r].WithChildren(cells);
+                rows.Add(rows[rows.Count - 1]);
+                cells.Add(Enumerable.Range(0, columns).ToDictionary(c => c,
+                    c => EmptyLike(cells[before - 1].TryGetValue(c, out var over) ? over : cells[before - 1].Values.FirstOrDefault() ?? any)));
+            }
+
+            // Every pasted cell needs one of its own, so a merged cell under more than one of them, or one that only
+            // reaches in from outside, comes apart.
+            bool Pasted(int r, int c) => r >= top && r < top + grid.Count && c >= left && c < left + grid[r - top].Length;
+            for (int r = 0; r < before; r++)
+                foreach (var (column, cell) in cells[r].Select(c => (c.Key, c.Value)).ToList())
+                {
+                    int down = NoteTableStyle.RowSpan(cell), across = NoteTableStyle.Span(cell);
+                    if (down * across == 1) continue;
+                    var covered = Enumerable.Range(r, down).SelectMany(y => Enumerable.Range(column, across).Select(x => (Row: y, Column: x))).ToList();
+                    int under = covered.Count(c => Pasted(c.Row, c.Column));
+                    if (under == 0 || (under == 1 && Pasted(r, column))) continue;
+                    cells[r][column] = cell.With("RowSpan", null).With("ColumnSpan", null);
+                    foreach (var (y, x) in covered)
+                        if (!cells[y].ContainsKey(x)) cells[y][x] = EmptyLike(cell);
+                }
+
+            var held = new Dictionary<int, int>();   // by column, the rows a cell above still covers
+            for (int r = 0; r < rows.Count; r++)
+            {
+                var row = cells[r];
+                if (r >= top && r < top + grid.Count)
+                    for (int i = 0; i < grid[r - top].Length; i++)
+                        row[left + i] = WithText(row.TryGetValue(left + i, out var old) ? old : EmptyLike(row.Values.LastOrDefault() ?? any), grid[r - top][i]);
+                // A short row gets the cells it lacks before its last one, which would move over otherwise.
+                int end = row.Count == 0 ? 0 : row.Keys.Max();
+                for (int c = 0; c < end; c++)
+                {
+                    if (held.TryGetValue(c, out int down) && down > 0) continue;
+                    if (row.TryGetValue(c, out var here)) c += NoteTableStyle.Span(here) - 1;
+                    else row[c] = EmptyLike(row.Values.FirstOrDefault() ?? any);
+                }
+                foreach (int c in held.Keys.ToList()) held[c]--;
+                foreach (var c in row)
+                    for (int x = 0; x < NoteTableStyle.Span(c.Value); x++)
+                        held[c.Key + x] = Math.Max(held.TryGetValue(c.Key + x, out int now) ? now : 0, NoteTableStyle.RowSpan(c.Value) - 1);
+                rows[r] = rows[r].WithChildren([.. row.OrderBy(c => c.Key).Select(c => c.Value)]);
             }
             var groups = table.Children.ToList();
             groups[group] = groups[group].WithChildren(rows);

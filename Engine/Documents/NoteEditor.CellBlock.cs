@@ -115,13 +115,29 @@ namespace KillerNotes.Documents
                     var line = group.Children[r];
                     if (row >= block.Top && row <= block.Bottom)
                     {
-                        var cells = new List<NoteNode>();
+                        var cells = new List<(int Column, NoteNode Cell)>();
                         for (int c = 0; c < line.Children.Count; c++)
                         {
-                            int column = firsts[g][r][c], span = NoteTableStyle.Span(line.Children[c]);
-                            if (column <= block.Right && column + span - 1 >= block.Left) cells.Add(line.Children[c]);
+                            var cell = line.Children[c];
+                            int column = firsts[g][r][c], span = NoteTableStyle.Span(cell);
+                            if (column > block.Right || column + span - 1 < block.Left) continue;
+                            // A cell that spans rows ends with the rows taken.
+                            int down = NoteTableStyle.RowSpan(cell), left = Math.Min(group.Children.Count - r, block.Bottom - row + 1);
+                            cells.Add((column, down > left ? NoteTableStyle.WithRowSpan(cell, left) : cell));
                         }
-                        rows.Add(line.WithChildren(cells));
+                        // An empty cell stands in for one that reaches down from above the block, so the others keep their columns.
+                        for (int up = 1; up <= r; up++)
+                        {
+                            if (row - up >= block.Top) continue;
+                            var above = group.Children[r - up].Children;
+                            for (int c = 0; c < above.Count; c++)
+                            {
+                                if (NoteTableStyle.RowSpan(above[c]) <= up) continue;
+                                int column = firsts[g][r - up][c], end = Math.Min(block.Right, column + NoteTableStyle.Span(above[c]) - 1);
+                                for (int at = Math.Max(block.Left, column); at <= end; at++) cells.Add((at, EmptyLike(above[c])));
+                            }
+                        }
+                        rows.Add(line.WithChildren([.. cells.OrderBy(c => c.Column).Select(c => c.Cell)]));
                     }
                     row++;
                 }

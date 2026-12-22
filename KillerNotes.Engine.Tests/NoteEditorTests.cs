@@ -586,6 +586,26 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal((null, off), (Two()["BaselineAlignment"], Two()["FontSize"]));
         }
 
+        // With nothing selected, what is typed next has the same sizes, however often it was switched.
+        [Fact]
+        public void WithNothingSelectedTheNextTextGetsTheSameSizes()
+        {
+            var e = new NoteEditor(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("H"))).With("FontSize", "12"));
+            e.MoveTo(new(0, 1));
+            NoteNode Typed(string text) => e.Note.Children[0].Children.First(r => r.Text.Contains(text));
+
+            e.ToggleSubscript();
+            e.Insert("2");
+            Assert.Equal(("Subscript", "8"), (Typed("2")["BaselineAlignment"], Typed("2")["FontSize"]));
+            e.ToggleSuperscript();
+            e.Insert("3");
+            Assert.Equal(("Superscript", "8"), (Typed("3")["BaselineAlignment"], Typed("3")["FontSize"]));
+            e.ToggleSuperscript();
+            e.Insert("O");
+            Assert.Null(Typed("O")["BaselineAlignment"]);
+            Assert.Equal("12", Typed("O")["FontSize"] ?? "12");
+        }
+
         // A 2.0.0 note holds Ctrl+= as Typography.Variants. It counts as subscript, and off takes it away.
         [Fact]
         public void OldSubscriptCountsAsSubscriptAndGoesOff()

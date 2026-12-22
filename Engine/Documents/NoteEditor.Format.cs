@@ -82,10 +82,12 @@ namespace KillerNotes.Documents
 
             if (!HasSelection)
             {
-                var typed = Change(NoteNode.Run("").With(size, _pending.TryGetValue(size, out string? p) ? p : null), FormatAtStart(size));
+                // The shift goes with the size, so that a size already made smaller isn't made smaller again.
+                string? around = Around(Blocks[Start.Block], size);
+                var typed = Change(NoteNode.Run("").With(baseline, FormatAtStart(baseline)).With(size, FormatAtStart(size)), around);
                 _pending[Variants] = null;
                 _pending[baseline] = typed[baseline];
-                return Remember(size, typed[size] ?? Around(Blocks[Start.Block], size));
+                return Remember(size, typed[size] ?? around);
             }
             return ChangeText((block, inlines) => Walk(inlines, Around(block, size)));
         }

@@ -182,6 +182,10 @@ namespace KillerNotes.Documents
         /// <summary>How many rows a cell covers, in its group.</summary>
         internal static int RowSpan(NoteNode cell) => int.TryParse(cell["RowSpan"], out int rows) ? Math.Max(1, Math.Min(1000, rows)) : 1;
 
+        /// <summary>The cell, covering this many rows.</summary>
+        internal static NoteNode WithRowSpan(NoteNode cell, int rows) =>
+            cell.With("RowSpan", rows > 1 ? rows.ToString(CultureInfo.InvariantCulture) : null);
+
         /// <summary>The first column of every cell, by group, row and cell, as WPF places them: a cell that spans rows keeps
         /// its columns in the rows below it, within its group, and the cells there start after them. A node never changes,
         /// so each table's map is worked out once and shared: callers read it and never write to it.</summary>

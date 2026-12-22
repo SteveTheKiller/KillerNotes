@@ -112,20 +112,27 @@ namespace KillerNotes.Spelling
             return true;
         }
 
-        internal bool IsRight(string word) => word.Length is 0 or > 100 || IsRight(_rules.Converted(word), 0);
+        internal bool IsRight(string word) => word.Length is 0 or > 100 || IsRight(_rules.Converted(word), []);
 
-        private bool IsRight(string word, int depth)
+        /// <summary>Whether a word, or every part between its hyphens, is right. The cuts share most of their parts, so
+        /// each part is looked up once.</summary>
+        private bool IsRight(string word, Dictionary<string, bool> known)
         {
             if (word.Length == 0) return true;
-            if (IsWord(word)) return true;
-            if (depth > 8) return false;
+            if (known.TryGetValue(word, out bool right)) return right;
+            known[word] = false;   // until it turns out right
+            return known[word] = IsWord(word) || IsRightInParts(word, known);
+        }
+
+        private bool IsRightInParts(string word, Dictionary<string, bool> known)
+        {
             foreach (string mark in _rules.Breaks)
             {
-                if (mark[0] == '^') { if (word.Length > mark.Length - 1 && word.StartsWith(mark[1..], StringComparison.Ordinal) && IsRight(word[(mark.Length - 1)..], depth + 1)) return true; }
-                else if (mark[^1] == '$') { if (word.Length > mark.Length - 1 && word.EndsWith(mark[..^1], StringComparison.Ordinal) && IsRight(word[..^(mark.Length - 1)], depth + 1)) return true; }
+                if (mark[0] == '^') { if (word.Length > mark.Length - 1 && word.StartsWith(mark[1..], StringComparison.Ordinal) && IsRight(word[(mark.Length - 1)..], known)) return true; }
+                else if (mark[^1] == '$') { if (word.Length > mark.Length - 1 && word.EndsWith(mark[..^1], StringComparison.Ordinal) && IsRight(word[..^(mark.Length - 1)], known)) return true; }
                 else
                     for (int at = word.IndexOf(mark, 1, StringComparison.Ordinal); at > 0 && at + mark.Length < word.Length; at = word.IndexOf(mark, at + 1, StringComparison.Ordinal))
-                        if (IsRight(word[..at], depth + 1) && IsRight(word[(at + mark.Length)..], depth + 1)) return true;
+                        if (IsRight(word[..at], known) && IsRight(word[(at + mark.Length)..], known)) return true;
             }
             return false;
         }
