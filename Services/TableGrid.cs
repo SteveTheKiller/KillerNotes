@@ -29,14 +29,17 @@ namespace KillerNotes.Services
         private const char Break = '\u0001';   // an explicit br or block break inside a cell
 
         private static readonly Regex Token = new(
-            @"<!--.*?-->|<(?<close>/)?(?<tag>[a-zA-Z][a-zA-Z0-9]*)(?<attrs>[^>]*)>|(?<text>[^<]+)|<",
+            @"<(?<close>/)?(?<tag>[a-zA-Z][a-zA-Z0-9]*)(?<attrs>[^>]*)>|(?<text>[^<]+)|<",
             RegexOptions.Singleline | RegexOptions.Compiled);
+
+        // A tag after the last one that ends. Like a browser, the reading stops there.
+        private static readonly Regex Unfinished = new("<[/a-zA-Z!]", RegexOptions.Compiled);
 
         private static readonly Regex ColSpan = new(
             @"colspan\s*=\s*[""']?(?<n>\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        private static readonly Regex Skipped = new(
-            @"<(style|script|head|title)\b.*?</\1\s*>", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+        // Nothing up to the end of a page's head is on the page.
+        private static readonly Regex HeadEnd = new(@"</head\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>The first table in an HTML fragment as rows of cell text, or null when the
         /// fragment has no table. With <paramref name="tableOnly"/> set, a fragment that also
@@ -45,7 +48,10 @@ namespace KillerNotes.Services
         public static List<string[]>? FromHtml(string html, bool tableOnly)
         {
             if (string.IsNullOrEmpty(html)) return null;
-            html = Skipped.Replace(html, "");
+            html = WebPaste.Visible(html);
+            Match cut = Unfinished.Match(html, html.LastIndexOf('>') + 1);
+            if (cut.Success) html = html[..cut.Index];
+            if (HeadEnd.Match(html) is { Success: true } head) html = html[(head.Index + head.Length)..];
             int start = IndexOfTag(html, "table");
             if (start < 0) start = IndexOfTag(html, "tr");
             if (start < 0) return null;
@@ -115,7 +121,8 @@ namespace KillerNotes.Services
                             row ??= [];
                             cell = new StringBuilder();
                             Match sp = ColSpan.Match(m.Groups["attrs"].Value);
-                            span = sp.Success ? Math.Max(1, Math.Min(50, int.Parse(sp.Groups["n"].Value))) : 1;
+                            // Digits that make no int are a number past the most a cell may take.
+                            span = !sp.Success ? 1 : int.TryParse(sp.Groups["n"].Value, out int n) ? Math.Max(1, Math.Min(50, n)) : 50;
                         }
                         break;
                     case "br":

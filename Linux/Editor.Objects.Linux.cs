@@ -191,8 +191,8 @@ public partial class MainWindow
             return true;
         }
         bool inCell = CellAt(Editor.Selection.Start) != null;
-        var grid = html != null ? WebPaste.Grid(html, tableOnly: !inCell) : null;
-        if (grid == null && inCell && text is { Length: <= LargestHtml }) grid = TableGrid.FromText(text);
+        var grid = inCell ? WebPaste.CellGrid(html, text is { Length: <= LargestHtml } ? text : null)
+            : html != null ? WebPaste.Grid(html, tableOnly: true) : null;
         if (grid != null) return Editor.Engine.PasteGrid(grid, TableLineColor, NewTableLook, TableShade);
         // A whole page's formatting is worth keeping. A bare run of text takes the look of the line it goes into.
         NoteNode pasted;

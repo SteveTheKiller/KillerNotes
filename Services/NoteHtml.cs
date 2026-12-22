@@ -101,9 +101,12 @@ namespace KillerNotes.Services
 
             private Part? _para, _link;
             private string? _href;
-            private int _bold, _italic, _under, _strike, _code, _pre, _heading;
+            private int _bold, _italic, _under, _strike, _code, _sub, _sup, _pre, _heading;
 
             private Part Container => _containers.Count > 0 ? _containers.Peek().Blocks : Root;
+
+            // The size of the open paragraph's text against the body's.
+            private double Scale => _pre > 0 ? 0.95 : _heading > 0 ? Headings.Scale[Math.Min(Headings.Scale.Length, _heading) - 1] : 1;
 
             private static string Size(double scale) => (NoteEditor.BodySize * scale).ToString(CultureInfo.InvariantCulture);
 
@@ -157,6 +160,8 @@ namespace KillerNotes.Services
                     case "u" or "ins": _under++; break;
                     case "s" or "strike" or "del": _strike++; break;
                     case "code" or "kbd" or "samp" or "tt": _code++; break;
+                    case "sub": _sub++; break;
+                    case "sup": _sup++; break;
 
                     case "a":
                         _href = LinkPolicy.AllowedHref(Uri.TryCreate(Attr(tag, "href")?.Trim(), UriKind.Absolute, out var uri) ? uri : null);
@@ -254,6 +259,8 @@ namespace KillerNotes.Services
                     case "u" or "ins": if (_under > 0) _under--; break;
                     case "s" or "strike" or "del": if (_strike > 0) _strike--; break;
                     case "code" or "kbd" or "samp" or "tt": if (_code > 0) _code--; break;
+                    case "sub": if (_sub > 0) _sub--; break;
+                    case "sup": if (_sup > 0) _sup--; break;
                     case "a": _href = null; _link = null; break;
 
                     case "h1" or "h2" or "h3" or "h4" or "h5" or "h6":
@@ -340,10 +347,10 @@ namespace KillerNotes.Services
                     {
                         margin = _heading == 1 ? "0,2,0,4" : "0,8,0,4";
                         look.Add(("FontWeight", "Bold"));
-                        if (_pre == 0) look.Add(("FontSize", Size(Headings.Scale[Math.Min(Headings.Scale.Length, _heading) - 1])));
+                        if (_pre == 0) look.Add(("FontSize", Size(Scale)));
                     }
                     look.Add(("Margin", margin));
-                    if (_pre > 0) look.AddRange([("FontFamily", CodeFont), ("FontSize", Size(0.95)), ("Padding", "8,6,8,6")]);
+                    if (_pre > 0) look.AddRange([("FontFamily", CodeFont), ("FontSize", Size(Scale)), ("Padding", "8,6,8,6")]);
                     _para = Container.Add(new Part(NodeKind.Paragraph, [.. look]));
                 }
                 if (_href == null) return _para;
@@ -385,6 +392,10 @@ namespace KillerNotes.Services
                 if (_italic > 0) look.Add(("FontStyle", "Italic"));
                 if (_code > 0) look.Add(("FontFamily", CodeFont));
                 if (_under > 0 || _strike > 0) look.Add(("TextDecorations", _strike == 0 ? "Underline" : _under == 0 ? "Strikethrough" : "Underline, Strikethrough"));
+                // As the editor stores them (NoteEditor.ToggleSubscript): two thirds of the size of the text they are in.
+                if (_sub > 0 || _sup > 0)
+                    look.AddRange([("BaselineAlignment", _sup > 0 ? "Superscript" : "Subscript"),
+                        ("FontSize", Math.Round(NoteEditor.BodySize * Scale * 2 / 3, 4).ToString(CultureInfo.InvariantCulture))]);
                 Target().Add(new Part(NodeKind.Run, [.. look]) { Text = text });
             }
         }

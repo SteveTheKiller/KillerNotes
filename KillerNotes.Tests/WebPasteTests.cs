@@ -130,6 +130,101 @@ namespace KillerNotes.Tests
             Assert.Equal(2, grid!.Count);
         }
 
+        // ---- Pasted into a table cell ----
+
+        private static string Cells(List<string[]>? grid) => grid == null ? "none" : string.Join(" / ", grid.Select(row => string.Join("|", row)));
+
+        // A column copied out of a sheet or a page is one column of cells, whatever spaces and commas its words hold.
+        [Fact]
+        public void AColumnPastedInACellStaysOneColumn()
+        {
+            const string column = "<table><tr><td>new york</td></tr><tr><td>1,200 people</td></tr></table>";
+            Assert.Equal("new york / 1,200 people", Cells(WebPaste.CellGrid(column, "new york\n1,200 people")));
+            // As a spreadsheet hands it over: a page of its own, with a head.
+            string page = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sheet</title><style>td { }</style></head><body>" + column + "</body></html>";
+            Assert.Equal("new york / 1,200 people", Cells(WebPaste.CellGrid(page, "new york\n1,200 people")));
+        }
+
+        [Fact]
+        public void ARowPastedInACellStaysOneRow() =>
+            Assert.Equal("new york|1,200", Cells(WebPaste.CellGrid("<table><tr><td>new york</td><td>1,200</td></tr></table>", "new york\t1,200")));
+
+        // One cell, or a page laid out with tables, is no grid, and its plain text must not be split into one either.
+        [Theory]
+        [InlineData("<table><tr><td>1,200</td></tr></table>", "1,200")]
+        [InlineData("<table role=\"presentation\"><tr><td>one two</td></tr><tr><td>three four</td></tr></table>", "one two\nthree four")]
+        public void WhatIsNoDataPastedInACellIsNoGrid(string html, string text) => Assert.Equal("none", Cells(WebPaste.CellGrid(html, text)));
+
+        // The words around a one-column table are not dropped for the sake of the table.
+        [Fact]
+        public void TextAroundALayoutColumnPastedInACellIsNotLost() =>
+            Assert.Equal("none", Cells(WebPaste.CellGrid("<p>before</p><table><tr><td>a</td></tr><tr><td>b</td></tr></table>", "before\na\nb")));
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("<pre>a\tb\nc\td</pre>")]
+        public void PlainRowsAndColumnsPastedInACellFillCells(string? html) =>
+            Assert.Equal("a|b / c|d", Cells(WebPaste.CellGrid(html, "a\tb\nc\td")));
+
+        // ---- What a paste keeps ----
+
+        // Subscript and superscript are what the text is, at two thirds of the size of the text they are in.
+        [Theory]
+        [InlineData("<p>H<sub>2</sub>O</p>", "2", "Subscript", "8.6667")]
+        [InlineData("<p>x<sup>n</sup></p>", "n", "Superscript", "8.6667")]
+        [InlineData("<pre>x<sup>n</sup></pre>", "n", "Superscript", "8.2333")]
+        public void SubscriptAndSuperscriptComeAlong(string html, string text, string shift, string size)
+        {
+            var run = Assert.Single(All(WebPaste.ToNote(html)), n => n.Kind == NodeKind.Run && n.Text == text);
+            Assert.Equal((shift, size), (run["BaselineAlignment"], run["FontSize"]));
+        }
+
+        [Fact]
+        public void TextAfterASubscriptIsPlainAgain()
+        {
+            var run = Assert.Single(All(WebPaste.ToNote("<p>H<sub>2</sub>O</p>")), n => n.Kind == NodeKind.Run && n.Text == "O");
+            Assert.Empty(run.Attributes);
+        }
+
+        // A bare line takes the look of the line it goes into. A copied heading or line of code is more than that.
+        [Theory]
+        [InlineData("<p>words</p>", true)]
+        [InlineData("<h2>words</h2>", false)]
+        [InlineData("<pre>words</pre>", false)]
+        [InlineData("<p>H<sub>2</sub>O</p>", false)]
+        public void OnlyABareLineIsPlain(string html, bool plain) => Assert.Equal(plain, WebPaste.IsPlain(WebPaste.ToNote(html)));
+
+        // Tags in a comment or a script are no tags: they don't make the table around them a layout table.
+        [Theory]
+        [InlineData("<!-- <table><tr><td>old</td></tr></table> -->")]
+        [InlineData("<script>var t = '<table><tr><td>x</td></tr></table>';</script>")]
+        [InlineData("<style>/* <table> */</style>")]
+        public void ATableInACommentOrAScriptIsNoTable(string hidden)
+        {
+            string html = "<table><tr><td>a</td><td>1" + hidden + "</td></tr><tr><td>b</td><td>2</td></tr></table>";
+            Assert.Equal("a|1 / b|2", Cells(WebPaste.Grid(html, tableOnly: true)));
+            Assert.Single(All(WebPaste.ToNote(html)), n => n.Kind == NodeKind.Table);
+        }
+
+        [Fact]
+        public void AColumnSpanTooLongToBeANumberIsRead() =>
+            Assert.Equal(50, WebPaste.Grid("<table><tr><td colspan=99999999999999>a</td></tr><tr><td>b</td><td>c</td></tr></table>", tableOnly: true)![0].Length);
+
+        // Tags that never end must not each be looked for to the end of the page.
+        [Theory]
+        [InlineData("<td")]
+        [InlineData("<!--")]
+        [InlineData("<style ")]
+        [InlineData("<style>")]
+        [InlineData("<p ")]
+        public async System.Threading.Tasks.Task ManyUnfinishedTagsAreReadQuickly(string tag)
+        {
+            string html = "<table><tr><td>a</td><td>b</td></tr>" + string.Concat(Enumerable.Repeat(tag, 200_000));
+            var reading = System.Threading.Tasks.Task.Run(() => { WebPaste.Grid(html, tableOnly: false); WebPaste.ToNote(html); });
+            Assert.Same(reading, await System.Threading.Tasks.Task.WhenAny(reading, System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(5))));
+            await reading;
+        }
+
         [Theory]
         [InlineData("<table role=\"presentation\"><tr><td>left</td><td>right</td></tr></table>")]
         [InlineData("<table><tr><td>only cell</td></tr></table>")]

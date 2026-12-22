@@ -103,13 +103,10 @@ namespace KillerNotes.Shell
             try
             {
                 TableCell? at = CellAt(Editor.Selection.Start);
-                List<string[]>? grid = null;
-                if (e.DataObject.GetDataPresent(DataFormats.Html) &&
-                    e.DataObject.GetData(DataFormats.Html) is string cf && cf.Length > 0 && cf.Length <= 2_000_000)
-                    grid = KillerNotes.Services.WebPaste.Grid(CfHtmlFragment(cf), tableOnly: at == null);
-                if (grid == null && at != null &&
-                    e.DataObject.GetData(DataFormats.UnicodeText) is string text && text.Length <= 2_000_000)
-                    grid = TableGrid.FromText(text);
+                string? html = e.DataObject.GetDataPresent(DataFormats.Html) &&
+                    e.DataObject.GetData(DataFormats.Html) is string cf && cf.Length > 0 && cf.Length <= 2_000_000 ? CfHtmlFragment(cf) : null;
+                List<string[]>? grid = at == null ? html != null ? WebPaste.Grid(html, tableOnly: true) : null
+                    : WebPaste.CellGrid(html, e.DataObject.GetData(DataFormats.UnicodeText) is string text && text.Length <= 2_000_000 ? text : null);
                 if (grid == null) return false;
 
                 e.CancelCommand();
@@ -156,30 +153,100 @@ namespace KillerNotes.Shell
             var row = (TableRow)anchor.Parent;
             var group = (TableRowGroup)row.Parent;
             Table table = TableOf(anchor);
-            int r0 = group.Rows.IndexOf(row);
-            int c0 = row.Cells.IndexOf(anchor);
-            int width = grid.Max(r => r.Length);
+            int top = group.Rows.IndexOf(row);
+            int left = CellsByColumn(group)[top].First(c => c.Value == anchor).Key;
+            int right = left + grid.Max(r => r.Length);
 
             TableCell last = anchor;
+            // Engine/Documents/NoteEditor.Grid.cs does the same on Linux and Android.
             TableStyle.EditStructure(table, () =>
             {
-                int cols = ColumnCount(table);
-                for (int extra = c0 + width - cols; extra > 0; extra--) AddColumnAt(table, ColumnCount(table));
-                cols = ColumnCount(table);
-                for (int i = 0; i < grid.Count; i++)
-                {
-                    int target = r0 + i;
-                    while (group.Rows.Count <= target) group.Rows.Add(NewTableRow(cols));
-                    TableRow tr = group.Rows[target];
-                    while (tr.Cells.Count < c0 + grid[i].Length) tr.Cells.Add(NewTableCell());
-                    for (int j = 0; j < grid[i].Length; j++)
+                int cols = table.RowGroups.SelectMany(CellsByColumn).SelectMany(r => r).Select(c => c.Key + c.Value.ColumnSpan)
+                    .Append(table.Columns.Count).Max();
+                for (; cols < right; cols++) AddColumnAt(table, int.MaxValue);
+
+                // A span past the last row ends there, so that it doesn't grow with the table.
+                int before = group.Rows.Count;
+                for (int r = 0; r < before; r++)
+                    foreach (TableCell cell in group.Rows[r].Cells)
+                        if (cell.RowSpan > before - r) cell.RowSpan = before - r;
+                while (group.Rows.Count < top + grid.Count) group.Rows.Add(NewTableRow(cols));
+                var cells = CellsByColumn(group);
+
+                // Every pasted cell needs one of its own, so a merged cell under more than one of them, or one that only
+                // reaches in from outside, comes apart.
+                bool Pasted(int r, int c) => r >= top && r < top + grid.Count && c >= left && c < left + grid[r - top].Length;
+                for (int r = 0; r < before; r++)
+                    foreach (var at in cells[r].ToList())
                     {
-                        last = tr.Cells[c0 + j];
-                        SetCellText(last, grid[i][j]);
+                        TableCell cell = at.Value;
+                        if (cell.RowSpan == 1 && cell.ColumnSpan == 1) continue;
+                        var covered = Enumerable.Range(r, cell.RowSpan)
+                            .SelectMany(y => Enumerable.Range(at.Key, cell.ColumnSpan).Select(x => (Row: y, Column: x))).ToList();
+                        int under = covered.Count(c => Pasted(c.Row, c.Column));
+                        if (under == 0 || (under == 1 && Pasted(r, at.Key))) continue;
+                        cell.RowSpan = cell.ColumnSpan = 1;
+                        foreach (var (y, x) in covered)
+                            if (!cells[y].ContainsKey(x)) cells[y][x] = NewTableCell();
+                    }
+
+                var held = new Dictionary<int, int>();   // by column, the first row no cell above covers
+                for (int r = 0; r < group.Rows.Count; r++)
+                {
+                    var here = cells[r];
+                    if (r >= top && r < top + grid.Count)
+                        for (int i = 0; i < grid[r - top].Length; i++)
+                        {
+                            if (!here.TryGetValue(left + i, out last)) here[left + i] = last = NewTableCell();
+                            SetCellText(last, grid[r - top][i]);
+                        }
+                    // A short row gets the cells it lacks before its last one, which would move over otherwise.
+                    int end = here.Count == 0 ? 0 : here.Keys.Max();
+                    for (int c = 0; c < end; c++)
+                    {
+                        if (held.TryGetValue(c, out int until) && until > r) continue;
+                        if (here.TryGetValue(c, out TableCell cell)) c += cell.ColumnSpan - 1;
+                        else here[c] = NewTableCell();
+                    }
+                    foreach (var c in here) Hold(held, c.Key, c.Value, r);
+                    // The cells that were there are in order already, so only the new ones go in.
+                    int index = 0;
+                    foreach (TableCell cell in here.OrderBy(c => c.Key).Select(c => c.Value))
+                    {
+                        if (cell.Parent == null) group.Rows[r].Cells.Insert(index, cell);
+                        index++;
                     }
                 }
             });
             Editor.CaretPosition = last.ContentEnd;
+        }
+
+        /// <summary>Each row's cells by the column they are in: a cell that spans rows keeps its columns in the rows below
+        /// it, and the cells there start after them.</summary>
+        private static List<Dictionary<int, TableCell>> CellsByColumn(TableRowGroup group)
+        {
+            var rows = new List<Dictionary<int, TableCell>>();
+            var held = new Dictionary<int, int>();
+            foreach (TableRow row in group.Rows)
+            {
+                var cells = new Dictionary<int, TableCell>();
+                int column = 0;
+                foreach (TableCell cell in row.Cells)
+                {
+                    while (held.TryGetValue(column, out int until) && until > rows.Count) column++;
+                    cells[column] = cell;
+                    Hold(held, column, cell, rows.Count);
+                    column += cell.ColumnSpan;
+                }
+                rows.Add(cells);
+            }
+            return rows;
+        }
+
+        private static void Hold(Dictionary<int, int> held, int column, TableCell cell, int row)
+        {
+            for (int x = column; x < column + cell.ColumnSpan; x++)
+                held[x] = Math.Max(held.TryGetValue(x, out int until) ? until : 0, row + cell.RowSpan);
         }
 
         // ---- Rows, columns, delete ----

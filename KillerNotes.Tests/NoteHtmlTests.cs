@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using KillerNotes.Documents;
 using KillerNotes.Services;
@@ -31,6 +32,7 @@ namespace KillerNotes.Tests
             "<div>a  b\n c</div><br><div>  d<br>  e</div><img src=x alt=' a cat '><img src=y>",
             "<li>stray</li></ul></blockquote></table></td>more", "<3 is a heart, a<b is not", "", "   ", "<p></p>", "cut off <b",
             "<ul></ul><table></table><p>x</p>",
+            "H<sub>2</sub>O and <b>x<sup>2<sub>3</sub></sup></b> y</sub><h2>a<sup>b</sup></h2><pre>c<sub>d</sub></pre>",
         ];
 
         [Fact]
@@ -92,12 +94,14 @@ namespace KillerNotes.Tests
         {
             ("FontWeight" or "FontStyle", "Normal") or ("FontSize", "13") or ("FontFamily", "Georgia") => "",   // what a WPF document writes on itself
             ("StartIndex", "1") or ("Margin" or "BorderThickness", "0,0,0,0" or "0" or "Auto") => "",
+            // .NET Framework writes 20.15 as 20.150000000000002.
+            ("FontSize", { } size) => Math.Round(double.Parse(size, CultureInfo.InvariantCulture), 4).ToString(CultureInfo.InvariantCulture),
             _ => value ?? "",
         };
 
         private static IEnumerable<string> Runs(NoteNode node) => node.Children.Select(inline => inline.Kind switch
         {
-            NodeKind.Run => $"[{inline.Text}{(inline["FontWeight"] == "Bold" ? "*" : "")}{(inline["FontStyle"] == "Italic" ? "/" : "")}{string.Join("", NoteFormat.DecorationsOf(inline))}]",
+            NodeKind.Run => $"[{inline.Text}{(inline["FontWeight"] == "Bold" ? "*" : "")}{(inline["FontStyle"] == "Italic" ? "/" : "")}{string.Join("", NoteFormat.DecorationsOf(inline))}{(inline["BaselineAlignment"] is "Subscript" or "Superscript" ? inline["BaselineAlignment"] + Value("FontSize", inline["FontSize"]) : "")}]",
             NodeKind.LineBreak => "|",
             NodeKind.Hyperlink => "<" + new Uri(inline["NavigateUri"]!).AbsoluteUri + " " + string.Concat(Runs(inline)) + ">",
             _ => string.Concat(Runs(inline)),

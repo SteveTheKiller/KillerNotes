@@ -98,7 +98,10 @@ namespace KillerNotes.Services
             private Paragraph? _para;
             private Hyperlink? _link;
             private Uri? _href;
-            private int _bold, _italic, _under, _strike, _code, _pre, _heading;
+            private int _bold, _italic, _under, _strike, _code, _sub, _sup, _pre, _heading;
+
+            // The size of the open paragraph's text against the body's.
+            private double Scale => _pre > 0 ? 0.95 : _heading > 0 ? Headings.Scale[Math.Min(Headings.Scale.Length, _heading) - 1] : 1;
 
             public Builder(double baseSize)
             {
@@ -157,6 +160,8 @@ namespace KillerNotes.Services
                     case "u" or "ins": _under++; break;
                     case "s" or "strike" or "del": _strike++; break;
                     case "code" or "kbd" or "samp" or "tt": _code++; break;
+                    case "sub": _sub++; break;
+                    case "sup": _sup++; break;
 
                     case "a":
                         _href = SafeUri(Attr(tag, "href"));
@@ -305,6 +310,8 @@ namespace KillerNotes.Services
                     case "u" or "ins": if (_under > 0) _under--; break;
                     case "s" or "strike" or "del": if (_strike > 0) _strike--; break;
                     case "code" or "kbd" or "samp" or "tt": if (_code > 0) _code--; break;
+                    case "sub": if (_sub > 0) _sub--; break;
+                    case "sup": if (_sup > 0) _sup--; break;
                     case "a": _href = null; _link = null; break;
 
                     case "h1" or "h2" or "h3" or "h4" or "h5" or "h6":
@@ -398,14 +405,14 @@ namespace KillerNotes.Services
                     _para.Margin = new Thickness(0, 0, 0, 2);
                 if (_heading > 0)
                 {
-                    _para.FontSize = _base * Headings.Scale[Math.Min(Headings.Scale.Length, _heading) - 1];
+                    _para.FontSize = _base * Scale;
                     _para.FontWeight = FontWeights.Bold;
                     _para.Margin = new Thickness(0, _heading == 1 ? 2 : 8, 0, 4);
                 }
                 if (_pre > 0)
                 {
                     _para.FontFamily = new FontFamily(CodeFont);
-                    _para.FontSize = _base * 0.95;
+                    _para.FontSize = _base * Scale;
                     _para.Padding = new Thickness(8, 6, 8, 6);
                 }
                 Container.Add(_para);
@@ -473,6 +480,11 @@ namespace KillerNotes.Services
                 if (_bold > 0) run.FontWeight = FontWeights.Bold;
                 if (_italic > 0) run.FontStyle = FontStyles.Italic;
                 if (_code > 0) run.FontFamily = new FontFamily(CodeFont);
+                if (_sub > 0 || _sup > 0)
+                {
+                    run.BaselineAlignment = _sup > 0 ? BaselineAlignment.Superscript : BaselineAlignment.Subscript;
+                    run.FontSize = Math.Round(_base * Scale * 2 / 3, 4);   // as ShiftedText stores them
+                }
                 if (_under > 0 || _strike > 0)
                 {
                     var td = new TextDecorationCollection();
