@@ -73,6 +73,20 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void AMergedCellIsMergedInTheWebPage() => Sta.Run(() =>
+        {
+            var row = new TableRow();
+            row.Cells.Add(new TableCell(new Paragraph(new Run("a"))) { RowSpan = 2, ColumnSpan = 3 });
+            row.Cells.Add(new TableCell(new Paragraph(new Run("b"))));
+            var group = new TableRowGroup();
+            group.Rows.Add(row);
+            var table = new Table();
+            table.RowGroups.Add(group);
+
+            Assert.Contains("<td rowspan=\"2\" colspan=\"3\">a</td><td>b</td>", HtmlExport.FragmentFromDocument(new FlowDocument(table)));
+        });
+
+        [Fact]
         public void AParagraphAloneInAListItemIsNotWrapped() => Sta.Run(() =>
         {
             var list = new List { MarkerStyle = TextMarkerStyle.Disc };

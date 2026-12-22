@@ -91,7 +91,11 @@ namespace KillerNotes.Services
             var look = around.In(holder);
             ground = Chosen(holder["Background"]) ?? ground;
             bool several = holder.Children.Count(n => n.Kind == NodeKind.Paragraph) > 1;
-            html.Append('<').Append(tag).Append('>');
+            html.Append('<').Append(tag);
+            if (holder.Kind == NodeKind.TableCell)
+                foreach (var (property, name) in new[] { ("RowSpan", "rowspan"), ("ColumnSpan", "colspan") })
+                    if (int.TryParse(holder[property], out int span) && span > 1) html.Append(' ').Append(name).Append("=\"").Append(span).Append('"');
+            html.Append('>');
             foreach (var block in holder.Children)
                 if (block.Kind == NodeKind.Paragraph && !several)
                     foreach (var inline in block.Children) Inline(html, inline, look.In(block), Chosen(block["Background"]) ?? ground, colors, false, false);

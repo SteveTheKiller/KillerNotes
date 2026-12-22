@@ -106,7 +106,10 @@ namespace KillerNotes.Services
                             sb.Append("<tr>");
                             foreach (var cell in row.Cells)
                             {
-                                sb.Append("<td>");
+                                sb.Append("<td");
+                                if (cell.RowSpan > 1) sb.Append(" rowspan=\"").Append(cell.RowSpan).Append('"');
+                                if (cell.ColumnSpan > 1) sb.Append(" colspan=\"").Append(cell.ColumnSpan).Append('"');
+                                sb.Append('>');
                                 AppendContained(sb, cell.Blocks, colors);
                                 sb.Append("</td>");
                             }

@@ -397,8 +397,12 @@ namespace KillerNotes.Services
                 if (_now.Italic) run = run.With("FontStyle", "Italic");
                 if (_now.Under && _now.Link == null || _now.Strike)
                     run = run.With("TextDecorations", _now.Under && _now.Link == null ? _now.Strike ? "Underline, Strikethrough" : "Underline" : "Strikethrough");
-                if (_now.Raised != 0) run = run.With("BaselineAlignment", _now.Raised > 0 ? "Superscript" : "Subscript").With("FontSize", "9");
-                else if (_now.Size > 0 && Math.Abs(_now.Size / 1.5 - Headings.DefaultBase) > 0.4) run = run.With("FontSize", Math.Round(_now.Size / 1.5, 2).ToString(CultureInfo.InvariantCulture));
+                bool sized = _now.Size > 0 && Math.Abs(_now.Size / 1.5 - Headings.DefaultBase) > 0.4;
+                double size = sized ? _now.Size / 1.5 : Headings.DefaultBase;
+                // Raised and lowered letters keep the text's size in the file, and are two thirds of it in a note.
+                if (_now.Raised != 0)
+                    run = run.With("BaselineAlignment", _now.Raised > 0 ? "Superscript" : "Subscript").With("FontSize", Math.Round(size * 2 / 3, 4).ToString(CultureInfo.InvariantCulture));
+                else if (sized) run = run.With("FontSize", Math.Round(size, 2).ToString(CultureInfo.InvariantCulture));
                 if (_fonts.TryGetValue(_now.Font, out var font) && font.Name.Length > 0 && font.Name != "Segoe UI") run = run.With("FontFamily", font.Name);
                 if (ColorAt(_now.Ink) is { } ink) run = run.With("Foreground", ink);
                 if (ColorAt(_now.Behind) is { } behind) run = run.With("Background", behind);

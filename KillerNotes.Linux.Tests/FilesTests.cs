@@ -1,4 +1,5 @@
 using System.Text;
+using Avalonia.Headless;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -9,6 +10,7 @@ namespace KillerNotes.Linux.Tests
 {
     /// <summary>Folders, files and links as Linux has them: names that differ only in case, backslashes in a link,
     /// and links that point somewhere else.</summary>
+    [Collection("Headless")]
     public sealed class FilesTests : IDisposable
     {
         private static readonly byte[] Dot = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
@@ -36,17 +38,24 @@ namespace KillerNotes.Linux.Tests
         private ImportPlan Plan() => FolderImporter.Plan(_vault, new ImportState([], [], []), CancellationToken.None);
         private static List<PreparedImport> Prepare(ImportPlan plan) => FolderImporter.Prepare(plan, null, CancellationToken.None);
 
+        // Pictures are read by the drawing system, which has to be running.
+        private static async Task<List<PreparedImport>> PrepareWithPictures(ImportPlan plan)
+        {
+            using var session = HeadlessUnitTestSession.StartNew(typeof(DrawingApp));
+            return await session.Dispatch(() => Prepare(plan), CancellationToken.None);
+        }
+
         // ---- Folder import ----
 
         [Fact]
-        public void APictureLinkedWithABackslashComesIn()
+        public async Task APictureLinkedWithABackslashComesIn()
         {
             Put("vault/img/a.png", Dot);
             Put("outside.png", Dot);
             Put("vault/note.md", "![dot](img\\a.png)\n![no](..\\outside.png)");
             var plan = Plan();
             Assert.Equal("outside", Assert.Single(plan.Skipped).Reason);
-            Assert.Contains("Image", Encoding.Latin1.GetString(Prepare(plan).Single().Content!));
+            Assert.Contains("Image", Encoding.Latin1.GetString((await PrepareWithPictures(plan)).Single().Content!));
         }
 
         [Fact]
@@ -59,7 +68,7 @@ namespace KillerNotes.Linux.Tests
         }
 
         [Fact]
-        public void NothingOutsideTheFolderComesInThroughALink()
+        public async Task NothingOutsideTheFolderComesInThroughALink()
         {
             if (OperatingSystem.IsWindows()) return;   // making a link needs rights there
             File.CreateSymbolicLink(Path.Combine(_vault, "secret.md"), Put("secret.md", "# Secret"));
@@ -77,7 +86,7 @@ namespace KillerNotes.Linux.Tests
             Assert.Equal(["alias.md", "note.md", "real/real.md"], plan.Notes.Select(n => n.File));
             Assert.Equal(["linked", "lost.md", "pic.png", "secret.md"], plan.Skipped.Where(s => s.Reason == "link").Select(s => s.File));
             Assert.Equal(["note.md: linked/inside.png", "note.md: pic.png"], plan.Skipped.Where(s => s.Reason == "outside").Select(s => s.File).Order());
-            string text = Prepare(plan).Single(n => n.Title == "note").Plain;
+            string text = (await PrepareWithPictures(plan)).Single(n => n.Title == "note").Plain;
             Assert.Contains("pic.png", text);
             Assert.Contains("linked/inside.png", text);
             Assert.DoesNotContain("alias.png", text);
@@ -169,6 +178,29 @@ namespace KillerNotes.Linux.Tests
         [InlineData(@"{\v {\pict\wmetafile8 0100090000}}", "before  after")]
         [InlineData(@"{\pict\wmetafile8 }", "before  after")]
         public void APictureThatCannotBeShownLeavesAMark(string picture, string text) => Assert.Equal(text, Rtf(picture).Trim());
+
+        // Raised and lowered letters are two thirds of the size of the text around them, a heading's as well.
+        [Theory]
+        [InlineData(@"H{\sub 2}O", "8.6667")]
+        [InlineData(@"\fs20 H{\sub 2}O", "8.6667")]
+        [InlineData(@"\fs60 x{\super 2}", "26.6667")]
+        public void RaisedAndLoweredTextFollowsTheSizeAroundIt(string body, string size)
+        {
+            var line = NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1\ansi " + body + @"\par}")).Children[0];
+            Assert.Equal(size, line.Children.Single(run => run.Text == "2")["FontSize"]);
+        }
+
+        // ---- Web page ----
+
+        [Fact]
+        public void AMergedCellIsMergedInTheWebPage()
+        {
+            static NoteNode Cell(string text) => NoteNode.Create(NodeKind.TableCell, NoteNode.Paragraph(NoteNode.Run(text)));
+            var table = NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup,
+                NoteNode.Create(NodeKind.TableRow, Cell("a").With("RowSpan", "2").With("ColumnSpan", "3"), Cell("b").With("ColumnSpan", "1"))));
+            string html = NoteHtmlFile.Of(NoteNode.Create(NodeKind.Section, table), colors: false);
+            Assert.Contains("<td rowspan=\"2\" colspan=\"3\">a</td><td>b</td>", html);
+        }
 
         [Fact]
         public void ThePictureItselfNeedsNoMark()
