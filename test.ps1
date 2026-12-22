@@ -16,6 +16,12 @@ function Step([string]$Message) {
     Write-Host "==> $Message" -ForegroundColor Cyan
 }
 
+# These files never need the tests again. Anything a test reads must stay out of this list.
+$docs = '^(notes-landing|docs)/|^(README|CONTRIBUTING|TRANSLATING)\.md$'
+. (Join-Path $PSScriptRoot 'build\docs-only-tests.ps1')
+$pass = Start-TestPass $PSScriptRoot $docs
+if ($pass.Kept) { exit 0 }
+
 # The test csproj rather than the solution: the app project pulls the vendored SQLCipher and
 # audio natives, and a release must not be blocked by an unrelated build of those.
 Step "Running Release tests"
@@ -31,6 +37,7 @@ $cliExe = Join-Path $PSScriptRoot 'KillerNotes.Cli\bin\Release\net48\KillerNotes
 & $cliExe --help | Out-Null
 if ($LASTEXITCODE -ne 0) { Fail 'Release CLI smoke test failed - fix it before releasing' }
 
+Save-TestPass $pass
 Write-Host ""
 Write-Host "GREEN: release.ps1 is clear to run." -ForegroundColor Green
 exit 0
