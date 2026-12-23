@@ -23,16 +23,16 @@ fetch() {
     echo "$sum  $file" | sha256sum -c --status || { rm -f "$file"; echo "$3 does not match its pinned SHA-256. Refusing to build." >&2; exit 1; }
     echo "$file"
 }
-sqlcipher=$(fetch https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.20.0.tar.gz \
-    38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc sqlcipher-4.20.0.tar.gz)
+sqlcipher=$(fetch https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.22.0.tar.gz \
+    da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089 sqlcipher-4.22.0.tar.gz)
 libtomcrypt=$(fetch https://github.com/libtom/libtomcrypt/releases/download/v1.18.2/crypt-1.18.2.tar.xz \
     96ad4c3b8336050993c5bc2cf6c057484f2b0f9f763448151567fbab5e767b84 crypt-1.18.2.tar.xz)
 
 tar -xzf "$sqlcipher" -C "$work"
 tar -xJf "$libtomcrypt" -C "$work"
 # Existing notepads open only while the key derivation stays at 256000 iterations.
-grep -q 'PBKDF2_ITER 256000' "$work/sqlcipher-4.20.0/src/sqlcipher.c" || { echo "SQLCipher's PBKDF2_ITER is no longer 256000." >&2; exit 1; }
-(cd "$work/sqlcipher-4.20.0" && ./configure --with-tempstore=yes > "$work/configure.log" 2>&1 && make sqlite3.c > "$work/make.log" 2>&1) \
+grep -q 'PBKDF2_ITER 256000' "$work/sqlcipher-4.22.0/src/sqlcipher.c" || { echo "SQLCipher's PBKDF2_ITER is no longer 256000." >&2; exit 1; }
+(cd "$work/sqlcipher-4.22.0" && ./configure --with-tempstore=yes > "$work/configure.log" 2>&1 && make sqlite3.c > "$work/make.log" 2>&1) \
     || { tail -20 "$work/configure.log" "$work/make.log" >&2; exit 1; }
 (cd "$work" && sh "$here/build-libe_sqlcipher.sh")
 

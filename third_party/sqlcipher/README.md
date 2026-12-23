@@ -17,30 +17,35 @@ the hashes equal.
 
 | | |
 |---|---|
-| SQLCipher | 4.20.0 community (SQLite 3.54.1) |
+| SQLCipher | 4.22.0 community (SQLite 3.55.0) |
 | LibTomCrypt | 1.18.2 |
 | Toolchain | llvm-mingw 20260616 (clang 22.1.8), ucrt |
-| e_sqlcipher.dll sha256 | signed `91db382675516caa0b6dea22776c054ac354e0178e861359405d7f9832042f57` (unsigned build was `c7aef1d1588adb83bf3b8a58eefb22baddf66ffdc81ff22cd06e683bf4f8b3be`) |
-| Signature | Signed and timestamped 2026-11-16 with the Open Source Developer Stephen Riley certificate. |
+| e_sqlcipher.dll sha256 | signed `e957232cbdc7c539c1046221ee958fd0e89ad6eb331d071fdea0714a1b781a2a` (unsigned build was `cea00690685a94f1f9cb4d6ebcf3a2e624c1d35b42edfd39b2010695352cf7e2`) |
+| Signature | Signed and timestamped 2026-12-22 with the Open Source Developer Stephen Riley certificate. |
 
 Source tarballs (verify before building):
 
 | Tarball | URL | sha256 |
 |---|---|---|
-| sqlcipher v4.20.0 | github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.20.0.tar.gz | `38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc` |
+| sqlcipher v4.22.0 | github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.22.0.tar.gz | `da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089` |
 | libtomcrypt 1.18.2 | github.com/libtom/libtomcrypt/releases/download/v1.18.2/crypt-1.18.2.tar.xz | `96ad4c3b8336050993c5bc2cf6c057484f2b0f9f763448151567fbab5e767b84` |
 | llvm-mingw 20260616 | github.com/mstorsjo/llvm-mingw/releases/download/20260616/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64.tar.xz | `534b92e067b22a6b4441f48ae9240a3341b17825d04d577eab0cf85c44b4deda` |
 
-## Dependency verification, November 16, 2026 (4.20.0)
+## Dependency verification, December 23, 2026 (4.22.0)
 
-The DLL is a byte-for-byte copy of KillerShot's 4.20.0 build (same recipe and defines; only
-the source version differs). [SQLCipher 4.20.0](https://www.zetetic.net/blog/2026/10/27/sqlcipher-4.20.0-release/)
-is a maintenance release on SQLite 3.54.1, and `PBKDF2_ITER` is still 256000.
+The DLL is a byte-for-byte copy of Killendar's signed 4.22.0 build.
+[SQLCipher 4.22.0](https://www.zetetic.net/blog/2026/12/15/sqlcipher-4.22.0-and-5.0.0-rc.1-release/)
+moves to SQLite 3.55.0 and handles errors during a rekey better. `PBKDF2_ITER` is still 256000, so
+existing notepads open. SQLCipher 5 changes the defaults and is not a drop-in replacement.
+
+The build now also defines `SQLITE_EXTRA_INIT_MUTEXED`, which SQLCipher strongly recommends since
+4.21.0. It finishes setting up before a second connection can start.
 
 `KillerNotes.Tests/Fixtures/sqlcipher-4.19.0-notes.db` is an encrypted database written by
 the 4.19.0 build. `SqlCipherUpgradeCompatTests` opens it with the bundled DLL, checks the
 note and its FTS search, refuses a wrong password, changes the password and asserts
-`PRAGMA cipher_version` reports `4.20.0 community`. On the next bump, regenerate the fixture
+`PRAGMA cipher_version` reports `4.22.0 community`. A notepad written by the 4.20.0 build
+passed the same checks by hand on Windows and Linux. On the next bump, regenerate the fixture
 on the old build first (set `KILLERNOTES_WRITE_SQLCIPHER_FIXTURE` and run
 `WriteFixtureWhenRequested`), then swap the DLL and update the expected version.
 
@@ -64,7 +69,7 @@ Extract the three tarballs into one folder. Generate the amalgamation first
 (needs tclsh):
 
 ```sh
-cd sqlcipher-4.20.0 && ./configure --with-tempstore=yes && make sqlite3.c && cd ..
+cd sqlcipher-4.22.0 && ./configure --with-tempstore=yes && make sqlite3.c && cd ..
 ```
 
 Then run `build-e_sqlcipher.sh` (in this folder). It compiles the amalgamation plus the

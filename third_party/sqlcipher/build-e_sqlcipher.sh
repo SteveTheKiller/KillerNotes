@@ -7,7 +7,7 @@
 # amalgamation-generation step that must run first.
 set -e
 TC=./llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64/bin
-SC=./sqlcipher-4.20.0
+SC=./sqlcipher-4.22.0
 LTC=./libtomcrypt-1.18.2/src
 
 LTC_FILES="
@@ -42,6 +42,7 @@ $TC/x86_64-w64-mingw32-clang -shared -O2 \
   -DSQLITE_ENABLE_SNAPSHOT -DSQLITE_DEFAULT_FOREIGN_KEYS=1 \
   -DSQLITE_OS_WIN -DSQLITE_WIN32_FILEMAPPING_API=1 \
   '-DSQLITE_API=__declspec(dllexport)' \
-  -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown \
+  -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init \
+  -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown \
   -ladvapi32 -lbcrypt
 $TC/llvm-strip e_sqlcipher.dll

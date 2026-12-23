@@ -7,7 +7,7 @@
 # glibc-compat.h keeps the library loading on distributions older than the build host.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
-SC=./sqlcipher-4.20.0
+SC=./sqlcipher-4.22.0
 LTC=./libtomcrypt-1.18.2/src
 
 LTC_FILES="
@@ -42,6 +42,7 @@ gcc -std=gnu17 -shared -fPIC -O2 -fvisibility=hidden -include "$HERE/glibc-compa
   -DSQLITE_ENABLE_SNAPSHOT -DSQLITE_DEFAULT_FOREIGN_KEYS=1 \
   -DSQLITE_OS_UNIX=1 -DHAVE_USLEEP=1 \
   '-DSQLITE_API=__attribute__((visibility("default")))' \
-  -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown \
+  -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init \
+  -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown \
   -Wl,-Bsymbolic -Wl,-z,relro,-z,now -Wl,-z,noexecstack -lm -lpthread -ldl
 strip --strip-unneeded libe_sqlcipher.so
