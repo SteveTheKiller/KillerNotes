@@ -63,6 +63,8 @@
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
     <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
     <WindowsOnly Include="..\Services\TrustedUpdate.cs" />
+    <!-- What setup writes and locks, and OneDrive's folders from the registry. -->
+    <WindowsOnly Include="..\Services\CommandLinePath.cs;..\Services\InstallerExitCodes.cs;..\Services\OneDriveFolders.cs" />
   </ItemGroup>
   <!-- The engine compiles these, as it does for the Windows app. -->
   <Import Project="..\Engine\EngineFiles.props" />

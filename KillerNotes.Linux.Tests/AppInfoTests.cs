@@ -7,6 +7,14 @@ namespace KillerNotes.Linux.Tests
     /// <summary>What About says this build is.</summary>
     public sealed class AppInfoTests
     {
+        // Setup and the registry belong to Windows. The shared list takes in all of Services.
+        [Theory]
+        [InlineData("CommandLinePath")]
+        [InlineData("InstallerExitCodes")]
+        [InlineData("OneDriveFolders")]
+        public void WindowsSetupIsNotInTheLinuxApp(string type) =>
+            Assert.DoesNotContain(typeof(App).Assembly.GetTypes(), t => t.Name == type);
+
         [Fact]
         public void TheReleaseDateIsTheWindowsApps()
         {
