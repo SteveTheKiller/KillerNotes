@@ -17,23 +17,35 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task FilesWithoutAPathOnThisComputerAreLeftAlone() => RealWindow.Run(async real =>
         {
-            typeof(Shell.MainWindow).GetMethod("OpenFontsDialog", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, null);
+            Call(real, "OpenFontsDialog");
             var overlay = real.Named<Grid>("FontsOverlay");
-            await real.Until(() => overlay.IsEffectivelyVisible && overlay.Bounds.Width > 0, "the Fonts card");
-            real.Settle();
-            var at = overlay.TranslatePoint(new Rect(overlay.Bounds.Size).Center, real.Window)!.Value;
+            try
+            {
+                await real.Until(() => overlay.IsEffectivelyVisible && overlay.Bounds.Width > 0, "the Fonts card");
+                real.Settle();
+                var at = overlay.TranslatePoint(new Rect(overlay.Bounds.Size).Center, real.Window)!.Value;
 
-            bool asked = false;
-            var item = new DataTransferItem();
-            item.Set(DataFormat.File, () => { asked = true; return (IStorageItem?)null; });
-            var parcel = new DataTransfer();
-            parcel.Add(item);
-            foreach (var step in new[] { RawDragEventType.DragEnter, RawDragEventType.DragOver, RawDragEventType.Drop })
-                real.Window.DragDrop(at, step, parcel, DragDropEffects.Copy, RawInputModifiers.None);
-            real.Settle();
+                bool asked = false;
+                var item = new DataTransferItem();
+                item.Set(DataFormat.File, () => { asked = true; return (IStorageItem?)null; });
+                var parcel = new DataTransfer();
+                parcel.Add(item);
+                foreach (var step in new[] { RawDragEventType.DragEnter, RawDragEventType.DragOver, RawDragEventType.Drop })
+                    real.Window.DragDrop(at, step, parcel, DragDropEffects.Copy, RawInputModifiers.None);
+                real.Settle();
 
-            Assert.True(asked, "The drop did not reach the Fonts card.");
-            Assert.True(overlay.IsEffectivelyVisible);
+                Assert.True(asked, "The drop did not reach the Fonts card.");
+                Assert.True(overlay.IsEffectivelyVisible);
+            }
+            finally
+            {
+                // The tests share one window, and an open card would take the clicks of the next one.
+                Call(real, "HideFontsOverlay");
+                await real.Until(() => !overlay.IsVisible, "the Fonts card to close");
+            }
         });
+
+        private static void Call(RealWindow real, string method) =>
+            typeof(Shell.MainWindow).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, null);
     }
 }
