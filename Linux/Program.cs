@@ -140,6 +140,8 @@ internal static class Startup
         Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
         // A WPF list takes the keyboard itself, so a dialog can open with its results ready for the arrows and Enter.
         Avalonia.Input.InputElement.FocusableProperty.OverrideDefaultValue<Avalonia.Controls.ListBox>(true);
+        // The title of a note in the tabs' overflow list takes its color from the tab (NoteTabStrip.OverflowTitle).
+        KillerFamily.Compat.BindingOperations.Reads<Shell.NoteTab>(nameof(Shell.NoteTab.TitleBrush), tab => tab.TitleBrush);
     }
 
     /// <summary>The app's own fonts, and the Windows faces the themes name as their closest faces here. One that is installed keeps its

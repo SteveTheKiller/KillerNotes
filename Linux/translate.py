@@ -5,7 +5,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'Kit'))
 import wpf2ava as w
 w.configure(namespaces='xmlns:models="using:KillerNotes.Models"',
- rows={'{Binding Rails}':'models:GroupRail','{Binding Chips}':'models:TagChip',
+ rows={'NotesList':'models:ISidebarRow','{Binding Rails}':'models:GroupRail','{Binding Chips}':'models:TagChip',
   'FontHeaderCombo':'models:FontChoice','FontSidebarCombo':'models:FontChoice','FontContentCombo':'models:FontChoice'})
 import words
 def _languages():
@@ -96,9 +96,6 @@ def main_window():
 w.run('MainWindow.xaml',but(main_window,('<Window.Resources>',CLEAR+'<Window.Resources>')))
 def tab_strip():
     body=w.control(w.begin('Shell/NoteTabStrip'))
-    # The strip and the tab face register their properties the WPF way, without a type a compiled binding could read.
-    body,n=re.subn(r'\{Binding (\w+, (?:RelativeSource=\{RelativeSource AncestorType=local:NoteTabStrip\}|ElementName=tabBd))',r'{ReflectionBinding \1',body)
-    w.hand['late-bound to the strip']+=n
     # The open tab's feet curve out past the first and last tab. WPF does not cut a list at its own edge.
     body,n=re.subn(r'(<ItemsControl\b[^>]*x:Name="TabItems")',r'\1 ClipToBounds="False"',body)
     if n!=1: raise SystemExit('translate: NoteTabStrip.xaml no longer has TabItems')

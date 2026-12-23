@@ -60,8 +60,26 @@ namespace KillerNotes.Shell
             set { _set = value; TabItems.ItemsSource = value?.Tabs; Refresh(); }
         }
 
+#if NET48 || WINDOWS
         public static readonly DependencyProperty FootEdgeProperty = DependencyProperty.Register(
             nameof(FootEdge), typeof(Border), typeof(NoteTabStrip), new PropertyMetadata(null));
+        public static readonly DependencyProperty ActiveBlendProperty = DependencyProperty.Register(
+            nameof(ActiveBlend), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(1.0));
+        public static readonly DependencyProperty ActiveInkBrushProperty = DependencyProperty.Register(
+            nameof(ActiveInkBrush), typeof(string), typeof(NoteTabStrip), new PropertyMetadata("ContentPaneBrush"));
+        public static readonly DependencyProperty TabMinProperty = DependencyProperty.Register(
+            nameof(TabMin), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(160.0));
+        public static readonly DependencyProperty TabMaxProperty = DependencyProperty.Register(
+            nameof(TabMax), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(165.0));
+#else
+        // Typed, because the tabs bind to them. Registered the WPF way, they were read once and never followed.
+        public static readonly StyledProperty<Border?> FootEdgeProperty = AvaloniaProperty.Register<NoteTabStrip, Border?>(nameof(FootEdge));
+        public static readonly StyledProperty<double> ActiveBlendProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(ActiveBlend), 1.0);
+        public static readonly StyledProperty<string> ActiveInkBrushProperty = AvaloniaProperty.Register<NoteTabStrip, string>(nameof(ActiveInkBrush), "ContentPaneBrush");
+        public static readonly StyledProperty<double> TabMinProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(TabMin), 160.0);
+        public static readonly StyledProperty<double> TabMaxProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(TabMax), 165.0);
+#endif
+
         /// <summary>The note card border the active tab's foot curves land on (TabSurfaceBorder.FootEdge).</summary>
         public Border? FootEdge
         {
@@ -72,8 +90,6 @@ namespace KillerNotes.Shell
         /// <summary>The band's shadow over that line, which the foot curves take on (TabSurfaceBorder.FootShade).</summary>
         public Border FootShade => TabBandShadow;
 
-        public static readonly DependencyProperty ActiveBlendProperty = DependencyProperty.Register(
-            nameof(ActiveBlend), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(1.0));
         /// <summary>0 while the active tab sits on the docked format bar and wears its color, 1 while it
         /// opens onto the note page (KillerShell's MenuBarBlend).</summary>
         public double ActiveBlend
@@ -82,8 +98,6 @@ namespace KillerNotes.Shell
             set => SetValue(ActiveBlendProperty, value);
         }
 
-        public static readonly DependencyProperty ActiveInkBrushProperty = DependencyProperty.Register(
-            nameof(ActiveInkBrush), typeof(string), typeof(NoteTabStrip), new PropertyMetadata("ContentPaneBrush"));
         /// <summary>Trash Polka: the surface the active tab's ink is laid on, the same one the bar or page it
         /// joins is inked on, so the tab and its neighbor read as one picture.</summary>
         public string ActiveInkBrush
@@ -92,8 +106,6 @@ namespace KillerNotes.Shell
             set => SetValue(ActiveInkBrushProperty, value);
         }
 
-        public static readonly DependencyProperty TabMinProperty = DependencyProperty.Register(
-            nameof(TabMin), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(160.0));
         /// <summary>The narrowest a tab gets before the strip overflows. The tab face's MinWidth binds to it.</summary>
         public double TabMin
         {
@@ -101,8 +113,6 @@ namespace KillerNotes.Shell
             set => SetValue(TabMinProperty, value);
         }
 
-        public static readonly DependencyProperty TabMaxProperty = DependencyProperty.Register(
-            nameof(TabMax), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(165.0));
         /// <summary>The widest a tab gets, KillerPDF's 165px (#528) by default. The tab face's MaxWidth binds to it.</summary>
         public double TabMax
         {

@@ -6,11 +6,25 @@ using System.Windows.Media;
 
 namespace KillerNotes.Models
 {
+    /// <summary>What the notes list's row draws beside its content, whichever of the three kinds of row it is (the
+    /// ListBoxItem style in MainWindow.xaml). The Linux app's native build can only bind to a type it knows.</summary>
+    public interface ISidebarRow
+    {
+        string AutomationName { get; }
+        List<GroupRail> Rails { get; }
+        bool ShowGroupStripe { get; }
+        bool HasGroupColor { get; }
+        Brush? GroupColorBrush { get; }
+        bool IsFirstInGroup { get; }
+        bool IsLastInGroup { get; }
+        bool IsNested { get; }
+    }
+
     // One sidebar row: a row of the notes table (Engine/NoteRecord.cs, metadata only) plus what
     // the list draws and the change notices that keep it current. The content blob (a FlowDocument
     // saved as a XamlPackage, which carries pasted images and tables inside one zip stream) is
     // loaded separately by NoteStore.LoadContent so the sidebar list stays light.
-    public class Note : NoteRecord, INotifyPropertyChanged
+    public class Note : NoteRecord, INotifyPropertyChanged, ISidebarRow
     {
         // Title/Snippet/Modified are notifying: SaveCurrentNote updates the live sidebar row
         // object in place, and without notification the row's {Binding Title} kept showing the old
@@ -232,7 +246,7 @@ namespace KillerNotes.Models
     /// <summary>Sidebar group header row (#4). Lives in the composite sidebar list next
     /// to Note items; the implicit DataTemplate keys off the type. Not selectable - a
     /// header click toggles collapse instead (Groups.cs).</summary>
-    public class GroupHeader : INotifyPropertyChanged
+    public class GroupHeader : INotifyPropertyChanged, ISidebarRow
     {
         // Subgroups (1.1.0): Path is the group's full identity (top-level = its name; a child =
         // parentPath + GroupSep + leaf). Name is the LEAF only, shown in the sidebar; every
@@ -312,7 +326,7 @@ namespace KillerNotes.Models
     /// toggles collapse, right-click offers Empty trash (Trash.cs). Carries the same
     /// binding surface as GroupHeader so the shared row container template finds every
     /// property it asks for, with the stripe and rails switched off.</summary>
-    public class TrashHeader
+    public class TrashHeader : ISidebarRow
     {
         public string AutomationName => Application.Current?.TryFindResource("Str_Trash")?.ToString() ?? "Trash";
         public int Count { get; set; }

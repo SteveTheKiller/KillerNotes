@@ -25,6 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
 - On Linux, Unlock in the quick note window waits until KillerNotes is in front before it asks for the password, so typing goes into the prompt.
 - On Linux, a drop-down list left open when its window hides opens again on the next click.
+- On Linux, the open tab takes the format bar's color when the bar is docked under it. It kept the page's.
 
 ### Changed
 
