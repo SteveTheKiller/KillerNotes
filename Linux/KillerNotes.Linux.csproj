@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>KillerNotes</AssemblyName><RootNamespace>KillerNotes</RootNamespace>
     <EnableDefaultItems>false</EnableDefaultItems><Version>2.0.2</Version><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <NoWarn>$(NoWarn);AVALONIA_WAYLAND_FORCE_CSD</NoWarn>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);AVALONIA_WAYLAND_FORCE_CSD</WarningsNotAsErrors>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <StartupObject>KillerNotes.Startup</StartupObject>
