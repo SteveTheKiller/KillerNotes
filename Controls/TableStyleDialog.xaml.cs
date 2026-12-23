@@ -64,19 +64,15 @@ namespace KillerNotes.Controls
             if (SizingBox.SelectedIndex == 3 && (ColumnBox.SelectedIndex < 0 || width < 24 || !Documents.NoteTableStyle.IsColumnWidth(width)))
                 error = "Str_TableStyle_InvalidWidth";
             string message = error == null ? "" : (string)FindResource(error);
-#if NET48
             bool announce = message.Length > 0 && message != ValidationText.Text;
-#endif
             ValidationText.Text = message;
             ValidationText.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
             OkButton.IsEnabled = error == null;
-#if NET48
-            // LiveSetting alone announces nothing on .NET Framework; the change has to be raised.
+            // LiveSetting alone announces nothing; the change has to be raised.
             if (announce)
                 (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(ValidationText)
                  ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(ValidationText))
                     ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
-#endif
             if (error != null) return false;
             Appearance = new TableAppearance {
                 Lines = LayoutBox.SelectedIndex switch { 1 => TableLines.Rows, 2 => TableLines.Outline, 3 => TableLines.None, _ => TableLines.Grid },

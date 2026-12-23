@@ -36,6 +36,7 @@ namespace KillerNotes.Controls
         public QuickNoteWindow()
         {
             InitializeComponent();
+            KillerFamily.Accessibility.LiveText.Announce(BannerText);
             // Ctrl+Enter on the preview pass: the multi-line box would otherwise take it as a
             // line break before the window ever saw it.
             DialogShortcuts.Describe(SaveBtn, "Ctrl+Enter");

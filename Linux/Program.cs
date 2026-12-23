@@ -63,7 +63,8 @@ public partial class App : Application
         ToolTip.VerticalOffsetProperty.OverrideDefaultValue<Control>(14);
         ContentControl.ContentProperty.Changed.AddClassHandler<ToolTip>((tip, _) => KillerFamily.Layout.TooltipTextConverter.SetWrapContent(tip, true));
         KillerFamily.Compat.TreeExtensions.TrackInput();
-        Controls.AltDrag.Register();   // Alt+drag moves and sizes any window, as on Windows
+        if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();
+        Controls.AltDrag.Register();  // Alt+drag moves and sizes any window, as on Windows
         // An AppImage copy updates itself from this release asset; build/package-linux.ps1 gives it that name.
         KillerNotes.Services.LinuxUpdate.AppImageAsset = "KillerNotes-x86_64.AppImage";
         Features.Security.IdleClock.Watch();

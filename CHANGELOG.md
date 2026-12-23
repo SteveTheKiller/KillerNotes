@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On GNOME, KillerNotes no longer stops responding when its window closes to the tray just before a tooltip shows.
+- On Linux with Wayland, the Orca screen reader finds KillerNotes, and on every desktop it speaks messages such as why a quick note can't be saved. Windows screen readers are now told about those too.
 - On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. It also turns phone photos the right way up and shows pictures sharp on a scaled display.
 - On Linux, the window opens where it was closed instead of in the top left corner. If that screen is gone, it opens on one that is there.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
