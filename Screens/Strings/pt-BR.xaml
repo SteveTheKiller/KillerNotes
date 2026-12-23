@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Dica: se você perder este celular, perde também as notas dele. Guarde uma cópia em outro lugar: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Um backup é feito quando você sai do app e o último tem essa idade.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Este banco de dados não tem senha, então qualquer pessoa que abra a pasta pode ler os backups.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Política de privacidade</sys:String>
 </ResourceDictionary>

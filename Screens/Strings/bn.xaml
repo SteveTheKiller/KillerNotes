@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">টিপ: এই ফোন হারালে এর নোটও হারিয়ে যাবে। অন্য কোথাও একটি কপি রাখুন: {0} > {1}।</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">অ্যাপ ছেড়ে যাওয়ার সময় শেষ ব্যাকআপ এতটা পুরোনো হলে একটি ব্যাকআপ তৈরি হয়।</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">এই ডেটাবেসের কোনো পাসওয়ার্ড নেই, তাই ফোল্ডারটি খুলতে পারে এমন যে কেউ এর ব্যাকআপ পড়তে পারে।</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">গোপনীয়তা নীতি</sys:String>
 </ResourceDictionary>

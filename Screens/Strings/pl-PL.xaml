@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Wskazówka: jeśli zgubisz ten telefon, stracisz też zapisane w nim notatki. Trzymaj kopię w innym miejscu: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Kopia zapasowa powstaje po wyjściu z aplikacji, jeśli ostatnia jest tak stara.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ta baza danych nie ma hasła, więc każdy, kto może otworzyć folder, może odczytać jej kopie.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Polityka prywatności</sys:String>
 </ResourceDictionary>

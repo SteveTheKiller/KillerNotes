@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">نصيحة: إذا ضاع هذا الهاتف ضاعت ملاحظاته معه. احتفظ بنسخة في مكان آخر: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">تُنشأ نسخة احتياطية عند مغادرة التطبيق إذا كان عمر آخر نسخة بهذا القدر.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">لا توجد كلمة مرور لقاعدة البيانات هذه، لذا يستطيع أي شخص يفتح المجلد قراءة نسخها الاحتياطية.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">سياسة الخصوصية</sys:String>
 </ResourceDictionary>

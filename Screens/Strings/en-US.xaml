@@ -73,4 +73,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Tip: if this phone is lost, its notes are lost too. Keep a copy somewhere else: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">A backup is made when you leave the app and the last one is this old.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">This database has no password, so anyone who can open the folder can read its backups.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Privacy policy</sys:String>
 </ResourceDictionary>

@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Кеңес: бұл телефон жоғалса, ондағы жазбалар да жоғалады. Көшірмесін басқа жерде сақтаңыз: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Қолданбадан шыққанда соңғы сақтық көшірме осынша ескі болса, көшірме жасалады.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Бұл дерекқордың құпиясөзі жоқ, сондықтан қалтаны аша алатын кез келген адам оның көшірмелерін оқи алады.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Құпиялық саясаты</sys:String>
 </ResourceDictionary>

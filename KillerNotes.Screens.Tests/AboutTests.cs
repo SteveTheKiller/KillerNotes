@@ -10,11 +10,11 @@ namespace KillerNotes.Screens.Tests
         private const string Thumbprint = "3F2A9C0071D5E84B6A1C9D3E5F7082B4C6D8EAFC0E1F2031425364758697A8B9";
 
         [Theory]
-        [InlineData("Black", "EnUS", 360, 720)]
-        [InlineData("TrashPolka", "EnUS", 360, 720)]
-        [InlineData("Light", "HeIL", 360, 720)]
-        [InlineData("98SE", "De", 720, 360)]
-        public async Task TheAboutPageSaysWhatTheAppIsWhoSignedItAndWhereItComesFrom(string theme, string language, double width, double height)
+        [InlineData("Black", "EnUS", 360, 720, "Privacy policy")]
+        [InlineData("TrashPolka", "EnUS", 360, 720, "Privacy policy")]
+        [InlineData("Light", "HeIL", 360, 720, "מדיניות פרטיות")]
+        [InlineData("98SE", "De", 720, 360, "Datenschutzerklärung")]
+        public async Task TheAboutPageSaysWhatTheAppIsWhoSignedItAndWhereItComesFrom(string theme, string language, double width, double height, string privacy)
         {
             string file = Path.Combine(Folder, "app.apk");
             File.WriteAllText(file, "abc");
@@ -42,6 +42,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Find("killernotes.net");
                 phone.Find("github.com/SteveTheKiller/KillerNotes");
                 phone.Picture($"20-{theme}-about");
+                phone.Find(privacy);   // Google Play takes no app without its privacy policy inside it
                 Assert.DoesNotContain(phone.Texts(), t => t.Contains("EXE", StringComparison.Ordinal));
             }, width, height);
         }

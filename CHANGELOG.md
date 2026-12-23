@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Linux, right-clicking the dock or taskbar icon also offers New note, Today's note and Search all notes, with icons where the desktop shows them. AppImages and copies run from a folder have the list too.
 - On Linux, the tray menu has icons beside its rows, and it follows a language change right away.
+- On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21
 

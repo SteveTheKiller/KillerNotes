@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Порада: якщо загубити цей телефон, зникнуть і нотатки в ньому. Зберігайте копію деінде: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Резервна копія створюється, коли ви виходите з застосунку, а остання вже така стара.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ця база даних не має пароля, тож будь-хто, хто може відкрити папку, може прочитати її копії.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Політика конфіденційності</sys:String>
 </ResourceDictionary>

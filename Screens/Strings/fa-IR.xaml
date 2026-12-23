@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">نکته: اگر این گوشی گم شود، یادداشت‌های آن هم از دست می‌رود. یک نسخه در جای دیگری نگه دارید: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">وقتی از برنامه خارج می‌شوید و آخرین پشتیبان به این اندازه قدیمی است، یک پشتیبان ساخته می‌شود.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">این پایگاه داده گذرواژه ندارد، پس هر کسی که بتواند پوشه را باز کند می‌تواند پشتیبان‌های آن را بخواند.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">سیاست حریم خصوصی</sys:String>
 </ResourceDictionary>

@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Astuce : si ce téléphone est perdu, ses notes le sont aussi. Gardez une copie ailleurs : {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Une sauvegarde est faite quand vous quittez l'application et que la dernière a cet âge.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Cette base de données n'a pas de mot de passe : toute personne pouvant ouvrir le dossier peut lire ses sauvegardes.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Politique de confidentialité</sys:String>
 </ResourceDictionary>

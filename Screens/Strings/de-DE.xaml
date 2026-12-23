@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Tipp: Geht dieses Handy verloren, sind auch die Notizen darauf weg. Eine Kopie woanders aufbewahren: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Eine Sicherung entsteht, wenn Sie die App verlassen und die letzte so alt ist.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Diese Datenbank hat kein Kennwort, daher kann jeder, der den Ordner öffnen kann, ihre Sicherungen lesen.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Datenschutzerklärung</sys:String>
 </ResourceDictionary>

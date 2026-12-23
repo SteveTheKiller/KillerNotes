@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">ヒント：このスマートフォンをなくすと、中のノートも失われます。別の場所にコピーを残しましょう：{0} > {1}</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">アプリを離れたとき、前回のバックアップがこれだけ古ければバックアップを作成します。</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">このデータベースにはパスワードがないため、フォルダーを開ける人なら誰でもバックアップを読めます。</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">プライバシーポリシー</sys:String>
 </ResourceDictionary>

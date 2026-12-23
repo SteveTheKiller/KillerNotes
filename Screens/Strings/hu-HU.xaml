@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Tipp: ha ez a telefon elveszik, a jegyzetei is elvesznek. Őrizzen egy másolatot máshol: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Biztonsági mentés készül, amikor elhagyja az alkalmazást, és a legutóbbi ilyen régi.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ennek az adatbázisnak nincs jelszava, így bárki elolvashatja a mentéseit, aki meg tudja nyitni a mappát.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Adatvédelmi szabályzat</sys:String>
 </ResourceDictionary>

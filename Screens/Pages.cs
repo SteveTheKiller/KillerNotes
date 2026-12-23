@@ -454,7 +454,7 @@ namespace KillerNotes.Screens
                 {
                     K.Brand(64, 26, 13),
                     Description(),
-                    new StackPanel { Children = { Link("killernotes.net"), Link("github.com/SteveTheKiller/KillerNotes") } },
+                    new StackPanel { Children = { Link("killernotes.net"), Link("github.com/SteveTheKiller/KillerNotes"), Link("killernotes.net/privacy", W["Phone_PrivacyPolicy"]) } },
                     new Border
                     {
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
@@ -498,9 +498,9 @@ namespace KillerNotes.Screens
             AutomationProperties.SetName(code, text);
         }
 
-        private Tap Link(string address)
+        private Tap Link(string address, string? words = null)
         {
-            var link = K.TextButton(address, () => Open(address));
+            var link = K.TextButton(words ?? address, () => Open(address));
             link.HorizontalAlignment = HorizontalAlignment.Left;
             link.Padding = default;
             link.MinHeight = 40;

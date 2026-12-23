@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">טיפ: אם הטלפון הזה יאבד, גם ההערות שבו יאבדו. כדאי לשמור עותק במקום אחר: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">גיבוי נוצר כשיוצאים מהאפליקציה והגיבוי האחרון ישן כל כך.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">למסד הנתונים הזה אין סיסמה, ולכן כל מי שיכול לפתוח את התיקייה יכול לקרוא את הגיבויים שלו.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">מדיניות פרטיות</sys:String>
 </ResourceDictionary>

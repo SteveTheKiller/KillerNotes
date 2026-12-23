@@ -68,4 +68,5 @@
     <sys:String x:Key="Str_Phone_TipCopy">Namig: če izgubite ta telefon, izgubite tudi zapiske v njem. Kopijo hranite drugje: {0} > {1}.</sys:String>
     <sys:String x:Key="Str_Phone_BackupWhen">Varnostna kopija nastane, ko zapustite aplikacijo in je zadnja tako stara.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ta zbirka podatkov nima gesla, zato lahko njene kopije prebere vsak, ki lahko odpre mapo.</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">Pravilnik o zasebnosti</sys:String>
 </ResourceDictionary>
