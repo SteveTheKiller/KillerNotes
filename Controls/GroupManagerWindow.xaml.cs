@@ -72,7 +72,7 @@ namespace KillerNotes.Controls
         public Brush? TitleBrush { get; init; }
     }
 
-    public partial class GroupManagerWindow : Window
+    internal partial class GroupManagerWindow : Window
     {
         private const string NotesFormat = "KillerNotes.ManagerNotes";
         private const string GroupFormat = "KillerNotes.ManagerGroup";

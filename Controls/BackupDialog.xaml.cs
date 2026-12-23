@@ -12,7 +12,7 @@ namespace KillerNotes.Controls
     // backup folder, Back up now, and Restore, which copies a backup into the data folder as a
     // NEW database and hands its name back so the Databases dialog can select it. Settings are
     // saved as they change; there is no OK to forget.
-    public partial class BackupDialog : Window
+    internal partial class BackupDialog : Window
     {
         private bool _closeFaded;
 

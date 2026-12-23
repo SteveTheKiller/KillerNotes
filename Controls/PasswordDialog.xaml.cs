@@ -6,7 +6,7 @@ using System.Windows.Input;
 namespace KillerNotes.Controls
 {
     // Themed password prompt. Password/PasswordConfirm are captured on OK.
-    public partial class PasswordDialog : Window
+    internal partial class PasswordDialog : Window
     {
         // Cancel the first close, fade out, then close for real (Anim.FadeOutAndClose). A
         // DialogResult set before this survives the cancel and is delivered by the real close.

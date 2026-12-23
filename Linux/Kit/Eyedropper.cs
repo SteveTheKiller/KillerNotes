@@ -54,7 +54,7 @@ namespace KillerFamily.Compat
                 var answer = new TaskCompletionSource<Color?>(TaskCreationOptions.RunContinuationsAsynchronously);
                 // Listening starts before the call, so a quick answer is not missed.
                 using var watch = await bus.WatchSignalAsync<Color?>(Portal, request, "org.freedesktop.portal.Request", "Response", static (m, _) => Read(m),
-                    (Exception? lost, Color? color) => answer.TrySetResult(lost == null ? color : null), null, false, ObserverFlags.EmitOnConnectionDispose);
+                    got => { answer.TrySetResult(got.HasValue ? got.Value : null); }, ObserverFlags.EmitOnConnectionClosed, emitOnCapturedContext: false);
                 await bus.CallMethodAsync(Call(bus, token));
                 return await answer.Task;
             }

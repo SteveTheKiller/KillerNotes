@@ -14,7 +14,7 @@ namespace KillerNotes.Controls
     // read-only preview of the selected one, and Restore. The dialog only CHOOSES; the caller
     // (Shell/History.cs) performs the restore through the store and reloads the editor, so the
     // reload path stays in one place.
-    public partial class HistoryDialog : Window
+    internal partial class HistoryDialog : Window
     {
         // Cancel the first close, fade out, then close for real (Anim.FadeOutAndClose). A
         // DialogResult set before this survives the cancel and is delivered by the real close.

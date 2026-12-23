@@ -6,7 +6,7 @@ namespace KillerNotes.Controls
 {
     // Themed one-line text prompt (see InputDialog.xaml). Groups.cs uses it for
     // naming and renaming note groups (#4).
-    public partial class InputDialog : Window
+    internal partial class InputDialog : Window
     {
         // Cancel the first close, fade out, then close for real (Anim.FadeOutAndClose). A
         // DialogResult set before this survives the cancel and is delivered by the real close.

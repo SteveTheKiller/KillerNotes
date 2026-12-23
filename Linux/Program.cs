@@ -74,9 +74,9 @@ public partial class App : Application
         AppTheme.MigrateSavedTheme();
         ThemeManager.Initialize();
         // The order App.xaml merges them in: the theme first, then these.
-        Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerNotes/Controls/Controls.xaml")));
+        Resources.MergedDictionaries.Add(System.Windows.ResourceDictionary.Load("Controls/Controls.xaml"));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
-        Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerNotes/Controls/AppStyles.xaml")));
+        Resources.MergedDictionaries.Add(System.Windows.ResourceDictionary.Load("Controls/AppStyles.xaml"));
         LocaleManager.Initialize();
         FilmGrain.Initialize();
         // Linux desktops give no contrast palette, so while the desktop asks for high contrast the app shows Black with

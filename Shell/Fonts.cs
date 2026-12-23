@@ -195,7 +195,7 @@ namespace KillerNotes.Shell
 
         // ---- Dialog ----
 
-        private void FontsRow_Click(object sender, RoutedEventArgs e)
+        private void FontsRow_Click(object? sender, RoutedEventArgs e)
         {
             if (FindName("ThemeMenu") is ContextMenu m) m.IsOpen = false;
             OpenFontsDialog();

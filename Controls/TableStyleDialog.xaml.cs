@@ -9,7 +9,7 @@ using KillerNotes.Services;
 
 namespace KillerNotes.Controls
 {
-    public partial class TableStyleDialog : Window
+    internal partial class TableStyleDialog : Window
     {
         private bool _ready;
         private bool _closeFaded;

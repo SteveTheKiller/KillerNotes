@@ -1,7 +1,7 @@
 <!-- KillerUI kit. Themed single-line text prompt: same surface, grain, shadow, and
      wordmark language as ConfirmDialog. Used by Groups.cs for naming/renaming note
      groups (#4); reuse anywhere a one-line input is needed. Enter confirms, Esc cancels. -->
-<Window x:Class="KillerNotes.Controls.InputDialog"
+<Window x:Class="KillerNotes.Controls.InputDialog" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:KillerNotes.Controls"

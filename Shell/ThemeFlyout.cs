@@ -337,10 +337,8 @@ namespace KillerNotes.Shell
         private static Brush AccentStripBrush(Theme family, Accent accent, string flatColor)
         {
             if (AccentStripBrushes.TryGetValue((family, accent), out var cached)) return cached;
-            Brush brush;
-            if (family == Theme.SE98)
-                brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(flatColor));
-            else
+            Brush brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(flatColor));
+            if (family != Theme.SE98)
             {
                 // The accent a family bakes into its base palette has no overlay of its own.
                 string path = accent.ToString() == ThemeAccentRules.BakedAccent(family.ToString())
@@ -350,7 +348,7 @@ namespace KillerNotes.Shell
                 {
                     Source = new Uri($"/KillerNotes;component/{path}", UriKind.Relative)
                 };
-                brush = ((Brush)palette["SelectionBg"]).CloneCurrentValue();
+                if (palette["SelectionBg"] is Brush fill) brush = fill.CloneCurrentValue();
             }
             brush.Freeze();
             AccentStripBrushes[(family, accent)] = brush;

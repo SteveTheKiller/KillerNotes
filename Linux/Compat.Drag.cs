@@ -134,11 +134,14 @@ namespace KillerNotes
             public DragDropEffects Effects { get => e.DragEffects; set => e.DragEffects = value; }
         }
         // Inside a window the bare name is the window's own clipboard, so it takes the calls WPF has on its static one.
-        extension(Avalonia.Input.Platform.IClipboard board)
+        // A window without one fails like a busy clipboard on Windows, which every caller handles.
+        extension(Avalonia.Input.Platform.IClipboard? board)
         {
-            public void SetText(string text) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(board, text);
-            public void SetImage(Avalonia.Media.Imaging.Bitmap picture) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(board, picture);
-            public void SetFileDropList(System.Collections.Specialized.StringCollection files) => _ = board.SetDataAsync(DragData.Files(files.OfType<string>()));
+            public void SetText(string text) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(There(board), text);
+            public void SetImage(Avalonia.Media.Imaging.Bitmap picture) => _ = Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(There(board), picture);
+            public void SetFileDropList(System.Collections.Specialized.StringCollection files) => _ = There(board).SetDataAsync(DragData.Files(files.OfType<string>()));
         }
+        private static Avalonia.Input.Platform.IClipboard There(Avalonia.Input.Platform.IClipboard? board) =>
+            board ?? throw new InvalidOperationException("This window has no clipboard.");
     }
 }

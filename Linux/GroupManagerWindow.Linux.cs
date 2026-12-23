@@ -1,6 +1,6 @@
 namespace KillerNotes.Controls;
 
-public partial class GroupManagerWindow
+internal partial class GroupManagerWindow
 {
     // Avalonia gives no field to a named column.
     private ColumnDefinition TreeColumn => PanesGrid.ColumnDefinitions[0];
