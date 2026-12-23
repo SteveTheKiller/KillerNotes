@@ -25,6 +25,7 @@ namespace KillerNotes.Shell
         private enum SaveIndicator { Hidden, Saved, Unsaved, Failed }
 
         private SaveIndicator _saveIndicator = SaveIndicator.Hidden;
+        private DateTime _savedAt;
 
         /// <summary>Updates the footer's save state. Cheap when nothing changes, since it runs on
         /// every keystroke through MarkDirty.</summary>
@@ -33,11 +34,19 @@ namespace KillerNotes.Shell
             if (SaveStateText == null) return;
             if (state == _saveIndicator && state != SaveIndicator.Saved) return;
             _saveIndicator = state;
+            if (state == SaveIndicator.Saved) _savedAt = when ?? DateTime.Now;
+            WriteSaveState();
+        }
+
+        /// <summary>The save state's words in the language the app has now.</summary>
+        private void WriteSaveState()
+        {
+            var state = _saveIndicator;
             SaveStateText.Visibility = state == SaveIndicator.Hidden ? Visibility.Collapsed : Visibility.Visible;
             (string text, string tip) = state switch
             {
                 SaveIndicator.Saved => (Loc("Str_Save_Saved"),
-                    string.Format(Loc("Str_Save_SavedAt"), (when ?? DateTime.Now).ToString("g", CultureInfo.CurrentCulture))),
+                    string.Format(Loc("Str_Save_SavedAt"), _savedAt.ToString("g", CultureInfo.CurrentCulture))),
                 SaveIndicator.Unsaved => (Loc("Str_Save_Unsaved"), Loc("Str_Save_UnsavedHint")),
                 SaveIndicator.Failed => (Loc("Str_Save_Failed"), Loc("Str_Save_FailedHint")),
                 _ => ("", ""),

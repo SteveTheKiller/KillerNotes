@@ -95,6 +95,15 @@ namespace KillerNotes.Shell
             if (NotesList.ItemsSource != null)
                 StatusText.Text = DefaultStatus();
             UpdateGlobalSearchCount();
+            WriteSaveState();       // SaveState.cs
+            RefreshBacklinks();     // Backlinks.cs
+            UpdateBackupHealth();   // Backup.cs
+            if (Services.NoteStore.IsOpen)
+            {
+                // The tab of a note without a title says so in the app's language (NoteTabs.cs).
+                RenameActiveTab(TitleBox.Text ?? "");
+                SyncTabsWithList();
+            }
         }
     }
 }
