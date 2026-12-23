@@ -27,7 +27,7 @@ namespace KillerNotes.Controls
             InitializeComponent();
             foreach (var note in new[] { QuickHotkeyNote, ShowHotkeyNote, TrashRetentionNote }) KillerFamily.Accessibility.LiveText.Announce(note);
             TrashRetentionBox.Text = TrashRetention.Days.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            Title ="KillerNotes - " + (Application.Current.TryFindResource("Str_Settings_Title") as string ?? "App Settings");
+            Title = "KillerNotes - " + (Application.Current.TryFindResource("Str_Settings_Title") as string ?? "App Settings");
             DialogShortcuts.Bind(this, CloseBtn, "Esc", Key.Escape, ModifierKeys.None, Close);
             // Ctrl+, closes the window it opened, like Esc.
             DialogShortcuts.Bind(this, CloseBtn, "Esc / Ctrl+,", Key.OemComma, ModifierKeys.Control, Close);
