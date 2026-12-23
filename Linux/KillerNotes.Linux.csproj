@@ -24,10 +24,10 @@
   </PropertyGroup>
   <ItemGroup><AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" /></ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" /><PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageReference Include="Avalonia.X11" Version="12.2.1" /><PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" /><PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
-    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Avalonia" Version="12.2.2" /><PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.X11" Version="12.2.2" /><PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" /><PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
     <InternalsVisibleTo Include="KillerNotes.Linux.Tests" />
