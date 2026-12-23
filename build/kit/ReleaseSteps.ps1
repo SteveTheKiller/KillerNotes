@@ -233,11 +233,8 @@ function Assert-NoLongDashes {
 
 # --- Step 5: signing and verifying ---
 
-# Signs one file with the Certum certificate, trying the timestamp servers in order, then stops unless Windows trusts
-# the result. A thumbprint picks the certificate when there is one, its name otherwise.
-function Invoke-CodeSign([string]$Path, [string]$Description, [string]$Url, [string]$CertThumbprint, [string]$CertName) {
-    $file = Split-Path $Path -Leaf
-    # PATH first, then the Windows SDK's own folder.
+# PATH first, then the Windows SDK's own folder. A build that signs files inside its own package asks for it too.
+function Get-SignTool {
     $signtool = Get-Command signtool -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
     if (-not $signtool) {
         $kitBase = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
@@ -248,7 +245,14 @@ function Invoke-CodeSign([string]$Path, [string]$Description, [string]$Url, [str
         }
     }
     if (-not $signtool) { Fail 'signtool.exe not found. Install the Windows SDK.' }
+    return $signtool
+}
 
+# Signs one file with the Certum certificate, trying the timestamp servers in order, then stops unless Windows trusts
+# the result. A thumbprint picks the certificate when there is one, its name otherwise.
+function Invoke-CodeSign([string]$Path, [string]$Description, [string]$Url, [string]$CertThumbprint, [string]$CertName) {
+    $file = Split-Path $Path -Leaf
+    $signtool = Get-SignTool
     $certArgs = if ($CertThumbprint) { @('/sha1', $CertThumbprint) } else { @('/n', $CertName) }
     $signed = $false
     foreach ($tsa in 'http://timestamp.digicert.com', 'http://timestamp.sectigo.com', 'http://ts.ssl.com') {
@@ -441,11 +445,22 @@ The push failed, and it isn't certain that $Tag stayed off GitHub. No release wa
 # only once GitHub itself says there is no published release. A release that is public is never taken back.
 function New-GitHubRelease([string]$Name, [string]$Version, [string]$NotesFile, [string[]]$Assets) {
     $Tag = "v$Version"
-    gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag
-    if ($LASTEXITCODE -eq 0) { return }
+    $started = $true
+    try { gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag }
+    catch [Management.Automation.CommandNotFoundException], [Management.Automation.ApplicationFailedException] {
+        Write-Host "    gh could not start: $($_.Exception.Message)" -ForegroundColor Yellow
+        $started = $false
+    }
+    if ($started -and $LASTEXITCODE -eq 0) { return }
 
-    $answer = (gh release view $Tag --json isDraft,assets 2>&1 | Out-String).Trim()
-    $found = $LASTEXITCODE -eq 0
+    $found = $false
+    try {
+        $answer = (gh release view $Tag --json isDraft,assets 2>&1 | Out-String).Trim()
+        $found = $LASTEXITCODE -eq 0
+    } catch [Management.Automation.CommandNotFoundException], [Management.Automation.ApplicationFailedException] {
+        # A gh that never started made no release. One that ran before may have.
+        $answer = if ($started) { $_.Exception.Message } else { 'release not found' }
+    }
     if (-not $found -and $answer -notmatch 'release not found') {
         Fail @"
 GitHub did not confirm the release, and it could not be asked what it has: $answer
