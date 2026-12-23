@@ -18,6 +18,7 @@ internal sealed partial class CloseToTray
     private Func<bool>? _canExit, _keepIcon;
     private KeptTrayIcon _icon = null!;
     private bool _exiting;
+    private WindowState _before;   // the window's state when it was last not minimized
 
     /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, with the glyph as the row's picture and
     /// the keys as its shortcut.</summary>
@@ -28,6 +29,9 @@ internal sealed partial class CloseToTray
         Func<uint, bool>? notifyIcon = null, Func<string?>? openKeys = null, Func<Avalonia.Controls.Control>? brand = null)
     {
         var tray = new CloseToTray { _window = window, _appName = appName, _loc = loc, _isEnabled = isEnabled, _canExit = canExit, _keepIcon = keepIcon };
+        void Remember() { if (window.WindowState != WindowState.Minimized) tray._before = window.WindowState; }
+        Remember();
+        window.PropertyChanged += (_, e) => { if (e.Property == Avalonia.Controls.Window.WindowStateProperty) Remember(); };
         tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit,
             [.. (items ?? []).Select(i => (i.Header, i.Run))], openKeys: openKeys, rowKeys: [.. (items ?? []).Select(i => i.Keys)],
             // The pictures of the Windows tray card's Open and Exit tiles.
@@ -82,12 +86,14 @@ internal sealed partial class CloseToTray
     /// without the desktop's activation token. It never tells the app its window was minimized either: the window still
     /// reads Normal and is only no longer active. A window shown afresh comes up, so there one that isn't active is put
     /// away and shown again, as closing to the tray and opening it does. Its state is set first, while it is still shown,
-    /// so a window that started minimized counts it as its first restore.</summary>
+    /// so a window that started minimized counts it as its first restore. An X11 desktop restores a minimized window itself
+    /// when it is activated, with the size it had. Told "normal" first, it would drop the size and the maximizing.</summary>
     internal void ShowWindow(bool wayland)
     {
-        bool minimized = _window.IsVisible && (_window.WindowState == WindowState.Minimized || (wayland && !_window.IsActive));
-        if (!_window.IsVisible) _window.Show();
-        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        bool away = !_window.IsVisible;
+        bool minimized = !away && (_window.WindowState == WindowState.Minimized || (wayland && !_window.IsActive));
+        if (away) _window.Show();
+        if (_window.WindowState == WindowState.Minimized && (wayland || away)) _window.WindowState = _before;
         if (minimized && wayland && AskingDialog() == null)   // a waiting dialog would lose the window it belongs to
         {
             var state = _window.WindowState;   // a window shown afresh on Wayland comes up Normal
@@ -96,6 +102,8 @@ internal sealed partial class CloseToTray
             if (_window.WindowState != state) _window.WindowState = state;
         }
         (AskingDialog() ?? _window).Activate();
+        if (_window.WindowState == WindowState.Minimized)   // a desktop can refuse, and then the app does it after all
+            Avalonia.Threading.DispatcherTimer.RunOnce(() => { if (_window.IsVisible && _window.WindowState == WindowState.Minimized) _window.WindowState = _before; }, TimeSpan.FromSeconds(0.5));
         RefreshIcon();
     }
 

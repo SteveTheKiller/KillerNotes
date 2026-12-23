@@ -216,22 +216,70 @@ namespace KillerNotes.Linux.Tests
 
         // Wayland has no request for an app to bring back its own minimized window, and GNOME raises none that asks without
         // the desktop's activation token, so the tray's Open left a minimized window minimized. A window shown afresh comes
-        // up, so there it is put away and shown again; elsewhere the desktop restores it in place.
+        // up, so there it is put away and shown again. An X11 desktop restores it in place, with its size, when it is
+        // activated. Told "normal" first, it would drop the size and the maximizing. The desktop here restores nothing, so
+        // the app does it after a moment.
         [Theory]
-        [InlineData(true, 1)]
-        [InlineData(false, 0)]
-        public Task TheTrayBringsBackAMinimizedWindow(bool wayland, int shownAgain) => Run(() =>
+        [InlineData(true, WindowState.Normal, 1)]
+        [InlineData(false, WindowState.Normal, 0)]
+        [InlineData(true, WindowState.Maximized, 1)]
+        [InlineData(false, WindowState.Maximized, 0)]
+        public Task TheTrayBringsBackAMinimizedWindowAsItWas(bool wayland, WindowState was, int shownAgain) => Run(() =>
         {
             var window = new CompatWindow { Width = 200, Height = 100 };
             var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
             window.Show();
+            window.WindowState = was;
             window.WindowState = WindowState.Minimized;
             int opened = 0;
             window.Opened += (_, _) => opened++;
             tray.ShowWindow(wayland);
-            Assert.Equal(WindowState.Normal, window.WindowState);
+            if (!wayland) Assert.Equal(WindowState.Minimized, window.WindowState);   // the desktop's turn
+            var frame = new Avalonia.Threading.DispatcherFrame();
+            Avalonia.Threading.DispatcherTimer.RunOnce(() => frame.Continue = false, TimeSpan.FromSeconds(1));
+            Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
+            Assert.Equal(was, window.WindowState);
             Assert.True(window.IsVisible);
             Assert.Equal(shownAgain, opened);
+            window.Close();
+        });
+
+        // Closed to the tray from the taskbar while it was minimized, it comes back as it was before that.
+        [Fact]
+        public Task AMaximizedWindowClosedToTheTrayWhileMinimizedComesBackMaximized() => Run(() =>
+        {
+            var window = new CompatWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
+            window.Show();
+            window.WindowState = WindowState.Maximized;
+            window.WindowState = WindowState.Minimized;
+            Assert.True(tray.KeepRunning(new CancelEventArgs()));
+            tray.ShowWindow(wayland: false);
+            Assert.Equal((true, WindowState.Maximized), (window.IsVisible, window.WindowState));
+            window.Close();
+        });
+
+        // A window in which nothing was ever focused took the keyboard from the whole app as it closed, so a text box in
+        // another window lost its selection and what was typed next.
+        [Fact]
+        public Task AClosingWindowLeavesTheKeyboardWhereItIs() => Run(() =>
+        {
+            var words = new Avalonia.Controls.TextBox { Text = "some words" };
+            var window = new CompatWindow { Width = 200, Height = 100, Content = words };
+            window.Show();
+            Settle();
+            var other = new CompatWindow { Width = 200, Height = 100, Content = new Avalonia.Controls.Button { Content = "A button" } };
+            other.Show();
+            Settle();
+            window.Activate();
+            Settle();
+            words.Focus();
+            words.SelectAll();
+            Assert.Equal("some words", words.SelectedText);
+            other.Close();
+            Settle();
+            Assert.True(words.IsFocused);
+            Assert.Equal("some words", words.SelectedText);
             window.Close();
         });
 
