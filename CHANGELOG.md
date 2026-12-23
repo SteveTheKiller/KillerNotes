@@ -4,6 +4,14 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - Unreleased
+
+2.0.2 fixes the Linux file picker closing KillerNotes on some pictures.
+
+### Fixed
+
+- On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
+
 ## [2.0.1] - 2026-12-21
 
 2.0.1 adds spell check on Linux, a Linux AppImage and `Ctrl+Shift+V` for plain text, makes web pastes keep their structure without the page's look, and brings dozens of Linux fixes for parity with Windows.
