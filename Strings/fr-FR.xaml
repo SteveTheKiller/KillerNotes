@@ -339,7 +339,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Portable">PORTABLE</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Installer</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">Installer KillerNotes dans votre profil utilisateur ?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- Raccourci du menu Démarrer
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- Raccourci du menu Démarrer
 - Apparaît dans Ajouter/Supprimer des programmes</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Raccourci sur le bureau</sys:String>
 

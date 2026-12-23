@@ -767,7 +767,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Portable">PORTABEL</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Installera</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">Vill du installera KillerNotes i din användarprofil?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- Genväg på Start-menyn
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- Genväg på Start-menyn
 - Visas i Lägg till/ta bort program</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Genväg på skrivbordet</sys:String>
 

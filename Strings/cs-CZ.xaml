@@ -592,7 +592,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Portable">PŘENOSNÁ</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Nainstalovat</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">Nainstalovat KillerNotes do vašeho uživatelského profilu?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- Zástupce v nabídce Start&#x0A;- Zobrazí se v Přidat nebo odebrat programy</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- Zástupce v nabídce Start&#x0A;- Zobrazí se v Přidat nebo odebrat programy</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Zástupce na ploše</sys:String>
 
     <!-- Dictation, speech models, floating objects and the shared file picker (1.2.0) -->

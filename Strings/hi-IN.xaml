@@ -696,7 +696,7 @@
     <sys:String x:Key="Str_Portable">पोर्टेबल</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">इंस्टॉल करें</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">KillerNotes को आपकी यूज़र प्रोफ़ाइल में इंस्टॉल करें?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- प्रारंभ मेनू शॉर्टकट&#x0A;- प्रोग्राम जोड़ें/हटाएँ में दिखता है</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- प्रारंभ मेनू शॉर्टकट&#x0A;- प्रोग्राम जोड़ें/हटाएँ में दिखता है</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">डेस्कटॉप शॉर्टकट</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">सभी चुनें</sys:String>
     <sys:String x:Key="Str_Dlg_NoPreview">पूर्वावलोकन उपलब्ध नहीं है</sys:String>

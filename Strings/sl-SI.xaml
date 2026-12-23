@@ -693,7 +693,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Portable">PRENOSNA RAZLIČICA</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Namesti</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">Namestim KillerNotes v vaš uporabniški profil?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- Bližnjica v meniju Start
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- Bližnjica v meniju Start
 - Vnos na seznamu za dodajanje/odstranjevanje programov</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Bližnjica na namizju</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Izberi vse</sys:String>

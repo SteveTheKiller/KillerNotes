@@ -783,7 +783,7 @@
     <sys:String x:Key="Str_Portable">محمول</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">تثبيت</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">هل تريد تثبيت KillerNotes في ملف تعريف المستخدم الخاص بك؟</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- اختصار في قائمة ابدأ&#x0A;- يظهر في البرامج والميزات</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- اختصار في قائمة ابدأ&#x0A;- يظهر في البرامج والميزات</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">اختصار على سطح المكتب</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">تحديد الكل</sys:String>
     <sys:String x:Key="Str_Dlg_NoPreview">لا تتوفر معاينة</sys:String>

@@ -768,7 +768,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Portable">PORTABEL</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Instal</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">Instal KillerNotes ke profil pengguna Anda?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- Pintasan Menu Start&#x0A;- Muncul di Tambah/Hapus Program</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- Pintasan Menu Start&#x0A;- Muncul di Tambah/Hapus Program</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Pintasan desktop</sys:String>
 
     <sys:String x:Key="Str_Ctx_SelectAll">Pilih semua</sys:String>

@@ -767,7 +767,7 @@
     <sys:String x:Key="Str_Portable">포터블</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">설치</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">KillerNotes를 사용자 프로필에 설치하시겠습니까?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- 시작 메뉴 바로 가기
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- 시작 메뉴 바로 가기
 - 프로그램 추가/제거에 표시</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">바탕 화면 바로 가기</sys:String>
 

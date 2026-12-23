@@ -696,7 +696,7 @@
     <sys:String x:Key="Str_Portable">נייד</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">התקנה</sys:String>
     <sys:String x:Key="Str_Dlg_InstallMsg">להתקין את KillerNotes בפרופיל המשתמש שלך?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallBullets">- קיצור דרך בתפריט התחלה&#x0A;- מופיע ברשימת האפליקציות המותקנות</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallBullets" xml:space="preserve">- קיצור דרך בתפריט התחלה&#x0A;- מופיע ברשימת האפליקציות המותקנות</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">קיצור דרך בשולחן העבודה</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">בחירת הכול</sys:String>
     <sys:String x:Key="Str_Dlg_NoPreview">אין תצוגה מקדימה זמינה</sys:String>
