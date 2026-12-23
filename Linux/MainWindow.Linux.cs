@@ -62,7 +62,7 @@ public partial class MainWindow
     /// <summary>The launcher entry's Exit, the same as the tray's.</summary>
     internal void ExitForGood() => _tray.Exit();
 
-    private static void MainWindow_SourceInitialized(object? sender, EventArgs e) { }   // no window handle to hook
+    private void MainWindow_SourceInitialized(object? sender, EventArgs e) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     private static void InitChromeExtras() { }
     private static void ApplyCornerState() { }                // the window manager draws the corners
     internal static void ApplyThemeBorder(Window _) { }       // and the frame
@@ -71,10 +71,11 @@ public partial class MainWindow
 
     private void RestoreWindowPlacement() => WindowPlacement.Restore(this, ThemeManager.GetSetting);
 
-    protected override void OnClosed(EventArgs e)
+    protected override void OnClosing(WindowClosingEventArgs e)
     {
-        WindowPlacement.Save(this, ThemeManager.SetSetting);
-        base.OnClosed(e);
+        base.OnClosing(e);
+        // Saved here, because a closed window no longer knows where it was.
+        if (!e.Cancel) WindowPlacement.Save(this, ThemeManager.SetSetting);
     }
 
     // ---- Caption buttons ----

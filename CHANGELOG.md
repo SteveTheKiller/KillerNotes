@@ -6,13 +6,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 fixes the Linux file picker closing KillerNotes on some pictures.
+2.0.2 stops the Windows file picker downloading OneDrive pictures, the Linux one closing KillerNotes on some pictures, and the Linux window forgetting its place.
 
 ### Fixed
 
+- On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
+- On GNOME, KillerNotes no longer stops responding when its window closes to the tray just before a tooltip shows.
+- On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. It also turns phone photos the right way up and shows pictures sharp on a scaled display.
+- On Linux, the window opens where it was closed instead of in the top left corner. If that screen is gone, it opens on one that is there.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
-- On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
+- On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
+- On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
+- On Linux, a drop-down list left open when its window hides opens again on the next click.
 
 ## [2.0.1] - 2026-12-21
 
