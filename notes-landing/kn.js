@@ -74,7 +74,7 @@
       });
     });
     var page = window.location.pathname.split('/').pop();
-    var key = page === 'help.html' || page === 'help' ? 'nav_help' : page === 'technical.html' || page === 'technical' ? 'nav_tech' : page === 'about.html' || page === 'about' ? 'nav_about' : null;
+    var key = page === 'help.html' || page === 'help' ? 'nav_help' : page === 'technical.html' || page === 'technical' ? 'nav_tech' : page === 'about.html' || page === 'about' ? 'nav_about' : page === 'privacy.html' || page === 'privacy' ? 'pp_h' : null;
     var title = root.getAttribute('lang') === 'en' ? originalTitle : key ? 'KillerNotes | ' + localizedText(key) : page.indexOf('mcp') >= 0 ? 'KillerNotes | KillerMCP' : 'KillerNotes | ' + localizedText('f_crypt_t');
     if (document.title !== title) document.title = title;
     var intro = document.querySelector('.page-hero p[data-i18n], .tagline[data-i18n]');
