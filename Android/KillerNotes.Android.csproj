@@ -43,13 +43,17 @@
            dotnet build KillerNotes.Android.csproj -c Release -p:ForRelease=true
        Android takes an update only with the same ID and the same key, so neither may ever change. The key
        is outside the repository. KILLER_ANDROID_KEY is its file and KILLER_ANDROID_KEY_PASS its password,
-       which stays in the environment and out of the build's log. Version 2.1.3 gets the number 20103. -->
+       which stays in the environment and out of the build's log.
+       Android also wants a version code at least as high as the installed one. The .apk's is the version and two
+       zeros, 2010300 for 2.1.3. Google Play's copy has the same key and puts its upload there (below), so each
+       can update the other. -->
   <PropertyGroup Condition="'$(ForRelease)' == 'true' Or '$(ForPlay)' == 'true'">
     <ApplicationId>net.killernotes</ApplicationId>
     <AppVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerNotes.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</AppVersion>
     <ApplicationVersion>$(AppVersion.Split('.')[0])$(AppVersion.Split('.')[1].PadLeft(2, '0'))$(AppVersion.Split('.')[2].PadLeft(2, '0'))</ApplicationVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(ForRelease)' == 'true'">
+    <ApplicationVersion>$(ApplicationVersion)00</ApplicationVersion>
     <AndroidKeyStore>true</AndroidKeyStore>
     <AndroidSigningKeyStore>$(KILLER_ANDROID_KEY)</AndroidSigningKeyStore>
     <AndroidSigningKeyAlias>killer</AndroidSigningKeyAlias>
