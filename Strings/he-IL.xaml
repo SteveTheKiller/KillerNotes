@@ -835,7 +835,7 @@
     <sys:String x:Key="Str_Theme_Sepulchre">קבר</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">הזיה</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">אבל</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">פולקת אשפה</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">גרגר פילם</sys:String>
     <sys:String x:Key="Str_Trash">פח</sys:String>
     <sys:String x:Key="Str_TT_Trash">אפשר לשחזר כאן הערות שנמחקו או למחוק אותן לצמיתות.</sys:String>

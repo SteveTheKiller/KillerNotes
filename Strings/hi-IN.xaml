@@ -835,7 +835,7 @@
     <sys:String x:Key="Str_Theme_Sepulchre">समाधि</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">प्रलाप</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">शोक</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">कचरा पोल्का</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">फ़िल्म ग्रेन</sys:String>
     <sys:String x:Key="Str_Trash">ट्रैश</sys:String>
     <sys:String x:Key="Str_TT_Trash">हटाए गए नोट यहाँ से वापस लाए या हमेशा के लिए हटाए जा सकते हैं।</sys:String>

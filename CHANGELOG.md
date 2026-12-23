@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the window opens where it was closed instead of in the top left corner. If that screen is gone, it opens on one that is there.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
 - On Windows, the install question lists what it adds on two lines, instead of running them together.
+- The Trash Polka theme's name is translated in every language, and so are the other theme names in Persian.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
