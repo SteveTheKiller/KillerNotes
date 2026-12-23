@@ -172,6 +172,7 @@ namespace KillerNotes.Shell
             if (_tray.HideInstead(e)) return;
 #else
             if (_tray.KeepRunning(e)) return;   // Linux/KeepRunning.cs, named as Killendar's is beside the kit's stub
+            if (_tray.Exiting) _closeFadeComplete = true;   // Exit closes once, with no fade
 #endif
             if (!ConfirmQuitWhileLocked()) { e.Cancel = true; return; }   // LockNow.cs
             CancelBackgroundJob();   // VaultExport.cs - an export removes its partial folder, an import writes nothing

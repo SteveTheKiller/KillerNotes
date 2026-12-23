@@ -72,6 +72,10 @@ internal sealed partial class CloseToTray
         return true;
     }
 
+    /// <summary>True while Exit closes the window. That close must not wait for a fade: the one after the fade is an
+    /// ordinary one, which goes to the tray.</summary>
+    internal bool Exiting => _exiting;
+
     internal void ShowWindow() => ShowWindow(KillerNotes.App.OnWayland);
 
     /// <summary>Wayland has no request for an app to bring back its own minimized window, and GNOME raises none that asks
