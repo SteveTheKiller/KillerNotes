@@ -62,7 +62,7 @@ namespace KillerNotes.Shell
                 RefreshList();
             }
 
-            if (SearchBox.Text.Length > 0) SearchBox.Text = "";   // a filter could be hiding it
+            if (SearchBox.Text is { Length: > 0 }) SearchBox.Text = "";   // a filter could be hiding it
             OpenNote(id);
             SelectNoteInList(id);   // WikiLinkNav.cs
             Editor.Focus();

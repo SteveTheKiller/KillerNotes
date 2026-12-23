@@ -19,7 +19,7 @@ namespace KillerNotes.Shell
     // Search box, sort modes and buttons, and list selection.
     public partial class MainWindow
     {
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshList();
+        private void SearchBox_TextChanged(object? sender, TextChangedEventArgs e) => RefreshList();
 
         internal static (string Field, bool Ascending) ParseSortPreference(string? value) => value switch
         {
@@ -57,7 +57,7 @@ namespace KillerNotes.Shell
         private void PlaceSortCard(ContextMenu menu)
         {
             FlyoutPlacement.AttachBelowRight(menu, SortBtn);
-            var below = menu.CustomPopupPlacementCallback;
+            if (menu.CustomPopupPlacementCallback is not { } below) return;
             menu.CustomPopupPlacementCallback = (popup, target, offset) =>
             {
                 var placed = below(popup, target, offset);
@@ -144,7 +144,7 @@ namespace KillerNotes.Shell
                 {
                     bool prev = _syncingSelection;
                     _syncingSelection = true;
-                    foreach (var h in headers) NotesList.SelectedItems.Remove(h);
+                    foreach (var h in headers) NotesList.SelectedItems?.Remove(h);
                     _syncingSelection = prev;
                 }
             }
@@ -153,7 +153,7 @@ namespace KillerNotes.Shell
             if (!SaveCurrentNote(refreshList: false)) { SelectNoteInList(_currentId); return; }
             // Extended mode: only a single selection opens a note; Ctrl/Shift multi-
             // selection (for mass delete) leaves the current note in the editor.
-            if (NotesList.SelectedItems.Count == 1 && NotesList.SelectedItem is Note n) OpenNote(n.Id);
+            if (NotesList.SelectedItems?.Count == 1 && NotesList.SelectedItem is Note n) OpenNote(n.Id);
         }
 
         // Right-click selects the item under the cursor before the context menu opens,
@@ -172,7 +172,7 @@ namespace KillerNotes.Shell
             if (d is ListBoxItem item && !item.IsSelected)
             {
                 if (item.DataContext is Models.GroupHeader or Models.TrashHeader) return;   // headers: own menu (#4)
-                NotesList.SelectedItems.Clear();
+                NotesList.SelectedItems?.Clear();
                 item.IsSelected = true;
             }
         }

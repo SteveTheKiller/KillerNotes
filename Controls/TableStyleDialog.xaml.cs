@@ -83,7 +83,7 @@ namespace KillerNotes.Controls
             return true;
         }
 
-        private void Changed(object sender, RoutedEventArgs e)
+        private void Changed(object? sender, RoutedEventArgs e)
         {
             if (_ready && ReadChoices()) PreviewChanged?.Invoke(Appearance, Sizing);
         }

@@ -25,14 +25,14 @@ namespace KillerNotes.Controls
                     // is the new label, not something to overwrite with the one captured here.
                     if (!Equals(control.ToolTip, applied)) originalTip = control.ToolTip;
                     object? label = originalTip ?? (control as ContentControl)?.Content ?? (control as MenuItem)?.Header;
-                    string keys = (string)control.GetValue(GestureProperty);
+                    string keys = control.GetValue(GestureProperty) as string ?? "";
                     control.ToolTip = label is string text ? KillerFamily.Layout.ShortcutHints.WithHint(text, keys) : keys;
                     applied = control.ToolTip;
                 }
                 control.Loaded += (_, _) => Refresh();
                 control.ToolTipOpening += (_, _) => Refresh();
                 if (control is DialogTitleBar)
-                    control.Loaded += (_, _) => DescribeTitleButtons(control, (string)control.GetValue(GestureProperty));
+                    control.Loaded += (_, _) => DescribeTitleButtons(control, control.GetValue(GestureProperty) as string ?? "");
             }
             control.SetValue(GestureProperty, gesture);
             if (control is MenuItem menu) menu.InputGestureText = gesture;

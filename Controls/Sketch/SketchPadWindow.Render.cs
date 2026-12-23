@@ -182,7 +182,7 @@ namespace KillerNotes.Controls.Sketch
             var tb = _textBox;
             _textBox = null;
             _canvas.Children.Remove(tb);
-            string text = tb.Text.Replace("\r\n", "\n").Trim();
+            string text = (tb.Text ?? "").Replace("\r\n", "\n").Trim();
             var target = _textEditTarget;
             _textEditTarget = null;
 

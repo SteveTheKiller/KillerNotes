@@ -88,10 +88,10 @@ namespace KillerNotes.Controls
             OkButton.Margin = new Thickness(0);
             OkButton.Height = 34;
             UnlockFooter.Children.Insert(0, OkButton);
-            ((FrameworkElement)CancelButton.Parent).Visibility = Visibility.Collapsed;
+            if (CancelButton.Parent is FrameworkElement cancelRow) cancelRow.Visibility = Visibility.Collapsed;
             ExtraButton.Visibility = Visibility.Collapsed;
             Extra2Button.Visibility = Visibility.Collapsed;
-            ((FrameworkElement)ExtraButton.Parent).Visibility = Visibility.Collapsed;
+            if (ExtraButton.Parent is FrameworkElement extraRow) extraRow.Visibility = Visibility.Collapsed;
             UnlockFooter.Visibility = Visibility.Visible;
 
             bool hasNew = ExtraButton.Content != null, hasOpen = Extra2Button.Content != null;
@@ -117,7 +117,7 @@ namespace KillerNotes.Controls
 
         // Typing again clears the last attempt's error.
         private void PwBox_PasswordChanged(object sender, RoutedEventArgs e) => ShowError(null);
-        private void PwPlain_TextChanged(object sender, TextChangedEventArgs e) => ShowError(null);
+        private void PwPlain_TextChanged(object? sender, TextChangedEventArgs e) => ShowError(null);
 
         private void OtherDb_Click(object sender, RoutedEventArgs e)
         {
@@ -135,9 +135,9 @@ namespace KillerNotes.Controls
         {
             var tiles = new System.Collections.Generic.List<KillerFamily.Controls.CardTile>();
             if (ExtraButton.Content is { } create)
-                tiles.Add(new("", create.ToString(), "Ctrl+N", () => Extra_Click(this, new RoutedEventArgs())) { Id = "newdb" });
+                tiles.Add(new("", create.ToString() ?? "", "Ctrl+N", () => Extra_Click(this, new RoutedEventArgs())) { Id = "newdb" });
             if (Extra2Button.Content is { } open)
-                tiles.Add(new("", open.ToString(), "Ctrl+O", () => Extra2_Click(this, new RoutedEventArgs())) { Id = "opendb" });
+                tiles.Add(new("", open.ToString() ?? "", "Ctrl+O", () => Extra2_Click(this, new RoutedEventArgs())) { Id = "opendb" });
             Shell.NoteCards.Prepare(OtherDbMenu);
             OtherDbMenu.Items.Add(Shell.NoteCards.Grid(OtherDbMenu, tiles));
             return OtherDbMenu;
@@ -148,18 +148,18 @@ namespace KillerNotes.Controls
         private void Reveal_Click(object sender, RoutedEventArgs e)
         {
             bool reveal = PwPlain.Visibility != Visibility.Visible;
-            if (reveal) PwPlain.Text = PwBox.Password; else PwBox.Password = PwPlain.Text;
+            if (reveal) PwPlain.Text = PwBox.Password; else PwBox.Password = PwPlain.Text ?? "";
             PwPlain.Visibility = reveal ? Visibility.Visible : Visibility.Collapsed;
             PwBox.Visibility = reveal ? Visibility.Collapsed : Visibility.Visible;
             RevealGlyph.Text = reveal ? "\uED1A" : "\uE890";   // MDL2 Hide / View
             string tip = TryFindResource(reveal ? "Str_Pw_Hide" : "Str_Pw_Show") as string ?? "";
             RevealButton.ToolTip = tip;
             System.Windows.Automation.AutomationProperties.SetName(RevealButton, tip);
-            if (reveal) { PwPlain.Focus(); PwPlain.CaretIndex = PwPlain.Text.Length; }
+            if (reveal) { PwPlain.Focus(); PwPlain.CaretIndex = PwPlain.Text?.Length ?? 0; }
             else PwBox.Focus();
         }
 
-        private string TypedPassword => PwPlain.Visibility == Visibility.Visible ? PwPlain.Text : PwBox.Password;
+        private string TypedPassword => (PwPlain.Visibility == Visibility.Visible ? PwPlain.Text : PwBox.Password) ?? "";
 
         private void Extra_Click(object sender, RoutedEventArgs e)
         {

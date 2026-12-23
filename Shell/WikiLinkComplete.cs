@@ -77,10 +77,12 @@ namespace KillerNotes.Shell
                     CloseWikiCompletion(); e.Handled = true; break;
                 case Key.Down:
                     _wlList.SelectedIndex = Math.Min(_wlList.Items.Count - 1, _wlList.SelectedIndex + 1);
-                    _wlList.ScrollIntoView(_wlList.SelectedItem); e.Handled = true; break;
+                    if (_wlList.SelectedItem is { } below) _wlList.ScrollIntoView(below);
+                    e.Handled = true; break;
                 case Key.Up:
                     _wlList.SelectedIndex = Math.Max(0, _wlList.SelectedIndex - 1);
-                    _wlList.ScrollIntoView(_wlList.SelectedItem); e.Handled = true; break;
+                    if (_wlList.SelectedItem is { } above) _wlList.ScrollIntoView(above);
+                    e.Handled = true; break;
                 case Key.Enter:
                 case Key.Tab:
                     AcceptWikiCompletion(); e.Handled = true; break;

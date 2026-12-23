@@ -205,7 +205,7 @@ namespace KillerNotes.Shell
         /// <summary>The open note's edits go into the held store, with the audio of any recording
         /// not saved yet: that lives only in the editor's memory, which reopening a note forgets.</summary>
         private void HoldOpenEdits() =>
-            _heldEdits.Hold(LockedEdits.Capture(OpenContent, _currentId, TitleBox.Text, NoteStore.DatabaseId,
+            _heldEdits.Hold(LockedEdits.Capture(OpenContent, _currentId, TitleBox.Text ?? "", NoteStore.DatabaseId,
                 _currentFormat, _notes.FirstOrDefault(n => n.Id == _currentId)?.Created, _recordingCache?.Values));
 
         /// <summary>Puts edits held through an automatic lock back into their notes, once their own
@@ -254,7 +254,7 @@ namespace KillerNotes.Shell
         /// notepad's F7 or F8 opens an empty one rather than reaching it.</summary>
         private void CloseWindowsForLock(bool includeTools)
         {
-            foreach (var window in Application.Current.Windows.OfType<Window>().ToList())
+            foreach (var window in Application.Current?.Windows.OfType<Window>().ToList() ?? [])
             {
                 if (window == this || !window.IsVisible) continue;
                 if (window == _sketchPad || window == _dictation)
@@ -451,7 +451,7 @@ namespace KillerNotes.Shell
         private void AboutLockWithWindows_Click(object sender, RoutedEventArgs e)
             => App.SetSetting(AutoLock.WindowsLockSetting, AboutLockWithWindows.IsChecked == true ? "1" : "0");
 
-        private void AboutIdleLock_Changed(object sender, SelectionChangedEventArgs e)
+        private void AboutIdleLock_Changed(object? sender, SelectionChangedEventArgs e)
         {
             if (_initializingLockOptions || AboutIdleLockCombo.SelectedItem is not ComboBoxItem { Tag: int minutes }) return;
             App.SetSetting(AutoLock.IdleSetting, minutes.ToString(System.Globalization.CultureInfo.InvariantCulture));

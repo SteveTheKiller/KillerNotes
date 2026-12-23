@@ -1279,7 +1279,7 @@ namespace KillerNotes.Controls
             n.Dot.Stroke = sel ? Res("SelectionBg", Colors.Yellow)
                          : n.Locked ? Res("PrimaryBrush", Colors.Orange)
                          : n.Ghost ? Res("MutedTextBrush", Colors.Gray)
-                         : (Brush)n.Dot.Fill;
+                         : (Brush?)n.Dot.Fill;
             n.Dot.StrokeThickness = sel ? 3 : n.Locked ? 2 : n.Ghost ? 1.4 : 0;
             // A DoubleCollection is measured in multiples of the stroke thickness, so this stays
             // the same dash pattern at either thickness rather than needing a value per state.
@@ -2097,7 +2097,7 @@ namespace KillerNotes.Controls
                 foreach (var v in carried) { v.FixX = null; v.FixY = null; }
         }
 
-        private void OnKey(object sender, KeyEventArgs e)
+        private void OnKey(object? sender, KeyEventArgs e)
         {
             if (e.Handled || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return;
             // Esc is "show everything" and NOTHING ELSE. It used to fall through to closing the
@@ -2219,7 +2219,7 @@ namespace KillerNotes.Controls
 
         internal string KeyboardNodeTitle() => _keyNode?.Title ?? "";
 
-        internal string AnnouncedText() => _announcer.Text;
+        internal string AnnouncedText() => _announcer.Text ?? "";
 
         internal void ActivateKeyboardNode()
         {
@@ -2387,7 +2387,7 @@ namespace KillerNotes.Controls
         {
             var card = NoteCards.Menu();
             int shown = _nodes.Count(v => v.Dot.Visibility == Visibility.Visible);
-            card.Items.Add(NoteCards.Header(card, Title, shown == 1
+            card.Items.Add(NoteCards.Header(card, Title ?? "", shown == 1
                 ? Str("Str_Card_OneNote", "1 note")
                 : string.Format(CultureInfo.CurrentCulture, Str("Str_Card_NotesCount", "{0} notes"), shown)));
 

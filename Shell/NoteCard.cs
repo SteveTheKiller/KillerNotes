@@ -33,7 +33,7 @@ namespace KillerNotes.Shell
 
         /// <summary>What the card and its handlers act on: the manager's rows while it has the
         /// card open, otherwise the sidebar selection.</summary>
-        private List<Note> SidebarSelection() => _managerCardNotes ?? [.. NotesList.SelectedItems.OfType<Note>()];
+        private List<Note> SidebarSelection() => _managerCardNotes ?? [.. NotesList.SelectedItems?.OfType<Note>() ?? []];
 
         private Note? SidebarSelectedNote() => SingleLiveNote(SidebarSelection());
 

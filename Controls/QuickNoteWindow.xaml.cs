@@ -27,7 +27,7 @@ namespace KillerNotes.Controls
 
         public string Text
         {
-            get => NoteBox.Text;
+            get => NoteBox.Text ?? "";
             set => NoteBox.Text = value;
         }
 
@@ -70,7 +70,7 @@ namespace KillerNotes.Controls
         public void FocusText()
         {
             NoteBox.Focus();
-            NoteBox.CaretIndex = NoteBox.Text.Length;
+            NoteBox.CaretIndex = NoteBox.Text?.Length ?? 0;
         }
 
         public void SetTargets(IReadOnlyList<string> targets, int selected)

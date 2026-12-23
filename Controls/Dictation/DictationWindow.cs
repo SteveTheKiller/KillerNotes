@@ -1044,7 +1044,7 @@ namespace KillerNotes.Controls.Dictation
                     }
                     // Append rather than replace: a second pass over a re-recorded take should not
                     // silently throw away text the user has already edited.
-                    _transcript.Text = _transcript.Text.Length == 0 ? text : _transcript.Text + " " + text;
+                    _transcript.Text = string.IsNullOrEmpty(_transcript.Text) ? text : _transcript.Text + " " + text;
                     _status.Text = L("Str_Dict_Done", "Transcribed. Edit it here, then print to the note.");
                 }));
             });
@@ -1052,7 +1052,7 @@ namespace KillerNotes.Controls.Dictation
 
         private void PrintText()
         {
-            string text = _transcript.Text.Trim();
+            string text = (_transcript.Text ?? "").Trim();
             if (text.Length == 0) { _status.Text = L("Str_Dict_NoText", "There is no text to print."); return; }
             _printText(text);
             _status.Text = L("Str_Dict_Printed", "Printed to the note.");

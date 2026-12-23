@@ -291,7 +291,7 @@ namespace KillerNotes.Shell
             Canvas.SetLeft(act, 0);
             Canvas.SetTop(act, 0);
             host.Child = cv;
-            var tt = (TranslateTransform)act.RenderTransform;
+            if (act.RenderTransform is not TranslateTransform tt) return;
             tt.BeginAnimation(TranslateTransform.XProperty,
                 new DoubleAnimation(0, -over, TimeSpan.FromMilliseconds(Math.Max(600, over * 40)))
                 { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(350) });
@@ -299,9 +299,11 @@ namespace KillerNotes.Shell
 
         private void KbMarqueeStop(TextBlock act)
         {
-            var tt = (TranslateTransform)act.RenderTransform;
-            tt.BeginAnimation(TranslateTransform.XProperty, null);
-            tt.X = 0;
+            if (act.RenderTransform is TranslateTransform tt)
+            {
+                tt.BeginAnimation(TranslateTransform.XProperty, null);
+                tt.X = 0;
+            }
             act.TextTrimming = TextTrimming.CharacterEllipsis;
             if (act.Parent is Canvas cv && cv.Parent is Border host)
             {

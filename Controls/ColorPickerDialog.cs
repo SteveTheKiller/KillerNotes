@@ -314,7 +314,7 @@ namespace KillerNotes.Controls
 #if NET48
                 Template = MakeBtnTemplate()
 #else
-                Template = KillerFamily.Compat.EyedropperLook.Template(R("ChipHoverBrush"))
+                Template = KillerFamily.Compat.EyedropperLook.Template(R("ChipHoverBrush") ?? Brushes.Transparent)
 #endif
             };
             System.Windows.Automation.AutomationProperties.SetName(eyedrop, L("Str_TT_Eyedropper", "Pick a color from anywhere on screen"));
@@ -539,7 +539,7 @@ namespace KillerNotes.Controls
                         ? L("Str_TT_SwatchReplace", "Click to set this swatch to the current color")
                         : L("Str_TT_SwatchUse", "Click to use this color") };
                 if (_replaceArmed) sw.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush"); else sw.BorderBrush = R("InputBorderBrush");
-                sw.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint((string)sw.ToolTip, "Alt+" + (idx + 1));
+                sw.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(sw.ToolTip as string ?? "", "Alt+" + (idx + 1));
                 sw.MouseLeftButtonUp += (_, _) => UseSavedSwatch(idx);
                 // Nine swatches sharing one tooltip all spoke the same name (#22); each is named for its color.
                 System.Windows.Automation.AutomationProperties.SetName(sw, SpokenColor.Name(c));

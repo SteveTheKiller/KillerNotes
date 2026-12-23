@@ -42,7 +42,7 @@ namespace KillerNotes.Shell
             }
             SetSidebarReplaceOpen(open);
             if (!open) { SidebarReplaceBtn.Focus(); return; }
-            if (SearchBox.Text.Length == 0) SearchBox.Focus();
+            if (string.IsNullOrEmpty(SearchBox.Text)) SearchBox.Focus();
             else SidebarReplaceBox.Focus();
         }
 

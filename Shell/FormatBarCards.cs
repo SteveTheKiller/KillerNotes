@@ -55,7 +55,7 @@ namespace KillerNotes.Shell
             Color? textColor = (TryFindResource("TextBrush") as SolidColorBrush)?.Color;
             string? fg = selection.GetPropertyValue(TextElement.ForegroundProperty) is SolidColorBrush f
                 ? (f.Color == textColor ? "" : SwatchRow.Hex(f.Color)) : null;
-            object back = selection.GetPropertyValue(TextElement.BackgroundProperty);
+            object? back = selection.GetPropertyValue(TextElement.BackgroundProperty);
             string? bg = back == null ? "" : back is SolidColorBrush b ? SwatchRow.Hex(b.Color) : null;
 
             // Text: Auto, the accent, the fixed colors, then the picker.

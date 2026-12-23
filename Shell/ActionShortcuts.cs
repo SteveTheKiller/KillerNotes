@@ -210,7 +210,7 @@ namespace KillerNotes.Shell
         private void RunNoteAction(RoutedEventHandler action)
         {
             if (!NoteStore.IsOpen) return;
-            if (NotesList.SelectedItems.OfType<Note>().Any())
+            if (NotesList.SelectedItems?.OfType<Note>().Any() == true)
             {
                 action(this, new RoutedEventArgs());
                 return;
@@ -243,7 +243,7 @@ namespace KillerNotes.Shell
         private void OpenNoteSubmenu(string tile)
         {
             if (!NoteStore.IsOpen) return;
-            if (!NotesList.SelectedItems.OfType<Note>().Any()) return;
+            if (NotesList.SelectedItems?.OfType<Note>().Any() != true) return;
             _noteContextTarget = true;
             _managerCardNotes = null;   // NoteCard.cs
             var menu = (ContextMenu)NotesList.ContextMenu!;

@@ -100,7 +100,7 @@ namespace KillerNotes.Shell
             if (!NoteStore.IsOpen) return;
             if (_trashNotes.Count == 0 && NoteStore.ListTrash().Count == 0) { FlashStatus(Loc("Str_St_TrashEmpty")); return; }
             App.SetSetting(TrashCollapsedSetting, "0");
-            if (SearchBox.Text.Length > 0) SearchBox.Text = "";   // the trash never shows while searching
+            if (SearchBox.Text is { Length: > 0 }) SearchBox.Text = "";   // the trash never shows while searching
             RefreshList(preserveScroll: true);
             var first = _sidebarItems.OfType<Note>().FirstOrDefault(n => n.IsDeleted);
             if (first == null) return;
@@ -112,7 +112,7 @@ namespace KillerNotes.Shell
         // ---- Menu (NotesContextMenu_Opened, Tags.cs) ----
 
         private List<Note> SelectedTrashNotes() =>
-            [.. NotesList.SelectedItems.OfType<Note>().Where(n => n.IsDeleted)];
+            [.. (NotesList.SelectedItems?.OfType<Note>() ?? []).Where(n => n.IsDeleted)];
 
         private void RestoreNote_Click(object sender, RoutedEventArgs e) => RestoreNotes(SelectedTrashNotes());
 

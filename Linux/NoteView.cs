@@ -205,7 +205,7 @@ internal sealed class NoteView : ScrollViewer
     internal bool CanUndo => Engine.CanUndo;
     internal void Undo() => Engine.Undo();
 
-    internal new bool Focus() => Surface.Focus();
+    internal bool Focus() => Surface.Focus();
 
     /// <summary>Adds text at the end of the note.</summary>
     internal void AppendText(string text)

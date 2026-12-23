@@ -97,7 +97,7 @@ namespace KillerNotes.Shell
         /// last <paramref name="select"/> characters (a date to overwrite) when asked.</summary>
         private void AppendSearchToken(string token, int select = -1)
         {
-            string text = SearchBox.Text.TrimEnd();
+            string text = (SearchBox.Text ?? "").TrimEnd();
             SearchBox.Text = (text.Length > 0 ? text + " " : "") + token;
             FocusSearchEnd();
             if (select > 0)
@@ -109,7 +109,7 @@ namespace KillerNotes.Shell
 
         private void ToggleTrashFilter()
         {
-            string text = SearchBox.Text;
+            string text = SearchBox.Text ?? "";
             var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             bool on = tokens.Any(t => t.Equals("in:trash", StringComparison.OrdinalIgnoreCase));
             SearchBox.Text = on
@@ -123,12 +123,12 @@ namespace KillerNotes.Shell
             SetTitleSearchExpanded(true);
             TitleNoteSearch.UpdateLayout();
             SearchBox.Focus();
-            SearchBox.CaretIndex = SearchBox.Text.Length;
+            SearchBox.CaretIndex = SearchBox.Text?.Length ?? 0;
         }
 
         private void SaveCurrentSearch()
         {
-            string query = SearchBox.Text.Trim();
+            string query = (SearchBox.Text ?? "").Trim();
             if (SearchQuery.Parse(query).IsEmpty) return;
             var dlg = new InputDialog(Loc("Str_Search_SaveHead"), query.Length > 60 ? query.Substring(0, 60) : query, Loc("Str_Btn_Save")) { Owner = this };
             dlg.ShowDialog();

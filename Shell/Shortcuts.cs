@@ -555,7 +555,7 @@ namespace KillerNotes.Shell
                     ToggleTagByIndex(e.Key - Key.NumPad1);
                     e.Handled = true;
                     break;
-                case Key.Delete when NotesList.IsKeyboardFocusWithin && NotesList.SelectedItems.Count > 0:
+                case Key.Delete when NotesList.IsKeyboardFocusWithin && NotesList.SelectedItems?.Count > 0:
                     DeleteNotesWithConfirm([.. NotesList.SelectedItems.Cast<Note>()]);   // Notes.cs
                     e.Handled = true;
                     break;
@@ -686,7 +686,7 @@ namespace KillerNotes.Shell
             if (_findOpen) { CloseFindBar(); return true; }   // FindBar.cs
             if (_sidebarReplaceOpen) { SidebarReplace_Click(this, new RoutedEventArgs()); return true; }
             if (OutlineList.IsKeyboardFocusWithin) { FocusEditorFromOutline(); return true; }
-            if (SearchBox.IsKeyboardFocusWithin || SearchBox.Text.Length > 0)
+            if (SearchBox.IsKeyboardFocusWithin || SearchBox.Text is { Length: > 0 })
             {
                 SearchBox.Text = "";
                 Editor.Focus();

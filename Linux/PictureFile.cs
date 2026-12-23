@@ -26,7 +26,7 @@ internal static class PictureFile
     internal static byte[] Png(Bitmap picture)
     {
         using var file = new MemoryStream();
-        picture.Save(file);
+        picture.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         return file.ToArray();
     }
 

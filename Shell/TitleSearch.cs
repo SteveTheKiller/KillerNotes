@@ -20,7 +20,7 @@ namespace KillerNotes.Shell
         private bool TitleSearchHides => _titleSearchAutoHide || (_titleSearchCrowded && !_titleSearchExpanded);
 
         private bool TitleSearchInUse => _titleSearchExpanded
-            && (SearchBox.Text.Length != 0 || _sidebarReplaceOpen || IsTitleSearchTarget(Keyboard.FocusedElement as DependencyObject));
+            && (!string.IsNullOrEmpty(SearchBox.Text) || _sidebarReplaceOpen || IsTitleSearchTarget(Keyboard.FocusedElement as DependencyObject));
 
         /// <summary>Gives the search the width the open tabs leave it (TitleBarTabs.cs). One in use keeps its own.</summary>
         private void FitTitleSearch()
@@ -87,14 +87,14 @@ namespace KillerNotes.Shell
 
         private void CollapseEmptyTitleSearch()
         {
-            if (!_titleSearchExpanded || SearchBox.Text.Length != 0) return;
+            if (!_titleSearchExpanded || !string.IsNullOrEmpty(SearchBox.Text)) return;
             if (_titleSearchAutoHide) SetTitleSearchExpanded(false);
             else QueueTitleTabs();   // left empty, it goes back to the width the tabs leave it
         }
 
         private void QueueTitleSearchAutoHide()
         {
-            if (!_titleSearchExpanded || SearchBox.Text.Length != 0) return;
+            if (!_titleSearchExpanded || !string.IsNullOrEmpty(SearchBox.Text)) return;
             // Wait for focus to reach another search control or its popup before deciding.
             Dispatcher.BeginInvoke(new Action(() =>
             {

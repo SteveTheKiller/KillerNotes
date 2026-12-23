@@ -358,7 +358,7 @@ namespace KillerNotes.Controls.Sketch
                 notes.SetResourceReference(TextElement.ForegroundProperty, notesKey);
                 sub.SetResourceReference(TextElement.ForegroundProperty, subKey);
             }
-            tb.Inlines.Add(killer); tb.Inlines.Add(notes); tb.Inlines.Add(sub);
+            tb.Inlines?.Add(killer); tb.Inlines?.Add(notes); tb.Inlines?.Add(sub);
             return tb;
         }
 

@@ -169,8 +169,8 @@ internal sealed class PortalHotkeys : IDisposable
             bound._watch = await bus.AddMatchAsync(
                 new MatchRule { Type = MessageType.Signal, Sender = Portal, Path = Root, Interface = Interface, Member = "Activated" },
                 static (m, _) => { var r = m.GetBodyReader(); return (r.ReadObjectPathAsString(), r.ReadString()); },
-                (Exception? lost, (string Session, string Id) press, object? _, object? _) => { if (lost == null && press.Session == session) pressed(press.Id); },
-                null, null, false, ObserverFlags.None).ConfigureAwait(false);
+                (Notification<(string Session, string Id)> press) => { if (press.HasValue && press.Value.Session == session) pressed(press.Value.Id); },
+                false).ConfigureAwait(false);
 
             token = Token();
             // The desktop's dialog waits on the person, so it gets time.
@@ -199,8 +199,8 @@ internal sealed class PortalHotkeys : IDisposable
         using var watch = await bus.AddMatchAsync(
             new MatchRule { Type = MessageType.Signal, Sender = Portal, Path = $"{Root}/request/{sender}/{token}", Interface = "org.freedesktop.portal.Request", Member = "Response" },
             static (m, _) => { var r = m.GetBodyReader(); return (r.ReadUInt32(), r.ReadDictionaryOfStringToVariantValue()); },
-            (Exception? lost, (uint, Dictionary<string, VariantValue>) answer, object? _, object? _) => { if (lost != null) done.TrySetException(lost); else done.TrySetResult(answer); },
-            null, null, false, ObserverFlags.None).ConfigureAwait(false);
+            (Notification<(uint, Dictionary<string, VariantValue>)> answer) => { if (answer.HasValue) done.TrySetResult(answer.Value); else done.TrySetException(answer.Exception); },
+            false).ConfigureAwait(false);
         await bus.CallMethodAsync(call).WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
         return await done.Task.WaitAsync(wait).ConfigureAwait(false);
     }

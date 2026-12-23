@@ -79,7 +79,7 @@ namespace KillerNotes.Shell
             if (DemoMode || !tips.TakeTip(key)) return;
             App.SetSetting(TipsSeenSetting, tips.Seen);
             _statusTimer.Stop();   // a tip stays until something else is said
-            string now = StatusText.Text.Trim();
+            string now = (StatusText.Text ?? "").Trim();
             StatusText.Text = (now.Length > 0 ? now + "  " : "") + Loc("Str_Tip_" + key);
         }
 

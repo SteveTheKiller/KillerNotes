@@ -185,10 +185,10 @@ namespace KillerNotes.Shell
             RulePreview.BorderBrush = RuleStyle.Brush(_ruleShown);
             foreach (Button choice in RulePatternRow.Children.OfType<Button>().Concat(RuleWeightRow.Children.OfType<Button>()))
             {
-                RuleAppearance offered = ((Func<RuleAppearance>)choice.DataContext)();
+                if (choice.DataContext is not Func<RuleAppearance> offer || choice.Content is not Border sample) continue;
+                RuleAppearance offered = offer();
                 // Each sample draws its own choice in the current color; the pattern row keeps the
                 // current weight and the weight row the current pattern.
-                var sample = (Border)choice.Content;
                 sample.BorderThickness = new Thickness(0, 0, 0, offered.Thickness);
                 sample.BorderBrush = RuleStyle.Brush(offered);
                 choice.Tag = offered == _ruleShown ? "on" : null;

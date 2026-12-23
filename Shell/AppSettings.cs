@@ -145,7 +145,7 @@ namespace KillerNotes.Shell
             }
             for (int i = 0; i < items.Count; i++)
             {
-                var copy = (ComboBoxItem)shown.Items[i];
+                if (shown.Items[i] is not ComboBoxItem copy) continue;
                 copy.Content = items[i].Content;
                 copy.IsEnabled = items[i].IsEnabled;
             }

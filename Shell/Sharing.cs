@@ -284,7 +284,7 @@ namespace KillerNotes.Shell
                 new MouseButtonEventHandler((_, _) => { _noteDrag.Release(); _groupDrag.Release(); }),
                 handledEventsToo: true);
 
-        private static Note? NoteUnderMouse(object source)
+        private static Note? NoteUnderMouse(object? source)
         {
             var d = source as DependencyObject;
             while (d != null && d is not ListBoxItem)

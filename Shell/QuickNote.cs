@@ -381,7 +381,7 @@ namespace KillerNotes.Shell
             _tray.RefreshIcon();
         }
 
-        private void AboutQuickHotkey_Changed(object sender, SelectionChangedEventArgs e)
+        private void AboutQuickHotkey_Changed(object? sender, SelectionChangedEventArgs e)
         {
             if (_initializingQuickOptions || AboutQuickHotkeyCombo.SelectedItem is not ComboBoxItem { Tag: string choice }) return;
             string? taken = RegisterQuickHotkey(choice);
@@ -406,7 +406,7 @@ namespace KillerNotes.Shell
             AboutShowHotkeyNote.Visibility = note == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private void AboutShowHotkey_Changed(object sender, SelectionChangedEventArgs e)
+        private void AboutShowHotkey_Changed(object? sender, SelectionChangedEventArgs e)
         {
             if (_initializingQuickOptions || AboutShowHotkeyCombo.SelectedItem is not ComboBoxItem { Tag: string choice }) return;
             string? taken = RegisterShowHotkey(choice);

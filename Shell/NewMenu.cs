@@ -98,7 +98,7 @@ namespace KillerNotes.Shell
             for (var d = e.OriginalSource as DependencyObject; d != null && !ReferenceEquals(d, NotesList); d = VisualTreeHelper.GetParent(d))
                 if (d is FrameworkElement { ContextMenu: not null }) return;
             bool fromMouse = e.CursorLeft >= 0 && e.CursorTop >= 0;
-            if (!NotesList.SelectedItems.OfType<Note>().Any() || (fromMouse && !_noteContextTarget)) e.Handled = true;
+            if (NotesList.SelectedItems?.OfType<Note>().Any() != true || (fromMouse && !_noteContextTarget)) e.Handled = true;
         }
     }
 }

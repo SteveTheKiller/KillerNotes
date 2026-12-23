@@ -19,7 +19,7 @@ namespace KillerNotes.Controls
         }
 
         public bool Confirmed { get; private set; }
-        public string Value => ValueBox.Text;
+        public string Value => ValueBox.Text ?? "";
 
         public InputDialog(string heading, string initialValue, string confirmText)
         {

@@ -407,8 +407,8 @@ namespace KillerNotes.Controls.Sketch
             try
             {
                 ComboBoxItem? selected = null;
-                foreach (ComboBoxItem item in _zoomBox.Items)
-                    if (item != _customZoomItem && item.Tag is double value && Math.Abs(value - _zoom) < 0.0005)
+                foreach (ComboBoxItem? item in _zoomBox.Items)
+                    if (item != _customZoomItem && item?.Tag is double value && Math.Abs(value - _zoom) < 0.0005)
                         selected = item;
                 _customZoomItem.Visibility = selected == null ? Visibility.Visible : Visibility.Collapsed;
                 _customZoomItem.Content = $"{Math.Round(_zoom * 100)}%";

@@ -17,11 +17,11 @@ namespace KillerNotes.Services
                 (byte)(selected.R + (255 - selected.R) * .04),
                 (byte)(selected.G + (255 - selected.G) * .04),
                 (byte)(selected.B + (255 - selected.B) * .04));
-            var selectedText = Readable((SolidColorBrush)palette["TextBrush"], top, selected);
+            var selectedText = Readable((SolidColorBrush?)palette["TextBrush"], top, selected);
             if (Contrast(Over(selectedText.Color, top), top) < 4.5 ||
                 Contrast(Over(selectedText.Color, selected), selected) < 4.5)
             {
-                selectedText = Readable((SolidColorBrush)palette["TextBrush"], selected);
+                selectedText = Readable((SolidColorBrush?)palette["TextBrush"], selected);
                 // Limit the highlight so one foreground remains readable across both gradient stops.
                 while (Contrast(Over(selectedText.Color, top), top) < 4.5)
                     top = Color.FromRgb((byte)Math.Max(selected.R, top.R - 1),
@@ -31,22 +31,22 @@ namespace KillerNotes.Services
             fill.Freeze();
             palette["DatabaseSelectionBrush"] = fill;
             palette["DatabaseSelectionTextBrush"] = selectedText;
-            palette["DatabaseActiveTextBrush"] = Readable((SolidColorBrush)palette["PrimaryBrush"], pane, hover);
-            palette["DatabaseMetadataBrush"] = Readable((SolidColorBrush)palette["MutedTextBrush"], pane, hover);
+            palette["DatabaseActiveTextBrush"] = Readable((SolidColorBrush?)palette["PrimaryBrush"], pane, hover);
+            palette["DatabaseMetadataBrush"] = Readable((SolidColorBrush?)palette["MutedTextBrush"], pane, hover);
         }
 
         /// <summary>A solid brush's color, or a gradient's last stop: Blood, Cyanotic and Greed
         /// select rows with a cream gradient, and its foot is the base the selection is built on.</summary>
-        private static Color ColorOf(object brush) => brush switch
+        private static Color ColorOf(object? brush) => brush switch
         {
             SolidColorBrush solid => solid.Color,
             GradientBrush { GradientStops.Count: > 0 } gradient => gradient.GradientStops[gradient.GradientStops.Count - 1].Color,
             _ => Colors.Transparent,
         };
 
-        private static SolidColorBrush Readable(SolidColorBrush preferred, params Color[] backgrounds)
+        private static SolidColorBrush Readable(SolidColorBrush? preferred, params Color[] backgrounds)
         {
-            if (backgrounds.All(bg => Contrast(Over(preferred.Color, bg), bg) >= 4.5)) return preferred;
+            if (preferred != null && backgrounds.All(bg => Contrast(Over(preferred.Color, bg), bg) >= 4.5)) return preferred;
             Color light = Colors.White, dark = Colors.Black;
             double Score(Color fg) => backgrounds.Min(bg => Contrast(fg, bg));
             var brush = new SolidColorBrush(Score(light) >= Score(dark) ? light : dark);

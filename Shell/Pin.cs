@@ -27,7 +27,7 @@ namespace KillerNotes.Shell
         /// note that is open in the editor.</summary>
         private void PinShortcut()
         {
-            var notes = NotesList.SelectedItems.OfType<Note>().Where(n => !n.IsDeleted).ToList();
+            var notes = (NotesList.SelectedItems?.OfType<Note>() ?? []).Where(n => !n.IsDeleted).ToList();
             if (notes.Count == 0 && _notes.FirstOrDefault(n => n.Id == _currentId) is Note open) notes.Add(open);
             TogglePin(notes);
         }

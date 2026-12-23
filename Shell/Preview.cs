@@ -174,7 +174,7 @@ namespace KillerNotes.Shell
             App.GetSetting("DetectMarkdown") != "off";
 
         /// <summary>The app-wide off switch for detection.</summary>
-        private void PreviewDetectGlobal_Click(object sender, RoutedEventArgs e)
+        private void PreviewDetectGlobal_Click(object? sender, RoutedEventArgs e)
         {
             bool on = !DetectMarkdownGlobally;
             App.SetSetting("DetectMarkdown", on ? "on" : "off");
@@ -185,7 +185,7 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>The settings row for the same switch (1.7.0; it used to be a note-menu row).</summary>
-        private void AboutDetectMarkdown_Click(object sender, RoutedEventArgs e)
+        private void AboutDetectMarkdown_Click(object? sender, RoutedEventArgs e)
         {
             if ((AboutDetectMarkdown.IsChecked == true) != DetectMarkdownGlobally) PreviewDetectGlobal_Click(sender, e);
         }
@@ -300,7 +300,7 @@ namespace KillerNotes.Shell
         {
             double dip = VisualTreeHelper.GetDpi(picker).PixelsPerDip;
             double TextWidth(string text, Typeface face, double size) => new FormattedText(text, CultureInfo.CurrentUICulture,
-                FlowDirection.LeftToRight, face, size, picker.Foreground, dip).WidthIncludingTrailingWhitespace;
+                FlowDirection.LeftToRight, face, size, picker.Foreground ?? Brushes.Black, dip).WidthIncludingTrailingWhitespace;
             var font = new Typeface(picker.FontFamily, picker.FontStyle, picker.FontWeight, picker.FontStretch);
             double label = Math.Max(TextWidth(Loc("Str_Preview_Source"), font, picker.FontSize),
                 Math.Max(TextWidth(Loc("Str_Preview_Rendered"), font, picker.FontSize), TextWidth(Loc("Str_Preview_Split"), font, picker.FontSize)));

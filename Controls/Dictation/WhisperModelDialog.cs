@@ -243,7 +243,7 @@ namespace KillerNotes.Controls.Dictation
                 // the next.
                 var head = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold };
                 head.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-                head.Inlines.Add(new Run(NameOf(id)));
+                head.Inlines?.Add(new Run(NameOf(id)));
 
                 // The size, and "already downloaded", are secondary to the name they follow - so
                 // they are muted and a step smaller rather than sharing the heading's weight.
@@ -256,7 +256,7 @@ namespace KillerNotes.Controls.Dictation
                 };
                 size.SetResourceReference(TextElement.ForegroundProperty,
                     have ? "OutlineBtnBrush" : "MutedTextBrush");   // installed reads as the accent
-                head.Inlines.Add(size);
+                head.Inlines?.Add(size);
 
                 var body = new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap, FontSize = 11,
                                            Margin = new Thickness(0, 2, 0, 0) };
@@ -410,7 +410,9 @@ namespace KillerNotes.Controls.Dictation
         /// </summary>
         private void Download(string file, int expectMb, CancellationToken ct)
         {
+#if NET48   // newer .NET picks the newest TLS by itself
             System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+#endif
             System.IO.Directory.CreateDirectory(WhisperSpeech.ModelDir);
 
             string target = WhisperSpeech.PathFor(file);

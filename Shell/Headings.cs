@@ -147,7 +147,7 @@ namespace KillerNotes.Shell
                 if (OutlineList.Items.Count > 0)
                 {
                     OutlineList.SelectedIndex = 0;
-                    ((ListBoxItem)OutlineList.Items[0]).Focus();
+                    ((ListBoxItem?)OutlineList.Items[0])?.Focus();
                 }
                 else OutlineList.Focus();
             }

@@ -196,14 +196,14 @@ namespace KillerNotes.Shell
             // the old title. Wikilinks target titles, so a rename orphans every link that named
             // this note, and WikiRename.cs offers to rewrite them once the box is done with.
             string titleWas = NoteStore.GetNote(_currentId)?.Title ?? "";   // the store, not _notes: a search can leave the open note out of the list
-            NoteStore.SaveEditorState(_currentId, TitleBox.Text, blob, storedPlain,
+            NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
                 WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings);
             // The note is on disk from here on. Mark it saved now, so a failure in the strip
             // refresh below can never report "Save failed" for a save that landed.
             _dirty = false;
             SetSaveState(SaveIndicator.Saved);   // SaveState.cs
             if (!CurrentIsMarkdown) OnRichDocumentSaved();
-            RecordRename(_currentId, titleWas, TitleBox.Text);   // WikiRename.cs
+            RecordRename(_currentId, titleWas, TitleBox.Text ?? "");   // WikiRename.cs
             // Wikilinks are re-derived from the text every save, so an edge appears the moment a
             // link is typed and disappears the moment it is deleted. Parsed from bodyText, NOT
             // storedPlain: the sketch labels appended to the stored copy are diagram captions, and
@@ -235,7 +235,7 @@ namespace KillerNotes.Shell
                                          _sidebarItems.OfType<Note>().FirstOrDefault(n => n.Id == _currentId) })
                 if (meta != null)
                 {
-                    meta.Title = TitleBox.Text;
+                    meta.Title = TitleBox.Text ?? "";
                     meta.Modified = DateTime.Now;
                     meta.Snippet = snippet;
                     meta.DetectedMarkdown = DetectMarkdownGlobally && PreviewDocument.IsMarkdown(bodyText);
@@ -285,7 +285,7 @@ namespace KillerNotes.Shell
         {
             // A trashed note or a read-only database: nothing done on screen may reach the save,
             // and a dirty flag that can never save would also block switching notes.
-            if (_loadingNote || IsPaintingEditor || _applyingDirection || _currentId < 0 || _currentInTrash || NoteIsViewOnly || NoteStore.IsReadOnly) return;
+            if (_loadingNote || IsPaintingEditor || IsApplyingDirection || _currentId < 0 || _currentInTrash || NoteIsViewOnly || NoteStore.IsReadOnly) return;
             _dirty = true;
             SetSaveState(SaveIndicator.Unsaved);   // SaveState.cs
             _lastActionWasOrg = false;   // a text edit is now the most recent undoable thing (ActionUndo.cs)
@@ -294,10 +294,10 @@ namespace KillerNotes.Shell
             QueueSyntaxHighlighting();
         }
 
-        private void TitleBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void TitleBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
             MarkDirty();
-            if (!_loadingNote) RenameActiveTab(TitleBox.Text);   // NoteTabs.cs
+            if (!_loadingNote) RenameActiveTab(TitleBox.Text ?? "");   // NoteTabs.cs
         }
 
         /// <summary>The note's text or formatting changed, by typing or by a command.</summary>

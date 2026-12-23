@@ -276,7 +276,7 @@ namespace KillerNotes.Shell
         private GroupHeader? ResolveKeyboardGroup()
         {
             if (Keyboard.FocusedElement is FrameworkElement { DataContext: GroupHeader focusedGroup }) return focusedGroup;
-            var groups = NotesList.SelectedItems.OfType<Note>()
+            var groups = (NotesList.SelectedItems?.OfType<Note>() ?? [])
                 .Select(n => n.Notebook).Where(g => g.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (groups.Count != 1) return null;

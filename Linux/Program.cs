@@ -95,7 +95,7 @@ public partial class App : Application
         else ClearLeftovers();
 
         var window = new Shell.MainWindow();
-        ((IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!).MainWindow = window;
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = window;
         // File window icons are read for the screen's own pixels, as Windows hands them out for its scale.
         window.Opened += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;
         window.ScalingChanged += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;

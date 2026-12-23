@@ -21,10 +21,10 @@ namespace KillerNotes.Shell
 {
     public partial class MainWindow
     {
-        private void ShortcutSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private void ShortcutSearch_TextChanged(object? sender, TextChangedEventArgs e)
         {
             // The keyboard picture cannot be filtered; a search shows the list.
-            if (ShortcutSearchBox.Text.Length > 0 && ShortcutKeyboardHost.Visibility == Visibility.Visible)
+            if (ShortcutSearchBox.Text is { Length: > 0 } && ShortcutKeyboardHost.Visibility == Visibility.Visible)
                 ApplyShortcutView(keyboard: false);
             BuildShortcutRows();
         }
@@ -40,8 +40,8 @@ namespace KillerNotes.Shell
                 if (e.Key == Key.Enter)
                 {
                     // Nothing typed is no choice: the first row is whatever happens to be listed first.
-                    var first = ShortcutSearchBox.Text.Length == 0 ? null : ShortcutRows().FirstOrDefault(i => i.Tag is string);
-                    if (first != null) RunShortcutRow((string)first.Tag);
+                    var first = string.IsNullOrEmpty(ShortcutSearchBox.Text) ? null : ShortcutRows().FirstOrDefault(i => i.Tag is string);
+                    if (first?.Tag is string rowKeys) RunShortcutRow(rowKeys);
                     e.Handled = true;
                 }
                 else if (e.Key == Key.Down)

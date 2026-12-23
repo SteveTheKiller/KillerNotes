@@ -25,7 +25,10 @@ namespace KillerNotes.Shell
 {
     public partial class MainWindow
     {
+#if NET48   // Linux\Editor.Linux.cs has its own
         private bool _applyingDirection, _directionQueued;
+        private bool IsApplyingDirection => _applyingDirection;
+#endif
 
         private void InitNoteTextDirection()
         {

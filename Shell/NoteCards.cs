@@ -117,7 +117,7 @@ namespace KillerNotes.Shell
                 DockPanel.SetDock(button, Dock.Right);
                 dock.Children.Add(button);
                 card.SetValue(DeleteButtonProperty, button);
-                if (!(bool)card.GetValue(WatchedProperty))
+                if (card.GetValue(WatchedProperty) is not true)
                 {
                     // A card opened from the keyboard starts on its first tile, never on Delete: Enter there would delete.
                     card.SetValue(WatchedProperty, true);

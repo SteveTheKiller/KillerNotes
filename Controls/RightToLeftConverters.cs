@@ -13,10 +13,10 @@ namespace KillerNotes.Controls
     /// </summary>
     internal sealed class OwnDirectionTextConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             => TextDirection.Isolate(value as string, LayoutDirection.Current);
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
@@ -30,7 +30,7 @@ namespace KillerNotes.Controls
     {
         private const char ChevronRight = '', ChevronLeft = '';
 
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             => For(value as string, LayoutDirection.Current);
 
         internal static string For(string? glyph, FlowDirection flow)
@@ -44,7 +44,7 @@ namespace KillerNotes.Controls
             };
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 }

@@ -38,7 +38,7 @@ internal static class ScreenLock
             foreach (string saver in new[] { "org.freedesktop.ScreenSaver", "org.gnome.ScreenSaver", "org.cinnamon.ScreenSaver", "org.mate.ScreenSaver", "org.xfce.ScreenSaver" })
                 await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Interface = saver, Member = "ActiveChanged" },
                     static (m, _) => m.GetBodyReader().ReadBool(),
-                    (Exception? lost, bool on, object? _, object? _) => { if (lost == null && on) Tell(); }, null, null, false, ObserverFlags.None);
+                    static (Notification<bool> told) => { if (told.HasValue && told.Value) Tell(); }, false);
         }
         catch { }   // no session bus: only the idle time locks
     }
@@ -59,7 +59,7 @@ internal static class ScreenLock
             {
                 string path = await bus.CallMethodAsync(Find(bus, id), static (m, _) => m.GetBodyReader().ReadObjectPathAsString(), null);
                 await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Sender = Login, Path = path, Interface = Login + ".Session", Member = "Lock" },
-                    static (_, _) => true, (Exception? lost, bool _, object? _, object? _) => { if (lost == null) Tell(); }, null, null, false, ObserverFlags.None);
+                    static (_, _) => true, static (Notification<bool> told) => { if (told.HasValue) Tell(); }, false);
             }
         }
         catch { }   // a session the login manager does not know
@@ -68,7 +68,7 @@ internal static class ScreenLock
         {
             await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Sender = Login, Path = "/org/freedesktop/login1", Interface = Login + ".Manager", Member = "PrepareForSleep" },
                 static (m, _) => m.GetBodyReader().ReadBool(),
-                (Exception? lost, bool going, object? _, object? _) => { if (lost == null) _ = going ? Sleep(bus) : HoldSleep(bus); }, null, null, false, ObserverFlags.None);
+                (Notification<bool> told) => { if (told.HasValue) _ = told.Value ? Sleep(bus) : HoldSleep(bus); }, false);
             await HoldSleep(bus);
         }
         catch { }   // a login manager without sleep

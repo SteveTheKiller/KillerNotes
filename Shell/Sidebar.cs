@@ -113,7 +113,7 @@ namespace KillerNotes.Shell
         /// <summary>Drives SidebarCol directly. A GridSplitter would resize this column against
         /// the 24px rail beside it, which must never move; driving the outer column by hand lets
         /// the content column absorb the change instead.</summary>
-        private void SidebarResizeGrip_DragDelta(object sender, DragDeltaEventArgs e)
+        private void SidebarResizeGrip_DragDelta(object? sender, DragDeltaEventArgs e)
         {
             if (_sidebarCollapsed) return;
 
@@ -136,7 +136,7 @@ namespace KillerNotes.Shell
         /// <summary>Records the drag result as the new base width and saves it for the next run.
         /// Without this, the next width re-apply - a language switch refreshing the collapse
         /// tooltip, or a zoom change - snapped the sidebar back to the stale remembered width.</summary>
-        private void SidebarResizeGrip_DragCompleted(object sender, DragCompletedEventArgs e)
+        private void SidebarResizeGrip_DragCompleted(object? sender, DragCompletedEventArgs e)
         {
             double s = _appScale <= 0 ? 1 : _appScale;
             if (_sidebarCollapsed || SidebarCol.ActualWidth <= 0) return;
@@ -241,7 +241,7 @@ namespace KillerNotes.Shell
             e.Handled = true;
         }
 
-        private void NotesScroll_Changed(object sender, ScrollChangedEventArgs e)
+        private void NotesScroll_Changed(object? sender, ScrollChangedEventArgs e)
         {
             // Only the list's own ScrollViewer counts; a nested one inside a row must not be adopted.
             _notesScroll ??= FindDescendant<ScrollViewer>(NotesList);
@@ -278,7 +278,7 @@ namespace KillerNotes.Shell
             NotesList.OpacityMask = null;
             NotesTopFade.Visibility = Visibility.Collapsed;
             NotesFade.Visibility = Visibility.Collapsed;
-            if (_notesScroll.Template.FindName("PART_ScrollContentPresenter", _notesScroll)
+            if (_notesScroll.Template?.FindName("PART_ScrollContentPresenter", _notesScroll)
                     is not ScrollContentPresenter viewport) return;
             bool overflow = _notesScroll.ScrollableHeight > 0.5;
             bool atTop = _notesScroll.VerticalOffset <= 0.5;

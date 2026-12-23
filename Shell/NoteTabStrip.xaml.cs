@@ -78,7 +78,7 @@ namespace KillerNotes.Shell
         /// opens onto the note page (KillerShell's MenuBarBlend).</summary>
         public double ActiveBlend
         {
-            get => (double)GetValue(ActiveBlendProperty);
+            get => GetValue(ActiveBlendProperty) is double d ? d : 1.0;
             set => SetValue(ActiveBlendProperty, value);
         }
 
@@ -88,7 +88,7 @@ namespace KillerNotes.Shell
         /// joins is inked on, so the tab and its neighbor read as one picture.</summary>
         public string ActiveInkBrush
         {
-            get => (string)GetValue(ActiveInkBrushProperty);
+            get => GetValue(ActiveInkBrushProperty) as string ?? "ContentPaneBrush";
             set => SetValue(ActiveInkBrushProperty, value);
         }
 
@@ -97,7 +97,7 @@ namespace KillerNotes.Shell
         /// <summary>The narrowest a tab gets before the strip overflows. The tab face's MinWidth binds to it.</summary>
         public double TabMin
         {
-            get => (double)GetValue(TabMinProperty);
+            get => GetValue(TabMinProperty) is double d ? d : 160.0;
             set => SetValue(TabMinProperty, value);
         }
 
@@ -106,7 +106,7 @@ namespace KillerNotes.Shell
         /// <summary>The widest a tab gets, KillerPDF's 165px (#528) by default. The tab face's MaxWidth binds to it.</summary>
         public double TabMax
         {
-            get => (double)GetValue(TabMaxProperty);
+            get => GetValue(TabMaxProperty) is double d ? d : 165.0;
             set => SetValue(TabMaxProperty, value);
         }
 

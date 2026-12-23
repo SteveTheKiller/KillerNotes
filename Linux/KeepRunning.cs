@@ -150,7 +150,7 @@ internal sealed partial class CloseToTray
             {
                 await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Interface = Service, Path = Root, Member = "ActionInvoked" },
                     static (m, _) => m.GetBodyReader().ReadUInt32(),
-                    (Exception? lost, uint id, object? _, object? _) => { if (lost == null && id == _shown) Avalonia.Threading.Dispatcher.UIThread.Post(ShowWindow); }, null, null, false, ObserverFlags.None);
+                    (Notification<uint> told) => { if (told.HasValue && told.Value == _shown) Avalonia.Threading.Dispatcher.UIThread.Post(ShowWindow); }, false);
                 _listening = true;
             }
             if (!_capable)

@@ -73,8 +73,8 @@ namespace KillerNotes.Controls
             foreach (var (name, color) in NoteStore.ListTags())
                 TagList.Items.Add(BuildRow(name, color, palette));
             if (select != null)
-                foreach (ListBoxItem item in TagList.Items)
-                    if ((string)item.Tag == select) { item.IsSelected = true; break; }
+                foreach (var item in TagList.Items.OfType<ListBoxItem>())
+                    if ((string?)item.Tag == select) { item.IsSelected = true; break; }
         }
 
         // swatch + name + [recolor] [rename] [delete], all carrying the tag name.
@@ -210,8 +210,9 @@ namespace KillerNotes.Controls
         {
             bool opening = drawer.Tag is not true;
             drawer.Tag = opening;
-            drawer.Child.Measure(new Size(drawer.ActualWidth > 0 ? drawer.ActualWidth : double.PositiveInfinity, double.PositiveInfinity));
-            double full = drawer.Child.DesiredSize.Height;
+            if (drawer.Child is not { } child) return;
+            child.Measure(new Size(drawer.ActualWidth > 0 ? drawer.ActualWidth : double.PositiveInfinity, double.PositiveInfinity));
+            double full = child.DesiredSize.Height;
             var slide = new System.Windows.Media.Animation.DoubleAnimation(opening ? full : 0, TimeSpan.FromMilliseconds(160))
             {
                 EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
@@ -226,7 +227,7 @@ namespace KillerNotes.Controls
         /// <summary>The DockPanel inside a NoteCards header: the Delete button docked right, then the title.</summary>
         internal static DockPanel TagHeaderDock(MenuItem header)
         {
-            var queue = new Queue<object>([header.Header]);
+            var queue = new Queue<object>([header.Header ?? ""]);
             while (queue.Count > 0)
             {
                 object at = queue.Dequeue();
@@ -282,7 +283,7 @@ namespace KillerNotes.Controls
         private void Add_Click(object sender, RoutedEventArgs e)
         {
             // Commas would break the notes.tags CSV, so strip them from tag names.
-            string name = NewNameBox.Text.Replace(",", "").Trim();
+            string name = (NewNameBox.Text ?? "").Replace(",", "").Trim();
             if (name.Length == 0) { DlgStatus.Text = Loc("Str_Tags_NeedName"); return; }
             if (NoteStore.ListTags().Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)))
             { DlgStatus.Text = Loc("Str_Tags_Exists"); return; }
@@ -331,7 +332,7 @@ namespace KillerNotes.Controls
                 done = true;
                 grid.Children.Remove(box);
                 label.Visibility = Visibility.Visible;
-                if (apply) CommitRename(name, box.Text);
+                if (apply) CommitRename(name, box.Text ?? "");
             }
             box.KeyDown += (_, e) =>
             {

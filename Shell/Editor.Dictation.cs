@@ -549,7 +549,7 @@ namespace KillerNotes.Shell
         /// <summary>The note's title plus a short slice of the recording's hash, so two takes in
         /// one note never share a filename.</summary>
         private string RecordingFileName(RecordingRef rec, byte[] data) =>
-            Sanitize(TitleBox.Text) + "-" + rec.Hash.Substring(0, 8) + AudioCodec.ExtensionFor(data);
+            Sanitize(TitleBox.Text ?? "") + "-" + rec.Hash.Substring(0, 8) + AudioCodec.ExtensionFor(data);
 
         private static string Sanitize(string s)
         {

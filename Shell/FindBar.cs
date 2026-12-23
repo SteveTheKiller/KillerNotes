@@ -600,7 +600,7 @@ namespace KillerNotes.Shell
 
             FindBox.Focus();
             FindBox.SelectAll();
-            _findTerm = FindBox.Text;
+            _findTerm = FindBox.Text ?? "";
             RunFind();
         }
 
@@ -644,7 +644,7 @@ namespace KillerNotes.Shell
 
         // ── Bar event handlers (wired in MainWindow.xaml) ─────────
 
-        private void FindBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void FindBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
             _findTerm = FindBox.Text ?? "";
             RunFind();

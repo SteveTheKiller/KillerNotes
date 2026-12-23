@@ -292,8 +292,8 @@ namespace KillerNotes.Shell
         // Custom size row under the hover grid, for anything bigger than 8x6.
         private void TblCustomInsert_Click(object sender, RoutedEventArgs e)
         {
-            if (!int.TryParse(TblColsBox.Text.Trim(), out int cols) ||
-                !int.TryParse(TblRowsBox.Text.Trim(), out int rows) ||
+            if (!int.TryParse(TblColsBox.Text?.Trim(), out int cols) ||
+                !int.TryParse(TblRowsBox.Text?.Trim(), out int rows) ||
                 cols < 1 || rows < 1 || cols > 50 || rows > 200)
             {
                 TableSizeLabel.Text = Loc("Str_St_CustomRange");

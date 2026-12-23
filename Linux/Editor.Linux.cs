@@ -60,8 +60,10 @@ public partial class MainWindow
     // ---- Saving ----
 
     // The note is an object that never changes, so a save in the middle of a drag reads it whole, and syntax colors
-    // are drawn over it and never in it.
-    private const bool EditorGestureInFlight = false, IsPaintingEditor = false;
+    // are drawn over it and never in it. The direction of a line is never in it either.
+    private static bool EditorGestureInFlight => false;
+    private static bool IsPaintingEditor => false;
+    private static bool IsApplyingDirection => false;
 
     private byte[] EditorContentForSave(List<Attachment> attachments, out string bodyText)
     {

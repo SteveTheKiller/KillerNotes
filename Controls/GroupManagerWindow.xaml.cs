@@ -134,7 +134,7 @@ namespace KillerNotes.Controls
                 _drag.Release();
                 if (_deferredSelection is { } row)
                 {
-                    Table.SelectedItems.Clear();
+                    Table.SelectedItems?.Clear();
                     row.IsSelected = true;
                 }
                 _deferredSelection = null;
@@ -258,7 +258,7 @@ namespace KillerNotes.Controls
                         || path.StartsWith(previous.Path + NoteStore.GroupSep, StringComparison.OrdinalIgnoreCase)
                         ? selectPath + path[previous.Path.Length..] : path), StringComparer.OrdinalIgnoreCase);
             }
-            string filter = SearchBox.Text.Trim();
+            string filter = (SearchBox.Text ?? "").Trim();
 
             var counts = _notes.GroupBy(n => n.Notebook, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
@@ -347,7 +347,7 @@ namespace KillerNotes.Controls
         private void FillTable()
         {
             var node = SelectedNode();
-            string filter = SearchBox.Text.Trim();
+            string filter = (SearchBox.Text ?? "").Trim();
             IEnumerable<Note> rows = node?.Kind switch
             {
                 GroupNode.NodeKind.NoGroup => _notes.Where(n => n.Notebook.Length == 0),
@@ -372,9 +372,9 @@ namespace KillerNotes.Controls
                 _ => r => r.Title,
             };
             var sorted = (_sortAscending ? items.OrderBy(key, Comparer<object>.Default) : items.OrderByDescending(key, Comparer<object>.Default)).ToList();
-            var keepIds = Table.SelectedItems.OfType<NoteRowItem>().Select(r => r.Id).ToHashSet();
+            var keepIds = Table.SelectedItems?.OfType<NoteRowItem>().Select(r => r.Id).ToHashSet() ?? [];
             Table.ItemsSource = sorted;
-            foreach (var r in sorted.Where(r => keepIds.Contains(r.Id))) Table.SelectedItems.Add(r);
+            foreach (var r in sorted.Where(r => keepIds.Contains(r.Id))) Table.SelectedItems?.Add(r);
             EmptyText.Visibility = sorted.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             MarkSortColumn();
         }
@@ -389,7 +389,7 @@ namespace KillerNotes.Controls
                     nameof(SortTagsBtn) => "Str_Mgr_ColTags",
                     _ => "Str_Mgr_ColTitle",
                 });
-                b.Content = (string)b.Tag == _sortKey ? label + (_sortAscending ? "  \u25B4" : "  \u25BE") : label;
+                b.Content = (string?)b.Tag == _sortKey ? label + (_sortAscending ? "  \u25B4" : "  \u25BE") : label;
             }
         }
 
@@ -402,9 +402,9 @@ namespace KillerNotes.Controls
 
         // ---- Events ----
 
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void SearchBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
-            SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
             if (IsLoaded) Reload();
         }
 
@@ -412,7 +412,7 @@ namespace KillerNotes.Controls
 
         private void Sort_Click(object sender, RoutedEventArgs e)
         {
-            string key = (string)((Button)sender).Tag;
+            if (sender is not Button { Tag: string key }) return;
             _sortAscending = key != _sortKey || !_sortAscending;
             _sortKey = key;
             FillTable();
@@ -444,7 +444,7 @@ namespace KillerNotes.Controls
                 && e.OriginalSource is TreeViewItem { DataContext: GroupNode } menuRow)
             {
                 menuRow.ApplyTemplate();
-                var header = menuRow.Template.FindName("PART_Header", menuRow) as UIElement ?? menuRow;
+                var header = menuRow.Template?.FindName("PART_Header", menuRow) as UIElement ?? menuRow;
                 _host.ShowGroupCard(menuNode.Path, menuNode.Count, header, atMouse: false);
                 e.Handled = true;
                 return;
@@ -476,7 +476,7 @@ namespace KillerNotes.Controls
         private static bool IsMenuKey(KeyEventArgs e) =>
             e.Key == Key.Apps || (e.SystemKey == Key.F10 &&Keyboard.Modifiers == ModifierKeys.Shift);
 
-        private List<long> SelectedIds() => [.. Table.SelectedItems.OfType<NoteRowItem>().Select(r => r.Id)];
+        private List<long> SelectedIds() => [.. Table.SelectedItems?.OfType<NoteRowItem>().Select(r => r.Id) ?? []];
 
         /// <summary>Right-click selects the group under the cursor first, like a left click.</summary>
         private void Tree_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
@@ -501,7 +501,7 @@ namespace KillerNotes.Controls
         {
             if (ItemUnder<ListBoxItem>(e.OriginalSource) is ListBoxItem { IsSelected: false } row)
             {
-                Table.SelectedItems.Clear();
+                Table.SelectedItems?.Clear();
                 row.IsSelected = true;
                 row.Focus();
             }
@@ -521,7 +521,7 @@ namespace KillerNotes.Controls
         private void Table_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             var row = ItemUnder<ListBoxItem>(e.OriginalSource);
-            _deferredSelection = row is { IsSelected: true } && Table.SelectedItems.Count > 1
+            _deferredSelection = row is { IsSelected: true } && Table.SelectedItems?.Count > 1
                 && Keyboard.Modifiers == ModifierKeys.None ? row : null;
             if (_deferredSelection != null) e.Handled = true;
             _drag.Press(row, e.GetPosition(this));
@@ -531,7 +531,7 @@ namespace KillerNotes.Controls
         {
             if (_host.ReadOnly || _drag.TryTake(e.GetPosition(this), e.LeftButton == MouseButtonState.Pressed) is not ListBoxItem) return;
             _deferredSelection = null;
-            var ids = Table.SelectedItems.OfType<NoteRowItem>().Select(r => r.Id).ToList();
+            var ids = (Table.SelectedItems?.OfType<NoteRowItem>() ?? []).Select(r => r.Id).ToList();
             if (ids.Count == 0) return;
             DragDrop.DoDragDrop(Table, new DataObject(NotesFormat, ids), DragDropEffects.Move);
         }
@@ -580,7 +580,7 @@ namespace KillerNotes.Controls
             return target;
         }
 
-        private static T? ItemUnder<T>(object source) where T : DependencyObject
+        private static T? ItemUnder<T>(object? source) where T : DependencyObject
         {
             for (var d = source as DependencyObject; d != null; d = d is Visual or System.Windows.Media.Media3D.Visual3D
                      ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))

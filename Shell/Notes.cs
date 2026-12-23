@@ -121,8 +121,9 @@ namespace KillerNotes.Shell
         // replaced only when its display data (RowSig) actually changed. BuildSidebarItems hands
         // back fresh objects each time, so matching by reference (the old approach) churned every
         // row and drifted the scroll.
-        private void ReconcileSidebar(System.Collections.IList built)
+        private void ReconcileSidebar(System.Collections.IList source)
         {
+            var built = source.Cast<object>().ToList();
             var builtKeys = new System.Collections.Generic.HashSet<string>();
             foreach (var o in built) builtKeys.Add(RowKey(o));
 

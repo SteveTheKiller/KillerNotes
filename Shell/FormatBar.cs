@@ -198,7 +198,7 @@ namespace KillerNotes.Shell
 
         // Only empty bar space starts a drag or a double-click from the bar itself; a press on a
         // button, a combo box or a field belongs to that control.
-        private bool IsEmptyFormatBarSpace(object source)
+        private bool IsEmptyFormatBarSpace(object? source)
         {
             for (var d = source as DependencyObject; d != null;
                  d = (d is Visual ? VisualTreeHelper.GetParent(d) : null) ?? LogicalTreeHelper.GetParent(d))
