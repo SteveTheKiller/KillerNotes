@@ -64,8 +64,9 @@ html[data-theme="light"] .help-cat, html[data-theme="light"] .kbd-group h4 { tex
 @media (max-width: 900px) { .content-inner { padding: 0 16px 44px; } .kbd-cols { grid-template-columns: 1fr; gap: 0; } .outline { display:flex; flex-direction:row; flex-wrap:wrap; padding:8px; gap:4px; } .outline a { border-left:0; border-radius:5px; padding:6px 10px; } .outline a.on { border-left:0; } .outline a.sub { display:none; } }
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=9">
+<link rel="stylesheet" href="landing-side-tabs.css?v=1">
 </head>
-<body class="compact-sidebar" data-tabs="help">
+<body class="compact-sidebar kp-side" data-tabs="help">
 
 <div class="topbar">
 <a href="index.html" class="tb-home" title="KillerNotes home">
@@ -438,7 +439,7 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe(board.parentNode); el
 <a href="#hp_23" class="sub" data-i18n="hp_23">Subgroups</a>
 <a href="#hp_26" class="sub" data-i18n="hp_26">Group colors</a>
 <a href="#hp_28" class="sub" data-i18n="hp_28">Drag, reorder &amp; collapse</a>
-<a href="#tags" data-i18n="hp_31">Tags</a>
+<a href="#tags" class="sub" data-i18n="hp_31">Tags</a>
 <a href="#hp_32" class="sub" data-i18n="hp_32">Managing tags</a>
 <a href="#hp_34" class="sub" data-i18n="hp_34">Assigning &amp; filtering</a>
 <a href="#editor" data-i18n="hp_37">Editor</a>
@@ -453,21 +454,21 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe(board.parentNode); el
 <a href="#hp_110" class="sub" data-i18n="hp_110">Syntax highlighting</a>
 <a href="#hp_50" class="sub" data-i18n="hp_50">Markdown &amp; HTML preview</a>
 <a href="#hp_md" class="sub" data-i18n="hp_md">Markdown notes</a>
+<a href="#placing" class="sub" data-i18n="hp_105">Placing images &amp; recordings</a>
+<a href="#hp_106" class="sub" data-i18n="hp_106">Drag to place</a>
+<a href="#killculator" class="sub" data-i18n="hp_52">Killculator</a>
+<a href="#hp_53" class="sub" data-i18n="hp_53">Using the Killculator</a>
+<a href="#sketchpad" class="sub" data-i18n="hp_86">SketchPad</a>
+<a href="#hp_87" class="sub" data-i18n="hp_87">Drawing on a note</a>
 <a href="#links" data-i18n="hp_links">Linked notes &amp; the graph</a>
 <a href="#hp_wiki" class="sub" data-i18n="hp_wiki">Linking one note to another</a>
 <a href="#hp_ment" class="sub" data-i18n="hp_ment">What links here</a>
 <a href="#hp_graph" class="sub" data-i18n="hp_graph">The link graph</a>
-<a href="#killculator" data-i18n="hp_52">Killculator</a>
-<a href="#hp_53" class="sub" data-i18n="hp_53">Using the Killculator</a>
-<a href="#sketchpad" data-i18n="hp_86">SketchPad</a>
-<a href="#hp_87" class="sub" data-i18n="hp_87">Drawing on a note</a>
 <a href="#dictation" data-i18n="hp_90">Dictation</a>
 <a href="#hp_91" class="sub" data-i18n="hp_91">Recording &amp; transcribing</a>
 <a href="#hp_95" class="sub" data-i18n="hp_95">Better transcription</a>
 <a href="#hp_99" class="sub" data-i18n="hp_99">Editing a recording</a>
 <a href="#hp_102" class="sub" data-i18n="hp_102">Getting a recording out</a>
-<a href="#placing" data-i18n="hp_105">Placing images &amp; recordings</a>
-<a href="#hp_106" class="sub" data-i18n="hp_106">Drag to place</a>
 <a href="#data" data-i18n="hp_57">Databases, security &amp; sharing</a>
 <a href="#hp_58" class="sub" data-i18n="hp_58">Password protection</a>
 <a href="#hp_60" class="sub" data-i18n="hp_60">Multiple databases</a>
@@ -493,7 +494,9 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe(board.parentNode); el
 <a class="reddit-community" href="https://www.reddit.com/r/KillerTools/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8c2.648 0 5.028 .826 6.675 2.14a2.5 2.5 0 0 1 2.326 4.36c0 3.59 -4.03 6.5 -9 6.5c-4.875 0 -8.845 -2.8 -9 -6.294l-1 -.206a2.5 2.5 0 0 1 2.326 -4.36c1.646 -1.313 4.026 -2.14 6.674 -2.14l.999 0"/><path d="M12 8l1 -5l6 1"/><path d="M18 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M14.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M10 17c.667 .333 1.333 .5 2 .5s1.333 -.167 2 -.5"/></svg><span>r/KillerTools</span></a>
 </footer>
 <div class="egg-toast" id="eggToast"></div>
+<script src="landing-side-parts.js?v=1"></script>
 <script src="landing-tabs.js?v=6"></script>
+<script src="landing-side-tabs.js?v=1"></script>
 <script src="kn-i18n.js?v=34"></script>
 <script src="kn-i18n-170.js?v=8"></script>
 <script src="kn-i18n-ar.js?v=4"></script><script src="kn-i18n-he.js?v=4"></script><script src="kn-i18n-fa.js?v=4"></script><script src="kn-i18n-ur.js?v=4"></script><script src="kn-i18n-hi.js?v=4"></script><script src="kn-i18n-id.js?v=4"></script>
