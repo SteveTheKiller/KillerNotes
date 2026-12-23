@@ -23,7 +23,7 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 await real.Until(() => overlay.IsEffectivelyVisible && overlay.Bounds.Width > 0, "the Fonts card");
                 real.Settle();
-                var at = overlay.TranslatePoint(new Rect(overlay.Bounds.Size).Center, real.Window)!.Value;
+                var at = overlay.TranslatePoint(new Rect(overlay.Bounds.Size).Center, real.Window) ?? throw new InvalidOperationException("The Fonts card is not in the window.");
 
                 bool asked = false;
                 var item = new DataTransferItem();
@@ -45,7 +45,11 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
-        private static void Call(RealWindow real, string method) =>
-            typeof(Shell.MainWindow).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, null);
+        private static void Call(RealWindow real, string method)
+        {
+            var found = typeof(Shell.MainWindow).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new MissingMethodException(nameof(Shell.MainWindow), method);
+            found.Invoke(real.Window, null);
+        }
     }
 }

@@ -77,6 +77,7 @@
        version: the first upload of 2.1.3 is 2010301 and the last one it has room for is 2010399. -->
   <PropertyGroup Condition="'$(ForPlay)' == 'true'">
     <AndroidPackageFormat>aab</AndroidPackageFormat>
+    <DefineConstants>$(DefineConstants);GOOGLE_PLAY</DefineConstants>
     <ApplicationVersion>$(ApplicationVersion)$(PlayUpload.PadLeft(2, '0'))</ApplicationVersion>
     <OutputPath>bin\ForPlay\</OutputPath>
     <IntermediateOutputPath>obj\ForPlay\</IntermediateOutputPath>

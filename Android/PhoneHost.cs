@@ -22,7 +22,9 @@ namespace KillerNotes.Phone
         internal override string CacheFolder { get; } = activity.CacheDir!.AbsolutePath;
         internal override string Version { get; } = activity.PackageManager!.GetPackageInfo(activity.PackageName!, 0)!.VersionName ?? "";
         internal override TimeSpan SinceStart => TimeSpan.FromMilliseconds(Android.OS.SystemClock.ElapsedRealtime());
+#if !GOOGLE_PLAY   // Google makes the files it installs, so their SHA-256 would match no published one
         internal override string? AppFile => activity.ApplicationInfo?.SourceDir;
+#endif
 
         internal override (string Publisher, string Thumbprint)? Signature
         {

@@ -23,7 +23,7 @@ namespace KillerNotes.Screens
         /// signature before it installed the app. Null when there is none.</summary>
         internal virtual (string Publisher, string Thumbprint)? Signature => null;
 
-        /// <summary>The file the app was installed from.</summary>
+        /// <summary>The file the app was installed from. About shows its SHA-256, and no such line when this is null.</summary>
         internal virtual string? AppFile => null;
 
         /// <summary>Hands a file to the system's share menu. Null where there is none.</summary>

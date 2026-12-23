@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -46,6 +47,22 @@ namespace KillerNotes.Screens.Tests
                 Assert.DoesNotContain(phone.Texts(), t => t.Contains("EXE", StringComparison.Ordinal));
             }, width, height);
         }
+
+        /// <summary>Google Play installs files that Google makes, so their checksum matches nothing that is published.
+        /// Its build names no file (PlayTests), and the box then ends under the certificate.</summary>
+        [Fact]
+        public Task WithoutAFileThereIsNoChecksumAndNoGapWhereItWas() => Phone.Run(Folder, phone =>
+        {
+            phone.Host.Signed = ("Example Publisher", Thumbprint);
+            phone.App.Show(new AboutPage(phone.App));
+            phone.Settle();
+            phone.Picture("20-play-about");
+            Assert.DoesNotContain(phone.Texts(), t => t.Contains("SHA-256", StringComparison.Ordinal) || t.Contains("APK", StringComparison.Ordinal));
+            var last = phone.App.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "3F2A9C0071D5E84B6A1C9D3E5F7082B4\nC6D8EAFC0E1F2031425364758697A8B9");
+            var box = last.GetVisualAncestors().OfType<Border>().First();
+            var end = last.TranslatePoint(new(0, last.Bounds.Height), box) ?? throw new InvalidOperationException("The certificate is not inside the box.");
+            Assert.InRange(box.Bounds.Height - end.Y, 12, 16);
+        });
 
         [Fact]
         public Task AnUnsignedBuildSaysSo() => Phone.Run(Folder, phone =>

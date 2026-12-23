@@ -52,17 +52,31 @@ namespace KillerNotes.Screens.Tests
         [InlineData("2.0.2", "-p:ForPlay=true -p:PlayUpload=99", "2000299")]
         [InlineData("2.0.3", "-p:ForRelease=true", "2000300")]
         [InlineData("2.10.0", "-p:ForRelease=true", "2100000")]
-        public void TheApkAndThePlayCopyCanUpdateEachOther(string version, string build, string code)
+        public void TheApkAndThePlayCopyCanUpdateEachOther(string version, string build, string code) =>
+            Assert.Equal(code, Read("ApplicationVersion", $"-p:AppVersion={version} {build}"));
+
+        /// <summary>About shows the SHA-256 of the installed file, to compare with the one of the download. Google Play
+        /// installs files of its own making, so there the line would match nothing. PhoneHost.cs leaves it out.</summary>
+        [Theory]
+        [InlineData("-p:ForPlay=true -p:PlayUpload=1", true)]
+        [InlineData("-p:ForRelease=true", false)]
+        [InlineData("", false)]
+        public void OnlyThePlayCopyIsBuiltWithoutItsChecksum(string build, bool without) =>
+            Assert.Equal(without, Read("DefineConstants", build).Split(';').Contains("GOOGLE_PLAY"));
+
+        /// <summary>A property of the phone app's project, as a build with these switches gets it.</summary>
+        private static string Read(string property, string build)
         {
             string project = Path.Combine(Repo(), "Android", "KillerNotes.Android.csproj");
-            // Reading the number needs no Android tools, and outside the project's folder no particular SDK.
+            // Reading it needs no Android tools, and outside the project's folder no particular SDK.
             var start = new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet",
-                $"msbuild \"{project}\" -getProperty:ApplicationVersion -p:Configuration=Release -p:AppVersion={version} {build}")
+                $"msbuild \"{project}\" -getProperty:{property} -p:Configuration=Release {build}")
             { RedirectStandardOutput = true, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() };
-            using var run = System.Diagnostics.Process.Start(start)!;
+            using var run = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start.");
             string found = run.StandardOutput.ReadToEnd().Trim();
             run.WaitForExit();
-            Assert.Equal(code, found);
+            Assert.True(run.ExitCode == 0, $"dotnet could not read {property}: {found}");
+            return found;
         }
 
         private static string Repo([CallerFilePath] string here = "") => Path.GetDirectoryName(Path.GetDirectoryName(here))!;
