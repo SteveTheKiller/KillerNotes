@@ -2,14 +2,15 @@ param([string]$ReleaseScript = (Join-Path $PSScriptRoot '..\release.ps1'))
 $ErrorActionPreference = 'Stop'
 $tokens = $null
 $errors = $null
-[void][System.Management.Automation.Language.Parser]::ParseFile($ReleaseScript, [ref]$tokens, [ref]$errors)
+$script = [System.Management.Automation.Language.Parser]::ParseFile($ReleaseScript, [ref]$tokens, [ref]$errors)
 if ($errors.Count) { throw "Release script does not parse: $errors" }
-$source = Get-Content -LiteralPath $ReleaseScript -Raw
-$start = $source.IndexOf('Step "Scanning for vulnerable packages"')
-$end = $source.IndexOf('# --- 3c. Translations ---', $start)
-if ($start -lt 0 -or $end -le $start) { throw 'Audit gate was not found.' }
-$gate = [scriptblock]::Create($source.Substring($start, $end - $start))
-function Step([string]$Message) {}
+$found = @($script.FindAll({ param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-NoVulnerablePackages' }, $true))
+if ($found.Count -ne 1) { throw 'The package audit was not found in the release script.' }
+$calls = @($script.FindAll({ param($node)
+    $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Assert-NoVulnerablePackages' }, $true))
+if (-not $calls.Count) { throw 'The release script never runs the package audit.' }
+$gate = $found[0].Body.GetScriptBlock()
 function Fail([string]$Message) { throw "Audit rejected: $Message" }
 function dotnet {
     if ($args[0] -eq 'restore') {
