@@ -63,20 +63,16 @@ public partial class MainWindow
     internal void ExitForGood() => _tray.Exit();
 
     private void MainWindow_SourceInitialized(object? sender, EventArgs e) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
-    private static void InitChromeExtras() { }
+    /// <summary>The window's place is saved as it closes, because a closed window no longer knows where it was. The event comes
+    /// after OnClosing (Shell/Notes.EmptyState.cs), which can call the close off. An override here would hide that one: C# skips
+    /// overrides when it looks up base.OnClosing, and finds the kit's empty one.</summary>
+    private void InitChromeExtras() => Closing += (_, e) => { if (!e.Cancel) WindowPlacement.Save(this, ThemeManager.SetSetting); };
     private static void ApplyCornerState() { }                // the window manager draws the corners
     internal static void ApplyThemeBorder(Window _) { }       // and the frame
     private void ApplyGrainTexture() => GrainTexture.Apply(this, "GrainBrush", "TitleGrainBrush", "ToolbarGrainBrush", "StatusGrainBrush", "FlyoutGrainBrush");
     private void FadeInContent() => Anim.FadeIn(RootGrid);
 
     private void RestoreWindowPlacement() => WindowPlacement.Restore(this, ThemeManager.GetSetting);
-
-    protected override void OnClosing(WindowClosingEventArgs e)
-    {
-        base.OnClosing(e);
-        // Saved here, because a closed window no longer knows where it was.
-        if (!e.Cancel) WindowPlacement.Save(this, ThemeManager.SetSetting);
-    }
 
     // ---- Caption buttons ----
 

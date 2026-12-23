@@ -56,6 +56,7 @@ namespace KillerNotes.Linux.Window.Tests
             window.Closed += (_, _) => closed = true;
             window.Close();
             await real.Until(() => closed, "the window to close");
+            Assert.False(NoteStore.IsOpen);   // the close saved the open note and then closed the notepad
             NoteStore.Open();   // closing it closed the notepad, which the other tests' window still uses
         }
     }
