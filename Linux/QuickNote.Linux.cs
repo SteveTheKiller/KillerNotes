@@ -13,8 +13,9 @@ public partial class MainWindow
     private PortalHotkeys? _portal;
     private int _portalRound;
 
-    /// <summary>The taskbar's Quick note task is an action in the packaged desktop file, so nothing is set here.</summary>
-    private static void ApplyJumpList() { }
+    /// <summary>Called at the start and on a language switch. The dock icon's list is in the desktop file, in every language
+    /// already, so only the tray's menu changes here.</summary>
+    private void ApplyJumpList() => _tray.Relabel();
 
     private string? RegisterQuickHotkey(string? choice) => Register(choice, ref _quickKeys, ref _quickGrab, QuickId);
     private string? RegisterShowHotkey(string? choice) => Register(choice, ref _showKeys, ref _showGrab, ShowId);
@@ -58,7 +59,7 @@ public partial class MainWindow
         if (Parse(_quickKeys, QuickId, out var quick)) wanted.Add(quick!);
         if (Parse(_showKeys, ShowId, out var show)) wanted.Add(show!);
         if (wanted.Count == 0) return;
-        var (answer, portal) = await Task.Run(() => PortalHotkeys.Bind(wanted, Environment.ProcessPath ?? "KillerNotes", PressedElsewhere));
+        var (answer, portal) = await Task.Run(() => PortalHotkeys.Bind(wanted, PressedElsewhere));
         // Another choice, or the window closing, can replace this one while the desktop asks.
         if (round != _portalRound) { portal?.Dispose(); return; }
         _portal = portal;

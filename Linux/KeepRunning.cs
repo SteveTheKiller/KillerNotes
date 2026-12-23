@@ -19,8 +19,8 @@ internal sealed partial class CloseToTray
     private KeptTrayIcon _icon = null!;
     private bool _exiting;
 
-    /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, so the glyph is for Windows; the keys
-    /// go to the desktop as the row's shortcut.</summary>
+    /// <summary>A row of the app's own in the tray menu. The desktop draws the menu, with the glyph as the row's picture and
+    /// the keys as its shortcut.</summary>
     internal sealed record TrayItem(Func<string> Header, Action Run, string Glyph = "", Func<string?>? Keys = null);
 
     internal static CloseToTray Attach(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled,
@@ -29,7 +29,9 @@ internal sealed partial class CloseToTray
     {
         var tray = new CloseToTray { _window = window, _appName = appName, _loc = loc, _isEnabled = isEnabled, _canExit = canExit, _keepIcon = keepIcon };
         tray._icon = new(appName, new Uri("avares://KillerNotes/Resources/kn-icon.png"), tray.ShowWindow, tray.Exit,
-            [.. (items ?? []).Select(i => (i.Header, i.Run))], openKeys: openKeys, rowKeys: [.. (items ?? []).Select(i => i.Keys)]);
+            [.. (items ?? []).Select(i => (i.Header, i.Run))], openKeys: openKeys, rowKeys: [.. (items ?? []).Select(i => i.Keys)],
+            // The pictures of the Windows tray card's Open and Exit tiles.
+            openGlyph: "\uE8A7", exitGlyph: "\uE7E8", rowGlyphs: [.. (items ?? []).Select(i => (Func<string?>)(() => i.Glyph))]);
         window.Opened += (_, _) => tray.RefreshIcon();
         window.Closed += (_, _) => tray._icon.Remove();
         return tray;
@@ -111,7 +113,11 @@ internal sealed partial class CloseToTray
         if (_keepIcon?.Invoke() == true || !_window.IsVisible) ShowIcon();
     }
 
-    private void ShowIcon() => _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit"));
+    private bool _hasIcon;
+    private void ShowIcon() => _hasIcon = _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit"));
+
+    /// <summary>The icon stays while the window is open, so its menu follows a language change there too.</summary>
+    internal void Relabel() { if (_hasIcon) ShowIcon(); }
 
     /// <summary>A dialog waiting for an answer. A desktop can close the window behind it, which would put the dialog away unanswered.</summary>
     private Avalonia.Controls.Window? AskingDialog() => _window.OwnedWindows.LastOrDefault(w => w.IsVisible);

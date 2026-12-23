@@ -147,16 +147,15 @@ internal sealed class PortalHotkeys : IDisposable
 
     private PortalHotkeys(DBusConnection bus) => _bus = bus;
 
-    /// <summary><paramref name="pressed"/> runs on the bus's thread. <paramref name="command"/> starts this copy, for
-    /// the desktop file an app run from a folder has to write itself.</summary>
-    internal static async Task<(Answer, PortalHotkeys?)> Bind(IReadOnlyList<GlobalHotkey> keys, string command, Action<string> pressed)
+    /// <summary><paramref name="pressed"/> runs on the bus's thread. The portal takes an app id only when a desktop file of
+    /// that name is there: a package brings one, and any other copy has written its own by now (MenuEntry.cs).</summary>
+    internal static async Task<(Answer, PortalHotkeys?)> Bind(IReadOnlyList<GlobalHotkey> keys, Action<string> pressed)
     {
         DBusConnection? bus = null;
         try
         {
             bus = new DBusConnection(DBusAddress.Session ?? throw new InvalidOperationException("No session bus."));
             await bus.ConnectAsync().ConfigureAwait(false);
-            EnsureDesktopFile(command);
             try { await bus.CallMethodAsync(Register(bus)).WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false); }   // a portal that hangs is no portal
             catch (DBusErrorReplyException) { }   // a portal from before the host registry (1.19), or one that knows the app already
 
@@ -291,36 +290,6 @@ internal sealed class PortalHotkeys : IDisposable
             return w.CreateMessage();
         }
         finally { w.Dispose(); }
-    }
-
-    /// <summary>The portal takes an app id only when a desktop file of that name is installed. A package brings one; a copy
-    /// run from a folder writes its own, pointing at itself.</summary>
-    private static void EnsureDesktopFile(string command)
-    {
-        string home = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } h ? h
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
-        EnsureDesktopFile(command, home, (Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is { Length: > 0 } d ? d : "/usr/local/share:/usr/share")
-            .Split(':', StringSplitOptions.RemoveEmptyEntries));
-    }
-
-    /// <summary>The account's own file wins over a package's, so one a folder copy wrote earlier is taken away once the
-    /// package is there. It would hide the package's menu entry. One without NoDisplay was put there on purpose.</summary>
-    internal static void EnsureDesktopFile(string command, string home, IEnumerable<string> system)
-    {
-        string name = AppId + ".desktop", own = Path.Combine(home, "applications", name);
-        try
-        {
-            if (system.Any(folder => File.Exists(Path.Combine(folder, "applications", name))))
-            {
-                if (File.Exists(own) && File.ReadLines(own).Contains("NoDisplay=true")) File.Delete(own);
-                return;
-            }
-            if (File.Exists(own)) return;
-            Directory.CreateDirectory(Path.Combine(home, "applications"));
-            File.WriteAllText(own,
-                $"[Desktop Entry]\nType=Application\nName=KillerNotes\nExec=\"{command}\"\nIcon=killernotes\nCategories=Office;\nStartupWMClass=KillerNotes\nNoDisplay=true\n");
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
     public void Dispose()

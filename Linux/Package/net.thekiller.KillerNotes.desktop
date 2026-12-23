@@ -10,12 +10,29 @@ Categories=Office;
 Keywords=note;notes;notepad;markdown;sketch;dictation;
 MimeType=application/x-killernotes-database;application/x-killernotes-note;text/markdown;text/plain;text/x-log;text/html;application/rtf;
 StartupWMClass=KillerNotes
-Actions=QuickNote;Exit;
+Actions=QuickNote;NewNote;Today;Search;Exit;
 
 [Desktop Action QuickNote]
 Name=Quick note
+Icon=accessories-text-editor
 Exec=/opt/KillerNotes/KillerNotes --quick-note
+
+[Desktop Action NewNote]
+Name=New note
+Icon=document-new
+Exec=/opt/KillerNotes/KillerNotes --new-note
+
+[Desktop Action Today]
+Name=Today's note
+Icon=x-office-calendar
+Exec=/opt/KillerNotes/KillerNotes --today
+
+[Desktop Action Search]
+Name=Search all notes
+Icon=edit-find
+Exec=/opt/KillerNotes/KillerNotes --search
 
 [Desktop Action Exit]
 Name=Exit
+Icon=application-exit
 Exec=/opt/KillerNotes/KillerNotes --exit

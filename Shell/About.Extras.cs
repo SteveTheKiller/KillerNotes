@@ -50,7 +50,12 @@ namespace KillerNotes.Shell
         // screenshots clean, and a locked or unopened notepad shows it after the unlock instead
         // (LockNow.cs, LeaveLocked).
         partial void SkipWhatsNew(ref bool skip)
-            => skip |= DemoMode || !Services.NoteStore.IsOpen || _security.IsLocked;
+        {
+            skip |= DemoMode || !Services.NoteStore.IsOpen || _security.IsLocked;
+            HoldWhatsNew(ref skip);          // Linux/DockList.cs
+        }
+
+        partial void HoldWhatsNew(ref bool skip);
 
         // One overlay at a time: the keyboard-managed cards step aside before the card fades in.
         partial void ShowingWhatsNew()

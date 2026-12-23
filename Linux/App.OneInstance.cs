@@ -61,6 +61,7 @@ public partial class App
         if (this.MainWindow is not Shell.MainWindow window) return;
         if (message == Exit) { window.ExitForGood(); return; }
         if (message == QuickCapture.PipeMessage) { window.ShowQuickNote(); return; }
+        if (DockList.From([message]) is { } action) { window.RunDockAction(action); return; }
         window.ShowFromTray();
         if (FileFrom([message]) is not { } file) return;
         PendingOpenFile = file;

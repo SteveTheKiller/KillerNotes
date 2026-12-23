@@ -27,6 +27,8 @@ namespace KillerNotes.Shell
         /// <summary>A second launch brings the window back, from the notification area too.</summary>
         internal void ShowFromTray() => _tray.ShowWindow();
 
+        partial void RunStartupAction();
+
         /// <summary>The tray card's tiles show no shortcut line for a shortcut that is turned off.</summary>
         private static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
 
@@ -147,6 +149,7 @@ namespace KillerNotes.Shell
                         HandlePendingOpenFile();      // Sharing.cs (double-clicked .kndb/.knote/.md/.txt)
                         if (App.PendingQuickNote) ShowQuickNote();   // QuickNote.cs (--quick-note, jump list)
                         if (DemoMode && DemoFresh) GenerateDemoNotes();   // DemoMode.cs (--demo, fresh db only)
+                        RunStartupAction();           // Linux/DockList.cs (the dock icon's list)
                     }
                     finally { HideDatabaseLoading(loading); }
                     // The What's new card shows the new version's changelog once after an update

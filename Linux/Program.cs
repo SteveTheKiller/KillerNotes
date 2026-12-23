@@ -182,8 +182,9 @@ internal static class Startup
         bool exit = args is [App.Exit];
         // Two programs on one notepad are two writers, so a second launch hands over and leaves. A demo has its own notepad.
         if (!App.IsDemo(args) && !App.Claim())
-            return App.HandOver(exit ? App.Exit : App.PendingQuickNote ? QuickCapture.PipeMessage : App.PendingOpenFile ?? "") ? 0 : 1;
+            return App.HandOver(exit ? App.Exit : App.PendingQuickNote ? QuickCapture.PipeMessage : DockList.From(args) ?? App.PendingOpenFile ?? "") ? 0 : 1;
         if (exit) return 0;   // nothing was running
+        if (OperatingSystem.IsLinux()) MenuEntry.Keep();   // before the window, so the desktop knows its icon and list
 
         Defaults();
         var app = AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts(SkiaSharp.SKFontManager.Default.GetFontFamilies()))

@@ -1,7 +1,7 @@
-"""Adds the app's own translations to the menu entry's two actions: action-names.py <entry> <Strings folder> <output>"""
+"""Adds the app's own translations to the menu entry's actions: action-names.py <entry> <Strings folder> <output>"""
 import glob, os, re, sys
 entry, strings, output = sys.argv[1:]
-KEYS = {'QuickNote': 'Str_Quick_Title', 'Exit': 'Str_Tray_Exit'}
+KEYS = {'QuickNote': 'Str_Quick_Title', 'NewNote': 'Str_KS_NewNote', 'Today': 'Str_Ctx_TodayNote', 'Search': 'Str_KS_Search', 'Exit': 'Str_Tray_Exit'}
 
 def locale(name):
     """The name a desktop looks for: pt_BR and zh_TW keep their country, the rest are the language alone."""

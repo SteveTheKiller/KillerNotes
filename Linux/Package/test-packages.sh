@@ -34,14 +34,14 @@ doc=$root/usr/share/doc/killernotes
 [ "$(readlink "$root/usr/bin/killernotes")" = /opt/KillerNotes/KillerNotes ] || fail "killernotes is not on the PATH"
 entry=$root/usr/share/applications/$id.desktop
 [ -f "$entry" ] || fail "the menu entry is not named for the app id the shortcuts portal checks"
-for program in $(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry"); do   # Open, Quick note and Exit
+for program in $(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry"); do   # Open and the icon's right-click list
     [ -x "$root$program" ] || fail "the menu entry starts $program, which is not in the package"
 done
 # The app's own tip sends people to the icon's right-click menu for Quick note.
 grep -qx 'Exec=/opt/KillerNotes/KillerNotes --quick-note' "$entry" || fail "the menu entry has no Quick note"
 grep -qx 'Exec=/opt/KillerNotes/KillerNotes --exit' "$entry" || fail "the menu entry has no Exit"
-[ "$(grep -c '^Name\[de\]=' "$entry")" = 2 ] || fail "the menu entry's actions are not translated"
-[ -f "$root/usr/share/icons/hicolor/256x256/apps/$(sed -n 's/^Icon=//p' "$entry").png" ] || fail "the menu entry's icon is missing"
+[ "$(grep -c '^Name\[de\]=' "$entry")" = 5 ] || fail "the menu entry's actions are not translated"
+[ -f "$root/usr/share/icons/hicolor/256x256/apps/$(grep -m1 '^Icon=' "$entry" | cut -d= -f2).png" ] || fail "the menu entry's icon is missing"
 for type in knote kndb; do grep -q "pattern=\"\*\.$type\"" "$root/usr/share/mime/packages/killernotes.xml" || fail ".$type files have no type"; done
 for library in $libraries; do [ -f "$app/$library" ] || fail "$library is missing"; done
 missing=$(cd "$app" && LD_LIBRARY_PATH="$app" ldd ./KillerNotes ./*.so* | grep "not found" || true)
@@ -120,7 +120,7 @@ XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the
 menu=$work/menu/applications/$id.desktop
 printf 'Exec="%s/odd \\\\$folder 100%%%%/KillerNotes" %%f\n' "$work" > "$work/expected"
 grep -m1 '^Exec=' "$menu" | cmp -s - "$work/expected" || fail "the menu entry's path is wrong: $(grep -m1 '^Exec=' "$menu")"
-[ "$(grep -c '^Exec="' "$menu")" = 3 ] || fail "the menu script changed $(grep -c '^Exec="' "$menu") of the 3 commands"
+[ "$(grep -c '^Exec="' "$menu")" = 6 ] || fail "the menu script changed $(grep -c '^Exec="' "$menu") of the 6 commands"
 [ -f "$work/menu/icons/hicolor/256x256/apps/killernotes.png" ] && [ -f "$work/menu/mime/packages/killernotes.xml" ] || fail "the menu script left out the icon or the file type"
 XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
 echo "PASS: the tarball is one root-owned KillerNotes folder, its command line works, and its script adds and removes a menu entry."

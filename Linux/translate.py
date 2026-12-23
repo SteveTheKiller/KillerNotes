@@ -119,4 +119,11 @@ w.run('HistoryDialog.xaml',history)
 w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerNotes.Controls','DialogTitleBar',True)))
 if sorted(lowered)!=['Controls/ConfirmDialog.xaml','Controls/DialogTitleBar.xaml','Controls/FileDialog.xaml']+['Shell/MainWindow.xaml']*2:
     raise SystemExit('translate: the wordmarks are not where they were: %s'%lowered)
+# The menu entry with the dock list's words in every language, which a folder copy or an AppImage carries (MenuEntry.cs).
+def menu_entry():
+    import runpy
+    here=os.path.dirname(os.path.abspath(__file__)); name='net.thekiller.KillerNotes.desktop'
+    sys.argv=['action-names.py',os.path.join(here,'Package',name),os.path.join(here,'..','Strings'),os.path.join(here,'gen',name)]
+    runpy.run_path(os.path.join(here,'Package','action-names.py'))
+menu_entry()
 w.report()

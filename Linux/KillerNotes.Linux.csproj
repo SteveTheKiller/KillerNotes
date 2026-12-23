@@ -80,6 +80,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+    <!-- A copy run from a folder or an AppImage keeps a menu entry of its own (MenuEntry.cs). translate.py writes this one. -->
+    <EmbeddedResource Include="gen\net.thekiller.KillerNotes.desktop" LogicalName="net.thekiller.KillerNotes.desktop" />
+    <EmbeddedResource Include="..\Resources\kn-icon.png" LogicalName="killernotes.png" />
   </ItemGroup>
   <!-- translate.py turns the WPF XAML into gen before every build; nothing under gen is edited or committed.
        Kit is KillerUI's Linux/Kit, copied: change it there first. -->

@@ -26,6 +26,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
 
+### Added
+
+- On Linux, right-clicking the dock or taskbar icon also offers New note, Today's note and Search all notes, with icons where the desktop shows them. AppImages and copies run from a folder have the list too.
+- On Linux, the tray menu has icons beside its rows, and it follows a language change right away.
+
 ## [2.0.1] - 2026-12-21
 
 2.0.1 adds spell check on Linux, a Linux AppImage and `Ctrl+Shift+V` for plain text, makes web pastes keep their structure without the page's look, and brings dozens of Linux fixes for parity with Windows.
