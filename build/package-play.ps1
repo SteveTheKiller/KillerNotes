@@ -1,14 +1,19 @@
 # package-play.ps1 - builds the app bundle that Google Play takes, and checks it.
-# It is the app from package-android.ps1, from the same source, with the same ID and version code. release.ps1
-# does not call this, and it changes nothing about the .apk.
+# It is the app from package-android.ps1 with the same ID. release.ps1 does not call this, and it changes nothing
+# about the .apk.
 #
-#   .\build\package-play.ps1 -Version 2.0.2 -OutputDir C:\Users\steve\scratch\kn-play-store\upload
+#   .\build\package-play.ps1 -Version 2.0.2 -Upload 1 -OutputDir C:\Users\steve\scratch\kn-play-store\upload
+#
+# It builds a clean copy of the last commit, so changes that are not committed never get into the bundle.
+# Google Play takes every version code once, even from a test, so -Upload goes up by one for each file sent there
+# and starts at 1 again with a new version. Upload 1 of 2.0.2 has the version code 2000201.
 #
 # It needs no key and asks for none. The result, KillerNotes.aab, is unsigned, and Google Play takes it only
 # after it is signed with the upload key.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Version,
+    [Parameter(Mandatory)][ValidateRange(1, 99)][int]$Upload,
     [Parameter(Mandatory)][string]$OutputDir
 )
 
@@ -18,7 +23,7 @@ $repo = Split-Path $PSScriptRoot -Parent
 # What differs between the Killer Tools apps. Everything below is the same for all of them.
 $appId = 'net.killernotes'
 $assetName = 'KillerNotes.aab'
-$project = Join-Path $repo 'Android\KillerNotes.Android.csproj'
+$projectFile = 'Android\KillerNotes.Android.csproj'
 $leastTarget = 36         # Google Play takes new apps and updates from this API level on, since 2026-08-31
 $leastPage = 16384        # and from 2027-02-01 on no update whose libraries need smaller memory pages
 $ownCode = 'KillerNotes.Phone'                                 # in the app's code, so finding it proves the code was read
@@ -74,13 +79,26 @@ public static class PlayBundleCode
 }
 '@
 
+$OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
+if ("$OutputDir\".StartsWith("$repo\", [StringComparison]::OrdinalIgnoreCase)) { Fail 'OutputDir has to be outside the repository.' }
+$source = Join-Path $OutputDir "source-$assetName"
+if (Test-Path $source) { Remove-Item $source -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $source | Out-Null
+$commit = git -C $repo rev-parse --short HEAD
+if ($LASTEXITCODE -ne 0) { Fail 'Git could not name the last commit.' }
+git -C $repo archive --format=zip -o "$source.zip" $commit
+if ($LASTEXITCODE -ne 0) { Fail 'Git could not copy the last commit.' }
+Expand-Archive "$source.zip" $source
+Remove-Item "$source.zip"
+$left = @(git -C $repo status --porcelain).Count
+Write-Host "Building the bundle for Google Play from commit $commit$(if ($left) { ", without $left uncommitted files" })"
+
+$project = Join-Path $source $projectFile
 $folder = Split-Path $project
 $output = Join-Path $folder 'bin\ForPlay'
-if (Test-Path $output) { Remove-Item $output -Recurse -Force }
-Write-Host 'Building the bundle for Google Play'
 # Built from the Android folder so its global.json picks the SDK with the Android workload.
 Push-Location $folder
-try { dotnet build $project -c Release -p:ForPlay=true -nologo -v:q }
+try { dotnet build $project -c Release -p:ForPlay=true -p:PlayUpload=$Upload -nologo -v:q }
 finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { Fail 'the build failed. Its output is above.' }
 
@@ -101,7 +119,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'bundletool could not read the manifest.' }
 $android = 'http://schemas.android.com/apk/res/android'
 $manifest = ([xml]$dump).manifest
 $part = [version]$Version
-$code = '{0}{1:00}{2:00}' -f $part.Major, $part.Minor, $part.Build
+$code = '{0}{1:00}{2:00}{3:00}' -f $part.Major, $part.Minor, $part.Build, $Upload
 $found = '{0} {1} ({2})' -f $manifest.package, $manifest.GetAttribute('versionName', $android), $manifest.GetAttribute('versionCode', $android)
 if ($found -ne "$appId $Version ($code)") { Fail "the bundle is $found, not $appId $Version ($code)." }
 $target = [int]$manifest.'uses-sdk'.GetAttribute('targetSdkVersion', $android)
@@ -142,11 +160,11 @@ try {
     if (-not $codeFiles) { Fail "it has no libassemblies file, so nobody knows whether demo data is in it." }
 } finally { $zip.Dispose() }
 
-New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 $result = Join-Path $OutputDir $assetName
 Copy-Item $bundle $result -Force
 if ((Get-FileHash $bundle).Hash -ne (Get-FileHash $result).Hash) { Fail 'the copied bundle does not match the built one.' }
+Remove-Item $source -Recurse -Force
 Write-Host "Google Play bundle: $result ($('{0:N2} MB' -f ((Get-Item $result).Length / 1MB)))"
-Write-Host "  $found, API level $target, $($libraries.Count) libraries ready for 16 KB pages, no demo data in $codeFiles code files"
+Write-Host "  $found from commit $commit, API level $target, $($libraries.Count) libraries ready for 16 KB pages, no demo data in $codeFiles code files"
 Write-Host "  Permissions: $(($shipped | ForEach-Object { $_ -replace '^android\.permission\.' }) -join ', ')"
 Write-Host '  Not signed. Sign it with the upload key before uploading it.'
