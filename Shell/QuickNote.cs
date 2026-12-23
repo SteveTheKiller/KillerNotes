@@ -63,13 +63,12 @@ namespace KillerNotes.Shell
             }
             var window = new QuickNoteWindow { Text = _quickDraft };
             window.SaveRequested += SaveQuickNote;
-            window.UnlockRequested += () =>
+            window.UnlockRequested += () => ShowWithKeyboard(() =>
             {
-                ShowFromTray();
                 _security.Unlock();
                 RefreshQuickNoteState();
                 _quickNote?.Activate();
-            };
+            });
             window.Closed += (_, _) =>
             {
                 if (_quickNoteLockedAway == window) { _quickNoteLockedAway = null; return; }

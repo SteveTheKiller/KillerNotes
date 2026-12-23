@@ -11,5 +11,12 @@ namespace KillerNotes.Shell
             _tray.ShowWindow();
             return false;
         }
+
+        // Windows gives the window the keyboard at once. Linux/DockList.cs waits for it.
+        private void ShowWithKeyboard(System.Action then)
+        {
+            ShowFromTray();
+            then();
+        }
     }
 }

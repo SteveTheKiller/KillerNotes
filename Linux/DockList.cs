@@ -32,10 +32,28 @@ namespace KillerNotes.Shell
         internal void RunDockAction(string action)
         {
             // An open dialog gets its answer first, and the action isn't kept for later.
-            bool asking = ComponentDispatcher.IsThreadModal;
+            if (ComponentDispatcher.IsThreadModal) { ShowFromTray(); return; }
+            ShowWithKeyboard(() => { if (_security.Unlock()) DoDockAction(action); });
+        }
+
+        /// <summary>Brings the window back, then goes on once it has the keyboard. Wayland gives it a moment later, and a dialog
+        /// opened before that loses it to the window behind it. A desktop can refuse it too, so the wait is short. X11 tells the
+        /// window its place just after that, and a dialog opened in between is centered on the wrong one. Nothing goes on when
+        /// the window was put away again meanwhile, or when a dialog came up.</summary>
+        private void ShowWithKeyboard(Action then)
+        {
+            if (IsVisible && IsActive) { ShowFromTray(); then(); return; }
+            var wait = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            void Came(object? sender, EventArgs e) => wait.Interval = TimeSpan.FromSeconds(0.2);
+            Activated += Came;
+            wait.Tick += (_, _) =>
+            {
+                wait.Stop();
+                Activated -= Came;
+                if (IsVisible && !ComponentDispatcher.IsThreadModal) then();
+            };
             ShowFromTray();
-            if (asking || !_security.Unlock()) return;
-            DoDockAction(action);
+            wait.Start();
         }
 
         private void DoDockAction(string action)

@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
+- On Linux, Unlock in the quick note window waits until KillerNotes is in front before it asks for the password, so typing goes into the prompt.
 - On Linux, a drop-down list left open when its window hides opens again on the next click.
 
 ### Changed
