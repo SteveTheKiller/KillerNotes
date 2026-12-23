@@ -219,9 +219,10 @@ function Assert-Translations([string]$Folder) {
     Write-Host "    Translations: $($english.Count) keys in $($files.Count) languages"
 }
 
-# No en or em dashes in any tracked file, translations included.
-function Assert-NoLongDashes {
-    $found = @(git grep -n -I -P '[\x{2013}\x{2014}]' -- .)
+# No en or em dashes in any tracked file, translations included. Exclude is a data file from someone else.
+function Assert-NoLongDashes([string]$Exclude) {
+    $paths = @('.') + @(if ($Exclude) { ":(exclude)$Exclude" })
+    $found = @(git grep -n -I -P '[\x{2013}\x{2014}]' -- @paths)
     if ($LASTEXITCODE -gt 1) { Fail 'Git could not search the files for en and em dashes.' }
     if ($found.Count) {
         # Only the places, because a terminal can't always show the text itself.
