@@ -66,8 +66,9 @@ namespace KillerNotes.Shell
         private static void ApplyFontSlot(string setting, string resKey)
         {
             var fam = ResolveFamily(App.GetSetting(setting) ?? "");
-            if (fam is null) Application.Current.Resources.Remove(resKey);   // shipped default
-            else Application.Current.Resources[resKey] = fam;
+            if (Application.Current is not { } app) return;
+            if (fam is null) app.Resources.Remove(resKey);   // shipped default
+            else app.Resources[resKey] = fam;
             if (resKey == "HeaderFont") ApplyHeaderMetrics(fam is not null);
         }
 
@@ -75,7 +76,8 @@ namespace KillerNotes.Shell
         /// margin (ThemeManager). A picked header font gets the bold 18 headings it always had.</summary>
         private static void ApplyHeaderMetrics(bool custom)
         {
-            var res = Application.Current.Resources;
+            if (Application.Current is not { } app) return;
+            var res = app.Resources;
             if (custom)
             {
                 res["HeaderFontWeight"] = FontWeights.Bold;
@@ -272,7 +274,8 @@ namespace KillerNotes.Shell
         /// ("Typewriter - a602 ..." - Typewriter).</summary>
         private static (string Name, FontFamily? Fam) ShippedDefault(string resKey)
         {
-            foreach (var d in Application.Current.Resources.MergedDictionaries)
+            if (Application.Current is not { } app) return ("", null);
+            foreach (var d in app.Resources.MergedDictionaries)
 #if NET48
                 if (d.Contains(resKey) && d[resKey] is FontFamily f)
 #else
@@ -395,7 +398,7 @@ namespace KillerNotes.Shell
             e.Handled = true;
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
             string? added = null;
-            foreach (var f in (string[])e.Data.GetData(DataFormats.FileDrop))
+            foreach (var f in (string[]?)e.Data.GetData(DataFormats.FileDrop) ?? [])
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
                 if (ext != ".ttf" && ext != ".otf") continue;
