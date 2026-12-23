@@ -88,14 +88,18 @@ namespace KillerNotes.Shell
                 catch (OperationCanceledException) { }
                 catch (Exception ex) { error = ex; }
                 Dispatcher.BeginInvoke(new Action(() => FinishVaultExport(cancel, root, result, error)));
+#if NET48
                 Dispatcher.CurrentDispatcher.InvokeShutdown();   // this thread's own, from the FlowDocuments
+#endif
             })
             {
                 // Foreground: closing the app cancels the export and waits for it to remove its folder.
                 IsBackground = false,
                 Name = "KillerNotes vault export",
             };
-            thread.SetApartmentState(ApartmentState.STA);   // FlowDocument needs one
+#if NET48
+            thread.SetApartmentState(ApartmentState.STA);   // FlowDocument needs one; Linux has none and throws
+#endif
             thread.Start();
         }
 
