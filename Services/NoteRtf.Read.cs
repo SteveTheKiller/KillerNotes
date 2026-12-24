@@ -412,7 +412,7 @@ namespace KillerNotes.Services
                 else if (sized) run = run.With("FontSize", Math.Round(size, 2).ToString(CultureInfo.InvariantCulture));
                 if (_fonts.TryGetValue(_now.Font, out var font) && font.Name.Length > 0 && font.Name != "Segoe UI") run = run.With("FontFamily", font.Name);
                 // The blue that programs give every link, WPF's two and Word's, is not a color somebody chose.
-                if (ColorAt(_now.Ink) is { } ink && (_now.Link == null || ink is not (LinkInk or "#FF0066CC" or "#FF0563C1"))) run = run.With("Foreground", ink);
+                if (ColorAt(_now.Ink) is { } ink && (_now.Link == null || ink is not (LinkInk or "#FF0000FF" or "#FF0563C1"))) run = run.With("Foreground", ink);
                 if (ColorAt(_now.Behind) is { } behind) run = run.With("Background", behind);
                 Add(run);
             }

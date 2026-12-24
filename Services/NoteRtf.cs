@@ -14,7 +14,7 @@ namespace KillerNotes.Services
     {
         private const double TwipsPerPixel = 15;   // 1440 to the inch against 96
         private const int PageWidth = 9360, Indent = 360, CellGap = 108;
-        private const string LinkInk = "#FF0000FF";   // as WPF writes it
+        private const string LinkInk = "#FF0066CC";   // a link's color in Windows
 
         /// <param name="part">For a piece somebody copied: its last line goes on in the text it is pasted into.</param>
         internal static void Write(NoteNode note, Stream file, Func<byte[], byte[]?>? toPng = null, bool part = false)

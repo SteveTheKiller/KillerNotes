@@ -147,7 +147,8 @@ namespace KillerNotes.Linux.Tests
             // Windows stores the theme's link color with the link.
             static NoteNode Link(NoteNode text) => NoteNode.Paragraph(NoteNode.Create(NodeKind.Hyperlink, text).With("NavigateUri", "https://example.com/").With("Foreground", "#FFB982E3"));
             string rtf = Write(Link(NoteNode.Run("site")));
-            Assert.Contains(@"\red0\green0\blue255;", rtf);
+            Assert.Contains(@"\red0\green102\blue204;", rtf);   // the blue Windows' own links have
+            Assert.Null(Ink(Read(@"{\rtf1{\colortbl;\red0\green0\blue255;}{\field{\*\fldinst HYPERLINK ""https://example.com/""}{\fldrslt \cf1 site}}\par}"), "site"));
             Assert.Contains(@"\ul\cf1 site}", rtf);
             var link = Assert.Single(Read(rtf).Children[0].Children);
             Assert.Equal((NodeKind.Hyperlink, null), (link.Kind, link.Children[0]["Foreground"]));   // the theme colors it
