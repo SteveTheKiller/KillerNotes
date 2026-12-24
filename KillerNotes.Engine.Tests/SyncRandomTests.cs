@@ -35,12 +35,14 @@ namespace KillerNotes.Engine.Tests
             var random = new Random(seed);
             var replaced = new HashSet<string>();   // texts that somebody had in front of them when they replaced or deleted them
             var typed = new List<string>();
-            var onTheWay = new List<byte[]>();
+            var onTheWay = new List<SealedItem>();
             T Any<T>(IReadOnlyList<T> of) => of[random.Next(of.Count)];
             List<NoteRecord> Live() => NoteStore.List<NoteRecord>();
             List<string> Groups() => [.. NoteStore.ListGroupTree().Select(g => g.Path)];
             string Text(long id) => NoteStore.LoadPlain(id).Trim();
 
+            // The pc and the phone have no way in common. What they tell each other goes through the laptop.
+            (_devices.Ways["pc"], _devices.Ways["laptop"], _devices.Ways["phone"]) = (SyncWay.Server, SyncWay.Server | SyncWay.Folder, SyncWay.Folder);
             foreach (string device in Names) _devices.Roles[device] = new(null, null);
             for (int turn = 0; turn < 14; turn++)
             {
@@ -52,19 +54,24 @@ namespace KillerNotes.Engine.Tests
                     case 0: break;   // nobody hears of it for now
                     case 1: _devices.Talk(device, files: false); break;
                     case 2: _devices.Talk(device); break;
-                    default:   // a folder: states that arrive late, twice, in any order or never
-                        NoteStore.Sync(PretendDevices.IdOf(device), new SyncArrivals());
-                        foreach (var item in NoteStore.SyncOutbox())
-                        {
-                            _devices.SendFiles(item);
-                            onTheWay.Add(item.ToBytes());
-                        }
-                        _devices.On(Any(Names));
-                        if (onTheWay.Count > 0) NoteStore.Sync(PretendDevices.IdOf(_devices.Open), new SyncArrivals { Items = [.. Enumerable.Range(0, random.Next(1, 9)).Select(_ => SyncItem.Read(Any(onTheWay)))] });
+                    default:   // devices nearby: states that arrive late, twice, in any order or never
+                        _devices.Pass(device);
+                        onTheWay.AddRange(_devices.Seal(device == "phone" ? SyncWay.Folder : SyncWay.Server));
+                        if (onTheWay.Count > 0) _devices.Hear(Any(Names), Enumerable.Range(0, random.Next(1, 9)).Select(_ => Any(onTheWay)).ToList());
                         break;
                 }
             }
             _devices.Settle(Names);
+            Assert.Equal([], Names.SelectMany(_devices.Differences));
+
+            var states = _devices.States(Names[0]);
+            foreach (string device in Names.Skip(1))
+                if (_devices.States(device) is var mine && !mine.SequenceEqual(states))
+                {
+                    var differ = states.Except(mine).Select(s => Names[0] + ": " + s).Concat(mine.Except(states).Select(s => device + ": " + s)).ToList();
+                    string id = System.Text.RegularExpressions.Regex.Match(differ[0], "[0-9a-f]{32}").Value;
+                    Assert.Fail(string.Join("\n", differ.Concat(_devices.Lying().Where(l => l.Contains(id)))));
+                }
 
             string first = _devices.Show(Names[0]);
             foreach (string device in Names.Skip(1))

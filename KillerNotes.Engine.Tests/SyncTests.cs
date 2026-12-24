@@ -1,3 +1,4 @@
+using KillerFamily.Sync;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -23,6 +24,7 @@ namespace KillerNotes.Engine.Tests
         private void Same(params string[] devices)
         {
             _devices.Settle(devices);
+            Assert.Equal([], devices.SelectMany(_devices.Differences));
             string first = _devices.Show(devices[0]);
             foreach (string device in devices.Skip(1)) Assert.Equal(first, _devices.Show(device));
         }
@@ -63,7 +65,7 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("2", Text(Find("b")));
             Assert.Equal(["b"], Titles());
             Assert.Empty(_devices.Talk("pc").Notes);
-            Assert.Empty(NoteStore.SyncOutbox());
+            Assert.Empty(_devices.Outbox());
         }
 
         [Fact]
@@ -165,11 +167,140 @@ namespace KillerNotes.Engine.Tests
             _devices.On("pc");
             Make("a", "<P>start</P>");
             Same("pc", "phone");
-            var id = _devices.Server.Keys.Single(k => k.Kind == "note");
-            var item = _devices.Server[id];
-            _devices.Server[id] = item.Write(PretendDevices.IdOf("newer"), item.HighestCount + 1, [new("text", KillerFamily.Sync.PartType.Keep, KillerFamily.Sync.PartValue.Of([9, 9, 9]))]);
+            var item = _devices.Server.Values.Single(i => i.Kind == "note");
+            _devices.Put("newer", item.Write(PretendDevices.IdOf("newer"), item.HighestCount + 1, [new("text", PartType.Keep, PartValue.Of([9, 9, 9]))]));
             Assert.Empty(_devices.Talk("pc").Notes);
             Assert.Equal("start", Text(Find("a")));
+        }
+
+        [Fact]
+        public void AKindThisVersionDoesNotKnowIsPassedOnAndLeftAlone()
+        {
+            _devices.On("pc");
+            Make("a");
+            var mood = SyncItem.New("mood", SyncId.Parse(new('7', 32))).Write(PretendDevices.IdOf("newer"), 1, [new("name", PartType.Last, PartValue.Of([1]))]);
+            _devices.Put("newer", mood);
+            Same("pc", "phone");
+            _devices.LoseServer();
+            _devices.On("pc");
+            _devices.Notepad.Together(() => _devices.Book.Lost(SyncWay.Server));
+            _devices.Talk("pc");
+            Assert.Equal(mood.ToBytes(), _devices.Server[mood.Name].ToBytes());
+        }
+
+        // ---- What a pass may and may not do ----
+
+        [Fact]
+        public void ASaveIsNoNewsForTheDeviceThatMadeIt()
+        {
+            _devices.On("pc");
+            long id = Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            NoteStore.HistoryInterval = TimeSpan.FromDays(1);
+            try
+            {
+                Type(id, "a", "<P>more</P>");
+                int versions = NoteStore.ListHistory(id).Count;
+                Assert.Empty(_devices.Talk("pc").Notes);
+                Assert.Equal(versions, NoteStore.ListHistory(id).Count);
+            }
+            finally { NoteStore.HistoryInterval = TimeSpan.FromMinutes(10); }
+        }
+
+        [Fact]
+        public void ANoteSavedWhileALongTextIsOnItsWayLosesNeitherText()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            string text = string.Join(" ", Enumerable.Range(0, 60_000).Select(i => i.ToString()));
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>" + text + "</P>");
+            _devices.Talk("pc");
+            _devices.Talk("phone", files: false);
+            Type(Find("a"), "a", "<P>typed meanwhile</P>");
+            Same("pc", "phone");
+            Assert.Equal([text, "typed meanwhile"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+        }
+
+        [Fact]
+        public void NothingIsShownOrWrittenOverAChangeThatNobodyHasHeardOf()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>from the pc</P>");
+            _devices.Talk("pc");
+            _devices.On("phone");
+            var theirs = _devices.Server.Values.Single(i => i.Kind == "note");
+            Type(Find("a"), "a", "<P>from the phone</P>");
+            Assert.True(_devices.Notepad.Together(() => Assert.False(_devices.Notepad.Ready(theirs))));
+            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() => _devices.Notepad.Write([theirs])));
+            Assert.Equal("from the phone", Text(Find("a")));
+            Same("pc", "phone");
+            Assert.Equal(["from the pc", "from the phone"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+        }
+
+        [Fact]
+        public void APassThatEndsInTheMiddleChangesNothing()
+        {
+            Start();
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>from the phone</P>");
+            NoteStore.RenameGroup("Work", "Job");
+            // The app ends, or a step that was reported never came to the book. Either way the next pass has to find it again.
+            Assert.Throws<TimeoutException>(() => _devices.Notepad.Together(() =>
+            {
+                foreach (var step in _devices.Notepad.Changes()) _devices.Notepad.Write(_devices.Book.Change(step));
+                throw new TimeoutException();
+            }));
+            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() => Assert.NotEmpty(_devices.Notepad.Changes())));
+            Assert.Empty(_devices.Outbox());
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(("from the phone", "Job" + Sep + "Now"), (Text(Find("a")), Row("a").Notebook));
+
+            // And what the book shows has to come into the notepad, or the next pass would take the old text for a change.
+            var theirs = _devices.Server.Values.Single(i => i.Kind == "note");
+            var newer = theirs.Write(PretendDevices.IdOf("newer"), theirs.HighestCount + 1, [new("pin", PartType.Last, PartValue.Of([1]))]);
+            _devices.Put("newer", newer);
+            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() =>
+            {
+                Assert.Equal(SyncRefusal.None, _devices.Hear(newer));
+                Assert.Single(_devices.Book.Show(_devices.Notepad.Ready));
+            }));
+            Same("pc", "phone");
+            Assert.True(Row("a").Pinned);
+        }
+
+        [Fact]
+        public void APassIsRefusedOnceTheNotepadIsClosed()
+        {
+            _devices.On("pc");
+            var pad = _devices.Notepad;
+            Assert.True(pad.Together(() => { }));
+            NoteStore.Close();
+            Assert.False(pad.Together(() => throw new InvalidOperationException("It ran.")));
+            NoteStore.Open();
+            Assert.False(pad.Together(() => throw new InvalidOperationException("It ran.")));   // the same file, and another connection
+        }
+
+        [Fact]
+        public void AServerThatLostEverythingGetsItAllAgain()
+        {
+            var sketch = Sketch("on the beach");
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg"), Picture(Png(1), named: sketch)), sketch);
+            Make("long", "<P>" + string.Join(" ", Enumerable.Range(0, 60_000).Select(i => i.ToString())) + "</P>");
+            Same("pc", "phone");
+            _devices.LoseServer();
+            _devices.On("pc");
+            _devices.Notepad.Together(() => _devices.Book.Lost(SyncWay.Server));
+            Same("pc", "laptop");
+            _devices.On("laptop");
+            Assert.Equal([Photo, Png(1)], Pictures(Find("a")).Select(File));
         }
 
         // ---- Groups, tags, pin and color ----
@@ -241,8 +372,8 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
             _devices.On("pc");
             NoteStore.RenameGroup("Work", "Job");
-            NoteStore.Sync(PretendDevices.IdOf("pc"), new SyncArrivals());
-            Assert.Equal("group", Assert.Single(NoteStore.SyncOutbox()).Kind);
+            _devices.Pass("pc");
+            Assert.Equal("group", Assert.Single(_devices.Outbox()).Kind);
             Same("pc", "phone");
             _devices.On("phone");
             Assert.Equal(["Job", "Job/Now"], Groups());
@@ -255,8 +386,8 @@ namespace KillerNotes.Engine.Tests
             Start();
             _devices.On("pc");
             NoteStore.RenameTag("Red", "Urgent");
-            NoteStore.Sync(PretendDevices.IdOf("pc"), new SyncArrivals());
-            Assert.Equal("tag", Assert.Single(NoteStore.SyncOutbox()).Kind);
+            _devices.Pass("pc");
+            Assert.Equal("tag", Assert.Single(_devices.Outbox()).Kind);
             Same("pc", "phone");
             _devices.On("phone");
             Assert.Equal("Urgent, Blue", Row("a").Tags);
@@ -476,6 +607,23 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void ANoteShowsItsGroupAndTagsAsTheyAreSpelledThere()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.SetNoteGroup(Find("a"), "work");   // as an import leaves it. To the notepad that's the same group.
+            NoteStore.SetNoteTags(Find("a"), "BLUE,red");
+            NoteStore.SetNoteGroup(Make("b"), "WORK" + Sep + "Later");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(("Work", "Blue, Red", "Work" + Sep + "Later"), (Row("a").Notebook, Row("a").Tags, Row("b").Notebook));
+                Assert.Equal(["Work", "Work/Later", "Work/Now"], Groups());
+            }
+        }
+
+        [Fact]
         public void ATagOnlyANoteKnowsArrivesToo()
         {
             Start();
@@ -531,6 +679,15 @@ namespace KillerNotes.Engine.Tests
             Assert.Single(NoteStore.ListTrash<NoteRecord>());
             _devices.On("pc");
             Assert.Empty(NoteStore.ListTrash<NoteRecord>());
+            Assert.Equal(["note"], _devices.Notepad.Dropped().Select(d => d.Kind));
+
+            // A change that leaves it in the trash doesn't bring it back.
+            _devices.On("phone");
+            NoteStore.SetPinned(Assert.Single(NoteStore.ListTrash<NoteRecord>()).Id, true);
+            _devices.Settle("pc", "phone");
+            _devices.On("pc");
+            Assert.Empty(NoteStore.ListTrash<NoteRecord>());
+            Assert.Single(_devices.Notepad.Dropped());
 
             // Taken out of the trash there, it is back here too.
             _devices.On("phone");
@@ -538,6 +695,7 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
             _devices.On("pc");
             Assert.Equal("text", Text(Find("a")));
+            Assert.Empty(_devices.Notepad.Dropped());
         }
 
         [Fact]
@@ -558,7 +716,7 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(1, NoteStore.PurgeTrash(10));
             _devices.Settle("pc", "phone");
             Assert.DoesNotContain(_devices.Server.Values, i => i.Kind == "note" && i.Deleted);
-            Assert.Empty(NoteStore.SyncOutbox());
+            Assert.Empty(_devices.Outbox());
             _devices.On("phone");
             Assert.Single(NoteStore.ListTrash<NoteRecord>());
         }
@@ -608,10 +766,10 @@ namespace KillerNotes.Engine.Tests
             _devices.Roles["pc"] = new("Work", null);
             _devices.Settle("pc");
             _devices.On("laptop");
-            GroupRoles? Pass(GroupRoles mine) => NoteStore.Sync(PretendDevices.IdOf("laptop"), new SyncArrivals { Items = [.. _devices.Server.Values.Select(PretendDevices.Through)], Roles = mine }).Roles;
+            GroupRoles? Pass(GroupRoles mine) { _devices.Roles["laptop"] = mine; return _devices.Fetch("laptop").Roles; }
             Assert.Equal("Work", Pass(new(null, null))?.Templates);
             Assert.Equal("Work", Pass(new(null, null))?.Templates);   // the app stopped before it had written its settings
-            Assert.DoesNotContain(NoteStore.SyncOutbox(), i => i.Kind == "notepad");
+            Assert.DoesNotContain(_devices.Outbox(), i => i.Kind == "notepad");
             NoteStore.SyncRolesApplied(new("Work", null));
             Assert.Null(Pass(new(null, null))?.Templates);   // now somebody took it away
         }
@@ -719,7 +877,7 @@ namespace KillerNotes.Engine.Tests
 
             _devices.On("pc");
             var result = _devices.Talk("pc");
-            Assert.Empty(result.Behind);
+            Assert.Equal([], result.Behind);
             Assert.Equal([id, ink, trashed], result.Notes.OrderBy(n => n));   // the app has to load an open one again
             Same("pc", "phone");
             foreach (string device in new[] { "pc", "phone" })
@@ -769,7 +927,7 @@ namespace KillerNotes.Engine.Tests
 
             // Once somebody has written it again, it goes like any other.
             Put(id, "broken", With("text", Picture(Png(1))));
-            Assert.Empty(_devices.Talk("pc").Behind);
+            Assert.Equal([], _devices.Talk("pc").Behind);
             _devices.Talk("phone");
             Assert.Equal(["broken", "empty"], Titles());
         }
@@ -781,11 +939,23 @@ namespace KillerNotes.Engine.Tests
             long id = MakeOld("a", Sketch("words").Payload);
             byte[]? was = NoteStore.LoadContent(id);
             _devices.On("pc");
-            Assert.Empty(_devices.Talk("pc", busy: id).Behind);
+            Assert.Equal([], _devices.Talk("pc", busy: id).Behind);
             Assert.Equal(was, NoteStore.LoadContent(id));
             Assert.DoesNotContain(_devices.Server.Keys, i => i.Kind == "note");
             Same("pc", "phone");
             Assert.Equal(3, Pictures(Find("a")).Count);
+        }
+
+        [Fact]
+        public void ANoteInUseWithRowsLeftFromAnOldDrawingGoesAfterwards()
+        {
+            _devices.On("pc", sync: false);
+            long id = MakeOld("a", Sketch("words").Payload);
+            NoteStore.SaveEditorState(id, "a", Rich("<P>no pictures</P>"), NoteText.Of(Notes.From("<P>no pictures</P>")), [], [], dropLegacyRecordings: true);   // the drawing's row stays, for the history
+            _devices.On("pc");
+            _devices.Talk("pc", busy: id);
+            Same("pc", "phone");
+            Assert.Equal("no pictures", Text(Find("a")));
         }
 
         [Fact]
@@ -866,9 +1036,87 @@ namespace KillerNotes.Engine.Tests
             Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg")));
             _devices.Talk("pc", files: false);
             _devices.On("phone");
-            NoteStore.Sync(PretendDevices.IdOf("phone"), new SyncArrivals { Files = [Photo, Png(9)] });
+            _devices.TakeFiles(Photo, Png(9));
             _devices.Talk("phone", files: false);
             Assert.Equal(Photo, File(Assert.Single(Pictures(Find("a")))));
+        }
+
+        // ---- Files that somebody is still waiting for ----
+
+        private static long Rows(string table)
+        {
+            using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={NoteStore.DbPath};Pooling=False");
+            db.Open();
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT count(*) FROM " + table;
+            return cmd.ExecuteScalar() is long rows ? rows : -1;
+        }
+
+        /// <summary>As KillerNotes 2.0.1 writes to the notepad: with none of this version's functions, and without knowing of sync.</summary>
+        private static void AsAnOlderVersion(string sql, byte[]? content = null)
+        {
+            using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={NoteStore.DbPath};Pooling=False");
+            db.Open();
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = sql;
+            if (content != null) cmd.Parameters.AddWithValue("$c", content);
+            cmd.ExecuteNonQuery();
+        }
+
+        [Theory]
+        [InlineData("saved without them")]
+        [InlineData("saved twice")]
+        [InlineData("saved by an older version")]
+        [InlineData("deleted by hand")]
+        [InlineData("deleted by an older version")]
+        public void WhatIsTakenOutOfANoteBeforeItWasSentStillReachesWhoeverNeedsIt(string how)
+        {
+            var sketch = Sketch("on the beach");
+            NoteNode[] pictures = [Picture(Photo, "jpeg"), Picture(Png(1), named: sketch)];
+            _devices.On("pc");
+            long id = NoteStore.Create("a");
+            Put(id, "a", With("text", pictures), sketch);
+            _devices.Talk("pc", files: false);
+            _devices.Talk("phone", files: false);
+            Assert.All(Pictures(Find("a")), p => Assert.True(IsGray(p)));
+            Put(Find("a"), "a", With("from the phone", [.. Pictures(Find("a")).Select(p => NoteNode.Create(NodeKind.InlineUIContainer, p))]));
+
+            _devices.On("pc");
+            Assert.All(_devices.Server.Values.SelectMany(i => i.Files), f => Assert.True(_devices.Book.Keeps(f)));
+            switch (how)
+            {
+                case "saved without them": Type(id, "a", "<P>from the pc</P>"); break;
+                case "saved twice": Put(id, "a", With("only one", pictures[0])); Type(id, "a", "<P>from the pc</P>"); break;
+                case "saved by an older version": AsAnOlderVersion("UPDATE notes SET content = $c, plain = 'from the pc' || char(13, 10); DELETE FROM attachments", Rich("<P>from the pc</P>")); break;
+                case "deleted by hand": NoteStore.DeleteForever(id); break;
+                default: AsAnOlderVersion("DELETE FROM notes; DELETE FROM attachments"); break;
+            }
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                var theirs = NoteStore.List<NoteRecord>().Single(n => Text(n.Id).StartsWith("from the phone")).Id;
+                Assert.Equal([Photo, Png(1)], Pictures(theirs).Select(File));
+                Assert.Equal(sketch.Payload, NoteStore.GetAttachment(sketch.Hash)?.Payload);
+                Assert.Equal((0, 0), (Rows("sync_files"), Rows("sync_old")));   // nothing is kept that has its place, or that nobody needs
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ASmallPictureThatWasPackedAnewIsStillSentAsTheTextNamesIt(bool gone)
+        {
+            var sketch = Sketch("on the beach");
+            _devices.On("pc");
+            long id = NoteStore.Create("a");
+            Put(id, "a", With("text", Picture(Png(1), named: sketch)), sketch);
+            if (gone) _devices.Talk("pc", files: false); else _devices.Pass("pc");   // the text has gone out, or it was only taken into the book
+            Put(id, "a", With("text", Picture(Png(2), named: sketch)), sketch);      // Windows does this on its first save, and it is no change
+            _devices.Settle("pc", "phone");
+            _devices.On("phone");
+            Assert.False(IsGray(Assert.Single(Pictures(Find("a")))));
+            Assert.Empty(NoteStore.SyncMissing());
         }
 
         // ---- What somebody can do with a gray picture before the real one arrives ----
@@ -896,7 +1144,7 @@ namespace KillerNotes.Engine.Tests
             Assert.All(Pictures(Find("a")), p => Assert.True(NoteStore.IsOnTheWay(p["ToolTip"], File(p))));
 
             // The small picture of the drawing is here, and what was drawn is not.
-            NoteStore.Sync(PretendDevices.IdOf("phone"), new SyncArrivals { Files = [Png(1)] });
+            _devices.TakeFiles(Png(1));
             var drawing = Pictures(Find("a"))[1];
             Assert.False(IsGray(drawing));
             Assert.True(NoteStore.IsOnTheWay(drawing["ToolTip"], File(drawing)));
@@ -925,6 +1173,18 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
             _devices.On("pc");
             Assert.Contains(NoteStore.ListHistory(Find("a")), v => NoteParts.TakeOut(NoteStore.LoadVersion(v.Id)?.Content ?? []).Files.Any(f => f.Hash == Attachments.HashOf(Png(4))));
+        }
+
+        [Fact]
+        public void APictureThatArrivesRightAfterASaveDoesNotHideTheSave()
+        {
+            var (id, gray) = WithGray();
+            Put(id, "a", With("typed", NoteNode.Create(NodeKind.InlineUIContainer, gray)));
+            _devices.Notepad.Together(() => _devices.Notepad.TakeFiles([(new SyncFile(SyncedText.Hash(Attachments.HashOf(Photo))), Photo)]));   // before anybody looks at what was typed
+            Assert.Equal(Photo, File(Assert.Single(Pictures(id))));
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal("typed", Text(Find("a")).Trim());
         }
 
         [Fact]
