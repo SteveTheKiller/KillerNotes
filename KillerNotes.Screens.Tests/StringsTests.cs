@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using KillerFamily.Sync;
 using Xunit;
 
 namespace KillerNotes.Screens.Tests
@@ -20,6 +22,27 @@ namespace KillerNotes.Screens.Tests
                 .Where(text => text.Value.Trim().Contains('\n') && (string?)text.Attribute(XNamespace.Xml + "space") != "preserve")
                 .Select(text => $"{Path.GetFileName(file)}: {text.Attribute(Key)?.Value}"))];
             Assert.True(lost.Length == 0, $"{lost.Length} texts lose their line breaks:\n" + string.Join("\n", lost));
+        }
+
+        /// <summary>Everything the shared core has to say about sync, with as many things in it as the core puts in.</summary>
+        [Fact]
+        public void EveryLanguageHasTheSentencesAboutSync()
+        {
+            var keys = SyncSentences.Keys.Concat(SyncDesk.Keys).Append(new("Str_Sync_Locked", 1)).Append(new("Str_Sync_PictureWaits", 0)).ToList();
+            string[] files = Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml");
+            Assert.Equal(28, files.Length);
+            var wrong = new List<string>();
+            foreach (string file in files)
+            {
+                var texts = (XDocument.Load(file).Root?.Elements() ?? []).Where(t => t.Attribute(Key) != null).ToDictionary(t => t.Attribute(Key)!.Value, t => t.Value);
+                foreach (var (key, with) in keys)
+                {
+                    string text = texts.GetValueOrDefault(key, "");
+                    var places = Regex.Matches(text, @"\{(\d+)\}").Select(m => int.Parse(m.Groups[1].Value)).Order();
+                    if (text.Length == 0 || !places.SequenceEqual(Enumerable.Range(0, with))) wrong.Add($"{Path.GetFileName(file)}: {key} \"{text}\"");
+                }
+            }
+            Assert.True(wrong.Count == 0, $"{wrong.Count} are missing or have other places in them:\n" + string.Join("\n", wrong));
         }
 
         private static string Repo([CallerFilePath] string here = "") =>
