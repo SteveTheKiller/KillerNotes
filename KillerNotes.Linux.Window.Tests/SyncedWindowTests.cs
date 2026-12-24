@@ -246,6 +246,70 @@ namespace KillerNotes.Linux.Window.Tests
             await real.Until(() => Text(real) == "from the phone", "the phone's text, a moment after the dialog was closed", BySelf);
         });
 
+        /// <summary>Replace All reads the notes, asks, and writes them. This one isn't even open.</summary>
+        [Fact]
+        public Task WhatArrivesDuringAQuestionIsNotWrittenOver() => RealWindow.Run(async real =>
+        {
+            using var synced = new Synced(real);
+            real.WriteNote("old gear list");
+            Save(real);
+            long asked = real.NoteId;
+            real.WriteNote("open");
+            Save(real);
+            await synced.Start();
+            var search = real.Named<TextBox>("SearchBox");
+            try
+            {
+                search.Text = "gear";
+                real.Named<TextBox>("SidebarReplaceBox").Text = "cable";
+                await real.Until(() => Row(real, asked) != null, "the search");
+                string? behind = null;
+                Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+                {
+                    ConfirmDialog? dialog = null;
+                    for (int i = 0; i < 100 && dialog == null; i++)
+                    {
+                        await Task.Delay(30);
+                        dialog = ((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).Windows.OfType<ConfirmDialog>().FirstOrDefault(w => w.IsVisible);
+                    }
+                    if (dialog == null) return;
+                    synced.Other.Write(OtherDevice.NameOf(asked), "Untitled", "from the phone");
+                    synced.Sync.Hurry();
+                    string Stored() => NoteStore.LoadPlain(asked).Trim();
+                    for (int i = 0; i < 300 && !(synced.Sync.Loop?.Status?.ToShow > 0) && Stored() == "old gear list"; i++) await Task.Delay(20);
+                    behind = Stored();
+                    dialog.FindControl<Avalonia.Controls.Button>("OkButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+                });
+                typeof(MainWindow).GetMethod("SidebarReplaceAll_Click", Own)!.Invoke(real.Window, [real.Window, null]);
+                await real.Until(() => behind != null, "the question");
+                Assert.Equal("old gear list", behind);
+                await synced.Until(() => new[] { "old cable list", "from the phone" }.All(text => NoteStore.List<NoteRecord>().Any(n => NoteStore.LoadPlain(n.Id).Trim() == text)), "both texts");
+            }
+            finally { search.Text = ""; real.Settle(); }
+        });
+
+        /// <summary>The same goes for a word that an input method still puts together.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task AHalfTypedWordIsLeftAlone(bool inTitle) => RealWindow.Run(async real =>
+        {
+            using var synced = new Synced(real);
+            real.WriteNote("start");
+            Save(real);
+            await synced.Start();
+            Control box = inTitle ? real.Named<TextBox>("TitleBox") : real.Surface;
+            box.Focus();
+            var asked = new Avalonia.Input.TextInput.TextInputMethodClientRequestedEventArgs { RoutedEvent = InputElement.TextInputMethodClientRequestedEvent };
+            box.RaiseEvent(asked);
+            asked.Client!.SetPreeditText("ni");
+            synced.Other.Write(OtherDevice.NameOf(real.NoteId), "Untitled", "from the phone");
+            await synced.Until(() => synced.Sync.Loop?.Status?.ToShow > 0 || Text(real) != "start", "the text that waits");
+            Assert.Equal("start", Text(real));
+            asked.Client.SetPreeditText(null);   // given up, so nothing is saved
+            await real.Until(() => Text(real) == "from the phone", "the phone's text, a moment later", BySelf);
+        });
+
         [Fact]
         public Task TheGroupForDailyNotesIsTheOneTheOthersChose() => RealWindow.Run(async real =>
         {

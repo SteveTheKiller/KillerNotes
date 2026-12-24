@@ -30,7 +30,7 @@ namespace KillerNotes.Services
         private static Task _last = Task.CompletedTask;   // a phone can make a new window while the old one's loop still ends
         private volatile SyncLoop? _loop;
         private int _looks;
-        private bool _leftAlone;
+        private bool _waits;   // for a note that was left alone
 
         /// <summary>Null while nothing syncs.</summary>
         internal SyncLoop? Loop => _loop;
@@ -48,8 +48,8 @@ namespace KillerNotes.Services
             if (NoteStore.OpenSession is not SqliteConnection db || NoteStore.IsReadOnly || !NoteStore.HasSyncIds
                 || EngineHost.SyncSecrets is not { } secrets || EngineHost.SyncWays is not { } ways) return;
             var stop = _stop = new();
-            (Problem, _looks) = (null, 0);
-            var notepad = new NoteStore.SyncedNotepad { Busy = InUse, Roles = Roles, Done = Show, OnItsThread = onItsThread };
+            (Problem, _looks, _waits) = (null, 0, false);
+            var notepad = new NoteStore.SyncedNotepad { Busy = () => InUse(stop.Token), Roles = Roles, Done = Show, OnItsThread = onItsThread };
             db.StateChange += (_, now) => { if (now.CurrentState != ConnectionState.Open) Cancel(stop); };
             // SQLite says so in the middle of the statement, when nothing can be asked yet. What sync writes itself is no news.
             SQLitePCL.delegate_update written = (_, _, _, _, _) => { if (!notepad.IsWriting) LookLater(notepad, stop.Token); };
@@ -63,17 +63,28 @@ namespace KillerNotes.Services
         internal void Hurry() => _loop?.Hurry();
         /// <summary>There are other <see cref="Roles"/>, which nobody writes into the notepad.</summary>
         internal void Look() => _loop?.Saved();
-        /// <summary>A note isn't <see cref="Busy"/> anymore, also when nothing was saved. If it was left alone meanwhile, its turn comes now.</summary>
-        internal void Free() { if (_leftAlone) _loop?.Saved(); }
 
         // Whoever waits for it goes on right where it's canceled, and that must not be the window's thread.
         private static void Cancel(CancellationTokenSource stop) => Task.Run(stop.Cancel);
 
-        private IReadOnlyCollection<long> InUse()
+        private IReadOnlyCollection<long> InUse(CancellationToken stop)
         {
             var notes = Busy();
-            _leftAlone = notes.Count > 0;
+            if (notes.Count > 0 && !_waits) { _waits = true; _ = GoOnWhenFree(stop); }
             return notes;
+        }
+
+        // The next pass can be 20 minutes away, and a note can be free again without anything written. So it asks, because
+        // everybody who uses a note would have to think of saying so.
+        private async Task GoOnWhenFree(CancellationToken stop)
+        {
+            try
+            {
+                do await Task.Delay(TimeSpan.FromSeconds(1), stop).ConfigureAwait(false);
+                while (!await onItsThread(() => !(_waits = Busy().Count > 0), stop).ConfigureAwait(false));
+                _loop?.Saved();
+            }
+            catch (OperationCanceledException) { }
         }
 
         private void Show(SyncResult result)

@@ -1,8 +1,10 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Services;
 
@@ -197,6 +199,13 @@ namespace KillerNotes.Surface
 
         /// <summary>True while a finger or the mouse is selecting.</summary>
         internal bool IsSelecting => _selecting;
+
+        /// <summary>True while a finger or the mouse has hold of something, or an input method still puts a word together that
+        /// the note doesn't have yet.</summary>
+        internal bool IsInUse => _compose != null || _selecting || _dragFrom != null || _dragging?.From == this || _grab != null || _wall != null;
+
+        /// <summary>The same about a word in one of the text boxes in here.</summary>
+        internal static bool IsComposing(Visual within) => within.GetVisualDescendants().OfType<TextPresenter>().Any(t => t.PreeditText is { Length: > 0 });
 
         private void OnHolding(object? sender, HoldingRoutedEventArgs e)
         {

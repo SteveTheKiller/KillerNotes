@@ -117,6 +117,8 @@ namespace KillerNotes.Engine.Tests
             NoteStore.SetNoteGroup(_id, "Work");
             NoteStore.SetNoteTags(_id, "gear, live");
             NoteStore.SetTitleColor(_id, "#123456");
+            NoteStore.SetSpellCheck(_id, true);
+            NoteStore.SetSyntaxHighlight(_id, true);
             var drawing = new Attachment(AttachmentKind.Sketch, Bytes("lines"));
             byte[] typed = Bytes("typed " + Attachments.Marker(drawing.Kind, drawing.Hash));
 
@@ -124,6 +126,7 @@ namespace KillerNotes.Engine.Tests
 
             var beside = NoteStore.GetNote<NoteRecord>(id) ?? throw new InvalidOperationException("There is no such note.");
             Assert.Equal(("Mine", format, "Work", "gear, live", "#123456"), (beside.Title, beside.Format, beside.Notebook, beside.Tags, beside.TitleColor));
+            Assert.Equal((true, true), (beside.SpellCheck, beside.SyntaxHighlight));
             Assert.Equal(typed, NoteStore.LoadContent(id));
             Assert.Equal("typed", NoteStore.LoadPlain(id));
             Assert.Equal(NoteStore.StampOf("Mine", format, typed), stamp);

@@ -44,8 +44,8 @@ namespace KillerNotes.Services
             using (var cmd = _db.CreateCommand())
             {
                 cmd.Transaction = tx;
-                cmd.CommandText = "INSERT INTO notes(id, title, created, modified, content, plain, sort_order, format, notebook, tags, title_color) " +
-                                  "SELECT $id, $t, $now, $now, $c, $p, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM notes), $f, notebook, tags, title_color FROM notes WHERE id = $o";
+                cmd.CommandText = "INSERT INTO notes(id, title, created, modified, content, plain, sort_order, format, notebook, tags, title_color, spellcheck, syntax) " +
+                                  "SELECT $id, $t, $now, $now, $c, $p, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM notes), $f, notebook, tags, title_color, spellcheck, syntax FROM notes WHERE id = $o";
                 cmd.Parameters.AddWithValue("$id", id);
                 cmd.Parameters.AddWithValue("$t", title);
                 cmd.Parameters.AddWithValue("$now", Ts(DateTime.Now));

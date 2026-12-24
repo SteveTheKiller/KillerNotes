@@ -471,7 +471,6 @@ namespace KillerNotes.Screens
             _front.Children.Remove(view);
             TellReaders();
             layer.Closed?.Invoke();
-            if (_layers.Count == 0) Sync.Free();
         }
 
         internal void CloseAll()
@@ -613,7 +612,7 @@ namespace KillerNotes.Screens
         private bool IsInUse => _working || _locks.IsOpening;
 
         // Whatever is in front of the note can still have something for a place in it, such as a drawing.
-        private IReadOnlyCollection<long> NotesInUse() => Note.Current is { } note && (Note.IsDirty || _layers.Count > 0) ? [note.Id] : [];
+        private IReadOnlyCollection<long> NotesInUse() => Note.Current is { } note && (Note.IsDirty || Note.IsInUse || _layers.Count > 0) ? [note.Id] : [];
 
         private void ShowArrived(SyncResult arrived)
         {

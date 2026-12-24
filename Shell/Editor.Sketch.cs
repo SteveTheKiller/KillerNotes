@@ -91,7 +91,6 @@ namespace KillerNotes.Shell
                     _sketchPad = null; _sketchEditTarget = null; _sketchSession = null;
                     SketchRailBtn.Tag = null;
                     _heldTools.ReturnFor(ToolOwner);   // a held pad waiting for this slot
-                    _sync?.Free();                     // NoteSyncing.cs - what waited for its note
                 };
                 pad.Show();
                 SketchRailBtn.Tag = "on";   // light the rail toggle while the pad is open (family pattern)

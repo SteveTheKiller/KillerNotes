@@ -390,6 +390,7 @@ namespace KillerNotes.Shell
                     if (!NoteStore.RestoreContentsIfUnchanged([before], [(noteId, linked)])) throw new ActionUndoStaleException();
                     NoteStore.SetLinks(before.Id, WikiLinks.Parse(before.Plain));
                     RefreshList();
+                    if (_currentId == before.Id) OpenNote(before.Id);
                     RefreshBacklinks();
                 });
 

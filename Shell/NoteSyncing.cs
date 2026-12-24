@@ -5,8 +5,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
+#if !NET48
+using KillerNotes.Surface;
+#endif
 
 namespace KillerNotes.Shell
 {
@@ -26,7 +30,6 @@ namespace KillerNotes.Shell
             {
                 _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Arrived = ShowArrived };
                 _arrivedTimer.Tick += (_, _) => ShowArrivedInList();
-                Activated += (_, _) => _sync.Free();   // also when a dialog was closed
                 NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
                 Closed += (_, _) => NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
             }
@@ -41,11 +44,30 @@ namespace KillerNotes.Shell
         private async Task<bool> OnWindowThread(Func<bool> work, CancellationToken stop) =>
             await Dispatcher.InvokeAsync(work, DispatcherPriority.Background, stop);
 
-        /// <summary>The open note while something in it isn't saved, a drawing in it is on the sketch pad, or a dialog is open that
-        /// can have an answer for a place in it. What others changed in it waits, and if both changed its text, both are kept.</summary>
+        /// <summary>The open note while something in it isn't saved, the mouse or an input method has hold of something, a drawing in
+        /// it is on the sketch pad, or a dialog is open that can have an answer for a place in it. And the notes a question is
+        /// about. What others changed in them waits, and if both changed a text, both are kept.</summary>
         private IReadOnlyCollection<long> NotesInUse() =>
-            _currentId >= 0 && (_dirty || EditorGestureInFlight || ComponentDispatcher.IsThreadModal
-                || _sketchEditTarget is { } drawing && ImageInDocument(drawing)) ? [_currentId] : [];
+            _currentId >= 0 && (_dirty || EditorIsHeld || ComponentDispatcher.IsThreadModal
+                || _sketchEditTarget is { } drawing && ImageInDocument(drawing)) ? [_currentId, .. _asked] : _asked;
+
+#if NET48
+        private bool EditorIsHeld => EditorGestureInFlight;
+#else
+        private bool EditorIsHeld => Editor.Surface.IsInUse || NoteSurface.IsComposing(TitleBox);
+#endif
+
+        private IReadOnlyCollection<long> _asked = [];
+
+        /// <summary>Asks before something is done with notes whose text was read already, and is written after a yes. What
+        /// arrives for them in between would be written over.</summary>
+        private bool AskAbout(IEnumerable<long> notes, ConfirmDialog question)
+        {
+            _asked = [.. notes];
+            try { question.ShowDialog(); }
+            finally { _asked = []; }
+            return question.Confirmed;
+        }
 
         private static GroupRoles GroupRolesNow() => new(DbScopedSetting(TemplatesGroupSetting), DbScopedSetting(DailyGroupSetting));
 

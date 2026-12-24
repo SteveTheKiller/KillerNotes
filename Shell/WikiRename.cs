@@ -177,8 +177,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_RenameLinksHead"), total, edits.Count),
                 string.Format(Loc("Str_Dlg_RenameLinksBody"), from, to) + "\n\n" + lines.ToString().TrimEnd(),
                 Loc("Str_Btn_UpdateLinks")) { Owner = this };
-            dlg.ShowDialog();
-            return dlg.Confirmed;
+            return AskAbout(edits.Select(e => e.Id), dlg);   // NoteSyncing.cs
         }
 
         /// <summary>Writes every rewrite in one transaction and pushes ONE undo entry, so a rename

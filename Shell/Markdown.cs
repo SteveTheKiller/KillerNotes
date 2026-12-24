@@ -142,8 +142,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_ToMarkdownHead"), note.Title),
                 body,
                 Loc("Str_Btn_Convert")) { Owner = GroupDialogOwner };
-            confirm.ShowDialog();
-            if (!confirm.Confirmed) return;
+            if (!AskAbout([note.Id], confirm)) return;   // NoteSyncing.cs
 
             // Capture the original bytes BEFORE the rewrite so Ctrl+Z can put them back exactly.
             // A re-serialized document would not be byte-identical to what was stored.
@@ -176,8 +175,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_ToRichHead"), note.Title),
                 Loc("Str_Dlg_ToRichBody"),
                 Loc("Str_Btn_Convert")) { Owner = GroupDialogOwner };
-            confirm.ShowDialog();
-            if (!confirm.Confirmed) return;
+            if (!AskAbout([note.Id], confirm)) return;
 
             byte[] beforeBlob = blob ?? [];
 
@@ -221,7 +219,8 @@ namespace KillerNotes.Shell
                 if (NoteStore.IsReadOnly) return;
                 NoteStore.SetFormat(id, beforeFormat, beforeBlob, beforePlain);
                 var row = _notes.FirstOrDefault(n => n.Id == id)
-                          ?? _sidebarItems.OfType<Note>().FirstOrDefault(n => n.Id == id);
+                          ?? _sidebarItems.OfType<Note>().FirstOrDefault(n => n.Id == id)
+                          ?? NoteStore.GetNote(id);   // a search can leave the open note out of the list
                 if (row != null) FinishConvert(row, beforeFormat);
                 else
                 {

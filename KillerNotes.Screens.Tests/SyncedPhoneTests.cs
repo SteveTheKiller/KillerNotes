@@ -1,5 +1,8 @@
 using System.Text;
+using Avalonia;
+using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Input.TextInput;
 using Avalonia.Media;
 using KillerFamily.Sync;
 using KillerNotes.Documents;
@@ -130,6 +133,47 @@ namespace KillerNotes.Screens.Tests
             await Soon(phone, () => phone.App.Sync.Loop?.Status?.ToShow > 0);
             Assert.Equal("start", Shown(phone));
             Assert.True(phone.App.Back());
+            await phone.Until(() => Shown(phone) == "from the pc", BySelf);
+        });
+
+        /// <summary>What an on-screen keyboard puts together before it's text in the box that has the caret.</summary>
+        private static void Compose(Phone phone, string? text)
+        {
+            var asked = new TextInputMethodClientRequestedEventArgs { RoutedEvent = InputElement.TextInputMethodClientRequestedEvent };
+            (phone.Window.FocusManager!.GetFocusedElement() as InputElement)!.RaiseEvent(asked);
+            asked.Client!.SetPreeditText(text);
+            phone.Settle();
+        }
+
+        [Theory]
+        [InlineData("the note")]
+        [InlineData("the title")]
+        [InlineData("the find bar")]
+        public Task AHalfTypedWordIsLeftAlone(string where) => Synced(Add("Rack", "start"), async (phone, other) =>
+        {
+            var note = phone.App.Note;
+            if (where == "the find bar") note.OpenFind();
+            else note.StartTyping(inBody: where == "the note");
+            phone.Settle();
+            Compose(phone, "ni");
+            other.Write(OtherDevice.NameOf(note.Current!.Id), "Rack", "from the pc");
+            await Soon(phone, () => phone.App.Sync.Loop?.Status?.ToShow > 0 || Shown(phone) != "start");
+            Assert.Equal("start", Shown(phone));
+            Compose(phone, null);   // given up, so nothing is saved
+            await phone.Until(() => Shown(phone) == "from the pc", BySelf);
+        });
+
+        [Fact]
+        public Task AFingerThatSelectsHasTheTextUntilItIsLifted() => Synced(Add("Rack", "start"), async (phone, other) =>
+        {
+            var (note, surface) = (phone.App.Note, phone.App.Note.Surface!);
+            var at = surface.TranslatePoint(surface.CaretRect(new(0, 2)).Center, phone.Window)!.Value;
+            var finger = phone.Window.TouchBegin(at);
+            await phone.Until(() => note.IsSelecting);
+            other.Write(OtherDevice.NameOf(note.Current!.Id), "Rack", "from the pc");
+            await Soon(phone, () => phone.App.Sync.Loop?.Status?.ToShow > 0 || Shown(phone) != "start");
+            Assert.Equal("start", Shown(phone));
+            phone.Window.TouchEnd(finger, at);
             await phone.Until(() => Shown(phone) == "from the pc", BySelf);
         });
 

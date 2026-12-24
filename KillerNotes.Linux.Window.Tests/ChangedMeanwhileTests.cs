@@ -2,6 +2,7 @@ using Avalonia.Input;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
+using KillerNotes.Shell;
 using Xunit;
 
 namespace KillerNotes.Linux.Window.Tests
@@ -10,6 +11,35 @@ namespace KillerNotes.Linux.Window.Tests
     /// editor stays there too.</summary>
     public sealed class ChangedMeanwhileTests
     {
+        /// <summary>Or the editor would still have the other text, and the next save would bring it back.</summary>
+        [Fact]
+        public Task AnUndoneLinkOrConversionIsUndoneInTheOpenNoteToo() => RealWindow.Run(real =>
+        {
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            void Call(string method, params object?[] with) => typeof(MainWindow).GetMethod(method, own)!.Invoke(real.Window, with);
+            string Shown() => NoteText.Of(real.Editor.Engine.Note).Trim();
+
+            real.WriteNote("see the rack plan");
+            real.Press(Key.S, RawInputModifiers.Control);
+            Call("LinkMention", real.NoteId, "rack plan");
+            Call("OpenNote", real.NoteId);
+            Assert.Equal("see the [[rack plan]]", Shown());
+            Call("PerformActionUndo");
+            Assert.Equal("see the rack plan", Shown());
+
+            var note = NoteStore.GetNote(real.NoteId)!;
+            Call("PushConvertUndo", note, NoteRecord.FormatMarkdown, MarkdownNote.Encode("as *it* was"), "as *it* was");
+            var search = real.Named<Avalonia.Controls.TextBox>("SearchBox");
+            search.Text = "nothing has this";
+            try
+            {
+                Call("RefreshList", false);
+                Call("PerformActionUndo");
+                Assert.Equal("as *it* was", Shown());
+            }
+            finally { search.Text = ""; real.Settle(); }
+        });
+
         [Fact]
         public Task ASaveKeepsBothTexts() => RealWindow.Run(real =>
         {

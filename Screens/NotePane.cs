@@ -649,6 +649,9 @@ namespace KillerNotes.Screens
 
         internal bool IsDirty => _dirty;
 
+        /// <summary>True while a finger or an input method has something in it that isn't in the note yet.</summary>
+        internal bool IsInUse => Shown?.IsInUse == true || NoteSurface.IsComposing(this);
+
         /// <summary>True when nothing is left unsaved. A failure keeps the text on the screen, says so, and
         /// is tried again by itself.</summary>
         internal bool SaveNow()

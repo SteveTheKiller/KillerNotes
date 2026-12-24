@@ -170,22 +170,20 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
-        public void ANoteThatIsFreeAgainShowsWhatWaitedAndOtherwiseNobodyAsks()
+        public void ANoteThatIsFreeAgainShowsWhatWaitedAndNobodyHasToSaySo()
         {
             long id = Make("Rack", "cables");
             var other = Begin();
             Work(TimeSpan.FromMilliseconds(600));
             int passes = _passes;
-            _sync.Free();
-            Work(TimeSpan.FromMilliseconds(500));
-            Assert.Equal(passes, _passes);
+            Work(TimeSpan.FromMilliseconds(1500));
+            Assert.Equal(passes, _passes);   // nothing was left alone
 
             _busy = [id];
             other.Write(OtherDevice.NameOf(id), "Rack", "from the phone");
             _sync.Hurry();
             Until(() => Status?.ToShow == 1, "the text that waits");
             _busy = [];   // nothing was changed here
-            _sync.Free();
             Until(() => Text(id) == "from the phone", "the phone's text");
         }
 

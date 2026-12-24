@@ -131,8 +131,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_ReplaceAllHead"), total, affected.Count),
                 string.Format(Loc("Str_Dlg_ReplaceAllBody"), term, repl) + "\n\n" + lines.ToString().TrimEnd(),
                 Loc("Str_Btn_ReplaceAll")) { Owner = this };
-            dlg.ShowDialog();
-            if (!dlg.Confirmed) return;
+            if (!AskAbout(affected.Select(a => a.Id), dlg)) return;   // NoteSyncing.cs
 
             // ---- Snapshot for the single undo entry, then rewrite and commit ----
             var before = new List<NoteStore.NoteRow>();
