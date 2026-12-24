@@ -14,7 +14,7 @@ namespace KillerNotes.Services
         {
             // The names of the kinds and parts are in every device's data. None of them may ever change its meaning.
             private const string Note = "note", Group = "group", Tag = "tag", Notepad = "notepad";
-            private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Color = "color", Trashed = "trash", Name = "name", Parent = "parent", Into = "into";
+            private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Spelling = "spelling", Syntax = "syntax", Color = "color", Trashed = "trash", Name = "name", Parent = "parent", Into = "into";
             internal const string Templates = "templates", Daily = "daily";
             private const string NewTagColor = "#50AEE8";   // for a tag that only a note knew
             private static readonly TimeSpan UnusedFilesStay = TimeSpan.FromDays(7);
@@ -31,13 +31,14 @@ namespace KillerNotes.Services
                 internal SyncItem? Live => Item is { Deleted: false } item ? item : null;
             }
 
-            private sealed record Row(long Id, string Created, string Title, string Group, string Tags, string Modified, string Color, int Format, bool Pinned, string Deleted);
+            private sealed record Row(long Id, string Created, string Title, string Group, string Tags, string Modified, string Color, int Format, bool Pinned, bool Spelling, bool Syntax, string Deleted);
             private sealed record GroupNow(SyncId Id, string Leaf, SyncId? Parent, string Color, string Path);
             private sealed record TagNow(SyncId Id, string Name, string Color);
 
             private readonly Dictionary<ItemName, Known> _known = [];
             private readonly HashSet<string> _allOf = [];
             private readonly HashSet<long> _notes = [];
+            private readonly HashSet<long> _stay = [], _behind = [];   // not sent in this pass: still in an old form, and of those, the ones that can't be read
             private readonly Dictionary<string, byte[]> _pictures = new(StringComparer.Ordinal);   // from the texts this pass replaces
             private Dictionary<SyncId, GroupNow> _groups = [];
             private Dictionary<SyncId, TagNow> _tags = [];
@@ -49,6 +50,7 @@ namespace KillerNotes.Services
                 _count = Meta("count") is { } count ? long.Parse(count, CultureInfo.InvariantCulture) : 0;
                 _groups = GroupsNow();
                 _tags = TagsNow();
+                TakeOverOldNotes();
                 TakeLocalChanges();   // compares the notes with the groups and tags as they were after the last pass
                 _groups = GroupsNow();
                 _tags = TagsNow();
@@ -68,7 +70,7 @@ namespace KillerNotes.Services
                 PlaceFiles();
                 var roles = arrived.Roles == null ? null : new GroupRoles(RoleNow(Templates), RoleNow(Daily));
                 Save();
-                return new SyncResult(_notes, lists, roles);
+                return new SyncResult(_notes, lists, roles, _behind);
             }
 
             // ---- What changed here ----
@@ -99,13 +101,15 @@ namespace KillerNotes.Services
                         if (byHand) Take(known, was.Delete(device, count)); else (known.Dropped, known.Changed) = (true, true);
                         return;
                     }
-                    if (HasOldAttachments(row)) return;
+                    if (_stay.Contains(row.Id)) return;
                     if (known.Dropped) (known.Dropped, known.Changed) = (false, true);
 
                     var changes = new List<PartChange>();
                     var old = known.Live;
                     Last(changes, old, Created, Utf(row.Created));
                     Last(changes, old, Pinned, row.Pinned ? [1] : null);
+                    Last(changes, old, Spelling, row.Spelling ? [1] : null);
+                    Last(changes, old, Syntax, row.Syntax ? [1] : null);
                     Last(changes, old, Color, Utf(row.Color));
                     Last(changes, old, Trashed, Utf(row.Deleted));
 
@@ -261,7 +265,7 @@ namespace KillerNotes.Services
                 {
                     if (item.Kind != Note) return true;
                     if (busy.Contains(item.Id.ToString())) return false;
-                    // A note here without an item has drawings from before 1.6.0. Nothing may replace it.
+                    // A note here without an item is in the form from before 1.6.0 and couldn't be taken over. Nothing may replace it.
                     if (Get(item.Name).Item == null && RowOf(item.Id) != null) return false;
                     return item.Deleted || item.Shown(TextPart) != null && item.Shown(Created) is { IsNone: false } && item.Values(TextPart).All(v => TextOf(v) != null);
                 }
@@ -444,7 +448,7 @@ namespace KillerNotes.Services
                 string group = GroupIn(item, InGroup) is { } inside ? _groups[inside].Path : "";
                 string tags = string.Join(", ", TagsOf(item).Select(t => _tags[t.Id].Name));
                 string color = Utf(item.Shown(Color)?.Here), trashed = Utf(item.Shown(Trashed)?.Here);
-                bool pinned = item.Shown(Pinned)?.Here != null;
+                bool pinned = item.Shown(Pinned)?.Here != null, spelling = item.Shown(Spelling)?.Here != null, syntax = item.Shown(Syntax)?.Here != null;
                 var value = item.Shown(TextPart) ?? throw new InvalidOperationException("The note has no text.");
 
                 bool isNew = row == null;
@@ -454,11 +458,11 @@ namespace KillerNotes.Services
                     string created = Utf(item.Shown(Created)?.Here);
                     Do("INSERT OR REPLACE INTO sync_notes(uid, note_id, created) VALUES ($a, $b, $c)", known.Name.Id.ToString(), id, created);
                     Do("INSERT INTO notes(id, title, created, modified, plain, sort_order) VALUES ($a, '', $b, $b, '', (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM notes))", id, created);
-                    row = new Row(id, created, "", "", "", "", "", 0, false, "");
+                    row = new Row(id, created, "", "", "", "", "", 0, false, false, false, "");
                 }
-                if (row.Group != group || row.Tags != tags || row.Color != color || row.Pinned != pinned || row.Deleted != trashed)
+                if (row.Group != group || row.Tags != tags || row.Color != color || row.Pinned != pinned || row.Spelling != spelling || row.Syntax != syntax || row.Deleted != trashed)
                 {
-                    Do("UPDATE notes SET notebook = $a, tags = $b, title_color = $c, pinned = $d, deleted = $e WHERE id = $f", group, tags, color, pinned ? 1 : 0, trashed, row.Id);
+                    Do("UPDATE notes SET notebook = $a, tags = $b, title_color = $c, pinned = $d, spellcheck = $e, syntax = $f, deleted = $g WHERE id = $h", group, tags, color, pinned ? 1 : 0, spelling ? 1 : 0, syntax ? 1 : 0, trashed, row.Id);
                     _notes.Add(row.Id);
                 }
                 if (known.Touched) WriteText(known, row, value, isNew);
@@ -569,18 +573,37 @@ namespace KillerNotes.Services
 
             private bool Touched(string kind) => _known.Values.Any(k => k.Name.Kind == kind && k.Touched);
 
-            private Row? RowOf(SyncId note) => Read("SELECT n.id, n.created, n.title, n.notebook, n.tags, n.modified, n.title_color, n.format, n.pinned, n.deleted " +
+            private Row? RowOf(SyncId note) => Read("SELECT n.id, n.created, n.title, n.notebook, n.tags, n.modified, n.title_color, n.format, n.pinned, n.deleted, n.spellcheck, n.syntax " +
                 "FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE s.uid = $a",
-                r => new Row(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), (int)r.GetInt64(7), r.GetInt64(8) != 0, r.GetString(9)), note.ToString()).FirstOrDefault();
+                r => new Row(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), (int)r.GetInt64(7), r.GetInt64(8) != 0, r.GetInt64(10) != 0, r.GetInt64(11) != 0, r.GetString(9)), note.ToString()).FirstOrDefault();
 
-            /// <summary>Drawings and recordings from before 1.6.0 are not named in the note. The app takes them over when the note is
-            /// saved, and until then it stays on this device.</summary>
-            private static bool HasOldAttachments(Row row)
+            // ---- Drawings and recordings from before 1.6.0 ----
+
+            /// <summary>They are beside the note, which doesn't name them, so it would go to the others without them. It gets today's
+            /// form as a save gives it, once, before anything of it is sent. Afterwards the app looks after them. The old text stays in the history.</summary>
+            private void TakeOverOldNotes()
             {
-                bool sketches = LoadSketches(row.Id).Count > 0, recordings = LoadRecordingIndex(row.Id).Count > 0;
-                if (!sketches && !recordings || LoadContent(row.Id) is not { } content || ReadNote(content) is not { } note) return false;
-                var kinds = NoteParts.TakeOut(content).Files.Select(f => f.Payload).ToList();
-                return sketches && !kinds.Contains(AttachmentKind.Sketch) && LegacySketches.Pictures(note).Count > 0 || recordings && !kinds.Contains(AttachmentKind.Recording);
+                var busy = new HashSet<long>(arrived.Busy);
+                foreach (string uid in Read("SELECT s.uid FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE (n.id IN (SELECT note_id FROM sketches) OR n.id IN (SELECT note_id FROM recordings)) " +
+                                            "AND NOT EXISTS (SELECT 1 FROM sync_items i WHERE i.kind = $a AND i.uid = s.uid AND i.state IS NOT NULL) ORDER BY n.id", r => r.GetString(0), Note))
+                {
+                    if (RowOf(SyncId.Parse(uid)) is not { } row || row.Format != NoteRecord.FormatRich) continue;
+                    if (busy.Contains(row.Id)) { _stay.Add(row.Id); continue; }
+                    var note = LoadContent(row.Id) is { } content ? ReadNote(content) : NoteNode.Create(NodeKind.Section);
+                    if (note == null)
+                    {
+                        _stay.Add(row.Id);
+                        _behind.Add(row.Id);
+                        continue;
+                    }
+                    var (taken, named, recordings) = OldAttachments.TakeOver(note, LoadSketches(row.Id), () => LoadOldRecordings(row.Id));
+                    if (named.Count == 0) continue;
+                    PutAttachments(named, tx);
+                    Snapshot(row.Id, force: true, tx);
+                    Store(row.Id, row.Title, row.Format, NotePackage.Write(taken), row.Modified);
+                    if (recordings > 0) Do("DELETE FROM recordings WHERE note_id = $a", row.Id);   // the drawings' rows stay, as after a save, for the versions in the history
+                    _notes.Add(row.Id);
+                }
             }
 
             /// <summary>The group that a part names, as it was when the groups were last put together.</summary>

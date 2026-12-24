@@ -88,41 +88,17 @@ public partial class MainWindow
     private void OnRichDocumentSaved() => _dropLegacyRecordings = false;
 
     /// <summary>
-    /// Takes over a note's sketches and recordings from before 1.6.0, as the Windows app does: each sketch goes on the
-    /// picture its number was counted on (LegacySketches), and the recordings come back as pictures at the end of the
-    /// note. A note whose pictures already carry markers was taken over before, and its old rows are left alone. Old
-    /// ink can't be read here, so a note with any is not taken over. Says how many recordings came back, or null.
+    /// Takes over a note's sketches and recordings from before 1.6.0 (Engine/Documents/OldAttachments.cs). Old ink can't
+    /// be read here, so a note with any is not taken over. Says how many recordings came back, or null.
     /// </summary>
     private int? TakeOverOld(long id, ref NoteNode note)
     {
-        var markers = note.Descendants().Where(n => n.Kind == NodeKind.Image)
-            .Select(n => Attachments.TryParseMarker(n["ToolTip"], out var kind, out _) ? kind : (AttachmentKind?)null).ToList();
-        var sketches = markers.Contains(AttachmentKind.Sketch) ? [] : NoteStore.LoadSketches(id);
-        if (sketches.Values.Any(payload => !SketchData.LooksLikeJson(payload))) return null;
-        var counted = LegacySketches.Pictures(note);
-        foreach (var (key, payload) in sketches.OrderBy(pair => pair.Key))
-        {
-            if (key < 0 || key >= counted.Count) continue;
-            var sketch = new Attachment(AttachmentKind.Sketch, payload);
-            Remember(sketch);
-            var picture = NoteTree.At(note, counted[key], counted[key].Length);
-            note = NoteTree.Replace(note, counted[key], counted[key].Length, picture.With("ToolTip", Attachments.Marker(AttachmentKind.Sketch, sketch.Hash)));
-        }
-        if (markers.Contains(AttachmentKind.Recording)) return 0;
-        var index = NoteStore.LoadRecordingIndex(id);
-        var line = new List<NoteNode>();
-        foreach (int ord in index.Keys.OrderBy(k => k))
-        {
-            if (NoteStore.LoadRecordingRaw(id, ord) is not { } raw) continue;
-            var recording = new Attachment(AttachmentKind.Recording, raw, index[ord]);
-            Remember(recording);
-            line.Add(PictureFile.Recording(recording.Hash));
-            line.Add(NoteNode.Run(" "));
-        }
-        if (line.Count == 0) return 0;
-        note = note.WithChildren([.. note.Children, NoteNode.Paragraph([.. line])]);
-        _dropLegacyRecordings = true;
-        return index.Count;
+        var (taken, named, recordings) = OldAttachments.TakeOver(note, NoteStore.LoadSketches(id), () => NoteStore.LoadOldRecordings(id));
+        if (named.Any(a => a.Kind == AttachmentKind.Sketch && !SketchData.LooksLikeJson(a.Payload))) return null;
+        foreach (var attachment in named) Remember(attachment);
+        note = taken;
+        _dropLegacyRecordings = recordings > 0;
+        return recordings;
     }
 
     // ---- The sketches and recordings of the open note ----

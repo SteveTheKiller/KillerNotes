@@ -35,7 +35,7 @@ CREATE TRIGGER sync_notes_ai AFTER INSERT ON notes BEGIN
     INSERT OR IGNORE INTO sync_notes(uid, note_id, created) VALUES (lower(hex(randomblob(16))), new.id, new.created);
     INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes WHERE note_id = new.id AND created = new.created;
 END;
-CREATE TRIGGER sync_notes_au AFTER UPDATE OF created, notebook, tags, title_color, pinned, deleted ON notes BEGIN
+CREATE TRIGGER sync_notes_au AFTER UPDATE OF created, notebook, tags, title_color, pinned, deleted, spellcheck, syntax ON notes BEGIN
     UPDATE sync_notes SET created = new.created WHERE note_id = old.id AND created = old.created AND old.created <> new.created;
     INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'row' FROM sync_notes WHERE note_id = new.id AND created IN (old.created, new.created);
 END;

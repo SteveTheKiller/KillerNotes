@@ -92,7 +92,11 @@ namespace KillerNotes.Engine.Tests
                         replaced.Add(Text(id));
                         Type(id);
                         break;
-                    case 6: NoteStore.SetPinned(id, random.Next(2) == 0); break;
+                    case 6:
+                        NoteStore.SetPinned(id, random.Next(2) == 0);
+                        NoteStore.SetSpellCheck(id, random.Next(2) == 0);
+                        NoteStore.SetSyntaxHighlight(id, random.Next(2) == 0);
+                        break;
                     case 7: NoteStore.SetTitleColor(id, random.Next(3) == 0 ? "" : "#00000" + random.Next(10)); break;
                     case 8: NoteStore.SetNoteTags(id, string.Join(", ", NoteStore.ListTags().Select(t => t.Name).Where(_ => random.Next(3) == 0))); break;
                     case 9: if (Groups().Count > 0) NoteStore.SetNoteGroup(id, Any(Groups())); break;

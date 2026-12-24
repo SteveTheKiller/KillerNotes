@@ -1491,6 +1491,15 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             return map;
         }
 
+        /// <summary>The recordings from before 1.6.0 that a note has beside it, in their order. An empty one is left out.</summary>
+        internal static List<Attachment> LoadOldRecordings(long noteId)
+        {
+            var found = new List<Attachment>();
+            foreach (var old in LoadRecordingIndex(noteId).OrderBy(r => r.Key))
+                if (LoadRecordingRaw(noteId, old.Key) is { } raw) found.Add(new Attachment(AttachmentKind.Recording, raw, old.Value));
+            return found;
+        }
+
         /// <summary>Copies a note's recording payloads and ordinals to a new note.</summary>
         public static void CopyRecordings(long sourceNoteId, long targetNoteId)
         {

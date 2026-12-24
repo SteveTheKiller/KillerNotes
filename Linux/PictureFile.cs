@@ -41,11 +41,6 @@ internal static class PictureFile
         catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
     }
 
-    /// <summary>The picture that stands for a recording in the stored note. Its marker names the audio, and the
-    /// editor draws the player over it.</summary>
-    internal static NoteNode Recording(string hash) =>
-        NoteNode.Image(new NotePicture(Dot, "png")).With("Stretch", "None").With("ToolTip", Attachments.Marker(AttachmentKind.Recording, hash));
-
-    // One clear pixel.
-    private static readonly byte[] Dot = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+    /// <summary>The picture that stands for a recording in the stored note.</summary>
+    internal static NoteNode Recording(string hash) => OldAttachments.Recording(hash);
 }

@@ -115,7 +115,7 @@ namespace KillerNotes.Engine.Tests
                 var files = content == null ? [] : NoteParts.TakeOut(content).Files;
                 var row = NoteStore.CaptureRow(n.Id) ?? throw new InvalidOperationException("The note is gone.");
                 lines.Add(string.Join(" | ", "note", NoteStore.NoteSyncId(n.Id), row.Title, row.Notebook.Replace(NoteStore.GroupSep, "/"), row.Tags, row.Created, row.Modified, row.TitleColor,
-                    row.Pinned ? "pinned" : "", row.Deleted, row.Format, row.Plain.Replace("\r\n", "\\n").Replace("\n", "\\n"), NoteForm.HashOf(content, row.Format == NoteRecord.FormatMarkdown).Substring(0, 8),
+                    row.Pinned ? "pinned" : "", row.SpellCheck ? "spelling" : "", row.SyntaxHighlight ? "syntax" : "", row.Deleted, row.Format, row.Plain.Replace("\r\n", "\\n").Replace("\n", "\\n"), NoteForm.HashOf(content, row.Format == NoteRecord.FormatMarkdown).Substring(0, 8),
                     string.Join(",", files.Select(f => f.Hash.Substring(0, 8) + (f.Payload is { } kind ? NoteStore.GetAttachment(f.Hash) is { } a && a.Kind == kind ? ":" + kind + a.DurationMs : ":missing" : f.Bytes == null ? ":gray" : "")))));
             }
             lines.AddRange(NoteStore.ListGroupTree().Select(g => "group | " + g.Path.Replace(NoteStore.GroupSep, "/") + " | " + g.Parent.Replace(NoteStore.GroupSep, "/") + " | " + g.Color + " | " + NoteStore.GroupSyncId(g.Path)));

@@ -616,6 +616,32 @@ namespace KillerNotes.Engine.Tests
             Assert.Null(Pass(new(null, null))?.Templates);   // now somebody took it away
         }
 
+        [Fact]
+        public void SpellCheckAndSyntaxColorsAreTheNotesOwn()
+        {
+            _devices.On("pc");
+            long id = Make("a");
+            Same("pc", "phone");
+            _devices.On("pc");
+            NoteStore.SetSpellCheck(id, true);
+            NoteStore.SetSyntaxHighlight(id, true);
+            Assert.Empty(_devices.Talk("pc").Notes);
+            var changed = _devices.Talk("phone").Notes;
+            Assert.Equal([Find("a")], changed);   // an open note has to show it
+            Assert.Equal((true, true), (Row("a").SpellCheck, Row("a").SyntaxHighlight));
+
+            // Each by itself: one device turns one off while another one types.
+            NoteStore.SetSpellCheck(Find("a"), false);
+            _devices.On("pc");
+            Type(id, "a", "<P>more</P>");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal((false, true, "more"), (Row("a").SpellCheck, Row("a").SyntaxHighlight, Text(Find("a"))));
+            }
+        }
+
         // ---- Pictures, drawings and recordings ----
 
         private static readonly byte[] Photo = [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 1, 0xFF, 0xC0, 0, 17, 8, 1, 44, 1, 144, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 7];
@@ -664,6 +690,112 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal((AttachmentKind.Recording, 2000), (NoteStore.GetAttachment(recording.Hash)?.Kind, NoteStore.GetAttachment(recording.Hash)?.DurationMs));
             Assert.Equal("a", Assert.Single(NoteStore.List<NoteRecord>("beach")).Title);   // the words in a drawing are found
             Assert.Empty(NoteStore.SyncMissing());
+        }
+
+        // ---- Drawings and recordings from before 1.6.0 ----
+
+        private static readonly byte[] Ink = [0x00, 0xC3, 0x01, 0x02];   // what drawings were before 1.4, which only Windows reads
+
+        /// <summary>A note as 1.5 left it: nothing in it names the drawing or the recording.</summary>
+        private static long MakeOld(string title, byte[] drawing, byte[]? content = null)
+        {
+            long id = NoteStore.Create(title);
+            Put(id, title, With("text", Picture(Photo, "jpeg"), Picture(Png(1))));
+            if (content != null) NoteStore.Save(id, title, content, "text");
+            NoteStore.SaveSketches(id, new Dictionary<int, byte[]> { [1] = drawing });
+            NoteStore.AddRecording(id, Recording().Payload, 2000);
+            return id;
+        }
+
+        [Fact]
+        public void OldDrawingsAndRecordingsComeAlongWhenSyncIsTurnedOn()
+        {
+            _devices.On("pc", sync: false);
+            long id = MakeOld("a", Sketch("on the beach").Payload), ink = MakeOld("ink", Ink), trashed = MakeOld("t", Sketch("gone").Payload);
+            NoteStore.Trash(trashed);
+            NoteStore.Snapshot(id, force: true);
+            string modified = Row("a").Modified;
+            byte[] was = NoteStore.LoadContent(id) ?? [], sound = Assert.Single(NoteStore.LoadOldRecordings(id)).Payload;
+
+            _devices.On("pc");
+            var result = _devices.Talk("pc");
+            Assert.Empty(result.Behind);
+            Assert.Equal([id, ink, trashed], result.Notes.OrderBy(n => n));   // the app has to load an open one again
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                var pictures = Pictures(Find("a"));
+                Assert.Equal([Photo, Png(1)], pictures.Take(2).Select(File));
+                Assert.Null(pictures[0]["ToolTip"]);
+                Assert.Equal(Attachments.Marker(AttachmentKind.Sketch, Sketch("on the beach").Hash), pictures[1]["ToolTip"]);
+                Assert.Equal(Attachments.Marker(AttachmentKind.Recording, Attachments.HashOf(sound)), pictures[2]["ToolTip"]);
+                Assert.Equal(sound, NoteStore.GetAttachment(Attachments.HashOf(sound))?.Payload);
+                Assert.Equal(2000, NoteStore.GetAttachment(Attachments.HashOf(sound))?.DurationMs);
+                Assert.Equal("a", Assert.Single(NoteStore.List<NoteRecord>("beach")).Title);
+                Assert.Equal(Ink, NoteStore.GetAttachment(Attachments.HashOf(Ink))?.Payload);
+                Assert.Equal(modified, Row("a").Modified);
+                Assert.Equal(3, Pictures(Assert.Single(NoteStore.ListTrash<NoteRecord>()).Id).Count);
+            }
+            _devices.On("pc");
+            Assert.Equal(was, NoteStore.LoadVersion(Assert.Single(NoteStore.ListHistory(id)).Id)?.Content);
+            Assert.Empty(NoteStore.LoadOldRecordings(id));
+
+            // Only once: somebody takes the drawing out, and the next pass doesn't put it on another picture.
+            Put(id, "a", With("text", Picture(Photo, "jpeg"), Picture(Png(2))));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.All(Pictures(Find("a")), p => Assert.Null(p["ToolTip"]));
+        }
+
+        [Fact]
+        public void AnOldNoteThatCannotBeReadStaysAndIsNamed()
+        {
+            byte[] damaged = [.. "PK"u8, 3, 4, 9, 9, 9];
+            _devices.On("pc", sync: false);
+            long id = MakeOld("broken", Sketch("words").Payload, damaged);
+            long empty = NoteStore.Create("empty");
+            NoteStore.AddRecording(empty, Recording().Payload, 2000);   // spoken into a note with nothing in it
+            _devices.On("pc");
+            for (int i = 0; i < 2; i++) Assert.Equal([id], _devices.Talk("pc").Behind);
+            _devices.Talk("phone");
+            Assert.Equal(["empty"], Titles());
+            Assert.Single(Pictures(Find("empty")));
+
+            _devices.On("pc");
+            Assert.Equal(damaged, NoteStore.LoadContent(id));
+            Assert.Single(NoteStore.LoadSketches(id));
+            Assert.Single(NoteStore.LoadOldRecordings(id));
+
+            // Once somebody has written it again, it goes like any other.
+            Put(id, "broken", With("text", Picture(Png(1))));
+            Assert.Empty(_devices.Talk("pc").Behind);
+            _devices.Talk("phone");
+            Assert.Equal(["broken", "empty"], Titles());
+        }
+
+        [Fact]
+        public void AnOldNoteInUseIsTakenOverAfterwards()
+        {
+            _devices.On("pc", sync: false);
+            long id = MakeOld("a", Sketch("words").Payload);
+            byte[]? was = NoteStore.LoadContent(id);
+            _devices.On("pc");
+            Assert.Empty(_devices.Talk("pc", busy: id).Behind);
+            Assert.Equal(was, NoteStore.LoadContent(id));
+            Assert.DoesNotContain(_devices.Server.Keys, i => i.Kind == "note");
+            Same("pc", "phone");
+            Assert.Equal(3, Pictures(Find("a")).Count);
+        }
+
+        [Fact]
+        public void TwoCopiesOfAnOldNotepadTakeItOverTheSameWay()
+        {
+            _devices.On("pc", sync: false);
+            MakeOld("a", Sketch("words").Payload);
+            _devices.CopyTo("phone");
+            Same("pc", "phone");
+            Assert.Equal(["a"], Titles());
         }
 
         [Fact]

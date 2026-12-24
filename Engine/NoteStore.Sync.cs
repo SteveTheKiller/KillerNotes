@@ -23,7 +23,9 @@ namespace KillerNotes.Services
     /// <param name="Lists">Whether groups or tags changed.</param>
     /// <param name="Roles">What the app has to keep as its groups for templates and daily notes, or null when it said nothing.
     /// It confirms with <see cref="NoteStore.SyncRolesApplied"/>.</param>
-    internal sealed record SyncResult(IReadOnlyCollection<long> Notes, bool Lists, GroupRoles? Roles);
+    /// <param name="Behind">Notes that stay on this device, for the status to name: they have drawings or recordings from before
+    /// 1.6.0, and their text can't be read to put them in.</param>
+    internal sealed record SyncResult(IReadOnlyCollection<long> Notes, bool Lists, GroupRoles? Roles, IReadOnlyCollection<long> Behind);
 
     /// <summary>
     /// The open notepad's side of sync. The core (Sync\) knows what an item is and how two states of it become one. Here
