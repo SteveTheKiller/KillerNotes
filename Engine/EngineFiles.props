@@ -19,6 +19,8 @@
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\VaultSnapshot.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WavEdit.cs" />
     <EngineFile Include="$(MSBuildThisFileDirectory)..\Services\WikiLinks.cs" />
+    <!-- The sync core, which comes from KillerUI. -->
+    <EngineFile Include="$(MSBuildThisFileDirectory)..\Sync\*.cs" />
   </ItemGroup>
 
 </Project>
