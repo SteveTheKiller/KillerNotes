@@ -8,6 +8,7 @@ using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using KillerFamily.Sync;
@@ -157,7 +158,7 @@ namespace KillerNotes.Screens
                 // A screen that goes off locks the app, and with that the code is gone.
                 App.Host.StayAwake(_desk.Page is SyncPage.Invite or SyncPage.Guest or SyncPage.Adding or SyncPage.Asking);
             }
-            if (_desk.Message != null || _desk.IsBusy) _own = null;
+            if (_desk.IsBusy || _desk.Message != null && _desk.Message != _said) _own = null;
             _refresh();
             Say();
             _page.IsEnabled = !_desk.IsBusy;
@@ -167,7 +168,8 @@ namespace KillerNotes.Screens
         // top is off the screen. The same words a second time are a new line, and are shown again too.
         private void Say()
         {
-            var line = _desk.Message is { } message ? (message.Say(_writer), message.Tone) : _desk.IsBusy ? (Text("Busy"), SyncTone.Waits) : _own;
+            // The desk keeps its last line until the next thing is done, so what the page itself has to say is newer.
+            var line = _own ?? (_desk.Message is { } message ? (message.Say(_writer), message.Tone) : _desk.IsBusy ? (Text("Busy"), SyncTone.Waits) : null);
             if (_desk.Message != null && _desk.Message != _said) ToTop();
             _said = _desk.Message;
             _says.IsVisible = line != null;
@@ -258,7 +260,14 @@ namespace KillerNotes.Screens
             var text = new StackPanel { Children = { Title(Text("CodeHead")), Words(Text("CodeText")) } };
             if (_desk.IsNewCode) text.Children.Add(Words(Text("CodeNew"), 10));
             Add(Around(text,
-                new StackPanel { Children = { Picture(_desk.LinkOf(code)), CodeText(code.ToString()), Other("duplicate", W["Ctx_Copy"], () => Copy(code.ToString())) } },
+                new StackPanel
+                {
+                    Children =
+                    {
+                        Picture(_desk.LinkOf(code)), CodeText(code.ToString()),
+                        new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Children = { Other("export", W["Btn_Save"], () => Save(code)), Other("duplicate", W["Ctx_Copy"], () => Copy(code.ToString())) } },
+                    },
+                },
                 new StackPanel { Children = { Main("tick", Text("CodeSaved"), _desk.Saved), Other("right", Text("NotNow"), _desk.Back, "MutedTextBrush") } }));
         }
 
@@ -297,7 +306,7 @@ namespace KillerNotes.Screens
                             ? Marked(line.Tone, Words(words, 0, 17), Does(line))
                             : Marked(line.Tone, Words(words, 0, 14.5, line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), 8, mark: line.Tone == SyncTone.Asks));
                 }
-                if (!IsNew(ref had, _desk.CanChange + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {d.Seen:d}")))) return;
+                if (!IsNew(ref had, _desk.CanChange + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {d.Day:d}")))) return;
                 devices.Children.Clear();
                 foreach (var device in those) devices.Children.Add(Device(device));
                 heading.IsVisible = those.Count > 0;
@@ -314,7 +323,7 @@ namespace KillerNotes.Screens
 
         private Border Device(SyncDevice device)
         {
-            string more = device.Leaving ? Text("Leaving") : device.IsMe ? Text("ThisDevice") : device.Seen is { } day ? Text("Last", _writer.Date(day.ToLocalTime(), false)) : Text("Never");
+            string more = device.Leaving ? Text("Leaving") : device.IsMe ? Text("ThisDevice") : device.Day is { } day ? Text("Last", _writer.Date(day, false)) : Text("Never");
             var remove = _desk.CanChange && !device.IsMe && !device.Leaving
                 ? K.IconButton("trash", Text("RemoveDevice") + ", " + device.Name, () => _desk.Remove(device), 19) : null;
             return Line(device.Name, more, remove);
@@ -583,6 +592,26 @@ namespace KillerNotes.Screens
             Tell(Text("Copied"));
         }
 
+        /// <summary>The page to keep, right into the file that somebody picks. It's never in a file of the app. Whether the code is
+        /// in a safe place now is still for them to say.</summary>
+        private async Task Save(SyncCode code)
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } files) return;
+            var sheet = new SyncSheet(code, "KillerNotes", Path.GetFileNameWithoutExtension(NoteStore.ActiveDbFile), _writer.Date(DateTime.Now, false), W.Whole);
+            var kind = new FilePickerFileType(Text("SheetFile")) { Patterns = ["*.html"], MimeTypes = ["text/html"] };
+            try
+            {
+                if (await App.Pick(() => App.Host.NewFile(files, new() { SuggestedFileName = "KillerNotes, " + sheet.Title, DefaultExtension = "html", FileTypeChoices = [kind] })) is not { } to) return;
+                await using (to) await to.WriteAsync(System.Text.Encoding.UTF8.GetBytes(sheet.ToHtml(W.Tag, W.IsRightToLeft)));
+                Tell(Text("Stored"));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                Tell(Text("NotDone", ex.Message), SyncTone.Asks);
+            }
+        }
+
         private TextBlock CodeText(string code)
         {
             var text = Words(code, 12, 16);
@@ -593,24 +622,13 @@ namespace KillerNotes.Screens
         /// <summary>Black on white in every theme, because some cameras can't read it otherwise.</summary>
         private static Border Picture(string text)
         {
-            const int free = 4, side = 5;
-            bool[,] dark = SyncQr.Make(text);
-            int size = dark.GetLength(0);
-            var path = new System.Text.StringBuilder();
-            for (int row = 0; row < size; row++)
-                for (int at = 0; at < size; at++)
-                {
-                    int from = at;
-                    while (at < size && dark[row, at]) at++;
-                    if (at > from) path.Append(CultureInfo.InvariantCulture, $"M{from + free},{row + free}h{at - from}v1h{from - at}z");
-                }
-            var squares = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(path.ToString()), Fill = Brushes.Black };
-            RenderOptions.SetEdgeMode(squares, EdgeMode.Aliased);   // or a light line shines through between two rows
-            int all = size + 2 * free;
+            const int side = 5;
+            var (path, size) = SyncQr.Draw(text);
+            var squares = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(path), Fill = Brushes.Black };
             return new Border
             {
                 Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 14, 0, 0),
-                Child = new Viewbox { Width = all * side, Height = all * side, Child = new Canvas { Width = all, Height = all, Children = { squares } } },
+                Child = new Viewbox { Width = size * side, Height = size * side, Child = new Canvas { Width = size, Height = size, Children = { squares } } },
             };
         }
     }

@@ -27,6 +27,10 @@ namespace KillerNotes.Screens
         internal virtual async Task<IBackupFolder?> BackupFolder(Avalonia.Platform.Storage.IStorageProvider files, string bookmark) =>
             await files.OpenFolderBookmarkAsync(bookmark) is { } folder ? new PickedFolder(folder) : null;
 
+        /// <summary>Asks where a new file shall go, and gives what to write it into. Null when nobody picked a place.</summary>
+        internal virtual async Task<Stream?> NewFile(Avalonia.Platform.Storage.IStorageProvider files, Avalonia.Platform.Storage.FilePickerSaveOptions options) =>
+            await files.SaveFilePickerAsync(options) is { } file ? await file.OpenWriteAsync() : null;
+
         /// <summary>Who signed the app, and the SHA-256 of the certificate. The system has checked the
         /// signature before it installed the app. Null when there is none.</summary>
         internal virtual (string Publisher, string Thumbprint)? Signature => null;

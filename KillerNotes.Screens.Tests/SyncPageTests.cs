@@ -98,6 +98,40 @@ namespace KillerNotes.Screens.Tests
             await See(phone, "Up to date.");
         }
 
+        /// <summary>The page to keep is written into the file that somebody picks and nowhere else, and it doesn't count as "I've saved it".</summary>
+        [Fact]
+        public Task TheRecoveryCodeGoesIntoAFile()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                await TurnOn(phone);
+                await LetIn(phone, second);
+                await See(phone, "Save your recovery code");
+                string code = Code(phone);
+
+                phone.Tap("Save");   // and nobody picks a place
+                Assert.False(phone.Shows("Saved."));
+                var file = new MemoryStream();
+                string name = "";
+                phone.Host.Picks = n => { name = n; return file; };
+                phone.Tap("Save");
+                await See(phone, "Saved.");
+                Assert.Equal("KillerNotes, Sync recovery code.html", name);
+                string page = System.Text.Encoding.UTF8.GetString(file.ToArray());
+                foreach (string part in new[] { "lang=\"en-US\"", ">Sync recovery code<", "KillerNotes, notes, ", ">" + code + "<", "Keep this page like a house key." }) Assert.Contains(part, page);
+                Assert.True(phone.Shows("Save your recovery code"));
+                Assert.DoesNotContain(Directory.EnumerateFiles(Folder, "*", SearchOption.AllDirectories), f => Path.GetExtension(f) == ".html");
+
+                phone.Host.Picks = _ => throw new IOException("The disk is full.");
+                phone.Tap("Save");
+                await See(phone, "That didn't work. The disk is full.");
+                phone.Host.Problems.Clear();
+                phone.Tap("Not now");
+                await See(phone, "The recovery code isn't saved yet.");
+            });
+        }
+
         [Fact]
         public Task FromTheSettingsToASecondDeviceAndTheRecoveryCode()
         {
