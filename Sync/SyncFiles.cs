@@ -138,8 +138,8 @@ namespace KillerFamily.Sync
                         if ((have[p] = keys.OpenFile(file.Sha256, p, parts, part)) == null) { road.Bad.Add(file); break; }
                     }
                     if (have.Any(p => p == null)) continue;
-                    _parts.Remove(file); byte[] bytes = have.Length == 1 ? have[0]! : have.SelectMany(p => p!).ToArray();
-                    if (SyncBytes.Compare(SyncCrypto.Sha256(bytes), file.Sha256) != 0) { road.Bad.Add(file); continue; }
+                    byte[] bytes = have.Length == 1 ? have[0]! : have.SelectMany(p => p!).ToArray();
+                    if (SyncBytes.Compare(SyncCrypto.Sha256(bytes), file.Sha256) != 0) { road.Bad.Add(file); _parts.Remove(file); continue; }
                     whole.Add(new KeyValuePair<SyncFile, byte[]>(file, bytes)); if ((size += bytes.Length) >= Bunch || whole.Count >= Files) await Take().ConfigureAwait(false);
                 }
             }
@@ -150,7 +150,9 @@ namespace KillerFamily.Sync
             async Task Take()
             {
                 if (whole.Count == 0) return;
-                await In(b => { _app.TakeFiles(whole); _wrote = true; return 0; }, stop).ConfigureAwait(false); whole.Clear(); size = 0; took = true;
+                await In(b => { _app.TakeFiles(whole); _wrote = true; return 0; }, stop).ConfigureAwait(false);
+                foreach (var file in whole) _parts.Remove(file.Key);   // not before, or a full disk would have them loaded again and again
+                whole.Clear(); size = 0; took = true;
                 foreach (var other in _roads) if (other != road) other.Asked = null;   // they may be waiting for these
                 await Look(stop).ConfigureAwait(false);   // and so may a long text
                 await Tell(stop).ConfigureAwait(false);
