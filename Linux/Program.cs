@@ -21,16 +21,17 @@ public partial class App : Application
     /// (Wayland has no window to put away before it is shown), it is put away the moment it opens.</summary>
     internal static void StartMinimized(Avalonia.Controls.Window window)
     {
-        bool maximized = window.WindowState == WindowState.Maximized, restored = false;
+        bool maximized = window.WindowState == WindowState.Maximized, restored = false, opening = OnWayland;
         window.WindowState = WindowState.Minimized;
         window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            opening = false;
             if (window.WindowState != WindowState.Minimized && !restored) window.WindowState = WindowState.Minimized;
         });
         void Changed(object? sender, Avalonia.AvaloniaPropertyChangedEventArgs e)
         {
             if (e.Property != Avalonia.Controls.Window.WindowStateProperty || window.WindowState == WindowState.Minimized) return;
-            if (!window.IsVisible) return;   // the desktop's own first show, not a restore
+            if (!window.IsVisible || opening) return;   // the desktop's own first show, or its maximizing under Wayland, not a restore
             restored = true;
             window.PropertyChanged -= Changed;
             if (maximized && window.WindowState == WindowState.Normal) window.WindowState = WindowState.Maximized;

@@ -66,13 +66,69 @@ public partial class MainWindow
     /// <summary>The window's place is saved as it closes, because a closed window no longer knows where it was. The event comes
     /// after OnClosing (Shell/Notes.EmptyState.cs), which can call the close off. An override here would hide that one: C# skips
     /// overrides when it looks up base.OnClosing, and finds the kit's empty one.</summary>
-    private void InitChromeExtras() => Closing += (_, e) => { if (!e.Cancel) WindowPlacement.Save(this, ThemeManager.SetSetting); };
+    private void InitChromeExtras() => Closing += (_, e) => { if (!e.Cancel) SavePlacement(); };
     private static void ApplyCornerState() { }                // the window manager draws the corners
     internal static void ApplyThemeBorder(Window _) { }       // and the frame
     private void ApplyGrainTexture() => GrainTexture.Apply(this, "GrainBrush", "TitleGrainBrush", "ToolbarGrainBrush", "StatusGrainBrush", "FlyoutGrainBrush");
     private void FadeInContent() => Anim.FadeIn(RootGrid);
 
-    private void RestoreWindowPlacement() => WindowPlacement.Restore(this, ThemeManager.GetSetting);
+    private void RestoreWindowPlacement()
+    {
+        WindowPlacement.Restore(this, ThemeManager.GetSetting);
+        if (App.OnWayland && WindowState == WindowState.Maximized) (_hidAs, _normalPlace) = (WindowState, RestoreBounds);
+    }
+
+    // ---- Maximized or full screen, over a time in the tray ----
+
+    /// <summary>What the window was when it hid, and where it goes back to once it is neither maximized nor full screen
+    /// anymore. No place means that it hid in its normal one.</summary>
+    private WindowState _hidAs;
+    private Rect? _normalPlace;
+    private WindowState _lastShown;   // the state it had when it was last not minimized
+
+    /// <summary>Hidden, the window can be ended without showing again, so its place is saved here.</summary>
+    public override void Hide()
+    {
+        if (IsVisible)
+        {
+            SavePlacement();
+            _hidAs = _fullscreen ? WindowState.FullScreen : WindowPlacement.IsMaximized(this) ? WindowState.Maximized : WindowState.Normal;
+            _normalPlace = _hidAs == WindowState.Normal ? null : _normalPlace ?? RestoreBounds;
+        }
+        base.Hide();
+    }
+
+    /// <summary>Shown again, the window is what it was. An X11 desktop forgets that as the window hides, and reads it again as
+    /// the window appears. Under Wayland the window that appears is a new one, also the first time, and can only ask once it
+    /// is there.</summary>
+    public override void Show()
+    {
+        if (IsVisible || _normalPlace is not { } normal) { base.Show(); return; }
+        if (!App.OnWayland)
+        {
+            // It keeps the size it hid with. One that asks for its normal size just then is drawn smaller than the desktop makes it.
+            WindowState = _hidAs;
+            base.Show();
+            return;
+        }
+        _normalPlace = null;
+        (Width, Height) = (normal.Width, normal.Height);
+        base.Show();
+        WindowState = _hidAs;
+    }
+
+    /// <summary>Puts the window in its normal place, which an X11 desktop no longer knows once it was hidden. It moves while it
+    /// is hidden, and gets its size back when it stops being maximized.</summary>
+    private void TakeNormalPlace()
+    {
+        if (_normalPlace is not { } normal) return;
+        if (!IsVisible) { Position = new((int)normal.X, (int)normal.Y); return; }
+        _normalPlace = null;
+        (Width, Height) = (normal.Width, normal.Height);
+    }
+
+    // Maximized ever since it hid, the window still has the place that was saved then.
+    private void SavePlacement() { if (IsVisible && _normalPlace == null) WindowPlacement.Save(this, ThemeManager.SetSetting); }
 
     // ---- Caption buttons ----
 
@@ -85,6 +141,12 @@ public partial class MainWindow
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
+        if (WindowState != WindowState.Minimized)
+        {
+            bool normalAgain = WindowState == WindowState.Normal && _lastShown != WindowState.Normal;
+            _lastShown = WindowState;
+            if (normalAgain) TakeNormalPlace();
+        }
         if (MaximizeBtn == null) return;
         bool maximized = WindowState == WindowState.Maximized;
         SetMaximizeGlyph(MaximizeBtn, char.ConvertFromUtf32(maximized ? 0xE923 : 0xE922));

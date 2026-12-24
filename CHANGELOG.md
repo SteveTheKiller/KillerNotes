@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
 - On Linux, Unlock in the quick note window waits until KillerNotes is in front before it asks for the password, so typing goes into the prompt.
-- On Linux, a minimized window comes back from the tray or the dock's list as it was, with its size or maximized.
+- On Linux, a minimized or hidden window comes back from the tray or the dock's list as it was: maximized, in full screen or at its own size. With Wayland, KillerNotes also opens maximized if you closed it that way.
 - On Linux, a window that closes no longer takes the keyboard from a text box in another window, which lost its selection and what was typed next.
 - On Linux, a drop-down list left open when its window hides opens again on the next click.
 - On Linux, the open tab takes the format bar's color when the bar is docked under it. It kept the page's.
