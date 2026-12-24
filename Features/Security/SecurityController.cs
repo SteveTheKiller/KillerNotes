@@ -407,11 +407,14 @@ namespace KillerNotes.Features.Security
             var ui = _host.Window.Dispatcher;
             _rekey = _rekey.ContinueWith(_ =>
             {
-                int left = SyncBackup.NewPassword(bySync, oldPassword, newPassword);
                 BackupService.RekeyResult result = default;
-                try { if (folder != null) result = BackupService.RekeyBackups(folder, dbFile, oldPassword, newPassword); }
+                try
+                {
+                    int left = SyncBackup.NewPassword(bySync, oldPassword, newPassword);
+                    if (folder != null) result = BackupService.RekeyBackups(folder, dbFile, oldPassword, newPassword);
+                    result = result with { Skipped = result.Skipped + left };
+                }
                 catch (Exception ex) { result = new BackupService.RekeyResult(0, 0, ex.Message); }
-                result = result with { Skipped = result.Skipped + left };
                 if (result.Error == null && result.Skipped == 0) return;
                 ui.BeginInvoke(new Action(() => _host.SetStatus(result.Error != null    // strings are UI-thread resources
                     ? string.Format(_host.Loc("Str_St_BackupsNotReached"), result.Error)
