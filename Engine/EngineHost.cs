@@ -1,3 +1,4 @@
+using KillerFamily.Sync;
 using KillerNotes.Models;
 
 namespace KillerNotes.Services
@@ -36,5 +37,10 @@ namespace KillerNotes.Services
         /// <summary>A fixed id for this machine, or null when there is none to read.</summary>
         internal static Func<string?> MachineId = () =>
             File.Exists("/etc/machine-id") ? File.ReadAllText("/etc/machine-id").Trim() : null;
+
+        /// <summary>Where this system keeps a device's keys for sync, and the ways that are turned on for the open
+        /// notepad (SyncLoop.Open). As long as one of them is null, nothing syncs.</summary>
+        internal static ISyncSecrets? SyncSecrets;
+        internal static Func<SyncDoor, IEnumerable<ISyncPlace>>? SyncWays;
     }
 }

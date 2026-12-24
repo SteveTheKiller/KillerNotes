@@ -50,6 +50,11 @@ namespace KillerNotes.Services
 
             private SqliteTransaction Open => _open ?? throw new InvalidOperationException("This belongs inside Together.");
 
+            /// <summary>Whether what is being written right now comes from here.</summary>
+            internal bool IsWriting => _open != null;
+            /// <summary>Whether something was changed that <see cref="Changes"/> hasn't named yet. Outside of a transaction too.</summary>
+            internal bool HasChanges => ReferenceEquals(NoteStore._db, _db) && HasSyncIds && AnyDirty();
+
             /// <summary>Does something in one transaction. All of it or nothing is written.</summary>
             /// <returns>False if this notepad isn't open anymore, or can't sync. Then nothing was done.</returns>
             internal bool Together(Action work)

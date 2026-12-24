@@ -12,7 +12,7 @@ namespace KillerNotes.Engine.Tests
     /// </summary>
     internal sealed class PretendDevices : IDisposable
     {
-        private sealed class Secrets : ISyncSecrets
+        internal sealed class Secrets : ISyncSecrets
         {
             internal readonly Dictionary<string, byte[]> Kept = new(StringComparer.Ordinal);
             public byte[]? Load(string name) => Kept.TryGetValue(name, out var secret) ? secret : null;
@@ -24,8 +24,18 @@ namespace KillerNotes.Engine.Tests
         private static readonly Dictionary<string, DeviceKeys> Devices = Made.ToDictionary(m => m.Key, m => { var self = SyncSelf.Make(m.Value, m.Key); self.Save(); return self.Keys; });
         private static readonly SyncList List = Devices.Skip(1).Aggregate(SyncList.First(Devices.First().Value, Devices.First().Key, DeviceKeys.Make().Public), (list, d) => list.With(d.Value.Public, d.Key));
 
+        /// <summary>The same devices for a test in which the loop runs by itself.</summary>
+        internal static DeviceKeys KeysOf(string device) => Devices[device];
+        internal static SyncList Everybody => List;
+        internal static Secrets SecretsOf(string device)
+        {
+            var own = new Secrets();
+            foreach (var secret in Made[device].Kept) own.Save(secret.Key, secret.Value);
+            return own;
+        }
+
         /// <summary>What lies on one way. A server keeps the last state of an item, and in a folder every device has its own.</summary>
-        private sealed class Place
+        internal sealed class Place
         {
             internal readonly Dictionary<string, (SealedItem Item, long At)> Items = new(StringComparer.Ordinal);
             internal readonly Dictionary<string, byte[]?[]> Files = new(StringComparer.Ordinal);
@@ -42,15 +52,16 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
-        /// <summary>A device's way to such a place. It gives out a few items at a time.</summary>
-        private sealed class Road(Place place, SyncWay way, string device, Func<bool> canStore) : ISyncPlace
+        /// <summary>A device's way to such a place. It gives out a few items at a time. A loop that runs by itself uses it from other threads than the test.</summary>
+        internal sealed class Road(Place place, SyncWay way, string device, Func<bool> canStore) : ISyncPlace
         {
             private const int Page = 5;
             private bool IsServer => way == SyncWay.Server;
             public SyncWay Way => way;
             public bool Ordered => IsServer;
 
-            public Task<SyncFound> Fetch(byte[]? since, CancellationToken stop)
+            public Task<SyncFound> Fetch(byte[]? since, CancellationToken stop) { lock (place) return Task.FromResult(Fetch(since)); }
+            private SyncFound Fetch(byte[]? since)
             {
                 bool lost = since != null && BitConverter.ToInt64(since, 8) != place.Times;
                 long at = since == null || lost ? 0 : BitConverter.ToInt64(since, 0);
@@ -58,10 +69,11 @@ namespace KillerNotes.Engine.Tests
                 var there = place.Items.Where(i => i.Value.At > at && (IsServer || at == 0 || !i.Key.StartsWith(device, StringComparison.Ordinal))).Select(i => i.Value).OrderBy(i => i.At).ToList();
                 bool more = there.Count > Page;
                 long next = more ? there[Page - 1].At : place.Last;
-                return Task.FromResult(new SyncFound([.. there.Take(Page).Select(i => i.Item)], [.. BitConverter.GetBytes(next), .. BitConverter.GetBytes(place.Times)], more, lost));
+                return new SyncFound([.. there.Take(Page).Select(i => i.Item)], [.. BitConverter.GetBytes(next), .. BitConverter.GetBytes(place.Times)], more, lost);
             }
 
-            public Task<IReadOnlyList<bool>> Store(IReadOnlyList<SealedItem> items, byte[]? since, CancellationToken stop)
+            public Task<IReadOnlyList<bool>> Store(IReadOnlyList<SealedItem> items, byte[]? since, CancellationToken stop) { lock (place) return Task.FromResult(Store(items, since)); }
+            private IReadOnlyList<bool> Store(IReadOnlyList<SealedItem> items, byte[]? since)
             {
                 if (!canStore()) throw new SyncPlaceException(SyncProblem.Full);
                 long at = since == null ? 0 : BitConverter.ToInt64(since, 0);
@@ -73,14 +85,14 @@ namespace KillerNotes.Engine.Tests
                     if (can) place.Store(item, IsServer ? "" : device);
                     stored.Add(can);
                 }
-                return Task.FromResult<IReadOnlyList<bool>>(stored);
+                return stored;
             }
 
             public Task<IReadOnlyList<SyncListStep>> Steps(byte[]? since, CancellationToken stop) => Task.FromResult<IReadOnlyList<SyncListStep>>([]);
             /// <summary>A server deletes an item when everybody has let go of it. In a folder a device only takes away its own.</summary>
             public Task Drop(IReadOnlyList<byte[]> items, CancellationToken stop)
             {
-                foreach (string item in items.Select(SyncBytes.ToHex))
+                lock (place) foreach (string item in items.Select(SyncBytes.ToHex))
                 {
                     place.Dropped.Add((item, device));
                     if (!IsServer) place.Items.Remove(device + item);
@@ -117,7 +129,7 @@ namespace KillerNotes.Engine.Tests
             Path.Combine(Path.GetTempPath(), "kn-devices-" + Guid.NewGuid().ToString("N"))).FullName;
         private readonly SyncKeys _keys = SyncKeys.Make();
         private readonly Dictionary<SyncWay, Place> _places = new() { [SyncWay.Server] = new(), [SyncWay.Folder] = new() };
-        private readonly Dictionary<string, Secrets> _secrets = Made.ToDictionary(m => m.Key, m => { var own = new Secrets(); foreach (var secret in m.Value.Kept) own.Save(secret.Key, secret.Value); return own; });
+        private readonly Dictionary<string, Secrets> _secrets = Made.ToDictionary(m => m.Key, m => SecretsOf(m.Key));
         private NoteStore.SyncedNotepad? _notepad;
         private SyncBook? _book;
         private SyncLoop? _loop;
