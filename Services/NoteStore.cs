@@ -761,8 +761,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         /// </summary>
         public static List<T> List<T>(string? search = null, string sort = "created-desc") where T : NoteRecord, new()
         {
-            var results = new List<T>();
-            if (_db == null) return results;
+            if (_db == null) return [];
 
             string order = sort switch
             {
@@ -796,9 +795,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
                 cmd.CommandText = $"SELECT {cols} FROM notes WHERE deleted = '' ORDER BY {order}";
             }
 
-            using var r = cmd.ExecuteReader();
-            while (r.Read()) results.Add(ReadListRow<T>(r));
-            return results;
+            return ReadList<T>(cmd);
         }
 
         /// <summary>Loads note metadata by identity, independent of the sidebar search.</summary>
@@ -809,29 +806,39 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             cmd.CommandText = "SELECT id, title, notebook, tags, created, modified, plain, title_color, spellcheck, sort_order, format, syntax, pinned, deleted " +
                               "FROM notes WHERE id = $id";
             cmd.Parameters.AddWithValue("$id", id);
-            using var reader = cmd.ExecuteReader();
-            return reader.Read() ? ReadListRow<T>(reader) : null;
+            return ReadList<T>(cmd).FirstOrDefault();
         }
 
-        private static T ReadListRow<T>(SqliteDataReader r) where T : NoteRecord, new() => new()
+        /// <summary>The rows of a query for the columns above. The setting is asked for once, not for every note.</summary>
+        private static List<T> ReadList<T>(SqliteCommand cmd) where T : NoteRecord, new()
         {
-            Id       = r.GetInt64(0),
-            Title    = r.GetString(1),
-            Notebook = r.GetString(2),
-            Tags     = r.GetString(3),
-            Created  = ParseTs(r.GetString(4)),
-            Modified = ParseTs(r.GetString(5)),
-            Snippet  = FirstLine(r.IsDBNull(6) ? "" : r.GetString(6)),
-            DetectedMarkdown = EngineHost.GetSetting("DetectMarkdown") != "off"
-                && !r.IsDBNull(6) && MarkdownDetection.IsMarkdown(r.GetString(6)),
-            TitleColor = r.IsDBNull(7) ? "" : r.GetString(7),
-            SpellCheck = !r.IsDBNull(8) && r.GetInt64(8) != 0,
-            SortOrder  = r.IsDBNull(9) ? 0 : (int)r.GetInt64(9),
-            Format     = r.IsDBNull(10) ? 0 : (int)r.GetInt64(10),
-            SyntaxHighlight = !r.IsDBNull(11) && r.GetInt64(11) != 0,
-            Pinned     = !r.IsDBNull(12) && r.GetInt64(12) != 0,
-            Deleted    = r.IsDBNull(13) || r.GetString(13).Length == 0 ? null : ParseTs(r.GetString(13)),
-        };
+            var results = new List<T>();
+            bool detect = EngineHost.GetSetting("DetectMarkdown") != "off";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                string plain = r.IsDBNull(6) ? "" : r.GetString(6);
+                results.Add(new()
+                {
+                    Id       = r.GetInt64(0),
+                    Title    = r.GetString(1),
+                    Notebook = r.GetString(2),
+                    Tags     = r.GetString(3),
+                    Created  = ParseTs(r.GetString(4)),
+                    Modified = ParseTs(r.GetString(5)),
+                    Snippet  = FirstLine(plain),
+                    DetectedMarkdown = detect && MarkdownDetection.IsMarkdown(plain),
+                    TitleColor = r.IsDBNull(7) ? "" : r.GetString(7),
+                    SpellCheck = !r.IsDBNull(8) && r.GetInt64(8) != 0,
+                    SortOrder  = r.IsDBNull(9) ? 0 : (int)r.GetInt64(9),
+                    Format     = r.IsDBNull(10) ? 0 : (int)r.GetInt64(10),
+                    SyntaxHighlight = !r.IsDBNull(11) && r.GetInt64(11) != 0,
+                    Pinned     = !r.IsDBNull(12) && r.GetInt64(12) != 0,
+                    Deleted    = r.IsDBNull(13) || r.GetString(13).Length == 0 ? null : ParseTs(r.GetString(13)),
+                });
+            }
+            return results;
+        }
 
         // ---- Trash (1.3.1) ----
         // Delete moves a note to the trash rather than dropping the row; the row keeps its id,
@@ -844,14 +851,11 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         /// carries so they can render as ordinary sidebar rows.</summary>
         public static List<T> ListTrash<T>() where T : NoteRecord, new()
         {
-            var results = new List<T>();
-            if (_db == null) return results;
+            if (_db == null) return [];
             using var cmd = _db.CreateCommand();
             cmd.CommandText = "SELECT id, title, notebook, tags, created, modified, plain, title_color, spellcheck, sort_order, format, syntax, pinned, deleted " +
                               "FROM notes WHERE deleted <> '' ORDER BY deleted DESC, id DESC";
-            using var r = cmd.ExecuteReader();
-            while (r.Read()) results.Add(ReadListRow<T>(r));
-            return results;
+            return ReadList<T>(cmd);
         }
 
         /// <summary>Moves a note to the trash. Its links stay in note_links but every live query
@@ -2973,14 +2977,11 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             {
                 _conn = conn;
                 SnapshotFolder = folder;
-                var notes = new List<NoteRecord>();
                 using var cmd = _conn.CreateCommand();
                 cmd.CommandText = "SELECT id, title, notebook, tags, created, modified, plain, " +
                     "title_color, spellcheck, sort_order, format, syntax, pinned, deleted " +
                     "FROM notes WHERE deleted = '' ORDER BY created DESC, id DESC";
-                using var reader = cmd.ExecuteReader();
-                while (reader.Read()) notes.Add(ReadListRow<NoteRecord>(reader));
-                Notes = notes;
+                Notes = ReadList<NoteRecord>(cmd);
             }
 
             public byte[]? LoadContent(long id)

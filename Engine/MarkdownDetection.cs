@@ -1,3 +1,4 @@
+using System;
 using System.Text.RegularExpressions;
 
 namespace KillerNotes.Services
@@ -17,12 +18,17 @@ namespace KillerNotes.Services
             return false;
         }
 
+        // Lists alone are ordinary plain-text checklists. Require a strong source signal.
+        private static readonly Regex Strong = new(@"(?m)^#{1,6}\s|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|^>\s|^\|.+\|\s*$");
+
+        /// <summary>The list asks this about every note each time it is read, so the regexes, which take most of its
+        /// time, only see a text with the characters they need.</summary>
         internal static bool IsMarkdown(string source)
         {
-            if (string.IsNullOrWhiteSpace(source) || HasHtml(source)) return false;
-            // Lists alone are ordinary plain-text checklists. Require a strong source signal.
-            return Regex.IsMatch(source, @"(?m)^#{1,6}\s|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|^>\s|^\|.+\|\s*$")
-                || source.Contains("```");
+            bool fence = source.IndexOf("```", StringComparison.Ordinal) >= 0;
+            if (!fence && source.IndexOfAny(['#', '>', '|']) < 0 && source.IndexOf("**", StringComparison.Ordinal) < 0 &&
+                source.IndexOf("](", StringComparison.Ordinal) < 0) return false;
+            return (fence || Strong.IsMatch(source)) && !(source.IndexOf('<') >= 0 && HasHtml(source));
         }
     }
 }
