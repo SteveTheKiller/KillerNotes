@@ -66,7 +66,9 @@ namespace KillerNotes.Shell
 
         private void RefreshList(bool preserveScroll = false)
         {
+            _arrivedTimer.Stop();   // NoteSyncing.cs
             if (!NoteStore.IsOpen) return;
+            _listIsOld = false;
             _notesScroll ??= FindDescendant<ScrollViewer>(NotesList);
             double savedOffset = preserveScroll ? (_notesScroll?.VerticalOffset ?? 0) : 0;
             TagManager.Refresh();   // cheap; keeps chip colors current across db switches

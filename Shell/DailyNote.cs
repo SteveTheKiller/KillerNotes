@@ -36,6 +36,7 @@ namespace KillerNotes.Shell
             if (_ctxGroup is not GroupHeader g) return;
             bool on = IsDailyGroup(g.Path);
             SetDbScopedSetting(DailyGroupSetting, on ? null : g.Path);
+            _sync?.Look();   // NoteSyncing.cs - the other devices have the same one
             FlashStatus(on ? Loc("Str_St_DailyOff") : string.Format(Loc("Str_St_DailyOn"), g.Name));
         }
 

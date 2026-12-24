@@ -19,6 +19,9 @@ internal static class ScreenLock
     /// <summary>Runs on the window's thread, before the computer sleeps.</summary>
     internal static event Action? Sleeping;
 
+    /// <summary>The computer is awake again. Not on the window's thread.</summary>
+    internal static event Action? Woke;
+
     internal static void Watch()
     {
         if (_watching) return;
@@ -68,7 +71,13 @@ internal static class ScreenLock
         {
             await bus.AddMatchAsync(new MatchRule { Type = MessageType.Signal, Sender = Login, Path = "/org/freedesktop/login1", Interface = Login + ".Manager", Member = "PrepareForSleep" },
                 static (m, _) => m.GetBodyReader().ReadBool(),
-                (Notification<bool> told) => { if (told.HasValue) _ = told.Value ? Sleep(bus) : HoldSleep(bus); }, false);
+                (Notification<bool> told) =>
+                {
+                    if (!told.HasValue) return;
+                    if (told.Value) { _ = Sleep(bus); return; }
+                    _ = HoldSleep(bus);
+                    Woke?.Invoke();
+                }, false);
             await HoldSleep(bus);
         }
         catch { }   // a login manager without sleep

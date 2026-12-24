@@ -106,5 +106,40 @@ namespace KillerNotes.Engine.Tests
             NoteStore.SaveMarkdown(_id, "Title", Bytes("ab"), "ab", stamp);
             Assert.Equal("ab", Stored);
         }
+
+        [Theory]
+        [InlineData(NoteRecord.FormatRich)]
+        [InlineData(NoteRecord.FormatMarkdown)]
+        public void TheOtherTextGoesIntoANoteOfItsOwnInTheSamePlace(int format)
+        {
+            NoteStore.CreateSyncIds();
+            NoteStore.AddGroup("Work");
+            NoteStore.SetNoteGroup(_id, "Work");
+            NoteStore.SetNoteTags(_id, "gear, live");
+            NoteStore.SetTitleColor(_id, "#123456");
+            var drawing = new Attachment(AttachmentKind.Sketch, Bytes("lines"));
+            byte[] typed = Bytes("typed " + Attachments.Marker(drawing.Kind, drawing.Hash));
+
+            var (id, stamp) = NoteStore.SaveBeside(_id, "Mine", format, typed, "typed", ["Other note"], [drawing]);
+
+            var beside = NoteStore.GetNote<NoteRecord>(id) ?? throw new InvalidOperationException("There is no such note.");
+            Assert.Equal(("Mine", format, "Work", "gear, live", "#123456"), (beside.Title, beside.Format, beside.Notebook, beside.Tags, beside.TitleColor));
+            Assert.Equal(typed, NoteStore.LoadContent(id));
+            Assert.Equal("typed", NoteStore.LoadPlain(id));
+            Assert.Equal(NoteStore.StampOf("Mine", format, typed), stamp);
+            Assert.Equal([id], NoteStore.Backlinks("Other note").Select(n => n.Id));
+            Assert.Equal(("stored", "Title"), (Stored, Note.Title));
+            Assert.NotEqual(NoteStore.NoteSyncId(_id), NoteStore.NoteSyncId(id));
+        }
+
+        [Fact]
+        public void OneThatCanNotBeSavedLeavesNothingBehind()
+        {
+            NoteStore.CreateSyncIds();
+            static IEnumerable<Attachment> Full() { yield return new(AttachmentKind.Sketch, Bytes("lines")); throw new IOException("The disk is full."); }
+            for (int i = 0; i < 3; i++)
+                Assert.Throws<IOException>(() => { NoteStore.SaveBeside(_id, "Mine", NoteRecord.FormatRich, Bytes("typed"), "typed", [], Full()); });
+            Assert.Equal([_id], NoteStore.List<NoteRecord>().Select(n => n.Id));
+        }
     }
 }

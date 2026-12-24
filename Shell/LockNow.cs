@@ -60,6 +60,7 @@ namespace KillerNotes.Shell
         private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
         {
             if (e.Mode == PowerModes.Suspend) QueueWindowsLock();
+            else if (e.Mode == PowerModes.Resume) _sync?.Hurry();   // NoteSyncing.cs
         }
 
         // SystemEvents raise on their own thread; Send rather than BeginInvoke for sleep, so the

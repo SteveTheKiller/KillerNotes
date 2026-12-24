@@ -24,7 +24,9 @@ namespace KillerNotes.Shell
             if (_currentId >= 0 && id != _currentId && !SaveCurrentNote(refreshList: false)) return;
             // A trashed note opens too, read-only (Trash.cs): reading what you threw away is
             // the whole point of a trash, and restore is one right-click away.
-            var meta = _notes.FirstOrDefault(n => n.Id == id)
+            // While the list still has to catch up with another device, its title could be the old one.
+            var meta = _listIsOld ? NoteStore.GetNote(id)
+                    : _notes.FirstOrDefault(n => n.Id == id)
                     ?? _trashNotes.FirstOrDefault(n => n.Id == id);
             // Replacement or Undo can remove the open note from the current search results.
             // Reload it by identity so a later edit cannot save the outgoing document again.
@@ -199,8 +201,16 @@ namespace KillerNotes.Shell
             // the old title. Wikilinks target titles, so a rename orphans every link that named
             // this note, and WikiRename.cs offers to rewrite them once the box is done with.
             string titleWas = NoteStore.GetNote(_currentId)?.Title ?? "";   // the store, not _notes: a search can leave the open note out of the list
-            _openStamp = NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
-                WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings, _openStamp);
+            try
+            {
+                _openStamp = NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
+                    WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings, _openStamp);
+            }
+            catch (NoteChangedException)
+            {
+                SaveBeside(blob, storedPlain, WikiLinks.Parse(bodyText), attachments);   // NoteSyncing.cs
+                titleWas = TitleBox.Text ?? "";   // it's another note, and nobody renamed one
+            }
             // The note is on disk from here on. Mark it saved now, so a failure in the strip
             // refresh below can never report "Save failed" for a save that landed.
             _dirty = false;

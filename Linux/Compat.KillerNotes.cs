@@ -14,7 +14,7 @@ namespace Microsoft.Win32
     public sealed class PowerModeChangedEventArgs(PowerModes mode) : EventArgs { public PowerModes Mode => mode; }
     public delegate void PowerModeChangedEventHandler(object sender, PowerModeChangedEventArgs e);
 
-    /// <summary>Only the lock and the coming sleep are told; nothing here asks about the unlock or the wake.</summary>
+    /// <summary>The lock, the coming sleep and the wake are told; nothing here asks about the unlock.</summary>
     public static class SystemEvents
     {
         private static SessionSwitchEventHandler? _switch;
@@ -23,6 +23,7 @@ namespace Microsoft.Win32
         {
             KillerNotes.ScreenLock.Locked += () => _switch?.Invoke(typeof(SystemEvents), new(SessionSwitchReason.SessionLock));
             KillerNotes.ScreenLock.Sleeping += () => _power?.Invoke(typeof(SystemEvents), new(PowerModes.Suspend));
+            KillerNotes.ScreenLock.Woke += () => _power?.Invoke(typeof(SystemEvents), new(PowerModes.Resume));
         }
         public static event SessionSwitchEventHandler? SessionSwitch { add { _switch += value; KillerNotes.ScreenLock.Watch(); } remove => _switch -= value; }
         public static event PowerModeChangedEventHandler? PowerModeChanged { add { _power += value; KillerNotes.ScreenLock.Watch(); } remove => _power -= value; }

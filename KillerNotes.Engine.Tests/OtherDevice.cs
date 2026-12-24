@@ -71,10 +71,11 @@ namespace KillerNotes.Engine.Tests
         internal ItemName Add(string title, string text) =>
             Make(new ItemName("note", SyncId.From(Guid.NewGuid().ToByteArray())), new("created", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(NoteTime))), Text(title, text));
 
-        /// <summary>Something that nobody had before.</summary>
+        /// <summary>The same for something that nobody may have had before.</summary>
         internal ItemName Make(ItemName name, params PartChange[] parts)
         {
-            Put(SyncItem.New(name.Kind, name.Id).Write(PretendDevices.IdOf(There), 1, parts));
+            var item = On(name) ?? SyncItem.New(name.Kind, name.Id);
+            Put(item.Write(PretendDevices.IdOf(There), item.HighestCount + 1, parts));
             return name;
         }
 
@@ -90,7 +91,11 @@ namespace KillerNotes.Engine.Tests
         private static PartChange Text(string title, string text) => new("text", PartType.Keep,
             SyncedText.Of(title, NoteRecord.FormatRich, NoteTime, NotePackage.Write(NoteNode.Create(NodeKind.Section, [.. text.Split('\n').Select(line => NoteNode.Paragraph(NoteNode.Run(line)))]))).Value);
         private static SyncedText TextOf(SyncItem note) => SyncedText.Read(note.Shown("text")?.Here ?? throw new InvalidOperationException("The text is too long for a test.")) ?? throw new InvalidOperationException("The text can't be read.");
-        private static string Words(SyncedText text) => (text.Format == NoteRecord.FormatMarkdown ? MarkdownNote.Decode(NoteParts.PutBack(text.Text, _ => null)) : NoteText.Of(NotePackage.Read(NoteParts.PutBack(text.Text, _ => null)))).Trim();
+        private static string Words(SyncedText text)
+        {
+            byte[] content = NoteParts.PutBack(text.Text, _ => null);
+            return content.Length == 0 ? "" : (text.Format == NoteRecord.FormatMarkdown ? MarkdownNote.Decode(content) : NoteText.Of(NotePackage.Read(content))).Trim();
+        }
 
         private SyncItem? On(ItemName name)
         {

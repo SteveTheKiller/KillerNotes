@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Net.NetworkInformation;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using KillerNotes.Models;
+using KillerNotes.Services;
+
+namespace KillerNotes.Shell
+{
+    // Sync (Engine/NoteSync.cs) as the window sees it: which note it has to leave alone, and what has to be shown again when
+    // something arrives from another device. In a notepad without sync none of it does anything.
+    public partial class MainWindow
+    {
+        private NoteSync? _sync;
+        // The sidebar shows what arrived a moment later, because many notes can come one after the other.
+        private readonly DispatcherTimer _arrivedTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+        private bool _listIsOld;
+
+        /// <summary>A notepad is on the screen, with everything back in it that was held for it, or it has another password.</summary>
+        private void StartSync()
+        {
+            if (_sync == null)
+            {
+                _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Arrived = ShowArrived };
+                _arrivedTimer.Tick += (_, _) => ShowArrivedInList();
+                Activated += (_, _) => _sync.Free();   // also when a dialog was closed
+                NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
+                Closed += (_, _) => NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
+            }
+            // Sync can have been turned on with a note open. Until here nobody but this window could change that one.
+            if (_currentId >= 0) _openStamp ??= NoteStore.StampNow(_currentId);
+            _sync.Start();
+        }
+
+        private void OnNetworkChanged(object? sender, NetworkAvailabilityEventArgs e) { if (e.IsAvailable) _sync?.Hurry(); }
+
+        // Behind typing and drawing.
+        private async Task<bool> OnWindowThread(Func<bool> work, CancellationToken stop) =>
+            await Dispatcher.InvokeAsync(work, DispatcherPriority.Background, stop);
+
+        /// <summary>The open note while something in it isn't saved, a drawing in it is on the sketch pad, or a dialog is open that
+        /// can have an answer for a place in it. What others changed in it waits, and if both changed its text, both are kept.</summary>
+        private IReadOnlyCollection<long> NotesInUse() =>
+            _currentId >= 0 && (_dirty || EditorGestureInFlight || ComponentDispatcher.IsThreadModal
+                || _sketchEditTarget is { } drawing && ImageInDocument(drawing)) ? [_currentId] : [];
+
+        private static GroupRoles GroupRolesNow() => new(DbScopedSetting(TemplatesGroupSetting), DbScopedSetting(DailyGroupSetting));
+
+        private void ShowArrived(SyncResult arrived)
+        {
+            if (arrived.Roles is { } roles)
+            {
+                foreach (var (name, path) in new[] { (TemplatesGroupSetting, roles.Templates), (DailyGroupSetting, roles.Daily) })
+                    if (DbScopedSetting(name) != path) SetDbScopedSetting(name, path);
+                NoteStore.SyncRolesApplied(roles);
+            }
+            if (arrived.Notes.Count == 0 && !arrived.Lists) return;
+            _listIsOld = true;
+            _arrivedTimer.Start();
+            if (_currentId >= 0 && arrived.Notes.Contains(_currentId)) ShowOpenNoteAgain();
+        }
+
+        private void ShowArrivedInList()
+        {
+            RefreshList(preserveScroll: true);   // stops the timer
+            RefreshBacklinks();
+        }
+
+        private void ShowOpenNoteAgain()
+        {
+            var note = NoteStore.GetNote(_currentId);
+            if (note == null) CloseCurrentNote();   // Trash.cs
+            RefreshList(preserveScroll: true);      // first, because it writes over the status line
+            if (note == null) OpenStartupNote();
+            else if (_loadFailed || note.IsDeleted != _currentInTrash || NoteStore.StampNow(note.Id) != _openStamp)
+                OpenNote(note.Id);                  // the caret and the reading position stay
+            else
+            {
+                // Another color or group is no reason to lose the undo history.
+                ApplyTitleColor(note);
+                ApplySpellCheck(note.SpellCheck);
+                if (_syntaxHighlight != note.SyntaxHighlight) LoadSyntaxHighlightState(note.SyntaxHighlight);
+            }
+        }
+
+        /// <summary>Another text is in the open note by now, although a note in use is left alone. That one stays, and what the
+        /// editor holds goes into a note of its own beside it, which is the open one from here on.</summary>
+        private void SaveBeside(byte[] content, string plain, IEnumerable<string> links, IEnumerable<Attachment> attachments)
+        {
+            bool drawsHere = _sketchSession?.CanPrint(_currentId) == true;
+            (_currentId, _openStamp) = NoteStore.SaveBeside(_currentId, TitleBox.Text ?? "", _currentFormat, content, plain, links, attachments);
+            if (drawsHere) _sketchSession = new SketchSession(_currentId);
+            if (NoteStore.DemoDbFile == null) App.SetSetting("LastNote", $"{NoteStore.ActiveDbFile}|{_currentId}");
+            if (NoteStore.GetNote(_currentId) is { } beside) OnNoteOpenedInEditor(beside);   // NoteTabs.cs
+            _listIsOld = true;
+            _arrivedTimer.Start();
+        }
+    }
+}

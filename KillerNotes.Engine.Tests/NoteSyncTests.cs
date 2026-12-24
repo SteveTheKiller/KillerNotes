@@ -170,6 +170,26 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void ANoteThatIsFreeAgainShowsWhatWaitedAndOtherwiseNobodyAsks()
+        {
+            long id = Make("Rack", "cables");
+            var other = Begin();
+            Work(TimeSpan.FromMilliseconds(600));
+            int passes = _passes;
+            _sync.Free();
+            Work(TimeSpan.FromMilliseconds(500));
+            Assert.Equal(passes, _passes);
+
+            _busy = [id];
+            other.Write(OtherDevice.NameOf(id), "Rack", "from the phone");
+            _sync.Hurry();
+            Until(() => Status?.ToShow == 1, "the text that waits");
+            _busy = [];   // nothing was changed here
+            _sync.Free();
+            Until(() => Text(id) == "from the phone", "the phone's text");
+        }
+
+        [Fact]
         public void ItEndsWithTheNotepadAndGoesOnWhenItIsOpenAgain()
         {
             long id = Make("Rack", "cables");

@@ -26,10 +26,21 @@ namespace KillerNotes.Linux.Window.Tests
                 var note = NoteStore.GetNote<NoteRecord>(real.NoteId) ?? throw new InvalidOperationException("The note is gone.");
                 NoteStore.Save(note.Id, note.Title, NotePackage.Write(MarkdownNote.ToNote("arrived")), "arrived");
 
+                NoteStore.SetNoteTags(note.Id, "gear");
+
+                // What was typed goes on in a note of its own, and the editor doesn't even blink.
                 real.Press(Key.S, RawInputModifiers.Control);
-                Assert.NotEqual("Saved", real.Status);
+                Assert.Equal("Saved", real.Status);
                 Assert.Equal("arrived", NoteStore.LoadPlain(note.Id));
+                Assert.NotEqual(note.Id, real.NoteId);
                 Assert.Equal("mine and more again", NoteText.Of(real.Editor.Engine.Note).Trim());
+                Assert.Equal("mine and more again", NoteStore.LoadPlain(real.NoteId).Trim());
+                Assert.Equal("gear", NoteStore.GetNote<NoteRecord>(real.NoteId)?.Tags);
+                real.Type("!");
+                real.Press(Key.S, RawInputModifiers.Control);
+                Assert.Equal("Saved", real.Status);
+                Assert.Equal("mine and more again!", NoteStore.LoadPlain(real.NoteId).Trim());
+                Assert.Equal("arrived", NoteStore.LoadPlain(note.Id));
             }
             finally
             {

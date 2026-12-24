@@ -137,6 +137,7 @@ namespace KillerNotes.Shell
             if (_ctxGroup is not GroupHeader g) return;
             bool on = IsTemplatesGroup(g.Path);
             SetDbScopedSetting(TemplatesGroupSetting, on ? null : g.Path);
+            _sync?.Look();   // NoteSyncing.cs - the other devices have the same one
             FlashStatus(on ? Loc("Str_St_TemplatesOff") : string.Format(Loc("Str_St_TemplatesOn"), g.Name));
         }
 

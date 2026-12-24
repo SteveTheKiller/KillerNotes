@@ -189,7 +189,7 @@ namespace KillerNotes.Shell
                 case "daily-group":
                     string setting = command == "template-group" ? TemplatesGroupSetting : DailyGroupSetting;
                     string? selection = Take(values, "--name"); RequireEmpty(values);
-                    if (selection != null) { if (selection.Length > 0) RequireGroup(selection); SetDbScopedSetting(setting, selection.Length == 0 ? null : selection); }
+                    if (selection != null) { if (selection.Length > 0) RequireGroup(selection); SetDbScopedSetting(setting, selection.Length == 0 ? null : selection); _sync?.Look(); }
                     result.Content = DbScopedSetting(setting) ?? "";
                     break;
                 case "backup-now":

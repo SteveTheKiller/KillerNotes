@@ -19,6 +19,7 @@ namespace KillerNotes.Shell
         {
             LockButton.Content = ((char)(encrypted ? 0xE72E : 0xE785)).ToString();
             ShowPrivacyState();   // SaveState.cs - the footer padlock says the same
+            StartSync();          // NoteSyncing.cs - this comes last after an open and after a new password
         }
 
         // In-memory resume hint for the security round trips (Manage databases, lock/unlock).

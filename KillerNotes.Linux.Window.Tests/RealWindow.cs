@@ -96,15 +96,15 @@ namespace KillerNotes.Linux.Window.Tests
         internal T Named<T>(string? name, Func<T, bool>? wanted = null) where T : Control => Find<T>().First(c => (name == null || c.Name == name) && wanted?.Invoke(c) != false);
 
         /// <summary>Lets the window work until something is so.</summary>
-        internal async Task Until(Func<bool> so, string what)
+        internal async Task Until(Func<bool> so, string what, int seconds = 5)
         {
-            for (int i = 0; i < 250; i++)
+            for (int i = 0; i < seconds * 50; i++)
             {
                 Settle();
                 if (so()) return;
                 await Task.Delay(20);
             }
-            throw new TimeoutException($"Waited 5 seconds for {what}. The status says: {Status}");
+            throw new TimeoutException($"Waited {seconds} seconds for {what}. The status says: {Status}");
         }
 
         internal void Settle()

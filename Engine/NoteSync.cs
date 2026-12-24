@@ -27,8 +27,10 @@ namespace KillerNotes.Services
 
         private CancellationTokenSource _stop = new();
         private Task _run = Task.CompletedTask;
+        private static Task _last = Task.CompletedTask;   // a phone can make a new window while the old one's loop still ends
         private volatile SyncLoop? _loop;
         private int _looks;
+        private bool _leftAlone;
 
         /// <summary>Null while nothing syncs.</summary>
         internal SyncLoop? Loop => _loop;
@@ -47,23 +49,32 @@ namespace KillerNotes.Services
                 || EngineHost.SyncSecrets is not { } secrets || EngineHost.SyncWays is not { } ways) return;
             var stop = _stop = new();
             (Problem, _looks) = (null, 0);
-            var notepad = new NoteStore.SyncedNotepad { Busy = Busy, Roles = Roles, Done = Show, OnItsThread = onItsThread };
+            var notepad = new NoteStore.SyncedNotepad { Busy = InUse, Roles = Roles, Done = Show, OnItsThread = onItsThread };
             db.StateChange += (_, now) => { if (now.CurrentState != ConnectionState.Open) Cancel(stop); };
             // SQLite says so in the middle of the statement, when nothing can be asked yet. What sync writes itself is no news.
             SQLitePCL.delegate_update written = (_, _, _, _, _) => { if (!notepad.IsWriting) LookLater(notepad, stop.Token); };
             SQLitePCL.raw.sqlite3_update_hook(db.Handle, written, null);
             string file = NoteStore.DbPath;
-            var before = _run;
-            _run = Task.Run(() => Run(before, notepad, secrets, file, ways, stop.Token), CancellationToken.None);
+            var before = _last;
+            _last = _run = Task.Run(() => Run(before, notepad, secrets, file, ways, stop.Token), CancellationToken.None);
         }
 
         /// <summary>Somebody wants it now, or the computer woke up or has a connection again. From any thread.</summary>
         internal void Hurry() => _loop?.Hurry();
-        /// <summary>Something changed that nobody wrote into the notepad: a note isn't <see cref="Busy"/> anymore, or there are other <see cref="Roles"/>.</summary>
+        /// <summary>There are other <see cref="Roles"/>, which nobody writes into the notepad.</summary>
         internal void Look() => _loop?.Saved();
+        /// <summary>A note isn't <see cref="Busy"/> anymore, also when nothing was saved. If it was left alone meanwhile, its turn comes now.</summary>
+        internal void Free() { if (_leftAlone) _loop?.Saved(); }
 
         // Whoever waits for it goes on right where it's canceled, and that must not be the window's thread.
         private static void Cancel(CancellationTokenSource stop) => Task.Run(stop.Cancel);
+
+        private IReadOnlyCollection<long> InUse()
+        {
+            var notes = Busy();
+            _leftAlone = notes.Count > 0;
+            return notes;
+        }
 
         private void Show(SyncResult result)
         {
