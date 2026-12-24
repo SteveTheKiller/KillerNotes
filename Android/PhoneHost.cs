@@ -21,6 +21,19 @@ namespace KillerNotes.Phone
         internal override string DataFolder { get; } = activity.FilesDir!.AbsolutePath;
         internal override string CacheFolder { get; } = activity.CacheDir!.AbsolutePath;
         internal override string Version { get; } = activity.PackageManager!.GetPackageInfo(activity.PackageName!, 0)!.VersionName ?? "";
+        internal override string DeviceName =>
+            Android.Provider.Settings.Global.GetString(activity.ContentResolver, Android.Provider.Settings.Global.DeviceName) is { Length: > 0 } name ? name : Android.OS.Build.Model ?? "Android";
+
+        internal override Task CopySecret(Avalonia.Input.Platform.IClipboard clipboard, string text)
+        {
+            if (activity.GetSystemService(Context.ClipboardService) is not ClipboardManager board || ClipData.NewPlainText("", text) is not { Description: { } about } clip) return base.CopySecret(clipboard, text);
+            var secret = new Android.OS.PersistableBundle();
+            secret.PutBoolean("android.content.extra.IS_SENSITIVE", true);   // Android 13 shows what was copied, and dots for this
+            about.Extras = secret;
+            board.PrimaryClip = clip;
+            return Task.CompletedTask;
+        }
+
         internal override TimeSpan SinceStart => TimeSpan.FromMilliseconds(Android.OS.SystemClock.ElapsedRealtime());
 #if !GOOGLE_PLAY   // Google makes the files it installs, so their SHA-256 would match no published one
         internal override string? AppFile => activity.ApplicationInfo?.SourceDir;

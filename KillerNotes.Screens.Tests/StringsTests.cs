@@ -24,25 +24,29 @@ namespace KillerNotes.Screens.Tests
             Assert.True(lost.Length == 0, $"{lost.Length} texts lose their line breaks:\n" + string.Join("\n", lost));
         }
 
-        /// <summary>Everything the shared core has to say about sync, with as many things in it as the core puts in.</summary>
+        /// <summary>Everything the shared core has to say about sync, with as many things in it as the core puts in, and the texts of
+        /// sync's pages as the English file has them.</summary>
         [Fact]
         public void EveryLanguageHasTheSentencesAboutSync()
         {
-            var keys = SyncSentences.Keys.Concat(SyncDesk.Keys).Append(new("Str_Sync_Locked", 1)).Append(new("Str_Sync_PictureWaits", 0)).ToList();
             string[] files = Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml");
             Assert.Equal(28, files.Length);
+            var keys = Texts(files.Single(f => Path.GetFileName(f) == "en-US.xaml")).Where(t => t.Key.StartsWith(SyncSentences.Start, StringComparison.Ordinal)).ToDictionary(t => t.Key, t => Places(t.Value).Count());
+            foreach (var (key, with) in SyncSentences.Keys.Concat(SyncDesk.Keys)) keys[key] = with;
             var wrong = new List<string>();
             foreach (string file in files)
             {
-                var texts = (XDocument.Load(file).Root?.Elements() ?? []).Where(t => t.Attribute(Key) != null).ToDictionary(t => t.Attribute(Key)!.Value, t => t.Value);
+                var texts = Texts(file);
                 foreach (var (key, with) in keys)
                 {
                     string text = texts.GetValueOrDefault(key, "");
-                    var places = Regex.Matches(text, @"\{(\d+)\}").Select(m => int.Parse(m.Groups[1].Value)).Order();
-                    if (text.Length == 0 || !places.SequenceEqual(Enumerable.Range(0, with))) wrong.Add($"{Path.GetFileName(file)}: {key} \"{text}\"");
+                    if (text.Length == 0 || !Places(text).SequenceEqual(Enumerable.Range(0, with))) wrong.Add($"{Path.GetFileName(file)}: {key} \"{text}\"");
                 }
             }
             Assert.True(wrong.Count == 0, $"{wrong.Count} are missing or have other places in them:\n" + string.Join("\n", wrong));
+
+            static Dictionary<string, string> Texts(string file) => (XDocument.Load(file).Root?.Elements() ?? []).Where(t => t.Attribute(Key) != null).ToDictionary(t => t.Attribute(Key)!.Value, t => t.Value);
+            static IEnumerable<int> Places(string text) => Regex.Matches(text, @"\{(\d+)\}").Select(m => int.Parse(m.Groups[1].Value)).Order();
         }
 
         private static string Repo([CallerFilePath] string here = "") =>

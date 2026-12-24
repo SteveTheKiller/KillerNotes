@@ -48,7 +48,17 @@ namespace KillerNotes.Engine.Tests
         internal void Pull(bool isOut)
         {
             string[] places = [Path.Combine(_folder, "shared"), Path.Combine(_folder, "away")];
-            Directory.Move(places[isOut ? 0 : 1], places[isOut ? 1 : 0]);
+            var end = Time.Elapsed + TimeSpan.FromSeconds(10);
+            while (true)
+            {
+                try
+                {
+                    Directory.Move(places[isOut ? 0 : 1], places[isOut ? 1 : 0]);
+                    return;
+                }
+                // Windows doesn't move a folder while one of the two reads a file in it.
+                catch (IOException) when (Time.Elapsed < end) { Thread.Sleep(5); }
+            }
         }
 
         /// <summary>Its pauses take a twentieth of the time.</summary>
@@ -85,6 +95,12 @@ namespace KillerNotes.Engine.Tests
             return name;
         }
         internal void Write(ItemName note, string title, string text) => Save(note, OtherDevice.Text(title, text));
+        /// <summary>Somebody empties the trash with these in it.</summary>
+        internal void Delete(IEnumerable<ItemName> notes)
+        {
+            lock (_door) _changes.AddRange(notes.Select(ItemChange.Delete));
+            Host.Saved();
+        }
         private void Save(ItemName name, params PartChange[] parts)
         {
             lock (_door)

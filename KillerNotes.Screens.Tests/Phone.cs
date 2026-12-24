@@ -24,6 +24,9 @@ namespace KillerNotes.Screens.Tests
     {
         internal override string DataFolder => folder;
         internal override string CacheFolder => Directory.CreateDirectory(Path.Combine(folder, "cache")).FullName;
+        internal override string DeviceName => "Pixel 8a";
+        internal List<string> Copied { get; } = [];
+        internal override Task CopySecret(Avalonia.Input.Platform.IClipboard clipboard, string text) { Copied.Add(text); return Task.CompletedTask; }
         internal TimeSpan Running { get; set; } = TimeSpan.FromDays(3);
         internal override TimeSpan SinceStart => Running;
         internal IBackupFolder? Backups { get; set; }

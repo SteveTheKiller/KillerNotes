@@ -6,6 +6,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using KillerNotes.Services;
@@ -321,7 +322,8 @@ namespace KillerNotes.Screens
     /// <summary>Sets, changes or takes off the password of the open database, and locks it.</summary>
     internal sealed class PasswordPage : Page
     {
-        internal PasswordPage(AppView app) : base(app)
+        /// <param name="then">For whoever goes on with something else afterwards. Without it, everything in front of the note closes.</param>
+        internal PasswordPage(AppView app, Action? then = null) : base(app)
         {
             bool has = NoteStore.HasPassword;
             var all = new StackPanel { Spacing = 12, Margin = new(0, 8, 0, 0) };
@@ -355,9 +357,10 @@ namespace KillerNotes.Screens
                 {
                     app.Host.Fingerprint?.Forget(file);   // it holds the old one
                     app.Host.HideFromSwitcher(NoteStore.HasPassword);
-                    app.CloseAll();
+                    if (then == null) app.CloseAll(); else app.Close(this);
                     app.Side.Refresh();
                     app.StartSync();   // it ended with the old password
+                    then?.Invoke();
                     app.Toast(W[password.Length == 0 ? "St_PwRemoved" : has ? "St_PwChanged" : "St_Encrypted"]);
                 }, ex => { app.StartSync(); app.Toast(W.Of("St_PwFailed", ex.Message)); });
             }
@@ -371,6 +374,33 @@ namespace KillerNotes.Screens
         private static readonly string[] Densities = ["Phone_DensityFull", "Phone_DensityCompact", "Phone_DensityMin"];
 
         internal SettingsPage(AppView app) : base(app) => Fill();
+
+        internal override bool HoldsNote => false;
+
+        private Border? _sync;
+
+        private string HowSyncStands() => App.Sync.Host!.Say().Headline.Say(SyncBrief.Writer(W.Whole));
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            App.Sync.Changed += ShowSync;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            App.Sync.Changed -= ShowSync;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        // It can be another sentence a moment later. Only that one changes, so the page stays where somebody scrolled it to.
+        private void ShowSync()
+        {
+            if (_sync?.Child is not Tap line || !SyncingPage.IsThere(App)) return;
+            string now = HowSyncStands();
+            line.GetLogicalDescendants().OfType<TextBlock>().First().Text = now;
+            AutomationProperties.SetName(line, now);
+        }
 
         private void Fill()
         {
@@ -402,6 +432,12 @@ namespace KillerNotes.Screens
             {
                 all.Children.Add(Heading(W["Dict_Title"]));
                 all.Children.Add(Line(W["Whisper_Title"], W["Phone_SpeechHint"], K.Icon("right", 14, "MutedTextBrush"), () => App.Show(new SpeechPage(App))));
+            }
+
+            if (SyncingPage.IsThere(App))
+            {
+                all.Children.Add(Heading(W["Sync_Title"]));
+                all.Children.Add(_sync = Line(HowSyncStands(), null, K.Icon("right", 14, "MutedTextBrush"), () => SyncingPage.Show(App, Fill)));
             }
 
             all.Children.Add(Heading(W["Bk_Title"]));

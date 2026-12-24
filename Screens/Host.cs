@@ -1,3 +1,5 @@
+using Avalonia.Input.Platform;
+
 namespace KillerNotes.Screens
 {
     /// <summary>What only the system the app runs on can do. What Avalonia offers itself, such as
@@ -11,6 +13,12 @@ namespace KillerNotes.Screens
         internal virtual string CacheFolder => Path.GetTempPath();
 
         internal virtual string Version => "";
+
+        /// <summary>What its owner calls this device, for the list of those that sync.</summary>
+        internal virtual string DeviceName => "";
+
+        /// <summary>Copies something that no keyboard or preview should show.</summary>
+        internal virtual Task CopySecret(IClipboard clipboard, string text) => clipboard.SetTextAsync(text);
 
         /// <summary>The time since the phone was started, with the time it slept. Unlike its clock, nobody can set it.</summary>
         internal virtual TimeSpan SinceStart => TimeSpan.FromMilliseconds(Environment.TickCount64);

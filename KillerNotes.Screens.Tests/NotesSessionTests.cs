@@ -24,6 +24,10 @@ namespace KillerNotes.Screens.Tests
         {
             NoteStore.Close();
             NoteStore.DbDirOverride = null;
+            // What an app left there names a database that the next test doesn't have.
+            EngineHost.GetSetting = _ => null;
+            EngineHost.SetSetting = (_, _) => { };
+            EngineHost.RemoveSetting = _ => { };
             Directory.Delete(Folder, recursive: true);
             GC.SuppressFinalize(this);
         }

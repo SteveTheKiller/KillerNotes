@@ -127,7 +127,7 @@ namespace KillerNotes.Screens
 
             _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
             _count.Margin = new(12, 6, 0, 8);
-            _sign = K.IconButton("sync", W["Sync_UpToDate"], () => _app.Toast(SyncBrief.Of(_app.Sync, W.Whole)?.Text ?? ""), 17, 44, "DimTextBrush");
+            _sign = K.IconButton("sync", W["Sync_UpToDate"], () => SyncingPage.Show(_app), 17, 44, "DimTextBrush");
             _sign.Margin = new(0, -7);   // more for the finger, and the line stays as high as it is
             DockPanel.SetDock(_sign, Dock.Right);
             Put(new DockPanel { Children = { _sign, _count } }, 4, 0);

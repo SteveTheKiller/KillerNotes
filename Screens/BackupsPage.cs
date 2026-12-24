@@ -33,6 +33,8 @@ namespace KillerNotes.Screens
     {
         internal BackupsPage(AppView app) : base(app) => Fill();
 
+        internal override bool HoldsNote => false;
+
         private static DateTime? Last(Settings s, string dbFile) =>
             DateTime.TryParse(s[PhoneBackup.LastSetting(dbFile)], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when) ? when : null;
 
@@ -165,19 +167,19 @@ namespace KillerNotes.Screens
         {
             string dbFile = NoteStore.ActiveDbFile, none = W["Bk_NoFolder"];
             // Those that sync has made are in the app, also when no folder was picked or it can't be reached.
-            var mine = SyncBackup.Of(dbFile).Select(name => (Name: name, Folder: SyncBackup.Folder)).ToList();
+            var mine = SyncBackup.Of(dbFile).Select(name => (Name: name, Folder: SyncBackup.Folder, Icon: "sync")).ToList();
             try
             {
                 if (await Folder(App) is { } folder)
                 {
-                    mine.AddRange(PhoneBackup.Of(await folder.Names(), dbFile).Select(name => (name, folder)));
+                    mine.AddRange(PhoneBackup.Of(await folder.Names(), dbFile).Select(name => (name, folder, "database")));
                     none = W["Bk_Empty"];
                 }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); App.Toast(none = W.Of("Bk_Failed", ex.Message)); }
             if (mine.Count == 0) { App.Toast(none); return; }
             Dialogs.List(App, W["Btn_RestoreBackup"], mine.OrderByDescending(one => one.Name, StringComparer.Ordinal)
-                .Select(one => (one.Name, (string?)"database", false, (Action)(() => _ = Restore(one.Folder, one.Name)))));
+                .Select(one => (one.Name, (string?)one.Icon, false, (Action)(() => _ = Restore(one.Folder, one.Name)))));
         }
 
         private async Task Restore(IBackupFolder folder, string name)
