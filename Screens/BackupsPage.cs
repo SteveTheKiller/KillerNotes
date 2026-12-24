@@ -163,18 +163,21 @@ namespace KillerNotes.Screens
 
         private async Task ChooseRestore()
         {
-            IBackupFolder? folder;
-            IReadOnlyList<string> names;
+            string dbFile = NoteStore.ActiveDbFile, none = W["Bk_NoFolder"];
+            // Those that sync has made are in the app, also when no folder was picked or it can't be reached.
+            var mine = SyncBackup.Of(dbFile).Select(name => (Name: name, Folder: SyncBackup.Folder)).ToList();
             try
             {
-                folder = await Folder(App);
-                if (folder == null) { App.Toast(W["Bk_NoFolder"]); return; }
-                names = await folder.Names();
+                if (await Folder(App) is { } folder)
+                {
+                    mine.AddRange(PhoneBackup.Of(await folder.Names(), dbFile).Select(name => (name, folder)));
+                    none = W["Bk_Empty"];
+                }
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); App.Toast(W.Of("Bk_Failed", ex.Message)); return; }
-            var mine = PhoneBackup.Of(names, NoteStore.ActiveDbFile);
-            if (mine.Count == 0) { App.Toast(W["Bk_Empty"]); return; }
-            Dialogs.List(App, W["Btn_RestoreBackup"], mine.Select(name => (name, (string?)"database", false, (Action)(() => _ = Restore(folder, name)))));
+            catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); App.Toast(none = W.Of("Bk_Failed", ex.Message)); }
+            if (mine.Count == 0) { App.Toast(none); return; }
+            Dialogs.List(App, W["Btn_RestoreBackup"], mine.OrderByDescending(one => one.Name, StringComparer.Ordinal)
+                .Select(one => (one.Name, (string?)"database", false, (Action)(() => _ = Restore(one.Folder, one.Name)))));
         }
 
         private async Task Restore(IBackupFolder folder, string name)

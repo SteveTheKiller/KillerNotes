@@ -150,6 +150,67 @@ namespace KillerNotes.Screens.Tests
             Assert.Contains("the secret plan", NoteStore.LoadPlain(id));
         }
 
+        // ---- The backups that sync makes by itself ----
+
+        private static void Before(DateTime when) => SyncBackup.Make(NoteStore.CaptureBackupSource()!.Value, NoteStore.ActiveDbFile, when);
+        private static async Task<string> Back(string name)
+        {
+            string restored = await PhoneBackup.Restore(SyncBackup.Folder, name);
+            Assert.NotEqual(NoteStore.ActiveDbFile, restored);
+            return restored;
+        }
+
+        [Fact]
+        public async Task SyncKeepsTheLastTwoBackupsInTheAppWithoutAFolder()
+        {
+            Assert.Empty(SyncBackup.Of("notes.db"));
+            Add("Plan", Notes.From("<P>first</P>"));
+            for (int day = 0; day < 3; day++) Before(Monday.AddDays(day));
+            Before(Monday.AddDays(2));   // a second one in the same minute
+            Assert.Equal(["notes-2026-12-16-0930-02.kndb", "notes-2026-12-16-0930.kndb"], SyncBackup.Of("notes.db"));
+            Assert.Equal(2, (await SyncBackup.Folder.Names()).Count);   // nothing half done beside them
+            Assert.Equal(["notes.db"], Databases.All().Select(d => d.File));
+
+            string restored = await Back("notes-2026-12-16-0930.kndb");
+            NoteStore.Close();
+            Databases.Choose(restored);
+            NoteStore.Open();
+            Assert.Equal(["Plan"], NoteStore.List<Models.NoteRecord>().Select(n => n.Title));
+        }
+
+        /// <summary>Somebody who gives the database a password wants no copy without one, and must not need an old password years later.</summary>
+        [Fact]
+        public async Task SyncsBackupsGetTheDatabasesNewPassword()
+        {
+            Add("Plan", Notes.From("<P>the secret plan</P>"));
+            Before(Monday);
+            foreach (var (was, now) in new (string?, string?)[] { (null, "hunter2"), ("hunter2", "hunter3") })
+            {
+                NoteStore.SetPassword(now);
+                SyncBackup.NewPassword(NoteStore.ActiveDbFile, was, now);
+                string one = Assert.Single(SyncBackup.Of(NoteStore.ActiveDbFile));
+                Assert.Equal([one], await SyncBackup.Folder.Names());
+                string restored = await Back(one);
+                Assert.True(Databases.Opens(restored, now!));
+                Databases.Delete(restored);
+            }
+            NoteStore.SetPassword(null);
+            SyncBackup.NewPassword(NoteStore.ActiveDbFile, "hunter3", null);
+            string open = await Back(SyncBackup.Of(NoteStore.ActiveDbFile)[0]);
+            Assert.False(Databases.All().Single(d => d.File == open).IsEncrypted);
+        }
+
+        [Fact]
+        public void SyncsBackupsGoWithTheDatabaseWhenItIsRenamedOrDeleted()
+        {
+            Before(Monday);
+            string to = Databases.Rename("notes.db", "Work");
+            Assert.Empty(SyncBackup.Of("notes.db"));
+            Assert.Equal(["Work-2026-12-14-0930.kndb"], SyncBackup.Of(to));
+            Databases.Delete(to);
+            Assert.Empty(SyncBackup.Of(to));
+        }
+
         [Fact]
         public async Task AFileThatIsNoDatabaseIsNotRestored()
         {

@@ -346,7 +346,12 @@ namespace KillerNotes.Screens
                 if (password.Length == 0 && !await Dialogs.Ask(app, W["Phone_RemovePassword"], W["Phone_RemovePasswordBody"], "unlock", W["Phone_Remove"])) return;
                 if (!app.Note.SaveNow()) return;
                 string file = NoteStore.ActiveDbFile;
-                _ = app.Work(() => NoteStore.SetPassword(password), () =>
+                _ = app.Work(() =>
+                {
+                    string? was = NoteStore.CaptureBackupSource()?.Password;
+                    NoteStore.SetPassword(password);
+                    SyncBackup.NewPassword(file, was, password);
+                }, () =>
                 {
                     app.Host.Fingerprint?.Forget(file);   // it holds the old one
                     app.Host.HideFromSwitcher(NoteStore.HasPassword);

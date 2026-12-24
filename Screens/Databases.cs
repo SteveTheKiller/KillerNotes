@@ -112,6 +112,7 @@ namespace KillerNotes.Screens
             if (active) NoteStore.Close();
             File.Move(from, target);
             if (active) EngineHost.SetSetting("ActiveDatabase", to);
+            SyncBackup.Rename(file, to);
             return to;
         }
 
@@ -119,6 +120,7 @@ namespace KillerNotes.Screens
         {
             if (file == NoteStore.ActiveDbFile) NoteStore.Close();
             foreach (string end in new[] { "", "-wal", "-shm", "-journal" }) File.Delete(Path.Combine(NoteStore.DbDir, file + end));
+            SyncBackup.Delete(file);
         }
     }
 }

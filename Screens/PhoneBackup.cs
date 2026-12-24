@@ -58,9 +58,24 @@ namespace KillerNotes.Screens
         internal static List<string> Of(IEnumerable<string> names, string dbFile)
         {
             var half = Pending(dbFile);
+            return Named(names.Where(n => !half.Contains(n, StringComparer.OrdinalIgnoreCase)), dbFile);
+        }
+
+        /// <summary>All that have a name like a backup of this database, newest first.</summary>
+        internal static List<string> Named(IEnumerable<string> names, string dbFile)
+        {
             var mine = new Regex("^" + Regex.Escape(Path.GetFileNameWithoutExtension(dbFile)) + @"-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d{2,})?" + Regex.Escape(Ending) + "$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            return [.. names.Where(n => mine.IsMatch(n) && !half.Contains(n, StringComparer.OrdinalIgnoreCase)).OrderByDescending(n => n[..^Ending.Length], StringComparer.Ordinal)];
+            return [.. names.Where(n => mine.IsMatch(n)).OrderByDescending(n => n[..^Ending.Length], StringComparer.Ordinal)];
+        }
+
+        /// <summary>A name for a new one that none of these has.</summary>
+        internal static string Free(IReadOnlyCollection<string> names, string dbFile, DateTime now)
+        {
+            string name = FileName(dbFile, now);
+            for (int i = 2; names.Contains(name, StringComparer.OrdinalIgnoreCase); i++)
+                name = FileName(dbFile, now)[..^Ending.Length] + "-" + i.ToString("00", CultureInfo.InvariantCulture) + Ending;
+            return name;
         }
 
         /// <summary>Removes the copies that were on their way into a folder or a file when the app was ended.
@@ -93,9 +108,7 @@ namespace KillerNotes.Screens
                 pending.Remove(half);
                 names = [.. names.Where(n => !string.Equals(n, half, StringComparison.OrdinalIgnoreCase))];
             }
-            string name = FileName(dbFile, now);
-            for (int i = 2; names.Contains(name, StringComparer.OrdinalIgnoreCase); i++)
-                name = FileName(dbFile, now)[..^Ending.Length] + "-" + i.ToString("00", CultureInfo.InvariantCulture) + Ending;
+            string name = Free(names, dbFile, now);
 
             // A copy through its own connection, so changes not yet in the file are in it and the app can go on.
             string staging = Path.Combine(cacheFolder, Guid.NewGuid().ToString("N"));
