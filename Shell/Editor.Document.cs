@@ -27,6 +27,7 @@ namespace KillerNotes.Shell
             Editor.Document.Blocks.Clear();
             _pictures.Clear();
             var blob = NoteStore.LoadContent(id);
+            _openStamp = NoteStore.StampOf(meta.Title, meta.Format, blob);
             // Content type decides how the blob is read (1.3.0). It comes off the row metadata
             // rather than a second query, and must be set before the load so a markdown blob is
             // never handed to the XamlPackage deserializer.

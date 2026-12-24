@@ -68,6 +68,23 @@ namespace KillerNotes.Screens.Tests
             Assert.NotEqual(other, id);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void WithSyncANoteChangedMeanwhileIsNotWrittenOver(bool markdown)
+        {
+            long id = Add("Plan", Notes.From("<P>first</P>"));
+            if (markdown) NoteStore.SaveMarkdown(id, "Plan", MarkdownNote.Encode("first"), "first");
+            NoteStore.CreateSyncIds();
+            var open = OpenNote.Load(id) ?? throw new InvalidOperationException("The note is gone.");
+            foreach (string typed in new[] { "a", "ab" }) Assert.True(open.Save("Plan", MarkdownNote.ToNote(typed)));
+
+            NoteStore.Save(id, "Plan", MarkdownNote.Encode("arrived"), "arrived");
+            Assert.Throws<NoteChangedException>(() => open.Save("Plan", MarkdownNote.ToNote("abc")));
+            Assert.Equal("arrived", Text(id));
+            Assert.Equal("ab", MarkdownNote.TextOf(open.Note));   // not taken for saved
+        }
+
         [Fact]
         public void NothingIsWrittenWhenNothingChanged()
         {

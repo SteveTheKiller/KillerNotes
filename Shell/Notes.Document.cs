@@ -169,6 +169,9 @@ namespace KillerNotes.Shell
             }
         }
 
+        // Which stored note the one in the editor came from. In a notepad with sync a save replaces no other.
+        private string? _openStamp;
+
         private bool SaveCurrentNoteCore(bool refreshList)
         {
             FlushPendingFontSize();
@@ -196,8 +199,8 @@ namespace KillerNotes.Shell
             // the old title. Wikilinks target titles, so a rename orphans every link that named
             // this note, and WikiRename.cs offers to rewrite them once the box is done with.
             string titleWas = NoteStore.GetNote(_currentId)?.Title ?? "";   // the store, not _notes: a search can leave the open note out of the list
-            NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
-                WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings);
+            _openStamp = NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
+                WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings, _openStamp);
             // The note is on disk from here on. Mark it saved now, so a failure in the strip
             // refresh below can never report "Save failed" for a save that landed.
             _dirty = false;

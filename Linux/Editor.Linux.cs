@@ -24,6 +24,8 @@ public partial class MainWindow
         StopEmbeddedPlayback();
         _currentFormat = meta.Format;
         var stored = StoredNote.Load(id) ?? throw new InvalidOperationException("The note is no longer in the notepad.");
+        // The title in the editor is the list's, which can be older than the stored one.
+        _openStamp = meta.Title == stored.Title ? stored.Stamp : NoteStore.StampOf(meta.Title, meta.Format, NoteStore.LoadContent(id));
         _loadFailed = stored.Why == StoredNote.State.Unreadable;
         _loadError = stored.Problem;
         _oldAttachments = stored.Why == StoredNote.State.OldAttachments;

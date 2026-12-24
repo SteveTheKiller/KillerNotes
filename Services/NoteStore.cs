@@ -1046,12 +1046,16 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         /// <summary>Saves the open note in one transaction: its body, links, and the payloads its
         /// markers name. Payloads are written here and nowhere earlier, so cleanup can never take
         /// one the editor still holds. dropLegacyRecordings removes the note's old ordinal
-        /// recording rows once their audio has been re-anchored as markers in this body.</summary>
-        internal static void SaveEditorState(long id, string title, byte[] content, string plain,
-            IEnumerable<string> links, IEnumerable<Attachment> attachments, bool dropLegacyRecordings = false)
+        /// recording rows once their audio has been re-anchored as markers in this body. With the stamp of
+        /// the note that was opened, the save is refused when the stored note is another one by now
+        /// (Engine/NoteStore.Stamp.cs). Returns the stamp of what it saved, for the next save.</summary>
+        internal static string? SaveEditorState(long id, string title, byte[] content, string plain,
+            IEnumerable<string> links, IEnumerable<Attachment> attachments, bool dropLegacyRecordings = false, string? basedOn = null)
         {
             if (_db == null || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             using var tx = _db.BeginTransaction();
+            RefuseIfChanged(id, basedOn, tx);
+            string? saved = StampOf(title, GetFormat(id), content);
             PutAttachments(attachments, tx);
             Save(id, title, content, plain, tx);
             SetLinks(id, links, tx);
@@ -1065,14 +1069,16 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             }
             SweepAttachments(tx);
             tx.Commit();
+            return saved;
         }
 
         /// <summary>Replaces a note with Markdown atomically, keeping its previous rich version
-        /// and its attachment references if any part of the update fails.</summary>
-        internal static void SaveMarkdown(long id, string title, byte[] content, string plain)
+        /// and its attachment references if any part of the update fails. The stamps are SaveEditorState's.</summary>
+        internal static string? SaveMarkdown(long id, string title, byte[] content, string plain, string? basedOn = null)
         {
             if (_db == null || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             using var tx = _db.BeginTransaction();
+            RefuseIfChanged(id, basedOn, tx);
             Snapshot(id, force: GetFormat(id) != NoteRecord.FormatMarkdown, tx);
             Save(id, title, content, plain, tx);
             using (var cmd = _db.CreateCommand())
@@ -1086,6 +1092,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             SetLinks(id, WikiLinks.Parse(plain), tx);
             SweepAttachments(tx);
             tx.Commit();
+            return StampOf(title, NoteRecord.FormatMarkdown, content);
         }
 
         // ---- Attachment payloads (1.6.0) ----

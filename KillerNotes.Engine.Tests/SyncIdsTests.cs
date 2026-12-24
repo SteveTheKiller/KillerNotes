@@ -6,6 +6,7 @@ using Xunit;
 namespace KillerNotes.Engine.Tests
 {
     /// <summary>The permanent IDs that sync gives notes, groups and tags, in tables of their own.</summary>
+    [Collection(nameof(NoteStore))]   // one notepad is open at a time
     public sealed class SyncIdsTests : IDisposable
     {
         private readonly string _folder = Directory.CreateDirectory(

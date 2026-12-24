@@ -6,6 +6,7 @@ using Xunit;
 namespace KillerNotes.Engine.Tests
 {
     /// <summary>The note database with no app around it: what a host on another system gets.</summary>
+    [Collection(nameof(NoteStore))]   // one notepad is open at a time
     public sealed class NoteStoreTests : IDisposable
     {
         private readonly string _folder = Directory.CreateDirectory(

@@ -23,6 +23,9 @@ namespace KillerNotes.Screens
         /// <summary>The note as it stands in the database.</summary>
         internal NoteNode Note { get; private set; } = Empty;
 
+        /// <summary>Which note a save may replace (NoteStore.StampOf).</summary>
+        internal string? Stamp { get; private set; }
+
         internal State Why { get; private init; }
 
         /// <summary>What was wrong with a note that could not be read.</summary>
@@ -56,6 +59,7 @@ namespace KillerNotes.Screens
                 Title = row.Title,
                 IsMarkdown = row.IsMarkdown,
                 Note = note,
+                Stamp = NoteStore.StampOf(row.Title, row.Format, content),
                 Problem = problem,
                 Why = problem.Length > 0 ? State.Unreadable
                     : row.IsDeleted ? State.InTrash
@@ -85,13 +89,13 @@ namespace KillerNotes.Screens
             if (IsMarkdown)
             {
                 string text = MarkdownNote.TextOf(note);
-                NoteStore.SaveMarkdown(Id, title, MarkdownNote.Encode(text), text);
+                Stamp = NoteStore.SaveMarkdown(Id, title, MarkdownNote.Encode(text), text, Stamp);
             }
             else
             {
                 var (content, text, held) = Pack(note, Held);
                 string labels = Labels(note, Held);
-                NoteStore.SaveEditorState(Id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held);
+                Stamp = NoteStore.SaveEditorState(Id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held, basedOn: Stamp);
             }
             (Title, Note) = (title, note);
             return true;
