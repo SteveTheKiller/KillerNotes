@@ -38,6 +38,7 @@ namespace KillerNotes.Services
             {
                 _ = Open;
                 if (_reported.Count > 0) throw new InvalidOperationException("The book never got the steps before these.");
+                _compared = true;
                 var steps = new List<ItemChange>();
                 var goesToo = new List<ItemName>();
 
@@ -52,8 +53,7 @@ namespace KillerNotes.Services
                         FromNote(new(Note, SyncId.Parse(uid)), text: true, byHand: false);
                         Do("DELETE FROM sync_dirty WHERE kind = $a AND uid = $b", Note, uid);
                     }
-                    if (_rewriteLists) SetMeta(WrongSpelling, "1");   // for the last call, which can be in another transaction
-                    _rewriteLists = false;
+                    if (_rewriteLists) RewriteListsLater();
                     if (steps.Count > 0) return [.. steps.Select(s => new[] { s })];
                 }
 
@@ -78,7 +78,7 @@ namespace KillerNotes.Services
                         if (name.Kind == Group) FromGroup(name); else FromTag(name);
                 foreach (var name in goesToo.Where(n => !_reported.ContainsKey(n)).ToList()) Report(ItemChange.Delete(name));
                 ExtractOld();
-                Do("DELETE FROM sync_dirty");
+                ForgetDirty();
                 if (steps.Count == 0) FromLists();
                 return [.. steps.Select(s => new[] { s })];
 
@@ -104,8 +104,12 @@ namespace KillerNotes.Services
                     {
                         Do("DELETE FROM sync_needs WHERE uid = $a", name.Id.ToString());
                         if (old == null) return;
-                        // Only what somebody deletes is gone everywhere. What the trash lets go after its days, or an older version took away, is gone from here.
-                        if (byHand) Report(ItemChange.Delete(name)); else SetDropped(name, true);
+                        // Only what somebody deletes is gone everywhere. What the trash lets go after its days, or an older version took
+                        // away, is gone from here, and so is what was made after a backup that everybody goes back to. The others have
+                        // it in their trash. If they haven't heard of that yet, they do now, and nobody knows anymore since when.
+                        if (byHand) { Report(ItemChange.Delete(name)); return; }
+                        SetDropped(name, true);
+                        if (old.Shown(Trashed)?.Here == null) Report(ItemChange.Write(name, new PartChange(Trashed, PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(Ts(DateTime.Now))))));
                         return;
                     }
                     if (_stay.Contains(row.Id)) return;
@@ -240,6 +244,13 @@ namespace KillerNotes.Services
                 if (!Equal(now, old?.Shown(part)?.Here)) changes.Add(new(part, PartType.Last, now == null ? PartValue.None : PartValue.Of(now)));
             }
 
+            /// <summary>Not before everything that was changed here is reported, which can be in another transaction.</summary>
+            private void RewriteListsLater()
+            {
+                SetMeta(WrongSpelling, "1");
+                _rewriteLists = false;
+            }
+
             private List<string> NeverNamed() => Read("SELECT DISTINCT uid FROM sync_dirty d WHERE kind = $a AND NOT EXISTS (SELECT 1 FROM sync_items i WHERE i.kind = d.kind AND i.uid = d.uid) LIMIT $b", r => r.GetString(0), Note, NewNotesAtOnce);
 
             /// <summary>About how many notes, groups and tags were changed here since the last pass.</summary>
@@ -259,7 +270,7 @@ namespace KillerNotes.Services
                 if (IsBusy(item.Id.ToString())) return false;
                 // A note here without a state is in the form from before 1.6.0 and couldn't be taken over. Nothing may replace it.
                 if (Get(item.Name)?.State == null && RowOf(item.Id) != null) return false;
-                return item.Deleted || item.Shown(TextPart) != null && item.Shown(Created) is { IsNone: false } && item.Values(TextPart).All(v => TextOf(v) != null);
+                return item.Deleted || IsAway(item) || item.Shown(TextPart) != null && item.Shown(Created) is { IsNone: false } && item.Values(TextPart).All(v => TextOf(v) != null);
             }
 
             /// <summary>Writes what the book shows into the notepad. What the notepad has already is left alone, and so is a kind that a newer version made.</summary>
@@ -269,7 +280,15 @@ namespace KillerNotes.Services
                 foreach (var item in items)
                 {
                     if (!IsOurs(item.Kind)) continue;
-                    if (!Same(Get(item.Name)?.State, item)) throw new InvalidOperationException("The book says something else.");
+                    // One that has no state here is one that nobody ever wrote. See below.
+                    if (Get(item.Name)?.State is { } state ? !Same(state, item) : !item.Deleted || item.Seen.Count + item.Gone.Count > 0) throw new InvalidOperationException("The book says something else.");
+                    // Somebody worked on in a backup, and the newer long text of that note isn't here yet. Then the book doesn't take
+                    // the change, which goes into a copy, and the note gets back what the backup says.
+                    if (_reported.TryGetValue(item.Name, out var found))
+                    {
+                        _reported.Remove(item.Name);
+                        _rows[item.Name] = found;
+                    }
                     _toWrite.Add(item.Name);
                 }
                 // Groups are written all at once. Before the book has every change made here, that would undo the others.
@@ -281,7 +300,9 @@ namespace KillerNotes.Services
             private void WriteWaiting()
             {
                 var items = _toWrite.Select(n => Get(n)?.State).OfType<SyncItem>().Where(i => !Shows(ShownInRows(i.Name), i)).ToList();
-                if (items.Count == 0 && !_rewriteLists) { _toWrite.Clear(); return; }
+                // The backup is from before anybody had named this note. All of it is in the copy, and the note comes with its newer text.
+                var goes = _toWrite.Where(n => n.Kind == Note && Get(n)?.State == null).ToList();
+                if (items.Count == 0 && goes.Count == 0 && !_rewriteLists) { _toWrite.Clear(); return; }
                 if (AnyDirty()) throw new InvalidOperationException("Something was changed here that the book hasn't heard of.");
                 bool lists = _rewriteLists || items.Any(i => i.Kind is Group or Tag);
                 _toWrite.Clear();
@@ -294,9 +315,14 @@ namespace KillerNotes.Services
                     WriteTags();
                     _listsWritten = true;
                 }
+                foreach (var name in goes)
+                {
+                    TakeAway(name.Id, RowOf(name.Id));
+                    _rows.Remove(name);
+                }
                 foreach (var item in items.Where(i => i.Kind == Note)) WriteNote(item);
                 if (lists) WriteNames();
-                Do("DELETE FROM sync_dirty");   // only what this wrote itself
+                ForgetDirty();   // only what this wrote itself
                 foreach (var item in items) _rows[item.Name] = Shown(item);
             }
 
@@ -471,11 +497,7 @@ namespace KillerNotes.Services
                 if (item.Deleted)
                 {
                     SetDropped(item.Name, false);
-                    if (row == null) return;
-                    Keep(row.Id);
-                    RemoveNote(row.Id, Open);
-                    Do("DELETE FROM sync_needs WHERE uid = $a", item.Id.ToString());
-                    _notes.Add(row.Id);
+                    TakeAway(item.Id, row);
                     return;
                 }
                 string color = Utf(item.Shown(Color)?.Here), trashed = Utf(item.Shown(Trashed)?.Here);
@@ -505,6 +527,15 @@ namespace KillerNotes.Services
                     _notes.Add(row.Id);
                 }
                 WriteText(item.Id, row, !isNew && ShownInRows(item.Name) is { } shown && shown.TryGetValue(TextPart, out var before) ? before : null, value);
+            }
+
+            private void TakeAway(SyncId note, Row? row)
+            {
+                if (row == null) return;
+                Keep(row.Id);
+                RemoveNote(row.Id, Open);
+                Do("DELETE FROM sync_needs WHERE uid = $a", note.ToString());
+                _notes.Add(row.Id);
             }
 
             /// <param name="before">The text that is in the row now.</param>
@@ -545,6 +576,9 @@ namespace KillerNotes.Services
 
             /// <summary>The notes that are gone from here after their days in the trash. The others may still have them.</summary>
             public IReadOnlyList<ItemName> Dropped() => Names("WHERE dropped = 1");
+
+            /// <summary>This device let go of it, and the others still have it in their trash. As soon as one of them takes it out, it's wanted here again.</summary>
+            private bool IsAway(SyncItem item) => !item.Deleted && item.Shown(Trashed)?.Here != null && IsDropped(item.Name);
 
             private bool IsDropped(ItemName name) => Read("SELECT dropped FROM sync_items WHERE kind = $a AND uid = $b", r => r.GetInt64(0) != 0, name.Kind, name.Id.ToString()).FirstOrDefault();
             private void SetDropped(ItemName name, bool dropped) => Do("UPDATE sync_items SET dropped = $c WHERE kind = $a AND uid = $b AND dropped <> $c", name.Kind, name.Id.ToString(), dropped ? 1 : 0);

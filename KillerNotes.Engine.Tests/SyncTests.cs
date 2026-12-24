@@ -8,7 +8,7 @@ namespace KillerNotes.Engine.Tests
 {
     /// <summary>Notepads of two and more devices that end up the same through the sync core.</summary>
     [Collection(nameof(NoteStore))]   // one notepad is open at a time
-    public sealed class SyncTests : IDisposable
+    public sealed partial class SyncTests : IDisposable
     {
         private readonly PretendDevices _devices = new();
         public void Dispose() => _devices.Dispose();
@@ -174,6 +174,7 @@ namespace KillerNotes.Engine.Tests
             if (how == "in another color") NoteStore.SetTitleColor(Find("a"), "#654321");
             else if (how == "deleted") NoteStore.Delete(Find("a"));
             else Type(Find("a"), "a", "<P>typed since</P>");
+            Asked("pc", SyncAsks.Backup, SyncChoice.WhatsInSync);
             Same("pc", "phone");
             foreach (string device in new[] { "pc", "phone" })
             {
@@ -377,6 +378,7 @@ namespace KillerNotes.Engine.Tests
             Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() =>
             {
                 Assert.Equal(SyncRefusal.None, _devices.Hear(newer));
+                Assert.Empty(_devices.Notepad.Changes());
                 Assert.Single(_devices.Book.Show(_devices.Notepad.Ready));
             }));
             Same("pc", "phone");
@@ -531,7 +533,7 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Theory]
-        [InlineData("phone")]    // the same devices again
+        [InlineData("phone")]    // the same others again
         [InlineData("laptop")]   // others, over an empty server
         public void ANotepadThatForgetsWhatItSyncedWithKeepsItsNotesAndTellsAllOfThemAgain(string other)
         {
@@ -542,7 +544,7 @@ namespace KillerNotes.Engine.Tests
             Put(NoteStore.Create("p"), "p", NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture(Photo, "jpeg"))))));
             Same("pc", "phone");
             string before = _devices.Show("pc");
-            Assert.True(_devices.Notepad.Together(_devices.Notepad.Clear));
+            _devices.TurnOff();
             Assert.Empty(_devices.Notepad.All());
             Assert.Empty(_devices.Notepad.Notes(""));
             Assert.Equal(0, _devices.Notepad.Count);
@@ -1483,7 +1485,12 @@ namespace KillerNotes.Engine.Tests
                 case "saved twice": Put(id, "a", With("only one", pictures[0])); Type(id, "a", "<P>from the pc</P>"); break;
                 case "saved by an older version": AsAnOlderVersion("UPDATE notes SET content = $c, plain = 'from the pc' || char(13, 10); DELETE FROM attachments", Rich("<P>from the pc</P>")); break;
                 case "deleted by hand": NoteStore.DeleteForever(id); break;
-                default: AsAnOlderVersion("DELETE FROM notes; DELETE FROM attachments"); break;
+                default:
+                    AsAnOlderVersion("DELETE FROM notes; DELETE FROM attachments");
+                    _devices.Settle("pc", "phone");
+                    _devices.On("phone");
+                    NoteStore.Restore(Assert.Single(NoteStore.ListTrash<NoteRecord>()).Id);   // the older version didn't say that somebody deleted it, so it's only in the trash
+                    break;
             }
             Same("pc", "phone");
             foreach (string device in new[] { "pc", "phone" })

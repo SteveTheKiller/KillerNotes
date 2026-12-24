@@ -7,8 +7,8 @@ namespace KillerNotes.Engine.Tests
 {
     /// <summary>
     /// Notepads of devices that sync with each other through KillerUI's own loop, each in a folder of its own, with real books,
-    /// keys and encrypted items. Between them is a pretend server and a pretend folder. The loop doesn't bring big files yet, so
-    /// they go from here. One notepad is open at a time, and opening another one is like a restart of the app.
+    /// keys, encrypted items and encrypted files. Between them is a pretend server and a pretend folder. One notepad is open at a
+    /// time, and opening another one is like a restart of the app.
     /// </summary>
     internal sealed class PretendDevices : IDisposable
     {
@@ -20,7 +20,7 @@ namespace KillerNotes.Engine.Tests
         }
 
         // Keys take a while to make, so all tests have the same devices. Each one has only its own keys.
-        private static readonly Dictionary<string, Secrets> Made = new[] { "pc", "phone", "laptop", "newer" }.ToDictionary(n => n, _ => new Secrets());
+        private static readonly Dictionary<string, Secrets> Made = new[] { "pc", "phone", "laptop", "newer", Again }.ToDictionary(n => n, _ => new Secrets());
         private static readonly Dictionary<string, DeviceKeys> Devices = Made.ToDictionary(m => m.Key, m => { var self = SyncSelf.Make(m.Value, m.Key); self.Save(); return self.Keys; });
         private static readonly SyncList List = Devices.Skip(1).Aggregate(SyncList.First(Devices.First().Value, Devices.First().Key, DeviceKeys.Make().Public), (list, d) => list.With(d.Value.Public, d.Key));
 
@@ -28,9 +28,17 @@ namespace KillerNotes.Engine.Tests
         private sealed class Place
         {
             internal readonly Dictionary<string, (SealedItem Item, long At)> Items = new(StringComparer.Ordinal);
-            internal readonly Dictionary<string, byte[]> Files = new(StringComparer.Ordinal);
+            internal readonly Dictionary<string, byte[]?[]> Files = new(StringComparer.Ordinal);
+            /// <summary>Whoever uses it, and what the trash of each has let go of.</summary>
+            internal readonly HashSet<string> Users = [];
+            internal readonly HashSet<(string Item, string Device)> Dropped = [];
             internal long Last, Times;
-            internal void Store(SealedItem item, string from = "") => Items[from + SyncBytes.ToHex(item.Number)] = (item, ++Last);
+            internal void Store(SealedItem item, string from = "")
+            {
+                string number = SyncBytes.ToHex(item.Number);
+                Items[from + number] = (item, ++Last);
+                Dropped.RemoveWhere(d => d.Item == number);
+            }
         }
 
         /// <summary>A device's way to such a place. It gives out a few items at a time.</summary>
@@ -68,11 +76,29 @@ namespace KillerNotes.Engine.Tests
             }
 
             public Task<IReadOnlyList<SyncListStep>> Steps(byte[]? since, CancellationToken stop) => Task.FromResult<IReadOnlyList<SyncListStep>>([]);
-            public Task Drop(IReadOnlyList<byte[]> items, CancellationToken stop) => Task.CompletedTask;
+            /// <summary>A server deletes an item when everybody has let go of it. In a folder a device only takes away its own.</summary>
+            public Task Drop(IReadOnlyList<byte[]> items, CancellationToken stop)
+            {
+                foreach (string item in items.Select(SyncBytes.ToHex))
+                {
+                    place.Dropped.Add((item, device));
+                    if (!IsServer) place.Items.Remove(device + item);
+                    else if (place.Users.All(u => place.Dropped.Contains((item, u)))) place.Items.Remove(item);
+                }
+                return Task.CompletedTask;
+            }
+
             public Task Forget(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.CompletedTask;
-            public Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop) => throw new NotSupportedException();
-            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop) => throw new NotSupportedException();
-            public Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop) => throw new NotSupportedException();
+            public Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.FromResult<IReadOnlyList<SyncFileThere>>([.. files.Select(f =>
+                place.Files.TryGetValue(SyncBytes.ToHex(f), out var parts) ? new SyncFileThere(parts.Length, [.. Enumerable.Range(0, parts.Length).Where(p => parts[p] != null)]) : new SyncFileThere(0, []))]);
+            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop) => Task.FromResult(place.Files.TryGetValue(SyncBytes.ToHex(file), out var parts) ? parts[part] : null);
+            public Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop)
+            {
+                if (!place.Files.TryGetValue(SyncBytes.ToHex(file), out var there)) place.Files[SyncBytes.ToHex(file)] = there = new byte[]?[parts];
+                there[part] = bytes;
+                return Task.CompletedTask;
+            }
+
             public Task AddStep(byte[] step, CancellationToken stop) => throw new NotSupportedException();
             public Task Admit(byte[] newcomer, byte[] pass, CancellationToken stop) => throw new NotSupportedException();
             public Task LockOut(byte[] who, CancellationToken stop) => throw new NotSupportedException();
@@ -103,6 +129,8 @@ namespace KillerNotes.Engine.Tests
         internal int NewNotesAtOnce { get; set; } = Usual;
         private const int Usual = 50;
 
+        /// <summary>A device that joins asks first, as after pairing.</summary>
+        internal bool Asks { get; set; }
         /// <summary>The ways a device has. One that isn't in here has the server.</summary>
         internal Dictionary<string, SyncWay> Ways { get; } = [];
         /// <summary>What each device's app has chosen as the groups for templates and daily notes. A device that isn't in here doesn't know of them.</summary>
@@ -119,6 +147,7 @@ namespace KillerNotes.Engine.Tests
             var server = _places[SyncWay.Server];
             server.Items.Clear();
             server.Files.Clear();
+            server.Dropped.Clear();
             (server.Last, server.Times) = (0, server.Times + 1);
         }
         private SyncItem Opened(SealedItem sealedItem) => _keys.Open(sealedItem.Number, sealedItem.Bytes, List.Find, out var item) == SyncRefusal.None && item != null ? item : throw new InvalidOperationException("The item can't be opened.");
@@ -137,6 +166,18 @@ namespace KillerNotes.Engine.Tests
         }
 
         internal static SyncId IdOf(string device) => Devices[device].Id;
+        /// <summary>A device that turns sync off throws its keys away. If it comes back, it's another one for the others.</summary>
+        private const string Again = "again";
+        private readonly HashSet<string> _cameBack = [];
+        private string KeysFor(string device) => _cameBack.Contains(device) ? Again : device;
+
+        /// <summary>Sync is turned off on the open notepad. The next <see cref="On"/> after a <see cref="Restart"/> joins again.</summary>
+        internal void TurnOff()
+        {
+            Assert(Now(Loop.TurnOff(CancellationToken.None)));
+            if (_secrets[KeysFor(Open)].Kept.Count > 0) throw new InvalidOperationException("The keys are still there.");
+            _cameBack.Add(Open);
+        }
 
         /// <summary>Opens a device's notepad, with sync turned on unless it is said otherwise.</summary>
         internal void On(string device, bool sync = true)
@@ -160,16 +201,19 @@ namespace KillerNotes.Engine.Tests
                 NewNotesAtOnce = NewNotesAtOnce,
             };
             var ways = Ways.TryGetValue(device, out var some) ? some : SyncWay.Server;
+            string keys = KeysFor(device);
+            Ways[device] = ways;
+            foreach (var place in _places) place.Value.Users.UnionWith(Ways.Where(w => (w.Value & place.Key) != 0).Select(w => w.Key));   // it knows them before they come
             _loop = Open_();
             if (_loop == null)
             {
-                var me = SyncSelf.Load(_secrets[device], IdOf(device)) ?? throw new InvalidOperationException("The device has no keys.");
-                Assert(Now(SyncLoop.Begin(_notepad, me, List, _keys, ways, CancellationToken.None)));
+                var me = SyncSelf.Load(_secrets[keys], IdOf(keys)) ?? throw new InvalidOperationException("The device has no keys.");
+                Assert(Now(SyncLoop.Begin(_notepad, me, List, _keys, ways, CancellationToken.None, ask: Asks)));
                 _loop = Open_();
             }
-            _notepad.Together(() => _book = new SyncBook(_notepad, Devices[device], List, _keys));
+            _notepad.Together(() => _book = new SyncBook(_notepad, Devices[keys], List, _keys));
 
-            SyncLoop? Open_() => Now(SyncLoop.Open(_notepad, _secrets[device], NoteStore.DbPath, _ => _places.Where(p => (ways & p.Key) != 0).Select(p => new Road(p.Value, p.Key, device, () => _canStore)), CancellationToken.None));
+            SyncLoop? Open_() => Now(SyncLoop.Open(_notepad, _secrets[keys], NoteStore.DbPath, _ => _places.Where(p => (ways & p.Key) != 0).Select(p => new Road(p.Value, p.Key, device, () => _canStore)), CancellationToken.None));
         }
         private static void Assert(bool open) { if (!open) throw new InvalidOperationException("The notepad isn't open."); }
 
@@ -207,29 +251,26 @@ namespace KillerNotes.Engine.Tests
         // ---- The loop ----
 
         /// <summary>The device takes everything that lies on its ways, and sends what is new here, texts first. Without
-        /// <paramref name="files"/> it is cut off before any file goes or comes.</summary>
+        /// <paramref name="files"/> it is like a phone without Wi-Fi, so no file goes or comes. If somebody has to decide
+        /// something first (<see cref="Go"/>), it only reads.</summary>
         internal SyncResult Talk(string device, bool files = true, params long[] busy)
         {
             On(device);
-            (_busy, _result) = (busy, Nothing);
+            (_busy, _result, Loop.BigFiles) = (busy, Nothing, files);
             var ways = _places.Keys.Where(w => (Book.Ways & w) != 0).ToList();
             int rounds = 0;
             do
             {
                 if (++rounds > 8) throw new InvalidOperationException(device + " never comes to an end: " + string.Join(", ", ways.SelectMany(Left)));
+                Loop.Heard();
                 Assert(Now(Loop.Pass(CancellationToken.None)));
                 foreach (var way in ways)
-                {
                     if (Loop.Trouble(way) is { } trouble) throw new InvalidOperationException(way + " doesn't work: " + trouble);
-                    if (!files) continue;
-                    SendFiles(way);
-                    LoadFiles(way);
-                    SendFiles(way);
-                }
             }
-            while (ways.SelectMany(Left).Any());   // a file that came can have something waiting for it
+            while (Loop.Status?.Question == null && ways.SelectMany(Left).Any());
             Assert(Now(Loop.Refresh(CancellationToken.None)));
-            if (Between == null && Loop.Status is not { State: SyncState.UpToDate, ToSend: 0 }) throw new InvalidOperationException(device + " has nothing left to do, and the status says " + Loop.Status?.State + ", to send: " + Loop.Status?.ToSend);
+            if (Between == null && Loop.Status is { Question: null } status && (status.ToSend > 0 || files && status.State != SyncState.UpToDate))
+                throw new InvalidOperationException(device + " has nothing left to do, and the status says " + status.State + ", to send: " + status.ToSend + " and " + string.Join(", ", status.Ways.Select(w => w.FilesToSend)) + " files");
             Apply();
             _busy = [];
             return _result;
@@ -237,6 +278,9 @@ namespace KillerNotes.Engine.Tests
             IEnumerable<string> Left(SyncWay way) => Book.Missing(way).Select(e => way + " " + e.Name.Kind + " " + e.Name.Id)
                 .Concat(files ? Book.Files(way).Where(f => Notepad.OpenFile(f) != null).Select(f => way + " file " + SyncBytes.ToHex(f.Sha256)) : []);
         }
+
+        /// <summary>Somebody answers the question that the open notepad has asked. The next <see cref="Talk"/> does it.</summary>
+        internal void Go(SyncChoice choice) => Assert(Now(Loop.Go(choice, CancellationToken.None)));
 
         /// <summary>Takes what is on the server and can't send anything. The app doesn't put the groups for templates and daily notes into its settings.</summary>
         internal SyncResult Fetch(string device)
@@ -301,33 +345,8 @@ namespace KillerNotes.Engine.Tests
         private bool ReportSome()
         {
             var steps = Notepad.Changes();
-            foreach (var step in steps) Notepad.Write(Book.Change(step));
+            foreach (var step in steps) Notepad.Write(Book.Change(step, f => !Notepad.FilesToLoad().Contains(f)));
             return steps.Count > 0;
-        }
-
-        private void SendFiles(SyncWay way) => Notepad.Together(() =>
-        {
-            var nowhere = new List<SyncFile>();
-            foreach (var file in Book.Files(way))
-            {
-                string hash = SyncBytes.ToHex(file.Sha256);
-                if (!_places[way].Files.ContainsKey(hash))
-                {
-                    if (Notepad.OpenFile(file) is not { } bytes) { nowhere.Add(file); continue; }
-                    if (Attachments.HashOf(bytes) != hash) throw new InvalidOperationException("Those are another file's bytes.");
-                    _places[way].Files[hash] = bytes;
-                }
-                Book.Delivered(way, file);
-            }
-            Book.NotHere(nowhere);
-        });
-
-        private void LoadFiles(SyncWay way)
-        {
-            for (int left = int.MaxValue; There() is { Count: > 0 } there && there.Count < left; left = there.Count) Take(there);
-
-            List<SyncFile> There() => [.. Notepad.FilesToLoad().Where(f => _places[way].Files.ContainsKey(SyncBytes.ToHex(f.Sha256)))];
-            void Take(List<SyncFile> files) => TakeFiles([.. files.Select(f => _places[way].Files[SyncBytes.ToHex(f.Sha256)])]);
         }
 
         internal static KeyValuePair<SyncFile, byte[]> FileOf(byte[] bytes) => new(new SyncFile(SyncedText.Hash(Attachments.HashOf(bytes))), bytes);

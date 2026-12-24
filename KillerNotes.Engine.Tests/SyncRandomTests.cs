@@ -79,14 +79,25 @@ namespace KillerNotes.Engine.Tests
                     Assert.Fail(string.Join("\n", differ.Concat(_devices.Lying().Where(l => l.Contains(id)))));
                 }
 
-            string first = _devices.Show(Names[0]);
+            // Each device empties its trash by itself, so what one of them let go of can only be in the trash of the others.
+            var letGo = new HashSet<string>();
+            var there = new HashSet<string>();
+            foreach (string device in Names)
+            {
+                _devices.On(device);
+                letGo.UnionWith(_devices.Notepad.Dropped().Select(n => n.Id.ToString()));
+                there.UnionWith(Live().Concat(NoteStore.ListTrash<NoteRecord>()).Select(n => Text(n.Id)));
+            }
+            Assert.All(Names, device => { _devices.On(device); Assert.DoesNotContain(Live(), n => letGo.Contains(NoteStore.NoteSyncId(n.Id) ?? "")); });
+            string[] Everything(string device) => [.. _devices.Show(device).Split('\n').Where(l => !l.StartsWith("note | ", StringComparison.Ordinal) || !letGo.Contains(l.Split(' ')[2]))];
+            string[] other = Everything(Names[0]);
             foreach (string device in Names.Skip(1))
             {
-                string[] mine = _devices.Show(device).Split('\n'), other = first.Split('\n');
+                string[] mine = Everything(device);
                 Assert.True(mine.SequenceEqual(other), string.Join("\n", other.Except(mine).Select(l => Names[0] + ": " + l).Concat(mine.Except(other).Select(l => device + ": " + l))));
             }
+            string first = string.Join("\n", other);
             Assert.Single(_devices.Roles.Values.Distinct());
-            var there = new HashSet<string>(Live().Concat(NoteStore.ListTrash<NoteRecord>()).Select(n => Text(n.Id)));
             Assert.DoesNotContain(typed, t => !replaced.Contains(t) && !there.Contains(t));
             Assert.DoesNotContain("missing", first);
             Assert.DoesNotContain(":gray", first);
@@ -96,7 +107,7 @@ namespace KillerNotes.Engine.Tests
             void Change()
             {
                 var notes = Live();
-                int what = notes.Count == 0 ? 0 : random.Next(18);
+                int what = notes.Count == 0 ? 0 : random.Next(19);
                 long id = notes.Count == 0 ? 0 : Any(notes).Id;
                 switch (what)
                 {
@@ -137,6 +148,17 @@ namespace KillerNotes.Engine.Tests
                         if (Groups().Count == 0) break;
                         string role = Any(Groups());
                         _devices.Roles[_devices.Open] = new(role, random.Next(3) == 0 ? Any(Groups()) : role);
+                        break;
+                    case 17:   // their days in the trash are up here
+                        foreach (var n in NoteStore.ListTrash<NoteRecord>()) replaced.Add(Text(n.Id));
+                        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={NoteStore.DbPath};Pooling=False"))
+                        {
+                            db.Open();
+                            using var cmd = db.CreateCommand();
+                            cmd.CommandText = "UPDATE notes SET deleted = '2020-01-01 00:00:00' WHERE deleted <> ''";
+                            cmd.ExecuteNonQuery();
+                        }
+                        NoteStore.PurgeTrash(10);
                         break;
                     default:
                         foreach (var n in NoteStore.ListTrash<NoteRecord>()) replaced.Add(Text(n.Id));

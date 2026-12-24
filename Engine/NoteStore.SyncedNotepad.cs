@@ -45,7 +45,7 @@ namespace KillerNotes.Services
             private readonly HashSet<long> _stay = [], _behind = [];            // not sent for now: still in an old form, and of those, the ones that can't be read
             private readonly Dictionary<string, byte[]> _pictures = new(StringComparer.Ordinal);   // from the texts that were replaced
             private HashSet<string>? _busy;
-            private bool _asked;
+            private bool _compared, _asked;   // whether Changes was called, and whether it got to the end
             private long? _lastPlace;   // of the notes in the list. Finding it reads the whole notepad, so not for each note that arrives.
 
             private SqliteTransaction Open => _open ?? throw new InvalidOperationException("This belongs inside Together.");
@@ -88,12 +88,13 @@ namespace KillerNotes.Services
                 _behind.Clear();
                 _pictures.Clear();
                 (_busy, _lastPlace) = (null, null);
-                (_asked, _listsStale, _rewriteLists, _listsWritten) = (false, true, false, false);
+                (_compared, _asked, _listsStale, _rewriteLists, _listsWritten) = (false, false, true, false, false);
             }
 
             private SyncResult Finish()
             {
                 if (_reported.Count > 0) throw new InvalidOperationException("The book never got what was changed here.");
+                if (!_compared) LeaveRows();
                 WriteWaiting();
                 foreach (var row in _rows)
                     if (!Shows(row.Value, Get(row.Key)?.State)) throw new InvalidOperationException("The notepad never got what the book shows.");
@@ -104,10 +105,25 @@ namespace KillerNotes.Services
                     ExtractOld();
                     // A file that has its place goes at once, and one that nothing asks for waits a while for its note.
                     Do("DELETE FROM sync_files WHERE hash NOT IN (SELECT hash FROM sync_needs WHERE missing = 1) AND hash NOT IN (SELECT hash FROM sync_named WHERE text = 1) " +
+                       "AND hash NOT IN (SELECT n.hash FROM sync_items i JOIN sync_named n ON n.uid = i.uid WHERE i.kind = 'note' AND i.held IS NOT NULL) " +
                        "AND (hash IN (SELECT hash FROM sync_needs) OR since < $a AND NOT " + LookedAfterSql("sync_files.hash") + ")", Ts(DateTime.Now - UnusedFilesStay));
                     if (_notes.Count > 0) SweepAttachments(Open);
                 }
                 return new SyncResult([.. _notes], _listsWritten, _asked && _roles != null ? new GroupRoles(RoleNow(Templates), RoleNow(Daily)) : null, _asked ? [.. _behind] : null);
+            }
+
+            /// <summary>
+            /// Somebody put a backup back and wants everybody to go back to it. Then the book takes what the others have without asking
+            /// what was changed here and without showing any of it, and from there on the notepad's rows are what was changed.
+            /// </summary>
+            private void LeaveRows()
+            {
+                foreach (var name in _rows.Where(r => !_toWrite.Contains(r.Key) && !Shows(r.Value, Get(r.Key)?.State)).Select(r => r.Key).ToList())
+                {
+                    if (name.Kind != Notepad) Do("INSERT OR IGNORE INTO sync_dirty(kind, uid, what) VALUES ($a, $b, $c)", name.Kind, name.Id.ToString(), name.Kind == Note ? "text" : "row");
+                    _rows.Remove(name);
+                }
+                if (_rewriteLists && AnyDirty()) RewriteListsLater();
             }
 
             // ---- The book's entries and notes ----
@@ -143,11 +159,12 @@ namespace KillerNotes.Services
                     Do("INSERT INTO sync_items(kind, uid, missing, unsent, state, held) VALUES ($a, $b, $c, $d, $e, $f) ON CONFLICT(kind, uid) DO UPDATE SET " +
                        "missing = excluded.missing, unsent = CASE excluded.unsent WHEN 2 THEN unsent ELSE excluded.unsent END, state = excluded.state, held = excluded.held",
                         name.Kind, uid, (int)entry.Missing, unsent, entry.State is { } state ? state.ToBytes() : DBNull.Value, entry.Held is { } held ? held.ToBytes() : DBNull.Value);
-                if (changed && name.Kind == Note)
+                if (!sameBoth && name.Kind == Note)
                 {
                     Do("DELETE FROM sync_named WHERE uid = $a", uid);
-                    var texts = new HashSet<SyncFile>(entry.Full.Values(TextPart).Select(v => v.AsFile).OfType<SyncFile>());
-                    foreach (var file in entry.Full.Files) Do("INSERT INTO sync_named(uid, hash, text) VALUES ($a, $b, $c)", uid, SyncBytes.ToHex(file.Sha256), texts.Contains(file) ? 1 : 0);
+                    // Also the long text that is shown while a newer one waits, because the note can still get it back.
+                    var texts = new HashSet<SyncFile>(new[] { entry.Full, entry.State }.OfType<SyncItem>().SelectMany(i => i.Values(TextPart)).Select(v => v.AsFile).OfType<SyncFile>());
+                    foreach (var file in entry.Full.Files.Union(texts)) Do("INSERT INTO sync_named(uid, hash, text) VALUES ($a, $b, $c)", uid, SyncBytes.ToHex(file.Sha256), texts.Contains(file) ? 1 : 0);
                 }
                 _entries[name] = entry;
                 if (sameState || !IsOurs(name.Kind)) return;
@@ -184,7 +201,10 @@ namespace KillerNotes.Services
             }
 
             public IEnumerable<string> Notes(string start) => start.Length == 0 ? Read("SELECT name FROM sync_book ORDER BY name", r => r.GetString(0))
-                : Read("SELECT name FROM sync_book WHERE name >= $a AND name < $b ORDER BY name", r => r.GetString(0), start, start.Substring(0, start.Length - 1) + (char)(start[start.Length - 1] + 1));
+                : Read("SELECT name FROM sync_book WHERE name >= $a AND name < $b ORDER BY name", r => r.GetString(0), start, After(start));
+
+            /// <summary>The first name behind all that start like this.</summary>
+            private static string After(string start) => start.Substring(0, start.Length - 1) + (char)(start[start.Length - 1] + 1);
 
             /// <summary>Forgets everything it synced with, for a notepad that syncs with something else from now on. The notes, groups
             /// and tags stay as they are, and so do their IDs.</summary>
@@ -202,8 +222,19 @@ namespace KillerNotes.Services
 
             // ---- Pictures, drawings, recordings and long texts ----
 
-            /// <summary>What a note here needs and doesn't have.</summary>
-            public IReadOnlyList<SyncFile> FilesToLoad() =>[.. SyncMissing().Select(h => new SyncFile(SyncedText.Hash(h)))];
+            /// <summary>What a note here needs and doesn't have, also for a change that waits, and what this device still has to pass on.
+            /// A note that is only in the others' trash needs nothing, and nobody keeps its files for this device.</summary>
+            public IReadOnlyList<SyncFile> FilesToLoad()
+            {
+                var found = new SortedSet<string>(Read("SELECT hash FROM sync_needs WHERE missing = 1 AND hash NOT IN (SELECT hash FROM sync_files)", r => r.GetString(0)), StringComparer.Ordinal);
+                found.UnionWith(Read("SELECT substr(name, " + (SyncBook.Owed.Length + 1) + ") AS file FROM sync_book WHERE name >= $a AND name < $b AND " + NotHereSql("file"), r => r.GetString(0), SyncBook.Owed, After(SyncBook.Owed)));
+                foreach (var note in Read("SELECT n.hash, n.uid FROM sync_named n JOIN sync_items i ON i.kind = $a AND i.uid = n.uid WHERE (n.text = 1 OR i.held IS NOT NULL) AND " + NotHereSql("n.hash"), r => (Hash: r.GetString(0), Uid: r.GetString(1)), Note))
+                    if (Get(new(Note, SyncId.Parse(note.Uid))) is { } entry && (entry.Full.InConflict || !IsAway(entry.Full))) found.Add(note.Hash);   // of two texts, one becomes a copy
+                return [.. found.Select(h => new SyncFile(SyncedText.Hash(h)))];
+            }
+
+            // It can wait here for its place, be among the attachments, or be a picture in some note.
+            private static string NotHereSql(string hash) => $"{hash} NOT IN (SELECT hash FROM sync_files) AND {hash} NOT IN (SELECT hash FROM attachments) AND {hash} NOT IN (SELECT hash FROM sync_needs WHERE missing = 0)";
 
             /// <summary>A file's bytes, or null when it isn't here.</summary>
             public byte[]? OpenFile(SyncFile file) => SyncFileOf(SyncBytes.ToHex(file.Sha256));
@@ -295,6 +326,8 @@ namespace KillerNotes.Services
             // ---- Reading and writing ----
 
             private bool AnyDirty() => Read("SELECT 1 FROM sync_dirty LIMIT 1", _ => true).Count > 0;
+            // Emptying an empty table writes to the file all the same, and a notepad in OneDrive would be uploaded again after every pass.
+            private void ForgetDirty() { if (AnyDirty()) Do("DELETE FROM sync_dirty"); }
             private bool IsBusy(string uid) => (_busy ??= new HashSet<string>(Busy().Select(NoteSyncId).OfType<string>())).Contains(uid);
 
             private string? Meta(string key) => Read("SELECT value FROM sync_meta WHERE key = $a", r => r.GetString(0), key).FirstOrDefault();
