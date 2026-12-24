@@ -19,7 +19,7 @@ namespace KillerFamily.Sync
         }
         /// <summary>What the app shows, or null if nothing may be shown yet.</summary>
         public SyncItem? State { get; }
-        /// <summary>What has arrived but waits for the rest of its step.</summary>
+        /// <summary>What has arrived and isn't shown yet: the app hasn't looked, says that it has to wait, or the rest of its step isn't there.</summary>
         public SyncItem? Held { get; }
         /// <summary>The ways that don't have all of this yet.</summary>
         public SyncWay Missing { get; }
@@ -36,6 +36,10 @@ namespace KillerFamily.Sync
         SyncEntry? Get(ItemName name);
         void Put(SyncEntry entry);
         IEnumerable<SyncEntry> All();
+        /// <summary>The entries that have something Held.</summary>
+        IEnumerable<ItemName> Waiting();
+        /// <summary>The entries whose Missing has that way in it.</summary>
+        IEnumerable<ItemName> Lacking(SyncWay way);
 
         /// <summary>
         /// Small things the book has to know after a restart, such as what it couldn't read, by a name of up to 120 plain
@@ -60,15 +64,6 @@ namespace KillerFamily.Sync
         public static ItemChange Delete(ItemName name) => new ItemChange(name, Array.Empty<PartChange>(), null);
     }
 
-    /// <summary>What came of something that arrived.</summary>
-    public sealed class SyncArrival
-    {
-        internal SyncArrival(SyncRefusal refusal, IReadOnlyList<SyncItem> show) { Refusal = refusal; Show = show; }
-        public SyncRefusal Refusal { get; }
-        /// <summary>The items that the app now has to write or delete.</summary>
-        public IReadOnlyList<SyncItem> Show { get; }
-    }
-
     /// <summary>Items that a removed device sent too late.</summary>
     public sealed class SyncLeftOut
     {
@@ -80,13 +75,19 @@ namespace KillerFamily.Sync
     /// <summary>
     /// One device's side of a synced calendar or notepad: what it has, what each way still misses, and who belongs. It knows no
     /// server, folder or network. Those bring what arrived and take away what is missing.
+    ///
+    /// What the app shows changes only in <see cref="Change"/> and <see cref="Show"/>. So an app can first <see cref="Receive"/>
+    /// everything, then compare its rows with the states to find what somebody changed, also with an older version, report
+    /// that, and only then take what arrived. Each call belongs in one transaction with what the app writes because of it.
     /// </summary>
     public sealed class SyncBook
     {
         private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
         /// <summary>Where each device has files of its own and never writes another one's.</summary>
         private const SyncWay Own = SyncWay.Folder | SyncWay.Drive;
-        private const string Unread = "unread:", Left = "left:", Since = "since";
+        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", Owed = "file:", MarkOf = "mark:", Again = "again:";
+        /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
+        private const byte Reads = 1;
         private readonly ISyncStore _store;
         private readonly DeviceKeys _me;
 
@@ -96,6 +97,12 @@ namespace KillerFamily.Sync
             _store = store; _me = me; Keys = keys;
             List = list.Since == null && store.GetNote(Since) is { Length: 8 } since ? list.At(new DateTime(BitConverter.ToInt64(since, 0), DateTimeKind.Utc)) : list;
             if (list.Since != null) Keep(list);
+            ReadAgain(n => store.GetNote(n)![0] != Reads);
+        }
+        /// <summary>A way is read from its start again, because something there couldn't be taken and now maybe can.</summary>
+        private void ReadAgain(Func<string, bool> which)
+        {
+            foreach (string n in _store.Notes(Again).Where(which).ToArray()) { _store.PutNote(MarkOf + n.Substring(Again.Length), null); _store.PutNote(n, null); }
         }
         private void Keep(SyncList list) => _store.PutNote(Since, list.Since is { } since ? BitConverter.GetBytes(since.Ticks) : null);
 
@@ -109,6 +116,30 @@ namespace KillerFamily.Sync
             .Select(n => new SyncLeftOut(List.Removed.Where(r => r.Id.ToString() == n.Key).Select(r => r.Name).FirstOrDefault() ?? "", n.Count())).ToArray();
         /// <summary>Somebody has read it.</summary>
         public void ForgetLeftOut() { foreach (string n in _store.Notes(Left).ToArray()) _store.PutNote(n, null); }
+
+        // ---- the ways ----
+
+        /// <summary>The ways that are turned on.</summary>
+        public SyncWay Ways => _store.GetNote(Using) is { Length: 1 } on ? (SyncWay)on[0] : 0;
+        /// <summary>Turns ways on and off. One that's turned on gets everything.</summary>
+        public void Use(SyncWay ways)
+        {
+            var more = ways & ~Ways & Keeping;
+            _store.PutNote(Using, new[] { (byte)ways });
+            foreach (string n in _store.Notes(Owed).ToArray()) Owe(n, ways);   // without what a way that's turned off was still to get
+            for (int way = 1; way <= (int)Keeping; way <<= 1) if ((more & (SyncWay)way) != 0) Lost((SyncWay)way);
+        }
+
+        /// <summary>A way has nothing of this device anymore: everything is sent once more, unless it's found there.</summary>
+        public void Lost(SyncWay way)
+        {
+            SetMark(way, null);
+            foreach (var e in _store.All().ToArray()) { Owe(e.Full, way); if ((e.Missing | way & Keeping) != e.Missing) _store.Put(new SyncEntry(e.State, e.Held, e.Missing | way & Keeping)); }
+        }
+
+        /// <summary>How far a way was read, for items or for the steps of the list. Null means from the start.</summary>
+        public byte[]? Mark(SyncWay way, bool steps = false) => _store.GetNote(MarkOf + (int)way + (steps ? "s" : ""));
+        public void SetMark(SyncWay way, byte[]? mark, bool steps = false) => _store.PutNote(MarkOf + (int)way + (steps ? "s" : ""), mark);
 
         // ---- this device changes something ----
 
@@ -146,50 +177,74 @@ namespace KillerFamily.Sync
 
         // ---- something arrives ----
 
-        public SyncArrival Receive(SyncWay way, byte[] number, byte[] sealedItem)
+        /// <summary>Keeps what arrived. Nothing of it is shown before <see cref="Show"/>, so many can come in one after the other.</summary>
+        public SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem)
         {
-            string hex = SyncBytes.ToHex(number); var nothing = Array.Empty<SyncItem>();
+            string hex = SyncBytes.ToHex(number);
             var refusal = Keys.Open(number, sealedItem, List.Find, out var item, out var author);
-            // What this device can't read yet may be newer than what it has, so it must not put its own in that place.
-            if (way == SyncWay.Server)
+            // The next step of the list can bring the key or the device, and an update the format. Until then this may be newer
+            // than what this device has, so it must not put its own in that place. And the way's mark goes past it now, so the
+            // way is read once more after that.
+            bool left = refusal == SyncRefusal.UnknownDevice && List.HasRemoved(author), unread = refusal == SyncRefusal.NoKey || refusal == SyncRefusal.Newer || refusal == SyncRefusal.UnknownDevice && !left;
+            if (unread && (way & Keeping) != 0) _store.PutNote(Again + (int)way, new[] { Reads });
+            if (way == SyncWay.Server && unread != (_store.GetNote(Unread + hex) != null)) _store.PutNote(Unread + hex, unread ? new byte[] { 1 } : null);
+            if (left)
             {
-                bool unread = refusal == SyncRefusal.NoKey || refusal == SyncRefusal.Newer;
-                if (unread != (_store.GetNote(Unread + hex) != null)) _store.PutNote(Unread + hex, unread ? new byte[] { 1 } : null);
+                Leave(author, number, item!);
+                // Nobody takes it from there, so this device's own has to go back in that place.
+                if (way == SyncWay.Server && _store.Get(item!.Name) is { } mine && (mine.Missing & way) == 0) _store.Put(new SyncEntry(mine.State, mine.Held, mine.Missing | way));
             }
-            if (refusal == SyncRefusal.UnknownDevice && List.HasRemoved(author)) { Leave(author, number, item!); return new SyncArrival(refusal, nothing); }
-            if (refusal != SyncRefusal.None) return new SyncArrival(refusal, nothing);
+            if (refusal != SyncRefusal.None) return refusal;
 
+            Owe(item!, Ways);
             var had = _store.Get(item!.Name); var full = had == null ? item : SyncItem.Merge(had.Full, item);
             bool news = had == null || !Same(full, had.Full), allThere = Same(full, item);
-            _store.Count = Math.Max(_store.Count, item.HighestCount);
+            // Only this device's own marks count here already. The others do in Show. What the app finds in its rows before that
+            // was changed by somebody who didn't know of this yet, so it must not come out as newer.
+            foreach (var seen in new[] { item.Seen, item.Gone }) if (seen.TryGetValue(_me.Id, out long own) && own > _store.Count) _store.Count = own;
             if (!news)
             {
                 // Something older on the server has to be replaced. In another device's file it stays, and this device's own
                 // file has the newer one or is about to get it.
                 var still = allThere ? had!.Missing & ~way : had!.Missing | way & Keeping & ~Own;
                 if (still != had.Missing) _store.Put(new SyncEntry(had.State, had.Held, still));
-                return new SyncArrival(refusal, nothing);
+                return refusal;
             }
             _store.Put(new SyncEntry(had?.State, had?.Held == null ? item : SyncItem.Merge(had.Held, item), allThere ? Keeping & ~way : Keeping));
-            foreach (string left in _store.Notes(Left + hex).ToArray()) if (Covers(full, _store.GetNote(left)!)) _store.PutNote(left, null);
-            // Whatever this completes can be shown now: the item itself, and others that were waiting for it.
-            return new SyncArrival(refusal, Show(new[] { item.Name }.Concat(full.Together.SelectMany(s => s.Items))));
+            foreach (string n in _store.Notes(Left + hex).ToArray()) if (Covers(full, _store.GetNote(n)!)) _store.PutNote(n, null);
+            return refusal;
         }
 
-        private IReadOnlyList<SyncItem> Show(IEnumerable<ItemName> names)
+        /// <summary>
+        /// Takes what has arrived. An item whose step isn't complete stays where it is, and so does one that the app says has to
+        /// wait, together with the others of its step.
+        /// </summary>
+        /// <param name="ready">Gets an item as it would become. False for one that's open with unsaved typing, for example, or
+        /// whose long text isn't here yet. It's asked again the next time.</param>
+        /// <returns>The items that the app now has to write or delete, with a copy for each text that would have been lost.</returns>
+        public IReadOnlyList<SyncItem> Show(Func<SyncItem, bool>? ready = null)
         {
+            var waiting = _store.Waiting().ToArray().Select(n => _store.Get(n)).Where(e => e?.Held != null).Select(e => e!).ToArray();
+            // Whatever is changed here from now on comes after all of it, also after what stays hidden.
+            _store.Count = waiting.Select(e => e.Full.HighestCount).Concat(new[] { _store.Count }).Max();
+            var can = waiting.Where(e => ready == null || ready(e.Full)).ToDictionary(e => e.Name);
+            while (can.Values.Where(e => !e.Full.Together.All(s => s.Items.All(i => i.Equals(e.Name) || Beside(i, s.Mark)))).ToArray() is { Length: > 0 } early)
+                foreach (var e in early) can.Remove(e.Name);
+            foreach (var e in can.Values) _store.Put(new SyncEntry(e.Full, null, e.Missing));
             var show = new List<SyncItem>();
-            foreach (var name in names.Distinct())
-                if (_store.Get(name) is { Held: not null } e && Complete(e.Full))
-                {
-                    _store.Put(new SyncEntry(e.Full, null, e.Missing));
-                    show.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
-                }
+            foreach (var e in can.Values) show.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
             return show;
+
+            bool Beside(ItemName name, SyncMark step)
+            {
+                if (can.TryGetValue(name, out var too) && too.Full.Contains(step)) return true;
+                var other = _store.Get(name);
+                if (other?.State?.Contains(step) == true) return true;
+                // A removed device's step doesn't wait for something that never came, because it would be left out if it did.
+                return List.HasRemoved(step.Device) && other?.Full.Contains(step) != true;
+            }
         }
 
-        /// <summary>A removed device's step doesn't wait for its rest, because that would be left out if it came.</summary>
-        private bool Complete(SyncItem item) => item.Together.All(s => List.HasRemoved(s.Mark.Device) || s.Items.All(i => i.Equals(item.Name) || _store.Get(i)?.Full.Contains(s.Mark) == true));
         private static bool Same(SyncItem a, SyncItem b) => SyncBytes.Compare(a.ToBytes(), b.ToBytes()) == 0;
 
         private void Leave(SyncId device, byte[] number, SyncItem item)
@@ -211,15 +266,49 @@ namespace KillerFamily.Sync
 
         /// <summary>What a way doesn't have yet. Ask after everything that is there has been received.</summary>
         public IEnumerable<SyncEntry> Missing(SyncWay way) => Removed ? Array.Empty<SyncEntry>()
-            : _store.All().Where(e => (e.Missing & way) != 0 && (way != SyncWay.Server || _store.GetNote(Unread + SyncBytes.ToHex(Keys.NumberOf(e.Name))) == null));
+            : _store.Lacking(way).ToArray().Where(n => way != SyncWay.Server || _store.GetNote(Unread + SyncBytes.ToHex(Keys.NumberOf(n))) == null).Select(n => _store.Get(n)!);
 
-        public (byte[] Number, byte[] Bytes) Seal(SyncEntry entry) => Removed ? throw new InvalidOperationException("This device was removed.") : SealForTest(entry);
-        internal (byte[] Number, byte[] Bytes) SealForTest(SyncEntry entry) => (Keys.NumberOf(entry.Name), Keys.Seal(entry.Full, _me));
+        /// <summary>Encrypts one to send it on any way. From then on this device keeps its files, see <see cref="Keeps"/>.</summary>
+        public SealedItem Seal(SyncEntry entry)
+        {
+            if (Removed) throw new InvalidOperationException("This device was removed.");
+            Owe(entry.Full, Ways);
+            return SealForTest(entry);
+        }
+        internal SealedItem SealForTest(SyncEntry entry) => new SealedItem(Keys.NumberOf(entry.Name), Keys.Seal(entry.Full, _me));
 
         /// <summary>The way has confirmed it. If the item changed in the meantime, it stays missing.</summary>
         public void Delivered(SyncWay way, SyncEntry entry)
         {
             if (_store.Get(entry.Name) is { } now && Same(now.Full, entry.Full)) _store.Put(new SyncEntry(now.State, now.Held, now.Missing & ~way));
+        }
+
+        // Texts go out before their pictures, so nobody waits for a long upload to read a note. The other device shows that the
+        // picture is still on its way. So whoever has sent or received an item sees to it that its files get to every way too,
+        // and doesn't let go of them before, also if nothing here names them anymore.
+
+        /// <summary>The files that a way may not have yet. If it has one, or gets it from here, it's <see cref="Delivered(SyncWay, SyncFile)"/>. One that isn't here either stays on this list until it is.</summary>
+        public IReadOnlyList<SyncFile> Files(SyncWay way) => Removed ? Array.Empty<SyncFile>()
+            : _store.Notes(Owed).Where(n => (_store.GetNote(n)![0] & (int)way) != 0).Select(n => new SyncFile(SyncBytes.FromHex(n.Substring(Owed.Length))!)).OrderBy(f => f).ToArray();
+        public void Delivered(SyncWay way, SyncFile file) => Owe(Owed + SyncBytes.ToHex(file.Sha256), ~way);
+        /// <summary>Of <see cref="Files"/>, the ones that aren't here. Whatever no item here names anymore either is taken off the list, because this device can't help with it.</summary>
+        public void NotHere(IEnumerable<SyncFile> files)
+        {
+            var named = new HashSet<SyncFile>(_store.All().SelectMany(e => e.Full.Files));
+            foreach (var f in files.Where(f => !named.Contains(f)).ToArray()) Owe(Owed + SyncBytes.ToHex(f.Sha256), 0);
+        }
+        /// <summary>Whether the app has to keep a file's bytes, although no item here names it anymore.</summary>
+        public bool Keeps(SyncFile file) => !Removed && _store.GetNote(Owed + SyncBytes.ToHex(file.Sha256)) != null;
+
+        private void Owe(SyncItem item, SyncWay ways)
+        {
+            ways &= Ways & Keeping;
+            if (ways != 0) foreach (var f in item.Files) Owe(Owed + SyncBytes.ToHex(f.Sha256), ~(SyncWay)0, ways);
+        }
+        private void Owe(string note, SyncWay stay, SyncWay more = 0)
+        {
+            byte had = _store.GetNote(note) is { } b ? b[0] : (byte)0, now = (byte)(((SyncWay)had & stay | more) & Ways & Keeping);
+            if (now != had) _store.PutNote(note, now == 0 ? null : new[] { now });
         }
 
         /// <summary>For the local network: a number for each item and one for its state, so two devices find out what differs.</summary>
@@ -249,27 +338,42 @@ namespace KillerFamily.Sync
         public byte[] EndRecoveryWait() => List.WithPendingCounting().Seal(Keys, _me);
 
         /// <summary>
-        /// Takes the next step, this device's own ones too. The steps are read in the order in which they arrived, and one that's
-        /// refused is passed over. After a removal, every way has to be read again from its start. The app keeps the list, the keys
-        /// and everything this changed in one transaction.
+        /// Takes the steps that a way has, this device's own ones too. Where they lie in one order, one that's refused is passed
+        /// over and never tried again, so all devices come to the same list. With a server, only its order counts. The app keeps the
+        /// list, the keys and everything this changed in one transaction. A removal can make something ready for <see cref="Show"/>.
         /// </summary>
-        /// <param name="arrived">When the server got it. For a folder, which has no clock of its own, now.</param>
-        public SyncArrival Learn(byte[] sealedList, DateTime arrived)
+        /// <returns>Newer if the app is too old for a step. Then nothing after it is taken, and it's tried again the next time. Fork
+        /// if two devices changed the list at the same moment without a server. One of them has to be paired again.</returns>
+        public SyncRefusal Learn(SyncWay way, IReadOnlyList<SyncListStep> steps, bool ordered)
         {
-            var refusal = List.Open(sealedList, Keys, _me, arrived, out var list, out var keys);
-            return new SyncArrival(refusal, refusal == SyncRefusal.None ? Follow(list!, keys!) : Array.Empty<SyncItem>());
+            if (ordered)
+            {
+                foreach (var s in steps)
+                {
+                    if (Learn(s.Bytes, s.Arrived) == SyncRefusal.Newer) return SyncRefusal.Newer;
+                    SetMark(way, s.Next, steps: true);
+                }
+                return SyncRefusal.None;
+            }
+            if (way != SyncWay.Server && (Ways & SyncWay.Server) != 0) return SyncRefusal.None;
+            while (true)
+            {
+                var got = steps.Select(s => Learn(s.Bytes, s.Arrived)).ToArray();
+                if (!got.Contains(SyncRefusal.None)) return got.Contains(SyncRefusal.Newer) ? SyncRefusal.Newer : got.Contains(SyncRefusal.Fork) ? SyncRefusal.Fork : SyncRefusal.None;
+            }
         }
 
-        private IReadOnlyList<SyncItem> Follow(SyncList list, SyncKeys keys)
+        /// <param name="arrived">When the server got it. For a folder, which has no clock of its own, now.</param>
+        internal SyncRefusal Learn(byte[] sealedList, DateTime arrived)
         {
-            bool someoneLeft = list.Removed.Count > List.Removed.Count;
-            List = list; Keys = keys; Keep(list);
-            if (!someoneLeft) return Array.Empty<SyncItem>();
+            var refusal = List.Open(sealedList, Keys, _me, arrived, out var list, out var keys);
+            if (refusal != SyncRefusal.None) return refusal;
+            bool someoneLeft = list!.Removed.Count > List.Removed.Count;
+            List = list; Keys = keys!; Keep(list); ReadAgain(_ => true);
             // What only the removed device had signed is worth nothing in any place now, and maybe nobody else has it. So
             // everything counts as missing until it was read again with a signature that counts, and the rest is sent once more.
-            var all = _store.All().ToArray();
-            foreach (var e in all) _store.Put(new SyncEntry(e.State, e.Held, Keeping));
-            return Show(all.Where(e => e.Held != null).Select(e => e.Name));
+            if (someoneLeft) for (int way = 1; way <= (int)Keeping; way <<= 1) Lost((SyncWay)way);
+            return refusal;
         }
     }
 }

@@ -29,13 +29,19 @@ namespace KillerFamily.Sync
             Kind = kind; _secret = secret;
             string what = kind == SyncCodeKind.Pairing ? "killer-sync 1 pairing " : "killer-sync 1 recovery ";
             byte[] From(string purpose, int length) => SyncCrypto.Hkdf(secret, Array.Empty<byte>(), SyncBytes.Utf8.GetBytes(what + purpose), length);
-            Place = From("place", 32); Token = From("token", 32); _key = From("key", 64);
+            Place = From("place", 32); Answer = From("answer", 32); Token = From("token", 32); _key = From("key", 64);
         }
 
         public static SyncCode Make(SyncCodeKind kind) => new SyncCode(kind, SyncCrypto.Random(16));
         public SyncCodeKind Kind { get; }
+        /// <summary>The number of the box where the hello lies, or a recovery code's entry.</summary>
         public byte[] Place { get; }
+        /// <summary>The number of the box where the welcome lies.</summary>
+        public byte[] Answer { get; }
+        /// <summary>A recovery code comes in with this, as a device does with its own token.</summary>
         public byte[] Token { get; }
+        /// <summary>What a server keeps of a token (<see cref="ISyncPlace.Admit"/>). Nobody can come in with that.</summary>
+        public static byte[] PassOf(byte[] token) => token?.Length == 32 ? SyncCrypto.Sha256(token) : throw new ArgumentException("A token has 32 bytes.");
 
         /// <summary>In groups of four, for people. 26 letters hold the 128 bits and the kind, and 2 catch typing mistakes.</summary>
         public override string ToString()
@@ -72,12 +78,14 @@ namespace KillerFamily.Sync
 
         // ---- pairing: the new device says who it is, and the other one answers after somebody said yes ----
 
-        public byte[] SealHello(DevicePublic device, string name) => Lock("hello", to => { to.Raw(device.ToBytes()); to.Text(name); });
-        public bool OpenHello(byte[] hello, out DevicePublic? device, out string name)
+        /// <param name="pass"><see cref="PassOf"/> of the new device's own token, so that the other one can have it let in.</param>
+        public byte[] SealHello(DevicePublic device, string name, byte[] pass) => pass?.Length != 32 ? throw new ArgumentException("A pass has 32 bytes.")
+            : Lock("hello", to => { to.Raw(device.ToBytes()); to.Text(name); to.Raw(pass); });
+        public bool OpenHello(byte[] hello, out DevicePublic? device, out string name, out byte[] pass)
         {
-            DevicePublic? d = null; string n = "";
-            bool so = Unlock("hello", hello, from => { d = DevicePublic.Read(from.Raw(128)); n = from.Text(); return n.Length > 0 && n.Length <= 100; });
-            device = so ? d : null; name = so ? n : "";
+            DevicePublic? d = null; string n = ""; byte[] p = Array.Empty<byte>();
+            bool so = Unlock("hello", hello, from => { d = DevicePublic.Read(from.Raw(128)); n = from.Text(); p = from.Raw(32); return n.Length > 0 && n.Length <= 100; });
+            device = so ? d : null; name = so ? n : ""; pass = so ? p : Array.Empty<byte>();
             return so;
         }
 

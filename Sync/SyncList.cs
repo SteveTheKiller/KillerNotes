@@ -156,7 +156,9 @@ namespace KillerFamily.Sync
             {
                 // Without the old code, only the one that has waited long enough can take its place.
                 if (!Same(list.Recovery, Pending) || list.Pending != null) return SyncRefusal.Damaged;
-                if (Since == null || arrived.ToUniversalTime() - Since < Wait) return SyncRefusal.TooEarly;
+                // The code itself takes a device's word for the 7 days: when a server has lost everything, the steps are put back
+                // at one moment, and nobody could follow them with the code. It gives a thief's code nothing, because all others check.
+                if (!me.Id.Equals(Pending!.Id) && (Since == null || arrived.ToUniversalTime() - Since < Wait)) return SyncRefusal.TooEarly;
             }
 
             var after = keys;

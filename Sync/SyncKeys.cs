@@ -197,6 +197,10 @@ namespace KillerFamily.Sync
         public byte[] NumberOf(ItemName name) => Number(name.Kind, name.Id.ToBytes());
         /// <summary>The same for a picture, a drawing or a recording.</summary>
         public byte[] NumberOfFile(byte[] sha256) => sha256?.Length == 32 ? Number("file", sha256) : throw new ArgumentException("A file is known by its SHA-256.");
+        /// <summary>A device, for a server that has to know which one it lets in, and for the name of its own files in a folder.</summary>
+        public byte[] NumberOfDevice(SyncId device) => Number("killer-sync device", device.ToBytes());
+        /// <summary>This calendar or notepad itself, where one server or folder holds several.</summary>
+        public byte[] NumberOfCopy => Number("killer-sync copy", _copy);
         private byte[] Number(string kind, byte[] id) { var to = new MemoryStream(); to.Text(kind); to.Raw(id); return SyncCrypto.Hmac(_numbers, to.ToArray()); }
 
         // ---- items ----
