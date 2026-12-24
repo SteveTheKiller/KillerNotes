@@ -1028,6 +1028,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} versions. A new one is kept after {1} minutes away from the note; the newest {2} stay.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Restore this version</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Restored the version from {0}. The text it replaced is in the history too.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">A picture could not be brought back. The version of this note saved last is in its version history.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Heading level (Alt+1, Alt+2, Alt+3; Alt+0 for normal text)</sys:String>

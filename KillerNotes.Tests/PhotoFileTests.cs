@@ -7,6 +7,7 @@ using System.Runtime.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -69,6 +70,89 @@ namespace KillerNotes.Tests
             to.Editor.Selection.Load(package, DataFormats.XamlPackage);
             Assert.Equal([mine, theirs], Files(to.SerializeRichDocument([])));
         });
+
+        [Fact]
+        public void DeletedPhotosComeBackWithEveryUndo() => Sta.Run(() =>
+        {
+            byte[] first = Photo(1), second = Photo(2);
+            var shell = Editing(Note(first, second));
+            shell.Editor.SelectAll();
+            shell.Editor.Selection.Text = "";
+            Assert.Empty(Files(shell.SerializeRichDocument([])));
+            for (int i = 0; i < 4; i++)
+            {
+                GC.Collect();
+                shell.Editor.Undo();
+                Assert.Equal([first, second], Files(shell.SerializeRichDocument([])));
+                shell.Editor.Redo();
+                Assert.Empty(Files(shell.SerializeRichDocument([])));
+            }
+        });
+
+        [Fact]
+        public void ADeletedDrawingComesBackAndCanStillBeEdited() => Sta.Run(() =>
+        {
+            var shell = Editing(Note(Photo(1), Photo(2)));
+            var drawn = Sketch.Images(shell.Editor.Document.Blocks).First();
+            byte[] strokes = [1, 2, 3];
+            Sketch.SetData(drawn, strokes);
+            Remove(shell, drawn);
+            shell.Editor.Undo();
+            var back = Sketch.Images(shell.Editor.Document.Blocks).ToList();
+            Assert.Equal(2, back.Count);
+            Assert.True(Sketch.TryGetData(back[0], out var kept));
+            Assert.Equal(strokes, kept);
+            Assert.False(Sketch.TryGetData(back[1], out _));
+        });
+
+        [Fact]
+        public void APhotoUndoCannotBringBackLeavesTheStoredNoteInTheHistory() => Sta.Run(() =>
+        {
+            using var store = new TempStore();
+            byte[] note = Note(Photo(1));
+            long id = NoteStore.Create("n");
+            NoteStore.SaveEditorState(id, "n", note, "", [], []);
+            var shell = Editing(note);
+            Set(shell, "_currentId", id);
+            int versions = NoteStore.ListHistory(id).Count;
+
+            // What WPF leaves in the note for an object it cannot read back.
+            Remove(shell, Sketch.Images(shell.Editor.Document.Blocks).Single());
+            shell.Editor.Document.Blocks.Add(new BlockUIContainer(new Grid()));
+            Invoke(shell, "RestoreUndonePictures");
+
+            var kept = NoteStore.ListHistory(id);
+            Assert.Equal(versions + 1, kept.Count);
+            Assert.NotEqual("", shell.StatusText.Text);
+
+            shell.StatusText.Text = "";
+            Invoke(shell, "RestoreUndonePictures");
+            Assert.Equal("", shell.StatusText.Text);
+        });
+
+        private static void Remove(MainWindow shell, Image picture)
+        {
+            var container = Assert.IsType<InlineUIContainer>(picture.Parent);
+            shell.Editor.BeginChange();
+            container.SiblingInlines.Remove(container);
+            shell.Editor.EndChange();
+        }
+
+        /// <summary>An open note whose edits, undo and redo go through the window's own handler.</summary>
+        private static MainWindow Editing(byte[] note)
+        {
+            PictureUndo.Attach();
+            var shell = Open(note);
+            Set(shell, "_statusTimer", new DispatcherTimer { Interval = TimeSpan.FromDays(1) });
+            // An editor outside a window keeps no undo. This one is a message window, which never shows.
+            _ = new HwndSource(new HwndSourceParameters("KillerNotes test", 600, 400) { WindowStyle = 0, ParentWindow = new IntPtr(-3) })
+                { RootVisual = shell.Editor };
+            shell.Editor.IsUndoEnabled = false;
+            Invoke(shell, "QueueSyntaxHighlighting");   // part of opening a note, before undo starts
+            shell.Editor.IsUndoEnabled = true;
+            shell.Editor.TextChanged += (sender, e) => Invoke(shell, "Editor_TextChanged", sender, e);
+            return shell;
+        }
 
         private static byte[] Note(params byte[][] photos) =>
             NotePackage.Write(NoteNode.Create(NodeKind.Section, [.. photos.Select(photo => NoteNode.Paragraph(

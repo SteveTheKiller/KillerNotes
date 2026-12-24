@@ -976,6 +976,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} 件のバージョン。ノートから {1} 分離れると新しいバージョンが保存され、最新の {2} 件が保持されます。</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">このバージョンを復元</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">{0} のバージョンを復元しました。置き換えられた内容も履歴に残っています。</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">画像を 1 枚元に戻せませんでした。このノートの最後に保存されたバージョンは、バージョン履歴にあります。</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">見出しレベル (Alt+1、Alt+2、Alt+3; 通常のテキストは Alt+0)</sys:String>

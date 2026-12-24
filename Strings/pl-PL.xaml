@@ -905,6 +905,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} wersji. Nowa wersja jest zachowywana po {1} minutach nieobecności przy notatce; zachowywane są najnowsze {2}.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Przywróć tę wersję</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Przywrócono wersję z {0}. Zastąpiony tekst też jest w historii.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Nie udało się przywrócić jednego obrazu. Ostatnio zapisana wersja tej notatki jest w historii wersji.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Poziom nagłówka (Alt+1, Alt+2, Alt+3; Alt+0 dla zwykłego tekstu)</sys:String>

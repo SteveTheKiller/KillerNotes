@@ -979,6 +979,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} versions. Une nouvelle est conservée après {1} minutes loin de la note ; les {2} plus récentes restent.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Restaurer cette version</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Version du {0} restaurée. Le texte qu'elle a remplacé est aussi dans l'historique.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Une image n'a pas pu être récupérée. La dernière version enregistrée de cette note est dans l'historique des versions.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Niveau de titre (Alt+1, Alt+2, Alt+3 ; Alt+0 pour le texte normal)</sys:String>

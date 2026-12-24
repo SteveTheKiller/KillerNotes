@@ -988,6 +988,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} versi. Versi baru disimpan setelah {1} menit Anda meninggalkan catatan; {2} yang terbaru dipertahankan.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Pulihkan versi ini</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Versi dari {0} dipulihkan. Teks yang digantikannya juga ada di riwayat.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Satu gambar tidak dapat dikembalikan. Versi catatan ini yang terakhir disimpan ada di riwayat versi.</sys:String>
 
     <!-- Headings and the outline -->
     <sys:String x:Key="Str_TT_Heading">Tingkat judul (Alt+1, Alt+2, Alt+3; Alt+0 untuk teks normal)</sys:String>

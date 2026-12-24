@@ -985,6 +985,7 @@
     <sys:String x:Key="Str_Hist_Count">버전 {0}개. 메모를 떠난 지 {1}분이 지나면 새 버전이 보관되며, 최신 {2}개가 유지됩니다.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">이 버전 복원</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">{0}의 버전을 복원했습니다. 대체된 텍스트도 기록에 남아 있습니다.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">그림 하나를 되돌리지 못했습니다. 이 메모의 마지막으로 저장된 버전은 버전 기록에 있습니다.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">제목 수준 (Alt+1, Alt+2, Alt+3, 일반 텍스트는 Alt+0)</sys:String>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -19,6 +20,7 @@ namespace KillerNotes.Shell
         /// editor empty with _loadFailed set, which blocks the save path.</summary>
         private void LoadIntoEditor(long id, Note meta)
         {
+            PictureUndo.Attach();
             DeselectImage();          // ImageResize.cs (handles must not outlive the document swap)
             StopEmbeddedPlayback();   // Editor.Dictation.cs (same reason - and audio from the note
                                       // you just navigated away from must not keep playing)
@@ -138,7 +140,25 @@ namespace KillerNotes.Shell
         private void Editor_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_swappingChips) return;   // a save or load trading chips for markers (Editor.RecordingStore.cs)
+            if (e.UndoAction is UndoAction.Undo or UndoAction.Redo) RestoreUndonePictures();
             OnEditorEdited();             // Notes.Document.cs
+        }
+
+        /// <summary>Undo and redo bring pictures back without their bitmaps (Services/PictureUndo.cs). When one
+        /// can't be brought back, the stored note goes into the history before a save replaces it.</summary>
+        private void RestoreUndonePictures()
+        {
+            if (PictureUndo.Restore(Containers(Editor.Document).Select(c => c.Child)) == 0) return;
+            try
+            {
+                NoteStore.Snapshot(_currentId, force: true);
+                FlashStatus(Loc("Str_St_PictureNotRestored"));
+            }
+            catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
+            {
+                _statusTimer.Stop();
+                StatusText.Text = string.Format(Loc("Str_St_SaveFailed"), ex.Message);
+            }
         }
     }
 }

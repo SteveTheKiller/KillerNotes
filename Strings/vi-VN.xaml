@@ -1031,6 +1031,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Hist_Count">{0} phiên bản. Một phiên bản mới được lưu sau khi rời ghi chú {1} phút; giữ lại {2} phiên bản mới nhất.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Khôi phục phiên bản này</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Đã khôi phục phiên bản từ {0}. Văn bản bị thay thế cũng nằm trong lịch sử.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Không thể khôi phục một hình ảnh. Phiên bản được lưu gần nhất của ghi chú này nằm trong lịch sử phiên bản.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Cấp tiêu đề (Alt+1, Alt+2, Alt+3; Alt+0 cho văn bản thường)</sys:String>

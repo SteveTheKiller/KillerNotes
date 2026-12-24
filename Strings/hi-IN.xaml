@@ -896,6 +896,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} संस्करण। नोट से {1} मिनट दूर रहने के बाद नया संस्करण रखा जाता है; सबसे नए {2} बने रहते हैं।</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">यह संस्करण पुनर्स्थापित करें</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">{0} का संस्करण पुनर्स्थापित किया गया। जो टेक्स्ट बदला गया वह भी इतिहास में है।</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">एक चित्र वापस नहीं लाया जा सका। इस नोट का पिछली बार सहेजा गया संस्करण, संस्करण इतिहास में है।</sys:String>
     <sys:String x:Key="Str_TT_Heading">शीर्षक स्तर (Alt+1, Alt+2, Alt+3; सामान्य टेक्स्ट के लिए Alt+0)</sys:String>
     <sys:String x:Key="Str_KS_Headings">मौजूदा पंक्तियों पर शीर्षक स्तर 1, 2 या 3</sys:String>
     <sys:String x:Key="Str_KS_HeadingOff">सामान्य टेक्स्ट पर वापस</sys:String>

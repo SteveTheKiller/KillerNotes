@@ -976,6 +976,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} 个版本。离开笔记 {1} 分钟后会保留一个新版本，最新的 {2} 个会保留。</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">还原此版本</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">已还原到 {0} 的版本。被替换的内容也保留在历史记录中。</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">有一张图片无法恢复。此笔记上次保存的版本在版本历史中。</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">标题级别 (Alt+1、Alt+2、Alt+3; 普通文本用 Alt+0)</sys:String>

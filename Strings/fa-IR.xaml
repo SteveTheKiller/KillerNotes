@@ -896,6 +896,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} نسخه. پس از {1} دقیقه دوری از یادداشت، نسخه جدیدی نگه داشته می‌شود؛ {2} نسخه آخر باقی می‌مانند.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">بازیابی این نسخه</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">نسخه {0} بازیابی شد. متنی که جایگزین شد هم در تاریخچه هست.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">یک تصویر برگردانده نشد. آخرین نسخه ذخیره‌شده این یادداشت در تاریخچه نسخه‌ها هست.</sys:String>
     <sys:String x:Key="Str_TT_Heading">سطح عنوان (Alt+1، Alt+2، Alt+3؛ Alt+0 برای متن عادی)</sys:String>
     <sys:String x:Key="Str_KS_Headings">سطح عنوان 1، 2 یا 3 روی خطوط فعلی</sys:String>
     <sys:String x:Key="Str_KS_HeadingOff">بازگشت به متن عادی</sys:String>

@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows, saving a note no longer makes its pictures worse. JPEG photos added on Android or Linux lost quality with every save, and animated GIFs lost their animation.
+- On Windows, undo brings a deleted picture back. It left an empty space, and the next save stored the note without the picture.
 - On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
 - On Linux, dropping a font on the Fonts card from a place without a folder on the computer, such as a phone, no longer closes KillerNotes.

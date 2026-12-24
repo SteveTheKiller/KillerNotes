@@ -896,6 +896,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} גרסאות. גרסה חדשה נשמרת לאחר {1} דקות הרחק מההערה; {2} הגרסאות החדשות ביותר נשארות.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">שחזור הגרסה הזו</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">הגרסה מ-{0} שוחזרה. הטקסט שהוחלף נמצא גם הוא בהיסטוריה.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">לא ניתן היה להחזיר תמונה אחת. הגרסה האחרונה שנשמרה של ההערה הזו נמצאת בהיסטוריית הגרסאות.</sys:String>
     <sys:String x:Key="Str_TT_Heading">רמת כותרת (Alt+1, Alt+2, Alt+3; Alt+0 לטקסט רגיל)</sys:String>
     <sys:String x:Key="Str_KS_Headings">רמת כותרת 1, 2 או 3 בשורות הנוכחיות</sys:String>
     <sys:String x:Key="Str_KS_HeadingOff">חזרה לטקסט רגיל</sys:String>

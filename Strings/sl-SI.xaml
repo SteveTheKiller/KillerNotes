@@ -894,6 +894,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Hist_Count">Različic: {0}. Nova se shrani po {1} minutah odsotnosti od zapiska; ohrani se najnovejših {2}.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Obnovi to različico</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Obnovljena je različica z dne {0}. Zamenjano besedilo je prav tako v zgodovini.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Ene slike ni bilo mogoče vrniti. Zadnja shranjena različica tega zapiska je v zgodovini različic.</sys:String>
     <sys:String x:Key="Str_TT_Heading">Raven naslova (Alt+1, Alt+2, Alt+3; Alt+0 za navadno besedilo)</sys:String>
     <sys:String x:Key="Str_KS_Headings">Naslov ravni 1, 2 ali 3 v trenutnih vrsticah</sys:String>
     <sys:String x:Key="Str_KS_HeadingOff">Nazaj na navadno besedilo</sys:String>

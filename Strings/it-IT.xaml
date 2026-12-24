@@ -986,6 +986,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} versioni. Una nuova viene conservata dopo {1} minuti di assenza dalla nota; restano le {2} più recenti.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Ripristina questa versione</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Versione del {0} ripristinata. Anche il testo che ha sostituito è nella cronologia.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Non è stato possibile recuperare un'immagine. L'ultima versione salvata di questa nota è nella cronologia delle versioni.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Livello del titolo (Alt+1, Alt+2, Alt+3; Alt+0 per il testo normale)</sys:String>

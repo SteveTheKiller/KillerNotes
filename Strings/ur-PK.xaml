@@ -988,6 +988,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} ورژن۔ نوٹ سے {1} منٹ دور رہنے کے بعد نیا ورژن رکھا جاتا ہے؛ تازہ ترین {2} باقی رہتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">یہ ورژن بحال کریں</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">{0} کا ورژن بحال ہو گیا۔ جو متن بدلا گیا وہ بھی ہسٹری میں ہے۔</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">ایک تصویر واپس نہیں لائی جا سکی۔ اس نوٹ کا آخری محفوظ شدہ ورژن، ورژن ہسٹری میں ہے۔</sys:String>
 
     <!-- Headings and the outline -->
     <sys:String x:Key="Str_TT_Heading">سرخی کی سطح (Alt+1، Alt+2، Alt+3؛ عام متن کے لیے Alt+0)</sys:String>

@@ -1028,6 +1028,7 @@
     <sys:String x:Key="Str_Hist_Count">Версій: {0}. Нова зберігається після {1} хв відсутності в нотатці; останні {2} залишаються.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Відновити цю версію</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Відновлено версію від {0}. Замінений текст теж є в історії.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Не вдалося повернути одне зображення. Остання збережена версія цієї нотатки є в історії версій.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Рівень заголовка (Alt+1, Alt+2, Alt+3; Alt+0 для звичайного тексту)</sys:String>

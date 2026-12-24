@@ -1003,6 +1003,7 @@
     <sys:String x:Key="Str_Hist_Count">{0} إصدارًا. يُحفظ إصدار جديد بعد {1} دقيقة من الابتعاد عن الملاحظة؛ ويبقى أحدث {2}.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">استعادة هذا الإصدار</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">تمت استعادة الإصدار من {0}. النص الذي حل محله موجود في السجل أيضًا.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">تعذرت إعادة إحدى الصور. آخر نسخة محفوظة من هذه الملاحظة موجودة في سجل الإصدارات.</sys:String>
 
     <!-- Headings and the outline -->
     <sys:String x:Key="Str_TT_Heading">مستوى العنوان (Alt+1 وAlt+2 وAlt+3؛ Alt+0 للنص العادي)</sys:String>

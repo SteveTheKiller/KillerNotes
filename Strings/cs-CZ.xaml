@@ -975,6 +975,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Hist_Count">{0} verzí. Nová se uloží po {1} minutách mimo poznámku; zůstává nejnovějších {2}.</sys:String>
     <sys:String x:Key="Str_Btn_RestoreVersion">Obnovit tuto verzi</sys:String>
     <sys:String x:Key="Str_St_VersionRestored">Obnovena verze z {0}. Nahrazený text je také v historii.</sys:String>
+    <sys:String x:Key="Str_St_PictureNotRestored">Jeden obrázek se nepodařilo vrátit. Naposledy uložená verze této poznámky je v historii verzí.</sys:String>
 
     <!-- Headings and the outline (1.3.1) -->
     <sys:String x:Key="Str_TT_Heading">Úroveň nadpisu (Alt+1, Alt+2, Alt+3; Alt+0 pro normální text)</sys:String>
