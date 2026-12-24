@@ -328,7 +328,7 @@ namespace KillerNotes.Linux.Window.Tests
         public Task TheSignInTheTitleBarSaysHowItStands() => RealWindow.Run(async real =>
         {
             var (cell, sign) = (real.Named<Border>("SyncSignCell"), real.Named<TextBlock>("SyncGlyph"));
-            string Says() => $"{ToolTip.GetTip(cell)}";
+            string Says() => cell.IsVisible ? $"{ToolTip.GetTip(cell)}" : "";
             var (theme, language) = (ThemeManager.Current, LocaleManager.Current);
             void LoadNotepad() => ((ISecurityHost)real.Window).ShowLockState(false);
             void Speak(Locale one)

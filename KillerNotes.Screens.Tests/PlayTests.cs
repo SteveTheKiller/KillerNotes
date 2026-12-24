@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using KillerNotes.Services;
 using Xunit;
@@ -9,7 +10,7 @@ namespace KillerNotes.Screens.Tests
     /// for a speech model, and never updates itself, which only the store may do there. Whoever makes one of these
     /// fail has to change the data safety and permission answers on Google Play, and the privacy policy, before the
     /// next upload.</summary>
-    public sealed class PlayTests
+    public sealed partial class PlayTests
     {
         [Fact]
         public void TheAppAsksAndroidForNothingElse()
@@ -23,14 +24,27 @@ namespace KillerNotes.Screens.Tests
 
         [Theory]
         [InlineData(typeof(AppView), "System.Net.Http")]   // Host.Fetch, for the speech models
-        [InlineData(typeof(NoteStore), "")]
+        [InlineData(typeof(NoteStore), "System.Net.Http System.Net.WebSockets.Client")]   // Sync/SyncServer.cs, which nothing calls, see below
         public void TheAppHasNoUpdaterAndOneWayToTheInternet(Type part, string known)
         {
             var assembly = part.Assembly;
             Assert.Empty(assembly.GetTypes().Where(t => t.Name.Contains("Update", StringComparison.Ordinal)).Select(t => t.FullName));
             string[] network = ["System.Net.Http", "System.Net.Requests", "System.Net.Sockets", "System.Net.WebClient", "System.Net.WebSockets.Client"];
-            Assert.Equal(known.Length > 0 ? [known] : Array.Empty<string>(), assembly.GetReferencedAssemblies().Select(a => a.Name!).Intersect(network));
+            Assert.Equal(known.Split(' '), assembly.GetReferencedAssemblies().Select(a => a.Name!).Intersect(network).Order(StringComparer.Ordinal));
         }
+
+        /// <summary>The app knows how to sync, and it can't until something fills <see cref="EngineHost.SyncMeans"/>. From then on
+        /// notes leave the phone, so the answers have to be new ones first.</summary>
+        [Fact]
+        public void NothingInTheAppTurnsSyncOn()
+        {
+            string[] files = [.. new[] { "Android", "Engine", "Screens", "Services", "Sync" }.SelectMany(folder => Directory.GetFiles(Path.Combine(Repo(), folder), "*.cs", SearchOption.AllDirectories))];
+            Assert.Contains(files, file => File.ReadAllText(file).Contains("SyncMeans? SyncMeans;", StringComparison.Ordinal));
+            Assert.DoesNotContain(files, file => FillsSyncMeans().IsMatch(File.ReadAllText(file)));
+        }
+
+        [GeneratedRegex(@"\bSyncMeans\s*=[^=>]")]
+        private static partial Regex FillsSyncMeans();
 
         [Fact]
         public void EverySpeechModelComesFromHuggingFace()
