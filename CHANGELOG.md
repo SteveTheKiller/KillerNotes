@@ -17,6 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On GNOME, KillerNotes no longer stops responding when its window closes to the tray just before a tooltip shows.
 - On Linux with Wayland, the Orca screen reader finds KillerNotes, and on every desktop it speaks messages such as why a quick note can't be saved. Windows screen readers are now told about those too.
 - On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. It also turns phone photos the right way up and shows pictures sharp on a scaled display.
+- On Linux in Arabic, Hebrew, Persian and Urdu, the theme and language menus open beside their buttons. They opened too far to the left, with part of the language menu off the screen.
 - On Linux, the window opens where it was closed instead of in the top left corner. If that screen is gone, it opens on one that is there.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
 - On Windows, the install question lists what it adds on two lines, instead of running them together.
