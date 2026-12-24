@@ -160,10 +160,11 @@ namespace KillerFamily.Sync
         // ---- this device changes something ----
 
         /// <summary>One step. Its items arrive on the others together or not at all.</summary>
+        /// <param name="here">Whether a file's bytes are here. Without it, all of them are.</param>
         /// <returns>All that the app has to write, with copies if an editor had been overtaken.</returns>
-        public IReadOnlyList<SyncItem> Change(IEnumerable<ItemChange> step)
+        public IReadOnlyList<SyncItem> Change(IEnumerable<ItemChange> step, Func<SyncFile, bool>? here = null)
         {
-            var all = step.ToArray(); var before = new List<SyncItem>(); var made = new List<SyncItem>(); var changes = all.Where(c => !Joins(c, made)).Select(c => AfterABackup(c, before)).Where(c => c != null).Select(c => c!).ToArray(); var names = changes.Select(c => c.Name).ToArray();
+            var all = step.ToArray(); var before = new List<SyncItem>(); var made = new List<SyncItem>(); var changes = all.Where(c => !Joins(c, made)).Select(c => AfterABackup(c, before, here)).Where(c => c != null).Select(c => c!).ToArray(); var names = changes.Select(c => c.Name).ToArray();
             if (changes.Length == 0) return before.Concat(made).ToArray();
             foreach (var c in changes) if (_store.Get(c.Name)?.State is { InConflict: true } open) before.AddRange(End(open));
             var overtaken = changes.Select(c => Overtaken(c, _store.Get(c.Name)?.State)).Where(o => o != null).Select(o => o!).ToArray();
@@ -200,11 +201,17 @@ namespace KillerFamily.Sync
         /// A backup was put back, and what this device had changed after it has arrived again from the others. A new change here
         /// says that it knows everything this device ever did, so it would replace all of that, also a text it has never seen.
         /// So the state takes that first, and the change counts as made on the older one. A deletion doesn't happen, because
-        /// it's about something older than what's there.
+        /// it's about something older than what's there. If a long text in it isn't here yet, the app couldn't show it. Then it
+        /// goes on waiting, the app gets back what the backup says, and the change becomes a copy.
         /// </summary>
-        private ItemChange? AfterABackup(ItemChange c, List<SyncItem> before)
+        private ItemChange? AfterABackup(ItemChange c, List<SyncItem> before, Func<SyncFile, bool>? here)
         {
             if (_store.Get(c.Name) is not { Held: { } held } e || !new[] { held.Seen, held.Gone }.Any(s => s.TryGetValue(_me.Id, out long own) && e.State?.Contains(new SyncMark(_me.Id, own)) != true)) return c;
+            if (here != null && e.Full.Parts.SelectMany(e.Full.Values).Any(v => v.AsFile is { } text && !here(text)))
+            {
+                var was = e.State ?? SyncItem.New(c.Name.Kind, c.Name.Id); before.Add(was); if (c.Parts.Length == 0) return null;
+                return CopyOf(was, _me.Id, c.Parts);
+            }
             _store.Count = Math.Max(_store.Count, e.Full.HighestCount); _store.Put(new SyncEntry(e.Full, null, e.Missing));
             before.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
             return c.Parts.Length > 0 ? ItemChange.Write(c.Name, c.Based ?? e.State ?? SyncItem.New(c.Name.Kind, c.Name.Id), c.Parts) : null;
@@ -216,10 +223,14 @@ namespace KillerFamily.Sync
             if (change.Based == null || now == null || now.Deleted) return null;
             var lost = change.Parts.Where(p => p.Type == PartType.Keep && now.Shown(p.Name) is { } n && !n.SameAs(p.Value) && !(change.Based.Shown(p.Name)?.SameAs(n) ?? false)).ToArray();
             if (lost.Length == 0) return null;
-            var by = now.Shown(lost[0].Name)!.Mark.Device;
-            var parts = now.Parts.Where(p => p != SyncItem.CopyPart).Select(p => new PartChange(p, now.TypeOf(p)!.Value, now.Shown(p)!))
-                .Concat(new[] { new PartChange(SyncItem.CopyPart, PartType.Last, PartValue.Of(by.ToBytes())) });
-            return ItemChange.Write(new ItemName(change.Name.Kind, SyncId.From(SyncCrypto.Random(SyncId.Size))), parts.ToArray());
+            return CopyOf(now, now.Shown(lost[0].Name)!.Mark.Device, Array.Empty<PartChange>());
+        }
+        /// <param name="by">Who wrote what the copy keeps.</param>
+        private static ItemChange CopyOf(SyncItem item, SyncId by, PartChange[] with)
+        {
+            var parts = item.Parts.Where(p => p != SyncItem.CopyPart && !with.Any(c => c.Name == p)).Select(p => new PartChange(p, item.TypeOf(p)!.Value, item.Shown(p)!))
+                .Concat(with.Where(c => c.Name != SyncItem.CopyPart)).Concat(new[] { new PartChange(SyncItem.CopyPart, PartType.Last, PartValue.Of(by.ToBytes())) });
+            return ItemChange.Write(new ItemName(item.Kind, SyncId.From(SyncCrypto.Random(SyncId.Size))), parts.ToArray());
         }
 
         private SyncItem Mine(SyncItem state) { _store.Put(new SyncEntry(state, _store.Get(state.Name)?.Held, Keeping)); return state; }
@@ -273,15 +284,16 @@ namespace KillerFamily.Sync
         /// Takes what has arrived. An item whose step isn't complete stays where it is, and so does one that the app says has to
         /// wait, together with the others of its step.
         /// </summary>
-        /// <param name="ready">Gets an item as it would become. False for one that's open with unsaved typing, for example, or
-        /// whose long text isn't here yet. It's asked again the next time.</param>
+        /// <param name="ready">Gets an item as it would become, and the copy too if two texts are in conflict, because the other
+        /// one's text can be missing here. False for one that's open with unsaved typing, for example, or whose long text isn't
+        /// here yet. It's asked again the next time.</param>
         /// <returns>The items that the app now has to write or delete, with a copy for each text that would have been lost.</returns>
         public IReadOnlyList<SyncItem> Show(Func<SyncItem, bool>? ready = null)
         {
             var waiting = _store.Waiting().ToArray().Select(n => _store.Get(n)).Where(e => e?.Held != null).Select(e => e!).ToArray();
             // Whatever is changed here from now on comes after all of it, also after what stays hidden.
             _store.Count = waiting.Select(e => e.Full.HighestCount).Concat(new[] { _store.Count }).Max();
-            var can = waiting.Where(e => ready == null || ready(e.Full)).ToDictionary(e => e.Name);
+            var can = waiting.Where(e => ready == null || Becomes(e.Full).All(ready)).ToDictionary(e => e.Name);
             while (can.Values.Where(e => !e.Full.Together.All(s => s.Items.All(i => i.Equals(e.Name) || Beside(i, s.Mark)))).ToArray() is { Length: > 0 } early)
                 foreach (var e in early) can.Remove(e.Name);
             foreach (var e in can.Values) _store.Put(new SyncEntry(e.Full, null, e.Missing));
@@ -298,6 +310,9 @@ namespace KillerFamily.Sync
                 return List.HasRemoved(step.Device) && other?.Full.Contains(step) != true;
             }
         }
+
+        /// <summary>What <see cref="Show"/> would give the app for this, without keeping any of it.</summary>
+        private IReadOnlyList<SyncItem> Becomes(SyncItem full) => full.InConflict ? full.Split(_me.Id, full.HighestCount + 1, n => _store.Get(n) != null) : new[] { full };
 
         private static bool Same(SyncItem a, SyncItem b) => SyncBytes.Compare(a.ToBytes(), b.ToBytes()) == 0;
 

@@ -83,7 +83,7 @@ namespace KillerFamily.Sync
             byte[]? box = await _boxes.ReadBox(_code.Answer, stop).ConfigureAwait(false);
             if (box != null && _code.OpenWelcome(box, _me.Keys, out var list, out var keys))
             {
-                if (!await SyncLoop.Begin(_app, _me, list!, keys!, Way, stop).ConfigureAwait(false)) return SyncAnswer.Waiting;
+                if (!await SyncLoop.Begin(_app, _me, list!, keys!, Way, stop, ask: true).ConfigureAwait(false)) return SyncAnswer.Waiting;
                 try { foreach (byte[] number in new[] { _code.Place, _code.Answer }) await _boxes.WriteBox(number, null, TimeSpan.Zero, stop).ConfigureAwait(false); }
                 catch (SyncPlaceException) { }   // they go by themselves
                 return SyncAnswer.Yes;

@@ -37,14 +37,22 @@ namespace KillerFamily.Sync
         private const string LeavesNote = "loop:out:";
         /// <summary>Before a device's number: somebody said yes to it. It holds the pairing code for its 10 minutes, for the welcome.</summary>
         private const string JoinsNote = "loop:add:";
-        /// <summary>Before a way: it doesn't have all steps of the list.</summary>
-        private const string BackNote = "loop:back:";
         /// <summary>How often one step is made again in a pass because somebody else's was first.</summary>
         private const int Tries = 5;
         internal static readonly TimeSpan CodeTime = TimeSpan.FromMinutes(10);
 
         /// <summary>The one way whose steps count.</summary>
         private Road? Decides => _roads.FirstOrDefault(r => r.Place.Ordered) ?? _roads.FirstOrDefault(r => r.Way != SyncWay.Local);
+
+        /// <summary>
+        /// Where the list is changed if not here: the name of a device that uses the server, while this one doesn't. A step that
+        /// this one makes would count for itself, and all those with the server would pass over it. After a removal, it would
+        /// write with a key that nobody else has.
+        /// </summary>
+        /// <returns>Null if this device can do it.</returns>
+        private string? Elsewhere(SyncBook b) => _roads.Any(r => r.Place.Ordered) ? null
+            : b.List.Members.Where(m => !m.Id.Equals(_me.Keys.Id) && _app.Store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("ways")?.Here is { Length: 1 } ways && ((SyncWay)ways[0] & SyncWay.Server) != 0).Select(m => m.Name).FirstOrDefault();
+        private void Here(SyncBook b) { if (Elsewhere(b) != null) throw new InvalidOperationException("SyncStatus.ListIsAt says where this has to be done."); }
 
         /// <summary>
         /// Takes a device off. It's locked out with the next <see cref="Pass"/> that has a connection, and until then
@@ -54,7 +62,7 @@ namespace KillerFamily.Sync
         public async Task<bool> Remove(SyncId device, CancellationToken stop)
         {
             if (device.Equals(_me.Keys.Id)) throw new ArgumentException("Another device has to do this.");
-            try { return await In(b => { if (b.List.Find(device) != null) _app.Store.PutNote(LeavesNote + device, new byte[] { 1 }); return true; }, stop).ConfigureAwait(false); }
+            try { return await In(b => { Here(b); if (b.List.Find(device) != null) _app.Store.PutNote(LeavesNote + device, new byte[] { 1 }); return true; }, stop).ConfigureAwait(false); }
             catch (ClosedException) { return false; }
         }
 
@@ -67,7 +75,7 @@ namespace KillerFamily.Sync
         public async Task<SyncInvitation?> Invite(string name, CancellationToken stop)
         {
             var code = SyncCode.Make(SyncCodeKind.Pairing); byte[] card;
-            try { card = await In(b => code.SealCard(b.List.NameOf(_me.Keys.Id) ?? "", name, _app.Store.All().Count(e => e.State != null && Counts(e.State))), stop).ConfigureAwait(false); }
+            try { card = await In(b => { Here(b); Decided(); return code.SealCard(b.List.NameOf(_me.Keys.Id) ?? "", name, _app.Store.All().Count(e => e.State != null && Counts(e.State))); }, stop).ConfigureAwait(false); }
             catch (ClosedException) { return null; }
             await Somewhere(p => p.WriteBox(code.Place, card, CodeTime, stop)).ConfigureAwait(false);
             return new SyncInvitation(code, Now() + CodeTime);
@@ -160,16 +168,17 @@ namespace KillerFamily.Sync
         private async Task<bool> Settle(List<Road> open, HashSet<SyncId> lockedOut, CancellationToken stop)
         {
             bool changed = false;
-            if (Decides is { } by && open.Contains(by))
+            if (Decides is { } by && open.Contains(by) && await In(b => Elsewhere(b) == null, stop).ConfigureAwait(false))
             {
                 await On(by, open, async () =>
                 {
+                    changed |= await Codes(by, stop).ConfigureAwait(false); if (Removed) return;
                     foreach (var device in lockedOut) changed |= await Step(by, b => Leaving().Contains(device) && b.List.Find(device) != null ? b.Remove(device) : null, stop).ConfigureAwait(false);
                     changed |= await Join(by, open, stop).ConfigureAwait(false);
                 }).ConfigureAwait(false);
                 await In(b => { foreach (var d in Leaving().Where(d => b.List.Find(d) == null)) Left(b, d); return 0; }, stop).ConfigureAwait(false);
             }
-            foreach (var road in open.ToArray()) if (road != Decides) await On(road, open, () => PutBack(road, stop)).ConfigureAwait(false);
+            if (!Removed) foreach (var road in open.ToArray()) await On(road, open, () => PutBack(road, stop)).ConfigureAwait(false);
             return changed && !Removed;
         }
 
@@ -198,16 +207,6 @@ namespace KillerFamily.Sync
                 changed = true;
             }
             return changed;
-        }
-
-        /// <summary>A way that doesn't have all steps gets them, in their order.</summary>
-        private async Task PutBack(Road road, CancellationToken stop)
-        {
-            string note = BackNote + (int)road.Way; IReadOnlyList<byte[]> kept = Array.Empty<byte[]>();
-            if (!await In(b => { if (_app.Store.GetNote(note) == null) return false; kept = KeptSteps(_app.Store); return true; }, stop).ConfigureAwait(false)) return;
-            var there = new HashSet<string>((await road.Place.Steps(null, stop).ConfigureAwait(false)).Select(s => SyncBytes.ToHex(SyncCrypto.Sha256(s.Bytes))), StringComparer.Ordinal);
-            foreach (byte[] step in kept) if (!there.Contains(SyncBytes.ToHex(SyncCrypto.Sha256(step)))) await road.Place.AddStep(step, stop).ConfigureAwait(false);
-            await In(b => { _app.Store.PutNote(note, null); return 0; }, stop).ConfigureAwait(false);
         }
     }
 }

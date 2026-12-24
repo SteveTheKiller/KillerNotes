@@ -15,6 +15,7 @@ namespace KillerFamily.Sync
         Unreachable,
         /// <summary>The way doesn't let this device in right now. That alone doesn't mean it was removed.</summary>
         LockedOut,
+        /// <summary>No room is left there. Usually only pictures and recordings wait then, see <see cref="SyncWayStatus.FilesToSend"/>.</summary>
         Full,
         Damaged,
         /// <summary>Another device uses a newer app, and this one can't read all of it.</summary>
@@ -30,11 +31,13 @@ namespace KillerFamily.Sync
     /// <summary>One way, for the status page.</summary>
     public sealed class SyncWayStatus
     {
-        internal SyncWayStatus(SyncWay way, SyncState state, DateTime? last) { Way = way; State = state; Last = last; }
+        internal SyncWayStatus(SyncWay way, SyncState state, DateTime? last, int filesToSend) { Way = way; State = state; Last = last; FilesToSend = filesToSend; }
         public SyncWay Way { get; }
         public SyncState State { get; }
         /// <summary>When it was up to date the last time (UTC), or null if it never was. After a restart it can be a few hours too early.</summary>
         public DateTime? Last { get; }
+        /// <summary>Pictures, recordings and long texts that it doesn't have yet. If it's <see cref="SyncState.Full"/>, they stay here until there's room, and the texts go on.</summary>
+        public int FilesToSend { get; }
     }
 
     /// <summary>A device on the list.</summary>
@@ -78,10 +81,38 @@ namespace KillerFamily.Sync
         public int ToSend { get; }
         /// <summary>How many have arrived and wait, for example until a note is closed. Without those in <see cref="Vanished"/>.</summary>
         public int ToShow { get; }
+        /// <summary>Pictures, recordings and long texts that aren't here yet. Some device may still have to send them.</summary>
+        public int FilesToLoad { get; internal set; }
         public IReadOnlyList<SyncDevice> Devices { get; }
         /// <summary>Null if there's no such question.</summary>
         public SyncVanished? Vanished { get; }
         /// <summary>What removed devices sent too late. <see cref="SyncLoop.ForgetLeftOut"/> once somebody has read it.</summary>
         public IReadOnlyList<SyncLeftOut> LeftOut { get; }
+        public SyncCodeState Code { get; internal set; }
+        /// <summary>From when on the new recovery code counts, if one waits.</summary>
+        public DateTime? CodeChanges { get; internal set; }
+        /// <summary>
+        /// Null if devices and the recovery code can be changed here. Otherwise the name of a device where they can, because it uses
+        /// the server and this one doesn't. Turning on the server here helps too.
+        /// </summary>
+        public string? ListIsAt { get; internal set; }
+        /// <summary>The space that everything takes on the server, at most a few hours old. Null without a server.</summary>
+        public (long Used, long Limit)? Space { get; internal set; }
+        /// <summary>Somebody has to decide something before this device sends or shows anything (<see cref="SyncLoop.Go"/>). Null if there's no such question, or not everything has arrived yet.</summary>
+        public SyncQuestion? Question { get; internal set; }
+        /// <summary>When the whole copy on the server is deleted, because a device asked for it. <see cref="SyncLoop.KeepCopy"/> stops that.</summary>
+        public DateTime? CopyEnds { get; internal set; }
+    }
+
+    /// <summary>How it stands with the recovery code.</summary>
+    public enum SyncCodeState
+    {
+        Fine,
+        /// <summary>It was shown on this device, and nobody has said that it's saved (<see cref="SyncLoop.SavedCode"/>).</summary>
+        NotSaved,
+        /// <summary>No device knows how to put it back if a way loses everything. A new one helps.</summary>
+        Missing,
+        /// <summary>Somebody has made a new one without the old one. Any device can stop it (<see cref="SyncLoop.StopCode"/>).</summary>
+        NewOneWaits,
     }
 }

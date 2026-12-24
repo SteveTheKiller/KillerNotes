@@ -44,10 +44,18 @@ namespace KillerFamily.Sync
         /// part of type Last, because that's how it comes back out if the answer is no.
         /// </summary>
         bool Counts(SyncItem item);
-        /// <summary>What this device's trash has let go of after its days, for as long as that's so. The others may still have it.</summary>
+        /// <summary>
+        /// What this device's trash has let go of after its days, for as long as that's so. The others may still have it. If their
+        /// state in <see cref="Store"/> doesn't say yet that it's in the trash, <see cref="Changes"/> says that, and never that it
+        /// was deleted. If <see cref="Write"/> brings one that isn't in the trash anymore, it's back, and not one of these.
+        /// </summary>
         IReadOnlyList<ItemName> Dropped();
 
-        /// <summary>The files that items here name and that aren't here. Empty if they shall not be loaded now, as without Wi-Fi.</summary>
+        /// <summary>
+        /// The files that aren't here and that something here names: a row, or an item in <see cref="Store"/> that waits, because it
+        /// can be waiting for just that. Without those of <see cref="Dropped"/> that are still in the others' trash, which are
+        /// <see cref="Ready"/> without their files too. Whether they're loaded now is <see cref="SyncLoop.BigFiles"/>.
+        /// </summary>
         IReadOnlyList<SyncFile> FilesToLoad();
         /// <summary>Null if it isn't here.</summary>
         byte[]? OpenFile(SyncFile file);
@@ -110,7 +118,9 @@ namespace KillerFamily.Sync
     /// <summary>What a way has to know to let this device in.</summary>
     public sealed class SyncDoor
     {
-        internal SyncDoor(SyncKeys keys, SyncSelf me) { Copy = keys.NumberOfCopy; Device = keys.NumberOfDevice(me.Keys.Id); Token = me.Token; }
+        internal SyncDoor(SyncKeys keys, SyncSelf me) : this(keys, me.Keys.Id, me.Token) { }
+        /// <summary>For a recovery code.</summary>
+        internal SyncDoor(SyncKeys keys, SyncId device, byte[] token) { Copy = keys.NumberOfCopy; Device = keys.NumberOfDevice(device); Token = token; }
         /// <summary><see cref="SyncKeys.NumberOfCopy"/></summary>
         public byte[] Copy { get; }
         /// <summary><see cref="SyncKeys.NumberOfDevice"/></summary>

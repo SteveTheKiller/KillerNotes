@@ -41,6 +41,8 @@ namespace KillerFamily.Sync
         }
 
         public int Number { get; }
+        /// <summary>The SHA-256 of the list before this one.</summary>
+        internal byte[] Before => _before;
         public IReadOnlyList<SyncMember> Members { get; }
         /// <summary>With their names, so the status page can say from whom something was left out.</summary>
         public IReadOnlyList<(SyncId Id, string Name)> Removed { get; }
