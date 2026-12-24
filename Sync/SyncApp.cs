@@ -28,8 +28,9 @@ namespace KillerFamily.Sync
         /// <summary>
         /// What the rows say that the states in <see cref="Store"/> don't, also if an older version wrote it. Each list is one
         /// step. It's asked again until nothing is left, so it gives out some at a time, and each of those is reported before
-        /// <see cref="Together"/> ends. Whatever follows from something that arrived belongs here too, such as two groups with
-        /// one name. It leaves alone every kind that it doesn't know.
+        /// <see cref="Together"/> ends. The loop can only stop between two calls, so what's given out at once shouldn't take
+        /// longer than a twentieth of a second. Whatever follows from something that arrived belongs here too, such as two
+        /// groups with one name. It leaves alone every kind that it doesn't know.
         /// </summary>
         IReadOnlyList<IReadOnlyList<ItemChange>> Changes();
         /// <summary>About how many things <see cref="Changes"/> would still name, for the status. It's asked often, so it has to be quick.</summary>
@@ -113,6 +114,8 @@ namespace KillerFamily.Sync
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
         internal void Forget() => _secrets.Save(NameOf(Keys.Id), null);
+        /// <summary>What this computer was for the same file before, if it still has those keys.</summary>
+        internal SyncSelf? Earlier(SyncId device) => Load(_secrets, device);
     }
 
     /// <summary>What a way has to know to let this device in.</summary>

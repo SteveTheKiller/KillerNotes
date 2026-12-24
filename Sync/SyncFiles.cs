@@ -32,6 +32,11 @@ namespace KillerFamily.Sync
         /// <summary>False on a phone that isn't on Wi-Fi, unless somebody allows it. Then nothing big goes either way. Texts always do.</summary>
         public bool BigFiles { get => _bigFiles; set { _bigFiles = value; if (value) Hurry(); } }
         private volatile bool _bigFiles = true;
+        /// <summary>
+        /// The most that this app wants to have on the server, because the server can't tell a calendar from a notepad and has one
+        /// limit for both. As with that one, big files wait then, and texts go on.
+        /// </summary>
+        public long Allowed { get; set; } = long.MaxValue;
         /// <summary>Somebody wants something that shouldn't wait for a long file.</summary>
         private volatile bool _called;
         /// <summary>One part goes in every pass, or files would wait for as long as somebody types.</summary>
@@ -164,6 +169,7 @@ namespace KillerFamily.Sync
             await Has(owed.Where(f => there[f].Whole).ToArray()).ConfigureAwait(false);
             if (await StillFull(road, stop).ConfigureAwait(false)) return;
             var nowhere = new List<SyncFile>(); bool full = false;
+            long room = Allowed < long.MaxValue && road.Place is ISyncServer server && owed.Any(f => !there[f].Whole) ? Allowed - (await server.Info(stop).ConfigureAwait(false)).Used : long.MaxValue;
             foreach (var file in owed.Where(f => !there[f].Whole))
             {
                 if (full || Enough) break;
@@ -176,6 +182,7 @@ namespace KillerFamily.Sync
                     if (there[file].There.Contains(p)) continue;
                     if (Enough) return;
                     var part = SyncBytes.Cut(bytes, p * SyncKeys.FilePart, Math.Min(SyncKeys.FilePart, bytes.Length - p * SyncKeys.FilePart));
+                    if ((room -= part.Length) < 0) { road.Full = Now(); road.FullFor = part.Length; full = true; break; }
                     await Pace(road, stop).ConfigureAwait(false); _moved = true;
                     // Texts are small and still find room, so this isn't the way's trouble.
                     try { await road.Place.SavePart(number, p, parts, keys.SealFile(file.Sha256, p, parts, part), stop).ConfigureAwait(false); }
@@ -194,7 +201,7 @@ namespace KillerFamily.Sync
         {
             if (road.Full is not { } since) return false;
             if ((Now() - since).Duration() < TryAgain) return true;
-            if (road.Place is ISyncServer server && await server.Info(stop).ConfigureAwait(false) is var info && info.Limit - info.Used < road.FullFor) { road.Full = Now(); return true; }
+            if (road.Place is ISyncServer server && await server.Info(stop).ConfigureAwait(false) is var info && Math.Min(info.Limit, Allowed) - info.Used < road.FullFor) { road.Full = Now(); return true; }
             road.Full = null; return false;
         }
 

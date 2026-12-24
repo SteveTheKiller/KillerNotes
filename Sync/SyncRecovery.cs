@@ -207,8 +207,8 @@ namespace KillerFamily.Sync
                 for (int i = 0; i < Tries && book.List.Find(me.Keys.Id) == null; i++) { await place.AddStep(book.Add(me.Keys.Public, name), stop).ConfigureAwait(false); await Follow().ConfigureAwait(false); }
                 if (book.List.Find(me.Keys.Id) == null) throw new SyncPlaceException(SyncProblem.Damaged);
                 await place.Admit(book.Keys.NumberOfDevice(me.Keys.Id), SyncCode.PassOf(me.Token), stop).ConfigureAwait(false);
-                if (!await Begin(app, me, book.List, book.Keys, place.Way, stop, ask: true).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
-                old?.Forget(); return (SyncRecovered.Yes, null);
+                if (!await Begin(app, me, book.List, book.Keys, place.Way, stop, ask: true, isThere: isThere).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
+                return (SyncRecovered.Yes, null);
             }
             finally { (place as IDisposable)?.Dispose(); }
 

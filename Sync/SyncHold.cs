@@ -120,8 +120,8 @@ namespace KillerFamily.Sync
         {
             byte hold = await In(b => Hold, stop).ConfigureAwait(false); var times = new Dictionary<ItemName, int>();
             // What's here gets its place among the others' things. It stays in the file, and goes away again if sync is turned off instead.
-            if (hold == Joining) while (await In(b => !Report(b, times, Most), stop).ConfigureAwait(false)) { }
-            if (hold == BackupCounts) { while (await In(TakeUnshown, stop).ConfigureAwait(false)) { } return true; }
+            if (hold == Joining) while (await In(b => !Report(b, times), stop).ConfigureAwait(false)) { }
+            if (hold == BackupCounts) { var showing = new SyncBook.Showing(); while (await In(b => TakeUnshown(b, showing), stop).ConfigureAwait(false)) { } return true; }
             return await In(b =>
             {
                 _question = hold == Joining ? ForJoining() : ForABackup(); if (hold == Restored || _question.Same + _question.OnlyHere + _question.Different > 0) return false;
@@ -134,12 +134,11 @@ namespace KillerFamily.Sync
         /// that was changed here, and go out like that, also if it ends in between.
         /// </summary>
         /// <returns>Whether there's more.</returns>
-        private bool TakeUnshown(SyncBook b)
+        private bool TakeUnshown(SyncBook b, SyncBook.Showing showing)
         {
-            int taken = 0; bool cut = false; var took = b.Show(_ => { if (taken < Most) { taken++; return true; } cut = true; return false; });
-            if (cut && took.Count == 0) { b.Show(); cut = false; }   // one step has more items than that
-            if (!cut) Release();
-            return cut;
+            var since = Spent(); Took(Take(b, null, showing, since).Count, since);
+            if (showing.Done) Release();
+            return !showing.Done;
         }
 
         private SyncQuestion ForJoining()

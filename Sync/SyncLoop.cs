@@ -18,8 +18,22 @@ namespace KillerFamily.Sync
     /// </summary>
     public sealed partial class SyncLoop
     {
-        /// <summary>At most so many are received or sent in one transaction, and so many shown or reported. Transactions run on the window's thread.</summary>
+        /// <summary>
+        /// Transactions run on the window's thread, and nobody can type meanwhile. So one that has taken this long ends after
+        /// what it's at, and the rest comes in the next one.
+        /// </summary>
+        private static readonly TimeSpan Blink = TimeSpan.FromMilliseconds(50);
+        /// <summary>At most so many are received in one transaction or sent in one call, and so many shown or reported in one transaction.</summary>
         private const int Some = 100, Most = 200;
+        /// <summary>
+        /// About so many are shown in the next transaction. How long the app takes to write them is only known afterwards, so
+        /// this follows from the one before, and it grows slowly, because the next ones can be bigger.
+        /// </summary>
+        internal int Portion = Least; private const int Least = 10;
+        /// <summary>How long something takes. A test has its own idea of that.</summary>
+        internal Func<TimeSpan> Spent = Watch;
+        /// <summary>The newest format that this app reads. A test can be ahead of its time.</summary>
+        internal byte Reads = SyncBook.Reads;
         /// <summary>How often a way is read and written in one pass, and how often an app may report the same item in one.</summary>
         private const int Rounds = 20, Repeats = 10;
         /// <summary>If more than this many disappear at once, and more than a quarter of everything, somebody has to say yes.</summary>
@@ -52,6 +66,13 @@ namespace KillerFamily.Sync
             internal readonly List<(string Number, SyncEntry Entry)> Stored = new List<(string, SyncEntry)>();
             /// <summary>What came from there since then. <see cref="SyncBook.Receive"/> has judged those itself.</summary>
             internal readonly HashSet<string> Back = new HashSet<string>(StringComparer.Ordinal);
+            /// <summary>
+            /// How far it was read when it was read to its end the last time. And what went to the server since, also if nobody
+            /// knows whether it arrived. In a folder nobody reads what they wrote themselves.
+            /// </summary>
+            internal byte[]? Mark; internal readonly HashSet<string> Sent = new HashSet<string>(StringComparer.Ordinal);
+            /// <summary>It belongs to what <see cref="WhileLocked"/> has made.</summary>
+            internal bool Given;
 
             /// <summary>When it was asked for files the last time and for which, or null if it has to be asked now.</summary>
             internal DateTime? Asked; internal readonly HashSet<SyncFile> AskedFor = new HashSet<SyncFile>();
@@ -115,11 +136,12 @@ namespace KillerFamily.Sync
         }
 
         /// <summary>This device belongs from now on.</summary>
-        internal static async Task<bool> Begin(ISyncApp app, SyncSelf me, SyncList list, SyncKeys keys, SyncWay ways, CancellationToken stop, Action<SyncBook>? more = null, bool ask = false)
+        internal static async Task<bool> Begin(ISyncApp app, SyncSelf me, SyncList list, SyncKeys keys, SyncWay ways, CancellationToken stop, Action<SyncBook>? more = null, bool ask = false, Func<string, bool>? isThere = null)
         {
             me.Save();   // first, because a file that names a device whose keys are nowhere is worth nothing
-            return await app.Together(() =>
+            byte[]? was = null; bool done = await app.Together(() =>
             {
+                was = app.Store.GetNote(MeNote);
                 // A file that was copied from one of the others knows what its things were when it was copied. That's true for
                 // this device too, so what was changed here since is found, and the rest isn't taken for something of its own.
                 if (KeysOf(app.Store)?.Copy.Equals(keys.Copy) == true) foreach (string n in app.Store.Notes("").ToArray()) app.Store.PutNote(n, null); else app.Clear();
@@ -129,6 +151,9 @@ namespace KillerFamily.Sync
                 if ((ways & SyncWay.Server) != 0) app.Store.PutNote(NewNote, BitConverter.GetBytes(DateTime.UtcNow.Ticks));
                 var book = new SyncBook(app.Store, me.Keys, list, keys); book.Use(ways); more?.Invoke(book);
             }, stop).ConfigureAwait(false);
+            // It was another device before, such as one that was removed. Nothing names those keys anymore, unless this file is a copy of the one they belong to.
+            if (done && was != null && SyncId.From(was) is var old && !old.Equals(me.Keys.Id) && me.Earlier(old) is { } before && !IsCopy(before, me.File, isThere ?? File.Exists)) before.Forget();
+            return done;
         }
 
         /// <param name="ways">
@@ -318,61 +343,74 @@ namespace KillerFamily.Sync
             {
                 var found = await road.Place.Fetch(mark, stop).ConfigureAwait(false);
                 if (found.Lost) road.Stored.Clear();
-                for (int at = 0; at == 0 || at < found.Items.Count; at += Some)
+                int at = 0, told = 0;
+                do
                 {
-                    int from = at, to = Math.Min(at + Some, found.Items.Count);
+                    int from = at;
                     news |= await In(b =>
                     {
-                        string dropped = DropNote + (int)road.Way + ":";
+                        var since = Spent(); int to = from; string dropped = DropNote + (int)road.Way + ":";
                         if (found.Lost && from == 0) { b.Lost(road.Way); Need(road.Way, Everything); foreach (string n in _app.Store.Notes(dropped).ToArray()) _app.Store.PutNote(n, null); road.Asked = null; }
-                        for (int i = from; i < to; i++)
+                        for (; to < found.Items.Count && to < from + Some && (to == from || Spent() - since < Blink); to++)
                         {
-                            var (number, bytes) = found.Items[i]; string hex = SyncBytes.ToHex(number); road.Back.Add(hex); _wrote = true; long count = _app.Store.Count;
+                            var (number, bytes) = found.Items[to]; string hex = SyncBytes.ToHex(number); road.Back.Add(hex); _wrote = true; long count = _app.Store.Count;
                             // It was written again, so nobody has let go of it there. In a folder that's only so if this device did it, see Store.
                             if (road.Place.Ordered && _app.Store.GetNote(dropped + hex) != null) _app.Store.PutNote(dropped + hex, null);
                             if (b.Receive(road.Way, number, bytes, out var author) == SyncRefusal.None && live) _heard[author] = now;
                             // This device wrote that, and doesn't know it. So the file is older than that.
                             if (_app.Store.Count > count && Hold == 0) { _app.Store.PutNote(HoldNote, new[] { Restored }); _older = true; }
                         }
-                        if (to == found.Items.Count)
-                        {
-                            b.SetMark(road.Way, found.Next);
-                            if (!found.More) foreach (var (number, entry) in road.Stored) if (!road.Back.Contains(number)) b.Delivered(road.Way, entry);
-                        }
-                        return to > from && _app.Store.Waiting().Any();
+                        if (to == found.Items.Count) { b.SetMark(road.Way, found.Next); if (!found.More) Delivered(b, since); }
+                        at = to; return to > from && _app.Store.Waiting().Any();
                     }, stop).ConfigureAwait(false);
                 }
+                while (at < found.Items.Count);
+                // If it ends in between, the rest still counts as missing, and goes there once more.
+                while (!found.More && told < road.Stored.Count) await In(b => { Delivered(b, Spent()); return 0; }, stop).ConfigureAwait(false);
                 mark = found.Next; more = found.More;
+
+                void Delivered(SyncBook b, TimeSpan since)
+                {
+                    int first = told; for (; told < road.Stored.Count && (told == first || Spent() - since < Blink); told++) if (!road.Back.Contains(road.Stored[told].Number)) b.Delivered(road.Way, road.Stored[told].Entry);
+                }
             }
-            road.Stored.Clear(); road.Back.Clear(); road.Read = true; road.At = now; road.Again = false;
+            road.Stored.Clear(); road.Back.Clear(); road.Sent.Clear(); road.Mark = mark; road.Read = true; road.At = now; road.Again = false;
             return news;
         }
 
         private async Task Store(Road road, CancellationToken stop)
         {
-            var tried = new HashSet<ItemName>();
-            while (road.Way != SyncWay.Local)
+            if (road.Way == SyncWay.Local) return;
+            Queue<ItemName>? left = null;
+            do
             {
-                long count = 0; byte[]? mark = null;
-                var some = await In(b =>
+                // Signing takes a while, but one call for each transaction would be too many for the server.
+                long count = 0; byte[]? mark = null; var some = new List<(SyncEntry Entry, SealedItem Sealed)>();
+                do await In(b =>
                 {
-                    var missing = b.Missing(road.Way).Where(e => !tried.Contains(e.Name)).Take(Some).Select(e => (Entry: e, Sealed: b.Seal(e))).ToArray();
-                    foreach (var m in missing) { string dropped = DropNote + (int)road.Way + ":" + SyncBytes.ToHex(m.Sealed.Number); if (_app.Store.GetNote(dropped) != null) _app.Store.PutNote(dropped, null); }
-                    count = _app.Store.Count; mark = b.Mark(road.Way); return missing;
+                    left ??= new Queue<ItemName>(_app.Store.Lacking(road.Way)); var since = Spent(); int before = some.Count;
+                    while (left.Count > 0 && some.Count < Some && (some.Count == before || Spent() - since < Blink))
+                    {
+                        if (b.Missing(road.Way, left.Dequeue()) is not { } entry) continue;
+                        var bytes = b.Seal(entry); some.Add((entry, bytes)); string dropped = DropNote + (int)road.Way + ":" + SyncBytes.ToHex(bytes.Number); if (_app.Store.GetNote(dropped) != null) _app.Store.PutNote(dropped, null);
+                    }
+                    count = _app.Store.Count; mark = b.Mark(road.Way); return 0;
                 }, stop).ConfigureAwait(false);
-                if (some.Length == 0) return;
-                _me.Sending(count); road.Again = true;
+                while (left!.Count > 0 && some.Count < Some);
+                if (some.Count == 0) return;
+                _me.Sending(count); road.Again = true; if (road.Way == SyncWay.Server) foreach (var s in some) road.Sent.Add(SyncBytes.ToHex(s.Sealed.Number));
                 var stored = await road.Place.Store(some.Select(s => s.Sealed).ToArray(), mark, stop).ConfigureAwait(false);
-                for (int i = 0; i < some.Length; i++) { tried.Add(some[i].Entry.Name); if (stored[i]) road.Stored.Add((SyncBytes.ToHex(some[i].Sealed.Number), some[i].Entry)); }
+                for (int i = 0; i < some.Count; i++) if (stored[i]) road.Stored.Add((SyncBytes.ToHex(some[i].Sealed.Number), some[i].Entry));
             }
+            while (left.Count > 0);
         }
 
         // ---- the app's rows ----
 
         private async Task Look(CancellationToken stop)
         {
-            var times = new Dictionary<ItemName, int>(); (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going = null;
-            while (await In(b => Look(b, times, ref going), stop).ConfigureAwait(false)) { }
+            var times = new Dictionary<ItemName, int>(); var showing = new SyncBook.Showing(); (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going = null;
+            while (await In(b => Look(b, times, showing, ref going), stop).ConfigureAwait(false)) { }
         }
 
         /// <summary>
@@ -381,29 +419,31 @@ namespace KillerFamily.Sync
         /// </summary>
         /// <param name="going">What waits for <see cref="Answer"/>, and what goes without asking, found once for all transactions of one look.</param>
         /// <returns>Whether there's more.</returns>
-        private bool Look(SyncBook book, Dictionary<ItemName, int> times, ref (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going)
+        private bool Look(SyncBook book, Dictionary<ItemName, int> times, SyncBook.Showing showing, ref (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going)
         {
-            if (!Report(book, times, Most)) return true;
+            if (!Report(book, times)) return true;
             Sign(book); BringBack(book);
             if (going == null)
             {
                 var (items, _, asks) = Vanishing(); var names = new HashSet<ItemName>(items.Select(e => e.Name)); var none = new HashSet<ItemName>(); going = asks ? (names, none) : (none, names);
             }
-            var (asked, few) = going.Value; int taken = 0; bool cut = false;
-            var show = book.Show(i =>
-            {
-                if (!Ready(i)) return false;
-                if (taken < Most) { taken++; return true; }
-                cut = true; return false;
-            });
-            if (cut && show.Count == 0) { cut = false; show = book.Show(Ready); }   // one step has more items than that
+            var (asked, few) = going.Value; var since = Spent(); var show = Take(book, i => IsOwn(i) || !asked.Contains(i.Name) && _app.Ready(i), showing, since);
             if (show.Count > 0) _wrote = true;
             if (show.Count(i => few.Contains(i.Name) && !Counts(i)) is var went && went > 0) _app.Store.PutNote(WentNote, BitConverter.GetBytes(Now().Ticks).Concat(BitConverter.GetBytes(Went() + went)).ToArray());
-            show = show.Where(i => !IsOwn(i)).ToArray();
-            if (show.Count > 0) { _app.Write(show); Report(book, times, int.MaxValue); }
-            return cut;
-
-            bool Ready(SyncItem i) => IsOwn(i) || !asked.Contains(i.Name) && _app.Ready(i);
+            show = show.Where(i => !IsOwn(i)).ToArray(); if (show.Count == 0) return !showing.Done;
+            _app.Write(show); Took(show.Count, since);
+            return !Report(book, times) || !showing.Done;
+        }
+        /// <summary>As many as fit into one transaction, see <see cref="Portion"/>. At least one step is looked at.</summary>
+        private IReadOnlyList<SyncItem> Take(SyncBook book, Func<SyncItem, bool>? ready, SyncBook.Showing showing, TimeSpan since)
+        {
+            bool looked = false; return book.Show(ready, showing, n => { bool enough = n >= Portion || looked && Spent() - since >= Blink; looked = true; return enough; });
+        }
+        /// <summary>A few that took no time say nothing about how many would fit.</summary>
+        private void Took(int items, TimeSpan since)
+        {
+            double took = (Spent() - since).TotalMilliseconds, most = Blink.TotalMilliseconds;
+            if (items >= Portion || took > most) Portion = Math.Max(Least, Math.Min(Math.Min(Most, Portion * 2), (int)(items * most / Math.Max(took, 1))));
         }
         private static bool IsOwn(SyncItem item) => item.Kind.StartsWith(Own, StringComparison.Ordinal);
 
@@ -411,20 +451,25 @@ namespace KillerFamily.Sync
         /// Every device has an item of its own. It says which day it was here the last time, so one that's quiet for weeks is
         /// noticed, over any way. It says how the server knows it, so that any other device can have it let in again if the server
         /// loses everything. And it says which ways are on there, see <see cref="Elsewhere"/>.
+        ///
+        /// An app that knows a newer format than 1 says which one, so the others can name the device that they're too old for. This
+        /// item itself stays in format 1 forever, and goes out before anything that's newer, or they couldn't read that either.
         /// </summary>
         private void Sign(SyncBook book)
         {
-            var name = new ItemName(OnePass, _me.Keys.Id); var state = _app.Store.Get(name)?.State;
-            var says = new[] { new PartChange("day", PartType.Last, PartValue.Of(BitConverter.GetBytes(Now().Date.Ticks))), new PartChange("pass", PartType.Last, PartValue.Of(SyncCode.PassOf(_me.Token))), new PartChange("ways", PartType.Last, PartValue.Of(new[] { (byte)book.Ways })) }.Where(p => state?.Shown(p.Name)?.SameAs(p.Value) != true).ToArray();
+            var name = new ItemName(OnePass, _me.Keys.Id); var state = _app.Store.Get(name)?.State; PartChange Says(string part, byte[] value) => new PartChange(part, PartType.Last, PartValue.Of(value));
+            var says = new[] { Says("day", BitConverter.GetBytes(Now().Date.Ticks)), Says("pass", SyncCode.PassOf(_me.Token)), Says("ways", new[] { (byte)book.Ways }), Says("reads", new[] { Reads }) }.Where(p => state?.Shown(p.Name)?.SameAs(p.Value) != true && (p.Name != "reads" || Reads > 1)).ToArray();
             if (says.Length > 0) { book.Change(new[] { ItemChange.Write(name, says) }); _wrote = true; }
         }
 
-        /// <returns>False if it stopped because that's enough for one transaction.</returns>
-        private bool Report(SyncBook book, Dictionary<ItemName, int> times, int most)
+        /// <returns>False if it stopped because that's enough for one transaction. Then it starts with this again.</returns>
+        private bool Report(SyncBook book, Dictionary<ItemName, int> times)
         {
             HashSet<SyncFile>? away = null; bool Here(SyncFile file) => !(away ??= new HashSet<SyncFile>(_app.FilesToLoad())).Contains(file);
+            TimeSpan? since = null;
             for (int done = 0; _app.Changes() is { Count: > 0 } steps;)
             {
+                since ??= Spent();   // comparing takes as long every time, so it doesn't count
                 foreach (var step in steps)
                 {
                     _wrote = true;
@@ -435,7 +480,7 @@ namespace KillerFamily.Sync
                     }
                     _app.Write(book.Change(step, Here));
                 }
-                if ((done += steps.Count) >= most) return false;
+                if ((done += steps.Count) >= Most || Spent() - since >= Blink) return false;
             }
             return true;
         }
@@ -514,15 +559,17 @@ namespace KillerFamily.Sync
                 foreach (var n in missing) if (!n.Kind.StartsWith(Own, StringComparison.Ordinal)) send.Add(n);
                 ways.Add(new SyncWayStatus(road.Way, state, road.Last, files));
             }
-            _wrote = false;
+            _wrote = false; _own = OwnOnes(b);
             var leaving = Leaving(); var devices = b.List.Members.Select(m => new SyncDevice(m.Id, m.Name, m.Id.Equals(_me.Keys.Id), leaving.Contains(m.Id), SeenOf(m.Id))).ToArray();
             var by = going.Select(e => News(e).Device).Distinct().Select(d => b.List.NameOf(d) ?? "").Where(n => n.Length > 0).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             var server = _roads.Where(r => r.Place is ISyncServer).Select(LastLook).Cast<(DateTime? At, long Used, long Limit, DateTime? Ends, HashSet<string> Unknown)?>().FirstOrDefault();
+            var newer = ways.All(w => w.State != SyncState.Newer) ? null : b.List.Members.FirstOrDefault(m => !m.Id.Equals(_me.Keys.Id) && store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("reads")?.Here is { Length: 1 } reads && reads[0] > Reads);
             var vanished = asks ? new SyncVanished(going.Length, of, by, going.SelectMany(e => SyncBytes.FromHex(What(e))!).ToArray()) : null;
             return new SyncStatus(ways, send.Count + here, store.Waiting().Count(n => !asked.Contains(n) && !n.Kind.StartsWith(Own, StringComparison.Ordinal)), devices, vanished, b.LeftOut)
             {
                 Code = b.List.RecoveryWaits ? SyncCodeState.NewOneWaits : store.GetNote(CodeNote) != null ? SyncCodeState.NotSaved : CodeOf(b, b.List.Recovery.Id) == null && _roads.All(r => r.Read) ? SyncCodeState.Missing : SyncCodeState.Fine,
-                CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, server.Value.Limit), CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
+                CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
+                RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name,
             };
 
             DateTime? SeenOf(SyncId device)

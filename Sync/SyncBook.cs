@@ -85,11 +85,11 @@ namespace KillerFamily.Sync
         private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
         /// <summary>Where each device has files of its own and never writes another one's.</summary>
         private const SyncWay Own = SyncWay.Folder | SyncWay.Drive;
-        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", MarkOf = "mark:", Again = "again:";
+        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", MarkOf = "mark:", Again = "again:", Out = "out";
         /// <summary>Before the hex of a SHA-256: the note that is there as long as <see cref="Keeps"/> says so. KillerNotes looks for it in the notepad itself.</summary>
         internal const string Owed = "file:";
         /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
-        private const byte Reads = 1;
+        internal const byte Reads = 1;
         /// <summary>The count for what a device already had when it joined, if the others have it too. Every change that somebody makes has a higher one.</summary>
         private const long Joined = 1;
         private readonly ISyncStore _store;
@@ -121,6 +121,15 @@ namespace KillerFamily.Sync
         public SyncKeys Keys { get; private set; }
         /// <summary>This device was taken off the list. It sends nothing anymore.</summary>
         public bool Removed => List.HasRemoved(_me.Id);
+        /// <summary>Which device did that, or null if it wasn't one, and when the step arrived. Null for one that wasn't removed.</summary>
+        internal (string? By, DateTime On)? RemovedBy
+        {
+            get
+            {
+                if (!Removed || _store.GetNote(Out) is not { Length: SyncId.Size + 8 } note) return null;
+                return (List.NameOf(SyncId.From(SyncBytes.Cut(note, 0, SyncId.Size))), new DateTime(BitConverter.ToInt64(note, SyncId.Size), DateTimeKind.Utc));
+            }
+        }
         /// <summary>For the status page: what removed devices sent that nobody takes anymore, and that this device doesn't have.</summary>
         public IReadOnlyList<SyncLeftOut> LeftOut => _store.Notes(Left).GroupBy(n => n.Substring(n.Length - 32)).OrderBy(n => n.Key, StringComparer.Ordinal)
             .Select(n => new SyncLeftOut(List.Removed.Where(r => r.Id.ToString() == n.Key).Select(r => r.Name).FirstOrDefault() ?? "", n.Count())).ToArray();
@@ -288,22 +297,49 @@ namespace KillerFamily.Sync
         /// one's text can be missing here. False for one that's open with unsaved typing, for example, or whose long text isn't
         /// here yet. It's asked again the next time.</param>
         /// <returns>The items that the app now has to write or delete, with a copy for each text that would have been lost.</returns>
-        public IReadOnlyList<SyncItem> Show(Func<SyncItem, bool>? ready = null)
+        public IReadOnlyList<SyncItem> Show(Func<SyncItem, bool>? ready = null) => Show(ready, new Showing(), _ => false);
+
+        /// <summary>One look at everything that waits, which may take several transactions. Nothing may be received meanwhile.</summary>
+        internal sealed class Showing
         {
-            var waiting = _store.Waiting().ToArray().Select(n => _store.Get(n)).Where(e => e?.Held != null).Select(e => e!).ToArray();
-            // Whatever is changed here from now on comes after all of it, also after what stays hidden.
-            _store.Count = waiting.Select(e => e.Full.HighestCount).Concat(new[] { _store.Count }).Max();
-            var can = waiting.Where(e => ready == null || Becomes(e.Full).All(ready)).ToDictionary(e => e.Name);
-            while (can.Values.Where(e => !e.Full.Together.All(s => s.Items.All(i => i.Equals(e.Name) || Beside(i, s.Mark)))).ToArray() is { Length: > 0 } early)
-                foreach (var e in early) can.Remove(e.Name);
-            foreach (var e in can.Values) _store.Put(new SyncEntry(e.Full, null, e.Missing));
-            var show = new List<SyncItem>();
-            foreach (var e in can.Values) show.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
+            /// <summary>What nobody has looked at yet, or null before the first one.</summary>
+            internal Queue<ItemName>? Left; internal readonly HashSet<ItemName> Looked = new HashSet<ItemName>();
+            internal bool Done => Left is { Count: 0 };
+        }
+        /// <param name="enough">Asked with how many there are by now, before the next one. Whatever was changed together always comes together, so it can be a lot more.</param>
+        internal IReadOnlyList<SyncItem> Show(Func<SyncItem, bool>? ready, Showing by, Func<int, bool> enough)
+        {
+            if (by.Left == null)
+            {
+                var waiting = _store.Waiting().ToArray().Select(n => _store.Get(n)).Where(e => e?.Held != null).Select(e => e!).ToArray();
+                // Whatever is changed here from now on comes after all of it, also after what stays hidden.
+                _store.Count = waiting.Select(e => e.Full.HighestCount).Concat(new[] { _store.Count }).Max();
+                by.Left = new Queue<ItemName>(waiting.Select(e => e.Name));
+            }
+            // Nothing is written before the app has said yes to all of these, because it looks at the states for that.
+            var all = new Dictionary<ItemName, SyncEntry>(); var show = new List<SyncItem>();
+            while (by.Left.Count > 0 && !enough(all.Count))
+            {
+                var name = by.Left.Dequeue(); if (by.Looked.Contains(name)) continue;
+                // Everything that it could be waiting for, and what that could be waiting for. Nothing else matters for these.
+                var can = new Dictionary<ItemName, SyncEntry>(); var next = new Stack<ItemName>(); next.Push(name);
+                while (next.Count > 0)
+                {
+                    var n = next.Pop(); if (can.ContainsKey(n) || all.ContainsKey(n) || _store.Get(n) is not { Held: { } } e) continue;
+                    can[n] = e; by.Looked.Add(n); foreach (var s in e.Full.Together) foreach (var i in s.Items) if (!can.ContainsKey(i)) next.Push(i);
+                }
+                if (ready != null) foreach (var e in can.Values.Where(e => !Becomes(e.Full).All(ready)).ToArray()) can.Remove(e.Name);
+                while (can.Values.Where(e => !e.Full.Together.All(s => s.Items.All(i => i.Equals(e.Name) || Beside(can, i, s.Mark)))).ToArray() is { Length: > 0 } early)
+                    foreach (var e in early) can.Remove(e.Name);
+                foreach (var e in can) all.Add(e.Key, e.Value);
+            }
+            foreach (var e in all.Values) _store.Put(new SyncEntry(e.Full, null, e.Missing));
+            foreach (var e in all.Values) show.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
             return show;
 
-            bool Beside(ItemName name, SyncMark step)
+            bool Beside(Dictionary<ItemName, SyncEntry> can, ItemName name, SyncMark step)
             {
-                if (can.TryGetValue(name, out var too) && too.Full.Contains(step)) return true;
+                if ((can.TryGetValue(name, out var too) || all.TryGetValue(name, out too)) && too.Full.Contains(step)) return true;
                 var other = _store.Get(name);
                 if (other?.State?.Contains(step) == true) return true;
                 // A removed device's step doesn't wait for something that never came, because it would be left out if it did.
@@ -334,8 +370,10 @@ namespace KillerFamily.Sync
         // ---- something goes out ----
 
         /// <summary>What a way doesn't have yet. Ask after everything that is there has been received.</summary>
-        public IEnumerable<SyncEntry> Missing(SyncWay way) => Removed ? Array.Empty<SyncEntry>()
-            : _store.Lacking(way).ToArray().Where(n => way != SyncWay.Server || _store.GetNote(Unread + SyncBytes.ToHex(Keys.NumberOf(n))) == null).Select(n => _store.Get(n)!);
+        public IEnumerable<SyncEntry> Missing(SyncWay way) => _store.Lacking(way).ToArray().Select(n => Missing(way, n)).Where(e => e != null).Select(e => e!);
+        /// <summary>The same for one of them. Null if that way has it, or if it's not for this device to write there.</summary>
+        internal SyncEntry? Missing(SyncWay way, ItemName name) => Removed || way == SyncWay.Server && _store.GetNote(Unread + SyncBytes.ToHex(Keys.NumberOf(name))) != null ? null
+            : _store.Get(name) is { } e && (e.Missing & way) != 0 ? e : null;
 
         /// <summary>Encrypts one to send it on any way. From then on this device keeps its files, see <see cref="Keeps"/>.</summary>
         public SealedItem Seal(SyncEntry entry)
@@ -438,6 +476,7 @@ namespace KillerFamily.Sync
             var refusal = List.Open(sealedList, Keys, _me, arrived, out var list, out var keys);
             if (refusal != SyncRefusal.None) return refusal;
             bool someoneLeft = list!.Removed.Count > List.Removed.Count;
+            if (list.HasRemoved(_me.Id) && !Removed) Note(Out, list.Author!.Value.ToBytes().Concat(BitConverter.GetBytes(arrived.ToUniversalTime().Ticks)).ToArray());
             List = list; Keys = keys!; Keep(list); ReadAgain(_ => true);
             // What only the removed device had signed is worth nothing in any place now, and maybe nobody else has it. So
             // everything counts as missing until it was read again with a signature that counts, and the rest is sent once more.

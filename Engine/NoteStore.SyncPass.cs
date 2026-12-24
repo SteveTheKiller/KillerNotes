@@ -230,11 +230,26 @@ namespace KillerNotes.Services
                 // out on top of a circle is written that way, or it would go back in as soon as somebody moves the other one out.
                 void FromLists()
                 {
+                    // What arrives is shown in portions. While a group is still to come, one inside it stands on top and can have the
+                    // name of another one there. Nobody wanted that, so the others don't hear of it.
+                    if (Names("WHERE kind IN ('" + Group + "', '" + Tag + "') AND held IS NOT NULL").Count > 0) return;
                     Lists();
-                    foreach (var name in _joined.Keys.OrderBy(n => n).ToList()) Wrote(name, [new(Into, PartType.Last, PartValue.Of(_joined[name].ToBytes()))]);
+                    foreach (var name in _joined.Keys.Where(n => n.Kind == Tag || HasItsPlace(n.Id) && HasItsPlace(_joined[n])).OrderBy(n => n).ToList()) Wrote(name, [new(Into, PartType.Last, PartValue.Of(_joined[name].ToBytes()))]);
                     foreach (var group in _groups.Values.OrderBy(g => g.Id).ToList())
                         if (group.Parent == null && GroupIn(Live(new(Group, group.Id)), Parent) != null) Wrote(new(Group, group.Id), [new(Parent, PartType.Last, PartValue.None)]);
                     if (steps.Count > 0 && !_listsWritten) _rewriteLists = true;
+                }
+
+                // Whether this device has heard of every group above it. Somebody with many groups can still be sending them.
+                bool HasItsPlace(SyncId group)
+                {
+                    var seen = new HashSet<SyncId>();
+                    for (SyncId? at = group; at is { } id && seen.Add(id);)
+                    {
+                        if (Get(new(Group, id)) == null) return false;
+                        at = Live(new(Group, id))?.Shown(Parent)?.Here is { } above ? SyncId.From(above) : null;
+                    }
+                    return true;
                 }
             }
 

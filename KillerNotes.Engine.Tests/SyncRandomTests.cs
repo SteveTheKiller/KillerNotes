@@ -49,6 +49,7 @@ namespace KillerNotes.Engine.Tests
                 _devices.NewNotesAtOnce = 1;
                 _devices.Between = () => { if (random.Next(8) == 0) Change(); };
             }
+            _devices.Slow = seed % 3 == 0;
             for (int turn = 0; turn < 14; turn++)
             {
                 string device = Any(Names);
@@ -149,6 +150,11 @@ namespace KillerNotes.Engine.Tests
                         else if (Any(Words) is var to && !Groups().Contains(NoteStore.GroupPath(NoteStore.GroupParentOf(path), to), StringComparer.OrdinalIgnoreCase)) NoteStore.RenameGroup(path, to);
                         break;
                     case 12:
+                        if (NoteStore.ListTags().Count == 0)   // each device deleted other ones
+                        {
+                            Assert.DoesNotContain(_devices.Notepad.All(), e => e.Name.Kind == "tag" && e.State is { Deleted: false });
+                            break;
+                        }
                         string tag = Any(NoteStore.ListTags()).Name;
                         if (random.Next(3) == 0 && NoteStore.ListTags().Count > 3) NoteStore.DeleteTag(tag);
                         else if (Any(Words) is var other && !NoteStore.ListTags().Any(t => string.Equals(t.Name, other, StringComparison.OrdinalIgnoreCase))) NoteStore.RenameTag(tag, other);

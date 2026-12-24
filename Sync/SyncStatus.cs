@@ -102,6 +102,11 @@ namespace KillerFamily.Sync
         public SyncQuestion? Question { get; internal set; }
         /// <summary>When the whole copy on the server is deleted, because a device asked for it. <see cref="SyncLoop.KeepCopy"/> stops that.</summary>
         public DateTime? CopyEnds { get; internal set; }
+        /// <summary>For <see cref="SyncState.Removed"/>: the device that did it, or null if nobody knows, and when (UTC).</summary>
+        public string? RemovedBy { get; internal set; }
+        public DateTime? RemovedOn { get; internal set; }
+        /// <summary>For <see cref="SyncState.Newer"/>: a device with a newer app, or null if none has said so.</summary>
+        public string? NewerOn { get; internal set; }
     }
 
     /// <summary>How it stands with the recovery code.</summary>

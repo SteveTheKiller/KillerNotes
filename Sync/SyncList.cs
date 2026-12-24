@@ -53,6 +53,8 @@ namespace KillerFamily.Sync
         internal DevicePublic? Pending { get; }
         /// <summary>When the list with the waiting code arrived. It isn't in the list's bytes, because whoever signs it could lie.</summary>
         public DateTime? Since { get; }
+        /// <summary>Who signed the step to this list. Only known when it has just come in.</summary>
+        internal SyncId? Author { get; private set; }
         /// <summary>For the status page: when the waiting code may count, or null if none waits.</summary>
         public DateTime? RecoveryChanges => Since + Wait;
         public bool RecoveryWaits => Pending != null;
@@ -177,7 +179,7 @@ namespace KillerFamily.Sync
                 if (key == null) return SyncRefusal.Damaged;
                 after = keys.With(list.Key, key);
             }
-            next = list.At(Same(list.Pending, Pending) ? Since : arrived.ToUniversalTime()); nextKeys = after;
+            next = list.At(Same(list.Pending, Pending) ? Since : arrived.ToUniversalTime()); next.Author = author; nextKeys = after;
             return SyncRefusal.None;
         }
 

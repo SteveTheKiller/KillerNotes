@@ -125,7 +125,7 @@ namespace KillerFamily.Sync
         private static void Heard(Road road) => road.Asked = null;
         internal void Heard() { foreach (var road in _roads) Heard(road); }
 
-        /// <summary>Hangs up on every way. Stop <see cref="Run"/> first.</summary>
-        public void Dispose() { foreach (var road in _roads) (road.Place as IDisposable)?.Dispose(); }
+        /// <summary>Hangs up on every way, but not on the one that <see cref="WhileLocked"/> gave away. Stop <see cref="Run"/> first.</summary>
+        public void Dispose() { foreach (var road in _roads) if (!road.Given) (road.Place as IDisposable)?.Dispose(); }
     }
 }

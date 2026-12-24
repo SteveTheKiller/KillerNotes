@@ -145,6 +145,8 @@ namespace KillerNotes.Engine.Tests
         /// transaction after each call, as the loop does after about 200 changes.</summary>
         internal int NewNotesAtOnce { get; set; } = Usual;
         private const int Usual = 50;
+        /// <summary>The computer is so slow that the loop ends each transaction as early as it may. What arrives is shown one by one then.</summary>
+        internal bool Slow { get; set; }
 
         /// <summary>A device that joins asks first, as after pairing.</summary>
         internal bool Asks { get; set; }
@@ -228,6 +230,8 @@ namespace KillerNotes.Engine.Tests
                 Assert(Now(SyncLoop.Begin(_notepad, me, List, _keys, ways, CancellationToken.None, ask: Asks)));
                 _loop = Open_();
             }
+            int looked = 0;
+            if (Slow && _loop != null) _loop.Spent = () => TimeSpan.FromSeconds(looked++);
             _notepad.Together(() => _book = new SyncBook(_notepad, Devices[keys], List, _keys));
 
             SyncLoop? Open_() => Now(SyncLoop.Open(_notepad, _secrets[keys], NoteStore.DbPath, _ => _places.Where(p => (ways & p.Key) != 0).Select(p => new Road(p.Value, p.Key, device, () => _canStore)), CancellationToken.None));

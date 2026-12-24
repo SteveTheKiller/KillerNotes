@@ -10,38 +10,43 @@ namespace KillerFamily.Sync
     /// While a calendar or notepad is locked, this only counts what has arrived, so that the app can say it. It knows numbers and
     /// no key, so it can't read any of it, and it writes nothing. After unlocking, the loop fetches everything itself.
     /// </summary>
-    public sealed class SyncLocked
+    public sealed class SyncLocked : IDisposable
     {
         private readonly object _door = new object();
-        private readonly (ISyncPlace Place, byte[]? Mark)[] _ways; private readonly HashSet<string> _own, _arrived = new HashSet<string>(StringComparer.Ordinal);
+        private readonly ISyncPlace _place; private byte[]? _mark; private readonly HashSet<string> _sent, _own, _arrived = new HashSet<string>(StringComparer.Ordinal);
         private readonly Func<TimeSpan, CancellationToken, Task> _pause; private readonly Func<int, TimeSpan> _growing;
-        internal SyncLocked((ISyncPlace, byte[]?)[] ways, HashSet<string> own, Func<TimeSpan, CancellationToken, Task> pause, Func<int, TimeSpan> growing) { _ways = ways; _own = own; _pause = pause; _growing = growing; }
+        /// <param name="mark">How far it was read.</param>
+        /// <param name="sent">What this device has sent there since. That comes back once.</param>
+        /// <param name="own">The loop's own items. They come from every device every day, and nobody counts those.</param>
+        internal SyncLocked(ISyncPlace place, byte[] mark, HashSet<string> sent, HashSet<string> own, Func<TimeSpan, CancellationToken, Task> pause, Func<int, TimeSpan> growing) { _place = place; _mark = mark; _sent = sent; _own = own; _pause = pause; _growing = growing; }
 
         /// <summary>How many things others have changed since it was locked. One that was changed five times counts once.</summary>
         public int Arrived { get { lock (_door) return _arrived.Count; } }
         /// <summary>From any thread.</summary>
         public event Action? Changed;
 
-        /// <summary>Counts until it's stopped. Stop it before the loop runs again, because both use the same ways.</summary>
+        /// <summary>Counts until it's stopped. Stop it before a new loop is opened, because both would write into the same folder.</summary>
         public async Task Run(CancellationToken stop)
         {
-            try { await Task.WhenAll(_ways.Select(w => Follow(w.Place, w.Mark, stop))).ConfigureAwait(false); }
+            try { await Follow(stop).ConfigureAwait(false); }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
         }
+        /// <summary>Hangs up. Stop <see cref="Run"/> first.</summary>
+        public void Dispose() => (_place as IDisposable)?.Dispose();
 
-        private async Task Follow(ISyncPlace place, byte[]? mark, CancellationToken stop)
+        private async Task Follow(CancellationToken stop)
         {
             for (int fails = 0; ;)
             {
-                var heard = place.Wait(stop);   // first, so nothing is missed in between
+                var heard = _place.Wait(stop);   // first, so nothing is missed in between
                 try
                 {
                     for (bool more = true; more;)
                     {
-                        var found = await place.Fetch(mark, stop).ConfigureAwait(false);
+                        var found = await _place.Fetch(_mark, stop).ConfigureAwait(false);
                         // It has lost something, so it names everything again, and nobody can tell what's new without the key.
                         if (found.Lost) return;
-                        Count(found.Items.Select(i => SyncBytes.ToHex(i.Number))); mark = found.Next; more = found.More;
+                        Count(found.Items.Select(i => SyncBytes.ToHex(i.Number)).Where(n => !_sent.Remove(n)).ToArray()); _mark = found.Next; more = found.More;
                     }
                     fails = 0;
                 }
@@ -60,21 +65,26 @@ namespace KillerFamily.Sync
 
     public sealed partial class SyncLoop
     {
-        /// <summary>For the time in which the calendar or notepad is locked. Ask for it just before that, once <see cref="Run"/> has ended.</summary>
-        /// <returns>Null if it's closed or locked already.</returns>
-        public async Task<SyncLocked?> WhileLocked(CancellationToken stop)
+        /// <summary>The numbers of the loop's own items, of every device and recovery code that's known.</summary>
+        private HashSet<string> _own = new HashSet<string>(StringComparer.Ordinal);
+        private static HashSet<string> OwnOnes(SyncBook b) => new HashSet<string>(b.List.Members.Select(m => m.Id).Concat(b.List.Removed.Select(r => r.Id)).Select(d => new ItemName(OnePass, d))
+            .Concat(new[] { b.List.Recovery, b.List.Pending }.Where(c => c != null).Select(c => new ItemName(OneCode, c!.Id))).Select(n => SyncBytes.ToHex(b.Keys.NumberOf(n))), StringComparer.Ordinal);
+
+        /// <summary>
+        /// For the time in which the calendar or notepad is locked. It asks nothing of it, so whoever locks doesn't have to wait
+        /// for the loop: stop <see cref="Run"/>, lock, and come here once it has ended. The way belongs to what comes back from
+        /// then on. So this loop can be let go of, and the keys and texts that it holds go with it.
+        /// </summary>
+        /// <returns>Null if nobody can tell what's new, because no way was read to its end since the app was started.</returns>
+        public SyncLocked? WhileLocked()
         {
-            try
-            {
-                return await In(b =>
-                {
-                    // The loop's own items come from every device every day, and nobody counts those. And what was stored last comes back once.
-                    var own = new HashSet<string>(_app.Store.All().Where(e => e.Name.Kind.StartsWith(Own, StringComparison.Ordinal)).Select(e => SyncBytes.ToHex(b.Keys.NumberOf(e.Name))).Concat(_roads.SelectMany(r => r.Stored).Select(s => s.Number)), StringComparer.Ordinal);
-                    // One that was never read to its end would name everything.
-                    return new SyncLocked(_roads.Where(r => r.Read && r.Way != SyncWay.Local && b.Mark(r.Way) != null).Select(r => (r.Place, b.Mark(r.Way))).ToArray(), own, Pause, fails => fails == 0 ? Between : Growing(fails - 1));
-                }, stop).ConfigureAwait(false);
-            }
-            catch (ClosedException) { return null; }
+            // One is enough, because everything goes everywhere. With two, what came from here or is known already would come back
+            // over the other one, and nobody could tell without the key.
+            var road = _roads.Where(r => r.Read && r.Way != SyncWay.Local && r.Mark != null && !r.Given).OrderBy(r => r.Way != SyncWay.Server).FirstOrDefault();
+            if (road == null || Removed) return null;
+            road.Given = true;
+            return new SyncLocked(road.Place, road.Mark!, new HashSet<string>(road.Sent, StringComparer.Ordinal), _own, Pause, AfterLooking);
         }
+        private static TimeSpan AfterLooking(int fails) => fails == 0 ? Between : Growing(fails - 1);
     }
 }

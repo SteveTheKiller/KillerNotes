@@ -793,6 +793,56 @@ namespace KillerNotes.Engine.Tests
             foreach (string name in Many) Assert.Equal(("", ""), (Row("in " + name).Notebook, Row("in " + name).Tags));
         }
 
+        // What arrives comes in portions. A group whose parent is in a later one is on top until then, or once its parent is gone.
+        [Fact]
+        public void SubgroupsOfOneNameThatArriveApartFromTheirGroupsAreNotTakenForEachOther()
+        {
+            _devices.Slow = true;
+            Start();
+            foreach (string name in Many)
+            {
+                NoteStore.AddGroup(name + Sep + "Sub", name);
+                NoteStore.SetNoteGroup(Make("in " + name), name + Sep + "Sub");
+            }
+            NoteStore.AddGroup("Sub", "");
+            NoteStore.SetNoteGroup(Make("on top"), "Sub");
+            string[] all = [.. Many.SelectMany(name => new[] { name, name + "/Sub" }), "Sub", "Work", "Work/Now"];
+            Same("pc", "phone");
+            Assert.Equal(all, Groups());
+            foreach (string name in Many) Assert.Equal(name + Sep + "Sub", Row("in " + name).Notebook);
+            Assert.Equal("Sub", Row("on top").Notebook);
+
+            _devices.On("pc");
+            foreach (string name in Many) NoteStore.DeleteGroup(name);
+            Same("pc", "phone");
+            Assert.Equal(["Sub", "Work", "Work/Now"], Groups());
+            foreach (string name in Many) Assert.Equal("", Row("in " + name).Notebook);
+            Assert.Equal("Sub", Row("on top").Notebook);
+        }
+
+        // Somebody with many groups is still sending them.
+        [Fact]
+        public void SubgroupsOfOneNameWhoseGroupsAreStillOnTheirWayAreNotTakenForEachOther()
+        {
+            Start();
+            foreach (string name in Many)
+            {
+                NoteStore.AddGroup(name + Sep + "Sub", name);
+                NoteStore.AddGroup(name + Sep + "Sub" + Sep + "Low", name + Sep + "Sub");
+                NoteStore.SetNoteGroup(Make("in " + name), name + Sep + "Sub");
+            }
+            var above = new HashSet<string>(Many.Select(name => NoteStore.GroupSyncId(name) ?? ""));
+            _devices.Pass("pc");
+            var all = _devices.Outbox();
+            _devices.On("phone");
+            foreach (var item in all.Where(i => !above.Contains(i.Id.ToString()))) _devices.Hear(item);
+            _devices.Pass("phone");
+            _devices.Pass("phone");
+            Same("pc", "phone");
+            Assert.Equal([.. Many.SelectMany(name => new[] { name, name + "/Sub", name + "/Sub/Low" }), "Work", "Work/Now"], Groups());
+            foreach (string name in Many) Assert.Equal(name + Sep + "Sub", Row("in " + name).Notebook);
+        }
+
         [Fact]
         public void ADeviceThatDeletesItsOwnGroupDoesNotDeleteTheOtherOnesOfThatName()
         {
