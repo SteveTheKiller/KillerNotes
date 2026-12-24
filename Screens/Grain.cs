@@ -81,7 +81,7 @@ namespace KillerNotes.Screens
 }
 
 // What Controls/GrainTexture.cs needs of the Windows app beyond what is in InkCanvas.cs and Flag.cs. Only the
-// making of the tile is used here. Handing it to the Windows app's brushes goes nowhere.
+// making of the tile is used here. Handing it to the Windows app's brushes and theme files goes nowhere.
 
 namespace KillerNotes.Services
 {
@@ -94,6 +94,11 @@ namespace KillerNotes.Services
 namespace System.Windows
 {
     internal record struct Int32Rect(int X, int Y, int Width, int Height);
+
+    internal sealed class ResourceDictionary : Dictionary<string, object?>
+    {
+        internal bool Contains(string key) => ContainsKey(key);
+    }
 }
 
 namespace System.Windows.Data
@@ -122,6 +127,7 @@ namespace System.Windows.Media
     internal static class Colors
     {
         internal static Color Gray { get; } = Color.FromRgb(128, 128, 128);
+        internal static Color White { get; } = Color.FromRgb(255, 255, 255);
     }
 
     internal sealed class ImageBrush(Imaging.BitmapSource? picture = null) : Brush
