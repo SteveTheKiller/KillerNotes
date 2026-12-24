@@ -31,7 +31,7 @@ namespace KillerNotes.Shell
         {
             if (_sync == null)
             {
-                _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Show = ShowArrived, Began = TakeStamp };
+                _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, NoTitle = () => Loc("Str_Untitled"), Show = ShowArrived, Began = TakeStamp };
                 _arrivedTimer.Tick += (_, _) => ShowArrivedInList();
                 _sync.Changed += ShowSyncState;
                 Closed += (_, _) => _sync.End();   // a locked notepad would be counted for without end

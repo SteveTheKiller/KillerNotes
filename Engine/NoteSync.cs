@@ -18,6 +18,8 @@ namespace KillerNotes.Services
         internal Func<IReadOnlyCollection<long>> Busy { get; init; } = () => [];
         /// <summary><see cref="NoteStore.SyncedNotepad.Roles"/></summary>
         internal Func<GroupRoles?> Roles { get; init; } = () => null;
+        /// <summary><see cref="NoteStore.SyncedNotepad.NoTitle"/></summary>
+        internal Func<string> NoTitle { get; init; } = () => "";
         /// <summary>Right after it was written, before anybody can type another letter. So the open note has to be loaded again in here.</summary>
         internal Action<SyncResult> Show { get; init; } = _ => { };
         /// <summary><see cref="NoteStore.SyncedNotepad.Began"/></summary>
@@ -69,7 +71,7 @@ namespace KillerNotes.Services
             Cancel(_stop);
             var (stop, host) = (_stop = new(), Host);
             (_notShown, _looks, _waits) = (null, 0, false);
-            var notepad = _notepad = new NoteStore.SyncedNotepad { Busy = () => InUse(stop.Token), Roles = Roles, Done = Written, Began = Began, OnItsThread = onItsThread };
+            var notepad = _notepad = new NoteStore.SyncedNotepad { Busy = () => InUse(stop.Token), Roles = Roles, NoTitle = NoTitle, Done = Written, Began = Began, OnItsThread = onItsThread };
             db.StateChange += (_, now) =>
             {
                 // Once is all, because a second one would end the counting.

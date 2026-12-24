@@ -155,6 +155,8 @@ namespace KillerNotes.Engine.Tests
         /// <summary>The ways a device has. One that isn't in here has the server.</summary>
         internal Dictionary<string, SyncWay> Ways { get; } = [];
         /// <summary>What each device's app has chosen as the groups for templates and daily notes. A device that isn't in here doesn't know of them.</summary>
+        /// <summary>What these devices call a new note.</summary>
+        internal const string Untitled = "Untitled";
         internal Dictionary<string, GroupRoles> Roles { get; } = [];
         internal string Open { get; private set; } = "";
 
@@ -217,6 +219,7 @@ namespace KillerNotes.Engine.Tests
             {
                 Busy = () => _busy,
                 Roles = () => Roles.TryGetValue(device, out var mine) ? mine : null,
+                NoTitle = () => Untitled,
                 Done = r => { _result = new([.. _result.Notes.Union(r.Notes)], _result.Lists || r.Lists, r.Roles ?? _result.Roles, r.Behind ?? _result.Behind); Transactions.Add(r); },
                 OnItsThread = (work, _) => { Between?.Invoke(); return Task.FromResult(work()); },
                 NewNotesAtOnce = NewNotesAtOnce,

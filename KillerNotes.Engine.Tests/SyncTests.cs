@@ -55,6 +55,36 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
         }
 
+        /// <summary>A new notepad opens with an empty note. The other devices don't want one more of those for each device that joins.</summary>
+        [Theory]
+        [InlineData("")]                               // on the phone
+        [InlineData(PretendDevices.Untitled)]          // on a computer, which stores the word of its language
+        public void AnEmptyNoteWithoutATitleStaysHereUntilSomethingIsInIt(string title)
+        {
+            _devices.On("pc");
+            Make("a");
+            Same("pc", "phone");
+            _devices.On("phone");
+            long empty = NoteStore.Create(title), deleted = NoteStore.Create(title), red = NoteStore.Create(title);
+            NoteStore.Trash(deleted);
+            NoteStore.SetTitleColor(red, "#FF0000");   // somebody did something with this one
+            NoteStore.Create("2026-12-24");            // and this one is for a day
+            _devices.Talk("phone");
+            _devices.On("pc");
+            _devices.Talk("pc");
+            Assert.Equal(new[] { title, "2026-12-24", "a" }.OrderBy(t => t, StringComparer.Ordinal), Titles());
+            Assert.Empty(NoteStore.ListTrash<NoteRecord>());
+
+            _devices.On("phone");
+            Assert.False(_devices.Notepad.HasChanges);
+            Type(empty, title, "<P>now</P>");
+            _devices.Talk("phone");
+            NoteStore.DeleteForever(deleted);
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(["", "", "now", "text"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+        }
+
         [Fact]
         public void AChangeGoesBothWaysAndNothingIsDoubled()
         {

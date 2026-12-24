@@ -112,7 +112,7 @@ namespace KillerNotes.Services
                         if (old.Shown(Trashed)?.Here == null) Report(ItemChange.Write(name, new PartChange(Trashed, PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(Ts(DateTime.Now))))));
                         return;
                     }
-                    if (_stay.Contains(row.Id)) return;
+                    if (_stay.Contains(row.Id) || IsUntouched(name, row)) return;
                     SetDropped(name, false);
 
                     var changes = new List<PartChange>();
@@ -252,6 +252,11 @@ namespace KillerNotes.Services
                     return true;
                 }
             }
+
+            /// <summary>A new note that nobody has done anything with, such as the one a new notepad opens with. It stays here, or each
+            /// device that joins would bring one more, and be asked first whether the two notepads shall become one.</summary>
+            private bool IsUntouched(ItemName name, Row row) => (row.Title.Length == 0 || row.Title == NoTitle()) && row.Group.Length + row.Tags.Length + row.Color.Length == 0 && !row.Pinned
+                && Get(name)?.State == null && LoadContent(row.Id) is null or { Length: 0 };
 
             // What isn't set has no part. A part is only taken away when it was there, or a device that joins would clear it for all.
             private static void Last(List<PartChange> changes, SyncItem? old, string part, byte[]? now)

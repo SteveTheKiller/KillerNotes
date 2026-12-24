@@ -24,6 +24,8 @@ namespace KillerNotes.Services
             internal Func<IReadOnlyCollection<long>> Busy { get; init; } = () => [];
             /// <summary>Null from an app that has no such groups, which then says nothing about them.</summary>
             internal Func<GroupRoles?> Roles { get; init; } = () => null;
+            /// <summary>The title that this app gives a new note, in its language.</summary>
+            internal Func<string> NoTitle { get; init; } = () => "";
             /// <summary>Called after each transaction, for the app to load again what changed.</summary>
             internal Action<SyncResult> Done { get; init; } = _ => { };
             /// <summary>Called once, after the transaction in which a notepad that had never synced got its IDs. From here on an open
