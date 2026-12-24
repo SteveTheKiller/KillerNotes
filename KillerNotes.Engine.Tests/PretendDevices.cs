@@ -182,7 +182,8 @@ namespace KillerNotes.Engine.Tests
         private void Pass()
         {
             Report();
-            Notepad.Write(Book.Show(Notepad.Ready));
+            var show = Book.Show(Notepad.Ready);
+            if (show.Count > 0) Notepad.Write(show);   // the real loop doesn't call it for nothing either
             Report();
         }
 
