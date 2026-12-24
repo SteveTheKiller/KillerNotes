@@ -64,9 +64,11 @@ namespace KillerNotes.Screens
                 Why = problem.Length > 0 ? State.Unreadable
                     : row.IsDeleted ? State.InTrash
                     : NoteStore.IsReadOnly ? State.DatabaseReadOnly
-                    : NoteStore.LoadSketches(id).Count > 0 || NoteStore.LoadRecordingIndex(id).Count > 0 ? State.OldAttachments
+                    : NoteStore.LoadSketches(id).Count > 0 && !Names(AttachmentKind.Sketch) || NoteStore.LoadRecordingIndex(id).Count > 0 && !Names(AttachmentKind.Recording) ? State.OldAttachments
                     : State.Ready,
             };
+            // One that was taken over keeps its old rows, for the versions in its history.
+            bool Names(AttachmentKind kind) => note.Descendants().Any(n => Attachments.TryParseMarker(n["ToolTip"], out var named, out _) && named == kind);
             // Saving a note without one of its sketches removes the sketch's data. It is held here for
             // as long as the note is open, so that undoing the deletion brings all of it back.
             if (open.CanEdit)

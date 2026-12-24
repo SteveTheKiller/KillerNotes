@@ -168,6 +168,13 @@ namespace KillerNotes.Screens.Tests
             long id = Add("From 1.5", Notes.From("<P>text</P>"));
             NoteStore.SaveSketches(id, new Dictionary<int, byte[]> { [0] = [1, 2, 3] });
             Assert.Equal(OpenNote.State.OldAttachments, OpenNote.Load(id)!.Why);
+
+            // Taken over by the PC or by sync, it names its drawing. What it had before is still beside it.
+            var sketch = new Attachment(AttachmentKind.Sketch, SketchData.Serialize([new SketchObject { Kind = SketchKind.Text, Text = "rack" }]));
+            var note = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Image(new NotePicture([1], "png")).With("ToolTip", Attachments.Marker(sketch.Kind, sketch.Hash))));
+            NoteStore.SaveEditorState(id, "From 1.5", NotePackage.Write(note), "", [], [sketch]);
+            Assert.Single(NoteStore.LoadSketches(id));
+            Assert.True(OpenNote.Load(id)?.CanEdit);
         }
 
         [Fact]
