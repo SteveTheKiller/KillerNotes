@@ -265,10 +265,12 @@ namespace KillerNotes
         internal static string? OpenFileArgument(string[] args)
         {
             if (args.Length == 0 || !File.Exists(args[0])) return null;
-            string ext = Path.GetExtension(args[0]).ToLowerInvariant();
             // Full path, because a second launch forwards it to a running copy with another working folder.
-            return ext == ".kndb" || ext == ".knote" || Array.IndexOf(OpenWithExts, ext) >= 0 ? Path.GetFullPath(args[0]) : null;
+            return Opens(args[0]) ? Path.GetFullPath(args[0]) : null;
         }
+
+        private static bool Opens(string path) => Path.GetExtension(path).ToLowerInvariant() is var ext
+            && (ext is ".kndb" or ".knote" || Array.Exists(OpenWith, type => Array.IndexOf(type.Exts, ext) >= 0));
 
         /// <summary>First instance: listens for forwarded launches for the process
         /// lifetime on a background thread; each message is dispatched to the UI thread.</summary>
@@ -297,9 +299,7 @@ namespace KillerNotes
             win.ShowFromTray();
             win.Topmost = true; win.Topmost = false;   // foreground nudge past focus rules
 
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-            string ext = Path.GetExtension(path).ToLowerInvariant();
-            if (ext != ".kndb" && ext != ".knote" && Array.IndexOf(OpenWithExts, ext) < 0) return;
+            if (path is not { Length: > 0 } || !File.Exists(path) || !Opens(path)) return;
 
             PendingOpenFile = path;
             win.HandlePendingOpenFile();
@@ -340,11 +340,10 @@ namespace KillerNotes
             {
                 // Dedicated per-type icons, extracted where Explorer (and for HKLM, every
                 // account) can read them; the exe icon is the fallback if extraction fails.
-                string noteIcon = ExtractIcon("kn-note.ico", iconDir) is string np ? $"{np},0" : $"{exe},0";
-                string dbIcon   = ExtractIcon("kn-db.ico",   iconDir) is string dp ? $"{dp},0" : $"{exe},0";
-                RegisterType(root, ".kndb",  "KillerNotes.Database", "KillerNotes Database",    exe, dbIcon);
-                RegisterType(root, ".knote", "KillerNotes.Note",     "KillerNotes Shared Note", exe, noteIcon);
-                RegisterOpenWith(root, exe, noteIcon);
+                string Icon(string name) => ExtractIcon(name, iconDir) is string path ? $"{path},0" : $"{exe},0";
+                RegisterType(root, ".kndb",  "KillerNotes.Database", "KillerNotes Database",    exe, Icon("kn-db.ico"));
+                RegisterType(root, ".knote", "KillerNotes.Note",     "KillerNotes Shared Note", exe, Icon("kn-note.ico"));
+                foreach (var (progId, icon, exts) in OpenWith) RegisterOpenWith(root, exe, progId, Icon(icon), exts);
 
                 using (var cap = root.CreateSubKey(@"Software\KillerNotes\Capabilities"))
                 {
@@ -355,7 +354,8 @@ namespace KillerNotes
                 {
                     fa.SetValue(".kndb",  "KillerNotes.Database");
                     fa.SetValue(".knote", "KillerNotes.Note");
-                    foreach (string ext in OpenWithExts) fa.SetValue(ext, OpenWithProgId);
+                    foreach (var (progId, _, exts) in OpenWith)
+                        foreach (string ext in exts) fa.SetValue(ext, progId);
                 }
                 using (var ra = root.CreateSubKey(@"Software\RegisteredApplications"))
                     ra.SetValue(AppName, @"Software\KillerNotes\Capabilities");
@@ -373,16 +373,20 @@ namespace KillerNotes
             UnregisterOwnedExtension(root, ".knote", "KillerNotes.Note");
             try { root.DeleteSubKeyTree(@"Software\Classes\KillerNotes.Database", false); } catch { }
             try { root.DeleteSubKeyTree(@"Software\Classes\KillerNotes.Note", false); } catch { }
-            try { root.DeleteSubKeyTree($@"Software\Classes\{OpenWithProgId}", false); } catch { }
-            foreach (string ext in OpenWithExts)
+            foreach (var (progId, _, exts) in OpenWith)
             {
-                // Only our entry: the extension, its default app and other apps' entries stay.
-                try
+                try { root.DeleteSubKeyTree($@"Software\Classes\{progId}", false); } catch { }
+                foreach (string ext in exts)
                 {
-                    using var open = root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids", writable: true);
-                    open?.DeleteValue(OpenWithProgId, throwOnMissingValue: false);
+                    // Only our entries: the extension, its default app and other apps' entries stay.
+                    try
+                    {
+                        using var open = root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids", writable: true);
+                        open?.DeleteValue(progId, throwOnMissingValue: false);
+                        open?.DeleteValue(TextProgId, throwOnMissingValue: false);   // from 2.0.1 and older
+                    }
+                    catch { }
                 }
-                catch { }
             }
             try { root.DeleteSubKeyTree(@"Software\KillerNotes\Capabilities", false); } catch { }
             try
@@ -451,23 +455,35 @@ namespace KillerNotes
         // Open with (1.6.0, KN-P04): KillerNotes is offered for Markdown and text files and imports
         // the opened file as a note (Sharing.cs). It is never made their default app: only an
         // OpenWithProgids entry is added, so whatever opens them today keeps doing so.
-        private const string OpenWithProgId = "KillerNotes.Text";
-        private static readonly string[] OpenWithExts = [".md", ".markdown", ".txt", ".rtf", ".log", ".html", ".htm"];
+        // Each kind of file has an entry of its own, because an icon belongs to the entry. Windows shows
+        // it for people who chose KillerNotes as the default.
+        // Up to 2.0.1 this one was for all of them, so somebody's default for .md can still name it. It has to stay.
+        private const string TextProgId = "KillerNotes.Text";
+        private static readonly (string ProgId, string Icon, string[] Exts)[] OpenWith =
+        [
+            (TextProgId, "kn-text.ico", [".txt", ".rtf", ".log"]),
+            ("KillerNotes.Markdown", "kn-markdown.ico", [".md", ".markdown"]),
+            ("KillerNotes.Html", "kn-html.ico", [".html", ".htm"]),
+        ];
 
-        private static void RegisterOpenWith(RegistryKey root, string exe, string iconSpec)
+        private static void RegisterOpenWith(RegistryKey root, string exe, string progId, string iconSpec, string[] exts)
         {
-            using (var k = root.CreateSubKey($@"Software\Classes\{OpenWithProgId}"))
+            using (var k = root.CreateSubKey($@"Software\Classes\{progId}"))
             {
                 k.SetValue("", "KillerNotes note");
                 k.SetValue("FriendlyTypeName", "KillerNotes note");
             }
-            using (var k = root.CreateSubKey($@"Software\Classes\{OpenWithProgId}\DefaultIcon"))
+            using (var k = root.CreateSubKey($@"Software\Classes\{progId}\DefaultIcon"))
                 k.SetValue("", iconSpec);
-            using (var k = root.CreateSubKey($@"Software\Classes\{OpenWithProgId}\shell\open\command"))
+            using (var k = root.CreateSubKey($@"Software\Classes\{progId}\shell\open\command"))
                 k.SetValue("", $"\"{exe}\" \"%1\"");
-            foreach (string ext in OpenWithExts)
+            foreach (string ext in exts)
                 using (var k = root.CreateSubKey($@"Software\Classes\{ext}\OpenWithProgids"))
-                    k.SetValue(OpenWithProgId, Array.Empty<byte>(), RegistryValueKind.None);
+                {
+                    k.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+                    // With both, KillerNotes could be listed twice under Open with.
+                    if (progId != TextProgId) k.DeleteValue(TextProgId, throwOnMissingValue: false);
+                }
         }
 
         private static void RegisterType(RegistryKey root, string ext, string progId, string display, string exe, string iconSpec)
@@ -977,7 +993,8 @@ namespace KillerNotes
             key?.DeleteValue("Version", throwOnMissingValue: false);
         }
 
-        private static readonly string[] InstalledFiles ={ ExeName, @"icons\kn-note.ico", @"icons\kn-db.ico" };
+        private static readonly string[] InstalledFiles =
+            { ExeName, @"icons\kn-note.ico", @"icons\kn-db.ico", @"icons\kn-text.ico", @"icons\kn-markdown.ico", @"icons\kn-html.ico" };
 
         /// <summary>The installed files and whatever an interrupted update left beside them, which
         /// would otherwise keep the folder.</summary>

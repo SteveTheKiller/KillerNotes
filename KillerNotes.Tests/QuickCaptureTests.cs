@@ -258,25 +258,51 @@ namespace KillerNotes.Tests
             try
             {
                 using (var md = root.CreateSubKey(@"Software\Classes\.md")) md.SetValue("", "SomeEditor.md");
+                // 2.0.1 and older had one entry for all of them.
+                foreach (string ext in new[] { ".md", ".markdown", ".html", ".htm" })
+                    using (var open = root.CreateSubKey($@"Software\Classes\{ext}\OpenWithProgids"))
+                    {
+                        open.SetValue("KillerNotes.Text", Array.Empty<byte>(), RegistryValueKind.None);
+                        open.SetValue("SomeEditor.md", Array.Empty<byte>(), RegistryValueKind.None);
+                    }
+                string icons = Path.Combine(Path.GetTempPath(), "kn-icons-" + Guid.NewGuid().ToString("N"));
                 var app = typeof(KillerNotes.App);
                 var register = app.GetMethod("RegisterFileAssociations", BindingFlags.NonPublic | BindingFlags.Static, null,
                     new[] { typeof(RegistryKey), typeof(string), typeof(string) }, null)!;
                 var unregister = app.GetMethod("UnregisterFileAssociations", BindingFlags.NonPublic | BindingFlags.Static)!;
 
-                register.Invoke(null, new object[] { root, @"C:\Apps\KillerNotes.exe", Path.GetTempPath() });
+                register.Invoke(null, new object[] { root, @"C:\Apps\KillerNotes.exe", icons });
 
-                foreach (string ext in new[] { ".md", ".markdown", ".txt", ".rtf", ".log", ".html", ".htm" })
-                    using (var open = root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids"))
-                        Assert.Contains("KillerNotes.Text", open!.GetValueNames());
+                foreach (var (progId, icon, exts) in new[]
+                {
+                    ("KillerNotes.Text", "kn-text.ico", new[] { ".txt", ".rtf", ".log" }),
+                    ("KillerNotes.Markdown", "kn-markdown.ico", new[] { ".md", ".markdown" }),
+                    ("KillerNotes.Html", "kn-html.ico", new[] { ".html", ".htm" }),
+                })
+                {
+                    using (var picture = root.OpenSubKey($@"Software\Classes\{progId}\DefaultIcon"))
+                        Assert.Equal(Path.Combine(icons, icon) + ",0", picture!.GetValue(""));
+                    Assert.True(File.Exists(Path.Combine(icons, icon)));
+                    using (var cmd = root.OpenSubKey($@"Software\Classes\{progId}\shell\open\command"))
+                        Assert.Equal("\"C:\\Apps\\KillerNotes.exe\" \"%1\"", cmd!.GetValue(""));
+                    using var offered = root.OpenSubKey(@"Software\KillerNotes\Capabilities\FileAssociations")!;
+                    foreach (string ext in exts)
+                    {
+                        using var open = root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids")!;
+                        Assert.Equal(new[] { progId }, open.GetValueNames().Where(n => n.StartsWith("KillerNotes.")));   // not listed twice
+                        Assert.Equal(progId, offered.GetValue(ext));
+                    }
+                }
                 using (var md = root.OpenSubKey(@"Software\Classes\.md")) Assert.Equal("SomeEditor.md", md!.GetValue(""));
-                using (var cmd = root.OpenSubKey(@"Software\Classes\KillerNotes.Text\shell\open\command"))
-                    Assert.Equal("\"C:\\Apps\\KillerNotes.exe\" \"%1\"", cmd!.GetValue(""));
 
                 unregister.Invoke(null, new object[] { root });
 
-                Assert.Null(root.OpenSubKey(@"Software\Classes\KillerNotes.Text"));
-                using (var open = root.OpenSubKey(@"Software\Classes\.md\OpenWithProgids"))
-                    Assert.DoesNotContain("KillerNotes.Text", open?.GetValueNames() ?? Array.Empty<string>());
+                foreach (string progId in new[] { "KillerNotes.Text", "KillerNotes.Markdown", "KillerNotes.Html" })
+                    Assert.Null(root.OpenSubKey($@"Software\Classes\{progId}"));
+                foreach (string ext in new[] { ".md", ".markdown", ".html", ".htm" })
+                    using (var open = root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids"))
+                        Assert.Equal(new[] { "SomeEditor.md" }, open!.GetValueNames());
+                Directory.Delete(icons, recursive: true);
                 using (var md = root.OpenSubKey(@"Software\Classes\.md")) Assert.Equal("SomeEditor.md", md!.GetValue(""));
             }
             finally { Registry.CurrentUser.DeleteSubKeyTree(branch, false); }

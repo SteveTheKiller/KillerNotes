@@ -142,10 +142,13 @@
     <Resource Include="Resources\Demo\KillerPDF.png" />
     <Resource Include="Resources\Demo\KillerShell.png" />
     <Resource Include="Resources\Demo\Killendar.png" />
-    <!-- Per-filetype icons for the .knote/.kndb associations (extracted to AppData at
-         startup so Explorer has an .ico path to read) -->
+    <!-- Per-filetype icons for the .knote/.kndb associations and for Open with (extracted to
+         AppData at startup so Explorer has an .ico path to read) -->
     <Resource Include="Resources\kn-note.ico" />
     <Resource Include="Resources\kn-db.ico" />
+    <Resource Include="Resources\kn-text.ico" />
+    <Resource Include="Resources\kn-markdown.ico" />
+    <Resource Include="Resources\kn-html.ico" />
     <Resource Include="Fonts\KillerSans-Regular.ttf" />
     <Resource Include="Fonts\KillerSansUI-Regular.ttf" />
     <Resource Include="Fonts\Punktype.ttf" />
