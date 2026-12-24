@@ -221,7 +221,9 @@ namespace KillerFamily.Sync
                 var type = x?.Type == PartType.Keep || y?.Type == PartType.Keep ? PartType.Keep : PartType.Last;
                 var both = (x?.Values ?? Array.Empty<PartValue>()).Concat(y?.Values ?? Array.Empty<PartValue>()).GroupBy(v => v.Mark)
                     .Select(v => (Value: v.Aggregate((m, n) => SyncBytes.Compare(m.Written(), n.Written()) >= 0 ? m : n), v.Key));
-                var left = type == PartType.Last ? both.OrderBy(v => v.Key).Select(v => v.Value).Reverse().Take(1)
+                // A value that a deletion knew counts only if there's no other. Otherwise the deletion would take one with it that
+                // it didn't know, and a device that read the same state again would get that one back.
+                var left = type == PartType.Last ? both.OrderBy(v => Has(a._gone, v.Key) || Has(b._gone, v.Key) ? 0 : 1).ThenBy(v => v.Key).Select(v => v.Value).Reverse().Take(1)
                     : both.Where(v => Stays(x, b, v.Key) && Stays(y, a, v.Key)).Select(v => v.Value);
                 var values = left.ToArray();
                 if (values.Length > 0) parts[name] = new Part(type, values);
