@@ -43,14 +43,16 @@ namespace KillerFamily.Sync
     /// <summary>A device on the list.</summary>
     public sealed class SyncDevice
     {
-        internal SyncDevice(SyncId id, string name, bool isMe, bool leaving, DateTime? seen) { Id = id; Name = name; IsMe = isMe; Leaving = leaving; Seen = seen; }
+        internal SyncDevice(SyncId id, string name, bool isMe, bool leaving, DateTime? seen, DateTime? day = null) { Id = id; Name = name; IsMe = isMe; Leaving = leaving; Seen = seen; Day = day ?? seen?.ToLocalTime().Date; }
         public SyncId Id { get; }
         public string Name { get; }
         public bool IsMe { get; }
         /// <summary>Somebody removed it here, and that doesn't count yet, because there was no connection since.</summary>
         public bool Leaving { get; }
-        /// <summary>When it synced the last time (UTC), to the day by its own clock. Exactly if something from it came in since this app was started. Null if it never did.</summary>
+        /// <summary>When it synced the last time, to compare with. Exact (UTC) if something from it came in since this app was started, and otherwise only its <see cref="Day"/>. Null if it never did.</summary>
         public DateTime? Seen { get; }
+        /// <summary>The day of that, as people had it there. This is the one to show.</summary>
+        public DateTime? Day { get; }
     }
 
     /// <summary>Many things would disappear here at once, because they were deleted elsewhere. They wait for <see cref="SyncLoop.Answer"/>.</summary>

@@ -70,12 +70,13 @@ namespace KillerFamily.Sync
 
         /// <summary>Shows a code for 10 minutes, and who invites and into what beside it.</summary>
         /// <param name="name">The calendar's or notepad's.</param>
+        /// <param name="items">How many appointments or notes it has. Null counts those that this loop knows by now.</param>
         /// <returns>Null if the calendar or notepad is closed or locked.</returns>
         /// <exception cref="SyncPlaceException">No way works right now, so nobody could join.</exception>
-        public async Task<SyncInvitation?> Invite(string name, CancellationToken stop)
+        public async Task<SyncInvitation?> Invite(string name, CancellationToken stop, int? items = null)
         {
             var code = SyncCode.Make(SyncCodeKind.Pairing); byte[] card;
-            try { card = await In(b => { Here(b); Decided(); return code.SealCard(b.List.NameOf(_me.Keys.Id) ?? "", name, _app.Store.All().Count(e => e.State != null && Counts(e.State))); }, stop).ConfigureAwait(false); }
+            try { card = await In(b => { Here(b); Decided(); return code.SealCard(b.List.NameOf(_me.Keys.Id) ?? "", name, items ?? _app.Store.All().Count(e => e.State != null && Counts(e.State))); }, stop).ConfigureAwait(false); }
             catch (ClosedException) { return null; }
             await Somewhere(p => p.WriteBox(code.Place, card, CodeTime, stop)).ConfigureAwait(false);
             return new SyncInvitation(code, Now() + CodeTime);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 namespace KillerFamily.Sync
 {
@@ -21,6 +22,39 @@ namespace KillerFamily.Sync
         {
             // The one where the fewest places look like something else counts.
             return Enumerable.Range(0, 8).Select(mask => Make(text, mask)).OrderBy(Trouble).First();
+        }
+
+        /// <summary>
+        /// The same as one outline to fill, which WPF, Avalonia and a web page all read. No lines run between two black squares,
+        /// so none can shine through on a screen where a square isn't a whole number of pixels.
+        /// </summary>
+        /// <returns>The outline, one unit for each square, and how many units the white square under it has on a side.</returns>
+        public static (string Path, int Size) Draw(string text)
+        {
+            var dark = Make(text); int size = dark.GetLength(0); bool At(int r, int c) => r >= 0 && c >= 0 && r < size && c < size && dark[r, c];
+            // Around every black square, clockwise. Where two only touch at a corner, two lines start at the same point.
+            var lines = new Dictionary<(int X, int Y), List<(int X, int Y)>>(); void Line(int x, int y, int toX, int toY) { if (!lines.TryGetValue((x, y), out var from)) lines[(x, y)] = from = new List<(int, int)>(); from.Add((toX, toY)); }
+            for (int r = 0; r < size; r++) for (int c = 0; c < size; c++)
+            {
+                if (!At(r, c)) continue;
+                if (!At(r - 1, c)) Line(c, r, c + 1, r); if (!At(r, c + 1)) Line(c + 1, r, c + 1, r + 1);
+                if (!At(r + 1, c)) Line(c + 1, r + 1, c, r + 1); if (!At(r, c - 1)) Line(c, r + 1, c, r);
+            }
+            var path = new StringBuilder(); const int Free = 4;
+            while (lines.Count > 0)
+            {
+                // The highest one, and of those the one on the left, is always a corner.
+                var start = lines.Keys.OrderBy(p => p.Y).ThenBy(p => p.X).First(); var at = start; int wayX = 0, wayY = 0; path.Append('M').Append(at.X + Free).Append(',').Append(at.Y + Free);
+                do
+                {
+                    var from = lines[at]; var next = from[from.Count - 1]; from.RemoveAt(from.Count - 1); if (from.Count == 0) lines.Remove(at);
+                    if ((wayX, wayY) != (0, 0) && (wayX, wayY) != (next.X - at.X, next.Y - at.Y)) path.Append(wayX != 0 ? 'H' : 'V').Append((wayX != 0 ? at.X : at.Y) + Free);
+                    (wayX, wayY) = (next.X - at.X, next.Y - at.Y); at = next;
+                }
+                while (at != start);
+                path.Append('z');
+            }
+            return (path.ToString(), size + 2 * Free);
         }
 
         internal static bool[,] Make(string text, int mask)

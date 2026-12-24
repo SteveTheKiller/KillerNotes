@@ -187,7 +187,7 @@ namespace KillerFamily.Sync
 
         /// <summary>Shows a code, also a new one after the first one's time is up.</summary>
         public Task Invite() => Do(async stop => { To(SyncPage.Invite); await Invite(await Running(stop), stop); });
-        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; Invitation = null; Invitation = await Away(() => loop.Invite(title, stop)) ?? throw new ClosedException(); }
+        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; int? items = Opened.Items?.Invoke(); Invitation = null; Invitation = await Away(() => loop.Invite(title, stop, items)) ?? throw new ClosedException(); }
 
         public Task LetIn() => Do(async (loop, stop) => { await Backup(); if (!await Away(() => loop.LetIn(Invitation!, _guest!, stop))) return false; To(SyncPage.Adding); return true; });
         public Task SayNo() => Do(async (loop, stop) => { var old = Invitation!; _guest = null; Invitation = null; To(SyncPage.Invite); await Away(async () => { await loop.Close(old, stop); return 0; }); return true; });
@@ -280,8 +280,8 @@ namespace KillerFamily.Sync
                 await _host.Pause(TimeSpan.FromSeconds(0.1), stop);
             }
         }
-        /// <summary>Something that the loop does, and then it goes on with it at once.</summary>
-        private Task Do(Func<SyncLoop, CancellationToken, Task<bool>> work) => Do(async stop => { var loop = await Running(stop); if (!await work(loop, stop)) throw new ClosedException(); loop.Hurry(); });
+        /// <summary>Something that the loop does, and then it goes on with it at once. The status knows about it before that, or the page would ask again until the server has answered.</summary>
+        private Task Do(Func<SyncLoop, CancellationToken, Task<bool>> work) => Do(async stop => { var loop = await Running(stop); if (!await work(loop, stop) || !await Away(() => loop.Refresh(stop))) throw new ClosedException(); loop.Hurry(); });
         private async Task Do(Func<CancellationToken, Task> work)
         {
             if (IsBusy) return;

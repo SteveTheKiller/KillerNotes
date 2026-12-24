@@ -458,7 +458,7 @@ namespace KillerFamily.Sync
         private void Sign(SyncBook book)
         {
             var name = new ItemName(OnePass, _me.Keys.Id); var state = _app.Store.Get(name)?.State; PartChange Says(string part, byte[] value) => new PartChange(part, PartType.Last, PartValue.Of(value));
-            var says = new[] { Says("day", BitConverter.GetBytes(Now().Date.Ticks)), Says("pass", SyncCode.PassOf(_me.Token)), Says("ways", new[] { (byte)book.Ways }), Says("reads", new[] { Reads }) }.Where(p => state?.Shown(p.Name)?.SameAs(p.Value) != true && (p.Name != "reads" || Reads > 1)).ToArray();
+            var says = new[] { Says("day", BitConverter.GetBytes(DayFrom(Now()).Ticks)), Says("pass", SyncCode.PassOf(_me.Token)), Says("ways", new[] { (byte)book.Ways }), Says("reads", new[] { Reads }) }.Where(p => state?.Shown(p.Name)?.SameAs(p.Value) != true && (p.Name != "reads" || Reads > 1)).ToArray();
             if (says.Length > 0) { book.Change(new[] { ItemChange.Write(name, says) }); _wrote = true; }
         }
 
@@ -560,7 +560,7 @@ namespace KillerFamily.Sync
                 ways.Add(new SyncWayStatus(road.Way, state, road.Last, files));
             }
             _wrote = false; _own = OwnOnes(b);
-            var leaving = Leaving(); var devices = b.List.Members.Select(m => new SyncDevice(m.Id, m.Name, m.Id.Equals(_me.Keys.Id), leaving.Contains(m.Id), SeenOf(m.Id))).ToArray();
+            var leaving = Leaving(); var devices = b.List.Members.Select(m => Device(m.Id, m.Name)).ToArray();
             var by = going.Select(e => News(e).Device).Distinct().Select(d => b.List.NameOf(d) ?? "").Where(n => n.Length > 0).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             var server = _roads.Where(r => r.Place is ISyncServer).Select(LastLook).Cast<(DateTime? At, long Used, long Limit, DateTime? Ends, HashSet<string> Unknown)?>().FirstOrDefault();
             var newer = ways.All(w => w.State != SyncState.Newer) ? null : b.List.Members.FirstOrDefault(m => !m.Id.Equals(_me.Keys.Id) && store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("reads")?.Here is { Length: 1 } reads && reads[0] > Reads);
@@ -572,12 +572,14 @@ namespace KillerFamily.Sync
                 RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name,
             };
 
-            DateTime? SeenOf(SyncId device)
+            SyncDevice Device(SyncId device, string name)
             {
-                var day = DayOf(device);
-                return _heard.TryGetValue(device, out var heard) && !(day > heard) ? heard : day;
+                var day = DayOf(device); bool isHeard = _heard.TryGetValue(device, out var heard) && !(day > heard);
+                return new SyncDevice(device, name, device.Equals(_me.Keys.Id), leaving.Contains(device), isHeard ? heard : day, isHeard ? DayFrom(heard) : day);
             }
         }
+        /// <summary>As people have it here. It's shown as it is, because nobody knows where the other device was.</summary>
+        private static DateTime DayFrom(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().Date;
         /// <summary>The day on which a device was here the last time, as far as it's known here, from its own item.</summary>
         private DateTime? DayOf(SyncId device) => At(_app.Store.Get(new ItemName(OnePass, device))?.Full.Shown("day")?.Here);
         /// <summary>Another device may have written anything, and that must not stop this one.</summary>

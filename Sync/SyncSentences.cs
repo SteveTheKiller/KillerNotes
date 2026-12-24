@@ -57,7 +57,7 @@ namespace KillerFamily.Sync
     /// <summary>One sentence, as a key and what goes into it.</summary>
     public sealed class SyncLine
     {
-        /// <param name="with">A count is an int, a size in bytes is a long, a day is a DateTime (UTC), and a moment with the time of day is a DateTimeOffset.</param>
+        /// <param name="with">A count is an int, a size in bytes is a long, a day is a DateTime (UTC, or already as people have it if its Kind is Local), and a moment with the time of day is a DateTimeOffset.</param>
         internal SyncLine(string key, SyncTone tone, SyncAct act, params object[] with) { Key = SyncSentences.Start + key; Tone = tone; Act = act; With = with; }
         public string Key { get; }
         public SyncTone Tone { get; }
@@ -143,11 +143,15 @@ namespace KillerFamily.Sync
             if (s.Code == SyncCodeState.NotSaved) lines.Add(new SyncLine("CodeNotSaved", SyncTone.Asks, SyncAct.SaveCode));
             if (s.Code == SyncCodeState.Missing) lines.Add(new SyncLine("CodeMissing", SyncTone.Asks, SyncAct.NewCode));
             foreach (var left in s.LeftOut) lines.Add(new SyncLine("LeftOut", SyncTone.Asks, SyncAct.Forget, left.Items, left.Device));
-            if (s.ToSend > 0 && !waits) lines.Add(new SyncLine("ToSend", SyncTone.Waits, SyncAct.None, s.ToSend));
-            if (s.ToShow > 0) lines.Add(new SyncLine("ToShow", SyncTone.Waits, SyncAct.None, s.ToShow));
-            if (files > 0) lines.Add(new SyncLine("FilesToSend", SyncTone.Waits, SyncAct.None, files));
-            if (s.FilesToLoad > 0) lines.Add(new SyncLine("FilesToLoad", SyncTone.Waits, SyncAct.None, s.FilesToLoad));
-            foreach (var d in s.Devices.Where(d => !d.IsMe && !d.Leaving && d.Seen < now - Quiet).OrderBy(d => d.Seen)) lines.Add(new SyncLine("QuietDevice", SyncTone.Fine, SyncAct.None, d.Name, d.Seen!.Value));
+            // While there's a question, all of it waits for the answer, and the numbers stand beside that question.
+            if (s.Question == null)
+            {
+                if (s.ToSend > 0 && !waits) lines.Add(new SyncLine("ToSend", SyncTone.Waits, SyncAct.None, s.ToSend));
+                if (s.ToShow > 0) lines.Add(new SyncLine("ToShow", SyncTone.Waits, SyncAct.None, s.ToShow));
+                if (files > 0) lines.Add(new SyncLine("FilesToSend", SyncTone.Waits, SyncAct.None, files));
+                if (s.FilesToLoad > 0) lines.Add(new SyncLine("FilesToLoad", SyncTone.Waits, SyncAct.None, s.FilesToLoad));
+            }
+            foreach (var d in s.Devices.Where(d => !d.IsMe && !d.Leaving && d.Seen < now - Quiet).OrderBy(d => d.Seen)) lines.Add(new SyncLine("QuietDevice", SyncTone.Fine, SyncAct.None, d.Name, DateTime.SpecifyKind(d.Day!.Value, DateTimeKind.Local)));
             if (s.ListIsAt is { } at) lines.Add(new SyncLine("ListIsAt", SyncTone.Fine, SyncAct.None, at));
             lines.Add(s.Ways.Select(w => w.Last).Max() is { } last ? new SyncLine("Last", SyncTone.Fine, SyncAct.None, new DateTimeOffset(last, TimeSpan.Zero)) : new SyncLine("Never", SyncTone.Fine, SyncAct.None));
             if (s.Space is var (used, limit)) lines.Add(new SyncLine("Space", SyncTone.Fine, SyncAct.None, used, limit));

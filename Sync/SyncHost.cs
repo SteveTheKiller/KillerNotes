@@ -29,7 +29,12 @@ namespace KillerFamily.Sync
     {
         /// <param name="app">For this file as it's open now. Once that's closed or locked, it says no to everything.</param>
         /// <param name="title">What people call it.</param>
-        public SyncOpened(ISyncApp app, string file, string title) { App = app; File = file; Title = title; }
+        /// <param name="items">
+        /// How many appointments or notes it has, for "Join Steve-PC?" on another device. It's asked on the window's thread. Without
+        /// it, only those are counted that the loop has already looked at, and right after sync was turned on that's hardly any.
+        /// </param>
+        public SyncOpened(ISyncApp app, string file, string title, Func<int>? items = null) { App = app; File = file; Title = title; Items = items; }
+        internal Func<int>? Items { get; }
         internal ISyncApp App { get; }
         internal string File { get; }
         internal string Title { get; }
