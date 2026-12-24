@@ -14,7 +14,7 @@ namespace KillerNotes.Services
         {
             // The names of the kinds and parts are in every device's data. None of them may ever change its meaning.
             private const string Note = "note", Group = "group", Tag = "tag", Notepad = "notepad";
-            private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Color = "color", Trashed = "trash", Name = "name", Parent = "parent";
+            private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Color = "color", Trashed = "trash", Name = "name", Parent = "parent", Into = "into";
             internal const string Templates = "templates", Daily = "daily";
             private const string NewTagColor = "#50AEE8";   // for a tag that only a note knew
             private static readonly TimeSpan UnusedFilesStay = TimeSpan.FromDays(7);
@@ -82,9 +82,11 @@ namespace KillerNotes.Services
 
                 foreach (var note in changed.Where(c => c.Key.Kind == Note)) FromNote(Get(note.Key), note.Value.Contains("text"), note.Value.Contains("gone"));
                 FromRoles();
-                foreach (var group in changed.Keys.Where(k => k.Kind == Group)) FromGroup(Get(group));
-                // Read again, because a note can have had a tag that nothing else knew.
-                foreach (string uid in Read("SELECT uid FROM sync_dirty WHERE kind = 'tag'", r => r.GetString(0)).Distinct()) FromTag(Get(new ItemName(Tag, SyncId.Parse(uid))));
+                // Read again, because a note or a group can have named a group or tag that nothing else knew.
+                var done = new HashSet<ItemName>();
+                while (Read("SELECT DISTINCT kind, uid FROM sync_dirty WHERE kind <> 'note'", r => new ItemName(r.GetString(0), SyncId.Parse(r.GetString(1)))).Where(done.Add).ToList() is { Count: > 0 } more)
+                    foreach (var name in more)
+                        if (name.Kind == Group) FromGroup(Get(name)); else FromTag(Get(name));
                 if (wrote) _count = count;
 
                 void FromNote(Known known, bool text, bool byHand)
@@ -108,12 +110,12 @@ namespace KillerNotes.Services
                     Last(changes, old, Trashed, Utf(row.Deleted));
 
                     byte[]? group = row.Group.Length == 0 ? null : (GroupSyncId(row.Group) ?? NewGroup(row.Group)) is { } uid ? SyncId.Parse(uid).ToBytes() : null;
-                    byte[]? shown = InGroupOf(old) is { } there ? there.ToBytes() : null;
+                    byte[]? shown = GroupIn(old, InGroup)?.ToBytes();
                     if (!Equal(group, shown)) changes.Add(new(InGroup, PartType.Last, group == null ? PartValue.None : PartValue.Of(group)));
 
                     var tags = TagsOfRow(row);
                     var had = TagsOf(old);
-                    foreach (var tag in had.Where(t => !tags.Contains(t.Id))) changes.Add(new(TagPart + tag.Id, PartType.Last, PartValue.None));
+                    foreach (var tag in TagPartsOf(old).Where(t => !tags.Contains(t.Shown))) changes.Add(new(TagPart + tag.Id, PartType.Last, PartValue.None));
                     // A new tag comes after the others, so it is the only one written. Another order gives each its place again.
                     var stay = had.Where(t => tags.Contains(t.Id)).ToList();
                     bool inOrder = stay.Select(t => t.Id).SequenceEqual(tags.Take(stay.Count));
@@ -140,14 +142,14 @@ namespace KillerNotes.Services
                     var row = Read("SELECT g.name, g.color FROM groups g JOIN sync_groups s ON s.name = g.name WHERE s.uid = $a", r => (Path: r.GetString(0), Color: r.GetString(1)), known.Name.Id.ToString());
                     if (row.Count == 0)
                     {
-                        if (known.Live is { } was) Take(known, was.Delete(device, count));
+                        Gone(known);
                         return;
                     }
                     var changes = new List<PartChange>();
                     var old = known.Live;
                     GroupNow? shown = old != null && _groups.TryGetValue(known.Name.Id, out var now) ? now : null;
                     string leaf = GroupNameOf(row[0].Path), above = GroupParentOf(row[0].Path);
-                    if (leaf != shown?.Leaf) changes.Add(new(Name, PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(leaf))));
+                    if (leaf != shown?.Leaf) Named(changes, old, leaf);
                     byte[]? parent = above.Length == 0 ? null : (GroupSyncId(above) ?? NewGroup(above)) is { } uid ? SyncId.Parse(uid).ToBytes() : null;
                     if (!Equal(parent, shown?.Parent?.ToBytes())) changes.Add(new(Parent, PartType.Last, parent == null ? PartValue.None : PartValue.Of(parent)));
                     Last(changes, old, Color, Utf(row[0].Color));
@@ -159,14 +161,29 @@ namespace KillerNotes.Services
                     var row = Read("SELECT t.name, t.color FROM tags t JOIN sync_tags s ON s.name = t.name WHERE s.uid = $a", r => (Name: r.GetString(0), Color: r.GetString(1)), known.Name.Id.ToString());
                     if (row.Count == 0)
                     {
-                        if (known.Live is { } was) Take(known, was.Delete(device, count));
+                        Gone(known);
                         return;
                     }
                     var changes = new List<PartChange>();
                     var old = known.Live;
-                    if (old == null || !_tags.TryGetValue(known.Name.Id, out var shown) || shown.Name != row[0].Name) changes.Add(new(Name, PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(row[0].Name))));
+                    if (old == null || !_tags.TryGetValue(known.Name.Id, out var shown) || shown.Name != row[0].Name) Named(changes, old, row[0].Name);
                     Last(changes, old, Color, Utf(row[0].Color));
                     Write(known, changes);
+                }
+
+                // A group or tag goes with every one that was joined into it.
+                void Gone(Known known)
+                {
+                    if (known.Live == null) return;
+                    foreach (var one in All(known.Name.Kind).ToList().Where(k => k == known || ShownFor(k.Name) is { } shown && shown.Equals(known.Name.Id)).ToList())
+                        if (one.Live is { } was) Take(one, was.Delete(device, count));
+                }
+
+                // One that stands by itself, because what it was joined into is gone, does so for good under a name of its own.
+                static void Named(List<PartChange> changes, SyncItem? old, string name)
+                {
+                    changes.Add(new(Name, PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(name))));
+                    if (old?.Shown(Into)?.Here != null) changes.Add(new(Into, PartType.Last, PartValue.None));
                 }
 
                 void FromRoles()
@@ -180,7 +197,7 @@ namespace KillerNotes.Services
                         // A path that no group has is one the app hasn't heard is gone. The same choice as last time says nothing new.
                         if (chosen == null || chosen == (Meta(part) ?? "")) continue;
                         SetMeta(part, chosen);
-                        string shown = known.Live?.Shown(part)?.Here is { } id && _groups.ContainsKey(SyncId.From(id)) ? SyncId.From(id).ToString() : "";
+                        string shown = GroupIn(known.Live, part)?.ToString() ?? "";
                         if (chosen != shown) changes.Add(new(part, PartType.Last, chosen.Length == 0 ? PartValue.None : PartValue.Of(SyncId.Parse(chosen).ToBytes())));
                     }
                     Write(known, changes);
@@ -271,9 +288,9 @@ namespace KillerNotes.Services
             /// <summary>The groups as the states say, with their paths. Every device has to come to the same result.</summary>
             private Dictionary<SyncId, GroupNow> GroupsNow()
             {
-                var live = All(Group).Where(k => k.Live?.Shown(Name)?.Here != null).ToDictionary(k => k.Name.Id, k => k.Live ?? throw new InvalidOperationException("The group is gone."));
+                var live = AllShown(Group);
                 // A group whose parent is gone is on top.
-                var parents = live.ToDictionary(g => g.Key, g => g.Value.Shown(Parent)?.Here is { } id && live.ContainsKey(SyncId.From(id)) ? SyncId.From(id) : (SyncId?)null);
+                var parents = live.ToDictionary(g => g.Key, g => g.Value.Shown(Parent)?.Here is { } id ? ShownFor(new(Group, SyncId.From(id))) : null);
                 // Two groups that were moved into each other: the one with the lowest ID comes out on top.
                 foreach (var start in live.Keys.OrderBy(id => id))
                 {
@@ -296,63 +313,61 @@ namespace KillerNotes.Services
                 }
             }
 
-            private Dictionary<SyncId, TagNow> TagsNow() => All(Tag).Where(k => k.Live?.Shown(Name)?.Here != null).ToDictionary(k => k.Name.Id, k =>
+            private Dictionary<SyncId, TagNow> TagsNow() => AllShown(Tag).ToDictionary(t => t.Key, t =>
             {
-                string name = Utf(k.Live?.Shown(Name)?.Here).Replace(',', ' ').Trim();
-                return new TagNow(k.Name.Id, name.Length == 0 ? "?" : name, Utf(k.Live?.Shown(Color)?.Here));
+                string name = Utf(t.Value.Shown(Name)?.Here).Replace(',', ' ').Trim();
+                return new TagNow(t.Key, name.Length == 0 ? "?" : name, Utf(t.Value.Shown(Color)?.Here));
             });
 
-            /// <summary>The notepad knows groups and tags by name, so of two with the same name the one with the lower ID gets
-            /// what the other had.</summary>
+            private Dictionary<SyncId, SyncItem> AllShown(string kind) => All(kind).ToList().Where(k => ShownFor(k.Name) is { } id && id.Equals(k.Name.Id))
+                .ToDictionary(k => k.Name.Id, k => k.Live ?? throw new InvalidOperationException("The group or tag is gone."));
+
+            /// <summary>The group or tag that an ID stands for: itself, or the one it was joined into. When that one is gone, because
+            /// somebody deleted it who hadn't heard of the join, it stands for itself again. Null when nothing is left.</summary>
+            private SyncId? ShownFor(ItemName name)
+            {
+                if (Get(name).Live is not { } item) return null;
+                // Only ever into a lower ID, so this comes to an end whatever arrives.
+                if (item.Shown(Into)?.Here is { } into && SyncId.From(into) is var other && other.CompareTo(name.Id) < 0 && ShownFor(new(name.Kind, other)) is { } shown) return shown;
+                return item.Shown(Name)?.Here != null ? name.Id : null;
+            }
+
+            /// <summary>The notepad knows groups and tags by name, so of two with the same name the one with the lower ID stays. The
+            /// other one keeps its item, which says where it went: a device that hasn't heard of it can still put a note into it.</summary>
             private void JoinSameNames()
             {
                 // A group that came out on top of a circle is written that way, or it would go back in as soon as somebody moves the other one out.
                 _count++;
                 foreach (var group in _groups.Values)
-                    if (group.Parent == null && Get(new(Group, group.Id)) is { } known && known.Live?.Shown(Parent)?.Here is { } above && _groups.ContainsKey(SyncId.From(above))) Change(known, (Parent, PartValue.None));
+                    if (group.Parent == null && Get(new(Group, group.Id)) is { } known && GroupIn(known.Live, Parent) != null) Change(known, Parent, PartValue.None);
                 while (true)
                 {
                     _groups = GroupsNow();
                     var same = _groups.Values.GroupBy(g => SameName(g.Path)).Where(g => g.Count() > 1).OrderBy(g => g.Key.Length).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault();
                     if (same == null) break;
-                    var stays = same.OrderBy(g => g.Id).First();
-                    foreach (var goes in same.Where(g => !g.Id.Equals(stays.Id)))
-                    {
-                        _count++;
-                        var instead = PartValue.Of(stays.Id.ToBytes());
-                        foreach (var below in _groups.Values.Where(g => goes.Id.Equals(g.Parent))) Change(Get(new(Group, below.Id)), (Parent, instead));
-                        foreach (var note in All(Note).Where(n => Is(n.Live?.Shown(InGroup), goes.Id)).ToList()) Change(note, (InGroup, instead));
-                        foreach (string role in new[] { Templates, Daily })
-                            if (Is(Get(NotepadItem).Live?.Shown(role), goes.Id)) Change(Get(NotepadItem), (role, instead));
-                        Remove(Get(new(Group, goes.Id)));
-                    }
+                    Join(Group, [.. same.Select(g => g.Id)]);
                 }
                 while (true)
                 {
                     _tags = TagsNow();
                     var same = _tags.Values.GroupBy(t => SameName(t.Name)).FirstOrDefault(t => t.Count() > 1);
                     if (same == null) break;
-                    var stays = same.OrderBy(t => t.Id).First();
-                    foreach (var goes in same.Where(t => !t.Id.Equals(stays.Id)))
-                    {
-                        _count++;
-                        foreach (var note in All(Note).ToList())
-                            if (note.Live is { } live && live.Shown(TagPart + goes.Id)?.Here is { } place)
-                                Change(note, live.Shown(TagPart + stays.Id)?.Here == null ? [(TagPart + stays.Id, PartValue.Of(place)), (TagPart + goes.Id, PartValue.None)] : [(TagPart + goes.Id, PartValue.None)]);
-                        Remove(Get(new(Tag, goes.Id)));
-                    }
+                    Join(Tag, [.. same.Select(t => t.Id)]);
                 }
 
-                void Change(Known known, params (string Part, PartValue Value)[] changes) { if (known.Item is { } item) PutToSend(known, item.Write(device, _count, changes.Select(c => new PartChange(c.Part, PartType.Last, c.Value)))); }
-                void Remove(Known known) { if (known.Item is { } item) PutToSend(known, item.Delete(device, _count)); }
+                void Join(string kind, List<SyncId> same)
+                {
+                    var stays = same.OrderBy(id => id).First();
+                    _count++;
+                    foreach (var goes in same.Where(id => !id.Equals(stays))) Change(Get(new(kind, goes)), Into, PartValue.Of(stays.ToBytes()));
+                }
+                void Change(Known known, string part, PartValue value) { if (known.Item is { } item) PutToSend(known, item.Write(device, _count, [new PartChange(part, PartType.Last, value)])); }
             }
-
-            private static bool Is(PartValue? value, SyncId id) => value?.Here is { } bytes && SyncId.From(bytes).Equals(id);
 
             private void WriteGroups()
             {
                 var rows = Read("SELECT s.uid, g.name, g.parent, g.color FROM groups g JOIN sync_groups s ON s.name = g.name", r => (Id: SyncId.Parse(r.GetString(0)), Path: r.GetString(1), Parent: r.GetString(2), Color: r.GetString(3)));
-                var renamed = rows.Where(r => !_groups.TryGetValue(r.Id, out var now) || now.Path != r.Path).ToDictionary(r => SameName(r.Path), r => _groups.TryGetValue(r.Id, out var now) ? now.Path
+                var renamed = rows.Where(r => !_groups.TryGetValue(r.Id, out var now) || now.Path != r.Path).ToDictionary(r => SameName(r.Path), r => ShownFor(new(Group, r.Id)) is { } id ? _groups[id].Path
                     : _groups.Values.FirstOrDefault(g => SameName(g.Path) == SameName(r.Path))?.Path ?? "");   // one with the same name took its place
                 foreach (var row in rows)
                     if (!_groups.ContainsKey(row.Id)) Do("DELETE FROM groups WHERE name = $a", row.Path);
@@ -377,7 +392,7 @@ namespace KillerNotes.Services
             private void WriteTags()
             {
                 var rows = Read("SELECT s.uid, t.name, t.color FROM tags t JOIN sync_tags s ON s.name = t.name", r => (Id: SyncId.Parse(r.GetString(0)), Name: r.GetString(1), Color: r.GetString(2)));
-                var renamed = rows.Where(r => !_tags.TryGetValue(r.Id, out var now) || now.Name != r.Name).ToDictionary(r => SameName(r.Name), r => _tags.TryGetValue(r.Id, out var now) ? now.Name
+                var renamed = rows.Where(r => !_tags.TryGetValue(r.Id, out var now) || now.Name != r.Name).ToDictionary(r => SameName(r.Name), r => ShownFor(new(Tag, r.Id)) is { } id ? _tags[id].Name
                     : _tags.Values.FirstOrDefault(t => SameName(t.Name) == SameName(r.Name))?.Name);
                 foreach (var row in rows)
                     if (!_tags.ContainsKey(row.Id)) Do("DELETE FROM tags WHERE name = $a", row.Name);
@@ -426,7 +441,7 @@ namespace KillerNotes.Services
                     _notes.Add(row.Id);
                     return;
                 }
-                string group = InGroupOf(item) is { } inside && _groups.TryGetValue(inside, out var into) ? into.Path : "";
+                string group = GroupIn(item, InGroup) is { } inside ? _groups[inside].Path : "";
                 string tags = string.Join(", ", TagsOf(item).Select(t => _tags[t.Id].Name));
                 string color = Utf(item.Shown(Color)?.Here), trashed = Utf(item.Shown(Trashed)?.Here);
                 bool pinned = item.Shown(Pinned)?.Here != null;
@@ -568,13 +583,22 @@ namespace KillerNotes.Services
                 return sketches && !kinds.Contains(AttachmentKind.Sketch) && LegacySketches.Pictures(note).Count > 0 || recordings && !kinds.Contains(AttachmentKind.Recording);
             }
 
-            private SyncId? InGroupOf(SyncItem? note) => note?.Shown(InGroup)?.Here is { } id && _groups.ContainsKey(SyncId.From(id)) ? SyncId.From(id) : null;
+            /// <summary>The group that a part names, as it was when the groups were last put together.</summary>
+            private SyncId? GroupIn(SyncItem? item, string part) => item?.Shown(part)?.Here is { } id && ShownFor(new(Group, SyncId.From(id))) is { } shown && _groups.ContainsKey(shown) ? shown : null;
 
-            /// <summary>A note's tags in the order it shows them.</summary>
-            private List<(SyncId Id, long Place)> TagsOf(SyncItem? note) => note == null ? [] :
-                [.. note.Parts.Where(p => p.StartsWith(TagPart, StringComparison.Ordinal) && note.Shown(p)?.Here != null)
-                    .Select(p => (Id: SyncId.Parse(p.Substring(TagPart.Length)), Place: new SyncReader(note.Shown(p)?.Here ?? []).Number()))
-                    .Where(t => _tags.ContainsKey(t.Id)).OrderBy(t => t.Place).ThenBy(t => t.Id)];
+            /// <summary>A note's tags in the order it shows them. Of several that were joined, the place of the one that stays counts.</summary>
+            private List<(SyncId Id, long Place)> TagsOf(SyncItem? note) =>
+                [.. TagPartsOf(note).GroupBy(t => t.Shown).Select(t => t.OrderBy(p => p.Id.Equals(t.Key) ? 0 : 1).ThenBy(p => p.Place).First())
+                    .Select(t => (t.Shown, t.Place)).OrderBy(t => t.Place).ThenBy(t => t.Shown)];
+
+            private List<(SyncId Id, SyncId Shown, long Place)> TagPartsOf(SyncItem? note)
+            {
+                var found = new List<(SyncId, SyncId, long)>();
+                foreach (string part in note?.Parts.Where(p => p.StartsWith(TagPart, StringComparison.Ordinal)) ?? [])
+                    if (note?.Shown(part)?.Here is { } place && SyncId.Parse(part.Substring(TagPart.Length)) is var id && ShownFor(new(Tag, id)) is { } shown && _tags.ContainsKey(shown))
+                        found.Add((id, shown, new SyncReader(place).Number()));
+                return found;
+            }
 
             private List<SyncId> TagsOfRow(Row row)
             {
@@ -593,7 +617,7 @@ namespace KillerNotes.Services
                 return GroupSyncId(path);
             }
 
-            private string? RoleNow(string role) => Get(NotepadItem).Live?.Shown(role)?.Here is { } id && _groups.TryGetValue(SyncId.From(id), out var group) ? group.Path : null;
+            private string? RoleNow(string role) => GroupIn(Get(NotepadItem).Live, role) is { } group ? _groups[group].Path : null;
 
             /// <summary>A text that arrived, or null when its file isn't here or this version cannot read it.</summary>
             private SyncedText? TextOf(PartValue value) => (value.Here ?? (value.AsFile is { } file ? FileHere(SyncBytes.ToHex(file.Sha256)) : null)) is { } bytes ? SyncedText.Read(bytes) : null;

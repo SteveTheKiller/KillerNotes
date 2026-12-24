@@ -334,6 +334,96 @@ namespace KillerNotes.Engine.Tests
             foreach (string title in new[] { "from pc", "from phone" }) Assert.Equal(("Music" + Sep + "Songs", "Loud"), (Row(title).Notebook, Row(title).Tags));
         }
 
+        // The IDs are random and the lower one stays, so with this many names both devices lose some.
+        private static readonly string[] Many = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"];
+
+        [Fact]
+        public void WhatIsPutIntoAGroupOrTagThatWasJoinedMeanwhileIsNotLost()
+        {
+            Start();
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                foreach (string name in Many) { NoteStore.AddGroup(name); NoteStore.AddTag(name, "#111111"); }
+            }
+            _devices.Talk("pc");
+            _devices.Talk("phone");   // joins them, and the pc has not heard of it
+            _devices.On("pc");
+            foreach (string name in Many)
+            {
+                long id = Make("in " + name);
+                NoteStore.SetNoteGroup(id, name);
+                NoteStore.SetNoteTags(id, name);
+                NoteStore.AddGroup(name + Sep + "Sub", name);
+            }
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                foreach (string name in Many) Assert.Equal((name, name), (Row("in " + name).Notebook, Row("in " + name).Tags));
+                Assert.Equal(2 + 2 * Many.Length, Groups().Count);
+            }
+
+            // One name is one group from now on, whatever is done to it.
+            foreach (string name in Many) { NoteStore.RenameGroup(name, "New " + name); NoteStore.RenameTag(name, "New " + name); }
+            Same("pc", "phone");
+            _devices.On("pc");
+            foreach (string name in Many) Assert.Equal(("New " + name, "New " + name), (Row("in " + name).Notebook, Row("in " + name).Tags));
+            foreach (string name in Many) { NoteStore.DeleteGroup("New " + name); NoteStore.DeleteTag("New " + name); }
+            Same("pc", "phone");
+            Assert.Equal(["Work", "Work/Now"], Groups());
+            Assert.All(Many, name => Assert.DoesNotContain(TagNames(), t => t.Contains(name)));
+            foreach (string name in Many) Assert.Equal(("", ""), (Row("in " + name).Notebook, Row("in " + name).Tags));
+        }
+
+        [Fact]
+        public void ADeviceThatDeletesItsOwnGroupDoesNotDeleteTheOtherOnesOfThatName()
+        {
+            Start();
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                foreach (string name in Many) NoteStore.AddGroup(name);
+            }
+            _devices.On("pc");
+            foreach (string name in Many) NoteStore.SetNoteGroup(Make("in " + name), name);
+            _devices.Talk("phone");
+            _devices.Talk("pc");   // the pc joins them
+            _devices.On("phone");
+            foreach (string name in Many) NoteStore.DeleteGroup(name);   // the phone has only seen its own, empty ones
+            Same("pc", "phone");
+            foreach (string name in Many) Assert.Equal(name, Row("in " + name).Notebook);
+        }
+
+        [Fact]
+        public void OneGroupForTemplatesAndDailyNotesCanBeJoined()
+        {
+            Start();
+            for (int i = 0; i < Many.Length; i++)
+            {
+                foreach (string device in new[] { "pc", "phone" })
+                {
+                    _devices.On(device);
+                    NoteStore.AddGroup(Many[i]);
+                    _devices.Roles[device] = new(Many[i], Many[i]);
+                }
+                Same("pc", "phone");
+                Assert.Equal(new(Many[i], Many[i]), _devices.Roles["pc"]);
+            }
+        }
+
+        [Fact]
+        public void AGroupOnlyANoteKnowsArrivesToo()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.SetNoteGroup(Find("a"), "Trips" + Sep + "Paris");   // as an import leaves it
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(["Trips", "Trips/Paris", "Work", "Work/Now"], Groups());
+            Assert.Equal("Trips" + Sep + "Paris", Row("a").Notebook);
+        }
+
         [Fact]
         public void ADeletedGroupLeavesItsNotesAndUndoBringsItBack()
         {

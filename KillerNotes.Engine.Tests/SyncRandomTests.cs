@@ -41,6 +41,7 @@ namespace KillerNotes.Engine.Tests
             List<string> Groups() => [.. NoteStore.ListGroupTree().Select(g => g.Path)];
             string Text(long id) => NoteStore.LoadPlain(id).Trim();
 
+            foreach (string device in Names) _devices.Roles[device] = new(null, null);
             for (int turn = 0; turn < 14; turn++)
             {
                 string device = Any(Names);
@@ -71,6 +72,7 @@ namespace KillerNotes.Engine.Tests
                 string[] mine = _devices.Show(device).Split('\n'), other = first.Split('\n');
                 Assert.True(mine.SequenceEqual(other), string.Join("\n", other.Except(mine).Select(l => Names[0] + ": " + l).Concat(mine.Except(other).Select(l => device + ": " + l))));
             }
+            Assert.Single(_devices.Roles.Values.Distinct());
             var there = new HashSet<string>(Live().Concat(NoteStore.ListTrash<NoteRecord>()).Select(n => Text(n.Id)));
             Assert.DoesNotContain(typed, t => !replaced.Contains(t) && !there.Contains(t));
             Assert.DoesNotContain("missing", first);
@@ -81,7 +83,7 @@ namespace KillerNotes.Engine.Tests
             void Change()
             {
                 var notes = Live();
-                int what = notes.Count == 0 ? 0 : random.Next(16);
+                int what = notes.Count == 0 ? 0 : random.Next(18);
                 long id = notes.Count == 0 ? 0 : Any(notes).Id;
                 switch (what)
                 {
@@ -113,6 +115,12 @@ namespace KillerNotes.Engine.Tests
                         break;
                     case 13: NoteStore.Trash(id); break;
                     case 14: foreach (var n in NoteStore.ListTrash<NoteRecord>()) NoteStore.Restore(n.Id); break;
+                    case 15: NoteStore.SetNoteGroup(id, NoteStore.GroupPath(random.Next(2) == 0 ? "" : Any(Words), Any(Words))); break;   // maybe one that no group has, as an import leaves it
+                    case 16:
+                        if (Groups().Count == 0) break;
+                        string role = Any(Groups());
+                        _devices.Roles[_devices.Open] = new(role, random.Next(3) == 0 ? Any(Groups()) : role);
+                        break;
                     default:
                         foreach (var n in NoteStore.ListTrash<NoteRecord>()) replaced.Add(Text(n.Id));
                         NoteStore.EmptyTrash();
