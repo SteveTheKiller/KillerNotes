@@ -35,6 +35,7 @@
   <ItemGroup>
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\PretendDevices.cs" />
+    <Compile Include="..\KillerNotes.Engine.Tests\OtherDevice.cs" />
   </ItemGroup>
 
   <ItemGroup>

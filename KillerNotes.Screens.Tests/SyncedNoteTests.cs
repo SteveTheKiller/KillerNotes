@@ -62,19 +62,50 @@ namespace KillerNotes.Screens.Tests
             _devices.On("phone");
             var open = Open("Rack");
             Assert.Equal([open.Id], _devices.Talk("phone").Notes);   // so the app knows that it has to load the note again
-            Assert.Throws<NoteChangedException>(() => { open.Save("Rack", Note("typed on the phone")); });
-            Assert.Equal("from the pc", NoteStore.LoadPlain(open.Id).Trim());
+            long was = open.Id;
+            Assert.True(open.Save("Rack", Note("typed on the phone")));   // too late, so it goes into a note of its own
+            Assert.NotEqual(was, open.Id);
+            Assert.True(open.Save("Rack 2", Note("typed on the phone")));   // and that one is the open one from here on
+            Same();
+            Assert.Equal(["Rack 2: typed on the phone", "Rack: from the pc"], Texts());
 
-            // Said in time that the note is in use, the change waits, and both texts become notes.
+            // Said in time that the note is in use, the change waits, and both texts become notes too.
             var again = Open("Rack");
             _devices.On("pc");
             WriteOnThePc(Open("Rack").Id, "Rack", Note("the pc again"));
             _devices.Talk("pc");
             _devices.On("phone");
             Assert.Empty(_devices.Talk("phone", busy: again.Id).Notes);
-            Assert.True(again.Save("Rack", Note("typed on the phone")));
+            Assert.True(again.Save("Rack", Note("typed again")));
             Same();
-            Assert.Equal(["the pc again", "typed on the phone"], NoteStore.List<NoteRecord>().Select(n => NoteStore.LoadPlain(n.Id).Trim()).OrderBy(t => t, StringComparer.Ordinal));
+            Assert.Equal(["Rack 2: typed on the phone", "Rack: the pc again", "Rack: typed again"], Texts());
+
+            static IEnumerable<string> Texts() => NoteStore.List<NoteRecord>().Select(n => n.Title + ": " + NoteStore.LoadPlain(n.Id).Trim()).OrderBy(t => t, StringComparer.Ordinal);
+        }
+
+        [Fact]
+        public void AMarkdownNoteThatWasChangedMeanwhileStaysToo()
+        {
+            NoteStore.DbDirOverride = Path.Combine(Path.GetTempPath(), "kn-beside-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                NoteStore.Open();
+                NoteStore.CreateSyncIds();
+                long id = NoteStore.Create("Plan", NoteRecord.FormatMarkdown);
+                var open = OpenNote.Load(id)!;
+                NoteStore.SaveMarkdown(id, "Plan", MarkdownNote.Encode("# theirs"), "# theirs");
+                Assert.True(open.Save("Plan", MarkdownNote.ToNote("# mine")));
+                Assert.Equal(("# theirs", "# mine"), (NoteStore.LoadPlain(id), NoteStore.LoadPlain(open.Id)));
+                Assert.True(NoteStore.GetNote<NoteRecord>(open.Id)?.IsMarkdown);
+                Assert.False(open.Save("Plan", open.Note));   // there is nothing new in it
+            }
+            finally
+            {
+                string folder = NoteStore.DbDirOverride;
+                NoteStore.Close();
+                NoteStore.DbDirOverride = null;
+                Directory.Delete(folder, recursive: true);
+            }
         }
     }
 }

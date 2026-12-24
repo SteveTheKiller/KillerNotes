@@ -496,6 +496,32 @@ namespace KillerNotes.Screens
             Open(id);
         }
 
+        /// <summary>Something of the open note arrived from another device, and nothing in it is unsaved. Whoever reads or
+        /// writes in it stays where they are. False when the note is gone.</summary>
+        internal bool ShowArrived()
+        {
+            if (Current is not { } note || Shown is not { } shown) return true;
+            if (NoteStore.GetNote<NoteRecord>(note.Id) is not { } row) return false;
+            if (row.IsDeleted == (note.Why == OpenNote.State.InTrash) && NoteStore.StampNow(note.Id) == note.Stamp)
+            {
+                // Another color or group is no reason to lose the undo steps.
+                ColorTitle(row.TitleColor);
+                return true;
+            }
+            var (anchor, caret, page) = (Editor!.Anchor, Editor.Caret, shown.Offset);
+            var (inNote, inTitle, letter, isRendered, sought) = (shown.IsFocused, _title?.IsFocused == true, _title?.CaretIndex ?? 0, IsRendered, _find?.Sought);
+            Reload();
+            if (Current == null) return true;   // it said why
+            Show(isRendered);
+            Editor!.Select(anchor, caret);
+            if (sought != null) { OpenFind(); _find!.Look(sought); }
+            else if (inTitle) { Kit.Focus(_title!); _title!.CaretIndex = Math.Min(letter, _title.Text?.Length ?? 0); }
+            else if (inNote) Kit.Focus(Shown!);
+            UpdateLayout();   // it goes to the caret first
+            Shown!.Offset = page;
+            return true;
+        }
+
         internal void StartTyping(bool inBody)
         {
             if (Surface == null || Current?.CanEdit != true) return;
@@ -632,8 +658,10 @@ namespace KillerNotes.Screens
             if (!_dirty || Current == null || Editor == null) return true;
             try
             {
+                long was = Current.Id;
                 Current.Save((_title?.Text ?? "").Trim(), Editor.Note);
                 _dirty = false;
+                if (Current.Id != was) _app.Remember(Current.Id);
                 if (_problem.Length > 0) { _problem = ""; ShowBanner(); }
                 _app.Side.Refresh();
                 return true;
@@ -896,6 +924,7 @@ namespace KillerNotes.Screens
         }
 
         internal string Count => _count.Text ?? "";
+        internal string Sought => _box.Text ?? "";
 
         internal void Start()
         {

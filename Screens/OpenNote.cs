@@ -16,7 +16,8 @@ namespace KillerNotes.Screens
 
         private OpenNote(NoteRecord row) => Id = row.Id;
 
-        internal long Id { get; }
+        /// <summary>Another one after a save that found another text in the note.</summary>
+        internal long Id { get; private set; }
         internal string Title { get; private set; } = "";
         internal bool IsMarkdown { get; private init; }
 
@@ -25,6 +26,9 @@ namespace KillerNotes.Screens
 
         /// <summary>Which note a save may replace (NoteStore.StampOf).</summary>
         internal string? Stamp { get; private set; }
+
+        /// <summary>Sync was turned on while the note was open. Until now nobody else could change it.</summary>
+        internal void TakeStamp() => Stamp ??= NoteStore.StampNow(Id);
 
         internal State Why { get; private init; }
 
@@ -84,20 +88,24 @@ namespace KillerNotes.Screens
         internal Attachment? Held(string hash) => _attachments.GetValueOrDefault(hash);
 
         /// <summary>Writes the note when it differs from what is stored, and says whether it did. A
-        /// failure throws and leaves everything as it was, so the same call can be made again.</summary>
+        /// failure throws and leaves everything as it was, so the same call can be made again. If another
+        /// device's text is in the note by now, that stays, and this becomes a note of its own.</summary>
         internal bool Save(string title, NoteNode note)
         {
             if (!CanEdit || (title == Title && ReferenceEquals(note, Note))) return false;
             if (IsMarkdown)
             {
                 string text = MarkdownNote.TextOf(note);
-                Stamp = NoteStore.SaveMarkdown(Id, title, MarkdownNote.Encode(text), text, Stamp);
+                byte[] content = MarkdownNote.Encode(text);
+                try { Stamp = NoteStore.SaveMarkdown(Id, title, content, text, Stamp); }
+                catch (NoteChangedException) { (Id, Stamp) = NoteStore.SaveBeside(Id, title, NoteRecord.FormatMarkdown, content, text, WikiLinks.Parse(text), []); }
             }
             else
             {
                 var (content, text, held) = Pack(note, Held);
-                string labels = Labels(note, Held);
-                Stamp = NoteStore.SaveEditorState(Id, title, content, labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held, basedOn: Stamp);
+                string labels = Labels(note, Held), plain = labels.Length == 0 ? text : text + "\n" + labels;
+                try { Stamp = NoteStore.SaveEditorState(Id, title, content, plain, WikiLinks.Parse(text), held, basedOn: Stamp); }
+                catch (NoteChangedException) { (Id, Stamp) = NoteStore.SaveBeside(Id, title, NoteRecord.FormatRich, content, plain, WikiLinks.Parse(text), held); }
             }
             (Title, Note) = (title, note);
             return true;

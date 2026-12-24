@@ -80,9 +80,10 @@ namespace KillerNotes.Screens.Tests
             foreach (string typed in new[] { "a", "ab" }) Assert.True(open.Save("Plan", MarkdownNote.ToNote(typed)));
 
             NoteStore.Save(id, "Plan", MarkdownNote.Encode("arrived"), "arrived");
-            Assert.Throws<NoteChangedException>(() => open.Save("Plan", MarkdownNote.ToNote("abc")));
+            Assert.True(open.Save("Plan", MarkdownNote.ToNote("abc")));
             Assert.Equal("arrived", Text(id));
-            Assert.Equal("ab", MarkdownNote.TextOf(open.Note));   // not taken for saved
+            Assert.NotEqual(id, open.Id);   // both are notes now
+            Assert.Equal(("abc", markdown), (Text(open.Id), NoteStore.GetNote<NoteRecord>(open.Id)?.IsMarkdown));
         }
 
         [Fact]

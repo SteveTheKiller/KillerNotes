@@ -343,8 +343,9 @@ namespace KillerNotes.Screens
                     app.Host.HideFromSwitcher(NoteStore.HasPassword);
                     app.CloseAll();
                     app.Side.Refresh();
+                    app.StartSync();   // it ended with the old password
                     app.Toast(W[password.Length == 0 ? "St_PwRemoved" : has ? "St_PwChanged" : "St_Encrypted"]);
-                }, ex => app.Toast(W.Of("St_PwFailed", ex.Message)));
+                }, ex => { app.StartSync(); app.Toast(W.Of("St_PwFailed", ex.Message)); });
             }
             foreach (var one in new Control[] { field, again, wrong, K.Text(W["Phone_PasswordLost"], 13, "MutedTextBrush"), apply }) all.Children.Add(one);
             Child = Titled(W["TT_Lock"], NoteStore.IsReadOnly ? K.Text(W.Of("St_ReadOnly", NoteStore.ReadOnlyOwner ?? "?")) : all);

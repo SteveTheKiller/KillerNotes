@@ -53,6 +53,8 @@ namespace KillerNotes.Screens
             Speech = new SpeechStore(this);
             Note = new NotePane(this);
             Side = new SidePanel(this);
+            Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Arrived = ShowArrived };
+            _listIsOld.Tick += (_, _) => ShowArrivedInList();
 
             Grid.SetColumn(_noteHost, 1);
             foreach (var layer in new Control[] { _scrim, _over, _front }) Grid.SetColumnSpan(layer, 2);
@@ -281,6 +283,7 @@ namespace KillerNotes.Screens
                 && NoteStore.GetNote<NoteRecord>(id) is { IsDeleted: false } && Note.Open(id);
             if (!found) Note.Clear();
             Side.Refresh();
+            StartSync();
             if (found) return;
             if (!NoteStore.IsReadOnly && NoteStore.List<NoteRecord>().Count == 0 && ShowNote(NoteStore.Create(""))) Note.FadeIn();
             else OpenPanel();
@@ -385,6 +388,7 @@ namespace KillerNotes.Screens
             // Before locking: the backup takes the database first and copies it through a connection of its own.
             if (!_locks.IsOpening && !_working) BackupsPage.IfDue(this);
             if (_locks.Left()) Lock();
+            else Sync.Hurry();   // the system stops the app in a moment
         }
 
         /// <summary>The window is going away for good. Another one may follow in the same process.</summary>
@@ -430,8 +434,9 @@ namespace KillerNotes.Screens
         {
             IsAway = false;
             Sheets.ForgetShared(this, atOnce: false);
-            if (_locks.Returned()) Lock();
-            else (Front as UnlockPage)?.Greet();
+            if (_locks.Returned()) { Lock(); return; }
+            (Front as UnlockPage)?.Greet();
+            Sync.Hurry();
         }
 
         internal void ScreenLocked()
@@ -466,6 +471,7 @@ namespace KillerNotes.Screens
             _front.Children.Remove(view);
             TellReaders();
             layer.Closed?.Invoke();
+            if (_layers.Count == 0) Sync.Free();
         }
 
         internal void CloseAll()
@@ -554,11 +560,14 @@ namespace KillerNotes.Screens
         internal bool ShowNote(long id)
         {
             if (!Note.Open(id)) return false;
-            Settings["LastNote"] = NoteStore.ActiveDbFile + "|" + id;
+            Remember(id);
             Side.Mark();
             if (!IsWide) ClosePanel();
             return true;
         }
+
+        /// <summary>This note is open again after the next start.</summary>
+        internal void Remember(long id) => Settings["LastNote"] = NoteStore.ActiveDbFile + "|" + id;
 
         internal void NewNote(int format = NoteRecord.FormatRich, string group = "")
         {
@@ -575,6 +584,51 @@ namespace KillerNotes.Screens
             if (Note.Current?.Id != id) return;
             Note.Clear();
             OpenPanel();
+        }
+
+        // ---- Sync ----
+
+        /// <summary>Keeps the open database in sync, if it is one that syncs.</summary>
+        internal NoteSync Sync { get; }
+
+        // Many notes can arrive one after the other, and the list shows them together.
+        private readonly DispatcherTimer _listIsOld = new() { Interval = TimeSpan.FromMilliseconds(300) };
+
+        /// <summary>A database was opened, or it has another password.</summary>
+        internal void StartSync()
+        {
+            Note.Current?.TakeStamp();
+            Sync.Start();
+        }
+
+        // Behind taps and typing, and not while another thread has the database.
+        private async Task<bool> OnScreenThread(Func<bool> work, CancellationToken stop)
+        {
+            while (true)
+            {
+                if (await Dispatcher.UIThread.InvokeAsync(() => IsInUse ? (bool?)null : work(), DispatcherPriority.Background, stop) is { } done) return done;
+                await Task.Delay(100, stop);
+            }
+        }
+        private bool IsInUse => _working || _locks.IsOpening;
+
+        // Whatever is in front of the note can still have something for a place in it, such as a drawing.
+        private IReadOnlyCollection<long> NotesInUse() => Note.Current is { } note && (Note.IsDirty || _layers.Count > 0) ? [note.Id] : [];
+
+        private void ShowArrived(SyncResult arrived)
+        {
+            if (arrived.Notes.Count == 0 && !arrived.Lists) return;
+            _listIsOld.Start();
+            if (Note.Current is not { } note || !arrived.Notes.Contains(note.Id) || Note.ShowArrived()) return;
+            NoteGone(note.Id);
+            ShowArrivedInList();   // it is in front now
+        }
+
+        private void ShowArrivedInList()
+        {
+            if (IsInUse) return;   // the next tick
+            _listIsOld.Stop();
+            Side.Refresh();
         }
 
         // ---- The panel ----
