@@ -19,9 +19,9 @@ namespace KillerNotes.Engine.Tests
             public void Save(string name, byte[]? secret) { if (secret == null) Kept.Remove(name); else Kept[name] = secret; }
         }
 
-        // Keys take a while to make, so all tests have the same devices.
-        private static readonly Secrets Made = new();
-        private static readonly Dictionary<string, DeviceKeys> Devices = new[] { "pc", "phone", "laptop", "newer" }.ToDictionary(n => n, n => { var self = SyncSelf.Make(Made, n); self.Save(); return self.Keys; });
+        // Keys take a while to make, so all tests have the same devices. Each one has only its own keys.
+        private static readonly Dictionary<string, Secrets> Made = new[] { "pc", "phone", "laptop", "newer" }.ToDictionary(n => n, _ => new Secrets());
+        private static readonly Dictionary<string, DeviceKeys> Devices = Made.ToDictionary(m => m.Key, m => { var self = SyncSelf.Make(m.Value, m.Key); self.Save(); return self.Keys; });
         private static readonly SyncList List = Devices.Skip(1).Aggregate(SyncList.First(Devices.First().Value, Devices.First().Key, DeviceKeys.Make().Public), (list, d) => list.With(d.Value.Public, d.Key));
 
         /// <summary>What lies on one way. A server keeps the last state of an item, and in a folder every device has its own.</summary>
@@ -86,7 +86,7 @@ namespace KillerNotes.Engine.Tests
             Path.Combine(Path.GetTempPath(), "kn-devices-" + Guid.NewGuid().ToString("N"))).FullName;
         private readonly SyncKeys _keys = SyncKeys.Make();
         private readonly Dictionary<SyncWay, Place> _places = new() { [SyncWay.Server] = new(), [SyncWay.Folder] = new() };
-        private readonly Secrets _secrets = new();
+        private readonly Dictionary<string, Secrets> _secrets = Made.ToDictionary(m => m.Key, m => { var own = new Secrets(); foreach (var secret in m.Value.Kept) own.Save(secret.Key, secret.Value); return own; });
         private NoteStore.SyncedNotepad? _notepad;
         private SyncBook? _book;
         private SyncLoop? _loop;
@@ -129,8 +129,6 @@ namespace KillerNotes.Engine.Tests
         /// <summary>Nothing in these tests really waits.</summary>
         internal static T Now<T>(Task<T> task) => task.GetAwaiter().GetResult();
 
-        internal PretendDevices() { foreach (var secret in Made.Kept) _secrets.Save(secret.Key, secret.Value); }
-
         public void Dispose()
         {
             NoteStore.Close();
@@ -165,13 +163,13 @@ namespace KillerNotes.Engine.Tests
             _loop = Open_();
             if (_loop == null)
             {
-                var me = SyncSelf.Load(_secrets, IdOf(device)) ?? throw new InvalidOperationException("The device has no keys.");
+                var me = SyncSelf.Load(_secrets[device], IdOf(device)) ?? throw new InvalidOperationException("The device has no keys.");
                 Assert(Now(SyncLoop.Begin(_notepad, me, List, _keys, ways, CancellationToken.None)));
                 _loop = Open_();
             }
             _notepad.Together(() => _book = new SyncBook(_notepad, Devices[device], List, _keys));
 
-            SyncLoop? Open_() => Now(SyncLoop.Open(_notepad, _secrets, NoteStore.DbPath, _ => _places.Where(p => (ways & p.Key) != 0).Select(p => new Road(p.Value, p.Key, device, () => _canStore)), CancellationToken.None));
+            SyncLoop? Open_() => Now(SyncLoop.Open(_notepad, _secrets[device], NoteStore.DbPath, _ => _places.Where(p => (ways & p.Key) != 0).Select(p => new Road(p.Value, p.Key, device, () => _canStore)), CancellationToken.None));
         }
         private static void Assert(bool open) { if (!open) throw new InvalidOperationException("The notepad isn't open."); }
 

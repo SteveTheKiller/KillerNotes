@@ -125,6 +125,35 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
+        [Fact]
+        public void ANotepadThatWasCopiedWhileItWasSyncingJoinsWithWhatItHas()
+        {
+            _devices.On("pc", sync: false);
+            NoteStore.AddGroup("Work");
+            foreach (string title in new[] { "a", "b", "gone here", "gone there" }) NoteStore.SetNoteGroup(Make(title), "Work");
+            Put(NoteStore.Create("p"), "p", NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture(Photo, "jpeg"))))));
+            _devices.Settle("pc");
+            _devices.CopyTo("phone");
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>newer on the pc</P>");
+            NoteStore.RenameGroup("Work", "Jobs");
+            NoteStore.Delete(Find("gone there"));
+            _devices.Settle("pc");
+
+            _devices.On("phone", sync: false);   // it has the pc's file, but not its keys
+            Type(Find("b"), "b", "<P>changed in the copy</P>");
+            NoteStore.Delete(Find("gone here"));
+            Make("c");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(["a", "b", "c", "p"], Titles());
+                Assert.Equal(("newer on the pc", "changed in the copy"), (Text(Find("a")), Text(Find("b"))));
+                Assert.Equal(["Jobs"], Groups());
+            }
+        }
+
         [Theory]
         [InlineData("in another color")]
         [InlineData("deleted")]
@@ -1083,6 +1112,45 @@ namespace KillerNotes.Engine.Tests
             NoteStore.DeleteGroup("Job");
             Same("pc", "phone", "laptop");
             Assert.Equal(new(null, null), _devices.Roles["pc"]);
+        }
+
+        [Theory]
+        [InlineData("group")]
+        [InlineData("tag")]
+        public void ANewOneWithTheNameOfOneThatWasJoinedTakesNoNotesAlong(string kind)
+        {
+            const string old = "Home";
+            bool group = kind == "group";
+            string Id(string name) => (group ? NoteStore.GroupSyncId(name) : NoteStore.TagSyncId(name)) ?? "";
+            void Add(string name) { if (group) NoteStore.AddGroup(name); else NoteStore.AddTag(name, "#123456"); }
+            void Into(string note, string name) { if (group) NoteStore.SetNoteGroup(Find(note), name); else NoteStore.SetNoteTags(Find(note), name); }
+            string Of(string note) => group ? Row(note).Notebook : Row(note).Tags;
+
+            _devices.On("pc", sync: false);
+            Add(old);
+            Make("n");
+            Into("n", old);
+            Same("pc", "phone");
+            _devices.On("phone");
+            string goes = Id(old);
+            if (group) NoteStore.RenameGroup(old, "Work"); else NoteStore.RenameTag(old, "Work");
+            _devices.Talk("phone");
+            _devices.On("laptop", sync: false);
+            Add("Work");
+            _devices.Talk("laptop");
+            _devices.Talk("pc");   // it hears of the new name and of the other one at once
+            Assert.Equal("Work", Of("n"));
+            Assert.True(string.CompareOrdinal(Id("Work"), goes) < 0);   // the lower ID stays, so the pc's own one is the one that went
+
+            Add(old);
+            Make("m");
+            Into("m", old);
+            Same("pc", "phone", "laptop");
+            foreach (string device in new[] { "pc", "phone", "laptop" })
+            {
+                _devices.On(device);
+                Assert.Equal(("Work", old), (Of("n"), Of("m")));
+            }
         }
 
         [Fact]

@@ -385,7 +385,7 @@ namespace KillerNotes.Services
                 var renamed = rows.Where(r => !_groups.TryGetValue(r.Id, out var now) || now.Path != r.Path).ToDictionary(r => SameName(r.Path), r => ShownFor(new(Group, r.Id)) is { } id ? _groups[id].Path
                     : _groups.Values.FirstOrDefault(g => SameName(g.Path) == SameName(r.Path))?.Path ?? "");   // one with the same name took its place
                 foreach (var row in rows)
-                    if (!_groups.ContainsKey(row.Id)) Do("DELETE FROM groups WHERE name = $a", row.Path);
+                    if (!_groups.ContainsKey(row.Id)) DeleteRow(Group, row.Id, row.Path);
                     else if (renamed.ContainsKey(SameName(row.Path))) Do("UPDATE groups SET name = $a WHERE name = $b", Aside(row.Id), row.Path);   // two can have swapped their names
                 foreach (var group in _groups.Values.OrderBy(g => g.Path.Length))
                 {
@@ -410,7 +410,7 @@ namespace KillerNotes.Services
                 var renamed = rows.Where(r => !_tags.TryGetValue(r.Id, out var now) || now.Name != r.Name).ToDictionary(r => SameName(r.Name), r => ShownFor(new(Tag, r.Id)) is { } id ? _tags[id].Name
                     : _tags.Values.FirstOrDefault(t => SameName(t.Name) == SameName(r.Name))?.Name);
                 foreach (var row in rows)
-                    if (!_tags.ContainsKey(row.Id)) Do("DELETE FROM tags WHERE name = $a", row.Name);
+                    if (!_tags.ContainsKey(row.Id)) DeleteRow(Tag, row.Id, row.Name);
                     else if (renamed.ContainsKey(SameName(row.Name))) Do("UPDATE tags SET name = $a WHERE name = $b", Aside(row.Id), row.Name);
                 foreach (var tag in _tags.Values.OrderBy(t => t.Id))
                 {
@@ -433,6 +433,14 @@ namespace KillerNotes.Services
             }
 
             private static string Aside(SyncId id) => "\u001E" + id;
+
+            // One that was joined into another isn't deleted, and its notes belong to the other one now. A new one of its old name
+            // would find its ID, stand by itself again, and take those notes along.
+            private void DeleteRow(string kind, SyncId id, string name)
+            {
+                Do($"DELETE FROM {kind}s WHERE name = $a", name);
+                if (Live(new(kind, id)) != null) Do($"UPDATE sync_{kind}s SET name = NULL WHERE uid = $a", id.ToString());
+            }
 
             // The row with the ID comes first, so that the trigger finds the name taken and gives out none.
             private void GiveId(string table, SyncId id, string name)
