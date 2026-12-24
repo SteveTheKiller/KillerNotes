@@ -664,6 +664,48 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void NobodyCanDrawOnWhatHasNotArrived()
+        {
+            var sketch = Sketch("words");
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg"), Picture(Png(1), named: sketch)), sketch);
+            _devices.Talk("pc");
+            _devices.Talk("phone", files: false);
+            Assert.All(Pictures(Find("a")), p => Assert.True(NoteStore.IsOnTheWay(p["ToolTip"], File(p))));
+
+            // The small picture of the drawing is here, and what was drawn is not.
+            NoteStore.Sync(PretendDevices.IdOf("phone"), new SyncArrivals { Files = [Png(1)] });
+            var drawing = Pictures(Find("a"))[1];
+            Assert.False(IsGray(drawing));
+            Assert.True(NoteStore.IsOnTheWay(drawing["ToolTip"], File(drawing)));
+
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.All(Pictures(Find("a")), p => Assert.False(NoteStore.IsOnTheWay(p["ToolTip"], File(p))));
+        }
+
+        [Fact]
+        public void AVersionThatDrawsOnAGrayPictureAnywayCostsNobodyTheRealOne()
+        {
+            var (id, _) = WithGray();
+            var drawn = Sketch("over it");
+            Put(id, "a", With("text", Picture(Png(3), named: drawn)), drawn);   // 2.0.1 opens this notepad too, and knows nothing of gray pictures
+            Same("pc", "phone");
+            _devices.On("pc");
+            var kept = NoteStore.LoadVersion(Assert.Single(NoteStore.ListHistory(Find("a"))).Id) ?? throw new InvalidOperationException("No version.");
+            Assert.Equal(Photo, Assert.Single(NoteParts.TakeOut(kept.Content ?? []).Files).Bytes);
+
+            // Also when the last version in the history is only a moment old.
+            Put(Find("a"), "a", With("more", Picture(Png(4))));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Put(id, "a", With("nothing"));
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Contains(NoteStore.ListHistory(Find("a")), v => NoteParts.TakeOut(NoteStore.LoadVersion(v.Id)?.Content ?? []).Files.Any(f => f.Hash == Attachments.HashOf(Png(4))));
+        }
+
+        [Fact]
         public void AResizedGrayPictureBecomesTheRealOneInItsNewSize()
         {
             var (id, gray) = WithGray();

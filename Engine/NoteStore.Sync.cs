@@ -64,7 +64,8 @@ CREATE TABLE sync_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
             return result;
         }
 
-        /// <summary>The items whose state the others don't have yet.</summary>
+        /// <summary>The items whose state the others don't have yet. The files an item names (SyncFileOf) go out before it does: once
+        /// the text here is another one, they can be gone, and a copy made elsewhere would stay gray.</summary>
         internal static List<SyncItem> SyncOutbox()
         {
             var found = new List<SyncItem>();
@@ -114,6 +115,12 @@ CREATE TABLE sync_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
             if (GetAttachment(hash) is { } attachment) return attachment.Payload;
             return PictureOf(db, hash);
         }
+
+        /// <summary>Whether the picture in a note stands for one, or for a drawing, that has not arrived yet. Nobody may draw on
+        /// it: the drawing would take the place of the real one on every device.</summary>
+        internal static bool IsOnTheWay(object? toolTip, byte[]? file) =>
+            file != null && MissingPicture.Read(file) != null
+            || Attachments.TryParseMarker(toolTip, out _, out string hash) && HasSyncIds && GetAttachment(hash) == null && SyncMissing().Contains(hash);
 
         // The pictures are inside the notes, so one is found through a note that has it.
         private static byte[]? PictureOf(SqliteConnection db, string hash)

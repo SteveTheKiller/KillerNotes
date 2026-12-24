@@ -114,8 +114,11 @@ namespace KillerNotes.Services
                     var tags = TagsOfRow(row);
                     var had = TagsOf(old);
                     foreach (var tag in had.Where(t => !tags.Contains(t.Id))) changes.Add(new(TagPart + tag.Id, PartType.Last, PartValue.None));
-                    long place = had.Select(t => t.Place + 1).DefaultIfEmpty(0).Max();
-                    foreach (var tag in tags.Where(t => !had.Any(h => h.Id.Equals(t)))) changes.Add(new(TagPart + tag, PartType.Last, PartValue.Of(Numbered(place++))));
+                    // A new tag comes after the others, so it is the only one written. Another order gives each its place again.
+                    var stay = had.Where(t => tags.Contains(t.Id)).ToList();
+                    bool inOrder = stay.Select(t => t.Id).SequenceEqual(tags.Take(stay.Count));
+                    long place = inOrder ? stay.Select(t => t.Place + 1).DefaultIfEmpty(0).Max() : 0;
+                    foreach (var tag in inOrder ? tags.Skip(stay.Count) : tags) changes.Add(new(TagPart + tag, PartType.Last, PartValue.Of(Numbered(place++))));
 
                     if (text || old == null)
                     {
@@ -229,8 +232,8 @@ namespace KillerNotes.Services
                     }
                     if (known.Waiting != null) (known.Waiting, known.Changed) = (null, true);
                     var merged = known.Item == null ? item : SyncItem.Merge(known.Item, item);
-                    bool send = SyncBytes.Compare(merged.ToBytes(), item.ToBytes()) != 0;
-                    if (send != known.Send) (known.Send, known.Changed) = (send, true);
+                    // Only SyncSent says that the others have it. What arrived can be this device's own, back on another way.
+                    if (!known.Send && SyncBytes.Compare(merged.ToBytes(), item.ToBytes()) != 0) (known.Send, known.Changed) = (true, true);
                     if (known.Item != null && SyncBytes.Compare(merged.ToBytes(), known.Item.ToBytes()) == 0) continue;
                     Put(known, merged);
                     // One that was let go here comes back when somebody took it out of the trash.
@@ -454,7 +457,9 @@ namespace KillerNotes.Services
                     return;
                 }
                 var text = TextOf(value) ?? throw new InvalidOperationException("The note's text is not there.");
-                Snapshot(row.Id, force: false, tx);
+                // A picture that the new text doesn't have stays in the history, however young the last version is.
+                bool loses = known.Before?.Shown(TextPart) is { } old && old.Files.Any(f => !value.Files.Contains(f));
+                Snapshot(row.Id, force: loses, tx);
                 Keep(row.Id);
                 byte[] content = NoteParts.PutBack(text.Text, Picture);
                 Store(row.Id, text.Title, text.Format, content, text.Modified);

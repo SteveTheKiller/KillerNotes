@@ -301,6 +301,7 @@ namespace KillerNotes.Screens
         internal void OpenSketchPad(NotePosition at = default, NoteNode? picture = null)
         {
             if (!TakesPictures()) return;
+            if (picture != null && Current?.HeldBy(picture) == null && NoteStore.IsOnTheWay(picture["ToolTip"], picture.Picture?.Bytes)) return;
             HideKeyboard();
             try
             {

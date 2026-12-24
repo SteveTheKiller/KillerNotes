@@ -1,0 +1,136 @@
+using KillerFamily.Sync;
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Engine.Tests
+{
+    /// <summary>
+    /// Three notepads in which things are typed, moved, renamed, trashed and deleted at random, while messages are lost, repeated and
+    /// mixed up. At the end all three have to be the same, and every text has to be there unless somebody who had it replaced or deleted it.
+    /// </summary>
+    [Collection(nameof(NoteStore))]   // one notepad is open at a time
+    public sealed class SyncRandomTests : IDisposable
+    {
+        private readonly PretendDevices _devices = new();
+        public void Dispose() => _devices.Dispose();
+
+        /// <summary>KN_SYNC_SEEDS=200 tries that many more.</summary>
+        public static IEnumerable<object[]> More() =>
+            Enumerable.Range(100, int.TryParse(Environment.GetEnvironmentVariable("KN_SYNC_SEEDS"), out int more) ? more : 1).Select(s => new object[] { s });
+
+        private static readonly string[] Names =["pc", "laptop", "phone"], Words = ["Work", "Home", "Music", "work"];
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        [InlineData(6)]
+        [MemberData(nameof(More))]
+        public void NotepadsEndUpTheSame(int seed)
+        {
+            var random = new Random(seed);
+            var replaced = new HashSet<string>();   // texts that somebody had in front of them when they replaced or deleted them
+            var typed = new List<string>();
+            var onTheWay = new List<byte[]>();
+            T Any<T>(IReadOnlyList<T> of) => of[random.Next(of.Count)];
+            List<NoteRecord> Live() => NoteStore.List<NoteRecord>();
+            List<string> Groups() => [.. NoteStore.ListGroupTree().Select(g => g.Path)];
+            string Text(long id) => NoteStore.LoadPlain(id).Trim();
+
+            for (int turn = 0; turn < 14; turn++)
+            {
+                string device = Any(Names);
+                _devices.On(device);
+                for (int step = random.Next(2, 7); step > 0; step--) Change();
+                switch (random.Next(4))
+                {
+                    case 0: break;   // nobody hears of it for now
+                    case 1: _devices.Talk(device, files: false); break;
+                    case 2: _devices.Talk(device); break;
+                    default:   // a folder: states that arrive late, twice, in any order or never
+                        NoteStore.Sync(PretendDevices.IdOf(device), new SyncArrivals());
+                        foreach (var item in NoteStore.SyncOutbox())
+                        {
+                            _devices.SendFiles(item);
+                            onTheWay.Add(item.ToBytes());
+                        }
+                        _devices.On(Any(Names));
+                        if (onTheWay.Count > 0) NoteStore.Sync(PretendDevices.IdOf(_devices.Open), new SyncArrivals { Items = [.. Enumerable.Range(0, random.Next(1, 9)).Select(_ => SyncItem.Read(Any(onTheWay)))] });
+                        break;
+                }
+            }
+            _devices.Settle(Names);
+
+            string first = _devices.Show(Names[0]);
+            foreach (string device in Names.Skip(1))
+            {
+                string[] mine = _devices.Show(device).Split('\n'), other = first.Split('\n');
+                Assert.True(mine.SequenceEqual(other), string.Join("\n", other.Except(mine).Select(l => Names[0] + ": " + l).Concat(mine.Except(other).Select(l => device + ": " + l))));
+            }
+            var there = new HashSet<string>(Live().Concat(NoteStore.ListTrash<NoteRecord>()).Select(n => Text(n.Id)));
+            Assert.DoesNotContain(typed, t => !replaced.Contains(t) && !there.Contains(t));
+            Assert.DoesNotContain("missing", first);
+            Assert.DoesNotContain(":gray", first);
+            var paths = Groups();
+            Assert.All(Live().Where(n => n.Notebook.Length > 0), n => Assert.Contains(n.Notebook, paths));
+
+            void Change()
+            {
+                var notes = Live();
+                int what = notes.Count == 0 ? 0 : random.Next(16);
+                long id = notes.Count == 0 ? 0 : Any(notes).Id;
+                switch (what)
+                {
+                    case 0: case 1: Type(NoteStore.Create("n")); break;
+                    case 2: case 3: case 4: case 5:
+                        replaced.Add(Text(id));
+                        Type(id);
+                        break;
+                    case 6: NoteStore.SetPinned(id, random.Next(2) == 0); break;
+                    case 7: NoteStore.SetTitleColor(id, random.Next(3) == 0 ? "" : "#00000" + random.Next(10)); break;
+                    case 8: NoteStore.SetNoteTags(id, string.Join(", ", NoteStore.ListTags().Select(t => t.Name).Where(_ => random.Next(3) == 0))); break;
+                    case 9: if (Groups().Count > 0) NoteStore.SetNoteGroup(id, Any(Groups())); break;
+                    case 10:
+                        string parent = Groups().Count > 0 && random.Next(2) == 0 ? Any(Groups()) : "", name = Any(Words);
+                        NoteStore.AddGroup(NoteStore.GroupPath(parent, name), parent);
+                        break;
+                    case 11:
+                        if (Groups().Count == 0) break;
+                        string path = Any(Groups());
+                        if (random.Next(3) == 0) NoteStore.DeleteGroup(path);
+                        else if (random.Next(2) == 0) NoteStore.MoveGroup(path, random.Next(2) == 0 ? "" : Any(Groups()), null);
+                        else if (Any(Words) is var to && !Groups().Contains(NoteStore.GroupPath(NoteStore.GroupParentOf(path), to), StringComparer.OrdinalIgnoreCase)) NoteStore.RenameGroup(path, to);
+                        break;
+                    case 12:
+                        string tag = Any(NoteStore.ListTags()).Name;
+                        if (random.Next(3) == 0 && NoteStore.ListTags().Count > 3) NoteStore.DeleteTag(tag);
+                        else if (Any(Words) is var other && !NoteStore.ListTags().Any(t => string.Equals(t.Name, other, StringComparison.OrdinalIgnoreCase))) NoteStore.RenameTag(tag, other);
+                        else NoteStore.SetTagColor(tag, "#11111" + random.Next(10));
+                        break;
+                    case 13: NoteStore.Trash(id); break;
+                    case 14: foreach (var n in NoteStore.ListTrash<NoteRecord>()) NoteStore.Restore(n.Id); break;
+                    default:
+                        foreach (var n in NoteStore.ListTrash<NoteRecord>()) replaced.Add(Text(n.Id));
+                        NoteStore.EmptyTrash();
+                        break;
+                }
+            }
+
+            void Type(long id)
+            {
+                string text = "t" + seed + "x" + typed.Count;
+                typed.Add(text);
+                byte[] file = [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 2, 0, 0, 0, 1, 0, 8, 6, 0, 0, 0, (byte)random.Next(5)];
+                var sketch = new Attachment(AttachmentKind.Sketch, SketchData.Serialize([new SketchObject { FontSize = 10 + random.Next(4) }]));
+                var picture = NoteNode.Image(new NotePicture(file, "png"));
+                if (random.Next(2) == 0) picture = picture.With("ToolTip", Attachments.Marker(sketch.Kind, sketch.Hash));
+                var note = NoteNode.Create(NodeKind.Section, random.Next(2) == 0 ? NoteNode.Paragraph(NoteNode.Run(text)) : NoteNode.Paragraph(NoteNode.Run(text), NoteNode.Create(NodeKind.InlineUIContainer, picture)));
+                NoteStore.SaveEditorState(id, "n" + random.Next(3), NotePackage.Write(note), NoteText.Of(note), [], [sketch]);
+            }
+        }
+    }
+}

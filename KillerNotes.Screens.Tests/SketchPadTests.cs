@@ -437,6 +437,29 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
+        public async Task APictureThatHasNotArrivedIsNotDrawnOn()
+        {
+            byte[] gray = new MissingPicture(new('a', 64), "png", 300, 200).Draw();
+            long id = Add("Rack", Line(NoteNode.Image(new NotePicture(gray, "png"))));
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                await TapPicture(phone);
+                phone.App.Note.OpenSketchPad(default, PictureIn(phone));
+                phone.Settle();
+                Assert.Null(phone.App.Front);
+
+                NoteStore.Save(id, "Rack", NotePackage.Write(Line(NoteNode.Image(new NotePicture(Photo(300, 200), "png")))), "");
+                phone.App.Note.Clear();   // it is open already, with the old text
+                phone.App.Note.Open(id);
+                phone.Settle();
+                phone.App.Note.OpenSketchPad(default, PictureIn(phone));
+                phone.Settle();
+                Assert.IsType<SketchPage>(phone.App.Front);
+            }, Width, Height);
+        }
+
+        [Fact]
         public async Task APadSaysWhyItDoesNotOpen()
         {
             long id = NoteStore.Create("plain", NoteRecord.FormatMarkdown);

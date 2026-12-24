@@ -51,18 +51,19 @@ namespace KillerNotes.Engine.Tests
             File.Copy(from, Path.Combine(Directory.CreateDirectory(Path.Combine(_folder, device)).FullName, Path.GetFileName(from)));
         }
 
-        /// <summary>The device takes everything the server has, and sends what is new here.</summary>
+        /// <summary>The device takes everything the server has, and sends what is new here, files first. Without <paramref name="files"/>
+        /// it takes the items alone, as one that is cut off before the files come.</summary>
         internal SyncResult Talk(string device, bool files = true, params long[] busy)
         {
             On(device);
             var result = NoteStore.Sync(IdOf(device), new SyncArrivals { Items = [.. Server.Values.Select(Through)], Busy = busy, Roles = Roles.TryGetValue(device, out var mine) ? mine : null });
             if (result.Roles is { } roles) { Roles[device] = roles; NoteStore.SyncRolesApplied(roles); }
-            Send(files);
+            Send();
             if (files)
                 for (var missing = Known(); missing.Count > 0; missing = Known())
                 {
                     NoteStore.Sync(IdOf(device), new SyncArrivals { Files = missing, Busy = busy });
-                    Send(files);
+                    Send();
                     if (Known().Count == missing.Count) break;   // the note is in use
                 }
             return result;
@@ -70,22 +71,20 @@ namespace KillerNotes.Engine.Tests
             List<byte[]> Known() => [.. NoteStore.SyncMissing().Where(Files.ContainsKey).Select(hash => Files[hash])];
         }
 
-        private void Send(bool files)
+        private void Send()
         {
             foreach (var item in NoteStore.SyncOutbox())
             {
-                if (files) Ask(item);
+                SendFiles(item);
                 Server[item.Name] = Server.TryGetValue(item.Name, out var had) ? SyncItem.Merge(had, Through(item)) : Through(item);
                 NoteStore.SyncSent(item);
             }
-            // A server says what it lacks, so a device that was cut off sends it later.
-            if (files) foreach (var item in Server.Values) Ask(item);
+        }
 
-            void Ask(SyncItem item)
-            {
-                foreach (string hash in item.Files.Select(f => string.Concat(f.Sha256.Select(b => b.ToString("x2")))))
-                    if (!Files.ContainsKey(hash) && NoteStore.SyncFileOf(hash) is { } bytes) Files[hash] = bytes;
-            }
+        internal void SendFiles(SyncItem item)
+        {
+            foreach (string hash in item.Files.Select(f => string.Concat(f.Sha256.Select(b => b.ToString("x2")))))
+                if (!Files.ContainsKey(hash) && NoteStore.SyncFileOf(hash) is { } bytes) Files[hash] = bytes;
         }
 
         /// <summary>As it is after the way there: written and read.</summary>
@@ -102,7 +101,7 @@ namespace KillerNotes.Engine.Tests
             }
             throw new InvalidOperationException("The devices never agree.");
 
-            string State() => string.Join("\n", Server.OrderBy(i => i.Key).Select(i => Convert.ToBase64String(i.Value.ToBytes())));
+            string State() => Files.Count + "\n" + string.Join("\n", Server.OrderBy(i => i.Key).Select(i => Convert.ToBase64String(i.Value.ToBytes())));
         }
 
         /// <summary>Everything in a device's notepad that has to be the same on all.</summary>

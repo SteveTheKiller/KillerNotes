@@ -31,9 +31,10 @@
     <None Include="$(SqlCipherLibrary)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- The short form the engine's tests write notes in. -->
+  <!-- The short form the engine's tests write notes in, and their pretend devices. -->
   <ItemGroup>
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
+    <Compile Include="..\KillerNotes.Engine.Tests\PretendDevices.cs" />
   </ItemGroup>
 
   <ItemGroup>

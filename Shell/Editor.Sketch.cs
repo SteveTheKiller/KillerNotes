@@ -67,6 +67,7 @@ namespace KillerNotes.Shell
         private void OpenSketchPadForEditImage(Image target)
         {
             if (target.Source is not System.Windows.Media.Imaging.BitmapSource bs) return;
+            if (NoteStore.IsOnTheWay(target.ToolTip, target.ToolTip is string name && _pictures.TryGetValue(name, out var file) ? file : null)) return;   // Engine/NoteStore.Sync.cs
             ShowSketchPad();
             _sketchSession = new SketchSession(_currentId);
             _sketchEditTarget = target;
