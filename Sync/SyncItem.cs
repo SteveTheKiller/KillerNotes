@@ -122,7 +122,8 @@ namespace KillerFamily.Sync
     /// <summary>
     /// The state of one note, appointment, group and so on, as every device keeps it and sends it. It never changes: writing,
     /// deleting and merging each give a new state. Two devices that have merged the same changes, in any order and any number
-    /// of times, hold the same bytes. The format and its reasons are written down in sync-format.html.
+    /// of times, hold the same bytes, at the latest once they have told each other what came out. A deletion drops the values it
+    /// knew, so an item that comes back can have an older one until then. The format and its reasons are written down in sync-format.html.
     /// </summary>
     public sealed class SyncItem
     {

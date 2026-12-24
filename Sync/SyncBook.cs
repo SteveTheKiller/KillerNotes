@@ -85,7 +85,9 @@ namespace KillerFamily.Sync
         private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
         /// <summary>Where each device has files of its own and never writes another one's.</summary>
         private const SyncWay Own = SyncWay.Folder | SyncWay.Drive;
-        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", Owed = "file:", MarkOf = "mark:", Again = "again:";
+        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", MarkOf = "mark:", Again = "again:";
+        /// <summary>Before the hex of a SHA-256: the note that is there as long as <see cref="Keeps"/> says so. KillerNotes looks for it in the notepad itself.</summary>
+        internal const string Owed = "file:";
         /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
         private const byte Reads = 1;
         private readonly ISyncStore _store;
@@ -197,7 +199,9 @@ namespace KillerFamily.Sync
             if (refusal != SyncRefusal.None) return refusal;
 
             Owe(item!, Ways);
-            var had = _store.Get(item!.Name); var full = had == null ? item : SyncItem.Merge(had.Full, item);
+            // In the order in which the entry puts them together. A deletion drops the values it knew, so in another order the text
+            // that's still shown here could be missing in this, and nobody would hear that this device has it.
+            var had = _store.Get(item!.Name); var held = had?.Held == null ? item : SyncItem.Merge(had.Held, item); var full = had?.State == null ? held : SyncItem.Merge(had.State, held);
             bool news = had == null || !Same(full, had.Full), allThere = Same(full, item);
             // Only this device's own marks count here already. The others do in Show. What the app finds in its rows before that
             // was changed by somebody who didn't know of this yet, so it must not come out as newer.
@@ -210,7 +214,7 @@ namespace KillerFamily.Sync
                 if (still != had.Missing) _store.Put(new SyncEntry(had.State, had.Held, still));
                 return refusal;
             }
-            _store.Put(new SyncEntry(had?.State, had?.Held == null ? item : SyncItem.Merge(had.Held, item), allThere ? Keeping & ~way : Keeping));
+            _store.Put(new SyncEntry(had?.State, held, allThere ? Keeping & ~way : Keeping));
             foreach (string n in _store.Notes(Left + hex).ToArray()) if (Covers(full, _store.GetNote(n)!)) _store.PutNote(n, null);
             return refusal;
         }
