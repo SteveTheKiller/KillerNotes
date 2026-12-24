@@ -186,6 +186,20 @@ namespace KillerNotes.Services
             public IEnumerable<string> Notes(string start) => start.Length == 0 ? Read("SELECT name FROM sync_book ORDER BY name", r => r.GetString(0))
                 : Read("SELECT name FROM sync_book WHERE name >= $a AND name < $b ORDER BY name", r => r.GetString(0), start, start.Substring(0, start.Length - 1) + (char)(start[start.Length - 1] + 1));
 
+            /// <summary>Forgets everything it synced with, for a notepad that syncs with something else from now on. The notes, groups
+            /// and tags stay as they are, and so do their IDs.</summary>
+            public void Clear()
+            {
+                // What a note needs stays, because a gray picture can still get its file. So does a file that waits for its place.
+                foreach (string table in new[] { "sync_items", "sync_book", "sync_named", "sync_meta" }) Do("DELETE FROM " + table);
+                Do(AllChangedSql);
+                _entries.Clear();
+                _rows.Clear();
+                _reported.Clear();
+                _toWrite.Clear();
+                (_listsStale, _rewriteLists) = (true, false);
+            }
+
             // ---- Pictures, drawings, recordings and long texts ----
 
             /// <summary>What a note here needs and doesn't have.</summary>

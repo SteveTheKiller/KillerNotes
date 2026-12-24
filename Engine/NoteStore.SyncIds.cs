@@ -61,6 +61,8 @@ CREATE TRIGGER sync_{kind}s_ad AFTER DELETE ON {kind}s BEGIN
     INSERT OR IGNORE INTO sync_dirty SELECT '{kind}', uid, 'row' FROM sync_{kind}s WHERE name = old.name;
 END;";
 
+        private const string AllChangedSql = "INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes UNION ALL SELECT 'group', uid, 'row' FROM sync_groups UNION ALL SELECT 'tag', uid, 'row' FROM sync_tags";
+
         internal static bool HasSyncIds => _db != null && TableExists("sync_notes");
 
         /// <summary>Gives everything in the open notepad its ID. Does nothing when it has them already.</summary>
@@ -86,7 +88,7 @@ END;";
                 foreach (string name in names)
                     Run($"INSERT INTO sync_{table}(uid, name) VALUES ($a, $b)", CalculatedId(table, SameName(name)), name);
             }
-            Run("INSERT INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes UNION ALL SELECT 'group', uid, 'row' FROM sync_groups UNION ALL SELECT 'tag', uid, 'row' FROM sync_tags");
+            Run(AllChangedSql);
             tx.Commit();
 
             SqliteCommand Command(string sql, params object[] values)

@@ -501,6 +501,31 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
+        [Theory]
+        [InlineData("phone")]    // the same devices again
+        [InlineData("laptop")]   // others, over an empty server
+        public void ANotepadThatForgetsWhatItSyncedWithKeepsItsNotesAndTellsAllOfThemAgain(string other)
+        {
+            Start();
+            _devices.Roles["pc"] = new("Work", null);
+            _devices.Roles[other] = new(null, null);
+            _devices.On("pc");
+            Put(NoteStore.Create("p"), "p", NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture(Photo, "jpeg"))))));
+            Same("pc", "phone");
+            string before = _devices.Show("pc");
+            Assert.True(_devices.Notepad.Together(_devices.Notepad.Clear));
+            Assert.Empty(_devices.Notepad.All());
+            Assert.Empty(_devices.Notepad.Notes(""));
+            Assert.Equal(0, _devices.Notepad.Count);
+            Assert.Equal(before, _devices.Show("pc"));
+
+            if (other == "laptop") _devices.LoseServer();
+            _devices.Restart();
+            Same("pc", other);
+            Assert.Equal(before, _devices.Show("pc"));
+            Assert.Equal(("Work", "Work"), (_devices.Roles["pc"].Templates, _devices.Roles[other].Templates));
+        }
+
         [Fact]
         public void TheStatusKnowsWhatWasNotSentYet()
         {
