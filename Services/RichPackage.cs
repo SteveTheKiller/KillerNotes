@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Media;
+using System.Xml;
 
 namespace KillerNotes.Services
 {
@@ -16,6 +18,9 @@ namespace KillerNotes.Services
         internal static void Load(FlowDocument document, byte[] package, Dictionary<string, byte[]>? pictures)
         {
             byte[] named = pictures == null ? package : PictureBytes.Named(package, pictures);
+            // The font the note was saved in belongs to the document. Unless it is there already, WPF pins it
+            // to every paragraph, and the note keeps it when another note font is chosen.
+            if (FontOf(package) is { } font) document.FontFamily = font;
             try { Read(document, named); }
             catch when (!ReferenceEquals(named, package))
             {
@@ -34,6 +39,18 @@ namespace KillerNotes.Services
 
         internal static byte[] Save(FlowDocument document, Dictionary<string, byte[]> pictures) =>
             Save(document.ContentStart, document.ContentEnd, pictures);
+
+        private static FontFamily? FontOf(byte[] package)
+        {
+            try
+            {
+                foreach (string xaml in PackageParts.ReadXaml(package))
+                    using (var reader = XmlReader.Create(new StringReader(xaml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+                        if (reader.MoveToContent() == XmlNodeType.Element && reader.GetAttribute("FontFamily") is { Length: > 0 } font) return new FontFamily(font);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { }   // Read says what is wrong with the note
+            return null;
+        }
 
         private static void Read(FlowDocument document, byte[] package)
         {
