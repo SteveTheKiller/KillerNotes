@@ -380,6 +380,32 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void APictureThatCouldNotBeSavedIsDownloadedOnlyOnce()
+        {
+            Start();
+            _devices.On("pc");
+            Put(Find("a"), "a", With("text", Picture(Photo, "jpeg")));
+            _devices.Talk("pc");
+            _devices.Talk("phone", files: false);
+            Assert.Equal(0, _devices.Loaded);
+            AsAnOlderVersion("CREATE TRIGGER no_room BEFORE INSERT ON sync_files BEGIN SELECT RAISE(ABORT, 'no room'); END");
+            _devices.Loop.BigFiles = true;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                _devices.Loop.Heard();
+                Assert.Contains("no room", Assert.ThrowsAny<Exception>(() => PretendDevices.Now(_devices.Loop.Pass(CancellationToken.None))).Message);
+                Assert.True(IsGray(Assert.Single(Pictures(Find("a")))));
+            }
+            Assert.Equal(1, _devices.Loaded);
+
+            AsAnOlderVersion("DROP TRIGGER no_room");
+            _devices.Talk("phone");
+            Assert.Equal(Photo, File(Assert.Single(Pictures(Find("a")))));
+            Assert.Equal(1, _devices.Loaded);
+            Same("pc", "phone");
+        }
+
+        [Fact]
         public void APassWithNothingNewLeavesTheFileAlone()
         {
             Start();

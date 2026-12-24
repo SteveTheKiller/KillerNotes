@@ -29,6 +29,7 @@ namespace KillerNotes.Engine.Tests
         {
             internal readonly Dictionary<string, (SealedItem Item, long At)> Items = new(StringComparer.Ordinal);
             internal readonly Dictionary<string, byte[]?[]> Files = new(StringComparer.Ordinal);
+            internal int Loaded;   // how many parts of files were asked for
             /// <summary>Whoever uses it, and what the trash of each has let go of.</summary>
             internal readonly HashSet<string> Users = [];
             internal readonly HashSet<(string Item, string Device)> Dropped = [];
@@ -91,7 +92,11 @@ namespace KillerNotes.Engine.Tests
             public Task Forget(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.CompletedTask;
             public Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.FromResult<IReadOnlyList<SyncFileThere>>([.. files.Select(f =>
                 place.Files.TryGetValue(SyncBytes.ToHex(f), out var parts) ? new SyncFileThere(parts.Length, [.. Enumerable.Range(0, parts.Length).Where(p => parts[p] != null)]) : new SyncFileThere(0, []))]);
-            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop) => Task.FromResult(place.Files.TryGetValue(SyncBytes.ToHex(file), out var parts) ? parts[part] : null);
+            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop)
+            {
+                place.Loaded++;
+                return Task.FromResult(place.Files.TryGetValue(SyncBytes.ToHex(file), out var parts) ? parts[part] : null);
+            }
             public Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop)
             {
                 if (!place.Files.TryGetValue(SyncBytes.ToHex(file), out var there)) place.Files[SyncBytes.ToHex(file)] = there = new byte[]?[parts];
@@ -404,6 +409,9 @@ namespace KillerNotes.Engine.Tests
             On(device);
             return [.. Notepad.All().Select(e => (e.Held == null ? "" : "waiting ") + Line(e.Full))];
         }
+
+        /// <summary>How many parts of files were downloaded, by all devices.</summary>
+        internal int Loaded => _places.Values.Sum(p => p.Loaded);
 
         /// <summary>The same for what lies on the ways.</summary>
         internal List<string> Lying() => [.. _places.SelectMany(p => p.Value.Items.Select(i => p.Key + " " + i.Key.Substring(0, i.Key.Length - 64) + " " + i.Value.At + " " + Line(Opened(i.Value.Item))))];
