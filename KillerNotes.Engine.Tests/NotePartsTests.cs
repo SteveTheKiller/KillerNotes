@@ -98,6 +98,30 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void AGrayPictureSomebodyDrewOnIsAPictureOfItsOwn()
+        {
+            // The last row of a picture this small, with one pixel in it changed. The rows with the name are as they were.
+            byte[] gray = new MissingPicture(Attachments.HashOf(Photo), "jpeg", 60, 40).Draw(), drawn = Png1Bit(60, 40, gray, changed: 60 * 40 - 5);
+            Assert.NotNull(MissingPicture.Read(Png1Bit(60, 40, gray, changed: null)));
+            Assert.Null(MissingPicture.Read(drawn));
+        }
+
+        // Packs the rows of a gray picture again, the way a drawing program would.
+        private static byte[] Png1Bit(int width, int height, byte[] gray, int? changed)
+        {
+            int row = 1 + (width + 7) / 8, data = Encoding.ASCII.GetString(gray).IndexOf("IDAT", StringComparison.Ordinal) + 4;
+            var rows = new byte[row * height];
+            using (var inflate = new System.IO.Compression.DeflateStream(new MemoryStream(gray, data + 2, gray.Length - data - 2), System.IO.Compression.CompressionMode.Decompress))
+                for (int got = 0, n; (n = inflate.Read(rows, got, rows.Length - got)) > 0;) got += n;
+            if (changed is { } pixel) rows[pixel / width * row + 1 + pixel % width / 8] ^= (byte)(0x80 >> pixel % width % 8);
+            var packed = new MemoryStream();
+            using (var deflate = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionMode.Compress, leaveOpen: true)) deflate.Write(rows, 0, rows.Length);
+            int length = (int)packed.Length + 2;
+            // Nothing here checks the sums of a chunk, so they are left at 0.
+            return [.. gray.Take(data - 8), 0, 0, (byte)(length >> 8), (byte)length, .. "IDAT"u8.ToArray(), 0x78, 0x9C, .. packed.ToArray(), 0, 0, 0, 0];
+        }
+
+        [Fact]
         public void TheSizeOfEveryKindOfFileIsRead()
         {
             Assert.Equal((1200, 700), PictureSize.Of(Shot));

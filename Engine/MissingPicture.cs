@@ -91,12 +91,12 @@ namespace KillerNotes.Services
 
         // ---- Reading ----
 
-        /// <summary>What the picture stands for, or null when it is a real one. Of a real one no more than the first
-        /// row is unpacked, so this can be asked of every picture.</summary>
+        /// <summary>What the picture stands for, or null when it is a real one, and a gray one that somebody drew on is real.
+        /// Of others no more than the first row is unpacked, so this can be asked of every picture.</summary>
         internal static MissingPicture? Read(byte[] picture)
         {
             if (picture is not [0x89, 0x50, 0x4E, 0x47, ..]) return null;
-            try { return Bytes(picture) is { } name ? Named(name) : null; }
+            try { return Bytes(picture, whole: false) is { } name && Named(name) is { } missing && Bytes(picture, whole: true) != null ? missing : null; }
             catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException or InvalidDataException or IOException) { return null; }
         }
 
@@ -111,8 +111,8 @@ namespace KillerNotes.Services
             return CanName(extension) && At(41) <= int.MaxValue && At(45) <= int.MaxValue ? new(hash.ToString(), extension, (int)At(41), (int)At(45)) : null;
         }
 
-        // The bits in the first pixels, in whatever way the file stores its colors.
-        private static byte[]? Bytes(byte[] png)
+        // The bits in the first pixels, in whatever way the file stores its colors. In the whole picture, every pixel after them has to be a 0.
+        private static byte[]? Bytes(byte[] png, bool whole)
         {
             uint At(int i) => (uint)(png[i] << 24 | png[i + 1] << 16 | png[i + 2] << 8 | png[i + 3]);
             uint wide = At(16), high = At(20);
@@ -123,7 +123,7 @@ namespace KillerNotes.Services
 
             byte[] palette = [];
             var packed = new MemoryStream();
-            for (int at = 8; at + 12 <= png.Length && packed.Length < 100_000;)   // far more than the rows needed can take
+            for (int at = 8; at + 12 <= png.Length && (whole || packed.Length < 100_000);)   // far more than the first rows can take
             {
                 uint length = At(at), chunk = At(at + 4);
                 if (length > png.Length - at - 12) return null;
@@ -137,7 +137,7 @@ namespace KillerNotes.Services
             using var inflate = new DeflateStream(packed, CompressionMode.Decompress);
             var name = new byte[Bits / 8];
             byte[] above = new byte[size], row = new byte[size];
-            for (int i = 0; i < Bits; (above, row) = (row, above))
+            for (int i = 0, last = whole ? width * (int)high : Bits; i < last; (above, row) = (row, above))
             {
                 int filter = inflate.ReadByte();
                 for (int got = 0, n; got < size; got += n)
@@ -147,10 +147,15 @@ namespace KillerNotes.Services
                     int left = x < step ? 0 : row[x - step], up = above[x], corner = x < step ? 0 : above[x - step];
                     row[x] += (byte)(filter switch { 0 => 0, 1 => left, 2 => up, 3 => (left + up) / 2, 4 => Nearest(left, up, corner), _ => throw new InvalidDataException("filter") });
                 }
-                for (int x = 0; x < width && i < Bits; x++, i++)
+                for (int x = 0; x < width && i < last; x++, i++)
                 {
-                    int value = kind == 3 ? palette[3 * (row[x * depth / 8] >> 8 - depth - x * depth % 8 & (1 << depth) - 1)] : row[x * step];
-                    if (value is not (Zero or One)) return null;
+                    // A palette has three colors for a pixel, and all others one or three, then perhaps how solid it is.
+                    byte[] from = kind == 3 ? palette : row;
+                    int first = kind == 3 ? 3 * (row[x * depth / 8] >> 8 - depth - x * depth % 8 & (1 << depth) - 1) : x * step, next = kind == 3 ? 1 : depth / 8;
+                    int value = from[first];
+                    if (value is not (Zero or One) || value == One && i >= Bits) return null;
+                    if (kind is 2 or 3 or 6 && (from[first + next] != value || from[first + 2 * next] != value)) return null;
+                    if (kind is 4 or 6 && from[first + (samples - 1) * next] != 255) return null;
                     if (value == One) name[i / 8] |= (byte)(0x80 >> i % 8);
                 }
             }
