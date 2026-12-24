@@ -1,0 +1,723 @@
+using KillerNotes.Documents;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Engine.Tests
+{
+    /// <summary>Notepads of two and more devices that end up the same through the sync core.</summary>
+    [Collection(nameof(NoteStore))]   // one notepad is open at a time
+    public sealed class SyncTests : IDisposable
+    {
+        private readonly PretendDevices _devices = new();
+        public void Dispose() => _devices.Dispose();
+
+        private static byte[] Rich(string note) => NotePackage.Write(Notes.From(note));
+        private static void Type(long id, string title, string note) =>
+            NoteStore.SaveEditorState(id, title, Rich(note), NoteText.Of(Notes.From(note)), WikiLinks.Parse(NoteText.Of(Notes.From(note))), []);
+        private static long Make(string title, string note = "<P>text</P>") { long id = NoteStore.Create(title); Type(id, title, note); return id; }
+        private static long Find(string title) => NoteStore.List<NoteRecord>().Single(n => n.Title == title).Id;
+        private static string Text(long id) => NoteStore.LoadPlain(id).TrimEnd();
+        private static List<string> Titles() => [.. NoteStore.List<NoteRecord>().Select(n => n.Title).OrderBy(t => t, StringComparer.Ordinal)];
+
+        private void Same(params string[] devices)
+        {
+            _devices.Settle(devices);
+            string first = _devices.Show(devices[0]);
+            foreach (string device in devices.Skip(1)) Assert.Equal(first, _devices.Show(device));
+        }
+
+        // ---- Text and title ----
+
+        [Fact]
+        public void ANoteArrivesWithItsTextTitleAndLinks()
+        {
+            _devices.On("pc");
+            Make("Songs", "<P>one <B>two</B> [[Chords]]</P><L><I><P>three</P></I></L>");
+            NoteStore.SaveMarkdown(NoteStore.Create("List", NoteRecord.FormatMarkdown), "List", MarkdownNote.Encode("# a\n- b"), "# a\n- b");
+            NoteStore.Create("Empty");
+            _devices.Talk("pc");
+
+            _devices.On("phone");
+            var result = _devices.Talk("phone");
+            Assert.Equal(["Empty", "List", "Songs"], Titles());
+            Assert.Equal(3, result.Notes.Count);
+            Assert.Equal("one two [[Chords]]\r\n•\tthree", Text(Find("Songs")));
+            Assert.Equal("Chords", Assert.Single(NoteStore.OutgoingLinks(Find("Songs"))).Title);
+            Assert.Equal("# a\n- b", MarkdownNote.Decode(NoteStore.LoadContent(Find("List"))));
+            Assert.Null(NoteStore.LoadContent(Find("Empty")));
+            Assert.Equal("Songs", Assert.Single(NoteStore.List<NoteRecord>("three")).Title);   // a search finds it
+            Same("pc", "phone");
+        }
+
+        [Fact]
+        public void AChangeGoesBothWaysAndNothingIsDoubled()
+        {
+            _devices.On("pc");
+            Make("a", "<P>1</P>");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Type(Find("a"), "b", "<P>2</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal("2", Text(Find("b")));
+            Assert.Equal(["b"], Titles());
+            Assert.Empty(_devices.Talk("pc").Notes);
+            Assert.Empty(NoteStore.SyncOutbox());
+        }
+
+        [Fact]
+        public void TwoCopiesOfOneNotepadJoinWithoutDoubles()
+        {
+            _devices.On("pc", sync: false);
+            Make("a");
+            NoteStore.AddGroup("Work");
+            NoteStore.SetNoteGroup(Find("a"), "Work");
+            _devices.CopyTo("phone");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(["a"], Titles());
+        }
+
+        [Fact]
+        public void TextsChangedOnBothSidesBothStay()
+        {
+            _devices.On("pc");
+            NoteStore.SetPinned(Make("a", "<P>start</P>"), true);
+            Same("pc", "phone");
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>from the pc</P>");
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>from the phone</P>");
+            Same("pc", "phone");
+            Assert.Equal(["from the pc", "from the phone"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+            Assert.All(NoteStore.List<NoteRecord>(), n => Assert.True(n.Pinned));   // a copy has everything the note has
+            _devices.On("pc");
+            Assert.Equal(2, NoteStore.List<NoteRecord>().Count);
+        }
+
+        [Fact]
+        public void TheSameTextTypedTwiceIsNoConflict()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Type(Find("a"), "a", "<P>end</P>");
+            }
+            Same("pc", "phone");
+            Assert.Equal(["a"], Titles());
+        }
+
+        [Fact]
+        public void TheTextBeforeAChangeFromAnotherDeviceIsInTheHistory()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>end</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            var kept = NoteStore.LoadVersion(Assert.Single(NoteStore.ListHistory(Find("a"))).Id) ?? throw new InvalidOperationException("No version.");
+            Assert.Equal("start", kept.Plain.TrimEnd());
+        }
+
+        [Fact]
+        public void ALongTextTravelsAsAFile()
+        {
+            string text = string.Join(" ", Enumerable.Range(0, 60_000).Select(i => i.ToString()));
+            _devices.On("pc");
+            Make("long", "<P>" + text + "</P>");
+            _devices.Talk("pc", files: false);
+            _devices.Talk("phone", files: false);
+            Assert.Empty(Titles());   // it waits for its text
+            Assert.Single(NoteStore.SyncMissing());
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(text, Text(Find("long")));
+        }
+
+        [Fact]
+        public void ANoteInUseWaitsForItsChange()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>from the phone</P>");
+            _devices.Talk("phone");
+
+            _devices.On("pc");
+            long open = Find("a");
+            Assert.Empty(_devices.Talk("pc", busy: open).Notes);
+            Assert.Equal("start", Text(open));
+            Type(open, "a", "<P>typed meanwhile</P>");   // without having seen the phone's
+            Same("pc", "phone");
+            Assert.Equal(["from the phone", "typed meanwhile"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+        }
+
+        [Fact]
+        public void ATextThisVersionCannotReadWaitsInsteadOfReplacingTheNote()
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            var id = _devices.Server.Keys.Single(k => k.Kind == "note");
+            var item = _devices.Server[id];
+            _devices.Server[id] = item.Write(PretendDevices.IdOf("newer"), item.HighestCount + 1, [new("text", KillerFamily.Sync.PartType.Keep, KillerFamily.Sync.PartValue.Of([9, 9, 9]))]);
+            Assert.Empty(_devices.Talk("pc").Notes);
+            Assert.Equal("start", Text(Find("a")));
+        }
+
+        // ---- Groups, tags, pin and color ----
+
+        private const string Sep = NoteStore.GroupSep;
+        private static NoteStore.NoteRow Row(string title) => NoteStore.CaptureRow(Find(title)) ?? throw new InvalidOperationException("No such note.");
+        private static List<string> Groups() => [.. NoteStore.ListGroupTree().Select(g => g.Path.Replace(Sep, "/")).OrderBy(g => g, StringComparer.Ordinal)];
+        private static List<string> TagNames() => [.. NoteStore.ListTags().Select(t => t.Name).OrderBy(t => t, StringComparer.Ordinal)];
+
+        /// <summary>Two devices with the same notepad: the note "a" in Work/Now, with two tags.</summary>
+        private void Start()
+        {
+            _devices.On("pc");
+            long id = Make("a");
+            NoteStore.AddGroup("Work");
+            NoteStore.AddGroup("Work" + Sep + "Now", "Work");
+            NoteStore.SetNoteGroup(id, "Work" + Sep + "Now");
+            NoteStore.SetNoteTags(id, "Red, Blue");
+            Same("pc", "phone");
+        }
+
+        [Fact]
+        public void GroupTagsPinAndColorArrive()
+        {
+            Start();
+            _devices.On("phone");
+            Assert.Equal(("Work" + Sep + "Now", "Red, Blue"), (Row("a").Notebook, Row("a").Tags));
+            NoteStore.SetPinned(Find("a"), true);
+            NoteStore.SetTitleColor(Find("a"), "#112233");
+            NoteStore.SetNoteTags(Find("a"), "Blue, Green");
+            NoteStore.SetNoteGroup(Find("a"), "Work");
+            NoteStore.SetGroupColor("Work", "#445566");
+            NoteStore.SetTagColor("Blue", "#778899");
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(("Work", "Blue, Green", true, "#112233"), (Row("a").Notebook, Row("a").Tags, Row("a").Pinned, Row("a").TitleColor));
+            Assert.Contains(NoteStore.ListTags(), t => t is ("Blue", "#778899"));
+
+            NoteStore.SetPinned(Find("a"), false);
+            NoteStore.SetTitleColor(Find("a"), "");
+            NoteStore.SetNoteTags(Find("a"), "");
+            NoteStore.SetNoteGroup(Find("a"), "");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(("", "", false, ""), (Row("a").Notebook, Row("a").Tags, Row("a").Pinned, Row("a").TitleColor));
+        }
+
+        [Fact]
+        public void ChangesOfDifferentThingsBothCount()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.SetPinned(Find("a"), true);
+            NoteStore.SetNoteTags(Find("a"), "Red, Blue, Green");
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>new</P>");
+            NoteStore.SetNoteTags(Find("a"), "Blue");
+            Same("pc", "phone");
+            Assert.Equal(("new", true, "Blue, Green"), (Text(Find("a")), Row("a").Pinned, Row("a").Tags));
+            Assert.Equal(["a"], Titles());
+        }
+
+        [Fact]
+        public void ARenamedGroupIsOneChange()
+        {
+            Start();
+            _devices.On("pc");
+            for (int i = 0; i < 5; i++) NoteStore.SetNoteGroup(Make("n" + i), "Work" + Sep + "Now");
+            Same("pc", "phone");
+            _devices.On("pc");
+            NoteStore.RenameGroup("Work", "Job");
+            NoteStore.Sync(PretendDevices.IdOf("pc"), new SyncArrivals());
+            Assert.Equal("group", Assert.Single(NoteStore.SyncOutbox()).Kind);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(["Job", "Job/Now"], Groups());
+            Assert.All(NoteStore.List<NoteRecord>(), n => Assert.Equal("Job" + Sep + "Now", n.Notebook));
+        }
+
+        [Fact]
+        public void ARenamedTagIsOneChange()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.RenameTag("Red", "Urgent");
+            NoteStore.Sync(PretendDevices.IdOf("pc"), new SyncArrivals());
+            Assert.Equal("tag", Assert.Single(NoteStore.SyncOutbox()).Kind);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal("Urgent, Blue", Row("a").Tags);
+            Assert.DoesNotContain("Red", TagNames());
+        }
+
+        [Fact]
+        public void TwoNamesCanSwap()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.AddGroup("Home");
+            NoteStore.SetNoteGroup(Make("b"), "Home");
+            Same("pc", "phone");
+            _devices.On("pc");
+            foreach (var (from, to) in new[] { ("Work", "x"), ("Home", "Work"), ("x", "Home") }) NoteStore.RenameGroup(from, to);
+            foreach (var (from, to) in new[] { ("Red", "x"), ("Blue", "Red"), ("x", "Blue") }) NoteStore.RenameTag(from, to);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(("Home" + Sep + "Now", "Blue, Red", "Work"), (Row("a").Notebook, Row("a").Tags, Row("b").Notebook));
+        }
+
+        [Fact]
+        public void AMovedGroupTakesEverythingInItAlong()
+        {
+            Start();
+            _devices.On("phone");
+            NoteStore.AddGroup("Old");
+            Assert.True(NoteStore.MoveGroup("Work", "Old", null));
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(["Old", "Old/Work", "Old/Work/Now"], Groups());
+            Assert.Equal("Old" + Sep + "Work" + Sep + "Now", Row("a").Notebook);
+        }
+
+        [Fact]
+        public void TwoGroupsMovedIntoEachOtherAreBothStillThere()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.AddGroup("Home");
+            NoteStore.SetNoteGroup(Make("b"), "Home");
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.True(NoteStore.MoveGroup("Work", "Home", null));
+            _devices.On("phone");
+            Assert.True(NoteStore.MoveGroup("Home", "Work", null));
+            Same("pc", "phone");
+            Assert.Equal(3, Groups().Count);
+            Assert.All(new[] { "a", "b" }, t => Assert.Contains(Row(t).Notebook.Replace(Sep, "/"), Groups()));
+            // And it can still be put in order by hand.
+            string top = NoteStore.ListGroupTree().Single(g => g.Parent.Length == 0).Path, other = top == "Work" ? "Home" : "Work";
+            Assert.True(NoteStore.MoveGroup(top + Sep + other, "", null));
+            Same("pc", "phone");
+            Assert.Equal(["Home", "Work", "Work/Now"], Groups());
+        }
+
+        [Fact]
+        public void TheSameGroupAndTagMadeOnTwoDevicesBecomeOne()
+        {
+            Start();
+            foreach (var (device, title) in new[] { ("pc", "from pc"), ("phone", "from phone") })
+            {
+                _devices.On(device);
+                NoteStore.AddGroup("Music");
+                NoteStore.AddGroup("Music" + Sep + "Songs", "Music");
+                NoteStore.AddTag("Loud", device == "pc" ? "#111111" : "#222222");
+                long id = Make(title);
+                NoteStore.SetNoteGroup(id, "Music" + Sep + "Songs");
+                NoteStore.SetNoteTags(id, "Loud");
+            }
+            Same("pc", "phone");
+            Assert.Equal(["Music", "Music/Songs", "Work", "Work/Now"], Groups());
+            Assert.Single(TagNames(), "Loud");
+            foreach (string title in new[] { "from pc", "from phone" }) Assert.Equal(("Music" + Sep + "Songs", "Loud"), (Row(title).Notebook, Row(title).Tags));
+        }
+
+        [Fact]
+        public void ADeletedGroupLeavesItsNotesAndUndoBringsItBack()
+        {
+            Start();
+            _devices.On("pc");
+            var undo = NoteStore.DeleteGroupWithUndo("Work") ?? throw new InvalidOperationException("Nothing was deleted.");
+            NoteStore.DeleteTag("Red");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Empty(Groups());
+            Assert.Equal(("", "Blue"), (Row("a").Notebook, Row("a").Tags));
+
+            _devices.On("pc");
+            undo();
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(("Work" + Sep + "Now", 2), (Row("a").Notebook, Groups().Count));
+        }
+
+        [Fact]
+        public void AGroupMadeInsideADeletedOneStays()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.DeleteGroup("Work");
+            _devices.On("phone");
+            NoteStore.AddGroup("Work" + Sep + "New", "Work");
+            NoteStore.SetNoteGroup(Make("b"), "Work" + Sep + "New");
+            Same("pc", "phone");
+            Assert.Equal(["New"], Groups());
+            Assert.Equal("New", Row("b").Notebook);
+        }
+
+        [Fact]
+        public void AnUndoneDeletionTakesInWhatOthersPutThereMeanwhile()
+        {
+            Start();
+            _devices.On("pc");
+            var undo = NoteStore.DeleteGroupWithUndo("Work") ?? throw new InvalidOperationException("Nothing was deleted.");
+            _devices.On("phone");
+            NoteStore.SetNoteGroup(Make("b"), "Work");
+            NoteStore.AddGroup("Work" + Sep + "New", "Work");
+            Same("pc", "phone");
+            Assert.Equal("", Row("b").Notebook);
+            _devices.On("pc");
+            undo();
+            Same("pc", "phone");
+            Assert.Equal(["Work", "Work/New", "Work/Now"], Groups());
+            Assert.Equal("Work", Row("b").Notebook);
+        }
+
+        [Fact]
+        public void ATagOnlyANoteKnowsArrivesToo()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.SetNoteTags(Find("a"), "Red, Guitar");
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal("Red, Guitar", Row("a").Tags);
+            Assert.Contains("Guitar", TagNames());
+        }
+
+        // ---- Trash ----
+
+        [Fact]
+        public void TheTrashIsTheSameEverywhereAndEmptyingItByHandDeletesForAll()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.Trash(Find("a"));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Empty(Titles());
+            NoteStore.Restore(Assert.Single(NoteStore.ListTrash<NoteRecord>()).Id);
+            Same("pc", "phone");
+            _devices.On("pc");
+            NoteStore.Trash(Find("a"));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(1, NoteStore.EmptyTrash());
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Empty(NoteStore.ListTrash<NoteRecord>());
+            Assert.All(_devices.Server.Values.Where(i => i.Kind == "note"), i => Assert.True(i.Deleted));
+        }
+
+        [Fact]
+        public void WhatOneDevicesTrashLetsGoAfterItsDaysStaysOnTheOthers()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.Trash(Find("a"));
+            Same("pc", "phone");
+            _devices.On("pc");
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={NoteStore.DbPath};Pooling=False"))
+            {
+                db.Open();
+                using var cmd = db.CreateCommand();
+                cmd.CommandText = "DELETE FROM notes";   // as a version without sync does it
+                cmd.ExecuteNonQuery();
+            }
+            _devices.Settle("pc", "phone");
+            _devices.On("phone");
+            Assert.Single(NoteStore.ListTrash<NoteRecord>());
+            _devices.On("pc");
+            Assert.Empty(NoteStore.ListTrash<NoteRecord>());
+
+            // Taken out of the trash there, it is back here too.
+            _devices.On("phone");
+            NoteStore.Restore(Assert.Single(NoteStore.ListTrash<NoteRecord>()).Id);
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal("text", Text(Find("a")));
+        }
+
+        [Fact]
+        public void TheTrashsOwnDaysAreNotADeletion()
+        {
+            Start();
+            _devices.On("pc");
+            long id = Find("a");
+            NoteStore.Trash(id);
+            Same("pc", "phone");
+            _devices.On("pc");
+            var row = NoteStore.CaptureRow(id) ?? throw new InvalidOperationException("No such note.");
+            NoteStore.Delete(id);
+            row.Deleted = DateTime.Now.AddDays(-20).ToString("yyyy-MM-dd HH:mm:ss");
+            NoteStore.RestoreRow(row);   // as if it had been there for 20 days
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(1, NoteStore.PurgeTrash(10));
+            _devices.Settle("pc", "phone");
+            Assert.DoesNotContain(_devices.Server.Values, i => i.Kind == "note" && i.Deleted);
+            Assert.Empty(NoteStore.SyncOutbox());
+            _devices.On("phone");
+            Assert.Single(NoteStore.ListTrash<NoteRecord>());
+        }
+
+        [Fact]
+        public void ANoteDeletedForGoodThatSomebodyWroteInMeanwhileStays()
+        {
+            Start();
+            _devices.On("pc");
+            NoteStore.DeleteForever(Find("a"));
+            _devices.On("phone");
+            Type(Find("a"), "a", "<P>important</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal("important", Text(Find("a")));
+            Assert.Equal(("Work" + Sep + "Now", "Red, Blue"), (Row("a").Notebook, Row("a").Tags));
+        }
+
+        // ---- Templates and daily notes ----
+
+        [Fact]
+        public void TheGroupsForTemplatesAndDailyNotesAreShared()
+        {
+            Start();
+            _devices.Roles["laptop"] = new(null, null);   // it starts with nothing chosen, and clears nobody's choice with that
+            _devices.Roles["pc"] = new("Work", "Work" + Sep + "Now");
+            Same("pc", "phone", "laptop");
+            Assert.Equal(new("Work", "Work" + Sep + "Now"), _devices.Roles["laptop"]);
+            Assert.False(_devices.Roles.ContainsKey("phone"));   // it has no such groups and says nothing about them
+
+            _devices.On("laptop");
+            NoteStore.RenameGroup("Work", "Job");
+            _devices.Roles["laptop"] = new("Job", null);
+            Same("pc", "phone", "laptop");
+            Assert.Equal(new("Job", null), _devices.Roles["pc"]);
+
+            _devices.On("phone");
+            NoteStore.DeleteGroup("Job");
+            Same("pc", "phone", "laptop");
+            Assert.Equal(new(null, null), _devices.Roles["pc"]);
+        }
+
+        [Fact]
+        public void AChoiceTheAppHasNotTakenOverYetIsNotTakenBack()
+        {
+            Start();
+            _devices.Roles["pc"] = new("Work", null);
+            _devices.Settle("pc");
+            _devices.On("laptop");
+            GroupRoles? Pass(GroupRoles mine) => NoteStore.Sync(PretendDevices.IdOf("laptop"), new SyncArrivals { Items = [.. _devices.Server.Values.Select(PretendDevices.Through)], Roles = mine }).Roles;
+            Assert.Equal("Work", Pass(new(null, null))?.Templates);
+            Assert.Equal("Work", Pass(new(null, null))?.Templates);   // the app stopped before it had written its settings
+            Assert.DoesNotContain(NoteStore.SyncOutbox(), i => i.Kind == "notepad");
+            NoteStore.SyncRolesApplied(new("Work", null));
+            Assert.Null(Pass(new(null, null))?.Templates);   // now somebody took it away
+        }
+
+        // ---- Pictures, drawings and recordings ----
+
+        private static readonly byte[] Photo = [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 1, 0xFF, 0xC0, 0, 17, 8, 1, 44, 1, 144, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 7];
+        private static byte[] Png(byte content) => [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 2, 0, 0, 0, 1, 0, 8, 6, 0, 0, 0, content];
+
+        private static Attachment Sketch(string words) => new(AttachmentKind.Sketch, SketchData.Serialize([new SketchObject { Kind = SketchKind.Text, Text = words }]));
+        /// <summary>Two seconds of silence.</summary>
+        private static Attachment Recording()
+        {
+            const int rate = 8000, bytes = rate * 2;
+            byte[] wav = [.. "RIFF"u8, .. BitConverter.GetBytes(36 + bytes), .. "WAVEfmt "u8, .. BitConverter.GetBytes(16), 1, 0, 1, 0, .. BitConverter.GetBytes(rate), .. BitConverter.GetBytes(rate), 1, 0, 8, 0,
+                .. "data"u8, .. BitConverter.GetBytes(bytes), .. new byte[bytes]];
+            return new(AttachmentKind.Recording, wav, 2000);
+        }
+
+        private static NoteNode Picture(byte[] file, string kind = "png", Attachment? named = null)
+        {
+            var image = NoteNode.Image(new NotePicture(file, kind)).With("MaxWidth", "560");
+            return NoteNode.Create(NodeKind.InlineUIContainer, named == null ? image : image.With("ToolTip", Attachments.Marker(named.Kind, named.Hash)));
+        }
+
+        private static NoteNode With(string words, params NoteNode[] pictures) => NoteNode.Create(NodeKind.Section, NoteNode.Paragraph([NoteNode.Run(words), .. pictures]));
+
+        private static void Put(long id, string title, NoteNode note, params Attachment[] held)
+        {
+            string text = NoteText.Of(note), labels = NoteText.OfSketches(note, hash => held.FirstOrDefault(a => a.Hash == hash));
+            NoteStore.SaveEditorState(id, title, NotePackage.Write(note), labels.Length == 0 ? text : text + "\n" + labels, WikiLinks.Parse(text), held);
+        }
+
+        private static NoteNode Stored(long id) => NotePackage.Read(NoteStore.LoadContent(id) ?? throw new InvalidOperationException("The note is empty."));
+        private static List<NoteNode> Pictures(long id) => [.. Stored(id).Descendants().Where(n => n.Kind == NodeKind.Image)];
+        private static byte[] File(NoteNode picture) => (picture.Picture ?? throw new InvalidOperationException("No picture.")).Bytes;
+        private static bool IsGray(NoteNode picture) => MissingPicture.Read(File(picture)) != null;
+
+        [Fact]
+        public void PicturesDrawingsAndRecordingsArrive()
+        {
+            var sketch = Sketch("on the beach");
+            var recording = Recording();
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg"), Picture(Png(1), named: sketch), Picture(Png(2), named: recording)), sketch, recording);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal([Photo, Png(1), Png(2)], Pictures(Find("a")).Select(File));
+            Assert.Equal(sketch.Payload, NoteStore.GetAttachment(sketch.Hash)?.Payload);
+            Assert.Equal((AttachmentKind.Recording, 2000), (NoteStore.GetAttachment(recording.Hash)?.Kind, NoteStore.GetAttachment(recording.Hash)?.DurationMs));
+            Assert.Equal("a", Assert.Single(NoteStore.List<NoteRecord>("beach")).Title);   // the words in a drawing are found
+            Assert.Empty(NoteStore.SyncMissing());
+        }
+
+        [Fact]
+        public void ANoteIsThereBeforeItsPictures()
+        {
+            var sketch = Sketch("later");
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg"), Picture(Png(1), named: sketch)), sketch);
+            _devices.Talk("pc", files: false);
+            _devices.Talk("phone", files: false);
+            long id = Find("a");
+            Assert.Equal("text", Text(id).Trim());
+            Assert.All(Pictures(id), p => Assert.True(IsGray(p)));
+            Assert.Equal(3, NoteStore.SyncMissing().Count);
+            Assert.Null(NoteStore.SyncFileOf(Attachments.HashOf(Photo)));   // a gray one is never sent for the real one
+
+            Type(NoteStore.Create("b"), "b", "<P>other</P>");   // a save sweeps what no note names
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal([Photo, Png(1)], Pictures(id).Select(File));
+        }
+
+        [Fact]
+        public void EditingANoteWithAGrayPictureSendsTheRealOneBackToNobody()
+        {
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg")));
+            _devices.Talk("pc", files: false);
+            _devices.Talk("phone", files: false);
+            long id = Find("a");
+            var picture = Assert.Single(Pictures(id));
+            Put(id, "a", With("edited on the phone", NoteNode.Create(NodeKind.InlineUIContainer, picture)));
+            _devices.Talk("phone", files: false);
+            _devices.Talk("pc", files: false);
+            _devices.On("pc");
+            Assert.Equal("edited on the phone", Text(Find("a")).Trim());
+            Assert.Equal(Photo, File(Assert.Single(Pictures(Find("a")))));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(Photo, File(Assert.Single(Pictures(id))));
+            Assert.Equal(["a"], Titles());
+        }
+
+        [Fact]
+        public void BothTextsKeepTheirPicturesWhenTwoDevicesChangeANote()
+        {
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("start", Picture(Photo, "jpeg")));
+            Same("pc", "phone");
+            _devices.On("pc");
+            Put(Find("a"), "a", With("pc", Picture(Photo, "jpeg"), Picture(Png(1))));
+            _devices.On("phone");
+            Put(Find("a"), "a", With("phone", Picture(Png(2))));
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                var notes = NoteStore.List<NoteRecord>().ToDictionary(n => Text(n.Id).Trim(), n => Pictures(n.Id).Select(File).ToList());
+                Assert.Equal([Photo, Png(1)], notes["pc"]);
+                Assert.Equal([Png(2)], notes["phone"]);
+            }
+        }
+
+        [Fact]
+        public void AFileCanComeBeforeItsNoteAndWrongBytesAreNeverUsed()
+        {
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg")));
+            _devices.Talk("pc", files: false);
+            _devices.On("phone");
+            NoteStore.Sync(PretendDevices.IdOf("phone"), new SyncArrivals { Files = [Photo, Png(9)] });
+            _devices.Talk("phone", files: false);
+            Assert.Equal(Photo, File(Assert.Single(Pictures(Find("a")))));
+        }
+
+        // ---- What somebody can do with a gray picture before the real one arrives ----
+
+        /// <summary>The phone has the note "a" with a gray picture, and the pc has the real one.</summary>
+        private (long Note, NoteNode Gray) WithGray()
+        {
+            _devices.On("pc");
+            Put(NoteStore.Create("a"), "a", With("text", Picture(Photo, "jpeg")));
+            _devices.Talk("pc", files: false);
+            _devices.Talk("phone", files: false);
+            var gray = Assert.Single(Pictures(Find("a")));
+            Assert.True(IsGray(gray));
+            return (Find("a"), gray);
+        }
+
+        [Fact]
+        public void AResizedGrayPictureBecomesTheRealOneInItsNewSize()
+        {
+            var (id, gray) = WithGray();
+            Put(id, "a", With("text", NoteNode.Create(NodeKind.InlineUIContainer, gray.With("Width", "123"))));
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                var picture = Assert.Single(Pictures(Find("a")));
+                Assert.Equal((Attachments.HashOf(Photo), "123"), (Attachments.HashOf(File(picture)), picture["Width"]));
+            }
+        }
+
+        [Fact]
+        public void AGrayPictureCopiedIntoOtherNotesBecomesTheRealOneThereToo()
+        {
+            var (id, gray) = WithGray();
+            var copy = NoteNode.Create(NodeKind.InlineUIContainer, gray);
+            Put(NoteStore.Create("b"), "b", With("copy", copy, copy));
+            Put(id, "a", With("cut out"));   // also when it is gone from where it was
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal([Photo, Photo], Pictures(Find("b")).Select(File));
+                Assert.Empty(Pictures(Find("a")));
+            }
+        }
+
+        [Fact]
+        public void AnExportedNoteWithAGrayPictureGetsTheRealOneWhereItIsImported()
+        {
+            var (id, _) = WithGray();
+            string file = Path.Combine(Path.GetDirectoryName(NoteStore.DbPath) ?? "", "a.knote");
+            NoteStore.ExportNote(id, file, null);
+            NoteStore.ImportNotes(file, null);
+            Assert.Equal(2, NoteStore.List<NoteRecord>().Count);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.All(NoteStore.List<NoteRecord>(), n => Assert.Equal(Photo, File(Assert.Single(Pictures(n.Id)))));
+        }
+
+        [Fact]
+        public void AnOlderVersionWithAGrayPictureGetsTheRealOneWhenItIsRestored()
+        {
+            var (id, gray) = WithGray();
+            Assert.True(NoteStore.Snapshot(id, force: true));
+            Put(id, "a", With("no picture"));
+            Same("pc", "phone");
+            _devices.On("phone");
+            Put(id, "a", With("text", NoteNode.Create(NodeKind.InlineUIContainer, gray)));   // what the history had
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(Photo, File(Assert.Single(Pictures(id))));
+        }
+    }
+}

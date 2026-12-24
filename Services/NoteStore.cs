@@ -869,12 +869,13 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
 
         /// <summary>Drops a note for good, payloads included. Unlike Delete this is not meant to
         /// be undone, so the sketches, recordings and links keyed on the id go with it.</summary>
-        public static void DeleteForever(long id) => DeleteForever(new[] { id }, onlyTrashed: false);
+        public static void DeleteForever(long id) => DeleteForever(new[] { id }, onlyTrashed: false, byHand: true);
 
         /// <summary>Drops a set of notes for good in one transaction, with one sweep of orphaned
         /// attachments at the end rather than a full-table sweep per note. With onlyTrashed, a note
-        /// that has left the trash since the caller listed it is skipped. Returns how many went.</summary>
-        private static int DeleteForever(IEnumerable<long> ids, bool onlyTrashed)
+        /// that has left the trash since the caller listed it is skipped. In a notepad with sync, only
+        /// what somebody deletes by hand goes from the other devices too. Returns how many went.</summary>
+        private static int DeleteForever(IEnumerable<long> ids, bool onlyTrashed, bool byHand)
         {
             if (_db == null || IsReadOnly) return 0;
             int gone = 0;
@@ -892,32 +893,34 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
                     if (onlyTrashed && !exists) continue;
                     if (exists) gone++;
                 }
-                foreach (string sql in new[]
-                         {
-                             "DELETE FROM sketches WHERE note_id = $id",
-                             "DELETE FROM recordings WHERE note_id = $id",
-                             "DELETE FROM note_links WHERE src = $id",
-                             "DELETE FROM note_history WHERE note_id = $id",
-                             "DELETE FROM note_positions WHERE note_id = $id",
-                             "DELETE FROM notes WHERE id = $id",
-                             "DELETE FROM attachment_refs WHERE owner = 'n:' || $id",
-                         })
-                {
-                    using var cmd = _db.CreateCommand();
-                    cmd.Transaction = tx;
-                    cmd.CommandText = sql;
-                    cmd.Parameters.AddWithValue("$id", id);
-                    cmd.ExecuteNonQuery();
-                }
+                if (byHand) MarkDeletedByHand(id, tx);
+                RemoveNote(id, tx);
             }
-            using (var sweep = _db.CreateCommand())
-            {
-                sweep.Transaction = tx;
-                sweep.CommandText = "DELETE FROM attachments WHERE hash NOT IN (SELECT hash FROM attachment_refs)";
-                sweep.ExecuteNonQuery();
-            }
+            SweepAttachments(tx);
             tx.Commit();
             return gone;
+        }
+
+        private static void RemoveNote(long id, SqliteTransaction tx)
+        {
+            if (tx.Connection is not { } db) return;
+            foreach (string sql in new[]
+                     {
+                         "DELETE FROM sketches WHERE note_id = $id",
+                         "DELETE FROM recordings WHERE note_id = $id",
+                         "DELETE FROM note_links WHERE src = $id",
+                         "DELETE FROM note_history WHERE note_id = $id",
+                         "DELETE FROM note_positions WHERE note_id = $id",
+                         "DELETE FROM notes WHERE id = $id",
+                         "DELETE FROM attachment_refs WHERE owner = 'n:' || $id",
+                     })
+            {
+                using var cmd = db.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sql;
+                cmd.Parameters.AddWithValue("$id", id);
+                cmd.ExecuteNonQuery();
+            }
         }
 
         /// <summary>Permanently deletes every trashed note. Returns how many went.</summary>
@@ -928,7 +931,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         public static int EmptyTrash(IReadOnlyCollection<long> confirmed)
         {
             if (_db == null || IsReadOnly || confirmed.Count == 0) return 0;
-            return DeleteForever(confirmed, onlyTrashed: true);
+            return DeleteForever(confirmed, onlyTrashed: true, byHand: true);
         }
 
         /// <summary>Permanently deletes trashed notes older than the given number of days.
@@ -945,7 +948,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) ids.Add(r.GetInt64(0));
             }
-            return ids.Count == 0 ? 0 : DeleteForever(ids, onlyTrashed: true);
+            return ids.Count == 0 ? 0 : DeleteForever(ids, onlyTrashed: true, byHand: false);
         }
 
         // ---- Pinned notes (1.3.1) ----
@@ -1527,6 +1530,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         public static void Delete(long id)
         {
             if (_db == null || IsReadOnly) return;
+            MarkDeletedByHand(id, null);
             using var cmd = _db.CreateCommand();
             // Deliberately does NOT drop sketches or recordings. Delete is undoable - RestoreRow
             // re-inserts the row verbatim by the same id - and the payload tables are keyed on that

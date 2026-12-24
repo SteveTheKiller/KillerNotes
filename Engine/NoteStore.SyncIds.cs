@@ -28,21 +28,37 @@ CREATE TABLE sync_notes(
 ) WITHOUT ROWID;
 CREATE TABLE sync_groups(uid TEXT PRIMARY KEY, name TEXT COLLATE NOCASE UNIQUE);
 CREATE TABLE sync_tags(uid TEXT PRIMARY KEY, name TEXT COLLATE NOCASE UNIQUE);
+-- What changed here since the last sync, also by an older version. what is 'row', 'text' for a note's title, text or
+-- format, or 'gone' for a note that somebody deleted for good.
+CREATE TABLE sync_dirty(kind TEXT NOT NULL, uid TEXT NOT NULL, what TEXT NOT NULL, PRIMARY KEY(kind, uid, what)) WITHOUT ROWID;
 CREATE TRIGGER sync_notes_ai AFTER INSERT ON notes BEGIN
     INSERT OR IGNORE INTO sync_notes(uid, note_id, created) VALUES (lower(hex(randomblob(16))), new.id, new.created);
+    INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes WHERE note_id = new.id AND created = new.created;
 END;
-CREATE TRIGGER sync_notes_au AFTER UPDATE OF created ON notes WHEN old.created <> new.created BEGIN
-    UPDATE sync_notes SET created = new.created WHERE note_id = old.id AND created = old.created;
+CREATE TRIGGER sync_notes_au AFTER UPDATE OF created, notebook, tags, title_color, pinned, deleted ON notes BEGIN
+    UPDATE sync_notes SET created = new.created WHERE note_id = old.id AND created = old.created AND old.created <> new.created;
+    INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'row' FROM sync_notes WHERE note_id = new.id AND created IN (old.created, new.created);
+END;
+CREATE TRIGGER sync_notes_tu AFTER UPDATE OF title, content, format ON notes BEGIN
+    INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes WHERE note_id = new.id AND created IN (old.created, new.created);
+END;
+CREATE TRIGGER sync_notes_ad AFTER DELETE ON notes BEGIN
+    INSERT OR IGNORE INTO sync_dirty SELECT 'note', uid, 'row' FROM sync_notes WHERE note_id = old.id AND created = old.created;
 END;";
 
         // The name a deleted group or tag had is taken from its row when another one is renamed to it.
-        private static string SyncNameTriggersSql(string table) => $@"
-CREATE TRIGGER sync_{table}_ai AFTER INSERT ON {table} BEGIN
-    INSERT OR IGNORE INTO sync_{table}(uid, name) VALUES (lower(hex(randomblob(16))), new.name);
+        private static string SyncNameTriggersSql(string kind) => $@"
+CREATE TRIGGER sync_{kind}s_ai AFTER INSERT ON {kind}s BEGIN
+    INSERT OR IGNORE INTO sync_{kind}s(uid, name) VALUES (lower(hex(randomblob(16))), new.name);
+    INSERT OR IGNORE INTO sync_dirty SELECT '{kind}', uid, 'row' FROM sync_{kind}s WHERE name = new.name;
 END;
-CREATE TRIGGER sync_{table}_au AFTER UPDATE OF name ON {table} WHEN old.name IS NOT new.name BEGIN
-    UPDATE sync_{table} SET name = NULL WHERE name = new.name AND name <> old.name;
-    UPDATE sync_{table} SET name = new.name WHERE name = old.name;
+CREATE TRIGGER sync_{kind}s_au AFTER UPDATE OF name, color ON {kind}s BEGIN
+    UPDATE sync_{kind}s SET name = NULL WHERE name = new.name AND name <> old.name;
+    UPDATE sync_{kind}s SET name = new.name WHERE name = old.name;
+    INSERT OR IGNORE INTO sync_dirty SELECT '{kind}', uid, 'row' FROM sync_{kind}s WHERE name = new.name;
+END;
+CREATE TRIGGER sync_{kind}s_ad AFTER DELETE ON {kind}s BEGIN
+    INSERT OR IGNORE INTO sync_dirty SELECT '{kind}', uid, 'row' FROM sync_{kind}s WHERE name = old.name;
 END;";
 
         internal static bool HasSyncIds => _db != null && TableExists("sync_notes");
@@ -53,7 +69,7 @@ END;";
             if (_db is not { } db || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             if (HasSyncIds) return;
             using var tx = db.BeginTransaction();
-            Run(SyncIdsSql + SyncNameTriggersSql("groups") + SyncNameTriggersSql("tags"));
+            Run(SyncIdsSql + SyncNameTriggersSql("group") + SyncNameTriggersSql("tag") + SyncStateSql);
             var notes = new List<(long Id, string Created)>();
             using (var cmd = Command("SELECT id, created FROM notes"))
             using (var r = cmd.ExecuteReader())
@@ -70,6 +86,7 @@ END;";
                 foreach (string name in names)
                     Run($"INSERT INTO sync_{table}(uid, name) VALUES ($a, $b)", CalculatedId(table, SameName(name)), name);
             }
+            Run("INSERT INTO sync_dirty SELECT 'note', uid, 'text' FROM sync_notes UNION ALL SELECT 'group', uid, 'row' FROM sync_groups UNION ALL SELECT 'tag', uid, 'row' FROM sync_tags");
             tx.Commit();
 
             SqliteCommand Command(string sql, params object[] values)
@@ -91,26 +108,30 @@ END;";
         internal static void RemoveSyncIds()
         {
             if (_db == null || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
+            // The triggers sit on the notepad's own tables. Left there, they would fail every write.
+            var drops = new List<string>();
+            using (var find = _db.CreateCommand())
+            {
+                find.CommandText = "SELECT 'DROP ' || type || ' ' || name FROM sqlite_master WHERE name LIKE 'sync\\_%' ESCAPE '\\' AND type IN ('trigger', 'table') ORDER BY type DESC";
+                using var r = find.ExecuteReader();
+                while (r.Read()) drops.Add(r.GetString(0));
+            }
             using var tx = _db.BeginTransaction();
             using var cmd = _db.CreateCommand();
             cmd.Transaction = tx;
-            // The triggers sit on the notepad's own tables. Left there, they would fail every write.
-            cmd.CommandText = "DROP TRIGGER IF EXISTS sync_notes_ai; DROP TRIGGER IF EXISTS sync_notes_au; " +
-                "DROP TRIGGER IF EXISTS sync_groups_ai; DROP TRIGGER IF EXISTS sync_groups_au; " +
-                "DROP TRIGGER IF EXISTS sync_tags_ai; DROP TRIGGER IF EXISTS sync_tags_au; " +
-                "DROP TABLE IF EXISTS sync_notes; DROP TABLE IF EXISTS sync_groups; DROP TABLE IF EXISTS sync_tags";
-            cmd.ExecuteNonQuery();
+            cmd.CommandText = string.Join("; ", drops);
+            if (drops.Count > 0) cmd.ExecuteNonQuery();
             tx.Commit();
         }
 
         internal static string? NoteSyncId(long id) =>
-            SyncId("SELECT s.uid FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE n.id = $k", id);
+            UidOf("SELECT s.uid FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE n.id = $k", id);
         internal static string? GroupSyncId(string path) =>
-            SyncId("SELECT s.uid FROM sync_groups s JOIN groups g ON g.name = s.name WHERE g.name = $k", path);
+            UidOf("SELECT s.uid FROM sync_groups s JOIN groups g ON g.name = s.name WHERE g.name = $k", path);
         internal static string? TagSyncId(string name) =>
-            SyncId("SELECT s.uid FROM sync_tags s JOIN tags t ON t.name = s.name WHERE t.name = $k", name);
+            UidOf("SELECT s.uid FROM sync_tags s JOIN tags t ON t.name = s.name WHERE t.name = $k", name);
 
-        private static string? SyncId(string sql, object key)
+        private static string? UidOf(string sql, object key)
         {
             if (_db is not { } db || !HasSyncIds) return null;
             using var cmd = db.CreateCommand();

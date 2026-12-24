@@ -111,17 +111,7 @@ namespace KillerNotes.Screens
             return (content, NoteText.Of(note), [.. Attachments.MarkersIn(content).Select(held).OfType<Attachment>()]);
         }
 
-        /// <summary>The words inside the note's sketches. They are stored after its own text, as the Windows
-        /// app does it, so that a search finds them and the first line stays the note's.</summary>
-        internal static string Labels(NoteNode note, Func<string, Attachment?> held)
-        {
-            var labels = new List<string>();
-            foreach (var picture in note.Descendants().Where(n => n.Kind == NodeKind.Image))
-                if (Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && held(hash) is { Kind: AttachmentKind.Sketch } sketch)
-                    foreach (var o in SketchData.Deserialize(sketch.Payload))
-                        if (o.Kind == SketchKind.Text && !string.IsNullOrWhiteSpace(o.Text)) labels.Add(o.Text!.Trim());
-            return string.Join("\n", labels);
-        }
+        internal static string Labels(NoteNode note, Func<string, Attachment?> held) => NoteText.OfSketches(note, held);
 
         /// <summary>The drawing or recording a picture in the note stands for, or null for a plain picture.</summary>
         internal Attachment? HeldBy(NoteNode picture) =>

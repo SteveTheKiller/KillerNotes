@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using KillerNotes.Models;
+using KillerNotes.Services;
 
 namespace KillerNotes.Documents
 {
@@ -17,6 +19,18 @@ namespace KillerNotes.Documents
             var text = new StringBuilder();
             Blocks(note, text, LineEnd);
             return text.ToString();
+        }
+
+        /// <summary>The words inside the note's sketches. They are stored after its own text, as the Windows
+        /// app does it, so that a search finds them and the first line stays the note's.</summary>
+        internal static string OfSketches(NoteNode note, Func<string, Attachment?> held)
+        {
+            var labels = new List<string>();
+            foreach (var picture in note.Descendants().Where(n => n.Kind == NodeKind.Image))
+                if (Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && held(hash) is { Kind: AttachmentKind.Sketch } sketch)
+                    foreach (var o in SketchData.Deserialize(sketch.Payload))
+                        if (o is { Kind: SketchKind.Text, Text: { } words } && !string.IsNullOrWhiteSpace(words)) labels.Add(words.Trim());
+            return string.Join("\n", labels);
         }
 
         /// <param name="onlyEnd">What ends a block that is alone in its parent: a tab in a table
