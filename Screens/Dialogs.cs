@@ -25,6 +25,12 @@ namespace KillerNotes.Screens
         /// False when that did not work.</summary>
         internal virtual bool Keep(bool say = false) => true;
 
+        /// <summary>Whether something on it can still have a place in the open note, which then has to stay as it is.</summary>
+        internal virtual bool HoldsNote => true;
+
+        /// <summary>One step back inside of the page. False when the page itself closes.</summary>
+        internal virtual bool StepBack() => false;
+
         private Tap? _copyright;
 
         /// <summary>Keeps the page clear of what the system draws, and of the keyboard.</summary>
@@ -109,7 +115,7 @@ namespace KillerNotes.Screens
         protected Control Titled(string title, Control content, params Control[] tools)
         {
             var top = TopLine(56);
-            var back = K.IconButton("back", W["Ctx_NavBack"], () => App.Close(this), 18);
+            var back = K.IconButton("back", W["Ctx_NavBack"], () => { if (!StepBack()) App.Close(this); }, 18);
             DockPanel.SetDock(back, Dock.Left);
             top.Children.Add(back);
             foreach (var tool in tools) { DockPanel.SetDock(tool, Dock.Right); top.Children.Add(tool); }

@@ -44,7 +44,7 @@ namespace KillerNotes.Shell
         /// <summary>The small sign beside the notepad's name, and how much has arrived on the locked screen.</summary>
         private void ShowSyncState()
         {
-            var sign = SyncSign.Of(_sync, Loc);
+            var sign = SyncBrief.Of(_sync, Loc);
             SyncSignCell.Visibility = sign == null ? Visibility.Collapsed : Visibility.Visible;
             if (sign != null)
             {
@@ -55,7 +55,7 @@ namespace KillerNotes.Shell
                 SyncSignCell.ToolTip = sign.Text;
                 AutomationProperties.SetName(SyncGlyph, sign.Text);
             }
-            LockedArrivedText.Text = SyncSign.Locked(_sync, Loc) ?? "";
+            LockedArrivedText.Text = SyncBrief.Locked(_sync, Loc) ?? "";
             LockedArrivedText.Visibility = LockedArrivedText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 

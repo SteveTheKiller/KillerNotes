@@ -3,14 +3,14 @@ using KillerFamily.Sync;
 
 namespace KillerNotes.Services
 {
-    /// <summary>What the small sign beside the notepad's name says, in the app's language.</summary>
+    /// <summary>How sync stands, short enough for the small sign beside the notepad's name, in the app's language.</summary>
     /// <param name="Tone">Waits while there's no way to the others, and Asks when somebody has to do something.</param>
-    internal sealed record SyncSign(string Text, SyncTone Tone)
+    internal sealed record SyncBrief(string Text, SyncTone Tone)
     {
         /// <summary>Null when there's nothing to show.</summary>
-        internal static SyncSign? Of(NoteSync? sync, Func<string, string> text) => sync?.Says is { } says ? Of(says, text) : null;
+        internal static SyncBrief? Of(NoteSync? sync, Func<string, string> text) => sync?.Says is { } says ? Of(says, text) : null;
 
-        internal static SyncSign Of(SyncSentences says, Func<string, string> text)
+        internal static SyncBrief Of(SyncSentences says, Func<string, string> text)
         {
             var by = Writer(text);
             // "Up to date" alone would be no answer to a warning.
@@ -24,6 +24,7 @@ namespace KillerNotes.Services
         internal static string? Locked(NoteSync? sync, Func<string, string> text) =>
             sync?.Arrived is > 0 and var count ? string.Format(CultureInfo.CurrentCulture, text(SyncSentences.Start + "Locked"), count) : null;
 
+        /// <param name="text">The text for a whole key, such as Str_Sync_UpToDate.</param>
         internal static SyncWriter Writer(Func<string, string> text) =>
             new(text, (day, withTime) => day.ToString(withTime ? "g" : "d", CultureInfo.CurrentCulture), Size);
 

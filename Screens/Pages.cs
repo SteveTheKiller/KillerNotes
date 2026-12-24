@@ -50,7 +50,16 @@ namespace KillerNotes.Screens
             _wrong.IsVisible = false;
             AutomationProperties.SetLiveSetting(_wrong, AutomationLiveSetting.Assertive);
             _unlock = K.Primary("unlock", W["Btn_Unlock"], () => app.Watch(Unlock(_box.Text ?? "")));
-            var database = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 26, 0, 4), Children = { circle, what } };
+            // What other devices have sent since it was locked.
+            var arrived = K.Text("", 14);
+            arrived.Margin = new(0, 2, 0, 0);
+            AutomationProperties.SetLiveSetting(arrived, AutomationLiveSetting.Polite);
+            what.Children.Add(arrived);
+            void Count() { arrived.Text = SyncBrief.Locked(app.Sync, W.Whole) ?? ""; arrived.IsVisible = arrived.Text.Length > 0; }
+            AttachedToVisualTree += (_, _) => { app.Sync.Changed += Count; Count(); };
+            DetachedFromVisualTree += (_, _) => app.Sync.Changed -= Count;
+            DockPanel.SetDock(circle, Dock.Left);
+            var database = new DockPanel { Margin = new(0, 26, 0, 4), Children = { circle, what } };
             var all = new StackPanel { Spacing = 12, MaxWidth = 344, Margin = new(28, 24), VerticalAlignment = VerticalAlignment.Center };
             var brand = Brand(isLow =>
             {

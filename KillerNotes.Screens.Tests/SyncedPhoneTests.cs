@@ -241,7 +241,10 @@ namespace KillerNotes.Screens.Tests
             Assert.IsType<UnlockPage>(app.Front);
             await phone.Until(() => app.Sync.Arrived == 0, BySelf);
             other.Write(name, "Rack", "while it was locked");
-            await phone.Until(() => app.Sync.Arrived == 1, 60);   // nobody hurries this one
+            Assert.False(phone.Shows("New changes"));
+            await phone.Until(() => phone.Shows("New changes: 1. Unlock to see them."), 60);   // nobody hurries this one
+            Assert.Equal(1, app.Sync.Arrived);
+            phone.Picture("sync-locked");
             Assert.Null(await app.Unlock(password));
             await phone.Until(() => Shown(phone) == "while it was locked", BySelf);
         });

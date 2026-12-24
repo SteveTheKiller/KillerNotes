@@ -54,6 +54,7 @@ namespace KillerNotes.Screens
             Note = new NotePane(this);
             Side = new SidePanel(this);
             Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Show = ShowArrived, Began = () => Note.Current?.TakeStamp() };
+            Sync.Changed += Side.ShowSync;
             _listIsOld.Tick += (_, _) => ShowArrivedInList();
 
             Grid.SetColumn(_noteHost, 1);
@@ -492,6 +493,7 @@ namespace KillerNotes.Screens
             if (_layers.Count > 0)
             {
                 if (!_layers[^1].CanBack) return false;
+                if (_layers[^1].View is Page page && page.StepBack()) return true;
                 Close(_layers[^1].View);
                 return true;
             }
@@ -616,7 +618,7 @@ namespace KillerNotes.Screens
         private bool IsInUse => _working || _locks.IsOpening;
 
         // Whatever is in front of the note can still have something for a place in it, such as a drawing.
-        private IReadOnlyCollection<long> NotesInUse() => Note.Current is { } note && (Note.IsDirty || Note.IsInUse || _layers.Count > 0) ? [note.Id] : [];
+        private IReadOnlyCollection<long> NotesInUse() => Note.Current is { } note && (Note.IsDirty || Note.IsInUse || _layers.Any(l => l.View is not Page { HoldsNote: false })) ? [note.Id] : [];
 
         private void ShowArrived(SyncResult arrived)
         {

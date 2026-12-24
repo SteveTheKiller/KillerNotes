@@ -13,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using KillerFamily.Sync;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
@@ -29,6 +30,8 @@ namespace KillerNotes.Screens
         private ScrollViewer? _scroll;
         private TextBox? _search;
         private TextBlock? _count;
+        private Tap? _sign;
+        private SyncBrief? _signed;   // what it shows
         private Grid? _all;
         private Tap? _lock;
         private string _searched = "";   // what the list was last made for
@@ -124,7 +127,11 @@ namespace KillerNotes.Screens
 
             _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
             _count.Margin = new(12, 6, 0, 8);
-            Put(_count, 4, 0);
+            _sign = K.IconButton("sync", W["Sync_UpToDate"], () => _app.Toast(SyncBrief.Of(_app.Sync, W.Whole)?.Text ?? ""), 17, 44, "DimTextBrush");
+            _sign.Margin = new(0, -7);   // more for the finger, and the line stays as high as it is
+            DockPanel.SetDock(_sign, Dock.Right);
+            Put(new DockPanel { Children = { _sign, _count } }, 4, 0);
+            ShowSync();
 
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in new (string Icon, string, Action)[]
@@ -237,6 +244,19 @@ namespace KillerNotes.Screens
 
         /// <summary>Another note is open now.</summary>
         internal void Mark() => Refresh();
+
+        /// <summary>The small sign beside the number of notes, as in the title bar of the desktop app. Nothing for a database that doesn't sync.</summary>
+        internal void ShowSync()
+        {
+            if (_sign == null) return;
+            var brief = SyncBrief.Of(_app.Sync, W.Whole);
+            _sign.IsVisible = brief != null;
+            if (brief == null || AutomationProperties.GetName(_sign) == brief.Text && _signed == brief) return;
+            _signed = brief;
+            _sign.Content = brief.Tone == SyncTone.Asks ? K.Icon("warn", 18, "WarnBrush") : K.Icon("sync", 17, "DimTextBrush");
+            ((Control)_sign.Content).Opacity = brief.Tone == SyncTone.Waits ? 0.45 : 1;
+            AutomationProperties.SetName(_sign, brief.Text);
+        }
 
         private Dictionary<string, string> _tags = [];
 

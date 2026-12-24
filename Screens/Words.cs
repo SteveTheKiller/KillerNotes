@@ -40,6 +40,9 @@ namespace KillerNotes.Screens
 
         internal string this[string key] => _texts.GetValueOrDefault("Str_" + key, key);
 
+        /// <summary>The same for a key as the engine writes it, with Str_ before it.</summary>
+        internal string Whole(string key) => _texts.GetValueOrDefault(key, key);
+
         internal string Of(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, this[key], values);
 
         /// <summary>A tool's name without the desktop's shortcut and whatever explains the mouse after it:

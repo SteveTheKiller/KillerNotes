@@ -23,7 +23,7 @@ namespace KillerNotes.Services
         /// <summary><see cref="NoteStore.SyncedNotepad.Began"/></summary>
         internal Action Began { get; init; } = () => { };
         /// <summary>A new host, before it does anything.</summary>
-        internal Action<SyncHost> Made { get; init; } = _ => { };
+        internal Action<SyncHost> Made { get; set; } = _ => { };
 
         private CancellationTokenSource _stop = new();
         private NoteStore.SyncedNotepad? _notepad;
