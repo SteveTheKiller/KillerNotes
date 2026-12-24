@@ -134,6 +134,20 @@ namespace KillerNotes.Shell
             Grid.SetRow(filmGrain, 2);
             Grid.SetColumnSpan(filmGrain, 2);
             picker.Children.Add(filmGrain);
+            // The Killer icons for files and folders in the file picker, or the system's own (Icons/KillerIcons.cs).
+            picker.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var killerIcons = new CheckBox
+            {
+                Style = (Style)FindResource("ThemeCheck"),
+                IsChecked = KillerIcons.Enabled,
+                Margin = new Thickness(0),
+                ToolTip = TryFindResource(KillerIcons.TipKey) as string,
+            };
+            killerIcons.SetResourceReference(ContentControl.ContentProperty, "Str_Theme_KillerIcons");
+            killerIcons.Click += (_, _) => KillerIcons.Set(killerIcons.IsChecked == true);
+            Grid.SetRow(killerIcons, 3);
+            Grid.SetColumnSpan(killerIcons, 2);
+            picker.Children.Add(killerIcons);
             picker.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var postGrainDivider = new Border
             {
@@ -144,7 +158,7 @@ namespace KillerNotes.Shell
                 OpacityMask = fontsDivider.OpacityMask,
             };
             postGrainDivider.SetResourceReference(Border.BackgroundProperty, "TextBrush");
-            Grid.SetRow(postGrainDivider, 3);
+            Grid.SetRow(postGrainDivider, 4);
             Grid.SetColumnSpan(postGrainDivider, 2);
             picker.Children.Add(postGrainDivider);
             var pickerScroll = new ScrollViewer

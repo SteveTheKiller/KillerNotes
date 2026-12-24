@@ -25,11 +25,30 @@ namespace KillerNotes.Linux.Window.Tests
             finally { dialog.Close(); real.Window.Activate(); real.Settle(); }
         });
 
-        // As Explorer's are Windows' own: files by their type, folders, the home folder and disks, from the desktop's theme.
+        // The theme menu's switch, on unless it was turned off. A type without a Killer icon keeps the desktop's.
+        [Fact]
+        public Task TheIconsAreTheKillerIcons() => RealWindow.Run(_ =>
+        {
+            Assert.True(Services.KillerIcons.Enabled);
+            foreach (var (path, isFolder) in new[] { ("/tmp/notes.txt", false), ("/tmp/plan.knote", false), ("/tmp/some folder", true) })
+                Assert.Same(Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.KillerIcons.For(path, isFolder, 16)), Services.ShellIcons.Small(path, isFolder));
+            Assert.Null(Services.KillerIcons.For("/tmp/notes.no-such-type", false, 16));
+            Assert.NotNull(Services.ShellIcons.Small("/tmp/notes.no-such-type", false));
+        });
+
+        // Turned off, they are as Explorer's are Windows' own: files by their type, folders, the home folder and disks, from the desktop's theme.
         [Fact]
         public Task TheIconsAreTheDesktops() => RealWindow.Run(async real =>
         {
+            Services.KillerIcons.Set(false);
+            try { await TheDesktopsIcons(real); }
+            finally { Services.KillerIcons.Set(true); }
+        });
+
+        private static async Task TheDesktopsIcons(RealWindow real)
+        {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            Assert.Null(Services.KillerIcons.For("/tmp/notes.txt", false, 16));
             Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Small("/tmp/notes.txt", false));
             Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Small("/tmp/some folder", true));
             Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.ShellIcons.Place(home));
@@ -56,6 +75,6 @@ namespace KillerNotes.Linux.Window.Tests
                 RealWindow.Shoot("file-window-icons", dialog);
             }
             finally { dialog.Close(); real.Window.Activate(); real.Settle(); }
-        });
+        }
     }
 }

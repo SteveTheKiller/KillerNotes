@@ -181,7 +181,7 @@ NODICTIONARY={
  'zh-CN':'未安装拼写词典。请在软件包中搜索 {0}','zh-TW':'未安裝拼字字典。請在套件中搜尋 {0}',
 }
 # Nothing on Linux uses these.
-UNUSED=('Str_Whisper_Unavailable',)
+UNUSED=('Str_Whisper_Unavailable','Str_Theme_KillerIconsWindows')
 
 def said(language,s):
     def put(key,change):

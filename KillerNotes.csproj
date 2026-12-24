@@ -157,6 +157,8 @@
     <Resource Include="Fonts\*.CompositeFont" />
 	<Resource Include="Resources\open_hand.cur" />
 	<Resource Include="Resources\closed_hand.cur" />
+    <!-- The file picker's icons (Icons\KillerIcons.cs). -->
+    <Resource Include="Resources\icons\**\*.png" />
     <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>
