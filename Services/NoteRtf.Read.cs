@@ -38,9 +38,9 @@ namespace KillerNotes.Services
 
         private struct Line
         {
-            internal bool InTable, RightToLeft, Edge, Rule;
+            internal bool InTable, RightToLeft, Edge, OtherEdge, Rule, Boxed;
             internal string? Align;
-            internal int Left, First, List, Level, RuleWidth, Shade;
+            internal int Left, First, List, Level, RuleWidth, RuleInk, Shade;
             internal RulePattern Pattern;
         }
 
@@ -97,6 +97,7 @@ namespace KillerNotes.Services
             private readonly List<List<NoteNode>> _cells = [];
             private List<CellShape> _shape = [];
             private CellShape _next;
+            private bool _rowsRightToLeft;
             private readonly List<(List<List<NoteNode>> Cells, List<CellShape> Shape)> _rows = [];
 
             private readonly List<byte> _picture = [];
@@ -212,7 +213,7 @@ namespace KillerNotes.Services
                     case "fonttbl": _now.Part = Part.Fonts; return;
                     case "colortbl": _now.Part = Part.Colors; return;
                     case "stylesheet" or "info" or "header" or "headerl" or "headerr" or "headerf" or "footer" or "footerl" or "footerr" or "footerf"
-                        or "footnote" or "nonshppict" or "listtable" or "listoverridetable" or "revtbl" or "themedata" or "colorschememapping" or "xe" or "tc" or "object" or "filetbl":
+                        or "footnote" or "nonshppict" or "nonesttables" or "listtable" or "listoverridetable" or "revtbl" or "themedata" or "colorschememapping" or "xe" or "tc" or "object" or "filetbl":
                         _now.Part = Part.Skip; return;
                     case "result": if (_outer.Count > 0 && _now.Part == Part.Skip) _now.Part = Part.Text; return;
                     case "listtext" or "pntext": if (_now.Part != Part.Skip) { _now.Part = Part.Marker; _marker.Clear(); _listed = true; } return;
@@ -277,7 +278,7 @@ namespace KillerNotes.Services
                     case "line": if (_now.Part == Part.Text && !_now.Hidden) _inlines.Add(NoteNode.Create(NodeKind.LineBreak)); return;
                     case "par" or "sect" or "page": EndLine(); return;
                     case "pard": _line = default; return;
-                    case "ql": _line.Align = null; return;
+                    case "ql": _line.Align = "Left"; return;
                     case "qc": _line.Align = "Center"; return;
                     case "qr": _line.Align = "Right"; return;
                     case "qj": _line.Align = "Justify"; return;
@@ -288,16 +289,22 @@ namespace KillerNotes.Services
                     case "cbpat": _line.Shade = value ?? 0; return;
                     case "ls": _line.List = value ?? 0; return;
                     case "ilvl": _line.Level = Math.Max(0, Math.Min(value ?? 0, 8)); return;
-                    case "brdrb": _line.Edge = _line.Rule = true; return;
-                    case "brdrt" or "brdrl" or "brdrr" or "clbrdrt" or "clbrdrl" or "clbrdrb" or "clbrdrr" or "trbrdrt" or "trbrdrl" or "trbrdrb" or "trbrdrr" or "trbrdrh" or "trbrdrv" or "box": _line.Edge = false; return;
+                    // A line under nothing is a rule. With one on another side it is a box.
+                    case "brdrb": (_line.Edge, _line.Rule, _line.OtherEdge) = (true, true, false); return;
+                    case "brdrt" or "brdrl" or "brdrr" or "box": (_line.Edge, _line.OtherEdge) = (false, true); return;
+                    case "clbrdrt" or "clbrdrl" or "clbrdrb" or "clbrdrr" or "trbrdrt" or "trbrdrl" or "trbrdrb" or "trbrdrr" or "trbrdrh" or "trbrdrv": _line.Edge = _line.OtherEdge = false; return;
                     case "brdrnone" or "brdrnil": if (_line.Edge) _line.Rule = false; return;
-                    case "brdrdot": if (_line.Edge) _line.Pattern = RulePattern.Dotted; return;
-                    case "brdrdash" or "brdrdashsm" or "brdrdashd": if (_line.Edge) _line.Pattern = RulePattern.Dashed; return;
+                    case "brdrs" or "brdrdot" or "brdrdash" or "brdrdashsm" or "brdrdashd":
+                        _line.Boxed |= _line.OtherEdge;
+                        if (_line.Edge) _line.Pattern = word switch { "brdrs" => RulePattern.Solid, "brdrdot" => RulePattern.Dotted, _ => RulePattern.Dashed };
+                        return;
                     case "brdrw": if (_line.Edge) _line.RuleWidth = value ?? 0; return;
+                    case "brdrcf": if (_line.Edge) _line.RuleInk = value ?? 0; return;
 
                     // Tables
                     case "intbl": _line.InTable = true; return;
                     case "trowd": (_shape, _next) = ([], default); return;
+                    case "rtlrow": _rowsRightToLeft = true; return;
                     case "clvmgf": _next.Starts = true; return;
                     case "clvmrg": _next.Continues = true; return;
                     case "clmrg": _next.Joined = true; return;
@@ -404,7 +411,8 @@ namespace KillerNotes.Services
                     run = run.With("BaselineAlignment", _now.Raised > 0 ? "Superscript" : "Subscript").With("FontSize", Math.Round(size * 2 / 3, 4).ToString(CultureInfo.InvariantCulture));
                 else if (sized) run = run.With("FontSize", Math.Round(size, 2).ToString(CultureInfo.InvariantCulture));
                 if (_fonts.TryGetValue(_now.Font, out var font) && font.Name.Length > 0 && font.Name != "Segoe UI") run = run.With("FontFamily", font.Name);
-                if (ColorAt(_now.Ink) is { } ink) run = run.With("Foreground", ink);
+                // The blue that programs give every link, WPF's two and Word's, is not a color somebody chose.
+                if (ColorAt(_now.Ink) is { } ink && (_now.Link == null || ink is not (LinkInk or "#FF0066CC" or "#FF0563C1"))) run = run.With("Foreground", ink);
                 if (ColorAt(_now.Behind) is { } behind) run = run.With("Background", behind);
                 Add(run);
             }
@@ -476,14 +484,16 @@ namespace KillerNotes.Services
                 _inlines.Clear();
                 string marker = _marker.ToString().Trim();
                 _marker.Clear();
-                if (_line.Align != null) line = line.With("TextAlignment", _line.Align);
-                if (_line.RightToLeft) line = line.With("FlowDirection", "RightToLeft");
+                // The file names a side of the page. In a note, Left is where the line starts and Right is where it ends.
+                string? align = _line.RightToLeft ? _line.Align switch { "Left" => "Right", "Right" => null, var other => other } : _line.Align == "Left" ? null : _line.Align;
+                line = line.With("TextAlignment", align).With("FlowDirection", _line.RightToLeft ? "RightToLeft" : null);
                 if (ColorAt(_line.Shade) is { } shade) line = line.With("Background", shade);
                 bool listed = _listed || _line.List > 0 && !empty;
                 int? kind = _numbered;
                 (_listed, _numbered) = (false, null);
 
-                if (empty && _line.Rule && !listed) line = new NoteRule(_line.Pattern, _line.RuleWidth >= 45 ? 4 : _line.RuleWidth >= 25 ? 2 : 1, NoteRule.Default.Color).Create();
+                if (empty && _line.Rule && !_line.Boxed && !listed)
+                    line = new NoteRule(_line.Pattern, _line.RuleWidth >= 45 ? 4 : _line.RuleWidth >= 25 ? 2 : 1, NoteHtmlFile.Chosen(ColorAt(_line.RuleInk)) ?? NoteRule.Default.Color).Create();
                 else if (!listed)
                 {
                     if (_line.Left is >= 30 and < 14400) line = line.With("Margin", FormattableString.Invariant($"{Math.Round(_line.Left / TwipsPerPixel)},0,0,0"));
@@ -609,7 +619,9 @@ namespace KillerNotes.Services
                 // A row whose every cell belongs to the one above is not a row of its own in a note.
                 var group = NoteNode.Create(NodeKind.TableRowGroup, [.. rows.Where(r => r.Count > 0).Select(r => NoteNode.Create(NodeKind.TableRow, [.. r]))]);
                 if (group.Children.Count > 0)
-                    _blocks.Add(NoteNode.Create(NodeKind.Table, group).With("CellSpacing", "0").With("Margin", "0,6,0,6").With("BorderThickness", "1,1,0,0").With("BorderBrush", "#FF808080"));
+                    _blocks.Add(NoteNode.Create(NodeKind.Table, group).With("CellSpacing", "0").With("Margin", "0,6,0,6").With("BorderThickness", "1,1,0,0").With("BorderBrush", "#FF808080")
+                        .With("FlowDirection", _rowsRightToLeft ? "RightToLeft" : null));
+                _rowsRightToLeft = false;
             }
         }
     }

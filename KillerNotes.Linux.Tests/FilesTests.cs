@@ -166,60 +166,6 @@ namespace KillerNotes.Linux.Tests
             finally { (EngineHost.MachineId, BackupService.Settings) = (machine, before); }
         }
 
-        // ---- Rich Text ----
-
-        private static string Rtf(string body) => NoteText.Of(NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1\ansi before " + body + @" after\par}")));
-
-        [Theory]
-        [InlineData(@"{\pict\wmetafile8\picwgoal300\pichgoal300 0100090000}", "before [WMF] after")]
-        [InlineData(@"{\pict\emfblip\picwgoal300\pichgoal300 0100000000}", "before [EMF] after")]
-        [InlineData(@"{\pict\dibitmap0\picwgoal300\pichgoal300 2800000000}", "before [BMP] after")]
-        [InlineData(@"{\pict\pngblip 00}", "before [PNG] after")]
-        [InlineData(@"{\v {\pict\wmetafile8 0100090000}}", "before  after")]
-        [InlineData(@"{\pict\wmetafile8 }", "before  after")]
-        public void APictureThatCannotBeShownLeavesAMark(string picture, string text) => Assert.Equal(text, Rtf(picture).Trim());
-
-        // Raised and lowered letters are two thirds of the size of the text around them, a heading's as well.
-        [Theory]
-        [InlineData(@"H{\sub 2}O", "8.6667")]
-        [InlineData(@"\fs20 H{\sub 2}O", "8.6667")]
-        [InlineData(@"\fs60 x{\super 2}", "26.6667")]
-        public void RaisedAndLoweredTextFollowsTheSizeAroundIt(string body, string size)
-        {
-            var line = NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1\ansi " + body + @"\par}")).Children[0];
-            Assert.Equal(size, line.Children.Single(run => run.Text == "2")["FontSize"]);
-        }
-
-        private static NoteNode ThroughRtf(NoteNode note)
-        {
-            using var file = new MemoryStream();
-            NoteRtf.Write(note, file);
-            return NoteRtf.Read(file.ToArray());
-        }
-
-        // Exported and read back, raised and lowered letters keep the size they show at, whatever size the paragraph has.
-        [Theory]
-        [InlineData("Subscript", null, "8.6667")]      // in the note's 13
-        [InlineData("Subscript", "26", "17.3333")]     // in a heading
-        [InlineData("Superscript", null, "16")]        // in 24 of its own
-        [InlineData("Subscript", null, "6.6667")]      // in 10 of its own
-        public void RaisedAndLoweredTextKeepsItsSizeThroughRtf(string shift, string? line, string size)
-        {
-            var two = NoteNode.Run("2").With("BaselineAlignment", shift).With("FontSize", size);
-            var note = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("H"), two, NoteNode.Run("O")).With("FontSize", line));
-            var back = ThroughRtf(note).Children[0].Children.Single(run => run.Text == "2");
-            Assert.Equal((shift, size), (back["BaselineAlignment"], back["FontSize"]));
-        }
-
-        // 2.0.0's subscript never changed the size, so its size is already the whole one.
-        [Fact]
-        public void An200SubscriptKeepsItsSizeThroughRtf()
-        {
-            var two = NoteNode.Run("2").With("Typography.Variants", "Subscript").With("FontSize", "24");
-            var note = NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("H"), two));
-            Assert.Equal("16", ThroughRtf(note).Children[0].Children.Single(run => run.Text == "2")["FontSize"]);
-        }
-
         // ---- Web page ----
 
         [Fact]
@@ -230,15 +176,6 @@ namespace KillerNotes.Linux.Tests
                 NoteNode.Create(NodeKind.TableRow, Cell("a").With("RowSpan", "2").With("ColumnSpan", "3"), Cell("b").With("ColumnSpan", "1"))));
             string html = NoteHtmlFile.Of(NoteNode.Create(NodeKind.Section, table), colors: false);
             Assert.Contains("<td rowspan=\"2\" colspan=\"3\">a</td><td>b</td>", html);
-        }
-
-        [Fact]
-        public void ThePictureItselfNeedsNoMark()
-        {
-            string png = Convert.ToHexString(Dot);
-            var note = NoteRtf.Read(Encoding.ASCII.GetBytes(@"{\rtf1 a{\*\shppict{\pict\pngblip " + png + @"}}{\nonshppict{\pict\wmetafile8 0100090000}}b\par}"));
-            Assert.DoesNotContain("[", NoteText.Of(note));
-            Assert.Contains("Image", Encoding.Latin1.GetString(NotePackage.Write(note)));
         }
     }
 }

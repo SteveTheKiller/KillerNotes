@@ -107,8 +107,7 @@ namespace KillerNotes.Tests
             {
                 var (want, got) = both(note.Value);
                 string[] a = Show(want).Split('\n'), b = Show(got).Split('\n');
-                // A table inside a table becomes lines of the cell it was in, and an item with nothing but a list in it
-                // becomes that list, so of the note that has them only the words count.
+                // An item with nothing but a list in it becomes that list, so of the note that has one only the words count.
                 if (note.Key.EndsWith("odd", StringComparison.Ordinal)) (a, b) = (Words(a), Words(b));
                 int at = Enumerable.Range(0, Math.Max(a.Length, b.Length)).FirstOrDefault(i => i >= a.Length || i >= b.Length || a[i] != b[i]);
                 if (!a.SequenceEqual(b)) wrong.Add($"{note.Key}, line {at}\n  want {string.Join("\n       ", a.Skip(at).Take(4))}\n  got  {string.Join("\n       ", b.Skip(at).Take(4))}");

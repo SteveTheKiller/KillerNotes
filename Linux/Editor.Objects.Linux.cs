@@ -161,7 +161,7 @@ public partial class MainWindow
         item.Set(RtfFormat, () =>
         {
             using var file = new MemoryStream();
-            NoteRtf.Write(note, file, PictureFile.ToPng);
+            NoteRtf.Write(note, file, PictureFile.ToPng, part: true);
             return file.ToArray();
         });
     }

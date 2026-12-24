@@ -30,6 +30,7 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.StartsWith(@"{\rtf1", doc);
             Assert.Contains(@"\b", doc);
             Assert.Contains("bold", doc);
+            Assert.DoesNotContain("\\par\r\n", doc);   // it goes on in the line it is pasted into
         });
 
         [Fact]

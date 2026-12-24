@@ -178,7 +178,7 @@ namespace KillerNotes.Services
             if (style.Length > 0) html.Append("</span>");
         }
 
-        // ---- Colors, which are stored as #AARRGGBB ----
+        // ---- Colors, which are stored as #AARRGGBB, or without the opacity when something else wrote the note ----
 
         /// <summary>The color a run keeps in a file. Dark letters stay dark on a light marker, and everything else in a
         /// theme's own color follows the page.</summary>
@@ -203,8 +203,8 @@ namespace KillerNotes.Services
         }
 
         private static (int A, int R, int G, int B)? Channels(string color) =>
-            color.Length == 9 && color[0] == '#' && uint.TryParse(color.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint argb)
-                ? ((int)(argb >> 24), (int)(argb >> 16 & 255), (int)(argb >> 8 & 255), (int)(argb & 255)) : null;
+            color.Length is 7 or 9 && color[0] == '#' && uint.TryParse(color.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint argb)
+                ? (color.Length == 7 ? 255 : (int)(argb >> 24), (int)(argb >> 16 & 255), (int)(argb >> 8 & 255), (int)(argb & 255)) : null;
 
         private static double Luminance(string color)
         {
