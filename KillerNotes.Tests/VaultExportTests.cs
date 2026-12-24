@@ -140,6 +140,54 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void NotesWrittenAtTheSameTimeComeOutWholeAndInOrder() => Sta.Run(() =>
+        {
+            using var store = new TempStore();
+            for (int i = 0; i < 40; i++)
+                if (i % 2 == 0) Markdown("Note " + i, $"body {i} [[Note {i + 1}]] [[Nowhere]]"); else Rich("Note " + i, $"body {i} [[Nowhere]]");
+            var notes = NoteStore.List();
+            long shaky = notes.Single(n => n.Title == "Note 7").Id, broken = notes.Single(n => n.Title == "Note 8").Id;
+            var told = new List<int>();
+            string root = VaultExporter.NewExportFolder(_dir, "Notes", DateTime.Now);
+            using var stored = NoteStore.OpenVaultSource();
+            var source = new Unreliable(stored, shaky, broken);
+
+            var result = VaultExporter.Export(root, notes, source, Text, new SyncProgress(told.Add), CancellationToken.None);
+
+            Assert.False(source.Overlapped);   // one database connection answers one thread at a time
+            Assert.Equal(Enumerable.Range(1, 40), told);
+            Assert.Equal(notes.Select(n => n.Id).OrderBy(id => id), result.Notes.Select(n => n.Id));
+            Assert.Equal([broken], result.Notes.Where(n => n.Error != null).Select(n => n.Id));
+            Assert.Equal(39, result.UnresolvedLinks);
+            Assert.Empty(result.Problems);
+            Assert.Equal(result.Notes.Where(n => n.Id != broken).Select(n => n.File),
+                VaultExporter.ReadManifest(Path.Combine(root, VaultExporter.ManifestName)).Notes.Select(n => n.File));
+            foreach (var note in result.Notes.Where(n => n.Id != broken))
+                Assert.Contains($"body {note.Title.Substring(5)} ", File.ReadAllText(Path.Combine(root, note.File)));
+        });
+
+        /// <summary>Notices two threads at once, fails one note the first time and another one always.</summary>
+        private sealed class Unreliable(IVaultSource stored, long once, long always) : IVaultSource
+        {
+            private int _inside, _tries;
+            public bool Overlapped { get; private set; }
+
+            public byte[]? LoadContent(long id)
+            {
+                if (Interlocked.Increment(ref _inside) > 1) Overlapped = true;
+                try
+                {
+                    Thread.Sleep(1);
+                    if (id == always || id == once && _tries++ == 0) throw new IOException("not now");
+                    return stored.LoadContent(id);
+                }
+                finally { Interlocked.Decrement(ref _inside); }
+            }
+
+            public Attachment? GetAttachment(string hash) => stored.GetAttachment(hash);
+        }
+
+        [Fact]
         public void TheCheckFindsAMissingAttachmentFile() => Sta.Run(() =>
         {
             using var store = new TempStore();

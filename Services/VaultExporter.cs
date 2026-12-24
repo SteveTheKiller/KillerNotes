@@ -26,7 +26,7 @@
 //     exported (trash, history), and the result of reading the written folder back (Check).
 //   - Cancel removes the folder; an interrupted export is never left looking finished.
 //
-// It runs on its own STA thread (FlowDocument needs one) and reads through its own read-only
+// It runs on its own STA threads (FlowDocument needs one) and reads through its own read-only
 // connection (NoteStore.OpenVaultSource), so the app stays usable while it works. Strings are
 // resolved on the UI thread beforehand (VaultExportText): resources are not read from here.
 
@@ -76,6 +76,7 @@ namespace KillerNotes.Services
         public int MediaLost;
         public List<string> Losses = [];   // Str_MdLoss_* keys
         public List<string> Assets = [];   // relative to the export folder
+        public int UnresolvedLinks;
         public string? Error;
         public bool Lossy => MediaLost > 0 || Losses.Count > 0 || Error != null;
     }
@@ -148,7 +149,7 @@ namespace KillerNotes.Services
                 Directory.CreateDirectory(root);
                 var ordered = notes.OrderBy(n => n.Id).ToList();
                 var files = PlanFiles(ordered, text);
-                var linkFor = LinkResolver(ordered, files, result);
+                var linkFor = LinkResolver(ordered, files);
                 var manifest = new VaultManifest
                 {
                     FormatVersion = FormatVersion,
@@ -158,17 +159,27 @@ namespace KillerNotes.Services
                 };
 
                 int done = 0;
-                foreach (var note in ordered)
+                var outcomes = new VaultNoteResult[ordered.Count];
+                void Write(int i)
                 {
-                    token.ThrowIfCancellationRequested();
-                    var outcome = new VaultNoteResult { Id = note.Id, Title = note.Title, File = files[note.Id] + ".md" };
+                    var note = ordered[i];
+                    var outcome = outcomes[i] = new VaultNoteResult { Id = note.Id, Title = note.Title, File = files[note.Id] + ".md" };
                     try { WriteNote(root, note, outcome, source, linkFor); }
-                    catch (Exception ex) when (ex is not OperationCanceledException) { outcome.Error = ex.Message; }   // one bad note must not abort the rest
-                    result.Notes.Add(outcome);
-                    if (outcome.Error == null) manifest.Notes.Add(ManifestEntry(note, outcome));
-                    progress?.Report(++done);
+                    catch (Exception ex) { outcome.Error = ex.Message; }   // one bad note must not abort the rest
                 }
+                SeveralAtOnce(ordered.Count, i =>
+                {
+                    if (token.IsCancellationRequested) return;
+                    Write(i);
+                    lock (outcomes) progress?.Report(++done);
+                });
                 token.ThrowIfCancellationRequested();
+                // Several big notes at once can run out of memory where one alone would not.
+                for (int i = 0; i < outcomes.Length; i++)
+                    if (outcomes[i].Error != null) Write(i);
+                result.Notes.AddRange(outcomes);
+                result.UnresolvedLinks = outcomes.Sum(o => o.UnresolvedLinks);
+                manifest.Notes.AddRange(ordered.Zip(outcomes, (note, outcome) => (note, outcome)).Where(x => x.outcome.Error == null).Select(x => ManifestEntry(x.note, x.outcome)));
 
                 WriteManifest(Path.Combine(root, ManifestName), manifest);
                 result.Problems.AddRange(Check(root));
@@ -181,6 +192,35 @@ namespace KillerNotes.Services
                 try { Directory.Delete(root, recursive: true); } catch { /* a locked file; the folder name says it is partial */ }
                 return result;
             }
+        }
+
+        /// <summary>Does the work for every number below count, and comes back when all of it is done. On Windows a note
+        /// is read into a FlowDocument, which takes nearly all of an export's time, so up to four threads share them.</summary>
+        private static void SeveralAtOnce(int count, Action<int> work)
+        {
+#if NET48
+            int next = -1;
+            Exception? failed = null;
+            void Share()
+            {
+                try { for (int i; (i = Interlocked.Increment(ref next)) < count;) work(i); }
+                catch (Exception ex) { failed = ex; next = count; }   // left alone, it would end the app
+            }
+            var helpers = new List<Thread>();
+            while (helpers.Count < Math.Min(Math.Min(4, Environment.ProcessorCount / 2), count) - 1)
+            {
+                var helper = new Thread(() => { Share(); System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); })
+                    { IsBackground = true, Name = "KillerNotes vault export" };
+                helper.SetApartmentState(ApartmentState.STA);
+                helper.Start();
+                helpers.Add(helper);
+            }
+            Share();
+            foreach (var helper in helpers) helper.Join();
+            if (failed != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failed).Throw();
+#else
+            for (int i = 0; i < count; i++) work(i);
+#endif
         }
 
         // ---- Paths ----
@@ -206,7 +246,7 @@ namespace KillerNotes.Services
 
         /// <summary>What a [[target]] should become: null to leave it as typed (unresolved, or a
         /// vault app would already find the note by that name), else the file path to link to.</summary>
-        private static Func<string, string?> LinkResolver(List<NoteRecord> notes, Dictionary<long, string> files, VaultExportResult result)
+        private static Func<string, VaultNoteResult, string?> LinkResolver(List<NoteRecord> notes, Dictionary<long, string> files)
         {
             var byTitle = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var note in notes)
@@ -216,11 +256,11 @@ namespace KillerNotes.Services
             }
             var baseNames = files.Values.Select(f => f.Substring(f.LastIndexOf('/') + 1))
                 .GroupBy(b => b, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
-            return target =>
+            return (target, inNote) =>
             {
                 if (!byTitle.TryGetValue(TextFold.Fold(target.Trim()), out long id))
                 {
-                    result.UnresolvedLinks++;
+                    inNote.UnresolvedLinks++;
                     return null;
                 }
                 string file = files[id];
@@ -232,11 +272,14 @@ namespace KillerNotes.Services
 
         // ---- One note ----
 
-        private static void WriteNote(string root, NoteRecord note, VaultNoteResult outcome, IVaultSource source, Func<string, string?> linkFor)
+        private static void WriteNote(string root, NoteRecord note, VaultNoteResult outcome, IVaultSource source, Func<string, VaultNoteResult, string?> linkFor)
         {
             string path = Path.Combine(root, outcome.File.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            byte[]? blob = source.LoadContent(note.Id);
+            // The source is one database connection, and those answer one thread at a time.
+            Attachment? Stored(string hash) { lock (source) return source.GetAttachment(hash); }
+            byte[]? blob;
+            lock (source) blob = source.LoadContent(note.Id);
             string body;
             if (note.IsMarkdown)
             {
@@ -253,16 +296,16 @@ namespace KillerNotes.Services
                 }
                 // Pictures and sketches go to a sibling <name>.assets folder, recordings as their
                 // audio files; what could not be written is counted, never silently dropped.
-                (body, outcome.MediaLost) = MarkdownWriter.FromDocument(doc, path, source.GetAttachment);
+                (body, outcome.MediaLost) = MarkdownWriter.FromDocument(doc, path, Stored);
                 // Pictures are carried as files, so only what markdown has no way to say is a loss.
                 outcome.Losses = MarkdownConvert.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
 #else
                 var doc = blob == null ? Documents.NoteNode.Create(Documents.NodeKind.Section) : Documents.NotePackage.Read(blob);
-                (body, outcome.MediaLost) = NoteMarkdownFile.Of(doc, path, source.GetAttachment);
+                (body, outcome.MediaLost) = NoteMarkdownFile.Of(doc, path, Stored);
                 outcome.Losses = NoteMarkdown.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
 #endif
             }
-            body = RewriteLinks(body, linkFor);
+            body = RewriteLinks(body, target => linkFor(target, outcome));
             // UTF-8 with no BOM. A BOM shows as stray characters at the top of the first heading
             // in a lot of markdown tooling, and nothing here needs one.
             File.WriteAllText(path, FrontMatter(note) + body, new UTF8Encoding(false));
