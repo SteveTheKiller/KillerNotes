@@ -103,7 +103,7 @@ namespace KillerNotes.Documents
                     // The size of a line without text is its height.
                     if (!HasContent(node)) foreach (string name in OfText) if (inside[name] is { } value) own[name] = value;
                 }
-                if (node.Picture != null && !Attachments.TryParseMarker(node["ToolTip"], out _, out _)) own["Picture"] = Attachments.HashOf(node.Picture.Bytes);
+                if (node.Picture != null && !Attachments.TryParseMarker(node["ToolTip"], out _, out _)) own["Picture"] = HashOf(node.Picture);
                 // The lines of a table and the shade of its header take their color from the theme they are drawn in.
                 bool grid = node.Kind is NodeKind.Table or NodeKind.TableCell, header = NoteTableStyle.Shade(node) != null;
                 if (grid) own.Remove("BorderBrush");
@@ -274,13 +274,16 @@ namespace KillerNotes.Documents
                 form.Append('(');
                 Add(form, x.Name.ToString());
                 Settings(form, x.Attributes().Where(a => !a.IsNamespaceDeclaration).ToDictionary(a => a.Name.ToString(),
-                    a => raw.Pictures.TryGetValue(a.Value, out var picture) ? Attachments.HashOf(picture.Bytes) : Value(a.Name.LocalName, a.Value)));
+                    a => raw.Pictures.TryGetValue(a.Value, out var picture) ? HashOf(picture) : Value(a.Name.LocalName, a.Value)));
                 foreach (var child in x.Nodes())
                     if (child is XElement element) Xml(element);
                     else if (child is XText text && !string.IsNullOrWhiteSpace(text.Value)) Add(form, text.Value);
                 form.Append(')');
             }
         }
+
+        // A gray picture counts as the one it stands for.
+        private static string HashOf(NotePicture picture) => MissingPicture.Read(picture.Bytes)?.Hash ?? Attachments.HashOf(picture.Bytes);
 
         // ---- Values ----
 

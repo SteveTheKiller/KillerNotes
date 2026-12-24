@@ -31,9 +31,15 @@ namespace KillerNotes.Documents
 
         // ---- Reading ----
 
-        internal static NoteNode Read(byte[] package)
+        internal static NoteNode Read(byte[] package) => Read(() => new Reader(package));
+
+        /// <summary>A note's XAML by itself, whose pictures come from <paramref name="picture"/> by the address the XAML
+        /// has for them. Null stands for an address that is none.</summary>
+        internal static NoteNode ReadText(byte[] xaml, Func<string, NotePicture?> picture) => Read(() => new Reader(xaml, picture));
+
+        private static NoteNode Read(Func<Reader> reader)
         {
-            try { return new Reader(package).Note(); }
+            try { return reader().Note(); }
             catch (Exception ex) when (ex is XmlException or IOException or FormatException or NotSupportedException)
             {
                 throw new InvalidDataException(ex.Message, ex);
@@ -44,7 +50,11 @@ namespace KillerNotes.Documents
         {
             private readonly Dictionary<string, ZipArchiveEntry> _parts = new(StringComparer.OrdinalIgnoreCase);
             private readonly Dictionary<string, NotePicture> _pictures = new(StringComparer.OrdinalIgnoreCase);
-            private readonly string _document, _folder;
+            private readonly string _folder = "";
+            private readonly byte[] _xaml;
+            private readonly Func<string, NotePicture?> _find;
+
+            internal Reader(byte[] xaml, Func<string, NotePicture?> find) => (_xaml, _find) = (xaml, find);
 
             internal Reader(byte[] package)
             {
@@ -55,17 +65,19 @@ namespace KillerNotes.Documents
                     if (_parts.ContainsKey(name)) throw new InvalidDataException("Two parts share the name " + name + ".");
                     _parts.Add(name, entry);
                 }
-                var links = Xml(Part("/_rels/.rels")).Root!.Elements(Rel + "Relationship")
+                var links = Xml(Bytes(Part("/_rels/.rels"))).Root!.Elements(Rel + "Relationship")
                     .Where(r => (string?)r.Attribute("Type") == EntryRelationship).ToList();
                 if (links.Count != 1 || (string?)links[0].Attribute("Target") is not { Length: > 0 } target)
                     throw new InvalidDataException("The package does not name one document.");
-                _document = target[0] == '/' ? target : "/" + target;
-                _folder = _document.Substring(0, _document.LastIndexOf('/') + 1);
+                string document = target[0] == '/' ? target : "/" + target;
+                _folder = document.Substring(0, document.LastIndexOf('/') + 1);
+                _xaml = Bytes(Part(document));
+                _find = InPackage;
             }
 
             internal NoteNode Note()
             {
-                var root = Xml(Part(_document)).Root!;
+                var root = Xml(_xaml).Root!;
                 if (root.Name != Wpf + "Section") throw new InvalidDataException("The document is not a note.");
                 return NoteTree.WithoutEmpty(Node(root, 0));
             }
@@ -73,14 +85,16 @@ namespace KillerNotes.Documents
             private ZipArchiveEntry Part(string name) =>
                 _parts.TryGetValue(name, out var part) ? part : throw new InvalidDataException("The package has no part " + name + ".");
 
-            private NotePicture Picture(string source)
+            // Only pictures that belong to the note. A share or a web address is never opened.
+            private NotePicture Picture(string source) => _find(source) ??
+                throw new InvalidDataException(PictureName.IsMatch(source) ? "The package has no part " + source + "." : "A picture points outside the note.");
+
+            private NotePicture? InPackage(string source)
             {
                 var m = PictureName.Match(source);
-                // Only pictures inside the package. A share or a web address is never opened.
-                if (!m.Success) throw new InvalidDataException("A picture points outside the note.");
-                string name = _folder + m.Groups[1].Value;
-                if (!_pictures.TryGetValue(name, out var picture))
-                    _pictures[name] = picture = new NotePicture(Bytes(Part(name)), m.Groups[2].Value.ToLowerInvariant());
+                if (!m.Success || !_parts.TryGetValue(_folder + m.Groups[1].Value, out var part)) return null;
+                if (!_pictures.TryGetValue(part.FullName, out var picture))
+                    _pictures[part.FullName] = picture = new NotePicture(Bytes(part), m.Groups[2].Value.ToLowerInvariant());
                 return picture;
             }
 
@@ -88,8 +102,8 @@ namespace KillerNotes.Documents
             {
                 RefuseDeeper(x, depth);
                 Dictionary<string, NotePicture>? pictures = null;
-                foreach (var a in x.DescendantsAndSelf().Attributes().Where(a => PictureName.IsMatch(a.Value)))
-                    if (_parts.ContainsKey(_folder + a.Value.Substring(2))) (pictures ??= [])[a.Value] = Picture(a.Value);
+                foreach (var a in x.DescendantsAndSelf().Attributes())
+                    if (_find(a.Value) is { } picture) (pictures ??= [])[a.Value] = picture;
                 return new RawXaml(new XElement(x), pictures);
             }
 
@@ -117,7 +131,7 @@ namespace KillerNotes.Documents
                 var attributes = new List<KeyValuePair<XName, string>>();
                 foreach (var a in x.Attributes())
                     // Not how WPF writes a picture, but it reads one written so.
-                    if (kind == NodeKind.Image && a.Name == "Source" && PictureName.IsMatch(a.Value) && _parts.ContainsKey(_folder + a.Value.Substring(2))) picture = Picture(a.Value);
+                    if (kind == NodeKind.Image && a.Name == "Source" && _find(a.Value) is { } shown) picture = shown;
                     else if (a.Name != "xmlns") attributes.Add(new(a.Name, a.Value));
 
                 var children = new List<NoteNode>();
@@ -148,9 +162,9 @@ namespace KillerNotes.Documents
                     ? (string?)bitmap.Attribute("UriSource") ?? "" : null;
             }
 
-            private static XDocument Xml(ZipArchiveEntry part)
+            private static XDocument Xml(byte[] part)
             {
-                using var reader = XmlReader.Create(new MemoryStream(Bytes(part)),
+                using var reader = XmlReader.Create(new MemoryStream(part),
                     new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false });
                 return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
             }
@@ -175,16 +189,22 @@ namespace KillerNotes.Documents
 
         // ---- Writing ----
 
-        internal static byte[] Write(NoteNode note)
+        /// <summary>The note's XAML by itself, with the address <paramref name="addressOf"/> gives each picture.</summary>
+        internal static byte[] WriteText(NoteNode note, Func<NotePicture, string> addressOf)
         {
             if (note.Kind != NodeKind.Section) throw new ArgumentException("A note is a Section.", nameof(note));
-            var parts = new PictureParts();
             var xaml = new MemoryStream();
             // Line endings as character codes: the next reader would turn a bare CR into LF.
             using (var w = XmlWriter.Create(xaml, new XmlWriterSettings
                    { OmitXmlDeclaration = true, Encoding = new UTF8Encoding(false), NewLineHandling = NewLineHandling.Entitize }))
-                WriteNode(w, note, parts, root: true);
+                WriteNode(w, note, addressOf, root: true);
+            return xaml.ToArray();
+        }
 
+        internal static byte[] Write(NoteNode note)
+        {
+            var parts = new PictureParts();
+            byte[] xaml = WriteText(note, parts.AddressOf);
             var output = new MemoryStream();
             using (var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
             {
@@ -193,7 +213,7 @@ namespace KillerNotes.Documents
                     using var s = zip.CreateEntry(name, level).Open();
                     s.Write(bytes, 0, bytes.Length);
                 }
-                Put("Xaml/Document.xaml", xaml.ToArray(), CompressionLevel.Optimal);
+                Put("Xaml/Document.xaml", xaml, CompressionLevel.Optimal);
                 Put("_rels/.rels", Relationships([("/Xaml/Document.xaml", EntryRelationship)]), CompressionLevel.Optimal);
                 // Pictures are packed already, so they are stored as they are.
                 foreach (var (name, picture) in parts.All) Put("Xaml/" + name, picture.Bytes, CompressionLevel.NoCompression);
@@ -225,9 +245,9 @@ namespace KillerNotes.Documents
             }
         }
 
-        private static void WriteNode(XmlWriter w, NoteNode n, PictureParts parts, bool root = false)
+        private static void WriteNode(XmlWriter w, NoteNode n, Func<NotePicture, string> addressOf, bool root = false)
         {
-            if (n.Kind == NodeKind.Unknown) { WriteRaw(w, n.Raw!, parts); return; }
+            if (n.Kind == NodeKind.Unknown) { WriteRaw(w, n.Raw!, addressOf); return; }
             w.WriteStartElement(n.Kind.ToString(), Wpf.NamespaceName);
             if (root)
             {
@@ -238,29 +258,29 @@ namespace KillerNotes.Documents
                 if (a.Key.Namespace == XNamespace.Xml) w.WriteAttributeString("xml", a.Key.LocalName, null, a.Value);
                 else if (a.Key.Namespace == XNamespace.Xmlns) w.WriteAttributeString("xmlns", a.Key.LocalName, null, a.Value);
                 else w.WriteAttributeString(a.Key.LocalName, a.Key.NamespaceName, Writable(a.Value));
-            foreach (var p in n.Properties) WriteRaw(w, p, parts);
+            foreach (var p in n.Properties) WriteRaw(w, p, addressOf);
             if (n.Picture != null)
             {
                 w.WriteStartElement("Image.Source", Wpf.NamespaceName);
                 w.WriteStartElement("BitmapImage", Wpf.NamespaceName);
-                w.WriteAttributeString("UriSource", parts.AddressOf(n.Picture));
+                w.WriteAttributeString("UriSource", addressOf(n.Picture));
                 w.WriteAttributeString("CacheOption", "OnLoad");
                 w.WriteEndElement();
                 w.WriteEndElement();
             }
             // WPF drops a lone CR on load, joining two lines. Its own save writes every ending as LF.
             if (n.Text.Length > 0) w.WriteString(Writable(n.Text.Replace("\r\n", "\n").Replace('\r', '\n')));
-            foreach (var child in n.Children) WriteNode(w, child, parts);
+            foreach (var child in n.Children) WriteNode(w, child, addressOf);
             if (n.Kind is NodeKind.LineBreak or NodeKind.Image) w.WriteEndElement(); else w.WriteFullEndElement();
         }
 
-        private static void WriteRaw(XmlWriter w, RawXaml raw, PictureParts parts)
+        private static void WriteRaw(XmlWriter w, RawXaml raw, Func<NotePicture, string> addressOf)
         {
             if (raw.Pictures.Count == 0) { raw.Element.WriteTo(w); return; }
             // Pictures are numbered afresh on every write, so the names inside have to follow.
             var copy = new XElement(raw.Element);
             foreach (var a in copy.DescendantsAndSelf().Attributes())
-                if (raw.Pictures.TryGetValue(a.Value, out var picture)) a.Value = parts.AddressOf(picture);
+                if (raw.Pictures.TryGetValue(a.Value, out var picture)) a.Value = addressOf(picture);
             copy.WriteTo(w);
         }
 

@@ -118,15 +118,7 @@ namespace KillerNotes.Services
             if (Starts(0x47, 0x49, 0x46)) return "gif";
             if (Starts(0x42, 0x4D)) return "bmp";
             if (Starts(0x49, 0x49) || Starts(0x4D, 0x4D)) return "tiff";
-            if (!Starts(0xFF, 0xD8)) return null;
-            for (int at = 2; at + 9 < file.Length && file[at] == 0xFF;)
-            {
-                int kind = file[at + 1];
-                if (kind == 0xFF) { at++; continue; }   // a filler
-                if (kind is >= 0xC0 and <= 0xCF and not (0xC4 or 0xC8 or 0xCC)) return $"jpeg {Two(at + 7)} {Two(at + 5)}";
-                at += 2 + Two(at + 2);
-            }
-            return null;
+            return Starts(0xFF, 0xD8) && PictureSize.Of(file) is ( > 0, > 0) size ? $"jpeg {size.Width} {size.Height}" : null;
         }
     }
 }
