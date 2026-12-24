@@ -55,6 +55,10 @@ namespace KillerFamily.Sync
             return decrypt.TransformFinalBlock(locked, head + 16, length);
         }
 
+        /// <summary>Zeros, so that with AES's own last byte the encrypted part is a full number of KB and says little about its content.</summary>
+        internal static void Fill(MemoryStream to) { do to.WriteByte(0); while (to.Length % 1024 != 1023); }
+        internal static bool Filled(SyncReader from) => from.Raw(from.Left).All(b => b == 0);
+
         private static byte[] Tag(byte[] key, byte[] also, byte[] data, int length)
         {
             using var hmac = new HMACSHA256(SyncBytes.Cut(key, KeySize, KeySize));
@@ -150,6 +154,14 @@ namespace KillerFamily.Sync
         Damaged,
         /// <summary>Signed by a device that isn't on the list, or not anymore.</summary>
         UnknownDevice,
+        /// <summary>A device list with others missing before it.</summary>
+        NotNext,
+        /// <summary>The device list that this device has already, or an older one.</summary>
+        Known,
+        /// <summary>A device list that was made at the same time as the one this device has. Only one of them counts.</summary>
+        Fork,
+        /// <summary>A recovery code that has to wait longer, because it was made without the old one.</summary>
+        TooEarly,
     }
 
     /// <summary>
@@ -195,42 +207,73 @@ namespace KillerFamily.Sync
 
         private byte[] Seal(byte[] number, SyncItem item, SyncId author, DeviceKeys signer)
         {
-            byte[] bytes = item.ToBytes();
+            return SealSigned("item", number, item.ToBytes(), author, signer);
+        }
+
+        private byte[] SealSigned(string what, byte[] number, byte[] bytes, SyncId author, DeviceKeys signer)
+        {
             var to = new MemoryStream();
-            to.Raw(author.ToBytes()); to.Raw(SyncCrypto.Sign(signer.Signing, Signed(number, Newest, author, bytes))); to.Bytes(bytes);
-            do to.WriteByte(0); while (to.Length % 1024 != 1023);   // with AES's own last byte, a full number of KB
-            return SyncCrypto.Lock(Key("killer-sync 1 item", Newest), Also("killer-sync 1 item", number), HeadOf(Newest), to.ToArray());
+            to.Raw(author.ToBytes()); to.Raw(SyncCrypto.Sign(signer.Signing, Signed(what, number, Newest, author, bytes))); to.Bytes(bytes);
+            SyncCrypto.Fill(to);
+            return SyncCrypto.Lock(Key("killer-sync 1 " + what, Newest), Also("killer-sync 1 " + what, number), HeadOf(Newest), to.ToArray());
         }
 
         /// <summary>Opens what came under a number. Null and a reason if anything about it isn't right.</summary>
         /// <param name="devices">The signing device's keys, or null if it isn't on the list, or not anymore.</param>
         public SyncRefusal Open(byte[] number, byte[] sealedItem, Func<SyncId, DevicePublic?> devices, out SyncItem? item)
         {
-            item = null;
-            if (sealedItem == null || sealedItem.Length < Head || sealedItem[0] == 0) return SyncRefusal.Damaged;
-            if (sealedItem[0] != 1) return SyncRefusal.Newer;
-            int key = KeyOf(sealedItem);
+            var refusal = Open(number, sealedItem, devices, out item, out _);
+            if (refusal != SyncRefusal.None) item = null;
+            return refusal;
+        }
+
+        /// <summary>The same for the book, which also gets what an unknown device sent, only to tell whether something in it is new.</summary>
+        internal SyncRefusal Open(byte[] number, byte[] sealedItem, Func<SyncId, DevicePublic?> devices, out SyncItem? item, out SyncId author)
+        {
+            SyncItem? read = null;
+            var refusal = OpenSigned("item", number, sealedItem, devices, bytes => { read = SyncItem.Read(bytes); return SyncBytes.Compare(NumberOf(read.Name), number) == 0; }, out author);
+            item = read;
+            return refusal;
+        }
+
+        /// <summary>Tells two devices whether they have the same state, and nobody else anything.</summary>
+        internal byte[] StateOf(SyncItem item) { var to = new MemoryStream(); to.Text("state"); to.Raw(item.ToBytes()); return SyncCrypto.Hmac(_numbers, to.ToArray()); }
+
+        // The list's own number is inside, because a device that is behind has to find out that it is.
+        internal byte[] SealList(SyncList list, DeviceKeys author) => SealSigned("list", Array.Empty<byte>(), list.ToBytes(), author.Id, author);
+        /// <param name="list">Also there when the refusal is an unknown device, only to tell whether it's one this device has.</param>
+        internal SyncRefusal OpenList(byte[] sealedList, Func<SyncId, DevicePublic?> devices, out SyncList? list, out SyncId author)
+        {
+            SyncList? read = null;
+            var refusal = OpenSigned("list", Array.Empty<byte>(), sealedList, devices, bytes => { read = SyncList.Read(bytes); return true; }, out author);
+            list = read;
+            return refusal;
+        }
+
+        private SyncRefusal OpenSigned(string what, byte[] number, byte[] sealedBytes, Func<SyncId, DevicePublic?> devices, Func<byte[], bool> read, out SyncId author)
+        {
+            author = default;
+            if (sealedBytes == null || sealedBytes.Length < Head || sealedBytes[0] == 0) return SyncRefusal.Damaged;
+            if (sealedBytes[0] != 1) return SyncRefusal.Newer;
+            int key = KeyOf(sealedBytes);
             if (!_keys.ContainsKey(key)) return SyncRefusal.NoKey;
-            if (SyncCrypto.Unlock(Key("killer-sync 1 item", key), Also("killer-sync 1 item", number), Head, sealedItem) is not { } plain) return SyncRefusal.Damaged;
+            if (SyncCrypto.Unlock(Key("killer-sync 1 " + what, key), Also("killer-sync 1 " + what, number), Head, sealedBytes) is not { } plain) return SyncRefusal.Damaged;
             try
             {
                 var from = new SyncReader(plain);
-                var author = from.Id(); byte[] signature = from.Raw(64), bytes = from.Bytes();
-                if (from.Raw(from.Left).Any(b => b != 0)) return SyncRefusal.Damaged;
-                if (devices(author) is not { } device) return SyncRefusal.UnknownDevice;
-                if (!device.Id.Equals(author) || !SyncCrypto.Signed(device.Sign, Signed(number, key, author, bytes), signature)) return SyncRefusal.Damaged;
-                var read = SyncItem.Read(bytes);
-                if (SyncBytes.Compare(NumberOf(read.Name), number) != 0) return SyncRefusal.Damaged;
-                item = read;
-                return SyncRefusal.None;
+                author = from.Id(); byte[] signature = from.Raw(64), bytes = from.Bytes();
+                if (!SyncCrypto.Filled(from)) return SyncRefusal.Damaged;
+                var device = devices(author);
+                if (device != null && (!device.Id.Equals(author) || !SyncCrypto.Signed(device.Sign, Signed(what, number, key, author, bytes), signature)) || !read(bytes)) return SyncRefusal.Damaged;
+                return device != null ? SyncRefusal.None : SyncRefusal.UnknownDevice;
             }
             catch (SyncFormatException e) { return e.Newer ? SyncRefusal.Newer : SyncRefusal.Damaged; }
         }
 
-        private byte[] Signed(byte[] number, int key, SyncId author, byte[] item)
+        private byte[] Signed(string what, byte[] number, int key, SyncId author, byte[] item)
         {
             var to = new MemoryStream();
-            to.Text("killer-sync 1 signed item"); to.Raw(_copy); to.Raw(number); to.Four(key); to.Raw(author.ToBytes()); to.Bytes(item);
+            to.Text("killer-sync 1 signed " + what); to.Raw(_copy); to.Raw(number); to.Four(key); to.Raw(author.ToBytes()); to.Bytes(item);
             return to.ToArray();
         }
 
