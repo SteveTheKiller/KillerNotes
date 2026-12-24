@@ -30,9 +30,9 @@ namespace KillerNotes.Services
             // All of this is only true inside one transaction.
             private SqliteTransaction? _open;
             private readonly Dictionary<ItemName, SyncEntry?> _entries = [];
-            private readonly Dictionary<ItemName, SyncItem?> _rows = [];        // what the notepad shows of an item whose state is another one now
-            private readonly HashSet<ItemName> _reported = [];                  // changed here, and the book hasn't got it yet
-            private readonly Dictionary<ItemName, SyncItem> _toWrite = [];
+            private readonly Dictionary<ItemName, Dictionary<string, PartValue>?> _rows = [];      // what the notepad shows of an item whose state is another one now
+            private readonly Dictionary<ItemName, Dictionary<string, PartValue>> _reported = [];   // the same for what was changed here, and the book hasn't got it yet
+            private readonly HashSet<ItemName> _toWrite = [];
             private readonly HashSet<long> _notes = [];
             private readonly HashSet<long> _stay = [], _behind = [];            // not sent for now: still in an old form, and of those, the ones that can't be read
             private readonly Dictionary<string, byte[]> _pictures = new(StringComparer.Ordinal);   // from the texts that were replaced
@@ -87,7 +87,7 @@ namespace KillerNotes.Services
                 if (_reported.Count > 0) throw new InvalidOperationException("The book never got what was changed here.");
                 WriteWaiting();
                 foreach (var row in _rows)
-                    if (!Same(row.Value, Get(row.Key)?.State)) throw new InvalidOperationException("The notepad never got what the book shows.");
+                    if (!Shows(row.Value, Get(row.Key)?.State)) throw new InvalidOperationException("The notepad never got what the book shows.");
                 PlaceFiles();
                 // While something was changed here that the book hasn't heard of, nobody can say what a note needs.
                 if (!AnyDirty())
@@ -143,9 +143,15 @@ namespace KillerNotes.Services
                 _entries[name] = entry;
                 if (sameState || !IsOurs(name.Kind)) return;
 
-                // What was found in the rows is what they show. Anything else has to be written into them first.
-                if (entry.State != null && _reported.Remove(name)) _rows[name] = entry.State;
-                else if (!_rows.ContainsKey(name)) _rows[name] = old?.State;
+                // What was found in the rows is what they show. The book can make something else of it: a device that joins takes over
+                // what the others have, and what a backup had lost comes back. That has to be written, also if the book doesn't say so.
+                if (entry.State != null && _reported.TryGetValue(name, out var found))
+                {
+                    _reported.Remove(name);
+                    _rows[name] = found;
+                    if (!Shows(found, entry.State)) _toWrite.Add(name);
+                }
+                else if (!_rows.ContainsKey(name)) _rows[name] = Shown(old?.State);
                 if (name.Kind is not (Group or Tag)) return;
                 _listsStale = true;
                 if (old?.State is { Deleted: true } && entry.State is { Deleted: false }) _rewriteLists = true;   // it is here again, and other items can still name it
@@ -285,6 +291,13 @@ namespace KillerNotes.Services
                 while (r.Read()) found.Add(row(r));
                 return found;
             }
+
+            /// <summary>What a state shows, part by part. Empty for one that is deleted, and null for one that isn't there.</summary>
+            private static Dictionary<string, PartValue>? Shown(SyncItem? item) => item?.Parts.Select(p => (Name: p, Value: item.Shown(p))).Where(p => p.Value is { IsNone: false }).ToDictionary(p => p.Name, p => p.Value!, StringComparer.Ordinal);
+
+            /// <summary>Whether that is all that the state shows, whoever wrote it.</summary>
+            private static bool Shows(Dictionary<string, PartValue>? rows, SyncItem? state) => Shown(state) is not { } now ? rows == null
+                : rows != null && rows.Count == now.Count && rows.All(p => now.TryGetValue(p.Key, out var value) && (ReferenceEquals(p.Value, value) || SyncBytes.Compare(p.Value.Written(), value.Written()) == 0));
 
             private static bool Same(SyncItem? a, SyncItem? b) => ReferenceEquals(a, b) || a != null && b != null && SyncBytes.Compare(a.ToBytes(), b.ToBytes()) == 0;
         }

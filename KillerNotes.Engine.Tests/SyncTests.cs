@@ -81,6 +81,81 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(["a"], Titles());
         }
 
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(31, false)]   // so many that everything this device says would count as newer
+        [InlineData(0, true)]
+        [InlineData(31, true)]
+        public void ADeviceThatJoinsTakesNewerNamesAndColors(int notes, bool copy)
+        {
+            _devices.On("pc", sync: false);
+            NoteStore.AddGroup("Work");
+            NoteStore.AddGroup("Work" + Sep + "Now", "Work");
+            Make("a");
+            NoteStore.SetNoteGroup(Find("a"), "Work" + Sep + "Now");
+            NoteStore.SetNoteTags(Find("a"), "Red");
+            if (copy) _devices.CopyTo("phone");
+            _devices.On("pc");
+            _devices.Settle("pc");
+            NoteStore.RenameTag("Red", "Urgent");
+            NoteStore.RenameGroup("Work", "Jobs");
+            NoteStore.SetGroupColor("Jobs", "#123456");
+            NoteStore.SetTitleColor(Find("a"), "#654321");   // the copy has neither the color nor the pin, and doesn't say so
+            NoteStore.SetPinned(Find("a"), true);
+            _devices.Settle("pc");
+
+            _devices.On("phone", sync: false);
+            if (!copy) NoteStore.AddGroup("Work");
+            // The first notes of two notepads, made in the same second, would count as one.
+            for (int second = DateTime.Now.Second; !copy && DateTime.Now.Second == second;) Thread.Sleep(20);
+            for (int i = 0; i < notes + 1; i++) Make("p" + i);
+            NoteStore.SetNoteGroup(Find("p0"), "Work");
+            NoteStore.SetNoteTags(Find("p0"), "Red");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(["Jobs", "Jobs/Now"], Groups());
+                Assert.Equal("#123456", NoteStore.ListGroupTree().Single(g => g.Path == "Jobs").Color);
+                Assert.Contains("Urgent", TagNames());
+                Assert.DoesNotContain("Red", TagNames());
+                Assert.Equal(("Jobs" + Sep + "Now", "Urgent", "#654321", true), (Row("a").Notebook, Row("a").Tags, Row("a").TitleColor, Row("a").Pinned));
+                Assert.Equal(("Jobs", "Urgent"), (Row("p0").Notebook, Row("p0").Tags));
+                Assert.Equal(notes + 2, NoteStore.List<NoteRecord>().Count);   // and nothing is doubled
+            }
+        }
+
+        [Theory]
+        [InlineData("in another color")]
+        [InlineData("deleted")]
+        [InlineData("changed")]
+        public void AChangeMadeAfterABackupWasPutBackLosesNoNewerText(string how)
+        {
+            _devices.On("pc");
+            Make("a", "<P>from the backup</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            _devices.Backup();
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>newer</P>");
+            Same("pc", "phone");
+            _devices.PutBack("pc");
+            _devices.On("pc");
+            Assert.Equal("from the backup", Text(Find("a")));
+            if (how == "in another color") NoteStore.SetTitleColor(Find("a"), "#654321");
+            else if (how == "deleted") NoteStore.Delete(Find("a"));
+            else Type(Find("a"), "a", "<P>typed since</P>");
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Contains("newer", NoteStore.List<NoteRecord>().Select(n => Text(n.Id)));
+                if (how == "in another color") Assert.Equal("#654321", Row("a").TitleColor);
+                if (how == "changed") Assert.Contains("typed since", NoteStore.List<NoteRecord>().Select(n => Text(n.Id)));
+                else Assert.Equal(["a"], Titles());
+            }
+        }
+
         [Fact]
         public void TextsChangedOnBothSidesBothStay()
         {
@@ -237,7 +312,12 @@ namespace KillerNotes.Engine.Tests
             var theirs = _devices.Server.Values.Single(i => i.Kind == "note");
             Type(Find("a"), "a", "<P>from the phone</P>");
             Assert.True(_devices.Notepad.Together(() => Assert.False(_devices.Notepad.Ready(theirs))));
-            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() => _devices.Notepad.Write([theirs])));
+            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() => _devices.Notepad.Write([theirs])));   // the book doesn't have it
+            Assert.Throws<InvalidOperationException>(() => _devices.Notepad.Together(() =>
+            {
+                Assert.Equal(SyncRefusal.None, _devices.Hear(theirs));
+                _devices.Notepad.Write(_devices.Book.Show(_ => true));
+            }));
             Assert.Equal("from the phone", Text(Find("a")));
             Same("pc", "phone");
             Assert.Equal(["from the pc", "from the phone"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));

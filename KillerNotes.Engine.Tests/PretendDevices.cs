@@ -98,6 +98,25 @@ namespace KillerNotes.Engine.Tests
             File.Copy(from, Path.Combine(Directory.CreateDirectory(Path.Combine(_folder, device)).FullName, Path.GetFileName(from)));
         }
 
+        /// <summary>Keeps the open notepad as it is now.</summary>
+        internal void Backup()
+        {
+            string from = NoteStore.DbPath;
+            NoteStore.Close();
+            Open = "";
+            File.Copy(from, from + ".backup", overwrite: true);
+        }
+
+        /// <summary>And here it is again. The device and its keys are the same as before.</summary>
+        internal void PutBack(string device)
+        {
+            On(device);
+            string to = NoteStore.DbPath;
+            NoteStore.Close();
+            Open = "";
+            File.Copy(to + ".backup", to, overwrite: true);
+        }
+
         // ---- The loop ----
 
         /// <summary>The device takes everything that lies on its ways, and sends what is new here, texts first. Without

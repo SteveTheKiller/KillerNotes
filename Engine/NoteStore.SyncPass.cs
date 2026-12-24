@@ -54,7 +54,7 @@ namespace KillerNotes.Services
                 while (Read("SELECT DISTINCT kind, uid FROM sync_dirty WHERE kind <> $a", r => new ItemName(r.GetString(0), SyncId.Parse(r.GetString(1))), Note).Where(done.Add).ToList() is { Count: > 0 } more)
                     foreach (var name in more)
                         if (name.Kind == Group) FromGroup(name); else FromTag(name);
-                foreach (var name in goesToo.Where(n => !_reported.Contains(n)).ToList()) Report(ItemChange.Delete(name));
+                foreach (var name in goesToo.Where(n => !_reported.ContainsKey(n)).ToList()) Report(ItemChange.Delete(name));
                 ExtractOld();
                 Do("DELETE FROM sync_dirty");
                 if (steps.Count == 0) FromLists();
@@ -62,7 +62,12 @@ namespace KillerNotes.Services
 
                 void Report(ItemChange change)
                 {
-                    if (_reported.Add(change.Name)) steps.Add(change);
+                    if (_reported.ContainsKey(change.Name)) return;
+                    var rows = change.Parts.Length > 0 && Shown(Live(change.Name)) is { } before ? before : [];
+                    foreach (var part in change.Parts)
+                        if (part.Value.IsNone) rows.Remove(part.Name); else rows[part.Name] = part.Value;
+                    _reported.Add(change.Name, rows);
+                    steps.Add(change);
                 }
 
                 void Wrote(ItemName name, List<PartChange> changes)
@@ -231,18 +236,22 @@ namespace KillerNotes.Services
             {
                 _ = Open;
                 foreach (var item in items)
-                    if (IsOurs(item.Kind) && !Same(ShownInRows(item.Name), item)) _toWrite[item.Name] = item;
+                {
+                    if (!IsOurs(item.Kind)) continue;
+                    if (!Same(Get(item.Name)?.State, item)) throw new InvalidOperationException("The book says something else.");
+                    _toWrite.Add(item.Name);
+                }
                 // Groups are written all at once. Before the book has every change made here, that would undo the others.
                 if (_reported.Count == 0) WriteWaiting();
             }
 
-            private SyncItem? ShownInRows(ItemName name) => _rows.TryGetValue(name, out var shown) ? shown : Get(name)?.State;
+            private Dictionary<string, PartValue>? ShownInRows(ItemName name) => _rows.TryGetValue(name, out var shown) ? shown : Shown(Get(name)?.State);
 
             private void WriteWaiting()
             {
-                if (_toWrite.Count == 0 && !_rewriteLists) return;
+                var items = _toWrite.Select(n => Get(n)?.State).OfType<SyncItem>().Where(i => !Shows(ShownInRows(i.Name), i)).ToList();
+                if (items.Count == 0 && !_rewriteLists) { _toWrite.Clear(); return; }
                 if (AnyDirty()) throw new InvalidOperationException("Something was changed here that the book hasn't heard of.");
-                var items = _toWrite.Values.ToList();
                 bool lists = _rewriteLists || items.Any(i => i.Kind is Group or Tag);
                 _toWrite.Clear();
                 _rewriteLists = false;
@@ -257,7 +266,7 @@ namespace KillerNotes.Services
                 foreach (var item in items.Where(i => i.Kind == Note)) WriteNote(item);
                 if (lists) WriteNames();
                 Do("DELETE FROM sync_dirty");   // only what this wrote itself
-                foreach (var item in items) _rows[item.Name] = item;
+                foreach (var item in items) _rows[item.Name] = Shown(item);
             }
 
             // ---- Groups and tags ----
@@ -454,7 +463,7 @@ namespace KillerNotes.Services
                     Do("UPDATE notes SET notebook = $a, tags = $b, title_color = $c, pinned = $d, spellcheck = $e, syntax = $f, deleted = $g WHERE id = $h", group, tags, color, pinned ? 1 : 0, spelling ? 1 : 0, syntax ? 1 : 0, trashed, row.Id);
                     _notes.Add(row.Id);
                 }
-                WriteText(item.Id, row, isNew ? null : ShownInRows(item.Name)?.Shown(TextPart), value);
+                WriteText(item.Id, row, !isNew && ShownInRows(item.Name) is { } shown && shown.TryGetValue(TextPart, out var before) ? before : null, value);
             }
 
             /// <param name="before">The text that is in the row now.</param>
