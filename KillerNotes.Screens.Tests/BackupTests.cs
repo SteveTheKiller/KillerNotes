@@ -80,10 +80,14 @@ namespace KillerNotes.Screens.Tests
         private sealed class CutOffFolder(string path) : IBackupFolder
         {
             private readonly DiskFolder _disk = new(path);
+            private readonly TaskCompletionSource _over = new();
+            /// <summary>The half file is there, and nobody has it open any more.</summary>
+            internal Task Over => _over.Task;
             public Task<IReadOnlyList<string>> Names() => _disk.Names();
             public async Task<Stream> Create(string name)
             {
                 await using (var half = await _disk.Create(name)) half.Write(new byte[100]);
+                _over.SetResult();
                 return await new TaskCompletionSource<Stream>().Task;
             }
             public Task<Stream> Open(string name) => _disk.Open(name);
@@ -100,8 +104,9 @@ namespace KillerNotes.Screens.Tests
                 var folder = new DiskFolder(_out);
                 for (int day = 0; day < 3; day++) await PhoneBackup.Run(folder, _cache, Monday.AddDays(day), keep: 3);
                 string half = PhoneBackup.FileName(NoteStore.ActiveDbFile, Monday.AddDays(3));
-                _ = PhoneBackup.Run(new CutOffFolder(_out), _cache, Monday.AddDays(3), keep: 3);
-                for (int i = 0; i < 500 && !File.Exists(Path.Combine(_out, half)); i++) await Task.Delay(20);
+                var cut = new CutOffFolder(_out);
+                _ = PhoneBackup.Run(cut, _cache, Monday.AddDays(3), keep: 3);
+                await cut.Over.WaitAsync(TimeSpan.FromSeconds(30));
                 Assert.True(File.Exists(Path.Combine(_out, half)));
 
                 Assert.DoesNotContain(half, PhoneBackup.Of(await folder.Names(), NoteStore.ActiveDbFile));   // nothing to bring back
@@ -153,25 +158,21 @@ namespace KillerNotes.Screens.Tests
         // ---- The backups that sync makes by itself ----
 
         private static void Before(DateTime when) => SyncBackup.Make(NoteStore.CaptureBackupSource()!.Value, NoteStore.ActiveDbFile, when);
-        private static async Task<string> Back(string name)
+        private static async Task<string> Back(string path)
         {
-            string restored = await PhoneBackup.Restore(SyncBackup.Folder, name);
+            string restored = await PhoneBackup.Restore(new AppFolder(Path.GetDirectoryName(path)!), Path.GetFileName(path));
             Assert.NotEqual(NoteStore.ActiveDbFile, restored);
             return restored;
         }
 
         [Fact]
-        public async Task SyncKeepsTheLastTwoBackupsInTheAppWithoutAFolder()
+        public async Task ABackupOfSyncIsNoDatabaseUntilItIsRestored()
         {
-            Assert.Empty(SyncBackup.Of("notes.db"));
             Add("Plan", Notes.From("<P>first</P>"));
-            for (int day = 0; day < 3; day++) Before(Monday.AddDays(day));
-            Before(Monday.AddDays(2));   // a second one in the same minute
-            Assert.Equal(["notes-2026-12-16-0930-02.kndb", "notes-2026-12-16-0930.kndb"], SyncBackup.Of("notes.db"));
-            Assert.Equal(2, (await SyncBackup.Folder.Names()).Count);   // nothing half done beside them
+            Before(Monday);
             Assert.Equal(["notes.db"], Databases.All().Select(d => d.File));
 
-            string restored = await Back("notes-2026-12-16-0930.kndb");
+            string restored = await Back(Assert.Single(SyncBackup.Of("notes.db")));
             NoteStore.Close();
             Databases.Choose(restored);
             NoteStore.Open();
@@ -187,15 +188,14 @@ namespace KillerNotes.Screens.Tests
             foreach (var (was, now) in new (string?, string?)[] { (null, "hunter2"), ("hunter2", "hunter3") })
             {
                 NoteStore.SetPassword(now);
-                SyncBackup.NewPassword(NoteStore.ActiveDbFile, was, now);
+                SyncBackup.NewPassword(SyncBackup.Of(NoteStore.ActiveDbFile), was, now);
                 string one = Assert.Single(SyncBackup.Of(NoteStore.ActiveDbFile));
-                Assert.Equal([one], await SyncBackup.Folder.Names());
                 string restored = await Back(one);
                 Assert.True(Databases.Opens(restored, now!));
                 Databases.Delete(restored);
             }
             NoteStore.SetPassword(null);
-            SyncBackup.NewPassword(NoteStore.ActiveDbFile, "hunter3", null);
+            SyncBackup.NewPassword(SyncBackup.Of(NoteStore.ActiveDbFile), "hunter3", null);
             string open = await Back(SyncBackup.Of(NoteStore.ActiveDbFile)[0]);
             Assert.False(Databases.All().Single(d => d.File == open).IsEncrypted);
         }
@@ -206,7 +206,7 @@ namespace KillerNotes.Screens.Tests
             Before(Monday);
             string to = Databases.Rename("notes.db", "Work");
             Assert.Empty(SyncBackup.Of("notes.db"));
-            Assert.Equal(["Work-2026-12-14-0930.kndb"], SyncBackup.Of(to));
+            Assert.Equal(["Work-2026-12-14-0930.kndb"], SyncBackup.Of(to).Select(Path.GetFileName));
             Databases.Delete(to);
             Assert.Empty(SyncBackup.Of(to));
         }

@@ -110,17 +110,16 @@ namespace KillerNotes.Screens
             if (File.Exists(target)) throw new IOException(to);
             bool active = file == NoteStore.ActiveDbFile;
             if (active) NoteStore.Close();
-            File.Move(from, target);
+            SyncBackup.MoveDatabase(from, target);
             if (active) EngineHost.SetSetting("ActiveDatabase", to);
-            SyncBackup.Rename(file, to);
             return to;
         }
 
         internal static void Delete(string file)
         {
             if (file == NoteStore.ActiveDbFile) NoteStore.Close();
+            SyncBackup.Delete(file);   // first, because a database that's gone can't be deleted again
             foreach (string end in new[] { "", "-wal", "-shm", "-journal" }) File.Delete(Path.Combine(NoteStore.DbDir, file + end));
-            SyncBackup.Delete(file);
         }
     }
 }

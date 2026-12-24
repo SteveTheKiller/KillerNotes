@@ -275,7 +275,7 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => Everything().SequenceEqual(["From the PC: two", "Rack: one"]) && second.Notes.SequenceEqual(["From the PC: two", "Rack: one"]), BySelf);
 
                 // What was here before is in the app, and in the list for restoring without a folder of its own.
-                string backup = Assert.Single(SyncBackup.Of(NoteStore.ActiveDbFile));
+                string backup = Path.GetFileName(Assert.Single(SyncBackup.Of(NoteStore.ActiveDbFile)));
                 phone.Tap("Backups");
                 phone.Tap("Restore as new database");
                 await phone.Until(() => phone.Shows(backup), BySelf);

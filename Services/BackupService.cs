@@ -312,33 +312,39 @@ namespace KillerNotes.Services
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return new RekeyResult(0, 0, ex.Message); }
             foreach (var backup in backups)
             {
-                string path = backup.FullName;
-                string staged = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                try
-                {
-                    DateTime written = backup.LastWriteTimeUtc;
-                    if (!ExportWithKey(path, oldPassword, staged, newPassword))
-                    {
-                        if (!OpensWith(path, newPassword)) skipped++;   // taken after the change: already on the new key
-                        continue;
-                    }
-                    VerifyCopy(staged, newPassword);
-                    File.Replace(staged, path, null);
-                    File.SetLastWriteTimeUtc(path, written);   // the backup list and pruning keep their order
-                    rekeyed++;
-                }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SqliteException)
-                {
-                    skipped++;
-                }
-                finally
-                {
-                    SqliteConnection.ClearAllPools();
-                    try { if (File.Exists(staged)) File.Delete(staged); }
-                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { /* swept later as an old pending file */ }
-                }
+                bool? done = Rekey(backup.FullName, oldPassword, newPassword);
+                if (done == true) rekeyed++;
+                else if (done == false) skipped++;
             }
             return new RekeyResult(rekeyed, skipped);
+        }
+
+        /// <summary>The same for one backup. False when it still opens with an earlier password only, and null when it was
+        /// taken after the change and is on the new key already.</summary>
+        internal static bool? Rekey(string path, string? oldPassword, string? newPassword)
+        {
+            if (string.IsNullOrEmpty(oldPassword)) oldPassword = null;
+            if (string.IsNullOrEmpty(newPassword)) newPassword = null;
+            string staged = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                DateTime written = File.GetLastWriteTimeUtc(path);
+                if (!ExportWithKey(path, oldPassword, staged, newPassword)) return OpensWith(path, newPassword) ? null : false;
+                VerifyCopy(staged, newPassword);
+                File.Replace(staged, path, null);
+                File.SetLastWriteTimeUtc(path, written);   // the backup list and pruning keep their order
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SqliteException)
+            {
+                return false;
+            }
+            finally
+            {
+                SqliteConnection.ClearAllPools();
+                try { if (File.Exists(staged)) File.Delete(staged); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { /* swept later as an old pending file */ }
+            }
         }
 
         // False when the source does not open with sourcePassword.

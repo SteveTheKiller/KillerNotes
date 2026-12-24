@@ -28,6 +28,15 @@ namespace KillerNotes.Screens
             await folder.GetFileAsync(name) ?? throw new FileNotFoundException(name);
     }
 
+    /// <summary>One in the app's own storage, which is where sync keeps its backups.</summary>
+    internal sealed class AppFolder(string path) : IBackupFolder
+    {
+        public Task<IReadOnlyList<string>> Names() => Task.FromResult<IReadOnlyList<string>>([.. Directory.EnumerateFiles(path).Select(p => Path.GetFileName(p))]);
+        public Task<Stream> Create(string name) => Task.FromResult<Stream>(File.Create(Path.Combine(path, name)));
+        public Task<Stream> Open(string name) => Task.FromResult<Stream>(File.OpenRead(Path.Combine(path, name)));
+        public Task Delete(string name) { File.Delete(Path.Combine(path, name)); return Task.CompletedTask; }
+    }
+
     /// <summary>Backups of the open database to a folder outside the app, by hand and when the app is left.</summary>
     internal sealed class BackupsPage : Page
     {
@@ -167,7 +176,7 @@ namespace KillerNotes.Screens
         {
             string dbFile = NoteStore.ActiveDbFile, none = W["Bk_NoFolder"];
             // Those that sync has made are in the app, also when no folder was picked or it can't be reached.
-            var mine = SyncBackup.Of(dbFile).Select(name => (Name: name, Folder: SyncBackup.Folder, Icon: "sync")).ToList();
+            var mine = SyncBackup.Of(dbFile).Select(path => (Name: Path.GetFileName(path), Folder: (IBackupFolder)new AppFolder(SyncBackup.Place(dbFile)), Icon: "sync")).ToList();
             try
             {
                 if (await Folder(App) is { } folder)

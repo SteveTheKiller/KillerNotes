@@ -232,7 +232,7 @@ namespace KillerNotes.Services
             Close();
             string dest = Path.Combine(DbDir,
                 $"{Path.GetFileNameWithoutExtension(ActiveDbFile)}-locked-{DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)}.db");
-            File.Move(src, dest);
+            SyncBackup.MoveDatabase(src, dest);
             DropLock(src);
             return dest;
         }

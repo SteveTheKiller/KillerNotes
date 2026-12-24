@@ -352,7 +352,7 @@ namespace KillerNotes.Screens
                 {
                     string? was = NoteStore.CaptureBackupSource()?.Password;
                     NoteStore.SetPassword(password);
-                    SyncBackup.NewPassword(file, was, password);
+                    SyncBackup.NewPassword(SyncBackup.Of(file), was, password);
                 }, () =>
                 {
                     app.Host.Fingerprint?.Forget(file);   // it holds the old one
