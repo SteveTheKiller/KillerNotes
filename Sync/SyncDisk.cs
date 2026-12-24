@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -46,8 +47,8 @@ namespace KillerFamily.Sync
         public Task<IReadOnlyList<SyncListed>> List(string folder, CancellationToken stop) => Do<IReadOnlyList<SyncListed>>(() =>
         {
             var at = new DirectoryInfo(At(folder));
-            return !at.Exists ? Array.Empty<SyncListed>()
-                : at.EnumerateFileSystemInfos().Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
+            if (!at.Exists) { IsThere(); return Array.Empty<SyncListed>(); }
+            return at.EnumerateFileSystemInfos().Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
         }, stop);
 
         public Task<byte[]?> Read(string file, CancellationToken stop) => Do<byte[]?>(() =>
@@ -59,13 +60,13 @@ namespace KillerFamily.Sync
                 var to = new MemoryStream(); stream.CopyTo(to);
                 return to.ToArray();
             }
-            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { return null; }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { IsThere(); return null; }
         }, stop);
 
         public Task Write(string file, byte[] bytes, CancellationToken stop) => Do(() =>
         {
             string to = At(file), folder = Path.GetDirectoryName(to) ?? _root, half = Path.Combine(folder, Unfinished + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(folder);
+            Make(folder);
             try
             {
                 using (var stream = new FileStream(half, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -82,6 +83,20 @@ namespace KillerFamily.Sync
             }
             return true;
         }, stop);
+
+        // One after the other inside the whole one. .NET makes the whole path. If somebody pulls the stick out right now, an empty folder
+        // would then be in its place on the computer, and everything would go there from then on.
+        private void Make(string folder)
+        {
+            if (folder.Length <= _root.Length || Directory.Exists(folder)) return;
+            Make(Path.GetDirectoryName(folder) ?? _root);
+            bool linux = Path.DirectorySeparatorChar == '/';
+            if (linux ? mkdir(folder, 511) == 0 : CreateDirectoryW(folder.Length < 248 || folder.StartsWith(@"\\", StringComparison.Ordinal) ? folder : @"\\?\" + folder, IntPtr.Zero)) return;
+            int code = Marshal.GetLastWin32Error();
+            if (!Directory.Exists(folder)) throw new IOException("The folder can't be made.", linux ? code : unchecked((int)0x80070000) | code);
+        }
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern bool CreateDirectoryW(string path, IntPtr security);
+        [DllImport("libc", SetLastError = true)] private static extern int mkdir([MarshalAs(UnmanagedType.LPUTF8Str)] string path, uint rights);
 
         // Not every network folder can swap two files.
         private static void Swap(string half, string to)
@@ -103,10 +118,13 @@ namespace KillerFamily.Sync
 
         private string At(string path) => path.Length == 0 ? _root : Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
 
+        // Also after something wasn't found, because all of it can have gone in between.
+        private void IsThere() { if (!Directory.Exists(_root)) throw new SyncPlaceException(SyncProblem.Unreachable); }
+
         // Away from the window, because a NAS that sleeps can take many seconds.
         private Task<T> Do<T>(Func<T> what, CancellationToken stop) => Task.Run(() =>
         {
-            if (!Directory.Exists(_root)) throw new SyncPlaceException(SyncProblem.Unreachable);
+            IsThere();
             try { return what(); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException) { throw new SyncPlaceException(IsFull(ex) ? SyncProblem.Full : SyncProblem.Unreachable, ex); }
         }, stop);
