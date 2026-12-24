@@ -448,6 +448,7 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Note.OpenSketchPad(default, PictureIn(phone));
                 phone.Settle();
                 Assert.Null(phone.App.Front);
+                Assert.True(phone.Shows("This picture hasn't arrived"));
 
                 NoteStore.Save(id, "Rack", NotePackage.Write(Line(NoteNode.Image(new NotePicture(Photo(300, 200), "png")))), "");
                 phone.App.Note.Clear();   // it is open already, with the old text

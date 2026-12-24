@@ -28,6 +28,7 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Click(real.Surface, middle);
                 var pad = typeof(MainWindow).GetField("_sketchPad", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new InvalidOperationException("The window has no pad.");
                 Assert.Equal(opens, pad.GetValue(real.Window) != null);
+                Assert.Equal(!opens, real.Status.StartsWith("This picture hasn't arrived", StringComparison.Ordinal));
                 (pad.GetValue(real.Window) as Avalonia.Controls.Window)?.Close();
             }
         });

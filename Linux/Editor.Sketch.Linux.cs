@@ -24,7 +24,7 @@ public partial class MainWindow
     private void OpenSketchPadForEdit(NoteNode picture)
     {
         if (picture.Picture is not { } file) return;
-        if (SketchIn(HeldBy(picture)) == null && NoteStore.IsOnTheWay(picture["ToolTip"], file.Bytes)) return;
+        if (SketchIn(HeldBy(picture)) == null && NoteStore.IsOnTheWay(picture["ToolTip"], file.Bytes)) { StatusText.Text = Loc("Str_Sync_PictureWaits"); return; }
         Bitmap shown;
         try { shown = new Bitmap(new MemoryStream(file.Bytes)); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { StatusText.Text = Loc("Str_St_OnlyImages"); return; }
