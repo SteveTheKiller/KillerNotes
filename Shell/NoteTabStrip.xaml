@@ -144,7 +144,8 @@
                     controls:ThemeMotif.Part="Window"
                     controls:ThemeMotif.BaseBrush="{Binding ActiveInkBrush, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"/>
             <Border x:Name="tabGrain" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=tabBd}"
-                    Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"/>           </Grid>
+                    Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"/>
+           </Grid>
            <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
                 corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
                 pixel, white on the left and black on the right, as Win98's own property sheet tabs. -->
@@ -243,7 +244,8 @@
             <Condition Binding="{Binding IsActive}" Value="False"/>
            </MultiDataTrigger.Conditions>
            <Setter TargetName="tabBd" Property="Margin" Value="{DynamicResource TabInactiveLastMargin}"/>
-          </MultiDataTrigger>          <DataTrigger Binding="{Binding IsActive}" Value="True">
+          </MultiDataTrigger>
+          <DataTrigger Binding="{Binding IsActive}" Value="True">
            <Setter TargetName="tabBd" Property="CornerRadius" Value="{DynamicResource TabCornerRadius}"/>
            <Setter TargetName="tabClose" Property="Style" Value="{StaticResource DangerButton}"/>
            <Setter TargetName="tabBd" Property="BlendProgress" Value="{Binding ActiveBlend, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"/>
