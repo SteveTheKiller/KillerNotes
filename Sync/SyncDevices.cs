@@ -92,10 +92,13 @@ namespace KillerFamily.Sync
         }
 
         /// <summary>Somebody said no, or doesn't show the code anymore. Whoever has used it hears that, and for anybody else it's worth nothing now.</summary>
-        public Task Close(SyncInvitation invitation, CancellationToken stop) => Somewhere(async p =>
+        public Task Close(SyncInvitation invitation, CancellationToken stop) => Somewhere(p => Close(p, invitation, stop));
+        /// <summary>The same without an open calendar or notepad, because only the code is needed for it.</summary>
+        internal static async Task Close(ISyncPlace place, SyncInvitation invitation, CancellationToken stop)
         {
-            await p.WriteBox(invitation.Code.Answer, invitation.Code.SealNo(), CodeTime, stop).ConfigureAwait(false); await p.WriteBox(invitation.Code.Place, null, TimeSpan.Zero, stop).ConfigureAwait(false);
-        });
+            await place.WriteBox(invitation.Code.Answer, invitation.Code.SealNo(), CodeTime, stop).ConfigureAwait(false); await place.WriteBox(invitation.Code.Place, null, TimeSpan.Zero, stop).ConfigureAwait(false);
+        }
+        internal bool Uses(SyncWay way) => _roads.Any(r => r.Way == way);
 
         /// <summary>
         /// Somebody said yes. The next <see cref="Pass"/> adds the device, and it's on <see cref="SyncStatus.Devices"/> then. If

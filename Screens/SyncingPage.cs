@@ -23,8 +23,6 @@ namespace KillerNotes.Screens
     /// </summary>
     internal sealed class SyncingPage : Page
     {
-        // The page that a phone's camera opens. Whatever stands behind the # in the link never reaches the site.
-        private const string JoinPage = "https://killernotes.net/join";
         private static readonly FontFamily Mono = new("Consolas, monospace");
 
         /// <summary>How often it asks whether somebody has used the code.</summary>
@@ -59,7 +57,7 @@ namespace KillerNotes.Screens
             _writer = SyncBrief.Writer(W.Whole);
             _spoken = K.Text("", 15);
             AutomationProperties.SetLiveSetting(_spoken, AutomationLiveSetting.Polite);
-            _desk = new SyncDesk(host, app.Host.DeviceName, JoinPage, Backup);
+            _desk = new SyncDesk(host, app.Host.DeviceName, SyncBrief.JoinPage, Backup);
             _desk.Changed += Show;
             app.Sync.Changed += Heard;
             SizeChanged += (_, _) => _place();

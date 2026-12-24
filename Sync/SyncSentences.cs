@@ -81,12 +81,14 @@ namespace KillerFamily.Sync
         private static readonly TimeSpan Quiet = TimeSpan.FromDays(21);
 
         private SyncSentences(SyncLine headline, params SyncLine[] more) { Headline = headline; More = more; }
-        /// <summary>The one sentence for the small sign, and at the top of the page.</summary>
+        /// <summary>The one sentence at the top of the page.</summary>
         public SyncLine Headline { get; }
         /// <summary>What else there is to say, the most important first.</summary>
         public IReadOnlyList<SyncLine> More { get; private set; }
-        /// <summary>For the small sign's color.</summary>
+        /// <summary>For the small sign: whether it's a warning.</summary>
         public SyncTone Tone => More.Select(l => l.Tone).Concat(new[] { Headline.Tone }).Max();
+        /// <summary>What the small sign says: how it's going, and whatever somebody has to do, a line for each. Or it would warn and say "Up to date".</summary>
+        public string Sign(SyncWriter by) => string.Join("\n", new[] { Headline }.Concat(More.Where(l => l.Tone == SyncTone.Asks)).Select(l => l.Say(by)));
 
         /// <summary>Every key, and how many things go into its text. An app's test looks for all of them, and for <see cref="SyncDesk.Keys"/>, in each of its languages.</summary>
         public static IReadOnlyDictionary<string, int> Keys { get; } = new (string Key, int With)[]

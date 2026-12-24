@@ -172,9 +172,26 @@ namespace KillerFamily.Sync
             if (Page == SyncPage.Code) { _fresh = null; To(_host.Loop != null ? SyncPage.Status : SyncPage.Off); return; }
             To(Page == SyncPage.Card ? SyncPage.Enter : After);
         }
-        /// <summary>Nobody sees the code anymore, so it shall not work anymore either.</summary>
-        private void Hide() { if (!IsBusy && Page is SyncPage.Invite or SyncPage.Guest && Invitation is { } old && _host.Loop is { } loop) _ = Quietly(() => loop.Close(old, CancellationToken.None)); }
-        private async Task Quietly(Func<Task> work) { try { await _host.Away(work).ConfigureAwait(false); } catch (Exception ex) when (ex is SyncPlaceException or OperationCanceledException or ObjectDisposedException) { } }
+        /// <summary>
+        /// Nobody sees the code anymore, so it shall not work anymore either. If the app locks itself meanwhile, the file closes
+        /// before the window does, and the loop's own connection ends with it. The server takes this without both of them.
+        /// </summary>
+        private void Hide()
+        {
+            if (IsBusy || Page is not (SyncPage.Invite or SyncPage.Guest) || Invitation is not { } old) return;
+            var loop = _host.Loop; bool onServer = _onServer;
+            _ = Quietly(async () =>
+            {
+                try { if (loop != null) { await loop.Close(old, CancellationToken.None).ConfigureAwait(false); return; } } catch (Exception ex) when (onServer && IsAway(ex)) { }
+                if (!onServer) return;
+                var boxes = _host.Means.Boxes(SyncWay.Server);
+                try { await SyncLoop.Close(boxes, old, CancellationToken.None).ConfigureAwait(false); } finally { (boxes as IDisposable)?.Dispose(); }
+            });
+        }
+        private static bool IsAway(Exception ex) => ex is SyncPlaceException or OperationCanceledException or ObjectDisposedException;
+        private async Task Quietly(Func<Task> work) { try { await _host.Away(work).ConfigureAwait(false); } catch (Exception ex) when (IsAway(ex)) { } }
+        /// <summary>Whether the code that's shown is on the server, and not only in a folder.</summary>
+        private bool _onServer;
 
         // ---- turning it on, and other devices ----
 
@@ -187,7 +204,7 @@ namespace KillerFamily.Sync
 
         /// <summary>Shows a code, also a new one after the first one's time is up.</summary>
         public Task Invite() => Do(async stop => { To(SyncPage.Invite); await Invite(await Running(stop), stop); });
-        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; int? items = Opened.Items?.Invoke(); Invitation = null; Invitation = await Away(() => loop.Invite(title, stop, items)) ?? throw new ClosedException(); }
+        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; int? items = Opened.Items?.Invoke(); Invitation = null; _onServer = loop.Uses(SyncWay.Server); Invitation = await Away(() => loop.Invite(title, stop, items)) ?? throw new ClosedException(); }
 
         public Task LetIn() => Do(async (loop, stop) => { await Backup(); if (!await Away(() => loop.LetIn(Invitation!, _guest!, stop))) return false; To(SyncPage.Adding); return true; });
         public Task SayNo() => Do(async (loop, stop) => { var old = Invitation!; _guest = null; Invitation = null; To(SyncPage.Invite); await Away(async () => { await loop.Close(old, stop); return 0; }); return true; });

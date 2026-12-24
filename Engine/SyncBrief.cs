@@ -7,15 +7,15 @@ namespace KillerNotes.Services
     /// <param name="Tone">Waits while there's no way to the others, and Asks when somebody has to do something.</param>
     internal sealed record SyncBrief(string Text, SyncTone Tone)
     {
+        /// <summary>The page that a phone's camera opens. Whatever stands behind the # in the link never reaches the site.</summary>
+        internal const string JoinPage = "https://killernotes.net/join";
+
         /// <summary>Null when there's nothing to show.</summary>
         internal static SyncBrief? Of(NoteSync? sync, Func<string, string> text) => sync?.Says is { } says ? Of(says, text) : null;
 
         internal static SyncBrief Of(SyncSentences says, Func<string, string> text)
         {
-            var by = Writer(text);
-            // "Up to date" alone would be no answer to a warning.
-            string all = string.Join("\n", says.More.Where(l => l.Tone == SyncTone.Asks).Prepend(says.Headline).Select(l => l.Say(by)));
-            return new(all, says.Tone == SyncTone.Asks ? SyncTone.Asks
+            return new(says.Sign(Writer(text)), says.Tone == SyncTone.Asks ? SyncTone.Asks
                 : says.Headline.Key == SyncSentences.Start + nameof(SyncState.Working) ? SyncTone.Fine   // or it blinks after every save
                 : says.Headline.Tone);
         }
