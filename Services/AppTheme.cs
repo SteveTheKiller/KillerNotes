@@ -137,6 +137,8 @@ namespace KillerNotes.Services
             ThemeManager.Mirror(d, "GraphCanvasBrush", "BackgroundBrush");
             ThemeManager.Mirror(d, "SidePaneBrush", "BgFlyout");
             ThemeManager.Mirror(d, "SketchMenuSeparatorBrush", "CardBorderBrush");
+            // The keyboard map's keys and buttons. They stay clean where the pane they match carries film grain (98SE).
+            ThemeManager.Mirror(d, "KeyboardKeyBrush", "PaneBrush");
 
             // The focused edit field's edge, halfway between the resting and hovered edges.
             if (d["InputHoverBrush"] is SolidColorBrush hoverEdge && d["InputBorderBrush"] is SolidColorBrush restEdge)

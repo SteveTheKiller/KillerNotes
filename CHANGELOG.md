@@ -41,6 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
+- On Windows and Linux, Film Grain in the 98SE theme is on every white area, such as the sidebar and the text boxes, and no longer only on the page. The gray surfaces stay clean.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. Shared notes (.knote) and databases (.kndb) have icons to match, and on Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
 

@@ -580,8 +580,8 @@ namespace KillerNotes.Shell
 
         // Theme color as #RRGGBB for the HTML export (ImportExport.cs).
         private string BrushHex(string key, string fallback) =>
-            TryFindResource(key) is SolidColorBrush b
-                ? $"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}"
+            Controls.GrainTexture.PlainColor(TryFindResource(key)) is Color c
+                ? $"#{c.R:X2}{c.G:X2}{c.B:X2}"
                 : fallback;
     }
 }

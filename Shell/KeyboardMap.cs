@@ -13,7 +13,7 @@ namespace KillerNotes.Shell
     // KeyboardMapOverlay.cs. The board is generated from the tables below (one source
     // of truth) and every brush is wired with SetResourceReference so theme switches
     // repaint live. Category colors are the KnCat* theme brushes; keycap faces ride
-    // PaneBrush / CardBorderBrush / TextBrush, so the board always looks native to
+    // KeyboardKeyBrush / CardBorderBrush / TextBrush, so the board always looks native to
     // the active theme. Holding a real Ctrl / Shift previews that layer.
     public partial class MainWindow
     {
@@ -148,7 +148,7 @@ namespace KillerNotes.Shell
                     FocusVisualStyle = null, Template = KbButtonTemplate(),
                 };
                 b.SetResourceReference(FontFamilyProperty, "UiFont");
-                b.SetResourceReference(BackgroundProperty, "PaneBrush");
+                b.SetResourceReference(BackgroundProperty, "KeyboardKeyBrush");
                 b.SetResourceReference(ForegroundProperty, "MutedTextBrush");
                 b.SetResourceReference(BorderBrushProperty, "CardBorderBrush");
                 var l = layer;
@@ -208,7 +208,7 @@ namespace KillerNotes.Shell
                         BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 4, 0),
                         Child = inner,
                     };
-                    key.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
+                    key.SetResourceReference(Border.BackgroundProperty, "KeyboardKeyBrush");
                     key.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
                     // Hover: the keycap lifts a few pixels (killertools.net card behavior).
                     var lift = new TranslateTransform();

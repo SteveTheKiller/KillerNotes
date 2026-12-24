@@ -19,7 +19,7 @@ namespace KillerNotes.Controls
             Color[] ColorsOf(object value) => value switch
             {
                 GradientBrush gradient => [.. gradient.GradientStops.Select(s => s.Color)],
-                SolidColorBrush solid => [solid.Color],
+                Brush brush when GrainTexture.PlainColor(brush) is Color color => [color],
                 _ => []
             };
             Color[] backgrounds = ColorsOf(values[1]);

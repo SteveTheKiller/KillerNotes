@@ -139,7 +139,7 @@ namespace KillerNotes.Controls.Sketch
         private const double EraseRadius = 11;
 
         // Not Resources[key]: on Linux that leaves out the merged dictionaries, where the theme lives.
-        private static SolidColorBrush R(string key) => (SolidColorBrush)Application.Current.TryFindResource(key)!;
+        private static Brush R(string key) => (Brush)Application.Current.TryFindResource(key)!;
         private static string L(string key, string fallback) => Application.Current.TryFindResource(key) as string ?? fallback;
 
         public SketchPadWindow(Window? owner, Action<IReadOnlyList<SketchObject>, int, int> print)

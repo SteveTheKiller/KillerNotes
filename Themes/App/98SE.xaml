@@ -6,8 +6,9 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <SolidColorBrush x:Key="CaptionPressedTextBrush" Color="#000000"/>
     <FontFamily x:Key="SidebarFont">Microsoft Sans Serif</FontFamily>
-    <!-- The selected tab carries the white page's grain, at the page's strength (MainWindow.xaml content pane). -->
-    <sys:Double x:Key="TabPageGrainOpacity">0.20</sys:Double>
+    <!-- The page's own grain layer is off: here the grain is in the white brush itself (FieldGrainOpacity in
+         Themes/98SE.xaml), and the selected tab wears the same brush. -->
+    <sys:Double x:Key="PageGrainOpacity">0</sys:Double>
     <SolidColorBrush x:Key="BgRecentPanel"         Color="#c0c0c0" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgCanvas"              Color="#ffffff" po:Freeze="True"/>
     <SolidColorBrush x:Key="SettingsOpenRowBg"     Color="#a0a0a0" po:Freeze="True"/>

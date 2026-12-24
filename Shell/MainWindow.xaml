@@ -1922,7 +1922,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Film grain over the whole pane (behind content, clipped to the rounded corners) -->
-                <Border Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.20" Visibility="{DynamicResource FilmGrainVisibility}" Panel.ZIndex="-1" CornerRadius="{DynamicResource ControlCornerRadius}">
+                <Border Grid.RowSpan="2" IsHitTestVisible="False" Opacity="{DynamicResource PageGrainOpacity}" Visibility="{DynamicResource FilmGrainVisibility}" Panel.ZIndex="-1" CornerRadius="{DynamicResource ControlCornerRadius}">
                     <Border.Background>
                         <ImageBrush x:Name="GrainBrush" TileMode="Tile"
                                     ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
@@ -2436,7 +2436,7 @@
                             <!-- The pane's own pinned ink under Trash Polka, so the fade blends into it. -->
                             <Border Background="{DynamicResource ContentPaneBrush}"
                                     controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="0.20" Visibility="{DynamicResource FilmGrainVisibility}"/>
+                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource PageGrainOpacity}" Visibility="{DynamicResource FilmGrainVisibility}"/>
                         </Grid>
                     </Border>
                     <Border x:Name="EditorBottomFade" Grid.Column="1" Height="28" VerticalAlignment="Bottom" Margin="0,0,12,0"
@@ -2450,7 +2450,7 @@
                         <Grid>
                             <Border Background="{DynamicResource ContentPaneBrush}"
                                     controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="0.20" Visibility="{DynamicResource FilmGrainVisibility}"/>
+                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource PageGrainOpacity}" Visibility="{DynamicResource FilmGrainVisibility}"/>
                         </Grid>
                     </Border>
                     <!-- The preview's FlowDocument viewer is created on first preview open and
