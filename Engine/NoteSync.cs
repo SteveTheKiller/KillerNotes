@@ -83,7 +83,7 @@ namespace KillerNotes.Services
             // SQLite says so in the middle of the statement, when nothing can be asked yet. What sync writes itself is no news.
             SQLitePCL.delegate_update written = (_, _, _, _, _) => { if (!notepad.IsWriting && host.Loop != null) LookLater(notepad, stop.Token); };
             SQLitePCL.raw.sqlite3_update_hook(db.Handle, written, null);
-            host.Open(new SyncOpened(notepad, NoteStore.DbPath, Path.GetFileNameWithoutExtension(NoteStore.ActiveDbFile)));
+            host.Open(new SyncOpened(notepad, NoteStore.DbPath, Path.GetFileNameWithoutExtension(NoteStore.ActiveDbFile), notepad.NotesToShare));
         }
 
         /// <summary>The window goes for good. If its notepad is locked, nothing is counted for it anymore, and the next window can start.</summary>

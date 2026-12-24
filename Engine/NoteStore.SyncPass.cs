@@ -258,6 +258,15 @@ namespace KillerNotes.Services
             private bool IsUntouched(ItemName name, Row row) => (row.Title.Length == 0 || row.Title == NoTitle()) && row.Group.Length + row.Tags.Length + row.Color.Length == 0 && !row.Pinned
                 && Get(name)?.State == null && LoadContent(row.Id) is null or { Length: 0 };
 
+            /// <summary>How many notes another device would get, as somebody counts them in the list. Outside of a transaction.</summary>
+            internal int NotesToShare()
+            {
+                if (!HasSyncIds) return 0;
+                int here = Read("SELECT 1 FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE n.deleted = ''", _ => true).Count;
+                return here - Read("SELECT s.uid FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE n.deleted = '' AND n.title IN ('', $a)", r => SyncId.Parse(r.GetString(0)), NoTitle())
+                    .Count(id => RowOf(id) is { } row && IsUntouched(new(Note, id), row));
+            }
+
             // What isn't set has no part. A part is only taken away when it was there, or a device that joins would clear it for all.
             private static void Last(List<PartChange> changes, SyncItem? old, string part, byte[]? now)
             {

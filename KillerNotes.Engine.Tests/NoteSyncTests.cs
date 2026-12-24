@@ -218,6 +218,25 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(["one", "only here"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
         }
 
+        /// <summary>"Join Kitchen-PC?" names the notepad and how many notes somebody would count in it, also right after sync was
+        /// turned on, when the loop has hardly looked at any.</summary>
+        [Fact]
+        public void TheOtherDeviceIsToldHowManyNotesItWouldGet()
+        {
+            for (int i = 0; i < 60; i++) Make("Note " + i, "text");
+            NoteStore.Trash(Make("Old", "gone"));
+            Make("", "without a title");
+            NoteStore.Create("");   // as a new notepad opens with one, and that one stays here
+            using var window = new Window(_todo);
+            var (desk, second) = NewHere();
+            desk.TurnOn();
+            Until(() => desk is { Page: SyncPage.Invite, Invitation: not null, IsBusy: false }, "the code");
+            second.Desk.Open(SyncPage.Enter);
+            second.Desk.Enter(desk.LinkOf(desk.Invitation!.Code));
+            Until(() => second.Desk is { Page: SyncPage.Card, IsBusy: false }, "who it is");
+            Assert.Equal((Path.GetFileNameWithoutExtension(NoteStore.ActiveDbFile), 61), (second.Desk.Card!.Name, second.Desk.Card.Items));
+        }
+
         [Fact]
         public void ANotepadWithItsOwnNotesComesInAfterAQuestion()
         {
