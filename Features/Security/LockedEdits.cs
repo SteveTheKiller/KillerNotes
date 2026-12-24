@@ -38,6 +38,11 @@ namespace KillerNotes.Features.Security
         /// <summary>Audio the chips in these edits point at. A take not saved yet is nowhere else.</summary>
         internal IReadOnlyList<Attachment> Recordings { get; }
 
+#if NET48
+        /// <summary>The files of the pictures in these edits, by name (Engine/PictureBytes.cs).</summary>
+        internal Dictionary<string, byte[]> Pictures { get; } = new(StringComparer.Ordinal);
+#endif
+
         private LockedEdits(long noteId, string title, string? database, int format, DateTime? created, IEnumerable<Attachment>? recordings)
         {
             NoteId = noteId;

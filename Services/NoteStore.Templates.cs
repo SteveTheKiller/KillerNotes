@@ -1,5 +1,5 @@
 using System;
-using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 #if NET48
 using System.Windows;
@@ -40,19 +40,13 @@ namespace KillerNotes.Services
                 {
 #if NET48
                     var doc = new FlowDocument();
-                    if (blob != null)
-                    {
-                        using var ms = new MemoryStream(blob);
-                        new TextRange(doc.ContentStart, doc.ContentEnd).Load(ms, DataFormats.XamlPackage);
-                    }
+                    var pictures = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+                    if (blob != null) RichPackage.Load(doc, blob, pictures);
                     string sourceText = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
                     if (sourcePlain.StartsWith(sourceText, StringComparison.Ordinal)) labelTail = sourcePlain.Substring(sourceText.Length);
                     if (expand) TemplateText.ExpandDocument(doc, now);
-                    var range = new TextRange(doc.ContentStart, doc.ContentEnd);
-                    using var outMs = new MemoryStream();
-                    range.Save(outMs, DataFormats.XamlPackage);
-                    content = outMs.ToArray();
-                    plain = range.Text;
+                    content = RichPackage.Save(doc, pictures);
+                    plain = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
 #else
                     var note = blob == null ? NoteContent.Empty : NotePackage.Read(blob);
                     string sourceText = NoteText.Of(note);

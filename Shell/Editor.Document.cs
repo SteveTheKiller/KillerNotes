@@ -23,6 +23,7 @@ namespace KillerNotes.Shell
             StopEmbeddedPlayback();   // Editor.Dictation.cs (same reason - and audio from the note
                                       // you just navigated away from must not keep playing)
             Editor.Document.Blocks.Clear();
+            _pictures.Clear();
             var blob = NoteStore.LoadContent(id);
             // Content type decides how the blob is read (1.3.0). It comes off the row metadata
             // rather than a second query, and must be set before the load so a markdown blob is
@@ -33,28 +34,7 @@ namespace KillerNotes.Shell
             {
                 LoadMarkdownIntoEditor(blob);   // Markdown.cs
             }
-            else if (blob != null)
-            {
-                var range = new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd);
-                using var ms = new MemoryStream(blob);
-                try
-                {
-                    range.Load(ms, DataFormats.XamlPackage);
-                }
-                catch (Exception ex)
-                {
-                    // A blob the XamlPackage deserializer rejects must NEVER reach the dispatcher
-                    // unhandled. OpenStartupNote runs this before the window is usable, so the
-                    // throw killed the process on every launch with no way back in - the only
-                    // recoveries were editing the registry or deleting the database. Seen with a
-                    // markdown blob (format 1, raw UTF-8) written by 1.3.0 and read by 1.2.1,
-                    // which predates the format column and so reads every blob as a XamlPackage.
-                    // The note is left unloaded and _loadFailed blocks the save path.
-                    Editor.Document.Blocks.Clear();
-                    _loadFailed = true;
-                    _loadError = ex.Message;
-                }
-            }
+            else if (blob != null) LoadRich(blob);
             NormalizeThemeColors(Editor.Document);   // Editor.cs (default text follows the live theme)
             NormalizeContentFont(Editor.Document);   // Fonts.cs (baked save-time font must not defeat the ContentFont slot)
             ShiftedText.Normalize(Editor.Document);  // 2.0.0's subscript, drawn and later saved as 2.0.1 stores it
@@ -64,6 +44,31 @@ namespace KillerNotes.Shell
             ApplyFormatMode();      // Markdown.cs (hide the format bar over a plain-text note)
             LoadSyntaxHighlightState(meta.SyntaxHighlight);   // SyntaxHighlighting.cs (per-note flag, off by default)
             ApplyWordWrap(_wordWrap);   // Editor.cs (re-assert the word-wrap page width after the load)
+        }
+
+        // The files of the open note's pictures by name, so a save stores them as they came in
+        // (Engine/PictureBytes.cs). Kept until another note opens, because undo can bring a picture back.
+        private readonly Dictionary<string, byte[]> _pictures = new(StringComparer.Ordinal);
+
+        private void LoadRich(byte[] blob)
+        {
+            try
+            {
+                RichPackage.Load(Editor.Document, blob, _pictures);
+            }
+            catch (Exception ex)
+            {
+                // A blob the XamlPackage deserializer rejects must NEVER reach the dispatcher
+                // unhandled. OpenStartupNote runs this before the window is usable, so the
+                // throw killed the process on every launch with no way back in - the only
+                // recoveries were editing the registry or deleting the database. Seen with a
+                // markdown blob (format 1, raw UTF-8) written by 1.3.0 and read by 1.2.1,
+                // which predates the format column and so reads every blob as a XamlPackage.
+                // The note is left unloaded and _loadFailed blocks the save path.
+                Editor.Document.Blocks.Clear();
+                _loadFailed = true;
+                _loadError = ex.Message;
+            }
         }
 
         /// <summary>The TextSelection object SURVIVES Blocks.Clear() + range.Load and renormalizes its

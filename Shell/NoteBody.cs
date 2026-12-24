@@ -21,9 +21,12 @@ namespace KillerNotes.Shell
             private readonly FlowDocument _doc;
             private readonly List<(int Offset, TextPointer Start, int Length)> _runs;
 
-            private NoteBody(FlowDocument doc)
+            private readonly Dictionary<string, byte[]> _pictures;
+
+            private NoteBody(FlowDocument doc, Dictionary<string, byte[]> pictures)
             {
                 _doc = doc;
+                _pictures = pictures;
                 (Plain, _runs) = FlattenDoc(doc);
             }
 
@@ -32,19 +35,18 @@ namespace KillerNotes.Shell
 
             /// <summary>Throws when the content cannot be read, so that such a note is skipped and never
             /// written back.</summary>
-            internal static NoteBody Load(byte[]? blob, int format = Note.FormatRich) => new(NoteSearch.LoadDocument(blob, format));
+            internal static NoteBody Load(byte[]? blob, int format = Note.FormatRich)
+            {
+                var pictures = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+                return new(NoteSearch.LoadDocument(blob, format, pictures), pictures);
+            }
 
             /// <summary>Puts <paramref name="text"/> in the place of every hit in Plain. Once per note:
             /// Plain is not worked out again.</summary>
             internal void Replace(List<(int Start, int Length)> hits, string text) => ApplyHits(_runs, hits, text);
 
             /// <summary>A rich note as it is stored.</summary>
-            internal byte[] Package()
-            {
-                using var ms = new MemoryStream();
-                new TextRange(_doc.ContentStart, _doc.ContentEnd).Save(ms, DataFormats.XamlPackage);
-                return ms.ToArray();
-            }
+            internal byte[] Package() => RichPackage.Save(_doc, _pictures);
 #else
             private readonly Documents.NoteEditor _note;
 

@@ -136,6 +136,8 @@ namespace KillerNotes.Shell
             if (_sketchEditTarget != null && ImageInDocument(_sketchEditTarget))
             {
                 _sketchEditTarget.Source = bmp;
+                // The name belongs to the picture before the drawing, whose file must not come back.
+                if (PictureBytes.IsName(_sketchEditTarget.ToolTip)) _sketchEditTarget.ClearValue(FrameworkElement.ToolTipProperty);
                 Sketch.SetData(_sketchEditTarget, payload);
                 MarkDirty();
                 StatusText.Text = Loc("Str_St_SketchUpdated");

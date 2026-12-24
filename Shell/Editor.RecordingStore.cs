@@ -102,8 +102,11 @@ namespace KillerNotes.Shell
         /// <summary>A range of the open note as XamlPackage bytes with every recording chip
         /// stored as its marked picture, WITHOUT changing the live document. Anything done to the
         /// live document lands on the editor's undo history: swapping chips there turned the
-        /// first Ctrl+Z after every autosave into "chips become pictures".</summary>
-        private byte[] SaveMarked(TextPointer start, TextPointer end)
+        /// first Ctrl+Z after every autosave into "chips become pictures". The pictures' own files go
+        /// back in last, because the copy is saved twice.</summary>
+        private byte[] SaveMarked(TextPointer start, TextPointer end) => PictureBytes.Restored(SaveWithMarks(start, end), _pictures);
+
+        private byte[] SaveWithMarks(TextPointer start, TextPointer end)
         {
             var doc = Editor.Document;
             if (!ChipContainers(doc).Any()) return SavePackage(start, end);

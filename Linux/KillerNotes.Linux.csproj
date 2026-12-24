@@ -39,8 +39,8 @@
     <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
     <!-- Screens\SketchShapes.cs draws sketches here, by the same rules. -->
     <WpfEditor Include="..\Models\SketchModel.cs" />
-    <!-- Paste cleaning and syntax colors in the RichTextBox's XamlPackage. -->
-    <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Services\SyntaxStrip.cs" />
+    <!-- The RichTextBox's XamlPackage: loading and saving it, paste cleaning and syntax colors. -->
+    <WpfEditor Include="..\Services\PackageSanitizer.cs;..\Services\RichPackage.cs;..\Services\SyntaxStrip.cs" />
     <!-- The engine's note tree has its own of these: NoteHtml, NoteHtmlFile, NoteMarkdown and NoteMarkdownFile. -->
     <WpfEditor Include="..\Services\HtmlConvert.cs;..\Services\HtmlExport.cs;..\Services\MarkdownBlob.cs;..\Services\MarkdownConvert.cs;..\Services\MarkdownEditing.cs;..\Services\MarkdownWriter.cs;..\Services\NoteDocumentLoad.cs;..\Services\NoteTextDirection.cs;..\Services\Sketch.cs;..\Services\TableAppearance.cs;..\Services\TableStyle.cs;..\Services\TableStyleSession.cs" />
     <WpfEditor Include="..\Shell\Checklist.cs;..\Shell\FormatBarState.cs;..\Shell\ImageResize.cs;..\Shell\LineNumbers.cs;..\Shell\SyntaxAudit.cs" />

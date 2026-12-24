@@ -26,6 +26,14 @@ namespace KillerNotes.Shell
             // clicks never reach them and e.OriginalSource is the document, not the Image.
             Editor.IsDocumentEnabled = true;
             Editor.PreviewMouseLeftButtonDown += Editor_ImagePress;
+
+            // A picture's ToolTip is storage (Services/Attachments.cs, Engine/PictureBytes.cs), never a hint.
+            // As a style it also holds for a picture that a paste or undo just made. The help text is a
+            // space because an empty one has a screen reader read the ToolTip out.
+            var quiet = new Style(typeof(Image));
+            quiet.Setters.Add(new Setter(ToolTipService.IsEnabledProperty, false));
+            quiet.Setters.Add(new Setter(System.Windows.Automation.AutomationProperties.HelpTextProperty, " "));
+            Editor.Resources[typeof(Image)] = quiet;
         }
 
         // Press ON an image selects it (handles appear); press anywhere else deselects.

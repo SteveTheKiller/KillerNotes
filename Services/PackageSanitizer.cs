@@ -47,11 +47,34 @@ namespace KillerNotes.Services
             else e.DataObject = clean;
         }
 
+        /// <summary>Names the pictures of a paste that is under way and holds their files, so the note is
+        /// stored with them as they are (Engine/PictureBytes.cs). A paste that cannot be copied goes on as it is.</summary>
+        public static void NamePastedPictures(System.Windows.DataObjectPastingEventArgs e, System.Collections.Generic.Dictionary<string, byte[]> pictures)
+        {
+            if (Package(e.DataObject) is not { } blob) return;
+            byte[] named = PictureBytes.Named(blob, pictures);
+            if (ReferenceEquals(named, blob)) return;
+            var copy = new System.Windows.DataObject();
+            try
+            {
+                foreach (string format in e.DataObject.GetFormats(false))
+                    copy.SetData(format, format == System.Windows.DataFormats.XamlPackage ? new MemoryStream(named) : e.DataObject.GetData(format, false));
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException or ArgumentException) { return; }
+            e.DataObject = copy;
+        }
+
         // The pasted package with its outside references removed, or null when there is no
         // package, it cannot be read, or it was already clean.
         private static byte[]? CleanedPackage(System.Windows.IDataObject data)
         {
-            byte[] blob;
+            if (Package(data) is not { } blob) return null;
+            byte[] clean = WithoutOutsideReferences(blob);
+            return ReferenceEquals(clean, blob) ? null : clean;
+        }
+
+        private static byte[]? Package(System.Windows.IDataObject data)
+        {
             try
             {
                 if (!data.GetDataPresent(System.Windows.DataFormats.XamlPackage)) return null;
@@ -60,14 +83,12 @@ namespace KillerNotes.Services
                 if (source.CanSeek) source.Position = 0;
                 source.CopyTo(ms);
                 if (source.CanSeek) source.Position = 0;
-                blob = ms.ToArray();
+                return ms.ToArray();
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or IOException or NotSupportedException)
             {
                 return null;
             }
-            byte[] clean = WithoutOutsideReferences(blob);
-            return ReferenceEquals(clean, blob) ? null : clean;
         }
 
         // The plain Xaml format is read by WPF's paste just like a package, so it is held to the

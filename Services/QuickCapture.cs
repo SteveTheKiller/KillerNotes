@@ -94,18 +94,12 @@ namespace KillerNotes.Services
             }
 #if NET48
             var doc = new FlowDocument();
-            if (NoteStore.LoadContent(id) is byte[] blob)
-            {
-                using var input = new MemoryStream(blob);
-                new TextRange(doc.ContentStart, doc.ContentEnd).Load(input, DataFormats.XamlPackage);
-            }
+            var pictures = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            if (NoteStore.LoadContent(id) is byte[] blob) RichPackage.Load(doc, blob, pictures);
             foreach (string line in text.Split('\n'))
                 doc.Blocks.Add(new Paragraph(new Run(line)));
-            var range = new TextRange(doc.ContentStart, doc.ContentEnd);
-            using var output = new MemoryStream();
-            range.Save(output, DataFormats.XamlPackage);
-            byte[] content = output.ToArray();
-            string shown = range.Text;
+            byte[] content = RichPackage.Save(doc, pictures);
+            string shown = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
 #else
             var doc = NoteStore.LoadContent(id) is byte[] blob ? NotePackage.Read(blob) : NoteNode.Create(NodeKind.Section);
             doc = doc.WithChildren([.. doc.Children, .. text.Split('\n').Select(line =>

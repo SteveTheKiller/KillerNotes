@@ -204,9 +204,15 @@ namespace KillerNotes.Shell
 
         /// <summary>The open note's edits go into the held store, with the audio of any recording
         /// not saved yet: that lives only in the editor's memory, which reopening a note forgets.</summary>
-        private void HoldOpenEdits() =>
-            _heldEdits.Hold(LockedEdits.Capture(OpenContent, _currentId, TitleBox.Text ?? "", NoteStore.DatabaseId,
-                _currentFormat, _notes.FirstOrDefault(n => n.Id == _currentId)?.Created, _recordingCache?.Values));
+        private void HoldOpenEdits()
+        {
+            var edits = LockedEdits.Capture(OpenContent, _currentId, TitleBox.Text ?? "", NoteStore.DatabaseId,
+                _currentFormat, _notes.FirstOrDefault(n => n.Id == _currentId)?.Created, _recordingCache?.Values);
+#if NET48
+            foreach (var picture in _pictures) edits.Pictures[picture.Key] = picture.Value;
+#endif
+            _heldEdits.Hold(edits);
+        }
 
         /// <summary>Puts edits held through an automatic lock back into their notes, once their own
         /// database is open again (SecurityHost.LoadNotes, after every open). The editor holds one
@@ -241,6 +247,9 @@ namespace KillerNotes.Shell
         {
             if (!held.TryRestore(OpenContent, _currentId, NoteStore.DatabaseId)) return false;
             foreach (var recording in held.Recordings) Remember(recording);
+#if NET48
+            foreach (var picture in held.Pictures) _pictures[picture.Key] = picture.Value;
+#endif
             _heldEdits.Done(held);
             TitleBox.Text = held.Title;
             _findPlainStale = true;

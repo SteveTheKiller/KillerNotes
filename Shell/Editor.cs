@@ -27,6 +27,7 @@ namespace KillerNotes.Shell
         private void ForgetEditorContent()
         {
             Editor.Document.Blocks.Clear();
+            _pictures.Clear();
             Editor.IsUndoEnabled = false;
             Editor.IsUndoEnabled = true;
         }
@@ -144,6 +145,7 @@ namespace KillerNotes.Shell
                 // gridlines clash. Let WPF's native paste do the clipboard->document conversion
                 // (it handles HTML tables, RTF, and images), then re-run the note's own theme
                 // normalization once it lands (the same neutral-color rule as note load).
+                Services.PackageSanitizer.NamePastedPictures(e, _pictures);   // their files are stored as they are
                 AcceptPastedAttachments(e.DataObject);   // copied sketch and recording payloads (Editor.RecordingStore.cs)
                 CapturePasteRange();
                 // WPF's native paste prefers XamlPackage, which only a WPF editor (KillerNotes

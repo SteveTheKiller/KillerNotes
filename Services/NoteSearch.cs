@@ -9,7 +9,8 @@ namespace KillerNotes.Services
     public static class NoteSearch
     {
 #if NET48
-        public static FlowDocument LoadDocument(byte[]? blob, int format)
+        /// <param name="pictures">Takes the files of the note's pictures, for a caller that saves the note again (RichPackage).</param>
+        public static FlowDocument LoadDocument(byte[]? blob, int format, Dictionary<string, byte[]>? pictures = null)
         {
             var doc = new FlowDocument();
             if (format == 1 && !MarkdownBlob.IsPackage(blob))
@@ -18,8 +19,7 @@ namespace KillerNotes.Services
                 return doc;
             }
             if (blob == null || blob.Length == 0) return doc;
-            using var bytes = new MemoryStream(blob, writable: false);
-            new TextRange(doc.ContentStart, doc.ContentEnd).Load(bytes, DataFormats.XamlPackage);
+            RichPackage.Load(doc, blob, pictures);
             if (format == 1)
             {
                 string text = MarkdownBlob.TextOf(doc);
