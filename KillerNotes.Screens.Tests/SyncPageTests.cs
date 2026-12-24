@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -248,6 +249,36 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => Databases.All().Count == 2, BySelf);
                 Assert.True(Databases.Opens(Databases.All().Single(d => !d.IsActive).File, "kitchen sink"));
             });
+        }
+
+        /// <summary>All of the words are on the screen, and not above or below what's scrolled.</summary>
+        private static bool InSight(Phone phone, string text)
+        {
+            phone.Settle();
+            var words = Page(phone)!.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text?.StartsWith(text, StringComparison.Ordinal) == true);
+            var around = words.FindAncestorOfType<ScrollViewer>()!;
+            return new Rect(around.Bounds.Size).Contains(new Rect(words.Bounds.Size).TransformToAABB(words.TransformToVisual(around)!.Value));
+        }
+
+        /// <summary>On a phone on its side the button is so far down that the top is off the screen, and with it what the tap came to.</summary>
+        [Fact]
+        public Task WhatATapCameToIsInSight()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, _) =>
+            {
+                Open(phone);
+                phone.Tap("Enter a code");
+                await See(phone, "Another device shows one");
+                Assert.True(InSight(phone, "Enter a code"), "a new page begins at its top");
+                phone.Type("Code", "3KF7-77");
+                foreach (int time in Enumerable.Range(1, 2))
+                {
+                    phone.Tap("Next");
+                    await See(phone, "That isn't a complete code.");
+                    Assert.True(InSight(phone, "That isn't a complete code."), "after tap " + time);
+                }
+            }, 780, 360);
         }
 
         /// <summary>It opens with an empty note, and that's nothing to ask about.</summary>

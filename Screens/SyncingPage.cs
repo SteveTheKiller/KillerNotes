@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using KillerFamily.Sync;
 using KillerNotes.Services;
 using Microsoft.Data.Sqlite;
@@ -40,6 +41,7 @@ namespace KillerNotes.Screens
         private Action _refresh = () => { }, _place = () => { };
         private (string Text, SyncTone Tone)? _own;
         private IPointer? _finger;
+        private SyncLine? _said;
         private bool _ended, _late;
 
         /// <summary>Whether there is anything to sync the open database with.</summary>
@@ -133,6 +135,7 @@ namespace KillerNotes.Screens
                 _shown = _desk.Page;
                 _own = null;
                 _refresh = _place = () => { };
+                ToTop();
                 _page.Children.Clear();
                 switch (_desk.Page)
                 {
@@ -160,10 +163,13 @@ namespace KillerNotes.Screens
             _page.IsEnabled = !_desk.IsBusy;
         }
 
-        // What came out of what somebody did just now, at the top of every page.
+        // What came out of what somebody did just now, at the top of every page. The button for it can be so far down that the
+        // top is off the screen. The same words a second time are a new line, and are shown again too.
         private void Say()
         {
             var line = _desk.Message is { } message ? (message.Say(_writer), message.Tone) : _desk.IsBusy ? (Text("Busy"), SyncTone.Waits) : _own;
+            if (_desk.Message != null && _desk.Message != _said) ToTop();
+            _said = _desk.Message;
             _says.IsVisible = line != null;
             if (line is not var (text, tone)) return;
             _sign.Child = Sign(tone);
@@ -174,7 +180,10 @@ namespace KillerNotes.Screens
         {
             _own = (text, tone);
             Say();
+            ToTop();
         }
+
+        private void ToTop() => _page.FindAncestorOfType<ScrollViewer>()?.Offset = default;
 
         // ---- the pages ----
 
