@@ -33,12 +33,13 @@ namespace KillerNotes.Screens.Tests
             Assert.Equal(known.Split(' '), assembly.GetReferencedAssemblies().Select(a => a.Name!).Intersect(network).Order(StringComparer.Ordinal));
         }
 
-        /// <summary>The app knows how to sync, and it can't until something fills <see cref="EngineHost.SyncMeans"/>. From then on
-        /// notes leave the phone, so the answers have to be new ones first.</summary>
+        /// <summary>The apps know how to sync, and they can't until something fills <see cref="EngineHost.SyncMeans"/>. From then on
+        /// notes leave the phone or the computer, so the answers and the privacy page have to be new ones first.</summary>
         [Fact]
         public void NothingInTheAppTurnsSyncOn()
         {
-            string[] files = [.. new[] { "Android", "Engine", "Screens", "Services", "Sync" }.SelectMany(folder => Directory.GetFiles(Path.Combine(Repo(), folder), "*.cs", SearchOption.AllDirectories))];
+            string[] files = [.. new[] { "Android", "Controls", "Engine", "Features", "Linux", "Screens", "Services", "Shell", "Sync" }
+                .SelectMany(folder => Directory.GetFiles(Path.Combine(Repo(), folder), "*.cs", SearchOption.AllDirectories)), .. Directory.GetFiles(Repo(), "*.cs")];
             Assert.Contains(files, file => File.ReadAllText(file).Contains("SyncMeans? SyncMeans;", StringComparison.Ordinal));
             Assert.DoesNotContain(files, file => FillsSyncMeans().IsMatch(File.ReadAllText(file)));
         }

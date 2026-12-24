@@ -38,6 +38,9 @@
 #     uses (the audit's pattern counts SystemColors too)
 #   - Bevel.cs (KillerUI kit file, 2026-12-21): the Linux rims' lit and shaded colors, worked out from the lettering's
 #     own theme color, compiled only in the Linux build
+#   - SyncDialog.cs (KillerUI kit file, 2026-12-24): the QR code and the printed recovery page, black on white in every
+#     theme, because some cameras can't read a code in other colors and paper is white
+#   - Preview.cs (2026-12-24): the color that measuring a text asks for when a box has none. Nothing is painted with it
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	6
@@ -68,6 +71,7 @@ Controls/Sketch/SketchPadWindow.cs	2
 Controls/Sketch/SketchPadWindow.Draw.cs	4
 Controls/Sketch/SketchPadWindow.Layout.cs	5
 Controls/Sketch/SketchPadWindow.Render.cs	3
+Controls/SyncDialog.cs	5
 Controls/TabSurfaceBorder.cs	10
 Controls/TabTitleScroll.cs	3
 Controls/TagsDialog.xaml.cs	3
@@ -89,6 +93,7 @@ Shell/Localization.cs	2
 Shell/MainWindow.xaml	47
 Shell/NoteTabStrip.xaml	15
 Shell/Notes.Crud.cs	1
+Shell/Preview.cs	1
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5
 Shell/SyntaxHighlighting.cs	2

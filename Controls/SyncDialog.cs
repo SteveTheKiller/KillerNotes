@@ -1,0 +1,459 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using KillerFamily.Accessibility;
+using KillerFamily.Sync;
+
+// The sync window: turning sync on, the code for another device, the recovery code, how it stands, and removing a device. What
+// comes after what is in Sync/SyncDesk.cs, which has no controls. This file has only the controls, so it stays the same in every
+// app that syncs. It's built in code because its pages come and go.
+//
+// ---- Wiring it up -------------------------------------------------------------------------
+//   1. The app has the shared Sync folder, a SyncHost for the open file, and every key of SyncSentences.Keys, SyncDesk.Keys,
+//      SyncDialog.Keys and SyncSheet.Keys in its language files.
+//   2. new SyncDialog(owner, host, desk, app).ShowDialog(). The window ends the desk when it closes.
+//   3. SyncSign.Show on a title bar button, whenever SyncHost.Changed says something. It comes from any thread.
+//   4. A Linux app also needs Linux/Kit/Compat/Printing.cs.
+// ============================================================
+namespace KillerNotes.Controls
+{
+    /// <summary>What the sync window has to know from its app.</summary>
+    internal sealed class SyncDialogApp
+    {
+        internal SyncDialogApp(string title, SyncWriter writer) { Title = title; Writer = writer; }
+        /// <summary>The calendar's or notepad's name.</summary>
+        internal string Title { get; }
+        internal SyncWriter Writer { get; }
+        /// <summary>Gets a newer version of the app.</summary>
+        internal Action Update { get; set; } = () => { };
+        /// <summary>If it has no password: why that matters, and a button that asks for one. Null if it has one.</summary>
+        internal Func<(string Why, string Button, Action Ask)?> Unprotected { get; set; } = () => null;
+        /// <summary>Other places that have to do with it, such as the backups. The window closes before one opens.</summary>
+        internal IReadOnlyList<(string Button, Action Open)> Places { get; set; } = Array.Empty<(string, Action)>();
+    }
+
+    /// <summary>The small sign in the title bar: whether it syncs, and whether somebody has to look.</summary>
+    internal static class SyncSign
+    {
+        /// <param name="locked">What to say if so many things have arrived while it's locked. The number stands for {0}.</param>
+        internal static void Show(Button sign, SyncHost host, SyncWriter by, string locked)
+        {
+            var now = host.Say(); var line = now.Headline; int? arrived = host.IsOpen ? null : host.Arrived;
+            sign.Visibility = host.IsOpen || arrived != null ? Visibility.Visible : Visibility.Collapsed;
+            bool asks = host.IsOpen && now.Tone == SyncTone.Asks;
+            // Sync is E895 and Warning is E7BA, in the title bar's own color, because amber is hard to see on a light one. Without
+            // sync the sign stays there, a little back, because that's where it's turned on. Only the glyph, or 98SE's bar would
+            // show through the button.
+            if (sign.Content is not Glyph glyph) sign.Content = glyph = new Glyph();
+            glyph.Text = ((char)(asks ? 0xE7BA : 0xE895)).ToString();
+            glyph.Opacity = host.IsOpen && line.Key == SyncDialog.Off ? 0.55 : 1;
+            string says = arrived is { } count ? string.Format(locked, count) : now.Sign(by);
+            sign.ToolTip = SyncDialog.Text("Title") + "\n" + says;
+            System.Windows.Automation.AutomationProperties.SetName(sign, SyncDialog.Text("Title") + ". " + says.Replace("\n", " "));
+        }
+    }
+
+    internal sealed class SyncDialog : Window
+    {
+        internal const string Off = "Str_Sync_Off";
+
+        /// <summary>Every text that only this window has, and how many things go into it.</summary>
+        internal static IReadOnlyDictionary<string, int> Keys { get; } = new (string Key, int With)[]
+        {
+            ("Title", 0), ("Busy", 0), ("Back", 0), ("NotNow", 0), ("Next", 0),
+            ("OffHead", 0), ("OffText", 0), ("OnlyRights", 0), ("DeviceName", 0), ("TurnOn", 0), ("EnterCode", 0),
+            ("InviteHead", 0), ("InviteText", 1), ("Until", 1), ("NewInvite", 0), ("GuestHead", 1), ("GuestText", 0), ("Adding", 1),
+            ("CodeHead", 0), ("CodeText", 0), ("CodeNew", 0), ("CodeSaved", 0), ("Print", 0), ("Printed", 0), ("NoPrinter", 0), ("Copied", 0), ("Stored", 0), ("SheetFile", 0), ("NotDone", 1),
+            ("Devices", 0), ("ThisDevice", 0), ("Leaving", 0), ("RemoveDevice", 0), ("AddDevice", 0), ("NewCode", 0), ("TurnOff", 0),
+            ("ActDecide", 0), ("ActPutBack", 0), ("ActKeep", 0), ("ActShow", 0), ("ActStop", 0), ("ActAgain", 0),
+            ("EnterText", 0), ("CodeLabel", 0), ("CardHead", 1), ("CardItems", 2), ("CardText", 0), ("Join", 0),
+            ("JoinHead", 0), ("JoinThem", 0), ("JoinText", 0), ("BackupHead", 0), ("Same", 1), ("OnlyHere", 1), ("OnlyThere", 1), ("Different", 1), ("WhatsInSync", 0), ("WhatsInSyncText", 0), ("ThisBackup", 0), ("ThisBackupText", 0),
+            ("VanishedHead", 0), ("DeleteToo", 0), ("BringBack", 0), ("RemoveHead", 1), ("RemoveText", 0), ("LockOut", 0),
+            ("NewCodeText", 0), ("HaveCode", 0), ("TurnOffHead", 0), ("TurnOffText", 0), ("EndCopy", 0), ("EndCopyText", 0),
+        }.ToDictionary(k => "Str_Sync_" + k.Key, k => k.With, StringComparer.Ordinal);
+
+        private static string Word(string key) => Application.Current?.TryFindResource(key) as string ?? key;
+        internal static string Text(string key, params object[] with) => with.Length == 0 ? Word("Str_Sync_" + key) : string.Format(Word("Str_Sync_" + key), with);
+
+        private readonly SyncHost _host; private readonly SyncDesk _desk; private readonly SyncDialogApp _app;
+        private readonly DispatcherTimer _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        private readonly StackPanel _body = new StackPanel(), _page = new StackPanel(); private readonly Grid _foot = new Grid { Margin = new Thickness(8, 0, 8, 8) };
+        private readonly StackPanel _says = new StackPanel(); private readonly Glyph _mark = new Glyph(); private readonly TextBlock _spoken = Words("", 12);
+        private readonly ContentControl _card = new ContentControl { Opacity = 0 };
+        private SyncPage? _shown; private Action _refresh = () => { }, _escape = () => { }; private FrameworkElement? _first; private bool _wasBusy, _ended; private (string Text, SyncTone Tone)? _own;
+
+        internal SyncDialog(Window? owner, SyncHost host, SyncDesk desk, SyncDialogApp app)
+        {
+            _host = host; _desk = desk; _app = app;
+            Title = Text("Title"); Width = 452; SizeToContent = SizeToContent.Height; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+            ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; UseLayoutRounding = true;
+            TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display); TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
+            Owner = owner; WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
+            System.Windows.Automation.AutomationProperties.SetAutomationId(this, "SyncDialog");
+
+            var caption = new DialogTitleBar { Subtitle = Text("Title") }; caption.CloseRequested += (_, _) => Close();
+            LiveText.Announce(_spoken); _says.Children.Add(Marked(_mark, _spoken)); _says.Margin = new Thickness(0, 0, 0, 8);
+            _body.Margin = new Thickness(8); _body.Children.Add(_says); _body.Children.Add(_page);
+            var inside = new Grid(); foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) inside.RowDefinitions.Add(new RowDefinition { Height = height });
+            // Many devices or a small screen: the page scrolls, and the buttons stay.
+            var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height - 140) };
+            Grid.SetRow(scrolls, 1); Grid.SetRow(_foot, 2); inside.Children.Add(caption); inside.Children.Add(scrolls); inside.Children.Add(_foot);
+            _card.SetResourceReference(StyleProperty, "DialogCard"); _card.Content = inside; Content = _card;
+
+            Loaded += (_, _) => { Anim.FadeIn(_card); _clock.Start(); }; _clock.Tick += (_, _) => _ = _desk.Tick();
+            KeyDown += (_, e) => { if (e.Key != Key.Escape || e.Handled) return; e.Handled = true; if (_desk.IsBusy) Close(); else _escape(); };
+            // Taller and lower pages stay in the middle.
+            SizeChanged += (_, e) => { if (IsLoaded && e.HeightChanged && e.PreviousSize.Height > 0) Top -= Math.Round((e.NewSize.Height - e.PreviousSize.Height) / 2); };
+            _desk.Changed += Show; _host.Changed += Heard; Closed += (_, _) => End();
+            Show();
+        }
+
+        /// <summary>From any thread. What somebody does with a calendar or notepad right now, such as giving it a password, closes and opens it, so this comes after that.</summary>
+        private void Heard() => Dispatcher.BeginInvoke(new Action(() => { if (_ended) return; if (_host.IsOpen) _desk.Look(); else Close(); }), DispatcherPriority.Background);
+        private void End() { if (_ended) return; _ended = true; _clock.Stop(); _desk.Changed -= Show; _host.Changed -= Heard; _desk.Dispose(); }
+
+        // ---- the page that's shown ----
+
+        private new void Show()
+        {
+            if (_ended) return;
+            bool isNew = _shown != _desk.Page;
+            if (isNew)
+            {
+                _shown = _desk.Page; _own = null; _page.Children.Clear(); _foot.Children.Clear(); _refresh = () => { }; _escape = _desk.Back; _first = null;
+                switch (_desk.Page)
+                {
+                    case SyncPage.Off: OffPage(); break;
+                    case SyncPage.Invite: InvitePage(); break;
+                    case SyncPage.Guest: GuestPage(); break;
+                    case SyncPage.Adding: Head(Text("Adding", _desk.Guest ?? "")); Foot(Push(Text("Back"), _desk.Back)); break;
+                    case SyncPage.Code: CodePage(); break;
+                    case SyncPage.Status: StatusPage(); break;
+                    case SyncPage.Enter: EnterPage(); break;
+                    case SyncPage.Card: CardPage(); break;
+                    case SyncPage.Asking: Head(Word("Str_Sync_Asking")); Foot(Push(Word("Str_Btn_Cancel"), _desk.Back)); break;
+                    case SyncPage.Decide: DecidePage(); break;
+                    case SyncPage.Vanished: VanishedPage(); break;
+                    case SyncPage.Remove: RemovePage(); break;
+                    case SyncPage.NewCode: NewCodePage(); break;
+                    case SyncPage.TurnOff: TurnOffPage(); break;
+                }
+            }
+            if (_desk.Message != null || _desk.IsBusy) _own = null;
+            _refresh(); Says();
+            // Nothing can be pressed while something is being done, and the keyboard comes back to where it was needed.
+            _page.IsEnabled = _foot.IsEnabled = !_desk.IsBusy;
+            if (isNew || _wasBusy && !_desk.IsBusy) Dispatcher.BeginInvoke(new Action(() => { if (!_ended && !_desk.IsBusy) _first?.Focus(); }), DispatcherPriority.Input);
+            _wasBusy = _desk.IsBusy;
+        }
+
+        private void Says()
+        {
+            (string Text, SyncTone Tone)? line = _desk.Message is { } m ? (m.Say(_app.Writer), m.Tone) : _desk.IsBusy ? (Text("Busy"), SyncTone.Waits) : _own;
+            _says.Visibility = line == null ? Visibility.Collapsed : Visibility.Visible; if (line is not { } says) return;
+            Mark(_mark, says.Tone); _spoken.Text = says.Text;
+        }
+        private void Tell(string text, SyncTone tone = SyncTone.Fine) { _own = (text, tone); Says(); }
+
+        // ---- the pages ----
+
+        private void OffPage()
+        {
+            _escape = Close; var why = new StackPanel(); Head(Text("OffHead")); Add(why); Add(Words(Text("OffText")));
+            var on = new StackPanel(); if (_host.Means.OnlyRights) on.Children.Add(Words(Text("OnlyRights"), top: 8)); on.Children.Add(Label(Text("DeviceName"))); var name = Name(); on.Children.Add(name); Add(on);
+            Button enter = Push(Text("EnterCode"), () => _desk.Open(SyncPage.Enter)), turn = Push(Text("TurnOn"), () => _desk.TurnOn(), true); Foot(enter, turn); string was = "";
+            _refresh = () =>
+            {
+                var says = _desk.Sentences.Headline; if (was == says.Key) return; was = says.Key; why.Children.Clear(); bool off = says.Key == Off;
+                if (!off) why.Children.Add(Row(Words(says.Say(_app.Writer)), Does(says), says.Tone));
+                why.Margin = new Thickness(0, 0, 0, off ? 0 : 8);
+                // It may be in sync, and only its keys can't be read. Then nothing here is turned on a second time.
+                bool can = off || says.Act == SyncAct.Pair; on.Visibility = enter.Visibility = turn.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (can) _first ??= name;
+            };
+        }
+
+        private void InvitePage()
+        {
+            Head(Text("InviteHead")); var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
+            bool setup = _desk.Code != null; string now = ""; string? was = null;
+            Button back = Push(Text(setup ? "NotNow" : "Back"), _desk.Back), copy = Push(Word("Str_Ctx_Copy"), () => Copy(now)), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
+            _refresh = () =>
+            {
+                var code = _desk.Invitation?.Code; now = code?.ToString() ?? ""; copy.Visibility = code != null ? Visibility.Visible : Visibility.Collapsed; again.Visibility = code == null && !_desk.IsBusy ? Visibility.Visible : Visibility.Collapsed; if (again.Visibility == Visibility.Visible) _first = again;
+                text.Visibility = code == null && !_desk.IsBusy ? Visibility.Collapsed : Visibility.Visible; if (was == now) return; was = now; place.Children.Clear(); if (code == null) return;
+                place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(now)); if (_desk.Until is { } until) place.Children.Add(Middle(Words(Text("Until", _app.Writer.Date(until, true)), brush: "MutedTextBrush", top: 4)));
+            };
+        }
+
+        private void GuestPage() { Head(Text("GuestHead", _desk.Guest ?? "")); Add(Words(Text("GuestText"))); Foot(Push(Word("Str_Btn_No"), () => _desk.SayNo()), Push(Word("Str_Btn_Add"), () => _desk.LetIn(), true)); }
+
+        private void CodePage()
+        {
+            if (_desk.Code is not { } code) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            Head(Text("CodeHead")); Add(Words(Text("CodeText"))); if (_desk.IsNewCode) Add(Words(Text("CodeNew"), top: 8));
+            var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
+            Button print = null!; print = Push(Text("Print"), () => Print(Sheet(code), print));
+            place.Children.Add(Middle(Tools(print, Push(Word("Str_Btn_Save"), () => Store(Sheet(code))), Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString())))));
+            Foot(Push(Text("NotNow"), _desk.Back), Push(Text("CodeSaved"), () => _desk.Saved(), true)); _first = print;
+        }
+        private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _app.Title, _app.Writer.Date(DateTime.Now, false), Word);
+
+        private void StatusPage()
+        {
+            _escape = Close; var lines = new StackPanel(); Add(lines); var devices = new StackPanel { Margin = new Thickness(4) }; var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+            list.Children.Add(Label(Text("Devices"), 0)); list.Children.Add(Pane(devices)); Add(list);
+            Button add = Push(Text("AddDevice"), () => _desk.Invite()), code = Push(Text("NewCode"), () => _desk.Open(SyncPage.NewCode)), off = Push(Text("TurnOff"), () => _desk.Open(SyncPage.TurnOff));
+            Add(Tools(new[] { add, code }.Concat(_app.Places.Select(p => Push(p.Button, () => { Close(); p.Open(); }))).ToArray()));
+            var close = Push(Word("Str_Sys_Close"), Close, true); Foot(off, close); _first = close; string was = "";
+            _refresh = () =>
+            {
+                var says = _desk.Sentences; var status = _desk.Status; bool can = _desk.CanChange;
+                var all = new[] { says.Headline }.Concat(says.More).Select(l => (Line: l, Words: l.Say(_app.Writer))).ToArray(); var those = status is { State: not SyncState.Removed } ? status.Devices : Array.Empty<SyncDevice>();
+                // Only if something is different, or whatever has the keyboard would lose it every time.
+                string now = string.Join("\n", all.Select(l => l.Words)) + "\n" + can + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {d.Day:d}")); if (was == now) return; was = now;
+                lines.Children.Clear(); foreach (var (line, words) in all) lines.Children.Add(line == says.Headline ? Row(Words(words, 14), Does(line), line.Tone) : Row(Words(words, brush: line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), line.Tone, 4, mark: line.Tone == SyncTone.Asks));
+                devices.Children.Clear(); foreach (var device in those) devices.Children.Add(Device(device, can)); list.Visibility = those.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                add.Visibility = code.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (!close.IsFocused) _first = close;
+            };
+        }
+
+        private UIElement Device(SyncDevice device, bool can)
+        {
+            var name = Words(device.Name); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
+            string more = device.Leaving ? Text("Leaving") : device.IsMe ? Text("ThisDevice") : device.Day is { } day ? string.Format(Word("Str_Sync_Last"), _app.Writer.Date(day, false)) : Word("Str_Sync_Never");
+            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(name); words.Children.Add(Words(more, 11, "MutedTextBrush"));
+            Button? remove = null; if (can && !device.IsMe && !device.Leaving) { remove = Push(Text("RemoveDevice"), () => _desk.Remove(device)); System.Windows.Automation.AutomationProperties.SetName(remove, Text("RemoveDevice") + ", " + device.Name); }
+            var row = Beside(words, remove); row.Margin = new Thickness(6, 4, 4, 4); return row;
+        }
+
+        private void EnterPage()
+        {
+            Head(Text("EnterCode")); Add(Words(Text("EnterText"))); Add(Label(Text("CodeLabel"))); var code = Box(Text("CodeLabel")); Add(code); Add(Label(Text("DeviceName"))); Add(Name());
+            Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.Enter(code.Text ?? ""), true)); _first = code;
+        }
+
+        private void CardPage()
+        {
+            if (_desk.Card is not { } card) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            Head(Text("CardHead", card.Device)); Add(Words(Text("CardItems", card.Name, card.Items), 13)); Add(Words(Text("CardText"), top: 8));
+            var open = new StackPanel(); Add(open); Foot(Push(Text("Back"), _desk.Back), Push(Text("Join"), () => _desk.Join(), true));
+            _refresh = () => { open.Children.Clear(); if (_app.Unprotected() is not { } bare) return; open.Children.Add(Row(Words(bare.Why), Push(bare.Button, () => { bare.Ask(); Show(); }), SyncTone.Asks, 8)); };
+        }
+
+        private void DecidePage()
+        {
+            if (_desk.Status?.Question is not { } asks) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            bool joins = asks.Asks == SyncAsks.Joining; Head(Text(joins ? "JoinHead" : "BackupHead")); Add(Words(Word(joins ? "Str_Sync_Joining" : "Str_Sync_Backup"))); var numbers = new StackPanel { Margin = new Thickness(10, 6, 10, 6) }; var pane = Pane(numbers); pane.Margin = new Thickness(0, 8, 0, 8); Add(pane); string was = "";
+            if (joins) { Add(Words(Text("JoinText"))); Foot(Push(Text("Back"), _desk.Back), Push(Text("JoinThem"), () => _desk.Decide(SyncChoice.Join), true)); }
+            else
+            {
+                Add(Beside(Words(Text("WhatsInSyncText")), Push(Text("WhatsInSync"), () => _desk.Decide(SyncChoice.WhatsInSync)))); var other = Beside(Words(Text("ThisBackupText")), Push(Text("ThisBackup"), () => _desk.Decide(SyncChoice.ThisBackup))); other.Margin = new Thickness(0, 8, 0, 0); Add(other);
+                Foot(Push(Text("Back"), _desk.Back));
+            }
+            _refresh = () =>
+            {
+                if (_desk.Status?.Question is not { } q) return; string now = $"{q.Same} {q.OnlyHere} {q.OnlyThere} {q.Different}"; if (was == now) return; was = now;
+                numbers.Children.Clear(); foreach (var (key, count) in new[] { ("Same", q.Same), ("OnlyHere", q.OnlyHere), ("OnlyThere", q.OnlyThere), ("Different", q.Different) }) numbers.Children.Add(Words(Text(key, count)));
+            };
+        }
+
+        private void VanishedPage()
+        {
+            Head(Text("VanishedHead")); var text = Words(""); Add(text); Foot(Push(Text("Back"), _desk.Back), Push(Text("DeleteToo"), () => _desk.Answer(true)), Push(Text("BringBack"), () => _desk.Answer(false), true));
+            _refresh = () => { if (_desk.Sentences is var says && new[] { says.Headline }.Concat(says.More).FirstOrDefault(l => l.Act == SyncAct.Answer) is { } line) text.Text = line.Say(_app.Writer); };
+        }
+
+        private void RemovePage()
+        {
+            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
+        }
+
+        private void NewCodePage()
+        {
+            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = Box(Text("HaveCode")); Add(old); Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.MakeCode(old.Text ?? ""), true)); _first = old;
+        }
+
+        private void TurnOffPage()
+        {
+            Head(Text("TurnOffHead")); Add(Words(Text("TurnOffText"))); var too = new CheckBox { Content = Words(Text("EndCopy")), Margin = new Thickness(0, 8, 0, 0) }; too.SetResourceReference(StyleProperty, "ThemeCheck"); too.SetResourceReference(ForegroundProperty, "TextBrush"); Add(too);
+            var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = Box(Text("HaveCode")); more.Children.Add(code); Add(more);
+            too.Click += (_, _) => { more.Visibility = too.IsChecked == true ? Visibility.Visible : Visibility.Collapsed; };
+            var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
+        }
+
+        // ---- what they're made of ----
+
+        private static TextBlock Words(string text, double size = 12, string brush = "TextBrush", double top = 0)
+        {
+            var words = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, top, 0, 0), VerticalAlignment = VerticalAlignment.Center }; words.SetResourceReference(TextBlock.ForegroundProperty, brush); return words;
+        }
+        private static TextBlock Label(string text, double top = 8) { var label = Words(text, 11, "DimTextBrush", top); label.Margin = new Thickness(0, top, 0, 4); return label; }
+        private void Add(UIElement part) => _page.Children.Add(part);
+        private void Head(string text)
+        {
+            var head = Words(text, 18); head.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFont"); TextOptions.SetTextFormattingMode(head, TextFormattingMode.Ideal); head.Margin = new Thickness(0, 0, 0, 4); Add(head);
+        }
+
+        private static Button Push(string text, Action run, bool main = false)
+        {
+            var button = new Button { Content = text, MinWidth = 80, Padding = new Thickness(14, 2, 14, 2), FontSize = 12, IsDefault = main }; button.SetResourceReference(StyleProperty, main ? "OutlineButton" : "SurfaceButton"); button.SetResourceReference(HeightProperty, "DialogButtonHeight");
+            System.Windows.Automation.AutomationProperties.SetName(button, text); button.Click += (_, _) => run(); return button;
+        }
+        private static Button Push(string text, Func<Task> run, bool main = false) => Push(text, () => { _ = run(); }, main);
+
+        /// <summary>The first one stands on the left if there are more. They go below each other where a language needs the room.</summary>
+        private void Foot(params Button[] buttons)
+        {
+            _foot.ColumnDefinitions.Clear(); _foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _foot.ColumnDefinitions.Add(new ColumnDefinition());
+            // Both sides are the same kind of row, or one stands a pixel lower than the other at 125%.
+            WrapPanel Side(int column, HorizontalAlignment to) { var row = Wraps(); row.HorizontalAlignment = to; row.VerticalAlignment = VerticalAlignment.Bottom; row.Margin = new Thickness(0, -4, 0, 0); Grid.SetColumn(row, column); _foot.Children.Add(row); return row; }
+            WrapPanel left = Side(0, HorizontalAlignment.Left), right = Side(1, HorizontalAlignment.Right);
+            foreach (var button in buttons) { bool goesLeft = buttons.Length > 1 && button == buttons[0]; button.VerticalAlignment = VerticalAlignment.Bottom; if (!goesLeft) button.Margin = new Thickness(8, 0, 0, 0); (goesLeft ? left : right).Children.Add(button); }
+        }
+        private static WrapPanel Tools(params Button[] buttons) { var row = Wraps(); row.Margin = new Thickness(0, 4, 0, 0); foreach (var button in buttons) { button.Margin = new Thickness(0, 0, 8, 0); button.VerticalAlignment = VerticalAlignment.Bottom; row.Children.Add(button); } return row; }
+        /// <summary>Each line is 4 higher than a button. With a margin above it instead, a button of a fixed height loses its lower edge at 125%.</summary>
+        private static WrapPanel Wraps() => new WrapPanel { ItemHeight = (Application.Current?.TryFindResource("DialogButtonHeight") as double? ?? 26) + 4 };
+        private static T Middle<T>(T part) where T : FrameworkElement { part.HorizontalAlignment = HorizontalAlignment.Center; return part; }
+
+        private static Grid Beside(UIElement words, Button? button)
+        {
+            var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.Children.Add(words);
+            if (button != null) { button.Margin = new Thickness(8, 0, 0, 0); button.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(button, 1); row.Children.Add(button); } return row;
+        }
+
+        /// <summary>A sentence with its sign and what can be done about it.</summary>
+        private static Grid Row(TextBlock words, Button? button, SyncTone tone, double top = 0, bool mark = true)
+        {
+            var glyph = new Glyph { Visibility = mark ? Visibility.Visible : Visibility.Hidden }; Mark(glyph, tone); var row = Beside(Marked(glyph, words), button); row.Margin = new Thickness(0, top, 0, 0); return row;
+        }
+        /// <summary>The sign stands beside the first line, however many there are.</summary>
+        private static Grid Marked(Glyph glyph, TextBlock words)
+        {
+            var both = new Grid { VerticalAlignment = VerticalAlignment.Center }; both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) }); both.ColumnDefinitions.Add(new ColumnDefinition()); Grid.SetColumn(words, 1); both.Children.Add(glyph); both.Children.Add(words);
+            glyph.FontFamily = new FontFamily("Segoe MDL2 Assets"); glyph.FontSize = 14; glyph.VerticalAlignment = VerticalAlignment.Top; glyph.Margin = new Thickness(0, words.FontSize > 12 ? 3 : 1, 0, 0); return both;
+        }
+        /// <summary>CheckMark, Sync and Warning.</summary>
+        private static void Mark(Glyph glyph, SyncTone tone) { glyph.Text = ((char)(tone == SyncTone.Fine ? 0xE73E : tone == SyncTone.Waits ? 0xE895 : 0xE7BA)).ToString(); glyph.SetResourceReference(TextBlock.ForegroundProperty, tone == SyncTone.Fine ? "OkBrush" : tone == SyncTone.Waits ? "MutedTextBrush" : "WarningAmber"); }
+
+        private Button? Does(SyncLine line)
+        {
+            string? text = line.Act switch
+            {
+                SyncAct.None => null, SyncAct.Decide or SyncAct.Answer => Text("ActDecide"), SyncAct.Pair => _desk.Page == SyncPage.Off ? null : Text("EnterCode"), SyncAct.Update => Word("Str_Btn_Update"), SyncAct.PutCopyBack => Text("ActPutBack"),
+                SyncAct.KeepCopy => Text("ActKeep"), SyncAct.SaveCode => Text("ActShow"), SyncAct.NewCode => Text("NewCode"), SyncAct.StopCode => Text("ActStop"), SyncAct.Forget => Word("Str_Btn_OK"), _ => Text("ActAgain"),
+            };
+            return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; Close(); _app.Update(); });
+        }
+
+        /// <summary>The list as every pane is drawn: its shadow behind it, the bevels, and the grain last.</summary>
+        private static Grid Pane(UIElement inside)
+        {
+            var pane = new Grid(); Border Layer(string? face, string? edge, object thickness, string corner = "ControlCornerRadius")
+            {
+                var layer = new Border(); if (face != null) layer.SetResourceReference(Border.BackgroundProperty, face); if (edge != null) layer.SetResourceReference(Border.BorderBrushProperty, edge);
+                if (thickness is double all) layer.BorderThickness = new Thickness(all); else layer.SetResourceReference(Border.BorderThicknessProperty, thickness); if (corner != "") layer.SetResourceReference(Border.CornerRadiusProperty, corner); pane.Children.Add(layer); return layer;
+            }
+            var shadow = Layer("PaneBrush", null, 0.0); shadow.IsHitTestVisible = false; shadow.SetResourceReference(EffectProperty, "PaneShadowEffect"); Layer("PaneBrush", "PaneBorderBrush", 1.0).Child = inside;
+            Layer(null, "PaneBevelDarkBrush", "BevelLightThickness", "").IsHitTestVisible = false; Layer(null, "PaneBevelLightBrush", "BevelDarkThickness", "").IsHitTestVisible = false;
+            var grain = Layer("GrainTileBrush", null, 0.0); grain.IsHitTestVisible = false; grain.SetResourceReference(OpacityProperty, "GrainOpacity"); return pane;
+        }
+
+        private static TextBox Box(string name) { var box = new TextBox { FlowDirection = FlowDirection.LeftToRight, MaxLength = 200 }; box.SetResourceReference(StyleProperty, "DarkTextBox"); System.Windows.Automation.AutomationProperties.SetName(box, name); return box; }
+        private new TextBox Name() { var box = Box(Text("DeviceName")); box.ClearValue(FlowDirectionProperty); box.SetResourceReference(FontFamilyProperty, "UiFont"); box.MaxLength = 100; box.Text = _desk.Device; box.TextChanged += (_, _) => _desk.Device = box.Text; return box; }
+
+        /// <summary>Black on white in every theme, because some cameras can't read it otherwise.</summary>
+        private static FrameworkElement Picture(string text, double module = 5)
+        {
+            var (path, size) = SyncQr.Draw(text); var square = new Canvas { Width = size, Height = size }; square.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(path), Fill = Brushes.Black });
+            return new Border { Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center, Child = new Viewbox { Width = size * module, Height = size * module, Child = square } };
+        }
+        private static TextBlock CodeText(string code) { var text = Middle(Words(code, 15, top: 8)); text.FlowDirection = FlowDirection.LeftToRight; text.TextAlignment = TextAlignment.Center; text.SetResourceReference(TextBlock.FontFamilyProperty, "MonoFont"); return text; }
+
+        // ---- the code on the clipboard, in a file and on paper. It's never in a temporary file. ----
+
+        /// <summary>Without a trace in the clipboard's history, and it doesn't go to other computers by itself.</summary>
+        private async void Copy(string code)
+        {
+            try
+            {
+#if NET48 || WINDOWS
+                var data = new DataObject(DataFormats.UnicodeText, code); foreach (string name in new[] { "ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard" }) data.SetData(name, new MemoryStream(new byte[4]));
+                System.Windows.Clipboard.SetDataObject(data, true); await Task.CompletedTask;
+#else
+                // Plasma's clipboard goes by this name. GNOME keeps no history.
+                var item = new Avalonia.Input.DataTransferItem(); item.SetText(code); item.Set(Avalonia.Input.DataFormat.CreateBytesPlatformFormat("x-kde-passwordManagerHint"), Encoding.ASCII.GetBytes("secret"));
+                var data = new Avalonia.Input.DataTransfer(); data.Add(item); if (Avalonia.Controls.TopLevel.GetTopLevel(this)?.Clipboard is { } board) await board.SetDataAsync(data);
+#endif
+                Tell(Text("Copied"));
+            }
+            // Another program can have the clipboard open just now.
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
+        }
+
+        private void Store(SyncSheet sheet)
+        {
+            var dialog = new FileDialog(FileDialogMode.Save) { Title = sheet.Title, Filter = Text("SheetFile") + "|*.html", FileName = Services.AppInfo.DisplayName + ", " + sheet.Title + ".html", DefaultExt = ".html" };
+            if (dialog.ShowDialog(this) != true) return;
+            try { File.WriteAllText(dialog.FileName, sheet.ToHtml(System.Globalization.CultureInfo.CurrentUICulture.Name, FlowDirection == FlowDirection.RightToLeft), new UTF8Encoding(false)); Tell(Text("Stored")); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
+        }
+
+        /// <summary>The sheet as it's printed, black on white.</summary>
+        internal static FrameworkElement Paper(SyncSheet sheet, double width, double height, FlowDirection direction)
+        {
+            var all = new StackPanel { Margin = new Thickness(72) }; void Line(string text, double size, bool bold = false, double top = 8) => all.Children.Add(new TextBlock { Text = text, FontSize = size, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black, Margin = new Thickness(0, top, 0, 0) });
+            Line(sheet.Title, 28, true, 0); Line(sheet.About, 15); var picture = Picture(sheet.Code); picture.Margin = new Thickness(0, 24, 0, 8); all.Children.Add(picture);
+            var code = CodeText(sheet.Code); code.FontSize = 19; code.Foreground = Brushes.Black; code.Margin = new Thickness(0, 0, 0, 24); all.Children.Add(code); foreach (string text in sheet.Texts) Line(text, 15);
+            var paper = new Border { Background = Brushes.White, Width = width, Height = height, Child = all, FlowDirection = direction }; paper.Measure(new Size(width, height)); paper.Arrange(new Rect(0, 0, width, height)); paper.UpdateLayout(); return paper;
+        }
+
+#if NET48 || WINDOWS
+        private void Print(SyncSheet sheet, Button from)
+        {
+            try
+            {
+                var dialog = new PrintDialog(); if (dialog.ShowDialog() != true) return;
+                // The list of a printer's jobs says only which app it was.
+                dialog.PrintVisual(Paper(sheet, dialog.PrintableAreaWidth, dialog.PrintableAreaHeight, FlowDirection), Services.AppInfo.DisplayName); Tell(Text("Printed"));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
+        }
+#else
+        private async void Print(SyncSheet sheet, Button from)
+        {
+            try
+            {
+                var (all, first) = await Task.Run(() => { using var server = new System.Printing.LocalPrintServer(); return (server.GetPrintQueues([]).ToArray(), server.DefaultPrintQueue); });
+                if (all.Length == 0) { Tell(Text("NoPrinter"), SyncTone.Asks); return; }
+                if (all.Length == 1) { await PrintOn(sheet, all[0]); return; }
+                var menu = new ContextMenu { PlacementTarget = from }; foreach (var queue in all.OrderBy(q => q != first)) { var one = new MenuItem { Header = queue.FullName }; one.Click += async (_, _) => await PrintOn(sheet, queue); menu.Items.Add(one); }
+                menu.IsOpen = true;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
+        }
+
+        /// <summary>The page goes to CUPS from memory, drawn at 300 dots an inch.</summary>
+        private async Task PrintOn(SyncSheet sheet, System.Printing.PrintQueue queue)
+        {
+            try
+            {
+                var ticket = await Task.Run(() => queue.DefaultPrintTicket); double width = ticket.PageMediaSize?.Width ?? 816, height = ticket.PageMediaSize?.Height ?? 1056; const double Dots = 300;
+                int across = (int)Math.Round(width * Dots / 96), down = (int)Math.Round(height * Dots / 96); var page = new RenderTargetBitmap(across, down, Dots, Dots, PixelFormats.Pbgra32); page.Render(Paper(sheet, width, height, FlowDirection));
+                byte[] pixels = new byte[across * down * 4]; page.CopyPixels(pixels, across * 4, 0);
+                byte[] pdf = await Task.Run(() => { using var packed = new MemoryStream(); PagePdf.Write(packed, pixels, across, down, width, height); return packed.ToArray(); });
+                await System.Printing.Cups.Print(queue.FullName, ticket, pdf); Tell(Text("Printed"));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
+        }
+#endif
+    }
+}

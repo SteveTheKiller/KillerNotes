@@ -400,14 +400,18 @@ namespace KillerNotes.Features.Security
 
         private void RekeyBackups(string? oldPassword, string? newPassword)
         {
-            if (BackupService.Folder is not string folder) return;
             string dbFile = NoteStore.ActiveDbFile;
+            string? folder = BackupService.Folder;
+            var bySync = SyncBackup.Of(dbFile);   // beside the notepad, so also without a folder
+            if (folder == null && bySync.Count == 0) return;
             var ui = _host.Window.Dispatcher;
             _rekey = _rekey.ContinueWith(_ =>
             {
-                BackupService.RekeyResult result;
-                try { result = BackupService.RekeyBackups(folder, dbFile, oldPassword, newPassword); }
+                int left = SyncBackup.NewPassword(bySync, oldPassword, newPassword);
+                BackupService.RekeyResult result = default;
+                try { if (folder != null) result = BackupService.RekeyBackups(folder, dbFile, oldPassword, newPassword); }
                 catch (Exception ex) { result = new BackupService.RekeyResult(0, 0, ex.Message); }
+                result = result with { Skipped = result.Skipped + left };
                 if (result.Error == null && result.Skipped == 0) return;
                 ui.BeginInvoke(new Action(() => _host.SetStatus(result.Error != null    // strings are UI-thread resources
                     ? string.Format(_host.Loc("Str_St_BackupsNotReached"), result.Error)

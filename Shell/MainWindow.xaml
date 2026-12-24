@@ -567,14 +567,11 @@
                                    TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"/>
                     </StackPanel>
                 </Button>
-                <!-- How sync stands (NoteSyncing.cs), and nothing for a notepad that doesn't sync. No
-                     button, because there is no page behind it yet. The cell has the caption buttons'
-                     color, which 98SE needs on its blue bar. -->
-                <Border x:Name="SyncSignCell" Visibility="Collapsed" Width="20" Height="{DynamicResource CaptionButtonHeight}"
-                        Margin="4,0,2,0" VerticalAlignment="Center" Background="{DynamicResource CaptionButtonBrush}">
-                    <TextBlock x:Name="SyncGlyph" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <!-- How sync stands, and the window behind it (NoteSyncing.cs). SyncSign in
+                     Controls/SyncDialog.cs draws it and says what it means. It isn't there while the
+                     app has no way to sync. -->
+                <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource ChromeButton}" FontSize="12"
+                        ToolTip="{DynamicResource Str_Sync_Title}"/>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
                      of button - one acts on the open file, the other on the window - and with no
@@ -582,14 +579,14 @@
                      belongs to that group. 0 by default. (2026-08-07) -->
                 <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ChromeButton}"
                         Margin="{DynamicResource CaptionAppGroupGap}"
-                        Foreground="{DynamicResource CaptionGlyphBrush}" FontSize="12" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
+                        FontSize="12" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
                 <!-- Caption glyphs. Segoe MDL2 has no Win98 equivalents - the era's are hand-drawn
                      bitmaps, so no font substitution reaches them and bolding is as close as a
                      glyph gets. Each button therefore carries BOTH: the MDL2 character and a drawn
                      shape, with the theme choosing via CaptionFontGlyphVisibility /
                      CaptionDrawnGlyphVisibility. Defaults keep the font glyph on all twelve other
                      themes; a beveled theme shows the drawn one and hides the character. -->
-                <Button x:Name="MinimizeBtn" Foreground="{DynamicResource CaptionGlyphBrush}" Click="MinimizeBtn_Click" Style="{StaticResource ChromeButton}"
+                <Button x:Name="MinimizeBtn" Click="MinimizeBtn_Click" Style="{StaticResource ChromeButton}"
                         ToolTip="{DynamicResource Str_Sys_Minimize}">
                     <!-- Height pinned to the button. Without it this Grid auto-sizes to its own
                          contents and VerticalAlignment="Bottom" on the bar below has nothing to sit
@@ -611,7 +608,7 @@
                                    Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                     </Grid>
                 </Button>
-                <Button x:Name="MaximizeBtn" Foreground="{DynamicResource CaptionGlyphBrush}" Click="MaximizeBtn_Click" Style="{StaticResource ChromeButton}"
+                <Button x:Name="MaximizeBtn" Click="MaximizeBtn_Click" Style="{StaticResource ChromeButton}"
                         ToolTip="{DynamicResource Str_Sys_Maximize}">
                     <Grid>
                         <a11y:Glyph Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"

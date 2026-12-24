@@ -76,6 +76,28 @@ namespace KillerNotes.Linux.Window.Tests
         // A closed window keeps its controls, and they still say they're effectively visible, so only open windows count.
         internal static IEnumerable<T> Shown<T>() where T : Control => Tops.Where(top => top.IsVisible).SelectMany(top => top.GetVisualDescendants().OfType<T>()).Where(c => c.IsEffectivelyVisible);
 
+        /// <summary>Opens a dialog, which has the window until it is closed, and does something in it meanwhile.</summary>
+        internal async Task InDialog<T>(Action open, Func<T, Task> what) where T : TopLevel
+        {
+            Exception? wrong = null;
+            bool done = false;
+            Dispatcher.UIThread.Post(async () =>
+            {
+                T? box = null;
+                try
+                {
+                    await Until(() => (box = Tops.OfType<T>().LastOrDefault(t => t.IsVisible)) != null, typeof(T).Name);
+                    await what(box!);
+                }
+                catch (Exception ex) { wrong = ex; }
+                (box as Avalonia.Controls.Window)?.Close();
+                done = true;
+            });
+            open();
+            await Until(() => done && !Tops.OfType<T>().Any(t => t.IsVisible), typeof(T).Name + " to close", 120);
+            if (wrong != null) throw new InvalidOperationException(wrong.Message, wrong);
+        }
+
         /// <summary>Clicks a tile, button or row by the text on it, once it is there.</summary>
         internal async Task Choose(string text)
         {

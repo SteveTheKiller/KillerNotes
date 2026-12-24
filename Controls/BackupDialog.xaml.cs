@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -105,6 +106,9 @@ namespace KillerNotes.Controls
             BackupList.Items.Clear();
             string? folder = BackupService.Folder;
             var backups = folder == null ? [] : BackupService.ListBackups(folder, _dbFile);
+            // Those that sync has made are beside the notepad, also when no folder was picked.
+            var bySync = SyncBackup.Of(_dbFile);
+            backups = [.. backups.Concat(bySync.Select(path => new FileInfo(path))).OrderByDescending(f => BackupService.StampOf(f.Name), StringComparer.Ordinal)];
             foreach (var f in backups)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -112,7 +116,7 @@ namespace KillerNotes.Controls
                 name.SetResourceReference(TextBlock.FontFamilyProperty, "SidebarFont");
                 var meta = new TextBlock
                 {
-                    Text = $"   {Math.Max(1, f.Length / 1024):N0} KB",
+                    Text = $"   {Math.Max(1, f.Length / 1024):N0} KB" + (bySync.Contains(f.FullName) ? "   " + Loc("Str_Sync_Title") : ""),
                     FontSize = 11,
                     VerticalAlignment = VerticalAlignment.Center,
                 };

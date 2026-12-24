@@ -179,6 +179,9 @@ namespace KillerNotes.Services
 
         private static readonly Regex StampSuffix = new(@"-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d{2,})?$", RegexOptions.Compiled);
 
+        /// <summary>The date and time in a backup's name, which sort as they are.</summary>
+        internal static string StampOf(string fileName) => StampSuffix.Match(Path.GetFileNameWithoutExtension(fileName)).Value;
+
         /// <summary>The backups of one database in a folder, newest first, by the stamp in the
         /// name rather than the file time so a copied-in file sorts where it belongs.</summary>
         public static List<FileInfo> ListBackups(string folder, string dbFile, bool includeLegacy = true)

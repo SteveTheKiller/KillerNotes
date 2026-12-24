@@ -26,7 +26,7 @@ CONTROLS={'AccentDot','AnnotationBarButton','AnnotationBarSeparator','BareButton
  'PanelMenuItem','PanelStack','PickerColBtn','PickerMeta','PickerName','PickerPlaceRow','PickerRow','PickerRowContent','PickerViewBtn',
  'PrimaryButton','RailButton','RowTemplate','ScrollBottomCue','ScrollBottomCueBrush','ScrollCueBase','ScrollEdgeVisibility','ScrollLeftCue',
  'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
- 'ThinSlider','TitleNameButton','ToolbarButton','TreeExpander','ViewToggleBtn','WordmarkAccentFont','WordmarkFont',
+ 'ThinSlider','TitleNameButton','ToolbarButton','TreeExpander','ViewToggleBtn','WarningAmber','WordmarkAccentFont','WordmarkFont',
  'TextBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox','DarkDataGridRow'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))
 def rewritten(*pairs):

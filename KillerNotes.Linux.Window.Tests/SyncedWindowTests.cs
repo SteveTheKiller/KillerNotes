@@ -323,12 +323,15 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal("Journal", NoteStore.GetNote<NoteRecord>(real.NoteId)?.Notebook);
         });
 
-        /// <summary>Beside the notepad's name, and only while the notepad syncs.</summary>
+        /// <summary>Beside the lock, and only while the app has a way to sync. Without sync it's there too, because that's where
+        /// somebody turns it on.</summary>
         [Fact]
         public Task TheSignInTheTitleBarSaysHowItStands() => RealWindow.Run(async real =>
         {
-            var (cell, sign) = (real.Named<Border>("SyncSignCell"), real.Named<TextBlock>("SyncGlyph"));
-            string Says() => cell.IsVisible ? $"{ToolTip.GetTip(cell)}" : "";
+            var button = real.Named<Button>("SyncButton");
+            TextBlock Sign() => Assert.IsAssignableFrom<TextBlock>(button.Content);
+            string Says() => button.IsVisible ? $"{ToolTip.GetTip(button)}" : "";
+            Assert.False(button.IsVisible);
             var (theme, language) = (ThemeManager.Current, LocaleManager.Current);
             void LoadNotepad() => ((ISecurityHost)real.Window).ShowLockState(false);
             void Speak(Locale one)
@@ -343,34 +346,32 @@ namespace KillerNotes.Linux.Window.Tests
                 LoadNotepad();
                 var sync = (NoteSync)typeof(MainWindow).GetField("_sync", Own)!.GetValue(real.Window)!;
                 await real.Until(() => sync.Host is { IsOff: true }, "a look at a notepad that doesn't sync");
-                Assert.False(cell.IsVisible);
+                Assert.Equal(("Sync\nSync is off.", "\uE895", 0.55), (Says(), Sign().Text, Sign().Opacity));
+                await Shoot("off");
 
                 SecondDevice.Fast(sync.Host!);
                 using var desk = new SyncDesk(sync.Host!, "Kitchen-PC", "https://killernotes.net/join", () => Task.FromResult<string?>(null));
                 sync.Changed += desk.Look;
                 desk.TurnOn();
-                await real.Until(() => Says().StartsWith("Up to date.\n", StringComparison.Ordinal), "the first pass", BySelf);
-                Assert.Equal("Up to date.\nThe recovery code isn't saved yet.", Says());
-                Assert.Equal(("\uE7BA", 1.0, true), (sign.Text, sign.Opacity, cell.IsVisible));
+                await real.Until(() => Says().StartsWith("Sync\nUp to date.\n", StringComparison.Ordinal), "the first pass", BySelf);
+                Assert.Equal(("Sync\nUp to date.\nThe recovery code isn't saved yet.", "\uE7BA", 1.0), (Says(), Sign().Text, Sign().Opacity));
                 await Shoot("asks");
 
                 Assert.True(await sync.Loop!.SavedCode(default));
-                await real.Until(() => sign.Text == "\uE895" && Says() == "Up to date.", "nothing to do");
-                Assert.Equal(1, sign.Opacity);
-                Assert.Equal("Up to date.", Avalonia.Automation.AutomationProperties.GetName(sign));
+                await real.Until(() => Sign().Text == "\uE895" && Says() == "Sync\nUp to date.", "nothing to do");
+                Assert.Equal("Sync. Up to date.", Avalonia.Automation.AutomationProperties.GetName(button));
                 await Shoot("fine");
-                try { Speak(Locale.De); Assert.Equal("Auf dem neuesten Stand.", Says()); }
+                try { Speak(Locale.De); Assert.EndsWith("\nAuf dem neuesten Stand.", Says()); }
                 finally { Speak(language); }
 
                 second.Pull(isOut: true);
                 sync.Hurry();
-                await real.Until(() => sign.Opacity < 1, "no way to the others", BySelf);
-                Assert.StartsWith("The sync folder can't be reached.", Says());
-                Assert.Equal("\uE895", sign.Text);
+                await real.Until(() => Says().StartsWith("Sync\nThe sync folder can't be reached.", StringComparison.Ordinal), "no way to the others", BySelf);
+                Assert.Equal("\uE895", Sign().Text);
                 await Shoot("waits");
                 second.Pull(isOut: false);
                 sync.Hurry();
-                await real.Until(() => sign.Opacity == 1 && Says() == "Up to date.", "the way again", BySelf);
+                await real.Until(() => Says() == "Sync\nUp to date.", "the way again", BySelf);
             }
             finally
             {
@@ -378,7 +379,7 @@ namespace KillerNotes.Linux.Window.Tests
                 NoteStore.RemoveSyncIds();
                 LoadNotepad();
             }
-            Assert.False(cell.IsVisible);
+            Assert.False(button.IsVisible);
 
             async Task Shoot(string name)
             {
@@ -414,10 +415,12 @@ namespace KillerNotes.Linux.Window.Tests
                 await real.Until(() => synced.Sync.Arrived == 0, "the counting");
                 var arrived = real.Named<TextBlock>("LockedArrivedText");
                 Assert.False(arrived.IsVisible);
-                Assert.False(real.Named<Border>("SyncSignCell").IsVisible);   // nobody can do anything about it now
+                var sign = real.Named<Button>("SyncButton");
+                Assert.Equal((true, "Sync\nUnlock"), (sign.IsVisible, $"{ToolTip.GetTip(sign)}"));   // a click asks for the password
                 synced.Other.Write(name, "Untitled", "while it was locked");
                 await real.Until(() => arrived.IsVisible, "the number on the locked screen", 60);   // nobody hurries this one
                 Assert.Equal("New changes: 1. Unlock to see them.", arrived.Text);
+                Assert.Equal("Sync\n" + arrived.Text, ToolTip.GetTip(sign));
                 real.Shoot("locked");
                 Assert.True(security.Unlock(password));
                 await synced.Until(() => Text(real) == "while it was locked", "what arrived meanwhile");

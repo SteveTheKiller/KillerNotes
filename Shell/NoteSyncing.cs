@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using KillerFamily.Sync;
+using Microsoft.Data.Sqlite;
 using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -41,22 +41,43 @@ namespace KillerNotes.Shell
             ShowSyncState();
         }
 
-        /// <summary>The small sign beside the notepad's name, and how much has arrived on the locked screen.</summary>
+        /// <summary>The sign in the title bar, and how much has arrived on the locked screen.</summary>
         private void ShowSyncState()
         {
-            var sign = SyncBrief.Of(_sync, Loc);
-            SyncSignCell.Visibility = sign == null ? Visibility.Collapsed : Visibility.Visible;
-            if (sign != null)
-            {
-                bool asks = sign.Tone == SyncTone.Asks;
-                SyncGlyph.Text = asks ? "\uE7BA" : "\uE895";
-                SyncGlyph.SetResourceReference(TextBlock.ForegroundProperty, asks ? "WarnBrush" : "CaptionGlyphBrush");
-                SyncGlyph.Opacity = sign.Tone == SyncTone.Waits ? 0.45 : 1;
-                SyncSignCell.ToolTip = sign.Text;
-                AutomationProperties.SetName(SyncGlyph, sign.Text);
-            }
+            if (_sync?.Host is { } host) SyncSign.Show(SyncButton, host, SyncBrief.Writer(Loc), Loc(host.Arrived is > 0 ? "Str_Sync_Locked" : "Str_Btn_Unlock"));
+            else SyncButton.Visibility = Visibility.Collapsed;
             LockedArrivedText.Text = SyncBrief.Locked(_sync, Loc) ?? "";
             LockedArrivedText.Visibility = LockedArrivedText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private bool _atSync;
+
+        private void SyncButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_security.IsLocked) { _security.Unlock(); return; }
+            if (_sync?.Host is not { IsOpen: true } host || !SaveCurrentNote(refreshList: false)) return;
+            var app = new SyncDialogApp(Path.GetFileNameWithoutExtension(NoteStore.ActiveDbFile), SyncBrief.Writer(Loc))
+            {
+                Unprotected = () => NoteStore.HasPassword ? null : (Loc("Str_Sync_NoPassword"), Loc("Str_Btn_Encrypt"), _security.ToggleLock),
+                Places = [(Loc("Str_Bk_Title"), () => BackupWarning_Click(this, new RoutedEventArgs()))],   // Backup.cs
+                Update = ShowAboutOverlay,   // looks for the newer version by itself
+            };
+            _atSync = true;
+            try { new SyncDialog(this, host, new SyncDesk(host, Environment.MachineName, SyncBrief.JoinPage, BackupBeforeSync), app).ShowDialog(); }
+            finally { _atSync = false; }
+        }
+
+        /// <summary>Before anything of another device comes in. Null, or why there is none.</summary>
+        private async Task<string?> BackupBeforeSync()
+        {
+            string file = NoteStore.ActiveDbFile;
+            if (!SaveCurrentNote(refreshList: false) || NoteStore.CaptureBackupSource() is not { } source) return "";   // the status line says what's wrong with the note
+            try
+            {
+                await Task.Run(() => SyncBackup.Make(source, file, DateTime.Now));
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException) { return ex.Message; }
         }
 
         // Sync can be turned on with a note open. Until then nobody but this window could change that one.
@@ -67,10 +88,10 @@ namespace KillerNotes.Shell
             await Dispatcher.InvokeAsync(work, DispatcherPriority.Background, stop);
 
         /// <summary>The open note while something in it isn't saved, the mouse or an input method has hold of something, a drawing in
-        /// it is on the sketch pad, or a dialog is open that can have an answer for a place in it. And the notes a question is
-        /// about. What others changed in them waits, and if both changed a text, both are kept.</summary>
+        /// it is on the sketch pad, or a dialog is open that can have an answer for a place in it, which the sync window never has.
+        /// And the notes a question is about. What others changed in them waits, and if both changed a text, both are kept.</summary>
         private IReadOnlyCollection<long> NotesInUse() =>
-            _currentId >= 0 && (_dirty || EditorIsHeld || ComponentDispatcher.IsThreadModal
+            _currentId >= 0 && (_dirty || EditorIsHeld || ComponentDispatcher.IsThreadModal && !_atSync
                 || _sketchEditTarget is { } drawing && ImageInDocument(drawing)) ? [_currentId, .. _asked] : _asked;
 
 #if NET48
