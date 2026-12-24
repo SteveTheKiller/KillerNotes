@@ -8,12 +8,12 @@ namespace KillerNotes.Services
     public static partial class NoteStore
     {
         /// <summary>
-        /// The open notepad as KillerUI's sync sees it: a place for the core's book (<see cref="ISyncStore"/>), and the few calls the
-        /// loop makes. It asks <see cref="Changes"/> until nothing is left and gives each step to the book, shows what the book says
-        /// is <see cref="Ready"/>, and asks again. All of that and everything the book does happens inside <see cref="Together"/>.
-        /// The part that compares and writes notes, groups and tags is in NoteStore.SyncPass.cs.
+        /// The open notepad as KillerUI's <see cref="SyncLoop"/> sees it: a place for the core's book (<see cref="ISyncStore"/>), and
+        /// the few calls the loop makes. It asks <see cref="Changes"/> until nothing is left and gives each step to the book, shows
+        /// what the book says is <see cref="Ready"/>, and asks again. All of that and everything the book does happens inside
+        /// <see cref="Together(Action)"/>. The part that compares and writes notes, groups and tags is in NoteStore.SyncPass.cs.
         /// </summary>
-        internal sealed partial class SyncedNotepad : ISyncStore
+        internal sealed partial class SyncedNotepad : ISyncApp, ISyncStore
         {
             private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
             private static readonly TimeSpan UnusedFilesStay = TimeSpan.FromDays(7);
@@ -26,6 +26,11 @@ namespace KillerNotes.Services
             internal Func<GroupRoles?> Roles { get; init; } = () => null;
             /// <summary>Called after each transaction, for the app to load again what changed.</summary>
             internal Action<SyncResult> Done { get; init; } = _ => { };
+            /// <summary>Does a transaction on the thread that the notepad belongs to, which is the window's. The loop is on another one.</summary>
+            internal Func<Func<bool>, CancellationToken, Task<bool>> OnItsThread { get; init; } = (work, _) => Task.FromResult(work());
+
+            ISyncStore ISyncApp.Store => this;
+            public Task<bool> Together(Action work, CancellationToken stop) => OnItsThread(() => Together(work), stop);
 
             // All of this is only true inside one transaction.
             private SqliteTransaction? _open;
@@ -179,20 +184,20 @@ namespace KillerNotes.Services
             // ---- Pictures, drawings, recordings and long texts ----
 
             /// <summary>What a note here needs and doesn't have.</summary>
-            internal IReadOnlyList<SyncFile> FilesToLoad() => [.. SyncMissing().Select(h => new SyncFile(SyncedText.Hash(h)))];
+            public IReadOnlyList<SyncFile> FilesToLoad() =>[.. SyncMissing().Select(h => new SyncFile(SyncedText.Hash(h)))];
 
             /// <summary>A file's bytes, or null when it isn't here.</summary>
-            internal byte[]? OpenFile(SyncFile file) => SyncFileOf(SyncBytes.ToHex(file.Sha256));
+            public byte[]? OpenFile(SyncFile file) => SyncFileOf(SyncBytes.ToHex(file.Sha256));
 
             /// <summary>Keeps files that arrived. The pictures get their places when the transaction ends, and a long text when it is shown.</summary>
-            internal void TakeFiles(IReadOnlyList<(SyncFile File, byte[] Bytes)> files)
+            public void TakeFiles(IReadOnlyList<KeyValuePair<SyncFile, byte[]>> files)
             {
                 _ = Open;
-                foreach (var (file, bytes) in files)
+                foreach (var file in files)
                 {
-                    string hash = SyncBytes.ToHex(file.Sha256);
-                    if (Attachments.HashOf(bytes) != hash) throw new ArgumentException("Those are another file's bytes.");
-                    Do("INSERT OR IGNORE INTO sync_files(hash, since, bytes) VALUES ($a, $b, $c)", hash, Ts(DateTime.Now), bytes);
+                    string hash = SyncBytes.ToHex(file.Key.Sha256);
+                    if (Attachments.HashOf(file.Value) != hash) throw new ArgumentException("Those are another file's bytes.");
+                    Do("INSERT OR IGNORE INTO sync_files(hash, since, bytes) VALUES ($a, $b, $c)", hash, Ts(DateTime.Now), file.Value);
                 }
             }
 

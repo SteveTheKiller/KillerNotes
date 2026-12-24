@@ -258,7 +258,6 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
             _devices.LoseServer();
             _devices.On("pc");
-            _devices.Notepad.Together(() => _devices.Book.Lost(SyncWay.Server));
             _devices.Talk("pc");
             Assert.Equal(mood.ToBytes(), _devices.Server[mood.Name].ToBytes());
         }
@@ -359,12 +358,62 @@ namespace KillerNotes.Engine.Tests
         public void APassIsRefusedOnceTheNotepadIsClosed()
         {
             _devices.On("pc");
-            var pad = _devices.Notepad;
+            var (pad, loop) = (_devices.Notepad, _devices.Loop);
             Assert.True(pad.Together(() => { }));
+            Assert.True(PretendDevices.Now(loop.Pass(CancellationToken.None)));
             NoteStore.Close();
             Assert.False(pad.Together(() => throw new InvalidOperationException("It ran.")));
+            Assert.False(PretendDevices.Now(loop.Pass(CancellationToken.None)));
             NoteStore.Open();
             Assert.False(pad.Together(() => throw new InvalidOperationException("It ran.")));   // the same file, and another connection
+            Assert.False(PretendDevices.Now(loop.Pass(CancellationToken.None)));
+        }
+
+        [Theory]
+        [InlineData("deleted", true)]
+        [InlineData("deleted", false)]
+        [InlineData("in the trash", true)]
+        [InlineData("in the trash", false)]
+        public void SomebodyIsAskedBeforeManyNotesDisappear(string how, bool yes)
+        {
+            _devices.On("pc");
+            for (int i = 0; i < 30; i++) Make("n" + i, "<P>text " + i + "</P>");
+            Same("pc", "phone");
+            _devices.On("phone");
+            foreach (var note in NoteStore.List<NoteRecord>().Take(25))
+                if (how == "deleted") NoteStore.Delete(note.Id); else NoteStore.Trash(note.Id);
+            NoteStore.DeleteTag("Yellow");
+            _devices.Talk("phone");
+            _devices.Talk("pc");
+            Assert.Equal(30, Titles().Count);
+            Assert.DoesNotContain("Yellow", TagNames());   // nobody is asked about a tag
+            var asked = _devices.Loop.Status?.Vanished ?? throw new InvalidOperationException("Nobody asks.");
+            Assert.Equal((25, 30, "phone"), (asked.Items, asked.Of, Assert.Single(asked.By)));
+
+            Assert.True(PretendDevices.Now(_devices.Loop.Answer(asked, yes, CancellationToken.None)));
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(yes ? 5 : 30, Titles().Count);
+                Assert.Equal(yes && how != "deleted" ? 25 : 0, NoteStore.ListTrash<NoteRecord>().Count);
+                Assert.All(NoteStore.List<NoteRecord>(), n => Assert.Equal("text " + n.Title.Substring(1), Text(n.Id)));
+            }
+        }
+
+        [Fact]
+        public void TheStatusKnowsWhatWasNotSentYet()
+        {
+            Start();
+            _devices.On("pc");
+            _devices.Talk("pc");
+            Make("b");
+            NoteStore.SetTagColor("Yellow", "#123456");
+            Assert.Equal(2, _devices.Notepad.NotReported());
+            Assert.True(PretendDevices.Now(_devices.Loop.Refresh(CancellationToken.None)));
+            Assert.Equal((SyncState.Working, 2), (_devices.Loop.Status?.State, _devices.Loop.Status?.ToSend));
+            _devices.Talk("pc");
+            Assert.Equal((SyncState.UpToDate, 0), (_devices.Loop.Status?.State, _devices.Loop.Status?.ToSend));
         }
 
         [Fact]
@@ -376,8 +425,6 @@ namespace KillerNotes.Engine.Tests
             Make("long", "<P>" + string.Join(" ", Enumerable.Range(0, 60_000).Select(i => i.ToString())) + "</P>");
             Same("pc", "phone");
             _devices.LoseServer();
-            _devices.On("pc");
-            _devices.Notepad.Together(() => _devices.Book.Lost(SyncWay.Server));
             Same("pc", "laptop");
             _devices.On("laptop");
             Assert.Equal([Photo, Png(1)], Pictures(Find("a")).Select(File));
@@ -1334,7 +1381,7 @@ namespace KillerNotes.Engine.Tests
         {
             var (id, gray) = WithGray();
             Put(id, "a", With("typed", NoteNode.Create(NodeKind.InlineUIContainer, gray)));
-            _devices.Notepad.Together(() => _devices.Notepad.TakeFiles([(new SyncFile(SyncedText.Hash(Attachments.HashOf(Photo))), Photo)]));   // before anybody looks at what was typed
+            _devices.Notepad.Together(() => _devices.Notepad.TakeFiles([PretendDevices.FileOf(Photo)]));   // before anybody looks at what was typed
             Assert.Equal(Photo, File(Assert.Single(Pictures(id))));
             Same("pc", "phone");
             _devices.On("pc");

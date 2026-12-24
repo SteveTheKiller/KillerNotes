@@ -33,7 +33,7 @@ namespace KillerNotes.Services
 
             /// <summary>What the notepad says that the book doesn't, as steps. The book has to get every one of them before the
             /// transaction ends, and the loop asks until nothing is left.</summary>
-            internal IReadOnlyList<IReadOnlyList<ItemChange>> Changes()
+            public IReadOnlyList<IReadOnlyList<ItemChange>> Changes()
             {
                 _ = Open;
                 if (_reported.Count > 0) throw new InvalidOperationException("The book never got the steps before these.");
@@ -217,10 +217,16 @@ namespace KillerNotes.Services
                 if (!Equal(now, old?.Shown(part)?.Here)) changes.Add(new(part, PartType.Last, now == null ? PartValue.None : PartValue.Of(now)));
             }
 
+            /// <summary>About how many notes, groups and tags were changed here since the last pass.</summary>
+            public int NotReported() => (int)Read("SELECT count(*) FROM (SELECT DISTINCT kind, uid FROM sync_dirty)", r => r.GetInt64(0))[0];
+
             // ---- What arrived ----
 
+            /// <summary>What somebody would miss, so the loop asks before many of them disappear at once: the notes that aren't in the trash.</summary>
+            public bool Counts(SyncItem item) => item.Kind == Note && !item.Deleted && item.Shown(Trashed)?.Here == null;
+
             /// <summary>Whether an item can be shown now, as it would become.</summary>
-            internal bool Ready(SyncItem item)
+            public bool Ready(SyncItem item)
             {
                 if (!IsOurs(item.Kind)) return true;
                 if (_reported.Count > 0 || AnyDirty()) return false;   // it would take the place of something that nobody has heard of
@@ -232,7 +238,7 @@ namespace KillerNotes.Services
             }
 
             /// <summary>Writes what the book shows into the notepad. What the notepad has already is left alone, and so is a kind that a newer version made.</summary>
-            internal void Write(IEnumerable<SyncItem> items)
+            public void Write(IReadOnlyList<SyncItem> items)
             {
                 _ = Open;
                 foreach (var item in items)
@@ -503,7 +509,7 @@ namespace KillerNotes.Services
             // ---- What this device's trash let go of ----
 
             /// <summary>The notes that are gone from here after their days in the trash. The others may still have them.</summary>
-            internal IReadOnlyList<ItemName> Dropped() => Names("WHERE dropped = 1");
+            public IReadOnlyList<ItemName> Dropped() => Names("WHERE dropped = 1");
 
             private bool IsDropped(ItemName name) => Read("SELECT dropped FROM sync_items WHERE kind = $a AND uid = $b", r => r.GetInt64(0) != 0, name.Kind, name.Id.ToString()).FirstOrDefault();
             private void SetDropped(ItemName name, bool dropped) => Do("UPDATE sync_items SET dropped = $c WHERE kind = $a AND uid = $b AND dropped <> $c", name.Kind, name.Id.ToString(), dropped ? 1 : 0);
