@@ -60,15 +60,17 @@ namespace KillerNotes.Screens.Tests
             int wide = (int)(letter * 0.45 * Scale), left = (int)(brand.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft ? name.Bounds.Right * Scale - wide : name.Bounds.Left * Scale);
             var (killTop, baseline) = Rows(left, left + wide);
             string measured = $"icon {iconTop:0.##} to {iconBottom:0.##}, K {killTop:0.##} to {baseline:0.##}, name {nameTop:0.##} to {nameBottom:0.##} of {brand.Bounds.Height:0.##}";
-            Assert.True(Math.Abs((iconTop + iconBottom) - (killTop + baseline)) / 2 <= 0.75, "the middles differ: " + measured);
+            // The icon's shape without its shadow, which the eye doesn't count.
+            var (shapeTop, shapeBottom) = Rows(0, edge, 159);
+            Assert.True(Math.Abs((shapeTop + shapeBottom) - (killTop + baseline)) / 2 <= 0.5, $"the middles differ: shape {shapeTop:0.##} to {shapeBottom:0.##}, {measured}");
             Assert.True(iconBottom - baseline >= letter * 0.5, "the icon does not hang below the name: " + measured);
             Assert.True(iconBottom - iconTop >= nameBottom - nameTop, "the icon is smaller than the name: " + measured);
             // A letter that is drawn to the very edge was cut off there.
             Assert.True(nameTop > 0 && nameBottom < brand.Bounds.Height - 0.25, "the name is cut off: " + measured);
 
-            (double Top, double Bottom) Rows(int from, int to)
+            (double Top, double Bottom) Rows(int from, int to, byte clear = 60)
             {
-                var drawn = Enumerable.Range(0, size.Height).Where(y => Enumerable.Range(from, to - from).Any(x => bytes[(y * size.Width + x) * 4 + 3] > 60)).ToList();
+                var drawn = Enumerable.Range(0, size.Height).Where(y => Enumerable.Range(from, to - from).Any(x => bytes[(y * size.Width + x) * 4 + 3] > clear)).ToList();
                 return (drawn[0] / Scale, (drawn[^1] + 1) / Scale);
             }
         }

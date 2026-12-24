@@ -312,7 +312,7 @@ namespace KillerNotes.Screens
             sign.Measure(Size.Infinity);
             var shown = sign.TextLayout.TextLines[0];
             double low = (line.BuildGeometry(default)!.Bounds.Top - line.Baseline) / 2 + shown.Baseline - shown.Height / 2;
-            low += icon * 2.5 / 256;   // kn-icon.png is drawn 2.5 of its 256 pixels above its own middle
+            low += icon * 2.5 / 256;   // the shape in kn-icon.png sits 3.5 of 256 pixels above the middle, and on whole pixels 2.5 lands closest to it
             sign.Margin = new(0, -low, 0, low);
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), sign } };
         }
