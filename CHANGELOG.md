@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, the install question lists what it adds on two lines, instead of running them together.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Persian. After a language change, the save state, the row of linked notes and the tab of an untitled note switch right away too.
 - On Windows, choosing another note font changes every note. Notes saved in any font but Segoe UI kept their old one.
+- On Windows, the header of a table from a web page or an imported Markdown file is bold in the note, as it is on Linux and Android.
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes. Their file names and dates were black on dark. In light themes, the lock, minimize and maximize buttons can be read under the mouse.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.

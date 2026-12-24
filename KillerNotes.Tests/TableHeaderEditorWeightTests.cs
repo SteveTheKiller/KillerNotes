@@ -112,6 +112,45 @@ namespace KillerNotes.Tests
             Assert.Equal(FontWeights.Normal, Weight(reopened[1, 1]));
         });
 
+        // These name the weight on the header's cells only, and the package leaves out a line's weight that its cell has too.
+        [Theory]
+        [InlineData("| a | b |\n|---|---|\n| c | d |", null)]
+        [InlineData(null, "<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>")]
+        public void TheHeaderOfATableFromMarkdownOrAWebPageIsBoldInTheNoteEditor(string? markdown, string? page) => Sta.Run(() =>
+        {
+            var document = markdown != null ? MarkdownConvert.ToDocument(markdown, 14, tables: true) : HtmlConvert.ToDocument(page!, 14);
+            for (int time = 0; time < 3; time++)   // and still is when the editor has saved it
+            {
+                Run[,] runs = Reopen(document);
+                Assert.Equal(FontWeights.Bold, Weight(runs[0, 0]));
+                Assert.Equal(FontWeights.Bold, Weight(runs[0, 1]));
+                Assert.Equal(FontWeights.Normal, Weight(runs[1, 0]));
+                document = DocumentOf(runs[0, 0]);
+                using var file = new MemoryStream();
+                new TextRange(document.ContentStart, document.ContentEnd).Save(file, DataFormats.Rtf);
+                Assert.Matches(@"\\b\b[^}]*\ba\b", System.Text.Encoding.ASCII.GetString(file.ToArray()));
+            }
+        });
+
+        private static FlowDocument DocumentOf(TextElement element)
+        {
+            while (element.Parent is TextElement parent) element = parent;
+            return (FlowDocument)element.Parent;
+        }
+
+        [Fact]
+        public void AHeaderSomebodyMadeNormalStaysNormal() => Sta.Run(() =>
+        {
+            Run[,] runs = Reopen(HtmlConvert.ToDocument("<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>", 14));
+            var text = new TextRange(runs[0, 0].ContentStart, runs[0, 0].ContentEnd);
+            text.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Normal);
+
+            Run[,] reopened = Reopen(DocumentOf(runs[1, 1]));
+
+            Assert.Equal(FontWeights.Normal, Weight(reopened[0, 0]));
+            Assert.Equal(FontWeights.Bold, Weight(reopened[0, 1]));
+        });
+
         [Fact]
         public void RemovingHeadersReturnsTheirTextToBodyWeightInTheNoteEditor() => Sta.Run(() =>
         {

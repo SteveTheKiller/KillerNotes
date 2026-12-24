@@ -258,6 +258,7 @@ namespace KillerNotes.Shell
                     t.CellSpacing = 0;
                     t.SetResourceReference(Table.BorderBrushProperty, "TextBrush");
                     t.BorderThickness = new Thickness(1, 1, 0, 0);
+                    TableStyle.BoldLines(t);
                     foreach (var g in t.RowGroups)
                         foreach (var row in g.Rows)
                             foreach (var cell in row.Cells)

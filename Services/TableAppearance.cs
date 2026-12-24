@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -127,15 +128,19 @@ namespace KillerNotes.Services
 
         private static void SetHeaderParagraphWeight(TableCell cell, bool header)
         {
+            foreach (Paragraph paragraph in Lines(cell))
+                if (header) paragraph.FontWeight = FontWeights.Bold;
+                else if (paragraph.ReadLocalValue(TextElement.FontWeightProperty) is FontWeight weight && weight == FontWeights.Bold)
+                    paragraph.ClearValue(TextElement.FontWeightProperty);
+        }
+
+        private static IEnumerable<Paragraph> Lines(TableCell cell)
+        {
             for (TextPointer? at = cell.ContentStart; at != null && at.CompareTo(cell.ContentEnd) < 0;
                  at = at.GetNextContextPosition(LogicalDirection.Forward))
                 if (at.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart &&
                     at.GetAdjacentElement(LogicalDirection.Forward) is Paragraph paragraph)
-                {
-                    if (header) paragraph.FontWeight = FontWeights.Bold;
-                    else if (paragraph.ReadLocalValue(TextElement.FontWeightProperty) is FontWeight weight && weight == FontWeights.Bold)
-                        paragraph.ClearValue(TextElement.FontWeightProperty);
-                }
+                    yield return paragraph;
         }
 
         internal static void RestoreGridBrushes(Table table)
@@ -144,6 +149,21 @@ namespace KillerNotes.Services
             ApplyPattern(table, ReadPattern(table.BorderBrush));
             if (appearance.HeaderRow || appearance.HeaderColumn)
                 ApplyHeaders(table, appearance.HeaderRow, appearance.HeaderColumn);
+            BoldLines(table);
+        }
+
+        /// <summary>A header from markdown or a web page is bold on its cells only. The editor's style for a Paragraph
+        /// outranks that, and WPF's writers leave a line's weight out when its cell has the same. So the weight goes
+        /// from the cell to its lines. A line with a weight of its own keeps it.</summary>
+        internal static void BoldLines(Table table)
+        {
+            foreach (TableCell cell in Cells(table))
+            {
+                if (cell.ReadLocalValue(TextElement.FontWeightProperty) is not FontWeight weight || weight != FontWeights.Bold || HasHeaderFormat(cell)) continue;
+                foreach (Paragraph line in Lines(cell))
+                    if (line.ReadLocalValue(TextElement.FontWeightProperty) == DependencyProperty.UnsetValue) line.FontWeight = FontWeights.Bold;
+                cell.ClearValue(TextElement.FontWeightProperty);
+            }
         }
 
         private static TableLinePattern ReadPattern(Brush brush)
