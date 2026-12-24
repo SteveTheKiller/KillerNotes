@@ -606,20 +606,29 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("Work", Row("b").Notebook);
         }
 
-        [Fact]
-        public void ANoteShowsItsGroupAndTagsAsTheyAreSpelledThere()
+        [Theory]
+        [InlineData("its group")]
+        [InlineData("its tags")]
+        [InlineData("the group around its group")]
+        public void ANoteShowsItsGroupAndTagsAsTheyAreSpelledThere(string which)   // one at a time, because each of them has the lists written again
         {
             Start();
             _devices.On("pc");
-            NoteStore.SetNoteGroup(Find("a"), "work");   // as an import leaves it. To the notepad that's the same group.
-            NoteStore.SetNoteTags(Find("a"), "BLUE,red");
-            NoteStore.SetNoteGroup(Make("b"), "WORK" + Sep + "Later");
+            NoteStore.SetNoteGroup(Find("a"), "Work");
+            NoteStore.SetNoteTags(Find("a"), "Blue, Red");
             Same("pc", "phone");
+            _devices.On("pc");
+            // As an import leaves it. To the notepad that's the same group and the same tags.
+            if (which == "its group") NoteStore.SetNoteGroup(Find("a"), "work");
+            else if (which == "its tags") NoteStore.SetNoteTags(Find("a"), "BLUE,red");
+            else NoteStore.SetNoteGroup(Find("a"), "WORK" + Sep + "Later");
+            Same("pc", "phone");
+            string group = which == "the group around its group" ? "Work" + Sep + "Later" : "Work";
             foreach (string device in new[] { "pc", "phone" })
             {
                 _devices.On(device);
-                Assert.Equal(("Work", "Blue, Red", "Work" + Sep + "Later"), (Row("a").Notebook, Row("a").Tags, Row("b").Notebook));
-                Assert.Equal(["Work", "Work/Later", "Work/Now"], Groups());
+                Assert.Equal((group, "Blue, Red"), (Row("a").Notebook, Row("a").Tags));
+                Assert.Equal(group == "Work" ? ["Work", "Work/Now"] : ["Work", "Work/Later", "Work/Now"], Groups());
             }
         }
 
