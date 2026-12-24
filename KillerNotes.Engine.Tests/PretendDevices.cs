@@ -15,8 +15,9 @@ namespace KillerNotes.Engine.Tests
         internal sealed class Secrets : ISyncSecrets
         {
             internal readonly Dictionary<string, byte[]> Kept = new(StringComparer.Ordinal);
-            public byte[]? Load(string name) => Kept.TryGetValue(name, out var secret) ? secret : null;
-            public void Save(string name, byte[]? secret) { if (secret == null) Kept.Remove(name); else Kept[name] = secret; }
+            // A window that is open asks for them while a loop runs.
+            public byte[]? Load(string name) { lock (Kept) return Kept.TryGetValue(name, out var secret) ? secret : null; }
+            public void Save(string name, byte[]? secret) { lock (Kept) { if (secret == null) Kept.Remove(name); else Kept[name] = secret; } }
         }
 
         // Keys take a while to make, so all tests have the same devices. Each one has only its own keys.
@@ -122,7 +123,8 @@ namespace KillerNotes.Engine.Tests
             public Task Paper(byte[] paper, byte[] pass, byte[] box, byte[] entry, CancellationToken stop) => throw new NotSupportedException();
             public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop) => throw new NotSupportedException();
             public Task WriteBox(byte[] number, byte[]? bytes, TimeSpan keep, CancellationToken stop) => throw new NotSupportedException();
-            public Task Wait(CancellationToken stop) => throw new NotSupportedException();
+            // It never calls back, so whoever wants to know has to ask.
+            public Task Wait(CancellationToken stop) => Task.FromException(new SyncPlaceException(SyncProblem.Unreachable));
         }
 
         private readonly string _folder = Directory.CreateDirectory(

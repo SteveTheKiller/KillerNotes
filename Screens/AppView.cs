@@ -53,7 +53,7 @@ namespace KillerNotes.Screens
             Speech = new SpeechStore(this);
             Note = new NotePane(this);
             Side = new SidePanel(this);
-            Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Arrived = ShowArrived };
+            Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Show = ShowArrived, Began = () => Note.Current?.TakeStamp() };
             _listIsOld.Tick += (_, _) => ShowArrivedInList();
 
             Grid.SetColumn(_noteHost, 1);
@@ -371,7 +371,7 @@ namespace KillerNotes.Screens
                 Toast(Kit.W["St_LockSaveFailed"]);
                 return;
             }
-            NoteStore.Close();
+            NoteStore.Lock();
             CloseAll();
             Note.PutCalculatorAway();
             ClosePanel(atOnce: true);
@@ -424,7 +424,11 @@ namespace KillerNotes.Screens
                 if (!PutAway()) PutAway(save: false);
                 NoteStore.Close();
             }
-            finally { _ended?.TrySetResult(); }
+            finally
+            {
+                Sync.End();   // a locked one is still counted for, and the next window's would wait for that
+                _ended?.TrySetResult();
+            }
         }
 
         /// <summary>Nobody is looking at the app, so it asks for nothing.</summary>

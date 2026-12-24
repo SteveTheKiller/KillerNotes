@@ -71,6 +71,12 @@ END;";
             if (_db is not { } db || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
             if (HasSyncIds) return;
             using var tx = db.BeginTransaction();
+            CreateSyncIds(db, tx);
+            tx.Commit();
+        }
+
+        private static void CreateSyncIds(SqliteConnection db, SqliteTransaction tx)
+        {
             Run(SyncIdsSql + SyncNameTriggersSql("group") + SyncNameTriggersSql("tag") + SyncStateSql);
             var notes = new List<(long Id, string Created)>();
             using (var cmd = Command("SELECT id, created FROM notes"))
@@ -89,7 +95,6 @@ END;";
                     Run($"INSERT INTO sync_{table}(uid, name) VALUES ($a, $b)", CalculatedId(table, SameName(name)), name);
             }
             Run(AllChangedSql);
-            tx.Commit();
 
             SqliteCommand Command(string sql, params object[] values)
             {

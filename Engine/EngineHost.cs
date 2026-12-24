@@ -38,9 +38,8 @@ namespace KillerNotes.Services
         internal static Func<string?> MachineId = () =>
             File.Exists("/etc/machine-id") ? File.ReadAllText("/etc/machine-id").Trim() : null;
 
-        /// <summary>Where this system keeps a device's keys for sync, and the ways that are turned on for the open
-        /// notepad (SyncLoop.Open). As long as one of them is null, nothing syncs.</summary>
-        internal static ISyncSecrets? SyncSecrets;
-        internal static Func<SyncDoor, IEnumerable<ISyncPlace>>? SyncWays;
+        /// <summary>Where this system keeps a device's keys for sync, and the ways that are turned on. One for the whole app,
+        /// because it knows what still runs. As long as it's null, nothing syncs, and nothing about sync is shown.</summary>
+        internal static SyncMeans? SyncMeans;
     }
 }

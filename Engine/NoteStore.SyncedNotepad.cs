@@ -26,6 +26,9 @@ namespace KillerNotes.Services
             internal Func<GroupRoles?> Roles { get; init; } = () => null;
             /// <summary>Called after each transaction, for the app to load again what changed.</summary>
             internal Action<SyncResult> Done { get; init; } = _ => { };
+            /// <summary>Called once, after the transaction in which a notepad that had never synced got its IDs. From here on an open
+            /// note can be changed by others, so it needs its stamp.</summary>
+            internal Action Began { get; init; } = () => { };
             /// <summary>Does a transaction on the thread that the notepad belongs to, which is the window's. The loop is on another one.</summary>
             internal Func<Func<bool>, CancellationToken, Task<bool>> OnItsThread { get; init; } = (work, _) => Task.FromResult(work());
 
@@ -47,6 +50,7 @@ namespace KillerNotes.Services
             private HashSet<string>? _busy;
             private bool _compared, _asked;   // whether Changes was called, and whether it got to the end
             private long? _lastPlace;   // of the notes in the list. Finding it reads the whole notepad, so not for each note that arrives.
+            private bool _never;   // It has never synced. Then nothing is found, and the first thing that's written makes the tables for it.
 
             private SqliteTransaction Open => _open ?? throw new InvalidOperationException("This belongs inside Together.");
 
@@ -60,24 +64,27 @@ namespace KillerNotes.Services
             internal bool Together(Action work)
             {
                 if (_open != null) throw new InvalidOperationException("One is still going on.");
-                if (!ReferenceEquals(NoteStore._db, _db) || IsReadOnly || !HasSyncIds) return false;
-                SyncResult result;
+                if (!ReferenceEquals(NoteStore._db, _db) || IsReadOnly) return false;
+                bool had = HasSyncIds;
+                SyncResult? result = null;
                 using (var tx = _db.BeginTransaction())
                 {
                     Forget();
-                    _open = tx;
+                    (_open, _never) = (tx, !had);
                     try
                     {
                         work();
-                        result = Finish();
+                        if (!_never) result = Finish();
                         tx.Commit();
                     }
                     finally
                     {
-                        _open = null;
+                        (_open, _never) = (null, false);
                         Forget();
                     }
                 }
+                if (result == null) return true;
+                if (!had) Began();
                 Done(result);
                 return true;
             }
@@ -201,7 +208,7 @@ namespace KillerNotes.Services
             public void PutNote(string name, byte[]? value)
             {
                 _ = Open;
-                if (value == null) Do("DELETE FROM sync_book WHERE name = $a", name);
+                if (value == null) { if (!_never) Do("DELETE FROM sync_book WHERE name = $a", name); }
                 else Do("INSERT OR REPLACE INTO sync_book(name, value) VALUES ($a, $b)", name, value);
             }
 
@@ -340,7 +347,9 @@ namespace KillerNotes.Services
 
             private void Do(string sql, params object[] values)
             {
-                _ = Open;
+                var tx = Open;
+                if (_never) CreateSyncIds(_db, tx);
+                _never = false;
                 using var cmd = SyncCommand(_db, sql, values);
                 cmd.ExecuteNonQuery();
             }
@@ -348,6 +357,7 @@ namespace KillerNotes.Services
             private List<T> Read<T>(string sql, Func<SqliteDataReader, T> row, params object[] values)
             {
                 var found = new List<T>();
+                if (_never) return found;
                 using var cmd = SyncCommand(_db, sql, values);
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) found.Add(row(r));

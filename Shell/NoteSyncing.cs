@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Interop;
@@ -28,17 +27,16 @@ namespace KillerNotes.Shell
         {
             if (_sync == null)
             {
-                _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Arrived = ShowArrived };
+                _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Show = ShowArrived, Began = TakeStamp };
                 _arrivedTimer.Tick += (_, _) => ShowArrivedInList();
-                NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
-                Closed += (_, _) => NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
+                Closed += (_, _) => _sync.End();   // a locked notepad would be counted for without end
             }
-            // Sync can have been turned on with a note open. Until here nobody but this window could change that one.
-            if (_currentId >= 0) _openStamp ??= NoteStore.StampNow(_currentId);
+            TakeStamp();
             _sync.Start();
         }
 
-        private void OnNetworkChanged(object? sender, NetworkAvailabilityEventArgs e) { if (e.IsAvailable) _sync?.Hurry(); }
+        // Sync can be turned on with a note open. Until then nobody but this window could change that one.
+        private void TakeStamp() { if (_currentId >= 0) _openStamp ??= NoteStore.StampNow(_currentId); }
 
         // Behind typing and drawing.
         private async Task<bool> OnWindowThread(Func<bool> work, CancellationToken stop) =>

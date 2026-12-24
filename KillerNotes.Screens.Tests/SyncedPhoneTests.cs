@@ -235,12 +235,13 @@ namespace KillerNotes.Screens.Tests
             Assert.Equal("one", Shown(phone));
             go.Set();
             await phone.Until(() => work.IsCompleted);
-            await phone.Until(() => Shown(phone) == "while the password was made", BySelf);
+            await phone.Until(() => Shown(phone) == "while the password was made" && IsDone(phone), BySelf);   // nobody can count before that
 
             app.Lock();
             Assert.IsType<UnlockPage>(app.Front);
-            await phone.Until(() => app.Sync.HasEnded);
+            await phone.Until(() => app.Sync.Arrived == 0, BySelf);
             other.Write(name, "Rack", "while it was locked");
+            await phone.Until(() => app.Sync.Arrived == 1, 60);   // nobody hurries this one
             Assert.Null(await app.Unlock(password));
             await phone.Until(() => Shown(phone) == "while it was locked", BySelf);
         });

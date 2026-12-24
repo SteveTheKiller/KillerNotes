@@ -334,6 +334,15 @@ namespace KillerNotes.Services
             SqliteConnection.ClearAllPools();
         }
 
+        /// <summary>Closes it until somebody has typed the password. Sync only counts what arrives until then.</summary>
+        internal static void Lock()
+        {
+            IsLocking = true;
+            try { Close(); }
+            finally { IsLocking = false; }
+        }
+        internal static bool IsLocking { get; private set; }
+
         // Shared by the active db and exported .knote files, so the same engine opens both.
         private const string SchemaSql = @"
 CREATE TABLE IF NOT EXISTS notes(

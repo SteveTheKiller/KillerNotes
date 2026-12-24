@@ -135,7 +135,7 @@ namespace KillerNotes.Features.Security
                 return false;
             }
             _host.EnterLocked(keepUnsavedEdits: !saved);
-            NoteStore.Close();
+            NoteStore.Lock();
             _dbPassword = null;
             IsLocked = true;
             return true;

@@ -338,7 +338,7 @@ namespace KillerNotes.Linux.Window.Tests
                 await synced.Start();
                 var name = OtherDevice.NameOf(id);
                 Assert.True(security.LockNow(automatic: false));
-                await real.Until(() => synced.Sync.HasEnded, "the end");
+                await real.Until(() => synced.Sync.Arrived == 0, "the counting");
                 synced.Other.Write(name, "Untitled", "while it was locked");
                 Assert.True(security.Unlock(password));
                 await synced.Until(() => Text(real) == "while it was locked", "what arrived meanwhile");

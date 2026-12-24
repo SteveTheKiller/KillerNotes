@@ -27,11 +27,18 @@ namespace KillerNotes.Engine.Tests
             var me = SyncSelf.Load(Secrets, PretendDevices.IdOf(Here)) ?? throw new InvalidOperationException("The device has no keys.");
             if (!PretendDevices.Now(SyncLoop.Begin(new NoteStore.SyncedNotepad(), me, PretendDevices.Everybody, _keys, SyncWay.Server, CancellationToken.None)))
                 throw new InvalidOperationException("The notepad isn't open.");
-            EngineHost.SyncSecrets = Secrets;
-            EngineHost.SyncWays = _ => { Interlocked.Increment(ref Loops); return [new PretendDevices.Road(_server, SyncWay.Server, Here, () => true)]; };
+            EngineHost.SyncMeans = new SyncMeans(Secrets, _ =>
+            {
+                Interlocked.Increment(ref Loops);
+                BeforeItOpens();
+                return [new PretendDevices.Road(_server, SyncWay.Server, Here, () => true)];
+            }, _ => throw new NotSupportedException());
         }
 
-        public void Dispose() => (EngineHost.SyncSecrets, EngineHost.SyncWays) = (null, null);
+        /// <summary>What goes wrong when a loop is opened.</summary>
+        internal Action BeforeItOpens { get; set; } = () => { };
+
+        public void Dispose() => EngineHost.SyncMeans = null;
 
         internal static ItemName NameOf(long note) => new("note", SyncId.Parse(NoteStore.NoteSyncId(note) ?? throw new InvalidOperationException("The note has no ID.")));
 
@@ -52,9 +59,10 @@ namespace KillerNotes.Engine.Tests
             {
                 lock (_server)
                     return [.. _server.Items.Values.Select(i => Open(i.Item)).Where(i => i.Kind == "note" && !i.Deleted && i.Shown("trash")?.Here == null)
-                        .Select(i => TextOf(i)).Select(t => t.Title + ": " + Words(t)).OrderBy(t => t, StringComparer.Ordinal)];
+                        .Select(LineOf).OrderBy(t => t, StringComparer.Ordinal)];
             }
         }
+        internal static string LineOf(SyncItem note) => TextOf(note) is var text ? text.Title + ": " + Words(text) : "";
 
         internal bool Has(ItemName name) => On(name) != null;
 
@@ -69,7 +77,7 @@ namespace KillerNotes.Engine.Tests
 
         /// <summary>A note that was made there.</summary>
         internal ItemName Add(string title, string text) =>
-            Make(new ItemName("note", SyncId.From(Guid.NewGuid().ToByteArray())), new("created", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(NoteTime))), Text(title, text));
+            Make(new ItemName("note", SyncId.From(Guid.NewGuid().ToByteArray())), Created, Text(title, text));
 
         /// <summary>The same for something that nobody may have had before.</summary>
         internal ItemName Make(ItemName name, params PartChange[] parts)
@@ -88,7 +96,9 @@ namespace KillerNotes.Engine.Tests
         internal void Trash(ItemName name) => Change(name, new PartChange("trash", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(NoteTime))));
 
         private const string NoteTime = "2026-12-01 10:00:00";
-        private static PartChange Text(string title, string text) => new("text", PartType.Keep,
+        /// <summary>What a note has that was made elsewhere, with its <see cref="Text"/>.</summary>
+        internal static PartChange Created => new("created", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes(NoteTime)));
+        internal static PartChange Text(string title, string text) => new("text", PartType.Keep,
             SyncedText.Of(title, NoteRecord.FormatRich, NoteTime, NotePackage.Write(NoteNode.Create(NodeKind.Section, [.. text.Split('\n').Select(line => NoteNode.Paragraph(NoteNode.Run(line)))]))).Value);
         private static SyncedText TextOf(SyncItem note) => SyncedText.Read(note.Shown("text")?.Here ?? throw new InvalidOperationException("The text is too long for a test.")) ?? throw new InvalidOperationException("The text can't be read.");
         private static string Words(SyncedText text)
