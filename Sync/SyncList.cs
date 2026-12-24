@@ -138,12 +138,16 @@ namespace KillerFamily.Sync
         public SyncRefusal Open(byte[] sealedList, SyncKeys keys, DeviceKeys me, DateTime arrived, out SyncList? next, out SyncKeys? nextKeys)
         {
             next = null; nextKeys = null;
-            var refusal = keys.OpenList(sealedList, d => Find(d) ?? (Recovery.Id.Equals(d) ? Recovery : null), out var list, out var author);
+            var refusal = keys.OpenList(sealedList, d => Find(d) ?? (Recovery.Id.Equals(d) ? Recovery : Pending?.Id.Equals(d) == true ? Pending : null), out var list, out var author);
             if (list != null && SyncBytes.Compare(list.ToBytes(), ToBytes()) == 0) return SyncRefusal.Known;
             if (refusal != SyncRefusal.None || list == null) return refusal;
             if (list.Number < Number) return SyncRefusal.Known;
             if (list.Number > Number + 1) return SyncRefusal.NotNext;
             if (list.Number == Number || SyncBytes.Compare(list._before, SyncCrypto.Sha256(ToBytes())) != 0) return SyncRefusal.Fork;
+
+            // A code that waits can end its own wait, for the day when no device is left to do it, and nothing else.
+            bool itself = Pending != null && author.Equals(Pending.Id);
+            if (itself && SyncBytes.Compare(list.ToBytes(), WithPendingCounting().ToBytes()) != 0) return SyncRefusal.Damaged;
 
             var gone = Members.Where(m => list.Find(m.Id) == null).Select(m => m.Id).ToArray();
             if (Removed.Any(r => !list.HasRemoved(r.Id)) || gone.Any(g => !list.HasRemoved(g)) || list.Key != Key + (gone.Length > 0 ? 1 : 0)) return SyncRefusal.Damaged;
@@ -158,7 +162,7 @@ namespace KillerFamily.Sync
                 if (!Same(list.Recovery, Pending) || list.Pending != null) return SyncRefusal.Damaged;
                 // The code itself takes a device's word for the 7 days: when a server has lost everything, the steps are put back
                 // at one moment, and nobody could follow them with the code. It gives a thief's code nothing, because all others check.
-                if (!me.Id.Equals(Pending!.Id) && (Since == null || arrived.ToUniversalTime() - Since < Wait)) return SyncRefusal.TooEarly;
+                if ((itself || !me.Id.Equals(Pending!.Id)) && (Since == null || arrived.ToUniversalTime() - Since < Wait)) return SyncRefusal.TooEarly;
             }
 
             var after = keys;

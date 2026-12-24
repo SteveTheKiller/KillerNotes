@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace KillerFamily.Sync
+{
+    /// <summary>How sync is doing, in the order of how much somebody should care.</summary>
+    public enum SyncState
+    {
+        /// <summary>The way has confirmed the last change, and everything that's there has been read. Never said because nothing seems to be left.</summary>
+        UpToDate,
+        /// <summary>Something is still on its way, or the way wasn't read to its end since the app was started.</summary>
+        Working,
+        /// <summary>No connection, or the folder isn't there. It's tried again.</summary>
+        Unreachable,
+        /// <summary>The way doesn't let this device in right now. That alone doesn't mean it was removed.</summary>
+        LockedOut,
+        Full,
+        Damaged,
+        /// <summary>Another device uses a newer app, and this one can't read all of it.</summary>
+        Newer,
+        /// <summary>The whole copy was deleted there. Only a person puts it back.</summary>
+        Gone,
+        /// <summary>Without a server, two devices changed the list at the same moment. This one has to be paired again.</summary>
+        Forked,
+        /// <summary>Another device took this one off the list.</summary>
+        Removed,
+    }
+
+    /// <summary>One way, for the status page.</summary>
+    public sealed class SyncWayStatus
+    {
+        internal SyncWayStatus(SyncWay way, SyncState state, DateTime? last) { Way = way; State = state; Last = last; }
+        public SyncWay Way { get; }
+        public SyncState State { get; }
+        /// <summary>When it was up to date the last time (UTC), or null if it never was. After a restart it can be a few hours too early.</summary>
+        public DateTime? Last { get; }
+    }
+
+    /// <summary>A device on the list.</summary>
+    public sealed class SyncDevice
+    {
+        internal SyncDevice(SyncId id, string name, bool isMe, DateTime? seen) { Id = id; Name = name; IsMe = isMe; Seen = seen; }
+        public SyncId Id { get; }
+        public string Name { get; }
+        public bool IsMe { get; }
+        /// <summary>When it synced the last time (UTC), to the day by its own clock. Exactly if something from it came in since this app was started. Null if it never did.</summary>
+        public DateTime? Seen { get; }
+    }
+
+    /// <summary>Many things would disappear here at once, because they were deleted elsewhere. They wait for <see cref="SyncLoop.Answer"/>.</summary>
+    public sealed class SyncVanished
+    {
+        internal SyncVanished(int items, int of, IReadOnlyList<string> by, byte[] what) { Items = items; Of = of; By = by; What = what; }
+        /// <summary>Exactly which ones, as they came. An answer is for these and for nothing that arrives after them.</summary>
+        internal byte[] What { get; }
+        public int Items { get; }
+        /// <summary>How many there are in all.</summary>
+        public int Of { get; }
+        /// <summary>The names of the devices that did it.</summary>
+        public IReadOnlyList<string> By { get; }
+    }
+
+    /// <summary>Everything that the app says about sync. It never changes, so any thread may read it.</summary>
+    public sealed class SyncStatus
+    {
+        internal SyncStatus(IReadOnlyList<SyncWayStatus> ways, int toSend, int toShow, IReadOnlyList<SyncDevice> devices, SyncVanished? vanished, IReadOnlyList<SyncLeftOut> leftOut)
+        {
+            Ways = ways; ToSend = toSend; ToShow = toShow; Devices = devices; Vanished = vanished; LeftOut = leftOut;
+        }
+        /// <summary>The worst one of all ways.</summary>
+        public SyncState State => Ways.Select(w => w.State).DefaultIfEmpty(SyncState.UpToDate).Max();
+        public IReadOnlyList<SyncWayStatus> Ways { get; }
+        public SyncWayStatus? Of(SyncWay way) => Ways.FirstOrDefault(w => w.Way == way);
+        /// <summary>How many changes here aren't everywhere yet.</summary>
+        public int ToSend { get; }
+        /// <summary>How many have arrived and wait, for example until a note is closed. Without those in <see cref="Vanished"/>.</summary>
+        public int ToShow { get; }
+        public IReadOnlyList<SyncDevice> Devices { get; }
+        /// <summary>Null if there's no such question.</summary>
+        public SyncVanished? Vanished { get; }
+        /// <summary>What removed devices sent too late. <see cref="SyncLoop.ForgetLeftOut"/> once somebody has read it.</summary>
+        public IReadOnlyList<SyncLeftOut> LeftOut { get; }
+    }
+}

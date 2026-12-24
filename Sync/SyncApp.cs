@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace KillerFamily.Sync
+{
+    /// <summary>
+    /// What an app does for <see cref="SyncLoop"/>. The loop knows no rows, windows or words, and the app knows no keys, marks
+    /// or servers. Everything but <see cref="Together"/> is only called inside of it.
+    /// </summary>
+    public interface ISyncApp
+    {
+        /// <summary>In the calendar or notepad itself.</summary>
+        ISyncStore Store { get; }
+
+        /// <summary>
+        /// Runs this where the app's data belongs, in one transaction with <see cref="Store"/>. If it throws, nothing of it
+        /// stays, and the same exception comes out. Nothing in it waits for a network.
+        /// </summary>
+        /// <returns>False if the calendar or notepad is closed or locked. Then the loop ends.</returns>
+        Task<bool> Together(Action work, CancellationToken stop);
+
+        /// <summary>
+        /// What the rows say that the states in <see cref="Store"/> don't, also if an older version wrote it. Each list is one
+        /// step. It's asked again until nothing is left, so it gives out some at a time, and each of those is reported before
+        /// <see cref="Together"/> ends. Whatever follows from something that arrived belongs here too, such as two groups with
+        /// one name. It leaves alone every kind that it doesn't know.
+        /// </summary>
+        IReadOnlyList<IReadOnlyList<ItemChange>> Changes();
+        /// <summary>About how many things <see cref="Changes"/> would still name, for the status. It's asked often, so it has to be quick.</summary>
+        int NotReported();
+        /// <summary>Whether it can be shown now. False for one that's open with unsaved typing, or whose long text isn't here yet.</summary>
+        bool Ready(SyncItem item);
+        /// <summary>Writes these into the rows, or deletes them, past the undo history.</summary>
+        void Write(IReadOnlyList<SyncItem> items);
+        /// <summary>
+        /// Whether it's one of the things that a person counts: an appointment or a note, but not a category, and not what's in
+        /// the trash. When many of those would disappear at once, the loop asks first. What puts one into the trash has to be a
+        /// part of type Last, because that's how it comes back out if the answer is no.
+        /// </summary>
+        bool Counts(SyncItem item);
+        /// <summary>What this device's trash has let go of after its days, for as long as that's so. The others may still have it.</summary>
+        IReadOnlyList<ItemName> Dropped();
+
+        /// <summary>The files that items here name and that aren't here. Empty if they shall not be loaded now, as without Wi-Fi.</summary>
+        IReadOnlyList<SyncFile> FilesToLoad();
+        /// <summary>Null if it isn't here.</summary>
+        byte[]? OpenFile(SyncFile file);
+        /// <summary>Only keeps them. <see cref="Write"/> comes right after for whatever waited for them.</summary>
+        void TakeFiles(IReadOnlyList<KeyValuePair<SyncFile, byte[]>> files);
+    }
+
+    /// <summary>Where the system keeps this user's secrets, outside of the calendar or notepad.</summary>
+    public interface ISyncSecrets
+    {
+        byte[]? Load(string name);
+        /// <param name="secret">Null takes it away. What's saved is there after a power cut too.</param>
+        void Save(string name, byte[]? secret);
+    }
+
+    /// <summary>
+    /// This device's own keys and token for one calendar or notepad. They lie outside of it, so a file that's copied to another
+    /// computer can't write under this device's name, and one that comes from a backup is noticed.
+    /// </summary>
+    public sealed class SyncSelf
+    {
+        private readonly ISyncSecrets _secrets;
+        private SyncSelf(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file, long sent) { _secrets = secrets; Keys = keys; Token = token; File = file; Sent = sent; }
+
+        public DeviceKeys Keys { get; }
+        internal byte[] Token { get; }
+        /// <summary>Where the calendar or notepad was the last time.</summary>
+        public string File { get; private set; }
+        /// <summary>The highest count that may have been sent. A file with a lower one is from before that.</summary>
+        internal long Sent { get; private set; }
+
+        public static SyncSelf Make(ISyncSecrets secrets, string file) => new SyncSelf(secrets, DeviceKeys.Make(), SyncCrypto.Random(32), file, 0);
+
+        /// <summary>Null if this computer isn't that device.</summary>
+        internal static SyncSelf? Load(ISyncSecrets secrets, SyncId device)
+        {
+            if (secrets.Load(NameOf(device)) is not { } bytes) return null;
+            try
+            {
+                var from = new SyncReader(bytes); if (from.One() != 1) return null;
+                var me = new SyncSelf(secrets, DeviceKeys.Read(from.Raw(2 * SyncCrypto.PairSize)), from.Raw(32), from.Text(), from.Number());
+                return me.Keys.Id.Equals(device) ? me : null;
+            }
+            catch (SyncFormatException) { return null; }
+        }
+        // Not the device's own number, because a file's name can be seen by anybody.
+        private static string NameOf(SyncId device) => SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(device.ToBytes()), 0, 16));
+
+        internal void Save()
+        {
+            var to = new MemoryStream(); to.WriteByte(1); to.Raw(Keys.ToBytes()); to.Raw(Token); to.Text(File); to.Number(Sent);
+            _secrets.Save(NameOf(Keys.Id), to.ToArray());
+        }
+        internal void Moved(string file) { File = file; Save(); }
+        /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
+        internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
+        internal void Forget() => _secrets.Save(NameOf(Keys.Id), null);
+    }
+
+    /// <summary>What a way has to know to let this device in.</summary>
+    public sealed class SyncDoor
+    {
+        internal SyncDoor(SyncKeys keys, SyncSelf me) { Copy = keys.NumberOfCopy; Device = keys.NumberOfDevice(me.Keys.Id); Token = me.Token; }
+        /// <summary><see cref="SyncKeys.NumberOfCopy"/></summary>
+        public byte[] Copy { get; }
+        /// <summary><see cref="SyncKeys.NumberOfDevice"/></summary>
+        public byte[] Device { get; }
+        /// <summary>Only for the server.</summary>
+        public byte[] Token { get; }
+    }
+}

@@ -90,6 +90,8 @@ namespace KillerFamily.Sync
         internal const string Owed = "file:";
         /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
         private const byte Reads = 1;
+        /// <summary>The count for what a device already had when it joined, if the others have it too. Every change that somebody makes has a higher one.</summary>
+        private const long Joined = 1;
         private readonly ISyncStore _store;
         private readonly DeviceKeys _me;
 
@@ -106,7 +108,13 @@ namespace KillerFamily.Sync
         {
             foreach (string n in _store.Notes(Again).Where(which).ToArray()) { _store.PutNote(MarkOf + n.Substring(Again.Length), null); _store.PutNote(n, null); }
         }
-        private void Keep(SyncList list) => _store.PutNote(Since, list.Since is { } since ? BitConverter.GetBytes(since.Ticks) : null);
+        private void Keep(SyncList list) => Note(Since, list.Since is { } since ? BitConverter.GetBytes(since.Ticks) : null);
+        /// <summary>Only if it's something else, or a look at a way where nothing is new would write into the calendar or notepad every time.</summary>
+        private void Note(string name, byte[]? value)
+        {
+            byte[]? had = _store.GetNote(name);
+            if (had == null || value == null ? had != value : SyncBytes.Compare(had, value) != 0) _store.PutNote(name, value);
+        }
 
         /// <summary>The app saves this and the keys after every <see cref="Learn"/> that took a list.</summary>
         public SyncList List { get; private set; }
@@ -141,7 +149,12 @@ namespace KillerFamily.Sync
 
         /// <summary>How far a way was read, for items or for the steps of the list. Null means from the start.</summary>
         public byte[]? Mark(SyncWay way, bool steps = false) => _store.GetNote(MarkOf + (int)way + (steps ? "s" : ""));
-        public void SetMark(SyncWay way, byte[]? mark, bool steps = false) => _store.PutNote(MarkOf + (int)way + (steps ? "s" : ""), mark);
+        public void SetMark(SyncWay way, byte[]? mark, bool steps = false) => Note(MarkOf + (int)way + (steps ? "s" : ""), mark);
+
+        /// <summary>Something lies there that this device can't read yet, because it lacks a key, a device or a newer app. The way is read again once that changes.</summary>
+        public bool CantRead(SyncWay way) => _store.GetNote(Again + (int)way) != null;
+        /// <summary>The same, and only an update of the app helps.</summary>
+        public bool NeedsUpdate(SyncWay way) => _store.GetNote(Again + (int)way) is { Length: 2 } why && why[1] == 1;
 
         // ---- this device changes something ----
 
@@ -149,17 +162,51 @@ namespace KillerFamily.Sync
         /// <returns>All that the app has to write, with copies if an editor had been overtaken.</returns>
         public IReadOnlyList<SyncItem> Change(IEnumerable<ItemChange> step)
         {
-            var changes = step.ToArray(); var before = new List<SyncItem>(); var made = new List<SyncItem>(); var names = changes.Select(c => c.Name).ToArray();
+            var all = step.ToArray(); var before = new List<SyncItem>(); var made = new List<SyncItem>(); var changes = all.Where(c => !Joins(c, made)).Select(c => AfterABackup(c, before)).Where(c => c != null).Select(c => c!).ToArray(); var names = changes.Select(c => c.Name).ToArray();
+            if (changes.Length == 0) return before.Concat(made).ToArray();
             foreach (var c in changes) if (_store.Get(c.Name)?.State is { InConflict: true } open) before.AddRange(End(open));
             var overtaken = changes.Select(c => Overtaken(c, _store.Get(c.Name)?.State)).Where(o => o != null).Select(o => o!).ToArray();
             names = names.Concat(overtaken.Select(o => o.Name)).ToArray();
-            long count = ++_store.Count; var together = names.Length > 1 ? names : null;
+            long count = _store.Count = Math.Max(_store.Count, Joined) + 1; var together = names.Length > 1 ? names : null;
             foreach (var c in changes.Concat(overtaken))
             {
                 var state = _store.Get(c.Name)?.State ?? SyncItem.New(c.Name.Kind, c.Name.Id);
                 made.Add(Mine(c.Parts.Length > 0 ? state.Write(_me.Id, count, c.Parts, together) : state.Delete(_me.Id, count, together)));
             }
             return before.Concat(made).GroupBy(i => i.Name).Select(i => i.Last()).ToArray();
+        }
+
+        /// <summary>
+        /// The app has something that the others have too, and this device never had a state for it. So it's joining with things of
+        /// its own, and nobody knows which one is newer. What says the same is taken over as it is, and nothing is sent for it. The
+        /// rest gets the lowest count there is, however much this device has, or its old names and colors would undo everything
+        /// that was changed since. A text that differs is kept beside the other one.
+        /// </summary>
+        private bool Joins(ItemChange c, List<SyncItem> made)
+        {
+            if (c.Parts.Length == 0 || _store.Get(c.Name) is not { State: null, Held: { } held } e || held.Seen.ContainsKey(_me.Id) || held.Gone.ContainsKey(_me.Id)) return false;
+            if (!held.InConflict && c.Parts.All(p => held.Shown(p.Name)?.SameAs(p.Value) ?? p.Value.IsNone))
+            {
+                _store.Count = Math.Max(_store.Count, held.HighestCount); _store.Put(new SyncEntry(held, null, e.Missing));
+                return true;
+            }
+            // Not as one step with others: whoever has it already must not wait for the rest because of this.
+            made.Add(Mine(SyncItem.New(c.Name.Kind, c.Name.Id).Write(_me.Id, Joined, c.Parts)));
+            return true;
+        }
+
+        /// <summary>
+        /// A backup was put back, and what this device had changed after it has arrived again from the others. A new change here
+        /// says that it knows everything this device ever did, so it would replace all of that, also a text it has never seen.
+        /// So the state takes that first, and the change counts as made on the older one. A deletion doesn't happen, because
+        /// it's about something older than what's there.
+        /// </summary>
+        private ItemChange? AfterABackup(ItemChange c, List<SyncItem> before)
+        {
+            if (_store.Get(c.Name) is not { Held: { } held } e || !new[] { held.Seen, held.Gone }.Any(s => s.TryGetValue(_me.Id, out long own) && e.State?.Contains(new SyncMark(_me.Id, own)) != true)) return c;
+            _store.Count = Math.Max(_store.Count, e.Full.HighestCount); _store.Put(new SyncEntry(e.Full, null, e.Missing));
+            before.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
+            return c.Parts.Length > 0 ? ItemChange.Write(c.Name, c.Based ?? e.State ?? SyncItem.New(c.Name.Kind, c.Name.Id), c.Parts) : null;
         }
 
         /// <summary>The copy that keeps a text which arrived while somebody was typing over the one before it.</summary>
@@ -180,15 +227,17 @@ namespace KillerFamily.Sync
         // ---- something arrives ----
 
         /// <summary>Keeps what arrived. Nothing of it is shown before <see cref="Show"/>, so many can come in one after the other.</summary>
-        public SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem)
+        public SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem) => Receive(way, number, sealedItem, out _);
+        /// <param name="author">Who sent it, if it was taken.</param>
+        internal SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem, out SyncId author)
         {
             string hex = SyncBytes.ToHex(number);
-            var refusal = Keys.Open(number, sealedItem, List.Find, out var item, out var author);
+            var refusal = Keys.Open(number, sealedItem, List.Find, out var item, out author);
             // The next step of the list can bring the key or the device, and an update the format. Until then this may be newer
             // than what this device has, so it must not put its own in that place. And the way's mark goes past it now, so the
             // way is read once more after that.
             bool left = refusal == SyncRefusal.UnknownDevice && List.HasRemoved(author), unread = refusal == SyncRefusal.NoKey || refusal == SyncRefusal.Newer || refusal == SyncRefusal.UnknownDevice && !left;
-            if (unread && (way & Keeping) != 0) _store.PutNote(Again + (int)way, new[] { Reads });
+            if (unread && (way & Keeping) != 0) Note(Again + (int)way, new[] { Reads, (byte)(refusal == SyncRefusal.Newer || NeedsUpdate(way) ? 1 : 0) });
             if (way == SyncWay.Server && unread != (_store.GetNote(Unread + hex) != null)) _store.PutNote(Unread + hex, unread ? new byte[] { 1 } : null);
             if (left)
             {
@@ -338,7 +387,7 @@ namespace KillerFamily.Sync
         /// <summary>A new recovery code without the old one. It waits for 7 days, and every device shows it and can stop it.</summary>
         public byte[] AskRecovery(DevicePublic recovery) => List.WithPending(recovery).Seal(Keys, _me);
         public byte[] StopRecovery() => List.WithPending(null).Seal(Keys, _me);
-        /// <summary>After <see cref="SyncList.RecoveryChanges"/>, any device does this.</summary>
+        /// <summary>After <see cref="SyncList.RecoveryChanges"/>, any device does this, or the code itself if none is left.</summary>
         public byte[] EndRecoveryWait() => List.WithPendingCounting().Seal(Keys, _me);
 
         /// <summary>

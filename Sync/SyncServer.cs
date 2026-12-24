@@ -34,12 +34,29 @@ namespace KillerFamily.Sync
         public IReadOnlyList<SyncServerDevice> Devices { get; }
     }
 
+    /// <summary>What a server does that no other place can. The first device makes the copy there, and somebody decides how long it stays.</summary>
+    public interface ISyncServer : ISyncPlace
+    {
+        /// <summary>
+        /// Makes the copy with its first device, which is the one whose token this is, and its recovery code. It may be repeated.
+        /// <see cref="SyncProblem.Full"/> says that the server takes no new ones right now, and Unreachable also that this address made a few already.
+        /// </summary>
+        Task Make(byte[] device, byte[] code, byte[] pass, byte[] box, byte[] entry, CancellationToken stop);
+        Task<SyncServerInfo> Info(CancellationToken stop);
+        /// <summary>Deletes everything on the server: at once for a recovery code, and for a device after 7 days in which any other one can stop it.</summary>
+        Task End(CancellationToken stop);
+        /// <summary>Stops a recovery code from leaving, or the end of the whole copy if it's null.</summary>
+        Task Stay(byte[]? code, CancellationToken stop);
+        /// <summary>Where to knock when the app is closed. Null takes it back.</summary>
+        Task Push(byte[]? address, CancellationToken stop);
+    }
+
     /// <summary>
     /// Syncing over the server in KillerAccounts. It gets numbers, encrypted bytes and this device's token, and only over an
     /// encrypted connection. The calls are written down in sync-format.html. What goes wrong says only what kind of trouble it
     /// is, because the address has the copy's number in it.
     /// </summary>
-    public sealed class SyncServer : ISyncPlace, IDisposable
+    public sealed class SyncServer : ISyncServer, IDisposable
     {
         public static readonly Uri Home = new Uri("https://sync.killertools.net/");
 
@@ -123,10 +140,6 @@ namespace KillerFamily.Sync
 
         // ---- who may come in ----
 
-        /// <summary>
-        /// Makes the copy with its first device, which is the one whose token this is, and its recovery code. It may be repeated.
-        /// <see cref="SyncProblem.Full"/> says that the server takes no new ones right now, and Unreachable also that this address made a few already.
-        /// </summary>
         public Task Make(byte[] device, byte[] code, byte[] pass, byte[] box, byte[] entry, CancellationToken stop) =>
             Tell("make", to => { to.Raw(device); to.Raw(code); to.Raw(pass); to.Raw(box); to.Bytes(entry); }, stop);
         public Task Admit(byte[] device, byte[] pass, CancellationToken stop) => Tell("admit", to => { to.Raw(device); to.Raw(pass); }, stop);
@@ -142,11 +155,8 @@ namespace KillerFamily.Sync
             long used = from.Number(), limit = from.Number(); var ends = Maybe(from);
             return new SyncServerInfo(used, limit, ends, List(from, 35, () => new SyncServerDevice(from.Raw(32), Yes(from), Moment(from), Maybe(from))));
         }, stop);
-        /// <summary>Deletes everything on the server: at once for a recovery code, and for a device after 7 days in which any other one can stop it.</summary>
         public Task End(CancellationToken stop) => Tell("end", _ => { }, stop);
-        /// <summary>Stops a recovery code from leaving, or the end of the whole copy if it's null.</summary>
         public Task Stay(byte[]? code, CancellationToken stop) => Tell("stay", to => to.Bytes(code ?? Array.Empty<byte>()), stop);
-        /// <summary>Where to knock when the app is closed. Null takes it back.</summary>
         public Task Push(byte[]? address, CancellationToken stop) => Tell("push", to => to.Bytes(address ?? Array.Empty<byte>()), stop);
 
         // ---- boxes: whoever pairs has no token yet, so none is ever sent ----
