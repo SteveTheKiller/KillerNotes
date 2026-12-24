@@ -149,6 +149,9 @@ namespace KillerNotes.Services
                         Gone(name);
                         return;
                     }
+                    // Every new notepad has the default tags. When it joins others, theirs count, or it would bring back the ones they
+                    // deleted and undo the names and colors they gave them.
+                    if (Get(name) is { State: null, Held: not null } && DefaultTags.Contains(row[0]) && !IsUsed(row[0].Name)) return;
                     var changes = new List<PartChange>();
                     var old = Live(name);
                     Lists();
@@ -156,6 +159,8 @@ namespace KillerNotes.Services
                     Last(changes, old, Color, Utf(row[0].Color));
                     Wrote(name, changes);
                 }
+
+                bool IsUsed(string tag) => Read("SELECT tags FROM notes WHERE tags <> ''", r => r.GetString(0)).Any(t => SplitTags(t).Any(n => SameName(n) == SameName(tag)));
 
                 // A group or tag goes with every one that was joined into it. One of those by itself never had a row to lose.
                 void Gone(ItemName name)

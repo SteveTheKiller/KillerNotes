@@ -644,6 +644,71 @@ namespace KillerNotes.Engine.Tests
             Assert.Contains("Guitar", TagNames());
         }
 
+        [Theory]
+        [InlineData("deleted", 0)]
+        [InlineData("renamed", 0)]
+        [InlineData("in another color", 0)]
+        [InlineData("deleted", 30)]
+        [InlineData("renamed", 30)]   // with that many of its own, everything this device says counts as newer
+        [InlineData("in another color", 30)]
+        public void ANotepadThatJoinsTakesItsUnusedDefaultTagsAsTheOthersHaveThem(string how, int notes)
+        {
+            _devices.On("pc");
+            Make("a");
+            _devices.Settle("pc");
+            if (how == "deleted") NoteStore.DeleteTag("Yellow");
+            else if (how == "renamed") NoteStore.RenameTag("Yellow", "Later");
+            else NoteStore.SetTagColor("Yellow", "#123456");
+            _devices.Settle("pc");
+            var tags = NoteStore.ListTags().OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
+            _devices.On("phone", sync: false);   // a new notepad has all six of its own
+            Assert.Contains(NoteStore.ListTags(), t => t is ("Yellow", "#E8D44B"));
+            for (int i = 0; i < notes; i++) Make("from the phone " + i);
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(tags,NoteStore.ListTags().OrderBy(t => t.Name, StringComparer.Ordinal).ToList());
+            }
+        }
+
+        [Theory]
+        [InlineData("used", "#E8D44B")]
+        [InlineData("used in the trash", "#E8D44B")]
+        [InlineData("in another color", "#123456")]
+        public void ADefaultTagThatMeansSomethingInANotepadThatJoinsStays(string how, string color)
+        {
+            _devices.On("pc");
+            Make("a");
+            _devices.Settle("pc");
+            NoteStore.DeleteTag("Yellow");
+            _devices.Settle("pc");
+            _devices.On("phone", sync: false);
+            if (how == "in another color") NoteStore.SetTagColor("Yellow", color);
+            else NoteStore.SetNoteTags(Make("b"), "yellow");
+            if (how == "used in the trash") NoteStore.Trash(Find("b"));
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Contains(NoteStore.ListTags(), t => t == ("Yellow", color));
+            }
+        }
+
+        [Fact]
+        public void ADefaultTagThatGetsItsOldColorBackArrives()
+        {
+            Start();
+            foreach (string color in new[] { "#123456", "#E8D44B" })
+            {
+                _devices.On("pc");
+                NoteStore.SetTagColor("Yellow", color);
+                Same("pc", "phone");
+                _devices.On("phone");
+                Assert.Contains(NoteStore.ListTags(), t => t == ("Yellow", color));
+            }
+        }
+
         // ---- Trash ----
 
         [Fact]
