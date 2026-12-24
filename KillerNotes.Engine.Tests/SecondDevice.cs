@@ -44,6 +44,13 @@ namespace KillerNotes.Engine.Tests
         private SyncMeans Means(ISyncSecrets secrets) => new(secrets, door => [new SyncFolder(Disk, door.Copy, door.Device) { Pause = TimeSpan.FromSeconds(0.3) }], _ => SyncFolder.ForBoxes(Disk));
         private SyncDisk Disk => new(Path.Combine(_folder, "shared"));
 
+        /// <summary>The shared folder is on a stick, and somebody pulls it out or puts it back.</summary>
+        internal void Pull(bool isOut)
+        {
+            string[] places = [Path.Combine(_folder, "shared"), Path.Combine(_folder, "away")];
+            Directory.Move(places[isOut ? 0 : 1], places[isOut ? 1 : 0]);
+        }
+
         /// <summary>Its pauses take a twentieth of the time.</summary>
         internal static void Fast(SyncHost host)
         {

@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using KillerFamily.Sync;
 using KillerNotes.Controls;
 using KillerNotes.Models;
 using KillerNotes.Services;
@@ -29,10 +33,30 @@ namespace KillerNotes.Shell
             {
                 _sync = new NoteSync(OnWindowThread) { Busy = NotesInUse, Roles = GroupRolesNow, Show = ShowArrived, Began = TakeStamp };
                 _arrivedTimer.Tick += (_, _) => ShowArrivedInList();
+                _sync.Changed += ShowSyncState;
                 Closed += (_, _) => _sync.End();   // a locked notepad would be counted for without end
             }
             TakeStamp();
             _sync.Start();
+            ShowSyncState();
+        }
+
+        /// <summary>The small sign beside the notepad's name, and how much has arrived on the locked screen.</summary>
+        private void ShowSyncState()
+        {
+            var sign = SyncSign.Of(_sync, Loc);
+            SyncSignCell.Visibility = sign == null ? Visibility.Collapsed : Visibility.Visible;
+            if (sign != null)
+            {
+                bool asks = sign.Tone == SyncTone.Asks;
+                SyncGlyph.Text = asks ? "\uE7BA" : "\uE895";
+                SyncGlyph.SetResourceReference(TextBlock.ForegroundProperty, asks ? "WarnBrush" : "CaptionGlyphBrush");
+                SyncGlyph.Opacity = sign.Tone == SyncTone.Waits ? 0.45 : 1;
+                SyncSignCell.ToolTip = sign.Text;
+                AutomationProperties.SetName(SyncGlyph, sign.Text);
+            }
+            LockedArrivedText.Text = SyncSign.Locked(_sync, Loc) ?? "";
+            LockedArrivedText.Visibility = LockedArrivedText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         // Sync can be turned on with a note open. Until then nobody but this window could change that one.

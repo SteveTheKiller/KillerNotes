@@ -567,6 +567,14 @@
                                    TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"/>
                     </StackPanel>
                 </Button>
+                <!-- How sync stands (NoteSyncing.cs), and nothing for a notepad that doesn't sync. No
+                     button, because there is no page behind it yet. The cell has the caption buttons'
+                     color, which 98SE needs on its blue bar. -->
+                <Border x:Name="SyncSignCell" Visibility="Collapsed" Width="20" Height="{DynamicResource CaptionButtonHeight}"
+                        Margin="4,0,2,0" VerticalAlignment="Center" Background="{DynamicResource CaptionButtonBrush}">
+                    <TextBlock x:Name="SyncGlyph" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
                      of button - one acts on the open file, the other on the window - and with no
@@ -2923,6 +2931,9 @@
                             Foreground="{DynamicResource DimTextBrush}"/>
                 <TextBlock x:Name="LockedText" Text="{DynamicResource Str_Lock_Locked}" HorizontalAlignment="Center"
                            Margin="0,14,0,0" FontSize="13" Foreground="{DynamicResource DimTextBrush}"/>
+                <!-- What other devices have sent since (NoteSyncing.cs). -->
+                <TextBlock x:Name="LockedArrivedText" Visibility="Collapsed" HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" Margin="24,6,24,0" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                 <Button x:Name="LockedUnlockBtn" Content="{DynamicResource Str_Btn_Unlock}" Click="LockedUnlock_Click"
                         Style="{StaticResource OutlineButton}" FontSize="12" Padding="18,6" Margin="0,16,0,0"
                         HorizontalAlignment="Center"/>

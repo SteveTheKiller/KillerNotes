@@ -98,6 +98,7 @@ namespace KillerNotes.Shell
             WriteSaveState();       // SaveState.cs
             RefreshBacklinks();     // Backlinks.cs
             UpdateBackupHealth();   // Backup.cs
+            ShowSyncState();        // NoteSyncing.cs
             if (Services.NoteStore.IsOpen)
             {
                 // The tab of a note without a title says so in the app's language (NoteTabs.cs).

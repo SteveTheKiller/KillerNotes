@@ -29,6 +29,7 @@
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\PretendDevices.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\OtherDevice.cs" />
+    <Compile Include="..\KillerNotes.Engine.Tests\SecondDevice.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">
