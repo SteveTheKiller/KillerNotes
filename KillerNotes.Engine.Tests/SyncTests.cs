@@ -401,6 +401,106 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
+        /// <summary>More notes than the loop shows in one transaction, all in a group and with a tag.</summary>
+        private static void MakeMany(int notes)
+        {
+            NoteStore.AddGroup("Work");
+            for (int i = 0; i < notes; i++)
+            {
+                long id = Make("n" + i, "<P>text " + i + "</P>");
+                NoteStore.SetNoteGroup(id, "Work");
+                NoteStore.SetNoteTags(id, "Mine");
+            }
+        }
+
+        private static T Ask<T>(string sql)
+        {
+            using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={NoteStore.DbPath};Pooling=False");
+            db.Open();
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = sql;
+            return (T)cmd.ExecuteScalar()!;
+        }
+
+        [Fact]
+        public void ManyNotesArriveWithTheirGroupsAndTagsAndEachIsWrittenOnce()
+        {
+            _devices.On("pc");
+            MakeMany(250);
+            _devices.Talk("pc");
+            _devices.On("phone");
+            Make("mine");
+            _devices.Transactions.Clear();
+            _devices.Talk("phone");
+            Assert.True(_devices.Transactions.Count(t => t.Notes.Count > 0) > 1);
+            Assert.Equal([], _devices.Transactions.SelectMany(t => t.Notes).GroupBy(n => n).Where(n => n.Count() > 1).Select(n => n.Key));
+            Assert.All(NoteStore.List<NoteRecord>().Where(n => n.Title != "mine"), n => Assert.Equal(("Work", "Mine"), (n.Notebook, n.Tags)));
+            Assert.Equal(251, Ask<long>("SELECT count(DISTINCT sort_order) FROM notes"));   // each has a place of its own in the list
+        }
+
+        [Fact]
+        public void TheFirstPassOverManyNotesStopsInBetweenAndLosesNothingThatChangesMeanwhile()
+        {
+            _devices.Roles["phone"] = new(null, null);
+            _devices.On("phone", sync: false);
+            NoteStore.AddGroup("Work");   // before sync, so it's the same group on both
+            _devices.Settle("phone");
+            NoteStore.SetGroupColor("Work", "#123456");
+            NoteStore.RenameTag("Red", "Urgent");
+            _devices.Settle("phone");
+
+            _devices.On("pc", sync: false);
+            NoteStore.AddGroup("Plans");
+            MakeMany(260);
+            for (int i = 0; i < 10; i++) NoteStore.SetNoteTags(Find("n" + i), "Red");
+            NoteStore.SetNoteGroup(Find("n9"), "work");
+            _devices.Roles["pc"] = new("Plans", null);
+            List<string> told = [], left = [];
+            _devices.Between = () =>
+            {
+                if (told.Count > 0) return;
+                var notes = NoteStore.List<NoteRecord>().ToLookup(n => _devices.Notepad.Get(new("note", SyncId.Parse(NoteStore.NoteSyncId(n.Id) ?? ""))) != null, n => n.Title);
+                if (!notes[true].Any()) return;
+                told.AddRange(notes[true]);
+                left.AddRange(notes[false]);
+                Assert.NotEmpty(left);
+                foreach (var some in new[] { told, left })
+                {
+                    Type(Find(some[0]), some[0], "<P>typed meanwhile</P>");
+                    NoteStore.SetNoteGroup(Find(some[1]), "Plans");
+                    NoteStore.SetNoteGroup(Find(some[2]), "");   // neither the group nor the tag has been reported yet
+                    NoteStore.SetNoteTags(Find(some[3]), "");
+                    NoteStore.Trash(Find(some[4]));
+                    NoteStore.Delete(Find(some[5]));
+                }
+                Make("new");
+                NoteStore.RenameGroup("Plans", "Plots");
+                _devices.Roles["pc"] = new("Plots", null);
+            };
+            _devices.On("pc");
+            _devices.Transactions.Clear();
+            _devices.Talk("pc");
+            Assert.NotEmpty(told);
+            Assert.All(_devices.Transactions, t => Assert.True(t.Roles is null or { Templates: "Plots" }));   // or the app would forget its choice
+            _devices.Between = null;
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                Assert.Equal(["Plots", "Work"], Groups());
+                Assert.Equal("#123456", NoteStore.ListGroupTree().Single(g => g.Path == "Work").Color);
+                Assert.DoesNotContain("Red", TagNames());
+                Assert.Equal("Plots", _devices.Roles[device].Templates);
+                Assert.Equal((257, 2), (NoteStore.List<NoteRecord>().Count, NoteStore.ListTrash<NoteRecord>().Count));
+                foreach (var some in new[] { told, left })
+                {
+                    Assert.Equal("typed meanwhile", Text(Find(some[0])));
+                    Assert.Equal(("Plots", "", ""), (Row(some[1]).Notebook, Row(some[2]).Notebook, Row(some[3]).Tags));
+                }
+                Assert.Equal(257 - 2 - 2 - 1, NoteStore.List<NoteRecord>().Count(n => n.Notebook == "Work"));   // without those in Plots, those taken out, and the new one
+            }
+        }
+
         [Fact]
         public void TheStatusKnowsWhatWasNotSentYet()
         {

@@ -44,6 +44,11 @@ namespace KillerNotes.Engine.Tests
             // The pc and the phone have no way in common. What they tell each other goes through the laptop.
             (_devices.Ways["pc"], _devices.Ways["laptop"], _devices.Ways["phone"]) = (SyncWay.Server, SyncWay.Server | SyncWay.Folder, SyncWay.Folder);
             foreach (string device in Names) _devices.Roles[device] = new(null, null);
+            if (seed % 2 == 0)   // passes that stop in between, and somebody goes on working here meanwhile
+            {
+                _devices.NewNotesAtOnce = 1;
+                _devices.Between = () => { if (random.Next(8) == 0) Change(); };
+            }
             for (int turn = 0; turn < 14; turn++)
             {
                 string device = Any(Names);
@@ -61,6 +66,7 @@ namespace KillerNotes.Engine.Tests
                         break;
                 }
             }
+            _devices.Between = null;
             _devices.Settle(Names);
             Assert.Equal([], Names.SelectMany(_devices.Differences));
 

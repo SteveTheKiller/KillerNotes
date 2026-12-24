@@ -94,6 +94,14 @@ namespace KillerNotes.Engine.Tests
         private IReadOnlyCollection<long> _busy = [];
         private SyncResult _result = Nothing;
         private static readonly SyncResult Nothing = new([], false, null, []);
+        /// <summary>What each transaction said it changed, since a test cleared it.</summary>
+        internal List<SyncResult> Transactions { get; } = [];
+        /// <summary>What somebody does here before a transaction gets its turn on the window's thread.</summary>
+        internal Action? Between { get; set; }
+        /// <summary>How many new notes a notepad names in one call. With fewer than usual, <see cref="Pass(string)"/> also ends a
+        /// transaction after each call, as the loop does after about 200 changes.</summary>
+        internal int NewNotesAtOnce { get; set; } = Usual;
+        private const int Usual = 50;
 
         /// <summary>The ways a device has. One that isn't in here has the server.</summary>
         internal Dictionary<string, SyncWay> Ways { get; } = [];
@@ -149,7 +157,9 @@ namespace KillerNotes.Engine.Tests
             {
                 Busy = () => _busy,
                 Roles = () => Roles.TryGetValue(device, out var mine) ? mine : null,
-                Done = r => _result = new([.. _result.Notes.Union(r.Notes)], _result.Lists || r.Lists, r.Roles ?? _result.Roles, r.Behind ?? _result.Behind),
+                Done = r => { _result = new([.. _result.Notes.Union(r.Notes)], _result.Lists || r.Lists, r.Roles ?? _result.Roles, r.Behind ?? _result.Behind); Transactions.Add(r); },
+                OnItsThread = (work, _) => { Between?.Invoke(); return Task.FromResult(work()); },
+                NewNotesAtOnce = NewNotesAtOnce,
             };
             var ways = Ways.TryGetValue(device, out var some) ? some : SyncWay.Server;
             _loop = Open_();
@@ -221,7 +231,7 @@ namespace KillerNotes.Engine.Tests
             }
             while (ways.SelectMany(Left).Any());   // a file that came can have something waiting for it
             Assert(Now(Loop.Refresh(CancellationToken.None)));
-            if (Loop.Status is not { State: SyncState.UpToDate, ToSend: 0 }) throw new InvalidOperationException(device + " has nothing left to do, and the status says " + Loop.Status?.State + ", to send: " + Loop.Status?.ToSend);
+            if (Between == null && Loop.Status is not { State: SyncState.UpToDate, ToSend: 0 }) throw new InvalidOperationException(device + " has nothing left to do, and the status says " + Loop.Status?.State + ", to send: " + Loop.Status?.ToSend);
             Apply();
             _busy = [];
             return _result;
@@ -245,6 +255,7 @@ namespace KillerNotes.Engine.Tests
         {
             On(device);
             _result = Nothing;
+            for (bool more = NewNotesAtOnce < Usual; more; Between?.Invoke()) Notepad.Together(() => more = ReportSome());
             Notepad.Together(Pass);
             Apply();
             return _result;
@@ -288,10 +299,12 @@ namespace KillerNotes.Engine.Tests
             Report();
         }
 
-        private void Report()
+        private void Report() { while (ReportSome()) { } }
+        private bool ReportSome()
         {
-            while (Notepad.Changes() is { Count: > 0 } steps)
-                foreach (var step in steps) Notepad.Write(Book.Change(step));
+            var steps = Notepad.Changes();
+            foreach (var step in steps) Notepad.Write(Book.Change(step));
+            return steps.Count > 0;
         }
 
         private void SendFiles(SyncWay way) => Notepad.Together(() =>

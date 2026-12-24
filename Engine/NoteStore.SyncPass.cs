@@ -15,6 +15,7 @@ namespace KillerNotes.Services
             private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Spelling = "spelling", Syntax = "syntax", Color = "color", Trashed = "trash", Name = "name", Parent = "parent", Into = "into";
             internal const string Templates = "templates", Daily = "daily";
             private const string NewTagColor = "#50AEE8";   // for a tag that only a note knew
+            private const string WrongSpelling = "respell";   // in sync_meta: a note has its group or tags in another spelling than they have themselves
 
             private sealed record Row(long Id, string Created, string Title, string Group, string Tags, string Modified, string Color, int Format, bool Pinned, bool Spelling, bool Syntax, string Deleted);
             private sealed record GroupNow(SyncId Id, string Leaf, SyncId? Parent, string Color, string Path);
@@ -37,14 +38,35 @@ namespace KillerNotes.Services
             {
                 _ = Open;
                 if (_reported.Count > 0) throw new InvalidOperationException("The book never got the steps before these.");
+                var steps = new List<ItemChange>();
+                var goesToo = new List<ItemName>();
+
+                // The first pass has the whole notepad to tell, and the loop can end a transaction only between two calls. So notes
+                // that no device has ever named go first, some at a time. There is nothing to compare them with, and nothing comes
+                // back to write. Everything else goes at once: groups written while one of them wasn't reported would undo that one.
+                while (NeverNamed() is { Count: > 0 } some)
+                {
+                    TakeOverOldNotes(some);
+                    foreach (string uid in some)
+                    {
+                        FromNote(new(Note, SyncId.Parse(uid)), text: true, byHand: false);
+                        Do("DELETE FROM sync_dirty WHERE kind = $a AND uid = $b", Note, uid);
+                    }
+                    if (_rewriteLists) SetMeta(WrongSpelling, "1");   // for the last call, which can be in another transaction
+                    _rewriteLists = false;
+                    if (steps.Count > 0) return [.. steps.Select(s => new[] { s })];
+                }
+
                 if (!_asked)
                 {
                     (_asked, _roles) = (true, Roles());
                     TakeOverOldNotes();
                 }
-                var steps = new List<ItemChange>();
-                var goesToo = new List<ItemName>();
-
+                if (Meta(WrongSpelling) != null)
+                {
+                    _rewriteLists = true;
+                    Do("DELETE FROM sync_meta WHERE key = $a", WrongSpelling);
+                }
                 // No state changes in here, so everything is compared with the groups and tags as they were after the last pass.
                 foreach (var note in Read("SELECT uid, max(what = 'text'), max(what = 'gone') FROM sync_dirty WHERE kind = $a GROUP BY uid", r => (Uid: r.GetString(0), Text: r.GetInt64(1) != 0, ByHand: r.GetInt64(2) != 0), Note))
                     FromNote(new(Note, SyncId.Parse(note.Uid)), note.Text, note.ByHand);
@@ -99,12 +121,13 @@ namespace KillerNotes.Services
 
                     byte[]? group = row.Group.Length == 0 ? null : (GroupSyncId(row.Group) ?? NewGroup(row.Group)) is { } uid ? SyncId.Parse(uid).ToBytes() : null;
                     byte[]? shown = GroupIn(old, InGroup)?.ToBytes();
+                    if (shown == null && old?.Shown(InGroup)?.Here is { } named && OnlyInRows(Group, SyncId.From(named))) shown = named;
                     if (!Equal(group, shown)) changes.Add(new(InGroup, PartType.Last, group == null ? PartValue.None : PartValue.Of(group)));
 
                     var tags = TagsOfRow(row);
                     if (Spelled(row.Group) != row.Group || row.Tags != string.Join(", ", tags.SelectMany(t => Read("SELECT t.name FROM tags t JOIN sync_tags s ON s.name = t.name WHERE s.uid = $a", r => r.GetString(0), t.ToString())))) _rewriteLists = true;
-                    var had = TagsOf(old);
-                    foreach (var tag in TagPartsOf(old).Where(t => !tags.Contains(t.Shown))) changes.Add(new(TagPart + tag.Id, PartType.Last, PartValue.None));
+                    var had = TagsOf(old, inRows: true);
+                    foreach (var tag in TagPartsOf(old, inRows: true).Where(t => !tags.Contains(t.Shown))) changes.Add(new(TagPart + tag.Id, PartType.Last, PartValue.None));
                     // A new tag comes after the others, so it is the only one written. Another order gives each its place again.
                     var stay = had.Where(t => tags.Contains(t.Id)).ToList();
                     bool inOrder = stay.Select(t => t.Id).SequenceEqual(tags.Take(stay.Count));
@@ -216,6 +239,8 @@ namespace KillerNotes.Services
             {
                 if (!Equal(now, old?.Shown(part)?.Here)) changes.Add(new(part, PartType.Last, now == null ? PartValue.None : PartValue.Of(now)));
             }
+
+            private List<string> NeverNamed() => Read("SELECT DISTINCT uid FROM sync_dirty d WHERE kind = $a AND NOT EXISTS (SELECT 1 FROM sync_items i WHERE i.kind = d.kind AND i.uid = d.uid) LIMIT $b", r => r.GetString(0), Note, NewNotesAtOnce);
 
             /// <summary>About how many notes, groups and tags were changed here since the last pass.</summary>
             public int NotReported() => (int)Read("SELECT count(*) FROM (SELECT DISTINCT kind, uid FROM sync_dirty)", r => r.GetInt64(0))[0];
@@ -461,7 +486,9 @@ namespace KillerNotes.Services
                     long id = AllocateNoteId(Open);
                     string created = Utf(item.Shown(Created)?.Here);
                     Do("INSERT OR REPLACE INTO sync_notes(uid, note_id, created) VALUES ($a, $b, $c)", item.Id.ToString(), id, created);
-                    Do("INSERT INTO notes(id, title, created, modified, plain, sort_order) VALUES ($a, '', $b, $b, '', (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM notes))", id, created);
+                    long place = (_lastPlace ?? Read("SELECT COALESCE(MAX(sort_order), 0) FROM notes", r => r.GetInt64(0))[0]) + 1;
+                    Do("INSERT INTO notes(id, title, created, modified, plain, sort_order) VALUES ($a, '', $b, $b, '', $c)", id, created, place);
+                    _lastPlace = place;
                     row = new Row(id, created, "", "", "", "", "", 0, false, false, false, "");
                 }
                 if (row.Group != group || row.Tags != tags || row.Color != color || row.Pinned != pinned || row.Spelling != spelling || row.Syntax != syntax || row.Deleted != trashed)
@@ -518,12 +545,13 @@ namespace KillerNotes.Services
 
             /// <summary>They are beside the note, which doesn't name them, so it would go to the others without them. It gets today's
             /// form as a save gives it, once, before anything of it is sent. Afterwards the app looks after them. The old text stays in the history.</summary>
-            private void TakeOverOldNotes()
+            /// <param name="only">The notes it's about, or null for all.</param>
+            private void TakeOverOldNotes(List<string>? only = null)
             {
                 foreach (string uid in Read("SELECT s.uid FROM sync_notes s JOIN notes n ON n.id = s.note_id AND n.created = s.created WHERE (n.id IN (SELECT note_id FROM sketches) OR n.id IN (SELECT note_id FROM recordings)) " +
                                             "AND NOT EXISTS (SELECT 1 FROM sync_items i WHERE i.kind = $a AND i.uid = s.uid AND i.state IS NOT NULL) ORDER BY n.id", r => r.GetString(0), Note))
                 {
-                    if (RowOf(SyncId.Parse(uid)) is not { } row || row.Format != NoteRecord.FormatRich) continue;
+                    if (only?.Contains(uid) == false || RowOf(SyncId.Parse(uid)) is not { } row || row.Format != NoteRecord.FormatRich) continue;
                     if (IsBusy(uid)) { _stay.Add(row.Id); continue; }
                     var note = LoadContent(row.Id) is { } content ? ReadNote(content) : NoteNode.Create(NodeKind.Section);
                     if (note == null)
@@ -561,19 +589,28 @@ namespace KillerNotes.Services
             }
 
             /// <summary>A note's tags in the order it shows them. Of several that were joined, the place of the one that stays counts.</summary>
-            private List<(SyncId Id, long Place)> TagsOf(SyncItem? note) =>
-                [.. TagPartsOf(note).GroupBy(t => t.Shown).Select(t => t.OrderBy(p => p.Id.Equals(t.Key) ? 0 : 1).ThenBy(p => p.Place).First())
+            private List<(SyncId Id, long Place)> TagsOf(SyncItem? note, bool inRows = false) =>
+                [.. TagPartsOf(note, inRows).GroupBy(t => t.Shown).Select(t => t.OrderBy(p => p.Id.Equals(t.Key) ? 0 : 1).ThenBy(p => p.Place).First())
                     .Select(t => (t.Shown, t.Place)).OrderBy(t => t.Place).ThenBy(t => t.Shown)];
 
-            private List<(SyncId Id, SyncId Shown, long Place)> TagPartsOf(SyncItem? note)
+            /// <param name="inRows">Also the tags that are <see cref="OnlyInRows"/>.</param>
+            private List<(SyncId Id, SyncId Shown, long Place)> TagPartsOf(SyncItem? note, bool inRows = false)
             {
                 Lists();
                 var found = new List<(SyncId, SyncId, long)>();
                 foreach (string part in note?.Parts.Where(p => p.StartsWith(TagPart, StringComparison.Ordinal)) ?? [])
-                    if (note?.Shown(part)?.Here is { } place && SyncId.Parse(part.Substring(TagPart.Length)) is var id && ShownFor(new(Tag, id)) is { } shown && _tags.ContainsKey(shown))
-                        found.Add((id, shown, new SyncReader(place).Number()));
+                {
+                    if (note?.Shown(part)?.Here is not { } place) continue;
+                    var id = SyncId.Parse(part.Substring(TagPart.Length));
+                    if (ShownFor(new(Tag, id)) is { } shown && _tags.ContainsKey(shown)) found.Add((id, shown, new SyncReader(place).Number()));
+                    else if (inRows && OnlyInRows(Tag, id)) found.Add((id, id, new SyncReader(place).Number()));
+                }
                 return found;
             }
+
+            /// <summary>A group or tag that was here, and that the book hasn't heard of. A new note can name one, because it's
+            /// reported first. If somebody takes the note out of it before the next transaction, that is a change.</summary>
+            private bool OnlyInRows(string kind, SyncId id) => Get(new(kind, id))?.State == null && Read($"SELECT 1 FROM sync_{kind}s WHERE uid = $a", _ => true, id.ToString()).Count > 0;
 
             private List<SyncId> TagsOfRow(Row row)
             {

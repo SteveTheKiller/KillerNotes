@@ -29,6 +29,9 @@ namespace KillerNotes.Services
             /// <summary>Does a transaction on the thread that the notepad belongs to, which is the window's. The loop is on another one.</summary>
             internal Func<Func<bool>, CancellationToken, Task<bool>> OnItsThread { get; init; } = (work, _) => Task.FromResult(work());
 
+            /// <summary>How many notes that were never synced <see cref="Changes"/> names in one call.</summary>
+            internal int NewNotesAtOnce { get; init; } = 50;
+
             ISyncStore ISyncApp.Store => this;
             public Task<bool> Together(Action work, CancellationToken stop) => OnItsThread(() => Together(work), stop);
 
@@ -43,6 +46,7 @@ namespace KillerNotes.Services
             private readonly Dictionary<string, byte[]> _pictures = new(StringComparer.Ordinal);   // from the texts that were replaced
             private HashSet<string>? _busy;
             private bool _asked;
+            private long? _lastPlace;   // of the notes in the list. Finding it reads the whole notepad, so not for each note that arrives.
 
             private SqliteTransaction Open => _open ?? throw new InvalidOperationException("This belongs inside Together.");
 
@@ -83,7 +87,7 @@ namespace KillerNotes.Services
                 _stay.Clear();
                 _behind.Clear();
                 _pictures.Clear();
-                _busy = null;
+                (_busy, _lastPlace) = (null, null);
                 (_asked, _listsStale, _rewriteLists, _listsWritten) = (false, true, false, false);
             }
 
@@ -166,8 +170,9 @@ namespace KillerNotes.Services
             public IEnumerable<ItemName> Waiting() => Names("WHERE held IS NOT NULL");
             public IEnumerable<ItemName> Lacking(SyncWay way) => Names("WHERE missing & $a <> 0", (int)way);
 
+            // Notes come last. The loop shows and sends some at a time, and a note that comes before its tags is written twice.
             private List<ItemName> Names(string where, params object[] values) =>
-                Read("SELECT kind, uid FROM sync_items " + where + " ORDER BY kind, uid", r => new ItemName(r.GetString(0), SyncId.Parse(r.GetString(1))), values);
+                Read("SELECT kind, uid FROM sync_items " + where + " ORDER BY kind = 'note', kind, uid", r => new ItemName(r.GetString(0), SyncId.Parse(r.GetString(1))), values);
 
             public byte[]? GetNote(string name) => Read("SELECT value FROM sync_book WHERE name = $a", r => (byte[])r.GetValue(0), name).FirstOrDefault();
 
