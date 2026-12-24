@@ -40,10 +40,12 @@ namespace KillerFamily.Sync
     /// <summary>A device on the list.</summary>
     public sealed class SyncDevice
     {
-        internal SyncDevice(SyncId id, string name, bool isMe, DateTime? seen) { Id = id; Name = name; IsMe = isMe; Seen = seen; }
+        internal SyncDevice(SyncId id, string name, bool isMe, bool leaving, DateTime? seen) { Id = id; Name = name; IsMe = isMe; Leaving = leaving; Seen = seen; }
         public SyncId Id { get; }
         public string Name { get; }
         public bool IsMe { get; }
+        /// <summary>Somebody removed it here, and that doesn't count yet, because there was no connection since.</summary>
+        public bool Leaving { get; }
         /// <summary>When it synced the last time (UTC), to the day by its own clock. Exactly if something from it came in since this app was started. Null if it never did.</summary>
         public DateTime? Seen { get; }
     }

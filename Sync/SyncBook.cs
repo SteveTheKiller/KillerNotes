@@ -130,7 +130,8 @@ namespace KillerFamily.Sync
         // ---- the ways ----
 
         /// <summary>The ways that are turned on.</summary>
-        public SyncWay Ways => _store.GetNote(Using) is { Length: 1 } on ? (SyncWay)on[0] : 0;
+        public SyncWay Ways => WaysOf(_store);
+        internal static SyncWay WaysOf(ISyncStore store) => store.GetNote(Using) is { Length: 1 } on ? (SyncWay)on[0] : 0;
         /// <summary>Turns ways on and off. One that's turned on gets everything.</summary>
         public void Use(SyncWay ways)
         {

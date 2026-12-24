@@ -14,6 +14,16 @@ namespace KillerFamily.Sync
         Recovery = 1,
     }
 
+    /// <summary>"Join Steve-PC? Calendar Work, 412 appointments."</summary>
+    public sealed class SyncCard
+    {
+        internal SyncCard(string device, string name, long items) { Device = device; Name = name; Items = items; }
+        public string Device { get; }
+        /// <summary>The calendar's or notepad's.</summary>
+        public string Name { get; }
+        public long Items { get; }
+    }
+
     /// <summary>
     /// 128 random bits as 28 letters and numbers. A code never goes to a server. Three things are made from it: the place where
     /// both sides look, the token that opens the place, and the key for what lies there.
@@ -78,13 +88,25 @@ namespace KillerFamily.Sync
 
         // ---- pairing: the new device says who it is, and the other one answers after somebody said yes ----
 
+        /// <summary>Lies where the hello goes later, so whoever has the code sees who invites them, and into what, before they say anything.</summary>
+        public byte[] SealCard(string device, string name, int items) => Lock("card", to => { to.Text(device); to.Text(name); to.Number(items); });
+        /// <summary>Null if it isn't one. Then the code was used already, or its time is up.</summary>
+        public SyncCard? OpenCard(byte[] card)
+        {
+            SyncCard? c = null;
+            return Unlock("card", card, from => { c = new SyncCard(from.Text(), from.Text(), from.Number()); return true; }) ? c : null;
+        }
+        /// <summary>Lies where the welcome would be.</summary>
+        public byte[] SealNo() => Lock("no", _ => { });
+        public bool IsNo(byte[] answer) => Unlock("no", answer, _ => true);
+
         /// <param name="pass"><see cref="PassOf"/> of the new device's own token, so that the other one can have it let in.</param>
         public byte[] SealHello(DevicePublic device, string name, byte[] pass) => pass?.Length != 32 ? throw new ArgumentException("A pass has 32 bytes.")
             : Lock("hello", to => { to.Raw(device.ToBytes()); to.Text(name); to.Raw(pass); });
         public bool OpenHello(byte[] hello, out DevicePublic? device, out string name, out byte[] pass)
         {
             DevicePublic? d = null; string n = ""; byte[] p = Array.Empty<byte>();
-            bool so = Unlock("hello", hello, from => { d = DevicePublic.Read(from.Raw(128)); n = from.Text(); p = from.Raw(32); return n.Length > 0 && n.Length <= 100; });
+            bool so = Unlock("hello", hello, from => { d = DevicePublic.Read(from.Raw(128)); n = from.Text(); p = from.Raw(32); return SyncList.IsName(n); });
             device = so ? d : null; name = so ? n : ""; pass = so ? p : Array.Empty<byte>();
             return so;
         }

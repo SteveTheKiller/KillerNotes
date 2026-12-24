@@ -15,6 +15,8 @@ namespace KillerFamily.Sync
     {
         /// <summary>In the calendar or notepad itself.</summary>
         ISyncStore Store { get; }
+        /// <summary>Empties <see cref="Store"/>: no entry, no note, and the count is 0. The rows stay as they are. For a file that syncs with something else from now on, or with nothing.</summary>
+        void Clear();
 
         /// <summary>
         /// Runs this where the app's data belongs, in one transaction with <see cref="Store"/>. If it throws, nothing of it

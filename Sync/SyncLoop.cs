@@ -16,7 +16,7 @@ namespace KillerFamily.Sync
     /// it lost anything. And after the app was started, a way is read once before anything goes there, because the file could
     /// come from a backup, and only the others would know.
     /// </summary>
-    public sealed class SyncLoop
+    public sealed partial class SyncLoop
     {
         /// <summary>At most so many are received or sent in one transaction, and so many shown or reported. Transactions run on the window's thread.</summary>
         private const int Some = 100, Most = 200;
@@ -94,19 +94,33 @@ namespace KillerFamily.Sync
             me.Save();   // first, because a file that names a device whose keys are nowhere is worth nothing
             return await app.Together(() =>
             {
+                // A file that was copied from one of the others knows what its things were when it was copied. That's true for
+                // this device too, so what was changed here since is found, and the rest isn't taken for something of its own.
+                if (KeysOf(app.Store)?.Copy.Equals(keys.Copy) == true) foreach (string n in app.Store.Notes("").ToArray()) app.Store.PutNote(n, null); else app.Clear();
                 app.Store.PutNote(MeNote, me.Keys.Id.ToBytes()); Keep(app.Store, list, keys);
                 new SyncBook(app.Store, me.Keys, list, keys).Use(ways);
             }, stop).ConfigureAwait(false);
         }
 
-        /// <param name="ways">Makes the ways that are turned on.</param>
+        /// <param name="ways">
+        /// Makes the ways that are turned on, also one that can't be reached now. A way that wasn't there the last time gets
+        /// everything, and one that's missing here is off from now on.
+        /// </param>
         /// <returns>Null if sync is off, or if the file is closed or locked.</returns>
         public static async Task<SyncLoop?> Open(ISyncApp app, ISyncSecrets secrets, string file, Func<SyncDoor, IEnumerable<ISyncPlace>> ways, CancellationToken stop)
         {
-            byte[]? device = null; SyncKeys? keys = null;
-            if (!await app.Together(() => { device = app.Store.GetNote(MeNote); keys = KeysOf(app.Store); }, stop).ConfigureAwait(false)) return null;
+            byte[]? device = null; SyncKeys? keys = null; SyncWay had = 0;
+            if (!await app.Together(() => { device = app.Store.GetNote(MeNote); keys = KeysOf(app.Store); had = SyncBook.WaysOf(app.Store); }, stop).ConfigureAwait(false)) return null;
             if (device == null || keys == null || SyncSelf.Load(secrets, SyncId.From(device)) is not { } me) return null;
-            return new SyncLoop(app, me, ways(new SyncDoor(keys, me)));
+            var loop = new SyncLoop(app, me, ways(new SyncDoor(keys, me))); var on = loop._roads.Aggregate((SyncWay)0, (all, r) => all | r.Way);
+            try { if (on != had) await loop.In(b => { loop.Use(b, on, on & ~had); return 0; }, stop).ConfigureAwait(false); return loop; }
+            catch (ClosedException) { return null; }
+        }
+
+        private void Use(SyncBook book, SyncWay on, SyncWay more)
+        {
+            book.Use(on);
+            foreach (var road in _roads) if (road != Decides && road.Way != SyncWay.Local && (more & road.Way) != 0) _app.Store.PutNote(BackNote + (int)road.Way, new byte[] { 0 });
         }
 
         // ---- what the app can ask, from any thread ----
@@ -165,26 +179,30 @@ namespace KillerFamily.Sync
         {
             try
             {
-                var open = _roads.ToList(); bool looked = false;
-                for (int round = 0; round < Rounds && open.Count > 0 && !Removed; round++)
+                var open = _roads.ToList(); bool looked = false; var lockedOut = new HashSet<SyncId>();
+                for (int i = 0; i < Tries; i++)
                 {
-                    bool busy = false;
-                    foreach (var road in open.ToArray())
+                    for (int round = 0; round < Rounds && open.Count > 0 && !Removed; round++)
                     {
-                        if (round > 0 && !road.Again && !await In(b => b.Missing(road.Way).Any(), stop).ConfigureAwait(false)) continue;
-                        busy = true;
-                        try
+                        bool busy = false;
+                        foreach (var road in open.ToArray())
                         {
-                            if (round == 0) await Learn(road, stop).ConfigureAwait(false);
-                            if (Removed) break;
-                            bool news = await Fetch(road, stop).ConfigureAwait(false);
-                            if (news || !looked) { await Look(stop).ConfigureAwait(false); looked = true; }
-                            await Store(road, stop).ConfigureAwait(false);
-                            road.Trouble = null;
+                            if (round > 0 && !road.Again && !await In(b => b.Missing(road.Way).Any(), stop).ConfigureAwait(false)) continue;
+                            busy = true;
+                            await On(road, open, async () =>
+                            {
+                                if (round == 0) await Learn(road, stop).ConfigureAwait(false);
+                                if (Removed) return;
+                                if (round == 0 && await LockOut(road, stop).ConfigureAwait(false) is var gone && road == Decides) lockedOut.UnionWith(gone);
+                                bool news = await Fetch(road, stop).ConfigureAwait(false);
+                                if (news || !looked) { await Look(stop).ConfigureAwait(false); looked = true; }
+                                await Store(road, stop).ConfigureAwait(false);
+                                road.Trouble = null;
+                            }).ConfigureAwait(false);
                         }
-                        catch (SyncPlaceException ex) { road.Trouble = ex.Problem; open.Remove(road); }
+                        if (!busy) break;
                     }
-                    if (!busy) break;
+                    if (Removed || !await Settle(open, lockedOut, stop).ConfigureAwait(false)) break;
                 }
                 // What was changed here gets its count also without a connection, so that it comes before whatever arrives later.
                 if (!looked && !Removed && _roads.Any(r => r.Read)) await Look(stop).ConfigureAwait(false);
@@ -222,7 +240,7 @@ namespace KillerFamily.Sync
                     {
                         int number = b.List.Number; var refusal = b.Learn(road.Way, new[] { s }, road.Place.Ordered);
                         if (refusal != SyncRefusal.None && worst != SyncRefusal.Newer) worst = refusal;
-                        if (b.List.Number > number) { rose = _wrote = true; _app.Store.PutNote(StepNote + b.List.Number.ToString("D10"), s.Bytes); Keep(_app.Store, b.List, b.Keys); }
+                        if (b.List.Number > number) { rose = _wrote = true; Followed(road, b, s.Bytes); }
                         if (road.Place.Ordered && worst == SyncRefusal.Newer) return worst;
                     }
                 }
@@ -233,6 +251,13 @@ namespace KillerFamily.Sync
             }, stop).ConfigureAwait(false);
             if (!road.Place.Ordered) Forked = last == SyncRefusal.Fork;
             if (last == SyncRefusal.Newer) throw new SyncPlaceException(SyncProblem.Newer);
+        }
+
+        /// <summary>A step counts now. It's kept as it came, and the other ways are to get it.</summary>
+        private void Followed(Road road, SyncBook book, byte[] step)
+        {
+            _app.Store.PutNote(StepNote + book.List.Number.ToString("D10"), step); Keep(_app.Store, book.List, book.Keys);
+            foreach (var other in _roads) if (other != road && other != Decides && other.Way != SyncWay.Local && _app.Store.GetNote(BackNote + (int)other.Way) == null) _app.Store.PutNote(BackNote + (int)other.Way, new byte[] { 0 });
         }
 
         /// <returns>Whether something waits to be shown.</returns>
@@ -430,7 +455,7 @@ namespace KillerFamily.Sync
                 ways.Add(new SyncWayStatus(road.Way, state, road.Last));
             }
             _wrote = false;
-            var devices = b.List.Members.Select(m => new SyncDevice(m.Id, m.Name, m.Id.Equals(_me.Keys.Id), SeenOf(m.Id))).ToArray();
+            var leaving = Leaving(); var devices = b.List.Members.Select(m => new SyncDevice(m.Id, m.Name, m.Id.Equals(_me.Keys.Id), leaving.Contains(m.Id), SeenOf(m.Id))).ToArray();
             var by = going.Select(e => News(e).Device).Distinct().Select(d => b.List.NameOf(d) ?? "").Where(n => n.Length > 0).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             var vanished = asks ? new SyncVanished(going.Length, of, by, going.SelectMany(e => SyncBytes.FromHex(What(e))!).ToArray()) : null;
             return new SyncStatus(ways, send.Count + here, store.Waiting().Count(n => !asked.Contains(n) && !n.Kind.StartsWith(Own, StringComparison.Ordinal)), devices, vanished, b.LeftOut);

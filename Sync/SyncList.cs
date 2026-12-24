@@ -91,7 +91,10 @@ namespace KillerFamily.Sync
         private static IEnumerable<DevicePublic> Readers(IEnumerable<SyncMember> members, DevicePublic recovery, DevicePublic? pending) =>
             members.Select(m => m.Keys).Concat(new[] { recovery }).Concat(pending == null ? Array.Empty<DevicePublic>() : new[] { pending });
         private SyncId[] Everyone() => Readers(Members, Recovery, Pending).Select(k => k.Id).Concat(Removed.Select(r => r.Id)).ToArray();
-        private static string Named(string name) => string.IsNullOrWhiteSpace(name) || name.Length > 100 ? throw new ArgumentException("A device has a name of up to 100 characters.") : name;
+        /// <summary>Whether that number was ever used here, also by a removed device or a recovery code. It can't be added then.</summary>
+        internal bool Knows(SyncId id) => Everyone().Contains(id);
+        internal static bool IsName(string name) => !string.IsNullOrWhiteSpace(name) && name.Length <= 100;
+        private static string Named(string name) => !IsName(name) ? throw new ArgumentException("A device has a name of up to 100 characters.") : name;
 
         // For the tests: lists that nobody may accept.
         internal SyncList KeepingKey(int key) => new SyncList(Number, _before, Members, Removed, Recovery, Pending, Since, key, Array.Empty<Wrapped>());
