@@ -56,6 +56,7 @@
                                      MouseDoubleClick="VersionList_MouseDoubleClick">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                                         <Setter Property="Padding" Value="8,5"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
