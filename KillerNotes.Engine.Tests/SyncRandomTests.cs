@@ -79,17 +79,30 @@ namespace KillerNotes.Engine.Tests
                     Assert.Fail(string.Join("\n", differ.Concat(_devices.Lying().Where(l => l.Contains(id)))));
                 }
 
-            // Each device empties its trash by itself, so what one of them let go of can only be in the trash of the others.
-            var letGo = new HashSet<string>();
+            Assert.DoesNotContain(states, s => s.StartsWith("waiting ", StringComparison.Ordinal));
+
+            // Each device empties its trash by itself. What one of them let go of is in the trash of the others, unless somebody
+            // deleted it for good or they let go of it too.
+            var letGo = Names.ToDictionary(d => d, d => { _devices.On(d); return _devices.Notepad.Dropped(); });
+            var anywhere = new HashSet<ItemName>(letGo.Values.SelectMany(n => n));
             var there = new HashSet<string>();
+            var shown = new Dictionary<string, string[]>();
+            var inTrash = new Dictionary<ItemName, string>();
             foreach (string device in Names)
             {
-                _devices.On(device);
-                letGo.UnionWith(_devices.Notepad.Dropped().Select(n => n.Id.ToString()));
+                shown[device] = _devices.Show(device).Split('\n');
                 there.UnionWith(Live().Concat(NoteStore.ListTrash<NoteRecord>()).Select(n => Text(n.Id)));
+                var trash = new HashSet<string?>(NoteStore.ListTrash<NoteRecord>().Select(n => NoteStore.NoteSyncId(n.Id)));
+                foreach (var name in anywhere)
+                {
+                    string? line = shown[device].SingleOrDefault(l => l.StartsWith("note | " + name.Id, StringComparison.Ordinal));
+                    bool expected = !letGo[device].Contains(name) && _devices.Notepad.Get(name)?.State is { Deleted: false };
+                    Assert.True(line != null == expected && line != null == trash.Contains(name.Id.ToString()), $"{device}: {name.Id} should be in the trash: {expected}, and there is: {line}");
+                    if (line == null) continue;
+                    if (!inTrash.TryGetValue(name, out string? same)) inTrash[name] = line; else Assert.Equal(same, line);
+                }
             }
-            Assert.All(Names, device => { _devices.On(device); Assert.DoesNotContain(Live(), n => letGo.Contains(NoteStore.NoteSyncId(n.Id) ?? "")); });
-            string[] Everything(string device) => [.. _devices.Show(device).Split('\n').Where(l => !l.StartsWith("note | ", StringComparison.Ordinal) || !letGo.Contains(l.Split(' ')[2]))];
+            string[] Everything(string device) => [.. shown[device].Where(l => !anywhere.Any(n => l.StartsWith("note | " + n.Id, StringComparison.Ordinal)))];
             string[] other = Everything(Names[0]);
             foreach (string device in Names.Skip(1))
             {

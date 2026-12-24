@@ -252,6 +252,38 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(["a"], Titles());
         }
 
+        [Theory]
+        [InlineData("pc", false)]
+        [InlineData("pc", true)]
+        [InlineData("phone", false)]
+        [InlineData("phone", true)]
+        public void ANoteThatOneDeletesWhileAnothersTrashLetsGoOfItIsWholeOrGone(string first, bool isLong)
+        {
+            Start();
+            string text = isLong ? Long("long") : "short";
+            _devices.On("pc");
+            Type(Find("a"), "a", "<P>" + text + "</P>");
+            Same("pc", "phone", "laptop");
+            _devices.On("phone");
+            NoteStore.Delete(Find("a"));
+            _devices.On("pc");
+            NoteStore.Trash(Find("a"));
+            AsAnOlderVersion("DELETE FROM notes");
+            string[] all = first == "pc" ? ["pc", "phone", "laptop"] : ["phone", "pc", "laptop"];
+            _devices.Settle(all);
+            Assert.Equal([], all.SelectMany(_devices.Differences));
+            NothingWaits(all);
+            var left = new List<int>();
+            foreach (string device in all)
+            {
+                _devices.On(device);
+                Assert.Empty(Titles());
+                Assert.All(NoteStore.ListTrash<NoteRecord>(), n => Assert.Equal(text, Text(n.Id)));
+                if (device != "pc") left.Add(NoteStore.ListTrash<NoteRecord>().Count);
+            }
+            Assert.Single(left.Distinct());
+        }
+
         [Fact]
         public void ANoteThatIsOnlyInTheOthersTrashWaitsForNoFile()
         {

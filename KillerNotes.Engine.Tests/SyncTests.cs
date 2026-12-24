@@ -27,7 +27,10 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal([], devices.SelectMany(_devices.Differences));
             string first = _devices.Show(devices[0]);
             foreach (string device in devices.Skip(1)) Assert.Equal(first, _devices.Show(device));
+            NothingWaits(devices);
         }
+
+        private void NothingWaits(params string[] devices) => Assert.DoesNotContain(devices.SelectMany(_devices.States), s => s.StartsWith("waiting ", StringComparison.Ordinal));
 
         // ---- Text and title ----
 
