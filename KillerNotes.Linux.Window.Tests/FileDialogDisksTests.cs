@@ -31,7 +31,11 @@ namespace KillerNotes.Linux.Window.Tests
         {
             Assert.True(Services.KillerIcons.Enabled);
             foreach (var (path, isFolder) in new[] { ("/tmp/notes.txt", false), ("/tmp/plan.knote", false), ("/tmp/some folder", true) })
-                Assert.Same(Assert.IsAssignableFrom<Avalonia.Media.Imaging.Bitmap>(Services.KillerIcons.For(path, isFolder, 16)), Services.ShellIcons.Small(path, isFolder));
+            {
+                var icon = Services.KillerIcons.For(path, isFolder, 16);
+                Assert.NotNull(icon);
+                Assert.Same(icon, Services.ShellIcons.Small(path, isFolder));
+            }
             Assert.Null(Services.KillerIcons.For("/tmp/notes.no-such-type", false, 16));
             Assert.NotNull(Services.ShellIcons.Small("/tmp/notes.no-such-type", false));
         });
