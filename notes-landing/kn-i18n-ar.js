@@ -552,7 +552,7 @@ Object.assign(D, {
  "ak_kf": "صدفة Windows مفتوحة المصدر للمستخدمين المحترفين",
  "ak_kd": "تقويم مشفّر مفتوح المصدر لأنظمة Windows وLinux وAndroid",
  "ak_kb": "منصة تشخيص وإصلاح مفتوحة المصدر لنظام Windows",
- "ak_kst": "ألبوم لقطات شاشة مشفّر مفتوح المصدر لنظامي Windows وLinux",
+ "ak_kst": "ألبوم لقطات شاشة مشفّر وكاميرا افتراضية مفتوحا المصدر لنظامي Windows وLinux",
  "kn_mcp_hero": "أنشئ الملاحظات ونظّمها وابحث عنها وصدّرها من الوكيل الذي تختاره.",
  "mcp_install_title": "تثبيت <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span>",
  "kn_mcp_intro": "يتضمن KillerMCP كل أدوات KillerTools البالغ عددها 81 إضافة إلى أدوات من تطبيقات Killer المدعومة في اتصال محلي واحد. ويكتشف المثبّت KillerNotes ويسجّل ذلك الاتصال المشترك لدى عملاء الوكلاء المدعومين.",

@@ -552,7 +552,7 @@ Object.assign(D, {
  "ak_kf": "Shell Windows sumber terbuka untuk pengguna mahir",
  "ak_kd": "Kalender terenkripsi sumber terbuka untuk Windows, Linux, dan Android",
  "ak_kb": "Meja kerja diagnosis dan perbaikan sumber terbuka untuk Windows",
- "ak_kst": "Album tangkapan layar terenkripsi sumber terbuka untuk Windows dan Linux",
+ "ak_kst": "Album tangkapan layar terenkripsi dan kamera virtual sumber terbuka untuk Windows dan Linux",
  "kn_mcp_hero": "Buat, atur, temukan, dan ekspor catatan dari agen pilihan Anda.",
  "mcp_install_title": "Instal <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span>",
  "kn_mcp_intro": "KillerMCP mencakup semua 81 utilitas KillerTools ditambah alat dari aplikasi Killer yang didukung dalam satu koneksi lokal. Penginstal mendeteksi KillerNotes dan mendaftarkan koneksi bersama itu ke klien agen yang didukung.",

@@ -540,7 +540,7 @@ var I18N = {
   "ak_kf": "Odprtokodna lupina Windows za zahtevne uporabnike",
   "ak_kd": "Odprtokodni šifrirani koledar za Windows, Linux in Android",
   "ak_kb": "Odprtokodno okolje za diagnostiko in popravila sistema Windows",
-  "ak_kst": "Odprtokodni šifrirani album posnetkov zaslona za Windows in Linux",
+  "ak_kst": "Odprtokodni šifrirani album posnetkov zaslona in navidezna kamera za Windows in Linux",
   "kn_mcp_hero": "Ustvarjajte, razvrščajte, iščite in izvažajte zapiske prek agenta po svoji izbiri.",
   "mcp_install_title": "Namestite <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span>",
   "kn_mcp_intro": "KillerMCP združuje vseh 81 pripomočkov KillerTools in orodja podprtih aplikacij Killer v eni lokalni povezavi. Namestitveni program zazna KillerNotes in to skupno povezavo registrira pri podprtih odjemalcih agentov.",
@@ -1117,7 +1117,7 @@ var I18N = {
   "ak_ks": "Scanner di rete open source per Windows e Linux",
   "ak_kf": "Shell Windows open source per utenti esperti",
   "ak_kb": "Banco di diagnosi e riparazione open source per Windows",
-  "ak_kst": "Album di screenshot cifrato open source per Windows e Linux",
+  "ak_kst": "Album di screenshot cifrato e videocamera virtuale open source per Windows e Linux",
   "ak_kd": "Calendario cifrato open source per Windows, Linux e Android",
   "tech_kicker": "Tecnica",
   "tech_sub": "Come funziona davvero il blocco note: archiviazione, ricerca, cifratura e i formati di condivisione."
@@ -1604,7 +1604,7 @@ var I18N = {
   "ak_ks": "Nyílt forráskódú hálózati szkenner Windowshoz és Linuxhoz",
   "ak_kf": "Nyílt forráskódú Windows shell haladó felhasználóknak",
   "ak_kb": "Nyílt forráskódú diagnosztikai és javítóeszköz Windowshoz",
-  "ak_kst": "Nyílt forráskódú, titkosított képernyőkép-album Windowshoz és Linuxhoz",
+  "ak_kst": "Nyílt forráskódú, titkosított képernyőkép-album és virtuális kamera Windowshoz és Linuxhoz",
   "ak_kd": "Nyílt forráskódú, titkosított naptár Windowshoz, Linuxhoz és Androidhoz",
   "tech_kicker": "Műszaki",
   "tech_sub": "Hogyan működik a jegyzettömb valójában: tárolás, keresés, titkosítás és megosztási formátumok."
@@ -2092,7 +2092,7 @@ var I18N = {
   "ak_ks": "Otwartoźródłowy skaner sieci dla Windows i Linuksa",
   "ak_kf": "Otwartoźródłowa powłoka Windows dla zaawansowanych użytkowników",
   "ak_kb": "Otwartoźródłowe narzędzie do diagnostyki i naprawy dla Windows",
-  "ak_kst": "Otwartoźródłowy szyfrowany album zrzutów ekranu dla Windows i Linuksa",
+  "ak_kst": "Otwartoźródłowy szyfrowany album zrzutów ekranu i wirtualna kamera dla Windows i Linuksa",
   "ak_kd": "Otwartoźródłowy szyfrowany kalendarz dla Windows, Linuksa i Androida",
   "tech_kicker": "Szczegóły techniczne",
   "tech_sub": "Jak notatnik naprawdę działa: przechowywanie, wyszukiwanie, szyfrowanie i formaty udostępniania.",
@@ -2579,7 +2579,7 @@ var I18N = {
   "ak_ks": "Open-source síťový skener pro Windows a Linux",
   "ak_kf": "Open-source Windows shell pro pokročilé uživatele",
         "ak_kb": "Nástroj pro diagnostiku a opravy s otevřeným zdrojem pro Windows",
-        "ak_kst": "Šifrované album snímků obrazovky s otevřeným zdrojem pro Windows a Linux",
+        "ak_kst": "Šifrované album snímků obrazovky a virtuální kamera s otevřeným zdrojem pro Windows a Linux",
         "ak_kd": "Šifrovaný kalendář pro Windows, Linux a Android s otevřeným zdrojem",
   "tech_kicker": "Technické",
   "tech_sub": "Jak poznámkový blok skutečně funguje: úložiště, vyhledávání, šifrování a formáty sdílení.",
@@ -3067,7 +3067,7 @@ var I18N = {
   "ak_ks": "Escáner de red de código abierto para Windows y Linux",
   "ak_kf": "Shell de Windows de código abierto para usuarios avanzados",
         "ak_kb": "Banco de diagnóstico y reparación de código abierto para Windows",
-        "ak_kst": "Álbum de capturas de pantalla cifrado de código abierto para Windows y Linux",
+        "ak_kst": "Álbum de capturas de pantalla cifrado y cámara virtual de código abierto para Windows y Linux",
         "ak_kd": "Calendario cifrado y de código abierto para Windows, Linux y Android",
   "tech_kicker": "Técnico",
   "tech_sub": "Cómo funciona realmente el bloc de notas: almacenamiento, búsqueda, cifrado y los formatos de compartición."
@@ -3555,7 +3555,7 @@ var I18N = {
   "ak_ks": "Open-Source-Netzwerkscanner für Windows und Linux",
   "ak_kf": "Open-Source-Windows-Shell für Power-User",
         "ak_kb": "Open-Source-Werkbank für Diagnose und Reparatur unter Windows",
-        "ak_kst": "Verschlüsseltes Open-Source-Screenshot-Album für Windows und Linux",
+        "ak_kst": "Verschlüsseltes Open-Source-Screenshot-Album und virtuelle Kamera für Windows und Linux",
         "ak_kd": "Quelloffener, verschlüsselter Kalender für Windows, Linux und Android",
   "tech_kicker": "Technik",
   "tech_sub": "Wie der Notizblock wirklich funktioniert: Speicherung, Suche, Verschlüsselung und die Freigabeformate."
@@ -4043,7 +4043,7 @@ var I18N = {
   "ak_ks": "Scanner réseau open source pour Windows et Linux",
   "ak_kf": "Shell Windows open source pour utilisateurs avancés",
         "ak_kb": "Atelier de diagnostic et de réparation open source pour Windows",
-        "ak_kst": "Album de captures d’écran chiffré open source pour Windows et Linux",
+        "ak_kst": "Album de captures d’écran chiffré et caméra virtuelle open source pour Windows et Linux",
         "ak_kd": "Agenda chiffré et open source pour Windows, Linux et Android",
   "tech_kicker": "Technique",
   "tech_sub": "Comment le bloc-notes fonctionne vraiment : stockage, recherche, chiffrement et formats de partage."
@@ -4531,7 +4531,7 @@ var I18N = {
   "ak_ks": "Windows と Linux 向けオープンソースネットワークスキャナー",
   "ak_kf": "Windows パワーユーザー向けオープンソースシェル",
         "ak_kb": "Windows 用オープンソース診断・修復ワークベンチ",
-        "ak_kst": "Windows と Linux 用オープンソース暗号化スクリーンショットアルバム",
+        "ak_kst": "Windows と Linux 用オープンソース暗号化スクリーンショットアルバムと仮想カメラ",
         "ak_kd": "Windows、Linux、Android 向けのオープンソース暗号化カレンダー",
   "tech_kicker": "技術情報",
   "tech_sub": "このノートが実際にどう動くか: ストレージ、検索、暗号化、そして共有フォーマット。"
@@ -5019,7 +5019,7 @@ var I18N = {
   "ak_ks": "Windows ve Linux için açık kaynaklı ağ tarayıcı",
   "ak_kf": "İleri kullanıcılar için açık kaynaklı Windows kabuğu",
         "ak_kb": "Windows için açık kaynaklı arıza tespit ve onarım aracı",
-        "ak_kst": "Windows ve Linux için açık kaynaklı, şifreli ekran görüntüsü albümü",
+        "ak_kst": "Windows ve Linux için açık kaynaklı, şifreli ekran görüntüsü albümü ve sanal kamera",
         "ak_kd": "Windows, Linux ve Android için açık kaynaklı, şifreli takvim",
   "tech_kicker": "Teknik",
   "tech_sub": "Not defterinin gerçekte nasıl çalıştığı: depolama, arama, şifreleme ve paylaşım biçimleri."
@@ -5507,7 +5507,7 @@ var I18N = {
   "ak_ks": "Windows 和 Linux 開放原始碼網路掃描器",
   "ak_kf": "Windows 進階使用者的開放原始碼 Shell",
         "ak_kb": "適用於 Windows 的開源診斷與修復工作台",
-        "ak_kst": "適用於 Windows 和 Linux 的開源加密螢幕截圖相簿",
+        "ak_kst": "適用於 Windows 和 Linux 的開源加密螢幕截圖相簿與虛擬攝影機",
         "ak_kd": "Windows、Linux 和 Android 上的開源加密行事曆",
   "tech_kicker": "技術",
   "tech_sub": "這款記事本實際的運作方式：儲存、搜尋、加密與分享格式。"
@@ -5995,7 +5995,7 @@ var I18N = {
   "ak_ks": "Windows 和 Linux 开源网络扫描器",
   "ak_kf": "Windows 高级用户的开源 Shell",
         "ak_kb": "适用于 Windows 的开源诊断与修复工作台",
-        "ak_kst": "适用于 Windows 和 Linux 的开源加密截图相册",
+        "ak_kst": "适用于 Windows 和 Linux 的开源加密截图相册与虚拟摄像头",
         "ak_kd": "Windows、Linux 和 Android 上的开源加密日历",
   "tech_kicker": "技术",
   "tech_sub": "记事本的实际运作方式：存储、搜索、加密和分享格式。"
@@ -6483,7 +6483,7 @@ var I18N = {
   "ak_ks": "Windows ও Linux-এর জন্য ওপেন-সোর্স নেটওয়ার্ক স্ক্যানার",
   "ak_kf": "Windows পাওয়ার ইউজারদের জন্য ওপেন-সোর্স শেল",
         "ak_kb": "Windows-এর জন্য ওপেন-সোর্স ডায়াগনসিস ও মেরামতের ওয়ার্কবেঞ্চ",
-        "ak_kst": "Windows ও Linux-এর জন্য ওপেন-সোর্স এনক্রিপ্টেড স্ক্রিনশট অ্যালবাম",
+        "ak_kst": "Windows ও Linux-এর জন্য ওপেন-সোর্স এনক্রিপ্টেড স্ক্রিনশট অ্যালবাম ও ভার্চুয়াল ক্যামেরা",
         "ak_kd": "Windows, Linux ও Android-এর জন্য ওপেন-সোর্স এনক্রিপ্টেড ক্যালেন্ডার",
   "tech_kicker": "টেকনিক্যাল",
   "tech_sub": "নোটপ্যাডটি আসলে কীভাবে কাজ করে: স্টোরেজ, সার্চ, এনক্রিপশন আর শেয়ারিং ফরম্যাট।"
@@ -6970,7 +6970,7 @@ var I18N = {
   "ak_ks": "Сетевой сканер с открытым исходным кодом для Windows и Linux",
   "ak_kf": "Оболочка Windows с открытым исходным кодом для опытных пользователей",
   "ak_kb": "Инструмент диагностики и ремонта с открытым кодом для Windows",
-  "ak_kst": "Зашифрованный альбом скриншотов с открытым кодом для Windows и Linux",
+  "ak_kst": "Зашифрованный альбом скриншотов и виртуальная камера с открытым кодом для Windows и Linux",
   "ak_kd": "Зашифрованный календарь с открытым исходным кодом для Windows, Linux и Android",
   "tech_kicker": "Техническая",
   "tech_sub": "Как блокнот работает на самом деле: хранение, поиск, шифрование и форматы обмена."
@@ -7457,7 +7457,7 @@ var I18N = {
   "ak_ks": "Windows және Linux үшін ашық бастапқы кодты желі сканері",
   "ak_kf": "Тәжірибелі пайдаланушыларға арналған ашық бастапқы кодты Windows қабықшасы",
   "ak_kb": "Windows үшін ашық бастапқы кодты диагностика және жөндеу құралы",
-  "ak_kst": "Windows және Linux үшін ашық бастапқы кодты шифрланған скриншот альбомы",
+  "ak_kst": "Windows және Linux үшін ашық бастапқы кодты шифрланған скриншот альбомы және виртуалды камера",
   "ak_kd": "Windows, Linux және Android үшін ашық бастапқы кодты шифрланған күнтізбе",
   "tech_kicker": "Техникалық",
   "tech_sub": "Блокнот шын мәнінде қалай жұмыс істейді: сақтау, іздеу, шифрлау және бөлісу пішімдері."
@@ -7944,7 +7944,7 @@ var I18N = {
   "ak_ks": "Trình quét mạng mã nguồn mở cho Windows và Linux",
   "ak_kf": "Windows shell mã nguồn mở cho người dùng nâng cao",
   "ak_kb": "Bàn làm việc chẩn đoán và sửa chữa mã nguồn mở cho Windows",
-  "ak_kst": "Album ảnh chụp màn hình mã hóa mã nguồn mở cho Windows và Linux",
+  "ak_kst": "Album ảnh chụp màn hình mã hóa và camera ảo mã nguồn mở cho Windows và Linux",
   "ak_kd": "Lịch mã hóa mã nguồn mở cho Windows, Linux và Android",
   "tech_kicker": "Kỹ thuật",
   "tech_sub": "Cách mà sổ tay thực sự hoạt động: lưu trữ, tìm kiếm, mã hóa và các định dạng chia sẻ."
@@ -8433,7 +8433,7 @@ I18N.uk = {
  "ak_ks": "Мережевий сканер з відкритим кодом для Windows і Linux",
  "ak_kf": "Оболонка Windows з відкритим кодом для досвідчених користувачів",
  "ak_kb": "Інструмент діагностики та ремонту з відкритим кодом для Windows",
- "ak_kst": "Зашифрований альбом знімків екрана з відкритим кодом для Windows і Linux",
+ "ak_kst": "Зашифрований альбом знімків екрана та віртуальна камера з відкритим кодом для Windows і Linux",
  "ak_kd": "Зашифрований календар з відкритим кодом для Windows, Linux і Android",
  "tech_kicker": "Технічні деталі",
  "tech_sub": "Як насправді працює блокнот: зберігання, пошук, шифрування та формати спільного доступу."
@@ -8920,7 +8920,7 @@ I18N.nb = {
  "ak_ks": "Nettverksskanner med åpen kildekode for Windows og Linux",
  "ak_kf": "Windows-skall med åpen kildekode for avanserte brukere",
  "ak_kb": "Verktøy for feilsøking og reparasjon med åpen kildekode for Windows",
- "ak_kst": "Kryptert skjermbildealbum med åpen kildekode for Windows og Linux",
+ "ak_kst": "Kryptert skjermbildealbum og virtuelt kamera med åpen kildekode for Windows og Linux",
  "ak_kd": "Kryptert kalender med åpen kildekode for Windows, Linux og Android",
  "tech_kicker": "Teknisk",
  "tech_sub": "Hvordan notatblokka faktisk fungerer: lagring, søk, kryptering og delingsformatene."
@@ -9407,7 +9407,7 @@ I18N.pt = {
  "ak_ks": "Scanner de rede de código aberto para Windows e Linux",
  "ak_kf": "Shell do Windows de código aberto para usuários avançados",
  "ak_kb": "Bancada de diagnóstico e reparo de código aberto para Windows",
- "ak_kst": "Álbum de capturas de tela criptografado de código aberto para Windows e Linux",
+ "ak_kst": "Álbum de capturas de tela criptografado e câmera virtual de código aberto para Windows e Linux",
  "ak_kd": "Agenda criptografada de código aberto para Windows, Linux e Android",
  "tech_kicker": "Técnico",
  "tech_sub": "Como o bloco de notas realmente funciona: armazenamento, pesquisa, criptografia e formatos de compartilhamento."
@@ -13206,7 +13206,7 @@ Object.assign(I18N["sv"] || (I18N["sv"] = {}), {
  "ak_kf": "Windows-skal med öppen källkod för avancerade användare",
  "ak_kd": "Krypterad kalender med öppen källkod för Windows, Linux och Android",
  "ak_kb": "Arbetsbänk för diagnos och reparation med öppen källkod för Windows",
- "ak_kst": "Krypterat skärmbildsalbum med öppen källkod för Windows och Linux",
+ "ak_kst": "Krypterat skärmbildsalbum och virtuell kamera med öppen källkod för Windows och Linux",
  "kn_mcp_hero": "Skapa, organisera, hitta och exportera anteckningar från den agent du väljer.",
  "mcp_install_title": "Installera <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span>",
  "kn_mcp_intro": "KillerMCP innehåller alla 81 KillerTools-verktyg plus verktyg från de Killer-appar som stöds, i en enda lokal anslutning. Installationsprogrammet hittar KillerNotes och registrerar den delade anslutningen hos agentklienter som stöds.",
@@ -13553,7 +13553,7 @@ Object.assign(I18N["ko"] || (I18N["ko"] = {}), {
  "ak_kf": "고급 사용자를 위한 Windows용 오픈 소스 셸",
  "ak_kd": "Windows, Linux 및 Android용 오픈 소스 암호화 캘린더",
  "ak_kb": "Windows용 오픈 소스 진단 및 복구 워크벤치",
- "ak_kst": "Windows 및 Linux용 오픈 소스 암호화 스크린샷 앨범"
+ "ak_kst": "Windows 및 Linux용 오픈 소스 암호화 스크린샷 앨범 및 가상 카메라"
 });
 Object.assign(I18N["ko"] || (I18N["ko"] = {}), {
  "kn_mcp_hero": "원하는 에이전트에서 메모를 만들고, 정리하고, 찾고, 내보내세요.",

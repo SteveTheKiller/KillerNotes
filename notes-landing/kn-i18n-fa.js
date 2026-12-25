@@ -552,7 +552,7 @@ Object.assign(D, {
  "ak_kf": "پوسته Windows متن‌باز برای کاربران حرفه‌ای",
  "ak_kd": "تقویم رمزگذاری‌شده متن‌باز برای Windows، Linux و Android",
  "ak_kb": "میز کار تشخیص و تعمیر متن‌باز برای Windows",
- "ak_kst": "آلبوم عکس صفحه رمزگذاری‌شده متن‌باز برای Windows و Linux",
+ "ak_kst": "آلبوم عکس صفحه رمزگذاری‌شده و دوربین مجازی متن‌باز برای Windows و Linux",
  "kn_mcp_hero": "یادداشت‌ها را از عامل دلخواهتان بسازید، سازمان‌دهی کنید، پیدا کنید و برون‌بری کنید.",
  "mcp_install_title": "نصب <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span>",
  "kn_mcp_intro": "KillerMCP همه 81 ابزار KillerTools را به‌علاوه ابزارهای برنامه‌های Killer پشتیبانی‌شده در یک اتصال محلی دارد. نصب‌کننده KillerNotes را تشخیص می‌دهد و آن اتصال مشترک را در کلاینت‌های عامل پشتیبانی‌شده ثبت می‌کند.",

@@ -552,7 +552,7 @@ Object.assign(D, {
  "ak_kf": "ماہر صارفین کے لیے Windows کا اوپن سورس شیل",
  "ak_kd": "Windows، Linux اور Android کے لیے اوپن سورس خفیہ کردہ کیلنڈر",
  "ak_kb": "Windows کے لیے اوپن سورس تشخیص اور مرمت کی ورک بینچ",
- "ak_kst": "Windows اور Linux کے لیے اوپن سورس خفیہ کردہ اسکرین شاٹ البم",
+ "ak_kst": "Windows اور Linux کے لیے اوپن سورس خفیہ کردہ اسکرین شاٹ البم اور ورچوئل کیمرہ",
  "kn_mcp_hero": "اپنے پسندیدہ ایجنٹ سے نوٹس بنائیں، ترتیب دیں، تلاش کریں اور برآمد کریں۔",
  "mcp_install_title": "<span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\" style=\"color:var(--accent)\">MCP</span></span> انسٹال کریں",
  "kn_mcp_intro": "KillerMCP میں KillerTools کی تمام 81 افادیتیں اور تعاون یافتہ Killer ایپس کے ٹولز ایک مقامی کنکشن میں شامل ہیں۔ انسٹالر KillerNotes کو پہچانتا ہے اور اس مشترکہ کنکشن کو تعاون یافتہ ایجنٹ کلائنٹس کے ساتھ رجسٹر کرتا ہے۔",
