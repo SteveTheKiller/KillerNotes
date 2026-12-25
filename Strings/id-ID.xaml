@@ -500,6 +500,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sidebar">Bilah samping</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Kiri</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Kanan</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Sembunyikan ikon otomatis</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Pindahkan bilah samping ke kiri / kanan</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Layar penuh</sys:String>
     <sys:String x:Key="Str_KS_About">Tentang KillerNotes</sys:String>

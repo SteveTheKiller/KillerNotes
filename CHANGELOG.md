@@ -34,6 +34,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a tag's new color shows in the notes list right away. The tags there kept the old one until their note changed.
 - The red of delete buttons, errors and a card's X is easier to read: lighter in most dark themes, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
 - On Windows and Linux, 98SE keeps its search box and note tabs in the title bar like the other themes. The search sat in the sidebar and the tabs in a row of their own.
+- On Windows and Linux, a collapsed sidebar opens at the width you gave it after a language change. It opened at its narrowest.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
 - On Linux, a turn of the mouse wheel moves dialogs, menus and cards as far as on Windows, where it went less than half. It also works while the pointer is between two lines, where nothing moved.
@@ -58,6 +59,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the note when the mouse rests at that edge.
 - On Linux, right-clicking the dock or taskbar icon also offers New note, Today's note and Search all notes, with icons where the desktop shows them. AppImages and copies run from a folder have the list too.
 - On Linux, the tray menu has icons beside its rows, and it follows a language change right away.
 - On Android, About links to the privacy policy.

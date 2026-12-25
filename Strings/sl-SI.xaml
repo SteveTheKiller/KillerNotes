@@ -444,6 +444,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sidebar">Stranska vrstica</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Levo</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Desno</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Samodejno skrij ikone</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Premakni stransko vrstico levo / desno</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Celozaslonski način</sys:String>
     <sys:String x:Key="Str_KS_About">O programu KillerNotes</sys:String>

@@ -663,7 +663,7 @@
             <!-- Chrome strip behind the whole row: same BackgroundBrush as the title bar and
                  footer, so the sidebar and both bars merge into one chrome surface, and the
                  side margins carry the grain like the other bars (family pattern) -->
-            <Border Grid.ColumnSpan="3" Background="{DynamicResource BackgroundBrush}"
+            <Border x:Name="SidebarChrome" Grid.ColumnSpan="3" Background="{DynamicResource BackgroundBrush}"
                     controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="BackgroundBrush">
                 <Border IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}"
                         Background="{DynamicResource GrainTileBrush}"/>

@@ -487,6 +487,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sidebar">Oldalsáv</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Bal</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Jobb</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Ikonok automatikus elrejtése</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Oldalsáv mozgatása balra / jobbra</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Teljes képernyő</sys:String>
     <sys:String x:Key="Str_KS_About">A KillerNotes-ról</sys:String>

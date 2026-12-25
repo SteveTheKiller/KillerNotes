@@ -496,6 +496,7 @@
     <sys:String x:Key="Str_Sidebar">사이드바</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">왼쪽</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">오른쪽</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">아이콘 자동 숨기기</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">사이드바를 왼쪽/오른쪽으로 이동</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">전체 화면</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes 정보</sys:String>

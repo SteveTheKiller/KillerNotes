@@ -274,6 +274,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sidebar">Barra lateral</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Izquierda</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Derecha</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Ocultar iconos automáticamente</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Barra lateral a la izquierda / derecha</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Pantalla completa</sys:String>
     <sys:String x:Key="Str_KS_About">Acerca de KillerNotes</sys:String>

@@ -88,6 +88,9 @@ namespace KillerNotes.Shell
 
         private void ApplySidebarSide()
         {
+            // An autohide rail goes back into its column first, and leaves again on the new side (SidebarAutohide.cs).
+            bool railOut = RailStaysOut;
+            ShowRail();
             if (_sidebarMirrored != _sidebarRight)
             {
                 MirrorColumns(ScaleHost);
@@ -103,6 +106,7 @@ namespace KillerNotes.Shell
             RailFlyoutAnchor.HorizontalAlignment = _sidebarRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
             RailFlyoutAnchor.Margin = _sidebarRight ? new Thickness(0, 0, 4, 0) : new Thickness(4, 0, 0, 0);
             FlyoutPlacement.UsePane(ContentPane, _sidebarRight ? SidebarSide.Right : SidebarSide.Left);
+            HideRail(railOut);
             UpdateSidebarChevron();
             // The card moves to the other side without resizing, so tabs in the title bar follow it (TitleBarTabs.cs).
             QueueTitleTabs();
@@ -133,10 +137,13 @@ namespace KillerNotes.Shell
         // the card, its bevels and its face all move together; the strip sits in that room.
         private void ApplySidebarInsets()
         {
+            // While an autohide rail is away, the card has a window edge on both sides, and the same air at each.
+            double beside = RailAway && Application.Current?.TryFindResource("ContentPaneMargin") is Thickness card ? card.Right - card.Left : 0;
             foreach (string key in MirroredInsets)
             {
                 if (Application.Current?.TryFindResource(key) is not Thickness t) { ScaleHost.Resources.Remove(key); continue; }
-                var inset = _sidebarRight ? new Thickness(t.Right, t.Top, t.Left, t.Bottom) : t;
+                double left = key == "SidebarPanelMargin" ? t.Left : t.Left + beside;
+                var inset = _sidebarRight ? new Thickness(t.Right, t.Top, left, t.Bottom) : new Thickness(left, t.Top, t.Right, t.Bottom);
                 if (key == "ContentPaneMargin") PlaceTabBand(inset);
                 if (key != "SidebarPanelMargin") inset = WithTabBand(inset);
                 if (inset == t) ScaleHost.Resources.Remove(key);
@@ -167,7 +174,7 @@ namespace KillerNotes.Shell
                  node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
                 if (node is ButtonBase) return;
 
-            // The rail's side card (Shell/NoteCards.cs): one checked tile per side, the kit's side glyphs.
+            // The rail's side card (Shell/NoteCards.cs): one checked tile per side, the kit's side glyphs, then Autohide rail.
             // A right-to-left interface mirrors the window, so the "left" side shows on the right: the
             // glyph and the key go by the side you see, and the right-to-left strings files already
             // name Str_Sidebar_Left as the right.
@@ -179,7 +186,8 @@ namespace KillerNotes.Shell
                 return new KillerFamily.Controls.CardTile((onScreenRight ? SidebarSide.Right : SidebarSide.Left).TileGlyph(),
                     Loc(side.StringKey()), onScreenRight ? "Alt+Shift+Right" : "Alt+Shift+Left", () => SelectSidebarSide(right))
                     { Checked = right == _sidebarRight };
-            }));
+            }).Append(new KillerFamily.Controls.CardTile("\uE77A", Loc("Str_Sidebar_AutohideRail"), null, ToggleRailAutohide) { Checked = RailAutohides }));
+            Autohide.KeepFor(menu);
             menu.PlacementTarget = (UIElement)sender;
             menu.IsOpen = true;
             e.Handled = true;

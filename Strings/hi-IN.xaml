@@ -447,6 +447,7 @@
     <sys:String x:Key="Str_Sidebar">साइडबार</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">बाएँ</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">दाएँ</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">आइकन अपने आप छिपाएँ</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">साइडबार को बाएँ / दाएँ ले जाएँ</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">पूर्ण स्क्रीन</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes के बारे में</sys:String>

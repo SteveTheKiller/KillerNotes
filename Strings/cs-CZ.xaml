@@ -377,6 +377,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sidebar">Postranní panel</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Vlevo</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Vpravo</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Automaticky skrývat ikony</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Postranní panel vlevo / vpravo</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Celá obrazovka</sys:String>
     <sys:String x:Key="Str_KS_About">O aplikaci KillerNotes</sys:String>

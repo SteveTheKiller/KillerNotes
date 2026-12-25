@@ -425,6 +425,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sidebar">Pasek boczny</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Lewa</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Prawa</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Automatycznie ukrywaj ikony</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Przesuń pasek boczny w lewo/w prawo</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Pełny ekran</sys:String>
     <sys:String x:Key="Str_KS_About">O KillerNotes</sys:String>

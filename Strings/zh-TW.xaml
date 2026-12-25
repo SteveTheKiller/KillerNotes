@@ -272,6 +272,7 @@
     <sys:String x:Key="Str_Sidebar">側邊欄</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">左側</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">右側</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">自動隱藏圖示</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">側邊欄移到左 / 右側</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">全螢幕</sys:String>
     <sys:String x:Key="Str_KS_About">關於 KillerNotes</sys:String>

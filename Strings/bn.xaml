@@ -272,6 +272,7 @@
     <sys:String x:Key="Str_Sidebar">সাইডবার</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">বাঁ দিকে</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">ডান দিকে</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">আইকন আপনাআপনি লুকান</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">সাইডবার বাঁয়ে / ডানে</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">পূর্ণ স্ক্রিন</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes সম্পর্কে</sys:String>

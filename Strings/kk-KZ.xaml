@@ -498,6 +498,7 @@
     <sys:String x:Key="Str_Sidebar">Бүйірлік панель</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Сол</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Оң</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Белгішелерді автоматты жасыру</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Бүйірлік панельді солға / оңға жылжыту</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Толық экран</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes туралы</sys:String>

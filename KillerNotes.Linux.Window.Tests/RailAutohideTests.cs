@@ -1,0 +1,210 @@
+using System.Reflection;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using KillerNotes.Services;
+using KillerNotes.Shell;
+using Xunit;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>Autohide rail: a folded sidebar's icons leave the window, and come back over the note at that edge.</summary>
+    public sealed class RailAutohideTests
+    {
+        [Theory]
+        [InlineData(false, "EnUS", 1.0)]
+        [InlineData(true, "EnUS", 1.0)]
+        [InlineData(false, "EnUS", 1.25)]
+        [InlineData(true, "EnUS", 1.1)]
+        [InlineData(false, "Ar", 1.0)]
+        public Task AFoldedRailLeavesAndComesBackWithoutMovingThePage(bool right, string language, double app) => Sidebar(async (real, main) =>
+        {
+            void Speak(Locale spoken) { LocaleManager.Apply(spoken); Do(main, "LanguageChanged"); }
+            var was = LocaleManager.Current;
+            try
+            {
+                Speak(Enum.Parse<Locale>(language));
+                Do(main, "SelectSidebarSide", right);
+                main.ApplyAppScale(app);
+                await Wait(real, 200);
+                bool onRight = right != (language == "Ar");
+                Rect open = Page(real);
+
+                Do(main, "ToggleSidebar"); await Wait(real, 500);
+                Rect rail = Rail(real);
+                Assert.True(Shown(real), "the rail left at once");
+                Assert.Equal(24 * app, rail.Width, 1);
+                await Wait(real, 1200);
+                Assert.False(Shown(real), "the rail is still there");
+
+                // The page has the rail's room, and as much air beside this edge as beside the other one.
+                Rect folded = Page(real);
+                double wide = real.Window.Bounds.Width;
+                Assert.Equal(wide - folded.Right, folded.Left, 1);
+                Assert.True(folded.Left < 8 * app);
+
+                Point edge = new(onRight ? wide - 2 : 2, rail.Center.Y);
+                real.Window.MouseMove(new(wide / 2, rail.Center.Y));
+                real.Window.MouseMove(edge); await Wait(real, 900);
+                Assert.True(Shown(real), "resting at the edge didn't bring the rail");
+                real.Shoot($"rail-{(right ? "right" : "left")}-{language}-{app * 100:0}");
+                Rect back = Rail(real);
+                Assert.Equal((rail.X, rail.Y, rail.Width, rail.Height), (back.X, back.Y, back.Width, back.Height));
+                Assert.Equal(folded, Page(real));
+
+                real.Window.MouseMove(new(wide / 2, rail.Center.Y)); await Wait(real, 1200);
+                Assert.False(Shown(real), "the rail stayed after the mouse left");
+
+                Do(main, "ToggleSidebar"); await Wait(real, 600);
+                Assert.True(Shown(real));
+                Assert.Equal(open, Page(real));
+            }
+            finally { Speak(was); }
+        }, autohide: true);
+
+        [Fact]
+        public Task TheCardTurnsItOnAndOffAndAnotherSideKeepsIt() => Sidebar(async (real, main) =>
+        {
+            Do(main, "ToggleSidebar"); await Wait(real, 1500);
+            Assert.True(Shown(real), "it is off until somebody turns it on");
+            Rect usual = Page(real);
+
+            await Pick(real, "Autohide rail");
+            Assert.Equal("1", App.GetSetting("SidebarRailAutohide"));
+            await Leave(real);
+            Assert.False(Shown(real));
+            Rect folded = Page(real);
+            Assert.True(folded.Left < usual.Left);
+
+            Do(main, "SelectSidebarSide", true); await Leave(real);
+            Assert.False(Shown(real));
+            Assert.Equal(folded, Page(real));
+            Do(main, "SelectSidebarSide", false); await Leave(real);
+
+            // A new app size or language lays the sidebar out again.
+            main.ApplyAppScale(1.2); await Wait(real, 200);
+            Assert.False(Shown(real));
+            main.ApplyAppScale(1.0); await Wait(real, 200);
+            Do(main, "LanguageChanged"); await Wait(real, 200);
+            Assert.False(Shown(real));
+            Assert.Equal(folded, Page(real));
+
+            // 98SE has no room between the page and the window's frame, and the other themes get theirs back.
+            double Room() => Page(real).Left - Place(real, real.Named<Border>("SidebarChrome")).Left;
+            Assert.True(Room() > 3);
+            var theme = ThemeManager.Current;
+            try
+            {
+                ThemeManager.Apply(Theme.SE98); await Wait(real, 300);
+                Assert.Equal(0, Room(), 1);
+            }
+            finally { ThemeManager.Apply(theme); }
+            await Wait(real, 300);
+            Assert.Equal(folded, Page(real));
+
+            real.Window.MouseMove(new(2, 400)); await Wait(real, 900);
+            Assert.True(Shown(real));
+            await Pick(real, "Autohide rail");
+            Assert.Equal("0", App.GetSetting("SidebarRailAutohide"));
+            await Leave(real);
+            Assert.True(Shown(real));
+            Assert.Equal(usual, Page(real));
+        }, autohide: false);
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task ALanguageChangeWhileFoldedKeepsTheSidebarsWidth(bool autohide) => Sidebar(async (real, main) =>
+        {
+            Rect open = Page(real);
+            Do(main, "ToggleSidebar"); await Wait(real, 500);
+            Do(main, "LanguageChanged"); await Wait(real, 200);
+            Do(main, "ToggleSidebar"); await Wait(real, 600);
+            Assert.Equal(open, Page(real));
+        }, autohide);
+
+        [Theory]
+        [InlineData("Dark")]
+        [InlineData("Light")]
+        [InlineData("SE98")]
+        [InlineData("TrashPolka")]
+        public Task TheRailOverThePageInATheme(string name) => Sidebar(async (real, main) =>
+        {
+            var theme = ThemeManager.Current;
+            try
+            {
+                ThemeManager.Apply(Enum.Parse<Theme>(name));
+                Do(main, "ToggleSidebar"); await Wait(real, 500);
+                await Leave(real);
+                real.Shoot($"rail-{name}-away");
+                Rect folded = Page(real);
+                real.Window.MouseMove(new(2, 400)); await Wait(real, 900);
+                Assert.True(Shown(real));
+                Assert.Equal(folded, Page(real));
+                real.Shoot($"rail-{name}-out");
+                Do(main, "OpenThemeMenu"); await Wait(real, 500);
+                real.Window.MouseMove(new(600, 400)); await Wait(real, 900);
+                Assert.True(Shown(real), "the rail left under its open menu");
+                Do(main, "OpenThemeMenu"); await Wait(real, 300);
+            }
+            finally { ThemeManager.Apply(theme); }
+        }, autohide: true);
+
+        /// <summary>The window with its sidebar open on the left, and everything back afterwards.</summary>
+        private static Task Sidebar(Func<RealWindow, MainWindow, Task> test, bool autohide) => RealWindow.Run(async real =>
+        {
+            var main = (MainWindow)real.Window;
+            App.SetSetting("SidebarRailAutohide", autohide ? "1" : "0");
+            real.Window.MouseMove(new(600, 400));
+            await Wait(real, 100);
+            try { await test(real, main); }
+            finally
+            {
+                App.SetSetting("SidebarRailAutohide", "0");
+                if (App.GetSetting("SidebarCollapsed") == "1") Do(main, "ToggleSidebar");
+                await Wait(real, 400);
+                Do(main, "SelectSidebarSide", false);
+                main.ApplyAppScale(1.0);
+                real.Window.MouseMove(new(600, 400));
+                await Wait(real, 100);
+            }
+        });
+
+        private static async Task Leave(RealWindow real)
+        {
+            real.Window.MouseMove(new(real.Window.Bounds.Width / 2, 400));
+            await Wait(real, 1300);
+        }
+
+        private static async Task Wait(RealWindow real, int ms)
+        {
+            for (var clock = System.Diagnostics.Stopwatch.StartNew(); clock.ElapsedMilliseconds < ms;) { real.Settle(); await Task.Delay(15); }
+            real.Settle();
+        }
+
+        /// <summary>Right-clicks the rail between its buttons and picks a tile of its card.</summary>
+        private static async Task Pick(RealWindow real, string tile)
+        {
+            var host = (Control)real.Named<StackPanel>("RailStack").GetVisualParent()!;
+            real.Click(host, new Point(12, 60), MouseButton.Right);
+            Button? found = null;
+            await real.Until(() => (found = RealWindow.Shown<Button>().FirstOrDefault(b => AutomationProperties.GetName(b) == tile)) != null, tile);
+            Assert.Equal(["Left", "Right", "Autohide rail"], RealWindow.Shown<Button>().Select(b => AutomationProperties.GetName(b)).Where(n => n is "Left" or "Right" or "Autohide rail"));
+            await Wait(real, 300);
+            RealWindow.Shoot($"rail-card-{App.GetSetting("SidebarRailAutohide")}", TopLevel.GetTopLevel(found!)!);
+            real.Click(found!);
+            await Wait(real, 200);
+        }
+
+        private static Rect Place(RealWindow real, Control control) => new Rect(control.Bounds.Size).TransformToAABB(control.TransformToVisual(real.Window)!.Value);
+        private static Rect Page(RealWindow real) => Place(real, real.Named<Border>("ContentPane"));
+        private static Rect Rail(RealWindow real) => Place(real, (Control)real.Named<StackPanel>("RailStack").GetVisualParent()!);
+        private static bool Shown(RealWindow real) => real.Named<StackPanel>("RailStack").GetSelfAndVisualAncestors().All(v => v.IsVisible && v.Opacity > 0);
+
+        private static void Do(MainWindow main, string method, params object[] with) =>
+            typeof(MainWindow).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(main, with);
+    }
+}

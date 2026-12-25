@@ -341,13 +341,17 @@ namespace KillerNotes.Shell
         {
             double s = _appScale <= 0 ? 1 : _appScale;
             RailCol.Width = new GridLength(RailW);   // logical: the rail scales with the app zoom
+            bool wasAway = RailAway;
+            if (animate) ShowRail();   // SidebarAutohide.cs; without a slide, RefreshSidebarWidth does it
 
             if (_sidebarCollapsed)
             {
                 // Remember the expanded on-screen width (respects a splitter drag) before
                 // collapsing. ActualWidth is in ScaleHost's pre-scale space, so scale it up.
                 // Not mid-slide: the width is then part way to where it was going, not what was chosen.
-                if (SidebarCol.ActualWidth > 0 && !SidebarCol.HasAnimatedProperties) _sidebarBaseWidth = SidebarCol.ActualWidth * s;
+                // Nor when it is folded already (a language change), where it is only the rail's.
+                if (SidebarPanel.Visibility == Visibility.Visible && SidebarCol.ActualWidth > 0 && !SidebarCol.HasAnimatedProperties)
+                    _sidebarBaseWidth = SidebarCol.ActualWidth * s;
                 SidebarResizeGrip.IsEnabled = false;   // nothing to resize down to the bare rail
             }
             else
@@ -384,7 +388,7 @@ namespace KillerNotes.Shell
 
             // Slide the column width (WPF has no built-in GridLength animation - GridLengthAnimation.cs).
             // Min/Max are opened for the tween and settled by RefreshSidebarWidth when it lands.
-            double fromPx = SidebarCol.ActualWidth > 0 ? SidebarCol.ActualWidth : targetPx;
+            double fromPx = wasAway ? RailW : SidebarCol.ActualWidth > 0 ? SidebarCol.ActualWidth : targetPx;
             SidebarCol.MinWidth = 0;
             SidebarCol.MaxWidth = double.PositiveInfinity;
             var anim = new GridLengthAnimation
@@ -434,12 +438,15 @@ namespace KillerNotes.Shell
         internal void RefreshSidebarWidth()
         {
             double s = _appScale <= 0 ? 1 : _appScale;
+            bool railOut = RailStaysOut;   // SidebarAutohide.cs
+            ShowRail();
             RailCol.Width = new GridLength(RailW);
             if (_sidebarCollapsed)
             {
                 SidebarCol.MinWidth = 0;
                 SidebarCol.MaxWidth = RailW;
                 SidebarCol.Width = new GridLength(RailW);
+                HideRail(railOut);
             }
             else
             {

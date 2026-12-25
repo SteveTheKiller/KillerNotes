@@ -498,6 +498,7 @@
     <sys:String x:Key="Str_Sidebar">Боковая панель</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Слева</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Справа</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Автоматически скрывать значки</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемещение боковой панели влево / вправо</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Полный экран</sys:String>
     <sys:String x:Key="Str_KS_About">О KillerNotes</sys:String>

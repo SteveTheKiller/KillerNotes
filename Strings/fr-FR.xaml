@@ -273,6 +273,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sidebar">Panneau latéral</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Gauche</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Droite</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Masquer automatiquement les icônes</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Panneau latéral à gauche / droite</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Plein écran</sys:String>
     <sys:String x:Key="Str_KS_About">À propos de KillerNotes</sys:String>
