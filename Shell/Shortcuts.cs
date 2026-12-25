@@ -123,6 +123,15 @@ namespace KillerNotes.Shell
             int perCol = (items.Count + 1) / 2;
             (string Label, string? Cat)? open = null;   // the heading the current row sits under
             bool findSection = false;
+            static TextBlock KeyText(string keys)
+            {
+                var key = new TextBlock { Text = keys, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+                key.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
+                key.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
+                return key;
+            }
+            // Every row's keys, so that the column stays put while the filter hides some.
+            double keyWidth = KeyColumn.Width(ShortcutListHost, KeyText(""), KsTable.Where(b => b.Listed).Select(b => b.Keys), least: 130);
             for (int i = 0; i < items.Count; i++)
             {
                 var (keys, label, cat) = items[i];
@@ -141,13 +150,10 @@ namespace KillerNotes.Shell
                     AddSectionHeader(o.Label, o.Cat, ShortcutColRight, first: true);
 
                 var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(130) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(keyWidth) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var key = new TextBlock { Text = keys, FontSize = 12, TextWrapping = TextWrapping.Wrap };
-                key.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-                key.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
-
+                var key = KeyText(keys);
                 var desc = new TextBlock { Text = Loc(label), FontSize = 12, TextWrapping = TextWrapping.Wrap };
                 desc.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
                 Grid.SetColumn(desc, 1);
