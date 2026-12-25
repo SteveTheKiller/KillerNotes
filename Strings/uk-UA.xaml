@@ -1524,7 +1524,7 @@
     <sys:String x:Key="Str_Sync_NotNow">Не зараз</sys:String>
     <sys:String x:Key="Str_Sync_Next">Далі</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Те саме на всіх ваших пристроях</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">На наш сервер синхронізації надсилається зашифрована копія обсягом до 2 ГБ. Відкрити її можуть лише ваші пристрої та ваш код відновлення. Ми не можемо її прочитати. Якщо жоден із ваших пристроїв не синхронізується 12 місяців, цю копію буде видалено.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">На мій сервер синхронізації надсилається зашифрована копія обсягом до 2 ГБ. Відкрити її можуть лише ваші пристрої та ваш код відновлення. Я не можу її прочитати. Якщо жоден із ваших пристроїв не синхронізується 12 місяців, цю копію буде видалено.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">У цьому середовищі немає в'язки ключів, тому ключі синхронізації лежать у файлі, відкрити який може лише ваш обліковий запис.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Цей блокнот тут не має пароля. Відкрити його може кожен, хто користується цим пристроєм.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Назва цього пристрою</sys:String>
@@ -1538,7 +1538,7 @@
     <sys:String x:Key="Str_Sync_GuestText">Він зможе читати й змінювати тут усе. Додавайте його, лише якщо він ваш.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Пристрій {0} додається.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Збережіть код відновлення</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Цей код поверне все, якщо ви втратите всі пристрої. Без пристрою або цього коду ваші дані відновити неможливо. Ми не можемо їх прочитати й не можемо допомогти.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Цей код поверне все, якщо ви втратите всі пристрої. Без пристрою або цього коду ваші дані відновити неможливо. Я не можу їх прочитати й не можу допомогти.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Він почне діяти лише після того, як ви підтвердите, що зберегли його.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Код збережено</sys:String>
     <sys:String x:Key="Str_Sync_Print">Надрукувати</sys:String>
@@ -1593,7 +1593,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">З кодом відновлення її буде видалено одразу. Без нього її буде видалено через 7 днів, і до того будь-який із ваших пристроїв може це зупинити.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Код відновлення синхронізації</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Якщо ви втратите всі пристрої, установіть застосунок знову, відкрийте в ньому синхронізацію та введіть цей код.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Без пристрою або цього коду ваші дані відновити неможливо. Ми не можемо їх прочитати й не можемо допомогти.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Без пристрою або цього коду ваші дані відновити неможливо. Я не можу їх прочитати й не можу допомогти.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Якщо жоден із ваших пристроїв не синхронізується 12 місяців, копію на сервері буде видалено.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Зберігайте цей аркуш, як ключ від дому. Хто його має, може прочитати все.</sys:String>
     <!-- One more notepad for a device that is paired already -->

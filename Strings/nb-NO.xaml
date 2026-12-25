@@ -1522,7 +1522,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Ikke nå</sys:String>
     <sys:String x:Key="Str_Sync_Next">Neste</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Det samme på alle enhetene dine</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En kryptert kopi på opptil 2 GB sendes til synkroniseringsserveren vår. Bare enhetene dine og gjenopprettingskoden din kan åpne den. Vi kan ikke lese den. Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">En kryptert kopi på opptil 2 GB sendes til synkroniseringsserveren min. Bare enhetene dine og gjenopprettingskoden din kan åpne den. Jeg kan ikke lese den. Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Dette skrivebordet har ingen nøkkelring, så nøklene for synkronisering ligger i en fil som bare brukerkontoen din kan åpne.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Denne notatblokken har ikke noe passord her. Alle som bruker denne enheten, kan åpne den.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Navn på denne enheten</sys:String>
@@ -1536,7 +1536,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Den enheten vil kunne lese og endre alt her. Legg den bare til hvis den er din.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} blir lagt til.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Lagre gjenopprettingskoden din</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Med den får du alt tilbake hvis du mister alle enhetene dine. Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Vi kan ikke lese dem, og vi kan ikke hjelpe.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Med den får du alt tilbake hvis du mister alle enhetene dine. Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Jeg kan ikke lese dem, og jeg kan ikke hjelpe.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gjelder først når du sier at du har lagret den.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jeg har lagret den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
@@ -1591,7 +1591,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Med gjenopprettingskoden slettes den med en gang. Uten den slettes den etter 7 dager, og frem til da kan hvilken som helst av enhetene dine stoppe det.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Gjenopprettingskode for synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Hvis du mister alle enhetene dine, installerer du appen på nytt, åpner synkroniseringen der og skriver inn denne koden.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Vi kan ikke lese dem, og vi kan ikke hjelpe.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Jeg kan ikke lese dem, og jeg kan ikke hjelpe.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien på serveren.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Ta vare på dette arket som en husnøkkel. Den som har det, kan lese alt.</sys:String>
     <!-- One more notepad for a device that is paired already -->

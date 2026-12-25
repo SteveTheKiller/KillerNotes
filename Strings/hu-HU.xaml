@@ -753,7 +753,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Tags_NeedName">Először írjon be egy címkenevet</sys:String>
     <sys:String x:Key="Str_Tags_Exists">Már létezik ilyen nevű címke</sys:String>
     <sys:String x:Key="Str_Tags_DeleteHead">Törli a &quot;{0}&quot; címkét?</sys:String>
-    <sys:String x:Key="Str_Tags_DeleteBody">Minden jegyzetből eltávolítjuk. Magukat a jegyzeteket megőrzik.</sys:String>
+    <sys:String x:Key="Str_Tags_DeleteBody">Minden jegyzetből törlődik. Maguk a jegyzetek megmaradnak.</sys:String>
     <sys:String x:Key="Str_St_TagAdded">Címkézve: {0}</sys:String>
     <sys:String x:Key="Str_St_TagRemoved">Címkézetlen: {0}</sys:String>
     <sys:String x:Key="Str_KS_Tags">Váltsd át az 1-9 címkéket a nyitott jegyzeten</sys:String>
@@ -1503,7 +1503,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_NotNow">Most nem</sys:String>
     <sys:String x:Key="Str_Sync_Next">Tovább</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Ugyanaz minden eszközén</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Egy titkosított, legfeljebb 2 GB-os másolat kerül a szinkronizálási szerverünkre. Csak az eszközei és a helyreállítási kódja tudja megnyitni. Mi nem tudjuk elolvasni. Ha egyik eszköze sem szinkronizál 12 hónapig, ez a másolat törlődik.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Egy titkosított, legfeljebb 2 GB-os másolat kerül a szinkronizálási szerveremre. Csak az eszközei és a helyreállítási kódja tudja megnyitni. Én nem tudom elolvasni. Ha egyik eszköze sem szinkronizál 12 hónapig, ez a másolat törlődik.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Ebben az asztali környezetben nincs kulcstartó, ezért a szinkronizálás kulcsai egy olyan fájlban vannak, amelyet csak az Ön felhasználói fiókja tud megnyitni.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Ennek a jegyzetfüzetnek itt nincs jelszava. Bárki megnyithatja, aki ezt az eszközt használja.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Az eszköz neve</sys:String>
@@ -1517,7 +1517,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_GuestText">Ez az eszköz itt mindent olvashat és módosíthat majd. Csak akkor adja hozzá, ha az Öné.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Hozzáadás folyamatban: {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Mentse el a helyreállítási kódját</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Ha minden eszközét elveszíti, ez a kód mindent visszahoz. Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudjuk elolvasni őket, és nem tudunk segíteni.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Ha minden eszközét elveszíti, ez a kód mindent visszahoz. Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudom elolvasni őket, és nem tudok segíteni.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Csak akkor lesz érvényes, ha megerősíti, hogy elmentette.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Elmentettem</sys:String>
     <sys:String x:Key="Str_Sync_Print">Nyomtatás</sys:String>
@@ -1572,7 +1572,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_EndCopyText">A helyreállítási kóddal azonnal törlődik. Nélküle 7 nap múlva törlődik, és addig bármelyik eszköze leállíthatja.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Szinkronizálás helyreállítási kódja</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Ha minden eszközét elveszíti, telepítse újra az alkalmazást, nyissa meg benne a Szinkronizálást, és írja be ezt a kódot.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudjuk elolvasni őket, és nem tudunk segíteni.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudom elolvasni őket, és nem tudok segíteni.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Ha egyik eszköze sem szinkronizál 12 hónapig, a szerveren lévő másolat törlődik.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Őrizze ezt a lapot úgy, mint a házkulcsot. Akinél van, mindent elolvashat.</sys:String>
     <!-- One more notepad for a device that is paired already -->

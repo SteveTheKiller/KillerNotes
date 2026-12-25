@@ -1385,7 +1385,7 @@
     <sys:String x:Key="Str_Sync_NotNow">अभी नहीं</sys:String>
     <sys:String x:Key="Str_Sync_Next">अगला</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">आपके सभी डिवाइस पर एक जैसा</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">एक एन्क्रिप्टेड कॉपी, जो 2 GB तक हो सकती है, हमारे सिंक सर्वर पर जाती है। उसे सिर्फ़ आपके डिवाइस और आपका रिकवरी कोड खोल सकते हैं। हम उसे पढ़ नहीं सकते। अगर 12 महीनों तक आपका कोई भी डिवाइस सिंक नहीं होता, तो वह कॉपी हटा दी जाती है।</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">एक एन्क्रिप्टेड कॉपी, जो 2 GB तक हो सकती है, मेरे सिंक सर्वर पर जाती है। उसे सिर्फ़ आपके डिवाइस और आपका रिकवरी कोड खोल सकते हैं। उसे पढ़ना मेरे लिए संभव नहीं है। अगर 12 महीनों तक आपका कोई भी डिवाइस सिंक नहीं होता, तो वह कॉपी हटा दी जाती है।</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">इस डेस्कटॉप में कुंजियाँ रखने की कोई जगह नहीं है, इसलिए सिंक की कुंजियाँ एक ऐसी फ़ाइल में हैं जिसे सिर्फ़ आपका यूज़र अकाउंट खोल सकता है।</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">इस नोटपैड का यहाँ कोई पासवर्ड नहीं है। इस डिवाइस को इस्तेमाल करने वाला कोई भी इसे खोल सकता है।</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">इस डिवाइस का नाम</sys:String>
@@ -1399,7 +1399,7 @@
     <sys:String x:Key="Str_Sync_GuestText">वह डिवाइस यहाँ की हर चीज़ पढ़ और बदल सकेगा। उसे तभी जोड़ें जब वह आपका हो।</sys:String>
     <sys:String x:Key="Str_Sync_Adding">डिवाइस {0} जोड़ा जा रहा है।</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">अपना रिकवरी कोड सहेजें</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">अगर आपके सभी डिवाइस खो जाएँ, तो यह कोड सब कुछ वापस ले आता है। किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। हम उसे पढ़ नहीं सकते, और हम मदद नहीं कर सकते।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">अगर आपके सभी डिवाइस खो जाएँ, तो यह कोड सब कुछ वापस ले आता है। किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। उसे पढ़ना मेरे लिए संभव नहीं है, और मदद करना भी नहीं।</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">यह तभी मान्य होता है जब आप बता दें कि आपने इसे सहेज लिया है।</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">मैंने इसे सहेज लिया है</sys:String>
     <sys:String x:Key="Str_Sync_Print">प्रिंट करें</sys:String>
@@ -1454,7 +1454,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">रिकवरी कोड के साथ वह तुरंत हट जाती है। उसके बिना, वह 7 दिन बाद हटती है, और तब तक आपका कोई भी डिवाइस इसे रोक सकता है।</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">सिंक रिकवरी कोड</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">अगर आपके सभी डिवाइस खो जाएँ, तो ऐप दोबारा इंस्टॉल करें, वहाँ सिंक खोलें और यह कोड दर्ज करें।</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। हम उसे पढ़ नहीं सकते, और हम मदद नहीं कर सकते।</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। उसे पढ़ना मेरे लिए संभव नहीं है, और मदद करना भी नहीं।</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">अगर 12 महीनों तक आपका कोई भी डिवाइस सिंक नहीं होता, तो सर्वर पर रखी कॉपी हटा दी जाती है।</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">इस पन्ने को घर की चाबी की तरह संभालकर रखें। जिसके पास यह है, वह सब कुछ पढ़ सकता है।</sys:String>
     <!-- One more notepad for a device that is paired already -->

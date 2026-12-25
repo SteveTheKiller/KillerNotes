@@ -1477,7 +1477,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Nicht jetzt</sys:String>
     <sys:String x:Key="Str_Sync_Next">Weiter</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Dasselbe auf allen deinen Geräten</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Eine verschlüsselte Kopie geht an unseren Synchronisierungsserver, bis zu 2 GB. Nur deine Geräte und dein Wiederherstellungscode können sie öffnen. Wir können sie nicht lesen. Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird diese Kopie gelöscht.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Eine verschlüsselte Kopie geht an meinen Synchronisierungsserver, bis zu 2 GB. Nur deine Geräte und dein Wiederherstellungscode können sie öffnen. Ich kann sie nicht lesen. Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird diese Kopie gelöscht.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Dieser Desktop hat keinen Schlüsselbund. Deshalb liegen die Schlüssel für die Synchronisierung in einer Datei, die nur dein Benutzerkonto öffnen kann.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Dieser Notizblock hat hier kein Passwort. Jeder, der dieses Gerät benutzt, kann ihn öffnen.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Name dieses Geräts</sys:String>
@@ -1491,7 +1491,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Dieses Gerät kann dann hier alles lesen und ändern. Füge es nur hinzu, wenn es deines ist.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} wird hinzugefügt.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Sichere deinen Wiederherstellungscode</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Er bringt alles zurück, wenn du alle deine Geräte verlierst. Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Wir können sie nicht lesen, und wir können nicht helfen.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Er bringt alles zurück, wenn du alle deine Geräte verlierst. Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Ich kann sie nicht lesen, und ich kann nicht helfen.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Er gilt erst, wenn du bestätigst, dass du ihn gesichert hast.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Ich habe ihn gesichert</sys:String>
     <sys:String x:Key="Str_Sync_Print">Drucken</sys:String>
@@ -1546,7 +1546,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Mit dem Wiederherstellungscode wird sie sofort gelöscht. Ohne ihn wird sie nach 7 Tagen gelöscht, und bis dahin kann jedes deiner Geräte das stoppen.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Wiederherstellungscode für die Synchronisierung</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Wenn du alle deine Geräte verlierst, installiere die App neu, öffne dort die Synchronisierung und gib diesen Code ein.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Wir können sie nicht lesen, und wir können nicht helfen.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Ich kann sie nicht lesen, und ich kann nicht helfen.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird die Kopie auf dem Server gelöscht.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Bewahre dieses Blatt auf wie einen Hausschlüssel. Wer es hat, kann alles lesen.</sys:String>
     <!-- One more notepad for a device that is paired already -->

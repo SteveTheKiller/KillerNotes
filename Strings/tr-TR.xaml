@@ -1477,7 +1477,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Şimdi değil</sys:String>
     <sys:String x:Key="Str_Sync_Next">İleri</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Tüm cihazlarınızda aynı içerik</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En fazla 2 GB boyutunda şifreli bir kopya senkronizasyon sunucumuza gider. Onu yalnızca cihazlarınız ve kurtarma kodunuz açabilir. Biz okuyamayız. Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa o kopya silinir.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">En fazla 2 GB boyutunda şifreli bir kopya senkronizasyon sunucuma gider. Onu yalnızca cihazlarınız ve kurtarma kodunuz açabilir. Ben okuyamam. Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa o kopya silinir.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Bu masaüstünde anahtarlık yok, bu yüzden senkronizasyon anahtarları yalnızca kullanıcı hesabınızın açabildiği bir dosyada duruyor.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Bu not defterinin burada parolası yok. Bu cihazı kullanan herkes onu açabilir.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Bu cihazın adı</sys:String>
@@ -1491,7 +1491,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">O cihaz buradaki her şeyi okuyabilecek ve değiştirebilecek. Yalnızca size aitse ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} adlı cihaz ekleniyor.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Kurtarma kodunuzu kaydedin</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Tüm cihazlarınızı kaybederseniz her şeyi bu kod geri getirir. Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamayız ve yardım edemeyiz.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Tüm cihazlarınızı kaybederseniz her şeyi bu kod geri getirir. Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamam ve yardım edemem.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Bu kod ancak kaydettiğinizi bildirdiğinizde geçerli olur.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kaydettim</sys:String>
     <sys:String x:Key="Str_Sync_Print">Yazdır</sys:String>
@@ -1546,7 +1546,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Kurtarma koduyla hemen silinir. Kod olmadan 7 gün sonra silinir ve o zamana kadar cihazlarınızdan herhangi biri bunu durdurabilir.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Senkronizasyon kurtarma kodu</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Tüm cihazlarınızı kaybederseniz uygulamayı yeniden kurun, orada Senkronizasyon bölümünü açın ve bu kodu girin.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamayız ve yardım edemeyiz.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamam ve yardım edemem.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa sunucudaki kopya silinir.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Bu sayfayı ev anahtarı gibi saklayın. Ona sahip olan herkes her şeyi okuyabilir.</sys:String>
     <!-- One more notepad for a device that is paired already -->

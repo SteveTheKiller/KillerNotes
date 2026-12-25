@@ -1475,7 +1475,7 @@
     <sys:String x:Key="Str_Sync_NotNow">後で</sys:String>
     <sys:String x:Key="Str_Sync_Next">次へ</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">どのデバイスでも同じ内容に</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">暗号化されたコピーが私たちの同期サーバーに送られます。容量は最大 2 GB です。開けるのは、あなたのデバイスと復元コードだけです。私たちには読めません。12 か月間どのデバイスも同期しないと、そのコピーは削除されます。</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">暗号化されたコピーが私の同期サーバーに送られます。容量は最大 2 GB です。開けるのは、あなたのデバイスと復元コードだけです。私には読めません。12 か月間どのデバイスも同期しないと、そのコピーは削除されます。</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">このデスクトップ環境にはキーリングがないため、同期用の鍵は、あなたのユーザー アカウントだけが開けるファイルに保存されます。</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">このノートパッドは、ここではパスワードで保護されていません。このデバイスを使う人なら誰でも開けます。</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">このデバイスの名前</sys:String>
@@ -1489,7 +1489,7 @@
     <sys:String x:Key="Str_Sync_GuestText">そのデバイスでは、ここにあるすべてを読んだり変更したりできるようになります。自分のものである場合にだけ追加してください。</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} を追加しています。</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">復元コードを保存してください</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">すべてのデバイスを失っても、このコードがあればすべて元に戻せます。デバイスもこのコードもないと、データは復元できません。私たちには読むことができず、お手伝いもできません。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">すべてのデバイスを失っても、このコードがあればすべて元に戻せます。デバイスもこのコードもないと、データは復元できません。私には読むことができず、お手伝いもできません。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">保存したことを確認していただくまで、このコードは有効になりません。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">保存しました</sys:String>
     <sys:String x:Key="Str_Sync_Print">印刷</sys:String>
@@ -1544,7 +1544,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">復元コードがあれば、すぐに削除されます。ない場合は 7 日後に削除され、それまではどのデバイスからでも中止できます。</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">同期の復元コード</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">すべてのデバイスを失ったときは、アプリをもう一度インストールして、そこで「同期」を開き、このコードを入力してください。</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">デバイスもこのコードもないと、データは復元できません。私たちには読むことができず、お手伝いもできません。</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">デバイスもこのコードもないと、データは復元できません。私には読むことができず、お手伝いもできません。</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">12 か月間どのデバイスも同期しないと、サーバー上のコピーは削除されます。</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">このページは家の鍵と同じように大切に保管してください。持っている人は、すべてを読むことができます。</sys:String>
     <!-- One more notepad for a device that is paired already -->

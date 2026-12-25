@@ -1477,7 +1477,7 @@
     <sys:String x:Key="Str_Sync_NotNow">以後再說</sys:String>
     <sys:String x:Key="Str_Sync_Next">下一步</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">所有裝置上的內容都一樣</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">一份加密複本（最大 2 GB）會傳送到我們的同步伺服器。只有你的裝置和復原碼能打開它。我們無法讀取它。如果你的裝置連續 12 個月都沒有同步，該複本會被刪除。</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">一份加密複本（最大 2 GB）會傳送到我的同步伺服器。只有你的裝置和復原碼能打開它。我無法讀取它。如果你的裝置連續 12 個月都沒有同步，該複本會被刪除。</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">這個桌面環境沒有鑰匙圈，所以同步用的金鑰存放在只有你的使用者帳戶能開啟的檔案裡。</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">此筆記本在這裡沒有密碼。任何使用這部裝置的人都能開啟它。</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">這部裝置的名稱</sys:String>
@@ -1491,7 +1491,7 @@
     <sys:String x:Key="Str_Sync_GuestText">該裝置將能讀取和變更這裡的所有內容。請只新增你自己的裝置。</sys:String>
     <sys:String x:Key="Str_Sync_Adding">正在新增 {0}。</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">儲存你的復原碼</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">即使遺失了所有裝置，憑這組代碼也能找回一切。如果沒有任何裝置，也沒有這組代碼，你的資料就無法復原。我們無法讀取你的資料，也幫不了你。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">即使遺失了所有裝置，憑這組代碼也能找回一切。如果沒有任何裝置，也沒有這組代碼，你的資料就無法復原。我無法讀取你的資料，也幫不了你。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">要等你確認已經儲存之後，這組代碼才會生效。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">我已儲存</sys:String>
     <sys:String x:Key="Str_Sync_Print">列印</sys:String>
@@ -1546,7 +1546,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">有復原碼時會立即刪除。沒有的話，會在 7 天後刪除，在那之前你的任何裝置都能阻止刪除。</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">同步復原碼</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">如果你遺失了所有裝置，請重新安裝應用程式，在其中開啟「同步」頁面並輸入這組代碼。</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">如果沒有任何裝置，也沒有這組代碼，你的資料就無法復原。我們無法讀取你的資料，也幫不了你。</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">如果沒有任何裝置，也沒有這組代碼，你的資料就無法復原。我無法讀取你的資料，也幫不了你。</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">如果你的裝置連續 12 個月都沒有同步，伺服器上的複本會被刪除。</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">請像保管家裡鑰匙一樣保管這一頁。拿到它的人可以讀取所有內容。</sys:String>
     <!-- One more notepad for a device that is paired already -->

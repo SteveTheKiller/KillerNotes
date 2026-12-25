@@ -1384,7 +1384,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Ne zdaj</sys:String>
     <sys:String x:Key="Str_Sync_Next">Naprej</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Enako v vseh vaših napravah</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">V naš strežnik za sinhronizacijo se pošlje šifrirana kopija, velika do 2 GB. Odprejo jo lahko samo vaše naprave in vaša obnovitvena koda. Mi je ne moremo prebrati. Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se ta kopija izbriše.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">V moj strežnik za sinhronizacijo se pošlje šifrirana kopija, velika do 2 GB. Odprejo jo lahko samo vaše naprave in vaša obnovitvena koda. Jaz je ne morem prebrati. Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se ta kopija izbriše.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">To namizje nima zbirke ključev, zato so ključi za sinhronizacijo v datoteki, ki jo lahko odpre samo vaš uporabniški račun.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Ta beležnica tukaj nima gesla. Odpre jo lahko vsak, ki uporablja to napravo.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Ime te naprave</sys:String>
@@ -1398,7 +1398,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Tukaj bo lahko vse brala in spreminjala. Dodajte jo samo, če je vaša.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Dodajanje naprave {0} poteka.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Shranite svojo obnovitveno kodo</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Ta koda vrne vse nazaj, če izgubite vse naprave. Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne moremo jih prebrati in ne moremo pomagati.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Ta koda vrne vse nazaj, če izgubite vse naprave. Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne morem jih prebrati in ne morem pomagati.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Velja šele, ko potrdite, da je shranjena.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kodo imam shranjeno</sys:String>
     <sys:String x:Key="Str_Sync_Print">Natisni</sys:String>
@@ -1453,7 +1453,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Z obnovitveno kodo se izbriše takoj. Brez nje se izbriše po 7 dneh, do takrat pa to lahko ustavi katera koli od vaših naprav.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Obnovitvena koda za sinhronizacijo</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Če izgubite vse naprave, znova namestite aplikacijo, tam odprite Sinhronizacijo in vnesite to kodo.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne moremo jih prebrati in ne moremo pomagati.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne morem jih prebrati in ne morem pomagati.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se kopija v strežniku izbriše.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Hranite to stran kot hišni ključ. Kdor jo ima, lahko prebere vse.</sys:String>
     <!-- One more notepad for a device that is paired already -->

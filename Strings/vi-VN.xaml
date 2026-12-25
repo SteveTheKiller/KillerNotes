@@ -1528,7 +1528,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_NotNow">Để sau</sys:String>
     <sys:String x:Key="Str_Sync_Next">Tiếp</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Giống nhau trên mọi thiết bị của bạn</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Một bản sao được mã hóa, tối đa 2 GB, sẽ được gửi đến máy chủ đồng bộ của chúng tôi. Chỉ các thiết bị và mã khôi phục của bạn mới mở được nó. Chúng tôi không đọc được. Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao đó sẽ bị xóa.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Một bản sao được mã hóa, tối đa 2 GB, sẽ được gửi đến máy chủ đồng bộ của tôi. Chỉ các thiết bị và mã khôi phục của bạn mới mở được nó. Tôi không đọc được. Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao đó sẽ bị xóa.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Môi trường màn hình nền này không có chùm khóa, nên khóa để đồng bộ nằm trong một tệp chỉ tài khoản người dùng của bạn mở được.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Sổ này không có mật khẩu ở đây. Bất kỳ ai dùng thiết bị này đều mở được.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Tên của thiết bị này</sys:String>
@@ -1542,7 +1542,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_GuestText">Thiết bị đó sẽ có thể đọc và thay đổi mọi thứ ở đây. Chỉ thêm nếu đó là thiết bị của bạn.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Đang thêm thiết bị {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Lưu mã khôi phục của bạn</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Mã này giúp lấy lại mọi thứ nếu bạn mất hết thiết bị. Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Chúng tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Mã này giúp lấy lại mọi thứ nếu bạn mất hết thiết bị. Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Mã chỉ có hiệu lực khi bạn xác nhận là đã lưu nó.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Tôi đã lưu</sys:String>
     <sys:String x:Key="Str_Sync_Print">In</sys:String>
@@ -1597,7 +1597,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_EndCopyText">Nếu có mã khôi phục, bản sao bị xóa ngay. Nếu không, nó bị xóa sau 7 ngày, và trước đó thiết bị nào của bạn cũng có thể ngăn lại.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Mã khôi phục đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Nếu bạn mất hết thiết bị, hãy cài lại ứng dụng, mở Đồng bộ trong đó và nhập mã này.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Chúng tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao trên máy chủ sẽ bị xóa.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Hãy cất trang này như cất chìa khóa nhà. Ai có nó đều đọc được mọi thứ.</sys:String>
     <!-- One more notepad for a device that is paired already -->

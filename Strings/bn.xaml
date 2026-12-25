@@ -1477,7 +1477,7 @@
     <sys:String x:Key="Str_Sync_NotNow">এখন নয়</sys:String>
     <sys:String x:Key="Str_Sync_Next">পরবর্তী</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">আপনার সব ডিভাইসে একই জিনিস</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">একটি এনক্রিপ্ট করা কপি আমাদের সিঙ্ক সার্ভারে যায়, যা সর্বোচ্চ ২ GB হতে পারে। শুধু আপনার ডিভাইস আর আপনার রিকভারি কোড সেটি খুলতে পারে। আমরা সেটি পড়তে পারি না। ১২ মাস ধরে আপনার কোনো ডিভাইস সিঙ্ক না হলে সেই কপি মুছে ফেলা হয়।</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">একটি এনক্রিপ্ট করা কপি আমার সিঙ্ক সার্ভারে যায়, যা সর্বোচ্চ ২ GB হতে পারে। শুধু আপনার ডিভাইস আর আপনার রিকভারি কোড সেটি খুলতে পারে। আমি সেটি পড়তে পারি না। ১২ মাস ধরে আপনার কোনো ডিভাইস সিঙ্ক না হলে সেই কপি মুছে ফেলা হয়।</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">এই ডেস্কটপে গোপন কী রাখার কোনো জায়গা নেই, তাই সিঙ্কের কীগুলো এমন একটি ফাইলে আছে যা শুধু আপনার ব্যবহারকারী অ্যাকাউন্ট খুলতে পারে।</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">এই নোটপ্যাডের এখানে কোনো পাসওয়ার্ড নেই। এই ডিভাইস ব্যবহার করেন এমন যে কেউ এটি খুলতে পারেন।</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">এই ডিভাইসের নাম</sys:String>
@@ -1491,7 +1491,7 @@
     <sys:String x:Key="Str_Sync_GuestText">ডিভাইসটি এখানকার সবকিছু পড়তে ও বদলাতে পারবে। সেটি আপনার হলেই কেবল যোগ করুন।</sys:String>
     <sys:String x:Key="Str_Sync_Adding">ডিভাইস {0} যোগ করা হচ্ছে।</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">আপনার রিকভারি কোড সংরক্ষণ করুন</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">আপনি সব ডিভাইস হারালে এটি সবকিছু ফিরিয়ে আনে। কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমরা সেটি পড়তে পারি না, আর আমরা সাহায্যও করতে পারি না।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">আপনি সব ডিভাইস হারালে এটি সবকিছু ফিরিয়ে আনে। কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না।</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">আপনি এটি সংরক্ষণ করেছেন বলে জানালে তবেই এটি কার্যকর হয়।</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">আমি এটি সংরক্ষণ করেছি</sys:String>
     <sys:String x:Key="Str_Sync_Print">প্রিন্ট করুন</sys:String>
@@ -1546,7 +1546,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">রিকভারি কোড থাকলে সেটি সঙ্গে সঙ্গে মুছে যায়। কোডটি ছাড়া ৭ দিন পরে মুছে যায়, আর ততদিন আপনার যেকোনো ডিভাইস তা থামাতে পারে।</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">সিঙ্কের রিকভারি কোড</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">আপনি সব ডিভাইস হারালে অ্যাপটি আবার ইনস্টল করুন, সেখানে সিঙ্ক খুলুন আর এই কোডটি লিখুন।</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমরা সেটি পড়তে পারি না, আর আমরা সাহায্যও করতে পারি না।</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না।</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">১২ মাস ধরে আপনার কোনো ডিভাইস সিঙ্ক না হলে সার্ভারে থাকা কপি মুছে ফেলা হয়।</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">এই পাতাটি বাড়ির চাবির মতো যত্নে রাখুন। যার কাছে এটি থাকবে, সে সবকিছু পড়তে পারবে।</sys:String>
     <!-- One more notepad for a device that is paired already -->

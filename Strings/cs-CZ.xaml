@@ -1474,7 +1474,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Teď ne</sys:String>
     <sys:String x:Key="Str_Sync_Next">Další</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Totéž ve všech vašich zařízeních</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Na náš synchronizační server se posílá šifrovaná kopie o velikosti až 2 GB. Otevřít ji mohou jen vaše zařízení a váš kód pro obnovení. My ji přečíst neumíme. Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie se smaže.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Na můj synchronizační server se posílá šifrovaná kopie o velikosti až 2 GB. Otevřít ji mohou jen vaše zařízení a váš kód pro obnovení. Já ji přečíst neumím. Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie se smaže.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Toto prostředí nemá klíčenku, takže klíče pro synchronizaci jsou v souboru, který může otevřít jen váš uživatelský účet.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Tento poznámkový blok tu nemá heslo. Otevřít ho může kdokoli, kdo používá toto zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Název tohoto zařízení</sys:String>
@@ -1488,7 +1488,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Bude tu moci všechno číst a měnit. Přidejte ho, jen pokud je vaše.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Zařízení {0} se přidává.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Uložte si kód pro obnovení</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Pokud přijdete o všechna zařízení, tento kód vám všechno vrátí. Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumíme a pomoct vám nemůžeme.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Pokud přijdete o všechna zařízení, tento kód vám všechno vrátí. Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumím a pomoct vám nemůžu.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Začne platit, až když potvrdíte, že je uložený.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Mám ho uložený</sys:String>
     <sys:String x:Key="Str_Sync_Print">Vytisknout</sys:String>
@@ -1543,7 +1543,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">S kódem pro obnovení se smaže hned. Bez něj se smaže po 7 dnech a do té doby to může kterékoli z vašich zařízení zastavit.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Kód pro obnovení synchronizace</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Pokud přijdete o všechna zařízení, nainstalujte aplikaci znovu, otevřete v ní synchronizaci a zadejte tento kód.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumíme a pomoct vám nemůžeme.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumím a pomoct vám nemůžu.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie na serveru se smaže.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Uchovávejte tuto stránku jako klíč od domu. Kdo ji má, může všechno číst.</sys:String>
     <!-- One more notepad for a device that is paired already -->

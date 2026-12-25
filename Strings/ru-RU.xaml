@@ -1485,7 +1485,7 @@
     <sys:String x:Key="Str_Sync_NotNow">Не сейчас</sys:String>
     <sys:String x:Key="Str_Sync_Next">Далее</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Одно и то же на всех ваших устройствах</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">На наш сервер синхронизации отправляется зашифрованная копия объёмом до 2 ГБ. Открыть её могут только ваши устройства и ваш код восстановления. Мы не можем её прочитать. Если ни одно из ваших устройств не синхронизируется 12 месяцев, эта копия удаляется.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">На мой сервер синхронизации отправляется зашифрованная копия объёмом до 2 ГБ. Открыть её могут только ваши устройства и ваш код восстановления. Я не могу её прочитать. Если ни одно из ваших устройств не синхронизируется 12 месяцев, эта копия удаляется.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">В этой среде нет связки ключей, поэтому ключи синхронизации лежат в файле, открыть который может только ваша учётная запись.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">У этого блокнота здесь нет пароля. Открыть его может любой, кто пользуется этим устройством.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Имя этого устройства</sys:String>
@@ -1499,7 +1499,7 @@
     <sys:String x:Key="Str_Sync_GuestText">Оно сможет читать и менять здесь всё. Добавляйте его, только если оно ваше.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Устройство {0} добавляется.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Сохраните код восстановления</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Этот код вернёт всё, если вы потеряете все устройства. Без устройства или этого кода ваши данные восстановить нельзя. Мы не можем их прочитать и не можем помочь.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Этот код вернёт всё, если вы потеряете все устройства. Без устройства или этого кода ваши данные восстановить нельзя. Я не могу их прочитать и не могу помочь.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Он начнёт действовать только после того, как вы подтвердите, что сохранили его.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Код у меня сохранён</sys:String>
     <sys:String x:Key="Str_Sync_Print">Печать</sys:String>
@@ -1554,7 +1554,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">С кодом восстановления она удаляется сразу. Без него она удаляется через 7 дней, и до этого любое из ваших устройств может это остановить.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Код восстановления синхронизации</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Если вы потеряете все устройства, установите приложение заново, откройте в нём синхронизацию и введите этот код.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Без устройства или этого кода ваши данные восстановить нельзя. Мы не можем их прочитать и не можем помочь.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Без устройства или этого кода ваши данные восстановить нельзя. Я не могу их прочитать и не могу помочь.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Если ни одно из ваших устройств не синхронизируется 12 месяцев, копия на сервере удаляется.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Храните этот лист как ключ от дома. У кого он есть, тот может прочитать всё.</sys:String>
     <!-- One more notepad for a device that is paired already -->

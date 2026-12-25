@@ -1482,7 +1482,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Inte nu</sys:String>
     <sys:String x:Key="Str_Sync_Next">Nästa</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Samma sak på alla dina enheter</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En krypterad kopia på högst 2 GB skickas till vår synkroniseringsserver. Bara dina enheter och din återställningskod kan öppna den. Vi kan inte läsa den. Om ingen av dina enheter synkroniseras på 12 månader tas kopian bort.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">En krypterad kopia på högst 2 GB skickas till min synkroniseringsserver. Bara dina enheter och din återställningskod kan öppna den. Jag kan inte läsa den. Om ingen av dina enheter synkroniseras på 12 månader tas kopian bort.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Det här skrivbordet har ingen nyckelring, så nycklarna för synkroniseringen ligger i en fil som bara ditt användarkonto kan öppna.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Anteckningsblocket har inget lösenord här. Alla som använder den här enheten kan öppna det.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Namn på den här enheten</sys:String>
@@ -1496,7 +1496,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Den enheten kommer att kunna läsa och ändra allt här. Lägg bara till den om den är din.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Enheten {0} läggs till.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Spara din återställningskod</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Med den får du tillbaka allt om du förlorar alla dina enheter. Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Vi kan inte läsa dem och vi kan inte hjälpa till.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Med den får du tillbaka allt om du förlorar alla dina enheter. Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Jag kan inte läsa dem och jag kan inte hjälpa till.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gäller först när du säger att du har sparat den.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jag har sparat den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
@@ -1551,7 +1551,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Med återställningskoden tas den bort direkt. Utan den tas den bort efter 7 dagar, och fram till dess kan vilken som helst av dina enheter stoppa det.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Återställningskod för synkroniseringen</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Om du förlorar alla dina enheter, installera appen igen, öppna synkroniseringen där och ange den här koden.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Vi kan inte läsa dem och vi kan inte hjälpa till.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Jag kan inte läsa dem och jag kan inte hjälpa till.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Om ingen av dina enheter synkroniseras på 12 månader tas kopian på servern bort.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Förvara det här bladet som en husnyckel. Den som har det kan läsa allt.</sys:String>
     <!-- One more notepad for a device that is paired already -->

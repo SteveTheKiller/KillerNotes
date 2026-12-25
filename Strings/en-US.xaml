@@ -1525,7 +1525,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Not now</sys:String>
     <sys:String x:Key="Str_Sync_Next">Next</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">The same on all your devices</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">An encrypted copy goes to our sync server, up to 2 GB. Only your devices and your recovery code can open it. We can't read it. If none of your devices syncs for 12 months, that copy is deleted.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">An encrypted copy goes to my sync server, up to 2 GB. Only your devices and your recovery code can open it. I can't read it. If none of your devices syncs for 12 months, that copy is deleted.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">This desktop has no key ring, so the keys for sync are in a file that only your user account can open.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">This notepad has no password here. Anybody who uses this device can open it.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Name of this device</sys:String>
@@ -1539,7 +1539,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">It will be able to read and change everything here. Only add it if it's yours.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} is being added.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Save your recovery code</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">It brings everything back if you lose all your devices. Without a device or this code, your data can't be recovered. We can't read it, and we can't help.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">It brings everything back if you lose all your devices. Without a device or this code, your data can't be recovered. I can't read it, and I can't help.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">It only counts once you say that you've saved it.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">I've saved it</sys:String>
     <sys:String x:Key="Str_Sync_Print">Print</sys:String>
@@ -1594,7 +1594,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">With the recovery code it's deleted at once. Without it, it's deleted after 7 days, and any of your devices can stop that until then.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Sync recovery code</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">If you lose all your devices, install the app again, open Sync there and enter this code.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Without a device or this code, your data can't be recovered. We can't read it, and we can't help.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Without a device or this code, your data can't be recovered. I can't read it, and I can't help.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">If none of your devices syncs for 12 months, the copy on the server is deleted.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Keep this page like a house key. Whoever has it can read everything.</sys:String>
     <!-- One more notepad for a device that is paired already -->

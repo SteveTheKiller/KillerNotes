@@ -1524,7 +1524,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Agora não</sys:String>
     <sys:String x:Key="Str_Sync_Next">Avançar</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">O mesmo em todos os seus dispositivos</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Uma cópia criptografada, de até 2 GB, vai para o nosso servidor de sincronização. Só os seus dispositivos e o seu código de recuperação podem abri-la. Nós não podemos lê-la. Se nenhum dos seus dispositivos sincronizar por 12 meses, essa cópia é excluída.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Uma cópia criptografada, de até 2 GB, vai para o meu servidor de sincronização. Só os seus dispositivos e o seu código de recuperação podem abri-la. Eu não posso lê-la. Se nenhum dos seus dispositivos sincronizar por 12 meses, essa cópia é excluída.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Esta área de trabalho não tem chaveiro, por isso as chaves da sincronização estão em um arquivo que só a sua conta de usuário pode abrir.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Este bloco não tem senha aqui. Qualquer pessoa que use este dispositivo pode abri-lo.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Nome deste dispositivo</sys:String>
@@ -1538,7 +1538,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Esse dispositivo vai poder ler e alterar tudo o que está aqui. Adicione somente se ele for seu.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Adicionando o dispositivo {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Salve o seu código de recuperação</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Ele traz tudo de volta se você perder todos os seus dispositivos. Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Nós não podemos lê-los e não podemos ajudar.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Ele traz tudo de volta se você perder todos os seus dispositivos. Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Eu não posso lê-los e não posso ajudar.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Ele só passa a valer quando você disser que o salvou.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Já salvei</sys:String>
     <sys:String x:Key="Str_Sync_Print">Imprimir</sys:String>
@@ -1593,7 +1593,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Com o código de recuperação, ela é excluída na hora. Sem ele, é excluída depois de 7 dias, e qualquer um dos seus dispositivos pode impedir isso até lá.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Código de recuperação da sincronização</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Se você perder todos os seus dispositivos, instale o aplicativo de novo, abra a sincronização nele e digite este código.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Nós não podemos lê-los e não podemos ajudar.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Eu não posso lê-los e não posso ajudar.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Se nenhum dos seus dispositivos sincronizar por 12 meses, a cópia no servidor é excluída.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Guarde esta folha como a chave da sua casa. Quem a tiver pode ler tudo.</sys:String>
     <!-- One more notepad for a device that is paired already -->

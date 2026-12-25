@@ -1383,7 +1383,7 @@
     <sys:String x:Key="Str_Sync_NotNow">الان نه</sys:String>
     <sys:String x:Key="Str_Sync_Next">بعدی</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">همه‌چیز یکسان روی همه دستگاه‌هایتان</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">یک رونوشت رمزگذاری‌شده، تا 2 GB، به سرور همگام‌سازی ما فرستاده می‌شود. فقط دستگاه‌های شما و کد بازیابی‌تان می‌توانند آن را باز کنند. ما نمی‌توانیم آن را بخوانیم. اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، آن رونوشت حذف می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">یک رونوشت رمزگذاری‌شده، تا 2 GB، به سرور همگام‌سازی من فرستاده می‌شود. فقط دستگاه‌های شما و کد بازیابی‌تان می‌توانند آن را باز کنند. من نمی‌توانم آن را بخوانم. اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، آن رونوشت حذف می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">این میزکار محلی برای نگهداری کلیدها ندارد، برای همین کلیدهای همگام‌سازی در فایلی هستند که فقط حساب کاربری شما می‌تواند آن را باز کند.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">این دفترچه یادداشت اینجا گذرواژه ندارد. هر کسی که از این دستگاه استفاده کند می‌تواند آن را باز کند.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">نام این دستگاه</sys:String>
@@ -1397,7 +1397,7 @@
     <sys:String x:Key="Str_Sync_GuestText">آن دستگاه می‌تواند همه‌چیز اینجا را بخواند و تغییر دهد. فقط اگر مال خودتان است آن را اضافه کنید.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">دستگاه {0} در حال اضافه شدن است.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">کد بازیابی خود را ذخیره کنید</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">اگر همه دستگاه‌هایتان را از دست بدهید، این کد همه‌چیز را برمی‌گرداند. بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. ما نمی‌توانیم آن‌ها را بخوانیم و نمی‌توانیم کمکی بکنیم.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">اگر همه دستگاه‌هایتان را از دست بدهید، این کد همه‌چیز را برمی‌گرداند. بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">فقط وقتی معتبر می‌شود که بگویید آن را ذخیره کرده‌اید.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">ذخیره‌اش کردم</sys:String>
     <sys:String x:Key="Str_Sync_Print">چاپ</sys:String>
@@ -1452,7 +1452,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">با کد بازیابی، فوراً حذف می‌شود. بدون آن، بعد از 7 روز حذف می‌شود و تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">کد بازیابی همگام‌سازی</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">اگر همه دستگاه‌هایتان را از دست دادید، برنامه را دوباره نصب کنید، آنجا همگام‌سازی را باز کنید و این کد را وارد کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. ما نمی‌توانیم آن‌ها را بخوانیم و نمی‌توانیم کمکی بکنیم.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، رونوشت روی سرور حذف می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">این برگه را مثل کلید خانه نگه دارید. هر کسی که آن را داشته باشد می‌تواند همه‌چیز را بخواند.</sys:String>
     <!-- One more notepad for a device that is paired already -->

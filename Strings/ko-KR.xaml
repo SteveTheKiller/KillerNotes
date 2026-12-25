@@ -1482,7 +1482,7 @@
     <sys:String x:Key="Str_Sync_NotNow">나중에</sys:String>
     <sys:String x:Key="Str_Sync_Next">다음</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">모든 기기에서 똑같이</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">암호화된 사본(최대 2GB)이 저희 동기화 서버로 보내집니다. 내 기기와 복구 코드로만 열 수 있습니다. 저희는 읽을 수 없습니다. 12개월 동안 어느 기기도 동기화하지 않으면 그 사본은 삭제됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">암호화된 사본(최대 2GB)이 제 동기화 서버로 보내집니다. 사용자의 기기와 복구 코드로만 열 수 있습니다. 저는 읽을 수 없습니다. 12개월 동안 어느 기기도 동기화하지 않으면 그 사본은 삭제됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">이 데스크톱 환경에는 키링이 없어서, 동기화 키는 내 사용자 계정만 열 수 있는 파일에 저장됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">이 기기에서는 이 메모장에 암호가 설정되어 있지 않습니다. 이 기기를 사용하는 사람은 누구나 열 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">이 기기의 이름</sys:String>
@@ -1496,7 +1496,7 @@
     <sys:String x:Key="Str_Sync_GuestText">그 기기에서는 여기에 있는 모든 것을 읽고 바꿀 수 있게 됩니다. 내 기기일 때만 추가하세요.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} 기기를 추가하는 중입니다.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">복구 코드를 저장하세요</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">모든 기기를 잃어버려도 이 코드가 있으면 모두 되찾을 수 있습니다. 기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저희는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">모든 기기를 잃어버려도 이 코드가 있으면 모두 되찾을 수 있습니다. 기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">저장했다고 알려 주셔야 이 코드가 적용됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">저장했습니다</sys:String>
     <sys:String x:Key="Str_Sync_Print">인쇄</sys:String>
@@ -1551,7 +1551,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">복구 코드가 있으면 바로 삭제됩니다. 없으면 7일 후에 삭제되며, 그때까지는 내 기기 어디에서나 중지할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">동기화 복구 코드</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">모든 기기를 잃어버렸다면 앱을 다시 설치하고, 거기에서 동기화를 연 다음 이 코드를 입력하세요.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저희는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">12개월 동안 어느 기기도 동기화하지 않으면 서버에 있는 사본은 삭제됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">이 종이는 집 열쇠처럼 잘 보관하세요. 이것을 가진 사람은 누구든 모든 것을 읽을 수 있습니다.</sys:String>
     <!-- One more notepad for a device that is paired already -->

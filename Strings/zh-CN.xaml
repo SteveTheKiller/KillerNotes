@@ -1475,7 +1475,7 @@
     <sys:String x:Key="Str_Sync_NotNow">以后再说</sys:String>
     <sys:String x:Key="Str_Sync_Next">下一步</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">所有设备上的内容都一样</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">一份加密副本（最大 2 GB）会发送到我们的同步服务器。只有你的设备和恢复码能打开它。我们无法读取它。如果你的设备连续 12 个月都没有同步，该副本会被删除。</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">一份加密副本（最大 2 GB）会发送到我的同步服务器。只有你的设备和恢复码能打开它。我无法读取它。如果你的设备连续 12 个月都没有同步，该副本会被删除。</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">此桌面环境没有密钥环，因此同步用的密钥保存在一个只有你的用户账户能打开的文件里。</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">此笔记本在这里没有密码。任何使用此设备的人都能打开它。</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">此设备的名称</sys:String>
@@ -1489,7 +1489,7 @@
     <sys:String x:Key="Str_Sync_GuestText">该设备将能够读取和更改这里的所有内容。请只添加你自己的设备。</sys:String>
     <sys:String x:Key="Str_Sync_Adding">正在添加 {0}。</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">保存你的恢复码</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">即使丢失了所有设备，凭此代码也能找回一切。如果没有任何设备，也没有这个代码，你的数据就无法恢复。我们无法读取你的数据，也帮不了你。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">即使丢失了所有设备，凭此代码也能找回一切。如果没有任何设备，也没有这个代码，你的数据就无法恢复。我无法读取你的数据，也帮不了你。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">只有在你确认已保存之后，此代码才会生效。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">我已保存</sys:String>
     <sys:String x:Key="Str_Sync_Print">打印</sys:String>
@@ -1544,7 +1544,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">有恢复码时会立即删除。没有的话，会在 7 天后删除，在此之前你的任何设备都可以阻止删除。</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">同步恢复码</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">如果你丢失了所有设备，请重新安装应用，在应用中打开“同步”页面并输入此代码。</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">如果没有任何设备，也没有这个代码，你的数据就无法恢复。我们无法读取你的数据，也帮不了你。</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">如果没有任何设备，也没有这个代码，你的数据就无法恢复。我无法读取你的数据，也帮不了你。</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">如果你的设备连续 12 个月都没有同步，服务器上的副本会被删除。</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">请像保管家门钥匙一样保管这一页。拿到它的人可以读取所有内容。</sys:String>
     <!-- One more notepad for a device that is paired already -->

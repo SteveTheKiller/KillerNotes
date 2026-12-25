@@ -1383,7 +1383,7 @@
     <sys:String x:Key="Str_Sync_NotNow">לא עכשיו</sys:String>
     <sys:String x:Key="Str_Sync_Next">הבא</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">אותו דבר בכל המכשירים שלך</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">עותק מוצפן, בגודל של עד 2 GB, נשלח לשרת הסנכרון שלנו. רק המכשירים שלך וקוד השחזור שלך יכולים לפתוח אותו. אנחנו לא יכולים לקרוא אותו. אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק יימחק.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">עותק מוצפן, בגודל של עד 2 GB, נשלח לשרת הסנכרון שלי. רק המכשירים שלך וקוד השחזור שלך יכולים לפתוח אותו. אין לי אפשרות לקרוא אותו. אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק יימחק.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">בשולחן העבודה הזה אין מאגר מפתחות, ולכן מפתחות הסנכרון נמצאים בקובץ שרק חשבון המשתמש שלך יכול לפתוח.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">לפנקס ההערות הזה אין כאן סיסמה. כל מי שמשתמש במכשיר הזה יכול לפתוח אותו.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">שם המכשיר הזה</sys:String>
@@ -1397,7 +1397,7 @@
     <sys:String x:Key="Str_Sync_GuestText">הוא יוכל לקרוא ולשנות כאן הכול. יש להוסיף אותו רק אם הוא שלך.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">המכשיר {0} מתווסף.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">שמירת קוד השחזור שלך</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">הוא מחזיר הכול אם כל המכשירים שלך אובדים. בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אנחנו לא יכולים לקרוא אותם, ואנחנו לא יכולים לעזור.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">הוא מחזיר הכול אם כל המכשירים שלך אובדים. בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">הוא נכנס לתוקף רק אחרי אישור שלך ששמרת אותו.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">שמרתי אותו</sys:String>
     <sys:String x:Key="Str_Sync_Print">הדפסה</sys:String>
@@ -1452,7 +1452,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">עם קוד השחזור הוא נמחק מיד. בלעדיו הוא נמחק אחרי 7 ימים, ועד אז כל אחד מהמכשירים שלך יכול לבטל את המחיקה.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">קוד שחזור לסנכרון</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">אם כל המכשירים שלך אובדים, יש להתקין שוב את היישום, לפתוח שם את הסנכרון ולהזין את הקוד הזה.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אנחנו לא יכולים לקרוא אותם, ואנחנו לא יכולים לעזור.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק בשרת יימחק.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">כדאי לשמור על הדף הזה כמו על מפתח לבית. מי שמחזיק בו יכול לקרוא הכול.</sys:String>
     <!-- One more notepad for a device that is paired already -->

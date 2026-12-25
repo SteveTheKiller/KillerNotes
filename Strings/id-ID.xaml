@@ -1484,7 +1484,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Nanti saja</sys:String>
     <sys:String x:Key="Str_Sync_Next">Lanjut</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Sama di semua perangkat Anda</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Salinan terenkripsi, hingga 2 GB, dikirim ke server sinkronisasi kami. Hanya perangkat dan kode pemulihan Anda yang dapat membukanya. Kami tidak dapat membacanya. Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan itu dihapus.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Salinan terenkripsi, hingga 2 GB, dikirim ke server sinkronisasi saya. Hanya perangkat dan kode pemulihan Anda yang dapat membukanya. Saya tidak dapat membacanya. Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan itu dihapus.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Lingkungan desktop ini tidak memiliki penyimpanan kunci, jadi kunci untuk sinkronisasi ada di file yang hanya dapat dibuka oleh akun pengguna Anda.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Buku catatan ini tidak memiliki kata sandi di sini. Siapa pun yang memakai perangkat ini dapat membukanya.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Nama perangkat ini</sys:String>
@@ -1498,7 +1498,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Perangkat itu akan dapat membaca dan mengubah semua yang ada di sini. Tambahkan hanya jika itu milik Anda.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Perangkat {0} sedang ditambahkan.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Simpan kode pemulihan Anda</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Kode ini mengembalikan semuanya jika Anda kehilangan semua perangkat. Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Kami tidak dapat membacanya, dan kami tidak dapat membantu.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Kode ini mengembalikan semuanya jika Anda kehilangan semua perangkat. Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Saya tidak dapat membacanya, dan saya tidak dapat membantu.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Kode ini baru berlaku setelah Anda menyatakan sudah menyimpannya.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Sudah saya simpan</sys:String>
     <sys:String x:Key="Str_Sync_Print">Cetak</sys:String>
@@ -1553,7 +1553,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Dengan kode pemulihan, salinan langsung dihapus. Tanpa kode itu, salinan dihapus setelah 7 hari, dan perangkat Anda yang mana pun bisa menghentikannya sebelum itu.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Kode pemulihan sinkronisasi</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Jika Anda kehilangan semua perangkat, pasang lagi aplikasinya, buka Sinkronisasi di sana, lalu masukkan kode ini.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Kami tidak dapat membacanya, dan kami tidak dapat membantu.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Saya tidak dapat membacanya, dan saya tidak dapat membantu.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan di server dihapus.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Simpan halaman ini seperti kunci rumah. Siapa pun yang memegangnya dapat membaca semuanya.</sys:String>
     <!-- One more notepad for a device that is paired already -->

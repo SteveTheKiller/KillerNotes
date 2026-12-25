@@ -1504,7 +1504,7 @@
     <sys:String x:Key="Str_Sync_NotNow">ليس الآن</sys:String>
     <sys:String x:Key="Str_Sync_Next">التالي</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">الشيء نفسه على كل أجهزتك</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">تُرسل نسخة مشفّرة، بحجم يصل إلى 2 GB، إلى خادم المزامنة الخاص بنا. لا يستطيع فتحها إلا أجهزتك ورمز الاسترداد. نحن لا نستطيع قراءتها. إذا لم يتزامن أي جهاز من أجهزتك لمدة 12 شهرًا، تُحذف تلك النسخة.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">تُرسل نسخة مشفّرة، بحجم يصل إلى 2 GB، إلى خادم المزامنة الخاص بي. لا يستطيع فتحها إلا أجهزتك ورمز الاسترداد. أنا لا أستطيع قراءتها. إذا لم يتزامن أي جهاز من أجهزتك لمدة 12 شهرًا، تُحذف تلك النسخة.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">لا يوجد في سطح المكتب هذا مخزن مفاتيح، لذلك توجد مفاتيح المزامنة في ملف لا يستطيع فتحه إلا حساب المستخدم الخاص بك.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">لا توجد لدفتر الملاحظات هذا كلمة مرور هنا. يستطيع أي شخص يستخدم هذا الجهاز فتحه.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">اسم هذا الجهاز</sys:String>
@@ -1518,7 +1518,7 @@
     <sys:String x:Key="Str_Sync_GuestText">سيتمكن من قراءة كل شيء هنا وتغييره. أضفه فقط إذا كان جهازك.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">جارٍ إضافة الجهاز {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">احفظ رمز الاسترداد</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">يعيد لك هذا الرمز كل شيء إذا فقدت كل أجهزتك. إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. نحن لا نستطيع قراءتها، ولا نستطيع المساعدة.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">يعيد لك هذا الرمز كل شيء إذا فقدت كل أجهزتك. إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. أنا لا أستطيع قراءتها، ولا أستطيع المساعدة.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">لا يصبح صالحًا إلا بعد أن تؤكد أنك حفظته.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">لقد حفظته</sys:String>
     <sys:String x:Key="Str_Sync_Print">طباعة</sys:String>
@@ -1573,7 +1573,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">مع رمز الاسترداد تُحذف فورًا. ومن دونه تُحذف بعد 7 أيام، ويمكن لأي جهاز من أجهزتك إيقاف ذلك حتى ذلك الحين.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">رمز استرداد المزامنة</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">إذا فقدت كل أجهزتك، فثبّت التطبيق من جديد، وافتح المزامنة فيه، وأدخل هذا الرمز.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. نحن لا نستطيع قراءتها، ولا نستطيع المساعدة.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. أنا لا أستطيع قراءتها، ولا أستطيع المساعدة.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">إذا لم يتزامن أي جهاز من أجهزتك لمدة 12 شهرًا، تُحذف النسخة الموجودة على الخادم.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">احتفظ بهذه الصفحة كما تحتفظ بمفتاح المنزل. من يملكها يستطيع قراءة كل شيء.</sys:String>
     <!-- One more notepad for a device that is paired already -->

@@ -1484,7 +1484,7 @@
     <sys:String x:Key="Str_Sync_NotNow">ابھی نہیں</sys:String>
     <sys:String x:Key="Str_Sync_Next">اگلا</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">آپ کی تمام ڈیوائسز پر ایک جیسا</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">ایک انکرپٹڈ کاپی، جو 2 GB تک ہو سکتی ہے، ہمارے مطابقت پذیری کے سرور پر جاتی ہے۔ اسے صرف آپ کی ڈیوائسز اور آپ کا ریکوری کوڈ کھول سکتے ہیں۔ ہم اسے نہیں پڑھ سکتے۔ اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو وہ کاپی حذف کر دی جاتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">ایک انکرپٹڈ کاپی، جو 2 GB تک ہو سکتی ہے، میرے مطابقت پذیری کے سرور پر جاتی ہے۔ اسے صرف آپ کی ڈیوائسز اور آپ کا ریکوری کوڈ کھول سکتے ہیں۔ اسے پڑھنا میرے لیے ممکن نہیں۔ اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو وہ کاپی حذف کر دی جاتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">اس ڈیسک ٹاپ میں کلیدیں رکھنے کی کوئی جگہ نہیں ہے، اس لیے مطابقت پذیری کی کلیدیں ایک ایسی فائل میں ہیں جسے صرف آپ کا صارف اکاؤنٹ کھول سکتا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">اس نوٹ پیڈ کا یہاں کوئی پاس ورڈ نہیں ہے۔ اس ڈیوائس کو استعمال کرنے والا کوئی بھی شخص اسے کھول سکتا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">اس ڈیوائس کا نام</sys:String>
@@ -1498,7 +1498,7 @@
     <sys:String x:Key="Str_Sync_GuestText">وہ ڈیوائس یہاں کی ہر چیز پڑھ اور بدل سکے گی۔ اسے صرف تب شامل کریں جب وہ آپ کی ہو۔</sys:String>
     <sys:String x:Key="Str_Sync_Adding">ڈیوائس {0} شامل کی جا رہی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">اپنا ریکوری کوڈ محفوظ کریں</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو یہ کوڈ سب کچھ واپس لے آتا ہے۔ کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ ہم اسے نہیں پڑھ سکتے، اور ہم مدد نہیں کر سکتے۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو یہ کوڈ سب کچھ واپس لے آتا ہے۔ کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">یہ تبھی کارآمد ہوتا ہے جب آپ بتا دیں کہ آپ نے اسے محفوظ کر لیا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">میں نے اسے محفوظ کر لیا ہے</sys:String>
     <sys:String x:Key="Str_Sync_Print">پرنٹ کریں</sys:String>
@@ -1553,7 +1553,7 @@
     <sys:String x:Key="Str_Sync_EndCopyText">ریکوری کوڈ کے ساتھ وہ فوراً حذف ہو جاتی ہے۔ اس کے بغیر وہ 7 دن بعد حذف ہوتی ہے، اور تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">مطابقت پذیری کا ریکوری کوڈ</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو ایپ دوبارہ انسٹال کریں، وہاں مطابقت پذیری کھولیں اور یہ کوڈ درج کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ ہم اسے نہیں پڑھ سکتے، اور ہم مدد نہیں کر سکتے۔</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو سرور پر موجود کاپی حذف کر دی جاتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">اس صفحے کو گھر کی چابی کی طرح سنبھال کر رکھیں۔ جس کے پاس یہ ہو وہ سب کچھ پڑھ سکتا ہے۔</sys:String>
     <!-- One more notepad for a device that is paired already -->

@@ -1478,7 +1478,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Pas maintenant</sys:String>
     <sys:String x:Key="Str_Sync_Next">Suivant</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">La même chose sur tous vos appareils</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Une copie chiffrée, de 2 Go au maximum, est envoyée à notre serveur de synchronisation. Seuls vos appareils et votre code de récupération peuvent l'ouvrir. Nous ne pouvons pas la lire. Si aucun de vos appareils ne se synchronise pendant 12 mois, cette copie est supprimée.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText">Une copie chiffrée, de 2 Go au maximum, est envoyée à mon serveur de synchronisation. Seuls vos appareils et votre code de récupération peuvent l'ouvrir. Je ne peux pas la lire. Si aucun de vos appareils ne se synchronise pendant 12 mois, cette copie est supprimée.</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Ce bureau n'a pas de trousseau, les clés de synchronisation sont donc dans un fichier que seul votre compte utilisateur peut ouvrir.</sys:String>
     <sys:String x:Key="Str_Sync_NoPassword">Ce bloc-notes n'a pas de mot de passe ici. Toute personne qui utilise cet appareil peut l'ouvrir.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Nom de cet appareil</sys:String>
@@ -1492,7 +1492,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_GuestText">Cet autre appareil pourra tout lire et tout modifier ici. Ne l'ajoutez que s'il est à vous.</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Ajout en cours : {0}</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Sauvegardez votre code de récupération</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Il permet de tout retrouver si vous perdez tous vos appareils. Sans aucun appareil et sans ce code, vos données sont irrécupérables. Nous ne pouvons pas les lire, et nous ne pouvons pas vous aider.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText">Il permet de tout retrouver si vous perdez tous vos appareils. Sans aucun appareil et sans ce code, vos données sont irrécupérables. Je ne peux pas les lire, et je ne peux pas vous aider.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Il ne sera valable qu'une fois que vous aurez confirmé l'avoir sauvegardé.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Je l'ai sauvegardé</sys:String>
     <sys:String x:Key="Str_Sync_Print">Imprimer</sys:String>
@@ -1547,7 +1547,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_EndCopyText">Avec le code de récupération, elle est supprimée tout de suite. Sans lui, elle est supprimée après 7 jours, et n'importe lequel de vos appareils peut l'empêcher d'ici là.</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Code de récupération de la synchronisation</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Si vous perdez tous vos appareils, réinstallez l'application, ouvrez-y la synchronisation et saisissez ce code.</sys:String>
-    <sys:String x:Key="Str_Sync_SheetOnly">Sans aucun appareil et sans ce code, vos données sont irrécupérables. Nous ne pouvons pas les lire, et nous ne pouvons pas vous aider.</sys:String>
+    <sys:String x:Key="Str_Sync_SheetOnly">Sans aucun appareil et sans ce code, vos données sont irrécupérables. Je ne peux pas les lire, et je ne peux pas vous aider.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Si aucun de vos appareils ne se synchronise pendant 12 mois, la copie sur le serveur est supprimée.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Gardez cette page comme la clé de votre maison. Toute personne qui l'a peut tout lire.</sys:String>
     <!-- One more notepad for a device that is paired already -->
