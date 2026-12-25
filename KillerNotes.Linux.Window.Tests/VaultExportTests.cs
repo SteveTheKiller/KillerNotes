@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using KillerNotes.Controls;
@@ -15,7 +14,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             real.WriteNote("goes out with the rest");
             string folder = Directory.CreateTempSubdirectory("kn-export-").FullName;
-            var windows = ((IClassicDesktopStyleApplicationLifetime)Avalonia.Application.Current!.ApplicationLifetime!).Windows;
+            var windows = RealWindow.Windows;
             var answered = new HashSet<Avalonia.Controls.Window>();
             var answers = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
             answers.Tick += async (_, _) =>

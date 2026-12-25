@@ -50,7 +50,13 @@ namespace KillerNotes.Linux.Window.Tests
         private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(RealApp), AvaloniaTestIsolationLevel.PerAssembly);
         private static RealWindow? _shared;
 
-        internal MainWindow Window { get; } = (MainWindow)((IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).MainWindow!;
+        private static IClassicDesktopStyleApplicationLifetime Desktop =>
+            Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime ?? throw new InvalidOperationException("The app doesn't run as on a desktop.");
+
+        internal MainWindow Window { get; } = (MainWindow)Desktop.MainWindow!;
+
+        /// <summary>The app's open windows, its dialogs too.</summary>
+        internal static IReadOnlyList<Avalonia.Controls.Window> Windows => Desktop.Windows;
 
         internal static Task Run(Action<RealWindow> test) => Run(real => { test(real); return Task.CompletedTask; });
 
@@ -145,12 +151,12 @@ namespace KillerNotes.Linux.Window.Tests
         /// <summary>Saves what the window shows, to look at, when KN_WINDOW_SHOTS names a folder.</summary>
         internal void Shoot(string name)
         {
-            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) Picture().Save(Path.Combine(folder, name + ".png"));
+            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) Picture().Save(Path.Combine(folder, name + ".png"), PngBitmapEncoderOptions.Default);
         }
 
         internal static void Shoot(string name, TopLevel window)
         {
-            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) window.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"));
+            if (Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder) window.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"), PngBitmapEncoderOptions.Default);
         }
 
         internal void Press(Key key, RawInputModifiers with = RawInputModifiers.None)

@@ -216,7 +216,7 @@ namespace KillerNotes.Linux.Window.Tests
                 code = Reads(box).First(t => AnyCode().IsMatch(t));
                 // What arrives is only counted once a pass has ended.
                 var sync = (NoteSync)typeof(MainWindow).GetField("_sync", Own)!.GetValue(real.Window)!;
-                await real.Until(() => sync.Loop?.Status.State == SyncState.UpToDate, "the first pass", BySelf);
+                await real.Until(() => sync.Loop?.Status?.State == SyncState.UpToDate, "the first pass", BySelf);
                 typeof(MainWindow).GetMethod("LockNow", Own)!.Invoke(real.Window, [true]);
                 await real.Until(() => !box.IsVisible, "the window to close");
             });

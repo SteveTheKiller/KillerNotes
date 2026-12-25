@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using KillerFamily.Shell;
 using KillerNotes.Controls;
@@ -27,8 +26,7 @@ namespace KillerNotes.Linux.Window.Tests
                     for (int i = 0; i < 40 && dialog == null; i++)
                     {
                         await Task.Delay(30);
-                        dialog = ((IClassicDesktopStyleApplicationLifetime)Avalonia.Application.Current!.ApplicationLifetime!)
-                            .Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
+                        dialog = RealWindow.Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
                     }
                     if (dialog == null) return;
                     for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(30); }

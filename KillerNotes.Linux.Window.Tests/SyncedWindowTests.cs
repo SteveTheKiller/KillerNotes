@@ -231,7 +231,7 @@ namespace KillerNotes.Linux.Window.Tests
                 for (int i = 0; i < 100 && dialog == null; i++)
                 {
                     await Task.Delay(30);
-                    dialog = ((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
+                    dialog = RealWindow.Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
                 }
                 if (dialog == null) return;
                 synced.Other.Write(OtherDevice.NameOf(real.NoteId), "Untitled", "from the phone");
@@ -270,7 +270,7 @@ namespace KillerNotes.Linux.Window.Tests
                     for (int i = 0; i < 100 && dialog == null; i++)
                     {
                         await Task.Delay(30);
-                        dialog = ((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).Windows.OfType<ConfirmDialog>().FirstOrDefault(w => w.IsVisible);
+                        dialog = RealWindow.Windows.OfType<ConfirmDialog>().FirstOrDefault(w => w.IsVisible);
                     }
                     if (dialog == null) return;
                     synced.Other.Write(OtherDevice.NameOf(asked), "Untitled", "from the phone");
@@ -313,6 +313,8 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task TheGroupForDailyNotesIsTheOneTheOthersChose() => RealWindow.Run(async real =>
         {
+            // Another test can have opened today's note, and then that one opens again, in the group it is in.
+            if (NoteStore.ResolveTitle(DateTime.Now.ToString("yyyy-MM-dd")) is >= 0 and var today) NoteStore.DeleteForever(today);
             using var synced = new Synced(real);
             NoteStore.AddGroup("Journal", "");
             await synced.Start();
@@ -352,8 +354,9 @@ namespace KillerNotes.Linux.Window.Tests
                 SecondDevice.Fast(sync.Host!);
                 using var desk = new SyncDesk(sync.Host!, "Kitchen-PC", "https://killernotes.net/join", () => Task.FromResult<string?>(null));
                 sync.Changed += desk.Look;
-                desk.TurnOn();
+                var turningOn = desk.TurnOn();
                 await real.Until(() => Says().StartsWith("Sync\nUp to date.\n", StringComparison.Ordinal), "the first pass", BySelf);
+                await turningOn;
                 Assert.Equal(("Sync\nUp to date.\nThe recovery code isn't saved yet.", "\uE7BA", 1.0), (Says(), Sign().Text, Sign().Opacity));
                 await Shoot("asks");
 

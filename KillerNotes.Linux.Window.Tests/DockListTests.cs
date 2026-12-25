@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using KillerNotes.Controls;
 using KillerNotes.Services;
@@ -29,7 +28,7 @@ namespace KillerNotes.Linux.Window.Tests
                 Speak(Locale.De);
                 Assert.Equal("Beenden", rows[2].Header);
             }
-            finally { Speak(before); App.SetSetting("KeepTrayIcon", null); }
+            finally { Speak(before); App.RemoveSetting("KeepTrayIcon"); }
 
             // What the language menu does with a pick.
             void Speak(Locale language)
@@ -83,7 +82,7 @@ namespace KillerNotes.Linux.Window.Tests
                 for (int i = 0; i < 40 && dialog == null; i++)
                 {
                     await Task.Delay(30);
-                    dialog = ((IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
+                    dialog = RealWindow.Windows.OfType<AppSettingsDialog>().FirstOrDefault(w => w.IsVisible);
                 }
                 if (dialog == null) return;
                 real.Window.RunDockAction(DockList.New);
@@ -114,7 +113,7 @@ namespace KillerNotes.Linux.Window.Tests
             var impl = typeof(TopLevel).GetProperty("PlatformImpl", own)!.GetValue(real.Window)!;
             var activated = impl.GetType().GetProperty("Activated")!;
             var tell = (Action)activated.GetValue(impl)!;
-            var windows = ((IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).Windows;
+            var windows = RealWindow.Windows;
             var prompts = new HashSet<PasswordDialog>();   // one that is closing can still be seen
             int asked = 0;
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };

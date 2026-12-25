@@ -365,7 +365,7 @@ namespace KillerNotes.Linux.Window.Tests
                 try { await Looking(); }
                 finally
                 {
-                    foreach (var open in ((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Avalonia.Application.Current!.ApplicationLifetime!).Windows.OfType<KillerNotes.Controls.AppSettingsDialog>().Where(w => w.IsVisible).ToList()) open.Close();
+                    foreach (var open in RealWindow.Windows.OfType<KillerNotes.Controls.AppSettingsDialog>().Where(w => w.IsVisible).ToList()) open.Close();
                 }
             }
 

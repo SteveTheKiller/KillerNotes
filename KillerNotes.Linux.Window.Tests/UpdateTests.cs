@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
@@ -13,6 +12,7 @@ namespace KillerNotes.Linux.Window.Tests
 {
     /// <summary>Update on Linux, through the real window. GitHub and the package manager are stood in for; nothing
     /// leaves the machine and nothing is installed.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
     public sealed class UpdateTests
     {
         /// <summary>Answers GitHub's latest-release call with a newer tag.</summary>
@@ -320,8 +320,7 @@ namespace KillerNotes.Linux.Window.Tests
             await real.Until(() => !real.Named<Avalonia.Controls.Control>("AboutOverlay").IsVisible, "the About card to close");
         }
 
-        private static IEnumerable<Avalonia.Controls.Window> Windows() =>
-            ((IClassicDesktopStyleApplicationLifetime)Avalonia.Application.Current!.ApplicationLifetime!).Windows;
+        private static IEnumerable<Avalonia.Controls.Window> Windows() => RealWindow.Windows;
     }
 
     internal static class DialogText
