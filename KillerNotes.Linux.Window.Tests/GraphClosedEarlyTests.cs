@@ -99,6 +99,26 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
+        public Task ALockedNoteStaysPutWhenASavedArrangementDoesNotKnowIt() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var all = (await LeftAlone(real)).Select(p => new NoteStore.GraphNodePos(p.NoteId, p.X, p.Y, true)).ToList();
+            var some = all.Where((_, i) => i % 2 == 0).Select(p => new NoteStore.GraphNodePos(p.NoteId, p.X + 5, p.Y, false)).ToList();
+            NoteStore.SaveGraphLayout("All locked", all);
+            NoteStore.SaveGraphLayout("Every other one", some);
+            var graph = Graph();
+            graph.Show();
+            await Task.Delay(600);   // the fit after the window has its size
+            await real.Until(() => !graph.IsMoving, "the nodes to arrive");
+            Assert.True(graph.ApplyLayout("All locked"));
+            Assert.True(graph.ApplyLayout("Every other one"));
+            var kept = await Close(real, graph);
+            NoteStore.DeleteGraphLayout("All locked");
+            NoteStore.DeleteGraphLayout("Every other one");
+            Assert.Equal(all.Select((p, i) => i % 2 == 0 ? some[i / 2] : p), kept);
+        });
+
+        [Fact]
         public Task ClosedWhileTheNodesAreStillMovingItKeepsWhereTheyWereGoing() => RealWindow.Run(async real =>
         {
             LinkSomeNotes();

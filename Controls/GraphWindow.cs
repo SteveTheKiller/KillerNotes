@@ -2545,7 +2545,7 @@ namespace KillerNotes.Controls
         /// computed in front of you, and going through the ease would mean choosing an order for
         /// setting positions and setting locks, where locking captures wherever the node happens
         /// to be standing at that moment.</summary>
-        private bool ApplyLayout(string name)
+        internal bool ApplyLayout(string name)
         {
             var rows = NoteStore.LoadGraphLayout(name);
             if (rows.Count == 0) return false;
@@ -2577,14 +2577,15 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>A saved layout doesn't have the notes written since, and never the ones that are only named in
-        /// a link, because those have no id to save them under. They come beside the notes they are linked to.</summary>
+        /// a link, because those have no id to save them under. They come beside the notes they are linked to,
+        /// except a locked one, which stays where it was locked.</summary>
         private void PlaceTheRest(HashSet<Node> known)
         {
             var index = new Dictionary<Node, int>(_nodes.Count);
             for (int i = 0; i < _nodes.Count; i++) index[_nodes[i]] = i;
             var x = _nodes.Select(v => v.X).ToArray();
             var y = _nodes.Select(v => v.Y).ToArray();
-            GraphLayout.PlaceTheRest(x, y, [.. _nodes.Select(known.Contains)], [.. _edges.Select(e => (index[e.A], index[e.B]))]);
+            GraphLayout.PlaceTheRest(x, y, [.. _nodes.Select(v => v.Locked || known.Contains(v))], [.. _edges.Select(e => (index[e.A], index[e.B]))]);
             for (int i = 0; i < x.Length; i++) { _nodes[i].X = x[i]; _nodes[i].Y = y[i]; }
         }
 
