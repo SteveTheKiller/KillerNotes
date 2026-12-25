@@ -328,6 +328,7 @@ namespace KillerNotes.Services
             _titleIndex = null;   // belongs to the connection that just closed
             _timesClosed++;       // and so does everything ListMarkNow says
             _soundPayloads.Clear();
+            _nextPictures.Clear();   // NoteStore.Sync.cs
             _password = null;
             IsReadOnly = false;
             ReadOnlyOwner = null;

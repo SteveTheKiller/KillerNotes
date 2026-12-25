@@ -91,6 +91,28 @@ namespace KillerNotes.Engine.Tests
             Assert.Contains("since", Titles());
         }
 
+        [Fact]
+        public void ANoteThatWasStillEmptyInABackupGetsItsTextBack()
+        {
+            _devices.On("pc");
+            Make("a");
+            long empty = NoteStore.Create(PretendDevices.Untitled);
+            _devices.Settle("pc", "phone");   // the phone never hears of it
+            _devices.On("pc");
+            _devices.Backup();
+            _devices.On("pc");
+            Type(empty, "n", "<P>since</P>");
+            Same("pc", "phone");
+            _devices.PutBack("pc");
+            _devices.On("pc");
+            _devices.Talk("pc");
+            _devices.Go(SyncChoice.WhatsInSync);
+            Same("pc", "phone");
+            _devices.On("pc");
+            Assert.Equal(["a", "n"], Titles());
+            Assert.Equal("since", Text(Find("n")));
+        }
+
         [Theory]
         [InlineData("in another color", false)]
         [InlineData("in another color", true)]

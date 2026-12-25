@@ -187,6 +187,50 @@ namespace KillerNotes.Engine.Tests
             }
         }
 
+        /// <summary>Nobody was told of the empty one, so in the copy it has no state either.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ANoteThatWasStillEmptyInACopyGetsItsText(bool inTheTrash)
+        {
+            _devices.On("pc");
+            Make("a");
+            long empty = NoteStore.Create(PretendDevices.Untitled);
+            _devices.Settle("pc");
+            _devices.CopyTo("phone");
+            _devices.On("pc");
+            Type(empty, "Now it has a name", "<P>and a text</P>");
+            _devices.Settle("pc");
+
+            _devices.On("phone", sync: false);
+            if (inTheTrash) NoteStore.Trash(NoteStore.List<NoteRecord>().Single(n => n.Title == PretendDevices.Untitled).Id);
+            Same("pc", "phone");
+            _devices.On("phone");
+            Assert.Equal(["Now it has a name", "a"], Titles());
+            Assert.Equal("and a text", Text(Find("Now it has a name")));
+        }
+
+        [Fact]
+        public void AnEmptyNoteThatIsBeingTypedInWaitsAndKeepsBothTexts()
+        {
+            _devices.On("pc");
+            Make("a");
+            long empty = NoteStore.Create(PretendDevices.Untitled);
+            _devices.Settle("pc");
+            _devices.CopyTo("phone");
+            _devices.On("pc");
+            Type(empty, "n", "<P>from the pc</P>");
+            _devices.Settle("pc");
+
+            _devices.On("phone", sync: false);
+            long open = Find(PretendDevices.Untitled);
+            _devices.Talk("phone", busy: open);
+            Assert.Equal("", Text(open));
+            Type(open, "n", "<P>typed meanwhile</P>");
+            Same("pc", "phone");
+            Assert.Equal(["from the pc", "text", "typed meanwhile"], NoteStore.List<NoteRecord>().Select(n => Text(n.Id)).OrderBy(t => t, StringComparer.Ordinal));
+        }
+
         [Theory]
         [InlineData("in another color")]
         [InlineData("deleted")]
@@ -278,6 +322,41 @@ namespace KillerNotes.Engine.Tests
             Same("pc", "phone");
             _devices.On("phone");
             Assert.Equal(text, Text(Find("long")));
+        }
+
+        /// <summary>All their texts are in one item until somebody has shown it, and that one has a most.</summary>
+        [Theory]
+        [InlineData(120)]
+        [InlineData(240)]
+        public void TheTextsOfSixDevicesThatChangedALongNoteAtOnceFitInOneItem(int kilobytes)
+        {
+            var name = SyncId.Parse(new('7', 32));
+            var all = Enumerable.Range(1, 6).Select(device =>
+            {
+                var value = SyncedText.Of("long", NoteRecord.FormatRich, "", Rich("<P>" + device + new string('x', kilobytes * 1024) + "</P>")).Value;
+                return SyncItem.New("note", name).Write(SyncId.Parse(new((char)('0' + device), 32)), 1, [new("text", PartType.Keep, value)]);
+            }).Aggregate(SyncItem.Merge);
+            Assert.Equal(6, SyncItem.Read(all.ToBytes()).Values("text").Count());
+        }
+
+        /// <summary>The loop asks for one picture after the other, on the window's thread.</summary>
+        [Fact]
+        public void ANoteWithManyPicturesIsNotReadAgainForEachOfThem()
+        {
+            const int size = 500_000, count = 12;
+            var noise = new Random(7);
+            byte[][] pictures = [.. Enumerable.Range(0, count).Select(_ => { byte[] bytes = new byte[size]; noise.NextBytes(bytes); Png(1).CopyTo(bytes, 0); return bytes; })];
+            _devices.On("pc");
+            foreach (int half in new[] { 0, 1 })   // two notes, and the order goes back and forth between them
+                Put(NoteStore.Create("p" + half), "p" + half, NoteNode.Create(NodeKind.Section, [.. pictures.Where((_, i) => i % 2 == half).Select(p => NoteNode.Paragraph(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture(p, "png")))))]));
+            _devices.Talk("pc", files: false);
+
+            string[] hashes = [.. pictures.Select(Attachments.HashOf).OrderBy(h => h, StringComparer.Ordinal)];
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            foreach (string hash in hashes) Assert.Equal(hash, Attachments.HashOf(NoteStore.SyncFileOf(hash) ?? []));
+            long used = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.True(used < 12L * size * count, $"{used / (double)(size * count):0.0} times the note's size.");
+            Same("pc", "phone");
         }
 
         [Fact]

@@ -12,6 +12,10 @@ namespace KillerNotes.Documents
     /// </summary>
     internal sealed record SyncedText(string Title, int Format, string Modified, byte[] Text)
     {
+        /// <summary>A longer text goes as a file. An item keeps the text of every device that changed the note at the same time, and
+        /// has to stay below <see cref="SyncItem.MostBytes"/>: six of these fit, and of the core's own most only three.</summary>
+        internal const int MostInItem = 128 * 1024;
+
         /// <summary>The value for a stored note, and every file it needs.</summary>
         internal static (byte[] Bytes, PartValue Value, IReadOnlyList<NoteFile> Files) Of(string title, int format, string modified, byte[]? content)
         {
@@ -24,7 +28,7 @@ namespace KillerNotes.Documents
             byte[] bytes = to.ToArray();
             var named = files.Select(f => new SyncFile(Hash(f.Hash)));
             byte[] same = Same(title, format, content);
-            return (bytes, bytes.Length <= PartValue.MostBytes ? PartValue.Of(bytes, same, named) : PartValue.File(new SyncFile(Hash(Attachments.HashOf(bytes))), same, named), files);
+            return (bytes, bytes.Length <= MostInItem ? PartValue.Of(bytes, same, named) : PartValue.File(new SyncFile(Hash(Attachments.HashOf(bytes))), same, named), files);
         }
 
         /// <summary>Equal for two notes with the same title and text, also when two systems stored them in other bytes. The

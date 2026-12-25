@@ -94,6 +94,11 @@ END;";
         internal static byte[]? SyncFileOf(string hash)
         {
             if (_db is not { } db || !HasSyncIds) return null;
+            if (_nextPictures.TryGetValue(hash, out byte[]? next))
+            {
+                _nextPictures.Remove(hash);
+                return next;
+            }
             using (var cmd = SyncCommand(db, "SELECT bytes FROM sync_files WHERE hash = $a", hash))
                 if (cmd.ExecuteScalar() is byte[] waiting) return waiting;
             if (GetAttachment(hash) is { } attachment) return attachment.Payload;
@@ -120,9 +125,35 @@ END;";
                 foreach (long row in rows)
                 {
                     using var cmd = SyncCommand(db, $"SELECT content FROM {table} WHERE rowid = $a", row);
-                    if (cmd.ExecuteScalar() is byte[] content && NoteParts.TakeOut(content).Files.FirstOrDefault(f => f.Payload == null && f.Hash == hash)?.Bytes is { } found) return found;
+                    if (cmd.ExecuteScalar() is not byte[] content) continue;
+                    var files = NoteParts.TakeOut(content).Files;
+                    if (files.FirstOrDefault(f => f.Payload == null && f.Hash == hash)?.Bytes is not { } found) continue;
+                    KeepNext(db, files, hash);
+                    return found;
                 }
                 return null;
+            }
+        }
+
+        // Sync sends the pictures of all notes one at a time and in the order of their hashes, and to find one its whole note is read.
+        // So the ones that still have to go are kept, each until it's asked for once, and of too many the last ones go. A hash belongs
+        // to one content only, so an edit in between can't make them wrong. Never on disk, and gone when the notepad closes or locks.
+        private const long MostNextPictures = 64L * 1024 * 1024;
+        private static readonly SortedDictionary<string, byte[]> _nextPictures = new(StringComparer.Ordinal);
+
+        private static void KeepNext(SqliteConnection db, IReadOnlyList<NoteFile> files, string after)
+        {
+            foreach (var file in files)
+            {
+                if (file.Payload != null || file.Bytes is not { } bytes || string.CompareOrdinal(file.Hash, after) <= 0) continue;
+                using var cmd = SyncCommand(db, "SELECT 1 FROM sync_book WHERE name = $a", SyncBook.Owed + file.Hash);
+                if (cmd.ExecuteScalar() != null) _nextPictures[file.Hash] = bytes;
+            }
+            for (long size = _nextPictures.Values.Sum(b => (long)b.Length); size > MostNextPictures;)
+            {
+                var last = _nextPictures.Last();
+                size -= last.Value.Length;
+                _nextPictures.Remove(last.Key);
             }
         }
 

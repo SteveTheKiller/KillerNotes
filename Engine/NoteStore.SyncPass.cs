@@ -322,7 +322,9 @@ namespace KillerNotes.Services
                 if (item.Kind != Note) return true;
                 if (IsBusy(item.Id.ToString())) return false;
                 // A note here without a state is in the form from before 1.6.0 and couldn't be taken over. Nothing may replace it.
-                if (Get(item.Name)?.State == null && RowOf(item.Id) != null) return false;
+                // Or it's an empty one that this copy of the notepad got before somebody wrote into it elsewhere.
+                if (Get(item.Name)?.State == null && RowOf(item.Id) is { } row
+                    && (_stay.Contains(row.Id) || !IsUntouched(item.Name, row) || (item.Deleted || IsAway(item)) && ListHistory(row.Id).Count > 0)) return false;   // its earlier versions would go too
                 return item.Deleted || IsAway(item) || item.Shown(TextPart) != null && item.Shown(Created) is { IsNone: false } && item.Values(TextPart).All(v => TextOf(v) != null);
             }
 
