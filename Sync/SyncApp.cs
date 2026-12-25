@@ -89,6 +89,8 @@ namespace KillerFamily.Sync
         internal long Sent { get; private set; }
 
         public static SyncSelf Make(ISyncSecrets secrets, string file) => new SyncSelf(secrets, DeviceKeys.Make(), SyncCrypto.Random(32), file, 0);
+        /// <summary>With a key set that was ready for this, see <see cref="SyncOffer"/>.</summary>
+        internal static SyncSelf With(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file) => new SyncSelf(secrets, keys, token, file, 0);
 
         /// <summary>Null if this computer isn't that device.</summary>
         internal static SyncSelf? Load(ISyncSecrets secrets, SyncId device)
@@ -113,7 +115,7 @@ namespace KillerFamily.Sync
         internal void Moved(string file) { SyncTimes.Forget(_secrets, File); File = file; Save(); }
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
-        internal void Forget() { SyncTimes.Forget(_secrets, File); _secrets.Save(NameOf(Keys.Id), null); }
+        internal void Forget() { SyncTimes.Forget(_secrets, File); SyncSpare.Forget(_secrets, Keys.Id); _secrets.Save(NameOf(Keys.Id), null); }
         /// <summary>What this computer was for the same file before, if it still has those keys.</summary>
         internal SyncSelf? Earlier(SyncId device) => Load(_secrets, device);
     }

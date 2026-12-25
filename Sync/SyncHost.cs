@@ -20,6 +20,8 @@ namespace KillerFamily.Sync
         public bool OnlyRights => Secrets is SyncVault { OnlyRights: true };
         /// <summary>Lets a key ring ask once more, after somebody had said no.</summary>
         public Action AskAgain { get; set; } = () => { };
+        /// <summary>The app can make a new calendar or notepad for one that another device offers (<see cref="SyncDesk.NewFile"/>). Without that, nobody can offer this device anything.</summary>
+        public bool TakesOffers { get; set; }
         /// <summary>What runs with these. Two must not at once, and a phone can make a new window with a new host while the old one's still ends.</summary>
         internal Task Last = Task.CompletedTask;
     }
@@ -206,7 +208,7 @@ namespace KillerFamily.Sync
                     }
                     using var loop = await SyncLoop.Open(what.App, Means.Secrets, what.File, Means.Ways, IsThere, stop).ConfigureAwait(false);
                     if (loop == null) { var off = await SyncLoop.WhyOff(what.App, Means.Secrets, what.File, IsThere, stop).ConfigureAwait(false); Say(stay, () => { _off = off; _problem = null; }); return null; }
-                    loop.Allowed = Allowed; Opening(loop); loop.StatusChanged += Tell; Say(stay, () => { _problem = null; _loop = loop; });
+                    loop.Allowed = Allowed; loop.Title = what.Title; loop.TakesOffers = Means.TakesOffers; Opening(loop); loop.StatusChanged += Tell; Say(stay, () => { _problem = null; _loop = loop; });
                     NetworkAvailabilityChangedEventHandler back = (_, now) => { if (now.IsAvailable) loop.Hurry(); Tell(); }; NetworkChange.NetworkAvailabilityChanged += back;
                     try { await loop.Run(stop).ConfigureAwait(false); } finally { NetworkChange.NetworkAvailabilityChanged -= back; }
                     return stay.Counts ? loop.WhileLocked() : null;

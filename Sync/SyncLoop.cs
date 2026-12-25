@@ -171,7 +171,8 @@ namespace KillerFamily.Sync
             if (!await app.Together(() => { device = app.Store.GetNote(MeNote); keys = KeysOf(app.Store); had = SyncBook.WaysOf(app.Store); count = app.Store.Count; }, stop).ConfigureAwait(false)) return null;
             if (device == null || keys == null || SyncSelf.Load(secrets, SyncId.From(device)) is not { } me || IsCopy(me, file, isThere)) return null;
             if (me.File != file) me.Moved(file);
-            var loop = new SyncLoop(app, me, keys, ways); var on = loop._roads.Aggregate((SyncWay)0, (all, r) => all | r.Way);
+            var loop = new SyncLoop(app, me, keys, ways) { _secrets = secrets, _isThere = isThere, _copy = keys.Copy }; var on = loop._roads.Aggregate((SyncWay)0, (all, r) => all | r.Way);
+            loop.Say(SyncPeople.Load(secrets));
             // A file that knows less than what this device has sent is a backup that was put back.
             bool older = count < me.Sent;
             try { if (on != had || older) await loop.In(b => { if (on != had) loop.Use(b, on, on & ~had); if (older && loop.Hold == 0) app.Store.PutNote(HoldNote, new[] { Restored }); return 0; }, stop).ConfigureAwait(false); return loop; }
@@ -244,6 +245,7 @@ namespace KillerFamily.Sync
                 var open = _roads.Where(r => r.Until == null).ToList(); _older = _called = _moved = false; bool both = await In(b => Hold, stop).ConfigureAwait(false) == 0 || await OnlyRead(open, stop).ConfigureAwait(false);
                 if (both) await Both(open, stop).ConfigureAwait(false);
                 if (_older && !Removed) await OnlyRead(open, stop).ConfigureAwait(false);
+                if (Removed) await EndOffers(stop).ConfigureAwait(false);
                 await Tell(stop).ConfigureAwait(false);
                 if (both && !_older && !Removed) { await Rest(open, stop).ConfigureAwait(false); if (_wrote || _moved || open.Count < _roads.Length) await Tell(stop).ConfigureAwait(false); }
                 return true;
@@ -578,13 +580,15 @@ namespace KillerFamily.Sync
             {
                 Code = b.List.RecoveryWaits ? SyncCodeState.NewOneWaits : store.GetNote(CodeNote) != null ? SyncCodeState.NotSaved : CodeOf(b, b.List.Recovery.Id) == null && _roads.All(r => r.Read) ? SyncCodeState.Missing : SyncCodeState.Fine,
                 CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
-                RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name,
+                RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name, Offers = _offers,
             };
 
             SyncDevice Device(SyncId device, string name)
             {
                 var day = DayOf(device); bool isHeard = _heard.TryGetValue(device, out var heard) && !(day > heard);
-                return new SyncDevice(device, name, device.Equals(_me.Keys.Id), leaving.Contains(device), isHeard ? heard : day, isHeard ? DayFrom(heard) : day);
+                var one = new SyncDevice(device, name, device.Equals(_me.Keys.Id), leaving.Contains(device), isHeard ? heard : day, isHeard ? DayFrom(heard) : day);
+                if (_asked.TryGetValue(device, out var asked) && !IsHere(device)) (one.Asked, one.AskedIn) = asked; if (_also.TryGetValue(device, out var also)) one.Also = also;
+                return one;
             }
         }
         /// <summary>As people have it here. It's shown as it is, because nobody knows where the other device was.</summary>

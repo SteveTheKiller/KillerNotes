@@ -22,16 +22,18 @@ using KillerFamily.Sync;
 //      SyncDialog.Keys and SyncSheet.Keys in its language files.
 //   2. new SyncDialog(owner, host, desk, app).ShowDialog(). The window ends the desk when it closes.
 //   3. SyncSign.Show on a title bar button, whenever SyncHost.Changed says something. It comes from any thread.
-//   4. A Linux app also needs Linux/Kit/Compat/Printing.cs.
+//   4. SyncMeans.TakesOffers and SyncDesk.NewFile, once the app can make a new, empty calendar or notepad and open it while this
+//      window stays. Then a device that's paired already can be asked to take another one, without a code.
+//   5. A Linux app also needs Linux/Kit/Compat/Printing.cs.
 // ============================================================
 namespace KillerNotes.Controls
 {
     /// <summary>What the sync window has to know from its app.</summary>
     internal sealed class SyncDialogApp
     {
-        internal SyncDialogApp(string title, SyncWriter writer) { Title = title; Writer = writer; }
-        /// <summary>The calendar's or notepad's name.</summary>
-        internal string Title { get; }
+        internal SyncDialogApp(SyncWriter writer) => Writer = writer;
+        /// <summary>For an app that still gives the name. It isn't needed, because the window takes the open file's.</summary>
+        internal SyncDialogApp(string title, SyncWriter writer) : this(writer) { }
         internal SyncWriter Writer { get; }
         /// <summary>Gets a newer version of the app.</summary>
         internal Action Update { get; set; } = () => { };
@@ -72,12 +74,13 @@ namespace KillerNotes.Controls
             ("Title", 0), ("Busy", 0), ("Back", 0), ("NotNow", 0), ("Next", 0),
             ("OffHead", 0), ("OffText", 0), ("OnlyRights", 0), ("DeviceName", 0), ("TurnOn", 0), ("EnterCode", 0),
             ("InviteHead", 0), ("InviteText", 1), ("Until", 1), ("NewInvite", 0), ("GuestHead", 1), ("GuestText", 0), ("Adding", 1),
+            ("Known", 0), ("KnownFrom", 1), ("OfferHead", 1), ("OfferFrom", 2), ("OfferText", 0),
             ("CodeHead", 0), ("CodeText", 0), ("CodeNew", 0), ("CodeSaved", 0), ("Print", 0), ("Printed", 0), ("NoPrinter", 0), ("Copied", 0), ("Stored", 0), ("SheetFile", 0), ("NotDone", 1),
             ("Devices", 0), ("ThisDevice", 0), ("Leaving", 0), ("RemoveDevice", 0), ("AddDevice", 0), ("NewCode", 0), ("TurnOff", 0),
             ("ActDecide", 0), ("ActPutBack", 0), ("ActKeep", 0), ("ActShow", 0), ("ActStop", 0), ("ActAgain", 0),
             ("EnterText", 0), ("CodeLabel", 0), ("CardHead", 1), ("CardItems", 2), ("CardText", 0), ("Join", 0),
             ("JoinHead", 0), ("JoinThem", 0), ("JoinText", 0), ("BackupHead", 0), ("Same", 1), ("OnlyHere", 1), ("OnlyThere", 1), ("Different", 1), ("WhatsInSync", 0), ("WhatsInSyncText", 0), ("ThisBackup", 0), ("ThisBackupText", 0),
-            ("VanishedHead", 0), ("DeleteToo", 0), ("BringBack", 0), ("RemoveHead", 1), ("RemoveText", 0), ("LockOut", 0),
+            ("VanishedHead", 0), ("DeleteToo", 0), ("BringBack", 0), ("RemoveHead", 1), ("RemoveText", 0), ("RemoveAlso", 1), ("LockOut", 0),
             ("NewCodeText", 0), ("HaveCode", 0), ("TurnOffHead", 0), ("TurnOffText", 0), ("EndCopy", 0), ("EndCopyText", 0),
         }.ToDictionary(k => "Str_Sync_" + k.Key, k => k.With, StringComparer.Ordinal);
 
@@ -146,6 +149,7 @@ namespace KillerNotes.Controls
                     case SyncPage.Remove: RemovePage(); break;
                     case SyncPage.NewCode: NewCodePage(); break;
                     case SyncPage.TurnOff: TurnOffPage(); break;
+                    case SyncPage.Offered: OfferedPage(); break;
                 }
             }
             if (_desk.Message != null || _desk.IsBusy) _own = null;
@@ -183,15 +187,31 @@ namespace KillerNotes.Controls
 
         private void InvitePage()
         {
-            Head(Text("InviteHead")); var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
+            Head(Text("InviteHead")); var known = new StackPanel(); Add(known); IReadOnlyList<SyncKnown>? had = null;
+            var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
             bool setup = _desk.Code != null; string now = ""; string? was = null;
             Button back = Push(Text(setup ? "NotNow" : "Back"), _desk.Back), copy = Push(Word("Str_Ctx_Copy"), () => Copy(now)), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
             _refresh = () =>
             {
+                if (!_desk.IsBusy && had != _desk.Known) { had = _desk.Known; known.Children.Clear(); if (had.Count > 0) KnownList(known, had); }
                 var code = _desk.Invitation?.Code; now = code?.ToString() ?? ""; copy.Visibility = code != null ? Visibility.Visible : Visibility.Collapsed; again.Visibility = code == null && !_desk.IsBusy ? Visibility.Visible : Visibility.Collapsed; if (again.Visibility == Visibility.Visible) _first = again;
                 text.Visibility = code == null && !_desk.IsBusy ? Visibility.Collapsed : Visibility.Visible; if (was == now) return; was = now; place.Children.Clear(); if (code == null) return;
                 place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(now)); if (_desk.Until is { } until) place.Children.Add(Middle(Words(Text("Until", _app.Writer.Date(until, true)), brush: "MutedTextBrush", top: 4)));
             };
+        }
+
+        /// <summary>Devices from this person's other calendars or notepads. They need no code.</summary>
+        private void KnownList(StackPanel place, IReadOnlyList<SyncKnown> all)
+        {
+            var list = new StackPanel { Margin = new Thickness(4) }; place.Children.Add(Label(Text("Known"), 4)); var pane = Pane(list); pane.Margin = new Thickness(0, 0, 0, 8); place.Children.Add(pane);
+            foreach (var one in all) { var add = Push(Word("Str_Btn_Add"), () => _desk.Offer(one)); System.Windows.Automation.AutomationProperties.SetName(add, Word("Str_Btn_Add") + ", " + one.Name + ", " + one.From); list.Children.Add(Named(one.Name, Text("KnownFrom", one.From), add)); }
+        }
+
+        private void OfferedPage()
+        {
+            if (_desk.Offered is not { } offer) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            Head(Text("OfferHead", offer.Title)); Add(Words(Text("OfferFrom", offer.Device, offer.Items), 13)); Add(Words(Text("OfferText"), top: 8)); Add(Words(Text("CardText"), top: 8));
+            Foot(Push(Text("NotNow"), _desk.Back), Push(Word("Str_Btn_No"), () => _desk.Refuse()), Push(Word("Str_Btn_Add"), () => _desk.Take(), true));
         }
 
         private void GuestPage() { Head(Text("GuestHead", _desk.Guest ?? "")); Add(Words(Text("GuestText"))); Foot(Push(Word("Str_Btn_No"), () => _desk.SayNo()), Push(Word("Str_Btn_Add"), () => _desk.LetIn(), true)); }
@@ -205,7 +225,7 @@ namespace KillerNotes.Controls
             place.Children.Add(Middle(Tools(print, Push(Word("Str_Btn_Save"), () => Store(Sheet(code))), Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString())))));
             Foot(Push(Text("NotNow"), _desk.Back), Push(Text("CodeSaved"), () => _desk.Saved(), true)); _first = print;
         }
-        private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _app.Title, _app.Writer.Date(DateTime.Now, false), Word);
+        private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _desk.Title, _app.Writer.Date(DateTime.Now, false), Word);
 
         private void StatusPage()
         {
@@ -219,8 +239,11 @@ namespace KillerNotes.Controls
                 var says = _desk.Sentences; var status = _desk.Status; bool can = _desk.CanChange;
                 var all = new[] { says.Headline }.Concat(says.More).Select(l => (Line: l, Words: l.Say(_app.Writer))).ToArray(); var those = status is { State: not SyncState.Removed } ? status.Devices : Array.Empty<SyncDevice>();
                 // Only if something is different, or whatever has the keyboard would lose it every time.
-                string now = string.Join("\n", all.Select(l => l.Words)) + "\n" + can + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {d.Day:d}")); if (was == now) return; was = now;
+                string now = string.Join("\n", all.Select(l => l.Words)) + "\n" + can + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {(d.IsMe ? "" : SyncSentences.About(d).Say(_app.Writer))}"));
+                // One that came with a yes has no password yet, whatever the others here have.
+                var bare = _desk.IsNew ? _app.Unprotected() : null; now += "\n" + bare?.Why; if (was == now) return; was = now;
                 lines.Children.Clear(); foreach (var (line, words) in all) lines.Children.Add(line == says.Headline ? Row(Words(words, 14), Does(line), line.Tone) : Row(Words(words, brush: line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), line.Tone, 4, mark: line.Tone == SyncTone.Asks));
+                if (bare is { } open) lines.Children.Add(Row(Words(open.Why), Push(open.Button, () => { open.Ask(); Show(); }), SyncTone.Asks, 4));
                 devices.Children.Clear(); foreach (var device in those) devices.Children.Add(Device(device, can)); list.Visibility = those.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 add.Visibility = code.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (!close.IsFocused) _first = close;
             };
@@ -228,11 +251,16 @@ namespace KillerNotes.Controls
 
         private UIElement Device(SyncDevice device, bool can)
         {
-            var name = Words(device.Name); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
-            string more = device.Leaving ? Text("Leaving") : device.IsMe ? Text("ThisDevice") : device.Day is { } day ? string.Format(Word("Str_Sync_Last"), _app.Writer.Date(day, false)) : Word("Str_Sync_Never");
-            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(name); words.Children.Add(Words(more, 11, "MutedTextBrush"));
+            string more = device.Leaving ? Text("Leaving") : device.IsMe ? Text("ThisDevice") : SyncSentences.About(device).Say(_app.Writer);
             Button? remove = null; if (can && !device.IsMe && !device.Leaving) { remove = Push(Text("RemoveDevice"), () => _desk.Remove(device)); System.Windows.Automation.AutomationProperties.SetName(remove, Text("RemoveDevice") + ", " + device.Name); }
-            var row = Beside(words, remove); row.Margin = new Thickness(6, 4, 4, 4); return row;
+            return Named(device.Name, more, remove);
+        }
+        /// <summary>A device in a list, with one line about it.</summary>
+        private static Grid Named(string device, string more, Button? button)
+        {
+            var name = Words(device); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
+            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(name); words.Children.Add(Words(more, 11, "MutedTextBrush"));
+            var row = Beside(words, button); row.Margin = new Thickness(6, 4, 4, 4); return row;
         }
 
         private void EnterPage()
@@ -274,7 +302,7 @@ namespace KillerNotes.Controls
 
         private void RemovePage()
         {
-            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
+            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); if (_desk.Leaving?.Also is { Count: > 0 } also) Add(Words(Text("RemoveAlso", string.Join(", ", also)), top: 8)); var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
         }
 
         private void NewCodePage()
@@ -348,7 +376,7 @@ namespace KillerNotes.Controls
         {
             string? text = line.Act switch
             {
-                SyncAct.None => null, SyncAct.Decide or SyncAct.Answer => Text("ActDecide"), SyncAct.Pair => _desk.Page == SyncPage.Off ? null : Text("EnterCode"), SyncAct.Update => Word("Str_Btn_Update"), SyncAct.PutCopyBack => Text("ActPutBack"),
+                SyncAct.None => null, SyncAct.Decide or SyncAct.Answer or SyncAct.Offer => Text("ActDecide"), SyncAct.Pair => _desk.Page == SyncPage.Off ? null : Text("EnterCode"), SyncAct.Update => Word("Str_Btn_Update"), SyncAct.PutCopyBack => Text("ActPutBack"),
                 SyncAct.KeepCopy => Text("ActKeep"), SyncAct.SaveCode => Text("ActShow"), SyncAct.NewCode => Text("NewCode"), SyncAct.StopCode => Text("ActStop"), SyncAct.Forget => Word("Str_Btn_OK"), _ => Text("ActAgain"),
             };
             return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; Close(); _app.Update(); });

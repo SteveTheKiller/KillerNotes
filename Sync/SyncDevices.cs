@@ -178,10 +178,12 @@ namespace KillerFamily.Sync
                 {
                     changed |= await Codes(by, stop).ConfigureAwait(false); if (Removed) return;
                     foreach (var device in lockedOut) changed |= await Step(by, b => Leaving().Contains(device) && b.List.Find(device) != null ? b.Remove(device) : null, stop).ConfigureAwait(false);
-                    changed |= await Join(by, open, stop).ConfigureAwait(false);
+                    changed |= await Join(by, open, stop).ConfigureAwait(false); if (Removed) return;
+                    changed |= await Give(by, stop).ConfigureAwait(false);
                 }).ConfigureAwait(false);
                 await In(b => { foreach (var d in Leaving().Where(d => b.List.Find(d) == null)) Left(b, d); return 0; }, stop).ConfigureAwait(false);
             }
+            if (!Removed) changed |= await Meet(stop).ConfigureAwait(false);
             if (!Removed) foreach (var road in open.ToArray()) await On(road, open, () => PutBack(road, stop)).ConfigureAwait(false);
             return changed && !Removed;
         }

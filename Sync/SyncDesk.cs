@@ -36,6 +36,8 @@ namespace KillerFamily.Sync
         /// <summary>A new recovery code, with the old one if somebody has it.</summary>
         NewCode,
         TurnOff,
+        /// <summary>"Add <see cref="SyncDesk.Offered"/>?" Another device offers one that isn't here yet.</summary>
+        Offered,
     }
 
     /// <summary>
@@ -65,7 +67,7 @@ namespace KillerFamily.Sync
         /// <summary>Every <see cref="Message"/> that isn't one of <see cref="SyncSentences.Keys"/>, and how many things go into its text.</summary>
         public static IReadOnlyDictionary<string, int> Keys { get; } = new (string Key, int With)[]
         {
-            ("Closed", 0), ("NoBackup", 1), ("NeedsName", 0), ("NotACode", 0), ("CodeOver", 0), ("NothingThere", 0), ("WrongCode", 0), ("CodeLater", 1), ("SaidNo", 0), ("TimeUp", 0), ("Added", 1), ("NotAdded", 0), ("NewCodeCounts", 0),
+            ("Closed", 0), ("NoBackup", 1), ("NeedsName", 0), ("NotACode", 0), ("CodeOver", 0), ("NothingThere", 0), ("WrongCode", 0), ("CodeLater", 1), ("SaidNo", 0), ("TimeUp", 0), ("Added", 1), ("NotAdded", 0), ("NewCodeCounts", 0), ("Offered", 2), ("OfferOver", 0),
         }.ToDictionary(k => SyncSentences.Start + k.Key, k => k.With, StringComparer.Ordinal);
 
         public event Action? Changed;
@@ -83,6 +85,18 @@ namespace KillerFamily.Sync
         private SyncGuest? _guest;
         public SyncCard? Card { get; private set; }
         public SyncDevice? Leaving { get; private set; }
+        /// <summary>Devices of this person's other calendars or notepads, which can be asked without a code. For the page with the code.</summary>
+        public IReadOnlyList<SyncKnown> Known { get; private set; } = Array.Empty<SyncKnown>();
+        public SyncOffer? Offered { get; private set; }
+        /// <summary>The open calendar's or notepad's name. After a yes it's another one than before.</summary>
+        public string Title => _host.What?.Title ?? "";
+        /// <summary>It came to this device here and just now, with a yes to what was <see cref="Offered"/>. So nobody can have given it a password yet, and the page says so.</summary>
+        public bool IsNew { get; private set; }
+        /// <summary>
+        /// Makes a new, empty calendar or notepad with this name and opens it here, for one that somebody says yes to. False if
+        /// that didn't work, and the app has said why. Without it, <see cref="SyncMeans.TakesOffers"/> has to be off.
+        /// </summary>
+        public Func<string, Task<bool>>? NewFile { get; set; }
         /// <summary>The recovery code that has to be saved now.</summary>
         public SyncCode? Code => _fresh ?? _host.Unsaved;
         /// <summary>Whether it's one that replaces another. That one doesn't count before <see cref="Saved"/>.</summary>
@@ -114,7 +128,8 @@ namespace KillerFamily.Sync
                 case SyncPage.Off when loop != null: To(After); return;
                 case SyncPage.Status when _asks && Status?.Question != null: _asks = false; To(SyncPage.Decide); return;
                 case SyncPage.Decide when loop != null && Status?.Question == null: case SyncPage.Vanished when loop != null && Status?.Vanished == null: To(SyncPage.Status); return;
-                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.TurnOff or SyncPage.Decide or SyncPage.Vanished when loop == null && _host.IsOff: To(SyncPage.Off); return;
+                case SyncPage.Offered when Status is { } now && now.Offers.All(o => !o.Id.Equals(Offered!.Id)): To(SyncPage.Status, Asks("OfferOver")); return;
+                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.TurnOff or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered when loop == null && _host.IsOff: To(SyncPage.Off); return;
             }
             Changed?.Invoke();
         }
@@ -147,6 +162,7 @@ namespace KillerFamily.Sync
                 case SyncAct.Decide: To(SyncPage.Decide); break;
                 case SyncAct.Answer: To(SyncPage.Vanished); break;
                 case SyncAct.Pair: To(SyncPage.Enter); break;
+                case SyncAct.Offer: if (Status?.Offers.FirstOrDefault() is { } offer) { Offered = offer; To(SyncPage.Offered); } break;
                 case SyncAct.SaveCode: To(Code != null ? SyncPage.Code : SyncPage.NewCode); break;
                 case SyncAct.NewCode: To(SyncPage.NewCode); break;
                 case SyncAct.StopCode: _ = Do(async (loop, stop) => await loop.StopCode(stop)); break;
@@ -204,10 +220,24 @@ namespace KillerFamily.Sync
 
         /// <summary>Shows a code, also a new one after the first one's time is up.</summary>
         public Task Invite() => Do(async stop => { To(SyncPage.Invite); await Invite(await Running(stop), stop); });
-        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; int? items = Opened.Items?.Invoke(); Invitation = null; _onServer = loop.Uses(SyncWay.Server); Invitation = await Away(() => loop.Invite(title, stop, items)) ?? throw new ClosedException(); }
+        private async Task Invite(SyncLoop loop, CancellationToken stop) { string title = Opened.Title; int? items = Opened.Items?.Invoke(); Invitation = null; _onServer = loop.Uses(SyncWay.Server); Known = await Away(() => loop.Known(stop)) ?? throw new ClosedException(); Invitation = await Away(() => loop.Invite(title, stop, items)) ?? throw new ClosedException(); }
 
         public Task LetIn() => Do(async (loop, stop) => { await Backup(); if (!await Away(() => loop.LetIn(Invitation!, _guest!, stop))) return false; To(SyncPage.Adding); return true; });
         public Task SayNo() => Do(async (loop, stop) => { var old = Invitation!; _guest = null; Invitation = null; To(SyncPage.Invite); await Away(async () => { await loop.Close(old, stop); return 0; }); return true; });
+
+        // ---- one more calendar or notepad for a device that is paired already ----
+
+        /// <summary>Asks one of the <see cref="Known"/> devices. No code is needed, so the one that's shown is worth nothing anymore.</summary>
+        public Task Offer(SyncKnown device) { Hide(); return Do(async (loop, stop) => { await Backup(); if (!await Away(() => loop.Offer(device, stop))) return false; To(After, Fine("Offered", device.Name, device.From)); return true; }); }
+
+        /// <summary>Yes to what's <see cref="Offered"/>. It gets a new file here, which is open afterwards.</summary>
+        public Task Take() => Do(async stop =>
+        {
+            var offer = Offered!; if (NewFile == null || !await NewFile(offer.Title)) return;
+            var what = Opened; if (!await Away(() => SyncLoop.Take(what.App, _host.Means.Secrets, what.File, offer, _host.IsThere, stop))) throw new ClosedException();
+            _host.Restart(); await Running(stop); _asks = IsNew = true; To(SyncPage.Status);
+        });
+        public Task Refuse() => Do(async (loop, stop) => { if (!await Away(() => loop.Refuse(Offered!, stop))) return false; To(SyncPage.Status); return true; });
 
         /// <summary>Somebody has written down, printed or stored the code that's shown.</summary>
         public Task Saved() => Do(async (loop, stop) =>

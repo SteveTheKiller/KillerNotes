@@ -137,12 +137,13 @@ namespace KillerFamily.Sync
             return so;
         }
 
-        private static void Welcome(MemoryStream to, SyncList list, SyncKeys keys, DevicePublic reader)
+        /// <summary>Everything that a new device needs. The keys in it are for this reader alone.</summary>
+        internal static void Welcome(MemoryStream to, SyncList list, SyncKeys keys, DevicePublic reader)
         {
             to.Raw(keys.Copy.ToBytes()); to.Bytes(list.ToBytes()); to.Number(list.Since?.Ticks ?? 0); to.Number(keys.Newest);
             for (int n = 1; n <= keys.Newest; n++) to.Bytes(keys.WrapFor(n, reader));
         }
-        private static bool Welcomed(SyncReader from, DeviceKeys me, out SyncList? list, out SyncKeys? keys)
+        internal static bool Welcomed(SyncReader from, DeviceKeys me, out SyncList? list, out SyncKeys? keys)
         {
             keys = null;
             var copy = from.Id(); list = SyncList.Read(from.Bytes()); var all = new Dictionary<int, byte[]>();

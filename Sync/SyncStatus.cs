@@ -53,6 +53,12 @@ namespace KillerFamily.Sync
         public DateTime? Seen { get; }
         /// <summary>The day of that, as people had it there. This is the one to show.</summary>
         public DateTime? Day { get; }
+        /// <summary>It was offered this calendar or notepad here and hasn't said yes yet: until when it can (UTC). Null for all others.</summary>
+        public DateTime? Asked { get; internal set; }
+        /// <summary>The question hasn't left this device, because it goes out with this calendar or notepad, which has to be open here for that. Null once it's out.</summary>
+        public string? AskedIn { get; internal set; }
+        /// <summary>What else it got or was offered from here because it's on this list. If it's removed here, it loses that too.</summary>
+        public IReadOnlyList<string> Also { get; internal set; } = Array.Empty<string>();
     }
 
     /// <summary>Many things would disappear here at once, because they were deleted elsewhere. They wait for <see cref="SyncLoop.Answer"/>.</summary>
@@ -109,6 +115,8 @@ namespace KillerFamily.Sync
         public DateTime? RemovedOn { get; internal set; }
         /// <summary>For <see cref="SyncState.Newer"/>: a device with a newer app, or null if none has said so.</summary>
         public string? NewerOn { get; internal set; }
+        /// <summary>What another device of this one offers to this device (<see cref="SyncDesk.Take"/>, <see cref="SyncDesk.Refuse"/>).</summary>
+        public IReadOnlyList<SyncOffer> Offers { get; internal set; } = Array.Empty<SyncOffer>();
     }
 
     /// <summary>How it stands with the recovery code.</summary>

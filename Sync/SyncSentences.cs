@@ -23,6 +23,8 @@ namespace KillerFamily.Sync
         Decide,
         /// <summary><see cref="SyncLoop.Answer"/></summary>
         Answer,
+        /// <summary><see cref="SyncDesk.Take"/> or <see cref="SyncDesk.Refuse"/></summary>
+        Offer,
         /// <summary>This device has to join again, like a new one.</summary>
         Pair,
         /// <summary>Get the newer app.</summary>
@@ -98,7 +100,7 @@ namespace KillerFamily.Sync
             ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2),
             ("Joining", 0), ("Backup", 0), ("Vanished", 2), ("VanishedBy", 3),
             ("CopyEnds", 1), ("CodeNotSaved", 0), ("CodeMissing", 0), ("CodeWaits", 1), ("LeftOut", 2), ("ToSend", 1), ("ToShow", 1), ("FilesToSend", 1), ("FilesToLoad", 1), ("QuietDevice", 2), ("ListIsAt", 1),
-            ("Last", 1), ("Never", 0), ("Space", 2),
+            ("Last", 1), ("Never", 0), ("Space", 2), ("Offer", 2), ("AskedSoon", 1), ("AskedUntil", 1),
         }.ToDictionary(k => Start + k.Key, k => k.With, StringComparer.Ordinal);
 
         /// <summary>For a calendar or notepad that no loop runs for.</summary>
@@ -109,6 +111,13 @@ namespace KillerFamily.Sync
 
         /// <summary>This device has asked to join, and the other one hasn't said anything yet.</summary>
         internal static SyncSentences Asking() => new SyncSentences(new SyncLine("Asking", SyncTone.Waits, SyncAct.None));
+
+        /// <summary>When a device was here the last time, or what it's being asked. Under its name in the list of devices.</summary>
+        public static SyncLine About(SyncDevice device)
+        {
+            SyncLine Fine(string key, params object[] with) => new SyncLine(key, SyncTone.Fine, SyncAct.None, with);
+            return device.AskedIn is { } home ? Fine("AskedSoon", home) : device.Asked is { } until ? Fine("AskedUntil", until) : device.Day is { } day ? Fine("Last", DateTime.SpecifyKind(day, DateTimeKind.Local)) : Fine("Never");
+        }
 
         /// <summary>For a loop that couldn't be opened, and not because sync is off. Also for something that somebody has tried just now.</summary>
         public static SyncSentences About(Exception problem, bool online) => new SyncSentences(problem switch
@@ -140,6 +149,7 @@ namespace KillerFamily.Sync
             // Whatever somebody has to decide comes first, and "Up to date" isn't the whole truth then.
             bool waits = false; foreach (var way in ways) if (way.State > SyncState.Working || lines.Count == 0) { var line = Of(way, s, online); if (lines.All(l => l.Key != line.Key)) lines.Add(line); waits |= line.Key == Start + "OfflineWaits"; }
 
+            if (s.Offers.Count > 0) lines.Add(new SyncLine("Offer", SyncTone.Asks, SyncAct.Offer, s.Offers[0].Device, s.Offers[0].Title));   // one after the other
             if (s.CopyEnds is { } ends) lines.Add(new SyncLine("CopyEnds", SyncTone.Asks, SyncAct.KeepCopy, ends));
             if (s.Code == SyncCodeState.NewOneWaits && s.CodeChanges is { } counts) lines.Add(new SyncLine("CodeWaits", SyncTone.Asks, SyncAct.StopCode, counts));
             if (s.Code == SyncCodeState.NotSaved) lines.Add(new SyncLine("CodeNotSaved", SyncTone.Asks, SyncAct.SaveCode));

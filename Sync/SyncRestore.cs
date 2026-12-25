@@ -116,7 +116,7 @@ namespace KillerFamily.Sync
         public async Task<bool> TurnOff(CancellationToken stop)
         {
             await _one.WaitAsync(stop).ConfigureAwait(false);
-            try { if (!await _app.Together(_app.Clear, stop).ConfigureAwait(false)) return false; _me.Forget(); return true; }
+            try { await EndOffers(stop).ConfigureAwait(false); if (!await _app.Together(_app.Clear, stop).ConfigureAwait(false)) return false; _me.Forget(); return true; }
             finally { _one.Release(); }
         }
 
@@ -193,7 +193,7 @@ namespace KillerFamily.Sync
             foreach (var m in b.List.Members)
             {
                 byte[] number = b.Keys.NumberOfDevice(m.Id); all.Numbers.Add(SyncBytes.ToHex(number));
-                if (!m.Id.Equals(_me.Keys.Id) && !leaving.Contains(m.Id) && _app.Store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("pass")?.Here is { Length: 32 } pass) all.Devices.Add((number, pass));
+                if (!m.Id.Equals(_me.Keys.Id) && !leaving.Contains(m.Id) && (_app.Store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("pass")?.Here ?? (_passes.TryGetValue(m.Id, out var ready) ? ready : null)) is { Length: 32 } pass) all.Devices.Add((number, pass));
             }
             foreach (var paper in new[] { b.List.Recovery, b.List.Pending }) if (paper != null) { all.Numbers.Add(SyncBytes.ToHex(b.Keys.NumberOfDevice(paper.Id))); if (CodeOf(b, paper.Id) is { } code) all.Codes.Add(code); }
             return all;
