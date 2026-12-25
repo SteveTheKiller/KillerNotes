@@ -1087,7 +1087,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             }
             SweepAttachments(tx);
             tx.Commit();
-            _soundPayloads.UnionWith(payloads.Select(a => a.Hash));   // only now, since a failed save puts the old row back
+            foreach (var a in payloads) _soundPayloads[a.Hash] = (a.Kind, a.DurationMs);   // only now, since a failed save puts the old row back
             return saved;
         }
 
@@ -1118,24 +1118,43 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
 
         // Payloads this connection has read whole or saved, by hash. An autosave names all of a note's payloads
         // each time, and writing a long recording again takes longer than the rest of the save.
-        private static readonly HashSet<string> _soundPayloads = new(StringComparer.Ordinal);
+        private static readonly Dictionary<string, (AttachmentKind Kind, int DurationMs)> _soundPayloads = new(StringComparer.Ordinal);
+
+        /// <summary>Those of the given payloads that are stored whole. It goes through all hashes instead of looking
+        /// one up, because in a table WITHOUT ROWID a lookup reads every row it compares with its whole payload.</summary>
+        private static HashSet<string> StoredWhole(IEnumerable<Attachment> attachments, SqliteTransaction? tx)
+        {
+            var known = new HashSet<string>(attachments.Where(a => _soundPayloads.TryGetValue(a.Hash, out var stored)
+                && stored == (a.Kind, a.DurationMs)).Select(a => a.Hash), StringComparer.Ordinal);
+            var there = new HashSet<string>(StringComparer.Ordinal);
+            if (known.Count == 0) return there;
+            using var cmd = _db!.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = "SELECT hash FROM attachments";
+            using var r = cmd.ExecuteReader();
+            while (there.Count < known.Count && r.Read())
+                if (known.Contains(r.GetString(0))) there.Add(r.GetString(0));
+            return there;
+        }
 
         private static void PutAttachments(IEnumerable<Attachment> attachments, SqliteTransaction? tx)
         {
-            foreach (var a in attachments)
+            var all = attachments.ToList();
+            var there = StoredWhole(all, tx);
+            foreach (var a in all)
             {
+                if (there.Contains(a.Hash)) continue;
                 using var cmd = _db!.CreateCommand();
                 cmd.Transaction = tx;
-                cmd.Parameters.AddWithValue("$h", a.Hash);
-                cmd.Parameters.AddWithValue("$k", (int)a.Kind);
-                cmd.Parameters.AddWithValue("$d", a.DurationMs);
-                cmd.CommandText = "SELECT 1 FROM attachments WHERE hash = $h AND kind = $k AND duration = $d";
-                if (_soundPayloads.Contains(a.Hash) && cmd.ExecuteScalar() != null) continue;
                 // REPLACE, not IGNORE: a.Hash is computed from these bytes, so this row is right by
                 // construction and may overwrite one that does not match its name.
                 cmd.CommandText = "INSERT OR REPLACE INTO attachments(hash, kind, payload, duration) VALUES ($h, $k, $p, $d)";
+                cmd.Parameters.AddWithValue("$h", a.Hash);
+                cmd.Parameters.AddWithValue("$k", (int)a.Kind);
                 cmd.Parameters.AddWithValue("$p", a.Payload);
+                cmd.Parameters.AddWithValue("$d", a.DurationMs);
                 cmd.ExecuteNonQuery();
+                _soundPayloads.Remove(a.Hash);   // until its transaction is through
             }
         }
 
@@ -1150,7 +1169,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             if (!r.Read()) return null;
             var found = new Attachment((AttachmentKind)r.GetInt64(0), (byte[])r.GetValue(1), (int)r.GetInt64(2));
             if (found.Hash != hash) { _soundPayloads.Remove(hash); return null; }   // a row whose bytes do not match its name is not that payload
-            _soundPayloads.Add(hash);
+            _soundPayloads[hash] = (found.Kind, found.DurationMs);
             return found;
         }
 
