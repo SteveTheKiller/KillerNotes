@@ -14,7 +14,7 @@ namespace KillerNotes.Services
             private const string Note = "note", Group = "group", Tag = "tag", Notepad = "notepad";
             private const string TextPart = "text", Created = "created", InGroup = "group", TagPart = "tag:", Pinned = "pin", Spelling = "spelling", Syntax = "syntax", Color = "color", Trashed = "trash", Name = "name", Parent = "parent", Into = "into";
             internal const string Templates = "templates", Daily = "daily";
-            private const string NewTagColor = "#50AEE8";   // for a tag that only a note knew, and for one that nobody gave a color
+            private const string NewTagColor = "#50AEE8";   // for a tag that only a note knew, and for one that nobody gave a color. It may never change either: a state says nothing then.
             private const string WrongSpelling = "respell";   // in sync_meta: a note has its group or tags in another spelling than they have themselves
 
             private sealed record Row(long Id, string Created, string Title, string Group, string Tags, string Modified, string Color, int Format, bool Pinned, bool Spelling, bool Syntax, string Deleted);
