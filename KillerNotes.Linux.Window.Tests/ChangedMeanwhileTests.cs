@@ -40,6 +40,38 @@ namespace KillerNotes.Linux.Window.Tests
             finally { search.Text = ""; real.Settle(); }
         });
 
+        /// <summary>The undo loads the open note again, so what no autosave has stored yet has to count as a later edit.</summary>
+        [Fact]
+        public Task AnUndoneLinkKeepsWhatWasJustTyped() => RealWindow.Run(real =>
+        {
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            void Call(string method, params object?[] with) => typeof(MainWindow).GetMethod(method, own)!.Invoke(real.Window, with);
+
+            real.WriteNote("see the rack plan");
+            real.Press(Key.S, RawInputModifiers.Control);
+            Call("LinkMention", real.NoteId, "rack plan");
+            Call("OpenNote", real.NoteId);
+            real.Type("not saved yet ");
+            Call("PerformActionUndo");
+
+            Assert.Contains("not saved yet", NoteText.Of(real.Editor.Engine.Note));
+            real.Press(Key.S, RawInputModifiers.Control);
+            Assert.Contains("not saved yet", NoteStore.LoadPlain(real.NoteId));
+
+            // The same for a title, in a note whose text is as the link left it.
+            real.WriteNote("see the rack plan");
+            real.Press(Key.S, RawInputModifiers.Control);
+            Call("LinkMention", real.NoteId, "rack plan");
+            Assert.Contains("[[", NoteStore.LoadPlain(real.NoteId));
+            Call("OpenNote", real.NoteId);
+            var title = real.Named<Avalonia.Controls.TextBox>("TitleBox");
+            title.Text = "typed a moment ago";
+            real.Settle();
+            Call("PerformActionUndo");
+            Assert.Equal("typed a moment ago", title.Text);
+            Assert.Equal("typed a moment ago", NoteStore.GetNote(real.NoteId)!.Title);
+        });
+
         [Fact]
         public Task ASaveKeepsBothTexts() => RealWindow.Run(real =>
         {

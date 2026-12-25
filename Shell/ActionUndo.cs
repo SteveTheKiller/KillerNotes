@@ -42,6 +42,8 @@ namespace KillerNotes.Shell
         private bool PerformActionUndo()
         {
             if (_actionUndo.Count == 0) return false;
+            // An entry can load the open note again, and it sees a later edit only in what is stored.
+            if (!SaveCurrentNote()) return true;
             int last = _actionUndo.Count - 1;
             var revert = _actionUndo[last];
             try { revert(); }
