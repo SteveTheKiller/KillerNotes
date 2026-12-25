@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
 - On Windows, the install question lists what it adds on two lines, instead of running them together.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Persian. After a language change, the save state, the row of linked notes and the tab of an untitled note switch right away too.
+- The graph opens in the layout it works out, with linked notes near each other. Its notes stayed near the random places they start from, and it came back that way every time. In a graph you already have, press `R` to arrange it by connection.
 - On Windows, choosing another note font changes every note. Notes saved in any font but Segoe UI kept their old one.
 - On Windows, the header of a table from a web page or an imported Markdown file is bold in the note, as it is on Linux and Android.
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes. Their file names and dates were black on dark. In light themes, the lock, minimize and maximize buttons can be read under the mouse.
@@ -43,7 +44,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- Large notepads are faster. The list and search with 10,000 notes take a fraction of the time, which also shortens every autosave, and a note with a long recording no longer stores it again each time it's saved. On Windows, exporting all notes takes about half as long.
+- Large notepads are faster. The list and search with 10,000 notes take a fraction of the time, which also shortens every autosave, and a note with a long recording no longer stores it again each time it's saved. The graph lays out thousands of linked notes in seconds instead of minutes. On Windows, exporting all notes takes about half as long.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - On Windows and Linux, Film Grain in the 98SE theme is on every white area, such as the sidebar and the text boxes, and no longer only on the page. The gray surfaces stay clean.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. Shared notes (.knote) and databases (.kndb) have icons to match, and on Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.

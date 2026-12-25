@@ -1,0 +1,98 @@
+using KillerNotes.Controls;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>The graph remembers where its nodes were when it was closed. Closed before they had their places, it has
+    /// nothing to remember, and what it kept would come back each time it's opened.</summary>
+    public sealed class GraphClosedEarlyTests
+    {
+        private static GraphWindow Graph() => new(_ => { }, _ => { }, -1, "Graph");
+
+        private static List<NoteStore.GraphNodePos> Kept() => [.. NoteStore.LoadGraphLayout("").OrderBy(p => p.NoteId)];
+
+        private static void LinkSomeNotes()
+        {
+            NoteStore.DeleteGraphLayout("");
+            for (int i = 0; i < 12; i++)
+                NoteStore.SetLinks(NoteStore.Create("Node " + i), ["Node " + (i + 1) % 12, "Node " + i / 2]);
+        }
+
+        /// <summary>How long the drawn links are against the picture's width. The ring the nodes start on has long
+        /// ones, and the layout pulls linked notes together.</summary>
+        private static double LinkLength(List<NoteStore.GraphNodePos> kept)
+        {
+            var at = kept.ToDictionary(p => p.NoteId);
+            return NoteStore.AllLinks().Where(l => at.ContainsKey(l.SrcId) && at.ContainsKey(l.DstId) && l.SrcId != l.DstId)
+                .Average(l => Math.Sqrt(Math.Pow(at[l.SrcId].X - at[l.DstId].X, 2) + Math.Pow(at[l.SrcId].Y - at[l.DstId].Y, 2)))
+                / (kept.Max(p => p.X) - kept.Min(p => p.X));
+        }
+
+        /// <summary>Closes it and waits, because it fades out first.</summary>
+        private static async Task<List<NoteStore.GraphNodePos>> Close(RealWindow real, GraphWindow graph)
+        {
+            bool closed = false;
+            graph.Closed += (_, _) => closed = true;
+            graph.Close();
+            await real.Until(() => closed, "the graph to close");
+            return Kept();
+        }
+
+        private static async Task<List<NoteStore.GraphNodePos>> LeftAlone(RealWindow real)
+        {
+            var graph = Graph();
+            graph.Show();
+            await real.Until(() => graph.IsMoving, "the nodes to start moving");
+            await real.Until(() => !graph.IsMoving, "the nodes to arrive");
+            await Task.Delay(400);   // the fit after a resize comes a moment after the window
+            await real.Until(() => !graph.IsMoving, "the nodes to arrive");
+            return await Close(real, graph);
+        }
+
+        [Fact]
+        public Task ClosedBeforeTheNodesHaveTheirPlacesItKeepsNothing() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var graph = Graph();
+            graph.Show();
+            Assert.Empty(await Close(real, graph));
+        });
+
+        [Fact]
+        public Task ClosedWhileTheLayoutIsWorkedOutItKeepsNothing() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var graph = Graph();
+            bool closed = false;
+            graph.Closed += (_, _) => closed = true;
+            graph.Loaded += (_, _) => graph.Close();   // after its own handler, which starts the layout on a worker
+            graph.Show();
+            await real.Until(() => closed, "the graph to close");
+            Assert.Empty(Kept());
+        });
+
+        [Fact]
+        public Task ANewGraphEndsInTheLayoutThatWasWorkedOut() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var kept = await LeftAlone(real);
+            Assert.NotEmpty(kept);
+            Assert.InRange(LinkLength(kept), 0.05, 0.3);
+        });
+
+        [Fact]
+        public Task ClosedWhileTheNodesAreStillMovingItKeepsWhereTheyWereGoing() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var settled = await LeftAlone(real);
+            NoteStore.DeleteGraphLayout("");
+            var graph = Graph();
+            graph.Show();
+            await real.Until(() => graph.IsMoving, "the nodes to start moving");
+            var early = await Close(real, graph);
+            Assert.Equal(settled.Select(p => p.NoteId), early.Select(p => p.NoteId));
+            Assert.All(settled.Zip(early), p => Assert.InRange(Math.Abs(p.First.X - p.Second.X) + Math.Abs(p.First.Y - p.Second.Y), 0, 2));
+        });
+    }
+}

@@ -41,6 +41,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using KillerNotes.Shell;
@@ -182,16 +183,16 @@ namespace KillerNotes.Controls
         // fixed, bounded transition, so it costs nothing like a per-frame simulation would.
         private static readonly TimeSpan EaseTime = TimeSpan.FromMilliseconds(820);
 
-        private const double Cool = 0.982, TempFloor = 0.35;
-        private const double Gravity = 0.022;
         // How far a fit may ENLARGE a layout to fill the window. Generous, because the usual case
         // is a graph that should fill the space it is given; bounded, because a two-node graph
         // blown up without limit is two dots in opposite corners joined by a very long line.
         private const double MaxFitScale = 4.0;
-        private const int SolvePasses = 600;
 
         private bool _solving, _solveQueued;
-        private double[] _solvedX = [], _solvedY = [];
+        private CancellationTokenSource? _solver;   // of the layout that is being worked out
+        // The nodes have been given places: by a layout, a saved one or an arrangement. Until then they
+        // are on the ring Seed puts them on, and that is nothing to remember.
+        private bool _placed;
 
         // When set, only notes in this group (or one of its subgroups) are drawn, along with
         // whatever they link to. The whole-notebook graph answers "what is the shape of all
@@ -266,10 +267,12 @@ namespace KillerNotes.Controls
             };
             Closed += (_, _) =>
             {
-                // Timers first: an ease still running means the positions about to be saved are
-                // mid-flight, so it is stopped before anything reads them.
-                _ease.Stop(); _resizeSettle.Stop(); _legendFade.Stop(); StopLive();
-                if (CanRemember) SaveLayout(LastLayout);
+                _solver?.Cancel();
+                // An ease still running means the positions about to be saved are mid-flight, so it
+                // is brought to its end before anything reads them.
+                if (_ease.IsEnabled) Arrive();
+                _resizeSettle.Stop(); _legendFade.Stop(); StopLive();
+                if (CanRemember && _placed) SaveLayout(LastLayout);
             };
 
             _canvas.MouseLeftButtonDown += CanvasDown;
@@ -967,9 +970,10 @@ namespace KillerNotes.Controls
 
         // ── Solve, then ease ─────────────────────────────────────────────────────────────
 
-        /// <summary>Runs the whole layout on a worker and eases into the result. Safe to call as
-        /// often as you like: a request made while one is running collapses into a single
-        /// follow-up rather than queueing a backlog.</summary>
+        /// <summary>Runs the whole layout (Engine/GraphLayout.cs) on a worker and eases into the result.
+        /// Safe to call as often as you like: a request made while one is running collapses into a
+        /// single follow-up rather than queueing a backlog. Only the first layout and an Arrange
+        /// come here. A drag places a node, and nothing else may move for it.</summary>
         private async void Resolve()
         {
             if (_nodes.Count == 0 || _solving) { _solveQueued = _nodes.Count > 0; return; }
@@ -980,12 +984,6 @@ namespace KillerNotes.Controls
                 {
                     _solveQueued = false;
                     double w = AreaW, h = AreaH;
-                    // A GENTLE solve moves only what is CONNECTED to the node that just moved.
-                    // Running the global force model even at low temperature gave every node in
-                    // the graph a small nudge, so shifting one node twitched things on the far
-                    // side of the window for no reason a reader could see (2026-08-23). Freezing
-                    // everything else makes the effect local and explainable: the neighbors
-                    // rearrange, nothing else does.
                     var index = new Dictionary<Node, int>(_nodes.Count);
                     for (int i = 0; i < _nodes.Count; i++) index[_nodes[i]] = i;
                     var snap = _nodes.Select(v => (v.X, v.Y)).ToArray();
@@ -993,119 +991,33 @@ namespace KillerNotes.Controls
                     // The box goes IN. The solver cannot ask the canvas anything from a worker
                     // thread, so the box has to travel with the work.
                     var box = UsableBox();
-                    await Task.Run(() => Solve(snap, edges, w, h, box));
+                    using var stop = _solver = new CancellationTokenSource();
+                    double[] x, y;
+                    try { (x, y) = await Task.Run(() => GraphLayout.Solve(snap, edges, w, h, box, stop.Token)); }
+                    catch (OperationCanceledException) { continue; }
+                    finally { _solver = null; }
+                    if (stop.IsCancellationRequested) continue;
 
                     // ONE FIT, and it happens HERE. The solver used to finish with a fit of its
                     // own against a bare 30px margin, which knew nothing about labels or the
                     // legend - so a solved layout kept putting bottom-row labels off the edge
                     // (2026-08-23). The solver now only decides the shape; the usable box decides
                     // where it goes, and it is the same box every arrange uses.
-                    FitInto(_solvedX, _solvedY);
-                    for (int i = 0; i < _nodes.Count && i < _solvedX.Length; i++)
+                    FitInto(x, y);
+                    for (int i = 0; i < _nodes.Count && i < x.Length; i++)
                     {
                         _nodes[i].FromX = _nodes[i].X;
                         _nodes[i].FromY = _nodes[i].Y;
                         // The solver ignores locks, so a locked note's result is thrown away here.
-                        _nodes[i].ToX = _nodes[i].Locked ? _nodes[i].X : _solvedX[i];
-                        _nodes[i].ToY = _nodes[i].Locked ? _nodes[i].Y : _solvedY[i];
+                        _nodes[i].ToX = _nodes[i].Locked ? _nodes[i].X : x[i];
+                        _nodes[i].ToY = _nodes[i].Locked ? _nodes[i].Y : y[i];
                     }
+                    _placed = true;
                     _easeStart = DateTime.UtcNow;
                     _ease.Start();
                 } while (_solveQueued);
             }
             finally { _solving = false; }
-        }
-
-        /// <summary>The entire layout, start to finish, on a background thread. Touches no WPF
-        /// object - only doubles - which is what makes it safe off the UI thread and fast enough
-        /// to finish inside a frame or two.</summary>
-        private void Solve((double X, double Y)[] snap, (int A, int B)[] edges,
-                           double w, double h, (double L, double T, double R, double B) box)
-        {
-            int n = snap.Length;
-            var x = new double[n];
-            var y = new double[n];
-            var dx = new double[n];
-            var dy = new double[n];
-            for (int i = 0; i < n; i++) { x[i] = snap[i].X; y[i] = snap[i].Y; }
-
-            // The ideal separation, CAPPED. Plain sqrt(area/n) is the textbook value and is wrong
-            // for a small graph in a big window: 30 nodes maximized asks for ~250px between every
-            // pair, repulsion overwhelms the springs, and everything ends up flung against the
-            // edges with the middle empty.
-            double k = Math.Min(Math.Sqrt(w * h / Math.Max(1, n)) * 0.62, 130);
-            // GENTLE is the middle ground between "nothing moves" and "the whole screen
-            // rearranges". A drop starts nearly cold and runs a handful of passes, so neighbors
-            // tidy up around what was just placed and nothing travels far. A full arrange starts
-            // hot and runs to convergence, which is what the menu's Arrange is for (2026-08-23).
-            double k2 = k * k;
-            // ONE MODE. There used to be a second, "gentle", that ran after every drag to let
-            // neighbors tidy up. It was reported as broken three times and patched three times -
-            // full re-solve, then low temperature, then neighbors-only - before the obvious
-            // answer: a drag is the user placing a node, and no automatic movement they did not
-            // ask for is acceptable at that moment. Dragging now moves exactly what is dragged,
-            // and this solver only ever runs for an Arrange (2026-08-23).
-            double temp = Math.Max(w, h) / 12.0;
-            int passes = SolvePasses;
-            double cx = (box.L + box.R) / 2, cy = (box.T + box.B) / 2;
-            var rng = new Random(4242);
-
-            for (int pass = 0; pass < passes && temp > TempFloor; pass++)
-            {
-                Array.Clear(dx, 0, n);
-                Array.Clear(dy, 0, n);
-
-                for (int i = 0; i < n; i++)
-                    for (int j = i + 1; j < n; j++)
-                    {
-                        double ddx = x[i] - x[j], ddy = y[i] - y[j];
-                        double d = Math.Sqrt(ddx * ddx + ddy * ddy);
-                        if (d < 0.01) { ddx = rng.NextDouble() - 0.5; ddy = rng.NextDouble() - 0.5; d = 0.01; }
-                        double f = k2 / d, ux = ddx / d, uy = ddy / d;
-                        dx[i] += ux * f; dy[i] += uy * f;
-                        dx[j] -= ux * f; dy[j] -= uy * f;
-                    }
-
-                foreach (var (a, b) in edges)
-                {
-                    if (a < 0 || b < 0) continue;
-                    double ddx = x[a] - x[b], ddy = y[a] - y[b];
-                    double d = Math.Sqrt(ddx * ddx + ddy * ddy);
-                    if (d < 0.01) continue;
-                    double f = d * d / k, ux = ddx / d, uy = ddy / d;
-                    dx[a] -= ux * f; dy[a] -= uy * f;
-                    dx[b] += ux * f; dy[b] += uy * f;
-                }
-
-                for (int i = 0; i < n; i++)
-                {
-                    dx[i] += (cx - x[i]) * Gravity;
-                    dy[i] += (cy - y[i]) * Gravity;
-                    double d = Math.Sqrt(dx[i] * dx[i] + dy[i] * dy[i]);
-                    if (d > 0.001)
-                    {
-                        double step = Math.Min(d, temp);
-                        x[i] += dx[i] / d * step;
-                        y[i] += dy[i] / d * step;
-                    }
-                    // A FULL arrange solves in roomier space and is fitted afterwards, so a loose
-                    // fence is right there - clamping it to the frame is what produced the
-                    // ring-around-the-edge shape, because a node pushed outward sticks to the wall
-                    // and repulsion cannot pull it back through the clamp.
-                    //
-                    // A GENTLE settle has no fit afterwards, so for it the box IS the frame.
-                    // Without this a nudge could leave a neighbor parked outside the window.
-                    x[i] = Math.Max(-w, Math.Min(w * 2, x[i]));
-                    y[i] = Math.Max(-h, Math.Min(h * 2, y[i]));
-                }
-                temp *= Cool;
-            }
-
-            // No fit here. The solver runs off the UI thread and cannot ask the canvas how big it
-            // is or how large the labels are; Resolve does the fit on the UI thread instead, so
-            // there is exactly one place that decides where a layout is placed.
-            _solvedX = x;
-            _solvedY = y;
         }
 
         /// <summary>Centers and scales a solved layout into the usable box. The single placement
@@ -1151,9 +1063,16 @@ namespace KillerNotes.Controls
             if (_nodes.Count == 0) return;
             if (AreaW < 40 || AreaH < 40) return;
 
+            // On their way somewhere, it is that place that has to fit. Fitting them where they happen
+            // to be left a new graph on the ring it starts from, because the fit after the window's
+            // first resize comes in the middle of the move into the first layout.
+            bool moving = _ease.IsEnabled;
+            double AtX(Node v) => moving ? v.ToX : v.X;
+            double AtY(Node v) => moving ? v.ToY : v.Y;
+
             var (l, t, r, b) = UsableBox();
-            double minX = _nodes.Min(v => v.X), maxX = _nodes.Max(v => v.X);
-            double minY = _nodes.Min(v => v.Y), maxY = _nodes.Max(v => v.Y);
+            double minX = _nodes.Min(AtX), maxX = _nodes.Max(AtX);
+            double minY = _nodes.Min(AtY), maxY = _nodes.Max(AtY);
             double spanX = Math.Max(1, maxX - minX), spanY = Math.Max(1, maxY - minY);
             double availX = Math.Max(1, r - l), availY = Math.Max(1, b - t);
             double scale = Math.Min(Math.Min(availX / spanX, availY / spanY), MaxFitScale);
@@ -1163,8 +1082,8 @@ namespace KillerNotes.Controls
             foreach (var v in _nodes)
             {
                 v.FromX = v.X; v.FromY = v.Y;
-                v.ToX = tx + (v.X - cx) * scale;
-                v.ToY = ty + (v.Y - cy) * scale;
+                v.ToX = tx + (AtX(v) - cx) * scale;
+                v.ToY = ty + (AtY(v) - cy) * scale;
             }
             _easeStart = DateTime.UtcNow;
             _ease.Start();
@@ -1173,26 +1092,7 @@ namespace KillerNotes.Controls
         private void EaseStep()
         {
             double t = (DateTime.UtcNow - _easeStart).TotalMilliseconds / EaseTime.TotalMilliseconds;
-            if (t >= 1)
-            {
-                foreach (var v in _nodes)
-                {
-                    v.X = v.ToX; v.Y = v.ToY;
-                    // A PINNED NODE'S PIN FOLLOWS IT. Anything that eases a pinned node to a new
-                    // place - a resize fit, a re-solve - would otherwise leave the pin at the old
-                    // coordinates, and the next drag would start the simulation, which writes
-                    // X from FixX and teleports the whole layout back to where it used to be.
-                    // One rule here covers every mover, so no caller has to remember it.
-                    if (v.FixX is not null) { v.FixX = v.X; v.FixY = v.Y; }
-                }
-                // The FIRST layout arrives here with nothing pinned, so hold has to be applied
-                // once the nodes have somewhere to be held. Cheap, and it keeps one definition of
-                // what the toggle means rather than a second one for startup.
-                if (_hold) ApplyHold();
-                Paint();
-                _ease.Stop();     // static from here: an idle graph window costs nothing
-                return;
-            }
+            if (t >= 1) { Arrive(); return; }
             // Ease-in-out: a slow start reads as the graph deciding to move, rather than
             // everything snapping away from its old position the instant you click.
             double e = t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
@@ -1204,6 +1104,30 @@ namespace KillerNotes.Controls
             }
             Paint();
         }
+
+        /// <summary>The end of a move: every node is where it was going.</summary>
+        private void Arrive()
+        {
+            foreach (var v in _nodes)
+            {
+                v.X = v.ToX; v.Y = v.ToY;
+                // A PINNED NODE'S PIN FOLLOWS IT. Anything that eases a pinned node to a new
+                // place - a resize fit, a re-solve - would otherwise leave the pin at the old
+                // coordinates, and the next drag would start the simulation, which writes
+                // X from FixX and teleports the whole layout back to where it used to be.
+                // One rule here covers every mover, so no caller has to remember it.
+                if (v.FixX is not null) { v.FixX = v.X; v.FixY = v.Y; }
+            }
+            // The FIRST layout arrives here with nothing pinned, so hold has to be applied
+            // once the nodes have somewhere to be held. Cheap, and it keeps one definition of
+            // what the toggle means rather than a second one for startup.
+            if (_hold) ApplyHold();
+            Paint();
+            _ease.Stop();     // static from here: an idle graph window costs nothing
+        }
+
+        /// <summary>True while the nodes are on their way to new places.</summary>
+        internal bool IsMoving => _ease.IsEnabled;
 
         /// <summary>Writes positions onto visuals that already exist. No allocation, no measure.</summary>
         /// <summary>Moves everything for one frame, and does it WITHOUT TOUCHING LAYOUT.
@@ -1865,8 +1789,8 @@ namespace KillerNotes.Controls
                     // which is precisely how a ring gets squashed into a blob.
                     if (!_shaped)
                     {
-                        v.VX += (cx - v.X) * Gravity * alpha * dt;
-                        v.VY += (cy - v.Y) * Gravity * alpha * dt;
+                        v.VX += (cx - v.X) * GraphLayout.Gravity * alpha * dt;
+                        v.VY += (cy - v.Y) * GraphLayout.Gravity * alpha * dt;
                     }
 
                     // The shape's pull runs at FULL alpha, unlike the forces above: while a
@@ -2644,6 +2568,9 @@ namespace KillerNotes.Controls
             // arrangement dragging any of them back to a stale target.
             foreach (var v in _nodes) { v.FromX = v.ToX = v.X; v.FromY = v.ToY = v.Y; }
             _ease.Stop();
+            _solver?.Cancel();   // a layout still being worked out would move everything again
+            _solveQueued = false;
+            _placed = true;
             StopLive();
             Paint();
             return true;
@@ -2896,6 +2823,9 @@ namespace KillerNotes.Controls
             // Asking for an arrangement is asking for the graph to hold a shape, which the
             // visualizer is the opposite of - and two writers on the same coordinates fight.
             if (_visualizer) SetVisualizer(false);
+            _solver?.Cancel();   // the first layout of a big graph can still be on its way
+            _solveQueued = false;
+            _placed = true;
 
             // NORMALIZED into the usable box, whatever the arrangement asked for. Circle and grid
             // already span the box, but "by group" and "outward" size themselves from how many
