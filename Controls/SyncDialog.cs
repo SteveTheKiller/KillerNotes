@@ -114,11 +114,23 @@ namespace KillerNotes.Controls
 
             Loaded += (_, _) => { Anim.FadeIn(_card); _clock.Start(); }; _clock.Tick += (_, _) => _ = _desk.Tick();
             KeyDown += (_, e) => { if (e.Key != Key.Escape || e.Handled) return; e.Handled = true; if (_desk.IsBusy) Close(); else _escape(); };
-            // Taller and lower pages stay in the middle.
-            SizeChanged += (_, e) => { if (IsLoaded && e.HeightChanged && e.PreviousSize.Height > 0) Top -= Math.Round((e.NewSize.Height - e.PreviousSize.Height) / 2); };
+            // Taller and lower pages stay in the middle, and a taller one keeps its title bar below the top of the window behind it.
+            SizeChanged += (_, e) =>
+            {
+                if (!IsLoaded || !e.HeightChanged || e.PreviousSize.Height <= 0) return;
+                double to = Top - Math.Round((e.NewSize.Height - e.PreviousSize.Height) / 2 * Pixels);
+                Top = to < Top && Owner is { WindowState: WindowState.Normal } behind ? Math.Max(to, Math.Min(Top, behind.Top)) : to;
+            };
             _desk.Changed += Show; _host.Changed += Heard; Closed += (_, _) => End();
             Show();
         }
+
+        /// <summary>What <see cref="Window.Top"/> counts for each unit of a height. On Linux it's in the screen's own pixels.</summary>
+#if NET48 || WINDOWS
+        private static double Pixels => 1;
+#else
+        private double Pixels => VisualTreeHelper.GetDpi(this).DpiScaleY;
+#endif
 
         /// <summary>From any thread. What somebody does with a calendar or notepad right now, such as giving it a password, closes and opens it, so this comes after that.</summary>
         private void Heard() => Dispatcher.BeginInvoke(new Action(() => { if (_ended) return; if (_host.IsOpen) _desk.Look(); else Close(); }), DispatcherPriority.Background);
