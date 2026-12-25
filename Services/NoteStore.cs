@@ -326,6 +326,7 @@ namespace KillerNotes.Services
             _lastIssuedNoteId = 0;
             DatabaseId = null;
             _titleIndex = null;   // belongs to the connection that just closed
+            _soundPayloads.Clear();
             _password = null;
             IsReadOnly = false;
             ReadOnlyOwner = null;
@@ -1069,10 +1070,11 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             IEnumerable<string> links, IEnumerable<Attachment> attachments, bool dropLegacyRecordings = false, string? basedOn = null)
         {
             if (_db == null || IsReadOnly) throw new InvalidOperationException("The database is not writable.");
+            var payloads = attachments.ToList();
             using var tx = _db.BeginTransaction();
             RefuseIfChanged(id, basedOn, tx);
             string? saved = StampOf(title, GetFormat(id), content);
-            PutAttachments(attachments, tx);
+            PutAttachments(payloads, tx);
             Save(id, title, content, plain, tx);
             SetLinks(id, links, tx);
             if (dropLegacyRecordings)
@@ -1085,6 +1087,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             }
             SweepAttachments(tx);
             tx.Commit();
+            _soundPayloads.UnionWith(payloads.Select(a => a.Hash));   // only now, since a failed save puts the old row back
             return saved;
         }
 
@@ -1113,19 +1116,25 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
 
         // ---- Attachment payloads (1.6.0) ----
 
+        // Payloads this connection has read whole or saved, by hash. An autosave names all of a note's payloads
+        // each time, and writing a long recording again takes longer than the rest of the save.
+        private static readonly HashSet<string> _soundPayloads = new(StringComparer.Ordinal);
+
         private static void PutAttachments(IEnumerable<Attachment> attachments, SqliteTransaction? tx)
         {
             foreach (var a in attachments)
             {
                 using var cmd = _db!.CreateCommand();
                 cmd.Transaction = tx;
+                cmd.Parameters.AddWithValue("$h", a.Hash);
+                cmd.Parameters.AddWithValue("$k", (int)a.Kind);
+                cmd.Parameters.AddWithValue("$d", a.DurationMs);
+                cmd.CommandText = "SELECT 1 FROM attachments WHERE hash = $h AND kind = $k AND duration = $d";
+                if (_soundPayloads.Contains(a.Hash) && cmd.ExecuteScalar() != null) continue;
                 // REPLACE, not IGNORE: a.Hash is computed from these bytes, so this row is right by
                 // construction and may overwrite one that does not match its name.
                 cmd.CommandText = "INSERT OR REPLACE INTO attachments(hash, kind, payload, duration) VALUES ($h, $k, $p, $d)";
-                cmd.Parameters.AddWithValue("$h", a.Hash);
-                cmd.Parameters.AddWithValue("$k", (int)a.Kind);
                 cmd.Parameters.AddWithValue("$p", a.Payload);
-                cmd.Parameters.AddWithValue("$d", a.DurationMs);
                 cmd.ExecuteNonQuery();
             }
         }
@@ -1140,7 +1149,9 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             using var r = cmd.ExecuteReader();
             if (!r.Read()) return null;
             var found = new Attachment((AttachmentKind)r.GetInt64(0), (byte[])r.GetValue(1), (int)r.GetInt64(2));
-            return found.Hash == hash ? found : null;   // a row whose bytes do not match its name is not that payload
+            if (found.Hash != hash) { _soundPayloads.Remove(hash); return null; }   // a row whose bytes do not match its name is not that payload
+            _soundPayloads.Add(hash);
+            return found;
         }
 
         /// <summary>Removes payloads that no note (live or trashed) and no history version
