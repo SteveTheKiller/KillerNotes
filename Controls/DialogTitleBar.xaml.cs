@@ -43,7 +43,9 @@ namespace KillerNotes.Controls
             foreach (var run in new[] { WordLead0, WordLead1, WordLead2, WordLead3 }) run.Text = lead;
             foreach (var run in new[] { WordAccent0, WordAccent1, WordAccent2, WordAccent3 }) run.Text = accent;
             string sub = Subtitle ?? "";
-            foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : "  " + sub;
+            // The right-to-left mark isn't drawn. Without it a title in Latin letters, in a window that reads right to left,
+            // makes one line with the wordmark that starts at its left end, and lands on the wordmark the other layer draws.
+            foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : "  \u200F" + sub;
             PlainTitle.Text = sub.Length == 0 ? name : name + " - " + sub;
         }
 
