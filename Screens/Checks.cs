@@ -77,7 +77,7 @@ namespace KillerNotes.Screens
                 if (sync.Host is not { } it) return;
                 try { isOn = await it.Look(stop); }
                 catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
-                if (Erasing.IsDue(it)) await Erasing.Begin(it, host);
+                if (Erasing.IsDue(it) && await Erasing.Begin(it, host) == Erasing.Fate.Stays) await OnIt(() => { Erasing.Clean(host); return true; }, CancellationToken.None);
             }
             finally
             {

@@ -684,12 +684,16 @@ namespace KillerNotes.Screens
         private async Task Erase(SyncHost host)
         {
             string file = NoteStore.ActiveDbFile;
-            bool goes = await Erasing.Begin(host, Host);
+            var fate = await Erasing.Begin(host, Host);
+            if (fate == Erasing.Fate.NotYet) return;
             while (IsInUse) await Task.Delay(50);
             if (_isOver) return;   // the next window goes on with it, before it opens anything
-            if (!goes)
+            if (fate == Erasing.Fate.Stays)
             {
-                if (NoteStore.IsOpen && file == NoteStore.ActiveDbFile) { StartSync(); TellRemoved(); }
+                if (!NoteStore.IsOpen || file != NoteStore.ActiveDbFile) return;
+                Erasing.Clean(Host);
+                StartSync();
+                TellRemoved();
                 return;
             }
             PutAway(save: false);

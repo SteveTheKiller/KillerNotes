@@ -40,21 +40,41 @@ namespace KillerNotes.Screens
 
         internal static bool IsDue(SyncHost host) => host.Loop is { Removed: true, Status.RemovedOn: not null };
 
-        /// <summary>While the database is still open.</summary>
-        /// <returns>Whether it goes, whatever happens after this. Otherwise it only doesn't sync anymore.</returns>
-        internal static async Task<bool> Begin(SyncHost sync, Host host)
+        internal enum Fate
         {
-            if (sync.Loop is not { Status: { RemovedOn: { } on } status } loop || sync.What?.App is not { } app) return false;
-            bool stays = false;
-            string? device = null;
+            /// <summary>As soon as nothing has it open anymore (<see cref="Finish"/>), and whatever happens until then.</summary>
+            Goes,
+            /// <summary>It doesn't sync anymore, and <see cref="Clean"/> comes next.</summary>
+            Stays,
+            /// <summary>It would stay, and sync is still on. The next check or start tries again.</summary>
+            NotYet,
+        }
+
+        /// <summary>While the database is still open.</summary>
+        internal static async Task<Fate> Begin(SyncHost sync, Host host)
+        {
+            if (sync.Loop is not { Status: { RemovedOn: { } on } status } loop) return Fate.NotYet;
             // As long as nobody has said that this phone's own notes join, they were never sent, and no other device has them.
             // What has arrived from the others until then isn't shown, and turning sync off takes it away.
-            if (!await app.Together(() => (stays, device) = (app.Store.GetNote("loop:hold") is [1], SyncLoop.DeviceOf(app.Store)?.ToString()), CancellationToken.None)) return false;
-            var one = new RemovedDatabase(NoteStore.ActiveDbFile, status.RemovedBy, on, device, IsDone: stays, stays);
+            bool stays = status.NeverJoined;
+            var one = new RemovedDatabase(NoteStore.ActiveDbFile, status.RemovedBy, on, loop.Device, IsDone: stays, stays);
             Write(host, [.. All(host).Where(r => r.File != one.File || r.IsDone && r.On != one.On), one]);
-            try { await loop.TurnOff(CancellationToken.None); }   // this device's keys, which aren't in the file
+            bool isOff = false;
+            try
+            {
+                isOff = await loop.TurnOff(CancellationToken.None);   // this device's keys, which aren't in the file
+                if (!isOff) host.Log(new InvalidOperationException("The notepad was closed before sync could be turned off."));
+            }
             catch (Exception ex) when (ex is not OutOfMemoryException) { host.Log(ex); }
-            return !stays;
+            return !stays ? Fate.Goes : isOff ? Fate.Stays : Fate.NotYet;
+        }
+
+        /// <summary>What came from the others was deleted, and a file keeps that until something else needs the room. This one is on a
+        /// phone that may be lost. Only on the notepad's thread, and while nothing else uses it.</summary>
+        internal static void Clean(Host host)
+        {
+            try { NoteStore.Rebuild(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { host.Log(ex); }
         }
 
         /// <summary>Once nothing has them open anymore, and before anything is opened again. If the phone ends the app in here, the next
@@ -79,8 +99,8 @@ namespace KillerNotes.Screens
         private static void ForgetKeys(Host host, RemovedDatabase one)
         {
             if (one.Device == null || EngineHost.SyncMeans is not { } means) return;
-            try { SyncSelf.Load(means.Secrets, SyncId.Parse(one.Device))?.Forget(); }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { host.Log(ex); }   // keys that can't be read are of no use to a copy either
+            try { means.Forget(one.Device); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { host.Log(ex); }   // the database goes all the same
         }
 
         /// <summary>Somebody has read it.</summary>

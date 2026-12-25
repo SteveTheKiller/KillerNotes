@@ -165,6 +165,14 @@ END;";
             cmd.ExecuteNonQuery();
         }
 
+        /// <summary>Writes the open notepad anew, without anything that was deleted from it.</summary>
+        internal static void Rebuild()
+        {
+            if (_db is not { } db || IsReadOnly) return;
+            using var cmd = SyncCommand(db, "VACUUM");
+            cmd.ExecuteNonQuery();
+        }
+
         // The connection gives a command the transaction that is open.
         private static SqliteCommand SyncCommand(SqliteConnection db, string sql, params object[] values)
         {

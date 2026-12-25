@@ -162,6 +162,7 @@ namespace KillerNotes.Screens.Tests
                 Assert.Equal(["Rack: one"], Everything());
                 Assert.False(phone.Host.IsChecked);
                 Assert.False(File.Exists(Path.Combine(Folder, "removed.json")));
+                Assert.Empty(Left("From the PC"));   // not in what the file has freed either
                 Assert.Equal(["From the PC: two"], second.Notes);
             });
         }
