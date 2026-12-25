@@ -72,6 +72,102 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(2500, x.Zip(y, (a, b) => (Math.Round(a, 1), Math.Round(b, 1))).Distinct().Count());
         }
 
+        // Where the window puts new nodes: at random around its middle.
+        private static (double X, double Y)[] Around(int nodes, int seed)
+        {
+            var rng = new Random(seed);
+            return [.. Enumerable.Range(0, nodes).Select(_ =>
+            {
+                double turn = rng.NextDouble() * Math.PI * 2, far = 60 + rng.NextDouble() * 350;
+                return (500 + Math.Cos(turn) * far, 350 + Math.Sin(turn) * far);
+            })];
+        }
+
+        // Rings of notes, none linked to another ring. Two notes make a line.
+        private static (int A, int B)[] Rings(int[] sizes)
+        {
+            var links = new List<(int, int)>();
+            int first = 0;
+            foreach (int size in sizes)
+            {
+                for (int i = 0; i < size; i++) links.Add((first + i, first + (i + 1) % size));
+                first += size;
+            }
+            return [.. links];
+        }
+
+        private static (double L, double T, double R, double B)[] Rooms((double[] X, double[] Y) at, int[] sizes)
+        {
+            int first = 0;
+            return [.. sizes.Select(size =>
+            {
+                var x = at.X.Skip(first).Take(size).ToArray();
+                var y = at.Y.Skip(first).Take(size).ToArray();
+                first += size;
+                return (x.Min(), y.Min(), x.Max(), y.Max());
+            })];
+        }
+
+        /// <summary>Only the gravity holds groups together that have no link between them, and they pushed each
+        /// other flat against the edges.</summary>
+        [Theory]
+        [InlineData(30, 30)]
+        [InlineData(45, 20, 12)]
+        [InlineData(1200, 40, 40)]
+        public void GroupsWithoutALinkBetweenThemKeepTheirShapes(params int[] sizes)
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var at = GraphLayout.Solve(Around(sizes.Sum(), seed), Rings(sizes), 1000, 700, Box);
+                Assert.All(Rooms(at, sizes), r => Assert.InRange((r.R - r.L) / (r.B - r.T), 0.4, 2.5));
+            }
+        }
+
+        [Theory]
+        [InlineData(30, 30)]
+        [InlineData(45, 20, 12)]
+        [InlineData(300, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)]
+        public void GroupsWithoutALinkBetweenThemLieBesideEachOther(params int[] sizes)
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var rooms = Rooms(GraphLayout.Solve(Around(sizes.Sum(), seed), Rings(sizes), 1000, 700, Box), sizes);
+                for (int i = 0; i < rooms.Length; i++)
+                    for (int j = i + 1; j < rooms.Length; j++)
+                        Assert.False(rooms[i].L < rooms[j].R && rooms[j].L < rooms[i].R && rooms[i].T < rooms[j].B && rooms[j].T < rooms[i].B, $"{i} lies over {j}");
+            }
+        }
+
+        /// <summary>The picture is fitted into the window afterwards, so a long row of groups would be tiny.</summary>
+        [Fact]
+        public void ManySmallGroupsFillAPictureShapedLikeTheWindow()
+        {
+            int[] sizes = [.. Enumerable.Repeat(2, 200)];
+            var (x, y) = GraphLayout.Solve(Around(400, 1), Rings(sizes), 1000, 700, Box);
+            Assert.InRange((x.Max() - x.Min()) / (y.Max() - y.Min()), 0.9, 2.1);
+        }
+
+        /// <summary>A note written since the graph was saved, or one that is only named in a link.</summary>
+        [Fact]
+        public void ANodeWithoutAPlaceComesBesideTheOnesItIsLinkedTo()
+        {
+            // 0 to 3 have places. 4 is linked to two of them, 5 and 6 to one and the same, 7 only to 6, and 8 to nobody.
+            double[] x = [100, 200, 200, 900, 0, 0, 0, 0, 777], y = [100, 100, 200, 600, 0, 0, 0, 0, 33];
+            bool[] placed = [true, true, true, true, false, false, false, false, false];
+            GraphLayout.PlaceTheRest(x, y, placed, [(0, 1), (1, 2), (0, 4), (4, 2), (3, 5), (6, 3), (7, 6)]);
+
+            Assert.Equal([100, 200, 200, 900], x.Take(4));
+            Assert.Equal([100, 100, 200, 600], y.Take(4));
+            double Between(int a, int b) => Math.Sqrt(Math.Pow(x[a] - x[b], 2) + Math.Pow(y[a] - y[b], 2));
+            Assert.InRange(Between(4, 0), 20, 150);
+            Assert.InRange(Between(4, 2), 20, 150);
+            Assert.InRange(Between(5, 3), 60, 140);
+            Assert.InRange(Between(6, 3), 60, 140);
+            Assert.InRange(Between(5, 6), 40, 280);
+            Assert.InRange(Between(7, 6), 60, 140);
+            Assert.Equal((777, 33), (x[8], y[8]));
+        }
+
         [Theory]
         [InlineData(1000)]
         [InlineData(20_000)]

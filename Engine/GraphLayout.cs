@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,8 +8,9 @@ namespace KillerNotes.Services
 {
     /// <summary>
     /// Where the graph's nodes go: every two push each other apart, every link pulls its two together, and a
-    /// little gravity keeps loose parts in reach. Numbers only, so it runs on a worker thread. The window fits
-    /// the result into its own room afterwards.
+    /// little gravity keeps loose ends in reach. Groups without a link between them are laid out one by one and
+    /// put beside each other. Numbers only, so it runs on a worker thread. The window fits the result into its
+    /// own room afterwards.
     ///
     /// Up to ExactUpTo nodes each one is compared with every other. That grows with the square of their number,
     /// and 10,000 linked notes took minutes. Beyond it, nodes far away count as one group at their middle
@@ -28,17 +30,198 @@ namespace KillerNotes.Services
             double w, double h, (double L, double T, double R, double B) box, CancellationToken stop = default, int exactUpTo = ExactUpTo)
         {
             int n = start.Length;
+            // The ideal separation, CAPPED. Plain sqrt(area/n) is the textbook value and is wrong
+            // for a small graph in a big window: 30 nodes maximized asks for ~250px between every
+            // pair, repulsion overwhelms the springs, and everything ends up flung against the
+            // edges with the middle empty.
+            double k = Math.Min(Math.Sqrt(w * h / Math.Max(1, n)) * 0.62, 130);
+
+            // Groups of nodes without a link between them only push each other away, much farther than there is
+            // room for, and end up flat against the outer limit. So each one is laid out alone, and then they
+            // are put beside each other.
+            var groups = Groups(n, links);
+            if (groups.Count < 2) return SolveOne(start, links, k, w, h, box, stop, exactUpTo);
+
+            var x = new double[n];
+            var y = new double[n];
+            var within = new int[n];   // a node's place in its group
+            var groupOf = new int[n];
+            var linksOf = new List<(int, int)>[groups.Count];
+            for (int g = 0; g < groups.Count; g++)
+            {
+                linksOf[g] = [];
+                for (int i = 0; i < groups[g].Count; i++) { within[groups[g][i]] = i; groupOf[groups[g][i]] = g; }
+            }
+            foreach (var (a, b) in links)
+                if (a >= 0 && b >= 0) linksOf[groupOf[a]].Add((within[a], within[b]));
+
+            var rooms = new Room[groups.Count];
+            for (int g = 0; g < groups.Count; g++)
+            {
+                var nodes = groups[g];
+                var from = new (double, double)[nodes.Count];
+                for (int i = 0; i < from.Length; i++) from[i] = start[nodes[i]];
+                var (gx, gy) = SolveOne(from, [.. linksOf[g]], k, w, h, box, stop, exactUpTo);
+                double l = gx[0], r = gx[0], t = gy[0], b = gy[0];
+                for (int i = 0; i < from.Length; i++)
+                {
+                    x[nodes[i]] = gx[i]; y[nodes[i]] = gy[i];
+                    l = Math.Min(l, gx[i]); r = Math.Max(r, gx[i]);
+                    t = Math.Min(t, gy[i]); b = Math.Max(b, gy[i]);
+                }
+                rooms[g] = new Room { L = l, T = t, W = r - l, H = b - t };
+            }
+
+            Pack(rooms, k * 2, Math.Max(1, box.R - box.L) / Math.Max(1, box.B - box.T));
+            for (int i = 0; i < n; i++)
+            {
+                var room = rooms[groupOf[i]];
+                x[i] += room.ToX - room.L;
+                y[i] += room.ToY - room.T;
+            }
+            return (x, y);
+        }
+
+        /// <summary>The nodes that hang together by links, each group in the order of its nodes.</summary>
+        private static List<List<int>> Groups(int n, (int A, int B)[] links)
+        {
+            var up = new int[n];
+            for (int i = 0; i < n; i++) up[i] = i;
+            int Top(int i)
+            {
+                while (up[i] != i) i = up[i] = up[up[i]];
+                return i;
+            }
+            foreach (var (a, b) in links)
+                if (a >= 0 && b >= 0) up[Top(a)] = Top(b);
+
+            var groups = new List<List<int>>();
+            var number = new Dictionary<int, int>();
+            for (int i = 0; i < n; i++)
+            {
+                int top = Top(i);
+                if (!number.TryGetValue(top, out int g)) { number[top] = g = groups.Count; groups.Add([]); }
+                groups[g].Add(i);
+            }
+            return groups;
+        }
+
+        /// <summary>The room a group takes up, and where it goes.</summary>
+        private sealed class Room
+        {
+            internal double L, T, W, H, ToX, ToY;
+        }
+
+        /// <summary>Puts the rooms beside each other in rows, the tallest first, with low ones on top of each other
+        /// in a tall row. Of many row lengths it takes the one that comes out largest in a picture of this shape.</summary>
+        private static void Pack(Room[] rooms, double gap, double shape)
+        {
+            var order = rooms.OrderByDescending(r => r.H).ThenByDescending(r => r.W).ToArray();
+            double longest = order.Sum(r => r.W + gap), best = double.MaxValue, bestLength = 0;
+            for (double length = order.Max(r => r.W) + gap; ; length *= 1.1)
+            {
+                var (wide, high) = Rows(order, gap, length);
+                double size = Math.Max(wide, high * shape);
+                if (size < best) { best = size; bestLength = length; }
+                if (length >= longest) break;
+            }
+            Rows(order, gap, bestLength);
+        }
+
+        private static (double Wide, double High) Rows(Room[] order, double gap, double length)
+        {
+            const double Hair = 0.001;   // sums of the same numbers in another order differ in the last digits
+            double top = 0, wide = 0;
+            var ends = new List<(int Until, double Width)>();   // where each row ends, to center it afterwards
+            for (int i = 0; i < order.Length;)
+            {
+                double high = order[i].H + gap, left = 0;
+                while (i < order.Length)
+                {
+                    double column = order[i].W + gap;
+                    if (left > 0 && left + column > length + Hair) break;
+                    int first = i;
+                    double down = 0;
+                    while (i < order.Length && down + order[i].H + gap <= high + Hair && order[i].W + gap <= column + Hair)
+                    {
+                        order[i].ToY = top + down;
+                        down += order[i++].H + gap;
+                    }
+                    for (int j = first; j < i; j++)
+                    {
+                        order[j].ToX = left + (column - gap - order[j].W) / 2;
+                        order[j].ToY += (high - down) / 2;
+                    }
+                    left += column;
+                }
+                ends.Add((i, left));
+                wide = Math.Max(wide, left);
+                top += high;
+            }
+            int from = 0;
+            foreach (var (until, width) in ends)
+                for (; from < until; from++) order[from].ToX += (wide - width) / 2;
+            return (wide - gap, top - gap);
+        }
+
+        /// <summary>Nodes that have no place yet, such as a note written since the graph was saved, come beside the
+        /// ones they are linked to. The others stay where they are, and so does one without such a link.</summary>
+        internal static void PlaceTheRest(double[] x, double[] y, bool[] placed, (int A, int B)[] links)
+        {
+            int n = x.Length;
+            var next = new List<int>[n];
+            double length = 0;
+            int drawn = 0;
+            foreach (var (a, b) in links)
+            {
+                (next[a] ??= []).Add(b);
+                (next[b] ??= []).Add(a);
+                if (!placed[a] || !placed[b]) continue;
+                length += Math.Sqrt((x[a] - x[b]) * (x[a] - x[b]) + (y[a] - y[b]) * (y[a] - y[b]));
+                drawn++;
+            }
+            double step = drawn > 0 && length > 0 ? length / drawn : 60;
+
+            bool Free(double atX, double atY)
+            {
+                double near = step * 0.4;
+                for (int j = 0; j < n; j++)
+                    if (placed[j] && (x[j] - atX) * (x[j] - atX) + (y[j] - atY) * (y[j] - atY) < near * near) return false;
+                return true;
+            }
+
+            var open = new Queue<int>();
+            for (int i = 0; i < n; i++)
+                if (placed[i] && next[i] != null) open.Enqueue(i);
+            while (open.Count > 0)
+                foreach (int i in next[open.Dequeue()])
+                {
+                    if (placed[i]) continue;
+                    double midX = 0, midY = 0;
+                    var beside = next[i].Where(j => placed[j]).Distinct().ToList();
+                    foreach (int j in beside) { midX += x[j] / beside.Count; midY += y[j] / beside.Count; }
+                    x[i] = midX; y[i] = midY;
+                    // In the middle of its neighbors. With only one, or where another node is, a step away.
+                    for (int turn = 0; turn < 12 && ((turn == 0 && beside.Count == 1) || !Free(x[i], y[i])); turn++)
+                    {
+                        x[i] = midX + Math.Cos(i + turn * 2.399963) * step;
+                        y[i] = midY + Math.Sin(i + turn * 2.399963) * step;
+                    }
+                    placed[i] = true;
+                    open.Enqueue(i);
+                }
+        }
+
+        private static (double[] X, double[] Y) SolveOne((double X, double Y)[] start, (int A, int B)[] links, double k,
+            double w, double h, (double L, double T, double R, double B) box, CancellationToken stop, int exactUpTo)
+        {
+            int n = start.Length;
             var x = new double[n];
             var y = new double[n];
             var dx = new double[n];
             var dy = new double[n];
             for (int i = 0; i < n; i++) { x[i] = start[i].X; y[i] = start[i].Y; }
 
-            // The ideal separation, CAPPED. Plain sqrt(area/n) is the textbook value and is wrong
-            // for a small graph in a big window: 30 nodes maximized asks for ~250px between every
-            // pair, repulsion overwhelms the springs, and everything ends up flung against the
-            // edges with the middle empty.
-            double k = Math.Min(Math.Sqrt(w * h / Math.Max(1, n)) * 0.62, 130);
             double k2 = k * k;
             double temp = Math.Max(w, h) / 12.0;
             double cx = (box.L + box.R) / 2, cy = (box.T + box.B) / 2;

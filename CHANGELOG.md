@@ -26,7 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
 - On Windows, the install question lists what it adds on two lines, instead of running them together.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Persian. After a language change, the save state, the row of linked notes and the tab of an untitled note switch right away too.
-- The graph opens in the layout it works out, with linked notes near each other. Its notes stayed near the random places they start from, and it came back that way every time. In a graph you already have, press `R` to arrange it by connection.
+- The graph opens in the layout it works out, with linked notes near each other and unlinked groups side by side. Its notes stayed near the random places they start from, and it came back that way every time. In a graph you already have, press `R` to arrange it by connection.
 - On Windows, choosing another note font changes every note. Notes saved in any font but Segoe UI kept their old one.
 - On Windows, the header of a table from a web page or an imported Markdown file is bold in the note, as it is on Linux and Android.
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes. Their file names and dates were black on dark. In light themes, the lock, minimize and maximize buttons can be read under the mouse.

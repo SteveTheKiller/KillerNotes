@@ -81,6 +81,23 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.InRange(LinkLength(kept), 0.05, 0.3);
         });
 
+        /// <summary>Nor is a note there that is only named in a link, and it is on the same way in.</summary>
+        [Fact]
+        public Task NotesTheKeptGraphDoesNotKnowComeBesideTheOnesTheyLinkTo() => RealWindow.Run(async real =>
+        {
+            LinkSomeNotes();
+            var before = await LeftAlone(real);
+            var added = Enumerable.Range(0, 6).Select(i => NoteStore.Create("Newcomer " + i)).ToList();
+            for (int i = 0; i < added.Count; i++) NoteStore.SetLinks(added[i], ["Node " + i * 2]);
+            var graph = Graph();
+            graph.Show();
+            await Task.Delay(100);
+            var after = (await Close(real, graph)).ToDictionary(p => p.NoteId);
+            double width = before.Max(p => p.X) - before.Min(p => p.X);
+            Assert.All(NoteStore.AllLinks().Where(l => added.Contains(l.SrcId)), l =>
+                Assert.InRange(Math.Sqrt(Math.Pow(after[l.SrcId].X - after[l.DstId].X, 2) + Math.Pow(after[l.SrcId].Y - after[l.DstId].Y, 2)) / width, 0.01, 0.3));
+        });
+
         [Fact]
         public Task ClosedWhileTheNodesAreStillMovingItKeepsWhereTheyWereGoing() => RealWindow.Run(async real =>
         {

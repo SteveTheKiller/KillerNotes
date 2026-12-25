@@ -2553,19 +2553,19 @@ namespace KillerNotes.Controls
             var byId = new Dictionary<long, Node>();
             foreach (var v in _nodes) if (!v.Ghost) byId[v.Id] = v;
 
-            bool any = false;
+            var known = new HashSet<Node>();
             foreach (var r in rows)
             {
                 if (!byId.TryGetValue(r.NoteId, out var v)) continue;   // note deleted since
                 v.X = r.X; v.Y = r.Y;
                 SetLock(v, r.Locked);   // the only thing that keeps Locked and FixX/FixY agreeing
-                any = true;
+                known.Add(v);
             }
-            if (!any) return false;
+            if (known.Count == 0) return false;
+            if (known.Count < _nodes.Count) PlaceTheRest(known);
 
-            // Notes written since the layout was saved are not in it, and keep the positions Seed
-            // gave them. Clearing the ease targets for EVERYTHING is what stops the next
-            // arrangement dragging any of them back to a stale target.
+            // Clearing the ease targets for EVERYTHING is what stops the next arrangement dragging
+            // any of them back to a stale target.
             foreach (var v in _nodes) { v.FromX = v.ToX = v.X; v.FromY = v.ToY = v.Y; }
             _ease.Stop();
             _solver?.Cancel();   // a layout still being worked out would move everything again
@@ -2574,6 +2574,18 @@ namespace KillerNotes.Controls
             StopLive();
             Paint();
             return true;
+        }
+
+        /// <summary>A saved layout doesn't have the notes written since, and never the ones that are only named in
+        /// a link, because those have no id to save them under. They come beside the notes they are linked to.</summary>
+        private void PlaceTheRest(HashSet<Node> known)
+        {
+            var index = new Dictionary<Node, int>(_nodes.Count);
+            for (int i = 0; i < _nodes.Count; i++) index[_nodes[i]] = i;
+            var x = _nodes.Select(v => v.X).ToArray();
+            var y = _nodes.Select(v => v.Y).ToArray();
+            GraphLayout.PlaceTheRest(x, y, [.. _nodes.Select(known.Contains)], [.. _edges.Select(e => (index[e.A], index[e.B]))]);
+            for (int i = 0; i < x.Length; i++) { _nodes[i].X = x[i]; _nodes[i].Y = y[i]; }
         }
 
         private void RefreshArrangeMenu()
