@@ -20,14 +20,14 @@ w.follow_named()
 # styles every control of a type takes. A key that is not here is not translated, so a new use has to add it.
 # The kit's own .axaml.txt files supply BareScrollViewer, ShadowScrollViewer and TooltipTextConverter.
 CONTROLS={'AccentDot','AnnotationBarButton','AnnotationBarSeparator','BareButton','BrandSansFont','Card','CardCaptionWidth','CardLabel','CardMenu','CardQuickButton',
- 'CardSegment','CardSlot','CardSwatch','CardToggle','ChromeButton','ChromeCloseButton','DangerRed','DarkDataGridCell','DarkTextBox',
+ 'CardSegment','CardSlot','CardSwatch','CardToggle','ChromeButton','ChromeCloseButton','DangerRed','DarkTextBox',
  'DetailsTemplate','DialogCard','DialogPickerTextBox','FlyoutCard','FolderTreeItem','FolderTreeView','FlyoutGrain','GrainTileBrush','GrungeCalendarNavButton','IconTemplate','IsGlyphContent','IsLastChild',
  'MenuIcon','MenuRowButton','OutlineButton','OutlineInkVisibility','OutlineRestBrush','OverlayCloseButton','PanelIconGrid','PanelListCols',
  'PanelMenuItem','PanelStack','PickerColBtn','PickerMeta','PickerName','PickerPlaceRow','PickerRow','PickerRowContent','PickerViewBtn',
  'PrimaryButton','RailButton','RowTemplate','ScrollBottomCue','ScrollBottomCueBrush','ScrollCueBase','ScrollEdgeVisibility','ScrollLeftCue',
  'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
  'ThinSlider','TitleNameButton','ToolbarButton','TreeExpander','ViewToggleBtn','WarningAmber','WordmarkAccentFont','WordmarkFont',
- 'TextBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox','DarkDataGridRow'}
+ 'TextBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))
 def rewritten(*pairs):
     """Changes the text of a translated file as it is written; a pair that no longer matches stops the build."""

@@ -15,6 +15,8 @@
     <!-- Set here rather than on the command line, where it would reach the engine's net48 build too. -->
     <PublishAot Condition="'$(KnNative)' == 'true'">true</PublishAot>
     <DefineConstants Condition="'$(KnNative)' == 'true'">$(DefineConstants);KNNATIVE</DefineConstants>
+    <!-- No window here has a data grid, so the kit leaves it out, and Avalonia.Controls.DataGrid isn't needed. -->
+    <DefineConstants>$(DefineConstants);NO_TABLES</DefineConstants>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
   <!-- About shows the Windows project's release date, so the two never disagree. -->
@@ -26,7 +28,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" /><PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.X11" Version="12.2.2" /><PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" /><PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="..\Surface\KillerNotes.Surface.csproj" />
@@ -101,7 +103,7 @@
   <ItemGroup Condition="'$(PublishAot)' == 'true'">
     <TrimmerRootAssembly Include="KillerNotes" /><TrimmerRootAssembly Include="KillerNotes.Engine" /><TrimmerRootAssembly Include="KillerNotes.Surface" />
     <!-- Bindings in the translated XAML look members up by name, Bounds.Width among them, and the trimmer cannot see that. -->
-    <TrimmerRootAssembly Include="Avalonia.Base;Avalonia.Controls;Avalonia.Controls.DataGrid;Avalonia.Wayland;Avalonia.X11" />
+    <TrimmerRootAssembly Include="Avalonia.Base;Avalonia.Controls;Avalonia.Wayland;Avalonia.X11" />
     <!-- clang does the linking, so it compiles this on the way. -->
     <LinkerArg Include="&quot;$(MSBuildThisFileDirectory)OlderGlibc.c&quot;;-Wl,--wrap=fmod;-Wl,--wrap=fmodf;-Wl,--wrap=atan2f;-Wl,--wrap=acosf;-Wl,--wrap=acoshf;-Wl,--wrap=asinf;-Wl,--wrap=atanhf;-Wl,--wrap=coshf;-Wl,--wrap=log10f;-Wl,--wrap=sinhf" />
   </ItemGroup>
