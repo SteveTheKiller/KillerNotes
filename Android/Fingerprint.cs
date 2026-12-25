@@ -20,7 +20,8 @@ namespace KillerNotes.Phone
     /// hardware. The hardware uses the key once for each fingerprint it has checked itself, and throws
     /// it away when another finger is registered on the phone.
     /// </summary>
-    internal sealed class Fingerprint(Activity activity) : IFingerprint
+    /// <param name="activity">The window that asks for the finger. To forget one, the app alone is enough.</param>
+    internal sealed class Fingerprint(Context activity) : IFingerprint
     {
         private const string Store = "AndroidKeyStore", Way = "AES/GCM/NoPadding";
         private const int TagBits = 128;

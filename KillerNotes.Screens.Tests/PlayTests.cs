@@ -6,10 +6,10 @@ using Xunit;
 
 namespace KillerNotes.Screens.Tests
 {
-    /// <summary>What the app's entry on Google Play says about it: that it sends nothing anywhere, goes online only
-    /// for a speech model, and never updates itself, which only the store may do there. Whoever makes one of these
-    /// fail has to change the data safety and permission answers on Google Play, and the privacy policy, before the
-    /// next upload.</summary>
+    /// <summary>What the app's entry on Google Play says about it: that it goes online only for sync, which nobody but the
+    /// person's own devices can read, and for a speech model, and that it never updates itself, which only the store may
+    /// do there. Whoever makes one of these fail has to change the data safety and permission answers on Google Play,
+    /// and the privacy policy, before the next upload.</summary>
     public sealed partial class PlayTests
     {
         [Fact]
@@ -18,14 +18,14 @@ namespace KillerNotes.Screens.Tests
             XNamespace android = "http://schemas.android.com/apk/res/android";
             var asked = XDocument.Load(Path.Combine(Repo(), "Android", "AndroidManifest.xml")).Root!.Elements()
                 .Where(e => e.Name.LocalName.StartsWith("uses-permission", StringComparison.Ordinal)).Select(e => (string)e.Attribute(android + "name")!);
-            Assert.Equal(new[] { "INTERNET", "RECORD_AUDIO", "USE_BIOMETRIC" },
+            Assert.Equal(new[] { "ACCESS_NETWORK_STATE", "INTERNET", "RECEIVE_BOOT_COMPLETED", "RECORD_AUDIO", "USE_BIOMETRIC" },
                 asked.Select(a => a.Replace("android.permission.", "", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
         }
 
         [Theory]
         [InlineData(typeof(AppView), "System.Net.Http")]   // Host.Fetch, for the speech models
-        [InlineData(typeof(NoteStore), "System.Net.Http System.Net.WebSockets.Client")]   // Sync/SyncServer.cs, which nothing calls, see below
-        public void TheAppHasNoUpdaterAndOneWayToTheInternet(Type part, string known)
+        [InlineData(typeof(NoteStore), "System.Net.Http System.Net.WebSockets.Client")]   // Sync/SyncServer.cs
+        public void TheAppHasNoUpdaterAndTwoWaysToTheInternet(Type part, string known)
         {
             var assembly = part.Assembly;
             Assert.Empty(assembly.GetTypes().Where(t => t.Name.Contains("Update", StringComparison.Ordinal)).Select(t => t.FullName));
@@ -33,15 +33,19 @@ namespace KillerNotes.Screens.Tests
             Assert.Equal(known.Split(' '), assembly.GetReferencedAssemblies().Select(a => a.Name!).Intersect(network).Order(StringComparer.Ordinal));
         }
 
-        /// <summary>The apps know how to sync, and they can't until something fills <see cref="EngineHost.SyncMeans"/>. From then on
-        /// notes leave the phone or the computer, so the answers and the privacy page have to be new ones first.</summary>
+        /// <summary>An app can sync from the moment it fills <see cref="EngineHost.SyncMeans"/>, each in its own start and nowhere
+        /// else. Everything goes one way, to our server, and the privacy page tells about it.</summary>
         [Fact]
-        public void NothingInTheAppTurnsSyncOn()
+        public void EachAppCanSyncAndThePrivacyPageSaysSo()
         {
-            string[] files = [.. new[] { "Android", "Controls", "Engine", "Features", "Linux", "Screens", "Services", "Shell", "Sync" }
-                .SelectMany(folder => Directory.GetFiles(Path.Combine(Repo(), folder), "*.cs", SearchOption.AllDirectories)), .. Directory.GetFiles(Repo(), "*.cs")];
-            Assert.Contains(files, file => File.ReadAllText(file).Contains("SyncMeans? SyncMeans;", StringComparison.Ordinal));
-            Assert.DoesNotContain(files, file => FillsSyncMeans().IsMatch(File.ReadAllText(file)));
+            string[] folders = ["Android", "Controls", "Engine", "Features", "Linux", "Screens", "Services", "Shell", "Sync"];
+            char slash = Path.DirectorySeparatorChar;
+            var files = folders.SelectMany(folder => Directory.GetFiles(Path.Combine(Repo(), folder), "*.cs", SearchOption.AllDirectories)).Concat(Directory.GetFiles(Repo(), "*.cs"))
+                .Select(file => Path.GetRelativePath(Repo(), file)).Where(file => !file.Split(slash).Intersect(["bin", "obj", "gen"]).Any());
+            Assert.Equal(["Android/MainActivity.cs", "App.xaml.cs", "Linux/Program.cs"],
+                files.Where(file => FillsSyncMeans().IsMatch(File.ReadAllText(Path.Combine(Repo(), file)))).Select(file => file.Replace(slash, '/')).Order(StringComparer.Ordinal));
+            Assert.Equal("https://sync.killertools.net/", KillerFamily.Sync.SyncServer.Home.AbsoluteUri);
+            Assert.Contains("<div class=\"about-card\" id=\"sync\">", File.ReadAllText(Path.Combine(Repo(), "notes-landing", "privacy.html")), StringComparison.Ordinal);
         }
 
         [GeneratedRegex(@"\bSyncMeans\s*=[^=>]")]

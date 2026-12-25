@@ -9,9 +9,13 @@
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
     </provider>
   </application>
-  <!-- Only for downloading a speech model, when somebody asks for one. Recordings are turned into text on
-       the phone, and the app sends neither them nor notes anywhere. -->
+  <!-- For sync, and for downloading a speech model when somebody asks for one. As long as nobody does either, the
+       app connects to nothing. Recordings are turned into text on the phone. The second one says whether there is a
+       network, and whether it's Wi-Fi. With the third, looking for changes goes on after a restart. Nobody is asked
+       about any of them. -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
   <!-- For dictation. The phone asks the first time Record is pressed, and the rest works without it. -->
   <uses-permission android:name="android.permission.RECORD_AUDIO" />

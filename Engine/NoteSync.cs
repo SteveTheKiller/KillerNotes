@@ -14,6 +14,12 @@ namespace KillerNotes.Services
     /// <param name="onItsThread">Does something on the notepad's thread, and never at once: it's also called from inside a statement.</param>
     internal sealed class NoteSync(Func<Func<bool>, CancellationToken, Task<bool>> onItsThread)
     {
+        /// <summary>What <see cref="EngineHost.SyncMeans"/> needs, with our server as the one way. It connects only for a notepad that
+        /// somebody has turned sync on for, or for a code that somebody enters.</summary>
+        /// <param name="folder">Where this device's keys lie. Never beside the notepads, whose folder can be in a cloud.</param>
+        internal static SyncMeans Means(string folder, ISyncSeal seal) =>
+            new(new SyncVault(folder, seal), door => [new SyncServer(door.Copy, door.Token)], _ => SyncServer.ForBoxes());
+
         /// <summary><see cref="NoteStore.SyncedNotepad.Busy"/></summary>
         internal Func<IReadOnlyCollection<long>> Busy { get; init; } = () => [];
         /// <summary><see cref="NoteStore.SyncedNotepad.Roles"/></summary>

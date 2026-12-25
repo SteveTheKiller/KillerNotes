@@ -26,6 +26,21 @@ namespace KillerNotes.Shell
         private readonly DispatcherTimer _arrivedTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
         private bool _listIsOld;
 
+        /// <summary>What <see cref="EngineHost.SyncMeans"/> needs on a computer. Its keys lie apart from the notepads, sealed by
+        /// Windows or the desktop's key ring, and nothing is made or asked before somebody uses sync.</summary>
+        internal static SyncMeans WaysToSync()
+        {
+            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerNotes", "sync");
+#if NET48
+            return NoteSync.Means(folder, new SyncWindowsSeal());
+#else
+            var ring = new SyncKeyring(AppInfo.DisplayName);
+            var means = NoteSync.Means(folder, new SyncKeySeal(ring.Find));
+            means.AskAgain = ring.Again;
+            return means;
+#endif
+        }
+
         /// <summary>A notepad is on the screen, with everything back in it that was held for it, or it has another password.</summary>
         private void StartSync()
         {

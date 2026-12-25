@@ -94,7 +94,11 @@ public partial class App : Application
         KillerNotes.Services.CursorTheme.PlaceTips();
         KillerNotes.Surface.NoteSurface.DragDistance = () => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
         if (IsDemo(Args)) StartDemo();
-        else ClearLeftovers();
+        else
+        {
+            ClearLeftovers();
+            EngineHost.SyncMeans = Shell.MainWindow.WaysToSync();
+        }
 
         var window = new Shell.MainWindow();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = window;

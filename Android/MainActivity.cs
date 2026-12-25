@@ -8,11 +8,22 @@ using Avalonia;
 using Avalonia.Android;
 using Avalonia.Themes.Simple;
 using KillerNotes.Screens;
+using KillerNotes.Services;
 
 namespace KillerNotes.Phone
 {
     [Android.App.Application]
-    public sealed class PhoneApplication(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<PhoneApp>(handle, transfer);
+    public sealed class PhoneApplication(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<PhoneApp>(handle, transfer)
+    {
+#if !PHONE_DEMO   // its made-up notes are for nobody else
+        // A check in the background starts the app without its window, so this can't wait for that.
+        public override void OnCreate()
+        {
+            EngineHost.SyncMeans = PhoneSync.Means(this);
+            base.OnCreate();
+        }
+#endif
+    }
 
     public sealed class PhoneApp : Avalonia.Application
     {
@@ -23,6 +34,8 @@ namespace KillerNotes.Phone
     [Activity(Name = "net.killernotes.Main", Label = "KillerNotes", MainLauncher = true, Exported = true, Theme = "@style/App", LaunchMode = LaunchMode.SingleTask,
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode
             | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.Density | ConfigChanges.FontScale | ConfigChanges.Locale | ConfigChanges.LayoutDirection)]
+    // The code that another device shows for sync. Android only gives this app the website's links if the site names its signing key.
+    [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable], DataScheme = "https", DataHost = "killernotes.net", DataPath = "/join", AutoVerify = true)]
     public sealed class MainActivity : AvaloniaMainActivity
     {
         private AppView? _app;
@@ -43,7 +56,31 @@ namespace KillerNotes.Phone
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            // Opened again from the list of apps, Android hands over once more what it was first opened with.
+            if (savedInstanceState == null && Intent is { } first && !first.Flags.HasFlag(ActivityFlags.LaunchedFromHistory)) Take(first);
             Begin();
+        }
+
+        protected override void OnNewIntent(Intent? intent)
+        {
+            base.OnNewIntent(intent);
+            if (intent != null) Take(intent);
+        }
+
+        private string? _link;   // until there is an app to take it
+
+        private void Take(Intent intent)
+        {
+            if (intent is not { Action: Intent.ActionView, Data: { Scheme: "https" } link }) return;
+            _link = link.ToString();
+            HandOver();
+        }
+
+        private void HandOver()
+        {
+            if (_app is not { } app || _link is not { } link) return;
+            _link = null;
+            app.OpenLink(link);
         }
 
         private bool _isInSight, _isOver;
@@ -65,6 +102,7 @@ namespace KillerNotes.Phone
             _screen = new ScreenOff(_app.ScreenLocked);
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
             if (waits && !_isInSight) _app.Left();
+            HandOver();
         }
 
         // Android before 11 brings the bars back for a question such as the one about the microphone, and

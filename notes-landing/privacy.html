@@ -105,19 +105,28 @@
 </section>
 
 <div class="about-card" id="summary">
-<p data-i18n="pp_1">This policy covers KillerNotes for Android, Windows and Linux, made by Steve the Killer. The app has no account, no telemetry and no ads, and its developer never receives your notes.</p>
-<p><span data-i18n="pp_date">Last changed:</span> <bdi dir="ltr">2026-12-23</bdi></p>
+<p data-i18n="pp2_1">This policy covers KillerNotes for Android, Windows and Linux, made by Steve the Killer. The app has no account, no telemetry and no ads, and its developer can't read your notes.</p>
+<p><span data-i18n="pp_date">Last changed:</span> <bdi dir="ltr">2026-12-25</bdi></p>
 </div>
 
 <div class="about-card" id="device">
 <h2 data-i18n="pp_dev_h">On your device</h2>
 <p data-i18n="pp_dev_1">Notes, pictures, sketches and recordings are kept in a database on your device. The app opens only the files and pictures you choose.</p>
-<p data-i18n="pp_dev_2">The microphone is used only while you record. Recordings are turned into text on the device and aren't sent anywhere.</p>
+<p data-i18n="pp2_dev_2">The microphone is used only while you record. Recordings are turned into text on the device, and they leave it only if you share them or turn on sync.</p>
 <p data-i18n="pp_dev_3">If you unlock with a fingerprint on Android, the phone checks it. The app never sees the fingerprint, and the password it unlocks stays encrypted on the phone.</p>
+</div>
+
+<div class="about-card" id="sync">
+<h2 data-i18n="pp_sy_h">If you turn on sync</h2>
+<p data-i18n="pp_sy_1">Sync is off until you turn it on, for each notepad by itself. Then an encrypted copy of that notepad, with its pictures, sketches and recordings, is kept on our server, which runs at Cloudflare. It's encrypted on your device, and only your devices and your recovery code have the key. Neither we nor Cloudflare can read your notes, the notepad's name or your devices' names.</p>
+<p data-i18n="pp_sy_2">What the server can see: random numbers for your devices and for the encrypted pieces, how large the pieces are, and when something is sent or fetched.</p>
+<p data-i18n="pp_sy_3">Like every website, it also sees your internet address while you're connected. We don't write it down. When a new copy is made, the server remembers the address for about a day in memory, so nobody can flood it with copies. Cloudflare handles the connection and has its own privacy policy.</p>
+<p data-i18n="pp_sy_4">Your data isn't sold, shared or used for ads.</p>
 </div>
 
 <div class="about-card" id="internet">
 <h2 data-i18n="pp_net_h">What goes over the internet</h2>
+<p data-i18n="pp_net_0">The Android app goes online only for sync and for a speech model, and only after you turn on the one or ask for the other. When the app is installed, Android itself asks killernotes.net whether links to it may open in the app.</p>
 <p data-i18n="pp_net_1">A speech model is downloaded from Hugging Face only when you ask for one. On Windows, the speech engine comes from GitHub with the first model. Those sites see your IP address and which file was requested, but none of your notes or recordings.</p>
 <p data-i18n="pp_net_2">The Windows and Linux apps look for updates on GitHub when they start, unless you turn that off, and when you open About. The Android app doesn't look for updates.</p>
 <p data-i18n="pp_net_3">What you share or export, and the links you open, go to the app, person or website you choose.</p>
@@ -131,7 +140,7 @@
 <div class="about-card" id="deleting">
 <h2 data-i18n="pp_del_h">Keeping and deleting</h2>
 <p data-i18n="pp_del_1">Your notes stay until you delete them. Deleted notes wait in the trash for 30 days, or as long as you set, and are then removed for good. Uninstalling the Android app removes its notes unless you choose to keep them. On Windows and Linux they stay. Backups, exports and shared files are yours to delete.</p>
-<p data-i18n="pp_del_2">The developer has no data from the app, so there is nothing to delete there.</p>
+<p data-i18n="pp2_del_2">You can delete the copy on the server when you turn sync off. With the recovery code it's deleted at once. Without it, it takes 7 days, and any of your devices can stop that until then. If none of your devices syncs for 12 months, the copy is deleted by itself. Without sync we have nothing from the app.</p>
 </div>
 
 <div class="about-card" id="website">

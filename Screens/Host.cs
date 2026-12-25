@@ -24,7 +24,10 @@ namespace KillerNotes.Screens
         /// right away and then after every change, until the result is disposed. Null where .NET can tell by itself.</summary>
         internal virtual IDisposable? WatchNetwork(Action<bool, bool> now) => null;
 
-        /// <summary>The time since the phone was started,with the time it slept. Unlike its clock, nobody can set it.</summary>
+        /// <summary>Has the system wake the app now and then for <see cref="Checks.Run"/>, also after a restart, or no longer.</summary>
+        internal virtual void CheckInBackground(bool on) { }
+
+        /// <summary>The time since the phone was started, with the time it slept. Unlike its clock, nobody can set it.</summary>
         internal virtual TimeSpan SinceStart => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
         /// <summary>The folder somebody picked for the backups. Null when it is not there any more.</summary>

@@ -13,13 +13,23 @@ using KillerNotes.Services;
 
 namespace KillerNotes.Phone
 {
+    /// <summary>What the app asks of Android while there is no window.</summary>
+    internal class QuietHost(Context app) : Host
+    {
+        internal override string DataFolder { get; } = app.FilesDir!.AbsolutePath;
+        internal override string CacheFolder { get; } = app.CacheDir!.AbsolutePath;
+        internal override TimeSpan SinceStart => TimeSpan.FromMilliseconds(Android.OS.SystemClock.ElapsedRealtime());
+        internal override IDisposable WatchNetwork(Action<bool, bool> now) => new NetworkWatch(app, now);
+        internal override void CheckInBackground(bool on) => SyncCheck.Plan(app, on);
+        internal override IFingerprint? Fingerprint => new Fingerprint(app);   // enough to forget, while asking needs the window
+        internal override void Log(Exception problem) => Android.Util.Log.Error("KillerNotes", problem.ToString());
+    }
+
     /// <summary>What the screens ask of Android.</summary>
-    internal sealed class PhoneHost(Activity activity) : Host
+    internal sealed class PhoneHost(Activity activity) : QuietHost(activity.ApplicationContext!)
     {
         private const int LongestSide = 2000;
 
-        internal override string DataFolder { get; } = activity.FilesDir!.AbsolutePath;
-        internal override string CacheFolder { get; } = activity.CacheDir!.AbsolutePath;
         internal override string Version { get; } = activity.PackageManager!.GetPackageInfo(activity.PackageName!, 0)!.VersionName ?? "";
         internal override string DeviceName =>
             Android.Provider.Settings.Global.GetString(activity.ContentResolver, Android.Provider.Settings.Global.DeviceName) is { Length: > 0 } name ? name : Android.OS.Build.Model ?? "Android";
@@ -34,7 +44,6 @@ namespace KillerNotes.Phone
             return Task.CompletedTask;
         }
 
-        internal override TimeSpan SinceStart => TimeSpan.FromMilliseconds(Android.OS.SystemClock.ElapsedRealtime());
 #if !GOOGLE_PLAY   // Google makes the files it installs, so their SHA-256 would match no published one
         internal override string? AppFile => activity.ApplicationInfo?.SourceDir;
 #endif
@@ -155,7 +164,5 @@ namespace KillerNotes.Phone
                 if (by < 1) decoder.SetTargetSize(Math.Max(1, (int)(info.Size.Width * by)), Math.Max(1, (int)(info.Size.Height * by)));
             }
         }
-
-        internal override void Log(Exception problem) => Android.Util.Log.Error("KillerNotes", problem.ToString());
     }
 }

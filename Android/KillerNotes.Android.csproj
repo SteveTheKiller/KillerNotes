@@ -26,16 +26,21 @@
   <PropertyGroup Condition="'$(ForRelease)' != 'true' And '$(ForPlay)' != 'true'">
     <ApplicationId>net.killernotes.dev</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
-    <DefineConstants>$(DefineConstants);PHONE_DEMO</DefineConstants>
+    <!-- It makes a notepad with the desktop's demo notes when it starts, and can't sync. The password is in
+         DemoNotepad.cs. With -p:WithDemo=false it starts empty and syncs, as the released one does. -->
+    <WithDemo Condition="'$(WithDemo)' == ''">true</WithDemo>
+    <DefineConstants Condition="'$(WithDemo)' == 'true'">$(DefineConstants);PHONE_DEMO</DefineConstants>
   </PropertyGroup>
-  <!-- It makes a notepad with the desktop's demo notes when it starts. The password is in DemoNotepad.cs. -->
-  <ItemGroup Condition="'$(ForRelease)' != 'true' And '$(ForPlay)' != 'true'">
+  <PropertyGroup Condition="'$(ForRelease)' == 'true' Or '$(ForPlay)' == 'true'">
+    <WithDemo>false</WithDemo>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WithDemo)' == 'true'">
     <Compile Include="..\Shell\DemoMode.cs" Link="Demo\DemoMode.cs" />
     <Compile Include="..\Linux\DemoMode.Linux.cs" Link="Demo\DemoMode.Linux.cs" />
     <Compile Include="..\Services\Headings.cs" Link="Demo\Headings.cs" />
     <AvaloniaResource Include="..\Resources\Demo\*.png" Link="Resources\Demo\%(Filename)%(Extension)" />
   </ItemGroup>
-  <ItemGroup Condition="'$(ForRelease)' == 'true' Or '$(ForPlay)' == 'true'">
+  <ItemGroup Condition="'$(WithDemo)' != 'true'">
     <Compile Remove="DemoNotepad.cs" />
   </ItemGroup>
 

@@ -217,6 +217,7 @@ namespace KillerNotes
             Services.ThemeManager.Initialize();
             Services.FilmGrain.Initialize();       // after the theme, before the window is built
 
+            if (!KillerNotes.Shell.MainWindow.DemoMode) Services.EngineHost.SyncMeans = KillerNotes.Shell.MainWindow.WaysToSync();
             ShutdownMode = ShutdownMode.OnLastWindowClose;
             MainWindow = new KillerNotes.Shell.MainWindow();
             // Started from the Run value: open minimized on the taskbar.

@@ -7,6 +7,8 @@ namespace KillerNotes.Screens
     // What sync needs from a phone: whether there is a network and what kind, and the code that the camera reads.
     internal sealed partial class AppView
     {
+        internal const string MobileData = "SyncMobileData";
+
         private IDisposable? _network;
         private volatile bool _online = true, _isFree = true, _usesMobileData;
 
@@ -16,7 +18,7 @@ namespace KillerNotes.Screens
             get => _usesMobileData;
             set
             {
-                Settings.Set("SyncMobileData", _usesMobileData = value);
+                Settings.Set(MobileData, _usesMobileData = value);
                 Sync.NetworkChanged(isBack: false);
             }
         }
@@ -26,7 +28,7 @@ namespace KillerNotes.Screens
 
         private void WatchNetwork()
         {
-            _usesMobileData = Settings.Is("SyncMobileData");
+            _usesMobileData = Settings.Is(MobileData);
             _network = Host.WatchNetwork((isThere, isFree) =>
             {
                 bool isBack = isThere && !_online;
@@ -38,6 +40,34 @@ namespace KillerNotes.Screens
 
         // Asked from any thread.
         private bool MayMoveBigFiles() => _isFree || _usesMobileData;
+
+        // ---- While nobody looks ----
+
+        private bool? _isChecked;
+
+        /// <summary>The phone wakes the app now and then as long as the open notepad syncs. Not for one with a password, because
+        /// nobody is there to type it.</summary>
+        private void PlanChecks()
+        {
+            if (Sync.Host is not { IsOpen: true, Problem: null } host || host is { Loop: null, IsJoining: false, IsOff: false }) return;
+            bool wanted = !host.IsOff && host.Loop?.Removed != true && !NoteStore.HasPassword;
+            if (_isChecked == wanted) return;
+            _isChecked = wanted;
+            Host.CheckInBackground(wanted);
+        }
+
+        /// <summary>The phone has woken the app, and this window may be long out of sight. From any thread.</summary>
+        internal async Task Look(CancellationToken stop)
+        {
+            if (Sync.Host is not { IsOpen: true } host) return;   // locked, and then what arrives is only counted
+            try
+            {
+                await host.Look(stop);
+                await Dispatcher.UIThread.InvokeAsync(EraseIfRemoved, DispatcherPriority.Background, stop);
+                await _erase.WaitAsync(stop);
+            }
+            catch (OperationCanceledException) { }
+        }
 
         // ---- The code from another device's screen ----
 

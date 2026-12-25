@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -34,6 +35,9 @@ namespace KillerNotes.Screens.Tests
             (Network = now)(true, true);
             return new MemoryStream();
         }
+        /// <summary>Whether the phone wakes the app for sync.</summary>
+        internal bool IsChecked { get; private set; }
+        internal override void CheckInBackground(bool on) => IsChecked = on;
         internal TimeSpan Running { get; set; } = TimeSpan.FromDays(3);
         internal override TimeSpan SinceStart => Running;
         internal IBackupFolder? Backups { get; set; }
@@ -169,11 +173,26 @@ namespace KillerNotes.Screens.Tests
             Host = new TestHost(folder) { Finger = finger };
             AppView.Moves = false;
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            Start(width, height);
+        }
+
+        [MemberNotNull(nameof(App), nameof(Window))]
+        private void Start(double width, double height)
+        {
             App = new AppView(Host, () => Now);
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();
         }
+
+        /// <summary>The window goes for good, while the app's process stays.</summary>
+        internal void Gone()
+        {
+            App.Ended();
+            Window.Close();
+        }
+
+        internal void Back() => Start(Window.Width, Window.Height);
 
         internal static Task Run(string folder, Func<Phone, Task> test, double width = 412, double height = 892, TestFinger? finger = null) =>
             Session.Dispatch(async () =>

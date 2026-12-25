@@ -57,6 +57,7 @@ namespace KillerNotes.Screens
             Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Show = ShowArrived, Began = () => Note.Current?.TakeStamp(), BigFiles = MayMoveBigFiles };
             Sync.Changed += Side.ShowSync;
             Sync.Changed += TakeLink;
+            Sync.Changed += PlanChecks;
             Sync.Changed += EraseIfRemoved;
             WatchNetwork();
             _listIsOld.Tick += (_, _) => ShowArrivedInList();
@@ -187,6 +188,9 @@ namespace KillerNotes.Screens
 
         internal async Task StartUp()
         {
+            if (_isOver) return;
+            await Checks.Open(this);
+            Settings.Serve(Host.DataFolder);   // a check has its own
             if (BeforeStart != null && !_isOver) await BeforeStart();
             if (!_isOver) Start();
         }
@@ -444,6 +448,7 @@ namespace KillerNotes.Screens
             finally
             {
                 Sync.End();   // a locked one is still counted for, and the next window's would wait for that
+                Checks.Close(this);
                 _ended?.TrySetResult();
             }
         }
