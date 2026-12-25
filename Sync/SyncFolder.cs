@@ -292,9 +292,12 @@ namespace KillerFamily.Sync
         {
             var all = new List<string>();
             foreach (string folder in new[] { "i", "s" })
-                all.AddRange((await _files.List(_me + "/" + folder, stop).ConfigureAwait(false)).Where(f => Whole(f, Counted + Named)).Select(f => folder + "/" + f.Name));
+                all.AddRange((await _files.List(_me + "/" + folder, stop).ConfigureAwait(false)).Where(f => Whole(f, Counted + Named)).Select(f => folder + "/" + f.Name)
+                    .Where(f => WhenOf(f) is >= 0 and <= MostCount));
             return all;
         }
+        /// <summary>No device ever gets there. A name that counts higher isn't one of ours, and counting on from it would leave no number for the next file.</summary>
+        private const long MostCount = 1L << 53;
 
         /// <summary>Takes away what was half written when the app ended.</summary>
         private async Task Tidy(CancellationToken stop)
