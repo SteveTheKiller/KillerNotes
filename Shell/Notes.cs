@@ -63,6 +63,7 @@ namespace KillerNotes.Shell
         // reassigned. Reassigning ItemsSource resets the scroll offset, which reads as the
         // sidebar jumping on every collapse/expand or group move.
         private readonly System.Collections.ObjectModel.ObservableCollection<object> _sidebarItems = [];
+        private NoteStore.ListMark _listMark;   // what was written when the list was read
 
         private void RefreshList(bool preserveScroll = false)
         {
@@ -71,6 +72,7 @@ namespace KillerNotes.Shell
             _listIsOld = false;
             _notesScroll ??= FindDescendant<ScrollViewer>(NotesList);
             double savedOffset = preserveScroll ? (_notesScroll?.VerticalOffset ?? 0) : 0;
+            _listMark = NoteStore.ListMarkNow();   // before anything is read
             TagManager.Refresh();   // cheap; keeps chip colors current across db switches
             _notes = NoteStore.List(SearchBox.Text, SortKey);
             // Pinned notes float to the top of whichever section they sit in (Pin.cs). A stable

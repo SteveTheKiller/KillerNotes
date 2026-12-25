@@ -201,10 +201,13 @@ namespace KillerNotes.Shell
             // the old title. Wikilinks target titles, so a rename orphans every link that named
             // this note, and WikiRename.cs offers to rewrite them once the box is done with.
             string titleWas = NoteStore.GetNote(_currentId)?.Title ?? "";   // the store, not _notes: a search can leave the open note out of the list
+            var before = NoteStore.ListMarkNow();
+            bool listHolds = false;
             try
             {
                 _openStamp = NoteStore.SaveEditorState(_currentId, TitleBox.Text ?? "", blob, storedPlain,
                     WikiLinks.Parse(bodyText), attachments, _dropLegacyRecordings, _openStamp);
+                listHolds = ListStillHolds(before, titleWas);
             }
             catch (NoteChangedException)
             {
@@ -240,10 +243,10 @@ namespace KillerNotes.Shell
             // updating only the _notes instance redrew the stale displayed row, and since
             // that save cleared _dirty, the 2s timer's full refresh never ran either, so
             // a new title/snippet never appeared in the sidebar.
-            string plain = storedPlain.TrimStart();   // matches the DB's substr snippet, labels included
-            int nl = plain.IndexOfAny(['\r', '\n']);
-            if (nl >= 0) plain = plain[..nl];
-            string snippet = plain.Length > 120 ? plain[..120] : plain;
+            //
+            // The same words as NoteStore.List would give the row, because after most autosaves nothing reads it again.
+            string snippet = NoteStore.FirstLine(storedPlain);
+            bool markdown = DetectMarkdownGlobally && PreviewDocument.IsMarkdown(storedPlain);
             foreach (var meta in new[] { _notes.FirstOrDefault(n => n.Id == _currentId),
                                          _sidebarItems.OfType<Note>().FirstOrDefault(n => n.Id == _currentId) })
                 if (meta != null)
@@ -251,10 +254,15 @@ namespace KillerNotes.Shell
                     meta.Title = TitleBox.Text ?? "";
                     meta.Modified = DateTime.Now;
                     meta.Snippet = snippet;
-                    meta.DetectedMarkdown = DetectMarkdownGlobally && PreviewDocument.IsMarkdown(bodyText);
+                    meta.DetectedMarkdown = markdown;
                 }
 
-            if (refreshList)
+            if (refreshList && listHolds)
+            {
+                StatusText.Text = DefaultStatus();   // it can still say that the save before this one failed
+                GroupsChanged?.Invoke();
+            }
+            else if (refreshList)
             {
                 // Autosave updates the visible row but must never behave like a new
                 // search/sort and throw the reader back to the top of the sidebar.
@@ -267,6 +275,20 @@ namespace KillerNotes.Shell
                 GroupsChanged?.Invoke();
             }
             UpdatePreviewState(preserveScroll: true);   // Preview.cs (re-detect + refresh an open pane)
+            return true;
+        }
+
+        /// <summary>Right after a save of the open note: whether the notes list is as it was read, but for this note's row, which
+        /// can't have moved while the title is the same. Otherwise somebody wrote something else in between, or a search has to
+        /// look at the new text. In a notepad with thousands of notes, reading it all again on every pause in typing holds up the
+        /// typing.</summary>
+        private bool ListStillHolds(NoteStore.ListMark before, string titleWas)
+        {
+            var now = NoteStore.ListMarkNow();
+            if (now.WrittenElsewhere != before.WrittenElsewhere) return false;   // in the middle of the save
+            if (_mentionsMark == before) _mentionsMark = now;   // Backlinks.cs
+            if (_listMark != before || HasGlobalSearch || titleWas != (TitleBox.Text ?? "")) return false;
+            _listMark = now;
             return true;
         }
 

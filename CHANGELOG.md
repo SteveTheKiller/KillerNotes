@@ -46,7 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- Large notepads are faster. The list and search with 10,000 notes take a fraction of the time, which also shortens every autosave, and a note with a long recording no longer stores it again each time it's saved. The graph lays out thousands of linked notes in seconds instead of minutes. On Windows, exporting all notes takes about half as long.
+- Large notepads are faster. The list and search with 10,000 notes take a fraction of the time. An autosave no longer reads all of them again, and a note with a long recording no longer stores it again each time it's saved. The graph lays out thousands of linked notes in seconds instead of minutes. On Windows, exporting all notes takes about half as long.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - On Windows and Linux, Film Grain in the 98SE theme is on every white area, such as the sidebar and the text boxes, and no longer only on the page. The gray surfaces stay clean.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. Shared notes (.knote) and databases (.kndb) have icons to match, and on Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.

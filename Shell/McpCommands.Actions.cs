@@ -49,6 +49,7 @@ namespace KillerNotes.Shell
                     {
                         if (value is not ("on" or "off")) throw new ArgumentException("Value must be on or off");
                         App.SetSetting("DetectMarkdown", value);
+                        RefreshList(preserveScroll: true);
                         UpdatePreviewState();
                     }
                     result.Content = DetectMarkdownGlobally ? "on" : "off";

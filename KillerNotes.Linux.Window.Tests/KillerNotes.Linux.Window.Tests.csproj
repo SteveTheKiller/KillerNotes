@@ -27,6 +27,7 @@
   <!-- The short form the engine's tests write notes in. -->
   <ItemGroup>
     <Compile Include="..\KillerNotes.Engine.Tests\Notes.cs" />
+    <Compile Include="..\KillerNotes.Engine.Tests\Sqlite.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\PretendDevices.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\OtherDevice.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\SecondDevice.cs" />

@@ -101,6 +101,12 @@ namespace KillerNotes.Shell
 
         private readonly List<StripItem> _strip = [];
 
+        // Finding them takes a look into the text of every note, so they stay until somebody writes. A save of the
+        // open note, which is never one of them, moves the mark along (ListStillHolds in Notes.Document.cs).
+        private List<(long Id, string Title)> _mentions = [];
+        private string _mentionsOf = "";
+        private NoteStore.ListMark _mentionsMark;
+
         private void RefreshBacklinks()
         {
             if (BacklinkBar == null || BacklinkRow == null) return;
@@ -118,7 +124,10 @@ namespace KillerNotes.Shell
                 _strip.Add(new StripItem(id, string.IsNullOrWhiteSpace(t) ? Loc("Str_Untitled") : t, false));
             foreach (var (id, t) in NoteStore.OutgoingLinks(_currentId))
                 _strip.Add(new StripItem(id, t, false, true));
-            foreach (var (id, t) in NoteStore.UnlinkedMentions(title))
+            var mark = NoteStore.ListMarkNow();
+            if (_mentionsOf != title || _mentionsMark != mark)
+                (_mentions, _mentionsOf, _mentionsMark) = (NoteStore.UnlinkedMentions(title), title, mark);
+            foreach (var (id, t) in _mentions)
                 _strip.Add(new StripItem(id, string.IsNullOrWhiteSpace(t) ? Loc("Str_Untitled") : t, true));
 
             LayoutStrip();

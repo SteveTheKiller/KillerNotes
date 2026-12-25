@@ -326,6 +326,7 @@ namespace KillerNotes.Services
             _lastIssuedNoteId = 0;
             DatabaseId = null;
             _titleIndex = null;   // belongs to the connection that just closed
+            _timesClosed++;       // and so does everything ListMarkNow says
             _soundPayloads.Clear();
             _password = null;
             IsReadOnly = false;
@@ -533,6 +534,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             Exec(NoteFoldSql);
             Exec(AttachmentRefTriggersSql);
             Exec(TitleIndexSql);
+            Exec(ListMarkSql);
             // Fill in folds that are missing or stale (a database from before 1.6.0, or one an
             // older version has edited since). One pass, and nothing to do on an up-to-date file.
             Exec("INSERT OR REPLACE INTO note_fold(id, modified, plain_fold) " +
@@ -1918,7 +1920,8 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         // COLLATE KNFOLD in SQL folds every title in the notebook on every lookup, which made the
         // backlinks strip refresh slowly on each save of a large notebook. Rebuilt only when a title
         // may have changed: a TEMP trigger counts this connection's changes, and SQLite's
-        // data_version moves when any other connection writes.
+        // data_version moves when any other connection writes. Every save writes the title, so the
+        // trigger looks whether it's another one.
         private static Dictionary<string, long>? _titleIndex;
         private static (long Changes, long DataVersion) _titleIndexKey;
 
@@ -1927,27 +1930,51 @@ CREATE TEMP TABLE IF NOT EXISTS kn_title_changes(n INTEGER NOT NULL);
 INSERT INTO kn_title_changes(n) SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM kn_title_changes);
 CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_ai AFTER INSERT ON main.notes BEGIN UPDATE kn_title_changes SET n = n + 1; END;
 CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_ad AFTER DELETE ON main.notes BEGIN UPDATE kn_title_changes SET n = n + 1; END;
-CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_au AFTER UPDATE OF title, deleted ON main.notes BEGIN UPDATE kn_title_changes SET n = n + 1; END;";
+CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_au AFTER UPDATE OF title, deleted ON main.notes WHEN old.title IS NOT new.title OR old.deleted IS NOT new.deleted
+BEGIN UPDATE kn_title_changes SET n = n + 1; END;";
 
-        private static Dictionary<string, long> TitleIndex()
+        /// <summary>Moves with every write to what the notes list and the row of linked notes show, except a note's place.
+        /// While it stands still, both are up to date.</summary>
+        internal static ListMark ListMarkNow()
         {
-            long changes = 0, version;
+            var (here, elsewhere) = _db == null ? default : Changes("kn_list_changes");
+            return new(_timesClosed, here, elsewhere);
+        }
+
+        internal readonly record struct ListMark(int Notepad, long WrittenHere, long WrittenElsewhere);
+
+        private static int _timesClosed;
+
+        private static readonly string ListMarkSql =
+            "CREATE TEMP TABLE IF NOT EXISTS kn_list_changes(n INTEGER NOT NULL);" +
+            "INSERT INTO kn_list_changes(n) SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM kn_list_changes);" +
+            string.Concat(from table in new[] { "notes", "note_links", "groups", "tags" }
+                          from write in new[] { "INSERT", "UPDATE", "DELETE" }
+                          select $"CREATE TEMP TRIGGER IF NOT EXISTS kn_list_{table}_{write} AFTER {write} ON main.{table} BEGIN UPDATE kn_list_changes SET n = n + 1; END;");
+
+        /// <summary>What a TEMP counter has counted on this connection, and SQLite's number for the writes of all others.</summary>
+        private static (long Changes, long DataVersion) Changes(string counter)
+        {
+            long changes = 0;
             try
             {
                 using var c = _db!.CreateCommand();
-                c.CommandText = "SELECT n FROM temp.kn_title_changes";
+                c.CommandText = $"SELECT n FROM temp.{counter}";
                 changes = c.ExecuteScalar() is long n ? n : 0;
             }
             catch (SqliteException) { /* a read-only open without the TEMP table: data_version still covers it */ }
-            using (var v = _db!.CreateCommand())
-            {
-                v.CommandText = "PRAGMA data_version";
-                version = (long)v.ExecuteScalar()!;
-            }
-            if (_titleIndex != null && _titleIndexKey == (changes, version)) return _titleIndex;
+            using var v = _db!.CreateCommand();
+            v.CommandText = "PRAGMA data_version";
+            return (changes, (long)v.ExecuteScalar()!);
+        }
+
+        private static Dictionary<string, long> TitleIndex()
+        {
+            var now = Changes("kn_title_changes");
+            if (_titleIndex != null && _titleIndexKey == now) return _titleIndex;
 
             var index = new Dictionary<string, long>(StringComparer.Ordinal);
-            using (var cmd = _db.CreateCommand())
+            using (var cmd = _db!.CreateCommand())
             {
                 cmd.CommandText = "SELECT id, title FROM notes WHERE deleted = '' ORDER BY id";
                 using var r = cmd.ExecuteReader();
@@ -1958,7 +1985,7 @@ CREATE TEMP TRIGGER IF NOT EXISTS kn_titles_au AFTER UPDATE OF title, deleted ON
                 }
             }
             _titleIndex = index;
-            _titleIndexKey = (changes, version);
+            _titleIndexKey = now;
             return index;
         }
 
@@ -3512,7 +3539,8 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             DateTime.TryParse(s, System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out var dt) ? dt : DateTime.MinValue;
 
-        private static string FirstLine(string s)
+        /// <summary>What a row in the notes list says under the title.</summary>
+        internal static string FirstLine(string s)
         {
             if (s.Length > 120) s = s[..120];
             s = s.TrimStart();
