@@ -59,7 +59,7 @@ namespace KillerFamily.Sync
         public DateTime? RecoveryChanges => Since + Wait;
         public bool RecoveryWaits => Pending != null;
 
-        /// <summary>A device's keys if what it signs counts. For <see cref="SyncKeys.Open"/>.</summary>
+        /// <summary>A device's keys if what it signs counts. For <c>SyncKeys.Open</c>.</summary>
         public DevicePublic? Find(SyncId device) => Members.FirstOrDefault(m => m.Id.Equals(device))?.Keys;
         public string? NameOf(SyncId device) => Members.FirstOrDefault(m => m.Id.Equals(device))?.Name ?? Removed.Where(r => r.Id.Equals(device)).Select(r => r.Name).FirstOrDefault();
         public bool HasRemoved(SyncId device) => Removed.Any(r => r.Id.Equals(device));

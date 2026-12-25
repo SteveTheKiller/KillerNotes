@@ -47,17 +47,33 @@ namespace KillerFamily.Sync
             ring?.TrySetResult(true);
         }
 
+        /// <summary>For whoever waits until the next pass that begins from now on is over.</summary>
+        private TaskCompletionSource<bool>? _looks; private bool _ended;
+        /// <summary>The same as <see cref="Hurry"/>, and it comes back when everything was read and sent once, as far as that's possible now.</summary>
+        /// <returns>False if nothing runs anymore.</returns>
+        internal async Task<bool> Once(CancellationToken stop)
+        {
+            Task<bool> pass; lock (_door) { if (_ended) return false; pass = (_looks ??= new TaskCompletionSource<bool>(Rings)).Task; }
+            Hurry(); return await Unless(stop, pass, Rings).ConfigureAwait(false);
+        }
+        /// <summary>What comes of it, unless the time is up first.</summary>
+        internal static async Task<bool> Unless(CancellationToken stop, Task<bool> what, TaskCreationOptions rings)
+        {
+            var over = new TaskCompletionSource<bool>(rings);
+            using (stop.Register(() => over.TrySetCanceled())) return await (await Task.WhenAny(what, over.Task).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
         /// <summary>Syncs until it's stopped, until the calendar or notepad is closed or locked, or until this device was taken off the list.</summary>
         public async Task Run(CancellationToken stop)
         {
-            using var end = CancellationTokenSource.CreateLinkedTokenSource(stop); var ears = new List<Task>();
+            using var end = CancellationTokenSource.CreateLinkedTokenSource(stop); var ears = new List<Task>(); TaskCompletionSource<bool>? looks = null; lock (_door) _ended = false;
             try
             {
                 if (!await Refresh(stop).ConfigureAwait(false)) return;
                 TimeSpan due = Clock(), free = due; bool all = true; int broke = 0;
                 while (true)
                 {
-                    Bell rang; Task ring; lock (_door) { rang = _rang; _rang = Bell.None; ring = (_ring ??= new TaskCompletionSource<bool>(Rings)).Task; }
+                    Bell rang; Task ring; lock (_door) { rang = _rang; _rang = Bell.None; ring = (_ring ??= new TaskCompletionSource<bool>(Rings)).Task; if ((rang & Bell.Now) != 0) { looks = _looks; _looks = null; } }
                     var now = Clock();
                     if ((rang & Bell.Now) != 0) { due = now; all = true; foreach (var r in _roads) { r.Until = null; r.Fails = 0; } }
                     if ((rang & Bell.Saved) != 0) { due = Min(due, Max(now + AfterSaving, free)); all = true; }
@@ -80,13 +96,14 @@ namespace KillerFamily.Sync
                         broke = 0; if (Broke != null) { Broke = null; StatusChanged?.Invoke(); }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException || !stop.IsCancellationRequested) { all = true; Broke = ex; StatusChanged?.Invoke(); broke++; }
-                    var ended = Clock(); free = ended + (_moved && _roads.Any(IsSlow) ? BetweenParts : Between); due = ended + (broke > 0 ? Growing(broke - 1) : Longest); if (broke > 0) continue;
-                    foreach (var r in _roads)
+                    var ended = Clock(); free = ended + (_moved && _roads.Any(IsSlow) ? BetweenParts : Between); due = ended + (broke > 0 ? Growing(broke - 1) : Longest);
+                    if (broke == 0) foreach (var r in _roads)
                     {
                         if (r.Until == null && r.Trouble != null) r.Until = ended + Growing(r.Fails++);
                         else if (r.Until == null) { r.Fails = 0; if (!r.Rests) r.Passed = ended; }
                         due = Min(due, r.Until ?? r.Passed + Longest);
                     }
+                    looks?.TrySetResult(true); looks = null;
                 }
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
@@ -94,6 +111,7 @@ namespace KillerFamily.Sync
             {
                 end.Cancel(); await Task.WhenAll(ears).ConfigureAwait(false);   // or one of them could ring in the next run
                 foreach (var r in _roads) { r.Until = null; r.Rests = r.Listens = r.News = false; r.Fails = 0; }
+                looks?.TrySetResult(false); lock (_door) { looks = _looks; _looks = null; _ended = true; } looks?.TrySetResult(false);
             }
         }
         private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;

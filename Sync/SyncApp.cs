@@ -110,10 +110,10 @@ namespace KillerFamily.Sync
             var to = new MemoryStream(); to.WriteByte(1); to.Raw(Keys.ToBytes()); to.Raw(Token); to.Text(File); to.Number(Sent);
             _secrets.Save(NameOf(Keys.Id), to.ToArray());
         }
-        internal void Moved(string file) { File = file; Save(); }
+        internal void Moved(string file) { SyncTimes.Forget(_secrets, File); File = file; Save(); }
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
-        internal void Forget() => _secrets.Save(NameOf(Keys.Id), null);
+        internal void Forget() { SyncTimes.Forget(_secrets, File); _secrets.Save(NameOf(Keys.Id), null); }
         /// <summary>What this computer was for the same file before, if it still has those keys.</summary>
         internal SyncSelf? Earlier(SyncId device) => Load(_secrets, device);
     }
@@ -123,7 +123,9 @@ namespace KillerFamily.Sync
     {
         internal SyncDoor(SyncKeys keys, SyncSelf me) : this(keys, me.Keys.Id, me.Token) { }
         /// <summary>For a recovery code.</summary>
-        internal SyncDoor(SyncKeys keys, SyncId device, byte[] token) { Copy = keys.NumberOfCopy; Device = keys.NumberOfDevice(device); Token = token; }
+        internal SyncDoor(SyncKeys keys, SyncId device, byte[] token) : this(keys.NumberOfCopy, keys.NumberOfDevice(device), token) { }
+        /// <summary>For a locked phone, which has no keys to make the numbers with.</summary>
+        internal SyncDoor(byte[] copy, byte[] device, byte[] token) { Copy = copy; Device = device; Token = token; }
         /// <summary><see cref="SyncKeys.NumberOfCopy"/></summary>
         public byte[] Copy { get; }
         /// <summary><see cref="SyncKeys.NumberOfDevice"/></summary>

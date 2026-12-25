@@ -19,7 +19,7 @@ namespace KillerFamily.Sync
 
     public enum SyncRecovered
     {
-        /// <summary>This device belongs now. <see cref="SyncLoop.Open"/> starts it.</summary>
+        /// <summary>This device belongs now. <c>SyncLoop.Open</c> starts it.</summary>
         Yes,
         /// <summary>Nothing lies there under this code.</summary>
         NotThere,

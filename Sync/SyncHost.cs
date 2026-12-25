@@ -76,7 +76,7 @@ namespace KillerFamily.Sync
         /// <summary>A loop that's about to run.</summary>
         internal Action<SyncLoop> Opening = _ => { };
         internal TaskCreationOptions Rings = TaskCreationOptions.RunContinuationsAsynchronously;
-        private static readonly TimeSpan Look = TimeSpan.FromSeconds(3), Again = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan Soon = TimeSpan.FromSeconds(3), Again = TimeSpan.FromMinutes(1);
 
         /// <summary><see cref="SyncLoop.Allowed"/></summary>
         public long Allowed { get; set; } = long.MaxValue;
@@ -144,7 +144,26 @@ namespace KillerFamily.Sync
         public void Hurry() => _loop?.Hurry();
         /// <summary>The app has saved something. From any thread, and as often as it likes.</summary>
         public void Saved() => _loop?.Saved();
-        /// <summary>When nothing runs anymore.</summary>
+        /// <summary>
+        /// Everything is read and sent once, now, and this comes back when that's over. For a phone, which lets an app run for a few
+        /// seconds while nobody looks at it. If it's canceled, the next time goes on from there.
+        /// </summary>
+        /// <returns>False if nothing is open, or it doesn't sync. If it can't sync just now, that's a yes too.</returns>
+        public async Task<bool> Look(CancellationToken stop)
+        {
+            while (true)
+            {
+                var different = new TaskCompletionSource<bool>(Rings); void Tell() => different.TrySetResult(true); Changed += Tell;
+                try
+                {
+                    var loop = _loop; if (!IsOpen || IsOff || loop?.Removed == true) return false;
+                    if (_problem != null || loop != null && await loop.Once(stop).ConfigureAwait(false)) return true;
+                    await SyncLoop.Unless(stop, different.Task, Rings).ConfigureAwait(false);   // nobody knows yet, or it has just ended
+                }
+                finally { Changed -= Tell; }
+            }
+        }
+        /// <summary>When nothing runs anymore. Whoever closes the file for good waits for this first.</summary>
         internal Task Ended { get { lock (_door) return _stay?.Run ?? Task.CompletedTask; } }
 
         // Whoever waits for it goes on right where it's canceled, and that must not be the window's thread.
@@ -193,7 +212,7 @@ namespace KillerFamily.Sync
                     return stay.Counts ? loop.WhileLocked() : null;
                 }
                 catch (Exception) when (stop.IsCancellationRequested) { return null; }
-                catch (Exception ex) when (ex is not OutOfMemoryException) { if (ex is SyncPlaceException) wait = Look; Say(stay, () => { _joining = null; _loop = null; _problem = ex; }); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { if (ex is SyncPlaceException) wait = Soon; Say(stay, () => { _joining = null; _loop = null; _problem = ex; }); }
                 await Rest(wait, stop).ConfigureAwait(false);
             }
             return null;
@@ -210,7 +229,7 @@ namespace KillerFamily.Sync
         {
             while (true)
             {
-                await Pause(Look, stop).ConfigureAwait(false); Exception? trouble = null;
+                await Pause(Soon, stop).ConfigureAwait(false); Exception? trouble = null;
                 // Without a connection it goes on waiting, because the yes stays there for a while.
                 try { if (await join.Look(stop).ConfigureAwait(false) is var said && said != SyncAnswer.Waiting) return said; }
                 catch (SyncPlaceException ex) { trouble = ex; }

@@ -76,8 +76,8 @@ namespace KillerFamily.Sync
     /// One device's side of a synced calendar or notepad: what it has, what each way still misses, and who belongs. It knows no
     /// server, folder or network. Those bring what arrived and take away what is missing.
     ///
-    /// What the app shows changes only in <see cref="Change"/> and <see cref="Show"/>. So an app can first <see cref="Receive"/>
-    /// everything, then compare its rows with the states to find what somebody changed, also with an older version, report
+    /// What the app shows changes only in <see cref="Change"/> and <see cref="Show(Func{SyncItem, bool})"/>. So an app can first
+    /// <see cref="Receive(SyncWay, byte[], byte[])"/> everything, then compare its rows with the states to find what somebody changed, also with an older version, report
     /// that, and only then take what arrived. Each call belongs in one transaction with what the app writes because of it.
     /// </summary>
     public sealed class SyncBook
@@ -91,11 +91,11 @@ namespace KillerFamily.Sync
         /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
         internal const byte Reads = 1;
         /// <summary>The count for what a device already had when it joined, if the others have it too. Every change that somebody makes has a higher one.</summary>
-        private const long Joined = 1;
+        internal const long Joined = 1;
         private readonly ISyncStore _store;
         private readonly DeviceKeys _me;
 
-        /// <param name="list">As the app has saved it after the last <see cref="Learn"/>, together with the keys.</param>
+        /// <param name="list">As the app has saved it after the last <see cref="Learn(SyncWay, IReadOnlyList{SyncListStep}, bool)"/>, together with the keys.</param>
         public SyncBook(ISyncStore store, DeviceKeys me, SyncList list, SyncKeys keys)
         {
             _store = store; _me = me; Keys = keys;
@@ -116,7 +116,7 @@ namespace KillerFamily.Sync
             if (had == null || value == null ? had != value : SyncBytes.Compare(had, value) != 0) _store.PutNote(name, value);
         }
 
-        /// <summary>The app saves this and the keys after every <see cref="Learn"/> that took a list.</summary>
+        /// <summary>The app saves this and the keys after every <see cref="Learn(SyncWay, IReadOnlyList{SyncListStep}, bool)"/> that took a list.</summary>
         public SyncList List { get; private set; }
         public SyncKeys Keys { get; private set; }
         /// <summary>This device was taken off the list. It sends nothing anymore.</summary>
@@ -159,6 +159,7 @@ namespace KillerFamily.Sync
 
         /// <summary>How far a way was read, for items or for the steps of the list. Null means from the start.</summary>
         public byte[]? Mark(SyncWay way, bool steps = false) => _store.GetNote(MarkOf + (int)way + (steps ? "s" : ""));
+        internal static byte[]? MarkOfServer(ISyncStore store) => store.GetNote(MarkOf + (int)SyncWay.Server);
         public void SetMark(SyncWay way, byte[]? mark, bool steps = false) => Note(MarkOf + (int)way + (steps ? "s" : ""), mark);
 
         /// <summary>Something lies there that this device can't read yet, because it lacks a key, a device or a newer app. The way is read again once that changes.</summary>
@@ -247,7 +248,7 @@ namespace KillerFamily.Sync
 
         // ---- something arrives ----
 
-        /// <summary>Keeps what arrived. Nothing of it is shown before <see cref="Show"/>, so many can come in one after the other.</summary>
+        /// <summary>Keeps what arrived. Nothing of it is shown before <see cref="Show(Func{SyncItem, bool})"/>, so many can come in one after the other.</summary>
         public SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem) => Receive(way, number, sealedItem, out _);
         /// <param name="author">Who sent it, if it was taken.</param>
         internal SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem, out SyncId author)
@@ -347,7 +348,7 @@ namespace KillerFamily.Sync
             }
         }
 
-        /// <summary>What <see cref="Show"/> would give the app for this, without keeping any of it.</summary>
+        /// <summary>What <see cref="Show(Func{SyncItem, bool})"/> would give the app for this, without keeping any of it.</summary>
         private IReadOnlyList<SyncItem> Becomes(SyncItem full) => full.InConflict ? full.Split(_me.Id, full.HighestCount + 1, n => _store.Get(n) != null) : new[] { full };
 
         private static bool Same(SyncItem a, SyncItem b) => SyncBytes.Compare(a.ToBytes(), b.ToBytes()) == 0;
@@ -381,6 +382,13 @@ namespace KillerFamily.Sync
             if (Removed) throw new InvalidOperationException("This device was removed.");
             Owe(entry.Full, Ways);
             return SealForTest(entry);
+        }
+        /// <summary>For the server, which also gets when it is, for phones that are locked. In an app without that, random bytes go along.</summary>
+        internal SealedItem SealWithTimes(SyncEntry entry, ISyncTimes? app)
+        {
+            if (Removed) throw new InvalidOperationException("This device was removed.");
+            Owe(entry.Full, Ways);
+            return new SealedItem(Keys.NumberOf(entry.Name), Keys.SealWithTimes(entry.Full, _me, app?.TimesOf(entry.Name.Kind)));
         }
         internal SealedItem SealForTest(SyncEntry entry) => new SealedItem(Keys.NumberOf(entry.Name), Keys.Seal(entry.Full, _me));
 
@@ -447,7 +455,7 @@ namespace KillerFamily.Sync
         /// <summary>
         /// Takes the steps that a way has, this device's own ones too. Where they lie in one order, one that's refused is passed
         /// over and never tried again, so all devices come to the same list. With a server, only its order counts. The app keeps the
-        /// list, the keys and everything this changed in one transaction. A removal can make something ready for <see cref="Show"/>.
+        /// list, the keys and everything this changed in one transaction. A removal can make something ready for <see cref="Show(Func{SyncItem, bool})"/>.
         /// </summary>
         /// <returns>Newer if the app is too old for a step. Then nothing after it is taken, and it's tried again the next time. Fork
         /// if two devices changed the list at the same moment without a server. One of them has to be paired again.</returns>

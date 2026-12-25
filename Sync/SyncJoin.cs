@@ -12,7 +12,7 @@ namespace KillerFamily.Sync
     {
         /// <summary>Nothing yet. Look again in 3 seconds.</summary>
         Waiting,
-        /// <summary>This device belongs now. <see cref="SyncLoop.Open"/> starts it.</summary>
+        /// <summary>This device belongs now. <c>SyncLoop.Open</c> starts it.</summary>
         Yes,
         No,
         TimeUp,
@@ -37,7 +37,7 @@ namespace KillerFamily.Sync
         public SyncWay Way => _boxes.Way;
 
         /// <summary>Who invites, and into what. It asks nobody anything.</summary>
-        /// <param name="boxes">Where the other device may have put it: <see cref="SyncServer.ForBoxes(Uri?)"/> or <see cref="SyncFolder.ForBoxes"/>. The one with the card is the one to <see cref="Ask"/> with.</param>
+        /// <param name="boxes">Where the other device may have put it: <see cref="SyncServer.ForBoxes(Uri?)"/> or <see cref="SyncFolder.ForBoxes"/>. The one with the card is the one to <c>Ask</c> with.</param>
         /// <returns>Null if the code was used already or its time is up.</returns>
         public static async Task<SyncCard?> Look(SyncCode code, ISyncPlace boxes, CancellationToken stop) => await boxes.ReadBox(code.Place, stop).ConfigureAwait(false) is { } box ? code.OpenCard(box) : null;
 

@@ -55,7 +55,7 @@ namespace KillerFamily.Sync
         // ---- a way gets back what it doesn't have ----
 
         /// <summary>
-        /// Turns sync on for a calendar or notepad that isn't in sync with anything yet. <see cref="Open"/> starts it then, and the
+        /// Turns sync on for a calendar or notepad that isn't in sync with anything yet. <c>Open</c> starts it then, and the
         /// first <see cref="Pass"/> makes the copy.
         /// </summary>
         /// <param name="file">Where the calendar or notepad is.</param>

@@ -41,7 +41,7 @@ namespace KillerFamily.Sync
         public int Different { get; }
     }
 
-    /// <summary>Why <see cref="SyncLoop.Open"/> doesn't start.</summary>
+    /// <summary>Why <c>SyncLoop.Open</c> doesn't start.</summary>
     public enum SyncOff
     {
         /// <summary>Sync was never turned on for it, or it's closed or locked.</summary>
@@ -60,6 +60,7 @@ namespace KillerFamily.Sync
         private const string HoldNote = "loop:hold";
         private const byte Joining = 1, Restored = 2, BackupCounts = 3;
         private byte Hold => _app.Store.GetNote(HoldNote)?[0] ?? 0;
+        internal static bool Holds(ISyncStore store) => store.GetNote(HoldNote) != null;
         /// <summary>For what can't wait for the answer, and would write something before it.</summary>
         private void Decided() { if (Hold != 0) throw new InvalidOperationException("SyncStatus.Question comes first."); }
 
@@ -74,7 +75,7 @@ namespace KillerFamily.Sync
             return SyncSelf.Load(secrets, SyncId.From(device)) is not { } me ? SyncOff.NotThisDevice : IsCopy(me, file, isThere) ? SyncOff.Copy : SyncOff.Off;
         }
         /// <summary>Two files of one device would write under the same name. If the first one isn't there anymore, it was only moved.</summary>
-        private static bool IsCopy(SyncSelf me, string file, Func<string, bool> isThere) => !string.Equals(me.File, file, StringComparison.OrdinalIgnoreCase) && isThere(me.File);
+        internal static bool IsCopy(SyncSelf me, string file, Func<string, bool> isThere) => !string.Equals(me.File, file, StringComparison.OrdinalIgnoreCase) && isThere(me.File);
 
         /// <summary>The answer to <see cref="SyncStatus.Question"/>. The next <see cref="Pass"/> does it.</summary>
         /// <returns>False if the calendar or notepad is closed or locked.</returns>

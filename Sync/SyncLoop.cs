@@ -64,7 +64,7 @@ namespace KillerFamily.Sync
             internal DateTime? Last;
             /// <summary>Stored, and not read again since. After a restart they still count as missing.</summary>
             internal readonly List<(string Number, SyncEntry Entry)> Stored = new List<(string, SyncEntry)>();
-            /// <summary>What came from there since then. <see cref="SyncBook.Receive"/> has judged those itself.</summary>
+            /// <summary>What came from there since then. <see cref="SyncBook.Receive(SyncWay, byte[], byte[])"/> has judged those itself.</summary>
             internal readonly HashSet<string> Back = new HashSet<string>(StringComparer.Ordinal);
             /// <summary>
             /// How far it was read when it was read to its end the last time. And what went to the server since, also if nobody
@@ -117,7 +117,9 @@ namespace KillerFamily.Sync
 
         // ---- what lies in the file ----
 
+        internal static SyncId? DeviceOf(ISyncStore store) => store.GetNote(MeNote) is { Length: SyncId.Size } me ? SyncId.From(me) : null;
         internal static SyncList? ListOf(ISyncStore store) => store.GetNote(ListNote) is { } list ? SyncList.Read(list) : null;
+        internal static byte[]? ListBytesOf(ISyncStore store) => store.GetNote(ListNote);
         internal static SyncKeys? KeysOf(ISyncStore store)
         {
             if (store.GetNote(KeysNote) is not { } bytes) return null;
@@ -392,7 +394,7 @@ namespace KillerFamily.Sync
                     while (left.Count > 0 && some.Count < Some && (some.Count == before || Spent() - since < Blink))
                     {
                         if (b.Missing(road.Way, left.Dequeue()) is not { } entry) continue;
-                        var bytes = b.Seal(entry); some.Add((entry, bytes)); string dropped = DropNote + (int)road.Way + ":" + SyncBytes.ToHex(bytes.Number); if (_app.Store.GetNote(dropped) != null) _app.Store.PutNote(dropped, null);
+                        var bytes = road.Way == SyncWay.Server ? b.SealWithTimes(entry, _app as ISyncTimes) : b.Seal(entry); some.Add((entry, bytes)); string dropped = DropNote + (int)road.Way + ":" + SyncBytes.ToHex(bytes.Number); if (_app.Store.GetNote(dropped) != null) _app.Store.PutNote(dropped, null);
                     }
                     count = _app.Store.Count; mark = b.Mark(road.Way); return 0;
                 }, stop).ConfigureAwait(false);
@@ -411,7 +413,14 @@ namespace KillerFamily.Sync
         {
             var times = new Dictionary<ItemName, int>(); var showing = new SyncBook.Showing(); (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going = null;
             while (await In(b => Look(b, times, showing, ref going), stop).ConfigureAwait(false)) { }
+            if (_roads.All(r => r.Read || r.Way != SyncWay.Server)) HasShown = true;
         }
+        /// <summary>
+        /// Everything the server had was read and shown since this was opened. Until then the app may know something from
+        /// <see cref="SyncTimes"/> that its own rows don't say yet.
+        /// </summary>
+        public bool HasShown { get => _hasShown; private set => _hasShown = value; }
+        private volatile bool _hasShown;
 
         /// <summary>
         /// Everything that was changed here is reported before anything is shown, and in the same transaction, or a text that

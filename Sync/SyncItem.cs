@@ -263,6 +263,22 @@ namespace KillerFamily.Sync
             return all;
         }
 
+        /// <summary>
+        /// The same state with less in it. The parts that stay keep their names and what they say, and of the others only the
+        /// marks are left, under another name. So this merges like the whole item: nothing in <see cref="Merge"/> goes by a value.
+        /// </summary>
+        /// <param name="hidden">What the others are called then, the same on every device.</param>
+        internal SyncItem Only(Func<string, bool> stays, Func<string, string> hidden)
+        {
+            var parts = NoParts();
+            foreach (var p in _parts)
+            {
+                bool all = stays(p.Key);
+                parts[all ? p.Key : hidden(p.Key)] = new Part(p.Value.Type, p.Value.Values.Select(v => (all && v.Here != null ? PartValue.Of(v.Here) : PartValue.None).By(v.Mark)));
+            }
+            return new SyncItem(Name, parts, Copy(_seen), Copy(_gone), Array.Empty<SyncStep>());
+        }
+
         private SyncId CopyId(IEnumerable<SyncMark> lost)
         {
             var to = new MemoryStream();
