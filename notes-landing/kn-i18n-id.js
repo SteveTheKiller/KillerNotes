@@ -280,7 +280,7 @@ Object.assign(D, {
  "hp_78": "Buka panel tema (<code>Ctrl+Shift+A</code>) dan tekan <b>Font...</b>: tiga slot berganti secara mandiri: Header (judul grup), Bilah samping (baris catatan), dan Teks catatan (editor). Pilih font terinstal mana pun, atau jatuhkan file .ttf atau .otf langsung ke kartu untuk menambahkan milik Anda sendiri.",
  "hp_79": "Semuanya diterapkan langsung, dan memutar roda mouse di atas menu tarik-turun melangkah melalui font satu per satu agar Anda bisa memilih dengan mata. Penjaga keterbacaan mencegah font simbol seperti Wingdings merusak aplikasi.",
  "hp_80": "Header (judul grup): Killer Sans; Bilah samping (judul catatan): Killer Sans UI; Teks catatan: Bahnschrift",
- "hp_113": "Pemilih file ini milik kami, bukan Windows<span class=\"chev\">▸</span>",
+ "hp_113": "Pemilih file ini milik KillerNotes sendiri, bukan Windows<span class=\"chev\">▸</span>",
  "hp_114": "Setiap Buka dan Simpan di aplikasi memakai pemilih milik KillerNotes sendiri, bukan milik Windows, jadi ia mengikuti tema Anda alih-alih membuka jendela Explorer yang terang di tengah aplikasi gelap. Tampilan daftar, ikon, dan detail, kolom yang bisa diurutkan, dan sakelar file tersembunyi.",
  "hp_115": "Kolom kiri adalah <b>Lokasi</b>, bukan pohon folder: klik kanan folder mana pun di daftar dan pilih <b>Sematkan ke lokasi</b> untuk menambahkannya, atau klik kanan sebuah lokasi dan pilih <b>Hapus dari lokasi</b>. Memilih gambar juga mendapat thumbnail di daftar dan panel pratinjau, jadi Anda tidak memilih dari nama file saja.",
  "site_picker_current": "Di pemilih file, <code>Ctrl+Wheel</code> mengubah tampilan dan ukuran ikon. Seret lokasi tersemat untuk menyusun ulang; pratinjau gambar menampilkan thumbnail.",
