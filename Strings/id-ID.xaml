@@ -1500,6 +1500,8 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Simpan kode pemulihan Anda</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Kode ini mengembalikan semuanya jika Anda kehilangan semua perangkat. Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Saya tidak dapat membacanya, dan saya tidak dapat membantu.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Kode ini baru berlaku setelah Anda menyatakan sudah menyimpannya.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Kode ini mungkin sudah berlaku. Simpan kode ini, meskipun Anda kembali sekarang.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Jika kunci hilang untuk selamanya, masukkan kode dari perangkat lain atau kode pemulihan Anda. Perangkat ini kemudian dianggap sebagai perangkat baru.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Sudah saya simpan</sys:String>
     <sys:String x:Key="Str_Sync_Print">Cetak</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sudah dikirim ke printer.</sys:String>

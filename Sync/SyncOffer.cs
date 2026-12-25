@@ -85,6 +85,8 @@ namespace KillerFamily.Sync
     {
         internal const int Size = 2 * SyncCrypto.PublicSize + 32, Said = Size + 64;
         private SyncSpare(SyncId who, DeviceKeys keys, byte[] token, byte[] signature) { For = who; Keys = keys; Token = token; Signature = signature; }
+        /// <summary>Somebody said yes with it. It stays until the other device can hear that, and is never used again, also if sync goes off again in the new one.</summary>
+        internal bool Used { get; set; }
         internal SyncId For { get; }
         internal DeviceKeys Keys { get; }
         internal byte[] Token { get; }
@@ -111,21 +113,24 @@ namespace KillerFamily.Sync
 
         // ---- all of them for one calendar or notepad, as one secret ----
 
-        private static string NameOf(SyncId me) => SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(SyncBytes.Utf8.GetBytes("killer-sync 1 spares").Concat(me.ToBytes()).ToArray()), 0, 16));
+        internal static string NameOf(SyncId me) => SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(SyncBytes.Utf8.GetBytes("killer-sync 1 spares").Concat(me.ToBytes()).ToArray()), 0, 16));
         internal static List<SyncSpare> Load(ISyncSecrets secrets, SyncId me)
         {
             var all = new List<SyncSpare>(); if (secrets.Load(NameOf(me)) is not { } bytes) return all;
-            try { var from = new SyncReader(bytes); if (from.One() != 1) return all; while (from.Left > 0) all.Add(new SyncSpare(from.Id(), DeviceKeys.Read(from.Raw(2 * SyncCrypto.PairSize)), from.Raw(32), from.Raw(64))); return all; }
+            try { var from = new SyncReader(bytes); if (from.One() != 2) return all; while (from.Left > 0) all.Add(new SyncSpare(from.Id(), DeviceKeys.Read(from.Raw(2 * SyncCrypto.PairSize)), from.Raw(32), from.Raw(64)) { Used = from.One() == 1 }); return all; }
             catch (SyncFormatException) { return new List<SyncSpare>(); }
         }
+        /// <summary>Null if they're there and can't be read. Then no new ones are made, because nobody could keep them.</summary>
+        internal static List<SyncSpare>? Readable(ISyncSecrets secrets, SyncId me) { try { return Load(secrets, me); } catch (SyncSecretsException) { return null; } }
         internal static void Save(ISyncSecrets secrets, SyncId me, List<SyncSpare> all)
         {
-            var to = new MemoryStream(); to.WriteByte(1); foreach (var s in all) { to.Raw(s.For.ToBytes()); to.Raw(s.Keys.ToBytes()); to.Raw(s.Token); to.Raw(s.Signature); }
+            var to = new MemoryStream(); to.WriteByte(2); foreach (var s in all) { to.Raw(s.For.ToBytes()); to.Raw(s.Keys.ToBytes()); to.Raw(s.Token); to.Raw(s.Signature); to.WriteByte(s.Used ? (byte)1 : (byte)0); }
             secrets.Save(NameOf(me), all.Count > 0 ? to.ToArray() : null);
         }
         internal static void Forget(ISyncSecrets secrets, SyncId me) => secrets.Save(NameOf(me), null);
-        /// <summary>One was used, so it's gone for good.</summary>
-        internal static void Spend(ISyncSecrets secrets, SyncId me, SyncId spare) { lock (secrets) { var all = Load(secrets, me); if (all.RemoveAll(s => s.Keys.Id.Equals(spare)) > 0) Save(secrets, me, all); } }
+        /// <summary>Somebody said no with it, so it's gone for good.</summary>
+        internal static void Spend(ISyncSecrets secrets, SyncId me, SyncId spare) { lock (secrets) { if (Readable(secrets, me) is { } all && all.RemoveAll(s => s.Keys.Id.Equals(spare)) > 0) Save(secrets, me, all); } }
+        internal static void Use(ISyncSecrets secrets, SyncId me, SyncId spare) { lock (secrets) { if (Readable(secrets, me) is { } all && all.FirstOrDefault(s => s.Keys.Id.Equals(spare)) is { Used: false } one) { one.Used = true; Save(secrets, me, all); } } }
     }
 
     /// <summary>
@@ -168,9 +173,11 @@ namespace KillerFamily.Sync
         }
 
         internal readonly List<Place> Places = new List<Place>(); internal readonly List<Asked> All = new List<Asked>();
-        private static readonly string Name = SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(SyncBytes.Utf8.GetBytes("killer-sync 1 others")), 0, 16));
+        internal static readonly string Name = SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(SyncBytes.Utf8.GetBytes("killer-sync 1 others")), 0, 16));
 
-        internal static SyncPeople Load(ISyncSecrets secrets) => Read(secrets.Load(Name));
+        /// <summary>If it can't be read, nobody is known here for now, and nothing writes over it. Whatever it's about can wait, and the open file can't.</summary>
+        internal static SyncPeople Load(ISyncSecrets secrets) { try { return Read(secrets.Load(Name)); } catch (SyncSecretsException) { return new SyncPeople(); } }
+        internal static void ForgetUnreadable(ISyncSecrets secrets) { lock (secrets) try { secrets.Load(Name); } catch (SyncSecretsException) { secrets.Save(Name, null); } }
         private static SyncPeople Read(byte[]? bytes)
         {
             var all = new SyncPeople(); if (bytes == null) return all;
@@ -215,14 +222,15 @@ namespace KillerFamily.Sync
         {
             lock (secrets)
             {
-                byte[]? was = secrets.Load(Name); var all = Read(was); var answer = work(all); byte[]? now = all.ToBytes();
+                byte[]? was; try { was = secrets.Load(Name); } catch (SyncSecretsException) { return work(new SyncPeople()); }
+                var all = Read(was); var answer = work(all); byte[]? now = all.ToBytes();
                 if (was == null || now == null ? was != now : SyncBytes.Compare(was, now) != 0) secrets.Save(Name, now);
                 return answer;
             }
         }
 
         /// <summary>This device isn't on that one anymore, because sync was turned off there or somebody has removed it.</summary>
-        internal bool Left(ISyncSecrets secrets, SyncId copy) => Places.All(p => !p.Copy.Equals(copy) || SyncSelf.Load(secrets, p.Me) == null);
+        internal bool Left(ISyncSecrets secrets, SyncId copy) => Places.All(p => !p.Copy.Equals(copy) || SyncSelf.IsGone(secrets, p.Me));
         /// <summary>One device has another number in each calendar or notepad. This is the first one, as far as it's known here.</summary>
         internal (SyncId Copy, SyncId Id) First(SyncId copy, SyncId id)
         {
@@ -237,6 +245,9 @@ namespace KillerFamily.Sync
     // them on the list of the new calendar or notepad, as in pairing, and leaves the question where both can read it. A yes makes
     // the asked device use that set. After a no, after 30 days, or if it loses what both had, it comes off the new list like any
     // device that's removed, and the others get a new key.
+    //
+    // Only the new one's own list and items know for sure whether somebody has come in there. So the 30 days take the question
+    // back where both can read it, and whoever is on the new list comes off it only when that one is open here and nobody has come.
     public sealed partial class SyncLoop
     {
         /// <summary>One item for each offer. Its number comes from the spare keys, so the asked device finds it. Deleted means that it's over.</summary>
@@ -277,7 +288,7 @@ namespace KillerFamily.Sync
             lock (_secrets)
             {
                 var all = SyncPeople.Load(_secrets); var asked = new HashSet<(SyncId, SyncId)>(all.All.Where(a => a.Into.Equals(_copy) && a.Step != SyncPeople.Step.Over).Select(a => all.First(a.From, a.Whom)));
-                return all.Places.Where(p => !p.Copy.Equals(_copy) && _isThere(p.File) && !all.Left(_secrets, p.Copy)).SelectMany(p => p.People.Where(m => m.Spares.Count > 0 && !names.Contains(m.Name)).Select(m => (First: all.First(p.Copy, m.Id), Known: new SyncKnown(m.Name, p.Title, p.Copy, m.Id))))
+                return all.Places.Where(p => !p.Copy.Equals(_copy) && _isThere(p.File) && SyncSelf.Readable(_secrets, p.Me) != null).SelectMany(p => p.People.Where(m => m.Spares.Count > 0 && !names.Contains(m.Name)).Select(m => (First: all.First(p.Copy, m.Id), Known: new SyncKnown(m.Name, p.Title, p.Copy, m.Id))))
                     .Where(k => !asked.Contains(k.First)).GroupBy(k => k.First).Select(k => k.First().Known).OrderBy(k => k.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(k => k.From, StringComparer.CurrentCultureIgnoreCase).ToArray();
             }
         }
@@ -304,14 +315,15 @@ namespace KillerFamily.Sync
         /// <returns>False if the calendar or notepad is closed or locked, or if the offer was taken already.</returns>
         internal static async Task<bool> Take(ISyncApp app, ISyncSecrets secrets, string file, SyncOffer offer, Func<string, bool> isThere, CancellationToken stop)
         {
-            if (Taken(secrets, offer.Id)) return false;
+            if (Taken(secrets, offer.Id) != false || SyncSpare.Readable(secrets, offer.Me)?.Any(s => !s.Used && s.Keys.Id.Equals(offer.Id)) != true) return false;
             // The file is named last. If the app ends before that, the offer is still there. And if somebody says yes to it once
             // more, the first file counts as a copy of the second one and doesn't sync.
             var me = SyncSelf.With(secrets, offer.Keys, offer.Token, "");
             if (!await Begin(app, me, offer.List, offer.Sync, SyncWay.Server, stop, ask: true, isThere: isThere).ConfigureAwait(false)) { me.Forget(); return false; }
-            me.Moved(file); SyncSpare.Spend(secrets, offer.Me, offer.Id); return true;
+            me.Moved(file); SyncSpare.Use(secrets, offer.Me, offer.Id); return true;
         }
-        private static bool Taken(ISyncSecrets secrets, SyncId spare) => SyncSelf.Load(secrets, spare) is { File: { Length: > 0 } };
+        /// <summary>Null if nobody can tell, because the keys are there and can't be read.</summary>
+        private static bool? Taken(ISyncSecrets secrets, SyncId spare) => SyncSelf.Readable(secrets, spare) is { } it ? it.File.Length > 0 : SyncSelf.IsGone(secrets, spare) ? false : null;
 
         /// <summary>Somebody said no.</summary>
         /// <returns>False if the calendar or notepad is closed or locked.</returns>
@@ -322,7 +334,8 @@ namespace KillerFamily.Sync
             catch (ClosedException) { return false; }
             SyncSpare.Spend(_secrets, _me.Keys.Id, offer.Id); _offers = _offers.Where(o => !o.Id.Equals(offer.Id)).ToArray(); return true;
         }
-        private ItemChange No(DeviceKeys spare) => ItemChange.Write(OfferOf(spare.Id), Last("answer", SyncCrypto.Sign(spare.Signing, SyncOffer.Signed("no", _copy, spare.Id.ToBytes()))));
+        private ItemChange No(DeviceKeys spare) => Says("no", spare);
+        private ItemChange Says(string answer, DeviceKeys spare) => ItemChange.Write(OfferOf(spare.Id), Last("answer", SyncCrypto.Sign(spare.Signing, SyncOffer.Signed(answer, _copy, spare.Id.ToBytes()))));
 
         // ---- in the calendar or notepad that's offered ----
 
@@ -362,12 +375,12 @@ namespace KillerFamily.Sync
         {
             foreach (var a in all.All)
             {
-                if (SyncSelf.Load(_secrets, a.Me) == null) { a.End(); a.Out = true; }
+                if (SyncSelf.IsGone(_secrets, a.Me)) { a.End(); a.Out = true; }
                 if (a.Waits && all.Left(_secrets, a.From)) a.End();
             }
             // Whoever loses one also loses what was offered through that one.
             while (all.All.FirstOrDefault(a => a.Step != SyncPeople.Step.Over && all.All.Any(o => o.Step == SyncPeople.Step.Over && o.Into.Equals(a.From) && o.Id.Equals(a.Whom))) is { } next) next.End();
-            all.All.RemoveAll(a => (a.Step == SyncPeople.Step.Taken || a.Out) && all.Left(_secrets, a.From)); all.Places.RemoveAll(p => SyncSelf.Load(_secrets, p.Me) == null);
+            all.All.RemoveAll(a => (a.Step == SyncPeople.Step.Taken || a.Out) && all.Left(_secrets, a.From)); all.Places.RemoveAll(p => SyncSelf.IsGone(_secrets, p.Me));
         }
 
         // ---- in the one that both have ----
@@ -379,7 +392,7 @@ namespace KillerFamily.Sync
         /// <returns>Whether something has to be sent.</returns>
         private async Task<bool> Meet(CancellationToken stop)
         {
-            var asked = SyncPeople.Load(_secrets).All.Where(a => a.From.Equals(_copy)).Select(a => a.Id).ToArray(); var spares = TakesOffers ? SyncSpare.Load(_secrets, _me.Keys.Id) : new List<SyncSpare>();
+            var asked = SyncPeople.Load(_secrets).All.Where(a => a.From.Equals(_copy)).Select(a => a.Id).ToArray(); var mySpares = TakesOffers ? SyncSpare.Readable(_secrets, _me.Keys.Id) : null; var spares = mySpares ?? new List<SyncSpare>();
             var members = new List<(SyncMember Who, byte[] Said)>(); var items = new Dictionary<SyncId, SyncItem>(); string mine = SpareStart + _me.Keys.Id;
             await In(b =>
             {
@@ -389,7 +402,7 @@ namespace KillerFamily.Sync
                 return 0;
             }, stop).ConfigureAwait(false);
 
-            var changes = new List<ItemChange>(); var people = SyncPeople.Change(_secrets, all => { Tidy(all); Ask(all, members, items, changes); Tidy(all); return all; }); var ready = TakesOffers ? Listen(members, items, changes) : null;
+            var changes = new List<ItemChange>(); var people = SyncPeople.Change(_secrets, all => { Tidy(all); Ask(all, members, items, changes); Tidy(all); return all; }); var ready = mySpares != null ? Listen(members, items, changes) : null;
             foreach (var a in people.All.Where(a => a.Step == SyncPeople.Step.Over)) await ShutOut(a, stop).ConfigureAwait(false);
             Say(people);
             return await In(b =>
@@ -413,10 +426,14 @@ namespace KillerFamily.Sync
             foreach (var a in all.All.Where(a => a.From.Equals(_copy)).ToArray())
             {
                 items.TryGetValue(a.Id, out var item); bool there = item is { Deleted: false }; var whom = people.Where(p => p.Who.Id.Equals(a.Whom)).ToArray();
-                if (whom.Length == 0 && a.Step != SyncPeople.Step.Over || a.Waits && (Now() >= a.Until || item is { Deleted: true } || SaidNo(a, item))) a.End();
-                a.Said = there && a.Waits;
+                bool late = Now() >= a.Until;
+                if (a.Step == SyncPeople.Step.Ready && Said("yes", a, item)) { a.Step = SyncPeople.Step.Taken; a.Sealed = Array.Empty<byte>(); }
+                if (whom.Length == 0 && a.Step != SyncPeople.Step.Over || a.Waits && Said("no", a, item) || a.Step == SyncPeople.Step.Wanted && late) a.End();
+                a.Said = item != null && a.Waits;
                 var name = OfferOf(a.Id);
-                if (a.Step == SyncPeople.Step.Ready && item == null) { changes.Add(ItemChange.Write(name, Last("offer", SyncCrypto.Sign(_me.Keys.Signing, SyncOffer.Signed("offer", _copy, a.Id.ToBytes(), a.Sealed)).Concat(a.Sealed).ToArray()))); a.Said = true; }
+                // Maybe somebody has come in, and that's only to be seen in the new one. So the date takes back the question, and Give decides about the rest.
+                if (a.Step == SyncPeople.Step.Ready && late) { if (there) changes.Add(ItemChange.Delete(name)); }
+                else if (a.Step == SyncPeople.Step.Ready && item == null) { changes.Add(ItemChange.Write(name, Last("offer", SyncCrypto.Sign(_me.Keys.Signing, SyncOffer.Signed("offer", _copy, a.Id.ToBytes(), a.Sealed)).Concat(a.Sealed).ToArray()))); a.Said = true; }
                 if (a.Waits) continue;
                 // The asked device makes a new spare as soon as it sees that this one is gone, also if it never saw the question.
                 if (item == null) changes.Add(ItemChange.Write(name, Last("offer", new byte[1])));
@@ -432,8 +449,8 @@ namespace KillerFamily.Sync
             if (_checked.TryGetValue(who.Id, out var last) && SyncBytes.Compare(last.Said, said) == 0) return last.Good;
             var good = SyncSpare.Check(_copy, _me.Keys.Id, who.Keys, said); _checked[who.Id] = (said, good); return good;
         }
-        /// <summary>Only whoever has the spare's private half can say no.</summary>
-        private bool SaidNo(SyncPeople.Asked a, SyncItem? item) => item?.Shown("answer")?.Here is { Length: 64 } no && SyncCrypto.Signed(a.Device.Sign, SyncOffer.Signed("no", _copy, a.Id.ToBytes()), no);
+        /// <summary>Only whoever has the spare's private half can answer.</summary>
+        private bool Said(string answer, SyncPeople.Asked a, SyncItem? item) => item?.Shown("answer")?.Here is { Length: 64 } said && SyncCrypto.Signed(a.Device.Sign, SyncOffer.Signed(answer, _copy, a.Id.ToBytes()), said);
 
         /// <summary>What the others offer to this device, and enough spares for each of them.</summary>
         /// <returns>What this device's own item has to say about its spares.</returns>
@@ -448,13 +465,18 @@ namespace KillerFamily.Sync
                     var by = members.Where(m => m.Who.Id.Equals(s.For)).Select(m => m.Who).FirstOrDefault(); items.TryGetValue(s.Keys.Id, out var item); bool gone = by == null || item is { Deleted: true };
                     if (!gone && item?.Shown("offer")?.Here is { Length: > 64 } said && SyncBytes.Cut(said, 64, said.Length - 64) is var bytes && SyncCrypto.Signed(by!.Keys.Sign, SyncOffer.Signed("offer", _copy, s.Keys.Id.ToBytes(), bytes), SyncBytes.Cut(said, 0, 64)))
                     {
-                        if (item.Shown("answer")?.Here != null || Taken(_secrets, s.Keys.Id)) gone = true;
+                        var taken = Taken(_secrets, s.Keys.Id);
+                        if (item.Shown("answer")?.Here != null) gone = true;
+                        // The other device hears of the yes here too, for the day when it ends its questions without the new one at hand. The spare goes once that's written.
+                        else if (s.Used || taken == true) { if (!s.Used) { s.Used = save = true; } changes.Add(Says("yes", s.Keys)); continue; }
+                        else if (taken == null) continue;
                         else if (SyncOffer.Open(_copy, _me.Keys.Id, s.Keys, s.Token, by.Name, bytes) is not { } offer || Now() >= offer.Until) continue;
                         // Two others can offer the same one before they hear of each other. This device says no by itself to one that it has already.
-                        else if (SyncPeople.Load(_secrets).Places.Any(p => p.Copy.Equals(offer.Sync.Copy) && _isThere(p.File) && SyncSelf.Load(_secrets, p.Me) != null)) { changes.Add(No(s.Keys)); continue; }
+                        else if (SyncPeople.Load(_secrets).Places.Any(p => p.Copy.Equals(offer.Sync.Copy) && _isThere(p.File) && SyncSelf.Readable(_secrets, p.Me) != null)) { changes.Add(No(s.Keys)); continue; }
                         else { offers.Add(offer); continue; }
                     }
-                    if (gone) { all.Remove(s); save = true; if (!Taken(_secrets, s.Keys.Id)) SyncSelf.Load(_secrets, s.Keys.Id)?.Forget(); continue; }
+                    if (gone) { all.Remove(s); save = true; if (!s.Used && Taken(_secrets, s.Keys.Id) == false) SyncSelf.Readable(_secrets, s.Keys.Id)?.Forget(); continue; }
+                    if (s.Used) continue;
                     if (!ready.TryGetValue(s.For, out var some)) ready[s.For] = some = new List<SyncSpare>(); some.Add(s);
                 }
                 foreach (var (who, _) in members)
@@ -479,7 +501,7 @@ namespace KillerFamily.Sync
         /// <summary>At once, because the new one may be closed or locked here. It comes off its list, and the others get a new key, when that's open.</summary>
         private async Task ShutOut(SyncPeople.Asked a, CancellationToken stop)
         {
-            if (a.Out || a.Shut || a.Numbers.Length != 96 || SyncSelf.Load(_secrets, a.Me) is not { } me) return;
+            if (a.Out || a.Shut || a.Numbers.Length != 96 || SyncSelf.Readable(_secrets, a.Me) is not { } me) return;
             var ways = _ways(new SyncDoor(SyncBytes.Cut(a.Numbers, 0, 32), SyncBytes.Cut(a.Numbers, 32, 32), me.Token)).ToArray(); bool done = true;
             foreach (var way in ways) { try { await way.LockOut(SyncBytes.Cut(a.Numbers, 64, 32), stop).ConfigureAwait(false); } catch (SyncPlaceException) { done = false; } finally { (way as IDisposable)?.Dispose(); } }
             if (done) Mark(a, n => n.Shut = true);

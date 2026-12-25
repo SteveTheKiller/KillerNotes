@@ -1519,6 +1519,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_CodeHead">Mentse el a helyreállítási kódját</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Ha minden eszközét elveszíti, ez a kód mindent visszahoz. Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudom elolvasni őket, és nem tudok segíteni.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Csak akkor lesz érvényes, ha megerősíti, hogy elmentette.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Lehet, hogy ez a kód már érvényes. Őrizze meg akkor is, ha most visszalép.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Ha a kulcsok végleg elvesztek, írjon be egy másik eszközről származó kódot vagy a helyreállítási kódját. Ez az eszköz ezután újnak számít.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Elmentettem</sys:String>
     <sys:String x:Key="Str_Sync_Print">Nyomtatás</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Elküldve a nyomtatóra.</sys:String>

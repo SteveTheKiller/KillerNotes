@@ -1490,6 +1490,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Uložte si kód pro obnovení</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Pokud přijdete o všechna zařízení, tento kód vám všechno vrátí. Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumím a pomoct vám nemůžu.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Začne platit, až když potvrdíte, že je uložený.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Tento kód už možná platí. Uschovejte si ho, i když se teď vrátíte zpět.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Pokud jsou klíče nenávratně pryč, zadejte kód z jiného zařízení nebo svůj kód pro obnovení. Toto zařízení se pak počítá jako nové.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Mám ho uložený</sys:String>
     <sys:String x:Key="Str_Sync_Print">Vytisknout</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Odesláno do tiskárny.</sys:String>

@@ -1494,6 +1494,8 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Guarda tu código de recuperación</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Con él lo recuperas todo si pierdes todos tus dispositivos. Sin ningún dispositivo y sin este código, tus datos no se pueden recuperar. Yo no puedo leerlos ni puedo ayudarte.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">No valdrá hasta que digas que lo has guardado.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Puede que este código ya valga. Guárdalo aunque ahora vuelvas atrás.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Si las claves se han perdido para siempre, introduce un código de otro dispositivo o tu código de recuperación. Este dispositivo contará entonces como uno nuevo.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Ya lo he guardado</sys:String>
     <sys:String x:Key="Str_Sync_Print">Imprimir</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Enviado a la impresora.</sys:String>

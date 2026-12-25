@@ -15,8 +15,10 @@ namespace KillerNotes.Engine.Tests
         internal sealed class Secrets : ISyncSecrets
         {
             internal readonly Dictionary<string, byte[]> Kept = new(StringComparer.Ordinal);
+            /// <summary>They're there, and the system doesn't give them out.</summary>
+            internal volatile bool IsClosed;
             // A window that is open asks for them while a loop runs.
-            public byte[]? Load(string name) { lock (Kept) return Kept.TryGetValue(name, out var secret) ? secret : null; }
+            public byte[]? Load(string name) { lock (Kept) return IsClosed ? throw new SyncSecretsException("It's closed.") : Kept.TryGetValue(name, out var secret) ? secret : null; }
             public void Save(string name, byte[]? secret) { lock (Kept) { if (secret == null) Kept.Remove(name); else Kept[name] = secret; } }
         }
 

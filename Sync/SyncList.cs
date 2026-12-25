@@ -142,7 +142,8 @@ namespace KillerFamily.Sync
         /// </summary>
         /// <param name="me">This device's keys, or the recovery code's.</param>
         /// <param name="arrived">When the server got it. For a folder, which has no clock of its own, now.</param>
-        public SyncRefusal Open(byte[] sealedList, SyncKeys keys, DeviceKeys me, DateTime arrived, out SyncList? next, out SyncKeys? nextKeys)
+        /// <param name="believes">A recovery code that waits takes a device's word that its 7 days are over. It's for nobody else, and <see cref="SyncLoop"/> says when.</param>
+        public SyncRefusal Open(byte[] sealedList, SyncKeys keys, DeviceKeys me, DateTime arrived, out SyncList? next, out SyncKeys? nextKeys, bool believes = false)
         {
             next = null; nextKeys = null;
             var refusal = keys.OpenList(sealedList, d => Find(d) ?? (Recovery.Id.Equals(d) ? Recovery : Pending?.Id.Equals(d) == true ? Pending : null), out var list, out var author);
@@ -167,9 +168,7 @@ namespace KillerFamily.Sync
             {
                 // Without the old code, only the one that has waited long enough can take its place.
                 if (!Same(list.Recovery, Pending) || list.Pending != null) return SyncRefusal.Damaged;
-                // The code itself takes a device's word for the 7 days: when a server has lost everything, the steps are put back
-                // at one moment, and nobody could follow them with the code. It gives a thief's code nothing, because all others check.
-                if ((itself || !me.Id.Equals(Pending!.Id)) && (Since == null || arrived.ToUniversalTime() - Since < Wait)) return SyncRefusal.TooEarly;
+                if ((itself || !believes || !me.Id.Equals(Pending!.Id)) && (Since == null || arrived.ToUniversalTime() - Since < Wait)) return SyncRefusal.TooEarly;
             }
 
             var after = keys;

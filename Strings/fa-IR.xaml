@@ -1399,6 +1399,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">کد بازیابی خود را ذخیره کنید</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">اگر همه دستگاه‌هایتان را از دست بدهید، این کد همه‌چیز را برمی‌گرداند. بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">فقط وقتی معتبر می‌شود که بگویید آن را ذخیره کرده‌اید.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">شاید این کد همین حالا معتبر باشد. حتی اگر اکنون برگردید، آن را نگه دارید.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">اگر کلیدها برای همیشه از دست رفته‌اند، کدی از یک دستگاه دیگر یا کد بازیابی خود را وارد کنید. از آن پس این دستگاه یک دستگاه تازه به حساب می‌آید.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">ذخیره‌اش کردم</sys:String>
     <sys:String x:Key="Str_Sync_Print">چاپ</sys:String>
     <sys:String x:Key="Str_Sync_Printed">به چاپگر فرستاده شد.</sys:String>

@@ -1501,6 +1501,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">Қалпына келтіру кодын сақтаңыз</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Барлық құрылғыңызды жоғалтсаңыз, бұл код бәрін қайтарады. Құрылғысыз немесе осы кодсыз деректеріңізді қалпына келтіру мүмкін емес. Мен оларды оқи алмаймын және көмектесе алмаймын.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Ол сақтағаныңызды растағаннан кейін ғана жарамды болады.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Бұл код қазірдің өзінде жарамды болуы мүмкін. Қазір артқа қайтсаңыз да, оны сақтап қойыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Кілттер біржола жоғалса, басқа құрылғыдағы кодты немесе қалпына келтіру кодын енгізіңіз. Содан кейін бұл құрылғы жаңа болып саналады.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Сақтап қойдым</sys:String>
     <sys:String x:Key="Str_Sync_Print">Басып шығару</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Принтерге жіберілді.</sys:String>

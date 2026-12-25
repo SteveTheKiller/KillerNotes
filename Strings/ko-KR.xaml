@@ -1498,6 +1498,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">복구 코드를 저장하세요</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">모든 기기를 잃어버려도 이 코드가 있으면 모두 되찾을 수 있습니다. 기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">저장했다고 알려 주셔야 이 코드가 적용됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">이 코드가 이미 적용되었을 수 있습니다. 지금 돌아가더라도 코드를 보관해 두세요.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">키를 완전히 잃어버렸다면 다른 기기의 코드나 복구 코드를 입력하세요. 그러면 이 기기는 새 기기로 간주됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">저장했습니다</sys:String>
     <sys:String x:Key="Str_Sync_Print">인쇄</sys:String>
     <sys:String x:Key="Str_Sync_Printed">프린터로 보냈습니다.</sys:String>

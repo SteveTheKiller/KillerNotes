@@ -1501,6 +1501,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">Сохраните код восстановления</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Этот код вернёт всё, если вы потеряете все устройства. Без устройства или этого кода ваши данные восстановить нельзя. Я не могу их прочитать и не могу помочь.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Он начнёт действовать только после того, как вы подтвердите, что сохранили его.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Возможно, этот код уже действует. Сохраните его, даже если сейчас вернётесь назад.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Если ключи потеряны навсегда, введите код с другого устройства или код восстановления. После этого устройство будет считаться новым.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Код у меня сохранён</sys:String>
     <sys:String x:Key="Str_Sync_Print">Печать</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Отправлено на принтер.</sys:String>

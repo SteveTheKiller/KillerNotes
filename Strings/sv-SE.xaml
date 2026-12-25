@@ -1498,6 +1498,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Spara din återställningskod</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Med den får du tillbaka allt om du förlorar alla dina enheter. Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Jag kan inte läsa dem och jag kan inte hjälpa till.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gäller först när du säger att du har sparat den.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Den här koden kanske redan gäller. Behåll den, även om du går tillbaka nu.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Om nycklarna är borta för gott anger du en kod från en annan enhet eller din återställningskod. Den här enheten räknas då som ny.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jag har sparat den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Skickat till skrivaren.</sys:String>

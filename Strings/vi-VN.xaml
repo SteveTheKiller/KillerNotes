@@ -1544,6 +1544,8 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_CodeHead">Lưu mã khôi phục của bạn</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Mã này giúp lấy lại mọi thứ nếu bạn mất hết thiết bị. Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Mã chỉ có hiệu lực khi bạn xác nhận là đã lưu nó.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Mã này có thể đã có hiệu lực. Hãy giữ lại mã, kể cả khi bạn quay lại bây giờ.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Nếu khóa đã mất vĩnh viễn, hãy nhập mã từ thiết bị khác hoặc mã khôi phục của bạn. Khi đó thiết bị này được tính là thiết bị mới.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Tôi đã lưu</sys:String>
     <sys:String x:Key="Str_Sync_Print">In</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Đã gửi đến máy in.</sys:String>

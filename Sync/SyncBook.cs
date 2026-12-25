@@ -479,10 +479,13 @@ namespace KillerFamily.Sync
             }
         }
 
+        /// <summary>Only for a recovery code, see <see cref="SyncList.Open"/>.</summary>
+        internal bool Believes { get; set; }
+
         /// <param name="arrived">When the server got it. For a folder, which has no clock of its own, now.</param>
         internal SyncRefusal Learn(byte[] sealedList, DateTime arrived)
         {
-            var refusal = List.Open(sealedList, Keys, _me, arrived, out var list, out var keys);
+            var refusal = List.Open(sealedList, Keys, _me, arrived, out var list, out var keys, Believes);
             if (refusal != SyncRefusal.None) return refusal;
             bool someoneLeft = list!.Removed.Count > List.Removed.Count;
             if (list.HasRemoved(_me.Id) && !Removed) Note(Out, list.Author!.Value.ToBytes().Concat(BitConverter.GetBytes(arrived.ToUniversalTime().Ticks)).ToArray());

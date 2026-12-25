@@ -1491,6 +1491,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">復元コードを保存してください</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">すべてのデバイスを失っても、このコードがあればすべて元に戻せます。デバイスもこのコードもないと、データは復元できません。私には読むことができず、お手伝いもできません。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">保存したことを確認していただくまで、このコードは有効になりません。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">このコードはすでに有効になっている可能性があります。今戻る場合も、保管しておいてください。</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">鍵が完全に失われた場合は、別のデバイスのコードか復元コードを入力してください。その後、このデバイスは新しいデバイスとして扱われます。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">保存しました</sys:String>
     <sys:String x:Key="Str_Sync_Print">印刷</sys:String>
     <sys:String x:Key="Str_Sync_Printed">プリンターに送りました。</sys:String>

@@ -53,7 +53,7 @@ namespace KillerFamily.Sync
         private sealed class SaysException : Exception { internal SaysException(SyncLine line, SyncPage? on = null) { Line = line; On = on; } internal SyncLine Line { get; } internal SyncPage? On { get; } }
 
         private readonly SyncHost _host; private readonly Func<Task<string?>> _backup; private readonly CancellationTokenSource _stop = new CancellationTokenSource();
-        private SyncCode? _typed, _old, _fresh; private bool _polls, _asks;
+        private SyncCode? _typed, _old, _fresh; private bool _polls, _asks, _tried;
 
         /// <param name="device">What the others will call this device, unless somebody writes something else.</param>
         /// <param name="link">The page that a phone's camera opens, such as <c>https://killendar.net/join</c>.</param>
@@ -98,9 +98,11 @@ namespace KillerFamily.Sync
         /// </summary>
         public Func<string, Task<bool>>? NewFile { get; set; }
         /// <summary>The recovery code that has to be saved now.</summary>
-        public SyncCode? Code => _fresh ?? _host.Unsaved;
+        public SyncCode? Code => _fresh ?? (Status?.NewCode is { } place ? _host.Tried(place) : _host.Unsaved);
         /// <summary>Whether it's one that replaces another. That one doesn't count before <see cref="Saved"/>.</summary>
-        public bool IsNewCode => _fresh != null;
+        public bool IsNewCode => _fresh != null && !_tried;
+        /// <summary>The same, but <see cref="Saved"/> didn't come back with an answer. So it may count already, and whoever doesn't keep it may have none.</summary>
+        public bool MayCount => _fresh != null && _tried;
         /// <summary>Whether devices and the recovery code can be changed here and now.</summary>
         public bool CanChange => _host.Loop is { Removed: false } && Status is { ListIsAt: null, Question: null };
         /// <summary>What goes into the picture for a phone's camera. A browser never sends what stands behind the # to a website.</summary>
@@ -129,6 +131,7 @@ namespace KillerFamily.Sync
                 case SyncPage.Status when _asks && Status?.Question != null: _asks = false; To(SyncPage.Decide); return;
                 case SyncPage.Decide when loop != null && Status?.Question == null: case SyncPage.Vanished when loop != null && Status?.Vanished == null: To(SyncPage.Status); return;
                 case SyncPage.Offered when Status is { } now && now.Offers.All(o => !o.Id.Equals(Offered!.Id)): To(SyncPage.Status, Asks("OfferOver")); return;
+                case SyncPage.Status when loop == null && _host.Problem is SyncSecretsException: To(SyncPage.Off); return;   // the way in with a code is there
                 case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.TurnOff or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered when loop == null && _host.IsOff: To(SyncPage.Off); return;
             }
             Changed?.Invoke();
@@ -243,7 +246,9 @@ namespace KillerFamily.Sync
         public Task Saved() => Do(async (loop, stop) =>
         {
             if (_fresh is not { } fresh) { if (!await Away(() => loop.SavedCode(stop))) return false; _host.Forget(); To(SyncPage.Status); return true; }
-            var said = await Away(() => loop.UseCode(fresh, _old, stop)); if (said == null) return false;
+            // It can count without anybody here hearing so. Then the status says it later, and this is the only place that still has the code.
+            string file = Opened.File; SyncNewCode? said = null; try { said = await Away(() => loop.UseCode(fresh, _old, stop)); } finally { if (said == null) { _tried = true; _host.Try(file, fresh); loop.Hurry(); } }
+            if (said == null) return false;
             _old = _fresh = null; if (said == SyncNewCode.WrongOld) throw new SaysException(Asks("WrongCode"), SyncPage.NewCode);
             _host.Forget(); To(SyncPage.Status, said == SyncNewCode.Counts ? Fine("NewCodeCounts") : null); return true;
         });
@@ -253,7 +258,7 @@ namespace KillerFamily.Sync
         public void MakeCode(string old)
         {
             SyncCode? code = null; if (old.Trim().Length > 0 && (code = Read(old)) is not { Kind: SyncCodeKind.Recovery }) { To(SyncPage.NewCode, Asks("NotACode")); return; }
-            _old = code; _fresh = SyncCode.Make(SyncCodeKind.Recovery); To(SyncPage.Code);
+            _old = code; _fresh = SyncCode.Make(SyncCodeKind.Recovery); _tried = false; To(SyncPage.Code);
         }
 
         // ---- coming in with a code ----

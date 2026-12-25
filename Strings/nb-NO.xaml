@@ -1538,6 +1538,8 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Lagre gjenopprettingskoden din</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Med den får du alt tilbake hvis du mister alle enhetene dine. Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Jeg kan ikke lese dem, og jeg kan ikke hjelpe.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gjelder først når du sier at du har lagret den.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Denne koden gjelder kanskje allerede. Ta vare på den, også om du går tilbake nå.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Hvis nøklene er borte for godt, skriver du inn en kode fra en annen enhet eller gjenopprettingskoden din. Denne enheten regnes da som ny.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jeg har lagret den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sendt til skriveren.</sys:String>

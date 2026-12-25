@@ -1520,6 +1520,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">احفظ رمز الاسترداد</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">يعيد لك هذا الرمز كل شيء إذا فقدت كل أجهزتك. إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. أنا لا أستطيع قراءتها، ولا أستطيع المساعدة.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">لا يصبح صالحًا إلا بعد أن تؤكد أنك حفظته.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">قد يكون هذا الرمز صالحًا بالفعل. احتفظ به حتى لو رجعت الآن.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">إذا فُقدت المفاتيح نهائيًا، فأدخل رمزًا من جهاز آخر أو رمز الاسترداد. عندها يُعدّ هذا الجهاز جهازًا جديدًا.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">لقد حفظته</sys:String>
     <sys:String x:Key="Str_Sync_Print">طباعة</sys:String>
     <sys:String x:Key="Str_Sync_Printed">أُرسل إلى الطابعة.</sys:String>

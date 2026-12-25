@@ -1493,6 +1493,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">আপনার রিকভারি কোড সংরক্ষণ করুন</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">আপনি সব ডিভাইস হারালে এটি সবকিছু ফিরিয়ে আনে। কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না।</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">আপনি এটি সংরক্ষণ করেছেন বলে জানালে তবেই এটি কার্যকর হয়।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">কোডটি হয়তো এর মধ্যেই কার্যকর হয়ে গেছে। এখন ফিরে গেলেও এটি রেখে দিন।</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">কীগুলো চিরতরে হারিয়ে গেলে অন্য ডিভাইসের একটি কোড বা আপনার রিকভারি কোড লিখুন। তখন এই ডিভাইস নতুন ডিভাইস হিসেবে গণ্য হবে।</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">আমি এটি সংরক্ষণ করেছি</sys:String>
     <sys:String x:Key="Str_Sync_Print">প্রিন্ট করুন</sys:String>
     <sys:String x:Key="Str_Sync_Printed">প্রিন্টারে পাঠানো হয়েছে।</sys:String>

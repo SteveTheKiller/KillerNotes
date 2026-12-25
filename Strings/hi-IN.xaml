@@ -1401,6 +1401,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">अपना रिकवरी कोड सहेजें</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">अगर आपके सभी डिवाइस खो जाएँ, तो यह कोड सब कुछ वापस ले आता है। किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। उसे पढ़ना मेरे लिए संभव नहीं है, और मदद करना भी नहीं।</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">यह तभी मान्य होता है जब आप बता दें कि आपने इसे सहेज लिया है।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">हो सकता है कि यह कोड पहले से मान्य हो। अभी वापस जाएँ, तो भी इसे सँभालकर रखें।</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">अगर कुंजियाँ हमेशा के लिए खो गई हैं, तो किसी दूसरे डिवाइस का कोड या अपना रिकवरी कोड दर्ज करें। तब यह डिवाइस नया माना जाएगा।</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">मैंने इसे सहेज लिया है</sys:String>
     <sys:String x:Key="Str_Sync_Print">प्रिंट करें</sys:String>
     <sys:String x:Key="Str_Sync_Printed">प्रिंटर पर भेज दिया गया।</sys:String>

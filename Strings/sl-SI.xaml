@@ -1400,6 +1400,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Shranite svojo obnovitveno kodo</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Ta koda vrne vse nazaj, če izgubite vse naprave. Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne morem jih prebrati in ne morem pomagati.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Velja šele, ko potrdite, da je shranjena.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Ta koda morda že velja. Shranite jo, tudi če se zdaj vrnete nazaj.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Če so ključi za vedno izgubljeni, vnesite kodo z druge naprave ali svojo obnovitveno kodo. Ta naprava potem šteje kot nova.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kodo imam shranjeno</sys:String>
     <sys:String x:Key="Str_Sync_Print">Natisni</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Poslano v tiskalnik.</sys:String>

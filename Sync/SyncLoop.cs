@@ -138,11 +138,14 @@ namespace KillerFamily.Sync
         }
 
         /// <summary>This device belongs from now on.</summary>
-        internal static async Task<bool> Begin(ISyncApp app, SyncSelf me, SyncList list, SyncKeys keys, SyncWay ways, CancellationToken stop, Action<SyncBook>? more = null, bool ask = false, Func<string, bool>? isThere = null)
+        /// <param name="still">For one whose keys are saved already: whether somebody still wants it, asked in the same transaction.</param>
+        /// <returns>False if the calendar or notepad is closed or locked, or if nobody wants it anymore. Nothing was changed then.</returns>
+        internal static async Task<bool> Begin(ISyncApp app, SyncSelf me, SyncList list, SyncKeys keys, SyncWay ways, CancellationToken stop, Action<SyncBook>? more = null, bool ask = false, Func<string, bool>? isThere = null, Func<bool>? still = null)
         {
-            me.Save();   // first, because a file that names a device whose keys are nowhere is worth nothing
-            byte[]? was = null; bool done = await app.Together(() =>
+            if (still == null) me.Save();   // first, because a file that names a device whose keys are nowhere is worth nothing
+            byte[]? was = null; bool wanted = true; bool done = await app.Together(() =>
             {
+                if (still != null && !(wanted = still())) return;
                 was = app.Store.GetNote(MeNote);
                 // A file that was copied from one of the others knows what its things were when it was copied. That's true for
                 // this device too, so what was changed here since is found, and the rest isn't taken for something of its own.
@@ -153,9 +156,8 @@ namespace KillerFamily.Sync
                 if ((ways & SyncWay.Server) != 0) app.Store.PutNote(NewNote, BitConverter.GetBytes(DateTime.UtcNow.Ticks));
                 var book = new SyncBook(app.Store, me.Keys, list, keys); book.Use(ways); more?.Invoke(book);
             }, stop).ConfigureAwait(false);
-            // It was another device before, such as one that was removed. Nothing names those keys anymore, unless this file is a copy of the one they belong to.
-            if (done && was != null && SyncId.From(was) is var old && !old.Equals(me.Keys.Id) && me.Earlier(old) is { } before && !IsCopy(before, me.File, isThere ?? File.Exists)) before.Forget();
-            return done;
+            if (done && was != null && SyncId.From(was) is var old && !old.Equals(me.Keys.Id)) me.Follows(old, isThere ?? File.Exists);
+            return done && wanted;
         }
 
         /// <param name="ways">
@@ -189,6 +191,8 @@ namespace KillerFamily.Sync
 
         /// <summary>A signed step took this device off the list. It sends nothing anymore.</summary>
         public bool Removed { get; private set; }
+        /// <summary>This device's own number in here, for an app that has to take its keys away without this file (<see cref="SyncMeans.Forget"/>). It never leaves the device, and no log may have it.</summary>
+        public string Device => _me.Keys.Id.ToString();
         /// <summary>Without a server, two devices changed the list at the same moment. One of them has to be paired again.</summary>
         public bool Forked { get; private set; }
         /// <summary>Why a way didn't work the last time, or null.</summary>
@@ -578,8 +582,8 @@ namespace KillerFamily.Sync
             var vanished = asks ? new SyncVanished(going.Length, of, by, going.SelectMany(e => SyncBytes.FromHex(What(e))!).ToArray()) : null;
             return new SyncStatus(ways, send.Count + here, store.Waiting().Count(n => !asked.Contains(n) && !n.Kind.StartsWith(Own, StringComparison.Ordinal)), devices, vanished, b.LeftOut)
             {
-                Code = b.List.RecoveryWaits ? SyncCodeState.NewOneWaits : store.GetNote(CodeNote) != null ? SyncCodeState.NotSaved : CodeOf(b, b.List.Recovery.Id) == null && _roads.All(r => r.Read) ? SyncCodeState.Missing : SyncCodeState.Fine,
-                CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
+                Code = b.List.RecoveryWaits ? SyncCodeState.NewOneWaits : store.GetNote(CodeNote) != null || FreshCounts(b) ? SyncCodeState.NotSaved : CodeOf(b, b.List.Recovery.Id) == null && _roads.All(r => r.Read) ? SyncCodeState.Missing : SyncCodeState.Fine,
+                NewCode = FreshCounts(b) ? CodeOf(b, b.List.Recovery.Id)?.Place ?? Array.Empty<byte>() : null, NeverJoined = Removed && Hold == Joining, CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
                 RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name, Offers = _offers,
             };
 

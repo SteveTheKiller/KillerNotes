@@ -40,6 +40,9 @@ namespace KillerNotes.Engine.Tests
         internal SyncHost Host { get; }
         internal SyncDesk Desk { get; }
 
+        /// <summary>The app's own system doesn't give out its keys.</summary>
+        internal bool IsVaultClosed { set => ((PretendDevices.Secrets)Here.Secrets).IsClosed = value; }
+
         /// <summary>What a test puts between the app and the folder.</summary>
         internal Func<ISyncPlace, ISyncPlace> Around { get; set; } = way => way;
 

@@ -1491,6 +1491,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">保存你的恢复码</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">即使丢失了所有设备，凭此代码也能找回一切。如果没有任何设备，也没有这个代码，你的数据就无法恢复。我无法读取你的数据，也帮不了你。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">只有在你确认已保存之后，此代码才会生效。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">这个代码可能已经生效。即使现在返回，也请保留它。</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">如果密钥已永久丢失，请输入另一台设备上的代码或你的恢复码。之后这台设备会算作新设备。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">我已保存</sys:String>
     <sys:String x:Key="Str_Sync_Print">打印</sys:String>
     <sys:String x:Key="Str_Sync_Printed">已发送到打印机。</sys:String>

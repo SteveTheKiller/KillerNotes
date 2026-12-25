@@ -1500,6 +1500,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">اپنا ریکوری کوڈ محفوظ کریں</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو یہ کوڈ سب کچھ واپس لے آتا ہے۔ کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">یہ تبھی کارآمد ہوتا ہے جب آپ بتا دیں کہ آپ نے اسے محفوظ کر لیا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">ہو سکتا ہے کہ یہ کوڈ پہلے ہی کارآمد ہو۔ ابھی واپس جائیں تب بھی اسے سنبھال کر رکھیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">اگر کلیدیں ہمیشہ کے لیے کھو گئی ہیں تو کسی دوسری ڈیوائس کا کوڈ یا اپنا ریکوری کوڈ درج کریں۔ پھر یہ ڈیوائس نئی شمار ہوگی۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">میں نے اسے محفوظ کر لیا ہے</sys:String>
     <sys:String x:Key="Str_Sync_Print">پرنٹ کریں</sys:String>
     <sys:String x:Key="Str_Sync_Printed">پرنٹر کو بھیج دیا گیا۔</sys:String>

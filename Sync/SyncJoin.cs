@@ -28,10 +28,10 @@ namespace KillerFamily.Sync
         /// <summary>A yes in the last second still gets here.</summary>
         private static readonly TimeSpan After = TimeSpan.FromMinutes(2);
 
-        private readonly ISyncApp _app; private readonly SyncSelf _me; private readonly ISyncPlace _boxes; private readonly SyncCode _code;
+        private readonly ISyncApp _app; private readonly ISyncSecrets _secrets; private readonly SyncSelf _me; private readonly ISyncPlace _boxes; private readonly SyncCode _code;
         internal Func<DateTime> Now = () => DateTime.UtcNow;
 
-        private SyncJoin(ISyncApp app, SyncSelf me, ISyncPlace boxes, SyncCode code, DateTime until) { _app = app; _me = me; _boxes = boxes; _code = code; Until = until; }
+        private SyncJoin(ISyncApp app, ISyncSecrets secrets, SyncSelf me, ISyncPlace boxes, SyncCode code, DateTime until) { _app = app; _secrets = secrets; _me = me; _boxes = boxes; _code = code; Until = until; }
         /// <summary>When the code's time is up (UTC).</summary>
         public DateTime Until { get; }
         public SyncWay Way => _boxes.Way;
@@ -53,7 +53,7 @@ namespace KillerFamily.Sync
             // The note comes first. If it ends in between, Open finds no keys for it and takes it away, and keys that nothing names would stay forever.
             var to = new MemoryStream(); to.Number(until.Ticks); to.WriteByte((byte)boxes.Way); to.Text(code.ToString()); to.Text(name); to.Raw(me.Keys.Id.ToBytes());
             if (!await app.Together(() => app.Store.PutNote(Note, to.ToArray()), stop).ConfigureAwait(false)) return null;
-            me.Save(); var join = new SyncJoin(app, me, boxes, code, until) { Now = now }; await join.Hello(name, stop).ConfigureAwait(false);
+            me.Save(); var join = new SyncJoin(app, secrets, me, boxes, code, until) { Now = now }; await join.Hello(name, stop).ConfigureAwait(false);
             return join;
         }
 
@@ -66,7 +66,7 @@ namespace KillerFamily.Sync
             byte[]? note = null; if (!await app.Together(() => note = app.Store.GetNote(Note), stop).ConfigureAwait(false) || note == null) return null;
             var from = new SyncReader(note); var until = new DateTime(from.Number(), DateTimeKind.Utc); var way = (SyncWay)from.One(); var code = SyncCode.Read(from.Text()); string name = from.Text();
             if (code == null || SyncSelf.Load(secrets, from.Id()) is not { } me) { await app.Together(() => app.Store.PutNote(Note, null), stop).ConfigureAwait(false); return null; }
-            var join = new SyncJoin(app, me, boxes(way), code, until) { Now = now };
+            var join = new SyncJoin(app, secrets, me, boxes(way), code, until) { Now = now };
             // Maybe it ended before it had said anything.
             if (now() < until && await join._boxes.ReadBox(code.Place, stop).ConfigureAwait(false) is { } box && code.OpenCard(box) != null) await join.Hello(name, stop).ConfigureAwait(false);
             return join;
@@ -83,7 +83,8 @@ namespace KillerFamily.Sync
             byte[]? box = await _boxes.ReadBox(_code.Answer, stop).ConfigureAwait(false);
             if (box != null && _code.OpenWelcome(box, _me.Keys, out var list, out var keys))
             {
-                if (!await SyncLoop.Begin(_app, _me, list!, keys!, Way, stop, ask: true).ConfigureAwait(false)) return SyncAnswer.Waiting;
+                // Somebody may have changed their mind in the same moment. Either the note goes first, or this does, and never only the keys.
+                bool still = true; if (!await SyncLoop.Begin(_app, _me, list!, keys!, Way, stop, ask: true, still: () => still = Named(_app.Store)?.Equals(_me.Keys.Id) == true).ConfigureAwait(false)) return still ? SyncAnswer.Waiting : SyncAnswer.No;
                 try { foreach (byte[] number in new[] { _code.Place, _code.Answer }) await _boxes.WriteBox(number, null, TimeSpan.Zero, stop).ConfigureAwait(false); }
                 catch (SyncPlaceException) { }   // they go by themselves
                 return SyncAnswer.Yes;
@@ -93,9 +94,16 @@ namespace KillerFamily.Sync
         }
 
         /// <summary>Somebody doesn't want to wait anymore. If the other device had said yes already, it shows one that never syncs, and can remove it.</summary>
-        public async Task Cancel(CancellationToken stop)
+        public Task Cancel(CancellationToken stop) => Cancel(_app, _secrets, _me.Keys.Id, stop);
+        /// <summary>Whatever this file waits for, also if nothing has got as far as to ask, as without a connection.</summary>
+        internal static Task Cancel(ISyncApp app, ISyncSecrets secrets, CancellationToken stop) => Cancel(app, secrets, null, stop);
+        /// <summary>If the note is gone, this device belongs already, or somebody has canceled it before. Its keys aren't touched then.</summary>
+        private static async Task Cancel(ISyncApp app, ISyncSecrets secrets, SyncId? only, CancellationToken stop)
         {
-            if (await _app.Together(() => _app.Store.PutNote(Note, null), stop).ConfigureAwait(false)) _me.Forget();
+            SyncId? asked = null;
+            if (await app.Together(() => { asked = Named(app.Store); if (only != null && asked?.Equals(only.Value) != true) asked = null; if (asked != null) app.Store.PutNote(Note, null); }, stop).ConfigureAwait(false) && asked is { } me) SyncSelf.Forget(secrets, me);
         }
+        /// <summary>Who asks to join, as the note says.</summary>
+        private static SyncId? Named(ISyncStore store) { if (store.GetNote(Note) is not { } note) return null; var from = new SyncReader(note); from.Number(); from.One(); from.Text(); from.Text(); return from.Id(); }
     }
 }

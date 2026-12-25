@@ -1399,6 +1399,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">שמירת קוד השחזור שלך</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">הוא מחזיר הכול אם כל המכשירים שלך אובדים. בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">הוא נכנס לתוקף רק אחרי אישור שלך ששמרת אותו.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">ייתכן שהקוד הזה כבר בתוקף. כדאי לשמור אותו גם אם חוזרים עכשיו אחורה.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">אם המפתחות אבדו לצמיתות, אפשר להזין קוד ממכשיר אחר או את קוד השחזור שלך. המכשיר הזה ייחשב אז למכשיר חדש.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">שמרתי אותו</sys:String>
     <sys:String x:Key="Str_Sync_Print">הדפסה</sys:String>
     <sys:String x:Key="Str_Sync_Printed">נשלח למדפסת.</sys:String>

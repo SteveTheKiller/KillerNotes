@@ -1493,6 +1493,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Kurtarma kodunuzu kaydedin</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Tüm cihazlarınızı kaybederseniz her şeyi bu kod geri getirir. Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamam ve yardım edemem.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Bu kod ancak kaydettiğinizi bildirdiğinizde geçerli olur.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Bu kod şimdiden geçerli olabilir. Şimdi geri dönseniz bile kodu saklayın.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Anahtarlar kalıcı olarak kaybolduysa başka bir cihazdaki kodu ya da kurtarma kodunuzu girin. Bu cihaz o zaman yeni bir cihaz sayılır.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kaydettim</sys:String>
     <sys:String x:Key="Str_Sync_Print">Yazdır</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Yazıcıya gönderildi.</sys:String>

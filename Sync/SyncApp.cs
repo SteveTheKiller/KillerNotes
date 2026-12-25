@@ -104,8 +104,14 @@ namespace KillerFamily.Sync
             }
             catch (SyncFormatException) { return null; }
         }
+        /// <summary>For a device that isn't the one of the open file. Its keys may be there and not to be had, and that must not stop this one, so it counts as unknown.</summary>
+        internal static SyncSelf? Readable(ISyncSecrets secrets, SyncId device) { try { return Load(secrets, device); } catch (SyncSecretsException) { return null; } }
+        /// <summary>Whether this computer surely isn't that device anymore. Keys that can't be read right now are still there.</summary>
+        internal static bool IsGone(ISyncSecrets secrets, SyncId device) { try { return Load(secrets, device) == null; } catch (SyncSecretsException) { return false; } }
+        /// <summary>Takes a device's keys away without reading them.</summary>
+        internal static void Forget(ISyncSecrets secrets, SyncId device) { SyncSpare.Forget(secrets, device); secrets.Save(NameOf(device), null); }
         // Not the device's own number, because a file's name can be seen by anybody.
-        private static string NameOf(SyncId device) => SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(device.ToBytes()), 0, 16));
+        internal static string NameOf(SyncId device) => SyncBytes.ToHex(SyncBytes.Cut(SyncCrypto.Sha256(device.ToBytes()), 0, 16));
 
         internal void Save()
         {
@@ -115,9 +121,17 @@ namespace KillerFamily.Sync
         internal void Moved(string file) { SyncTimes.Forget(_secrets, File); File = file; Save(); }
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
-        internal void Forget() { SyncTimes.Forget(_secrets, File); SyncSpare.Forget(_secrets, Keys.Id); _secrets.Save(NameOf(Keys.Id), null); }
-        /// <summary>What this computer was for the same file before, if it still has those keys.</summary>
-        internal SyncSelf? Earlier(SyncId device) => Load(_secrets, device);
+        internal void Forget() { SyncTimes.Forget(_secrets, File); Forget(_secrets, Keys.Id); }
+        /// <summary>
+        /// This file was another device before, such as one that was removed. Nothing names those keys anymore, unless this file is
+        /// a copy of the one they belong to. If they can't be read, nobody knows whose they are, and they stay. Then what
+        /// this computer knew of its other calendars or notepads starts again too, if that can't be read either.
+        /// </summary>
+        internal void Follows(SyncId old, Func<string, bool> isThere)
+        {
+            if (Readable(_secrets, old) is { } before) { if (!SyncLoop.IsCopy(before, File, isThere)) before.Forget(); }
+            else if (!IsGone(_secrets, old)) SyncPeople.ForgetUnreadable(_secrets);
+        }
     }
 
     /// <summary>What a way has to know to let this device in.</summary>

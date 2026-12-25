@@ -97,6 +97,8 @@ namespace KillerFamily.Sync
         /// <summary>What removed devices sent too late. <see cref="SyncLoop.ForgetLeftOut"/> once somebody has read it.</summary>
         public IReadOnlyList<SyncLeftOut> LeftOut { get; }
         public SyncCodeState Code { get; internal set; }
+        /// <summary>Where the code lies that <see cref="SyncCodeState.NotSaved"/> is about, if it's a new one that has replaced another. Empty if nobody knows.</summary>
+        internal byte[]? NewCode { get; set; }
         /// <summary>From when on the new recovery code counts, if one waits.</summary>
         public DateTime? CodeChanges { get; internal set; }
         /// <summary>
@@ -113,6 +115,11 @@ namespace KillerFamily.Sync
         /// <summary>For <see cref="SyncState.Removed"/>: the device that did it, or null if nobody knows, and when (UTC).</summary>
         public string? RemovedBy { get; internal set; }
         public DateTime? RemovedOn { get; internal set; }
+        /// <summary>
+        /// For <see cref="SyncState.Removed"/>: nobody had said yet that this device's own things join the others'. So they were
+        /// never sent, and they're nowhere but here. An app that deletes what was removed keeps these.
+        /// </summary>
+        public bool NeverJoined { get; internal set; }
         /// <summary>For <see cref="SyncState.Newer"/>: a device with a newer app, or null if none has said so.</summary>
         public string? NewerOn { get; internal set; }
         /// <summary>What another device of this one offers to this device (<see cref="SyncDesk.Take"/>, <see cref="SyncDesk.Refuse"/>).</summary>

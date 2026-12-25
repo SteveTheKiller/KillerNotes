@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +19,8 @@ namespace KillerFamily.Sync
         internal Func<SyncWay, ISyncPlace> Boxes { get; }
         /// <summary>This system has nothing to keep a device's keys in, so only the rights of a file protect them (<see cref="SyncVault.OnlyRights"/>).</summary>
         public bool OnlyRights => Secrets is SyncVault { OnlyRights: true };
+        /// <summary>Takes a device's keys away (<see cref="SyncLoop.Device"/>). Only for a file that goes too, because the app can be ended in the middle of <see cref="SyncLoop.TurnOff"/>. Once they're gone, it does nothing.</summary>
+        public void Forget(string device) => SyncSelf.Forget(Secrets, SyncId.Parse(device));
         /// <summary>Lets a key ring ask once more, after somebody had said no.</summary>
         public Action AskAgain { get; set; } = () => { };
         /// <summary>The app can make a new calendar or notepad for one that another device offers (<see cref="SyncDesk.NewFile"/>). Without that, nobody can offer this device anything.</summary>
@@ -65,7 +68,7 @@ namespace KillerFamily.Sync
         private readonly object _door = new object();
         private Stay? _stay; private SyncOpened? _what; private TaskCompletionSource<bool>? _again;
         private volatile SyncLoop? _loop; private volatile SyncJoin? _joining; private volatile SyncLocked? _locked; private volatile Exception? _problem; private SyncOff? _off;
-        private (string File, SyncCode Code)? _unsaved;
+        private (string File, SyncCode Code)? _unsaved; private readonly List<(string File, SyncCode Code)> _tried = new List<(string, SyncCode)>();
 
         public SyncHost(SyncMeans means) => Means = means;
         public SyncMeans Means { get; }
@@ -118,7 +121,10 @@ namespace KillerFamily.Sync
         /// </summary>
         internal SyncCode? Unsaved { get { lock (_door) return _unsaved is { } kept && kept.File == _what?.File ? kept.Code : null; } }
         internal void Keep(string file, SyncCode code) { lock (_door) _unsaved = (file, code); }
-        internal void Forget() { lock (_door) _unsaved = null; }
+        internal void Forget() { lock (_door) { _unsaved = null; _tried.Clear(); } }
+        /// <summary>New codes that were on their way when something broke. One of them may count now, and the status knows which one.</summary>
+        internal SyncCode? Tried(byte[] place) { lock (_door) return _tried.Where(t => t.File == _what?.File && SyncBytes.Compare(t.Code.Place, place) == 0).Select(t => t.Code).FirstOrDefault(); }
+        internal void Try(string file, SyncCode code) { lock (_door) if (!_tried.Contains((file, code))) _tried.Add((file, code)); }
 
         // ---- what the app says ----
 
@@ -239,7 +245,7 @@ namespace KillerFamily.Sync
             }
         }
 
-        /// <summary>Somebody doesn't want to wait for the other device anymore.</summary>
-        internal async Task StopJoining(CancellationToken stop) { if (_joining is { } join) { await join.Cancel(stop).ConfigureAwait(false); Restart(); } }
+        /// <summary>Somebody doesn't want to wait for the other device anymore. That's in the file, because without a connection nothing else here knows of it.</summary>
+        internal async Task StopJoining(CancellationToken stop) { if (What is { } what) { await SyncJoin.Cancel(what.App, Means.Secrets, stop).ConfigureAwait(false); Restart(); } }
     }
 }

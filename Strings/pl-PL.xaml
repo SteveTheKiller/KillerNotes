@@ -1420,6 +1420,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Zapisz swój kod odzyskiwania</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Ten kod przywróci wszystko, jeśli stracisz wszystkie urządzenia. Bez urządzenia albo tego kodu nie da się odzyskać twoich danych. Nie mogę ich odczytać i nie mogę pomóc.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Zacznie obowiązywać dopiero, gdy potwierdzisz, że jest zapisany.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Ten kod może już obowiązywać. Zachowaj go, nawet jeśli teraz wrócisz.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Jeśli klucze przepadły na dobre, wpisz kod z innego urządzenia lub swój kod odzyskiwania. To urządzenie będzie wtedy liczone jako nowe.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Mam zapisany kod</sys:String>
     <sys:String x:Key="Str_Sync_Print">Drukuj</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Wysłano do drukarki.</sys:String>

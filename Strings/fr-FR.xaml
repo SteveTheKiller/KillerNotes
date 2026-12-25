@@ -1494,6 +1494,8 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Sauvegardez votre code de récupération</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Il permet de tout retrouver si vous perdez tous vos appareils. Sans aucun appareil et sans ce code, vos données sont irrécupérables. Je ne peux pas les lire, et je ne peux pas vous aider.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Il ne sera valable qu'une fois que vous aurez confirmé l'avoir sauvegardé.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Ce code est peut-être déjà valable. Conservez-le, même si vous revenez en arrière maintenant.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Si les clés sont définitivement perdues, saisissez un code d'un autre appareil ou votre code de récupération. Cet appareil comptera alors comme un nouveau.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Je l'ai sauvegardé</sys:String>
     <sys:String x:Key="Str_Sync_Print">Imprimer</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Envoyé à l'imprimante.</sys:String>

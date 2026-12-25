@@ -1541,6 +1541,8 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Save your recovery code</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">It brings everything back if you lose all your devices. Without a device or this code, your data can't be recovered. I can't read it, and I can't help.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">It only counts once you say that you've saved it.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">This code may count already. Keep it, even if you go back now.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">If the keys are gone for good, enter a code from another device or your recovery code. This device then counts as a new one.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">I've saved it</sys:String>
     <sys:String x:Key="Str_Sync_Print">Print</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sent to the printer.</sys:String>

@@ -75,7 +75,7 @@ namespace KillerNotes.Controls
             ("OffHead", 0), ("OffText", 0), ("OnlyRights", 0), ("DeviceName", 0), ("TurnOn", 0), ("EnterCode", 0),
             ("InviteHead", 0), ("InviteText", 1), ("Until", 1), ("NewInvite", 0), ("GuestHead", 1), ("GuestText", 0), ("Adding", 1),
             ("Known", 0), ("KnownFrom", 1), ("OfferHead", 1), ("OfferFrom", 2), ("OfferText", 0),
-            ("CodeHead", 0), ("CodeText", 0), ("CodeNew", 0), ("CodeSaved", 0), ("Print", 0), ("Printed", 0), ("NoPrinter", 0), ("Copied", 0), ("Stored", 0), ("SheetFile", 0), ("NotDone", 1),
+            ("CodeHead", 0), ("CodeText", 0), ("CodeNew", 0), ("CodeMayCount", 0), ("KeysGone", 0), ("CodeSaved", 0), ("Print", 0), ("Printed", 0), ("NoPrinter", 0), ("Copied", 0), ("Stored", 0), ("SheetFile", 0), ("NotDone", 1),
             ("Devices", 0), ("ThisDevice", 0), ("Leaving", 0), ("RemoveDevice", 0), ("AddDevice", 0), ("NewCode", 0), ("TurnOff", 0),
             ("ActDecide", 0), ("ActPutBack", 0), ("ActKeep", 0), ("ActShow", 0), ("ActStop", 0), ("ActAgain", 0),
             ("EnterText", 0), ("CodeLabel", 0), ("CardHead", 1), ("CardItems", 2), ("CardText", 0), ("Join", 0),
@@ -192,8 +192,10 @@ namespace KillerNotes.Controls
                 var says = _desk.Sentences.Headline; if (was == says.Key) return; was = says.Key; why.Children.Clear(); bool off = says.Key == Off;
                 if (!off) why.Children.Add(Row(Words(says.Say(_app.Writer)), Does(says), says.Tone));
                 why.Margin = new Thickness(0, 0, 0, off ? 0 : 8);
-                // It may be in sync, and only its keys can't be read. Then nothing here is turned on a second time.
-                bool can = off || says.Act == SyncAct.Pair; on.Visibility = enter.Visibility = turn.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (can) _first ??= name;
+                // It may be in sync, and only its keys can't be read. Then nothing here is turned on a second time. Nobody can tell
+                // whether they'll ever come back, so whoever knows that they won't has a way in again.
+                bool can = off || says.Act == SyncAct.Pair, closed = says.Act == SyncAct.TryAgain; if (closed) why.Children.Add(Words(Text("KeysGone"), top: 8));
+                on.Visibility = turn.Visibility = can ? Visibility.Visible : Visibility.Collapsed; enter.Visibility = can || closed ? Visibility.Visible : Visibility.Collapsed; if (can) _first ??= name;
             };
         }
 
@@ -201,7 +203,7 @@ namespace KillerNotes.Controls
         {
             Head(Text("InviteHead")); var known = new StackPanel(); Add(known); IReadOnlyList<SyncKnown>? had = null;
             var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
-            bool setup = _desk.Code != null; string now = ""; string? was = null;
+            bool setup = _desk.Code != null; string now = ""; string? was = null; if (setup && _host.Means.OnlyRights) Add(Words(Text("OnlyRights"), top: 8));   // only now is it known for sure, because the keys are saved
             Button back = Push(Text(setup ? "NotNow" : "Back"), _desk.Back), copy = Push(Word("Str_Ctx_Copy"), () => Copy(now)), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
             _refresh = () =>
             {
@@ -231,7 +233,8 @@ namespace KillerNotes.Controls
         private void CodePage()
         {
             if (_desk.Code is not { } code) { Foot(Push(Text("Back"), _desk.Back)); return; }
-            Head(Text("CodeHead")); Add(Words(Text("CodeText"))); if (_desk.IsNewCode) Add(Words(Text("CodeNew"), top: 8));
+            Head(Text("CodeHead")); Add(Words(Text("CodeText"))); var counts = Words("", top: 8); Add(counts);
+            _refresh = () => { counts.Text = _desk.IsNewCode ? Text("CodeNew") : _desk.MayCount ? Text("CodeMayCount") : ""; counts.Visibility = counts.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; };
             var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
             Button print = null!; print = Push(Text("Print"), () => Print(Sheet(code), print));
             place.Children.Add(Middle(Tools(print, Push(Word("Str_Btn_Save"), () => Store(Sheet(code))), Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString())))));
@@ -253,9 +256,10 @@ namespace KillerNotes.Controls
                 // Only if something is different, or whatever has the keyboard would lose it every time.
                 string now = string.Join("\n", all.Select(l => l.Words)) + "\n" + can + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {(d.IsMe ? "" : SyncSentences.About(d).Say(_app.Writer))}"));
                 // One that came with a yes has no password yet, whatever the others here have.
-                var bare = _desk.IsNew ? _app.Unprotected() : null; now += "\n" + bare?.Why; if (was == now) return; was = now;
+                var bare = _desk.IsNew ? _app.Unprotected() : null; bool rights = _host.Means.OnlyRights && _host.Loop != null; now += "\n" + bare?.Why + rights; if (was == now) return; was = now;
                 lines.Children.Clear(); foreach (var (line, words) in all) lines.Children.Add(line == says.Headline ? Row(Words(words, 14), Does(line), line.Tone) : Row(Words(words, brush: line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), line.Tone, 4, mark: line.Tone == SyncTone.Asks));
                 if (bare is { } open) lines.Children.Add(Row(Words(open.Why), Push(open.Button, () => { open.Ask(); Show(); }), SyncTone.Asks, 4));
+                if (rights) lines.Children.Add(Row(Words(Text("OnlyRights"), brush: "MutedTextBrush"), null, SyncTone.Fine, 4, mark: false));
                 devices.Children.Clear(); foreach (var device in those) devices.Children.Add(Device(device, can)); list.Visibility = those.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 add.Visibility = code.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (!close.IsFocused) _first = close;
             };

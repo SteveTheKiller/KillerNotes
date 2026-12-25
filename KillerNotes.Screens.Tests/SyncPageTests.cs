@@ -421,6 +421,58 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        /// <summary>Nobody can tell whether the answer was lost or the code, so the page doesn't say anymore that it counts only later.</summary>
+        [Fact]
+        public Task ANewCodeMayCountWithoutAnAnswer()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                SyncProblem? refuses = null;
+                second.Around = Refusing.Around(() => refuses);
+                await Synced(phone, second);
+                phone.Tap("New recovery code");
+                await See(phone, "With the old code, the new one counts at once.");
+                phone.Tap("Next");
+                await See(phone, "It only counts once you say that you've saved it.");
+                string code = Code(phone);
+                refuses = SyncProblem.Unreachable;
+                phone.Tap("I've saved it");
+                await See(phone, "This code may count already. Keep it, even if you go back now.");
+                Assert.False(phone.Shows("It only counts once"));
+                Assert.Equal(code, Code(phone));
+                phone.Picture("sync-may-count");
+                refuses = null;
+                phone.Tap("I've saved it");
+                await See(phone, "Up to date.");
+            });
+        }
+
+        [Fact]
+        public Task LostKeysHaveAWayBackIn()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                await Synced(phone, second);
+                phone.Gone();
+                second.IsVaultClosed = true;
+                phone.Back();
+                await phone.Until(() => phone.App.Sync.Host?.Problem != null, BySelf);
+                SyncingPage.Show(phone.App);
+                await See(phone, "If the keys are gone for good, enter a code from another device or your recovery code.");
+                Assert.False(phone.Shows("Turn on"));
+                phone.Picture("sync-keys-gone");
+                phone.Tap("Enter a code");
+                await See(phone, "Another device shows one");
+                Assert.True(phone.App.Back());
+                second.IsVaultClosed = false;
+                phone.Tap("Try again");
+                await See(phone, "Up to date.");
+                phone.Host.Problems.Clear();
+            });
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]

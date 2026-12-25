@@ -1493,6 +1493,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">儲存你的復原碼</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">即使遺失了所有裝置，憑這組代碼也能找回一切。如果沒有任何裝置，也沒有這組代碼，你的資料就無法復原。我無法讀取你的資料，也幫不了你。</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">要等你確認已經儲存之後，這組代碼才會生效。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">這組代碼可能已經生效。即使現在返回，也請保留它。</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">如果金鑰已永久遺失，請輸入另一部裝置上的代碼或你的復原碼。之後這部裝置會算作新裝置。</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">我已儲存</sys:String>
     <sys:String x:Key="Str_Sync_Print">列印</sys:String>
     <sys:String x:Key="Str_Sync_Printed">已傳送到印表機。</sys:String>

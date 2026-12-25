@@ -1540,6 +1540,8 @@
     <sys:String x:Key="Str_Sync_CodeHead">Збережіть код відновлення</sys:String>
     <sys:String x:Key="Str_Sync_CodeText">Цей код поверне все, якщо ви втратите всі пристрої. Без пристрою або цього коду ваші дані відновити неможливо. Я не можу їх прочитати й не можу допомогти.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Він почне діяти лише після того, як ви підтвердите, що зберегли його.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount">Можливо, цей код уже діє. Збережіть його, навіть якщо зараз повернетеся назад.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone">Якщо ключі втрачено назавжди, введіть код з іншого пристрою або код відновлення. Після цього пристрій вважатиметься новим.</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Код збережено</sys:String>
     <sys:String x:Key="Str_Sync_Print">Надрукувати</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Надіслано на принтер.</sys:String>
