@@ -726,6 +726,91 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(("Home" + Sep + "Now", "Blue, Red", "Work"), (Row("a").Notebook, Row("a").Tags, Row("b").Notebook));
         }
 
+        // Somebody gives one another name and its old name to a second one. The connection breaks off when only the second
+        // one's new name has arrived, so for a while two have the same name, and nothing says that there is more to come.
+        [Theory]
+        [InlineData("group", false)]
+        [InlineData("group", true)]   // and the same by moving them
+        [InlineData("tag", false)]
+        public void TwoNamesThatOnlyMeetOnTheWayStayTwo(string kind, bool moved)
+        {
+            bool group = kind == "group";
+            string box = moved ? "Box" + Sep : "";
+            string Id(string name) => (group ? NoteStore.GroupSyncId(name) : NoteStore.TagSyncId(name)) ?? "";
+            string First(string name) => name;
+            string Second(string name) => moved ? box + name : name + " 2";
+            string FirstThen(string name) => moved ? "Old" + Sep + name : "Old " + name;
+            void Change(string from, string to)
+            {
+                if (moved) Assert.True(NoteStore.MoveGroup(from, NoteStore.GroupParentOf(to), null));
+                else if (group) NoteStore.RenameGroup(from, to);
+                else NoteStore.RenameTag(from, to);
+            }
+            string Of(string note) => group ? Row(note).Notebook : Row(note).Tags;
+            Start();
+            if (moved) foreach (string name in new[] { "Box", "Old" }) NoteStore.AddGroup(name);
+            foreach (string name in Many)
+            {
+                foreach (string one in new[] { First(name), Second(name) })
+                {
+                    if (group) NoteStore.AddGroup(one, NoteStore.GroupParentOf(one)); else NoteStore.AddTag(one, "#111111");
+                    long id = Make("in " + one);
+                    if (group) NoteStore.SetNoteGroup(id, one); else NoteStore.SetNoteTags(id, one);
+                }
+            }
+            Same("pc", "phone");
+
+            _devices.On("pc");
+            var late = new HashSet<string>(Many.Select(n => Id(First(n))));
+            foreach (string name in Many)
+            {
+                Change(First(name), FirstThen(name));
+                Change(Second(name), name);
+            }
+            _devices.Pass("pc");
+            var all = _devices.Outbox();
+            Assert.Equal(2 * Many.Length, all.Count);
+            _devices.Hear("phone", all.Where(i => !late.Contains(i.Id.ToString())));
+            _devices.Pass("phone");   // the next try, before anything new is there
+            Same("pc", "phone");
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                foreach (string name in Many) Assert.Equal((FirstThen(name), name), (Of("in " + First(name)), Of("in " + Second(name))));
+            }
+            Assert.DoesNotContain(_devices.Notepad.All(), e => e.State?.Shown("into")?.Here != null);
+        }
+
+        // The same break in the middle of taking a group out of another one and putting that one into it. Until the first half is
+        // there, each of them is inside the other.
+        [Fact]
+        public void TwoGroupsThatAreInEachOtherOnlyOnTheWayEndUpAsSomebodyPutThem()
+        {
+            Start();
+            _devices.On("pc");
+            foreach (string name in Many)
+            {
+                NoteStore.AddGroup(name);
+                NoteStore.AddGroup(name + Sep + name + " in", name);
+            }
+            Same("pc", "phone");
+
+            _devices.On("pc");
+            var late = new HashSet<string>(Many.Select(n => NoteStore.GroupSyncId(n + Sep + n + " in") ?? ""));
+            foreach (string name in Many)
+            {
+                Assert.True(NoteStore.MoveGroup(name + Sep + name + " in", "", null));
+                Assert.True(NoteStore.MoveGroup(name, name + " in", null));
+            }
+            _devices.Pass("pc");
+            var all = _devices.Outbox();
+            Assert.Equal(2 * Many.Length, all.Count);
+            _devices.Hear("phone", all.Where(i => !late.Contains(i.Id.ToString())));
+            _devices.Pass("phone");
+            Same("pc", "phone");
+            Assert.Equal([.. Many.SelectMany(n => new[] { n + " in", n + " in/" + n }), "Work", "Work/Now"], Groups());
+        }
+
         [Fact]
         public void AMovedGroupTakesEverythingInItAlong()
         {
@@ -739,8 +824,10 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("Old" + Sep + "Work" + Sep + "Now", Row("a").Notebook);
         }
 
-        [Fact]
-        public void TwoGroupsMovedIntoEachOtherAreBothStillThere()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]   // and the one on top gets another name at the same time
+        public void TwoGroupsMovedIntoEachOtherAreBothStillThere(bool renamed)
         {
             Start();
             _devices.On("pc");
@@ -756,9 +843,11 @@ namespace KillerNotes.Engine.Tests
             Assert.All(new[] { "a", "b" }, t => Assert.Contains(Row(t).Notebook.Replace(Sep, "/"), Groups()));
             // And it can still be put in order by hand.
             string top = NoteStore.ListGroupTree().Single(g => g.Parent.Length == 0).Path, other = top == "Work" ? "Home" : "Work";
-            Assert.True(NoteStore.MoveGroup(top + Sep + other, "", null));
+            string name = renamed ? "Top" : top;
+            NoteStore.RenameGroup(top, name);
+            Assert.True(NoteStore.MoveGroup(name + Sep + other, "", null));
             Same("pc", "phone");
-            Assert.Equal(["Home", "Work", "Work/Now"], Groups());
+            Assert.Equal(new[] { other, name, (top == "Work" ? name : other) + "/Now" }.OrderBy(g => g, StringComparer.Ordinal), Groups());
         }
 
         [Fact]
@@ -823,6 +912,80 @@ namespace KillerNotes.Engine.Tests
             foreach (string name in Many) Assert.Equal(("", ""), (Row("in " + name).Notebook, Row("in " + name).Tags));
         }
 
+        [Fact]
+        public void TwoGroupsOfOneNameGoAlongWhenSomebodyMovesThem()
+        {
+            Start();
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                foreach (string name in Many)
+                {
+                    NoteStore.AddGroup(name);
+                    NoteStore.SetNoteGroup(Make(name + " from " + device), name);
+                }
+            }
+            Same("pc", "phone");
+            NoteStore.AddGroup("Box");
+            foreach (string name in Many) Assert.True(NoteStore.MoveGroup(name, "Box", null));
+            Same("pc", "phone");
+            Assert.Equal(["Box", .. Many.Select(name => "Box/" + name), "Work", "Work/Now"], Groups());
+            foreach (string name in Many)
+                foreach (string device in new[] { "pc", "phone" }) Assert.Equal("Box" + Sep + name, Row(name + " from " + device).Notebook);
+        }
+
+        // Of two with the same name, the one with the lower ID is shown. It can be the one that nobody gave a color.
+        [Theory]
+        [InlineData("group")]
+        [InlineData("tag")]   // one that a note names, and nothing else knows it there
+        public void OneWithoutAColorGetsTheOneThatTheOthersGaveIt(string kind)
+        {
+            bool group = kind == "group";
+            void Everywhere(string color, string start = "")
+            {
+                Same("pc", "phone", "laptop");
+                foreach (string device in new[] { "pc", "phone", "laptop" })
+                {
+                    _devices.On(device);
+                    var colors = group ? NoteStore.ListGroupTree().ToDictionary(g => g.Path, g => g.Color) : NoteStore.ListTags().ToDictionary(t => t.Name, t => t.Color);
+                    Assert.Equal(Many.Select(_ => color), Many.Select(name => colors[start + name]));
+                    foreach (string name in Many) Assert.Equal(start + name, group ? Row("laptop " + name).Notebook : Row("laptop " + name).Tags);
+                }
+            }
+            void Paint(string name, string color) { if (group) NoteStore.SetGroupColor(name, color); else NoteStore.SetTagColor(name, color); }
+            Start();
+            _devices.On("pc");
+            foreach (string name in Many)
+            {
+                if (group) NoteStore.AddGroup(name); else NoteStore.AddTag(name, "");
+                Paint(name, "#112233");
+            }
+            Same("pc", "phone");
+
+            _devices.On("laptop", sync: false);
+            foreach (string name in Many)
+            {
+                if (group) NoteStore.AddGroup(name);
+                long id = Make("laptop " + name);
+                if (group) NoteStore.SetNoteGroup(id, name); else NoteStore.SetNoteTags(id, name);
+            }
+            Everywhere("#112233");
+            foreach (string name in Many) Paint(name, "#445566");
+            Everywhere("#445566");
+            if (!group) return;
+
+            foreach (string name in Many) Paint(name, "");
+            Everywhere("");
+            foreach (string name in Many) Paint(name, "#112233");
+            Everywhere("#112233");
+            foreach (string name in Many)   // both before anybody hears of one
+            {
+                Paint(name, "");
+                NoteStore.RenameGroup(name, "New " + name);
+            }
+            Everywhere("", "New ");
+        }
+
         // What arrives comes in portions. A group whose parent is in a later one is on top until then, or once its parent is gone.
         [Fact]
         public void SubgroupsOfOneNameThatArriveApartFromTheirGroupsAreNotTakenForEachOther()
@@ -855,18 +1018,18 @@ namespace KillerNotes.Engine.Tests
         public void SubgroupsOfOneNameWhoseGroupsAreStillOnTheirWayAreNotTakenForEachOther()
         {
             Start();
+            _devices.On("pc");
             foreach (string name in Many)
             {
                 NoteStore.AddGroup(name + Sep + "Sub", name);
                 NoteStore.AddGroup(name + Sep + "Sub" + Sep + "Low", name + Sep + "Sub");
                 NoteStore.SetNoteGroup(Make("in " + name), name + Sep + "Sub");
             }
-            var above = new HashSet<string>(Many.Select(name => NoteStore.GroupSyncId(name) ?? ""));
             _devices.Pass("pc");
+            var above = new HashSet<string>(Many.Select(name => NoteStore.GroupSyncId(name) ?? ""));
             var all = _devices.Outbox();
-            _devices.On("phone");
-            foreach (var item in all.Where(i => !above.Contains(i.Id.ToString()))) _devices.Hear(item);
-            _devices.Pass("phone");
+            Assert.Equal(Many.Length, all.Count(i => above.Contains(i.Id.ToString())));
+            _devices.Hear("phone", all.Where(i => !above.Contains(i.Id.ToString())));
             _devices.Pass("phone");
             Same("pc", "phone");
             Assert.Equal([.. Many.SelectMany(name => new[] { name, name + "/Sub", name + "/Sub/Low" }), "Work", "Work/Now"], Groups());

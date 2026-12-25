@@ -338,6 +338,9 @@ namespace KillerNotes.Engine.Tests
             Apply();
         }
 
+        /// <summary>The connection breaks off after these of another device's items.</summary>
+        internal void Hear(string device, IEnumerable<SyncItem> items) => Hear(device, items.Select(i => new SealedItem(_keys.NumberOf(i.Name), _keys.Seal(i, Devices["newer"]))).ToList());
+
         /// <summary>The same for one item, which the book only keeps.</summary>
         internal SyncRefusal Hear(SyncItem item) => Book.Receive(SyncWay.Local, _keys.NumberOf(item.Name), _keys.Seal(item, Devices["newer"]));
 
