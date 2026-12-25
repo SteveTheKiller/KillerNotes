@@ -161,7 +161,7 @@ namespace KillerNotes.Shell
         private static string RowSig(object o) => o switch
         {
             Note n => string.Join("|", "N", n.Id, n.Title, n.Snippet, n.ModifiedDisplay, n.TitleColor,
-                                  n.Tags, n.Notebook, n.GroupDepth, n.GroupColor, n.IsFirstInGroup, n.IsLastInGroup, n.Density, RailSig(n.Rails),
+                                  n.Tags, string.Concat(n.Chips.Select(c => (c.Background as SolidColorBrush)?.Color)), n.Notebook, n.GroupDepth, n.GroupColor, n.IsFirstInGroup, n.IsLastInGroup, n.Density, RailSig(n.Rails),
                                   n.IsDeleted, n.Pinned, n.Format, n.DetectedMarkdown, n.IsOpenInTab),
             GroupHeader g => string.Join("|", "G", g.Path, g.Name, g.Depth, g.Count, g.Collapsed, g.NameColor, g.Density, RailSig(g.Rails)),
             TrashHeader t => string.Join("|", "T", t.Count, t.Collapsed, t.Density),
