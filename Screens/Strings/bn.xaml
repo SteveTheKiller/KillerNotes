@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">অ্যাপ ছেড়ে যাওয়ার সময় শেষ ব্যাকআপ এতটা পুরোনো হলে একটি ব্যাকআপ তৈরি হয়।</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">এই ডেটাবেসের কোনো পাসওয়ার্ড নেই, তাই ফোল্ডারটি খুলতে পারে এমন যে কেউ এর ব্যাকআপ পড়তে পারে।</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">গোপনীয়তা নীতি</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">চালিয়ে যান</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">আরেকটি ডিভাইসের সঙ্গে সিঙ্ক করুন</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">এই নোটপ্যাড আগে থেকেই সিঙ্ক হচ্ছে। অন্য ডিভাইসে যা আছে, তা একটি নতুন নোটপ্যাডে আসবে।</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">ছবি ও রেকর্ডিংয়ের জন্য মোবাইল ডেটা ব্যবহার করুন</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">নইলে এগুলো Wi-Fi-এর জন্য অপেক্ষা করে। লেখা অপেক্ষা করে না।</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">এই ডিভাইসটি {0} তারিখে সিঙ্ক থেকে সরানো হয়েছে। এই নোটপ্যাডটি এখান থেকে মুছে ফেলা হয়েছে।</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">ডিভাইস {0} এই ডিভাইসটিকে {1} তারিখে সিঙ্ক থেকে সরিয়ে দিয়েছে। এই নোটপ্যাডটি এখান থেকে মুছে ফেলা হয়েছে।</sys:String>
 </ResourceDictionary>

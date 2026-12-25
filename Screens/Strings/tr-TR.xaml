@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Uygulamadan ayrıldığınızda son yedek bu kadar eskiyse bir yedek alınır.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Bu veritabanının parolası yok, bu yüzden klasörü açabilen herkes yedeklerini okuyabilir.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Gizlilik politikası</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Devam</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Başka bir cihazla senkronize et</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Bu not defteri zaten senkronize ediliyor. Diğer cihazdakiler yeni bir not defterine gelir.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Resimler ve ses kayıtları için mobil veri kullan</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Aksi halde Wi-Fi beklerler. Metin beklemez.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Bu cihaz {0} tarihinde senkronizasyondan çıkarıldı. Bu not defteri buradan silindi.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} adlı cihaz, bu cihazı {1} tarihinde senkronizasyondan çıkardı. Bu not defteri buradan silindi.</sys:String>
 </ResourceDictionary>

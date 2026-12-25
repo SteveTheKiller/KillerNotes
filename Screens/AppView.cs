@@ -12,6 +12,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using KillerFamily.Sync;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
@@ -21,7 +22,7 @@ namespace KillerNotes.Screens
     /// The whole app: the note over all of the screen, the panel that a swipe brings out, and whatever
     /// page or question is in front of them. On a tablet the panel stands beside the note.
     /// </summary>
-    internal sealed class AppView : UserControl
+    internal sealed partial class AppView : UserControl
     {
         /// <summary>From this size on there is room for the panel beside the note.</summary>
         internal const double TabletWidth = 700, TabletHeight = 560;
@@ -53,8 +54,11 @@ namespace KillerNotes.Screens
             Speech = new SpeechStore(this);
             Note = new NotePane(this);
             Side = new SidePanel(this);
-            Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Show = ShowArrived, Began = () => Note.Current?.TakeStamp() };
+            Sync = new NoteSync(OnScreenThread) { Busy = NotesInUse, Show = ShowArrived, Began = () => Note.Current?.TakeStamp(), BigFiles = MayMoveBigFiles };
             Sync.Changed += Side.ShowSync;
+            Sync.Changed += TakeLink;
+            Sync.Changed += EraseIfRemoved;
+            WatchNetwork();
             _listIsOld.Tick += (_, _) => ShowArrivedInList();
 
             Grid.SetColumn(_noteHost, 1);
@@ -244,6 +248,13 @@ namespace KillerNotes.Screens
         /// <summary>Opens the database, or asks for its password first.</summary>
         internal void Start()
         {
+            if (Erasing.Now(Host) is { } removed)
+            {
+                try { Erasing.Finish(Host); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Host.Log(ex); }
+                OpenWhatIsLeft(removed.File);
+                return;
+            }
             bool isNew = !File.Exists(NoteStore.DbPath);
             if (isNew && Databases.All().Count == 0 && !Settings.Is("Started"))
             {
@@ -258,7 +269,7 @@ namespace KillerNotes.Screens
             if (_isOver) return;   // the database belongs to the next window now
             try
             {
-                if (NoteStore.IsEncrypted()) { Show(new UnlockPage(this), canBack: false); return; }
+                if (NoteStore.IsEncrypted()) { Show(new UnlockPage(this), canBack: false); TellRemoved(); return; }
                 NoteStore.Open();
                 Opened();
             }
@@ -285,9 +296,12 @@ namespace KillerNotes.Screens
             if (!found) Note.Clear();
             Side.Refresh();
             StartSync();
-            if (found) return;
-            if (!NoteStore.IsReadOnly && NoteStore.List<NoteRecord>().Count == 0 && ShowNote(NoteStore.Create(""))) Note.FadeIn();
-            else OpenPanel();
+            if (!found)
+            {
+                if (!NoteStore.IsReadOnly && NoteStore.List<NoteRecord>().Count == 0 && ShowNote(NoteStore.Create(""))) Note.FadeIn();
+                else OpenPanel();
+            }
+            TellRemoved();
         }
 
         /// <summary>Takes the open note and the list off the screen, before the database under them
@@ -396,6 +410,8 @@ namespace KillerNotes.Screens
         internal void Ended()
         {
             _isOver = true;
+            _network?.Dispose();
+            _network = null;
             if (_working || _locks.IsOpening)
             {
                 // The database is in use, and closing it now would break off a change of password.
@@ -634,6 +650,55 @@ namespace KillerNotes.Screens
             if (IsInUse) return;   // the next tick
             _listIsOld.Stop();
             Side.Refresh();
+        }
+
+        // ---- After another device has taken this one out ----
+
+        private Task _erase = Task.CompletedTask;
+
+        private void EraseIfRemoved()
+        {
+            if (!_isOver && !IsInUse && _erase.IsCompleted && Sync.Host is { } host && Erasing.IsDue(host)) Watch(_erase = Erase(host));
+        }
+
+        private async Task Erase(SyncHost host)
+        {
+            string file = NoteStore.ActiveDbFile;
+            await Erasing.Begin(host, Host);
+            while (IsInUse) await Task.Delay(50);
+            if (_isOver) return;   // the next window goes on with it, before it opens anything
+            PutAway(save: false);
+            NoteStore.Close();
+            CloseAll();
+            ClosePanel(atOnce: true);
+            await Work(() => { host.Ended.Wait(); Erasing.Finish(Host); }, () => OpenWhatIsLeft(file), ex => { OpenWhatIsLeft(file); Toast(ex.Message); });
+        }
+
+        /// <summary>Another database, or the first page as on a new phone.</summary>
+        private void OpenWhatIsLeft(string removed)
+        {
+            if (_isOver) return;
+            if (Settings["LastNote"]?.StartsWith(removed + "|", StringComparison.Ordinal) == true) Settings["LastNote"] = null;
+            if (!File.Exists(NoteStore.DbPath))
+            {
+                if (Databases.All() is not [var first, ..])
+                {
+                    Settings.Set("Started", false);
+                    Show(new WelcomePage(this), canBack: false);
+                    TellRemoved();
+                    return;
+                }
+                Databases.Choose(first.File);
+            }
+            OpenDatabase();
+        }
+
+        /// <summary>Until somebody has read it, after every start and with every database that is opened.</summary>
+        private void TellRemoved()
+        {
+            if (Erasing.Now(Host) is not { IsGone: true } one) return;
+            string on = SyncBrief.Writer(Kit.W.Whole).Date(one.On.ToLocalTime(), false);
+            Dialogs.Say(this, Path.GetFileNameWithoutExtension(one.File), one.By == null ? Kit.W.Of("Sync_Removed", on) : Kit.W.Of("Sync_RemovedBy", one.By, on), () => Erasing.Forget(Host));
         }
 
         // ---- The panel ----

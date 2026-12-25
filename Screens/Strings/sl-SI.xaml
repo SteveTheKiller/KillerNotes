@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Varnostna kopija nastane, ko zapustite aplikacijo in je zadnja tako stara.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ta zbirka podatkov nima gesla, zato lahko njene kopije prebere vsak, ki lahko odpre mapo.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Pravilnik o zasebnosti</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Nadaljuj</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Sinhroniziraj z drugo napravo</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Ta beležnica se že sinhronizira. Kar je v drugi napravi, pride v novo.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Za slike in posnetke uporabi mobilne podatke</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Sicer počakajo na Wi-Fi. Besedilo ne čaka.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Ta naprava je bila dne {0} odstranjena iz sinhronizacije. Ta beležnica je bila tukaj izbrisana.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Naprava {0} je dne {1} to napravo odstranila iz sinhronizacije. Ta beležnica je bila tukaj izbrisana.</sys:String>
 </ResourceDictionary>

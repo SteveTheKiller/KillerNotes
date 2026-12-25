@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Một bản sao lưu được tạo khi bạn rời ứng dụng và bản gần nhất đã cũ như vậy.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Cơ sở dữ liệu này không có mật khẩu, nên ai mở được thư mục cũng đọc được các bản sao lưu.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Chính sách quyền riêng tư</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Tiếp tục</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Đồng bộ với thiết bị khác</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Sổ này đã được đồng bộ. Những gì có trên thiết bị kia sẽ vào một sổ mới.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Dùng dữ liệu di động cho hình ảnh và bản ghi âm</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Nếu không, chúng sẽ đợi Wi-Fi. Văn bản thì không đợi.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Thiết bị này đã bị gỡ khỏi đồng bộ vào ngày {0}. Sổ này đã bị xóa ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Thiết bị {0} đã gỡ thiết bị này khỏi đồng bộ vào ngày {1}. Sổ này đã bị xóa ở đây.</sys:String>
 </ResourceDictionary>

@@ -26,6 +26,10 @@ namespace KillerNotes.Services
         internal Action Began { get; init; } = () => { };
         /// <summary>A new host, before it does anything.</summary>
         internal Action<SyncHost> Made { get; set; } = _ => { };
+        /// <summary><see cref="SyncLoop.BigFiles"/>. After it says something else, call <see cref="NetworkChanged"/>.</summary>
+        internal Func<bool> BigFiles { get; init; } = () => true;
+        /// <summary>Where .NET can't tell whether there is a network.</summary>
+        internal Func<bool>? IsOnline { get; set; }
 
         private CancellationTokenSource _stop = new();
         private NoteStore.SyncedNotepad? _notepad;
@@ -67,6 +71,8 @@ namespace KillerNotes.Services
                 Host = new SyncHost(means);
                 Host.Changed += Tell;
                 Made(Host);
+                if (IsOnline != null) Host.IsOnline = IsOnline;
+                Host.Opening += loop => { if (!BigFiles()) loop.BigFiles = false; };
             }
             Cancel(_stop);
             var (stop, host) = (_stop = new(), Host);
@@ -91,6 +97,14 @@ namespace KillerNotes.Services
 
         /// <summary>Somebody wants it now, or the computer woke up. From any thread.</summary>
         internal void Hurry() => Host?.Hurry();
+        /// <summary>There is another kind of network, or none, or somebody has allowed more on it. From any thread.</summary>
+        /// <param name="isBack">There was none before. What waited for one goes out now.</param>
+        internal void NetworkChanged(bool isBack)
+        {
+            if (Loop is { } loop && loop.BigFiles != BigFiles()) loop.BigFiles = BigFiles();
+            if (isBack) Hurry();
+            Tell();
+        }
         /// <summary>There are other <see cref="Roles"/>, which nobody writes into the notepad.</summary>
         internal void Look() => Host?.Saved();
 

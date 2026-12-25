@@ -1443,7 +1443,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Izbriši tudi tukaj</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Vrni jih povsod</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Blokiram napravo {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Od zdaj ne dobi ničesar novega. Tega, kar je že v njej, od tu ni mogoče vzeti nazaj.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Od zdaj ne dobi ničesar novega. Telefon svojo kopijo izbriše ob naslednji sinhronizaciji. Tega, kar je že v računalniku, od tu ni mogoče vzeti nazaj.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Blokiraj</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">S staro kodo nova velja takoj. Brez nje začne nova veljati po 7 dneh, do takrat pa jo lahko ustavi katera koli od vaših naprav.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Obnovitvena koda, če jo imate</sys:String>

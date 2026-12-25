@@ -1463,7 +1463,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Usuń także tutaj</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Przywróć je wszędzie</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Zablokować urządzenie {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Od teraz nie dostanie nic nowego. Tego, co już na nim jest, nie da się stąd zabrać.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Od teraz nie dostanie nic nowego. Telefon usunie swoją kopię przy następnej synchronizacji. Tego, co już jest na komputerze, nie da się stąd zabrać.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Zablokuj</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Ze starym kodem nowy zaczyna obowiązywać od razu. Bez niego nowy zaczyna obowiązywać po 7 dniach, a do tego czasu każde z twoich urządzeń może to zatrzymać.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kod odzyskiwania, jeśli go masz</sys:String>

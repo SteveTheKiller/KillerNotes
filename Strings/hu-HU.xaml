@@ -1562,7 +1562,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_DeleteToo">Törlés itt is</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Visszahozás mindenhol</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Kizárja: {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Az eszköz mostantól semmi újat nem kap. Ami már rajta van, azt innen nem lehet visszavenni.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Az eszköz mostantól semmi újat nem kap. Egy telefon a következő szinkronizáláskor törli a saját másolatát. Ami már egy számítógépen van, azt innen nem lehet visszavenni.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Kizárás</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">A régi kóddal az új azonnal érvényes. Nélküle az új 7 nap múlva lesz érvényes, és addig bármelyik eszköze leállíthatja.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Helyreállítási kód, ha megvan</sys:String>

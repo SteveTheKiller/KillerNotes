@@ -28,6 +28,12 @@ namespace KillerNotes.Screens
                 Spacing = 18, MaxWidth = 344, Margin = new(28), VerticalAlignment = VerticalAlignment.Center,
                 Children = { Brand(), new Border { Height = 12 }, K.Primary("plus", W["Phone_StartNew"], () => DatabasesPage.Create(app, "notes"), words: true), copy, note },
             };
+            if (EngineHost.SyncMeans != null)
+            {
+                var sync = K.Act("sync", W["Phone_SyncWith"], () => app.JoinNew(), words: true);
+                sync.HorizontalAlignment = HorizontalAlignment.Center;
+                all.Children.Insert(all.Children.IndexOf(copy), sync);
+            }
             Child = new DockPanel { Children = { Copyright(), new Scroller(all) } };
         }
     }
@@ -274,23 +280,7 @@ namespace KillerNotes.Screens
             {
                 string password = box.Text ?? "";
                 if (password != (second.Text ?? "")) { wrong.Text = w["Phone_PasswordsDiffer"]; wrong.IsVisible = true; return; }
-                if (NoteStore.IsOpen && !app.PutAway()) return;
-                string before = NoteStore.ActiveDbFile, file = Databases.Free(name.Text ?? "");
-                app.Close(dialog);
-                _ = app.Work(() =>
-                {
-                    Databases.Choose(file);
-                    NoteStore.Open();
-                    if (password.Length > 0) NoteStore.SetPassword(password);
-                }, app.Opened, ex =>
-                {
-                    // Back to the one before comes first, also when what was begun cannot be removed.
-                    Databases.Choose(before);
-                    try { Databases.Delete(file); }
-                    catch (Exception left) when (left is IOException or UnauthorizedAccessException) { app.Host.Log(left); }
-                    if (File.Exists(NoteStore.DbPath)) { app.CloseAll(); app.OpenDatabase(); }
-                    app.Toast(w.Of("Db_CreateFailed", ex.Message));
-                });
+                if (app.MakeDatabase(name.Text ?? "", password, app.Opened)) app.Close(dialog);
             });
             dialog = Dialogs.Custom(app, w["TT_NewDb"], new StackPanel { Spacing = 10, Children = { k.Field(name), field, again, wrong, k.Text(w["Phone_PasswordLost"], 13, "MutedTextBrush"), make } });
         }

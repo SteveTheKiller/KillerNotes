@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Kopia zapasowa powstaje po wyjściu z aplikacji, jeśli ostatnia jest tak stara.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ta baza danych nie ma hasła, więc każdy, kto może otworzyć folder, może odczytać jej kopie.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Polityka prywatności</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Dalej</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Synchronizuj z innym urządzeniem</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Ten notatnik już się synchronizuje. To, co jest na drugim urządzeniu, trafi do nowego.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Używaj danych komórkowych do obrazów i nagrań</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">W przeciwnym razie czekają na Wi-Fi. Tekst nie czeka.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Dnia {0} to urządzenie zostało usunięte z synchronizacji. Ten notatnik został tutaj usunięty.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Urządzenie {0} usunęło to urządzenie z synchronizacji dnia {1}. Ten notatnik został tutaj usunięty.</sys:String>
 </ResourceDictionary>

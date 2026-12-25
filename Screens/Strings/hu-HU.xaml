@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Biztonsági mentés készül, amikor elhagyja az alkalmazást, és a legutóbbi ilyen régi.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Ennek az adatbázisnak nincs jelszava, így bárki elolvashatja a mentéseit, aki meg tudja nyitni a mappát.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Adatvédelmi szabályzat</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Folytatás</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Szinkronizálás másik eszközzel</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Ez a jegyzetfüzet már szinkronizálódik. Ami a másik eszközön van, egy újba kerül.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Mobiladat használata képekhez és felvételekhez</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Különben megvárják a Wi-Fit. A szöveg nem vár.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Ezt az eszközt eltávolították a szinkronizálásból (dátum: {0}). Ez a jegyzetfüzet itt törölve lett.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Egy másik eszköz ({0}) eltávolította ezt az eszközt a szinkronizálásból (dátum: {1}). Ez a jegyzetfüzet itt törölve lett.</sys:String>
 </ResourceDictionary>

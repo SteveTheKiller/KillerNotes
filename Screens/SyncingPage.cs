@@ -42,14 +42,26 @@ namespace KillerNotes.Screens
         private IPointer? _finger;
         private SyncLine? _said;
         private bool _ended, _late;
+        private string? _code;
 
         /// <summary>Whether there is anything to sync the open database with.</summary>
         internal static bool IsThere(AppView app) => app.Sync.Host?.IsOpen == true;
 
-        internal static void Show(AppView app, Action? closed = null)
+        /// <param name="app">The app it is in.</param>
+        /// <param name="closed">What follows when it is closed.</param>
+        /// <param name="enter">Whether somebody has a code already.</param>
+        /// <param name="code">That code, if the camera has read it. Then its card comes at once.</param>
+        internal static void Show(AppView app, Action? closed = null, bool enter = false, string? code = null)
         {
-            if (app.Sync.Host is { IsOpen: true } host) app.Show(new SyncingPage(app, host), closed);
+            if (app.Sync.Host is not { IsOpen: true } host) return;
+            var page = new SyncingPage(app, host) { _code = code };
+            app.Show(page, closed);
+            if (enter || code != null) page._desk.Open(SyncPage.Enter);
+            if (code != null) app.Watch(page._desk.Enter(code));
         }
+
+        /// <summary>Something is being done that must not be cut off.</summary>
+        internal bool IsBusy => _desk.IsBusy;
 
         private SyncingPage(AppView app, SyncHost host) : base(app)
         {
@@ -288,6 +300,7 @@ namespace KillerNotes.Screens
                 Margin = new(-8, 0),
                 Children = { K.Row(W["Bk_Title"], () => App.Show(new BackupsPage(App)), "database"), K.Row(Text("TurnOff"), () => _desk.Open(SyncPage.TurnOff), "close") },
             });
+            if (App.KnowsNetwork) Add(Line(W["Phone_MobileData"], W["Phone_MobileDataHint"], K.Switch(App.UsesMobileData, W["Phone_MobileData"], on => App.UsesMobileData = on)));
             string said = "", had = "";
             _refresh = () =>
             {
@@ -332,6 +345,7 @@ namespace KillerNotes.Screens
             Head(Text("EnterCode"));
             Add(Words(Text("EnterText")));
             var (field, box) = Code(Text("CodeLabel"));
+            box.Text = _code;
             Add(Label(Text("CodeLabel")));
             Add(field);
             Add(Label(Text("DeviceName")));
@@ -339,7 +353,8 @@ namespace KillerNotes.Screens
             void Go() => App.Watch(_desk.Enter(box.Text ?? ""));
             Enters(box, Go);
             Add(Main("right", Text("Next"), Go));
-            Kit.Focus(box);
+            if (string.IsNullOrEmpty(_code)) Kit.Focus(box);   // or the keyboard comes out for a page that's gone in a moment
+            _code = null;
         }
 
         private void CardPage()

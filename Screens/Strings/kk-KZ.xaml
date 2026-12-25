@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Қолданбадан шыққанда соңғы сақтық көшірме осынша ескі болса, көшірме жасалады.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Бұл дерекқордың құпиясөзі жоқ, сондықтан қалтаны аша алатын кез келген адам оның көшірмелерін оқи алады.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Құпиялық саясаты</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Жалғастыру</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Басқа құрылғымен синхрондау</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Бұл кітапша синхрондалып тұр. Басқа құрылғыдағы деректер жаңа кітапшаға түседі.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Суреттер мен аудиожазбаларға мобильді деректерді пайдалану</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Әйтпесе олар Wi-Fi желісін күтеді. Мәтін күтпейді.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Бұл құрылғы {0} күні синхрондаудан шығарылды. Бұл кітапша осы жерден жойылды.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} құрылғысы {1} күні бұл құрылғыны синхрондаудан шығарды. Бұл кітапша осы жерден жойылды.</sys:String>
 </ResourceDictionary>

@@ -1536,7 +1536,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">এখানেও মুছুন</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">সবখানে ফিরিয়ে আনুন</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">ডিভাইস {0} আটকে দেবেন?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">এখন থেকে ডিভাইসটি নতুন কিছু পাবে না। এতে আগে থেকে যা আছে, তা এখান থেকে ফেরত নেওয়া যায় না।</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">এখন থেকে ডিভাইসটি নতুন কিছু পাবে না। ফোন পরের বার সিঙ্ক হওয়ার সময় তার কপি মুছে ফেলে। কম্পিউটারে আগে থেকে যা আছে, তা এখান থেকে ফেরত নেওয়া যায় না।</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">আটকে দিন</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">পুরোনো কোড থাকলে নতুনটি সঙ্গে সঙ্গে কার্যকর হয়। সেটি ছাড়া নতুনটি ৭ দিন পরে কার্যকর হয়, আর ততদিন আপনার যেকোনো ডিভাইস এটি থামাতে পারে।</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">রিকভারি কোড, যদি আপনার কাছে থাকে</sys:String>

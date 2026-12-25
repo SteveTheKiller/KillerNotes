@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">تُنشأ نسخة احتياطية عند مغادرة التطبيق إذا كان عمر آخر نسخة بهذا القدر.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">لا توجد كلمة مرور لقاعدة البيانات هذه، لذا يستطيع أي شخص يفتح المجلد قراءة نسخها الاحتياطية.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">سياسة الخصوصية</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">متابعة</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">المزامنة مع جهاز آخر</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">تتم مزامنة دفتر الملاحظات هذا بالفعل. سيوضع ما على الجهاز الآخر في دفتر جديد.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">استخدام بيانات الهاتف للصور والتسجيلات</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">وإلا فإنها تنتظر شبكة Wi-Fi. أما النص فلا ينتظر.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">تمت إزالة هذا الجهاز من المزامنة بتاريخ {0}، وتم حذف دفتر الملاحظات هذا من هنا.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">الجهاز {0} أزال هذا الجهاز من المزامنة بتاريخ {1}، وتم حذف دفتر الملاحظات هذا من هنا.</sys:String>
 </ResourceDictionary>

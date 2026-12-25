@@ -1584,7 +1584,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Delete here too</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Bring them back everywhere</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Lock out {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">It gets nothing new from now on. What's already on it can't be taken back from here.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">It gets nothing new from now on. A phone deletes its copy the next time it syncs. What's already on a computer can't be taken back from here.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Lock out</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">With the old code, the new one counts at once. Without it, the new one counts after 7 days, and any of your devices can stop it until then.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Recovery code, if you have it</sys:String>

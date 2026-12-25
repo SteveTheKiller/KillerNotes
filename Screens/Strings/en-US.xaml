@@ -74,4 +74,14 @@
     <sys:String x:Key="Str_Phone_BackupWhen">A backup is made when you leave the app and the last one is this old.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">This database has no password, so anyone who can open the folder can read its backups.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Privacy policy</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Continue</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Sync with another device</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">This notepad syncs already. What's on the other device goes into a new one.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Use mobile data for pictures and recordings</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Otherwise they wait for Wi-Fi. Text doesn't.</sys:String>
+
+    <!-- In place of the desktop's, because only a phone deletes its copy. -->
+    <sys:String x:Key="Str_Sync_Removed">This device was removed from sync on {0}. This notepad was deleted here.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} removed this device from sync on {1}. This notepad was deleted here.</sys:String>
 </ResourceDictionary>

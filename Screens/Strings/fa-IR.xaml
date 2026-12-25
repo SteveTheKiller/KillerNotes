@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">وقتی از برنامه خارج می‌شوید و آخرین پشتیبان به این اندازه قدیمی است، یک پشتیبان ساخته می‌شود.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">این پایگاه داده گذرواژه ندارد، پس هر کسی که بتواند پوشه را باز کند می‌تواند پشتیبان‌های آن را بخواند.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">سیاست حریم خصوصی</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">ادامه</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">همگام‌سازی با دستگاه دیگر</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">این دفترچه یادداشت از قبل همگام می‌شود. آنچه روی دستگاه دیگر است به یک دفترچه تازه می‌رود.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">استفاده از داده تلفن همراه برای تصویرها و ضبط‌ها</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">وگرنه منتظر Wi-Fi می‌مانند. متن منتظر نمی‌ماند.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">این دستگاه در تاریخ {0} از همگام‌سازی حذف شد. این دفترچه یادداشت از اینجا حذف شد.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">دستگاه {0} در تاریخ {1} این دستگاه را از همگام‌سازی حذف کرد. این دفترچه یادداشت از اینجا حذف شد.</sys:String>
 </ResourceDictionary>

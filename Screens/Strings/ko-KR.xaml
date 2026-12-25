@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">앱을 떠날 때 마지막 백업이 이만큼 오래되었으면 백업을 만듭니다.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">이 데이터베이스에는 암호가 없으므로 폴더를 열 수 있는 사람은 누구나 백업을 읽을 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">개인정보처리방침</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">계속</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">다른 기기와 동기화</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">이 메모장은 이미 동기화되고 있습니다. 다른 기기의 내용은 새 메모장에 들어갑니다.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">이미지와 녹음에 모바일 데이터 사용</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">끄면 Wi-Fi에 연결될 때까지 기다립니다. 텍스트는 기다리지 않습니다.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">이 기기는 {0}에 동기화에서 제거되었습니다. 이 메모장은 여기에서 삭제되었습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} 기기가 {1}에 이 기기를 동기화에서 제거했습니다. 이 메모장은 여기에서 삭제되었습니다.</sys:String>
 </ResourceDictionary>

@@ -26,7 +26,7 @@ namespace KillerNotes.Engine.Tests
         internal SecondDevice()
         {
             Directory.CreateDirectory(Path.Combine(_folder, "shared"));
-            Here = Means(new PretendDevices.Secrets());
+            Here = Means(new PretendDevices.Secrets(), way => Around(way));
             Host = new SyncHost(Means(new PretendDevices.Secrets()));
             Fast(Host);
             Desk = new SyncDesk(Host, Name, "https://killernotes.net/join", () => Task.FromResult<string?>(null));
@@ -40,8 +40,15 @@ namespace KillerNotes.Engine.Tests
         internal SyncHost Host { get; }
         internal SyncDesk Desk { get; }
 
+        /// <summary>What a test puts between the app and the folder.</summary>
+        internal Func<ISyncPlace, ISyncPlace> Around { get; set; } = way => way;
+
         // Each has its own way there, as two computers have.
-        private SyncMeans Means(ISyncSecrets secrets) => new(secrets, door => [new SyncFolder(Disk, door.Copy, door.Device) { Pause = TimeSpan.FromSeconds(0.3) }], _ => SyncFolder.ForBoxes(Disk));
+        private SyncMeans Means(ISyncSecrets secrets, Func<ISyncPlace, ISyncPlace>? around = null) => new(secrets, door =>
+        {
+            var folder = new SyncFolder(Disk, door.Copy, door.Device) { Pause = TimeSpan.FromSeconds(0.3) };
+            return [around?.Invoke(folder) ?? folder];
+        }, _ => SyncFolder.ForBoxes(Disk));
         private SyncDisk Disk => new(Path.Combine(_folder, "shared"));
 
         /// <summary>The shared folder is on a stick, and somebody pulls it out or puts it back.</summary>
@@ -79,7 +86,12 @@ namespace KillerNotes.Engine.Tests
             Desk.Dispose();
             Host.Close(locked: false);
             Host.Ended.Wait(TimeSpan.FromSeconds(10));
-            Directory.Delete(_folder, recursive: true);
+            // The app that is tested can still be reading there.
+            for (var end = Time.Elapsed + TimeSpan.FromSeconds(10); ;)
+            {
+                try { Directory.Delete(_folder, recursive: true); return; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && Time.Elapsed < end) { Thread.Sleep(20); }
+            }
         }
 
         /// <summary>The titles and texts, one line for each note that isn't deleted or in the trash.</summary>

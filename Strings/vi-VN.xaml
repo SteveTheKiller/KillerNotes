@@ -1587,7 +1587,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_DeleteToo">Xóa cả ở đây</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Khôi phục ở mọi nơi</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Chặn thiết bị {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Từ giờ thiết bị đó không nhận được gì mới nữa. Những gì đã có trên đó thì không thể lấy lại từ đây.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Từ giờ thiết bị đó không nhận được gì mới nữa. Điện thoại sẽ xóa bản sao của nó trong lần đồng bộ tiếp theo. Những gì đã có trên máy tính thì không thể lấy lại từ đây.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Chặn</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Nếu có mã cũ, mã mới có hiệu lực ngay. Nếu không, mã mới có hiệu lực sau 7 ngày, và trước đó thiết bị nào của bạn cũng có thể ngăn lại.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Mã khôi phục, nếu bạn có</sys:String>

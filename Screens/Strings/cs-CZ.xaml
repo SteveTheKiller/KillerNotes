@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Záloha se vytvoří, když aplikaci opustíte a poslední záloha je takto stará.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Tato databáze nemá heslo, takže její zálohy může číst každý, kdo otevře složku.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Zásady ochrany soukromí</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Pokračovat</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Synchronizovat s jiným zařízením</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Tento poznámkový blok se už synchronizuje. Co je v druhém zařízení, přijde do nového.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Používat pro obrázky a nahrávky mobilní data</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Jinak čekají na Wi-Fi. Text nečeká.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Toto zařízení bylo dne {0} odebráno ze synchronizace. Tento poznámkový blok tu byl odstraněn.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Zařízení {0} dne {1} odebralo toto zařízení ze synchronizace. Tento poznámkový blok tu byl odstraněn.</sys:String>
 </ResourceDictionary>

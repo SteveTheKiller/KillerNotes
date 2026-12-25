@@ -1536,7 +1536,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Auch hier löschen</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Überall zurückholen</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">{0} aussperren?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Das Gerät bekommt ab jetzt nichts Neues mehr. Was schon darauf ist, lässt sich von hier aus nicht zurückholen.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Das Gerät bekommt ab jetzt nichts Neues mehr. Ein Telefon löscht seine Kopie beim nächsten Synchronisieren. Was schon auf einem Computer ist, lässt sich von hier aus nicht zurückholen.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Aussperren</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Mit dem alten Code gilt der neue sofort. Ohne ihn gilt der neue nach 7 Tagen, und bis dahin kann jedes deiner Geräte ihn stoppen.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Wiederherstellungscode, falls vorhanden</sys:String>

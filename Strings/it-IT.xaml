@@ -1544,7 +1544,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Elimina anche qui</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Ripristina ovunque</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Bloccare {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">D'ora in poi quel dispositivo non riceve più niente di nuovo. Quello che ha già non si può riprendere da qui.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">D'ora in poi quel dispositivo non riceve più niente di nuovo. Un telefono elimina la sua copia alla sincronizzazione successiva. Quello che è già su un computer non si può riprendere da qui.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Blocca</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Con il vecchio codice, quello nuovo vale subito. Senza, quello nuovo vale dopo 7 giorni, e fino ad allora uno qualsiasi dei tuoi dispositivi può bloccarlo.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Codice di recupero, se ce l'hai</sys:String>

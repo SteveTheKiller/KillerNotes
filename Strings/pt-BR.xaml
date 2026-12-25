@@ -1583,7 +1583,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Excluir aqui também</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Restaurar em todos</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Bloquear {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">A partir de agora esse dispositivo não recebe nada novo. O que já está nele não pode ser removido por aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">A partir de agora esse dispositivo não recebe nada novo. Um telefone exclui a cópia dele na próxima sincronização. O que já está em um computador não pode ser retirado daqui.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Bloquear</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Com o código antigo, o novo vale na hora. Sem ele, o novo vale depois de 7 dias, e qualquer um dos seus dispositivos pode impedi-lo até lá.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Código de recuperação, se você o tiver</sys:String>

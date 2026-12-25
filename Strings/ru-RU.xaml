@@ -1544,7 +1544,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">Удалить и здесь</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Вернуть их везде</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Заблокировать устройство {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">С этого момента оно не получит ничего нового. То, что уже на нём есть, отсюда забрать нельзя.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">С этого момента оно не получит ничего нового. Телефон удалит свою копию при следующей синхронизации. То, что уже есть на компьютере, отсюда забрать нельзя.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Заблокировать</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Со старым кодом новый начинает действовать сразу. Без него новый начинает действовать через 7 дней, и до этого любое из ваших устройств может это остановить.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Код восстановления, если он у вас есть</sys:String>

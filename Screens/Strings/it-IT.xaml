@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Un backup viene creato quando esci dall'app e l'ultimo ha questa età.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Questo database non ha una password, quindi chiunque possa aprire la cartella può leggerne i backup.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Informativa sulla privacy</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Continua</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Sincronizza con un altro dispositivo</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Questo blocco note è già sincronizzato. Quello che c'è sull'altro dispositivo andrà in uno nuovo.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Usa i dati mobili per immagini e registrazioni</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Altrimenti aspettano il Wi-Fi. Il testo non aspetta.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Questo dispositivo è stato rimosso dalla sincronizzazione in data {0}. Questo blocco note qui è stato eliminato.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} ha rimosso questo dispositivo dalla sincronizzazione in data {1}. Questo blocco note qui è stato eliminato.</sys:String>
 </ResourceDictionary>

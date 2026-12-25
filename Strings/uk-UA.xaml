@@ -1583,7 +1583,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">Видалити й тут</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Повернути їх усюди</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Заблокувати пристрій {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Відтепер він не отримає нічого нового. Те, що вже на ньому є, звідси забрати не можна.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">Відтепер він не отримає нічого нового. Телефон видалить свою копію під час наступної синхронізації. Те, що вже є на комп'ютері, звідси забрати не можна.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Заблокувати</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Зі старим кодом новий починає діяти одразу. Без нього новий починає діяти через 7 днів, і до того будь-який із ваших пристроїв може це зупинити.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Код відновлення, якщо він у вас є</sys:String>

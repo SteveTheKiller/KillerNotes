@@ -1534,7 +1534,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">这里也删除</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">在所有设备上恢复</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">禁止 {0} 访问？</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">从现在起，该设备不会再收到任何新内容。设备上已有的内容无法从这里收回。</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">从现在起，该设备不会再收到任何新内容。手机会在下次同步时删除自己的副本。电脑上已有的内容无法从这里收回。</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">禁止访问</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">有旧恢复码时，新恢复码立即生效。没有的话，新恢复码要在 7 天后生效，在此之前你的任何设备都可以阻止它。</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">恢复码（如果你有）</sys:String>

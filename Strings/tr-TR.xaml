@@ -1536,7 +1536,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Burada da sil</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Her yerde geri getir</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">{0} adlı cihaz engellensin mi?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">O cihaz bundan sonra yeni hiçbir şey almaz. İçinde zaten olanlar buradan geri alınamaz.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">O cihaz bundan sonra yeni hiçbir şey almaz. Telefon, bir sonraki senkronizasyonda kendi kopyasını siler. Bir bilgisayarda zaten olanlar buradan geri alınamaz.</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Engelle</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Eski kod varsa yeni kod hemen geçerli olur. Yoksa 7 gün sonra geçerli olur ve o zamana kadar cihazlarınızdan herhangi biri onu durdurabilir.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kurtarma kodu (varsa)</sys:String>

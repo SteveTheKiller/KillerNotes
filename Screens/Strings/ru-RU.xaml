@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Резервная копия создаётся, когда вы выходите из приложения, а последняя копия уже такая старая.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">У этой базы данных нет пароля, поэтому любой, кто может открыть папку, может прочитать её копии.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Политика конфиденциальности</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Продолжить</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Синхронизировать с другим устройством</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Этот блокнот уже синхронизируется. То, что есть на другом устройстве, попадёт в новый.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Использовать мобильные данные для изображений и записей</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Иначе они ждут Wi-Fi. Текст не ждёт.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">{0} это устройство было удалено из синхронизации. Этот блокнот здесь удалён.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{1} устройство {0} удалило это устройство из синхронизации. Этот блокнот здесь удалён.</sys:String>
 </ResourceDictionary>

@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Cadangan dibuat saat Anda meninggalkan aplikasi dan cadangan terakhir sudah selama ini.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Basis data ini tidak memiliki kata sandi, jadi siapa pun yang dapat membuka folder dapat membaca cadangannya.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Kebijakan privasi</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Lanjutkan</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Sinkronkan dengan perangkat lain</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Buku catatan ini sudah disinkronkan. Isi perangkat lain akan masuk ke buku catatan baru.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Gunakan data seluler untuk gambar dan rekaman</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Jika tidak, semuanya menunggu Wi-Fi. Teks tidak menunggu.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Perangkat ini dikeluarkan dari sinkronisasi pada tanggal {0}. Buku catatan ini telah dihapus di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">Perangkat {0} mengeluarkan perangkat ini dari sinkronisasi pada tanggal {1}. Buku catatan ini telah dihapus di sini.</sys:String>
 </ResourceDictionary>

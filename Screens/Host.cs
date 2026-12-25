@@ -20,7 +20,11 @@ namespace KillerNotes.Screens
         /// <summary>Copies something that no keyboard or preview should show.</summary>
         internal virtual Task CopySecret(IClipboard clipboard, string text) => clipboard.SetTextAsync(text);
 
-        /// <summary>The time since the phone was started, with the time it slept. Unlike its clock, nobody can set it.</summary>
+        /// <summary>Tells from any thread whether there is a network, and whether it is one that costs nothing, such as Wi-Fi. Once
+        /// right away and then after every change, until the result is disposed. Null where .NET can tell by itself.</summary>
+        internal virtual IDisposable? WatchNetwork(Action<bool, bool> now) => null;
+
+        /// <summary>The time since the phone was started,with the time it slept. Unlike its clock, nobody can set it.</summary>
         internal virtual TimeSpan SinceStart => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
         /// <summary>The folder somebody picked for the backups. Null when it is not there any more.</summary>

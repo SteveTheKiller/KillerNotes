@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">En säkerhetskopia görs när du lämnar appen och den senaste är så här gammal.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Den här databasen har inget lösenord, så alla som kan öppna mappen kan läsa dess säkerhetskopior.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Integritetspolicy</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Fortsätt</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Synkronisera med en annan enhet</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Det här anteckningsblocket synkroniseras redan. Det som finns på den andra enheten hamnar i ett nytt.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Använd mobildata för bilder och inspelningar</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Annars väntar de på wifi. Text väntar inte.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Den här enheten togs bort från synkroniseringen den {0}. Det här anteckningsblocket har tagits bort här.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} tog bort den här enheten från synkroniseringen den {1}. Det här anteckningsblocket har tagits bort här.</sys:String>
 </ResourceDictionary>

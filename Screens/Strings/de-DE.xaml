@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">Eine Sicherung entsteht, wenn Sie die App verlassen und die letzte so alt ist.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">Diese Datenbank hat kein Kennwort, daher kann jeder, der den Ordner öffnen kann, ihre Sicherungen lesen.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Datenschutzerklärung</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">Weiter</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">Mit einem anderen Gerät synchronisieren</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">Dieser Notizblock wird schon synchronisiert. Was auf dem anderen Gerät ist, kommt in einen neuen.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">Mobile Daten für Bilder und Aufnahmen verwenden</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">Sonst warten sie auf WLAN. Text wartet nicht.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">Dieses Gerät wurde am {0} aus der Synchronisierung entfernt. Dieser Notizblock wurde hier gelöscht.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{0} hat dieses Gerät am {1} aus der Synchronisierung entfernt. Dieser Notizblock wurde hier gelöscht.</sys:String>
 </ResourceDictionary>

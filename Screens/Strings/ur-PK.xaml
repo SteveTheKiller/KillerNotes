@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">ایپ چھوڑنے پر، اگر پچھلا بیک اپ اتنا پرانا ہو، تو ایک بیک اپ بنتا ہے۔</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">اس ڈیٹا بیس کا کوئی پاس ورڈ نہیں، اس لیے فولڈر کھول سکنے والا کوئی بھی اس کے بیک اپ پڑھ سکتا ہے۔</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">رازداری کی پالیسی</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">جاری رکھیں</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">دوسری ڈیوائس کے ساتھ مطابقت پذیر کریں</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">یہ نوٹ پیڈ پہلے سے مطابقت پذیر ہے۔ دوسری ڈیوائس پر جو کچھ ہے، وہ ایک نئے نوٹ پیڈ میں آئے گا۔</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">تصاویر اور ریکارڈنگز کے لیے موبائل ڈیٹا استعمال کریں</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">ورنہ وہ Wi-Fi کا انتظار کرتی ہیں۔ متن انتظار نہیں کرتا۔</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">یہ ڈیوائس {0} کی تاریخ کو مطابقت پذیری سے ہٹا دی گئی۔ یہ نوٹ پیڈ یہاں سے حذف کر دیا گیا۔</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">ڈیوائس {0} نے {1} کی تاریخ کو اس ڈیوائس کو مطابقت پذیری سے ہٹا دیا۔ یہ نوٹ پیڈ یہاں سے حذف کر دیا گیا۔</sys:String>
 </ResourceDictionary>

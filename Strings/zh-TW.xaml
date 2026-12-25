@@ -1536,7 +1536,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">這裡也刪除</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">在所有裝置上還原</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">要禁止 {0} 存取嗎？</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">從現在起，該裝置不會再收到任何新內容。裝置上已有的內容無法從這裡收回。</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">從現在起，該裝置不會再收到任何新內容。手機會在下次同步時刪除自己的複本。電腦上已有的內容無法從這裡收回。</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">禁止存取</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">有舊復原碼時，新復原碼立即生效。沒有的話，新復原碼要在 7 天後生效，在那之前你的任何裝置都能阻止它。</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">復原碼（如果你有）</sys:String>

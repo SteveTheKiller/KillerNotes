@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">アプリを離れたとき、前回のバックアップがこれだけ古ければバックアップを作成します。</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">このデータベースにはパスワードがないため、フォルダーを開ける人なら誰でもバックアップを読めます。</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">プライバシーポリシー</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">続ける</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">別のデバイスと同期</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">このノートパッドはすでに同期されています。もう一方のデバイスの内容は、新しいノートパッドに入ります。</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">画像と録音にモバイルデータを使う</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">オフの場合は Wi-Fi につながるまで待ちます。テキストは待ちません。</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">このデバイスは {0} に同期から削除されました。このノートパッドはこのデバイスから削除されました。</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">{1} に、{0} がこのデバイスを同期から削除しました。このノートパッドはこのデバイスから削除されました。</sys:String>
 </ResourceDictionary>

@@ -1543,7 +1543,7 @@
     <sys:String x:Key="Str_Sync_DeleteToo">یہاں سے بھی حذف کریں</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">انہیں ہر جگہ واپس لائیں</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">ڈیوائس {0} کو بلاک کریں؟</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">اب سے اس ڈیوائس کو کچھ نیا نہیں ملے گا۔ جو کچھ اس پر پہلے سے موجود ہے وہ یہاں سے واپس نہیں لیا جا سکتا۔</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText">اب سے اس ڈیوائس کو کچھ نیا نہیں ملے گا۔ فون اگلی مطابقت پذیری پر اپنی کاپی حذف کر دیتا ہے۔ جو کچھ کسی کمپیوٹر پر پہلے سے موجود ہے وہ یہاں سے واپس نہیں لیا جا سکتا۔</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">بلاک کریں</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">پرانے کوڈ کے ساتھ نیا کوڈ فوراً کارآمد ہو جاتا ہے۔ اس کے بغیر نیا کوڈ 7 دن بعد کارآمد ہوتا ہے، اور تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">ریکوری کوڈ، اگر آپ کے پاس ہے</sys:String>

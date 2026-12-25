@@ -69,4 +69,13 @@
     <sys:String x:Key="Str_Phone_BackupWhen">גיבוי נוצר כשיוצאים מהאפליקציה והגיבוי האחרון ישן כל כך.</sys:String>
     <sys:String x:Key="Str_Phone_BackupPlain">למסד הנתונים הזה אין סיסמה, ולכן כל מי שיכול לפתוח את התיקייה יכול לקרוא את הגיבויים שלו.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">מדיניות פרטיות</sys:String>
+
+    <sys:String x:Key="Str_Phone_Continue">המשך</sys:String>
+    <sys:String x:Key="Str_Phone_SyncWith">סנכרון עם מכשיר אחר</sys:String>
+    <sys:String x:Key="Str_Phone_SyncAnother">פנקס ההערות הזה כבר מסתנכרן. מה שנמצא במכשיר האחר ייכנס לפנקס חדש.</sys:String>
+    <sys:String x:Key="Str_Phone_MobileData">שימוש בנתונים סלולריים לתמונות ולהקלטות</sys:String>
+    <sys:String x:Key="Str_Phone_MobileDataHint">אחרת הן ממתינות ל-Wi-Fi. טקסט לא ממתין.</sys:String>
+
+    <sys:String x:Key="Str_Sync_Removed">המכשיר הזה הוסר מהסנכרון בתאריך {0}, ופנקס ההערות הזה נמחק מכאן.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy">המכשיר {0} הסיר את המכשיר הזה מהסנכרון בתאריך {1}, ופנקס ההערות הזה נמחק מכאן.</sys:String>
 </ResourceDictionary>

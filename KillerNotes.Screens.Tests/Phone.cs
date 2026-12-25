@@ -27,6 +27,13 @@ namespace KillerNotes.Screens.Tests
         internal override string DeviceName => "Pixel 8a";
         internal List<string> Copied { get; } = [];
         internal override Task CopySecret(Avalonia.Input.Platform.IClipboard clipboard, string text) { Copied.Add(text); return Task.CompletedTask; }
+        /// <summary>The phone says whether there is a network, and whether it costs nothing.</summary>
+        internal Action<bool, bool>? Network { get; private set; }
+        internal override IDisposable WatchNetwork(Action<bool, bool> now)
+        {
+            (Network = now)(true, true);
+            return new MemoryStream();
+        }
         internal TimeSpan Running { get; set; } = TimeSpan.FromDays(3);
         internal override TimeSpan SinceStart => Running;
         internal IBackupFolder? Backups { get; set; }
