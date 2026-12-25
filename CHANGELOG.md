@@ -32,7 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, the header of a table from a web page or an imported Markdown file is bold in the note, as it is on Linux and Android.
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes. Their file names and dates were black on dark. In light themes, the lock, minimize and maximize buttons can be read under the mouse.
 - On Windows and Linux, a tag's new color shows in the notes list right away. The tags there kept the old one until their note changed.
-- The red of delete buttons, errors and a card's X is easier to read: lighter in most dark themes, and darker in Light and 98SE.
+- The red of delete buttons, errors and a card's X is easier to read: lighter in most dark themes, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
 - On Linux, a turn of the mouse wheel moves dialogs, menus and cards as far as on Windows, where it went less than half. It also works while the pointer is between two lines, where nothing moved.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.

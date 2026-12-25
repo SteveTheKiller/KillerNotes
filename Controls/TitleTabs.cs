@@ -26,7 +26,15 @@ using System;
 //     as its tabs don't all fit.
 //   - Each app has a switch that keeps the tabs in their own row, "Tabs in title bar" on the window
 //     card, on at first and remembered.
-//   - 98SE keeps its own rules, since a navy caption has no tabs in it. Each app checks for it.
+//   - 98SE arranges its title bar and tabs the way the app's other themes do: the same things in the
+//     bar, the tabs up or in their own row by the same rules. Its gray tabs keep their own look.
+//     Its caption is short, so there it grows to the tabs instead of the tabs to the bar
+//     (ClassicBar), or to whatever else rides in it when that is taller, and the tabs then take that
+//     height. The open tab stands 2px under the caption's top and runs on over the page's two edge
+//     lines, so it joins the page without one. The closed ones stand 2px lower behind it and end
+//     where the page begins (ClassicTab). The open one is 2px wider than its place on each side
+//     (ClassicOverhang), which the app passes to Fit as before. With nothing but the title in it the
+//     caption has the theme's own height again, and WindowChrome's CaptionHeight follows.
 //
 // ---- Wiring it up -------------------------------------------------------------------------
 //   1. Copy this file unchanged. The namespace is shared on purpose, like TabTuck, and nothing in
@@ -68,6 +76,17 @@ namespace KillerFamily.Windowing
 
         /// <summary>How tall a tab is in a title bar of this height.</summary>
         public static double Height(double titleBar) => Math.Max(0, titleBar - Clear);
+
+        /// <summary>98SE: how far the open tab runs over the page, how much lower a closed one stands, and how much wider
+        /// than its place the open one is on each side.</summary>
+        public const double ClassicFoot = 2, ClassicStep = 2, ClassicOverhang = 2;
+
+        /// <summary>98SE: how tall the caption is around tabs this tall, their feet included.</summary>
+        public static double ClassicBar(double tab) => Clear + Math.Max(0, tab - ClassicFoot);
+
+        /// <summary>98SE: where a tab this tall starts and ends, down from the top of its caption.</summary>
+        public static (double Top, double Bottom) ClassicTab(double tab, bool open) =>
+            open ? (Clear, ClassicBar(tab) + ClassicFoot) : (Clear + ClassicStep, ClassicBar(tab));
 
         /// <summary>Whether the strip shows at all with this many tabs.</summary>
         public static bool Shows(int tabs, bool fixedViews = false) => tabs > (fixedViews ? 0 : 1);
