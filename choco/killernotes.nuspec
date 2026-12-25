@@ -26,7 +26,7 @@
 - Note and group cards for color, tags, filing, duplicate and save as template
 - Group manager (Alt+Shift+O): a searchable group tree and sortable note list with drag-and-drop filing and undo
 - Export the whole notepad as Markdown in one step (Alt+E)
-- Syntax highlighting detected paragraph by paragraph, so one note mixes prose with PowerShell, JSON, SQL, C#, Python and ten more without picking a language
+- Syntax highlighting for PowerShell, JSON, SQL, C#, Python and ten more, detected in each paragraph
 - Hyperlinks: Ctrl+K links the selection, typed URLs auto-link, and only web and mail addresses ever open
 - Wikilinks between notes, with incoming and outgoing links, links to notes that do not exist yet, a graph and a heading outline
 - Offline dictation (Ctrl+M): record and transcribe locally, then insert text, an editable recording or both. The speech engine and model download on first use for your processor
@@ -37,7 +37,7 @@
 - Autosave, saved cursor and scroll positions, and a compact preview dropdown for Source, Rendered and Split views (F4), with Markdown and sanitized HTML preview
 - Storage: one SQLite database in a configurable location, portable next to the exe if you like, managed from the Manage databases dialog
 - Version history (Alt+H), a 30-day trash, note templates (Alt+T), daily notes (Alt+D), headings with an outline, checkbox lines and pinned notes
-- Scheduled backups with retention, immediate backup (Alt+B), failure warnings and a restore check that reads the copy without touching your notes
+- Scheduled backups with retention, immediate backup (Shift+F6), failure warnings and a restore check that reads the copy without touching your notes
 - Lock now (Ctrl+Shift+U) closes a password-protected notepad without quitting, and it locks itself when Windows locks or sleeps, or after an idle time you choose
 - Quick note: a small capture box from the tray icon, the taskbar jump list or Win+Alt+N
 - Import a folder of notes from a KillerNotes export, an Obsidian vault or other Markdown, with a preview first
@@ -48,7 +48,8 @@
 - Fourteen themes including a full 98SE recreation; Dark, Light, Black, 98SE and Trash Polka each carry eight accent colors for 49 looks in all
 - Localized in twenty-eight languages, falling back to English
 - One self-contained Windows EXE, no runtime install; installs per-user or for all users, or runs portable
-- GPLv3, local-only, no account, no telemetry
+- Sync with your Linux computers and Android phones, end-to-end encrypted, and off until you turn it on
+- GPLv3, no account, no telemetry
     </description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerNotes/releases/tag/vREPLACE_VERSION</releaseNotes>
   </metadata>

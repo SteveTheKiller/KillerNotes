@@ -2,7 +2,7 @@
   <a href="https://killernotes.net"><img src="docs/wordmark.png" height="180" alt="KillerNotes - Free Encrypted Notepad"></a>
 </p>
 
-A searchable, organized replacement for 80 Notepad tabs: rich notes in tabs, instant full-text search, checked backups, and optional AES-256 encryption for the whole database.
+A searchable, organized replacement for 80 Notepad tabs: rich notes in tabs, instant full-text search, checked backups, optional AES-256 encryption for the whole database, and optional encrypted sync between Windows, Linux, and Android with no account.
 
 The [help page](https://killernotes.net/help.html) covers workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) covers storage, rendering, and security.
 
@@ -16,6 +16,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 - Markdown and HTML preview in Source, Rendered, or Split view, with no browser engine
 - Autosave, version history, a trash, and scheduled backups that are verified and can be test-restored
 - Several databases, each optionally encrypted with SQLCipher, with Lock now, auto-lock, and password-protected .knote and .kndb sharing
+- Sync between your computers and phones, off until you turn it on: end-to-end encrypted, with no account, paired by a code and brought back with a recovery code
 - Offline dictation, SketchPad drawings, recordings, and the Killculator
 - Quick note from the tray, the jump list or Win+Alt+N, and Super+Alt+N on Linux
 - Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown
@@ -87,7 +88,7 @@ KillerNotes checks GitHub for a new version as it does on Windows. The AppImage 
 
 Download [KillerNotes.apk](https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk) on the phone and open it. Android asks once to allow installs from the app you downloaded it with. The app doesn't check for updates, so install a newer .apk over the old one. Your notes stay.
 
-It is a full editor, with encrypted notepads, groups and tags, Markdown, sketches, recordings, dictation on the phone itself, and the same themes and languages as on Windows. The note graph, templates, saved searches, folder import and the Markdown export of a whole notepad are only in the desktop apps. It doesn't sync. The phone opens a copy of a notepad from your PC, and changes stay in that copy.
+It is a full editor, with encrypted notepads, groups and tags, Markdown, sketches, recordings, dictation on the phone itself, and the same themes and languages as on Windows. The note graph, templates, saved searches, folder import and the Markdown export of a whole notepad are only in the desktop apps. Sync keeps the phone and your computers the same. Without it, the phone opens a copy of a notepad from your PC, and changes stay in that copy.
 
 ## Screenshots
 

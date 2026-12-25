@@ -31,6 +31,9 @@ Keep separate notepads per client or job. Create, switch, and export them from o
 Scheduled backups
 Choose a backup folder, run copies every 6 or 12 hours, daily, or weekly, and set how many to keep. Back up immediately with Shift+F6, then restore any copy as a new database without overwriting the original.
 
+The same on all your devices
+Sync between your computers and phones is encrypted, and off until you turn it on. It needs no account.
+
 Linked notes & a graph of them
 Type [[ to link one note to another, including notes you have not written yet - following a dead link offers to create it. Each note lists what points at it, and Ctrl+Shift+B draws the whole notebook as a graph you can arrange, lock notes into place on, and save layouts of. It reopens exactly as you left it.
 The note's link strip lists incoming and outgoing links, including targets not created yet. Click a link to open its note.
@@ -102,6 +105,9 @@ Outlook-স্টাইলে রঙিন লেবেল দিয়ে ন�
 
 নির্ধারিত ব্যাকআপ
 একটি ব্যাকআপ ফোল্ডার বেছে নিন, প্রতি ৬ বা ১২ ঘণ্টা, প্রতিদিন বা প্রতি সপ্তাহে কপি তৈরি করুন এবং কতটি রাখা হবে তা ঠিক করুন। Shift+F6 সঙ্গে সঙ্গে ব্যাকআপ নেয়, আর মূল ডেটাবেস ওভাররাইট না করে যেকোনো কপি নতুন ডেটাবেস হিসেবে পুনরুদ্ধার করা যায়।
+
+আপনার সব ডিভাইসে একই জিনিস
+আপনার কম্পিউটার ও ফোনের মধ্যে সিঙ্ক এনক্রিপ্ট করা, আর আপনি চালু না করা পর্যন্ত বন্ধ থাকে। কোনো অ্যাকাউন্ট লাগে না।
 
 লিঙ্ক করা নোট ও তাদের গ্রাফ
 এক নোটকে অন্য নোটের সঙ্গে লিঙ্ক করতে [[ লিখুন, এমন নোটও চলে যা আপনি এখনও লেখেননি - মৃত লিঙ্ক অনুসরণ করলে সেটি তৈরি করার প্রস্তাব আসে। প্রতিটি নোট দেখায় কী কী তার দিকে নির্দেশ করে, আর Ctrl+Shift+B গোটা নোটবুককে একটি গ্রাফ হিসেবে আঁকে যা আপনি সাজাতে পারেন, যেখানে নোট জায়গায় লক করতে পারেন এবং বিন্যাস সংরক্ষণ করতে পারেন। ঠিক যেভাবে ছেড়ে গিয়েছিলেন সেভাবেই আবার খোলে।
@@ -175,6 +181,9 @@ Udržujte oddělené poznámkové bloky pro každého klienta nebo zakázku. Vyt
 Plánované zálohy
 Vyberte složku pro zálohy, vytvářejte kopie každých 6 nebo 12 hodin, denně či týdně a určete, kolik jich zachovat. Shift+F6 vytvoří zálohu ihned a libovolnou kopii lze obnovit jako novou databázi bez přepsání originálu.
 
+Totéž ve všech vašich zařízeních
+Synchronizace mezi vašimi počítači a telefony je šifrovaná, a dokud ji nezapnete, je vypnutá. Nepotřebuje účet.
+
 Propojené poznámky a jejich graf
 Napište [[ a propojte jednu poznámku s druhou, i s takovou, kterou jste ještě nenapsali - při otevření mrtvého odkazu aplikace nabídne její vytvoření. Každá poznámka vypisuje, co na ni míří, a Ctrl+Shift+B vykreslí celý zápisník jako graf, který můžete uspořádat, zamknout v něm poznámky na místě a ukládat jeho rozvržení. Otevře se přesně tak, jak jste jej opustili.
 Lišta odkazů uvádí příchozí i odchozí odkazy včetně dosud nevytvořených cílů. Kliknutím na odkaz otevřete poznámku.
@@ -246,6 +255,9 @@ Halte separate Notizbücher pro Kunde oder Auftrag. Erstelle, wechsle und export
 
 Geplante Sicherungen
 Wähle einen Sicherungsordner, erstelle Kopien alle 6 oder 12 Stunden, täglich oder wöchentlich und lege fest, wie viele erhalten bleiben. Shift+F6 sichert sofort, und jede Kopie lässt sich als neue Datenbank wiederherstellen, ohne das Original zu überschreiben.
+
+Dasselbe auf allen deinen Geräten
+Die Synchronisierung zwischen deinen Computern und Handys ist verschlüsselt und aus, bis du sie einschaltest. Sie braucht kein Konto.
 
 Verknüpfte Notizen und ein Graph davon
 Tippen Sie [[, um eine Notiz mit einer anderen zu verknüpfen, auch mit Notizen, die Sie noch nicht geschrieben haben - folgt man einem toten Link, wird das Anlegen angeboten. Jede Notiz listet auf, was auf sie zeigt, und Ctrl+Shift+B zeichnet das ganze Notizbuch als Graphen, den Sie anordnen können, in dem Sie Notizen an ihrem Platz sperren und dessen Layouts Sie speichern können. Er öffnet sich genau so wieder, wie Sie ihn verlassen haben.
@@ -319,6 +331,9 @@ Gardez des blocs-notes séparés par client ou par mission. Créez-les, changez-
 Sauvegardes programmées
 Choisissez un dossier de sauvegarde, créez des copies toutes les 6 ou 12 heures, chaque jour ou chaque semaine, et définissez combien en conserver. Shift+F6 lance une sauvegarde immédiate et chaque copie peut être restaurée comme nouvelle base sans écraser l'originale.
 
+La même chose sur tous vos appareils
+La synchronisation entre vos ordinateurs et vos téléphones est chiffrée, et désactivée tant que vous ne l'activez pas. Elle ne demande aucun compte.
+
 Notes liées et un graphe de celles-ci
 Tapez [[ pour lier une note à une autre, y compris des notes que vous n'avez pas encore écrites : suivre un lien mort propose de la créer. Chaque note énumère ce qui pointe vers elle, et Ctrl+Shift+B dessine le carnet entier sous forme de graphe que vous pouvez disposer, sur lequel verrouiller des notes en place et dont vous pouvez enregistrer les mises en page. Il se rouvre exactement tel que vous l'avez laissé.
 La bande de liens affiche les liens entrants et sortants, y compris les cibles pas encore créées. Cliquez sur un lien pour ouvrir sa note.
@@ -390,6 +405,9 @@ Több adatbázis
 
 Ütemezett biztonsági mentések
 Válasszon mentési mappát, készítsen másolatot 6 vagy 12 óránként, naponta vagy hetente, és állítsa be, hány példány maradjon meg. Az Shift+F6 azonnal ment, bármely másolat pedig új adatbázisként állítható vissza az eredeti felülírása nélkül.
+
+Ugyanaz minden eszközén
+A számítógépei és telefonjai közötti szinkronizálás titkosított, és ki van kapcsolva, amíg be nem kapcsolja. Nem kell hozzá fiók.
 
 Összekapcsolt jegyzetek és a gráfjuk
 Írja be a [[ jelet, hogy egyik jegyzetet a másikhoz kapcsolja, akár olyanhoz is, amelyet még nem írt meg - egy holt hivatkozás követésekor a program felajánlja a létrehozását. Minden jegyzet felsorolja, mi mutat rá, a Ctrl+Shift+B pedig gráfként rajzolja ki az egész jegyzettömböt, amelyet elrendezhet, amelyen jegyzeteket rögzíthet a helyükre, és amelynek elrendezéseit mentheti. Pontosan úgy nyílik meg újra, ahogy hagyta.
@@ -463,6 +481,9 @@ Tieni blocchi note separati per cliente o lavoro. Creali, cambiali ed esportali 
 Backup programmati
 Scegli una cartella di backup, crea copie ogni 6 o 12 ore, ogni giorno o ogni settimana e decidi quante conservarne. Esegui subito un backup con Shift+F6, quindi ripristina qualsiasi copia come nuovo database senza sovrascrivere l'originale.
 
+Lo stesso su tutti i tuoi dispositivi
+La sincronizzazione tra i tuoi computer e i tuoi telefoni è cifrata, e disattivata finché non la attivi. Non richiede un account.
+
 Note collegate e un loro grafo
 Digita [[ per collegare una nota a un'altra, incluse note non ancora scritte - seguire un link morto offre di crearle. Ogni nota elenca cosa la punta, e Ctrl+Shift+B disegna l'intero taccuino come un grafo che puoi disporre, su cui bloccare le note in posizione e di cui salvare i layout. Si riapre esattamente come lo hai lasciato.
 La barra dei collegamenti elenca link in entrata e in uscita, inclusi destinatari non ancora creati. Clicca un link per aprire la nota.
@@ -534,6 +555,9 @@ Outlook 風に、色付きラベルでノートにタグ付け。タグはサイ
 
 スケジュールバックアップ
 バックアップ先を選び、6時間または12時間ごと、毎日、毎週の間隔と保存数を設定できます。Shift+F6ですぐにバックアップし、元のデータベースを上書きせずに任意のコピーを新しいデータベースとして復元できます。
+
+どのデバイスでも同じ内容に
+パソコンとスマートフォンの間の同期は暗号化され、オンにするまで無効です。アカウントは不要です。
 
 リンクされたノートとそのグラフ
 [[ と入力すればノート同士をリンクできます。まだ書いていないノートも対象で、存在しないリンクをたどると作成するかどうか尋ねられます。各ノートには何がそれを指しているかが並び、Ctrl+Shift+B でノートブック全体がグラフとして描かれます。並べ替えたり、ノートを位置に固定したり、配置を保存したりできます。閉じたときのままの状態で開き直します。
@@ -607,6 +631,9 @@ SQLite FTS5 индексінде теру барысында барлық жаз
 Жоспарланған сақтық көшірмелер
 Сақтық көшірме қалтасын таңдаңыз, көшірмелерді әр 6 немесе 12 сағат сайын, күнделікті не апта сайын жасап, қанша көшірме сақталатынын белгілеңіз. Shift+F6 бірден көшірме жасайды, ал кез келген көшірмені түпнұсқаны алмастырмай жаңа дерекқор ретінде қалпына келтіруге болады.
 
+Барлық құрылғыларыңызда бірдей
+Компьютерлеріңіз бен телефондарыңыз арасындағы синхрондау шифрланған және оны өзіңіз қоспайынша өшірулі тұрады. Тіркелгі қажет емес.
+
 Байланысқан жазбалар және олардың графы
 Бір жазбаны екіншісіне, соның ішінде әлі жазбаған жазбаларға да сілтеу үшін [[ теріңіз - жоқ сілтеме бойынша өту оны жасауды ұсынады. Әр жазба өзіне не нұсқайтынын тізеді, ал Ctrl+Shift+B бүкіл дәптерді граф етіп салады, оны реттеуге, жазбаларды орнында бекітуге және орналасуларын сақтауға болады. Ол тап сіз қалдырған күйінде қайта ашылады.
 Сілтеме жолағы кіріс және шығыс сілтемелерді, әлі жасалмаған нысандарды да көрсетеді. Жазбаны ашу үшін сілтемені басыңыз.
@@ -678,6 +705,9 @@ Ha separate notatblokker per kunde eller oppdrag. Opprett, bytt og eksporter dem
 
 Planlagte sikkerhetskopier
 Velg en sikkerhetskopimappe, kjør kopier hver 6. eller 12. time, daglig eller ukentlig, og bestem hvor mange som skal beholdes. Ta en sikkerhetskopi med en gang med Shift+F6, og gjenopprett så en hvilken som helst kopi som en ny database uten å overskrive originalen.
+
+Det samme på alle enhetene dine
+Synkroniseringen mellom datamaskinene og telefonene dine er kryptert, og av til du slår den på. Den krever ingen konto.
 
 Lenkede notater og en graf over dem
 Skriv [[ for å lenke ett notat til et annet, også notater du ikke har skrevet ennå - når du følger en død lenke, blir du spurt om du vil opprette den. Hvert notat viser hva som peker på det, og Ctrl+Shift+B tegner hele notatboken som en graf du kan ordne, låse notater fast i og lagre layouter av. Den åpnes igjen akkurat slik du forlot den.
@@ -751,6 +781,9 @@ Prowadź osobne notatniki dla każdego klienta lub zlecenia. Twórz, przełącza
 Zaplanowane kopie zapasowe
 Wybierz folder kopii, uruchamiaj je co 6 lub 12 godzin, codziennie albo co tydzień i określ, ile zachować. Shift+F6 tworzy kopię od razu, a każdą kopię można przywrócić jako nową bazę bez nadpisywania oryginału.
 
+To samo na wszystkich twoich urządzeniach
+Synchronizacja między twoimi komputerami i telefonami jest szyfrowana i wyłączona, dopóki jej nie włączysz. Nie wymaga konta.
+
 Powiązane notatki i ich graf
 Wpisz [[, aby połączyć jedną notatkę z drugą, także z taką, której jeszcze nie napisano - przejście martwym odnośnikiem proponuje jej utworzenie. Każda notatka wymienia to, co na nią wskazuje, a Ctrl+Shift+B rysuje cały notatnik jako graf, który można rozmieszczać, blokować w nim notatki w miejscu i zapisywać jego układy. Otwiera się dokładnie tak, jak go zostawiono.
 Pasek linków pokazuje linki przychodzące i wychodzące, także do jeszcze nieutworzonych celów. Kliknij link, aby otworzyć notatkę.
@@ -822,6 +855,9 @@ Mantenha cadernos separados por cliente ou trabalho. Crie, troque e exporte a pa
 
 Backups agendados
 Escolha uma pasta de backup, faça cópias a cada 6 ou 12 horas, diárias ou semanais, e defina quantas manter. Faça backup na hora com Shift+F6 e restaure qualquer cópia como um novo banco de dados sem sobrescrever o original.
+
+O mesmo em todos os seus dispositivos
+A sincronização entre os seus computadores e celulares é criptografada e fica desativada até você ativar. Não precisa de conta.
 
 Notas com links & um grafo delas
 Digite [[ para ligar uma nota a outra, inclusive notas que você ainda não escreveu: seguir um link morto oferece criá-la. Cada nota lista o que aponta para ela, e Ctrl+Shift+B desenha o caderno inteiro como um grafo que você pode organizar, travar notas no lugar e salvar layouts. Ele reabre exatamente como você o deixou.
@@ -895,6 +931,9 @@ Toda a interface está traduzida para 28 idiomas, alternáveis ao vivo sem reini
 Резервные копии по расписанию
 Выберите папку, создавайте копии каждые 6 или 12 часов, ежедневно или еженедельно и задайте, сколько копий хранить. Shift+F6 запускает копирование сразу, а любую копию можно восстановить как новую базу без перезаписи оригинала.
 
+Одно и то же на всех ваших устройствах
+Синхронизация между вашими компьютерами и телефонами зашифрована и выключена, пока вы её не включите. Учётная запись не нужна.
+
 Связанные заметки и граф по ним
 Наберите [[, чтобы связать одну заметку с другой, включая заметки, которых вы ещё не написали - переход по несуществующей ссылке предложит её создать. Каждая заметка перечисляет то, что на неё указывает, а Ctrl+Shift+B рисует весь блокнот графом, который можно расставлять, фиксировать в нём заметки и сохранять раскладки. Он открывается ровно таким, каким вы его оставили.
 Панель ссылок показывает входящие и исходящие ссылки, включая ещё не созданные цели. Нажмите ссылку, чтобы открыть заметку.
@@ -966,6 +1005,9 @@ Her müşteri veya iş için ayrı not defterleri tutun. Bunları tek bir ileti�
 
 Zamanlanmış yedekler
 Bir yedekleme klasörü seçin, kopyaları 6 veya 12 saatte bir, günlük ya da haftalık oluşturun ve kaç kopyanın saklanacağını belirleyin. Shift+F6 hemen yedek alır ve herhangi bir kopya özgün veritabanının üzerine yazmadan yeni bir veritabanı olarak geri yüklenebilir.
+
+Tüm cihazlarınızda aynı içerik
+Bilgisayarlarınız ve telefonlarınız arasındaki senkronizasyon şifrelidir ve siz açana kadar kapalıdır. Hesap gerektirmez.
 
 Bağlantılı notlar ve bunların grafiği
 Bir notu başka bir nota bağlamak için [[ yazın; henüz yazmadığınız notlar da olabilir - ölü bir bağlantıyı izlediğinizde onu oluşturmanız önerilir. Her not kendisine işaret edenleri listeler ve Ctrl+Shift+B tüm defteri, yerleştirebileceğiniz, notları yerine kilitleyebileceğiniz ve düzenlerini kaydedebileceğiniz bir grafik olarak çizer. Tam bıraktığınız gibi yeniden açılır.
@@ -1039,6 +1081,9 @@ Arayüzün tamamı 28 dile çevrildi; yeniden başlatmadan anında değiştirile
 Резервні копії за розкладом
 Виберіть теку для резервних копій, створюйте копії кожні 6 чи 12 годин, щодня або щотижня й задайте, скільки зберігати. Створюйте копію одразу через Shift+F6, а потім відновлюйте будь-яку копію як нову базу даних без перезапису оригіналу.
 
+Те саме на всіх ваших пристроях
+Синхронізація між вашими комп'ютерами й телефонами зашифрована й вимкнена, доки ви її не ввімкнете. Обліковий запис не потрібен.
+
 Зв'язані нотатки та їхній граф
 Наберіть [[, щоб пов'язати одну нотатку з іншою, зокрема з тими, які ви ще не написали - перехід за мертвим посиланням пропонує створити її. Кожна нотатка перелічує те, що на неї вказує, а Ctrl+Shift+B малює весь блокнот як граф, який можна розташовувати, фіксувати в ньому нотатки на місці та зберігати макети. Він відкривається саме так, як ви його залишили.
 Смуга посилань показує вхідні й вихідні посилання, включно з ще не створеними цілями. Натисніть посилання, щоб відкрити нотатку.
@@ -1110,6 +1155,9 @@ Giữ các sổ ghi chú riêng biệt cho từng khách hàng hoặc công vi�
 
 Sao lưu theo lịch
 Chọn thư mục sao lưu, tạo bản sao mỗi 6 hoặc 12 giờ, hằng ngày hoặc hằng tuần, rồi đặt số lượng cần giữ. Shift+F6 sao lưu ngay và mọi bản sao đều có thể được khôi phục thành cơ sở dữ liệu mới mà không ghi đè bản gốc.
+
+Giống nhau trên mọi thiết bị của bạn
+Việc đồng bộ giữa máy tính và điện thoại của bạn được mã hóa và tắt cho đến khi bạn bật. Không cần tài khoản.
 
 Ghi chú có liên kết & một biểu đồ của chúng
 Gõ [[ để liên kết một ghi chú với ghi chú khác, bao gồm cả những ghi chú bạn chưa viết - theo một liên kết chết sẽ đề nghị tạo nó. Mỗi ghi chú liệt kê những ghi chú trỏ đến nó, và Ctrl+Shift+B vẽ toàn bộ sổ tay dưới dạng một đồ thị mà bạn có thể sắp xếp, khóa ghi chú vào vị trí, và lưu bố cục. Nó mở lại chính xác như bạn đã để nó.
@@ -1183,6 +1231,9 @@ Toàn bộ giao diện được dịch sang 28 ngôn ngữ, có thể chuyển �
 定时备份
 选择备份文件夹，设置每 6 或 12 小时、每天或每周创建副本，并决定保留数量。按 Shift+F6 可立即备份，任何副本都能还原为新数据库，不会覆盖原始数据库。
 
+所有设备上的内容都一样
+电脑和手机之间的同步经过加密，默认关闭，由你自己打开。不需要账户。
+
 链接笔记与它们的图谱
 输入 [[ 就能把一条笔记链接到另一条，包括还没写的笔记 - 前往空链接时会提议替你创建。每条笔记都会列出有什么指向它，而 Ctrl+Shift+B 会把整个笔记本画成一张图谱，你可以排列它、把笔记锁在原位，也能保存布局。它会照你离开时的样子重新打开。
 笔记链接栏显示传入和传出链接，包括尚未创建的目标。点击链接可打开笔记。
@@ -1254,6 +1305,9 @@ F4 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。原生 WPF
 
 排程備份
 選擇備份資料夾，設定每 6 或 12 小時、每天或每週建立副本，並決定保留數量。按 Shift+F6 可立即備份，任何副本都能還原為新的資料庫，不會覆寫原始資料庫。
+
+所有裝置上的內容都一樣
+電腦和手機之間的同步經過加密，預設關閉，由您自己開啟。不需要帳號。
 
 連結筆記與它們的圖譜
 輸入 [[ 就能把一則筆記連到另一則，包括還沒寫的筆記 - 前往空連結時會提議替你建立。每則筆記都會列出有什麼指向它，而 Ctrl+Shift+B 會把整本筆記本畫成一張圖譜，你可以排列它、把筆記鎖在原位，也能儲存版面。它會照你離開時的樣子重新開啟。
@@ -1327,6 +1381,9 @@ Hranite ločene beležnice za posamezne stranke ali opravila. Ustvarite, preklop
 Načrtovane varnostne kopije
 Izberite mapo za varnostne kopije, nastavite kopiranje na 6 ali 12 ur, dnevno ali tedensko ter določite število ohranjenih kopij. Shift+F6 takoj ustvari kopijo, katero koli kopijo pa lahko obnovite kot novo zbirko brez prepisovanja izvirnika.
 
+Enako v vseh vaših napravah
+Sinhronizacija med vašimi računalniki in telefoni je šifrirana in izklopljena, dokler je ne vklopite. Ne potrebuje računa.
+
 Povezani zapiski in njihov graf
 Vnesite [[, da zapisek povežete z drugim, tudi še nenapisanim zapiskom. Odpiranje nedelujoče povezave ponudi njegovo ustvarjanje. Vsak zapisek pokaže, kateri kažejo nanj. Ctrl+Shift+B izriše celotno beležnico kot graf, v katerem lahko razporejate in zaklepate zapiske ter shranjujete postavitve. Znova se odpre točno tako, kot ste ga pustili.
 Trak povezav zapiska prikazuje vhodne in izhodne povezave, tudi na še neustvarjene cilje. Kliknite povezavo, da odprete njen zapisek.
@@ -1398,6 +1455,9 @@ Mantén blocs de notas separados por cliente o trabajo. Créalos, cámbialos y e
 
 Copias de seguridad programadas
 Elige una carpeta de copias, créalas cada 6 o 12 horas, a diario o cada semana, y decide cuántas conservar. Shift+F6 crea una copia de inmediato y cualquier copia puede restaurarse como una base nueva sin sobrescribir la original.
+
+Lo mismo en todos tus dispositivos
+La sincronización entre tus ordenadores y teléfonos va cifrada y está desactivada hasta que la actives. No necesita cuenta.
 
 Notas enlazadas y un grafo de ellas
 Escribe [[ para enlazar una nota con otra, incluidas notas que aún no has escrito: al seguir un enlace roto se te ofrece crearla. Cada nota enumera lo que apunta a ella, y Ctrl+Shift+B dibuja todo el cuaderno como un grafo que puedes organizar, en el que puedes bloquear notas en su sitio y del que puedes guardar distribuciones. Se reabre exactamente como lo dejaste.
@@ -1471,6 +1531,9 @@ Ha separata block per kund eller uppdrag. Skapa, byt och exportera dem från en 
 Schemalagda säkerhetskopior
 Välj en mapp för säkerhetskopior, kör kopior var 6:e eller 12:e timme, varje dag eller varje vecka, och ställ in hur många som sparas. Säkerhetskopiera direkt med Shift+F6 och återställ sedan valfri kopia som en ny databas utan att skriva över originalet.
 
+Samma sak på alla dina enheter
+Synkroniseringen mellan dina datorer och mobiler är krypterad, och av tills du slår på den. Den kräver inget konto.
+
 Länkade anteckningar och en graf över dem
 Skriv [[ för att länka en anteckning till en annan, även till anteckningar du ännu inte har skrivit - om du följer en död länk erbjuds du att skapa den. Varje anteckning visar vad som pekar på den, och Ctrl+Shift+B ritar hela anteckningsboken som en graf som du kan ordna, låsa anteckningar på plats i och spara layouter av. Den öppnas igen precis som du lämnade den.
 Anteckningens länkfält visar inkommande och utgående länkar, även mål som inte har skapats ännu. Klicka på en länk för att öppna dess anteckning.
@@ -1542,6 +1605,9 @@ Outlook처럼 색깔 레이블로 메모에 태그를 붙입니다. 태그는 �
 
 예약 백업
 백업 폴더를 선택하고 6시간 또는 12시간마다, 매일, 매주 복사본을 만들고 보관할 개수를 정합니다. Shift+F6로 즉시 백업하고, 어느 복사본이든 원본을 덮어쓰지 않고 새 데이터베이스로 복원할 수 있습니다.
+
+모든 기기에서 똑같이
+컴퓨터와 휴대폰 간 동기화는 암호화되며, 직접 켜기 전까지는 꺼져 있습니다. 계정이 필요 없습니다.
 
 연결된 메모와 그 그래프
 [[를 입력해 한 메모를 다른 메모에 연결합니다. 아직 쓰지 않은 메모도 가능하며, 없는 링크를 따라가면 새로 만들겠냐는 안내가 나옵니다. 각 메모에는 자신을 가리키는 메모가 나열되고, Ctrl+Shift+B는 전체 노트북을 그래프로 그립니다. 그래프에서 배치를 바꾸고, 메모를 제자리에 고정하고, 레이아웃을 저장할 수 있습니다. 그래프는 마지막으로 둔 그대로 다시 열립니다.
@@ -1615,6 +1681,9 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 نسخ احتياطي مجدول
 اختر مجلد النسخ الاحتياطي، واجعل النسخ تُنشأ كل 6 أو 12 ساعة أو يوميًا أو أسبوعيًا، وحدّد عدد النسخ المحتفَظ بها. أنشئ نسخة فورًا بالاختصار Shift+F6، ثم استعد أي نسخة كقاعدة بيانات جديدة دون الكتابة فوق الأصل.
 
+الشيء نفسه على كل أجهزتك
+المزامنة بين أجهزة الكمبيوتر والهواتف لديك مشفّرة، ومتوقفة حتى تشغّلها. لا تحتاج إلى حساب.
+
 ملاحظات مترابطة ومخطط لها
 اكتب [[ لربط ملاحظة بأخرى، حتى لو لم تكتب الأخرى بعد، وعند اتباع رابط غير موجود يُعرض عليك إنشاؤه. تعرض كل ملاحظة ما يشير إليها، ويرسم Ctrl+Shift+B دفتر ملاحظاتك كله على شكل مخطط يمكنك ترتيبه وتثبيت الملاحظات في أماكنها فيه وحفظ تخطيطاته. ويُعاد فتحه كما تركته تمامًا.
 يعرض شريط الروابط في الملاحظة الروابط الواردة والصادرة، بما فيها الوجهات التي لم تُنشأ بعد. انقر رابطًا لفتح ملاحظته.
@@ -1686,6 +1755,9 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 
 גיבויים מתוזמנים
 בחרו תיקיית גיבוי, הריצו עותקים כל 6 או 12 שעות, מדי יום או מדי שבוע, וקבעו כמה עותקים לשמור. גיבוי מיידי ב-Shift+F6, ואז שחזור של כל עותק כמסד נתונים חדש בלי לדרוס את המקורי.
+
+אותו דבר בכל המכשירים שלך
+הסנכרון בין המחשבים והטלפונים שלך מוצפן, וכבוי עד שמפעילים אותו. לא צריך חשבון.
 
 הערות מקושרות וגרף שלהן
 הקלידו [[ כדי לקשר הערה אחת לאחרת, גם להערות שעוד לא כתבתם. מעבר דרך קישור שבור מציע ליצור אותה. כל הערה מציגה מה מצביע אליה, ו-Ctrl+Shift+B משרטט את כל המחברת כגרף שאפשר לסדר, לנעול בו הערות במקומן ולשמור את הפריסות שלו. הוא נפתח מחדש בדיוק כפי שהשארתם אותו.
@@ -1759,6 +1831,9 @@ F4 עובר בין מקור, תצוגה מעובדת ותצוגה מפוצלת �
 پشتیبان‌گیری زمان‌بندی‌شده
 یک پوشه پشتیبان انتخاب کنید، نسخه‌برداری را هر 6 یا 12 ساعت، روزانه یا هفتگی اجرا کنید و تعداد نسخه‌های نگه‌داری‌شده را تعیین کنید. با Shift+F6 فوراً پشتیبان بگیرید، سپس هر نسخه را بدون بازنویسی پایگاه داده اصلی، به‌عنوان یک پایگاه داده جدید بازیابی کنید.
 
+همه‌چیز یکسان روی همه دستگاه‌هایتان
+همگام‌سازی میان رایانه‌ها و گوشی‌های شما رمزگذاری شده و تا وقتی روشنش نکنید خاموش است. به حساب کاربری نیاز ندارد.
+
 یادداشت‌های پیوندی و نمودار آن‌ها
 [[ را تایپ کنید تا یادداشتی را به یادداشت دیگر پیوند دهید، حتی یادداشت‌هایی که هنوز ننوشته‌اید. با دنبال کردن پیوند ناقص، پیشنهاد ساخت آن یادداشت داده می‌شود. هر یادداشت فهرست یادداشت‌هایی را که به آن اشاره می‌کنند نشان می‌دهد و Ctrl+Shift+B کل دفترچه را به‌شکل نمودار می‌کشد که می‌توانید آن را بچینید، یادداشت‌ها را در جایشان قفل کنید و چیدمان‌ها را ذخیره کنید. نمودار دقیقاً همان‌طور که رها کرده‌اید دوباره باز می‌شود.
 نوار پیوند یادداشت، پیوندهای ورودی و خروجی را فهرست می‌کند، از جمله مقصدهایی که هنوز ساخته نشده‌اند. روی یک پیوند کلیک کنید تا یادداشتش باز شود.
@@ -1830,6 +1905,9 @@ SQLite FTS5 انڈیکس پر ٹائپ کرتے ہی تمام نوٹس میں م
 
 شیڈول شدہ بیک اپس
 بیک اپ فولڈر چنیں، ہر 6 یا 12 گھنٹے، روزانہ یا ہفتہ وار کاپیاں بنوائیں، اور طے کریں کہ کتنی رکھنی ہیں۔ Shift+F6 سے فوراً بیک اپ لیں، پھر کسی بھی کاپی کو اصل کو مٹائے بغیر نئے ڈیٹا بیس کے طور پر بحال کریں۔
+
+آپ کی تمام ڈیوائسز پر ایک جیسا
+آپ کے کمپیوٹرز اور فونز کے درمیان مطابقت پذیری انکرپٹڈ ہے، اور جب تک آپ اسے آن نہ کریں بند رہتی ہے۔ اکاؤنٹ کی ضرورت نہیں۔
 
 آپس میں جڑے نوٹس اور ان کا گراف
 [[ ٹائپ کر کے ایک نوٹ کو دوسرے سے جوڑیں، ان نوٹس سمیت جو آپ نے ابھی لکھے نہیں۔ بے منزل لنک پر جائیں تو اسے بنانے کی پیشکش ہوتی ہے۔ ہر نوٹ میں دکھایا جاتا ہے کہ کون سے نوٹس اس کی طرف اشارہ کرتے ہیں، اور Ctrl+Shift+B پوری نوٹ بک کو گراف کی شکل میں کھینچ دیتا ہے جسے آپ ترتیب دے سکتے ہیں، نوٹس کو جگہ پر لاک کر سکتے ہیں اور ترتیبیں محفوظ کر سکتے ہیں۔ یہ بالکل ویسے ہی دوبارہ کھلتا ہے جیسے آپ نے چھوڑا تھا۔
@@ -1903,6 +1981,9 @@ F4 Markdown اور HTML کے لیے ماخذ، رینڈر شدہ اور تقسی
 निर्धारित बैकअप
 बैकअप फ़ोल्डर चुनें, हर 6 या 12 घंटे, रोज़ाना या साप्ताहिक प्रतियाँ बनवाएँ, और तय करें कि कितनी रखनी हैं। Shift+F6 से तुरंत बैकअप लें, फिर किसी भी प्रति को मूल को बदले बिना नए डेटाबेस के रूप में पुनर्स्थापित करें।
 
+आपके सभी डिवाइस पर एक जैसा
+आपके कंप्यूटरों और फ़ोन के बीच सिंक एन्क्रिप्टेड है, और जब तक आप इसे चालू न करें, बंद रहता है। खाता नहीं चाहिए।
+
 लिंक किए गए नोट और उनका ग्राफ़
 एक नोट को दूसरे से जोड़ने के लिए [[ टाइप करें, उन नोट से भी जो आपने अभी लिखे नहीं हैं। अधूरे लिंक पर जाने पर उसे बनाने का विकल्प मिलता है। हर नोट दिखाता है कि कौन-से नोट उसकी ओर इशारा करते हैं, और Ctrl+Shift+B पूरी नोटबुक को ग्राफ़ के रूप में बनाता है, जिसमें आप नोट को सजा सकते हैं, जगह पर लॉक कर सकते हैं और लेआउट सहेज सकते हैं। यह ठीक वैसे ही दोबारा खुलता है जैसा आपने छोड़ा था।
 नोट की लिंक पट्टी आने वाले और जाने वाले लिंक दिखाती है, उन लक्ष्यों सहित जो अभी बने नहीं हैं। किसी लिंक पर क्लिक करके उसका नोट खोलें।
@@ -1974,6 +2055,9 @@ Simpan buku catatan terpisah untuk setiap klien atau pekerjaan. Buat, beralih, d
 
 Pencadangan terjadwal
 Pilih folder cadangan, jalankan penyalinan setiap 6 atau 12 jam, harian, atau mingguan, lalu tentukan berapa banyak yang disimpan. Cadangkan seketika dengan Shift+F6, lalu pulihkan salinan mana pun sebagai database baru tanpa menimpa yang asli.
+
+Sama di semua perangkat Anda
+Sinkronisasi antara komputer dan ponsel Anda terenkripsi, dan mati sampai Anda mengaktifkannya. Tidak memerlukan akun.
 
 Catatan bertaut & grafiknya
 Ketik [[ untuk menautkan satu catatan ke catatan lain, termasuk catatan yang belum Anda tulis. Mengikuti tautan mati akan menawarkan untuk membuatnya. Setiap catatan menampilkan daftar catatan yang menunjuk kepadanya, dan Ctrl+Shift+B menggambar seluruh buku catatan sebagai grafik yang bisa Anda atur, kunci posisi catatannya, dan simpan tata letaknya. Grafik terbuka kembali persis seperti yang Anda tinggalkan.
