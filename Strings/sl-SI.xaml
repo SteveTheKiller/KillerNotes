@@ -1455,4 +1455,16 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne moremo jih prebrati in ne moremo pomagati.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se kopija v strežniku izbriše.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Hranite to stran kot hišni ključ. Kdor jo ima, lahko prebere vse.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Že seznanjene naprave</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Ima tudi {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Naprava {0} bo dobila vprašanje, takoj ko bo tu odprta beležnica {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Vprašanje bo dobila, takoj ko bo tu odprta beležnica {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Vprašanje je poslano. Odgovor je mogoč do {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">Naprava {0} želi v to napravo dodati {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Dodam {0} v to napravo?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Iz naprave {0}, zapiski: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">V tej napravi iz nje še ni ničesar. Tu bo samostojna beležnica.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Ta ponudba je potekla.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Izgubi tudi: {0}</sys:String>
 </ResourceDictionary>

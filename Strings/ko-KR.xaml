@@ -1553,4 +1553,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">기기도 이 코드도 없으면 데이터를 복구할 수 없습니다. 저희는 데이터를 읽을 수 없고, 도와 드릴 수도 없습니다.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">12개월 동안 어느 기기도 동기화하지 않으면 서버에 있는 사본은 삭제됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">이 종이는 집 열쇠처럼 잘 보관하세요. 이것을 가진 사람은 누구든 모든 것을 읽을 수 있습니다.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">이미 페어링된 기기</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">{0} 메모장도 있음</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">여기에서 {1} 메모장을 열면 {0} 기기에 질문이 전달됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">여기에서 {0} 메모장을 열면 질문이 전달됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">질문을 보냈습니다. 답변 기한: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} 기기가 이 기기에 {1} 메모장을 추가하려고 합니다.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">이 기기에 {0} 메모장을 추가하시겠습니까?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">{0}에서 보냄, 메모: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">아직 이 기기에는 그 내용이 없습니다. 여기에서 별도의 메모장이 됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">이 제안은 종료되었습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">다음도 함께 잃게 됩니다: {0}</sys:String>
 </ResourceDictionary>

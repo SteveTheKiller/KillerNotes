@@ -1596,4 +1596,16 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Without a device or this code, your data can't be recovered. We can't read it, and we can't help.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">If none of your devices syncs for 12 months, the copy on the server is deleted.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Keep this page like a house key. Whoever has it can read everything.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Paired already</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Also has {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{0} will be asked as soon as {1} is open here.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Will be asked as soon as {0} is open here.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Asked. Can answer until {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} wants to add {1} to this device.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Add {0} to this device?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">From {0}, notes: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Nothing of it is on this device yet. It becomes a notepad of its own here.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">This offer has ended.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">It also loses: {0}</sys:String>
 </ResourceDictionary>

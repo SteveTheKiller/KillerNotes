@@ -1593,4 +1593,16 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Vi kan ikke lese dem, og vi kan ikke hjelpe.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien på serveren.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Ta vare på dette arket som en husnøkkel. Den som har det, kan lese alt.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Allerede paret</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Har også {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{0} blir spurt så snart {1} er åpen her.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Blir spurt så snart {0} er åpen her.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Spurt. Kan svare til {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} vil legge til {1} på denne enheten.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Legge til {0} på denne enheten?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Fra {0}, notater: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Ingenting av den er på denne enheten ennå. Her blir den en egen notatblokk.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Dette tilbudet er avsluttet.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Den mister også: {0}</sys:String>
 </ResourceDictionary>

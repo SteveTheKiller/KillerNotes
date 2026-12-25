@@ -1475,4 +1475,16 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Bez urządzenia albo tego kodu nie da się odzyskać twoich danych. Nie możemy ich odczytać i nie możemy pomóc.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Jeśli żadne z twoich urządzeń nie będzie się synchronizować przez 12 miesięcy, kopia na serwerze zostanie usunięta.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Przechowuj tę stronę jak klucz do domu. Kto ją ma, może wszystko przeczytać.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Już sparowane</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Ma też {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Urządzenie {0} dostanie pytanie, gdy tylko {1} będzie tu otwarty.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Dostanie pytanie, gdy tylko {0} będzie tu otwarty.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Pytanie wysłane. Można odpowiedzieć do {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">Urządzenie {0} chce dodać {1} na tym urządzeniu.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Dodać {0} na tym urządzeniu?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Z urządzenia {0}, notatki: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Na tym urządzeniu nic z niego jeszcze nie ma. Tutaj będzie to osobny notatnik.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Ta propozycja już wygasła.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Straci też: {0}</sys:String>
 </ResourceDictionary>

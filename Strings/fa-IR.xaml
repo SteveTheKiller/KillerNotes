@@ -1454,4 +1454,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. ما نمی‌توانیم آن‌ها را بخوانیم و نمی‌توانیم کمکی بکنیم.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، رونوشت روی سرور حذف می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">این برگه را مثل کلید خانه نگه دارید. هر کسی که آن را داشته باشد می‌تواند همه‌چیز را بخواند.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">دستگاه‌های جفت‌شده</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">{0} را هم دارد</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">به محض باز شدن {1} در اینجا، از دستگاه {0} پرسیده می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">به محض باز شدن {0} در اینجا پرسیده می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">پرسیده شد. تا {0} می‌توان پاسخ داد.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">دستگاه {0} می‌خواهد {1} را به این دستگاه اضافه کند.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">{0} به این دستگاه اضافه شود؟</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">از {0}، یادداشت‌ها: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">هنوز چیزی از آن روی این دستگاه نیست. اینجا یک دفترچه یادداشت جداگانه می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">این پیشنهاد به پایان رسیده است.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">این‌ها را هم از دست می‌دهد: {0}</sys:String>
 </ResourceDictionary>

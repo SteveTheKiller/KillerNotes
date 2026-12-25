@@ -1549,4 +1549,16 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Sans aucun appareil et sans ce code, vos données sont irrécupérables. Nous ne pouvons pas les lire, et nous ne pouvons pas vous aider.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Si aucun de vos appareils ne se synchronise pendant 12 mois, la copie sur le serveur est supprimée.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Gardez cette page comme la clé de votre maison. Toute personne qui l'a peut tout lire.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Déjà associés</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">A aussi {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">La question sera posée à {0} dès que {1} sera ouvert ici.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">La question lui sera posée dès que {0} sera ouvert ici.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Question envoyée. Réponse possible jusqu'au {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} veut ajouter {1} à cet appareil.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Ajouter {0} à cet appareil ?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">De {0}, notes : {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Rien n'en est encore sur cet appareil. Il devient ici un bloc-notes à part.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Cette offre est terminée.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Il perd aussi : {0}</sys:String>
 </ResourceDictionary>

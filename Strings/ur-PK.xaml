@@ -1555,4 +1555,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ ہم اسے نہیں پڑھ سکتے، اور ہم مدد نہیں کر سکتے۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو سرور پر موجود کاپی حذف کر دی جاتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">اس صفحے کو گھر کی چابی کی طرح سنبھال کر رکھیں۔ جس کے پاس یہ ہو وہ سب کچھ پڑھ سکتا ہے۔</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">پہلے سے جڑی ہوئی ڈیوائسز</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">اس میں {0} بھی ہے</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">یہاں {1} کھلتے ہی ڈیوائس {0} سے پوچھا جائے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">یہاں {0} کھلتے ہی پوچھا جائے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">پوچھا گیا۔ {0} تک جواب دیا جا سکتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">ڈیوائس {0} اس ڈیوائس میں {1} شامل کرنا چاہتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">اس ڈیوائس میں {0} شامل کریں؟</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">{0} سے، نوٹس: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">اس میں سے ابھی کچھ بھی اس ڈیوائس پر نہیں ہے۔ یہاں یہ ایک الگ نوٹ پیڈ بنے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">یہ پیشکش ختم ہو چکی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">اس ڈیوائس سے یہ بھی چلا جائے گا: {0}</sys:String>
 </ResourceDictionary>

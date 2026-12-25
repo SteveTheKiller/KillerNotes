@@ -1556,4 +1556,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">Құрылғысыз немесе осы кодсыз деректеріңізді қалпына келтіру мүмкін емес. Біз оларды оқи алмаймыз және көмектесе алмаймыз.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Құрылғыларыңыздың бірде-біреуі 12 ай бойы синхрондалмаса, сервердегі көшірме жойылады.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Бұл парақты үйдің кілтіндей сақтаңыз. Кімде болса, сол бәрін оқи алады.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Бұрыннан жұпталған</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Мұнда {0} да бар</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Осында {1} ашылған бойда {0} құрылғысына сұрақ жіберіледі.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Осында {0} ашылған бойда сұрақ жіберіледі.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Сұрақ жіберілді. Жауап беру мерзімі: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} құрылғысы осы құрылғыға {1} қосқысы келеді.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Осы құрылғыға {0} қосылсын ба?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">{0} құрылғысынан, жазбалар: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Одан бұл құрылғыда әзірге ештеңе жоқ. Мұнда ол жеке кітапша болады.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Бұл ұсыныс аяқталды.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Ол мыналардан да айырылады: {0}</sys:String>
 </ResourceDictionary>

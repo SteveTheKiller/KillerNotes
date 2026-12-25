@@ -1595,4 +1595,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">Без пристрою або цього коду ваші дані відновити неможливо. Ми не можемо їх прочитати й не можемо допомогти.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Якщо жоден із ваших пристроїв не синхронізується 12 місяців, копію на сервері буде видалено.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Зберігайте цей аркуш, як ключ від дому. Хто його має, може прочитати все.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Уже пов'язані</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Там є і {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Пристрій {0} отримає запитання, щойно тут буде відкрито {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Отримає запитання, щойно тут буде відкрито {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Запитання надіслано. Відповісти можна до {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">Пристрій {0} хоче додати {1} на цей пристрій.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Додати {0} на цей пристрій?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">З пристрою {0}, нотатки: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">На цьому пристрої з нього ще нічого немає. Тут це буде окремий блокнот.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Ця пропозиція вже не діє.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Він також втратить: {0}</sys:String>
 </ResourceDictionary>

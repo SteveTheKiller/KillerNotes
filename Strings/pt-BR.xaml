@@ -1595,4 +1595,16 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Nós não podemos lê-los e não podemos ajudar.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Se nenhum dos seus dispositivos sincronizar por 12 meses, a cópia no servidor é excluída.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Guarde esta folha como a chave da sua casa. Quem a tiver pode ler tudo.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Já emparelhados</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Também tem {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{0} receberá a pergunta assim que {1} estiver aberto aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Receberá a pergunta assim que {0} estiver aberto aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Pergunta enviada. Pode responder até {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} quer adicionar {1} a este dispositivo.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Adicionar {0} a este dispositivo?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">De {0}, notas: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Ainda não há nada dele neste dispositivo. Aqui ele será um bloco separado.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Esta oferta terminou.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Também perde: {0}</sys:String>
 </ResourceDictionary>

@@ -1555,4 +1555,16 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Kami tidak dapat membacanya, dan kami tidak dapat membantu.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan di server dihapus.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Simpan halaman ini seperti kunci rumah. Siapa pun yang memegangnya dapat membaca semuanya.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Sudah dipasangkan</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Juga punya {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{0} akan ditanya begitu {1} dibuka di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Akan ditanya begitu {0} dibuka di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Sudah ditanya. Bisa menjawab sampai {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} ingin menambahkan {1} ke perangkat ini.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Tambahkan {0} ke perangkat ini?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Dari {0}, catatan: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Belum ada isinya di perangkat ini. Di sini ia menjadi buku catatan tersendiri.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Tawaran ini sudah berakhir.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Perangkat itu juga kehilangan: {0}</sys:String>
 </ResourceDictionary>

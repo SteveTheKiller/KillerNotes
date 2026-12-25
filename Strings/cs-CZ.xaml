@@ -1545,4 +1545,16 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumíme a pomoct vám nemůžeme.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie na serveru se smaže.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Uchovávejte tuto stránku jako klíč od domu. Kdo ji má, může všechno číst.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Už spárovaná zařízení</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Má také {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Zařízení {0} dostane dotaz, jakmile tu bude otevřený {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Dostane dotaz, jakmile tu bude otevřený {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Dotaz odeslán. Odpovědět jde do {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">Zařízení {0} chce do tohoto zařízení přidat {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Přidat {0} do tohoto zařízení?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Ze zařízení {0}, poznámky: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">V tomto zařízení z něj zatím nic není. Bude tu jako samostatný poznámkový blok.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Tato nabídka skončila.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Přijde také o: {0}</sys:String>
 </ResourceDictionary>

@@ -1548,4 +1548,16 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamayız ve yardım edemeyiz.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa sunucudaki kopya silinir.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Bu sayfayı ev anahtarı gibi saklayın. Ona sahip olan herkes her şeyi okuyabilir.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Zaten eşleştirilmiş</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Bunda {0} da var</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{1} burada açılır açılmaz {0} adlı cihaza sorulacak.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">{0} burada açılır açılmaz sorulacak.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Soruldu. Son yanıt tarihi: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0}, bu cihaza {1} eklemek istiyor.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">{0} bu cihaza eklensin mi?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Gönderen: {0}, notlar: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Bu cihazda henüz ondan hiçbir şey yok. Burada ayrı bir not defteri olacak.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Bu teklif sona erdi.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Şunları da kaybeder: {0}</sys:String>
 </ResourceDictionary>

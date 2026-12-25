@@ -1599,4 +1599,16 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_SheetOnly">Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Chúng tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao trên máy chủ sẽ bị xóa.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Hãy cất trang này như cất chìa khóa nhà. Ai có nó đều đọc được mọi thứ.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Đã ghép đôi</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Cũng có {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">Thiết bị {0} sẽ được hỏi ngay khi {1} được mở ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Sẽ được hỏi ngay khi {0} được mở ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Đã hỏi. Có thể trả lời đến {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">Thiết bị {0} muốn thêm {1} vào thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Thêm {0} vào thiết bị này?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Từ {0}, ghi chú: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Chưa có gì của nó trên thiết bị này. Ở đây nó sẽ là một sổ riêng.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Lời đề nghị này đã kết thúc.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Thiết bị đó cũng mất: {0}</sys:String>
 </ResourceDictionary>

@@ -1574,4 +1574,16 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_SheetOnly">Eszköz vagy e kód nélkül az adatai nem állíthatók helyre. Nem tudjuk elolvasni őket, és nem tudunk segíteni.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Ha egyik eszköze sem szinkronizál 12 hónapig, a szerveren lévő másolat törlődik.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Őrizze ezt a lapot úgy, mint a házkulcsot. Akinél van, mindent elolvashat.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Már párosítva</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Ez is megvan rajta: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">A kérdés akkor jut el ide: {0}, amikor itt meg van nyitva: {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">A kérdés akkor jut el hozzá, amikor itt meg van nyitva: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Megkérdezve. Eddig válaszolhat: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} hozzá szeretné adni ehhez az eszközhöz: {1}.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">Hozzáadja ehhez az eszközhöz: {0}?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Innen: {0}, jegyzetek: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Ebből még semmi sincs ezen az eszközön. Itt önálló jegyzetfüzet lesz belőle.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Ez az ajánlat véget ért.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Ezt is elveszíti: {0}</sys:String>
 </ResourceDictionary>

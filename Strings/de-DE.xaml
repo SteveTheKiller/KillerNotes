@@ -1548,4 +1548,16 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Wir können sie nicht lesen, und wir können nicht helfen.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird die Kopie auf dem Server gelöscht.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">Bewahre dieses Blatt auf wie einen Hausschlüssel. Wer es hat, kann alles lesen.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">Bereits gekoppelt</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">Hat auch {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">{0} wird gefragt, sobald {1} hier geöffnet ist.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">Wird gefragt, sobald {0} hier geöffnet ist.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">Gefragt. Antwort möglich bis {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} möchte {1} zu diesem Gerät hinzufügen.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">{0} zu diesem Gerät hinzufügen?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">Von {0}, Notizen: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">Davon ist noch nichts auf diesem Gerät. Hier wird daraus ein eigener Notizblock.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">Dieses Angebot ist abgelaufen.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">Das Gerät verliert auch: {0}</sys:String>
 </ResourceDictionary>

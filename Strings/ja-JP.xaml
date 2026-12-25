@@ -1546,4 +1546,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">デバイスもこのコードもないと、データは復元できません。私たちには読むことができず、お手伝いもできません。</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">12 か月間どのデバイスも同期しないと、サーバー上のコピーは削除されます。</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">このページは家の鍵と同じように大切に保管してください。持っている人は、すべてを読むことができます。</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">ペアリング済み</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">{0} もあります</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">ここで {1} を開くと、{0} に確認が届きます。</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">ここで {0} を開くと確認が届きます。</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">確認を送りました。回答期限: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} が {1} をこのデバイスに追加しようとしています。</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">{0} をこのデバイスに追加しますか?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">{0} から、ノート: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">その内容はまだこのデバイスにありません。ここでは別のノートパッドになります。</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">この確認は終了しました。</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">次のものも使えなくなります: {0}</sys:String>
 </ResourceDictionary>

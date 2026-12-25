@@ -1575,4 +1575,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">إذا لم يبقَ لديك أي جهاز ولا هذا الرمز، فلا يمكن استرداد بياناتك. نحن لا نستطيع قراءتها، ولا نستطيع المساعدة.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">إذا لم يتزامن أي جهاز من أجهزتك لمدة 12 شهرًا، تُحذف النسخة الموجودة على الخادم.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">احتفظ بهذه الصفحة كما تحتفظ بمفتاح المنزل. من يملكها يستطيع قراءة كل شيء.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">أجهزة مقترنة بالفعل</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">لديه أيضًا {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">سيُسأل الجهاز {0} فور فتح {1} هنا.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">سيُسأل فور فتح {0} هنا.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">أُرسل السؤال. يمكن الرد حتى {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">يريد الجهاز {0} إضافة {1} إلى هذا الجهاز.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">إضافة {0} إلى هذا الجهاز؟</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">من {0}، الملاحظات: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">لا يوجد منه شيء على هذا الجهاز بعد. سيصبح هنا دفتر ملاحظات مستقلًا.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">انتهى هذا العرض.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">سيفقد الجهاز أيضًا: {0}</sys:String>
 </ResourceDictionary>

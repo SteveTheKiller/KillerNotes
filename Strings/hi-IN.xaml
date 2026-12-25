@@ -1456,4 +1456,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">किसी डिवाइस या इस कोड के बिना आपका डेटा वापस नहीं लाया जा सकता। हम उसे पढ़ नहीं सकते, और हम मदद नहीं कर सकते।</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">अगर 12 महीनों तक आपका कोई भी डिवाइस सिंक नहीं होता, तो सर्वर पर रखी कॉपी हटा दी जाती है।</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">इस पन्ने को घर की चाबी की तरह संभालकर रखें। जिसके पास यह है, वह सब कुछ पढ़ सकता है।</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">पहले से जुड़े डिवाइस</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">इसमें {0} भी है</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">यहाँ {1} खुलते ही डिवाइस {0} से पूछा जाएगा।</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">यहाँ {0} खुलते ही पूछा जाएगा।</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">पूछा गया। {0} तक जवाब दिया जा सकता है।</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">डिवाइस {0} इस डिवाइस में {1} जोड़ना चाहता है।</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">इस डिवाइस में {0} जोड़ें?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">{0} से, नोट: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">इसका कुछ भी अभी इस डिवाइस पर नहीं है। यहाँ यह एक अलग नोटपैड बनेगा।</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">यह प्रस्ताव समाप्त हो गया है।</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">उस डिवाइस से यह भी हट जाएगा: {0}</sys:String>
 </ResourceDictionary>

@@ -1454,4 +1454,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אנחנו לא יכולים לקרוא אותם, ואנחנו לא יכולים לעזור.</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק בשרת יימחק.</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">כדאי לשמור על הדף הזה כמו על מפתח לבית. מי שמחזיק בו יכול לקרוא הכול.</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">כבר משויכים</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">יש בו גם {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">המכשיר {0} יישאל ברגע ש-{1} ייפתח כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">יישאל ברגע ש-{0} ייפתח כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">השאלה נשלחה. אפשר לענות עד {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">המכשיר {0} רוצה להוסיף את {1} למכשיר הזה.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">להוסיף את {0} למכשיר הזה?</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">מהמכשיר {0}, הערות: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">עדיין אין ממנו כלום במכשיר הזה. כאן הוא יהיה פנקס הערות נפרד.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">ההצעה הזאת הסתיימה.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">הוא מאבד גם את: {0}</sys:String>
 </ResourceDictionary>

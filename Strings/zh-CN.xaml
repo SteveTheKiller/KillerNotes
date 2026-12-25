@@ -1546,4 +1546,16 @@
     <sys:String x:Key="Str_Sync_SheetOnly">如果没有任何设备，也没有这个代码，你的数据就无法恢复。我们无法读取你的数据，也帮不了你。</sys:String>
     <sys:String x:Key="Str_Sync_SheetYear">如果你的设备连续 12 个月都没有同步，服务器上的副本会被删除。</sys:String>
     <sys:String x:Key="Str_Sync_SheetKeep">请像保管家门钥匙一样保管这一页。拿到它的人可以读取所有内容。</sys:String>
+    <!-- One more notepad for a device that is paired already -->
+    <sys:String x:Key="Str_Sync_Known">已配对</sys:String>
+    <sys:String x:Key="Str_Sync_KnownFrom">也有 {0}</sys:String>
+    <sys:String x:Key="Str_Sync_Offered">在这里打开 {1} 后，会立即询问 {0}。</sys:String>
+    <sys:String x:Key="Str_Sync_AskedSoon">在这里打开 {0} 后会立即询问。</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil">已询问。可在 {0} 之前回答。</sys:String>
+    <sys:String x:Key="Str_Sync_Offer">{0} 想把 {1} 添加到此设备。</sys:String>
+    <sys:String x:Key="Str_Sync_OfferHead">将 {0} 添加到此设备？</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFrom">来自 {0}，笔记: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText">此设备上还没有它的任何内容。它会在这里成为一个单独的笔记本。</sys:String>
+    <sys:String x:Key="Str_Sync_OfferOver">此邀请已结束。</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveAlso">它还会失去: {0}</sys:String>
 </ResourceDictionary>
