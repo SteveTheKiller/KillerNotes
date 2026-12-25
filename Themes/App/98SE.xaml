@@ -35,7 +35,8 @@
     <Thickness x:Key="BarPadding">3</Thickness>
     <!-- The 98SE frame keeps the 2px reach it has always had, one pixel inside the white edge. -->
     <Thickness x:Key="BarLayerMargin">-2</Thickness>
-    <Thickness x:Key="ContentPaneMargin">0,5,0,0</Thickness>
+    <!-- The page starts where the caption ends, so the open tab in the caption runs into it. -->
+    <Thickness x:Key="ContentPaneMargin">0</Thickness>
     <Thickness x:Key="PickerContentMargin">3</Thickness>
     <Thickness x:Key="PickerButtonsMargin">3,4,3,4</Thickness>
     <sys:Double x:Key="EditorSelectionOpacity">0.75</sys:Double>

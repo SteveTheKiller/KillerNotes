@@ -15,9 +15,12 @@ using KillerNotes.Services;
 // still opens into its note. The tabs share the bar there (TitleTabs.Widest at most, Crowded at
 // least), fill its height, and always leave at least TitleTabs.Grab of empty title bar after the note
 // search to drag the window by. One open note shows no strip at all, here or in the row. When the
-// bar is too short for even one tab, or the tabs are at the bottom, or the theme is 98SE (a navy
-// Win98 caption has no tabs in it), the strip sits in its own row as before; the setting stays on
-// and the tabs come back up once the window is wide enough again.
+// bar is too short for even one tab, or the tabs are at the bottom, the strip sits in its own row as
+// before; the setting stays on and the tabs come back up once the window is wide enough again.
+//
+// 98SE holds the same things in its title bar by the same rules. Its caption is short, so it grows to
+// them (FitClassicCaption), and its tabs are Windows 98's, drawn by the window behind the strip
+// (NoteTabs.RetroStrip.cs).
 //
 // KillerNotes differs from KillerScan in three ways:
 //   - The card does not span the window: the sidebar sits on its left or right. The strip is kept
@@ -50,7 +53,7 @@ namespace KillerNotes.Shell
         private const string TabsInTitleBarSetting = "TabsInTitleBar";
         private bool _tabsInTitleSetting;
         private bool _tabsInTitle;
-        private double _titleTabLeft, _titleTabWidth, _titleTabDrop;
+        private double _titleTabLeft, _titleTabWidth, _titleTabDrop, _titleTabHeight;
         private bool _titleTabsQueued;
 
         /// <summary>InitNoteTabs' hook: reads the setting and re-runs the fit whenever an input to it changes.</summary>
@@ -68,10 +71,35 @@ namespace KillerNotes.Shell
             ((INotifyCollectionChanged)_tabs.Tabs).CollectionChanged += (_, _) => QueueTitleTabs();
             Loaded += (_, _) => QueueTitleTabs();
             DpiChanged += (_, _) => QueueTitleTabs();
-            // A theme can take the tabs out of the title bar (98SE) or let them back in.
-            ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(
-                new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
-            BuildClassicSearchRow();   // ClassicSearchRow.cs
+            // 98SE's bar has another height, and its tabs another shape.
+            ThemeManager.ThemeChanged += () =>
+            {
+                FitClassicCaption();
+                Dispatcher.BeginInvoke(new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
+            };
+            FitClassicCaption();
+            ApplySidebarInsets();
+        }
+
+        /// <summary>
+        /// 98SE's caption is short, so it grows to what rides in it: to the note search with the family's gap over and under
+        /// it, and at least to its tabs, whether they are up or not, so the page doesn't move with the second note. Behind the
+        /// lock screen only the title is left, and it has the theme's own height again. Every other theme's bar keeps its own.
+        /// </summary>
+        private void FitClassicCaption()
+        {
+            const string key = "TitleBarHeight";
+            bool classic = ThemeManager.Current == Theme.SE98;
+            foreach (var button in new[] { SearchFilterBtn, SidebarReplaceBtn })
+                button.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "RailButton");
+            if (!classic || TitleSearchSlot.Visibility != Visibility.Visible)
+            {
+                NotesTitleBar.Resources.Remove(key);
+                return;
+            }
+            double tab = TryFindResource("TabBandHeight") is double band ? band : 0;
+            double bar = Math.Max(TitleTabs.ClassicBar(tab), TitleNoteSearch.Height + 2 * TitleTabs.Clear);
+            if (!(NotesTitleBar.Resources[key] is double was && was == bar)) NotesTitleBar.Resources[key] = bar;
         }
 
         /// <summary>On unless the tile turned it off, as in KillerScan and KillerShot.</summary>
@@ -96,14 +124,15 @@ namespace KillerNotes.Shell
         {
             FitTitleSearch();   // TitleSearch.cs
             bool fits = TitleTabsFit(out double left, out double width);
-            double drop = fits ? TitleTabDrop() : 0;
+            double drop = fits ? TitleTabDrop() : 0, height = fits ? TitleTabHeight() : 0;
             bool moved = fits && (Math.Abs(left - _titleTabLeft) > 0.25 || Math.Abs(width - _titleTabWidth) > 0.01
-                || Math.Abs(drop - _titleTabDrop) > 0.01);
+                || Math.Abs(drop - _titleTabDrop) > 0.01 || Math.Abs(height - _titleTabHeight) > 0.01);
             if (!force && fits == _tabsInTitle && !moved) return;
             bool switched = fits != _tabsInTitle;
             _titleTabLeft = left;
             _titleTabWidth = width;
             _titleTabDrop = drop;
+            _titleTabHeight = height;
             _tabsInTitle = fits;
             PlaceTitleTabBand();
             if (switched || force)
@@ -162,7 +191,7 @@ namespace KillerNotes.Shell
         private bool TitleTabStretch(out double searchLeft, out double page, out double to)
         {
             searchLeft = page = to = 0;
-            if (!_tabsInTitleSetting || NoteTabBar.TabsAtBottom || ThemeManager.Current == Theme.SE98) return false;
+            if (!_tabsInTitleSetting || NoteTabBar.TabsAtBottom) return false;
             if (!NotesTitleBar.IsVisible || NotesTitleBar.ActualWidth <= 0 || !NotePaneFace.IsVisible || NotePaneFace.ActualWidth <= 0)
                 return false;
             searchLeft = TitleNoteSearch.IsVisible
@@ -181,10 +210,12 @@ namespace KillerNotes.Shell
         /// <summary>
         /// The band's bottom margin in the title bar: its foot ends one stroke of the card's top border below the
         /// card's top edge, as the family tab tucks one row, and one stroke more off whole device rows (KillerUI
-        /// TabTuck). The band is unscaled in the title bar and the card is not, so both are checked.
+        /// TabTuck). The band is unscaled in the title bar and the card is not, so both are checked. 98SE's reaches over
+        /// the page's two edge lines, where the painter lets the open tab's foot end (NoteTabs.RetroStrip.cs).
         /// </summary>
         private double TitleTabDrop()
         {
+            if (ThemeManager.Current == Theme.SE98) return -TitleTabs.ClassicFoot;
             Point edge = NotePaneFace.TranslatePoint(new Point(0, 0), NotesTitleBar);
             double stroke = NotePaneFace.TranslatePoint(new Point(0, NotePaneFace.BorderThickness.Top), NotesTitleBar).Y - edge.Y;
             bool offRows = KillerFamily.Windowing.TabTuck.OffWholeRows(NoteTabBar.Band)
@@ -192,6 +223,10 @@ namespace KillerNotes.Shell
             double tuck = stroke + KillerFamily.Windowing.TabTuck.Extra(offRows, stroke);
             return NotesTitleBar.ActualHeight - (edge.Y + tuck);
         }
+
+        /// <summary>How tall the strip is in the title bar. 98SE's open tab runs on over the page.</summary>
+        private double TitleTabHeight() => TitleTabs.Height(NotesTitleBar.ActualHeight)
+            + (ThemeManager.Current == Theme.SE98 ? TitleTabs.ClassicFoot : 0);
 
         /// <summary>Moves the strip between its row above the card and the title bar.</summary>
         private void PlaceTitleTabBand()
@@ -206,7 +241,7 @@ namespace KillerNotes.Shell
             {
                 NoteTabBar.TabMin = TitleTabs.Crowded;
                 NoteTabBar.TabMax = TitleTabs.Widest;
-                NoteTabBar.SetTitleBarMode(true, TitleTabs.Height(NotesTitleBar.ActualHeight));
+                NoteTabBar.SetTitleBarMode(true, _titleTabHeight);
                 Grid.SetRow(NoteTabBar, 0);
                 Grid.SetColumn(NoteTabBar, 0);
                 Grid.SetColumnSpan(NoteTabBar, 3);
@@ -232,13 +267,13 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>
-        /// SystemMenu.Extras.cs adds this tile in the last row, before Close. It dims with the tabs at the bottom
-        /// or on 98SE, where the tabs keep their own row. E737 is KillerScan's glyph for the same tile.
+        /// SystemMenu.Extras.cs adds this tile in the last row, before Close. It dims with the tabs at the bottom,
+        /// where they keep their own row. E737 is KillerScan's glyph for the same tile.
         /// </summary>
         private KillerFamily.Controls.CardTile TabsInTitleTile()
         {
             string caption = Loc("Str_Sys_TabsInTitle");
-            bool enabled = !NoteTabBar.TabsAtBottom && ThemeManager.Current != Theme.SE98;
+            bool enabled = !NoteTabBar.TabsAtBottom;
             return new KillerFamily.Controls.CardTile(char.ConvertFromUtf32(0xE737), caption, null,
                 () => SetTabsInTitleBar(!_tabsInTitleSetting), false, enabled)
             { Checked = _tabsInTitleSetting, Id = "TabsInTitle" };

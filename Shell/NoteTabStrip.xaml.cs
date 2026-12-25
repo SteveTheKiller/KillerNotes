@@ -134,8 +134,12 @@ namespace KillerNotes.Shell
         /// <summary>The room at each end of the tabs for a foot curve while the strip is in the title bar.</summary>
         internal double TitleFlareRoom => InTitleBar ? FlareRoom() : 0;
 
-        /// <summary>A tab's foot curve reaches this far past its side (the theme's tab corner radius).</summary>
-        internal double FlareRoom() =>TryFindResource("TabCornerRadius") is CornerRadius r && r.TopLeft > 0 ? Math.Ceiling(r.TopLeft) : 8;
+        /// <summary>A tab's foot curve reaches this far past its side (the theme's tab corner radius). 98SE's tabs have no
+        /// curves; its open tab is this much wider than its place instead.</summary>
+        internal double FlareRoom() => Classic ? KillerFamily.Windowing.TitleTabs.ClassicOverhang
+            : TryFindResource("TabCornerRadius") is CornerRadius r && r.TopLeft > 0 ? Math.Ceiling(r.TopLeft) : 8;
+
+        private static bool Classic => Services.ThemeManager.Current == Services.Theme.SE98;
 
         public bool TabsAtBottom { get; private set; }
         /// <summary>Set while the notepad is locked or switching: the tabs are kept but never drawn,
@@ -187,8 +191,40 @@ namespace KillerNotes.Shell
         // overhangs its row a little more, and the title still has its full height. The sides keep the theme's values.
         private static readonly string[] TitleCompactPaddings = ["TabPadding", "TabActivePadding", "TabFocusPadding"];
 
+        // 98SE in the title bar. The window draws the tabs behind the strip there (NoteTabs.RetroStrip.cs), so that the
+        // bar shows through their cut corners, and the strip's own faces are see-through. A closed tab ends where the page
+        // begins and starts lower than the open one, which runs on over the page's two edge lines, so both have the same
+        // middle and their titles stand on one row.
+        private void ApplyClassicTitle(bool on)
+        {
+            foreach (string face in new[] { "TabInactiveBrush", "BgFlyout" })
+                if (on) TabStripHost.Resources[face] = Brushes.Transparent;
+                else TabStripHost.Resources.Remove(face);
+            // The new note and overflow buttons are dark on the window's gray, so on the caption they are raised gray buttons
+            // like the window's own beside them, as tall and on the same line: the middle of the bar, not of the strip.
+            NewTabButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "PaneViewButton");
+            TabOverflowButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "GrungeCalendarNavButton");
+            double tall = on && TryFindResource("CaptionButtonHeight") is double caption ? caption : 20;
+            var around = on ? new Thickness(2, 0, 2, KillerFamily.Windowing.TitleTabs.Clear + KillerFamily.Windowing.TitleTabs.ClassicFoot)
+                            : new Thickness(2, 4, 2, 3);
+            foreach (var button in new[] { NewTabButton, TabOverflowButton })
+            {
+                if (button.Height != tall) button.Height = tall;
+                if (button.Margin != around) button.Margin = around;
+            }
+            if (!on) return;
+            foreach (string key in TabPlacementMargins)
+                TabBar.Resources[key] = key.StartsWith("TabActive", StringComparison.Ordinal) ? new Thickness(0)
+                    : new Thickness(0, KillerFamily.Windowing.TitleTabs.ClassicStep, 0, KillerFamily.Windowing.TitleTabs.ClassicFoot);
+            TabBar.Resources["RetroActiveContentMargin"] = new Thickness(0);
+        }
+
         private void ApplyTitleCompact()
         {
+            var host = new Thickness(TitleFlareRoom, 0, 0, 0);
+            if (TabStripHost.Margin != host) TabStripHost.Margin = host;
+            ApplyClassicTitle(InTitleBar && Classic);
+            if (InTitleBar && Classic) { TabBar.Resources.Remove("TabCloseMargin"); return; }
             foreach (string key in TitleCompactPaddings)
             {
                 if (InTitleBar && Application.Current?.TryFindResource(key) is Thickness t)
@@ -207,8 +243,6 @@ namespace KillerNotes.Shell
             // The 98SE corner pixels paint window face, which is not what sits behind a tab in the title bar.
             if (InTitleBar) TabBar.Resources["TabRetroCornerVisibility"] = Visibility.Collapsed;
             else TabBar.Resources.Remove("TabRetroCornerVisibility");
-            var host = new Thickness(TitleFlareRoom, 0, 0, 0);
-            if (TabStripHost.Margin != host) TabStripHost.Margin = host;
         }
 
         private void OnThemeChanged() { ApplyPlacementChrome(); Refresh(); }
@@ -254,7 +288,7 @@ namespace KillerNotes.Shell
             if (active >= 0 && active < _tabWindow) _tabWindow = active;
             else if (active >= _tabWindow + count) _tabWindow = active - count + 1;
             bool fills = !overflow && TabStripHost.Width >= available - 0.5;
-            bool retroTabs = Services.ThemeManager.Current == Services.Theme.SE98;
+            bool retroTabs = Classic;
             for (int i = 0; i < tabs.Count; i++)
             {
                 var tab = tabs[i];
@@ -306,10 +340,9 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>
-        /// 98SE with the strip on top in its own row: the window's painter (NoteTabs.RetroStrip.cs) draws every
-        /// edge of every tab and of the page under them, pixel for pixel as Win98's tab control, so the tabs' own
-        /// outlines, bevels, corner pixels and divider lines stand down and each tab is a plain face. Below the card
-        /// or in the title bar the tabs keep drawing their own chrome.
+        /// 98SE with the strip on top, in its own row or in the title bar: the window's painter (NoteTabs.RetroStrip.cs)
+        /// draws every edge of every tab and of the page under them, pixel for pixel as Win98's tab control, so the tabs'
+        /// own outlines, bevels, corner pixels and divider lines stand down and each tab is a plain face.
         /// </summary>
         internal bool RetroPainted { get; private set; }
 
@@ -338,9 +371,8 @@ namespace KillerNotes.Shell
 
         private void ApplyRetroPainted()
         {
-            bool retro = !InTitleBar && Services.ThemeManager.Current == Services.Theme.SE98;
-            RetroPainted = retro && !TabsAtBottom;
-            RetroPaintedBelow = retro && TabsAtBottom;
+            RetroPainted = Classic && !TabsAtBottom;
+            RetroPaintedBelow = Classic && TabsAtBottom;
             foreach (var (key, value) in RetroPaintedOff)
             {
                 if (RetroPainted) TabBar.Resources[key] = value;

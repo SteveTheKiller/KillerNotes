@@ -53,7 +53,7 @@ namespace KillerNotes.Shell
             int version = ++_sidebarReplaceAnimationVersion;
             SidebarReplaceBtn.Tag = open ? "on" : null;
             // The replace row keeps its width under a search the tabs have narrowed.
-            TitleSearchFlyout.Width = (double.IsNaN(SidebarReplaceRow.Width) ? TitleNoteSearch.ActualWidth : SidebarReplaceRow.Width) + 8;
+            TitleSearchFlyout.Width = SidebarReplaceRow.Width + 8;
             TitleSearchFlyout.Height = TitleSearchSlot.ActualHeight + 34;
             SidebarReplaceRow.IsHitTestVisible = open;
             TitleSearchFlyout.IsHitTestVisible = open;

@@ -393,6 +393,7 @@ namespace KillerNotes.Tests
                 host.OpenNote(b);
                 ThemeManager.Apply(Theme.SE98);
                 Call(window, "SetTabPlacement", false);
+                Call(window, "SetTabsInTitleBar", false);
                 if (!MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
                 Landed(window);
@@ -461,6 +462,7 @@ namespace KillerNotes.Tests
                 host.OpenNote(b);
                 ThemeManager.Apply(Theme.SE98);
                 Call(window, "SetTabPlacement", false);
+                Call(window, "SetTabsInTitleBar", false);
                 if (MainWindow.FormatBarDocked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); }
                 Landed(window);
@@ -563,8 +565,8 @@ namespace KillerNotes.Tests
             }
         });
 
-        // The Win98 tab painter only draws for 98SE tabs in their own row, on top or below the note. Tabs in the
-        // title bar and every other theme keep their own chrome, so the painter must have nothing on it there.
+        // The Win98 tab painters only draw on 98SE: one for the page and a row of tabs, above or below the note, and one
+        // for tabs in the title bar. Every other theme keeps its own chrome, so both must have nothing on them there.
         [Fact]
         public void TheRetroTabPainterStandsDownOutsideTopTabsOn98SE() => CardColorBehaviorTests.WithShell((window, host) =>
         {
@@ -578,12 +580,15 @@ namespace KillerNotes.Tests
                 Pump(window);
                 host.OpenNote(b);
                 var painter = (RetroTabPainter)window.FindName("RetroTabPaint");
+                var title = (RetroTabPainter)window.FindName("RetroTitlePaint");
                 void Settle() { for (int i = 0; i < 4; i++) { Pump(window); window.UpdateLayout(); } }
 
                 ThemeManager.Apply(Theme.SE98);
                 Call(window, "SetTabPlacement", false);
+                Call(window, "SetTabsInTitleBar", false);
                 Settle();
                 Assert.True(painter.RunCount > 0, "98SE tabs on top are painted");
+                Assert.Equal(0, title.RunCount);
 
                 Call(window, "SetTabPlacement", true);
                 Settle();
@@ -594,10 +599,9 @@ namespace KillerNotes.Tests
                 window.Width = 1600; window.Height = 860;
                 Call(window, "SetTabsInTitleBar", true);
                 Settle();
-                // 98SE keeps its tabs in their own row even with the title bar setting on (TitleTabsFit), so the
-                // strip stays painted; the painter's own _tabsInTitle check covers any later change to that.
-                Assert.False((bool)typeof(MainWindow).GetField("_tabsInTitle", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window), "98SE moved its tabs into the title bar");
-                Assert.True(painter.RunCount > 0, "98SE tabs in their row are painted with the title bar setting on");
+                Assert.True((bool)typeof(MainWindow).GetField("_tabsInTitle", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window), "98SE kept its tabs out of the title bar");
+                Assert.True(title.RunCount > 0, "98SE tabs in the title bar are painted there");
+                Assert.True(painter.RunCount > 0, "the page under them keeps its painted edge");
                 Call(window, "SetTabsInTitleBar", false);
                 Settle();
 
@@ -606,7 +610,7 @@ namespace KillerNotes.Tests
                     if (theme == Theme.SE98) continue;
                     ThemeManager.Apply(theme);
                     Settle();
-                    Assert.True(painter.RunCount == 0, $"the Win98 tab painter draws on {theme}");
+                    Assert.True(painter.RunCount + title.RunCount == 0, $"the Win98 tab painter draws on {theme}");
                 }
             }
             finally
@@ -644,6 +648,7 @@ namespace KillerNotes.Tests
                 host.OpenNote(ids[selected]);
                 ThemeManager.Apply(Theme.SE98);
                 Call(window, "SetTabPlacement", false);
+                Call(window, "SetTabsInTitleBar", false);
                 if (MainWindow.FormatBarDocked != docked) Call(window, "ToggleFormatBarPlacement");
                 for (int i = 0; i < 6; i++) { Pump(window); window.UpdateLayout(); }
                 Landed(window);

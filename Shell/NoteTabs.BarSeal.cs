@@ -33,7 +33,7 @@ namespace KillerNotes.Shell
         /// bar have nothing to do then (RetroInnerRow, TryTabBarSeal).
         /// </summary>
         private bool RetroOpenTop() =>
-            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom && !_tabsInTitle
+            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom
             && !(FormatBarDocked && FormatBar.IsVisible);
 
         private FrameworkElement[]? _wellParts;
@@ -195,8 +195,8 @@ namespace KillerNotes.Shell
             left = Math.Round(card.X);
             width = Math.Round(NotePaneFace.ActualWidth);
             double cardTop = Math.Round(card.Y);
-            // Tabs on top cover the card's border row, so the panel's top is the row under them.
-            top = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom ? cardTop + 1 : cardTop;
+            // A row of tabs on top covers the card's border row, so the panel's top is the row under them.
+            top = NoteTabBar.IsShown && !NoteTabBar.TabsAtBottom && !_tabsInTitle ? cardTop + 1 : cardTop;
             bottom = Math.Round(FormatBar.TranslatePoint(new Point(0, FormatBar.ActualHeight), TabSealLayer).Y);
             offset = bottom - cardTop;
             return bottom - top >= 4 && width >= 4;

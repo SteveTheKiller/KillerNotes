@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
+using KillerFamily.Windowing;
 using KillerNotes.Services;
 
 namespace KillerNotes.Shell
@@ -18,24 +19,99 @@ namespace KillerNotes.Shell
         /// above the page; the page's white over #dfdfdf top runs under every inactive tab and opens only under
         /// the selected one, which stands two rows taller and two pixels wider on each side, over its neighbors.
         /// The tabs' own outlines and the older seal overlays stand down while this draws (NoteTabStrip.RetroPainted).
+        /// In the title bar the same tabs stand on the caption, and a painter there draws them (UpdateRetroTitleTabs).
+        /// This one is left with the page.
         /// </summary>
         private bool RetroPaintedStrip() =>
-            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && NoteTabBar.RetroPainted && !_tabsInTitle;
+            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && NoteTabBar.RetroPainted;
 
         /// <summary>98SE with the tabs below the card in their own row: the same tab control turned upside down.</summary>
         private bool RetroPaintedFoot() =>
-            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && NoteTabBar.RetroPaintedBelow && !_tabsInTitle;
+            ThemeManager.Current == Theme.SE98 && NoteTabBar.IsShown && NoteTabBar.RetroPaintedBelow;
+
+        /// <summary>
+        /// A Win98 tab's edges: two pixels each, white over #dfdfdf on the top and left, #808080 then black on the
+        /// right, with the top corners cut to one diagonal pixel. Columns and rows are inclusive, and the sides run
+        /// down through the last row given.
+        /// </summary>
+        private void RetroTabEdges(Action<double, double, double, double, Brush> put, double left, double right, double top, double last)
+        {
+            Brush Find(string key) => TryFindResource(key) as Brush ?? Brushes.Transparent;
+            Brush w = Find("BevelLightBrush"), l = Find("TabActiveInnerBevelBrush"), g = Find("BevelDarkBrush"), k = Find("BevelOuterDarkBrush");
+            put(left + 2, right - 2, top, top, w);
+            put(left + 1, left + 1, top + 1, top + 1, w);
+            put(left + 2, right - 2, top + 1, top + 1, l);
+            put(right - 1, right - 1, top + 1, top + 1, k);
+            put(left, left, top + 2, last, w);
+            put(left + 1, left + 1, top + 2, last, l);
+            put(right - 1, right - 1, top + 2, last, g);
+            put(right, right, top + 2, last, k);
+        }
+
+        /// <summary>
+        /// 98SE's tabs in the title bar, behind the strip, whose own faces are see-through there. Nothing is drawn where a
+        /// corner is cut or a closed tab stands lower, so the caption shows. The caption keeps its size at any app size and
+        /// the page does not, so the open tab's foot is measured: its sides run down through the page's white row and its
+        /// face on through the #dfdfdf one, which joins it to the page with no line between them. One row more lies gray on
+        /// gray, so that no rounding leaves a line there either.
+        /// </summary>
+        private void UpdateRetroTitleTabs()
+        {
+            var cells = _tabsInTitle && RetroPaintedStrip() ? NoteTabBar.VisibleCells(RetroTitlePaint) : [];
+            if (cells.Count == 0) { RetroTitlePaint.Clear(); return; }
+
+            Point card = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
+            double Row(int row) => TabSealLayer.TranslatePoint(new Point(card.X, Math.Round(card.Y) + row), RetroTitlePaint).Y;
+            double page = Row(0), inner = Row(1), face = Row(3);
+            double open = TitleTabs.Clear, closed = open + TitleTabs.ClassicStep;
+            Brush gray = TryFindResource("BgFlyout") as Brush ?? Brushes.Transparent, dark = TryFindResource("TabInactiveBrush") as Brush ?? Brushes.Transparent;
+
+            double Left(int i) => Math.Round(cells[i].Cell.Left);
+            double Right(int i) => Math.Round(cells[i].Cell.Right) - 1;
+            int active = cells.FindIndex(c => c.Active);
+            double sl = active >= 0 ? Left(active) - TitleTabs.ClassicOverhang : double.MinValue;
+            double sr = active >= 0 ? Right(active) + TitleTabs.ClassicOverhang : double.MinValue;
+
+            var runs = new List<(Rect, Brush)>();
+            void Run(double x0, double x1, double y0, double y1, Brush brush)
+            {
+                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), brush));
+            }
+            void Behind(double x0, double x1, double y0, double y1, Brush brush)
+            {
+                if (x1 < sl || x0 > sr) { Run(x0, x1, y0, y1, brush); return; }
+                Run(x0, sl - 1, y0, y1, brush);
+                Run(sr + 1, x1, y0, y1, brush);
+            }
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (i == active) continue;
+                Behind(Left(i) + 2, Right(i) - 2, closed + 2, page - 1, dark);
+                RetroTabEdges(Behind, Left(i), Right(i), closed, page - 1);
+            }
+            if (active >= 0)
+            {
+                Run(sl + 2, sr - 2, open + 2, inner - 1, gray);
+                Run(sl + 2, sr, inner, face - 1, gray);
+                RetroTabEdges(Run, sl, sr, open, inner - 1);
+            }
+            RetroTitlePaint.Set(runs);
+        }
 
         private void UpdateRetroTabStrip()
         {
+            UpdateRetroTitleTabs();
             if (RetroPaintedFoot()) { UpdateRetroTabFootStrip(); return; }
             if (!RetroPaintedStrip() || NotePaneFace.ActualWidth <= 0 || NoteTabBar.TabItems.ActualWidth <= 0)
             {
                 RetroTabPaint.Clear();
                 return;
             }
-            var cells = NoteTabBar.VisibleCells(TabSealLayer);
-            if (cells.Count == 0) { RetroTabPaint.Clear(); return; }
+            // With the tabs in the title bar the page's top edge runs from side to side here, and the open tab's foot
+            // covers it from above.
+            bool row = !_tabsInTitle;
+            var cells = row ? NoteTabBar.VisibleCells(TabSealLayer) : [];
+            if (row && cells.Count == 0) { RetroTabPaint.Clear(); return; }
 
             Brush Find(string key) => TryFindResource(key) as Brush ?? Brushes.Transparent;
             Brush w = Find("BevelLightBrush"), l = Find("TabActiveInnerBevelBrush"), g = Find("BevelDarkBrush"),
@@ -47,7 +123,8 @@ namespace KillerNotes.Shell
             bool zone = TryRetroBarZone(out _, out double zoneTop, out _, out double zoneBottom, out _);
             // The page's top edge: the raised panel's top under a docked bar. With a floating bar it is the same
             // row, the one under the card's border row, which the tabs cover, so the tabs stand as tall either way.
-            double top = zone ? zoneTop : Math.Round(cardAt.Y) + 1;
+            // Without a row of tabs on it, it is the card's own first row.
+            double top = zone ? zoneTop : Math.Round(cardAt.Y) + (row ? 1 : 0);
             double selectedTop = Math.Round(NoteTabBar.TabItems.TranslatePoint(new Point(0, 0), TabSealLayer).Y) + 2;
             double inactiveTop = selectedTop + 2;
 
@@ -74,9 +151,12 @@ namespace KillerNotes.Shell
 
             // Window face where nothing stands: left of the first tab, above the inactive tabs, and along the
             // card's top row past the last tab.
-            double first = TabLeft(0), last = TabRight(cells.Count - 1);
-            Behind(left, first - 1, selectedTop, top - 1, face);
-            Run(last + 1, right, top - 1, top - 1, face);
+            double last = row ? TabRight(cells.Count - 1) : right;
+            if (row)
+            {
+                Behind(left, TabLeft(0) - 1, selectedTop, top - 1, face);
+                Run(last + 1, right, top - 1, top - 1, face);
+            }
 
             for (int i = 0; i < cells.Count; i++)
             {
@@ -87,14 +167,7 @@ namespace KillerNotes.Shell
                 Behind(a, a, t + 1, t + 1, face);
                 Behind(b - 1, b, t, t, face);
                 Behind(b, b, t + 1, t + 1, face);
-                Behind(a + 2, b - 2, t, t, w);
-                Behind(a + 1, a + 1, t + 1, t + 1, w);
-                Behind(a + 2, b - 2, t + 1, t + 1, l);
-                Behind(b - 1, b - 1, t + 1, t + 1, k);
-                Behind(a, a, t + 2, top - 1, w);
-                Behind(a + 1, a + 1, t + 2, top - 1, l);
-                Behind(b - 1, b - 1, t + 2, top - 1, g);
-                Behind(b, b, t + 2, top - 1, k);
+                RetroTabEdges(Behind, a, b, t, top - 1);
                 // The card's own top row runs under the tabs, where the kit tab's foot curves would show; the tab's
                 // face carries on over it down to the page.
                 Behind(a + 2, b - 2, top - 1, top - 1, inactive);
@@ -104,6 +177,7 @@ namespace KillerNotes.Shell
             // the bar's bottom; over a floating bar the card's raised edge draws them.
             // Where no selected tab stands on a page corner, the corner is cut as a tab's is:
             // the top rows stop two pixels short of the side, one diagonal pixel joins them, window face outside.
+            // Under the caption no corner is cut.
             bool notchLeft = sl > left, notchRight = sr < right - 1 && last < right - 1;
             double from = notchLeft ? left + 2 : left, to = notchRight ? right - 2 : right - 1;
             Behind(from, to, top, top, w);
@@ -159,6 +233,9 @@ namespace KillerNotes.Shell
                     Run(Math.Max(fbLeft, innerFrom), Math.Min(fbRight, innerTo), top + 1, top + 1, l);
                     if (fbTop <= top) Run(Math.Max(fbLeft, from), Math.Min(fbRight, to), top, top, w);
                 }
+                // Under the caption the bar's own white top row lies under the #dfdfdf one. Off 100% it ends partway into
+                // the next pixel, which came out as a light row in the gray.
+                if (fbTop == top + 1) Run(Math.Max(fbLeft, paperFrom), Math.Min(fbRight, paperTo), top + 2, top + 2, face);
                 double y0 = Math.Max(fbTop, top + 2), y1 = Math.Min(fbBottom - 1, top + 4);
                 if (fbLeft >= paperFrom) Run(fbLeft, fbLeft, y0, y1, face);
                 // The right side's gray meets the strip's gray bottom row in its corner pixel, one unbroken line.
@@ -196,14 +273,7 @@ namespace KillerNotes.Shell
                 Run(sl, sl, t + 1, t + 1, face);
                 Run(sr - 1, sr, t, t, face);
                 Run(sr, sr, t + 1, t + 1, face);
-                Run(sl + 2, sr - 2, t, t, w);
-                Run(sl + 1, sl + 1, t + 1, t + 1, w);
-                Run(sl + 2, sr - 2, t + 1, t + 1, l);
-                Run(sr - 1, sr - 1, t + 1, t + 1, k);
-                Run(sl, sl, t + 2, top, w);
-                Run(sl + 1, sl + 1, t + 2, top, l);
-                Run(sr - 1, sr - 1, t + 2, top, g);
-                Run(sr, sr, t + 2, top, k);
+                RetroTabEdges(Run, sl, sr, t, top);
                 // The next tab's cell starts two columns inside the selected tab's right edge; its darker face must
                 // not show there.
                 if (active < cells.Count - 1) Run(sr - 3, sr - 2, t + 2, top - 2, page);

@@ -161,6 +161,13 @@
             </Setter>
         </Style>
         <Style x:Key="FmtSeparator" TargetType="Rectangle" BasedOn="{StaticResource AnnotationBarSeparator}"/>
+        <!-- The search's filter and replace buttons on 98SE's navy caption (TitleBarTabs.cs, FitClassicCaption): the raised
+             gray caption button, its glyph in the accent while the replace row is open, as the rail's buttons show it. -->
+        <Style x:Key="ClassicToolButton" TargetType="Button" BasedOn="{StaticResource ChromeButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="on"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+            </Style.Triggers>
+        </Style>
         <!-- A choice in the rule flyout: a menu row with an accent ring on the current pick (Tag="on"). -->
         <Style x:Key="RuleChoiceButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -280,6 +287,8 @@
                                 Viewport="0,0,256,256" Stretch="None"/>
                 </Border.Background>
             </Border>
+            <!-- 98SE's note tabs, behind the strip (NoteTabs.RetroStrip.cs, UpdateRetroTitleTabs). -->
+            <kn:RetroTabPainter x:Name="RetroTitlePaint" Grid.ColumnSpan="3"/>
 
             <!-- App icon + wordmark ("Killer" in text color, "Notes" bold in the accent,
                  soft dark shadow copy) - same layout as the KillerScan title bar -->
@@ -1860,12 +1869,6 @@
                  the strip's side, over the card's border row so the active tab opens into the card. The seal
                  redraws that border along a floating format bar slid under the active tab (NoteTabs.BarSeal.cs). -->
             <kn:NoteTabStrip x:Name="NoteTabBar" Grid.Column="2" Panel.ZIndex="20" VerticalAlignment="Top" Visibility="Collapsed"/>
-            <!-- 98SE: the note search stands at the top of the sidebar, level with the tabs when they are on
-                 top, and the sidebar starts under it (ClassicSearchRow.cs). -->
-            <Grid x:Name="ClassicSearchBand" Grid.Column="0" VerticalAlignment="Top" Panel.ZIndex="30" Visibility="Collapsed">
-                <!-- The caption's 308 for the field, and its 4px insets. -->
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="316"/></Grid.ColumnDefinitions>
-            </Grid>
             <Canvas x:Name="TabSealLayer" Grid.Column="2" Panel.ZIndex="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
                 <!-- 98SE with the bar docked: the card's top is a raised panel down to the bar's bottom, white along
                      the top and left and #808080 then black on the right, and the sunken well frames only the note

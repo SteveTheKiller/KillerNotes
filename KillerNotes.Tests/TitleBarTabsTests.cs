@@ -40,7 +40,7 @@ namespace KillerNotes.Tests
 
     // The real window, off the shell harness: on a wide window with the tabs on top they sit in the title bar,
     // filling its height, after a stretch of empty bar to drag by and before the caption buttons, with their feet tucked into
-    // the note card's top edge. A narrow window, tabs at the bottom, 98SE or the tile turned off puts them back
+    // the note card's top edge. A narrow window, tabs at the bottom or the tile turned off puts them back
     // in their own row above the card. Opens a window, so it runs with the window tests on a lab VM.
     [Collection("Application resources")]
     public sealed class TitleBarTabsWindowTests
@@ -111,8 +111,15 @@ namespace KillerNotes.Tests
                     {
                         Rect f = Bounds(face, root);
                         if (f.Width is > 165.5 or < 99.5) failures.Add($"{when}: a tab is {f.Width:0.#} wide.");
-                        if (System.Math.Abs(f.Height - (t.Height - 2)) > 0.6) failures.Add($"{when}: a tab is {f.Height:0.#} tall in a {t.Height:0.#} title bar.");
+                        // 98SE's open tab runs on over the page's two edge lines, and a closed one starts 2 lower and ends at the page.
+                        double tall = t.Height - 2;
+                        if (ThemeManager.Current == Theme.SE98) tall += ((NoteTab)face.DataContext).IsActive ? 2 : -2;
+                        if (System.Math.Abs(f.Height - tall) > 0.6) failures.Add($"{when}: a tab is {f.Height:0.#} tall in a {t.Height:0.#} title bar, want {tall:0.#}.");
                     }
+                    // The strip Windows drags the window by ends with the bar. It counts from the foot of the resize edge.
+                    var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(window);
+                    double drag = chrome.ResizeBorderThickness.Top + chrome.CaptionHeight, foot = title.TranslatePoint(new Point(0, title.ActualHeight), window).Y;
+                    if (System.Math.Abs(drag - foot) > 0.1) failures.Add($"{when}: the window drags by its top {drag:0.#}, and the title bar ends at {foot:0.#}.");
                 }
 
                 void InRow(string when)
@@ -188,8 +195,8 @@ namespace KillerNotes.Tests
                 ThemeManager.Apply(Theme.Light);
                 InTitle("Light");
                 ThemeManager.Apply(Theme.SE98);
-                InRow("98SE");
-                CheckTile(window, enabled: false, on: true, "98SE", failures);
+                InTitle("98SE");
+                CheckTile(window, enabled: true, on: true, "98SE", failures);
                 ThemeManager.Apply(Theme.Dark);
                 InTitle("back to Dark");
             }

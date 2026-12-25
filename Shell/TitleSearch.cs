@@ -25,14 +25,6 @@ namespace KillerNotes.Shell
         /// <summary>Gives the search the width the open tabs leave it (TitleBarTabs.cs). One in use keeps its own.</summary>
         private void FitTitleSearch()
         {
-            if (ThemeManager.Current == Theme.SE98)
-            {
-                // The search is in the sidebar there, away from the tabs.
-                if (!_titleSearchCrowded) return;
-                _titleSearchCrowded = false;
-                SetTitleSearchExpanded(!_titleSearchAutoHide);
-                return;
-            }
             if (_titleSearchAutoHide)
             {
                 _titleSearchCrowded = false;
@@ -73,10 +65,8 @@ namespace KillerNotes.Shell
             SearchFilterBtn.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             SidebarReplaceBtn.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             if (!expanded) TitleNoteSearch.Width = SearchFolded;
-            else if (opened || double.IsNaN(TitleNoteSearch.Width)) TitleNoteSearch.Width = TitleSearchFit(fold: false);
+            else if (opened) TitleNoteSearch.Width = TitleSearchFit(fold: false);
             if (!expanded) SetSidebarReplaceOpen(false);
-            // 98SE shows or drops the search's whole sidebar row (ClassicSearchRow.cs).
-            if (ThemeManager.Current == Theme.SE98) ApplySidebarInsets();
             if (moveFocus) SearchIconButton.Focus();
             if (persist)
             {
