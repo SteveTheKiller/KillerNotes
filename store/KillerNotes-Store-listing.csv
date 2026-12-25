@@ -29,7 +29,7 @@ Multiple databases
 Keep separate notepads per client or job. Create, switch, and export them from one dialog, and a received .kndb opens with a double-click. Point the data folder anywhere.
 
 Scheduled backups
-Choose a backup folder, run copies every 6 or 12 hours, daily, or weekly, and set how many to keep. Back up immediately with Alt+B, then restore any copy as a new database without overwriting the original.
+Choose a backup folder, run copies every 6 or 12 hours, daily, or weekly, and set how many to keep. Back up immediately with Shift+F6, then restore any copy as a new database without overwriting the original.
 
 Linked notes & a graph of them
 Type [[ to link one note to another, including notes you have not written yet - following a dead link offers to create it. Each note lists what points at it, and Ctrl+Shift+B draws the whole notebook as a graph you can arrange, lock notes into place on, and save layouts of. It reopens exactly as you left it.
@@ -101,7 +101,7 @@ Outlook-স্টাইলে রঙিন লেবেল দিয়ে ন�
 প্রতি ক্লায়েন্ট বা কাজের জন্য আলাদা নোটপ্যাড রাখুন। একটি ডায়ালগ থেকেই তৈরি, বদল ও এক্সপোর্ট করুন, আর পাওয়া একটি .kndb ডাবল-ক্লিকে খুলে যায়। ডেটা ফোল্ডার যেখানে খুশি রাখুন।
 
 নির্ধারিত ব্যাকআপ
-একটি ব্যাকআপ ফোল্ডার বেছে নিন, প্রতি ৬ বা ১২ ঘণ্টা, প্রতিদিন বা প্রতি সপ্তাহে কপি তৈরি করুন এবং কতটি রাখা হবে তা ঠিক করুন। Alt+B সঙ্গে সঙ্গে ব্যাকআপ নেয়, আর মূল ডেটাবেস ওভাররাইট না করে যেকোনো কপি নতুন ডেটাবেস হিসেবে পুনরুদ্ধার করা যায়।
+একটি ব্যাকআপ ফোল্ডার বেছে নিন, প্রতি ৬ বা ১২ ঘণ্টা, প্রতিদিন বা প্রতি সপ্তাহে কপি তৈরি করুন এবং কতটি রাখা হবে তা ঠিক করুন। Shift+F6 সঙ্গে সঙ্গে ব্যাকআপ নেয়, আর মূল ডেটাবেস ওভাররাইট না করে যেকোনো কপি নতুন ডেটাবেস হিসেবে পুনরুদ্ধার করা যায়।
 
 লিঙ্ক করা নোট ও তাদের গ্রাফ
 এক নোটকে অন্য নোটের সঙ্গে লিঙ্ক করতে [[ লিখুন, এমন নোটও চলে যা আপনি এখনও লেখেননি - মৃত লিঙ্ক অনুসরণ করলে সেটি তৈরি করার প্রস্তাব আসে। প্রতিটি নোট দেখায় কী কী তার দিকে নির্দেশ করে, আর Ctrl+Shift+B গোটা নোটবুককে একটি গ্রাফ হিসেবে আঁকে যা আপনি সাজাতে পারেন, যেখানে নোট জায়গায় লক করতে পারেন এবং বিন্যাস সংরক্ষণ করতে পারেন। ঠিক যেভাবে ছেড়ে গিয়েছিলেন সেভাবেই আবার খোলে।
@@ -173,7 +173,7 @@ Více databází
 Udržujte oddělené poznámkové bloky pro každého klienta nebo zakázku. Vytvářejte, přepínejte a exportujte je z jednoho dialogu a přijatý .kndb se otevře dvojklikem. Nasměrujte datovou složku kamkoli.
 
 Plánované zálohy
-Vyberte složku pro zálohy, vytvářejte kopie každých 6 nebo 12 hodin, denně či týdně a určete, kolik jich zachovat. Alt+B vytvoří zálohu ihned a libovolnou kopii lze obnovit jako novou databázi bez přepsání originálu.
+Vyberte složku pro zálohy, vytvářejte kopie každých 6 nebo 12 hodin, denně či týdně a určete, kolik jich zachovat. Shift+F6 vytvoří zálohu ihned a libovolnou kopii lze obnovit jako novou databázi bez přepsání originálu.
 
 Propojené poznámky a jejich graf
 Napište [[ a propojte jednu poznámku s druhou, i s takovou, kterou jste ještě nenapsali - při otevření mrtvého odkazu aplikace nabídne její vytvoření. Každá poznámka vypisuje, co na ni míří, a Ctrl+Shift+B vykreslí celý zápisník jako graf, který můžete uspořádat, zamknout v něm poznámky na místě a ukládat jeho rozvržení. Otevře se přesně tak, jak jste jej opustili.
@@ -245,7 +245,7 @@ Mehrere Datenbanken
 Halte separate Notizbücher pro Kunde oder Auftrag. Erstelle, wechsle und exportiere sie über einen einzigen Dialog, und eine empfangene .kndb öffnet sich per Doppelklick. Leg den Datenordner ab, wo du willst.
 
 Geplante Sicherungen
-Wähle einen Sicherungsordner, erstelle Kopien alle 6 oder 12 Stunden, täglich oder wöchentlich und lege fest, wie viele erhalten bleiben. Alt+B sichert sofort, und jede Kopie lässt sich als neue Datenbank wiederherstellen, ohne das Original zu überschreiben.
+Wähle einen Sicherungsordner, erstelle Kopien alle 6 oder 12 Stunden, täglich oder wöchentlich und lege fest, wie viele erhalten bleiben. Shift+F6 sichert sofort, und jede Kopie lässt sich als neue Datenbank wiederherstellen, ohne das Original zu überschreiben.
 
 Verknüpfte Notizen und ein Graph davon
 Tippen Sie [[, um eine Notiz mit einer anderen zu verknüpfen, auch mit Notizen, die Sie noch nicht geschrieben haben - folgt man einem toten Link, wird das Anlegen angeboten. Jede Notiz listet auf, was auf sie zeigt, und Ctrl+Shift+B zeichnet das ganze Notizbuch als Graphen, den Sie anordnen können, in dem Sie Notizen an ihrem Platz sperren und dessen Layouts Sie speichern können. Er öffnet sich genau so wieder, wie Sie ihn verlassen haben.
@@ -317,7 +317,7 @@ Bases multiples
 Gardez des blocs-notes séparés par client ou par mission. Créez-les, changez-en et exportez-les depuis une seule boîte de dialogue, et un .kndb reçu s'ouvre d'un double-clic. Pointez le dossier de données où vous voulez.
 
 Sauvegardes programmées
-Choisissez un dossier de sauvegarde, créez des copies toutes les 6 ou 12 heures, chaque jour ou chaque semaine, et définissez combien en conserver. Alt+B lance une sauvegarde immédiate et chaque copie peut être restaurée comme nouvelle base sans écraser l'originale.
+Choisissez un dossier de sauvegarde, créez des copies toutes les 6 ou 12 heures, chaque jour ou chaque semaine, et définissez combien en conserver. Shift+F6 lance une sauvegarde immédiate et chaque copie peut être restaurée comme nouvelle base sans écraser l'originale.
 
 Notes liées et un graphe de celles-ci
 Tapez [[ pour lier une note à une autre, y compris des notes que vous n'avez pas encore écrites : suivre un lien mort propose de la créer. Chaque note énumère ce qui pointe vers elle, et Ctrl+Shift+B dessine le carnet entier sous forme de graphe que vous pouvez disposer, sur lequel verrouiller des notes en place et dont vous pouvez enregistrer les mises en page. Il se rouvre exactement tel que vous l'avez laissé.
@@ -389,7 +389,7 @@ Több adatbázis
 Ügyfelenként vagy munkánként tartson külön jegyzettömböt. Hozzon létre, váltson át és exportáljon őket egy párbeszédpanelen, és a kapott .kndb dupla kattintással megnyílik. Irányítsa az adatmappát bárhová.
 
 Ütemezett biztonsági mentések
-Válasszon mentési mappát, készítsen másolatot 6 vagy 12 óránként, naponta vagy hetente, és állítsa be, hány példány maradjon meg. Az Alt+B azonnal ment, bármely másolat pedig új adatbázisként állítható vissza az eredeti felülírása nélkül.
+Válasszon mentési mappát, készítsen másolatot 6 vagy 12 óránként, naponta vagy hetente, és állítsa be, hány példány maradjon meg. Az Shift+F6 azonnal ment, bármely másolat pedig új adatbázisként állítható vissza az eredeti felülírása nélkül.
 
 Összekapcsolt jegyzetek és a gráfjuk
 Írja be a [[ jelet, hogy egyik jegyzetet a másikhoz kapcsolja, akár olyanhoz is, amelyet még nem írt meg - egy holt hivatkozás követésekor a program felajánlja a létrehozását. Minden jegyzet felsorolja, mi mutat rá, a Ctrl+Shift+B pedig gráfként rajzolja ki az egész jegyzettömböt, amelyet elrendezhet, amelyen jegyzeteket rögzíthet a helyükre, és amelynek elrendezéseit mentheti. Pontosan úgy nyílik meg újra, ahogy hagyta.
@@ -461,7 +461,7 @@ Più database
 Tieni blocchi note separati per cliente o lavoro. Creali, cambiali ed esportali da un'unica finestra, e un .kndb ricevuto si apre con un doppio clic. Punta la cartella dati dove vuoi.
 
 Backup programmati
-Scegli una cartella di backup, crea copie ogni 6 o 12 ore, ogni giorno o ogni settimana e decidi quante conservarne. Esegui subito un backup con Alt+B, quindi ripristina qualsiasi copia come nuovo database senza sovrascrivere l'originale.
+Scegli una cartella di backup, crea copie ogni 6 o 12 ore, ogni giorno o ogni settimana e decidi quante conservarne. Esegui subito un backup con Shift+F6, quindi ripristina qualsiasi copia come nuovo database senza sovrascrivere l'originale.
 
 Note collegate e un loro grafo
 Digita [[ per collegare una nota a un'altra, incluse note non ancora scritte - seguire un link morto offre di crearle. Ogni nota elenca cosa la punta, e Ctrl+Shift+B disegna l'intero taccuino come un grafo che puoi disporre, su cui bloccare le note in posizione e di cui salvare i layout. Si riapre esattamente come lo hai lasciato.
@@ -533,7 +533,7 @@ Outlook 風に、色付きラベルでノートにタグ付け。タグはサイ
 クライアントや案件ごとに別々のノートパッドを保持。ひとつのダイアログから作成、切り替え、エクスポートでき、受け取った .kndb はダブルクリックで開きます。データフォルダーはどこにでも指定可能。
 
 スケジュールバックアップ
-バックアップ先を選び、6時間または12時間ごと、毎日、毎週の間隔と保存数を設定できます。Alt+Bですぐにバックアップし、元のデータベースを上書きせずに任意のコピーを新しいデータベースとして復元できます。
+バックアップ先を選び、6時間または12時間ごと、毎日、毎週の間隔と保存数を設定できます。Shift+F6ですぐにバックアップし、元のデータベースを上書きせずに任意のコピーを新しいデータベースとして復元できます。
 
 リンクされたノートとそのグラフ
 [[ と入力すればノート同士をリンクできます。まだ書いていないノートも対象で、存在しないリンクをたどると作成するかどうか尋ねられます。各ノートには何がそれを指しているかが並び、Ctrl+Shift+B でノートブック全体がグラフとして描かれます。並べ替えたり、ノートを位置に固定したり、配置を保存したりできます。閉じたときのままの状態で開き直します。
@@ -605,7 +605,7 @@ SQLite FTS5 индексінде теру барысында барлық жаз
 Әр клиентке немесе жұмысқа бөлек блокнот ұстаңыз. Оларды бір терезеден жасаңыз, ауыстырыңыз және экспорттаңыз, ал алынған .kndb қос рет басқанда ашылады. Деректер қалтасын қалаған жеріңізге бағыттаңыз.
 
 Жоспарланған сақтық көшірмелер
-Сақтық көшірме қалтасын таңдаңыз, көшірмелерді әр 6 немесе 12 сағат сайын, күнделікті не апта сайын жасап, қанша көшірме сақталатынын белгілеңіз. Alt+B бірден көшірме жасайды, ал кез келген көшірмені түпнұсқаны алмастырмай жаңа дерекқор ретінде қалпына келтіруге болады.
+Сақтық көшірме қалтасын таңдаңыз, көшірмелерді әр 6 немесе 12 сағат сайын, күнделікті не апта сайын жасап, қанша көшірме сақталатынын белгілеңіз. Shift+F6 бірден көшірме жасайды, ал кез келген көшірмені түпнұсқаны алмастырмай жаңа дерекқор ретінде қалпына келтіруге болады.
 
 Байланысқан жазбалар және олардың графы
 Бір жазбаны екіншісіне, соның ішінде әлі жазбаған жазбаларға да сілтеу үшін [[ теріңіз - жоқ сілтеме бойынша өту оны жасауды ұсынады. Әр жазба өзіне не нұсқайтынын тізеді, ал Ctrl+Shift+B бүкіл дәптерді граф етіп салады, оны реттеуге, жазбаларды орнында бекітуге және орналасуларын сақтауға болады. Ол тап сіз қалдырған күйінде қайта ашылады.
@@ -677,7 +677,7 @@ Flere databaser
 Ha separate notatblokker per kunde eller oppdrag. Opprett, bytt og eksporter dem fra én dialog, og en mottatt .kndb åpnes med dobbeltklikk. Pek datamappen hvor som helst.
 
 Planlagte sikkerhetskopier
-Velg en sikkerhetskopimappe, kjør kopier hver 6. eller 12. time, daglig eller ukentlig, og bestem hvor mange som skal beholdes. Ta en sikkerhetskopi med en gang med Alt+B, og gjenopprett så en hvilken som helst kopi som en ny database uten å overskrive originalen.
+Velg en sikkerhetskopimappe, kjør kopier hver 6. eller 12. time, daglig eller ukentlig, og bestem hvor mange som skal beholdes. Ta en sikkerhetskopi med en gang med Shift+F6, og gjenopprett så en hvilken som helst kopi som en ny database uten å overskrive originalen.
 
 Lenkede notater og en graf over dem
 Skriv [[ for å lenke ett notat til et annet, også notater du ikke har skrevet ennå - når du følger en død lenke, blir du spurt om du vil opprette den. Hvert notat viser hva som peker på det, og Ctrl+Shift+B tegner hele notatboken som en graf du kan ordne, låse notater fast i og lagre layouter av. Den åpnes igjen akkurat slik du forlot den.
@@ -749,7 +749,7 @@ Wiele baz danych
 Prowadź osobne notatniki dla każdego klienta lub zlecenia. Twórz, przełączaj i eksportuj je z jednego okna, a otrzymany plik .kndb otwiera się dwuklikiem. Wskaż folder danych gdziekolwiek chcesz.
 
 Zaplanowane kopie zapasowe
-Wybierz folder kopii, uruchamiaj je co 6 lub 12 godzin, codziennie albo co tydzień i określ, ile zachować. Alt+B tworzy kopię od razu, a każdą kopię można przywrócić jako nową bazę bez nadpisywania oryginału.
+Wybierz folder kopii, uruchamiaj je co 6 lub 12 godzin, codziennie albo co tydzień i określ, ile zachować. Shift+F6 tworzy kopię od razu, a każdą kopię można przywrócić jako nową bazę bez nadpisywania oryginału.
 
 Powiązane notatki i ich graf
 Wpisz [[, aby połączyć jedną notatkę z drugą, także z taką, której jeszcze nie napisano - przejście martwym odnośnikiem proponuje jej utworzenie. Każda notatka wymienia to, co na nią wskazuje, a Ctrl+Shift+B rysuje cały notatnik jako graf, który można rozmieszczać, blokować w nim notatki w miejscu i zapisywać jego układy. Otwiera się dokładnie tak, jak go zostawiono.
@@ -821,7 +821,7 @@ Vários bancos de dados
 Mantenha cadernos separados por cliente ou trabalho. Crie, troque e exporte a partir de uma única caixa de diálogo, e um .kndb recebido abre com um clique duplo. Aponte a pasta de dados para onde quiser.
 
 Backups agendados
-Escolha uma pasta de backup, faça cópias a cada 6 ou 12 horas, diárias ou semanais, e defina quantas manter. Faça backup na hora com Alt+B e restaure qualquer cópia como um novo banco de dados sem sobrescrever o original.
+Escolha uma pasta de backup, faça cópias a cada 6 ou 12 horas, diárias ou semanais, e defina quantas manter. Faça backup na hora com Shift+F6 e restaure qualquer cópia como um novo banco de dados sem sobrescrever o original.
 
 Notas com links & um grafo delas
 Digite [[ para ligar uma nota a outra, inclusive notas que você ainda não escreveu: seguir um link morto oferece criá-la. Cada nota lista o que aponta para ela, e Ctrl+Shift+B desenha o caderno inteiro como um grafo que você pode organizar, travar notas no lugar e salvar layouts. Ele reabre exatamente como você o deixou.
@@ -893,7 +893,7 @@ Toda a interface está traduzida para 28 idiomas, alternáveis ao vivo sem reini
 Держите отдельные блокноты для каждого клиента или задания. Создавайте, переключайте и экспортируйте их из одного окна, а полученный .kndb открывается двойным нажатием. Укажите папку данных где угодно.
 
 Резервные копии по расписанию
-Выберите папку, создавайте копии каждые 6 или 12 часов, ежедневно или еженедельно и задайте, сколько копий хранить. Alt+B запускает копирование сразу, а любую копию можно восстановить как новую базу без перезаписи оригинала.
+Выберите папку, создавайте копии каждые 6 или 12 часов, ежедневно или еженедельно и задайте, сколько копий хранить. Shift+F6 запускает копирование сразу, а любую копию можно восстановить как новую базу без перезаписи оригинала.
 
 Связанные заметки и граф по ним
 Наберите [[, чтобы связать одну заметку с другой, включая заметки, которых вы ещё не написали - переход по несуществующей ссылке предложит её создать. Каждая заметка перечисляет то, что на неё указывает, а Ctrl+Shift+B рисует весь блокнот графом, который можно расставлять, фиксировать в нём заметки и сохранять раскладки. Он открывается ровно таким, каким вы его оставили.
@@ -965,7 +965,7 @@ Birden fazla veritabanı
 Her müşteri veya iş için ayrı not defterleri tutun. Bunları tek bir iletişim kutusundan oluşturun, aralarında geçiş yapın ve dışa aktarın; gelen bir .kndb çift tıkla açılır. Veri klasörünü istediğiniz yere yönlendirin.
 
 Zamanlanmış yedekler
-Bir yedekleme klasörü seçin, kopyaları 6 veya 12 saatte bir, günlük ya da haftalık oluşturun ve kaç kopyanın saklanacağını belirleyin. Alt+B hemen yedek alır ve herhangi bir kopya özgün veritabanının üzerine yazmadan yeni bir veritabanı olarak geri yüklenebilir.
+Bir yedekleme klasörü seçin, kopyaları 6 veya 12 saatte bir, günlük ya da haftalık oluşturun ve kaç kopyanın saklanacağını belirleyin. Shift+F6 hemen yedek alır ve herhangi bir kopya özgün veritabanının üzerine yazmadan yeni bir veritabanı olarak geri yüklenebilir.
 
 Bağlantılı notlar ve bunların grafiği
 Bir notu başka bir nota bağlamak için [[ yazın; henüz yazmadığınız notlar da olabilir - ölü bir bağlantıyı izlediğinizde onu oluşturmanız önerilir. Her not kendisine işaret edenleri listeler ve Ctrl+Shift+B tüm defteri, yerleştirebileceğiniz, notları yerine kilitleyebileceğiniz ve düzenlerini kaydedebileceğiniz bir grafik olarak çizer. Tam bıraktığınız gibi yeniden açılır.
@@ -1037,7 +1037,7 @@ Arayüzün tamamı 28 dile çevrildi; yeniden başlatmadan anında değiştirile
 Тримайте окремі блокноти для кожного клієнта чи завдання. Створюйте, перемикайте й експортуйте їх в одному діалозі, а отриманий .kndb відкривається подвійним клацанням. Вказуйте теку даних де завгодно.
 
 Резервні копії за розкладом
-Виберіть теку для резервних копій, створюйте копії кожні 6 чи 12 годин, щодня або щотижня й задайте, скільки зберігати. Створюйте копію одразу через Alt+B, а потім відновлюйте будь-яку копію як нову базу даних без перезапису оригіналу.
+Виберіть теку для резервних копій, створюйте копії кожні 6 чи 12 годин, щодня або щотижня й задайте, скільки зберігати. Створюйте копію одразу через Shift+F6, а потім відновлюйте будь-яку копію як нову базу даних без перезапису оригіналу.
 
 Зв'язані нотатки та їхній граф
 Наберіть [[, щоб пов'язати одну нотатку з іншою, зокрема з тими, які ви ще не написали - перехід за мертвим посиланням пропонує створити її. Кожна нотатка перелічує те, що на неї вказує, а Ctrl+Shift+B малює весь блокнот як граф, який можна розташовувати, фіксувати в ньому нотатки на місці та зберігати макети. Він відкривається саме так, як ви його залишили.
@@ -1109,7 +1109,7 @@ Nhiều cơ sở dữ liệu
 Giữ các sổ ghi chú riêng biệt cho từng khách hàng hoặc công việc. Tạo, chuyển đổi và xuất chúng từ một hộp thoại, và một tệp .kndb nhận được sẽ mở bằng cách nhấp đúp. Đặt thư mục dữ liệu ở bất kỳ đâu.
 
 Sao lưu theo lịch
-Chọn thư mục sao lưu, tạo bản sao mỗi 6 hoặc 12 giờ, hằng ngày hoặc hằng tuần, rồi đặt số lượng cần giữ. Alt+B sao lưu ngay và mọi bản sao đều có thể được khôi phục thành cơ sở dữ liệu mới mà không ghi đè bản gốc.
+Chọn thư mục sao lưu, tạo bản sao mỗi 6 hoặc 12 giờ, hằng ngày hoặc hằng tuần, rồi đặt số lượng cần giữ. Shift+F6 sao lưu ngay và mọi bản sao đều có thể được khôi phục thành cơ sở dữ liệu mới mà không ghi đè bản gốc.
 
 Ghi chú có liên kết & một biểu đồ của chúng
 Gõ [[ để liên kết một ghi chú với ghi chú khác, bao gồm cả những ghi chú bạn chưa viết - theo một liên kết chết sẽ đề nghị tạo nó. Mỗi ghi chú liệt kê những ghi chú trỏ đến nó, và Ctrl+Shift+B vẽ toàn bộ sổ tay dưới dạng một đồ thị mà bạn có thể sắp xếp, khóa ghi chú vào vị trí, và lưu bố cục. Nó mở lại chính xác như bạn đã để nó.
@@ -1181,7 +1181,7 @@ Toàn bộ giao diện được dịch sang 28 ngôn ngữ, có thể chuyển �
 为每个客户或任务保留独立的记事本。在一个对话框中创建、切换和导出，收到的 .kndb 双击即可打开。数据文件夹可指向任意位置。
 
 定时备份
-选择备份文件夹，设置每 6 或 12 小时、每天或每周创建副本，并决定保留数量。按 Alt+B 可立即备份，任何副本都能还原为新数据库，不会覆盖原始数据库。
+选择备份文件夹，设置每 6 或 12 小时、每天或每周创建副本，并决定保留数量。按 Shift+F6 可立即备份，任何副本都能还原为新数据库，不会覆盖原始数据库。
 
 链接笔记与它们的图谱
 输入 [[ 就能把一条笔记链接到另一条，包括还没写的笔记 - 前往空链接时会提议替你创建。每条笔记都会列出有什么指向它，而 Ctrl+Shift+B 会把整个笔记本画成一张图谱，你可以排列它、把笔记锁在原位，也能保存布局。它会照你离开时的样子重新打开。
@@ -1253,7 +1253,7 @@ F4 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。原生 WPF
 為每位客戶或每項工作保留獨立的記事本。在單一對話框中建立、切換與匯出，收到的 .kndb 只要按兩下就能開啟。資料夾位置可任意指定。
 
 排程備份
-選擇備份資料夾，設定每 6 或 12 小時、每天或每週建立副本，並決定保留數量。按 Alt+B 可立即備份，任何副本都能還原為新的資料庫，不會覆寫原始資料庫。
+選擇備份資料夾，設定每 6 或 12 小時、每天或每週建立副本，並決定保留數量。按 Shift+F6 可立即備份，任何副本都能還原為新的資料庫，不會覆寫原始資料庫。
 
 連結筆記與它們的圖譜
 輸入 [[ 就能把一則筆記連到另一則，包括還沒寫的筆記 - 前往空連結時會提議替你建立。每則筆記都會列出有什麼指向它，而 Ctrl+Shift+B 會把整本筆記本畫成一張圖譜，你可以排列它、把筆記鎖在原位，也能儲存版面。它會照你離開時的樣子重新開啟。
@@ -1325,7 +1325,7 @@ Več zbirk podatkov
 Hranite ločene beležnice za posamezne stranke ali opravila. Ustvarite, preklopite in izvozite jih v enem pogovornem oknu, prejeto datoteko .kndb pa odprete z dvoklikom. Podatkovno mapo lahko postavite kamor koli.
 
 Načrtovane varnostne kopije
-Izberite mapo za varnostne kopije, nastavite kopiranje na 6 ali 12 ur, dnevno ali tedensko ter določite število ohranjenih kopij. Alt+B takoj ustvari kopijo, katero koli kopijo pa lahko obnovite kot novo zbirko brez prepisovanja izvirnika.
+Izberite mapo za varnostne kopije, nastavite kopiranje na 6 ali 12 ur, dnevno ali tedensko ter določite število ohranjenih kopij. Shift+F6 takoj ustvari kopijo, katero koli kopijo pa lahko obnovite kot novo zbirko brez prepisovanja izvirnika.
 
 Povezani zapiski in njihov graf
 Vnesite [[, da zapisek povežete z drugim, tudi še nenapisanim zapiskom. Odpiranje nedelujoče povezave ponudi njegovo ustvarjanje. Vsak zapisek pokaže, kateri kažejo nanj. Ctrl+Shift+B izriše celotno beležnico kot graf, v katerem lahko razporejate in zaklepate zapiske ter shranjujete postavitve. Znova se odpre točno tako, kot ste ga pustili.
@@ -1397,7 +1397,7 @@ Múltiples bases de datos
 Mantén blocs de notas separados por cliente o trabajo. Créalos, cámbialos y expórtalos desde un solo cuadro de diálogo, y un .kndb recibido se abre con doble clic. Apunta la carpeta de datos a donde quieras.
 
 Copias de seguridad programadas
-Elige una carpeta de copias, créalas cada 6 o 12 horas, a diario o cada semana, y decide cuántas conservar. Alt+B crea una copia de inmediato y cualquier copia puede restaurarse como una base nueva sin sobrescribir la original.
+Elige una carpeta de copias, créalas cada 6 o 12 horas, a diario o cada semana, y decide cuántas conservar. Shift+F6 crea una copia de inmediato y cualquier copia puede restaurarse como una base nueva sin sobrescribir la original.
 
 Notas enlazadas y un grafo de ellas
 Escribe [[ para enlazar una nota con otra, incluidas notas que aún no has escrito: al seguir un enlace roto se te ofrece crearla. Cada nota enumera lo que apunta a ella, y Ctrl+Shift+B dibuja todo el cuaderno como un grafo que puedes organizar, en el que puedes bloquear notas en su sitio y del que puedes guardar distribuciones. Se reabre exactamente como lo dejaste.
@@ -1469,7 +1469,7 @@ Flera databaser
 Ha separata block per kund eller uppdrag. Skapa, byt och exportera dem från en enda dialogruta, och en mottagen .kndb öppnas med dubbelklick. Placera datamappen var du vill.
 
 Schemalagda säkerhetskopior
-Välj en mapp för säkerhetskopior, kör kopior var 6:e eller 12:e timme, varje dag eller varje vecka, och ställ in hur många som sparas. Säkerhetskopiera direkt med Alt+B och återställ sedan valfri kopia som en ny databas utan att skriva över originalet.
+Välj en mapp för säkerhetskopior, kör kopior var 6:e eller 12:e timme, varje dag eller varje vecka, och ställ in hur många som sparas. Säkerhetskopiera direkt med Shift+F6 och återställ sedan valfri kopia som en ny databas utan att skriva över originalet.
 
 Länkade anteckningar och en graf över dem
 Skriv [[ för att länka en anteckning till en annan, även till anteckningar du ännu inte har skrivit - om du följer en död länk erbjuds du att skapa den. Varje anteckning visar vad som pekar på den, och Ctrl+Shift+B ritar hela anteckningsboken som en graf som du kan ordna, låsa anteckningar på plats i och spara layouter av. Den öppnas igen precis som du lämnade den.
@@ -1541,7 +1541,7 @@ Outlook처럼 색깔 레이블로 메모에 태그를 붙입니다. 태그는 �
 고객이나 작업별로 별도의 메모장을 둡니다. 하나의 대화 상자에서 만들고, 전환하고, 내보내며, 받은 .kndb는 두 번 클릭하면 열립니다. 데이터 폴더는 어디로든 지정할 수 있습니다.
 
 예약 백업
-백업 폴더를 선택하고 6시간 또는 12시간마다, 매일, 매주 복사본을 만들고 보관할 개수를 정합니다. Alt+B로 즉시 백업하고, 어느 복사본이든 원본을 덮어쓰지 않고 새 데이터베이스로 복원할 수 있습니다.
+백업 폴더를 선택하고 6시간 또는 12시간마다, 매일, 매주 복사본을 만들고 보관할 개수를 정합니다. Shift+F6로 즉시 백업하고, 어느 복사본이든 원본을 덮어쓰지 않고 새 데이터베이스로 복원할 수 있습니다.
 
 연결된 메모와 그 그래프
 [[를 입력해 한 메모를 다른 메모에 연결합니다. 아직 쓰지 않은 메모도 가능하며, 없는 링크를 따라가면 새로 만들겠냐는 안내가 나옵니다. 각 메모에는 자신을 가리키는 메모가 나열되고, Ctrl+Shift+B는 전체 노트북을 그래프로 그립니다. 그래프에서 배치를 바꾸고, 메모를 제자리에 고정하고, 레이아웃을 저장할 수 있습니다. 그래프는 마지막으로 둔 그대로 다시 열립니다.
@@ -1613,7 +1613,7 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 احتفظ بدفاتر منفصلة لكل عميل أو عمل. أنشئها وبدّل بينها وصدّرها من نافذة واحدة، وتُفتح قاعدة .kndb المستلمة بنقرة مزدوجة. ويمكنك تحديد مجلد البيانات في أي مكان.
 
 نسخ احتياطي مجدول
-اختر مجلد النسخ الاحتياطي، واجعل النسخ تُنشأ كل 6 أو 12 ساعة أو يوميًا أو أسبوعيًا، وحدّد عدد النسخ المحتفَظ بها. أنشئ نسخة فورًا بالاختصار Alt+B، ثم استعد أي نسخة كقاعدة بيانات جديدة دون الكتابة فوق الأصل.
+اختر مجلد النسخ الاحتياطي، واجعل النسخ تُنشأ كل 6 أو 12 ساعة أو يوميًا أو أسبوعيًا، وحدّد عدد النسخ المحتفَظ بها. أنشئ نسخة فورًا بالاختصار Shift+F6، ثم استعد أي نسخة كقاعدة بيانات جديدة دون الكتابة فوق الأصل.
 
 ملاحظات مترابطة ومخطط لها
 اكتب [[ لربط ملاحظة بأخرى، حتى لو لم تكتب الأخرى بعد، وعند اتباع رابط غير موجود يُعرض عليك إنشاؤه. تعرض كل ملاحظة ما يشير إليها، ويرسم Ctrl+Shift+B دفتر ملاحظاتك كله على شكل مخطط يمكنك ترتيبه وتثبيت الملاحظات في أماكنها فيه وحفظ تخطيطاته. ويُعاد فتحه كما تركته تمامًا.
@@ -1685,7 +1685,7 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 שמרו פנקסים נפרדים לכל לקוח או עבודה. יוצרים, מחליפים ומייצאים אותם מחלון אחד, וקובץ .kndb שהתקבל נפתח בלחיצה כפולה. אפשר להפנות את תיקיית הנתונים לכל מקום.
 
 גיבויים מתוזמנים
-בחרו תיקיית גיבוי, הריצו עותקים כל 6 או 12 שעות, מדי יום או מדי שבוע, וקבעו כמה עותקים לשמור. גיבוי מיידי ב-Alt+B, ואז שחזור של כל עותק כמסד נתונים חדש בלי לדרוס את המקורי.
+בחרו תיקיית גיבוי, הריצו עותקים כל 6 או 12 שעות, מדי יום או מדי שבוע, וקבעו כמה עותקים לשמור. גיבוי מיידי ב-Shift+F6, ואז שחזור של כל עותק כמסד נתונים חדש בלי לדרוס את המקורי.
 
 הערות מקושרות וגרף שלהן
 הקלידו [[ כדי לקשר הערה אחת לאחרת, גם להערות שעוד לא כתבתם. מעבר דרך קישור שבור מציע ליצור אותה. כל הערה מציגה מה מצביע אליה, ו-Ctrl+Shift+B משרטט את כל המחברת כגרף שאפשר לסדר, לנעול בו הערות במקומן ולשמור את הפריסות שלו. הוא נפתח מחדש בדיוק כפי שהשארתם אותו.
@@ -1757,7 +1757,7 @@ F4 עובר בין מקור, תצוגה מעובדת ותצוגה מפוצלת �
 برای هر مشتری یا کار، دفترچه یادداشت جداگانه داشته باشید. از یک پنجره آن‌ها را بسازید، بینشان جابه‌جا شوید و برون‌بری کنید، و فایل .kndb دریافتی با دو بار کلیک باز می‌شود. پوشه داده را هر جا که می‌خواهید قرار دهید.
 
 پشتیبان‌گیری زمان‌بندی‌شده
-یک پوشه پشتیبان انتخاب کنید، نسخه‌برداری را هر 6 یا 12 ساعت، روزانه یا هفتگی اجرا کنید و تعداد نسخه‌های نگه‌داری‌شده را تعیین کنید. با Alt+B فوراً پشتیبان بگیرید، سپس هر نسخه را بدون بازنویسی پایگاه داده اصلی، به‌عنوان یک پایگاه داده جدید بازیابی کنید.
+یک پوشه پشتیبان انتخاب کنید، نسخه‌برداری را هر 6 یا 12 ساعت، روزانه یا هفتگی اجرا کنید و تعداد نسخه‌های نگه‌داری‌شده را تعیین کنید. با Shift+F6 فوراً پشتیبان بگیرید، سپس هر نسخه را بدون بازنویسی پایگاه داده اصلی، به‌عنوان یک پایگاه داده جدید بازیابی کنید.
 
 یادداشت‌های پیوندی و نمودار آن‌ها
 [[ را تایپ کنید تا یادداشتی را به یادداشت دیگر پیوند دهید، حتی یادداشت‌هایی که هنوز ننوشته‌اید. با دنبال کردن پیوند ناقص، پیشنهاد ساخت آن یادداشت داده می‌شود. هر یادداشت فهرست یادداشت‌هایی را که به آن اشاره می‌کنند نشان می‌دهد و Ctrl+Shift+B کل دفترچه را به‌شکل نمودار می‌کشد که می‌توانید آن را بچینید، یادداشت‌ها را در جایشان قفل کنید و چیدمان‌ها را ذخیره کنید. نمودار دقیقاً همان‌طور که رها کرده‌اید دوباره باز می‌شود.
@@ -1829,7 +1829,7 @@ SQLite FTS5 انڈیکس پر ٹائپ کرتے ہی تمام نوٹس میں م
 ہر کلائنٹ یا کام کے لیے الگ Notepad رکھیں۔ ایک ہی ڈائیلاگ سے انہیں بنائیں، بدلیں اور برآمد کریں، اور موصول ہونے والی .kndb ڈبل کلک سے کھل جاتی ہے۔ ڈیٹا فولڈر کو جہاں چاہیں رکھیں۔
 
 شیڈول شدہ بیک اپس
-بیک اپ فولڈر چنیں، ہر 6 یا 12 گھنٹے، روزانہ یا ہفتہ وار کاپیاں بنوائیں، اور طے کریں کہ کتنی رکھنی ہیں۔ Alt+B سے فوراً بیک اپ لیں، پھر کسی بھی کاپی کو اصل کو مٹائے بغیر نئے ڈیٹا بیس کے طور پر بحال کریں۔
+بیک اپ فولڈر چنیں، ہر 6 یا 12 گھنٹے، روزانہ یا ہفتہ وار کاپیاں بنوائیں، اور طے کریں کہ کتنی رکھنی ہیں۔ Shift+F6 سے فوراً بیک اپ لیں، پھر کسی بھی کاپی کو اصل کو مٹائے بغیر نئے ڈیٹا بیس کے طور پر بحال کریں۔
 
 آپس میں جڑے نوٹس اور ان کا گراف
 [[ ٹائپ کر کے ایک نوٹ کو دوسرے سے جوڑیں، ان نوٹس سمیت جو آپ نے ابھی لکھے نہیں۔ بے منزل لنک پر جائیں تو اسے بنانے کی پیشکش ہوتی ہے۔ ہر نوٹ میں دکھایا جاتا ہے کہ کون سے نوٹس اس کی طرف اشارہ کرتے ہیں، اور Ctrl+Shift+B پوری نوٹ بک کو گراف کی شکل میں کھینچ دیتا ہے جسے آپ ترتیب دے سکتے ہیں، نوٹس کو جگہ پر لاک کر سکتے ہیں اور ترتیبیں محفوظ کر سکتے ہیں۔ یہ بالکل ویسے ہی دوبارہ کھلتا ہے جیسے آپ نے چھوڑا تھا۔
@@ -1901,7 +1901,7 @@ F4 Markdown اور HTML کے لیے ماخذ، رینڈر شدہ اور تقسی
 हर ग्राहक या काम के लिए अलग नोटपैड रखें। एक ही संवाद से उन्हें बनाएँ, बदलें और निर्यात करें, और मिला हुआ .kndb डबल-क्लिक से खुल जाता है। डेटा फ़ोल्डर कहीं भी रखा जा सकता है।
 
 निर्धारित बैकअप
-बैकअप फ़ोल्डर चुनें, हर 6 या 12 घंटे, रोज़ाना या साप्ताहिक प्रतियाँ बनवाएँ, और तय करें कि कितनी रखनी हैं। Alt+B से तुरंत बैकअप लें, फिर किसी भी प्रति को मूल को बदले बिना नए डेटाबेस के रूप में पुनर्स्थापित करें।
+बैकअप फ़ोल्डर चुनें, हर 6 या 12 घंटे, रोज़ाना या साप्ताहिक प्रतियाँ बनवाएँ, और तय करें कि कितनी रखनी हैं। Shift+F6 से तुरंत बैकअप लें, फिर किसी भी प्रति को मूल को बदले बिना नए डेटाबेस के रूप में पुनर्स्थापित करें।
 
 लिंक किए गए नोट और उनका ग्राफ़
 एक नोट को दूसरे से जोड़ने के लिए [[ टाइप करें, उन नोट से भी जो आपने अभी लिखे नहीं हैं। अधूरे लिंक पर जाने पर उसे बनाने का विकल्प मिलता है। हर नोट दिखाता है कि कौन-से नोट उसकी ओर इशारा करते हैं, और Ctrl+Shift+B पूरी नोटबुक को ग्राफ़ के रूप में बनाता है, जिसमें आप नोट को सजा सकते हैं, जगह पर लॉक कर सकते हैं और लेआउट सहेज सकते हैं। यह ठीक वैसे ही दोबारा खुलता है जैसा आपने छोड़ा था।
@@ -1973,7 +1973,7 @@ Beberapa database
 Simpan buku catatan terpisah untuk setiap klien atau pekerjaan. Buat, beralih, dan ekspor dari satu dialog, dan file .kndb yang diterima terbuka dengan klik dua kali. Arahkan folder data ke mana saja.
 
 Pencadangan terjadwal
-Pilih folder cadangan, jalankan penyalinan setiap 6 atau 12 jam, harian, atau mingguan, lalu tentukan berapa banyak yang disimpan. Cadangkan seketika dengan Alt+B, lalu pulihkan salinan mana pun sebagai database baru tanpa menimpa yang asli.
+Pilih folder cadangan, jalankan penyalinan setiap 6 atau 12 jam, harian, atau mingguan, lalu tentukan berapa banyak yang disimpan. Cadangkan seketika dengan Shift+F6, lalu pulihkan salinan mana pun sebagai database baru tanpa menimpa yang asli.
 
 Catatan bertaut & grafiknya
 Ketik [[ untuk menautkan satu catatan ke catatan lain, termasuk catatan yang belum Anda tulis. Mengikuti tautan mati akan menawarkan untuk membuatnya. Setiap catatan menampilkan daftar catatan yang menunjuk kepadanya, dan Ctrl+Shift+B menggambar seluruh buku catatan sebagai grafik yang bisa Anda atur, kunci posisi catatannya, dan simpan tata letaknya. Grafik terbuka kembali persis seperti yang Anda tinggalkan.

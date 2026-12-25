@@ -6,62 +6,50 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 stops the Windows file picker downloading OneDrive pictures, the Linux one closing KillerNotes on some pictures, and the Linux window forgetting its place.
+2.0.2 stops Windows from wearing down a note's photos with every save, makes large notepads much faster, and fixes crashes on Linux.
 
 ### Fixed
 
-- On Windows, saving a note no longer makes its pictures worse. JPEG photos added on Android or Linux lost quality with every save, and animated GIFs lost their animation.
-- On Windows, undo brings a deleted picture back. It left an empty space, and the next save stored the note without the picture.
-- On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
+- On Windows, saving a note no longer lowers the quality of its JPEG photos or stops its animated GIFs, and undo brings a deleted picture back instead of an empty space.
+- On Windows and Linux, undoing a link made from an unlinked mention, or a conversion while a search hides the note, also changes the open note. The next save brought the old text back.
+- On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
-- On Windows and Linux, a web page export keeps the text colors and highlights that came from Word or a Rich Text file, and the colors behind table cells. Dark words from a colored cell could hardly be read on a dark page. The warning before a note becomes Markdown counts these colors too.
-- On Linux, Rich Text exports and copies keep a note's picture sizes, tables inside tables, column widths, table lines, colors, right-to-left text, spacing, the bar beside a quote, and emoji made of several signs. A copied part of a line no longer adds a line break where it's pasted.
 - On Android, a note whose sketches come from a version before 1.6.0 can be edited once the PC has saved it. It stayed view only.
-- On Windows and Linux, undoing a link made from an unlinked mention also changes that note when it's open, and so does undoing a conversion while a search hides the note. The old text stayed on the screen, and the next save brought it back.
-- On Linux, dropping a font on the Fonts card from a place without a folder on the computer, such as a phone, no longer closes KillerNotes.
-- On GNOME, KillerNotes no longer stops responding when its window closes to the tray just before a tooltip shows.
-- On Linux with Wayland, the Orca screen reader finds KillerNotes, and on every desktop it speaks messages such as why a quick note can't be saved and reads a button by its caption instead of its tooltip. Windows screen readers are now told about those too.
-- On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. It also turns phone photos the right way up and shows pictures sharp on a scaled display.
-- On Linux in Arabic, Hebrew, Persian and Urdu, the theme and language menus open beside their buttons. They opened too far to the left, with part of the language menu off the screen. Right-click menus and submenus open closer too, and a period behind a name or a number no longer jumps to its right.
-- On Linux, the window opens where it was closed instead of in the top left corner. If that screen is gone, it opens on one that is there.
-- On Windows with monitors of different sizes, a maximized window fits the one it is on. On a monitor bigger than the main one it ran past the right edge, with the minimize, maximize and close buttons out of sight, and moving it with Win+Shift+an arrow key kept the other monitor's size.
-- On Windows, the install question lists what it adds on two lines, instead of running them together.
-- The Trash Polka theme's name is translated in every language, and so are the other theme names in Persian. After a language change, the save state, the row of linked notes and the tab of an untitled note switch right away too.
-- On Windows and Linux, the graph opens in the layout it works out, with linked notes near each other and unlinked groups side by side. Its notes stayed near the random places they start from, and it came back that way every time. Notes written since come in beside the ones they link to. In a graph you already have, press `R` to arrange it by connection.
-- On Windows, choosing another note font changes every note. Notes saved in any font but Segoe UI kept their old one.
-- On Windows, the header of a table from a web page or an imported Markdown file is bold in the note, as it is on Linux and Android.
-- On Windows and Linux, the lists of backups and earlier versions can be read in dark themes. Their file names and dates were black on dark. In light themes, the lock, minimize and maximize buttons can be read under the mouse.
-- On Windows and Linux, a tag's new color shows in the notes list right away. The tags there kept the old one until their note changed.
-- The red of delete buttons, errors and a card's X is easier to read: lighter in most dark themes, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
-- On Windows and Linux, 98SE keeps its search box and note tabs in the title bar like the other themes. The search sat in the sidebar and the tabs in a row of their own.
-- On Windows and Linux, a collapsed sidebar opens at the width you gave it after a language change. It opened at its narrowest.
-- On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
-- On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
-- On Linux, a turn of the mouse wheel moves dialogs, menus and cards as far as on Windows, where it went less than half. It also works while the pointer is between two lines, where nothing moved.
-- On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
-- On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
+- On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. On Windows and Linux, it turns phone photos the right way up.
+- On Windows and Linux, a web page export keeps the colors and highlights that came from Word or a Rich Text file, and the colors behind table cells.
+- On Linux, Rich Text exports and copies keep picture sizes, nested tables, column widths, colors, right-to-left text and spacing. Part of a line no longer adds a line break where it's pasted.
+- On Linux, the window opens where it was closed, and comes back from the tray or the dock as it was, maximized or in full screen too. If its screen is gone, it opens on one that is there.
+- On Windows with monitors of different sizes, a maximized window fits the one it is on. On a bigger monitor its close button was out of sight.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
-- On Linux, Unlock in the quick note window waits until KillerNotes is in front before it asks for the password, so typing goes into the prompt.
-- On Linux, a minimized or hidden window comes back from the tray or the dock's list as it was: maximized, in full screen or at its own size. With Wayland, KillerNotes also opens maximized if you closed it that way.
-- On Linux, a window that closes no longer takes the keyboard from a text box in another window, which lost its selection and what was typed next.
-- On Linux, the tooltip of a button at the bottom of the screen opens above the pointer. It covered the button and took the click.
-- On Linux, a drop-down list left open when its window hides opens again on the next click.
-- On Linux, the open tab takes the format bar's color when the bar is docked under it. It kept the page's.
+- On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, and into a text box while another window closes.
+- On Linux with Wayland, the Orca screen reader finds KillerNotes. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
+- On Windows and Linux, a new graph opens with linked notes near each other and unlinked groups side by side, instead of in a tangle. In a graph you already have, press `R` to arrange it.
+- In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen.
+- On Windows, choosing another note font changes every note, and the headers of tables from web pages and imported Markdown are bold.
+- On Windows and Linux, the lists of backups and earlier versions can be read in dark themes, and the title bar's buttons under the mouse in light ones. The red of delete buttons and errors is easier to read in most themes.
+- On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
+- On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
+- After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
+- On Windows and Linux, a tag's new color shows in the notes list right away.
+- On Linux, a tooltip at the bottom of the screen no longer covers its button, and a drop-down list left open when its window hides opens again on the next click.
+- On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
+- On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
+- On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
 
 ### Changed
 
+- Large notepads are much faster: the list, search and autosave with thousands of notes, saving a note with a long recording, and the graph. On Windows, exporting all notes takes about half as long.
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- Large notepads are faster. The list and search with 10,000 notes take a fraction of the time. An autosave no longer reads all of them again, and a note with a long recording no longer stores it again each time it's saved. The graph lays out thousands of linked notes in seconds instead of minutes. On Windows, exporting all notes takes about half as long.
+- On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
-- On Windows and Linux, Film Grain in the 98SE theme is on every white area, such as the sidebar and the text boxes, and no longer only on the page. The gray surfaces stay clean.
-- The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. Shared notes (.knote) and databases (.kndb) have icons to match, and on Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
+- The app has a new icon, with matching ones for shared notes (.knote) and databases (.kndb). On Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.
+- On Windows and Linux, Film Grain in the 98SE theme is on every white area instead of only the page.
 
 ### Added
 
-- On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the note when the mouse rests at that edge.
-- On Linux, right-clicking the dock or taskbar icon also offers New note, Today's note and Search all notes, with icons where the desktop shows them. AppImages and copies run from a folder have the list too.
-- On Linux, the tray menu has icons beside its rows, and it follows a language change right away.
+- On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide away and come back over the note when the mouse rests at that edge.
+- On Linux, right-clicking the dock or taskbar icon also offers New note, Today's note and Search all notes, and the tray menu has icons.
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21

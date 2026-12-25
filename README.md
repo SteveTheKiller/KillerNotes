@@ -8,7 +8,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 
 ## Features
 
-- Rich text with images, tables, checklists, line numbers and spell check (on Windows), or Markdown notes from the same format bar
+- Rich text with images, tables, checklists, line numbers and spell check (on Windows and Linux), or Markdown notes from the same format bar
 - Tabs above or below the note, or in the title bar
 - Search as you type with filters (tag:, group:, title:, after:, before:, created:, in:trash), saved searches, and find and replace across notes
 - Nested groups, colored tags, pinned notes, templates, daily notes, and a group manager
