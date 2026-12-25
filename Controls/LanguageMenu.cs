@@ -61,6 +61,7 @@ namespace KillerNotes.Controls
             _button = button;
             _pane = contentPane;
             _localeChanged = localeChanged;
+            FlyoutPlacement.CloseOnSecondClick(_menu, _button);
             _button.ContextMenuOpening += (_, e) => { e.Handled = true; Open(); };
         }
 
