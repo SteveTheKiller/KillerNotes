@@ -34,20 +34,28 @@ namespace KillerNotes.Shell
                 SizeChanged += (_, _) => ApplyCornerState();
                 // Added after the kit's WndProc, so it sees the system menu messages first.
                 HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(SystemMenuHook);
-                SyncCaptionHeight();
-                Services.ThemeManager.ThemeChanged += SyncCaptionHeight;
+                // The bar's height changes with the theme and behind the lock screen, its place when the window
+                // is maximized or gets another frame.
+                NotesTitleBar.SizeChanged += (_, _) => QueueCaptionHeight();
+                StateChanged += (_, _) => QueueCaptionHeight();
+                Services.ThemeManager.ThemeChanged += QueueCaptionHeight;
+                QueueCaptionHeight();
             };
-            Closed += (_, _) => Services.ThemeManager.ThemeChanged -= SyncCaptionHeight;
+            Closed += (_, _) => Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
         }
 
-        // WindowChrome's drag band is a plain number measured from the top of the window, and a
-        // DynamicResource never reaches it (WindowChrome is not in the visual tree). It follows
-        // TitleBarHeight here, or a band taller than the bar swallows clicks on the toolbar below.
+        // Measured once the change is laid out.
+        private void QueueCaptionHeight() =>
+            Dispatcher.BeginInvoke(new Action(SyncCaptionHeight), System.Windows.Threading.DispatcherPriority.Loaded);
+
+        // WindowChrome's drag band is a plain number, and a DynamicResource never reaches it (WindowChrome is not in
+        // the visual tree). Windows counts it from the foot of the resize edge, so it is what the title bar's foot
+        // leaves under that edge. A band that runs on into the page swallows the clicks there.
         private void SyncCaptionHeight()
         {
-            var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
-            if (chrome != null && TryFindResource("TitleBarHeight") is double bar && bar > 0)
-                chrome.CaptionHeight = bar;
+            if (System.Windows.Shell.WindowChrome.GetWindowChrome(this) is not { } chrome || !NotesTitleBar.IsVisible) return;
+            double foot = NotesTitleBar.TranslatePoint(new Point(0, NotesTitleBar.ActualHeight), this).Y;
+            chrome.CaptionHeight = Math.Max(0, foot - chrome.ResizeBorderThickness.Top);
         }
 
         // Swallow the caption right-click and Alt+Space so Windows cannot raise its own stock
