@@ -66,6 +66,7 @@ public partial class App : Application
         KillerFamily.Compat.TreeExtensions.TrackInput();
         if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();
         Controls.AltDrag.Register();  // Alt+drag moves and sizes any window, as on Windows
+        KillerFamily.Controls.WheelNotch.Register();   // a notch of the wheel goes as far as on Windows
         // An AppImage copy updates itself from this release asset; build/package-linux.ps1 gives it that name.
         KillerNotes.Services.LinuxUpdate.AppImageAsset = "KillerNotes-x86_64.AppImage";
         Features.Security.IdleClock.Watch();

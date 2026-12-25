@@ -34,6 +34,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a tag's new color shows in the notes list right away. The tags there kept the old one until their note changed.
 - The red of delete buttons, errors and a card's X is easier to read: lighter in most dark themes, and darker in Light and 98SE.
 - On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerNotes is busy.
+- On Linux, a turn of the mouse wheel moves dialogs, menus and cards as far as on Windows, where it went less than half. It also works while the pointer is between two lines, where nothing moved.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
