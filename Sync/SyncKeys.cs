@@ -52,7 +52,8 @@ namespace KillerFamily.Sync
             using var aes = Aes.Create();
             aes.Mode = CipherMode.CBC; aes.Padding = PaddingMode.PKCS7; aes.Key = SyncBytes.Cut(key, 0, KeySize); aes.IV = SyncBytes.Cut(locked, head, 16);
             using var decrypt = aes.CreateDecryptor();
-            return decrypt.TransformFinalBlock(locked, head + 16, length);
+            // The HMAC says that somebody with the key made it, and not that it was made right.
+            try { return decrypt.TransformFinalBlock(locked, head + 16, length); } catch (CryptographicException) { return null; }
         }
 
         /// <summary>Zeros, so that with AES's own last byte the encrypted part is a full number of KB and says little about its content.</summary>

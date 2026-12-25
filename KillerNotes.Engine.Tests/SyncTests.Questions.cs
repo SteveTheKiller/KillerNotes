@@ -189,6 +189,34 @@ namespace KillerNotes.Engine.Tests
 
         // ---- A device joins ----
 
+        /// <summary>The copy's rows have none of it, and that doesn't mean that somebody took it away.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void AnOlderCopyThatJoinsTakesNothingAwayThatWasAddedSince(bool hadSynced)
+        {
+            _devices.On("pc", sync: hadSynced);
+            foreach (string title in new[] { "a", "b" }) Make(title);
+            NoteStore.AddGroup("Work");
+            if (hadSynced) _devices.Settle("pc");
+            _devices.CopyTo("laptop");
+
+            _devices.On("pc");
+            NoteStore.SetNoteTags(Find("a"), "Red");
+            NoteStore.SetTitleColor(Find("a"), "#654321");
+            NoteStore.SetPinned(Find("a"), true);
+            NoteStore.SetNoteGroup(Find("a"), "Work");
+            NoteStore.SetGroupColor("Work", "#123456");
+            _devices.Settle("pc");
+            string before = _devices.Show("pc");
+
+            _devices.On("laptop", sync: false);
+            _devices.Asks = true;
+            Asked("laptop", SyncAsks.Joining, SyncChoice.Join);
+            Same("laptop", "pc");
+            Assert.Equal(before, _devices.Show("pc"));
+        }
+
         [Fact]
         public void ADeviceThatJoinsShowsAndSendsNothingBeforeSomebodySaysYes()
         {

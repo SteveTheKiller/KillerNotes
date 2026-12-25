@@ -192,12 +192,13 @@ namespace KillerFamily.Sync
         /// The app has something that the others have too, and this device never had a state for it. So it's joining with things of
         /// its own, and nobody knows which one is newer. What says the same is taken over as it is, and nothing is sent for it. The
         /// rest gets the lowest count there is, however much this device has, or its old names and colors would undo everything
-        /// that was changed since. A text that differs is kept beside the other one.
+        /// that was changed since. A text that differs is kept beside the other one. What an older copy doesn't mention isn't the
+        /// same: taken over like that, it would look as if somebody here had removed it, and it would be gone everywhere.
         /// </summary>
         private bool Joins(ItemChange c, List<SyncItem> made)
         {
             if (c.Parts.Length == 0 || _store.Get(c.Name) is not { State: null, Held: { } held } e || held.Seen.ContainsKey(_me.Id) || held.Gone.ContainsKey(_me.Id)) return false;
-            if (!held.InConflict && c.Parts.All(p => held.Shown(p.Name)?.SameAs(p.Value) ?? p.Value.IsNone))
+            if (!held.InConflict && c.Parts.All(p => held.Shown(p.Name)?.SameAs(p.Value) ?? p.Value.IsNone) && held.Parts.All(p => held.Shown(p)!.IsNone || c.Parts.Any(mine => mine.Name == p)))
             {
                 _store.Count = Math.Max(_store.Count, held.HighestCount); _store.Put(new SyncEntry(held, null, e.Missing));
                 return true;

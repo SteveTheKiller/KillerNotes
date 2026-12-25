@@ -128,6 +128,8 @@ namespace KillerFamily.Sync
     public sealed class SyncItem
     {
         public const int MostBytes = 900 * 1024;
+        /// <summary>Nobody counts this far. A higher one comes from a fault, and after the highest number there is, nothing could be changed anymore.</summary>
+        private const long MostCount = 1L << 53;
         /// <summary>The part of a copy that says whose change it holds.</summary>
         public const string CopyPart = "copy";
 
@@ -333,8 +335,8 @@ namespace KillerFamily.Sync
             return SyncBytes.Compare(item.ToBytes(), bytes) == 0 ? item : throw SyncReader.Damaged();
 
             ItemName Item() { string kind = from.Text(); return kind.Length > 0 ? new ItemName(kind, from.Id()) : throw SyncReader.Damaged(); }
-            SyncMark Mark() { long d = from.Number(), count = from.Number(); return d < devices.Length && count > 0 ? new SyncMark(devices[d], count) : throw SyncReader.Damaged(); }
-            SortedDictionary<SyncId, long> Counts() { var all = NoCounts(); foreach (var d in devices) if (from.Number() is var n && n > 0) all[d] = n; return all; }
+            SyncMark Mark() { long d = from.Number(), count = from.Number(); return d < devices.Length && count > 0 && count <= MostCount ? new SyncMark(devices[d], count) : throw SyncReader.Damaged(); }
+            SortedDictionary<SyncId, long> Counts() { var all = NoCounts(); foreach (var d in devices) if (from.Number() is var n && n > 0) all[d] = n <= MostCount ? n : throw SyncReader.Damaged(); return all; }
         }
 
         private SyncMark Next(SyncId device, long count) => count > HighestCount ? new SyncMark(device, count) : throw new ArgumentException("A step's count is above every count before it.");
