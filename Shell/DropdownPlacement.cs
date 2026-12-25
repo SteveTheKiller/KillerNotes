@@ -6,8 +6,8 @@ using System.Windows.Controls.Primitives;
 namespace KillerNotes.Shell
 {
     /// <summary>
-    /// Where a format bar dropdown opens: hanging from its own button, never floating near it (Steve 2026-11-29,
-    /// steve-rules "toolbar dropdowns remain attached to their own triggers"). The visible card's left edge sits on
+    /// Where a format bar dropdown opens: hanging from its own button, never floating near it,
+    /// as every toolbar dropdown stays attached to the button that opened it. The visible card's left edge sits on
     /// the button's left edge and its top 4px under the button's foot. The shadow halo round the card is taken off
     /// first, which is what Placement="Bottom" never did: it put the halo's corner there, so the card itself
     /// landed 12 to 22px off to the side and below. A card that would run past the window's edge slides back

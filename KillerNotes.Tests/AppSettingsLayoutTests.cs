@@ -8,7 +8,7 @@ using Xunit;
 namespace KillerNotes.Tests
 {
     // 1.8.0: the app-wide settings left the About card for an App Settings window, opened from the
-    // gear under Theme on the rail and with Ctrl+, (Steve 2026-11-27). These read the sources only;
+    // gear under Theme on the rail and with Ctrl and the comma key. These read the sources only;
     // nothing here opens a window.
     public sealed class AppSettingsLayoutTests
     {

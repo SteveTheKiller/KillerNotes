@@ -17,7 +17,7 @@ namespace KillerNotes.Tests
         [InlineData(Theme.TrashPolka)]
         public void ViewSelectorsUseTheKitDropdownField(Theme theme) => CardColorBehaviorTests.WithShell((window, _) =>
         {
-            // Steve, 2026-11-21: back to the normal KillerUI dropdown, the darker field, not see-through.
+            // The normal KillerUI dropdown: the darker field, not a see-through one.
             var previous = ThemeManager.Current;
             try
             {

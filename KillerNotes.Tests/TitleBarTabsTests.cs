@@ -41,7 +41,7 @@ namespace KillerNotes.Tests
     // The real window, off the shell harness: on a wide window with the tabs on top they sit in the title bar,
     // filling its height, after a stretch of empty bar to drag by and before the caption buttons, with their feet tucked into
     // the note card's top edge. A narrow window, tabs at the bottom, 98SE or the tile turned off puts them back
-    // in their own row above the card. Opens a window, so it runs with the window tests, never on Steve's desktop.
+    // in their own row above the card. Opens a window, so it runs with the window tests on a lab VM.
     [Collection("Application resources")]
     public sealed class TitleBarTabsWindowTests
     {

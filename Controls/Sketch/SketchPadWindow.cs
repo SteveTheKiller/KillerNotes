@@ -152,7 +152,7 @@ namespace KillerNotes.Controls.Sketch
             ResizeMode = ResizeMode.CanResize;
             // In the taskbar and Alt+Tab: the pads are free sibling windows now (no Owner), so
             // without a taskbar entry there was no way to switch between them and the main
-            // window ("windows needs to register these windows in the taskbar", 2026-08-08).
+            // window.
             ShowInTaskbar = true;
             Background = Brushes.Transparent;
             Width = 900; Height = 720;
@@ -590,7 +590,7 @@ namespace KillerNotes.Controls.Sketch
             _outerBorder.CornerRadius = max ? new CornerRadius(0) : CardRadius();
             // Halo 0 when maximized OR flat. 98SE declares DialogHaloMargin 0 - a flat window sits
             // FLUSH - but the pads hardcoded 20, leaving a phantom transparent band outside the
-            // frame where shadow residue rendered ("the shadow came back in 98SE", 2026-08-08).
+            // frame where shadow residue rendered, so 98SE seemed to have its shadow back.
             // The dialogs honor the key, which is why THEY looked right on 98SE and the pads did
             // not. Normal themes keep 20: the pads' CardShadow needs more room than the dialogs'
             // themed 10px halo.
@@ -601,7 +601,7 @@ namespace KillerNotes.Controls.Sketch
             // The resize grab must TRACK the halo. 24 is sized to reach across the normal 20px
             // transparent halo onto the visible card edge - but on a flat theme the halo is 0,
             // so all 24px sit ON the window and swallow the entire 20px caption: no drag, no
-            // close X ("i cant click the titlebar... cant even close it", 2026-08-08). 4 is the
+            // close X, and so no way to move or close the window with the mouse. 4 is the
             // Win98-style thin frame grab; the caption below it drags and the X clicks.
             WindowChrome.SetWindowChrome(this, new WindowChrome
             {

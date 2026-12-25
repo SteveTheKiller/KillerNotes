@@ -13,7 +13,7 @@ using Xunit;
 namespace KillerNotes.Tests
 {
     // The dotted ring around the note while it has the keyboard, in the real window. Opens a window, so it runs with the
-    // window tests, never on Steve's desktop.
+    // window tests on a lab VM, never on a desktop somebody works at.
     [Collection("Application resources")]
     public sealed class EditorFocusRingTests
     {

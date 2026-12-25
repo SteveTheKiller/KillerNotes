@@ -322,8 +322,8 @@ namespace KillerNotes.Shell
                     // nothing at all. A PowerShell script starting with an eleven line <# .SYNOPSIS
                     // #> header had its whole header, its #region and every standalone # line left
                     // uncolored, while the first comment sharing a line with real code came out
-                    // right. That is the "one green comment, the rest inconsistent" report
-                    // (2026-08-25). Seeding with the note's own language gives the top of the file
+                    // right: one green comment, and the rest as if at random.
+                    // Seeding with the note's own language gives the top of the file
                     // the same context the middle of it has always had.
                     //
                     // This is only SAFE because of the block-comment tracking below. Seeding alone
@@ -843,7 +843,7 @@ namespace KillerNotes.Shell
         // shaped like "- Local-only: no account, no telemetry" is indistinguishable from YAML,
         // so it is detected as YAML and its "no" colors as a boolean. Only the paragraphs that
         // happen to hold a heading or a fence get markdown rules, so links are colored in some
-        // places and not others. Reported 2026-08-25 as "random words start turning blue", and
+        // places and not others. It looks as if random words turn blue, and
         // it is a DIFFERENT defect from the mid-word offset drift the two were confused for:
         // every color here landed exactly where its rule matched, on the wrong rule set.
         //

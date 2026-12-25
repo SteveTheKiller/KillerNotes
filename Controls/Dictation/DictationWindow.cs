@@ -108,7 +108,7 @@ namespace KillerNotes.Controls.Dictation
             Width = 520; Height = 360;
             MinWidth = 520; MinHeight = 360;
             // NOT Owner = owner - same free-sibling z-order as the SketchPad (see its ctor
-            // comment; "i cant get the notes window above dictation or sketchpad", 2026-08-08).
+            // comment), or the notes window could never come above this one.
             if (owner != null)
             {
                 WindowStartupLocation = WindowStartupLocation.Manual;

@@ -12,7 +12,7 @@ namespace KillerNotes.Tests
 {
     // Opens a real card in a real popup window and reads where Windows put it, so the placement is
     // measured the way a user sees it rather than recomputed from the same arithmetic it tests. Shows
-    // windows: run it on a lab VM, not on Steve's desktop.
+    // windows: run it on a lab VM, not on a desktop somebody works at.
     [Collection("Application resources")]
     public sealed class MenuPlacementWindowTests
     {

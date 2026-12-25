@@ -185,7 +185,7 @@ namespace KillerNotes.Tests
             Assert.InRange(fromRight - fromTop, -1, 1);
         });
 
-        // Steve's standing rule: no drop shadow anywhere on a button, under the face, behind the
+        // A rule for the whole family: no drop shadow anywhere on a button, under the face, behind the
         // caption or behind an icon. Every button style in the app's dictionaries is rendered on
         // three themes and any DropShadowEffect in its tree fails the test, so no kit sync and no
         // new style can bring one back.

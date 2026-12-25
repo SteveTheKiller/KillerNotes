@@ -7,7 +7,7 @@ namespace KillerNotes.Shell
     //
     // How strongly the background image shows behind the note (TrashPolkaInk.PageOpacity,
     // ThemeMotif.Page) and behind its rendered view (TrashPolkaInk.PreviewOpacity,
-    // ThemeMotif.Preview). Steve set these by eye with sliders on 2026-11-22: 13% for the note,
+    // ThemeMotif.Preview). Both were set by eye, with sliders: 13% for the note,
     // 19% for the rendered view. The sliders are gone; the values are fixed here.
     // ============================================================
     public partial class MainWindow

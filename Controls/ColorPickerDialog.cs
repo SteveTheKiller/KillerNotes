@@ -39,7 +39,7 @@ namespace KillerNotes.Controls
         /// return: the fade in OnClosing cancels the first close, and WPF nulls DialogResult
         /// whenever a close is canceled (Anim.cs header), so ShowDialog returns null and a
         /// `== true` check silently discards the pick - which is exactly how the tag color
-        /// picker "didn't work" (2026-08-08). Same shape as ConfirmDialog/PasswordDialog's
+        /// picker came to change nothing. Same shape as ConfirmDialog/PasswordDialog's
         /// Confirmed.</summary>
         public bool Confirmed { get; private set; }
 

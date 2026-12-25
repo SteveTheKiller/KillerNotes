@@ -185,7 +185,7 @@ namespace KillerNotes.Services
     }
 
     /// <summary>The global shortcut that brings the main window forward, from the tray included
-    /// (Steve, 2026-11-21: a second launch to get it back is too slow). Win+Alt+O by default, from
+    /// (starting the app a second time to get it back is too slow). Win+Alt+O by default, from
     /// keys the quick note never offers, under the same rules as QuickNoteHotkey.</summary>
     internal static class ShowWindowHotkey
     {

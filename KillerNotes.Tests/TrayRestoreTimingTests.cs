@@ -10,7 +10,7 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // Steve, 2026-11-21: bringing the window back from the tray takes forever. This times what the tray icon does
+    // Bringing the window back from the tray once took far too long. This times what the tray icon does
     // (ShowFromTray after a hide) until the window has drawn twice, on Trash Polka and on Dark, three alternating
     // passes each, and counts the ink work done in the restore. Set KN_INK_SHOTS to a folder to keep the numbers.
     [Collection("Application resources")]

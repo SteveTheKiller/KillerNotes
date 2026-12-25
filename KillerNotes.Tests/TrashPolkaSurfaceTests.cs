@@ -46,7 +46,7 @@ namespace KillerNotes.Tests
 
             Check("NotePane", (FrameworkElement)window.FindName("NotePaneFace"));
 
-            // Steve's values (PageInk.cs): the image at 13% behind the note and 19% behind the rendered view.
+            // The values in PageInk.cs: the image at 13% behind the note and 19% behind the rendered view.
             Assert.Equal(0.13, Controls.TrashPolkaInk.PageOpacity, 3);
             Assert.Equal(0.19, Controls.TrashPolkaInk.PreviewOpacity, 3);
             Check("FormatBar", (FrameworkElement)window.FindName("FormatBar"));

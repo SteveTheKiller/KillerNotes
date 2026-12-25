@@ -10,7 +10,7 @@ using Xunit;
 namespace KillerNotes.Tests
 {
     // 1.8.2: App Settings shipped in 1.8.1 with its lists at two widths and two alignments, labels left
-    // of the boxes above them, and a wrapped label's box floating between its lines (Steve 2026-12-06).
+    // of the boxes above them, and a wrapped label's box floating between its lines.
     // These open the real window and measure it, so the layout cannot drift back unnoticed.
     [Collection("Application resources")]
     public sealed class AppSettingsWindowLayoutTests
@@ -80,7 +80,7 @@ namespace KillerNotes.Tests
                 (dialog.IdleLockLabel, dialog.IdleLockCombo),
                 (dialog.QuickHotkeyLabel, dialog.QuickHotkeyCombo),
                 (dialog.ShowHotkeyLabel, dialog.ShowHotkeyCombo),
-                // 1.8.2: the trash days box moved here from Manage databases (Steve 2026-12-09).
+                // 1.8.2: the trash days box moved here from Manage databases.
                 (dialog.TrashRetentionLabel, dialog.TrashRetentionBox),
             };
             double width = pairs[0].Item2.ActualWidth;
@@ -95,7 +95,7 @@ namespace KillerNotes.Tests
         });
 
         // The idle lock label sat 6px under the box above it while its twin in the right column had
-        // 10px, so the lock list looked crammed against the row above (Steve 2026-12-09).
+        // 10px, so the lock list looked crammed against the row above.
         [Fact]
         public void ALabelUnderAnotherRowKeepsTheSameGap() => WithDialog(dialog =>
         {

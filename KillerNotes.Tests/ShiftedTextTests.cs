@@ -174,7 +174,7 @@ namespace KillerNotes.Tests
     }
 
     // The real window: a 2.0.0 note opens with its subscript drawn and nothing saved, and Ctrl+= goes through the
-    // editor's own command. Opens a window, so it runs with the window tests, never on Steve's desktop.
+    // editor's own command. Opens a window, so it runs with the window tests on a lab VM.
     [Collection("Application resources")]
     public sealed class ShiftedTextWindowTests
     {

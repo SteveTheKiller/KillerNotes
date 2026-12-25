@@ -580,7 +580,7 @@ namespace KillerNotes.Services
             // The two-column language lists (the locale picker and any other language list) share one
             // row spacing: the gap under a row and the top and bottom padding inside it. On the card
             // themes it is the flyout rows' spacing; 98SE sets its own, between its 18px menu rows and
-            // the card themes' (Steve 2026-11-26).
+            // the card themes'.
             SetIfAbsent("LanguageRowMargin", new Thickness(0, 0, 0, 8));
             SetIfAbsent("LanguageRowPadding", new Thickness(0, 4, 0, 4));
             // The icon rail column. 98SE narrows it to hug the 20px rail buttons.
@@ -631,7 +631,7 @@ namespace KillerNotes.Services
             //
             // That is exactly what happened: ConfirmDialog.xaml bound its caption row to
             // DialogTitleBarHeight, so clicking Install (or any other confirm) killed the app on
-            // every theme, and it read as "the installer just closes the app" (2026-08-10).
+            // every theme, and it looked as if the installer only closed the app.
             // Derived here rather than declared per theme so 98SE's own 20 is picked up too, and
             // so no palette file has to carry the same number twice in two types.
             combined["DialogTitleBarRowHeight"] = new GridLength(
@@ -1121,7 +1121,7 @@ namespace KillerNotes.Services
             SetIfAbsent("DialogCloseHeight", pickerCaption ? bar - 4 : 26.0);
             // Without a caption the bare X sits as far in from the card's right edge as its centre
             // sits below the card's top, the same corner as the overlay cards' X (AboutCloseMargin).
-            // Flush right it sat 2px closer to the side than to the top (Steve 2026-11-26).
+            // Flush right it sat 2px closer to the side than to the top.
             SetIfAbsent("DialogCaptionButtonsMargin", new Thickness(0, 0,
                 !pickerCaption ? 2 : combined["CaptionButtonsMargin"] is Thickness pickerButtons ? pickerButtons.Right : 0, 0));
             SetIfAbsent("TitleLogoMargin", combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool fc && fc
@@ -1260,8 +1260,8 @@ namespace KillerNotes.Services
                 combined["AboutCloseHeight"] = flat ? 14.0 : 26.0;
                 // The card X's centre sits 17px below the card's top and 17px in from its right,
                 // where the file picker's and the confirm dialog's X sit on their title rows, so
-                // every window's close lands in the same corner (Steve 2026-11-26: at 6,6 it sat
-                // 20 and 21 in, and read as randomly placed against the dialogs).
+                // every window's close lands in the same corner. At 6,6 it sat 20 and 21 in, and
+                // its place looked random against the dialogs.
                 combined["AboutCloseMargin"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 3, 2, 0);
 
                 // ...and the rest of the OverlayCloseButton split (Controls.xaml): the ordinary

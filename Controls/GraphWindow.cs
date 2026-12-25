@@ -336,8 +336,8 @@ namespace KillerNotes.Controls
                                          HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             System.Windows.Automation.AutomationProperties.SetLiveSetting(_announcer, System.Windows.Automation.AutomationLiveSetting.Polite);
             surface.Children.Add(_announcer);
-            // A legend, because a hollow node is not self-explanatory - "why are some nodes yellow
-            // and some hollow?" was the first thing asked about it (2026-08-23).
+            // A legend, because a hollow node is not self-explanatory: nothing else says why some
+            // nodes are filled and some are not.
             //
             // IT LEAVES. The legend answers a question you have once, and then it is a permanent
             // caption on a view whose whole job is to show as much graph as it can - so it reads
@@ -1982,8 +1982,8 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>Ends a drag and PINS the node where it was dropped. Without the pin the layout
-        /// pulled it straight back to where the forces wanted it, which is the "I move something
-        /// and it goes back" that was reported. A pinned node also anchors its neighbors, so
+        /// pulled it straight back to where the forces wanted it, and nothing that was moved
+        /// stayed where it was put. A pinned node also anchors its neighbors, so
         /// arranging a graph by hand actually holds.</summary>
         private void DropDraggedNode()
         {
