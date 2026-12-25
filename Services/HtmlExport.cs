@@ -68,7 +68,7 @@ namespace KillerNotes.Services
                         $"<hr style=\"border:none;border-top:{rule.Thickness}px {rule.Pattern.ToString().ToLowerInvariant()} #{rule.Color.R:X2}{rule.Color.G:X2}{rule.Color.B:X2}\"/>"));
                     break;
                 case Paragraph p:
-                    sb.Append(ParagraphOpen(colors));
+                    sb.Append(ParagraphOpen(colors, Ground(p)));
                     // A margin-free empty paragraph has no height, so a blank line keeps a break.
                     if (!colors && IsEmpty(p)) sb.Append("<br/>");
                     else AppendInlines(sb, p.Inlines, colors);
@@ -88,10 +88,10 @@ namespace KillerNotes.Services
                     sb.Append('<').Append(tag);
                     if (type != null) sb.Append(" type=\"").Append(type).Append('"');
                     if (tag == "ol" && list.StartIndex > 1) sb.Append(" start=\"").Append(list.StartIndex).Append('"');
-                    sb.Append('>');
+                    sb.Append(colors ? NoteHtmlFile.Behind(Ground(list)) : "").Append('>');
                     foreach (var li in list.ListItems)
                     {
-                        sb.Append("<li>");
+                        sb.Append("<li").Append(colors ? NoteHtmlFile.Behind(Ground(li)) : "").Append('>');
                         AppendContained(sb, li.Blocks, colors);
                         sb.Append("</li>");
                     }
@@ -109,7 +109,7 @@ namespace KillerNotes.Services
                                 sb.Append("<td");
                                 if (cell.RowSpan > 1) sb.Append(" rowspan=\"").Append(cell.RowSpan).Append('"');
                                 if (cell.ColumnSpan > 1) sb.Append(" colspan=\"").Append(cell.ColumnSpan).Append('"');
-                                sb.Append('>');
+                                sb.Append(colors ? NoteHtmlFile.Behind(Ground(cell, row, g, t)) : "").Append('>');
                                 AppendContained(sb, cell.Blocks, colors);
                                 sb.Append("</td>");
                             }
@@ -119,7 +119,10 @@ namespace KillerNotes.Services
                     sb.Append("</table>");
                     break;
                 case Section s:
+                    string box = colors ? NoteHtmlFile.Behind(Ground(s)) : "";
+                    if (box.Length > 0) sb.Append("<div").Append(box).Append('>');
                     foreach (var b in s.Blocks) AppendBlock(sb, b, colors);
+                    if (box.Length > 0) sb.Append("</div>");
                     break;
                 case BlockUIContainer bc when bc.Child is Image img:
                     AppendImage(sb, img);
@@ -138,7 +141,7 @@ namespace KillerNotes.Services
         private static bool IsEmpty(Paragraph p) =>
             p.Inlines.All(i => i is Run r && string.IsNullOrEmpty(r.Text));
 
-        private static string ParagraphOpen(bool page) => page ? "<p>" : "<p style=\"margin:0\">";
+        private static string ParagraphOpen(bool page, string? ground = null) => page ? "<p" + NoteHtmlFile.Behind(ground) + ">" : "<p style=\"margin:0\">";
 
         /// <summary>A live recording chip has no picture to write, so it leaves its name and
         /// length where it stood rather than vanishing.</summary>
@@ -149,14 +152,14 @@ namespace KillerNotes.Services
             sb.Append("[").Append(Html(label)).Append(' ').Append(length).Append(']');
         }
 
-        /// <summary>The blocks of a list item or table cell. A lone paragraph is written bare; with
-        /// several, each is its own p, so two paragraphs do not run together.</summary>
+        /// <summary>The blocks of a list item or table cell. A lone paragraph is written bare, unless it has
+        /// a color to put on its tag; with several, each is its own p, so two paragraphs do not run together.</summary>
         private static void AppendContained(StringBuilder sb, BlockCollection blocks, bool colors)
         {
             bool several = blocks.OfType<Paragraph>().Count() > 1;
             foreach (var b in blocks)
             {
-                if (b is Paragraph pp && !several) AppendInlines(sb, pp.Inlines, colors);
+                if (b is Paragraph pp && !several && !(colors && Ground(pp) != null)) AppendInlines(sb, pp.Inlines, colors);
                 else AppendBlock(sb, b, colors);
             }
         }
@@ -231,14 +234,11 @@ namespace KillerNotes.Services
                 }
             }
 
-            // Local values only: after NormalizeThemeColors, a color that is still set
-            // was chosen on purpose. Inherited defaults stay unstyled so the page's
-            // theme-shell CSS colors them.
             string style = "";
-            if (colors && r.ReadLocalValue(TextElement.ForegroundProperty) is SolidColorBrush f)
-                style += $"color:#{f.Color.R:X2}{f.Color.G:X2}{f.Color.B:X2};";
-            if (colors && r.ReadLocalValue(TextElement.BackgroundProperty) is SolidColorBrush b && b.Color.A > 0)
-                style += $"background:#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2};";
+            if (colors && Ink(r) is { } ink)
+                style += $"color:{NoteHtmlFile.Rgb(ink)};";
+            if (colors && Marker(r) is { } marker)
+                style += $"background:{NoteHtmlFile.Rgb(marker)};";
 
             string? shift = NoteHtmlFile.ShiftTag(r);
             if (style.Length > 0) sb.Append("<span style=\"").Append(style).Append("\">");
@@ -259,6 +259,29 @@ namespace KillerNotes.Services
             if (shift != null) sb.Append("</").Append(shift).Append('>');
             if (style.Length > 0) sb.Append("</span>");
         }
+
+        /// <summary>The color a run keeps on the page, its own or the nearest one set around it: Word's text comes with
+        /// its color on a span. After NormalizeThemeColors, a color that is still set was chosen on purpose. Without one
+        /// the text follows the page, and so does a link, whatever stands around it.</summary>
+        private static string? Ink(Run run)
+        {
+            if (NoteHtmlFile.Set(run, TextElement.ForegroundProperty) is { } own) return own;
+            for (DependencyObject? at = run.Parent; at is TextElement around and not Hyperlink; at = around.Parent)
+                if (NoteHtmlFile.Set(around, TextElement.ForegroundProperty) is { } ink) return NoteHtmlFile.Chosen(ink);
+            return null;
+        }
+
+        /// <summary>The color behind a run's words, which can also be on a span around them.</summary>
+        private static string? Marker(Run run)
+        {
+            for (DependencyObject? at = run; at is Inline inline; at = inline.Parent)
+                if (Ground(inline) is { } marker) return marker;
+            return null;
+        }
+
+        /// <summary>The first color somebody put behind one of these.</summary>
+        private static string? Ground(params TextElement[] nearest) =>
+            nearest.Select(e => NoteHtmlFile.Chosen(e, TextElement.BackgroundProperty)).FirstOrDefault(color => color != null);
 
         private static void AppendImage(StringBuilder sb, Image img)
         {

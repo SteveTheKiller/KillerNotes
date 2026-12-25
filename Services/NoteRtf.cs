@@ -31,19 +31,15 @@ namespace KillerNotes.Services
             private readonly List<(NoteNode List, int Level)> _lists = [];
 
             /// <summary>What a block takes over from the ones around it.</summary>
-            /// <param name="Ground">The nearest color somebody put behind the text.</param>
-            /// <param name="Paint">The color somebody gave the text around it, never the theme's.</param>
             /// <param name="Tall">The least height of a line in pixels, or 0.</param>
             /// <param name="Left">The indent on the side where lines start, in twips as Right and Width are.</param>
             /// <param name="Lines">The lines drawn around it, such as the bar of a quote.</param>
             /// <param name="Depth">How many tables it is in.</param>
-            private readonly record struct Place(TextLook Look, string? Ground, string? Paint, string? Align, bool RightToLeft, double Tall, int Left, int Right, int Width, string Lines, int Depth)
+            private readonly record struct Place(TextLook Look, string? Align, bool RightToLeft, double Tall, int Left, int Right, int Width, string Lines, int Depth)
             {
                 internal Place In(NoteNode node) => this with
                 {
                     Look = Look.In(node),
-                    Ground = NoteHtmlFile.Chosen(node["Background"]) ?? Ground,
-                    Paint = node["Foreground"] is { } ink ? NoteHtmlFile.Chosen(ink) : Paint,
                     Align = node["TextAlignment"] ?? Align,
                     RightToLeft = node["FlowDirection"] is { } way ? way == "RightToLeft" : RightToLeft,
                     Tall = node["LineHeight"] is { } tall ? TextLook.Number(tall) ?? 0 : Tall,
@@ -67,7 +63,7 @@ namespace KillerNotes.Services
             internal string Document(NoteNode note, bool part)
             {
                 Font("Segoe UI");
-                var place = new Place(TextLook.Plain, null, null, null, false, 0, 0, 0, PageWidth, "", 0).In(note) with { Paint = null };
+                var place = new Place(TextLook.Plain, null, false, 0, 0, 0, PageWidth, "", 0).In(note) with { Look = TextLook.Of(note) };
                 foreach (var block in note.Children)
                 {
                     bool goesOn = part && block == note.Children[note.Children.Count - 1] && block.Kind == NodeKind.Paragraph && block["BorderThickness"] == null;
@@ -316,8 +312,7 @@ namespace KillerNotes.Services
                         string others = Edge("b", 3, row == rows[rows.Count - 1].Row) + Edge("r", 2, column + columns == all);
                         if (start.Length == 0 && (above + others).Length > 0) start = NoLine("\\clbrdrl", (NoteTableStyle.LineColor(cell) ?? NoteTableStyle.LineColor(table))!);
                         shape.Append(covered ? "\\clvmrg" : tall ? "\\clvmgf" : "").Append(above).Append(start).Append(others);
-                        string? behind = new[] { cell, row, group, table }.Select(node => NoteHtmlFile.Chosen(node["Background"])).FirstOrDefault(color => color != null);
-                        if (behind != null) shape.Append("\\clcbpat").Append(Color(behind));
+                        if (NoteHtmlFile.Ground(cell, row, group, table) is { } behind) shape.Append("\\clcbpat").Append(Color(behind));
                         shape.Append("\\cellx").Append(edges[column + columns]);
                     }
                     if (inRow.Depth == 1) _text.Append(shape).Append("\r\n");
@@ -381,8 +376,8 @@ namespace KillerNotes.Services
                         Look("");
                         _text.Append(under ? "\\ul" : "").Append(strike ? "\\strike" : "");
                         _text.Append(raised ? "\\super" : "").Append(lowered ? "\\sub" : "");
-                        if ((NoteHtmlFile.Ink(inline, look, place.Ground) ?? place.Paint) is { } ink) _text.Append("\\cf").Append(Color(ink));
-                        if (NoteHtmlFile.Chosen(inline["Background"]) is { } behind) _text.Append("\\chshdng0\\chcbpat").Append(Color(behind)).Append("\\highlight").Append(Color(behind));
+                        if (NoteHtmlFile.Ink(inline, look) is { } ink)_text.Append("\\cf").Append(Color(ink));
+                        if (look.Marker is { } behind) _text.Append("\\chshdng0\\chcbpat").Append(Color(behind)).Append("\\highlight").Append(Color(behind));
                         _text.Append(' ').Append(Escaped(inline.Text)).Append('}');
                         break;
                     case NodeKind.LineBreak:
@@ -397,7 +392,7 @@ namespace KillerNotes.Services
                         string? href = kind == NodeKind.Hyperlink ? LinkPolicy.AllowedHref(Uri.TryCreate(inline["NavigateUri"], UriKind.Absolute, out var uri) ? uri : null) : null;
                         // A quote or a backslash in the address is doubled for the field before the file doubles it again.
                         if (href != null) _text.Append("{\\field{\\*\\fldinst HYPERLINK \"").Append(Escaped(href.Replace("\\", "\\\\").Replace("\"", "\\\""))).Append("\"}{\\fldrslt ");
-                        if (href != null) place = place with { Paint = LinkInk };   // the link's own color is the theme's
+                        if (href != null) place = place with { Look = look with { Paint = LinkInk } };   // the link's own color is the theme's
                         foreach (var child in inline.Children) Inline(child, place, under || href != null, strike);
                         if (href != null) _text.Append("}}");
                         break;

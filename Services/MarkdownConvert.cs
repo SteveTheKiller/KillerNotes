@@ -735,20 +735,27 @@ namespace KillerNotes.Services
             {
                 foreach (var b in blocks)
                 {
+                    colors |= HasOwnColor(b);
                     switch (b)
                     {
                         case Table t:
                             tables = true;
                             foreach (var g in t.RowGroups)
+                            {
+                                colors |= HasOwnColor(g);
                                 foreach (var r in g.Rows)
-                                    foreach (var c in r.Cells) Scan(c.Blocks);
+                                {
+                                    colors |= HasOwnColor(r);
+                                    foreach (var c in r.Cells) { colors |= HasOwnColor(c); Scan(c.Blocks); }
+                                }
+                            }
                             break;
                         case BlockUIContainer:
                             images = true;
                             break;
                         case Section s: Scan(s.Blocks); break;
                         case List l:
-                            foreach (var li in l.ListItems) Scan(li.Blocks);
+                            foreach (var li in l.ListItems) { colors |= HasOwnColor(li); Scan(li.Blocks); }
                             break;
                         case Paragraph p: ScanInlines(p.Inlines); break;
                     }
@@ -759,12 +766,10 @@ namespace KillerNotes.Services
             {
                 foreach (var i in inlines)
                 {
+                    colors |= HasOwnColor(i);
                     switch (i)
                     {
                         case InlineUIContainer: images = true; break;
-                        case Run r:
-                            if (HasOwnColor(r)) colors = true;
-                            break;
                         case Span sp: ScanInlines(sp.Inlines); break;
                     }
                 }
@@ -774,10 +779,12 @@ namespace KillerNotes.Services
             // property, so reading it off a plain Run returns whatever the document supplies, which
             // is a SolidColorBrush every time. Testing the value therefore reported "colors will be
             // lost" for any note at all, and the convert-to-markdown dialog listed a loss that was
-            // not there. ReadLocalValue only answers for a value set on the run itself.
-            static bool HasOwnColor(Run r) =>
-                r.ReadLocalValue(TextElement.ForegroundProperty) != DependencyProperty.UnsetValue ||
-                r.ReadLocalValue(TextElement.BackgroundProperty) != DependencyProperty.UnsetValue;
+            // not there. ReadLocalValue only answers for a value set on the element itself, and Word's
+            // text has its color on a span around it. A theme's own colors are no loss, and neither is
+            // the one it gave a link.
+            static bool HasOwnColor(TextElement e) =>
+                e is not Hyperlink && NoteHtmlFile.Chosen(e, TextElement.ForegroundProperty) != null ||
+                NoteHtmlFile.Chosen(e, TextElement.BackgroundProperty) != null;
 
             if (tables) keys.Add("Str_MdLoss_Tables");
             if (images) keys.Add("Str_MdLoss_Images");

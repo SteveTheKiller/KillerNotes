@@ -7,19 +7,32 @@ namespace KillerNotes.Services
 {
     /// <summary>What a piece of a stored note's text shows through the elements around it, for the code that writes
     /// a note in another format.</summary>
-    internal readonly record struct TextLook(int Weight, bool Italic, double Size, string Font, string Ink)
+    /// <param name="Ink">The text color as stored, also when it's only a theme's.</param>
+    /// <param name="Paint">The color somebody gave the text or something around it, never a theme's.</param>
+    /// <param name="Ground">The nearest color somebody put behind the text.</param>
+    /// <param name="Marker">The same, when it's only behind the words and not a line, a cell or more.</param>
+    internal readonly record struct TextLook(int Weight, bool Italic, double Size, string Font, string Ink, string? Paint = null, string? Ground = null, string? Marker = null)
     {
         private const int BoldWeight = 700;
 
         /// <summary>The look where nothing is set. WPF's text is black until something says otherwise.</summary>
         internal static readonly TextLook Plain = new(400, false, Headings.DefaultBase, "", "#FF000000");
 
+        /// <summary>The look of a whole note. Its own colors are always the theme's.</summary>
+        internal static TextLook Of(NoteNode note) => Plain.In(note) with { Paint = null, Ground = null };
+
         internal bool Bold => Weight >= BoldWeight;
 
-        internal TextLook In(NoteNode node) => new(
-            NoteFormat.Own(node, "FontWeight") is { } weight ? WeightOf(weight) : Weight,
-            NoteFormat.Own(node, "FontStyle") is { } style ? style != "Normal" : Italic,
-            Number(node["FontSize"]) ?? Size, node["FontFamily"] ?? Font, node["Foreground"] ?? Ink);
+        internal TextLook In(NoteNode node)
+        {
+            string? behind = NoteHtmlFile.Chosen(node["Background"]);
+            return new(
+                NoteFormat.Own(node, "FontWeight") is { } weight ? WeightOf(weight) : Weight,
+                NoteFormat.Own(node, "FontStyle") is { } style ? style != "Normal" : Italic,
+                Number(node["FontSize"]) ?? Size, node["FontFamily"] ?? Font, node["Foreground"] ?? Ink,
+                node["Foreground"] is { } ink ? NoteHtmlFile.Chosen(ink) : Paint, behind ?? Ground,
+                node.Kind == NodeKind.Run || NoteInlines.IsSpan(node.Kind) ? behind ?? Marker : null);
+        }
 
         private static int WeightOf(string weight) => weight switch
         {

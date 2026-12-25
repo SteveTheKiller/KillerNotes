@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, undo brings a deleted picture back. It left an empty space, and the next save stored the note without the picture.
 - On Linux, a picture too thin or too large to shrink no longer closes KillerNotes when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
+- On Windows and Linux, a web page export keeps the text colors and highlights that came from Word or a Rich Text file, and the colors behind table cells. Dark words from a colored cell could hardly be read on a dark page. The warning before a note becomes Markdown counts these colors too.
 - On Linux, Rich Text exports and copies keep a note's picture sizes, tables inside tables, column widths, table lines, colors, right-to-left text, spacing, the bar beside a quote, and emoji made of several signs. A copied part of a line no longer adds a line break where it's pasted.
 - On Android, a note whose sketches come from a version before 1.6.0 can be edited once the PC has saved it. It stayed view only.
 - On Windows and Linux, undoing a link made from an unlinked mention also changes that note when it's open, and so does undoing a conversion while a search hides the note. The old text stayed on the screen, and the next save brought it back.

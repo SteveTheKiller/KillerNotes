@@ -134,6 +134,15 @@ namespace KillerNotes.Linux.Tests
             Assert.Null(Ink(NoteRtf.Read(file.ToArray()), "x"));
         }
 
+        /// <summary>On Windows, a highlight from Word is on a span around the text.</summary>
+        [Fact]
+        public void AHighlightAroundTheTextGoesAlong()
+        {
+            var back = Through(NoteNode.Paragraph(NoteNode.Create(NodeKind.Span, NoteNode.Run("x"), NoteNode.Create(NodeKind.Bold, NoteNode.Run("y"))).With("Background", "#FFFFE45C"), NoteNode.Run("z")));
+            string? Behind(string text) => back.Descendants().Single(n => n.Kind == NodeKind.Run && n.Text == text)["Background"];
+            Assert.Equal(("#FFFFE45C", "#FFFFE45C", null), (Behind("x"), Behind("y"), Behind("z")));
+        }
+
         [Fact]
         public void AColorWrittenWithoutItsOpacityCounts()
         {

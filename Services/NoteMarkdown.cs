@@ -200,7 +200,8 @@ namespace KillerNotes.Services
             var all = note.Descendants().ToList();
             if (all.Any(n => n.Kind == NodeKind.Table)) keys.Add("Str_MdLoss_Tables");
             if (all.Any(n => n.Kind is NodeKind.InlineUIContainer or NodeKind.BlockUIContainer)) keys.Add("Str_MdLoss_Images");
-            if (all.Any(n => n.Kind == NodeKind.Run && (n["Foreground"] ?? n["Background"]) != null)) keys.Add("Str_MdLoss_Colors");
+            // A link is stored with the color the theme gave it.
+            if (all.Any(n => n.Kind != NodeKind.Hyperlink && NoteHtmlFile.Chosen(n["Foreground"]) != null || NoteHtmlFile.Chosen(n["Background"]) != null)) keys.Add("Str_MdLoss_Colors");
             return keys;
         }
     }

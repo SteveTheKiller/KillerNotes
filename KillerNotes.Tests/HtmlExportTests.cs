@@ -1,6 +1,11 @@
+using System;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
+using KillerNotes.Documents;
 using KillerNotes.Services;
 using Xunit;
 
@@ -127,6 +132,44 @@ namespace KillerNotes.Tests
             var p = new Paragraph(new Underline(new Run("marked")));
 
             Assert.Contains("<u>marked</u>", HtmlExport.FragmentFromDocument(new FlowDocument(p)));
+        });
+
+        /// <summary>WPF puts the colors of Rich Text, which is what Word copies, on spans and cells around the text.</summary>
+        [Fact]
+        public void TextFromWordKeepsItsColorsInTheWebPageAsLinuxWritesIt() => Sta.Run(() =>
+        {
+            const string word = @"{\rtf1\ansi{\colortbl;\red221\green80\blue75;\red255\green228\blue92;}\pard\cf1 red\cf0  plain \highlight2 marked\highlight0\par" +
+                @"\trowd\clcbpat2\cellx3000\cellx6000\pard\intbl yellow cell\cell\cf1 red cell\cell\row\pard\cf0 end\par}";
+            var doc = new FlowDocument();
+            new TextRange(doc.ContentStart, doc.ContentEnd).Load(new MemoryStream(Encoding.ASCII.GetBytes(word)), DataFormats.Rtf);
+            var note = NotePackage.Read(NoteCorpus.Save(doc));
+            Assert.Contains("Str_MdLoss_Colors", MarkdownConvert.Losses(doc));
+            Assert.Contains("Str_MdLoss_Colors", NoteMarkdown.Losses(note));
+            Shell.MainWindow.NormalizeThemeColors(doc);
+
+            string page = HtmlExport.FromDocument(doc, "t", "#1c1c1c", "#e0e0e0", "#B982E3", "#3a3a3a");
+            Assert.Contains("<body><p><span style=\"color:#DD504B;\">red</span> plain <span style=\"color:#000000;background:#FFE45C;\">marked</span></p>" +
+                "<table><tr><td style=\"background:#FFE45C\"><span style=\"color:#000000;\">yellow cell</span></td><td><span style=\"color:#DD504B;\">red cell</span></td></tr></table>" +
+                "<p>end</p></body>", page);
+            Assert.Equal(page, NoteHtmlFile.Page(NoteHtmlFile.Of(note, colors: true), "t", "#1c1c1c", "#e0e0e0", "#B982E3", "#3a3a3a"));
+        });
+
+        [Fact]
+        public void AColorAroundTheTextIsInTheWebPageButNotInALink() => Sta.Run(() =>
+        {
+            static SolidColorBrush Brush(byte r, byte g, byte b) => new(Color.FromRgb(r, g, b));
+            var link = new Hyperlink(new Run("site")) { NavigateUri = new Uri("https://example.com/") };
+            var doc = new FlowDocument(new Paragraph { Inlines = { new Run("red "), link }, Foreground = Brush(0xDD, 0x50, 0x4B) });
+            var list = new List { MarkerStyle = TextMarkerStyle.Disc, Background = Brush(0x1F, 0x3A, 0x5F) };
+            list.ListItems.Add(new ListItem(new Paragraph(new Run("a")) { Background = Brush(0xFF, 0xE4, 0x5C) }) { Foreground = Brush(0xDD, 0x50, 0x4B) });
+            doc.Blocks.Add(list);
+            doc.Blocks.Add(new Section(new Paragraph(new Run("b"))) { Background = Brush(0x1F, 0x3A, 0x5F) });
+
+            Assert.Contains("<body><p><span style=\"color:#DD504B;\">red </span><a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener\">site</a></p>" +
+                "<ul style=\"background:#1F3A5F\"><li><p style=\"background:#FFE45C\"><span style=\"color:#DD504B;\">a</span></p></li></ul>" +
+                "<div style=\"background:#1F3A5F\"><p>b</p></div></body>", HtmlExport.FromDocument(doc, "t", "#1c1c1c", "#e0e0e0", "#B982E3", "#3a3a3a"));
+            Assert.DoesNotContain("color", HtmlExport.FragmentFromDocument(doc));
+            Assert.DoesNotContain("background", HtmlExport.FragmentFromDocument(doc));
         });
     }
 }

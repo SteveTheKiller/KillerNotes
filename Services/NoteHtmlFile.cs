@@ -28,18 +28,16 @@ namespace KillerNotes.Services
         internal static string Of(NoteNode note, bool colors)
         {
             var html = new StringBuilder();
-            var look = TextLook.Plain.In(note);
-            foreach (var block in note.Children) Block(html, block, look, null, colors);
+            var look = TextLook.Of(note);
+            foreach (var block in note.Children) Block(html, block, look, colors);
             return html.ToString();
         }
 
         // ---- Blocks ----
 
-        /// <param name="ground">The nearest color somebody put behind the text.</param>
-        private static void Block(StringBuilder html, NoteNode block, TextLook around, string? ground, bool colors)
+        private static void Block(StringBuilder html, NoteNode block, TextLook around, bool colors)
         {
             var look = around.In(block);
-            ground = Chosen(block["Background"]) ?? ground;
             switch (block.Kind)
             {
                 case NodeKind.Paragraph when look.Size <= 2 && TextLook.Side(block["BorderThickness"], 3) > 0:
@@ -48,9 +46,9 @@ namespace KillerNotes.Services
                         $"<hr style=\"border:none;border-top:{rule.Thickness}px {rule.Pattern.ToString().ToLowerInvariant()} {Rgb(rule.Color)}\"/>"));
                     break;
                 case NodeKind.Paragraph:
-                    html.Append(colors ? "<p>" : "<p style=\"margin:0\">");
+                    html.Append(colors ? "<p" + Behind(Ground(block)) + ">" : "<p style=\"margin:0\">");
                     if (!colors && block.Children.All(n => n.Kind == NodeKind.Run && n.Text.Length == 0)) html.Append("<br/>");
-                    else foreach (var inline in block.Children) Inline(html, inline, look, ground, colors, false, false);
+                    else foreach (var inline in block.Children) Inline(html, inline, look, colors, false, false);
                     html.Append("</p>");
                     break;
                 case NodeKind.List:
@@ -60,8 +58,8 @@ namespace KillerNotes.Services
                     html.Append('<').Append(tag);
                     if (type != null) html.Append(" type=\"").Append(type).Append('"');
                     if (tag == "ol" && TextLook.Number(block["StartIndex"]) is double start and > 1) html.Append(" start=\"").Append(start.ToString(CultureInfo.InvariantCulture)).Append('"');
-                    html.Append('>');
-                    foreach (var item in block.Children) Contained(html, "li", item, look, ground, colors);
+                    html.Append(colors ? Behind(Ground(block)) : "").Append('>');
+                    foreach (var item in block.Children) Contained(html, "li", item, look, Ground(item), colors);
                     html.Append("</").Append(tag).Append('>');
                     break;
                 case NodeKind.Table:
@@ -70,14 +68,16 @@ namespace KillerNotes.Services
                         foreach (var row in group.Children)
                         {
                             html.Append("<tr>");
-                            foreach (var cell in row.Children)
-                                Contained(html, "td", cell, look.In(group).In(row), Chosen(row["Background"]) ?? Chosen(group["Background"]) ?? ground, colors);
+                            foreach (var cell in row.Children) Contained(html, "td", cell, look.In(group).In(row), Ground(cell, row, group, block), colors);
                             html.Append("</tr>");
                         }
                     html.Append("</table>");
                     break;
                 case NodeKind.Section:
-                    foreach (var child in block.Children) Block(html, child, look, ground, colors);
+                    string box = colors ? Behind(Ground(block)) : "";
+                    if (box.Length > 0) html.Append("<div").Append(box).Append('>');
+                    foreach (var child in block.Children) Block(html, child, look, colors);
+                    if (box.Length > 0) html.Append("</div>");
                     break;
                 case NodeKind.BlockUIContainer:
                     Picture(html, block);
@@ -85,21 +85,22 @@ namespace KillerNotes.Services
             }
         }
 
-        /// <summary>A list item or a table cell. A paragraph alone in it needs no tag of its own.</summary>
+        /// <summary>A list item or a table cell. A paragraph alone in it needs no tag of its own, unless it has a color
+        /// to put there.</summary>
+        /// <param name="ground">The color that fills it.</param>
         private static void Contained(StringBuilder html, string tag, NoteNode holder, TextLook around, string? ground, bool colors)
         {
             var look = around.In(holder);
-            ground = Chosen(holder["Background"]) ?? ground;
             bool several = holder.Children.Count(n => n.Kind == NodeKind.Paragraph) > 1;
             html.Append('<').Append(tag);
             if (holder.Kind == NodeKind.TableCell)
                 foreach (var (property, name) in new[] { ("RowSpan", "rowspan"), ("ColumnSpan", "colspan") })
                     if (int.TryParse(holder[property], out int span) && span > 1) html.Append(' ').Append(name).Append("=\"").Append(span).Append('"');
-            html.Append('>');
+            html.Append(colors ? Behind(ground) : "").Append('>');
             foreach (var block in holder.Children)
-                if (block.Kind == NodeKind.Paragraph && !several)
-                    foreach (var inline in block.Children) Inline(html, inline, look.In(block), Chosen(block["Background"]) ?? ground, colors, false, false);
-                else Block(html, block, look, ground, colors);
+                if (block.Kind == NodeKind.Paragraph && !several && !(colors && Ground(block) != null))
+                    foreach (var inline in block.Children) Inline(html, inline, look.In(block), colors, false, false);
+                else Block(html, block, look, colors);
             html.Append("</").Append(tag).Append('>');
         }
 
@@ -112,10 +113,9 @@ namespace KillerNotes.Services
 
         // ---- What is in a line ----
 
-        private static void Inline(StringBuilder html, NoteNode inline, TextLook around, string? ground, bool colors, bool under, bool strike)
+        private static void Inline(StringBuilder html, NoteNode inline, TextLook around, bool colors, bool under, bool strike)
         {
             var look = around.In(inline);
-            ground = Chosen(inline["Background"]) ?? ground;
             if (inline.Kind != NodeKind.Hyperlink)   // a link is always underlined
             {
                 var decorations = NoteFormat.DecorationsOf(inline);
@@ -125,20 +125,21 @@ namespace KillerNotes.Services
             switch (inline.Kind)
             {
                 case NodeKind.Run:
-                    Run(html, inline, look, ground, colors, under, strike);
+                    Run(html, inline, look, colors, under, strike);
                     break;
                 case NodeKind.LineBreak:
                     html.Append("<br/>");
                     break;
                 case NodeKind.Floater or NodeKind.Figure:
                     html.Append("<div style=\"float:").Append(inline.Kind == NodeKind.Floater && inline["HorizontalAlignment"] == "Right" ? "right" : "left").Append("\">");
-                    foreach (var block in inline.Children) Block(html, block, look, ground, colors);
+                    foreach (var block in inline.Children) Block(html, block, look, colors);
                     html.Append("</div>");
                     break;
                 case var kind when NoteInlines.IsSpan(kind):
                     string? href = kind == NodeKind.Hyperlink ? LinkPolicy.AllowedHref(Uri.TryCreate(inline["NavigateUri"], UriKind.Absolute, out var uri) ? uri : null) : null;
                     if (href != null) html.Append("<a href=\"").Append(Attribute(href)).Append("\" target=\"_blank\" rel=\"noopener\">");
-                    foreach (var child in inline.Children) Inline(html, child, look, ground, colors, under, strike);
+                    if (kind == NodeKind.Hyperlink) look = look with { Paint = null };   // the page colors its links
+                    foreach (var child in inline.Children) Inline(html, child, look, colors, under, strike);
                     if (href != null) html.Append("</a>");
                     break;
                 default:
@@ -159,13 +160,13 @@ namespace KillerNotes.Services
             ?? ShiftTag(run.ReadLocalValue(System.Windows.Documents.Typography.VariantsProperty) is System.Windows.FontVariants v ? v.ToString() : null);
 #endif
 
-        private static void Run(StringBuilder html, NoteNode run, TextLook look, string? ground, bool colors, bool under, bool strike)
+        private static void Run(StringBuilder html, NoteNode run, TextLook look, bool colors, bool under, bool strike)
         {
             string style = "";
             if (colors)
             {
-                if (Ink(run, look, ground) is { } ink) style += "color:" + Rgb(ink) + ";";
-                if (Chosen(run["Background"]) is { } behind) style += "background:" + Rgb(behind) + ";";
+                if (Ink(run, look) is { } ink) style += "color:" + Rgb(ink) + ";";
+                if (look.Marker is { } behind) style += "background:" + Rgb(behind) + ";";
             }
             bool bold = look.Weight >= 600, code = TextLook.IsCode(look.Font);
             if (style.Length > 0) html.Append("<span style=\"").Append(style).Append("\">");
@@ -180,17 +181,31 @@ namespace KillerNotes.Services
 
         // ---- Colors, which are stored as #AARRGGBB, or without the opacity when something else wrote the note ----
 
-        /// <summary>The color a run keeps in a file. Dark letters stay dark on a light marker, and everything else in a
-        /// theme's own color follows the page.</summary>
-        internal static string? Ink(NoteNode run, TextLook look, string? ground)
+        /// <summary>The color a run keeps in a file, its own or one around it. Dark letters stay dark on a light marker,
+        /// and everything else in a theme's own color follows the page.</summary>
+        internal static string? Ink(NoteNode run, TextLook look)
         {
-            bool onLight = ground != null && Luminance(ground) >= 0.5;
-            string? ink = run["Foreground"];
-            return ink != null ? onLight || !IsOfATheme(ink) ? ink : null
-                : onLight && IsOfATheme(look.Ink) && Luminance(look.Ink) < 0.5 ? look.Ink : null;
+            bool onLight = look.Ground != null && Luminance(look.Ground) >= 0.5;
+            if (onLight && run["Foreground"] is { } own) return own;
+            return look.Paint ?? (onLight && IsOfATheme(look.Ink) && Luminance(look.Ink) < 0.5 ? look.Ink : null);
         }
 
         internal static string? Chosen(string? color) => color != null && !IsOfATheme(color) ? color : null;
+
+#if NET48
+        /// <summary>The color set on this element itself, when somebody chose it.</summary>
+        internal static string? Chosen(System.Windows.Documents.TextElement element, System.Windows.DependencyProperty property) =>
+            Chosen(Set(element, property));
+
+        internal static string? Set(System.Windows.Documents.TextElement element, System.Windows.DependencyProperty property) =>
+            element.ReadLocalValue(property) is System.Windows.Media.SolidColorBrush { Color: var c } ? $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}" : null;
+#endif
+
+        /// <summary>The first color somebody put behind one of these.</summary>
+        internal static string? Ground(params NoteNode[] nearest) => nearest.Select(node => Chosen(node["Background"])).FirstOrDefault(color => color != null);
+
+        /// <summary>What gives a tag of the page a color behind it.</summary>
+        internal static string Behind(string? ground) => ground != null ? $" style=\"background:{Rgb(ground)}\"" : "";
 
         /// <summary>Black, white and the grays near them are what the theme gave the text when it was saved, not
         /// colors somebody chose (Editor.Format.cs, IsNeutralColor).</summary>

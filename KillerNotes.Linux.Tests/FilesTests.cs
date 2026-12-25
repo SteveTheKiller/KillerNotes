@@ -177,5 +177,79 @@ namespace KillerNotes.Linux.Tests
             string html = NoteHtmlFile.Of(NoteNode.Create(NodeKind.Section, table), colors: false);
             Assert.Contains("<td rowspan=\"2\" colspan=\"3\">a</td><td>b</td>", html);
         }
+
+        private static string WebPage(params NoteNode[] blocks) => NoteHtmlFile.Of(NoteNode.Create(NodeKind.Section, blocks), colors: true);
+        private static NoteNode Words(params NoteNode[] inlines) => NoteNode.Paragraph(inlines);
+        private static NoteNode Around(NodeKind kind, params NoteNode[] inside) => NoteNode.Create(kind, inside);
+
+        /// <summary>On Windows, text from Word or a Rich Text file has its color on a span around it.</summary>
+        [Fact]
+        public void TextKeepsAColorThatStandsAroundItInTheWebPage()
+        {
+            static NoteNode Red(NoteNode node) => node.With("Foreground", "#FFDD504B");
+            NoteNode x = NoteNode.Run("x"), link = Around(NodeKind.Hyperlink, x).With("NavigateUri", "https://example.com/");
+            const string red = "<span style=\"color:#DD504B;\">x</span>";
+            Assert.Equal($"<p>{red}</p>", WebPage(Words(Red(Around(NodeKind.Span, x)))));
+            Assert.Equal($"<p>{red}</p><p>x</p>", WebPage(Red(Words(x)), Words(x)));
+            Assert.Equal($"<ul><li>{red}</li><li>x</li></ul>", WebPage(Around(NodeKind.List, Red(Around(NodeKind.ListItem, Words(x))), Around(NodeKind.ListItem, Words(x)))));
+            Assert.Equal($"<table><tr><td>{red}</td></tr></table>",
+                WebPage(Around(NodeKind.Table, Around(NodeKind.TableRowGroup, Red(Around(NodeKind.TableRow, Around(NodeKind.TableCell, Words(x))))))));
+
+            // Text in the theme's color or one of its own isn't red, and a link has the page's color for links.
+            Assert.Equal("<p>x<span style=\"color:#1EA54C;\">x</span></p>",
+                WebPage(Red(Words(x.With("Foreground", "#FFE0E0E0"), x.With("Foreground", "#FF1EA54C")))));
+            Assert.Equal("<p><a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener\">x</a></p>", WebPage(Red(Words(link.With("Foreground", "#FFB982E3")))));
+
+            // The color of the whole note is the theme's, and the clipboard gets none.
+            Assert.Equal("<p>x</p>", NoteHtmlFile.Of(Red(Around(NodeKind.Section, Words(x))), colors: true));
+            Assert.Equal("<p style=\"margin:0\">x</p>", NoteHtmlFile.Of(Around(NodeKind.Section, Red(Words(x))), colors: false));
+        }
+
+        /// <summary>Dark letters stay dark on a light color, so without that color they'd be dark on a dark page.</summary>
+        [Fact]
+        public void AColorBehindTextIsInTheWebPageWhateverItIsSetOn()
+        {
+            static NoteNode Yellow(NoteNode node) => node.With("Background", "#FFFFE45C");
+            static NoteNode Blue(NoteNode node) => node.With("Background", "#FF1F3A5F");
+            static NoteNode Row(params NoteNode[] cells) => Around(NodeKind.TableRow, cells);
+            static string Body(params NoteNode[] rows) => WebPage(Around(NodeKind.Table, Around(NodeKind.TableRowGroup, rows)));
+            NoteNode x = NoteNode.Run("x"), cell = Around(NodeKind.TableCell, Words(x)), item = Around(NodeKind.ListItem, Words(x));
+            const string dark = "<span style=\"color:#000000;\">x</span>", marked = "<span style=\"color:#000000;background:#FFE45C;\">x</span>";
+
+            Assert.Equal($"<p>{marked}x</p>", WebPage(Words(Yellow(Around(NodeKind.Span, x)), x)));
+            Assert.Equal($"<p style=\"background:#FFE45C\">{dark}</p>", WebPage(Yellow(Words(x))));
+            Assert.Equal($"<ul style=\"background:#1F3A5F\"><li style=\"background:#FFE45C\">{dark}</li><li>x</li></ul>", WebPage(Blue(Around(NodeKind.List, Yellow(item), item))));
+            Assert.Equal($"<div style=\"background:#FFE45C\"><p>{dark}</p></div>", WebPage(Yellow(Around(NodeKind.Section, Words(x)))));
+
+            // A cell shows the nearest of the colors behind it.
+            Assert.Equal($"<table><tr><td style=\"background:#FFE45C\">{dark}</td><td style=\"background:#1F3A5F\">x</td></tr><tr><td>x</td></tr></table>",
+                Body(Blue(Row(Yellow(cell), cell)), Row(cell)));
+            Assert.Equal("<table><tr><td style=\"background:#1F3A5F\">x</td></tr></table>", WebPage(Blue(Around(NodeKind.Table, Around(NodeKind.TableRowGroup, Row(cell))))));
+
+            // A line alone in a cell has no tag of its own, unless it has a color.
+            Assert.Equal($"<table><tr><td><p style=\"background:#FFE45C\">{dark}</p></td></tr></table>", Body(Row(Around(NodeKind.TableCell, Yellow(Words(x))))));
+
+            // The grounds of a theme don't go along, and nothing does to the clipboard.
+            Assert.Equal("<p>x</p>", WebPage(Words(x).With("Background", "#FF1C1C1C")));
+            Assert.Equal("<ul><li>x</li></ul>", NoteHtmlFile.Of(Around(NodeKind.Section, Yellow(Around(NodeKind.List, Yellow(item)))), colors: false));
+        }
+
+        // ---- Markdown, which has no colors ----
+
+        [Fact]
+        public void TheWarningAboutColorsCountsTheOnesAroundTheText()
+        {
+            static bool Warns(params NoteNode[] blocks) => NoteMarkdown.Losses(Around(NodeKind.Section, blocks).With("Foreground", "#FF39FF14")).Contains("Str_MdLoss_Colors");
+            static NoteNode Red(NoteNode node) => node.With("Foreground", "#FFDD504B");
+            NoteNode x = NoteNode.Run("x"), cell = Around(NodeKind.TableCell, Words(x));
+            Assert.True(Warns(Words(Red(x))));
+            Assert.True(Warns(Words(Red(Around(NodeKind.Span, x)))));
+            Assert.True(Warns(Red(Words(x))));
+            Assert.True(Warns(Around(NodeKind.Table, Around(NodeKind.TableRowGroup, Around(NodeKind.TableRow, cell.With("Background", "#FFFFE45C"))))));
+
+            // Neither a theme's color nor the one Windows stores with a link is one somebody chose.
+            Assert.False(Warns(Words(x), Words(x.With("Foreground", "#FFE0E0E0")).With("Foreground", "#FF101010"),
+                Words(Around(NodeKind.Hyperlink, x).With("NavigateUri", "https://example.com/").With("Foreground", "#FFB982E3"))));
+        }
     }
 }
