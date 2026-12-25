@@ -67,8 +67,14 @@ namespace KillerNotes.Screens.Tests
             {
                 await Synced(phone, second);
                 Assert.True(Left("Rack").Length >= 3);
+                Assert.True(phone.Host.IsChecked);
+                // The phone may end the app as soon as nothing wakes it anymore, so that comes last.
+                bool? was = null;
+                phone.Host.Planned = _ => was ??= File.Exists(Database);
                 await Remove(second);
                 await IsTold(phone);
+                Assert.False(was);
+                Assert.False(phone.Host.IsChecked);
                 phone.Picture("sync-erased");
                 NothingIsLeft();
                 Assert.Equal(["Rack: one"], second.Notes);   // the PC keeps everything
@@ -126,6 +132,40 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        /// <summary>Nobody has said yet whether the phone's own notes join, so they were never sent, and no other device has them.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task APhoneThatIsTakenOutBeforeItHasJoinedKeepsItsOwnNotes(bool isClosed)
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                second.Add("From the PC", "two");
+                phone.App.OpenLink(await Link(phone, second));
+                await See(phone, "Join " + Pc + "?");
+                phone.Tap("Join");
+                await SaysYes(phone, second);
+                await See(phone, "Join them?");
+                if (isClosed) phone.Gone();
+                await Remove(second);
+                if (isClosed)
+                {
+                    await second.Host.Look(CancellationToken.None);
+                    await Check(phone);
+                    Assert.Equal(["Rack: one"], InTheFile());
+                    phone.Back();
+                }
+                await phone.Until(() => phone.App.Front is Dialog && phone.Texts().Any(t => t.StartsWith(Pc + " removed this device from sync on ", StringComparison.Ordinal) && t.EndsWith("Your notes are still here.", StringComparison.Ordinal)), BySelf);
+                phone.Tap("OK");
+                await phone.Until(() => phone.App.Sync.Host is { IsOpen: true, IsOff: true }, BySelf);
+                Assert.Equal(["Rack: one"], Everything());
+                Assert.False(phone.Host.IsChecked);
+                Assert.False(File.Exists(Path.Combine(Folder, "removed.json")));
+                Assert.Equal(["From the PC: two"], second.Notes);
+            });
+        }
+
         /// <summary>The phone can end the app at any moment, and the next start goes on. Another database was never in sync, and stays.</summary>
         [Theory]
         [InlineData(false)]
@@ -135,9 +175,11 @@ namespace KillerNotes.Screens.Tests
             Add("Rack", "one");
             SyncBackup.Make(NoteStore.CaptureBackupSource() ?? throw new InvalidOperationException("No database is open."), "notes.db", DateTime.Now);
             NoteStore.Close();
+            // What a change of password leaves when the app is ended in the middle of it.
+            foreach (string end in new[] { ".bak", ".rekey", ".rekey-journal" }) File.Copy(Database, Database + end);
             if (isHalf) File.Delete(Database);
             File.Copy(Sample(), Path.Combine(Folder, "work.db"));
-            File.WriteAllText(Path.Combine(Folder, "removed.json"), JsonSerializer.Serialize(new RemovedDatabase("notes.db", Pc, new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc))));
+            WriteDown(Removal("notes.db"));
             await Phone.Run(Folder, async phone =>
             {
                 await IsTold(phone);
@@ -151,6 +193,78 @@ namespace KillerNotes.Screens.Tests
             {
                 await phone.Until(() => NoteStore.IsOpen);
                 Assert.False(phone.Shows(Deleted));   // somebody has read it
+            });
+        }
+
+        private static RemovedDatabase Removal(string file, string? device = null) => new(file, Pc, new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc), device);
+        private void WriteDown(params RemovedDatabase[] all) => File.WriteAllText(Path.Combine(Folder, "removed.json"), JsonSerializer.Serialize(all));
+
+        /// <summary>Nobody had read about the first one yet when the second one went.</summary>
+        [Fact]
+        public async Task EachOneIsTold()
+        {
+            Add("Rack", "one");
+            NoteStore.Close();
+            WriteDown(Removal("trip.db") with { IsDone = true }, Removal("notes.db"));
+            await Phone.Run(Folder, async phone =>
+            {
+                await IsTold(phone);
+                NothingIsLeft();
+                Assert.True(phone.Shows("trip"));
+                phone.Tap("OK");
+                await IsTold(phone);
+                Assert.True(phone.Shows("notes"));
+                Assert.False(phone.Shows("trip"));
+                phone.Tap("OK");
+                Assert.IsType<WelcomePage>(phone.App.Front);
+                Assert.False(File.Exists(Path.Combine(Folder, "removed.json")));
+            });
+        }
+
+        /// <summary>The app was ended right after it had written down what goes. With the keys still there, a copy would take the place of
+        /// the one that's gone, and go too.</summary>
+        [Fact]
+        public Task ACopyOfItStays()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                await Synced(phone, second);
+                string device = SyncLoop.DeviceOf(phone.App.Sync.Host!.What!.App.Store)!.Value.ToString();
+                phone.Gone();
+                await phone.App.Sync.Host.Ended;
+                File.Copy(Database, Path.Combine(Folder, "restored.db"));
+                await Remove(second);
+                await second.Host.Look(CancellationToken.None);
+                WriteDown(Removal("notes.db", device));
+                phone.Back();
+                await IsTold(phone);
+                Assert.False(File.Exists(Database));
+                phone.Tap("OK");
+                await phone.Until(() => phone.App.Sync.Host is { IsOpen: true, IsOff: true }, BySelf);
+                Assert.Equal("restored.db", NoteStore.ActiveDbFile);
+                Assert.Equal(["Rack: one"], Everything());
+            });
+        }
+
+        /// <summary>The camera read a code while the message was in front, and that waits for it.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task ALinkComesUpAfterTheMessage(bool isBack)
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                await Synced(phone, second);
+                await Remove(second);
+                await IsTold(phone);
+                await second.Desk.Invite();
+                await phone.Until(() => second.Desk.Invitation != null, BySelf);
+                phone.App.OpenLink(second.Desk.LinkOf(second.Desk.Invitation!.Code));
+                await ShowsNoPage(phone);
+                if (isBack) Assert.True(phone.App.Back()); else phone.Tap("OK");
+                await See(phone, "Join " + Pc + "?");
             });
         }
 

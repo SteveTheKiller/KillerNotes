@@ -37,7 +37,8 @@ namespace KillerNotes.Screens.Tests
         }
         /// <summary>Whether the phone wakes the app for sync.</summary>
         internal bool IsChecked { get; private set; }
-        internal override void CheckInBackground(bool on) => IsChecked = on;
+        internal override void CheckInBackground(bool on) { IsChecked = on; Planned(on); }
+        internal Action<bool> Planned { get; set; } = _ => { };
         internal TimeSpan Running { get; set; } = TimeSpan.FromDays(3);
         internal override TimeSpan SinceStart => Running;
         internal IBackupFolder? Backups { get; set; }

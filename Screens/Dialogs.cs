@@ -213,12 +213,12 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>Says something that has to be read. Back and a tap beside it put it away too, and don't count as that.</summary>
-        internal static void Say(AppView app, string title, string body, Action read)
+        internal static void Say(AppView app, string title, string body, Action read, Action closed)
         {
             var content = Head(app.Kit, title, body);
             var dialog = new Dialog(app, content);
             content.Children.Add(Answers(app.Kit.Act("tick", app.Kit.W["Btn_OK"], () => { app.Close(dialog); read(); })));
-            app.Show(dialog);
+            app.Show(dialog, closed);
         }
 
         /// <summary>Asks for a line of text. Null when it was called off. Check returns what is wrong with

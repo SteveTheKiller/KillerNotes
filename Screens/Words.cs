@@ -26,10 +26,15 @@ namespace KillerNotes.Screens
             (Language, Tag) = (name, file);
             foreach (string one in file == "en-US" ? [file] : new[] { "en-US", file })
             {
-                Read("Strings/" + one + ".xaml");
-                Read("PhoneStrings/" + one + ".xaml");
+                Read("Strings/" + one + ".xaml", _texts, _computer);
+                Read("PhoneStrings/" + one + ".xaml", _texts);
             }
         }
+
+        private readonly Dictionary<string, string> _computer = [];
+
+        /// <summary>What a computer says where a phone usually says something else.</summary>
+        internal string OnComputer(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, _computer.GetValueOrDefault("Str_" + key, key), values);
 
         internal string Language { get; }
 
@@ -79,7 +84,7 @@ namespace KillerNotes.Screens
             return Languages.FirstOrDefault(l => l.File.Split('-')[0] == two, Languages[0]).Name;
         }
 
-        private void Read(string file)
+        private static void Read(string file, params Dictionary<string, string>[] into)
         {
             using var stream = typeof(Words).Assembly.GetManifestResourceStream(file);
             if (stream == null) return;
@@ -87,7 +92,8 @@ namespace KillerNotes.Screens
             {
                 if ((string?)element.Attribute(X + "Key") is not { } key || element.Name.LocalName != "String") continue;
                 bool whole = (string?)element.Attribute(XNamespace.Xml + "space") == "preserve";
-                _texts[key] = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+                string text = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+                foreach (var texts in into) texts[key] = text;
             }
         }
     }

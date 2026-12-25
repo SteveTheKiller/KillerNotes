@@ -50,10 +50,19 @@ namespace KillerNotes.Screens
         private void PlanChecks()
         {
             if (Sync.Host is not { IsOpen: true, Problem: null } host || host is { Loop: null, IsJoining: false, IsOff: false }) return;
-            bool wanted = !host.IsOff && host.Loop?.Removed != true && !NoteStore.HasPassword;
+            // The phone may end the app as soon as nothing wakes it anymore, so a database that has to go goes first.
+            if (host.Loop?.Removed == true) return;
+            bool wanted = !host.IsOff && !NoteStore.HasPassword;
             if (_isChecked == wanted) return;
             _isChecked = wanted;
             Host.CheckInBackground(wanted);
+        }
+
+        /// <summary>There is no database anymore.</summary>
+        private void NoChecks()
+        {
+            _isChecked = null;
+            Host.CheckInBackground(false);
         }
 
         /// <summary>The phone has woken the app, and this window may be long out of sight. From any thread.</summary>

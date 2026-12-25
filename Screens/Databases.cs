@@ -119,7 +119,9 @@ namespace KillerNotes.Screens
         {
             if (file == NoteStore.ActiveDbFile) NoteStore.Close();
             SyncBackup.Delete(file);   // first, because a database that's gone can't be deleted again
-            foreach (string end in new[] { "", "-wal", "-shm", "-journal" }) File.Delete(Path.Combine(NoteStore.DbDir, file + end));
+            // What an app that was ended in the middle of something may have left beside it, such as the whole notepad from before a
+            // change of password. The file itself goes last, so whoever is ended in here can do all of it once more.
+            foreach (string end in new[] { "-wal", "-shm", "-journal", ".bak", ".rekey", ".rekey-journal", "" }) File.Delete(Path.Combine(NoteStore.DbDir, file + end));
         }
     }
 }

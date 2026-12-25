@@ -95,6 +95,54 @@ namespace KillerNotes.Screens.Tests
             });
         }
 
+        /// <summary>A window asks the notepad for its notes while it's made. A check may be in the middle of writing into it just then, and
+        /// Android may not want the window anymore by the time the check has ended.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task AWindowIsMadeAfterTheCheckHasEnded(bool isOver)
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                bool hangs = false;
+                using var isIn = new SemaphoreSlim(0);
+                second.Around = Refusing.Around(() =>
+                {
+                    if (hangs) isIn.Release();
+                    return hangs ? SyncProblem.Unreachable : null;
+                });
+                await Synced(phone, second);
+                phone.Gone();
+                hangs = true;
+                using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                var check = Checks.Run(phone.Host, stop.Token);
+                await isIn.WaitAsync(stop.Token);
+                Assert.True(NoteStore.IsOpen);
+
+                bool gone = false, wasOpen = true;
+                var making = AppView.Make(() => { wasOpen = NoteStore.IsOpen; phone.Back(); return phone.App; }, () => gone);
+                gone = isOver;
+                var app = await making;
+                Assert.True(check.IsCompleted);
+                hangs = false;
+                if (isOver)
+                {
+                    Assert.Null(app);
+                    second.Add("From the PC", "two");
+                    await second.Host.Look(CancellationToken.None);
+                    await Check(phone);   // nobody holds the notepad anymore
+                    Assert.Contains("From the PC: two", InTheFile());
+                }
+                else
+                {
+                    Assert.False(wasOpen);
+                    await phone.Until(() => NoteStore.IsOpen && phone.App.Sync.Loop != null, BySelf);
+                }
+                phone.Host.Problems.Clear();
+            });
+        }
+
         [Fact]
         public Task APhoneThatIsTakenOutWhileItIsClosedDeletesItsCopyToo()
         {

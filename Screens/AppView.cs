@@ -44,6 +44,7 @@ namespace KillerNotes.Screens
         internal AppView(Host host, Func<DateTimeOffset>? now = null)
         {
             Host = host;
+            _ = Checks.Open(this);
             _now = now ?? (() => DateTimeOffset.Now);
             Settings = new Settings(Path.Combine(host.DataFolder, "settings.json"), host.Log);
             Settings.Serve(host.DataFolder);
@@ -252,11 +253,12 @@ namespace KillerNotes.Screens
         /// <summary>Opens the database, or asks for its password first.</summary>
         internal void Start()
         {
-            if (Erasing.Now(Host) is { } removed)
+            var removed = Erasing.All(Host).Where(r => !r.Stays).ToArray();
+            if (removed.Length > 0)
             {
                 try { Erasing.Finish(Host); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Host.Log(ex); }
-                OpenWhatIsLeft(removed.File);
+                OpenWhatIsLeft(removed);
                 return;
             }
             bool isNew = !File.Exists(NoteStore.DbPath);
@@ -435,6 +437,19 @@ namespace KillerNotes.Screens
 
         /// <summary>What a window that is gone still does with the database. The next one is made when it is done.</summary>
         internal static Task LastOne => _unfinished;
+
+        /// <summary>Makes a window as soon as nothing else has the database. Everything on it may ask the database from the start.</summary>
+        /// <param name="isOver">The system doesn't want it anymore.</param>
+        internal static async Task<AppView?> Make(Func<AppView> make, Func<bool> isOver)
+        {
+            await LastOne;
+            if (isOver()) return null;
+            var place = new object();   // so no check starts while this waits for the one that's still at it
+            await Checks.Open(place);
+            if (!isOver()) return make();
+            Checks.Close(place);
+            return null;
+        }
 
         private void End()
         {
@@ -669,21 +684,26 @@ namespace KillerNotes.Screens
         private async Task Erase(SyncHost host)
         {
             string file = NoteStore.ActiveDbFile;
-            await Erasing.Begin(host, Host);
+            bool goes = await Erasing.Begin(host, Host);
             while (IsInUse) await Task.Delay(50);
             if (_isOver) return;   // the next window goes on with it, before it opens anything
+            if (!goes)
+            {
+                if (NoteStore.IsOpen && file == NoteStore.ActiveDbFile) { StartSync(); TellRemoved(); }
+                return;
+            }
             PutAway(save: false);
             NoteStore.Close();
             CloseAll();
             ClosePanel(atOnce: true);
-            await Work(() => { host.Ended.Wait(); Erasing.Finish(Host); }, () => OpenWhatIsLeft(file), ex => { OpenWhatIsLeft(file); Toast(ex.Message); });
+            await Work(() => { host.Ended.Wait(); Erasing.Finish(Host); }, () => OpenWhatIsLeft(Erasing.All(Host)), ex => { OpenWhatIsLeft(Erasing.All(Host)); Toast(ex.Message); });
         }
 
         /// <summary>Another database, or the first page as on a new phone.</summary>
-        private void OpenWhatIsLeft(string removed)
+        private void OpenWhatIsLeft(IEnumerable<RemovedDatabase> removed)
         {
             if (_isOver) return;
-            if (Settings["LastNote"]?.StartsWith(removed + "|", StringComparison.Ordinal) == true) Settings["LastNote"] = null;
+            if (removed.Any(r => !r.Stays && Settings["LastNote"]?.StartsWith(r.File + "|", StringComparison.Ordinal) == true && !File.Exists(Path.Combine(NoteStore.DbDir, r.File)))) Settings["LastNote"] = null;
             if (!File.Exists(NoteStore.DbPath))
             {
                 if (Databases.All() is not [var first, ..])
@@ -691,6 +711,7 @@ namespace KillerNotes.Screens
                     Settings.Set("Started", false);
                     Show(new WelcomePage(this), canBack: false);
                     TellRemoved();
+                    if (Erasing.All(Host).All(r => r.IsDone)) NoChecks();
                     return;
                 }
                 Databases.Choose(first.File);
@@ -701,9 +722,11 @@ namespace KillerNotes.Screens
         /// <summary>Until somebody has read it, after every start and with every database that is opened.</summary>
         private void TellRemoved()
         {
-            if (Erasing.Now(Host) is not { IsGone: true } one) return;
-            string on = SyncBrief.Writer(Kit.W.Whole).Date(one.On.ToLocalTime(), false);
-            Dialogs.Say(this, Path.GetFileNameWithoutExtension(one.File), one.By == null ? Kit.W.Of("Sync_Removed", on) : Kit.W.Of("Sync_RemovedBy", one.By, on), () => Erasing.Forget(Host));
+            if (Erasing.All(Host).FirstOrDefault(r => r.IsDone) is not { } one) return;
+            string on = SyncBrief.Writer(Kit.W.Whole).Date(one.On.ToLocalTime(), false), key = one.By == null ? "Sync_Removed" : "Sync_RemovedBy";
+            object[] with = one.By == null ? [on] : [one.By, on];
+            Dialogs.Say(this, Path.GetFileNameWithoutExtension(one.File), one.Stays ? Kit.W.OnComputer(key, with) : Kit.W.Of(key, with), () => { Erasing.Forget(Host, one); TellRemoved(); },
+                () => Dispatcher.UIThread.Post(TakeLink, DispatcherPriority.Background));
         }
 
         // ---- The panel ----

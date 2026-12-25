@@ -85,23 +85,20 @@ namespace KillerNotes.Phone
 
         private bool _isInSight, _isOver;
 
-        // The window before this one may still be changing the password. Until it is done, this one shows
-        // nothing of the notes and has nothing that could lock or close them.
+        // The window before this one may still be changing the password, or a check for sync may be at it. Until
+        // that is done, this one shows nothing of the notes and has nothing that could lock or close them.
         private async void Begin()
         {
-            bool waits = !AppView.LastOne.IsCompleted;
-            await AppView.LastOne;
-            if (_isOver) return;
-            _host = new PhoneHost(this);
-            _app = new AppView(_host);
+            var making = AppView.Make(() => _app = new AppView(_host = new PhoneHost(this)), () => _isOver);
+            bool waits = !making.IsCompleted;
+            if (await making is not { } app || _isOver) return;
 #if PHONE_DEMO
-            var app = _app;
             app.BeforeStart = () => DemoNotepad.Make(app);
 #endif
-            Content = _app;
-            _screen = new ScreenOff(_app.ScreenLocked);
+            Content = app;
+            _screen = new ScreenOff(app.ScreenLocked);
             RegisterReceiver(_screen, new IntentFilter(Intent.ActionScreenOff));
-            if (waits && !_isInSight) _app.Left();
+            if (waits && !_isInSight) app.Left();
             HandOver();
         }
 

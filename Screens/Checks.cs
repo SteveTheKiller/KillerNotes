@@ -10,13 +10,13 @@ namespace KillerNotes.Screens
     internal static class Checks
     {
         private static readonly Lock Gate = new();
-        private static AppView? _window;
+        private static object? _window;   // an AppView, or what holds the place for one that is about to be made
         private static CancellationTokenSource? _stop;
         private static Task _alone = Task.CompletedTask;
 
         /// <summary>A window has come, and will open the notepad.</summary>
         /// <returns>When it can, because nothing else has the file open anymore.</returns>
-        internal static Task Open(AppView window)
+        internal static Task Open(object window)
         {
             lock (Gate)
             {
@@ -27,7 +27,7 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>It is gone, and has closed the notepad.</summary>
-        internal static void Close(AppView window)
+        internal static void Close(object window)
         {
             lock (Gate) if (_window == window) _window = null;
         }
@@ -38,7 +38,7 @@ namespace KillerNotes.Screens
         {
             lock (Gate)
             {
-                if (_window is { } window) return window.Look(stop);
+                if (_window != null) return (_window as AppView)?.Look(stop) ?? Task.CompletedTask;
                 if (!_alone.IsCompleted) return _alone;
                 var end = _stop = CancellationTokenSource.CreateLinkedTokenSource(stop);
                 return _alone = Task.Run(async () =>
