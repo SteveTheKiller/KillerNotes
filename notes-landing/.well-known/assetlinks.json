@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "net.killernotes",
+      "sha256_cert_fingerprints": [
+        "21:AA:B3:EB:D2:B6:18:9D:37:80:2E:2C:8C:F8:C5:90:04:65:9D:96:00:E8:65:EF:ED:8D:31:8E:A1:78:01:16"
+      ]
+    }
+  }
+]

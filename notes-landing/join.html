@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="hc">
+<head>
+<meta charset="utf-8">
+<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('knotes-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1}[t]){var v=localStorage.getItem('knotes-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
+<!-- A phone's camera opens this page with a sync code behind the #, when KillerNotes doesn't take the link by itself.
+     A browser never sends that part anywhere, and neither does this page. So it has no visit counter. -->
+<link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>KillerNotes - Add this device</title>
+<link rel="icon" type="image/x-icon" href="brand/kn-icon.ico">
+<link rel="stylesheet" href="kn.css?v=37">
+<link rel="stylesheet" href="landing-scale.css?v=1">
+<link rel="stylesheet" href="landing-phone.css?v=1">
+<style>
+.join { max-width: 560px; margin: 0 auto; padding: 44px 16px 56px; text-align: center; }
+.join .wm-logo { height: clamp(55px, 9.5vw / var(--ui-scale, 1), 91px); width: auto; margin: 8px auto 18px; display: block; }
+.join .tb-dl, .join .tb-dl:hover { display: inline-flex; margin: 6px 0 14px; padding: 0 18px; min-height: 44px; font-size: 17px; color: var(--btn-text); }
+.join .code { font-size: clamp(16px, 4.4vw, 20px); letter-spacing: 0.02em; text-wrap: balance; color: var(--text); direction: ltr; unicode-bidi: isolate; user-select: all; overflow-wrap: anywhere; }
+.join .small { font-size: 13px; margin-bottom: 0; }
+.join [hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="shell" style="grid-template-columns: minmax(0, 1fr)">
+<div class="content">
+<div class="content-scroll">
+<main class="join">
+<span class="page-title" data-join="0">Add this device</span>
+<a href="index.html" aria-label="KillerNotes"><img class="wm-logo" src="brand/killernotes-logo-dark-purple.svg" alt="KillerNotes"></a>
+<div class="about-card">
+<p data-join="1">Somebody showed you a KillerNotes code. It works once, and only for 10 minutes.</p>
+<div id="phone" hidden>
+<a class="tb-dl" id="open" href="index.html" data-join="2">Open in KillerNotes</a>
+<p><span data-join="3">KillerNotes isn't on this phone yet? Download it, and then scan the code again.</span></p>
+<p><a href="index.html#android" data-join="4">Download</a></p>
+</div>
+<div id="computer" hidden>
+<p data-join="5">Open Sync in KillerNotes and type this code:</p>
+<p class="code" id="code"></p>
+</div>
+<p id="none" data-join="6">There's no code in this link. Scan it again from the other device.</p>
+<p class="small" data-join="7">The code stays on this device. This page doesn't send it anywhere, and it doesn't count visits.</p>
+</div>
+</main>
+</div>
+</div>
+</div>
+<script src="kn-i18n-join.js?v=1"></script>
+<script>
+(function () {
+  var code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  var isCode = /^([0-9A-Z]{4}-){6}[0-9A-Z]{4}$/.test(code), isAndroid = /Android/i.test(navigator.userAgent);
+  document.getElementById('none').hidden = isCode;
+  document.getElementById('phone').hidden = !isCode || !isAndroid;
+  document.getElementById('computer').hidden = !isCode || isAndroid;
+  if (!isCode) return;
+  document.getElementById('code').textContent = code;
+  // The app takes the same link as from the camera. Without the app, the browser goes to the download.
+  document.getElementById('open').href = 'intent://killernotes.net/join#' + code + '#Intent;scheme=https;package=net.killernotes;S.browser_fallback_url='
+    + encodeURIComponent('https://killernotes.net/#android') + ';end';
+}());
+</script>
+</body>
+</html>
