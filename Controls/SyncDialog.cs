@@ -434,7 +434,7 @@ namespace KillerNotes.Controls
             {
                 var (all, first) = await Task.Run(() => { using var server = new System.Printing.LocalPrintServer(); return (server.GetPrintQueues([]).ToArray(), server.DefaultPrintQueue); });
                 if (all.Length == 0) { Tell(Text("NoPrinter"), SyncTone.Asks); return; }
-                if (all.Length == 1) { await PrintOn(sheet, all[0]); return; }
+                // One printer is asked about too: with this page, somebody reads everything, so it never lies in a printer by surprise.
                 var menu = new ContextMenu { PlacementTarget = from }; foreach (var queue in all.OrderBy(q => q != first)) { var one = new MenuItem { Header = queue.FullName }; one.Click += async (_, _) => await PrintOn(sheet, queue); menu.Items.Add(one); }
                 menu.IsOpen = true;
             }
