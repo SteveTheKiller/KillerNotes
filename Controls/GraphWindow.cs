@@ -877,8 +877,8 @@ namespace KillerNotes.Controls
                 // needing tweaks and was one stale brush (2026-08-25).
                 n.Label.SetResourceReference(TextBlock.ForegroundProperty,
                                              n.Ghost ? "MutedTextBrush" : "TextBrush");
-                // Measured ONCE. The text never changes, so its width never changes.
-                n.Label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                // NOT measured here. It isn't in the window yet, so it would be measured in another font,
+                // and again with the window's first layout. Paint reads the width after that one.
                 // Positioned by transform, never by Canvas.Left/Top - see Paint.
                 n.Dot.RenderTransform = n.DotMove;
                 n.Label.RenderTransform = n.LabelMove;
