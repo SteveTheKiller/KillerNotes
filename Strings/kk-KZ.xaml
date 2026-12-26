@@ -1464,6 +1464,7 @@
     <sys:String x:Key="Str_Sync_Last">Соңғы синхрондау: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Әлі синхрондалмаған.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Пайдаланылған орын: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Пайдаланылған орын: {0} / {1}. Бірінші аптадан кейін екінші құрылғы да синхрондалса, шек {2} болады.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Жаңа өзгерістер: {0}. Оларды көру үшін құлпын ашыңыз.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Бұл сурет басқа құрылғыдан әлі келген жоқ. Ол келгенде, үстіне сурет салуға болады.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Бұл кітапша енді ашық емес. Оны ашып, әрекетті қайталаңыз.</sys:String>

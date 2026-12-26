@@ -1503,6 +1503,7 @@
     <sys:String x:Key="Str_Sync_Last">Остання синхронізація: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Синхронізації ще не було.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Використано місця: {0} з {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Використано місця: {0} з {1}. Після першого тижня ліміт зросте до {2}, якщо синхронізується й другий пристрій.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Нові зміни: {0}. Розблокуйте блокнот, щоб побачити їх.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Це зображення ще не надійшло з іншого пристрою. Малювати на ньому можна буде, коли воно з'явиться тут.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Цей блокнот уже не відкритий. Відкрийте його та спробуйте ще раз.</sys:String>

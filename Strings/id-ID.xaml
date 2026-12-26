@@ -1463,6 +1463,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Terakhir disinkronkan: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Belum disinkronkan.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Ruang terpakai: {0} dari {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Ruang terpakai: {0} dari {1}. Setelah minggu pertama, batasnya naik menjadi {2} jika perangkat kedua juga disinkronkan.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Perubahan baru: {0}. Buka kunci untuk melihatnya.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Gambar ini belum tiba dari perangkat lain. Anda bisa menggambar di atasnya setelah gambar itu sampai.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Buku catatan ini sudah tidak terbuka. Buka lalu coba lagi.</sys:String>

@@ -28,7 +28,10 @@ namespace KillerFamily.Sync
     {
         internal SyncServerInfo(long used, long limit, DateTime? ends, IReadOnlyList<SyncServerDevice> devices) { Used = used; Limit = limit; Ends = ends; Devices = devices; }
         public long Used { get; }
+        /// <summary>How much fits right now. It's less than <see cref="Most"/> in a copy's first week, and as long as only one device uses it.</summary>
         public long Limit { get; }
+        /// <summary>The most that the server ever gives one copy, the same number as in its own code. It doesn't send it.</summary>
+        internal const long Most = 2_000_000_000;
         /// <summary>When everything there is deleted, because a device asked for it.</summary>
         public DateTime? Ends { get; }
         public IReadOnlyList<SyncServerDevice> Devices { get; }

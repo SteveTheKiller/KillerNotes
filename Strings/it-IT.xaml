@@ -1464,6 +1464,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Ultima sincronizzazione: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Nessuna sincronizzazione finora.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Spazio usato: {0} di {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Spazio usato: {0} di {1}. Dopo la prima settimana il limite sale a {2}, se si sincronizza anche un secondo dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nuove modifiche: {0}. Sblocca per vederle.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Questa immagine non è ancora arrivata dall'altro dispositivo. Potrai disegnarci sopra quando sarà qui.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Questo blocco note non è più aperto. Aprilo e riprova.</sys:String>

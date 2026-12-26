@@ -14,6 +14,7 @@ namespace KillerNotes.Engine.Tests
         {
             "Str_Sync_OfflineWaits" or "Str_Sync_CodeWaits" => key + " {0}",
             "Str_Sync_Space" or "Str_Sync_Vanished" => key + " {0} {1}",
+            "Str_Sync_SpaceGrows" => key + " {0} {1} {2}",
             _ => key,
         };
 
@@ -59,10 +60,10 @@ namespace KillerNotes.Engine.Tests
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var status = Status(SyncState.UpToDate);
-                (status.Code, status.CodeChanges, status.Space) = (SyncCodeState.NewOneWaits, new DateTime(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc), (1_572_864, 2L << 30));
+                (status.Code, status.CodeChanges, status.Space, status.SpaceGrows) = (SyncCodeState.NewOneWaits, new DateTime(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc), (1_500_000, 100_000_000), 2_000_000_000);
                 var says = SyncSentences.About(status, false, true, Now);
                 Assert.Equal("Str_Sync_UpToDate\nStr_Sync_CodeWaits 27.12.2026", SyncBrief.Of(says, Text).Text);
-                Assert.Equal("Str_Sync_Space 1,5 MB 2 GB", says.More.Single(l => l.Key == "Str_Sync_Space").Say(SyncBrief.Writer(Text)));
+                Assert.Equal("Str_Sync_SpaceGrows 1,5 MB 100 MB 2 GB", says.More.Single(l => l.Key == "Str_Sync_SpaceGrows").Say(SyncBrief.Writer(Text)));
             }
             finally { CultureInfo.CurrentCulture = before; }
         }

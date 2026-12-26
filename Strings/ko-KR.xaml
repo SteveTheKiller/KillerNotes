@@ -1461,6 +1461,7 @@
     <sys:String x:Key="Str_Sync_Last">마지막 동기화: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">아직 동기화한 적이 없습니다.</sys:String>
     <sys:String x:Key="Str_Sync_Space">사용 중인 공간: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">사용 중인 공간: {0} / {1}. 첫 주가 지나고 두 번째 기기도 동기화하면 한도가 {2}로 늘어납니다.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">새 변경 사항: {0}. 보려면 잠금을 해제하세요.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">이 이미지는 다른 기기에서 아직 도착하지 않았습니다. 도착하면 그 위에 그릴 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">이 메모장은 더 이상 열려 있지 않습니다. 연 다음 다시 시도하세요.</sys:String>

@@ -1362,6 +1362,7 @@
     <sys:String x:Key="Str_Sync_Last">آخرین همگام‌سازی: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">هنوز همگام نشده است.</sys:String>
     <sys:String x:Key="Str_Sync_Space">فضای استفاده‌شده: {0} از {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">فضای استفاده‌شده: {0} از {1}. پس از هفته اول، به شرطی که دستگاه دومی هم همگام شود، این فضا به {2} می‌رسد.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">تغییرات تازه: {0}. برای دیدنشان قفل را باز کنید.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">این تصویر هنوز از دستگاه دیگر نرسیده است. وقتی برسد، می‌توانید روی آن نقاشی کنید.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">این دفترچه یادداشت دیگر باز نیست. آن را باز کنید و دوباره امتحان کنید.</sys:String>

@@ -1463,6 +1463,7 @@
     <sys:String x:Key="Str_Sync_Last">آخری مطابقت پذیری: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">ابھی تک مطابقت پذیری نہیں ہوئی۔</sys:String>
     <sys:String x:Key="Str_Sync_Space">استعمال شدہ جگہ: {1} میں سے {0}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">استعمال شدہ جگہ: {1} میں سے {0}۔ پہلے ہفتے کے بعد، جب کوئی دوسری ڈیوائس بھی مطابقت پذیر ہو، یہ جگہ بڑھ کر {2} ہو جائے گی۔</sys:String>
     <sys:String x:Key="Str_Sync_Locked">نئی تبدیلیاں: {0}۔ انہیں دیکھنے کے لیے غیر مقفل کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">یہ تصویر ابھی دوسری ڈیوائس سے نہیں آئی۔ اس کے آنے کے بعد آپ اس پر ڈرائنگ کر سکتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Sync_Closed">یہ نوٹ پیڈ اب کھلا نہیں ہے۔ اسے کھولیں اور دوبارہ کوشش کریں۔</sys:String>

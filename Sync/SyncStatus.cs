@@ -110,6 +110,8 @@ namespace KillerFamily.Sync
         public string? ListIsAt { get; internal set; }
         /// <summary>The space that everything takes on the server, at most a few hours old. Null without a server.</summary>
         public (long Used, long Limit)? Space { get; internal set; }
+        /// <summary>What the limit in <see cref="Space"/> becomes after the first week, once there's a second device. Null if it stays as it is.</summary>
+        public long? SpaceGrows { get; internal set; }
         /// <summary>Somebody has to decide something before this device sends or shows anything (<see cref="SyncLoop.Go"/>). Null if there's no such question, or not everything has arrived yet.</summary>
         public SyncQuestion? Question { get; internal set; }
         /// <summary>When the whole copy on the server is deleted, because a device asked for it. <see cref="SyncLoop.KeepCopy"/> stops that.</summary>

@@ -1383,6 +1383,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Ostatnia synchronizacja: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Jeszcze nie zsynchronizowano.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Zajęte miejsce: {0} z {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Zajęte miejsce: {0} z {1}. Po pierwszym tygodniu limit wzrośnie do {2}, jeśli synchronizuje się też drugie urządzenie.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nowe zmiany: {0}. Odblokuj, aby je zobaczyć.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Ten obraz nie dotarł jeszcze z drugiego urządzenia. Rysować na nim będzie można, gdy dotrze.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Ten notatnik nie jest już otwarty. Otwórz go i spróbuj ponownie.</sys:String>

@@ -1363,6 +1363,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Zadnja sinhronizacija: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Še ni sinhronizirano.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Porabljen prostor: {0} od {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Porabljen prostor: {0} od {1}. Po prvem tednu se omejitev poveča na {2}, če se sinhronizira tudi druga naprava.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nove spremembe: {0}. Če jih želite videti, odklenite beležnico.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Ta slika še ni prispela iz druge naprave. Nanjo boste lahko risali, ko bo tukaj.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Ta beležnica ni več odprta. Odprite jo in poskusite znova.</sys:String>

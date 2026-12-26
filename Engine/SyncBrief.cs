@@ -26,15 +26,6 @@ namespace KillerNotes.Services
 
         /// <param name="text">The text for a whole key, such as Str_Sync_UpToDate.</param>
         internal static SyncWriter Writer(Func<string, string> text) =>
-            new(text, (day, withTime) => day.ToString(withTime ? "g" : "d", CultureInfo.CurrentCulture), Size);
-
-        private static string Size(long bytes)
-        {
-            string[] units = ["B", "KB", "MB", "GB"];
-            double size = bytes;
-            int unit = 0;
-            for (; size >= 1024 && unit < units.Length - 1; unit++) size /= 1024;
-            return size.ToString(unit < 2 ? "0" : "0.#", CultureInfo.CurrentCulture) + " " + units[unit];
-        }
+            new(text, (day, withTime) => day.ToString(withTime ? "g" : "d", CultureInfo.CurrentCulture), SyncWriter.InBytes);
     }
 }

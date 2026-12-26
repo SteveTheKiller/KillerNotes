@@ -1456,6 +1456,7 @@
     <sys:String x:Key="Str_Sync_Last">শেষ সিঙ্ক: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">এখনও সিঙ্ক হয়নি।</sys:String>
     <sys:String x:Key="Str_Sync_Space">ব্যবহৃত জায়গা: {1}-এর মধ্যে {0}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">ব্যবহৃত জায়গা: {1}-এর মধ্যে {0}। প্রথম সপ্তাহের পর, আরেকটি ডিভাইসও সিঙ্ক করলে, জায়গা বেড়ে {2} হবে।</sys:String>
     <sys:String x:Key="Str_Sync_Locked">নতুন পরিবর্তন: {0}। দেখতে আনলক করুন।</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">এই ছবিটি এখনও অন্য ডিভাইস থেকে এসে পৌঁছায়নি। ছবিটি এলে আপনি এর ওপর আঁকতে পারবেন।</sys:String>
     <sys:String x:Key="Str_Sync_Closed">এই নোটপ্যাডটি আর খোলা নেই। এটি খুলে আবার চেষ্টা করুন।</sys:String>

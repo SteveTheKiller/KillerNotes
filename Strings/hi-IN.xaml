@@ -1364,6 +1364,7 @@
     <sys:String x:Key="Str_Sync_Last">पिछला सिंक: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">अभी तक सिंक नहीं हुआ।</sys:String>
     <sys:String x:Key="Str_Sync_Space">इस्तेमाल हुई जगह: {1} में से {0}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">इस्तेमाल हुई जगह: {1} में से {0}। पहले हफ़्ते के बाद, जब कोई दूसरा डिवाइस भी सिंक होने लगे, यह जगह बढ़कर {2} हो जाएगी।</sys:String>
     <sys:String x:Key="Str_Sync_Locked">नए बदलाव: {0}। उन्हें देखने के लिए अनलॉक करें।</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">यह चित्र अभी दूसरे डिवाइस से नहीं आया है। इसके आ जाने पर आप इस पर ड्रॉ कर सकते हैं।</sys:String>
     <sys:String x:Key="Str_Sync_Closed">यह नोटपैड अब खुला नहीं है। इसे खोलें और फिर कोशिश करें।</sys:String>

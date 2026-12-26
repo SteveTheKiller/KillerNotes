@@ -1504,6 +1504,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Last synced: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Not synced yet.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Space used: {0} of {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Space used: {0} of {1}. The limit grows to {2} after the first week, once a second device syncs too.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">New changes: {0}. Unlock to see them.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">This picture hasn't arrived from the other device yet. You can draw on it once it's here.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">This notepad isn't open anymore. Open it and try again.</sys:String>

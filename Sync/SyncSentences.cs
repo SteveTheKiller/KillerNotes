@@ -54,6 +54,14 @@ namespace KillerFamily.Sync
         /// <summary>A moment on this computer's own clock, and whether the time of day belongs to it.</summary>
         internal Func<DateTime, bool, string> Date { get; }
         internal Func<long, string> Size { get; }
+
+        /// <summary>A size for people, on this culture's own number format. It counts in thousands, like the limits do, so 100 MB don't read as 95.4.</summary>
+        public static string InBytes(long bytes)
+        {
+            var units = new[] { "B", "KB", "MB", "GB" }; double size = bytes; int unit = 0;
+            for (; Math.Round(size, 1) >= 1000 && unit < units.Length - 1; unit++) size /= 1000;
+            return size.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + " " + units[unit];
+        }
     }
 
     /// <summary>One sentence, as a key and what goes into it.</summary>
@@ -100,7 +108,7 @@ namespace KillerFamily.Sync
             ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2),
             ("Joining", 0), ("Backup", 0), ("Vanished", 2), ("VanishedBy", 3),
             ("CopyEnds", 1), ("CodeNotSaved", 0), ("CodeMissing", 0), ("CodeWaits", 1), ("LeftOut", 2), ("ToSend", 1), ("ToShow", 1), ("FilesToSend", 1), ("FilesToLoad", 1), ("QuietDevice", 2), ("ListIsAt", 1),
-            ("Last", 1), ("Never", 0), ("Space", 2), ("Offer", 2), ("AskedSoon", 1), ("AskedUntil", 1),
+            ("Last", 1), ("Never", 0), ("Space", 2), ("SpaceGrows", 3), ("Offer", 2), ("AskedSoon", 1), ("AskedUntil", 1),
         }.ToDictionary(k => Start + k.Key, k => k.With, StringComparer.Ordinal);
 
         /// <summary>For a calendar or notepad that no loop runs for.</summary>
@@ -170,7 +178,7 @@ namespace KillerFamily.Sync
             foreach (var d in s.Devices.Where(d => !d.IsMe && !d.Leaving && d.Seen < now - Quiet).OrderBy(d => d.Seen)) lines.Add(new SyncLine("QuietDevice", SyncTone.Fine, SyncAct.None, d.Name, DateTime.SpecifyKind(d.Day!.Value, DateTimeKind.Local)));
             if (s.ListIsAt is { } at) lines.Add(new SyncLine("ListIsAt", SyncTone.Fine, SyncAct.None, at));
             lines.Add(s.Ways.Select(w => w.Last).Max() is { } last ? new SyncLine("Last", SyncTone.Fine, SyncAct.None, new DateTimeOffset(last, TimeSpan.Zero)) : new SyncLine("Never", SyncTone.Fine, SyncAct.None));
-            if (s.Space is var (used, limit)) lines.Add(new SyncLine("Space", SyncTone.Fine, SyncAct.None, used, limit));
+            if (s.Space is var (used, limit)) lines.Add(s.SpaceGrows is { } later ? new SyncLine("SpaceGrows", SyncTone.Fine, SyncAct.None, used, limit, later) : new SyncLine("Space", SyncTone.Fine, SyncAct.None, used, limit));
             return new SyncSentences(lines[0], lines.Skip(1).ToArray());
         }
         private static SyncLine Broke() => new SyncLine("Broke", SyncTone.Asks, SyncAct.None);

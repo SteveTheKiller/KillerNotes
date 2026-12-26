@@ -1454,6 +1454,7 @@
     <sys:String x:Key="Str_Sync_Last">前回の同期: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">まだ同期していません。</sys:String>
     <sys:String x:Key="Str_Sync_Space">使用容量: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">使用容量: {0} / {1}。最初の 1 週間が過ぎ、2 台目のデバイスも同期すると、上限は {2} に増えます。</sys:String>
     <sys:String x:Key="Str_Sync_Locked">新しい変更: {0}。表示するにはロックを解除してください。</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">この画像はまだもう一方のデバイスから届いていません。届くと、画像の上に描けるようになります。</sys:String>
     <sys:String x:Key="Str_Sync_Closed">このノートパッドはもう開かれていません。開いてから、もう一度お試しください。</sys:String>

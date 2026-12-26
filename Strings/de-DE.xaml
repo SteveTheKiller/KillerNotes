@@ -1456,6 +1456,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Zuletzt synchronisiert: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Noch nicht synchronisiert.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Belegter Platz: {0} von {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Belegter Platz: {0} von {1}. Nach der ersten Woche werden es {2}, sobald auch ein zweites Gerät synchronisiert.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Neue Änderungen: {0}. Entsperren, um sie zu sehen.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Dieses Bild ist vom anderen Gerät noch nicht angekommen. Sobald es da ist, kannst du darauf zeichnen.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Dieser Notizblock ist nicht mehr geöffnet. Öffne ihn und versuche es noch einmal.</sys:String>

@@ -1482,6 +1482,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_Last">Utolsó szinkronizálás: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Még nem volt szinkronizálás.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Felhasznált tárhely: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Felhasznált tárhely: {0} / {1}. Az első hét után, ha egy második eszköz is szinkronizál, a korlát ennyire nő: {2}.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Új módosítások: {0}. A megtekintésükhöz oldja fel a jegyzetfüzetet.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Ez a kép még nem érkezett meg a másik eszközről. Rajzolni akkor lehet rá, ha már itt van.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Ez a jegyzetfüzet már nincs megnyitva. Nyissa meg, és próbálja újra.</sys:String>

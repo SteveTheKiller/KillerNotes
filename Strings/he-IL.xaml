@@ -1362,6 +1362,7 @@
     <sys:String x:Key="Str_Sync_Last">סנכרון אחרון: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">עדיין לא בוצע סנכרון.</sys:String>
     <sys:String x:Key="Str_Sync_Space">מקום בשימוש: {0} מתוך {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">מקום בשימוש: {0} מתוך {1}. אחרי השבוע הראשון המקום יגדל ל-{2}, אם גם מכשיר שני מסתנכרן.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">שינויים חדשים: {0}. יש לבטל את הנעילה כדי לראות אותם.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">התמונה הזו עוד לא הגיעה מהמכשיר השני. אפשר יהיה לצייר עליה אחרי שתגיע.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">פנקס ההערות הזה כבר לא פתוח. יש לפתוח אותו ולנסות שוב.</sys:String>

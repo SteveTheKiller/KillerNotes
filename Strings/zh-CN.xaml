@@ -1454,6 +1454,7 @@
     <sys:String x:Key="Str_Sync_Last">上次同步: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">尚未同步过。</sys:String>
     <sys:String x:Key="Str_Sync_Space">已用空间: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">已用空间: {0} / {1}。第一周过后，只要有第二台设备也在同步，上限就会增加到 {2}。</sys:String>
     <sys:String x:Key="Str_Sync_Locked">新的更改: {0}。解锁后即可查看。</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">这张图片还没有从另一台设备传过来。传到之后，你就可以在上面绘画了。</sys:String>
     <sys:String x:Key="Str_Sync_Closed">此笔记本已经关闭。请打开它后重试。</sys:String>

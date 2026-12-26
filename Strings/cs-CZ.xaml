@@ -1453,6 +1453,7 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Poslední synchronizace: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Zatím nesynchronizováno.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Využité místo: {0} z {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Využité místo: {0} z {1}. Po prvním týdnu se limit zvýší na {2}, pokud se synchronizuje i druhé zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nové změny: {0}. Zobrazíte je po odemknutí.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Tento obrázek ještě nedorazil z druhého zařízení. Kreslit na něj můžete, až tu bude.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Tento poznámkový blok už není otevřený. Otevřete ho a zkuste to znovu.</sys:String>

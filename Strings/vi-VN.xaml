@@ -1507,6 +1507,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_Last">Đồng bộ lần cuối: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Chưa đồng bộ lần nào.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Dung lượng đã dùng: {0} trên {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Dung lượng đã dùng: {0} trên {1}. Sau tuần đầu tiên, giới hạn tăng lên {2} khi có thêm thiết bị thứ hai đồng bộ.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Thay đổi mới: {0}. Mở khóa để xem.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Hình ảnh này chưa được gửi đến từ thiết bị kia. Khi có ảnh, bạn sẽ vẽ lên được.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Sổ này không còn mở nữa. Hãy mở sổ rồi thử lại.</sys:String>

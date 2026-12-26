@@ -1461,6 +1461,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Senaste synkronisering: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Inget har synkroniserats än.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Använt utrymme: {0} av {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Använt utrymme: {0} av {1}. Efter den första veckan höjs gränsen till {2} när även en andra enhet synkroniserar.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nya ändringar: {0}. Lås upp för att se dem.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Bilden har inte kommit från den andra enheten än. Du kan rita på den när den finns här.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Det här anteckningsblocket är inte öppet längre. Öppna det och försök igen.</sys:String>

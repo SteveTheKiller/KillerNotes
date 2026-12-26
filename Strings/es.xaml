@@ -1457,6 +1457,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Última sincronización: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Aún no se ha sincronizado.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Espacio usado: {0} de {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Espacio usado: {0} de {1}. Después de la primera semana, el límite sube a {2} en cuanto también se sincronice un segundo dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Cambios nuevos: {0}. Desbloquea para verlos.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Esta imagen aún no ha llegado desde el otro dispositivo. Podrás dibujar en ella cuando esté aquí.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Este bloc ya no está abierto. Ábrelo y vuelve a intentarlo.</sys:String>

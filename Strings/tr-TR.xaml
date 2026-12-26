@@ -1456,6 +1456,7 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Son senkronizasyon: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Henüz senkronize edilmedi.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Kullanılan alan: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows">Kullanılan alan: {0} / {1}. İlk haftadan sonra, ikinci bir cihaz da senkronize olunca sınır {2} olur.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Yeni değişiklikler: {0}. Görmek için kilidi açın.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Bu resim diğer cihazdan henüz gelmedi. Geldiğinde üzerine çizim yapabilirsiniz.</sys:String>
     <sys:String x:Key="Str_Sync_Closed">Bu not defteri artık açık değil. Açıp yeniden deneyin.</sys:String>
