@@ -380,6 +380,9 @@ namespace KillerNotes.Controls
 
             row.Children.RemoveAt(0);          // the name TextBlock
             row.Children.Insert(0, box);
+            // The row of a new notepad isn't on the screen yet, and what isn't there can't take the keyboard.
+            DbList.ScrollIntoView(item);
+            DbList.UpdateLayout();
             box.Focus();
             // Preselect the name without its extension, ready to overtype.
             int stem = oldName.LastIndexOf(".db", StringComparison.OrdinalIgnoreCase);
