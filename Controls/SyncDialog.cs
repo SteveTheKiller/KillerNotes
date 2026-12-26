@@ -476,6 +476,7 @@ namespace KillerNotes.Controls
             catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
         }
 #else
+        private ContextMenu? _printers;
         private async void Print(SyncSheet sheet, Button from)
         {
             try
@@ -483,7 +484,9 @@ namespace KillerNotes.Controls
                 var (all, first) = await Task.Run(() => { using var server = new System.Printing.LocalPrintServer(); return (server.GetPrintQueues([]).ToArray(), server.DefaultPrintQueue); });
                 if (all.Length == 0) { Tell(Text("NoPrinter"), SyncTone.Asks); return; }
                 // One printer is asked about too: with this page, somebody reads everything, so it never lies in a printer by surprise.
-                var menu = new ContextMenu { PlacementTarget = from }; foreach (var queue in all.OrderBy(q => q != first)) { var one = new MenuItem { Header = queue.FullName }; one.Click += async (_, _) => await PrintOn(sheet, queue); menu.Items.Add(one); }
+                // The button keeps its menu, or a second click would close the list and open it again.
+                if (_printers?.PlacementTarget != from) { _printers = new ContextMenu { PlacementTarget = from }; FlyoutPlacement.CloseOnSecondClick(_printers, from); }
+                var menu = _printers; menu.Items.Clear(); foreach (var queue in all.OrderBy(q => q != first)) { var one = new MenuItem { Header = queue.FullName }; one.Click += async (_, _) => await PrintOn(sheet, queue); menu.Items.Add(one); }
                 menu.IsOpen = true;
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { Tell(Text("NotDone", ex.Message), SyncTone.Asks); }
