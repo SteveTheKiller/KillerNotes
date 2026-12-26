@@ -15,6 +15,8 @@ namespace KillerFamily.Sync
         Unreachable,
         /// <summary>The way doesn't let this device in right now. That alone doesn't mean it was removed.</summary>
         LockedOut,
+        /// <summary>The server has made too many new copies for this internet connection lately, so this one isn't there yet. It's tried again.</summary>
+        TooMany,
         /// <summary>No room is left there. Usually only pictures and recordings wait then, see <see cref="SyncWayStatus.FilesToSend"/>.</summary>
         Full,
         Damaged,

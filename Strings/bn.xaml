@@ -1419,6 +1419,7 @@
     <sys:String x:Key="Str_Sync_Asking">অন্য ডিভাইসে অনুমতির অপেক্ষা করা হচ্ছে।</sys:String>
     <sys:String x:Key="Str_Sync_Starting">সিঙ্ক শুরু হচ্ছে।</sys:String>
     <sys:String x:Key="Str_Sync_Broke">সিঙ্কে কোনো সমস্যা হয়েছে। আপনার নোট এখানে নিরাপদে আছে, আর নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">এই ইন্টারনেট সংযোগ থেকে অল্প সময়ে অনেকবার সিঙ্ক চালু করা হয়েছে। নিজে থেকেই আবার চেষ্টা হবে, আর সাধারণত এক ঘণ্টার মধ্যে কাজ হয়ে যায়।</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">সিঙ্ক সার্ভার এই মুহূর্তে নতুন কোনো নোটপ্যাড নিচ্ছে না। নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">সব হালনাগাদ আছে।</sys:String>
     <sys:String x:Key="Str_Sync_Working">সিঙ্ক হচ্ছে।</sys:String>

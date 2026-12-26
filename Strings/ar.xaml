@@ -1446,6 +1446,7 @@
     <sys:String x:Key="Str_Sync_Asking">في انتظار الموافقة على الجهاز الآخر.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">جارٍ بدء المزامنة.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">حدث خطأ في المزامنة. ملاحظاتك محفوظة هنا بأمان، وستُعاد المحاولة تلقائيًا.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">شُغّلت المزامنة مرات كثيرة جدًا من اتصال الإنترنت هذا خلال وقت قصير. ستُعاد المحاولة تلقائيًا، وعادةً ما تنجح خلال ساعة.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">خادم المزامنة لا يقبل دفاتر ملاحظات جديدة الآن. ستُعاد المحاولة تلقائيًا.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">كل شيء محدّث.</sys:String>
     <sys:String x:Key="Str_Sync_Working">جارٍ المزامنة.</sys:String>

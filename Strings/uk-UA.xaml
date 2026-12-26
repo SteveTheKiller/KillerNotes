@@ -1466,6 +1466,7 @@
     <sys:String x:Key="Str_Sync_Asking">Чекаємо на згоду на іншому пристрої.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Синхронізація запускається.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Під час синхронізації щось пішло не так. Ваші нотатки тут у безпеці, а синхронізація сама спробує ще раз.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Із цього підключення до інтернету синхронізацію вмикали забагато разів за короткий час. Спроба повториться автоматично й зазвичай вдається протягом години.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Сервер синхронізації зараз не приймає нових блокнотів. Спроба повториться автоматично.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Дані актуальні.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Триває синхронізація.</sys:String>

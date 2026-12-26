@@ -1346,6 +1346,7 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Czekamy na potwierdzenie na drugim urządzeniu.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synchronizacja się uruchamia.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Coś poszło nie tak z synchronizacją. Twoje notatki są tu bezpieczne, a synchronizacja sama spróbuje ponownie.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Synchronizację włączono z tego połączenia internetowego zbyt wiele razy w krótkim czasie. Próba zostanie ponowiona automatycznie i zwykle udaje się w ciągu godziny.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Serwer synchronizacji nie przyjmuje teraz nowych notatników. Próba zostanie ponowiona automatycznie.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Wszystko aktualne.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Trwa synchronizacja.</sys:String>

@@ -1445,6 +1445,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_Asking">Várakozás a jóváhagyásra a másik eszközön.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">A szinkronizálás indul.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Hiba történt a szinkronizálás során. A jegyzetei itt biztonságban vannak, és a szinkronizálás magától újrapróbálkozik.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Erről az internetkapcsolatról rövid idő alatt túl sokszor kapcsolták be a szinkronizálást. Az alkalmazás magától újrapróbálkozik, és ez általában egy órán belül sikerül.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">A szinkronizálási szerver most nem fogad új jegyzetfüzeteket. Az alkalmazás magától újrapróbálkozik.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Minden naprakész.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Szinkronizálás folyamatban.</sys:String>

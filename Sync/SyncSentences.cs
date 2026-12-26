@@ -95,7 +95,7 @@ namespace KillerFamily.Sync
         /// <summary>Every key, and how many things go into its text. An app's test looks for all of them, and for <see cref="SyncDesk.Keys"/>, in each of its languages.</summary>
         public static IReadOnlyDictionary<string, int> Keys { get; } = new (string Key, int With)[]
         {
-            ("Off", 0), ("Copy", 0), ("NotThisDevice", 0), ("KeysClosed", 0), ("Asking", 0), ("Starting", 0), ("Broke", 0), ("SyncFull", 0),
+            ("Off", 0), ("Copy", 0), ("NotThisDevice", 0), ("KeysClosed", 0), ("Asking", 0), ("Starting", 0), ("Broke", 0), ("SyncFull", 0), ("TooMany", 0),
             ("UpToDate", 0), ("Working", 0), ("OfflineWaits", 1), ("Offline", 0), ("ServerAway", 0), ("FolderAway", 0), ("LockedOut", 0), ("Full", 0), ("FullFiles", 1), ("FolderFull", 0),
             ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2),
             ("Joining", 0), ("Backup", 0), ("Vanished", 2), ("VanishedBy", 3),
@@ -125,6 +125,7 @@ namespace KillerFamily.Sync
             SyncSecretsException => new SyncLine("KeysClosed", SyncTone.Asks, SyncAct.TryAgain),
             SyncPlaceException { Problem: SyncProblem.Unreachable } => new SyncLine(online ? "ServerAway" : "Offline", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.Full } => new SyncLine("SyncFull", SyncTone.Waits, SyncAct.None),
+            SyncPlaceException { Problem: SyncProblem.TooMany } => new SyncLine("TooMany", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.LockedOut } => new SyncLine("LockedOut", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.Newer } => new SyncLine("Newer", SyncTone.Asks, SyncAct.Update),
             SyncPlaceException { Problem: SyncProblem.Gone } => new SyncLine("Gone", SyncTone.Asks, SyncAct.PutCopyBack),
@@ -182,6 +183,7 @@ namespace KillerFamily.Sync
                 SyncState.Working => Waits("Working"),
                 SyncState.Unreachable => folder ? Waits("FolderAway") : online ? Waits("ServerAway") : s.ToSend > 0 ? Waits("OfflineWaits", s.ToSend) : Waits("Offline"),
                 SyncState.LockedOut => Waits("LockedOut"),
+                SyncState.TooMany => Waits("TooMany"),
                 SyncState.Full => folder ? Asks("FolderFull", SyncAct.None) : s.ToSend == 0 && way.FilesToSend > 0 && s.Space is var (_, limit) ? Asks("FullFiles", SyncAct.None, limit)
                     : s.Space == null ? Waits("SyncFull") : Asks("Full", SyncAct.None),   // the server didn't make a copy at all, because it takes no new ones right now
                 SyncState.Newer => s.NewerOn is { } name ? Asks("NewerOn", SyncAct.Update, name) : Asks("Newer", SyncAct.Update),

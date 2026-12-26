@@ -603,7 +603,7 @@ namespace KillerFamily.Sync
         private static DateTime? At(byte[]? ticks) => ticks is { Length: 8 } && BitConverter.ToInt64(ticks, 0) is var t && t >= 0 && t <= DateTime.MaxValue.Ticks ? new DateTime(t, DateTimeKind.Utc) : null;
         private static SyncState Of(SyncProblem problem) => problem switch
         {
-            SyncProblem.Unreachable => SyncState.Unreachable, SyncProblem.LockedOut => SyncState.LockedOut, SyncProblem.Full => SyncState.Full,
+            SyncProblem.Unreachable => SyncState.Unreachable, SyncProblem.TooMany => SyncState.TooMany, SyncProblem.LockedOut => SyncState.LockedOut, SyncProblem.Full => SyncState.Full,
             SyncProblem.Gone => SyncState.Gone, SyncProblem.Newer => SyncState.Newer, _ => SyncState.Damaged,
         };
     }

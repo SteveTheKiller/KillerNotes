@@ -1326,6 +1326,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Čakanje na potrditev v drugi napravi.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Sinhronizacija se zaganja.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Pri sinhronizaciji je šlo nekaj narobe. Vaši zapiski so tu na varnem, sinhronizacija pa bo sama poskusila znova.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Sinhronizacija je bila prek te internetne povezave v kratkem času vklopljena prevečkrat. Poskus se bo samodejno ponovil in običajno uspe v eni uri.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Strežnik za sinhronizacijo trenutno ne sprejema novih beležnic. Poskus se bo samodejno ponovil.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Vse je posodobljeno.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Sinhronizacija poteka.</sys:String>

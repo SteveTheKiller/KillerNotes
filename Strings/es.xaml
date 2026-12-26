@@ -1420,6 +1420,7 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Esperando a que aceptes en el otro dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Iniciando la sincronización.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Algo ha fallado en la sincronización. Tus notas están a salvo aquí y se volverá a intentar automáticamente.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">La sincronización se ha activado demasiadas veces desde esta conexión a internet en poco tiempo. Se volverá a intentar automáticamente y suele funcionar en menos de una hora.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">El servidor de sincronización no admite blocs nuevos ahora mismo. Se volverá a intentar automáticamente.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Todo está al día.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Sincronizando.</sys:String>

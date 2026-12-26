@@ -1464,6 +1464,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Venter på at du sier ja på den andre enheten.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synkroniseringen starter.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Noe gikk galt med synkroniseringen. Notatene dine er trygge her, og det prøves på nytt automatisk.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Synkronisering er slått på for mange ganger fra denne internettforbindelsen på kort tid. Det prøves på nytt automatisk, og det går vanligvis innen en time.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Synkroniseringsserveren tar ikke imot nye notatblokker akkurat nå. Det prøves på nytt automatisk.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Alt er oppdatert.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synkroniserer.</sys:String>

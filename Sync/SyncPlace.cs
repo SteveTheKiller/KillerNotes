@@ -52,6 +52,8 @@ namespace KillerFamily.Sync
     {
         /// <summary>No connection, or the folder isn't there. It's tried again later.</summary>
         Unreachable,
+        /// <summary>The place makes no more new copies for this internet connection right now. It's tried again later.</summary>
+        TooMany,
         /// <summary>No space, or a limit is reached.</summary>
         Full,
         /// <summary>The place doesn't let this device in anymore.</summary>

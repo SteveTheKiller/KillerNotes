@@ -338,6 +338,7 @@ namespace KillerFamily.Sync
         {
             if (IsBusy) return;
             IsBusy = true; Message = null; Changed?.Invoke(); SyncLine? message = null; bool was = false;
+            _host.Means.AskAgain();   // somebody pressed a button, so a key ring that they refused before may ask once more
             try { await work(_stop.Token); was = true; }
             catch (SaysException says) { message = says.Line; if (says.On is { } on) Page = on; }
             catch (ClosedException) { message = Asks("Closed"); }

@@ -39,7 +39,7 @@ namespace KillerFamily.Sync
     {
         /// <summary>
         /// Makes the copy with its first device, which is the one whose token this is, and its recovery code. It may be repeated.
-        /// <see cref="SyncProblem.Full"/> says that the server takes no new ones right now, and Unreachable also that this address made a few already.
+        /// <see cref="SyncProblem.Full"/> says that the server takes no new ones right now, and <see cref="SyncProblem.TooMany"/> that this address made a few already.
         /// </summary>
         Task Make(byte[] device, byte[] code, byte[] pass, byte[] box, byte[] entry, CancellationToken stop);
         Task<SyncServerInfo> Info(CancellationToken stop);
@@ -213,7 +213,7 @@ namespace KillerFamily.Sync
                 if (status == 204) return null;
                 // A hotel's sign-in page or one of Cloudflare's own also has a status, and must not say that everything was deleted.
                 if (answer.Content?.Headers.ContentType?.MediaType != Bytes) throw new SyncPlaceException(SyncProblem.Unreachable);
-                if (status != 200) throw new SyncPlaceException(ProblemOf(status));
+                if (status != 200) throw new SyncPlaceException(status == 429 && path.EndsWith("/make", StringComparison.Ordinal) ? SyncProblem.TooMany : ProblemOf(status));
                 return await Read(answer.Content, time.Token).ConfigureAwait(false);
             }
             catch (SyncPlaceException) { throw; }

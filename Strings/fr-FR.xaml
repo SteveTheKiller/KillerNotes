@@ -1420,6 +1420,7 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">En attente de votre accord sur l'autre appareil.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">La synchronisation démarre.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Un problème est survenu pendant la synchronisation. Vos notes sont en sécurité ici, et une nouvelle tentative aura lieu automatiquement.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">La synchronisation a été activée trop de fois en peu de temps depuis cette connexion Internet. Une nouvelle tentative aura lieu automatiquement et réussit en général dans l'heure.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Le serveur de synchronisation n'accepte pas de nouveaux blocs-notes pour le moment. Une nouvelle tentative aura lieu automatiquement.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Tout est à jour.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synchronisation en cours.</sys:String>

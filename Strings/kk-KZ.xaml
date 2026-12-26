@@ -1427,6 +1427,7 @@
     <sys:String x:Key="Str_Sync_Asking">Басқа құрылғыдағы келісім күтілуде.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Синхрондау басталып жатыр.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Синхрондау кезінде бірдеңе дұрыс болмады. Жазбаларыңыз осында аман, синхрондау өзі қайта әрекет жасайды.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Осы интернет байланысынан синхрондау қысқа уақытта тым көп рет қосылды. Әрекет өздігінен қайталанады және әдетте бір сағат ішінде сәтті болады.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Синхрондау сервері қазір жаңа кітапшаларды қабылдамайды. Әрекет өздігінен қайталанады.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Бәрі жаңартылған.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Синхрондалуда.</sys:String>

@@ -1426,6 +1426,7 @@
     <sys:String x:Key="Str_Sync_Asking">دوسری ڈیوائس پر منظوری کا انتظار ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Starting">مطابقت پذیری شروع ہو رہی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Broke">مطابقت پذیری میں کوئی مسئلہ ہو گیا۔ آپ کے نوٹس یہاں محفوظ ہیں، اور دوبارہ کوشش خود بخود ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">اس انٹرنیٹ کنکشن سے تھوڑے وقت میں بہت زیادہ بار مطابقت پذیری آن کی گئی ہے۔ دوبارہ کوشش خود بخود ہوگی، اور عام طور پر ایک گھنٹے کے اندر کامیاب ہو جاتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">مطابقت پذیری کا سرور ابھی نئے نوٹ پیڈ قبول نہیں کر رہا۔ دوبارہ کوشش خود بخود ہوگی۔</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">سب کچھ تازہ ترین ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Working">مطابقت پذیری جاری ہے۔</sys:String>

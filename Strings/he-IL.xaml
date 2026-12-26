@@ -1325,6 +1325,7 @@
     <sys:String x:Key="Str_Sync_Asking">ממתין לאישור במכשיר השני.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">הסנכרון מתחיל.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">משהו השתבש בסנכרון. ההערות שלך שמורות כאן בבטחה, ויתבצע ניסיון נוסף אוטומטית.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">הסנכרון הופעל יותר מדי פעמים מחיבור האינטרנט הזה בזמן קצר. יתבצע ניסיון נוסף אוטומטית, ובדרך כלל זה מצליח תוך שעה.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">שרת הסנכרון לא מקבל כרגע פנקסי הערות חדשים. יתבצע ניסיון נוסף אוטומטית.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">הכול מעודכן.</sys:String>
     <sys:String x:Key="Str_Sync_Working">מסנכרן.</sys:String>

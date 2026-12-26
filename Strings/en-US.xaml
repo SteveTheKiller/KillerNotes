@@ -1467,6 +1467,7 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Waiting for a yes on the other device.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Sync is starting.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Something went wrong with sync. Your notes are safe here, and it tries again by itself.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Sync was turned on too many times from this internet connection in a short time. It tries again by itself, and that usually works within an hour.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">The sync server takes no new notepads right now. It tries again by itself.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Up to date.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Syncing.</sys:String>

@@ -1424,6 +1424,7 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Väntar på att du godkänner på den andra enheten.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synkroniseringen startar.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Något gick fel med synkroniseringen. Dina anteckningar är säkra här, och ett nytt försök görs automatiskt.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Synkroniseringen har slagits på för många gånger från den här internetanslutningen på kort tid. Ett nytt försök görs automatiskt, och det brukar fungera inom en timme.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Synkroniseringsservern tar inte emot nya anteckningsblock just nu. Ett nytt försök görs automatiskt.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Allt är uppdaterat.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synkroniserar.</sys:String>

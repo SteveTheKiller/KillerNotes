@@ -1327,6 +1327,7 @@
     <sys:String x:Key="Str_Sync_Asking">दूसरे डिवाइस पर मंज़ूरी का इंतज़ार है।</sys:String>
     <sys:String x:Key="Str_Sync_Starting">सिंक शुरू हो रहा है।</sys:String>
     <sys:String x:Key="Str_Sync_Broke">सिंक में कुछ गड़बड़ हो गई। आपके नोट यहाँ सुरक्षित हैं, और यह अपने आप दोबारा कोशिश करेगा।</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">इस इंटरनेट कनेक्शन से थोड़े समय में बहुत बार सिंक चालू किया गया है। यह अपने आप दोबारा कोशिश करेगा और आम तौर पर एक घंटे के अंदर काम हो जाता है।</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">सिंक सर्वर अभी नए नोटपैड नहीं ले रहा है। यह अपने आप दोबारा कोशिश करेगा।</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">सब कुछ अप-टू-डेट है।</sys:String>
     <sys:String x:Key="Str_Sync_Working">सिंक हो रहा है।</sys:String>

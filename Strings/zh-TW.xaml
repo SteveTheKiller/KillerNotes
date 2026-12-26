@@ -1419,6 +1419,7 @@
     <sys:String x:Key="Str_Sync_Asking">正在等待另一部裝置同意。</sys:String>
     <sys:String x:Key="Str_Sync_Starting">正在啟動同步。</sys:String>
     <sys:String x:Key="Str_Sync_Broke">同步時發生問題。你的筆記在這裡很安全，稍後會自動重試。</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">短時間內從這個網路連線開啟同步的次數過多，稍後會自動重試，通常一小時內就會成功。</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">同步伺服器目前不接受新的筆記本，稍後會自動重試。</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">已是最新狀態。</sys:String>
     <sys:String x:Key="Str_Sync_Working">同步中。</sys:String>

@@ -1466,6 +1466,7 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Aguardando você aceitar no outro dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">A sincronização está começando.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Algo deu errado na sincronização. Suas notas estão seguras aqui, e haverá uma nova tentativa automática.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">A sincronização foi ativada vezes demais a partir desta conexão com a internet em pouco tempo. Haverá uma nova tentativa automática, que geralmente funciona em até uma hora.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">O servidor de sincronização não está aceitando novos blocos no momento. Haverá uma nova tentativa automática.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Tudo em dia.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Sincronizando.</sys:String>

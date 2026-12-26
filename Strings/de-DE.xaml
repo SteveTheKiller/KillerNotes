@@ -1419,6 +1419,7 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Warten auf das Ja am anderen Gerät.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Die Synchronisierung startet.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Bei der Synchronisierung ist etwas schiefgegangen. Deine Notizen sind hier sicher, und sie versucht es von selbst wieder.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Die Synchronisierung wurde über diese Internetverbindung in kurzer Zeit zu oft eingeschaltet. Es wird von selbst wieder versucht und klappt meist innerhalb einer Stunde.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Der Synchronisierungsserver nimmt gerade keine neuen Notizblöcke an. Es wird von selbst wieder versucht.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Auf dem neuesten Stand.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Wird synchronisiert.</sys:String>

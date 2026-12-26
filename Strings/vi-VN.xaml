@@ -1470,6 +1470,7 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_Asking">Đang chờ bạn đồng ý trên thiết bị kia.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Đang bắt đầu đồng bộ.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">Đã xảy ra lỗi khi đồng bộ. Ghi chú của bạn vẫn an toàn ở đây và ứng dụng sẽ tự thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">Đồng bộ đã được bật quá nhiều lần từ kết nối Internet này trong thời gian ngắn. Ứng dụng sẽ tự thử lại và thường thành công trong vòng một giờ.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">Máy chủ đồng bộ hiện không nhận thêm sổ mới. Ứng dụng sẽ tự thử lại.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Đã cập nhật mới nhất.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Đang đồng bộ.</sys:String>

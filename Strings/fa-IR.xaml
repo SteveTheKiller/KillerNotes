@@ -1325,6 +1325,7 @@
     <sys:String x:Key="Str_Sync_Asking">در انتظار تأیید روی دستگاه دیگر.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">همگام‌سازی در حال شروع است.</sys:String>
     <sys:String x:Key="Str_Sync_Broke">در همگام‌سازی مشکلی پیش آمد. یادداشت‌های شما اینجا امن هستند و برنامه خودش دوباره تلاش می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">همگام‌سازی در مدتی کوتاه بیش از حد از این اتصال اینترنت روشن شده است. برنامه خودش دوباره تلاش می‌کند و معمولاً ظرف یک ساعت درست می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">سرور همگام‌سازی فعلاً دفترچه یادداشت تازه نمی‌پذیرد. برنامه خودش دوباره تلاش می‌کند.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">همه‌چیز به‌روز است.</sys:String>
     <sys:String x:Key="Str_Sync_Working">در حال همگام‌سازی.</sys:String>

@@ -1417,6 +1417,7 @@
     <sys:String x:Key="Str_Sync_Asking">もう一方のデバイスでの許可を待っています。</sys:String>
     <sys:String x:Key="Str_Sync_Starting">同期を開始しています。</sys:String>
     <sys:String x:Key="Str_Sync_Broke">同期中に問題が発生しました。ノートはこのデバイスに安全に保存されています。自動的に再試行します。</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany">このインターネット接続から短時間に何度も同期がオンにされました。自動的に再試行します。通常は1時間以内に完了します。</sys:String>
     <sys:String x:Key="Str_Sync_SyncFull">現在、同期サーバーは新しいノートパッドを受け付けていません。自動的に再試行します。</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">最新の状態です。</sys:String>
     <sys:String x:Key="Str_Sync_Working">同期しています。</sys:String>
