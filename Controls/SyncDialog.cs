@@ -281,7 +281,7 @@ namespace KillerNotes.Controls
 
         private void EnterPage()
         {
-            Head(Text("EnterCode")); Add(Words(Text("EnterText"))); Add(Label(Text("CodeLabel"))); var code = Box(Text("CodeLabel")); Add(code); Add(Label(Text("DeviceName"))); Add(Name());
+            Head(Text("EnterCode")); Add(Words(Text("EnterText"))); Add(Label(Text("CodeLabel"))); var code = CodeBox(Text("CodeLabel")); Add(code); Add(Label(Text("DeviceName"))); Add(Name());
             Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.Enter(code.Text ?? ""), true)); _first = code;
         }
 
@@ -323,13 +323,13 @@ namespace KillerNotes.Controls
 
         private void NewCodePage()
         {
-            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = Box(Text("HaveCode")); Add(old); Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.MakeCode(old.Text ?? ""), true)); _first = old;
+            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = CodeBox(Text("HaveCode")); Add(old); Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.MakeCode(old.Text ?? ""), true)); _first = old;
         }
 
         private void TurnOffPage()
         {
             Head(Text("TurnOffHead")); Add(Words(Text("TurnOffText"))); var too = new CheckBox { Content = Words(Text("EndCopy")), Margin = new Thickness(0, 8, 0, 0) }; too.SetResourceReference(StyleProperty, "ThemeCheck"); too.SetResourceReference(ForegroundProperty, "TextBrush"); Add(too);
-            var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = Box(Text("HaveCode")); more.Children.Add(code); Add(more);
+            var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = CodeBox(Text("HaveCode")); more.Children.Add(code); Add(more);
             // Not Click, because a screen reader changes the box without one.
             too.Checked += (_, _) => more.Visibility = Visibility.Visible; too.Unchecked += (_, _) => more.Visibility = Visibility.Collapsed;
             var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
@@ -421,7 +421,10 @@ namespace KillerNotes.Controls
             var (path, size) = SyncQr.Draw(text); var square = new Canvas { Width = size, Height = size }; square.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(path), Fill = Brushes.Black });
             return new Border { Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center, Child = new Viewbox { Width = size * module, Height = size * module, Child = square } };
         }
-        private static TextBlock CodeText(string code) { var text = Middle(Words(code, 15, top: 8)); text.FlowDirection = FlowDirection.LeftToRight; text.TextAlignment = TextAlignment.Center; text.SetResourceReference(TextBlock.FontFamilyProperty, "MonoFont"); return text; }
+        /// <summary>In the app's own font S and 5 look nearly the same.</summary>
+        private static readonly FontFamily CodeFont = new FontFamily("Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace");
+        private static TextBox CodeBox(string name) { var box = Box(name); box.FontFamily = CodeFont; return box; }
+        private static TextBlock CodeText(string code) { var text = Middle(Words(code, 16, top: 8)); text.FlowDirection = FlowDirection.LeftToRight; text.TextAlignment = TextAlignment.Center; text.FontFamily = CodeFont; return text; }
 
         // ---- the code on the clipboard, in a file and on paper. It's never in a temporary file. ----
 

@@ -149,6 +149,9 @@ namespace KillerFamily.Sync
             if (s.Vanished is { } v) lines.Add(v.By.Count > 0 ? new SyncLine("VanishedBy", SyncTone.Asks, SyncAct.Answer, v.Items, v.Of, string.Join(", ", v.By)) : new SyncLine("Vanished", SyncTone.Asks, SyncAct.Answer, v.Items, v.Of));
             // Whatever somebody has to decide comes first, and "Up to date" isn't the whole truth then.
             bool waits = false; foreach (var way in ways) if (way.State > SyncState.Working || lines.Count == 0) { var line = Of(way, s, online); if (lines.All(l => l.Key != line.Key)) lines.Add(line); waits |= line.Key == Start + "OfflineWaits"; }
+            // Everything is here, but not all of it is shown yet, so nobody should think that this is how it looks elsewhere.
+            bool open = s.ToShow > 0 && s.Question == null && lines[0].Key == Start + "UpToDate"; if (open) lines[0] = ToShow();
+            SyncLine ToShow() => new SyncLine("ToShow", SyncTone.Waits, SyncAct.None, s.ToShow);
 
             if (s.Offers.Count > 0) lines.Add(new SyncLine("Offer", SyncTone.Asks, SyncAct.Offer, s.Offers[0].Device, s.Offers[0].Title));   // one after the other
             if (s.CopyEnds is { } ends) lines.Add(new SyncLine("CopyEnds", SyncTone.Asks, SyncAct.KeepCopy, ends));
@@ -160,7 +163,7 @@ namespace KillerFamily.Sync
             if (s.Question == null)
             {
                 if (s.ToSend > 0 && !waits) lines.Add(new SyncLine("ToSend", SyncTone.Waits, SyncAct.None, s.ToSend));
-                if (s.ToShow > 0) lines.Add(new SyncLine("ToShow", SyncTone.Waits, SyncAct.None, s.ToShow));
+                if (s.ToShow > 0 && !open) lines.Add(ToShow());
                 if (files > 0) lines.Add(new SyncLine("FilesToSend", SyncTone.Waits, SyncAct.None, files));
                 if (s.FilesToLoad > 0) lines.Add(new SyncLine("FilesToLoad", SyncTone.Waits, SyncAct.None, s.FilesToLoad));
             }

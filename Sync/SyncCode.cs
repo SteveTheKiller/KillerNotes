@@ -78,12 +78,28 @@ namespace KillerFamily.Sync
                 if (d < 0 || digits.Count == 28) return null;
                 digits.Add(d);
             }
-            if (digits.Count != 28) return null;
-            int rest = 0; for (int i = 0; i < 26; i++) rest = (rest * 32 + digits[i]) % Check;
-            if (rest != digits[26] * 32 + digits[27] || (digits[25] & 3) > 1) return null;
+            if (digits.Count != 28 || !Fits(digits) && !Untangle(digits)) return null;
             var secret = new byte[16]; int held = 0, bits = 0, at = 0;
             for (int i = 0; i < 26 && at < 16; i++) { held = held << 5 | digits[i]; bits += 5; if (bits >= 8) { bits -= 8; secret[at++] = (byte)(held >> bits); } held &= 255; }
             return new SyncCode((SyncCodeKind)(digits[25] & 3), secret);
+        }
+
+        private static bool Fits(List<int> digits)
+        {
+            int rest = 0; for (int i = 0; i < 26; i++) rest = (rest * 32 + digits[i]) % Check;
+            return rest == digits[26] * 32 + digits[27] && (digits[25] & 3) <= 1;
+        }
+        /// <summary>S and 5 look the same in handwriting and in some fonts, and both are in a code. So they're tried the other way around, as few
+        /// of them as it takes. If two ways fit, nobody knows which one is meant.</summary>
+        private static bool Untangle(List<int> digits)
+        {
+            const int five = 5; int s = Letters.IndexOf('S'); var at = Enumerable.Range(0, digits.Count).Where(i => digits[i] == five || digits[i] == s).ToArray(); if (at.Length > 12) return false;
+            void Turn(int which) { for (int k = 0; k < at.Length; k++) if ((which >> k & 1) == 1) digits[at[k]] = digits[at[k]] == s ? five : s; }
+            int Many(int which) { int n = 0; for (; which != 0; which &= which - 1) n++; return n; }
+            var fits = new List<int>(); for (int which = 1; which < 1 << at.Length; which++) { Turn(which); if (Fits(digits)) fits.Add(which); Turn(which); }
+            if (fits.Count == 0) return false;
+            int least = fits.Min(Many); var best = fits.Where(w => Many(w) == least).ToArray(); if (best.Length != 1) return false;
+            Turn(best[0]); return true;
         }
 
         // ---- pairing: the new device says who it is, and the other one answers after somebody said yes ----
