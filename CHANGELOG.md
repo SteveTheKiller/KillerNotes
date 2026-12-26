@@ -23,7 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a bigger monitor its close button was out of sight.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
 - On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, and into a text box while another window closes.
-- On Linux with Wayland, the Orca screen reader finds KillerNotes. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
+- On Linux, a screen reader says what the lock, language, search filter and replace buttons do, not only their shortcuts, and with Wayland Orca finds KillerNotes. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
 - On Windows and Linux, a new graph opens with linked notes near each other and unlinked groups side by side, instead of in a tangle. In a graph you already have, press `R` to arrange it.
 - In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen.
 - On Windows, choosing another note font changes every note, and the headers of tables from web pages and imported Markdown are bold.
