@@ -23,12 +23,27 @@ namespace KillerNotes.Shell
 {
     public partial class MainWindow
     {
+        private ContextMenu? _filterMenu;
+
+        /// <summary>One menu for every click, filled anew each time, so a second click can close it.</summary>
+        private ContextMenu FilterMenu()
+        {
+            if (_filterMenu is { } made) { made.Items.Clear(); return made; }
+            var menu = new ContextMenu { PlacementTarget = SearchFilterBtn, Placement = PlacementMode.Bottom };
+            FlyoutPlacement.CloseOnSecondClick(menu, SearchFilterBtn);
+            menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (menu.IsOpen) menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.IsEnabled)?.Focus();
+            }), DispatcherPriority.Input);
+            return _filterMenu = menu;
+        }
+
         private void SearchFilter_Click(object sender, RoutedEventArgs e)
         {
             if (!NoteStore.IsOpen) return;
             SetTitleSearchExpanded(true);
             TitleNoteSearch.UpdateLayout();
-            var menu = new ContextMenu { PlacementTarget = SearchFilterBtn, Placement = PlacementMode.Bottom };
+            var menu = FilterMenu();
             System.Windows.Automation.AutomationProperties.SetName(menu, Loc("Str_TT_SearchFilters"));
 
             var tags = new MenuItem { Header = Loc("Str_Search_FilterTag") };
@@ -77,10 +92,6 @@ namespace KillerNotes.Shell
             // Nothing saved and nothing to save: no divider over an empty end.
             if (menu.Items.Count == beforeSaved + 1) menu.Items.RemoveAt(beforeSaved);
 
-            menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (menu.IsOpen) menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.IsEnabled)?.Focus();
-            }), DispatcherPriority.Input);
             menu.IsOpen = true;
         }
 

@@ -397,6 +397,22 @@ namespace KillerNotes.Shell
 
         // ---- The lock button and the locked screen ----
 
+        private ContextMenu? _lockCard;
+
+        /// <summary>One card for every click, filled anew each time, so a second click can close it.</summary>
+        private ContextMenu LockCard()
+        {
+            if (_lockCard is { } made) return made;
+            var menu = NoteCards.Menu();
+            FlyoutPlacement.CloseOnSecondClick(menu, LockButton);
+            menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!menu.IsOpen) return;
+                NoteCards.Tiles(menu).FirstOrDefault(t => t.IsEnabled)?.Focus();
+            }), DispatcherPriority.Input);
+            return _lockCard = menu;
+        }
+
         private void LockButton_Click(object sender, RoutedEventArgs e)
         {
             if (_security.IsLocked) { _security.Unlock(); return; }
@@ -404,18 +420,14 @@ namespace KillerNotes.Shell
             if (!NoteStore.HasPassword) { _security.ToggleLock(); return; }
 
             // The lock card (Shell/NoteCards.cs): Lock now and Change password as tiles.
-            var menu = NoteCards.Build(null, new[]
+            var menu = LockCard();
+            NoteCards.Fill(menu, null, new[]
             {
                 new KillerFamily.Controls.CardTile("\uE72E", Loc("Str_Lock_Now"), "Ctrl+Shift+U", () => LockNow(automatic: false)),
                 new KillerFamily.Controls.CardTile("\uE8D7", Loc("Str_Pw_ChangeHead"), null, () => _security.ToggleLock()),
             });
             FlyoutPlacement.UsePane(ContentPane);
             FlyoutPlacement.AttachTopRight(menu);   // the pane's top-right corner, 8px in
-            menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (!menu.IsOpen) return;
-                NoteCards.Tiles(menu).FirstOrDefault(t => t.IsEnabled)?.Focus();
-            }), DispatcherPriority.Input);
             menu.IsOpen = true;
         }
 

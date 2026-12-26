@@ -318,9 +318,11 @@ namespace KillerNotes.Shell
             };
             if (Application.Current?.TryFindResource("SurfaceButton") is Style s) more.Style = s;
             Controls.DialogShortcuts.Describe(more, "Space");
+            var menu = new ContextMenu { PlacementTarget = more, Placement = PlacementMode.Top };
+            Controls.FlyoutPlacement.CloseOnSecondClick(menu, more);
             more.Click += (_, _) =>
             {
-                var menu = new ContextMenu { PlacementTarget = more, Placement = PlacementMode.Top };
+                menu.Items.Clear();
                 int previousGroup = -1;
                 foreach (var it in rest)
                 {

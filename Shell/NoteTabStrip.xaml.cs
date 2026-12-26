@@ -417,10 +417,15 @@ namespace KillerNotes.Shell
             return title;
         }
 
+        /// <summary>One menu for every click, filled anew each time, so a second click can close it.</summary>
+        private ContextMenu? _overflowMenu;
+
         private void TabOverflow_Click(object sender, RoutedEventArgs e)
         {
             if (_set is null) return;
-            var menu = NoteCards.Menu();
+            if (_overflowMenu is null) Controls.FlyoutPlacement.CloseOnSecondClick(_overflowMenu = NoteCards.Menu(), TabOverflowButton);
+            var menu = _overflowMenu;
+            menu.Items.Clear();
             foreach (var tab in _set.Tabs.Where(tab => !tab.IsStripVisible))
             {
                 long id = tab.NoteId;

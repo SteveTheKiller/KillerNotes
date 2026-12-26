@@ -38,6 +38,8 @@ namespace KillerNotes.Controls
             // Caps Lock can change while the dialog is up, so every key re-checks it.
             PreviewKeyUp += (_, _) => UpdateCapsLine();
             Activated += (_, _) => UpdateCapsLine();
+            FlyoutPlacement.CloseOnSecondClick(OtherDbMenu, OtherDbButton);
+            OtherDbButton.ContextMenuOpening += OtherDb_ContextMenuOpening;   // after it and so not in the XAML
 
             HeadingText.Text = heading;
             DetailText.Text = detail;
