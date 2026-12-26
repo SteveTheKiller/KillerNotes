@@ -25,7 +25,7 @@ CONTROLS={'AccentDot','AnnotationBarButton','AnnotationBarSeparator','BareButton
  'MenuIcon','MenuRowButton','OutlineButton','OutlineInkVisibility','OutlineRestBrush','OverlayCloseButton','PanelIconGrid','PanelListCols',
  'PanelMenuItem','PanelStack','PickerColBtn','PickerMeta','PickerName','PickerPlaceRow','PickerRow','PickerRowContent','PickerViewBtn',
  'PrimaryButton','RailButton','RowTemplate','ScrollBottomCue','ScrollBottomCueBrush','ScrollCueBase','ScrollEdgeVisibility','ScrollLeftCue',
- 'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
+ 'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SurfaceButton','SurfaceToggle','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
  'ThinSlider','TitleNameButton','ToolbarButton','TreeExpander','ViewToggleBtn','WarningAmber','WordmarkAccentFont','WordmarkFont',
  'TextBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))

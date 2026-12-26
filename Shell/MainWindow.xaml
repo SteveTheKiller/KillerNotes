@@ -130,7 +130,7 @@
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="face" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="face" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                                 <Setter TargetName="grain" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="bevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
                                 <Setter TargetName="bevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
@@ -1602,19 +1602,10 @@
                                                         <Border x:Name="cbRing" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=cb}" BorderThickness="{Binding BorderThickness, ElementName=cb}" BorderBrush="{Binding Background, ElementName=cb}" Margin="{Binding Margin, ElementName=cb}" Visibility="{Binding Visibility, ElementName=cb}" Opacity="{Binding Opacity, ElementName=cb}"/><Border x:Name="cb" Background="{TemplateBinding Background}"
                                                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
                                                                 CornerRadius="{DynamicResource PanelCornerRadius}" SnapsToDevicePixels="True"/>
-                                                        <!-- Hover as an accent TINT, not a swap to RowHoverBrush. On 98SE
-                                                             RowHoverBrush and SurfaceBrush are the same #d4d0c8, so the
-                                                             keypad swapped gray for identical gray and had no hover at all.
-                                                             A translucent wash of the theme's own accent is guaranteed to
-                                                             read against its surface, so every palette gets the same
-                                                             feedback. Opacity is animated by the trigger, not the brush,
-                                                             so it costs nothing at rest. -->
-                                                        <Border x:Name="hover" Background="{DynamicResource PrimaryBrush}" Opacity="0"
-                                                                CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False"/>
-                                                        <!-- Grain over the hover tint, under the digit, as on menu rows and card tiles. -->
+                                                        <!-- Grain over the hover fill, under the digit, as on menu rows and card tiles. -->
                                                         <Border x:Name="KalcGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource PanelCornerRadius}"
                                                                 Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                                                        <!-- Content ABOVE the tint, so the wash never muddies the digit. -->
+                                                        <!-- Content ABOVE the grain, so it never muddies the digit. -->
                                                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         <!-- Raised edge, the same pair every other button template in the
                                                              family carries. Transparent and zero-thickness on every theme
@@ -1626,9 +1617,10 @@
                                                     </Grid>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="hover" Property="Opacity" Value="0.18"/>
+                                                            <!-- SurfaceButton's hover. The accent is for = and Print. -->
+                                                            <Setter TargetName="cb" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
+                                                            <Setter TargetName="cb" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
                                                             <Setter TargetName="KalcGrain" Property="Visibility" Value="Visible"/>
-                                                            <Setter TargetName="cb" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                         </Trigger>
                                                         <Trigger Property="IsPressed" Value="True">
                                                             <!-- The held key is a solid accent face; its grain stays off so it never doubles. -->

@@ -187,21 +187,4 @@ namespace KillerFamily.Compat
             }
         }
     }
-
-    /// <summary>The color picker's wide eyedropper button: its face takes the hover fill, its icon keeps the accent.</summary>
-    internal static class EyedropperLook
-    {
-        internal static ControlTemplate Template(IBrush hover) => new(typeof(Button)) { Make = owner =>
-        {
-            var shown = new ContentPresenter { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            shown.Bind(ContentPresenter.ContentProperty, owner.GetObservable(ContentControl.ContentProperty));
-            var face = new Border { CornerRadius = new(4), Child = shown };
-            face.Bind(Border.BorderBrushProperty, owner.GetObservable(TemplatedControl.BorderBrushProperty));
-            face.Bind(Border.BorderThicknessProperty, owner.GetObservable(TemplatedControl.BorderThicknessProperty));
-            void Paint() => face.Background = owner.IsPointerOver ? hover : owner.Background;
-            owner.PointerEntered += (_, _) => Paint(); owner.PointerExited += (_, _) => Paint();
-            Paint();
-            return face;
-        } };
-    }
 }

@@ -92,7 +92,7 @@ namespace KillerNotes.Tests
             Assert.Equal("{DynamicResource TextBrush}", Set(triggers[disabled], null, "Foreground"));
 
             var hovered = triggers[hover];
-            Assert.Equal("{DynamicResource RowHoverBrush}", Set(hovered, "face", "Background"));
+            Assert.Equal("{DynamicResource ToolHoverFaceBrush}", Set(hovered, "face", "Background"));
             Assert.Equal("Visible", Set(hovered, "grain", "Visibility"));
             Assert.Equal("{DynamicResource ToolHoverBevelLightThickness}", Set(hovered, "bevelLight", "BorderThickness"));
             Assert.Equal("{DynamicResource ToolHoverBevelDarkThickness}", Set(hovered, "bevelDark", "BorderThickness"));

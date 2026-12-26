@@ -228,11 +228,12 @@ namespace KillerNotes.Tests
                 Assert.True(Math.Abs(shown.R - target.R) <= 1 && Math.Abs(shown.G - target.G) <= 1 && Math.Abs(shown.B - target.B) <= 1,
                     "Pressing a saved swatch from a screen reader did not pick its color.");
 
-                var replace = (PressableBorder)typeof(ColorPickerDialog).GetField("_replaceBtn", Any)!.GetValue(picker)!;
+                var replace = (System.Windows.Controls.Primitives.ToggleButton)typeof(ColorPickerDialog).GetField("_replaceBtn", Any)!.GetValue(picker)!;
                 var replacePeer = UIElementAutomationPeer.CreatePeerForElement(replace)!;
                 Assert.Equal(AutomationControlType.Button, replacePeer.GetAutomationControlType());
                 Assert.Equal(picker.FindResource("Str_Btn_Replace"), replacePeer.GetName());
-                ((IInvokeProvider)replacePeer.GetPattern(PatternInterface.Invoke)!).Invoke();
+                replace.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Assert.Equal(ToggleState.On, ((IToggleProvider)replacePeer.GetPattern(PatternInterface.Toggle)!).ToggleState);
                 Assert.True((bool)typeof(ColorPickerDialog).GetField("_replaceArmed", Any)!.GetValue(picker)!, "Replace did not arm from a screen reader.");
             }
             finally { picker.Close(); }

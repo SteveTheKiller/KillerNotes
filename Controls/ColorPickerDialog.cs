@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -57,7 +58,7 @@ namespace KillerNotes.Controls
         private TextBox _rBox = null!, _gBox = null!, _bBox = null!, _hexBox = null!;
         private Border _newSwatch = null!;
         private System.Windows.Controls.Primitives.UniformGrid _savedRow = null!;
-        private Border _replaceBtn = null!;
+        private ToggleButton _replaceBtn = null!;
         private bool _replaceArmed;            // when on, the next swatch click is overwritten, not selected
 
         // SvW is only the fallback before layout; the square takes whatever width the strip leaves.
@@ -307,15 +308,10 @@ namespace KillerNotes.Controls
             topRow.Children.Add(_newSwatch);
             var eyedrop = new Button
             {
+                Style = Application.Current.TryFindResource("SurfaceButton") as Style,
                 Height = SwatchRowHeight, HorizontalAlignment = HorizontalAlignment.Stretch,
-                Background = R("BackgroundBrush"), BorderBrush = R("InputBorderBrush"), BorderThickness = new Thickness(1),
-                // No Cursor here: the crosshair belongs to the capture window that opens on click.
-                Content = CrosshairIcon(),
-#if NET48
-                Template = MakeBtnTemplate()
-#else
-                Template = KillerFamily.Compat.EyedropperLook.Template(R("ChipHoverBrush") ?? Brushes.Transparent)
-#endif
+                // The crosshair cursor belongs to the capture window that opens on click.
+                Content = CrosshairIcon()
             };
             System.Windows.Automation.AutomationProperties.SetName(eyedrop, L("Str_TT_Eyedropper", "Pick a color from anywhere on screen"));
             eyedrop.Click += (_, _) => RunEyedropper();
@@ -363,14 +359,10 @@ namespace KillerNotes.Controls
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(InputGap) });
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            _replaceBtn = Chip(L("Str_Btn_Replace", "Replace"), L("Str_TT_ReplaceSwatch", "Click, then click a swatch to set it to the current color"));
-            _replaceBtn.MouseLeftButtonUp += (_, _) => ToggleSwatchReplace();
-            _replaceBtn.ToolTip = L("Str_TT_ReplaceSwatch", "Replace a saved swatch") + " (Alt+R)";
-            EnableColorChipKeys(_replaceBtn, ToggleSwatchReplace);
-            var resetBtn = Chip(L("Str_Card_EditResetShort", "Reset"), L("Str_TT_ResetSwatches", "Reset swatches to defaults"));
-            resetBtn.MouseLeftButtonUp += (_, _) => ResetSavedSwatches();
-            resetBtn.ToolTip = L("Str_TT_ResetSwatches", "Reset swatches to defaults") + " (Alt+D)";
-            EnableColorChipKeys(resetBtn, ResetSavedSwatches);
+            _replaceBtn = Chip<ToggleButton>("SurfaceToggle", L("Str_Btn_Replace", "Replace"),
+                L("Str_TT_ReplaceSwatch", "Click, then click a swatch to set it to the current color") + " (Alt+R)", ToggleSwatchReplace);
+            var resetBtn = Chip<Button>("SurfaceButton", L("Str_Card_EditResetShort", "Reset"),
+                L("Str_TT_ResetSwatches", "Reset swatches to defaults") + " (Alt+D)", ResetSavedSwatches);
             Grid.SetColumn(resetBtn, 2);
             swActions.Children.Add(_replaceBtn);
             swActions.Children.Add(resetBtn);
@@ -515,13 +507,7 @@ namespace KillerNotes.Controls
         private void UpdateReplaceChip()
         {
             if (_replaceBtn is null) return;
-            // ChipFaceBrush / ChipEdgeBrush, matching Chip(). These were PaneBrush and
-            // InputBorderBrush, so the first arm or disarm flipped the chip back to the client
-            // color and undid the button face it was built with.
-            _replaceBtn.Background = _replaceArmed ? R("SelectionBg") : R("ChipFaceBrush");
-            if (_replaceBtn.Child is Grid content && content.Children[0] is TextBlock label)
-                label.SetResourceReference(TextBlock.ForegroundProperty, _replaceArmed ? "SelectionFg" : "TextBrush");
-            _replaceBtn.SetResourceReference(Border.BorderBrushProperty, _replaceArmed ? "PrimaryBrush" : "ChipEdgeBrush");
+            _replaceBtn.IsChecked = _replaceArmed;
         }
 
         private void RebuildSavedRow()
@@ -669,13 +655,9 @@ namespace KillerNotes.Controls
             var ring = new Ellipse { Width = 15, Height = 15, StrokeThickness = 2,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Fill = Brushes.Transparent };
+            // In the accent, as KillerPDF's is, so the eyedropper reads as a tool.
             foreach (var shape in new FrameworkElement[] { vertical, horizontal, ring })
-#if !NET48
-                shape.SetResourceReference(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty, "PrimaryBrush");   // the button's resting color
-#else
-                shape.SetBinding(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty,
-                    new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) });
-#endif
+                shape.SetResourceReference(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty, "PrimaryBrush");
             g.Children.Add(vertical);
             g.Children.Add(horizontal);
             g.Children.Add(ring);
@@ -684,42 +666,19 @@ namespace KillerNotes.Controls
 
         /// <summary>
         /// A swatch action chip with its localized label, stretched to its half of the pair under
-        /// the swatches. The full wording stays in the tooltip.
+        /// the swatches. The full wording stays in the tooltip. The style is the kit's, so it looks and
+        /// hovers like every other gray button.
         /// </summary>
-        private Border Chip(string text, string tip)
+        private static T Chip<T>(string style, string text, string tip, Action click) where T : ButtonBase, new()
         {
-            // ChipFaceBrush, not PaneBrush. A chip is a BUTTON, and on a theme where PaneBrush is
-            // the white client color it came out looking like an empty text field with a label in
-            // it rather than something pressable. Defaults to PaneBrush, so nothing else moves.
-            var b = new PressableBorder { Height = FieldHeight, CornerRadius = Rad("SmallCornerRadius", 3), Cursor = Cursors.Hand,
-                BorderBrush = R("ChipEdgeBrush"), BorderThickness = new Thickness(1), Background = R("ChipFaceBrush"),
-                Padding = new Thickness(6, 0, 6, 0), ToolTip = tip };
-            // Spoken by its label, like a button; the tooltip becomes help text.
+            var b = new T { Style = Application.Current.TryFindResource(style) as Style,
+                Height = FieldHeight, HorizontalAlignment = HorizontalAlignment.Stretch, FontSize = 11,
+                Padding = new Thickness(6, 0, 6, 0), ToolTip = tip,
+                Content = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis } };
+            // Spoken by its label; the tooltip becomes help text.
             System.Windows.Automation.AutomationProperties.SetName(b, text);
-
-            // The RAISED bevel goes INSIDE the chip, alongside its label, rather than wrapping the
-            // chip in an outer element. Wrapping would return a different Border than the one the
-            // handlers below are attached to, so `_replaceBtn` would no longer be the object those
-            // handlers compare against and the armed highlight would never fire. Margin -1 pushes
-            // the bevel back over the chip's own 1px border so it rings the button instead of
-            // sitting inside it. Draws nothing where the bevel brushes are transparent.
-            var content = new Grid();
-            content.Children.Add(new TextBlock { Text = text, Foreground = R("TextBrush"), FontSize = 11,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-            var light = new Border { IsHitTestVisible = false, Margin = new Thickness(-7, -1, -7, -1) };
-            light.SetResourceReference(Border.BorderBrushProperty, "BevelLightBrush");
-            light.SetResourceReference(Border.BorderThicknessProperty, "BevelLightThickness");
-            var dark = new Border { IsHitTestVisible = false, Margin = new Thickness(-7, -1, -7, -1) };
-            dark.SetResourceReference(Border.BorderBrushProperty, "BevelDarkBrush");
-            dark.SetResourceReference(Border.BorderThicknessProperty, "BevelDarkThickness");
-            content.Children.Add(light);
-            content.Children.Add(dark);
-            b.Child = content;
-
-            // Unified hover, respecting Replace's armed highlight.
-            b.MouseEnter += (_, _) => { if (b != _replaceBtn || !_replaceArmed) b.Background = R("ChipHoverBrush"); };
-            b.MouseLeave += (_, _) => { b.Background = (b == _replaceBtn && _replaceArmed) ? R("SelectionBg") : R("ChipFaceBrush"); };
+            System.Windows.Automation.AutomationProperties.SetHelpText(b, tip);
+            b.Click += (_, _) => click();
             return b;
         }
 
@@ -753,54 +712,6 @@ namespace KillerNotes.Controls
                 root.AppendChild(bevel);
             }
             return new ControlTemplate(typeof(TextBox)) { VisualTree = root };
-        }
-
-        private static ControlTemplate MakeBtnTemplate()
-        {
-            // Root is a Grid so the raised bevel can be a SIBLING of the face. The face is named so
-            // the triggers below can repaint it: this template had NO triggers at all, which is why
-            // the eyedropper looked like a button and behaved like a picture - no hover, no press.
-            var root = new FrameworkElementFactory(typeof(Grid));
-
-            var bf = new FrameworkElementFactory(typeof(Border), "face");
-            foreach (var (dp, prop) in new[] { (Border.BackgroundProperty, "Background"), (Border.BorderBrushProperty, "BorderBrush"), (Border.BorderThicknessProperty, "BorderThickness") })
-                bf.SetBinding(dp, new Binding(prop) { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) });
-            bf.SetValue(Border.CornerRadiusProperty, Rad("ControlCornerRadius", 4));
-            root.AppendChild(bf);
-
-            var bLight = new FrameworkElementFactory(typeof(Border), "bLight");
-            bLight.SetResourceReference(Border.BorderBrushProperty, "BevelLightBrush");
-            bLight.SetResourceReference(Border.BorderThicknessProperty, "BevelLightThickness");
-            bLight.SetValue(UIElement.IsHitTestVisibleProperty, false);
-            root.AppendChild(bLight);
-
-            var bDark = new FrameworkElementFactory(typeof(Border), "bDark");
-            bDark.SetResourceReference(Border.BorderBrushProperty, "BevelDarkBrush");
-            bDark.SetResourceReference(Border.BorderThicknessProperty, "BevelDarkThickness");
-            bDark.SetValue(UIElement.IsHitTestVisibleProperty, false);
-            root.AppendChild(bDark);
-
-            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
-            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            root.AppendChild(cp);
-
-            var t = new ControlTemplate(typeof(Button)) { VisualTree = root };
-            // The crosshair rests in the accent, as KillerPDF's does, so the eyedropper reads as a tool.
-            var normal = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = false };
-            normal.Setters.Add(new Setter(Control.ForegroundProperty, R("PrimaryBrush")));
-            t.Triggers.Add(normal);
-            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, R("ChipHoverBrush"), "face"));
-            t.Triggers.Add(hover);
-            // Pressed reverses the bevel, the same swap every other button in the family performs.
-            var pressed = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = true };
-            pressed.Setters.Add(new Setter(Border.BackgroundProperty, R("SelectionBg"), "face"));
-            pressed.Setters.Add(new Setter(Control.ForegroundProperty, R("SelectionFg")));
-            pressed.Setters.Add(new Setter(Border.BorderBrushProperty, R("BevelDarkBrush"), "bLight"));
-            pressed.Setters.Add(new Setter(Border.BorderBrushProperty, R("BevelLightBrush"), "bDark"));
-            t.Triggers.Add(pressed);
-            return t;
         }
 #endif
 
