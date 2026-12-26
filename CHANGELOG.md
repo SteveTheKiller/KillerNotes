@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, undoing a link made from an unlinked mention, or a conversion while a search hides the note, also changes the open note. The next save brought the old text back. Undoing a replace in all notes no longer drops what you typed just before.
 - On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
+- On Linux, the mouse works on every button of the sketch pad. Only drawing did.
 - On Android, a note whose sketches come from a version before 1.6.0 can be edited once the PC has saved it. It stayed view only.
 - On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. On Windows and Linux, it turns phone photos the right way up.
 - On Windows and Linux, a web page export keeps the colors and highlights that came from Word or a Rich Text file, and the colors behind table cells.
