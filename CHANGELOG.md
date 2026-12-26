@@ -40,7 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
-- On Windows and Linux, gray buttons such as Cancel and the calculator's keys stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
+- On Windows and Linux, gray buttons such as Cancel and the calculator's keys stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
 
 ### Changed
 
