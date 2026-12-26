@@ -77,6 +77,9 @@ namespace KillerNotes.Services
             ThemeManager.Mirror(d, "BarEdgeBrush", "PaneBorderBrush");
             // The search field takes the darkest tone, SurfaceBrush, unless a theme states it.
             ThemeManager.Mirror(d, "SearchFieldBrush", "SurfaceBrush");
+            // The note counts and the lock's circle: the pane color, not a gray button's lighter fill, so
+            // their dim text stays readable. 98SE's pane is white here, so its chip is button-face gray.
+            ThemeManager.Mirror(d, "ChipBrush", theme == Theme.SE98 ? "SurfaceBrush" : "PaneBrush");
             // Every dialog's caption X is a floating block, so it rounds all four corners.
             ThemeManager.SetIfAbsent(d, "DialogCloseCornerRadius",
                 d.Contains("SmallCornerRadius") ? d["SmallCornerRadius"] : new CornerRadius(0));

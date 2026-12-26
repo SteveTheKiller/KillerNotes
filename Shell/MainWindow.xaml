@@ -214,10 +214,10 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- A group or trash header's note count (1.7.0): a small pill on the chip face, collapsed
+        <!-- A group or trash header's note count (1.7.0): a small pill in the pane color, collapsed
              when there is no count to show. -->
         <Style x:Key="SidebarCountBadge" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
             <Setter Property="CornerRadius" Value="7"/>
             <Setter Property="Padding" Value="6,0,6,1"/>
             <Setter Property="MinWidth" Value="18"/>
@@ -1585,7 +1585,7 @@
                                 <Grid.Resources>
                                     <Style x:Key="KalcBtn" TargetType="Button">
                                         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                                        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
                                         <Setter Property="FontSize" Value="17"/>
                                         <Setter Property="Margin" Value="3"/>
@@ -1680,10 +1680,11 @@
                                             </Setter.Value>
                                         </Setter>
                                     </Style>
-                                    <!-- Operator / clear keys: accent text via a Setter (not a local
-                                         value) so the template's pressed-state on-accent text wins. -->
+                                    <!-- Operator / clear keys: the normal text color, because the accent is hard to
+                                         read on the gray fill in most themes. A Setter (not a local value) so the
+                                         template's pressed-state on-accent text wins. -->
                                     <Style x:Key="KalcBtnOp" TargetType="Button" BasedOn="{StaticResource KalcBtn}">
-                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                                     </Style>
                                 </Grid.Resources>
                                 <!-- Grid, not StackPanel: only the KEYPAD row is star-sized, so a
