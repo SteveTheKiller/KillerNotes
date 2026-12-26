@@ -33,7 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
 - On Windows and Linux, a tag's new color shows in the notes list right away.
 - On Linux, a tooltip at the bottom of the screen no longer covers its button, and a drop-down list left open when its window hides opens again on the next click.
-- On Linux, the first tooltip in a window that opens under the mouse shows at the mouse instead of in the window's corner. With X11 and no compositor, menus and dialogs no longer have a white box around them.
+- On Linux with X11 and no compositor, menus and dialogs no longer have a white box around them.
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
