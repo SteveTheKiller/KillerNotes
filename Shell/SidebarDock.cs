@@ -156,6 +156,7 @@ namespace KillerNotes.Shell
         /// can be dragged into any order.</summary>
         private void InitRailOrder()
         {
+            Controls.FlyoutPlacement.CloseOnSecondRightClick(SidebarRail);
             RailOrder.Attach(RailStack,
                 new FrameworkElement[] { SettingsButton, ThemeButton, LangButton, ShortcutsRailBtn },
                 new FrameworkElement[]

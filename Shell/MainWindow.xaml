@@ -730,7 +730,7 @@
                      The rail column is a constant LOGICAL RailW=24 (Sidebar.cs), so it widens
                      with the app zoom and its scaling icons never clip - and it hugs the
                      20-logical buttons so high zoom doesn't scale up empty air. -->
-                <Grid Grid.Column="1" Background="Transparent" MouseRightButtonUp="SidebarRail_MouseRightButtonUp">
+                <Grid x:Name="SidebarRail" Grid.Column="1" Background="Transparent" MouseRightButtonUp="SidebarRail_MouseRightButtonUp">
                     <!-- Centered with no lean, so every glyph has the same space to the grab
                          handle as to the editor pane. -->
                     <Button x:Name="SidebarToggleBtn" Style="{StaticResource RailButton}"
