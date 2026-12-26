@@ -87,6 +87,7 @@ namespace KillerNotes.Shell
             ApplyGrainTexture();                                 // Chrome.cs (paints the shared grain)
             ApplyThemeElevation();                               // ThemeFlyout.cs (98SE is deliberately flat)
 
+            InitMenuButtons();                                   // ThemeFlyout.cs
             UpdateThemeSwatchSelection();                        // ThemeFlyout.cs
             UpdateAccentStrip(animate: false);
             SquareNewNoteSplit();                                // NewMenu.cs

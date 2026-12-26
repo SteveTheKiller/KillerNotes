@@ -86,7 +86,7 @@ namespace KillerNotes.Tests
         public void TheSortButtonOpensTheSortCard() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             // The shell window is never shown here, so WPF will not open the popup; what the click owns is
-            // building a fresh card from the current sort and handing it to the button.
+            // filling the button's card from the current sort.
             var sort = (Button)window.FindName("SortBtn");
             CardTileHelper.Run(window.BuildSortCard(), "title");
             sort.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -99,7 +99,7 @@ namespace KillerNotes.Tests
                 first!.IsOpen = false;
                 CardTileHelper.Run(first, "created");
                 sort.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Assert.NotSame(first, sort.ContextMenu);
+                Assert.Same(first, sort.ContextMenu);   // the one card, filled again, so its second click closes it
                 Assert.True(CardTileHelper.Checked(sort.ContextMenu!, "created"));
             }
             finally { if (sort.ContextMenu != null) sort.ContextMenu.IsOpen = false; }

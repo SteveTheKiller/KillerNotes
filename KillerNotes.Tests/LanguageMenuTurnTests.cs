@@ -28,16 +28,10 @@ namespace KillerNotes.Tests
             else mainWindow.GetMethod("ApplySidebarSide", Own)!.Invoke(window, null);
             var previous = LocaleManager.Current;
             LayoutDirection.Install();   // App.OnStartup does this; windows and menus take the language's direction
-            window.Left = 900; window.Top = 40; window.Width = 1000; window.Height = 760;
-            // On top, so the real clicks land on this window and not on another app's window over the rail (the
-            // lab desktop runs other apps; Windows does not let a test process take the foreground by itself).
-            window.Topmost = true;
-            window.Show();
-            window.Activate();
+            ShowForClicks(window);
             var menu = (ContextMenu)window.FindName("LangMenu");
             try
             {
-                Pump(window);
                 // Opened and picked with real clicks, as a person does it: the menu's own mouse handling runs.
                 Click(window, (FrameworkElement)window.FindName("LangButton"));
                 Wait(window, 1500);   // the first open in a process loads the menu's resources and runs its fade
@@ -106,7 +100,21 @@ namespace KillerNotes.Tests
             return new Rect(a, b);
         }
 
-        private static void Click(Window window, FrameworkElement element)
+        /// <summary>Whole on the first screen, also on a small one, or a click on the rail lands beside the screen or on the
+        /// taskbar. On top, so the real clicks land on this window and not on another app's (the lab desktop runs other
+        /// apps; Windows does not let a test process take the foreground by itself).</summary>
+        internal static void ShowForClicks(Window window)
+        {
+            var screen = SystemParameters.WorkArea;
+            window.Width = Math.Min(1000, screen.Width); window.Height = Math.Min(760, screen.Height - 40);
+            window.Left = Math.Min(900, screen.Right - window.Width); window.Top = screen.Top + 40;
+            window.Topmost = true;
+            window.Show();
+            window.Activate();
+            Pump(window);
+        }
+
+        internal static void Click(Window window, FrameworkElement element)
         {
             Point at = element.PointToScreen(new Point(element.ActualWidth / 2, element.ActualHeight / 2));
             Assert.True(SetCursorPos((int)at.X, (int)at.Y));
@@ -116,7 +124,7 @@ namespace KillerNotes.Tests
             mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
         }
 
-        private static void Wait(Window window, int ms)
+        internal static void Wait(Window window, int ms)
         {
             var frame = new DispatcherFrame();
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };

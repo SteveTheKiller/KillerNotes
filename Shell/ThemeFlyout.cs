@@ -43,6 +43,15 @@ namespace KillerNotes.Shell
         private const double AccentStripWidth = 35;
         private const double AccentStripSlideMs = 180;
 
+        /// <summary>A second click on these buttons closes their menu. The language menu does it by itself.</summary>
+        private void InitMenuButtons()
+        {
+            FlyoutPlacement.CloseOnSecondClick(ThemeMenu, ThemeButton);
+            ThemeButton.ContextMenuOpening += RailMenu_Opening;   // after it and so not in the XAML, because it handles the event
+            FlyoutPlacement.CloseOnSecondClick(NewMenu, NewMenuBtn);
+            FlyoutPlacement.CloseOnSecondClick((ContextMenu)SortBtn.ContextMenu!, SortBtn);
+        }
+
         private void RailMenu_Opening(object sender, ContextMenuEventArgs e)
         {
             e.Handled = true;

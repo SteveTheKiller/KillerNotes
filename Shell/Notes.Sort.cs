@@ -46,8 +46,7 @@ namespace KillerNotes.Shell
         /// overhang falls over the content pane, which is fine.</summary>
         private void SortBtn_Click(object sender, RoutedEventArgs e)
         {
-            var menu = BuildSortCard();   // ContextCards.cs
-            SortBtn.ContextMenu = menu;
+            var menu = FillSortCard((ContextMenu)SortBtn.ContextMenu!);   // ContextCards.cs
             PlaceSortCard(menu);
             menu.IsOpen = true;
         }

@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes, and the title bar's buttons under the mouse in light ones. The red of delete buttons and errors is easier to read in most themes.
 - On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
-- On Windows, a second click on the language icon closes its menu instead of opening it again.
+- On Windows, a second click on the theme, language, sort or New note arrow button closes its menu instead of opening it again.
 - After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
 - On Windows and Linux, a tag's new color shows in the notes list right away.
 - On Linux, a tooltip at the bottom of the screen no longer covers its button, and a drop-down list left open when its window hides opens again on the next click.
