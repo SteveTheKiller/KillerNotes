@@ -43,7 +43,13 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Settle();
                 Assert.Equal("Rect", typeof(SketchPadWindow).GetField("_tool", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(pad)!.ToString());
             }
-            finally { pad.Close(); }
+            finally
+            {
+                // It fades out first, and the next test needs the keyboard in the main window.
+                pad.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(pad), "the sketch pad to close");
+            }
+            real.WriteNote("a note after it");
         });
     }
 }
