@@ -314,6 +314,8 @@ namespace KillerNotes.Controls
                 Content = CrosshairIcon()
             };
             System.Windows.Automation.AutomationProperties.SetName(eyedrop, L("Str_TT_Eyedropper", "Pick a color from anywhere on screen"));
+            eyedrop.MouseEnter += (_, _) => eyedrop.Content = CrosshairIcon("TextBrush");
+            eyedrop.MouseLeave += (_, _) => eyedrop.Content = CrosshairIcon();
             eyedrop.Click += (_, _) => RunEyedropper();
             eyedrop.ToolTip = L("Str_TT_Eyedropper", "Pick a color from anywhere on screen") + " (Alt+E)";
             System.Windows.Automation.AutomationProperties.SetAcceleratorKey(eyedrop, "Alt+E");
@@ -647,7 +649,7 @@ namespace KillerNotes.Controls
         }
 
         // A crosshair/target glyph drawn in vectors, big enough to read as a tool on the wide button.
-        private UIElement CrosshairIcon()
+        private UIElement CrosshairIcon(string color = "ChipAccentBrush")
         {
             var g = new Grid { Width = 26, Height = 26 };
             var vertical = new Rectangle { Width = 2, HorizontalAlignment = HorizontalAlignment.Center };
@@ -657,7 +659,7 @@ namespace KillerNotes.Controls
                 Fill = Brushes.Transparent };
             // In the accent, as KillerPDF's is, so the eyedropper reads as a tool.
             foreach (var shape in new FrameworkElement[] { vertical, horizontal, ring })
-                shape.SetResourceReference(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty, "PrimaryBrush");
+                shape.SetResourceReference(shape is Ellipse ? Shape.StrokeProperty : Shape.FillProperty, color);
             g.Children.Add(vertical);
             g.Children.Add(horizontal);
             g.Children.Add(ring);
