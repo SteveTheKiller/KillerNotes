@@ -23,7 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a bigger monitor its close button was out of sight.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
 - On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, and into a text box while another window closes.
-- On Linux, a screen reader says what the lock, language, search filter and replace buttons do, not only their shortcuts. It also names each control as you move to it with the keyboard, and with Wayland Orca finds KillerNotes. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
+- On Linux, a screen reader says what the lock, language, search filter and replace buttons do, not only their shortcuts. It also names each control as you move to it with the keyboard, and with Wayland Orca finds KillerNotes. The arrow keys walk the language and theme menus from the first press. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
 - On Windows and Linux, a new graph opens with linked notes near each other and unlinked groups side by side, instead of in a tangle. In a graph you already have, press `R` to arrange it.
 - In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen.
 - On Windows, choosing another note font changes every note, and the headers of tables from web pages and imported Markdown are bold.
@@ -38,6 +38,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, `Alt`+right-drag sizes the window on X11, and on GNOME it stops when the button is let go.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
+- On Windows and Linux, gray buttons such as Cancel and the calculator's keys stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
 
 ### Changed
 
@@ -66,7 +67,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux and Android, pasting copied text with a picture into a Markdown note no longer stops that note from saving.
 - On Linux and Android, cutting text leaves it in the note when the clipboard can't take it.
 - Subscript and superscript show smaller and lowered or raised on Windows and Linux, where the note's font has no letters for them, and stay subscript and superscript in HTML and Markdown exports. Older notes show theirs too, and keep them when opened in any version.
-- A note title too long for the room beside the format bar ends in "..." instead of being cut off, and shows whole while you type in it.
+- A note title too long for the room beside the format bar ends in "..." instead of being cut off, and shows whole while you type in it. In a narrow window it goes under the bar, which covered it.
 - With the format bar docked at the top, the dotted outline around the note shows whole below the bar instead of running up under it.
 - On Linux, the note shows the dotted outline when Tab moves into it, as on Windows, and a click hides it.
 - The dotted outline around the note goes away once you start typing, and comes back the next time Tab moves into the note.
