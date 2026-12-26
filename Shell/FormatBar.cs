@@ -324,7 +324,7 @@ namespace KillerNotes.Shell
         /// <summary>The expanded bar sits beside the title, so the title gives up the side the bar
         /// is on: docked left or parked mid-pane it used to cover the title outright, and docked
         /// right it hid the end of a long one. The title keeps whichever side of the bar has more
-        /// room. The minimized strip fits inside the title's top margin and needs none, and a collapsed
+        /// room. In a narrow pane neither side has any, and the title goes under the bar. The minimized strip fits inside the title's top margin and needs none, and a collapsed
         /// bar none either, though it keeps reporting the width it last had.</summary>
         private void ClearTitleOfFormatBar()
         {
@@ -336,14 +336,16 @@ namespace KillerNotes.Shell
                 TitleBox.Margin = own;
                 return;
             }
-            const double Gap = 8;
+            const double Gap = 8, LeastRoom = 120, UnderBar = 4;
             double hw = host.ActualWidth, bw = FormatBar.ActualWidth;
             double left = FormatBar.HorizontalAlignment == HorizontalAlignment.Right
                 ? hw - bw - FormatBar.Margin.Right
                 : FormatBar.Margin.Left;
             double before = left - own.Left;           // room between the pane edge and the bar
             double after = hw - own.Right - (left + bw);   // room between the bar and the far edge
-            var room = before >= after
+            var room = Math.Max(before, after) - Gap < LeastRoom
+                ? new Thickness(own.Left, FormatBar.Margin.Top + FormatBar.ActualHeight + UnderBar, own.Right, own.Bottom)
+                : before >= after
                 ? new Thickness(own.Left, own.Top, Math.Max(own.Right, hw - left + Gap), own.Bottom)
                 : new Thickness(Math.Max(own.Left, left + bw + Gap), own.Top, own.Right, own.Bottom);
             if (room != TitleBox.Margin) TitleBox.Margin = room;

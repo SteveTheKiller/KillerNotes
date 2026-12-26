@@ -13,6 +13,39 @@ namespace KillerNotes.Linux.Window.Tests
 
         private static Rect In(RealWindow real, Visual c) => new(c.TranslatePoint(new Point(), real.Window)!.Value, c.Bounds.Size);
 
+        // Without room for a title beside the bar, it moves under the bar, and back up when there is room again.
+        [Fact]
+        public Task WithoutRoomBesideTheFormatBarTheTitleGoesUnderIt() => RealWindow.Run(async real =>
+        {
+            try
+            {
+                real.WriteNote("body");
+                var box = real.Named<TextBox>("TitleBox");
+                real.Click(box);
+                real.Press(Key.A, RawInputModifiers.Control);
+                real.Type(Long + ". " + Long);
+                real.Click(real.Surface);
+                await Wide(1200);
+                var wide = In(real, box);
+                await Wide(900);
+                real.Shoot("title-under-bar");
+                Rect bar = In(real, real.Named<Control>("FormatBar")), title = In(real, box), trim = In(real, real.Named<TextBlock>("TitleTrim"));
+                Assert.True(title.Top >= bar.Bottom && title.Width > 300, $"title {title}, bar {bar}");
+                Assert.True(real.Named<TextBlock>("TitleTrim").IsEffectivelyVisible, "A title too long for the whole width isn't trimmed.");
+                Assert.True(trim.Top >= title.Top - 1 && trim.Bottom <= title.Bottom + 1, $"trimmed title {trim}, title {title}");
+                Assert.True(In(real, real.Editor).Top >= title.Bottom, $"note {In(real, real.Editor)}, title {title}");
+                await Wide(1200);
+                Assert.Equal(wide, In(real, box));
+            }
+            finally { real.Window.Width = 1200; }
+
+            async Task Wide(double width)
+            {
+                real.Window.Width = width;
+                for (int i = 0; i < 8; i++) { real.Settle(); await Task.Delay(20); }
+            }
+        });
+
         // A title the box can't hold ends in an ellipsis before the format bar, as tab titles do, and shows whole while it is typed in.
         [Fact]
         public Task ALongTitleEndsInAnEllipsisBeforeTheFormatBar() => RealWindow.Run(async real =>
