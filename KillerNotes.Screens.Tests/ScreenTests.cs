@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
@@ -721,6 +723,33 @@ namespace KillerNotes.Screens.Tests
                 phone.Keys("Second");
                 phone.App.Left();
                 Assert.Equal(["", "Second"], NoteStore.List<NoteRecord>().Select(n => n.Title).Order());
+            });
+        }
+
+        /// <summary>The list is measured while the panel is still beside the screen, and the slide alone doesn't measure it again.</summary>
+        [Fact]
+        public async Task ThePanelSlidesInWithAllOfItsNotes()
+        {
+            long id = Add("Note 0", Notes.From("<P>text</P>"));
+            for (int i = 1; i < 4; i++) Add("Note " + i, Notes.From("<P>text</P>"));
+            Remember(id);
+            await Phone.Run(Folder, async phone =>
+            {
+                AppView.Moves = true;
+                async Task Slides(Action how)
+                {
+                    how();
+                    for (int i = 0; i < 25; i++) { await Task.Delay(20); Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+                }
+                int Rows() => phone.App.Side.GetVisualDescendants().OfType<VirtualizingStackPanel>().SelectMany(p => p.Children).Count(row => row.IsVisible);
+
+                await Slides(phone.App.OpenPanel);
+                Assert.Equal(4, Rows());
+                await Slides(() => phone.App.ClosePanel());
+                for (int i = 4; i < 7; i++) Add("Note " + i, Notes.From("<P>text</P>"));   // as when some arrive
+                phone.App.Side.Refresh();
+                await Slides(phone.App.OpenPanel);
+                Assert.Equal(7, Rows());
             });
         }
 

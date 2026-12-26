@@ -816,6 +816,14 @@ namespace KillerNotes.Screens
         {
             bool shown = !IsWide && (to > -Wide || _swiping);
             bool slides = animate && Moves;
+            if (shown && !_over.IsVisible && (slides || _swiping))
+            {
+                // The list makes only the rows that have room on the screen, and sliding doesn't make it look again.
+                (double from, _slide.Transitions) = (_slide.X, null);
+                (_over.IsVisible, _slide.X) = (true, 0);
+                UpdateLayout();
+                _slide.X = from;
+            }
             _slide.Transitions = slides ? [new DoubleTransition { Property = TranslateTransform.XProperty, Duration = TimeSpan.FromMilliseconds(190), Easing = new CubicEaseOut() }] : null;
             _scrim.Transitions = slides ? [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(190) }] : null;
             if (shown) _over.IsVisible = _scrim.IsVisible = true;
