@@ -330,7 +330,8 @@ namespace KillerNotes.Controls
         {
             Head(Text("TurnOffHead")); Add(Words(Text("TurnOffText"))); var too = new CheckBox { Content = Words(Text("EndCopy")), Margin = new Thickness(0, 8, 0, 0) }; too.SetResourceReference(StyleProperty, "ThemeCheck"); too.SetResourceReference(ForegroundProperty, "TextBrush"); Add(too);
             var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = Box(Text("HaveCode")); more.Children.Add(code); Add(more);
-            too.Click += (_, _) => { more.Visibility = too.IsChecked == true ? Visibility.Visible : Visibility.Collapsed; };
+            // Not Click, because a screen reader changes the box without one.
+            too.Checked += (_, _) => more.Visibility = Visibility.Visible; too.Unchecked += (_, _) => more.Visibility = Visibility.Collapsed;
             var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
         }
 

@@ -82,6 +82,12 @@ namespace KillerFamily.Sync
             if (copy != null && copy.Length != 32 || token != null && token.Length != 32) throw new ArgumentException("A copy's number and a token have 32 bytes.");
             _home = home ?? Home; _copy = copy == null ? null : SyncBytes.ToHex(copy); _token = token == null ? null : SyncBytes.ToHex(token);
             if (_home.Scheme != "https" && !(_home.Scheme == "http" && _home.IsLoopback)) throw new ArgumentException("The server is only reached over an encrypted connection.");
+#if NETFRAMEWORK
+            // An app can start with only the encryption of .NET 4.0, which no server takes anymore. If nothing newer is chosen, this chooses it.
+            var chosen = System.Net.ServicePointManager.SecurityProtocol;
+            if (chosen != System.Net.SecurityProtocolType.SystemDefault && (chosen & (System.Net.SecurityProtocolType.Tls12 | System.Net.SecurityProtocolType.Tls13)) == 0)
+                System.Net.ServicePointManager.SecurityProtocol = chosen | System.Net.SecurityProtocolType.Tls12;
+#endif
             // It never goes where another server sends it, because the token would go with it.
             _http = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, MaxConnectionsPerServer = 4 }) { Timeout = Timeout.InfiniteTimeSpan };
             _http.DefaultRequestHeaders.ExpectContinue = false;
