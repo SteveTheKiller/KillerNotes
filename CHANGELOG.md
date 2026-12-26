@@ -17,6 +17,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the mouse works on every button of the sketch pad. Only drawing did.
 - On Android, a note whose sketches come from a version before 1.6.0 can be edited once the PC has saved it. It stayed view only.
 - On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. On Windows and Linux, it turns phone photos the right way up.
+- On Windows, the file picker lists your pinned folders and drives as soon as it opens. One slow network drive kept the list empty for 8 seconds and then left most of it out. On Linux, folders bookmarked in KDE are listed too.
+- On Windows and Linux, closing KillerNotes in the Trash Polka theme also ends the copy of it that draws the theme's pictures, instead of leaving it running without a window until it's done.
 - On Windows and Linux, a web page export keeps the colors and highlights that came from Word or a Rich Text file, and the colors behind table cells.
 - On Linux, Rich Text exports and copies keep picture sizes, nested tables, column widths, colors, right-to-left text and spacing. Part of a line no longer adds a line break where it's pasted.
 - On Linux, the window opens where it was closed, and comes back from the tray or the dock as it was, maximized or in full screen too. If its screen is gone, it opens on one that is there.
