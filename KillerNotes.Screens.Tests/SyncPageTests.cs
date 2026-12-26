@@ -98,6 +98,35 @@ namespace KillerNotes.Screens.Tests
             await See(phone, "Up to date.");
         }
 
+        /// <summary>As long as nobody turns it on, the app looks for no way to anywhere, also not in the background. The answers on
+        /// Google Play say so.</summary>
+        [Fact]
+        public Task NothingLeavesThePhoneBeforeSomebodyTurnsItOn()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                Open(phone);
+                await See(phone, "The same on all your devices");
+                phone.App.CloseAll();
+                Add("School", "two");
+                phone.App.Left();
+                await Check(phone);
+                phone.App.Returned();
+                phone.Gone();
+                await Check(phone);
+                phone.Back();
+                await phone.Until(() => NoteStore.IsOpen && phone.App.Sync.Host?.IsOff == true);
+                await Task.Delay(500);
+                phone.Settle();
+                Assert.Equal(0, second.Asked);
+                Assert.Null(Sign(phone));
+
+                await TurnOn(phone);   // and then it does
+                Assert.NotEqual(0, second.Asked);
+            });
+        }
+
         /// <summary>The page to keep is written into the file that somebody picks and nowhere else, and it doesn't count as "I've saved it".</summary>
         [Fact]
         public Task TheRecoveryCodeGoesIntoAFile()

@@ -22,12 +22,13 @@ namespace KillerNotes.Engine.Tests
         private readonly Dictionary<SyncFile, byte[]> _files = [];
         private readonly List<(ItemName Name, PartChange[] Parts)> _made = [];
         private List<ItemChange> _changes = [];
+        private int _asked;
 
         internal SecondDevice()
         {
             Directory.CreateDirectory(Path.Combine(_folder, "shared"));
-            Here = Means(new PretendDevices.Secrets(), way => Around(way));
-            Host = new SyncHost(Means(new PretendDevices.Secrets()));
+            Here = Means(new PretendDevices.Secrets(), () => Interlocked.Increment(ref _asked), way => Around(way));
+            Host = new SyncHost(Means(new PretendDevices.Secrets(), () => { }));
             Fast(Host);
             Desk = new SyncDesk(Host, Name, "https://killernotes.net/join", () => Task.FromResult<string?>(null));
             var window = SynchronizationContext.Current ?? throw new InvalidOperationException("The window's thread has no context.");
@@ -37,6 +38,8 @@ namespace KillerNotes.Engine.Tests
 
         /// <summary>What the app that is tested gets for <see cref="EngineHost.SyncMeans"/>.</summary>
         internal SyncMeans Here { get; }
+        /// <summary>How often that app has asked for a way to somewhere else.</summary>
+        internal int Asked => Volatile.Read(ref _asked);
         internal SyncHost Host { get; }
         internal SyncDesk Desk { get; }
 
@@ -47,11 +50,12 @@ namespace KillerNotes.Engine.Tests
         internal Func<ISyncPlace, ISyncPlace> Around { get; set; } = way => way;
 
         // Each has its own way there, as two computers have.
-        private SyncMeans Means(ISyncSecrets secrets, Func<ISyncPlace, ISyncPlace>? around = null) => new(secrets, door =>
+        private SyncMeans Means(ISyncSecrets secrets, Action asked, Func<ISyncPlace, ISyncPlace>? around = null) => new(secrets, door =>
         {
+            asked();
             var folder = new SyncFolder(Disk, door.Copy, door.Device) { Pause = TimeSpan.FromSeconds(0.3) };
             return [around?.Invoke(folder) ?? folder];
-        }, _ => SyncFolder.ForBoxes(Disk));
+        }, _ => { asked(); return SyncFolder.ForBoxes(Disk); });
         private SyncDisk Disk => new(Path.Combine(_folder, "shared"));
 
         /// <summary>The shared folder is on a stick, and somebody pulls it out or puts it back.</summary>
