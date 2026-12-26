@@ -22,6 +22,7 @@ namespace KillerNotes.Tests
         {
             var shell = (MainWindow)FormatterServices.GetUninitializedObject(typeof(MainWindow));
             typeof(MainWindow).GetField("_saveTimer", PrivateInstance)!.SetValue(shell, new DispatcherTimer());
+            typeof(MainWindow).GetField("_arrivedTimer", PrivateInstance)!.SetValue(shell, new DispatcherTimer());
             typeof(MainWindow).GetField("_currentId", PrivateInstance)!.SetValue(shell, -1L);
             return shell;
         }

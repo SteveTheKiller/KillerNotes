@@ -47,7 +47,7 @@ namespace KillerNotes.Tests
             Assert.Equal("{DynamicResource TitleLogoTransform}", (string?)logo.Attribute("RenderTransform"));
             var defaults = XDocument.Load(Path.Combine(root, "Themes", "App", "Defaults.xaml"));
             Assert.Equal("0,0,4,0", defaults.Root!.Elements().Single(e => (string?)e.Attribute(x + "Key") == "ContentPaneMargin").Value);
-            Assert.Contains("chrome.CaptionHeight = bar;", File.ReadAllText(Path.Combine(root, "Shell", "Chrome.Extras.cs")));
+            Assert.Contains("chrome.CaptionHeight = Math.Max(0, foot - chrome.ResizeBorderThickness.Top);", File.ReadAllText(Path.Combine(root, "Shell", "Chrome.Extras.cs")));
             foreach (var theme in Directory.GetFiles(Path.Combine(root, "Themes"), "*.xaml"))
             {
                 var bar = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(theme), "x:Key=\"TitleBarHeight\"[^>]*>([0-9.]+)<");

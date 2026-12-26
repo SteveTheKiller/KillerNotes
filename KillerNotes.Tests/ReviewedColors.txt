@@ -41,6 +41,9 @@
 #   - SyncDialog.cs (KillerUI kit file, 2026-12-24): the QR code and the printed recovery page, black on white in every
 #     theme, because some cameras can't read a code in other colors and paper is white
 #   - Preview.cs (2026-12-24): the color that measuring a text asks for when a box has none. Nothing is painted with it
+#   - GrainTexture.cs again (KillerUI kit file, 2026-12-25): 98SE's grain looks for white areas in the theme, the grays stand
+#     in when a theme has no accent or background, and one color is worked out from the theme's own
+#   - RailAutohide.cs (KillerUI kit file, 2026-12-25): the shadow under the rail while it lies over the page
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	6
@@ -59,7 +62,7 @@ Controls/Dictation/WaveformView.cs	3
 Controls/Dictation/WhisperModelDialog.cs	1
 Controls/FileDialog.xaml	14
 Controls/GlyphInk.cs	1
-Controls/GrainTexture.cs	3
+Controls/GrainTexture.cs	7
 Controls/GraphWindow.cs	12
 Controls/HighContrastResources.cs	9
 Controls/FooterLink.cs	1
@@ -94,6 +97,7 @@ Shell/MainWindow.xaml	47
 Shell/NoteTabStrip.xaml	15
 Shell/Notes.Crud.cs	1
 Shell/Preview.cs	1
+Shell/RailAutohide.cs	1
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5
 Shell/SyntaxHighlighting.cs	2
