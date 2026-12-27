@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen.
 - On Windows, choosing another note font changes every note, and the headers of tables from web pages and imported Markdown are bold.
 - On Windows and Linux, the lists of backups and earlier versions can be read in dark themes, and the title bar's buttons under the mouse in light ones. The red of delete buttons and errors is easier to read in most themes.
+- With a Windows contrast theme on, the Caps Lock warning under the password box is in the theme's text color. On white it was hard to read.
 - On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
 - On Windows and Linux, a second click on a button that opens a menu closes the menu instead of opening it again, as does a second right-click beside the sidebar's icons, and a new notepad in the Databases window can be named right away, without clicking its name first.

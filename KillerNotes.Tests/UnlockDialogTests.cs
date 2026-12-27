@@ -57,6 +57,31 @@ namespace KillerNotes.Tests
             finally { dialog.Close(); }
         });
 
+        /// <summary>With a Windows contrast theme on, the Caps Lock warning is written in its text color, and goes back
+        /// to the theme's when it's off.</summary>
+        [Fact]
+        public void TheCapsLockWarningTakesTheContrastTextColor() => WithResources(() =>
+        {
+            App.AddContrastNames();
+            var dialog = new PasswordDialog("Unlock", "", "Unlock");
+            void Contrast(bool on) => KillerFamily.Accessibility.HighContrastResources.Refresh(on, System.Windows.Media.Brushes.White,
+                System.Windows.Media.Brushes.Black, System.Windows.Media.Brushes.Navy, System.Windows.Media.Brushes.White);
+            try
+            {
+                var words = Named<Panel>(dialog, "CapsLine").Children.OfType<TextBlock>().ToList();
+                Assert.Equal(2, words.Count);
+                var own = words.Select(w => w.Foreground).ToList();
+                Assert.All(own, brush => Assert.NotSame(System.Windows.Media.Brushes.Black, brush));
+
+                Contrast(true);
+                Assert.All(words, w => Assert.Same(System.Windows.Media.Brushes.Black, w.Foreground));
+
+                Contrast(false);
+                Assert.Equal(own, words.Select(w => w.Foreground));
+            }
+            finally { Contrast(false); dialog.Close(); }
+        });
+
         [Fact]
         public void TheRevealedPasswordIsTheOneSubmitted() => WithResources(() =>
         {

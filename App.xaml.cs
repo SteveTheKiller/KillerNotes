@@ -33,6 +33,11 @@ namespace KillerNotes
         internal static string? PendingOpenFile;
         internal static bool PendingQuickNote;
 
+        /// <summary>The colors only KillerNotes writes with, for Windows high contrast: a warning is in the contrast
+        /// text color, and its icon says that it's one.</summary>
+        internal static void AddContrastNames() =>
+            KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "WarnBrush");
+
         protected override void OnStartup(StartupEventArgs e)
         {
             HookCrashLogging();   // CrashLog.cs - first, so it covers startup itself
@@ -48,6 +53,7 @@ namespace KillerNotes
                 return;
             }
 
+            AddContrastNames();   // before the first color is swapped, which the next line can do
             KillerFamily.Accessibility.AccessibleControls.Initialize();
             KillerFamily.Theming.AccentShadow.Initialize();
             Controls.AltDrag.Register();   // Alt+drag moves any window (Controls/AltDrag.cs)
