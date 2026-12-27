@@ -701,6 +701,15 @@
     <sys:String x:Key="Str_Whisper_Starting">Начинается загрузка...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Речевой движок: {0} / {1} МБ</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Загрузка отменена.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Модели распознавания речи</sys:String>
+    <sys:String x:Key="Str_Voice_English">Английский</sys:String>
+    <sys:String x:Key="Str_Voice_All">Все языки</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">повреждена</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">используется</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Удалить</sys:String>
+    <sys:String x:Key="Str_Voice_None">Нет загруженных моделей</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Всего: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Освобождено: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Готово. Расшифровка теперь будет использовать её.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Изменить запись...</sys:String>

@@ -638,6 +638,15 @@
     <sys:String x:Key="Str_Whisper_Starting">डाउनलोड शुरू हो रहा है...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">स्पीच इंजन: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">डाउनलोड रद्द किया गया।</sys:String>
+    <sys:String x:Key="Str_Voice_Title">स्पीच मॉडल सूची</sys:String>
+    <sys:String x:Key="Str_Voice_English">अंग्रेज़ी</sys:String>
+    <sys:String x:Key="Str_Voice_All">सभी भाषाएँ</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">खराब</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">उपयोग में</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">हटाएँ</sys:String>
+    <sys:String x:Key="Str_Voice_None">कोई डाउनलोड नहीं किया गया</sys:String>
+    <sys:String x:Key="Str_Voice_Total">कुल: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">खाली हुई जगह: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">तैयार। अब से लिखित रूप इसी से बनेगा।</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">रिकॉर्डिंग संपादित करें...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">बदलाव सहेजें</sys:String>

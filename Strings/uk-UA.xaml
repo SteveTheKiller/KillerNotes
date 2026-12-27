@@ -734,6 +734,15 @@
     <sys:String x:Key="Str_Whisper_Starting">Початок завантаження...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Мовний рушій: {0} / {1} МБ</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Завантаження скасовано.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Моделі мовлення</sys:String>
+    <sys:String x:Key="Str_Voice_English">Англійська</sys:String>
+    <sys:String x:Key="Str_Voice_All">Усі мови</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">пошкоджена</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">використовується</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Вилучити</sys:String>
+    <sys:String x:Key="Str_Voice_None">Немає завантажених моделей</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Усього: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Звільнено: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Готово. Відтепер розпізнавання використовуватиме цю модель.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Редагувати запис...</sys:String>

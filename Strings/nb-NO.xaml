@@ -732,6 +732,15 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Starter nedlasting...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Talemotor: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Nedlastingen er avbrutt.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Talemodeller</sys:String>
+    <sys:String x:Key="Str_Voice_English">Engelsk</sys:String>
+    <sys:String x:Key="Str_Voice_All">Alle språk</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">ødelagt</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">i bruk</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Fjern</sys:String>
+    <sys:String x:Key="Str_Voice_None">Ingen er lastet ned</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Totalt: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Frigjort: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Klar. Transkribering bruker denne fra nå av.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Rediger opptak...</sys:String>

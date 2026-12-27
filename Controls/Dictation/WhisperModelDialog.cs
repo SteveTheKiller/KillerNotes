@@ -309,7 +309,7 @@ namespace KillerNotes.Controls.Dictation
             _goBtn.Content = have ? L("Str_Whisper_Use", "Use this one") : L("Str_Whisper_Download", "Download");
         }
 
-        private static string NameOf(string id) => id switch
+        internal static string NameOf(string id) => id switch
         {
             "tiny" => L("Str_Whisper_Tiny", "Fast"),
             "small" => L("Str_Whisper_Small", "Most accurate"),

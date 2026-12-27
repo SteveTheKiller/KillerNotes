@@ -694,6 +694,15 @@
     <sys:String x:Key="Str_Whisper_Starting">开始下载...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">语音引擎：{0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">下载已取消。</sys:String>
+    <sys:String x:Key="Str_Voice_Title">语音模型列表</sys:String>
+    <sys:String x:Key="Str_Voice_English">英语</sys:String>
+    <sys:String x:Key="Str_Voice_All">所有语言</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">已损坏</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">使用中</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">移除</sys:String>
+    <sys:String x:Key="Str_Voice_None">没有已下载的模型</sys:String>
+    <sys:String x:Key="Str_Voice_Total">总计：{0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">已释放：{0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">就绪。今后转写将使用此模型。</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">编辑录音...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">保存更改</sys:String>

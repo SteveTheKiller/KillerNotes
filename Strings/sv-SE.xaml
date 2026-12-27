@@ -702,6 +702,15 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Startar nedladdningen...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Talmotor: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Nedladdningen avbröts.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Talmodeller</sys:String>
+    <sys:String x:Key="Str_Voice_English">Engelska</sys:String>
+    <sys:String x:Key="Str_Voice_All">Alla språk</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">skadad</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">används</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Ta bort</sys:String>
+    <sys:String x:Key="Str_Voice_None">Ingen är nedladdad</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Totalt: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Frigjort: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Klar. Transkriberingen använder den här från och med nu.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Redigera inspelning...</sys:String>

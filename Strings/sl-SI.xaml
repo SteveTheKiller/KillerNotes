@@ -635,6 +635,15 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Začetek prenosa...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Govorni pogon: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Prenos je preklican.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Govorni modeli</sys:String>
+    <sys:String x:Key="Str_Voice_English">Angleščina</sys:String>
+    <sys:String x:Key="Str_Voice_All">Vsi jeziki</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">poškodovan</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">v uporabi</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Odstrani</sys:String>
+    <sys:String x:Key="Str_Voice_None">Noben model ni prenesen</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Skupaj: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Sproščeno: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Pripravljeno. Odslej bo prepis uporabljal ta model.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Uredi posnetek...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">Shrani spremembe</sys:String>

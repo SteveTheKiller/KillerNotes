@@ -696,6 +696,15 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">İndirme başlatılıyor...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Konuşma motoru: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">İndirme iptal edildi.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Konuşma modelleri</sys:String>
+    <sys:String x:Key="Str_Voice_English">İngilizce</sys:String>
+    <sys:String x:Key="Str_Voice_All">Tüm diller</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">bozuk</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">kullanımda</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Kaldır</sys:String>
+    <sys:String x:Key="Str_Voice_None">İndirilmiş model yok</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Toplam: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Boşaltılan alan: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Hazır. Yazıya dökme bundan sonra bunu kullanacak.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Kaydı düzenle...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">Değişiklikleri kaydet</sys:String>

@@ -703,6 +703,15 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Memulai pengunduhan...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Mesin ucapan: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Pengunduhan dibatalkan.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Daftar model ucapan</sys:String>
+    <sys:String x:Key="Str_Voice_English">Inggris</sys:String>
+    <sys:String x:Key="Str_Voice_All">Semua bahasa</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">rusak</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">sedang dipakai</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Hapus</sys:String>
+    <sys:String x:Key="Str_Voice_None">Belum ada yang diunduh</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Ruang yang dikosongkan: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Siap. Transkripsi akan memakai ini mulai sekarang.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Edit rekaman...</sys:String>

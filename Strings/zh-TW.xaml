@@ -696,6 +696,15 @@
     <sys:String x:Key="Str_Whisper_Starting">開始下載...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">語音引擎：{0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">已取消下載。</sys:String>
+    <sys:String x:Key="Str_Voice_Title">語音模型清單</sys:String>
+    <sys:String x:Key="Str_Voice_English">英文</sys:String>
+    <sys:String x:Key="Str_Voice_All">所有語言</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">已損壞</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">使用中</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">移除</sys:String>
+    <sys:String x:Key="Str_Voice_None">沒有已下載的模型</sys:String>
+    <sys:String x:Key="Str_Voice_Total">總計：{0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">已釋放：{0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">就緒。之後的轉錄都會使用這個模型。</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">編輯錄音...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">儲存變更</sys:String>

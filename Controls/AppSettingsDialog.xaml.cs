@@ -26,6 +26,7 @@ namespace KillerNotes.Controls
         {
             InitializeComponent();
             foreach (var note in new[] { QuickHotkeyNote, ShowHotkeyNote, TrashRetentionNote }) KillerFamily.Accessibility.LiveText.Announce(note);
+            VoiceModels.Children.Add(new Dictation.VoiceModelList());
             TrashRetentionBox.Text = TrashRetention.Days.ToString(System.Globalization.CultureInfo.InvariantCulture);
             Title = "KillerNotes - " + (Application.Current.TryFindResource("Str_Settings_Title") as string ?? "App Settings");
             DialogShortcuts.Bind(this, CloseBtn, "Esc", Key.Escape, ModifierKeys.None, Close);

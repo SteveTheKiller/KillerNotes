@@ -24,6 +24,7 @@ internal static partial class WhisperSpeech
         LastError = null;
         if (SpeechLibrary.Find(out string? problem) is not { } speech) { LastError = problem; return null; }
         if (InstalledModel() is not { } model) { LastError = "No speech model has been downloaded yet."; return null; }
+        using var use = SpeechModels.Use(model);
         try
         {
             if (PcmWave.Normalize(wav) is not { } sound) { LastError = "That recording could not be read."; return null; }

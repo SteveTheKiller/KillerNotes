@@ -638,6 +638,15 @@
     <sys:String x:Key="Str_Whisper_Starting">در حال شروع دانلود...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">موتور گفتار: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">دانلود لغو شد.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">مدل‌های گفتار</sys:String>
+    <sys:String x:Key="Str_Voice_English">انگلیسی</sys:String>
+    <sys:String x:Key="Str_Voice_All">همهٔ زبان‌ها</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">خراب</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">در حال استفاده</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">حذف</sys:String>
+    <sys:String x:Key="Str_Voice_None">مدلی دانلود نشده است</sys:String>
+    <sys:String x:Key="Str_Voice_Total">مجموع: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">فضای آزادشده: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">آماده. تبدیل به متن از این پس از این مدل استفاده می‌کند.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">ویرایش ضبط...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">ذخیره تغییرات</sys:String>

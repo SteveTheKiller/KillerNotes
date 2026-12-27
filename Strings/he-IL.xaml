@@ -638,6 +638,15 @@
     <sys:String x:Key="Str_Whisper_Starting">ההורדה מתחילה...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">מנוע דיבור: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">ההורדה בוטלה.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">מודלי דיבור</sys:String>
+    <sys:String x:Key="Str_Voice_English">אנגלית</sys:String>
+    <sys:String x:Key="Str_Voice_All">כל השפות</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">פגום</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">בשימוש</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">הסרה</sys:String>
+    <sys:String x:Key="Str_Voice_None">לא הורד אף מודל</sys:String>
+    <sys:String x:Key="Str_Voice_Total">סך הכול: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">התפנו: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">מוכן. התמלול ישתמש בו מעתה.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">עריכת הקלטה...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">שמירת שינויים</sys:String>

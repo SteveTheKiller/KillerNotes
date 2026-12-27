@@ -696,6 +696,15 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Iniciando la descarga...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Motor de voz: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Descarga cancelada.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Modelos de voz</sys:String>
+    <sys:String x:Key="Str_Voice_English">Inglés</sys:String>
+    <sys:String x:Key="Str_Voice_All">Todos los idiomas</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">dañado</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">en uso</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Quitar</sys:String>
+    <sys:String x:Key="Str_Voice_None">Ninguno descargado</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Espacio liberado: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Listo. A partir de ahora la transcripción usará este modelo.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Editar grabación...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">Guardar cambios</sys:String>

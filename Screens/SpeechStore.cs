@@ -91,11 +91,14 @@ namespace KillerNotes.Screens
             Changed?.Invoke();
         }
 
-        internal void Delete(string file)
+        /// <summary>Removes a model and says how many bytes that freed, or null when it couldn't be removed.</summary>
+        internal long? Remove(string file)
         {
-            try { File.Delete(Path.Combine(Folder, file)); }
+            long? freed = null;
+            try { freed = SpeechModels.Remove(Path.Combine(Folder, file)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { app.Host.Log(ex); app.Toast(ex.Message); }
             Changed?.Invoke();
+            return freed;
         }
 
         /// <summary>The system can end the app in the middle of a download, and what is there of it then

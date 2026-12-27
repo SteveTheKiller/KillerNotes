@@ -240,6 +240,7 @@ namespace KillerNotes.Services
             float[]? samples = SpeechModels.Samples(wav);
             if (samples == null || samples.Length == 0) { LastError = "That recording could not be read."; return null; }
 
+            using var use = SpeechModels.Use(model);
             IntPtr ctx = IntPtr.Zero;
             IntPtr blob = IntPtr.Zero;
             try

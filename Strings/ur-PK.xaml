@@ -703,6 +703,15 @@
     <sys:String x:Key="Str_Whisper_Starting">ڈاؤن لوڈ شروع ہو رہا ہے...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">اسپیچ انجن: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">ڈاؤن لوڈ منسوخ ہو گیا۔</sys:String>
+    <sys:String x:Key="Str_Voice_Title">اسپیچ ماڈلز</sys:String>
+    <sys:String x:Key="Str_Voice_English">انگریزی</sys:String>
+    <sys:String x:Key="Str_Voice_All">تمام زبانیں</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">خراب</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">زیر استعمال</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">ہٹائیں</sys:String>
+    <sys:String x:Key="Str_Voice_None">کوئی ماڈل ڈاؤن لوڈ نہیں ہوا</sys:String>
+    <sys:String x:Key="Str_Voice_Total">کل: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">خالی ہوئی جگہ: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">تیار۔ ٹرانسکرپشن اب سے اسے استعمال کرے گی۔</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">ریکارڈنگ ایڈٹ کریں...</sys:String>

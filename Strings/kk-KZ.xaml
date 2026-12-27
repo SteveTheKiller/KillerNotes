@@ -701,6 +701,15 @@
     <sys:String x:Key="Str_Whisper_Starting">Жүктеу басталуда...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Сөйлеу қозғалтқышы: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Жүктеу тоқтатылды.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Сөзді тану модельдері</sys:String>
+    <sys:String x:Key="Str_Voice_English">Ағылшын тілі</sys:String>
+    <sys:String x:Key="Str_Voice_All">Барлық тілдер</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">бүлінген</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">қолданылуда</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Жою</sys:String>
+    <sys:String x:Key="Str_Voice_None">Жүктелген модель жоқ</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Барлығы: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Босатылған орын: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Дайын. Мәтінге айналдыру бұдан былай осыны пайдаланады.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Аудиожазбаны өңдеу...</sys:String>

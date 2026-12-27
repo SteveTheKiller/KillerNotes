@@ -1,0 +1,58 @@
+using System.IO;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using KillerNotes.Controls;
+using KillerNotes.Controls.Dictation;
+using KillerNotes.Services;
+using Xunit;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>App Settings' list of the speech models on this computer.</summary>
+    public sealed class VoiceModelListTests
+    {
+        [Fact]
+        public Task EveryModelShowsItsLanguageAndSizeAndCanBeRemoved() => RealWindow.Run(async real =>
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "kn-voices-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            void Put(string file, int mb) { using var f = File.Create(Path.Combine(folder, file)); f.SetLength(mb * 1048576L); }
+            Put("ggml-base.en.bin", 3);
+            Put("ggml-small.bin", 5);
+            Put("ggml-tiny.bin.part", 2);
+            string inUse = "";
+            var list = new VoiceModelList(folder, path => Path.GetFileName(path) == inUse, path => !path.EndsWith(".part", StringComparison.Ordinal));
+            var dialog = new AppSettingsDialog();
+            dialog.VoiceModels.Children.Clear();
+            dialog.VoiceModels.Children.Add(list);
+            try
+            {
+                dialog.Show();
+                bool Says(string text) => list.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Replace("\u2066", "").Replace("\u2069", "") == text);
+                Button[] Removes() => [.. list.GetVisualDescendants().OfType<Button>()];
+                await real.Until(() => Says("All languages, 2 MB, broken"), "the unfinished download is broken");
+                Assert.True(Says("English, 3 MB"));
+                Assert.True(Says("All languages, 5 MB"));
+                Assert.True(Says("Total: 10 MB"));
+                Assert.Equal(3, Removes().Length);
+
+                // The one in use stays until dictation is done with it.
+                inUse = "ggml-base.en.bin";
+                await real.Until(() => Says("English, 3 MB, in use"), "the model in use says so");
+                Assert.Equal([true, false, true], Removes().Select(b => b.IsEnabled));
+                inUse = "";
+                await real.Until(() => Removes().All(b => b.IsEnabled), "it can be removed afterwards");
+
+                Removes()[2].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                real.Settle();
+                Assert.False(File.Exists(Path.Combine(folder, "ggml-small.bin")));
+                Assert.True(Says("Freed: 5 MB"));
+                Assert.True(Says("Total: 5 MB"));
+                while (Removes().Length > 0) { Removes()[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); real.Settle(); }
+                Assert.True(Says("None downloaded"));
+                Assert.Empty(Directory.GetFiles(folder));
+            }
+            finally { dialog.Close(); Directory.Delete(folder, true); }
+        });
+    }
+}

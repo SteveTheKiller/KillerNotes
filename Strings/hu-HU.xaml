@@ -696,6 +696,15 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Whisper_Starting">Letöltés indítása...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Beszédmotor: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Letöltés megszakítva.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Beszédmodellek</sys:String>
+    <sys:String x:Key="Str_Voice_English">Angol</sys:String>
+    <sys:String x:Key="Str_Voice_All">Minden nyelv</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">sérült</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">használatban</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Eltávolítás</sys:String>
+    <sys:String x:Key="Str_Voice_None">Nincs letöltött modell</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Összesen: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Felszabadítva: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Kész. Az átírás mostantól ezt fogja használni.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Felvétel szerkesztése...</sys:String>

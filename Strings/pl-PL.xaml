@@ -616,6 +616,15 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Rozpoczynanie pobierania...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Silnik mowy: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Pobieranie anulowane.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Modele mowy</sys:String>
+    <sys:String x:Key="Str_Voice_English">Angielski</sys:String>
+    <sys:String x:Key="Str_Voice_All">Wszystkie języki</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">uszkodzony</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">w użyciu</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Usuń</sys:String>
+    <sys:String x:Key="Str_Voice_None">Brak pobranych modeli</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Razem: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Zwolnione miejsce: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Gotowe. Przepisywanie będzie od teraz korzystać z tego modelu.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Edytuj nagranie...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">Zapisz zmiany</sys:String>

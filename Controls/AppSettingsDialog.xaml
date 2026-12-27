@@ -4,7 +4,7 @@
      settings state and wires every click to the handler that already did the work.
      Layout (1.8.2): the body sits 8px in from the window's sides and holds two columns 16px apart.
      Each column is its own stack of sections, so neither waits on the other's rows: Behavior,
-     System tray and Lock on the left, Startup, Global shortcuts and Trash on the right. A section is a
+     System tray and Lock on the left, Startup, Global shortcuts, Trash and Voice models on the right. A section is a
      heading with its settings under it, 12px below the section above. Every box, label and list
      starts on the headings' left edge, and every list is a SettingsCombo under its label. -->
 <Window x:Class="KillerNotes.Controls.AppSettingsDialog"
@@ -143,7 +143,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Right column: Startup, Global shortcuts, Trash. -->
+                <!-- Right column: Startup, Global shortcuts, Trash, Voice models. -->
                 <StackPanel x:Name="RightColumn" Grid.Column="2">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
@@ -187,6 +187,12 @@
                                  AutomationProperties.Name="{DynamicResource Str_Trash_Retention}"
                                  LostKeyboardFocus="TrashRetention_LostKeyboardFocus"/>
                         <TextBlock x:Name="TrashRetentionNote" Style="{StaticResource SettingsNote}" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+
+                    <!-- The speech models on this computer (Dictation/VoiceModelList.cs), put in by the constructor. -->
+                    <StackPanel Style="{StaticResource SettingsSection}">
+                        <TextBlock Text="{DynamicResource Str_Voice_Title}" Style="{StaticResource SettingsHeading}" Margin="0,0,0,2"/>
+                        <StackPanel x:Name="VoiceModels"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>

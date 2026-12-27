@@ -59,6 +59,62 @@ namespace KillerNotes.Engine.Tests
             Assert.Empty(SpeechModels.Pieces(Wav(1000, 1), 10000, 4000));
         }
 
+        [Fact]
+        public void TheModelsOnDiskAreListedAndRemovedOneByOne()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "kn-models-" + Guid.NewGuid().ToString("N"));
+            Assert.Empty(SpeechModels.Stored(folder));   // nothing was ever downloaded
+            Directory.CreateDirectory(folder);
+            try
+            {
+                void Put(string file, int bytes) => File.WriteAllBytes(Path.Combine(folder, file), new byte[bytes]);
+                Put("ggml-small.bin", 300);
+                Put("ggml-tiny.en.bin", 100);
+                Put("ggml-base.bin.part", 50);   // the app ended in the middle of this one
+                Put("ggml-large.bin", 1);        // not one of ours
+                Put("readme.txt", 1);
+                Assert.Equal([("ggml-tiny.en.bin", "tiny", true, 100L), ("ggml-base.bin.part", "base", false, 50L), ("ggml-small.bin", "small", false, 300L)],
+                    SpeechModels.Stored(folder));
+
+                string tiny = Path.Combine(folder, "ggml-tiny.en.bin");
+                using (SpeechModels.Use(tiny))
+                {
+                    using (SpeechModels.Use(tiny)) { }
+                    Assert.True(SpeechModels.InUse(tiny));
+                    Assert.Throws<InvalidOperationException>(() => SpeechModels.Remove(tiny));
+                    Assert.True(File.Exists(tiny));
+                }
+                Assert.False(SpeechModels.InUse(tiny));
+                Assert.Equal(100, SpeechModels.Remove(tiny));
+                Assert.False(File.Exists(tiny));
+                Assert.Equal(2, SpeechModels.Stored(folder).Count);
+            }
+            finally { Directory.Delete(folder, true); }
+        }
+
+        [Fact]
+        public void AModelThatIsNotWhatWasPublishedIsBroken()
+        {
+            string file = Path.Combine(Path.GetTempPath(), "kn-model-" + Guid.NewGuid().ToString("N") + ".bin");
+            const string abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";   // SHA-256 of "abc"
+            try
+            {
+                File.WriteAllText(file, "abc");
+                Assert.True(SpeechModels.IsWhole(file, abc));
+                File.WriteAllText(file, "abcd");   // looked at again, because the file is another one now
+                Assert.False(SpeechModels.IsWhole(file, abc));
+                Assert.False(SpeechModels.IsWhole(file + ".part", abc));
+            }
+            finally { File.Delete(file); }
+        }
+
+        [Theory]
+        [InlineData(147964211, "en-US", "141 MB")]
+        [InlineData(300, "en-US", "1 MB")]
+        [InlineData(1500 * 1048576L, "de-DE", "1.500 MB")]
+        public void ASizeIsInWholeMegabytes(long bytes, string culture, string says) =>
+            Assert.Equal(says, SpeechModels.Weight(bytes, System.Globalization.CultureInfo.GetCultureInfo(culture)));
+
         // A canonical header and then these samples.
         private static byte[] Wav(int rate, short channels, params short[] samples)
         {

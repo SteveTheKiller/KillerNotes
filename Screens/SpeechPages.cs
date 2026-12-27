@@ -47,8 +47,45 @@ namespace KillerNotes.Screens
             string? used = Path.GetFileName(Models.Model);
             foreach (var (size, mb) in SpeechModels.Sizes) all.Children.Add(Model(size, mb, used));
             all.Children.Add(_said);
+
+            // Everything on the phone, whatever language it's for. An unfinished download isn't here: Tidy clears those.
+            all.Children.Add(Heading(W["Voice_Title"]));
+            long total = 0;
+            foreach (var (file, size, isEnglish, bytes) in SpeechModels.Stored(Models.Folder).Where(m => m.File.EndsWith(".bin", StringComparison.Ordinal)))
+            {
+                total += bytes;
+                all.Children.Add(Stored(file, W[Names[size]], W[isEnglish ? "Voice_English" : "Voice_All"], bytes));
+            }
+            var sum = K.Text(total == 0 ? W["Voice_None"] : W.Of("Voice_Total", Weight(total)), 14, "MutedTextBrush");
+            sum.Margin = new(0, 12, 0, 0);
+            all.Children.Add(sum);
             Child = Titled(W["Whisper_Title"], all);
         }
+
+        private Border Stored(string file, string name, string language, long bytes)
+        {
+            string path = Path.Combine(Models.Folder, file), about = language + ", " + Weight(bytes);
+            var hint = K.Text(about, 12.5, "DimTextBrush");
+            hint.Margin = new(0, 2, 0, 0);
+            Check();
+            var remove = K.IconButton("trash", W["Voice_Remove"] + ": " + name + ", " + language, Remove, 20);
+            DockPanel.SetDock(remove, Dock.Right);
+            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(name), hint } };
+            return new Border { Child = new DockPanel { Children = { remove, words } }, MinHeight = 56, BorderBrush = K.P.Flat("CardBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
+
+            // Reads the whole file the first time.
+            async void Check() { if (!await Task.Run(() => SpeechModels.IsWhole(path))) hint.Text = about + ", " + W["Voice_Broken"]; }
+
+            void Remove()
+            {
+                if (SpeechModels.InUse(path)) { _said.Text = name + ": " + W["Voice_InUse"]; return; }
+                _said.Text = "";
+                if (Models.Remove(file) is { } freed) _said.Text = W.Of("Voice_Freed", Weight(freed));
+            }
+        }
+
+        // Between marks that keep the number before its unit in right-to-left languages.
+        private string Weight(long bytes) => "\u2066" + SpeechModels.Weight(bytes, System.Globalization.CultureInfo.CurrentCulture) + "\u2069";
 
         private Control Model(string size, int mb, string? used)
         {
@@ -56,13 +93,17 @@ namespace KillerNotes.Screens
             bool has = Models.Has(file), comes = Models.Downloading == file;
             var row = K.Row(name, () => { if (has) { App.Settings[SpeechStore.SizeSetting] = size; Fill(); } else Get(); },
                 isChosen: file == used, hint: comes ? $"{weight}, {Models.Percent}%" : has ? $"{weight}, {W["Whisper_Installed"]}" : weight);
-            var (icon, says, action) = comes ? ("close", W["Btn_Cancel"], (Action)Models.Stop)
-                : has ? ("trash", W["Btn_Delete"], () => _ = Delete(file, name))
-                : ("import", W["Whisper_Download"], Get);
-            var tap = K.IconButton(icon, says + ": " + name, action, 20);
-            tap.IsEnabled = comes || has || Models.Downloading == null;
-            DockPanel.SetDock(tap, Dock.Right);
-            return new Border { Child = new DockPanel { Children = { tap, row } }, MinHeight = 56, BorderBrush = K.P.Flat("CardBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
+            var line = new DockPanel();
+            if (!has)
+            {
+                var (icon, says, action) = comes ? ("close", W["Btn_Cancel"], (Action)Models.Stop) : ("import", W["Whisper_Download"], Get);
+                var tap = K.IconButton(icon, says + ": " + name, action, 20);
+                tap.IsEnabled = comes || Models.Downloading == null;
+                DockPanel.SetDock(tap, Dock.Right);
+                line.Children.Add(tap);
+            }
+            line.Children.Add(row);
+            return new Border { Child = line, MinHeight = 56, BorderBrush = K.P.Flat("CardBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
 
             async void Get()
             {
@@ -75,13 +116,6 @@ namespace KillerNotes.Screens
                 Fill();
                 Go();
             }
-        }
-
-        private async Task Delete(string file, string name)
-        {
-            if (!await Dialogs.Ask(App, W["Whisper_Title"] + ": " + name, null, "trash", W["Btn_Delete"])) return;
-            _said.Text = "";
-            Models.Delete(file);
         }
 
         private void Speak(string? language)

@@ -702,6 +702,15 @@
     <sys:String x:Key="Str_Whisper_Starting">다운로드를 시작하는 중...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">음성 엔진: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">다운로드를 취소했습니다.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">음성 모델 목록</sys:String>
+    <sys:String x:Key="Str_Voice_English">영어</sys:String>
+    <sys:String x:Key="Str_Voice_All">모든 언어</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">손상됨</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">사용 중</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">제거</sys:String>
+    <sys:String x:Key="Str_Voice_None">다운로드된 모델 없음</sys:String>
+    <sys:String x:Key="Str_Voice_Total">합계: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">확보된 공간: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">준비되었습니다. 이제부터 텍스트 변환에 이 모델을 사용합니다.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">녹음 편집...</sys:String>

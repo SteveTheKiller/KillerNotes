@@ -212,10 +212,38 @@ namespace KillerNotes.Screens.Tests
                 Assert.Null(models.Downloading);
                 await phone.Until(() => phone.Shows("Download canceled."));
 
-                phone.Tap("Delete: Fast");
-                phone.Tap("Delete");
+                phone.Tap("Remove: Fast, English");
                 Assert.False(models.Has("ggml-tiny.en.bin"));
                 Assert.EndsWith("ggml-base.en.bin", models.Model);
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task EveryModelOnThePhoneIsListedWithItsLanguageAndSize()
+        {
+            Start(models: ["ggml-base.en.bin", "ggml-small.bin"]);
+            string small = Path.Combine(Folder, "speech", "ggml-small.bin");
+            using (var file = File.Create(small)) file.SetLength(5 * 1048576);
+            await Phone.Run(Folder, async phone =>
+            {
+                phone.App.Show(new SpeechPage(phone.App));   // in English, and the other one still shows
+                phone.Settle();
+                Assert.True(phone.Shows("Voice models"));
+                Assert.True(phone.Shows("Total: \u20665 MB\u2069"));
+                await phone.Until(() => phone.Shows("All languages, \u20665 MB\u2069, broken"));   // it isn't what was published
+                phone.Picture("56-voice-models");
+
+                using (SpeechModels.Use(small))   // a recording that was stopped can take some seconds to let go
+                {
+                    phone.Tap("Remove: Most accurate, All languages");
+                    Assert.True(File.Exists(small));
+                    Assert.True(phone.Shows("Most accurate: in use"));
+                }
+                phone.Tap("Remove: Most accurate, All languages");
+                Assert.False(File.Exists(small));
+                Assert.True(phone.Shows("Freed: \u20665 MB\u2069"));
+                phone.Tap("Remove: Recommended, English");
+                Assert.True(phone.Shows("None downloaded"));
             }, Width, Height);
         }
 

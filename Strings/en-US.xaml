@@ -734,6 +734,15 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Whisper_Starting">Starting download...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">Speech engine: {0} / {1} MB</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">Download canceled.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">Voice models</sys:String>
+    <sys:String x:Key="Str_Voice_English">English</sys:String>
+    <sys:String x:Key="Str_Voice_All">All languages</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">broken</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">in use</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">Remove</sys:String>
+    <sys:String x:Key="Str_Voice_None">None downloaded</sys:String>
+    <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">Freed: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Ready. Transcription will use this from now on.</sys:String>
 
     <sys:String x:Key="Str_Dict_EditRec">Edit recording...</sys:String>

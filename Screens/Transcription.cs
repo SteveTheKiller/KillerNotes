@@ -48,6 +48,7 @@ namespace KillerNotes.Screens
         {
             var text = new StringBuilder();
             double length = Math.Max(1, WavEdit.DurationMs(wav));
+            using var use = SpeechModels.Use(model);
             using var listener = speech.Open(model);
             foreach (var (from, to) in SpeechModels.Pieces(wav))
             {

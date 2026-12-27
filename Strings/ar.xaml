@@ -719,6 +719,15 @@
     <sys:String x:Key="Str_Whisper_Starting">جارٍ بدء التنزيل...</sys:String>
     <sys:String x:Key="Str_Whisper_Engine">محرك الكلام: {0} / {1} ميغابايت</sys:String>
     <sys:String x:Key="Str_Whisper_Canceled">أُلغي التنزيل.</sys:String>
+    <sys:String x:Key="Str_Voice_Title">نماذج الكلام</sys:String>
+    <sys:String x:Key="Str_Voice_English">الإنجليزية</sys:String>
+    <sys:String x:Key="Str_Voice_All">كل اللغات</sys:String>
+    <sys:String x:Key="Str_Voice_Broken">تالف</sys:String>
+    <sys:String x:Key="Str_Voice_InUse">قيد الاستخدام</sys:String>
+    <sys:String x:Key="Str_Voice_Remove">إزالة</sys:String>
+    <sys:String x:Key="Str_Voice_None">لم يتم تنزيل أي نموذج</sys:String>
+    <sys:String x:Key="Str_Voice_Total">الإجمالي: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Freed">المساحة المحررة: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">جاهز. سيستخدم التحويل إلى نص هذا النموذج من الآن فصاعدًا.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">تحرير التسجيل...</sys:String>
     <sys:String x:Key="Str_Dict_SaveChanges">حفظ التغييرات</sys:String>

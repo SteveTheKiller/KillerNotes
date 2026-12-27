@@ -149,6 +149,81 @@ namespace KillerNotes.Services
             return string.Equals(actual, sha256, StringComparison.OrdinalIgnoreCase);
         }
 
+        // ---- the models on this device, for the list of them in the settings ----
+
+        private const string Part = ".part";
+        private static readonly Dictionary<string, int> _inUse = [];
+        private static readonly Dictionary<(string Path, long Bytes, DateTime Written), bool> _whole = [];
+
+        /// <summary>The offered models in this folder with their real size, smallest first. A download that
+        /// the app didn't live to finish is one of them, with .part at its end.</summary>
+        internal static List<(string File, string Size, bool IsEnglish, long Bytes)> Stored(string folder)
+        {
+            if (!Directory.Exists(folder)) return [];
+            return [.. from size in Sizes
+                       from language in new[] { "en", "auto" }
+                       from end in new[] { "", Part }
+                       let file = new FileInfo(Path.Combine(folder, FileFor(size.Id, language) + end))
+                       where file.Exists
+                       select (file.Name, size.Id, language == "en", file.Length)];
+        }
+
+        /// <summary>Whether a model is the one that was published. That reads all of it, so ask on another
+        /// thread. The answer is kept until the file changes. One that can't be read now isn't called broken.</summary>
+        internal static bool IsWhole(string path, string? sha256 = null)
+        {
+            if (path.EndsWith(Part, StringComparison.Ordinal)) return false;
+            try
+            {
+                var file = new FileInfo(path);
+                var key = (path, file.Length, file.LastWriteTimeUtc);
+                lock (_whole) if (_whole.TryGetValue(key, out bool known)) return known;
+                bool whole = HashMatches(path, sha256 ?? HashFor(Path.GetFileName(path)));
+                lock (_whole) _whole[key] = whole;
+                return whole;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
+        }
+
+        /// <summary>Keeps a model from being removed until the answer is disposed of.</summary>
+        internal static IDisposable Use(string path)
+        {
+            lock (_inUse) _inUse[path] = _inUse.TryGetValue(path, out int n) ? n + 1 : 1;
+            return new Used(path);
+        }
+
+        internal static bool InUse(string path) { lock (_inUse) return _inUse.ContainsKey(path); }
+
+        private sealed class Used(string path) : IDisposable
+        {
+            private bool _over;
+            public void Dispose()
+            {
+                lock (_inUse)
+                {
+                    if (_over) return;
+                    _over = true;
+                    if (--_inUse[path] == 0) _inUse.Remove(path);
+                }
+            }
+        }
+
+        /// <summary>Removes a model and says how many bytes that freed.</summary>
+        internal static long Remove(string path)
+        {
+            lock (_inUse)
+            {
+                if (_inUse.ContainsKey(path)) throw new InvalidOperationException("The model is in use: " + path);
+                long bytes = new FileInfo(path).Length;
+                File.Delete(path);
+                return bytes;
+            }
+        }
+
+        /// <summary>"141 MB", and never 0 for something that is there.</summary>
+        internal static string Weight(long bytes, IFormatProvider culture) =>
+            Math.Max(1, Math.Round(bytes / 1048576.0)).ToString("N0", culture) + " MB";
+
         /// <summary>
         /// 16-bit PCM to the normalized float mono at 16kHz that whisper expects. Our own recordings
         /// are already 16kHz mono, so this is usually just a widening pass - but a recording made
