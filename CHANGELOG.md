@@ -58,6 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
 - The app has a new icon, with matching ones for shared notes (.knote) and databases (.kndb). On Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.
+- On Windows and Linux, one soft shadow runs around the note and its open tab, over the title bar too, and it's lighter in Light.
 - On Windows and Linux, Film Grain in the 98SE theme is on every white area instead of only the page.
 
 ### Added

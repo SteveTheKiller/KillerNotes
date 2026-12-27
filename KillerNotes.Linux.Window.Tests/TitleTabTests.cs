@@ -121,8 +121,8 @@ namespace KillerNotes.Linux.Window.Tests
             finally { await Open(real, 2, 1200); }
         });
 
-        /// <summary>Nothing in the strip cuts the open tab's shadow, at its first tab or its last, in the title bar or in a row
-        /// of its own, and the strip's buttons still take the mouse.</summary>
+        /// <summary>Nothing in the strip cuts the open tab's feet, at its first tab or its last, in the title bar or in a row
+        /// of its own, and the strip's buttons still take the mouse. Its shadow is in <see cref="TabShadowTests"/>.</summary>
         [Theory]
         [InlineData(1200)]
         [InlineData(760)]

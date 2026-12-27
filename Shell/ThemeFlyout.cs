@@ -335,22 +335,12 @@ namespace KillerNotes.Shell
             ResolveAndUpdateNotesFade();
             if (ThemeManager.Current == Theme.SE98)
             {
-                ContentPane.Effect = null;
                 FormatBar.Effect = null;
                 return;
             }
 
             // Do not reuse the resource Freezables here. After 98SE resolves their dynamic
             // opacity to zero, reattaching those same objects can leave them permanently flat.
-            ContentPane.Effect = new DropShadowEffect
-            {
-                Color = Colors.Black,
-                BlurRadius = 16,
-                ShadowDepth = 5,
-                Direction = 270,
-                Opacity = .60,
-                RenderingBias = RenderingBias.Quality
-            };
             FormatBar.Effect = new DropShadowEffect
             {
                 Color = Colors.Black,

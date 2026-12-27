@@ -269,13 +269,20 @@
              so the gradient reaches the window frame instead of stopping short of it with a strip
              of window face either side. A negative margin, so it is 0 by default and the band is
              exactly as wide as the content on every other theme. (2026-08-07) -->
+        <!-- The bar's paint lies under the content row, so the page's shadow (PageShade) falls on it. -->
+        <Border Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Background="{DynamicResource TitleBarBrush}" IsHitTestVisible="False"
+                controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="TitleBarBrush"/>
+        <Border Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}">
+            <Border.Background>
+                <ImageBrush x:Name="TitleGrainBrush" TileMode="Tile" ViewportUnits="Absolute"
+                            Viewport="0,0,256,256" Stretch="None"/>
+            </Border.Background>
+        </Border>
         <!-- ZIndex 1 so the wordmark's drips can hang into the top of the content row below. -->
         <!-- The host takes 98SE's app size (TitleBarTabs.cs, FitClassicCaption). It has no height of its own, because the
              Linux Grid's own height stays outside its scale. -->
         <Grid x:Name="TitleBarHost" Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Panel.ZIndex="1">
-        <Grid x:Name="NotesTitleBar" Background="{DynamicResource TitleBarBrush}"
-              Height="{DynamicResource TitleBarHeight}"
-              controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="TitleBarBrush">
+        <Grid x:Name="NotesTitleBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
@@ -284,12 +291,6 @@
                 <ColumnDefinition x:Name="TitleSearchColumn" Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.ColumnSpan="3" Grid.RowSpan="2" IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}">
-                <Border.Background>
-                    <ImageBrush x:Name="TitleGrainBrush" TileMode="Tile" ViewportUnits="Absolute"
-                                Viewport="0,0,256,256" Stretch="None"/>
-                </Border.Background>
-            </Border>
             <!-- 98SE's note tabs, behind the strip (NoteTabs.RetroStrip.cs, UpdateRetroTitleTabs). -->
             <kn:RetroTabPainter x:Name="RetroTitlePaint" Grid.ColumnSpan="3"/>
 
@@ -1812,37 +1813,21 @@
                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4,0,0,0"
                     IsHitTestVisible="False"/>
 
-            <!-- Editor pane - the lightest tier, lifted above the chrome with an outward drop
-                 shadow, flush to the title bar and footer so the shadow overlays them rather
-                 than adding gap (same treatment as the KillerPDF/KillerScan content pane) -->
-            <!-- Shadow caster: an empty twin border carries the pane's drop shadow. With
-                 software rendering, an Effect on an ancestor re-renders the whole subtree
-                 through the effect on every keystroke - typing lag - so the content pane
-                 below stays effect-free. -->
-            <!-- NO Effect on this pane, ever. The downward cast onto the footer is the gradient
-                 band BELOW, drawn as geometry. A DropShadowEffect on a pane-sized element went
-                 through every failure mode today: a shared keyed effect's dynamic opacity died
-                 with a closed dialog window (shadow gone), through a BitmapCache the blur
-                 rendered as a hard 5px stripe, and bare, the shader surface dropped out at some
-                 accessibility-zoom scales and not others - gone at 102% magnification, back
-                 at 104 (2026-08-08). Geometry cannot do any of that. -->
+            <!-- One shadow around the page and its open tab, over the title bar and the footer. The kit draws it as shapes:
+                 an Effect on the page would be drawn again with every key. -->
+            <controls:PaneShade x:Name="PageShade" Grid.Column="2" Margin="{Binding Margin, ElementName=NotePaneFace}"
+                                Corners="{Binding CornerRadius, ElementName=NotePaneFace}" Panel.ZIndex="8"/>
+            <!-- Editor pane - the lightest tier, flush to the title bar and footer. No Effect on it, ever. -->
             <!-- Trash Polka: the note card carries the pane's ink (Part Window), the same as KillerPDF's
                  document card; the editor is transparent over it. -->
             <Border x:Name="ContentPane" Grid.Column="2" Background="{DynamicResource ContentPaneBrush}"
                     controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"
                     BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource PanelCornerRadius}" Margin="{DynamicResource ContentPaneMargin}" Panel.ZIndex="9"/>
-            <!-- NOTHING CASTS ONTO THE FOOTER. KillerScan and KillerPDF are the family baseline
-                 and neither hangs anything into its footer row; KillerShell and Killendar carry
-                 PaneShadowOpacity 0 and cast nothing either. KillerNotes was the only app in the
-                 family that did, and it read as a taller, darker footer rather than as a shadow:
-                 a 20px skirt at 37.6% black over a 24px row covered 83% of it, so the band looked
-                 like about 44px of chrome (2026-08-24). The footer row itself was always 24px in
-                 all five apps - the height was never the difference, this was.
-
-                 PaneShadowOpacity itself STAYS. It is not a footer setting: the Dictation window,
-                 the Whisper model dialog, the graph window and the SketchPad all key their card
-                 shadows off it, and 98SE still flattens all of them by setting it to 0. -->
+            <!-- Only the page's own soft shadow reaches the footer. A 20px gradient that hung into it once made it look
+                 taller and darker than the other apps' (2026-08-24). -->
+            <!-- PaneShadowOpacity isn't only the page's: the Dictation window, the Whisper model dialog, the graph window
+                 and the SketchPad key their card shadows off it, and 98SE flattens all of them by setting it to 0. -->
             <!-- The pane's edge, drawn over the pane's own border. On 98SE the note card is RAISED, as
                  KillerPDF's document pane is: NoteTabs.BarSeal.cs (UpdateRetroCardEdge) points these at the
                  DocumentPaneBevel brushes, and only a docked bar's panel keeps the sunken well under it. Siblings rather than
