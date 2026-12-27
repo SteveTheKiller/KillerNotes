@@ -647,16 +647,25 @@ namespace KillerNotes.Screens
             return text;
         }
 
-        /// <summary>Black on white in every theme, because some cameras can't read it otherwise.</summary>
-        private static Border Picture(string text)
+        /// <summary>Dark on a white card in every theme, because some cameras can't read it otherwise. The card lies on four strokes
+        /// of the marker, and the app's icon is where the code leaves room for it.</summary>
+        private Canvas Picture(string text)
         {
-            const int side = 5;
-            var (path, size) = SyncQr.Draw(text);
-            var squares = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(path), Fill = Brushes.Black };
-            return new Border
+            const int side = 5, size = SyncQr.StyledSize, card = size * side, icon = SyncQr.IconSize * side - 2;
+            var strokes = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(SyncQr.Frame), Fill = K.P.Fill };
+            var squares = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(SyncQr.Style(text)), Fill = Brush.Parse(SyncQr.StyledInk) };
+            var white = new Border
             {
-                Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 14, 0, 0),
-                Child = new Viewbox { Width = size * side, Height = size * side, Child = new Canvas { Width = size, Height = size, Children = { squares } } },
+                Background = Brushes.White,
+                Child = new Viewbox { Width = card, Height = card, Child = new Canvas { Width = size, Height = size, Children = { squares } } },
+            };
+            var middle = Kit.AppIcon(icon);
+            Canvas.SetLeft(middle, (card - icon) / 2.0);
+            Canvas.SetTop(middle, (card - icon) / 2.0);
+            return new Canvas
+            {
+                Width = card, Height = card, Margin = new(0, 26, 0, 12), FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center,
+                Children = { strokes, white, middle },
             };
         }
     }
