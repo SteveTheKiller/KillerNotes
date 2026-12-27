@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using KillerFamily.Controls;
 using KillerNotes.Models;
@@ -203,11 +204,17 @@ namespace KillerNotes.Shell
         private void CloseTab(long id)
         {
             if (_tabs.Find(id) is not { } tab) return;
+            var (pad, dictation) = (_sketchPad, _dictation);
             NoteTabBar.FadeOut(tab, () =>
             {
                 // While it faded the notepad can have been locked, and then the tab stays, or another one opened, which
                 // has tabs of its own.
-                if (!NoteTabBar.Held && ReferenceEquals(_tabs.Find(id), tab)) RemoveTab(id);
+                if (NoteTabBar.Held || !ReferenceEquals(_tabs.Find(id), tab)) return;
+                // Something begun in the note meanwhile needs it open: a dialog with an answer for it, a drag or a word being
+                // composed, or a sketch or dictation. Typing doesn't, because closing saves it.
+                if (id == _currentId && (ComponentDispatcher.IsThreadModal || EditorIsHeld
+                    || _sketchPad != null && _sketchPad != pad || _dictation != null && _dictation != dictation)) return;
+                RemoveTab(id);
             });
         }
 

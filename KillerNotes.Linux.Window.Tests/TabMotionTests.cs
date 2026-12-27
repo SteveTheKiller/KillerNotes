@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using KillerNotes.Controls;
+using KillerNotes.Controls.Sketch;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
@@ -146,6 +147,46 @@ namespace KillerNotes.Linux.Window.Tests
             real.Named<TextBox>("TitleBox").Text = "typed at the last moment";
             await real.Until(() => real.NoteId != id, "the next note to open");
             Assert.Equal("typed at the last moment", NoteStore.GetNote(id)!.Title);
+        });
+
+        /// <summary>The link belongs into the note that it was asked for, not into the one behind it.</summary>
+        [Fact]
+        public Task ADialogOpenedWhileTheTabFadesKeepsTheNoteOpen() => With(3, async real =>
+        {
+            long id = real.NoteId;
+            var tab = Set(real).Find(id)!;
+            Call(real, "CloseTab", id);
+            await real.InDialog<InputDialog>(() => real.Press(Key.K, RawInputModifiers.Control), _ => Task.Delay((int)(2 * Anim.FadeMs / Anim.Speed)));
+            Assert.Equal(id, real.NoteId);
+            Assert.Contains(tab, Set(real).Tabs);
+            await real.Until(() => Cell(real, tab).Opacity == 1, "the tab to come back");
+        });
+
+        [Fact]
+        public Task ASketchPadOpenedWhileTheTabFadesKeepsTheNoteOpen() => With(3, async real =>
+        {
+            long id = real.NoteId;
+            Call(real, "CloseTab", id);
+            real.Press(Key.F7);
+            var pad = RealWindow.Windows.OfType<SketchPadWindow>().Single(w => w.IsVisible);
+            try
+            {
+                await Task.Delay((int)(2 * Anim.FadeMs / Anim.Speed));
+                real.Settle();
+                Assert.Equal(id, real.NoteId);
+            }
+            finally { pad.Close(); }
+            await real.Until(() => !RealWindow.Windows.OfType<SketchPadWindow>().Any(w => w.IsVisible), "the pad to close");
+
+            // One that was open before is no reason to keep the tab.
+            real.Press(Key.F7);
+            pad = RealWindow.Windows.OfType<SketchPadWindow>().Single(w => w.IsVisible);
+            try
+            {
+                Call(real, "CloseTab", id);
+                await real.Until(() => real.NoteId != id, "the next note to open");
+            }
+            finally { pad.Close(); }
         });
 
         [Fact]
