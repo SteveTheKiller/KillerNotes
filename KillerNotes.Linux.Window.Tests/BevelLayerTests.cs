@@ -150,6 +150,9 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 (dialog as FileDialog)?.Prepare();
                 dialog.Show();
+                // The title's box reaches into the picker's path box, and the first folder takes a while to be written there.
+                if (dialog is FileDialog)
+                    await real.Until(() => dialog.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "PathBox").Text is { Length: > 0 }, "the picker's folder", 30);
                 await DrawsAsNew(real, Lettering(dialog), kind);
             }
             finally { dialog.Close(); real.Window.Activate(); await Rest(real); }
