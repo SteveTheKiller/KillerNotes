@@ -39,10 +39,10 @@ namespace KillerNotes.Documents
             var note = _note;
             string? size = level == 0 ? null : (Body * HeadingScale[level - 1]).ToString("0.##", CultureInfo.InvariantCulture);
             var (anchor, caret) = (Anchor, Caret);
-            int last = LastSelected;
+            var lines = SelectedBlocks;
             Group(() =>
             {
-                for (int i = Start.Block, end = last; i <= end; i++)
+                foreach (int i in lines)
                 {
                     if (!Blocks[i].IsParagraph || IsRule(Blocks[i].Node)) continue;
                     (Anchor, Caret) = (new(i, 0), new(i, Blocks[i].Length));
@@ -67,7 +67,7 @@ namespace KillerNotes.Documents
         /// <summary>Puts a checkbox in front of every selected line, or takes them off when all have one.</summary>
         internal bool ToggleChecklist()
         {
-            var lines = Enumerable.Range(Start.Block, LastSelected - Start.Block + 1).Where(i => Blocks[i].IsParagraph && !IsRule(Blocks[i].Node)).ToList();
+            var lines = SelectedBlocks.Where(i => Blocks[i].IsParagraph && !IsRule(Blocks[i].Node)).ToList();
             if (lines.Count == 0) return false;
             bool remove = lines.All(i => HasBox(NoteInlines.Text(Blocks[i].Node)));
             var note = _note;
@@ -121,7 +121,7 @@ namespace KillerNotes.Documents
             return Commit(note, new(under, 0));
         }
 
-        private IEnumerable<NoteBlock> RulesSelected => Blocks.Skip(Start.Block).Take(End.Block - Start.Block + 1).Where(b => IsRule(b.Node));
+        private IEnumerable<NoteBlock> RulesSelected => SelectedParts().Select(part => Blocks[part.Block]).Where(b => IsRule(b.Node));
 
         /// <summary>The styles of the rules in the selection, in order.</summary>
         internal IReadOnlyList<NoteRule> SelectedRules => [.. RulesSelected.Select(b => NoteRule.Read(b.Node))];

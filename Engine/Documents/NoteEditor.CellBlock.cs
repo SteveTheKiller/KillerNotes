@@ -20,11 +20,61 @@ namespace KillerNotes.Documents
                     if (a.Take(depth).SequenceEqual(b.Take(depth))) return null;   // one cell, so the text in it
                     var table = NoteTree.At(_note, a, depth - 3);
                     var (from, to) = (Spot(table, a, depth), Spot(table, b, depth));
-                    return (a, depth - 3, Math.Min(from.Row, to.Row), Math.Max(from.Row, to.Row),
-                        Math.Min(from.Left, to.Left), Math.Max(from.Right, to.Right));
+                    int top = Math.Min(from.Row, to.Row), bottom = Math.Max(from.Row, to.Row);
+                    var (left, right) = Widened(table, top, bottom, Math.Min(from.Left, to.Left), Math.Max(from.Right, to.Right));
+                    return (a, depth - 3, top, bottom, left, right);
                 }
                 return null;
             }
+        }
+
+        /// <summary>The columns of a block, with room for every merged cell that reaches into it. A cell is taken whole or not
+        /// at all, and the rows stay equally wide.</summary>
+        private static (int Left, int Right) Widened(NoteNode table, int top, int bottom, int left, int right)
+        {
+            var firsts = NoteTableStyle.FirstColumns(table);
+            var spans = new List<(int From, int To)>();
+            int row = 0;
+            for (int g = 0; g < table.Children.Count; g++)
+                for (int r = 0; r < table.Children[g].Children.Count; r++, row++)
+                {
+                    if (row < top || row > bottom) continue;
+                    var cells = table.Children[g].Children[r].Children;
+                    for (int c = 0; c < cells.Count; c++)
+                        if (NoteTableStyle.Span(cells[c]) is > 1 and int span) spans.Add((firsts[g][r][c], firsts[g][r][c] + span - 1));
+                }
+            // One merged cell can let the block reach the next one.
+            for (bool grew = true; grew;)
+            {
+                grew = false;
+                foreach (var (from, to) in spans)
+                    if (from <= right && to >= left && (from < left || to > right)) (left, right, grew) = (Math.Min(left, from), Math.Max(right, to), true);
+            }
+            return (left, right);
+        }
+
+        /// <summary>The blocks a command on the selected lines is for: those in the chosen cells, or else all from the first
+        /// selected line to the last.</summary>
+        internal IReadOnlyList<int> SelectedBlocks => CellBlock is { } cells ? BlocksIn(cells) : [.. Enumerable.Range(Start.Block, LastSelected - Start.Block + 1)];
+
+        private List<int> BlocksIn((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) cells) =>
+            [.. Enumerable.Range(0, Blocks.Count).Where(i => InCellBlock(cells, i))];
+
+        /// <summary>The selected part of each block that has any. A chosen cell is taken whole, wherever in it the selection
+        /// began or ended.</summary>
+        private IEnumerable<(int Block, int From, int To)> SelectedParts()
+        {
+            if (CellBlock is { } cells) return BlocksIn(cells).Select(i => (i, 0, Blocks[i].Length));
+            var (start, end) = (Start, End);
+            return Enumerable.Range(start.Block, end.Block - start.Block + 1)
+                .Select(i => (i, i == start.Block ? start.Offset : 0, i == end.Block ? end.Offset : Blocks[i].Length));
+        }
+
+        /// <summary>How many table cells there are around a block inside the chosen cell it is in.</summary>
+        internal int CellsWithin((int[] Path, int Depth, int Top, int Bottom, int Left, int Right) cells, int block)
+        {
+            var path = Blocks[block].Path;
+            return Enumerable.Range(cells.Depth + 4, Math.Max(0, path.Length - cells.Depth - 4)).Count(depth => NoteTree.At(_note, path, depth).Kind == NodeKind.TableCell);
         }
 
         /// <summary>Whether a block of the note is in one of the cells of a block of cells.</summary>

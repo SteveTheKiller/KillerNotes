@@ -17,7 +17,12 @@ namespace KillerNotes.Surface
         internal NoteImage? Image { get; } = image;
 
         /// <summary>The innermost table cell around it.</summary>
-        internal Rect? Cell { get; set; }
+        internal Rect? Cell => _cells.Count > 0 ? _cells[0] : null;
+
+        /// <summary>All the table cells around it, from the innermost out.</summary>
+        internal IReadOnlyList<Rect> Cells => _cells;
+        private readonly List<Rect> _cells = [];
+        internal void PutIn(Rect cell) => _cells.Add(cell);
     }
 
     /// <summary>The room a picture beside the text takes, in the element it was put in or in one below.</summary>
@@ -362,7 +367,7 @@ namespace KillerNotes.Surface
                     for (int c = cells.Count - 1; c >= 0; c--)
                     {
                         var rect = new Rect(cells[c].X, y, cells[c].Width, height);
-                        for (int i = cells[c].Places; i < cells[c].End; i++) Places[i].Cell ??= rect;
+                        for (int i = cells[c].Places; i < cells[c].End; i++) Places[i].PutIn(rect);
                         // Behind whatever the cell holds, such as a table of its own.
                         Fill(cells[c].Fills, Grid(cells[c].Node, rect, Ground(cells[c].Node) ?? Ground(row) ?? Ground(group)), held);
                     }
@@ -371,7 +376,7 @@ namespace KillerNotes.Surface
                     {
                         held.Remove(ends);
                         var rect = new Rect(ends.X, ends.Top, ends.Width, ends.Above);
-                        for (int i = ends.Places; i < ends.End; i++) Places[i].Cell ??= rect;
+                        for (int i = ends.Places; i < ends.End; i++) Places[i].PutIn(rect);
                         Fill(ends.Fills, Grid(ends.Node, rect, ends.Ground), held);
                     }
                     y += height;

@@ -7,7 +7,7 @@ namespace KillerNotes.Documents
         /// it, and a list of another kind changes to this one.</summary>
         internal bool ToggleList(string marker)
         {
-            var lines = Enumerable.Range(Start.Block, LastSelected - Start.Block + 1).ToList();
+            var lines = SelectedBlocks.ToList();
             var lists = lines.Select(i => ListAround(Blocks[i])).ToList();
             if (lists.All(depth => depth > 0))
             {
@@ -80,7 +80,7 @@ namespace KillerNotes.Documents
         {
             var lines = new List<int>();
             var taken = new List<int[]>();
-            for (int i = Start.Block; i <= LastSelected; i++)
+            foreach (int i in SelectedBlocks)
             {
                 var path = Blocks[i].Path;
                 int item = NoteTree.DepthOf(_note, path, NodeKind.ListItem);

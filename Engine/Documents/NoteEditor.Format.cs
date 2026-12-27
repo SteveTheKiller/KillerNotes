@@ -175,12 +175,11 @@ namespace KillerNotes.Documents
                     if (node.Kind == NodeKind.Run) { if (node.Text.Length > 0) yield return inside(around, node); }
                     else if (NoteInlines.IsSpan(node.Kind)) foreach (var shown in Walk(node.Children, inside(around, node))) yield return shown;
             }
-            var (start, end) = (Start, End);
-            for (int i = start.Block; i <= end.Block; i++)
+            foreach (var (i, from, to) in SelectedParts())
             {
                 var block = Blocks[i];
                 if (!block.IsParagraph) continue;
-                var selected = NoteInlines.Slice(block.Node.Children, i == start.Block ? start.Offset : 0, i == end.Block ? end.Offset : block.Length);
+                var selected = NoteInlines.Slice(block.Node.Children, from, to);
                 foreach (var shown in Walk(selected, line(block))) yield return shown;
             }
         }
@@ -223,12 +222,10 @@ namespace KillerNotes.Documents
         private bool ChangeText(Func<NoteBlock, IReadOnlyList<NoteNode>, List<NoteNode>> change)
         {
             var note = _note;
-            var (start, end) = (Start, End);
-            for (int i = start.Block; i <= end.Block; i++)
+            foreach (var (i, from, to) in SelectedParts())
             {
                 var block = Blocks[i];
                 if (!block.IsParagraph) continue;
-                int from = i == start.Block ? start.Offset : 0, to = i == end.Block ? end.Offset : block.Length;
                 var inlines = block.Node.Children;
                 List<NoteNode> changed;
                 if (from == 0 && to == block.Length) changed = NoteInlines.Join(change(block, inlines));   // empty lines too
@@ -244,7 +241,7 @@ namespace KillerNotes.Documents
         internal bool SetParagraphFormat(string property, string? value)
         {
             var note = _note;
-            for (int i = Start.Block; i <= LastSelected; i++)
+            foreach (int i in SelectedBlocks)
                 if (Blocks[i].IsParagraph && Blocks[i].Node[property] != value)
                     note = NoteTree.Replace(note, Blocks[i].Path, Blocks[i].Path.Length, Blocks[i].Node.With(property, value));
             return Commit(note, Anchor, Caret);
@@ -257,7 +254,7 @@ namespace KillerNotes.Documents
         internal bool IndentLines(bool back, Func<string, bool> startsRight)
         {
             var note = _note;
-            for (int i = Start.Block; i <= LastSelected; i++)
+            foreach (int i in SelectedBlocks)
             {
                 var (path, line) = (Blocks[i].Path, Blocks[i].Node);
                 if (!Blocks[i].IsParagraph || NoteTree.DepthOf(_note, path, NodeKind.ListItem) > NoteTree.DepthOf(_note, path, NodeKind.TableCell)) continue;

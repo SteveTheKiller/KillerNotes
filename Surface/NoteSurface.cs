@@ -541,8 +541,10 @@ namespace KillerNotes.Surface
                         // A block of cells is shown as its whole cells, which reading order doesn't follow.
                         if (cells is { } chosen)
                         {
-                            if (place.Cell is { } cell && Editor.InCellBlock(chosen, block) && shaded.Add(cell.Translate(at)))
-                                context.FillRectangle(Look.Selection, cell.Translate(at));
+                            if (place.Cells.Count == 0 || !Editor.InCellBlock(chosen, block)) continue;
+                            // The chosen cell itself, also around a block of a table inside it.
+                            var cell = place.Cells[Math.Min(Editor.CellsWithin(chosen, block), place.Cells.Count - 1)].Translate(at);
+                            if (shaded.Add(cell)) context.FillRectangle(Look.Selection, cell);
                             continue;
                         }
                         if (block < start.Block || block > end.Block) continue;

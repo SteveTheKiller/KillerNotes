@@ -222,7 +222,8 @@ internal sealed class NoteView : ScrollViewer
 
     internal NoteLine? CaretLine => Line(Engine.Caret.Block);
 
-    internal IEnumerable<NoteLine> SelectedLines => Lines.Where(l => l.Block >= Engine.Start.Block && l.Block <= Engine.LastSelected);
+    internal IEnumerable<NoteLine> SelectedLines =>
+        Engine.SelectedBlocks.Where(i => Engine.Blocks[i].IsParagraph).Select(i => new NoteLine(i, Engine.Blocks[i].Node));
 
     internal NoteLine? LineAt(int block) => Line(Math.Clamp(block, 0, Engine.Blocks.Count - 1));
 

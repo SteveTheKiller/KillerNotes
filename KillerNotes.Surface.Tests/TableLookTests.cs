@@ -107,6 +107,34 @@ namespace KillerNotes.Surface.Tests
             Assert.Equal(before, stage.Surface.CaretRect(new(3, 0)).Y);
         });
 
+        /// <summary>A chosen cell is shaded to its edges, also beside a table it holds.</summary>
+        [Fact]
+        public Task AChosenCellIsShadedAroundATableInsideIt()
+        {
+            static NoteNode Cell(params NoteNode[] blocks) => NoteNode.Create(NodeKind.TableCell, blocks).With("Padding", "12,8,12,8");
+            static NoteNode Line(string text) => NoteNode.Paragraph(NoteNode.Run(text)).With("Margin", "0,0,0,0");
+            static NoteNode Table(params NoteNode[] rows) => NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup, rows)).With("Margin", "0,0,0,0");
+            static NoteNode Row(params NoteNode[] cells) => NoteNode.Create(NodeKind.TableRow, cells);
+            var note = NoteNode.Create(NodeKind.Section,
+                Table(Row(Cell(Line("a")), Cell(Line("b"))), Row(Cell(Table(Row(Cell(Line("in"))))), Cell(Line("d"))), Row(Cell(Line("e")), Cell(Line("f")))),
+                NoteNode.Paragraph());
+            return Stage.Run(note, stage =>
+            {
+                int Block(string text) => Enumerable.Range(0, stage.Editor.Blocks.Count).First(i => stage.Editor.Blocks[i].IsParagraph && NoteInlines.Text(stage.Editor.Blocks[i].Node) == text);
+                stage.Editor.Select(new(Block("a"), 0), new(Block("e"), 1));
+                var pixels = Pixels(stage);
+                // Five pixels into the outer cell, left of what it holds.
+                double x = stage.Surface.CaretRect(new(Block("a"), 0)).X - 7;
+                uint At(string beside)
+                {
+                    var at = stage.InWindow(new(x, stage.Surface.CaretRect(new(Block(beside), 0)).Center.Y));
+                    return pixels[(int)at.X, (int)at.Y];
+                }
+                Assert.NotEqual(0xFFFFFFu, At("a"));
+                Assert.Equal(At("a"), At("in"));
+            });
+        }
+
         [Fact]
         public Task ColumnsFitTheLongestLineInThem() => Stage.Run(Note(new()), stage =>
         {
