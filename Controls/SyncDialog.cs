@@ -210,7 +210,7 @@ namespace KillerNotes.Controls
                 if (!_desk.IsBusy && had != _desk.Known) { had = _desk.Known; known.Children.Clear(); if (had.Count > 0) KnownList(known, had); }
                 var code = _desk.Invitation?.Code; now = code?.ToString() ?? ""; copy.Visibility = code != null ? Visibility.Visible : Visibility.Collapsed; again.Visibility = code == null && !_desk.IsBusy ? Visibility.Visible : Visibility.Collapsed; if (again.Visibility == Visibility.Visible) _first = again;
                 text.Visibility = code == null && !_desk.IsBusy ? Visibility.Collapsed : Visibility.Visible; if (was == now) return; was = now; place.Children.Clear(); if (code == null) return;
-                place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(now)); if (_desk.Until is { } until) place.Children.Add(Middle(Words(Text("Until", _app.Writer.Date(until, true)), brush: "MutedTextBrush", top: 4)));
+                place.Children.Add(Styled(_desk.LinkOf(code))); place.Children.Add(CodeText(now)); if (_desk.Until is { } until) place.Children.Add(Middle(Words(Text("Until", _app.Writer.Date(until, true)), brush: "MutedTextBrush", top: 4)));
             };
         }
 
@@ -235,7 +235,7 @@ namespace KillerNotes.Controls
             if (_desk.Code is not { } code) { Foot(Push(Text("Back"), _desk.Back)); return; }
             Head(Text("CodeHead")); Add(Words(Text("CodeText"))); var counts = Words("", top: 8); Add(counts);
             _refresh = () => { counts.Text = _desk.IsNewCode ? Text("CodeNew") : _desk.MayCount ? Text("CodeMayCount") : ""; counts.Visibility = counts.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; };
-            var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Picture(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
+            var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Styled(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
             Button print = null!; print = Push(Text("Print"), () => Print(Sheet(code), print));
             place.Children.Add(Middle(Tools(print, Push(Word("Str_Btn_Save"), () => Store(Sheet(code))), Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString())))));
             Foot(Push(Text("NotNow"), _desk.Back), Push(Text("CodeSaved"), () => _desk.Saved(), true)); _first = print;
@@ -415,11 +415,22 @@ namespace KillerNotes.Controls
         private static TextBox Box(string name) { var box = new TextBox { FlowDirection = FlowDirection.LeftToRight, MaxLength = 200 }; box.SetResourceReference(StyleProperty, "DarkTextBox"); System.Windows.Automation.AutomationProperties.SetName(box, name); return box; }
         private new TextBox Name() { var box = Box(Text("DeviceName")); box.ClearValue(FlowDirectionProperty); box.SetResourceReference(FontFamilyProperty, "UiFont"); box.MaxLength = 100; box.Text = _desk.Device; box.TextChanged += (_, _) => _desk.Device = box.Text; return box; }
 
-        /// <summary>Black on white in every theme, because some cameras can't read it otherwise.</summary>
+        /// <summary>The one for paper, black on white.</summary>
         private static FrameworkElement Picture(string text, double module = 5)
         {
             var (path, size) = SyncQr.Draw(text); var square = new Canvas { Width = size, Height = size }; square.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(path), Fill = Brushes.Black });
             return new Border { Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center, Child = new Viewbox { Width = size * module, Height = size * module, Child = square } };
+        }
+        /// <summary>The one for a screen: on a card in four strokes of the marker, with the app's icon where the code leaves room for it.</summary>
+        private static FrameworkElement Styled(string text)
+        {
+            const int Side = 5, Card = SyncQr.StyledSize * Side; const double Icon = SyncQr.IconSize * Side - 2;
+            var card = new Canvas { Width = Card, Height = Card, Margin = new Thickness(0, 12, 0, 12), FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Center };
+            var frame = new System.Windows.Shapes.Path { Data = Geometry.Parse(SyncQr.Frame) }; frame.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentFillBrush"); card.Children.Add(frame);
+            var squares = new Canvas { Width = SyncQr.StyledSize, Height = SyncQr.StyledSize }; squares.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(SyncQr.Style(text)), Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(SyncQr.StyledInk)) });
+            card.Children.Add(new Border { Background = Brushes.White, Child = new Viewbox { Width = Card, Height = Card, Child = squares } });
+            var icon = new AppIcon { Width = Icon, Height = Icon }; if (DialogChrome.SetTitleIcon(icon)) { Canvas.SetLeft(icon, (Card - Icon) / 2); Canvas.SetTop(icon, (Card - Icon) / 2); card.Children.Add(icon); }
+            return card;
         }
         /// <summary>In the app's own font S and 5 look nearly the same.</summary>
         private static readonly FontFamily CodeFont = new FontFamily("Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace");
