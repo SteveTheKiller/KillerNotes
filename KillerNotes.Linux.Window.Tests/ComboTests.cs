@@ -5,7 +5,7 @@ using Xunit;
 
 namespace KillerNotes.Linux.Window.Tests
 {
-    /// <summary>The app's drop-down boxes (KnCombo in Controls/AppStyles.xaml), in the real window.</summary>
+    /// <summary>The app's drop-down boxes (KnCombo in Controls/AppStyles.xaml, the kit's DarkComboBox), in the real window.</summary>
     public sealed class ComboTests
     {
         // A box takes the theme's control corners: square in 98SE, as Windows 98's were, round in the others.
@@ -42,6 +42,13 @@ namespace KillerNotes.Linux.Window.Tests
                 int x0 = (int)Math.Round(at.X), y0 = (int)Math.Round(at.Y);
                 int corner = Gray(x0, y0), edge = Gray(x0 + 6, y0);
                 Assert.True(square == Math.Abs(corner - edge) <= 8, $"{theme}: the box's corner is {corner}, its top edge {edge}.");
+                if (theme != Services.Theme.SE98) return;
+                // Windows 98's field: sunken two pixels deep, gray over black, white inside with the grain on it, and at its
+                // right end a raised gray button.
+                Assert.Equal((0x80, 0), (Gray(x0 + 20, y0), Gray(x0 + 20, y0 + 1)));
+                int right = x0 + (int)Math.Round(combo.Bounds.Width), foot = y0 + (int)Math.Round(combo.Bounds.Height);
+                Assert.InRange(Gray(right - 40, y0 + 5), 235, 255);
+                Assert.Equal((255, 0), (Gray(right - 10, y0 + 2), Gray(right - 10, foot - 3)));
             }
             finally { card.IsVisible = false; Services.ThemeManager.Apply(previous); real.Settle(); }
         });

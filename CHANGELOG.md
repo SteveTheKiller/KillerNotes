@@ -54,7 +54,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
 - On Windows and Linux, a window's main button, such as OK, Save or Download, is filled with the accent. An answer that deletes or replaces is red, and where nothing brings the old state back, `Enter` cancels.
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes.
+- On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, the title bar grows with the app size there, and drop-down lists look like Windows 98's.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
 - The app has a new icon, with matching ones for shared notes (.knote) and databases (.kndb). On Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.

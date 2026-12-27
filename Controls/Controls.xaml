@@ -3962,7 +3962,9 @@
                                     MaxHeight="220"
                                     Effect="{DynamicResource ComboPopupShadow}">
                                 <Grid>
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <!-- An app with a long list sets ScrollViewer.CanContentScroll, and only the rows in sight are made. -->
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                  CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
                                     <!-- Grain last, over the items, so a highlighted row keeps its texture. -->
