@@ -38,9 +38,10 @@ namespace KillerNotes.Controls
 
         private void OnLayoutUpdated(object? sender, EventArgs e)
         {
-            if (RenderSize.Width <= 0) return;
-            ShowContent(Mark == NoMark);
-            if (!At().Equals(_drawn)) InvalidateVisual();
+            // Every theme but 98SE takes this out of the button, and then the content has to come back.
+            bool here = this.Visibility == Visibility.Visible && RenderSize.Width > 0;
+            ShowContent(!here || Mark == NoMark);
+            if (here && !At().Equals(_drawn)) InvalidateVisual();
         }
 
         private const char NoMark = '\0';
