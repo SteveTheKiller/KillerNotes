@@ -33,7 +33,7 @@
 
                 <!-- Body: heading + the input box -->
                 <StackPanel Grid.Row="1" Margin="8,8,8,8">
-                    <TextBlock x:Name="HeadingText" Foreground="{StaticResource TextBrush}"
+                    <TextBlock x:Name="HeadingText" Foreground="{DynamicResource TextBrush}"
                                FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
                     <!-- EditFieldTextBox (Controls.xaml): the search-box look - flat
                          SearchFieldBrush, themed focus border, white + sunken on 98SE. This was
@@ -52,7 +52,7 @@
                             Style="{StaticResource SurfaceButton}"
                             MinWidth="80" Padding="12,2" Margin="0,0,8,0"/>
                     <Button x:Name="OkButton" Content="OK" Click="OK_Click"
-                            Style="{StaticResource OutlineButton}"
+                            Style="{StaticResource PrimaryButton}" FontSize="12"
                             MinWidth="80" Padding="12,2"/>
                 </StackPanel>
             </Grid>

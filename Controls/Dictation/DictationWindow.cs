@@ -358,7 +358,7 @@ namespace KillerNotes.Controls.Dictation
             var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
 
             _recordBtn = new Button { Content = L("Str_Dict_Record", "Record"), MinWidth = 96, Height = 30,
-                                      Style = S("OutlineButton") };
+                                      Style = S("SurfaceButton") };
             SetButtonFace(_recordBtn, 0xE720, L("Str_Dict_Record", "Record"));
             _recordBtn.Click += (_, _) => ToggleRecord();
             row.Children.Add(_recordBtn);
@@ -567,7 +567,7 @@ namespace KillerNotes.Controls.Dictation
                                        Margin = new Thickness(0, 12, 0, 0) };
 
             _printBtn = new Button { Content = L("Str_Dict_Print", "Print to note"), MinWidth = 120, Height = 30,
-                                     IsDefault = true, Style = S("OutlineButton") };
+                                     IsDefault = true, Style = S("PrimaryButton") };
             SetButtonFace(_printBtn, 0xE749, L("Str_Dict_Print", "Print to note"));
             _printBtn.Click += (_, _) => PrintText();
             row.Children.Add(_printBtn);

@@ -60,6 +60,35 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        /// <summary>A title built in code stands on Light's marker stroke like every other title, also in the color picker, whose
+        /// name starts with another word.</summary>
+        [Theory]
+        [InlineData("KillerNotes", 6)]
+        [InlineData("ColorNotes", 5)]
+        public Task ATitleBuiltInCodeStandsOnTheMarkerStroke(string name, int split) => RealWindow.Run(async real =>
+        {
+            var before = ThemeManager.Current;
+            var title = (Control)KillerNotes.Controls.DialogChrome.Wordmark("SketchPad", name, split, null);
+            var box = new Avalonia.Controls.Window { Width = 400, Height = 80, Content = title };
+            box.Show();
+            try
+            {
+                foreach (var (theme, stroke) in new[] { (Theme.Light, true), (Theme.Dark, false) })
+                {
+                    ThemeManager.Apply(theme);
+                    await Task.Delay(200);
+                    real.Settle();
+                    int strokes = title.GetVisualDescendants().OfType<TextBlock>().Count(text => text.IsEffectivelyVisible && text.Background is not null);
+                    Assert.Equal(stroke ? 1 : 0, strokes);
+                }
+            }
+            finally
+            {
+                ThemeManager.Apply(before);
+                box.Close();
+            }
+        });
+
         private static Color? Of(IBrush? brush) => (brush as ISolidColorBrush)?.Color;
 
         private static void Call(SketchPadWindow pad, string method, params object[] with) =>

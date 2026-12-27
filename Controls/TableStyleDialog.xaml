@@ -100,7 +100,7 @@
                 </CheckBox>
                 <Button x:Name="CancelButton" Grid.Column="1" Content="{DynamicResource Str_Btn_Cancel}" Style="{StaticResource SurfaceButton}" VerticalAlignment="Center"
                         FontFamily="{DynamicResource UiFont}" MinWidth="80" Padding="12,2" Margin="0,0,8,0" Click="Cancel_Click"/>
-                <Button x:Name="OkButton" Grid.Column="2" Content="{DynamicResource Str_Btn_OK}" Style="{StaticResource OutlineButton}" VerticalAlignment="Center"
+                <Button x:Name="OkButton" Grid.Column="2" Content="{DynamicResource Str_Btn_OK}" Style="{StaticResource PrimaryButton}" FontSize="12" VerticalAlignment="Center"
                         FontFamily="{DynamicResource UiFont}" MinWidth="80" Padding="12,2" IsDefault="True" Click="OK_Click"/>
             </Grid>
         </Grid>

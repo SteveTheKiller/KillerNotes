@@ -149,9 +149,8 @@
                                 Width="34" Padding="0" Margin="6,0,0,0" ToolTip="{DynamicResource Str_TT_Backups}"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <!-- OutlineButton (family standard): accent outline, fills solid on hover -->
                         <Button x:Name="OpenBtn" Content="{DynamicResource Str_Btn_Open}" Click="Open_Click"
-                                Style="{StaticResource OutlineButton}" MinWidth="80" Padding="12,2"/>
+                                Style="{StaticResource PrimaryButton}" FontSize="12" MinWidth="80" Padding="12,2"/>
                     </StackPanel>
                 </Grid>
             </Grid>

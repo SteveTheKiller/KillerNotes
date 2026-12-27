@@ -190,7 +190,7 @@
             <!-- Footer: one Close button at the right, 8px in from the window's sides. -->
             <DockPanel Grid.Row="2" Margin="8,0,8,8" LastChildFill="False">
                 <Button x:Name="CloseBtn" DockPanel.Dock="Right" Content="{DynamicResource Str_Sys_Close}" Click="Close_Click"
-                        Style="{StaticResource OutlineButton}" MinWidth="80" Padding="12,2"/>
+                        Style="{StaticResource PrimaryButton}" FontSize="12" MinWidth="80" Padding="12,2"/>
             </DockPanel>
         </Grid>
     </ContentControl>

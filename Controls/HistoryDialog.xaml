@@ -136,9 +136,8 @@
                                FontSize="10.5" VerticalAlignment="Center" TextWrapping="Wrap"
                                Margin="0,0,120,0"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <!-- OutlineButton (family standard): accent outline, fills solid on hover -->
                         <Button x:Name="RestoreBtn" Content="{DynamicResource Str_Btn_RestoreVersion}" Click="Restore_Click"
-                                Style="{StaticResource OutlineButton}" MinWidth="120" Padding="14,5" IsEnabled="False"/>
+                                Style="{StaticResource PrimaryButton}" FontSize="12" MinWidth="120" Padding="14,5" IsEnabled="False"/>
                     </StackPanel>
                 </Grid>
             </Grid>
