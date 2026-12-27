@@ -17,39 +17,20 @@
     <bugTrackerUrl>https://github.com/SteveTheKiller/KillerNotes/issues</bugTrackerUrl>
     <tags>notes notepad encrypted sqlite markdown dictation portable</tags>
     <summary>Open-source notes app for Windows with rich text, tags, instant search, dictation, sketches and optional encryption.</summary>
-    <description>Notes that keep up. A searchable, organized replacement for the 80-tab Notepad workflow: rich notes with inline images and tables, instant full-text search, and optional password protection for the whole database.
+    <description>Free and open-source encrypted notepad for Windows, for everyone who keeps too many Notepad tabs open. KillerNotes keeps your notes in one searchable database on your own computer.
 
-- Rich text, lists, tables, rules, inline images, spell check, word wrap, line numbers, title colors, font controls and a color picker with a desktop eyedropper
-- Markdown uses the same toolbar and context cards to insert source syntax for formatting, headings, lists, links, pipe tables and rules
-- Instant search across titles, text and tags, with filters, quoted phrases and saved searches; Ctrl+F searches the open note without changing it
-- Nested, colorable groups, tag filters, flexible sorting and adjustable sidebar density; Ctrl+Z undoes sidebar moves, reorders and deletes
-- Note and group cards for color, tags, filing, duplicate and save as template
-- Group manager (Alt+Shift+O): a searchable group tree and sortable note list with drag-and-drop filing and undo
-- Export the whole notepad as Markdown in one step (Alt+E)
-- Syntax highlighting for PowerShell, JSON, SQL, C#, Python and ten more, detected in each paragraph
-- Hyperlinks: Ctrl+K links the selection, typed URLs auto-link, and only web and mail addresses ever open
-- Wikilinks between notes, with incoming and outgoing links, links to notes that do not exist yet, a graph and a heading outline
-- Offline dictation (Ctrl+M): record and transcribe locally, then insert text, an editable recording or both. The speech engine and model download on first use for your processor
-- Edit recordings on the waveform with undo; store lossless FLAC and export WAV or MP3
-- SketchPad (F7): pen, shapes, fill, text labels and eraser on single keys; print the drawing inline and double-click it later to keep editing
-- Killculator (F5): a themed calculator under the notes list that prints the result or the whole running equation into the note
-- Custom fonts for header, sidebar and note text independently, from any installed font or a dropped .ttf/.otf
-- Autosave, saved cursor and scroll positions, and a compact preview dropdown for Source, Rendered and Split views (F4), with Markdown and sanitized HTML preview
-- Storage: one SQLite database in a configurable location, portable next to the exe if you like, managed from the Manage databases dialog
-- Version history (Alt+H), a 30-day trash, note templates (Alt+T), daily notes (Alt+D), headings with an outline, checkbox lines and pinned notes
-- Scheduled backups with retention, immediate backup (Shift+F6), failure warnings and a restore check that reads the copy without touching your notes
-- Lock now (Ctrl+Shift+U) closes a password-protected notepad without quitting, and it locks itself when Windows locks or sleeps, or after an idle time you choose
-- Quick note: a small capture box from the tray icon, the taskbar jump list or Win+Alt+N
-- Import a folder of notes from a KillerNotes export, an Obsidian vault or other Markdown, with a preview first
-- Password protection: optional SQLCipher AES-256 encryption of the whole database, set, changed or removed at any time, with no recovery for a lost password
-- Share notes or databases with optional passwords; export notes as Markdown, text, rich text or HTML, with pictures, sketches and recordings
-- Command line for search, editing, sharing, export, templates, groups, tags, recovery and backups
-- Keyboard-first: every function has a shortcut, F1 opens the visual keyboard map, and the whole app scales for accessibility from 70% to 250%
-- Fourteen themes including a full 98SE recreation; Dark, Light, Black, 98SE and Trash Polka each carry eight accent colors for 49 looks in all
-- Localized in twenty-eight languages, falling back to English
-- One self-contained Windows EXE, no runtime install; installs per-user or for all users, or runs portable
-- Sync between Windows, Linux and Android, end-to-end encrypted, and off until you turn it on
-- GPLv3, no account, no telemetry
+- Write with formatting, lists, tables, and pictures, or in Markdown with a preview
+- Search titles, text, and tags as you type, and save the searches you use often
+- Organize notes with nested groups, tags, and templates, and link notes to each other and see the links in a graph
+- Dictate on your own computer, with the speech engine downloaded when you first use it, and keep the recording in the note
+- Draw in SketchPad, calculate in Killculator, and highlight code
+- Optionally encrypt the whole database with a password (SQLCipher, AES-256), with no recovery for a lost password
+- Go back to earlier versions, restore from a 30-day trash, and schedule backups that check themselves
+- Import folders of Markdown, including Obsidian vaults, and export to Markdown, text, rich text, or HTML
+- Sync between Windows, Linux, and Android, end-to-end encrypted, and off until you turn it on
+- Fourteen themes and twenty-eight languages
+- Installs for your account or for all users, or runs portable, as one EXE with no separate runtime to install
+- GPLv3, no account, no telemetry. Without sync, the only connection KillerNotes makes on its own is an update check, which can be turned off
     </description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerNotes/releases/tag/vREPLACE_VERSION</releaseNotes>
   </metadata>
