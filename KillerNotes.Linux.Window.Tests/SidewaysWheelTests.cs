@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
@@ -32,6 +33,27 @@ namespace KillerNotes.Linux.Window.Tests
             real.Window.MouseWheel(Middle(real), new Vector(1, 0));
             real.Settle();
             Assert.True(real.Editor.Offset.X < right, $"offset {real.Editor.Offset}");
+        });
+
+        /// <summary>Two fingers on a touchpad seldom go straight down. Each direction goes as far as it does alone.</summary>
+        [Fact]
+        public Task ATouchpadScrollsBothWaysAtOnce() => RealWindow.Run(real =>
+        {
+            Wide(real);
+            real.WriteNote(string.Join("\n", Enumerable.Repeat(new string('w', 400), 60)));
+            real.Editor.PageWidth = 3000;
+            real.Settle();
+            Vector After(Vector move)
+            {
+                real.Editor.Offset = default;
+                real.Settle();
+                real.Window.MouseWheel(Middle(real), move);
+                real.Settle();
+                return real.Editor.Offset;
+            }
+            double right = After(new Vector(-0.5, 0)).X, down = After(new Vector(0, -0.5)).Y;
+            Assert.True(right > 0 && down > 0, $"{right} {down}");
+            Assert.Equal(new Vector(right, down), After(new Vector(-0.5, -0.5)));
         });
 
         [Fact]

@@ -129,8 +129,7 @@ namespace KillerNotes.Services
 #if !NET48
             // The chosen size in the app's language, or else the most accurate one that suits it: an English model
             // writes nonsense for any other language, so it is never used for one.
-            string size = want is { Length: > 0 } && want.Split('-', '.') is { Length: > 1 } parts ? parts[1] : "base";
-            return SpeechModels.Choose(size, Language, IsInstalled) is { } file ? PathFor(file) : null;
+            return SpeechModels.Choose(SpeechModels.SizeOf(want), Language, IsInstalled) is { } file ? PathFor(file) : null;
 #else
             if (!string.IsNullOrEmpty(want) && IsInstalled(want!)) return PathFor(want!);
 

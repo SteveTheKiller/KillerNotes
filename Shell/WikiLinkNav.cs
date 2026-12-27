@@ -46,14 +46,19 @@ namespace KillerNotes.Shell
                 var point = e.GetPosition(Editor);
 #if NET48
                 bool link = TargetUnder(point) != null;   // a web link's hand is the RichTextBox's own
-#else
-                bool link = TargetUnder(point) != null || Editor.LinkAt(point) != null;
-#endif
                 Editor.Cursor = link ? Cursors.Hand : null;
+#else
+                ShowHand(TargetUnder(point) != null || Editor.LinkAt(point) != null);
+#endif
             };
             Editor.PreviewKeyUp += (_, e) =>
             {
-                if (e.Key is Key.LeftCtrl or Key.RightCtrl) Editor.Cursor = null;
+                if (e.Key is not (Key.LeftCtrl or Key.RightCtrl)) return;
+#if NET48
+                Editor.Cursor = null;
+#else
+                ShowHand(false);
+#endif
             };
         }
 

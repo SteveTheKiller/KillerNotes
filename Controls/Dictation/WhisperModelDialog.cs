@@ -126,10 +126,9 @@ namespace KillerNotes.Controls.Dictation
 
             // Start on whatever is in use, so reopening this shows the current state rather than
             // resetting to the recommendation every time.
-            string? active = App.GetSetting("WhisperModel");
-            if (!string.IsNullOrEmpty(active))
-                foreach (var (id, file, _, _) in WhisperSpeech.Catalog)
-                    if (file == active) _choice = id;
+            // By its size: in another language the same choice is another file.
+            string size = SpeechModels.SizeOf(System.IO.Path.GetFileName(WhisperSpeech.InstalledModel() ?? App.GetSetting("WhisperModel")));
+            if (Array.Exists(WhisperSpeech.Catalog, m => m.Id == size)) _choice = size;
 
             BuildChoices();
             body.Children.Add(_list);

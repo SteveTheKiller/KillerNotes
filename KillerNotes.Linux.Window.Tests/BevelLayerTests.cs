@@ -215,6 +215,44 @@ namespace KillerNotes.Linux.Window.Tests
             finally { root.Children.Remove(text); await Rest(real); }
         });
 
+        /// <summary>The edges lie inside the letters, also where the text sits on a rounded pixel or is taller than its room.</summary>
+        [Fact]
+        public Task TheEdgesStayInsideTheLetters() => RealWindow.Run(async real =>
+        {
+            // The outlines and the letters on the screen are never quite the same, so some of the edges are always beside them.
+            double always = await Beside(real, 4, double.NaN, Avalonia.Layout.VerticalAlignment.Center);
+            foreach (var (padding, height, at) in new[] { (4.5, double.NaN, Avalonia.Layout.VerticalAlignment.Center),
+                (0, 25, Avalonia.Layout.VerticalAlignment.Center), (0, 25, Avalonia.Layout.VerticalAlignment.Bottom) })
+            {
+                double beside = await Beside(real, padding, height, at);
+                Assert.True(beside <= always * 1.2, $"{beside:P1} of the edges are beside the letters with {padding}, {height}, {at}, and {always:P1} always");
+            }
+        });
+
+        /// <summary>How much of the edges lies where the letters are not.</summary>
+        private static async Task<double> Beside(RealWindow real, double padding, double height, Avalonia.Layout.VerticalAlignment at)
+        {
+            var text = new TextBlock { Text = "Heading", FontSize = 40, Foreground = Brushes.Orange, Padding = new Thickness(padding), Height = height, VerticalAlignment = at };
+            var window = new Avalonia.Controls.Window { Width = 400, Height = 200, Content = new Border { Background = Brushes.Black, Child = text } };
+            try
+            {
+                window.Show();
+                await Rest(real);
+                var all = PixelRect.FromRect(new Rect(window.ClientSize), 1);
+                var plain = Pixels(window, all);
+                Bevel.SetEnabled(text, true);
+                await Rest(real);
+                var raised = Pixels(window, all);
+                int outside = 0;
+                for (int i = 0; i < plain.Length; i += 3)
+                    if (plain[i] == 0 && plain[i + 1] == 0 && plain[i + 2] == 0 && raised[i] + raised[i + 1] + raised[i + 2] > 18) outside++;
+                int edges = Count(plain, raised, Differs);
+                Assert.True(edges >= 20, "no edges");
+                return outside / (double)edges;
+            }
+            finally { window.Close(); real.Window.Activate(); await Rest(real); }
+        }
+
         // The edges are put back after each layout, which must not start another one.
         [Fact]
         public Task TheEdgesDoNotKeepTheWindowLayingOut() => RealWindow.Run(async real =>

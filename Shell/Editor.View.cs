@@ -123,6 +123,11 @@ namespace KillerNotes.Shell
                 if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
                 Editor.ScrollToVerticalOffset(Editor.VerticalOffset
                     - NoteWheelStep(e.Delta, SystemParameters.WheelScrollLines, Editor.ViewportHeight, _editorZoom));
+#if !NET48
+                // A touchpad moves both ways in one event. Sideways as far as the note view goes for a tilt.
+                if (e.Inner is Avalonia.Input.PointerWheelEventArgs { Delta.X: not 0 and double across })
+                    Editor.Offset = Editor.Offset.WithX(Editor.Offset.X - across * Editor.Surface.ScrollSize.Width);
+#endif
             }
             e.Handled = true;
         }

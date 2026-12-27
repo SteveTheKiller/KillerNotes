@@ -44,5 +44,40 @@ namespace KillerNotes.Linux.Window.Tests
             HoldCtrlOver(real, 10);
             Assert.Same(Cursors.Hand, real.Surface.Cursor);
         });
+
+        private static Point Over(RealWindow real, int offset)
+        {
+            var caret = real.Surface.CaretRect(new NotePosition(0, offset));
+            return real.Surface.TranslatePoint(new Point(caret.X + 1, caret.Center.Y), real.Window)!.Value;
+        }
+
+        /// <summary>Ctrl can be let go while the keyboard is somewhere else, and then the note never hears of it.</summary>
+        [Fact]
+        public Task TheHandGoesWhenCtrlWasLetGoElsewhere() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("see [[Shopping]]");
+            await real.Until(() => NoteText.Of(real.Editor.Engine.Note).StartsWith("see [[Shopping]]"), "the note");
+            HoldCtrlOver(real, 8);
+            real.Window.MouseMove(Over(real, 9), RawInputModifiers.None);
+            real.Settle();
+            Assert.NotSame(Cursors.Hand, real.Surface.Cursor);
+        });
+
+        [Fact]
+        public Task ACheckboxShowsTheHandAgainAfterCtrl() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("☐ milk");
+            await real.Until(() => NoteText.Of(real.Editor.Engine.Note).StartsWith("☐ milk"), "the note");
+            real.Press(Key.Space);
+            var box = Over(real, 0);
+            real.Window.MouseMove(box, RawInputModifiers.None);
+            real.Settle();
+            Assert.Same(Cursors.Hand, real.Surface.Cursor);
+            real.Window.KeyPress(Key.LeftCtrl, RawInputModifiers.Control, PhysicalKey.ControlLeft, null);
+            real.Window.KeyRelease(Key.LeftCtrl, RawInputModifiers.None, PhysicalKey.ControlLeft, null);
+            real.Window.MouseMove(box + new Point(1, 0), RawInputModifiers.None);
+            real.Settle();
+            Assert.Same(Cursors.Hand, real.Surface.Cursor);
+        });
     }
 }

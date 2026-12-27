@@ -23,6 +23,9 @@ namespace KillerNotes.Services
         /// than the ones for all languages. Those also serve "auto".</summary>
         internal static string FileFor(string size, string language) => "ggml-" + size + (language == "en" ? ".en" : "") + ".bin";
 
+        /// <summary>The size a model file is of, whatever language it's for: the usual one when there is no file.</summary>
+        internal static string SizeOf(string? file) => file?.Split('-', '.') is { Length: > 1 } parts ? parts[1] : "base";
+
         /// <summary>The installed model to use: the chosen size, or else the most accurate there is. Models for
         /// all languages know English too, but an English one writes nonsense for any other language, so
         /// it is never used for that. Null when there is none.</summary>

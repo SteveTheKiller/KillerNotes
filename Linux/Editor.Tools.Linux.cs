@@ -193,7 +193,16 @@ public partial class MainWindow
 
     // ---- Checklists (Checklist.cs) ----
 
-    private bool _checkHand;   // the hand over a box is ours to take off; the one over a wiki link is not
+    private bool _hand;
+
+    /// <summary>The hand over a box, and with Ctrl over a link (WikiLinkNav.cs). Taking it off leaves every other pointer,
+    /// such as the one over a recording, as it is.</summary>
+    private void ShowHand(bool on)
+    {
+        if (on) Editor.Cursor = Cursors.Hand;
+        else if (_hand) Editor.Cursor = null;
+        _hand = on;
+    }
 
     private bool CanTick => _currentId >= 0 && !_currentInTrash && !NoteStore.IsReadOnly && !Editor.IsReadOnly;
 
@@ -208,11 +217,8 @@ public partial class MainWindow
         };
         Editor.PreviewMouseMove += (_, e) =>
         {
-            if (Keyboard.Modifiers != ModifierKeys.None) return;   // Ctrl: the hand over a wiki link
-            bool over = CanTick && Editor.BoxAt(e.GetPosition(Editor), UsesMarkdownTools) != null;
-            if (over == _checkHand) return;
-            _checkHand = over;
-            Editor.Cursor = over ? Cursors.Hand : null;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0) return;   // the hand over a link
+            ShowHand(Keyboard.Modifiers == ModifierKeys.None && CanTick && Editor.BoxAt(e.GetPosition(Editor), UsesMarkdownTools) != null);
         };
         Editor.PreviewKeyDown += (_, e) =>
         {
