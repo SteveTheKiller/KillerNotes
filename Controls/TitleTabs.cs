@@ -35,6 +35,10 @@ using System;
 //     where the page begins (ClassicTab). The open one is 2px wider than its place on each side
 //     (ClassicOverhang), which the app passes to Fit as before. With nothing but the title in it the
 //     caption has the theme's own height again, and WindowChrome's CaptionHeight follows.
+//   - 98SE's title bar keeps its size at every app size, like the title bar of a Windows 98 program,
+//     and so do its buttons and whatever else rides in it. Only the page and the footer grow. In the
+//     other themes the tabs in the bar grow with the app, and the bar with them. BarScale says which.
+//     A theme change has to set it again, and a strip in its own row grows with the page.
 //
 // ---- Wiring it up -------------------------------------------------------------------------
 //   1. Copy this file unchanged. The namespace is shared on purpose, like TabTuck, and nothing in
@@ -76,6 +80,9 @@ namespace KillerFamily.Windowing
 
         /// <summary>How tall a tab is in a title bar of this height.</summary>
         public static double Height(double titleBar) => Math.Max(0, titleBar - Clear);
+
+        /// <summary>The size of what rides in the title bar at this app size: 98SE's stays as it is, the others' grows.</summary>
+        public static double BarScale(double appSize, bool classic) => classic || !(appSize > 0) ? 1 : appSize;
 
         /// <summary>98SE: how far the open tab runs over the page, how much lower a closed one stands, and how much wider
         /// than its place the open one is on each side.</summary>
