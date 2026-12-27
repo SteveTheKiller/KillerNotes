@@ -199,10 +199,12 @@ internal static class Startup
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (OperatingSystem.IsLinux())
+#pragma warning disable AVALONIA_WAYLAND_FORCE_CSD   // Avalonia may still rename it. A build with a newer Avalonia says so.
             app = (App.OnWayland = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 } && !args.Contains("--x11"))
                 // The app id names the menu entry, so the dock groups the window under KillerNotes' icon.
                 ? app.With(new WaylandPlatformOptions { GlProfiles = [], ForceDrawnDecorations = true, AppId = PortalHotkeys.AppId }).UseWayland()
                 : app.With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
+#pragma warning restore AVALONIA_WAYLAND_FORCE_CSD
         return app.StartWithClassicDesktopLifetime(args);
     }
 }

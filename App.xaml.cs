@@ -1065,7 +1065,7 @@ namespace KillerNotes
             try { Directory.Delete(startMenuDir, recursive: false); } catch { }
             if (!machine) try { File.Delete(DesktopLnk); } catch { }
             Services.CommandLinePath.Unregister(targetDir, machine);
-            KillerFamily.Deployment.StartupRegistration.Remove(Services.AppInfo.DisplayName);
+            try { Services.StartupEntry.RemoveFor(targetDir); } catch { }
 
             // Delete only the scope represented by the executable Add/Remove Programs launched.
             var hive = machine ? Registry.LocalMachine : Registry.CurrentUser;
