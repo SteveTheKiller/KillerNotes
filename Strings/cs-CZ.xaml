@@ -356,6 +356,8 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">Je k dispozici {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Chcete jej nyní stáhnout a nainstalovat? Aplikace se zavře a automaticky znovu otevře.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aktualizovat</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">Aplikace {0} byla aktualizována, když bylo toto okno otevřené. Zavřete toto okno, a pokud {0} zůstane v oznamovací oblasti, klepněte pravým tlačítkem na její ikonu a zvolte {1}. Pak {0} znovu otevřete.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Aktualizace se nepodařilo zkontrolovat</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Aktualizaci se nepodařilo spustit.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Staženou aktualizaci nebylo možné ověřit, proto byla zahozena. Nic nebylo nainstalováno.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Teď ne</sys:String>

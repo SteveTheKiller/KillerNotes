@@ -502,6 +502,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">Доступний {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Завантажити та встановити зараз? Програма закриється та відкриється знову автоматично.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Оновити</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">Програму {0} оновлено, поки це вікно було відкрите. Закрийте це вікно, а якщо {0} залишиться в області сповіщень, клацніть її значок правою кнопкою та виберіть «{1}». Потім знову відкрийте {0}.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Не вдалося перевірити оновлення</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Не вдалося запустити оновлення.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Не вдалося перевірити завантажене оновлення, тому його відхилено. Нічого не встановлено.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Не зараз</sys:String>

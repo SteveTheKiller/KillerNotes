@@ -475,6 +475,8 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">È disponibile {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Vuoi scaricarlo e installarlo ora? L'app si chiuderà e si riaprirà automaticamente.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aggiorna</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">{0} è stato aggiornato mentre questa finestra era aperta. Chiudi questa finestra e, se {0} resta nell'area di notifica, fai clic con il tasto destro sulla sua icona e scegli {1}. Poi riapri {0}.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Impossibile cercare aggiornamenti</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Impossibile avviare l'aggiornamento.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Non è stato possibile verificare l'aggiornamento scaricato, che è stato scartato. Non è stato installato nulla.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Non ora</sys:String>

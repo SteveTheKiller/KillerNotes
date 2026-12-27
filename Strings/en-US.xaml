@@ -502,6 +502,8 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} is available</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Would you like to download and install it now? The app will close and reopen automatically.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Update</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">{0} was updated while this window was open. Close this window, and if {0} stays in the notification area, right-click its icon and choose {1}. Then open {0} again.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Couldn't check for updates</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">The update could not start.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">The downloaded update could not be verified and was discarded. Nothing was installed.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Not now</sys:String>

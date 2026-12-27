@@ -24,6 +24,34 @@ namespace KillerNotes.Linux.Window.Tests
                     : new HttpResponseMessage(HttpStatusCode.NotFound));
         }
 
+        /// <summary>GitHub's API refuses, as it does after 60 checks an hour from one address. The release page may still answer.</summary>
+        private sealed class Refusing(string? latest) : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+            {
+                if (latest == null || request.RequestUri!.Host != "github.com") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+                var page = new HttpResponseMessage(HttpStatusCode.Redirect);
+                page.Headers.Location = new Uri("https://github.com/SteveTheKiller/KillerNotes/releases/tag/" + latest);
+                return Task.FromResult(page);
+            }
+        }
+
+        [Fact]
+        public async Task ARefusedCheckAsksTheReleasePageAndOnlyThenFails()
+        {
+            var handler = UpdateService.Handler;
+            try
+            {
+                UpdateService.Handler = new Refusing("v9.9.9");
+                Assert.Equal("v9.9.9", await UpdateService.CheckAsync(new Version(2, 0, 2)));
+                UpdateService.Handler = new Refusing("v2.0.2");
+                Assert.Null(await UpdateService.LatestAsync(new Version(2, 0, 2)));
+                UpdateService.Handler = new Refusing(null);
+                await Assert.ThrowsAnyAsync<HttpRequestException>(() => UpdateService.LatestAsync(new Version(2, 0, 2)));
+            }
+            finally { UpdateService.Handler = handler; }
+        }
+
         // A package manager that hangs, here a program that keeps its output open, is given up on after its five seconds.
         [Fact]
         public void AnAnswerThatNeverComesIsGivenUpOn()

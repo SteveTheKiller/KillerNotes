@@ -252,6 +252,8 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} kullanılabilir</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Şimdi indirip yüklemek ister misiniz? Uygulama kapanacak ve otomatik olarak yeniden açılacak.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Güncelle</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">Bu pencere açıkken {0} güncellendi. Bu pencereyi kapatın; {0} bildirim alanında kalırsa simgesine sağ tıklayıp {1} seçeneğini belirleyin. Ardından {0} uygulamasını yeniden açın.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Güncellemeler denetlenemedi</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Güncelleme başlatılamadı.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">İndirilen güncelleme doğrulanamadı ve silindi.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Şimdi değil</sys:String>

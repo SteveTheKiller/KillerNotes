@@ -426,6 +426,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} در دسترس است</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">می‌خواهید اکنون آن را دانلود و نصب کنید؟ برنامه بسته می‌شود و به‌طور خودکار دوباره باز می‌شود.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">به‌روزرسانی</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">وقتی این پنجره باز بود، {0} به‌روزرسانی شد. این پنجره را ببندید و اگر {0} در ناحیه اعلان‌ها باقی ماند، روی نماد آن راست‌کلیک کنید و {1} را انتخاب کنید. سپس {0} را دوباره باز کنید.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">بررسی به‌روزرسانی‌ها انجام نشد</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">به‌روزرسانی شروع نشد.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">به‌روزرسانی دانلودشده تأیید نشد و کنار گذاشته شد. چیزی نصب نشد.</sys:String>
     <sys:String x:Key="Str_About_NotNow">فعلاً نه</sys:String>

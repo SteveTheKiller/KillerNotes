@@ -426,6 +426,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} זמין</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">האם להוריד ולהתקין אותו כעת? היישום ייסגר ויופעל מחדש באופן אוטומטי.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">עדכון</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">התוכנה {0} עודכנה בזמן שהחלון הזה היה פתוח. יש לסגור את החלון הזה, ואם {0} נשארת באזור ההודעות, יש ללחוץ לחיצה ימנית על הסמל שלה ולבחור {1}. לאחר מכן יש לפתוח שוב את {0}.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">לא ניתן היה לבדוק אם יש עדכונים</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">לא ניתן היה להפעיל את העדכון.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">לא ניתן היה לאמת את העדכון שהורד והוא נמחק. דבר לא הותקן.</sys:String>
     <sys:String x:Key="Str_About_NotNow">לא עכשיו</sys:String>

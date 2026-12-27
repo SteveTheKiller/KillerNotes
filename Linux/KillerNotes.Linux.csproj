@@ -63,7 +63,7 @@
     <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs;..\Controls\TrashPolkaMotif.cs;..\Controls\TrashPolkaRaster.cs;..\Controls\AccessibilityAudit.cs" />
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
     <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
-    <WindowsOnly Include="..\Services\TrustedUpdate.cs" />
+    <WindowsOnly Include="..\Services\TrustedUpdate.cs;..\Services\SelfUpdate.cs;..\Services\FinishUpdate.cs;..\Services\UpdateHandoff.cs;..\Services\UpdateComputer.cs;..\Services\UpdateStatus.cs;..\Services\DesktopLaunch.cs" />
     <!-- What setup writes and locks, and OneDrive's folders from the registry. -->
     <WindowsOnly Include="..\Services\CommandLinePath.cs;..\Services\InstallerExitCodes.cs;..\Services\OneDriveFolders.cs" />
   </ItemGroup>

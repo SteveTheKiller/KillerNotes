@@ -475,6 +475,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">Доступен {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Хотите скачать и установить его сейчас? Приложение закроется и снова откроется автоматически.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Обновить</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">Программа {0} была обновлена, пока это окно было открыто. Закройте это окно, а если {0} останется в области уведомлений, щёлкните её значок правой кнопкой и выберите «{1}». Затем снова откройте {0}.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Не удалось проверить обновления</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Не удалось запустить обновление.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Не удалось проверить загруженное обновление, поэтому оно было удалено. Ничего не установлено.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Не сейчас</sys:String>

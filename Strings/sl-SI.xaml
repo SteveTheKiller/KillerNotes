@@ -423,6 +423,8 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">Na voljo je {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Želite posodobitev prenesti in namestiti zdaj? Aplikacija se bo samodejno zaprla in znova odprla.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Posodobi</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">Program {0} je bil posodobljen, ko je bilo to okno odprto. Zapri to okno, in če {0} ostane v območju za obvestila, z desno tipko miške klikni njegovo ikono in izberi {1}. Nato znova odpri {0}.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Posodobitev ni bilo mogoče preveriti</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Posodobitve ni bilo mogoče zagnati.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Prenesene posodobitve ni bilo mogoče preveriti, zato je bila zavržena. Nič ni bilo nameščeno.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Ne zdaj</sys:String>

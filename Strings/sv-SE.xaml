@@ -473,6 +473,8 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} är tillgänglig</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Vill du ladda ned och installera den nu? Appen stängs och öppnas igen automatiskt.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Uppdatera</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">{0} uppdaterades medan det här fönstret var öppet. Stäng fönstret, och om {0} ligger kvar i meddelandefältet högerklickar du på ikonen och väljer {1}. Öppna sedan {0} igen.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Det gick inte att söka efter uppdateringar</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Uppdateringen kunde inte startas.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Den nedladdade uppdateringen kunde inte verifieras och har tagits bort. Inget installerades.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Inte nu</sys:String>

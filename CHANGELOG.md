@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, saving a note no longer lowers the quality of its JPEG photos or stops its animated GIFs, and undo brings a deleted picture back instead of an empty space.
 - On Windows and Linux, undoing a link made from an unlinked mention, or a conversion while a search hides the note, also changes the open note. The next save brought the old text back. Undoing a replace in all notes no longer drops what you typed just before.
 - On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows. With Wayland, it still takes clicks and keys after a dialog opens while the mouse is moving.
+- On Windows and Linux, the window keeps working during a scheduled backup and after `Shift+F6`. With a large notepad it stopped responding for several seconds.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
 - On Linux, the mouse works on every button of the sketch pad. Only drawing did.
 - On Android, the side panel shows all of your notes the first time it slides in after a start. It showed only the first one until you opened it again.
@@ -45,6 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux with X11 and no compositor, menus and dialogs no longer have a white box around them.
 - On Linux, dragging an edge or corner of the window sizes it. Only the dots in the bottom corner did. `Alt`+right-drag sizes it on X11 too, and on GNOME it stops when the button is let go. After Size in the window menu the arrow keys work too, and on X11 after Move.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
+- On Windows and Linux, About says when the update check fails, and the check works where GitHub turns it away because a whole office shares one address. On Windows, a window that was open during an update says to close it and open KillerNotes again.
 - On Windows, uninstalling the copy for your account no longer keeps a copy installed for everyone from starting with Windows, and the desktop icon stays when a copy for everyone replaces your own. It was deleted.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
 - On Windows and Linux, a translation file opened with `--lang-file` still loads when some of its texts are no longer in the app, and a message names the ones left out.

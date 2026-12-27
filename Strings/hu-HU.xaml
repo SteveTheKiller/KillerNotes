@@ -464,6 +464,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_About_StartupUpdateHeading">Elérhető a {0} {1}</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Szeretnéd most letölteni és telepíteni? Az alkalmazás automatikusan bezárul és újraindul.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Frissítés</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">A(z) {0} frissült, miközben ez az ablak nyitva volt. Zárd be ezt az ablakot, és ha a(z) {0} az értesítési területen marad, kattints jobb gombbal az ikonjára, és válaszd a(z) {1} parancsot. Ezután nyisd meg újra a(z) {0} alkalmazást.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Nem sikerült frissítést keresni</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">A frissítést nem sikerült elindítani.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">A letöltött frissítést nem sikerült ellenőrizni, ezért elvetettük. Semmi sem lett telepítve.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Most nem</sys:String>

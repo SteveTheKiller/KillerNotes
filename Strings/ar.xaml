@@ -485,6 +485,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} متاح</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">هل تريد تنزيله وتثبيته الآن؟ سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">تحديث</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">تم تحديث {0} أثناء فتح هذه النافذة. أغلق هذه النافذة، وإذا بقي {0} في منطقة الإشعارات، فانقر بزر الفأرة الأيمن على رمزه واختر {1}. ثم افتح {0} مرة أخرى.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">تعذر البحث عن تحديثات</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">تعذر بدء التحديث.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">تعذر التحقق من التحديث الذي تم تنزيله وتم تجاهله. لم يتم تثبيت أي شيء.</sys:String>
     <sys:String x:Key="Str_About_NotNow">ليس الآن</sys:String>

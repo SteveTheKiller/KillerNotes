@@ -477,6 +477,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} دستیاب ہے</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">کیا آپ اسے ابھی ڈاؤن لوڈ اور انسٹال کرنا چاہتے ہیں؟ ایپ بند ہو کر خود بخود دوبارہ کھل جائے گی۔</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">اپ ڈیٹ</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">اس ونڈو کے کھلے ہونے کے دوران {0} اپ ڈیٹ ہو گیا۔ یہ ونڈو بند کریں، اور اگر {0} نوٹیفکیشن ایریا میں موجود رہے تو اس کے آئیکن پر رائٹ کلک کر کے ”{1}“ منتخب کریں۔ پھر {0} دوبارہ کھولیں۔</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">اپ ڈیٹس چیک نہیں ہو سکیں</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">اپ ڈیٹ شروع نہیں ہو سکی۔&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">ڈاؤن لوڈ کی گئی اپ ڈیٹ کی تصدیق نہیں ہو سکی اور اسے مسترد کر دیا گیا۔ کچھ بھی انسٹال نہیں ہوا۔</sys:String>
     <sys:String x:Key="Str_About_NotNow">ابھی نہیں</sys:String>

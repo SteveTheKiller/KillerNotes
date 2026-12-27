@@ -477,6 +477,8 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} tersedia</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Apakah Anda ingin mengunduh dan menginstalnya sekarang? Aplikasi akan menutup dan terbuka kembali secara otomatis.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Perbarui</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">{0} diperbarui saat jendela ini terbuka. Tutup jendela ini, dan jika {0} masih ada di area notifikasi, klik kanan ikonnya lalu pilih {1}. Setelah itu, buka {0} lagi.</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">Tidak dapat memeriksa pembaruan</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">Pembaruan tidak dapat dimulai.&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Pembaruan yang diunduh tidak dapat diverifikasi dan dibuang. Tidak ada yang diinstal.</sys:String>
     <sys:String x:Key="Str_About_NotNow">Nanti saja</sys:String>

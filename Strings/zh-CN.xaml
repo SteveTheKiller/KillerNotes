@@ -251,6 +251,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} 已发布</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">是否立即下载并安装？应用将关闭并自动重新打开。</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">此窗口打开期间，{0} 已更新。请关闭此窗口；如果 {0} 仍在通知区域中，请右键单击其图标并选择“{1}”。然后重新打开 {0}。</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">无法检查更新</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">无法启动更新。&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">无法验证已下载的更新，已将其丢弃。未安装任何内容。</sys:String>
     <sys:String x:Key="Str_About_NotNow">以后再说</sys:String>

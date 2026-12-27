@@ -426,6 +426,8 @@
     <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} उपलब्ध है</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">क्या आप इसे अभी डाउनलोड और इंस्टॉल करना चाहेंगे? ऐप अपने आप बंद होकर फिर से खुलेगा।</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">अपडेट करें</sys:String>
+    <sys:String x:Key="Str_About_AlreadyUpdated">इस विंडो के खुले रहने के दौरान {0} को अपडेट किया गया। इस विंडो को बंद करें, और अगर {0} सूचना क्षेत्र में बना रहे, तो उसके आइकन पर राइट-क्लिक करके “{1}” चुनें। फिर {0} को दोबारा खोलें।</sys:String>
+    <sys:String x:Key="Str_About_CheckFailed">अपडेट की जाँच नहीं हो सकी</sys:String>
     <sys:String x:Key="Str_About_UpdateFailed" xml:space="preserve">अपडेट शुरू नहीं हो सका।&#10;{0}</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">डाउनलोड किए गए अपडेट की पुष्टि नहीं हो सकी और उसे हटा दिया गया। कुछ भी इंस्टॉल नहीं हुआ।</sys:String>
     <sys:String x:Key="Str_About_NotNow">अभी नहीं</sys:String>

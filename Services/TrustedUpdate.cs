@@ -42,7 +42,8 @@ namespace KillerNotes.Services
         internal static string MachineDirectory =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppInfo.DisplayName);
 
-        internal static void Start(string download, string? version, UpdateService.Platform platform)
+        /// <summary>Runs the elevated step. Its staged copy is named by <paramref name="identity"/>, 32 hex digits, or by a new one.</summary>
+        internal static void Start(string download, string? version, UpdateService.Platform platform, string? identity = null)
         {
             string current = Process.GetCurrentProcess().MainModule!.FileName;
             string directory = MachineDirectory;
@@ -55,7 +56,7 @@ namespace KillerNotes.Services
             if (!CodeSignature.GetSignerInfo().valid) throw new SecurityException("The installed update helper has no valid signature.");
             string hash = UpdateImagePublication.VerifiedHash(download);
             string requested = NormalizeVersion(version);
-            string identity = Guid.NewGuid().ToString("N");
+            identity ??= Guid.NewGuid().ToString("N");
             string staged = Path.Combine(directory, ".update-" + identity + ".exe");
             File.WriteAllText(download + ".recovery.txt", "Automatic update completion has not been confirmed."
                 + Environment.NewLine + "Download: " + download + Environment.NewLine + "Protected staging (not yet verified): " + staged
@@ -123,6 +124,12 @@ namespace KillerNotes.Services
                     signer = thumb;
                     if (image == download) UpdateImagePublication.RememberVerified(download, expected, signer);
                 });
+                if (UpdateService.Target().FinishesItself)
+                {
+                    // The staged copy does the rest, as this same administrator, and has said it is ready when this returns.
+                    UpdateHandoff.Start(target, args[6], UpdateKind.Machine, parentId, parentTicks, version, expected, new UpdateLauncher());
+                    return 0;
+                }
                 string originalHash, originalSigner;
                 using (var original = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
