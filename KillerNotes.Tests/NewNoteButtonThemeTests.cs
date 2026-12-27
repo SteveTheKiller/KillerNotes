@@ -51,6 +51,9 @@ namespace KillerNotes.Tests
             foreach (var (file, key) in new[] { ("Controls.xaml", "PrimaryButton"), ("AppStyles.xaml", "NewNoteButton") })
                 dictionary.Add(new XElement(XDocument.Load(Path.Combine(root, "Controls", file)).Root!.Elements(w + "Style")
                     .Single(style => (string?)style.Attribute(x + "Key") == key)));
+            // Trash Polka's artwork is painted by an internal class, which a style parsed on its own cannot reach.
+            XNamespace app = "clr-namespace:KillerNotes.Controls";
+            dictionary.Descendants().Attributes().Where(attribute => attribute.Name.Namespace == app).Remove();
             return (Style)((ResourceDictionary)XamlReader.Parse(dictionary.ToString()))["NewNoteButton"];
         }
     }
