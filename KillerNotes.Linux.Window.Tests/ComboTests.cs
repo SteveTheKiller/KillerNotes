@@ -49,6 +49,10 @@ namespace KillerNotes.Linux.Window.Tests
                 int right = x0 + (int)Math.Round(combo.Bounds.Width), foot = y0 + (int)Math.Round(combo.Bounds.Height);
                 Assert.InRange(Gray(right - 40, y0 + 5), 235, 255);
                 Assert.Equal((255, 0), (Gray(right - 10, y0 + 2), Gray(right - 10, foot - 3)));
+                // Its arrow: four rows of 7, 5, 3 and 1 black pixels.
+                var rows = Enumerable.Range(y0 + 4, foot - y0 - 8)
+                    .Select(y => Enumerable.Range(right - 16, 12).Count(x => Gray(x, y) < 16)).Where(n => n > 0);
+                Assert.Equal(new[] { 7, 5, 3, 1 }, rows);
             }
             finally { card.IsVisible = false; Services.ThemeManager.Apply(previous); real.Settle(); }
         });
