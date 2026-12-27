@@ -25,6 +25,9 @@ namespace KillerNotes.Linux.Window.Tests
         [ModuleInitializer]
         internal static void LeaveTheRealFilesAlone()
         {
+            // Windows gives every program the user's own folder, whatever these variables say. The app would start on the real
+            // settings there and end in the real crash log, because it needs X11.
+            if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("These tests start the Linux app, so they run on Linux only, for example in WSL.");
             foreach (string name in new[] { "CONFIG", "DATA", "CACHE", "STATE" })
                 Environment.SetEnvironmentVariable($"XDG_{name}_HOME", Directory.CreateDirectory(Path.Combine(Home, name)).FullName);
             AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { Directory.Delete(Home, true); } catch (IOException) { } };
