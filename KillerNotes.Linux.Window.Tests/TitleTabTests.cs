@@ -244,10 +244,10 @@ namespace KillerNotes.Linux.Window.Tests
                     // The box keeps its width while the tabs have 120, and no tab is crowded before the box is at 200.
                     if (now.Search > 201) Assert.True(now.Tab >= 119 && now.Shown == notes, at + " gave up the tabs' room before the search box's.");
                     if (now.Search is > 201 and < 307) Assert.Equal(120, now.Tab, 1.0);
-                    if (now.Search > 31 && now.Shown < notes) Assert.True(now.Shown >= 2, at + " the search box should have folded.");
+                    Assert.True(now.Shown >= 2, at + " the tabs should have their own row.");
                 }
                 Assert.False(down[730].Up);
-                Assert.True(down[810].Up);
+                Assert.True(down[960].Up);
                 for (double wide = 740; wide <= 1700; wide += 30)
                 {
                     await Wide(real, wide);
@@ -255,6 +255,32 @@ namespace KillerNotes.Linux.Window.Tests
                 }
             }
             finally { await Open(real, 2, 1200); }
+        });
+
+        // 98SE's name in the title bar is shorter, so one tab still fitted there, beside a search box folded to its icon.
+        [Theory]
+        [InlineData(Services.Theme.Dark)]
+        [InlineData(Services.Theme.Light)]
+        [InlineData(Services.Theme.SE98)]
+        public Task ANarrowWindowHasTheTabsInARowAndTheWholeSearchBox(Services.Theme theme) => RealWindow.Run(async real =>
+        {
+            var previous = Services.ThemeManager.Current;
+            try
+            {
+                await Open(real, 2, 760);
+                Services.ThemeManager.Apply(theme);
+                await Wide(real, 761);
+                await Wide(real, 760);
+                real.Shoot($"narrow-{theme}");
+                Assert.False(InTitleBar(real));
+                Assert.Equal(2, Tabs(real).Count);
+                Assert.InRange(Search(real), 240, 308);
+            }
+            finally
+            {
+                Services.ThemeManager.Apply(previous);
+                await Open(real, 2, 1200);
+            }
         });
 
         // The open tab and the pane under it are one surface, with no line between them, at every app size. Off 100% a
@@ -361,7 +387,7 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
-        public Task TheStripDropsToItsOwnRowOnlyWhenNotEvenOneTabFits() => RealWindow.Run(async real =>
+        public Task TheStripDropsToItsOwnRowOnceTwoTabsNoLongerFit() => RealWindow.Run(async real =>
         {
             try
             {
@@ -369,11 +395,11 @@ namespace KillerNotes.Linux.Window.Tests
                 double wide = 1200;
                 while (InTitleBar(real) && wide > 600) await Wide(real, wide -= 10);
                 while (!InTitleBar(real) && wide < 1200) await Wide(real, ++wide);
-                // The last width in the title bar: one tab at its narrowest, a curve at each end and two buttons, and the room to drag.
-                Assert.Equal(168, Strip(real).Bounds.Width, 1.0);
+                // The last width in the title bar: two tabs at 120, a curve at each end and two buttons, and the room to drag.
+                Assert.Equal(308,Strip(real).Bounds.Width, 1.0);
                 Assert.Equal(30, Search(real), 0.6);
                 Assert.Equal(120, ToDragBy(real), 1.0);
-                Assert.Single(Tabs(real));
+                Assert.Equal(2, Tabs(real).Count);
                 Assert.True(OpenNoteHasATab(real));
                 real.Shoot($"tabs-12-last-{wide}");
                 await Wide(real, wide - 1);

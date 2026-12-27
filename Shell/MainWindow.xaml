@@ -270,8 +270,11 @@
              of window face either side. A negative margin, so it is 0 by default and the band is
              exactly as wide as the content on every other theme. (2026-08-07) -->
         <!-- ZIndex 1 so the wordmark's drips can hang into the top of the content row below. -->
-        <Grid x:Name="NotesTitleBar" Grid.Row="0" Background="{DynamicResource TitleBarBrush}"
-              Height="{DynamicResource TitleBarHeight}" Margin="{DynamicResource TitleBarBleed}" Panel.ZIndex="1"
+        <!-- The host takes 98SE's app size (TitleBarTabs.cs, FitClassicCaption). It has no height of its own, because the
+             Linux Grid's own height stays outside its scale. -->
+        <Grid x:Name="TitleBarHost" Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Panel.ZIndex="1">
+        <Grid x:Name="NotesTitleBar" Background="{DynamicResource TitleBarBrush}"
+              Height="{DynamicResource TitleBarHeight}"
               controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="TitleBarBrush">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -639,6 +642,7 @@
                         Content="&#xE8BB;" ToolTip="{DynamicResource Str_Sys_Close}"/>
             </StackPanel>
 
+        </Grid>
         </Grid>
 
         <!-- ============ Sidebar + editor ============ -->

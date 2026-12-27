@@ -50,24 +50,30 @@ namespace KillerNotes.Shell
 
         /// <summary>
         /// 98SE's tabs in the title bar, behind the strip, whose own faces are see-through there. Nothing is drawn where a
-        /// corner is cut or a closed tab stands lower, so the caption shows. The caption keeps its size at any app size and
-        /// the page does not, so the open tab's foot is measured: its sides run down through the page's white row and its
-        /// face on through the #dfdfdf one, which joins it to the page with no line between them. One row more lies gray on
-        /// gray, so that no rounding leaves a line there either.
+        /// corner is cut or a closed tab stands lower, so the caption shows. The page is laid out apart from the caption, so
+        /// the open tab's foot is measured: its sides run down through the page's white row and its face on through the
+        /// #dfdfdf one, which joins it to the page with no line between them. One row more lies gray on gray, so that no
+        /// rounding leaves a line there either.
+        /// Everything here counts in lines, each as many whole pixels as on the buttons beside the tabs (RetroCaption.Line),
+        /// so no line is thicker than the next at any screen scale and app size.
         /// </summary>
         private void UpdateRetroTitleTabs()
         {
             var cells = _tabsInTitle && RetroPaintedStrip() ? NoteTabBar.VisibleCells(RetroTitlePaint) : [];
             if (cells.Count == 0) { RetroTitlePaint.Clear(); return; }
 
+            double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX * (TitleBarHost.LayoutTransform is ScaleTransform bar ? bar.ScaleX : 1);
+            double line = Controls.RetroCaption.Line(pixels), unit = line / pixels;
+            double Lines(double at) => Math.Floor(at * pixels + 0.5) / line;
+
             Point card = NotePaneFace.TranslatePoint(new Point(0, 0), TabSealLayer);
-            double Row(int row) => TabSealLayer.TranslatePoint(new Point(card.X, Math.Round(card.Y) + row), RetroTitlePaint).Y;
+            double Row(int row) => Lines(TabSealLayer.TranslatePoint(new Point(card.X, Math.Round(card.Y) + row), RetroTitlePaint).Y);
             double page = Row(0), inner = Row(1), face = Row(3);
-            double open = TitleTabs.Clear, closed = open + TitleTabs.ClassicStep;
+            double open = Lines(TitleTabs.Clear), closed = open + TitleTabs.ClassicStep;
             Brush gray = TryFindResource("BgFlyout") as Brush ?? Brushes.Transparent, dark = TryFindResource("TabInactiveBrush") as Brush ?? Brushes.Transparent;
 
-            double Left(int i) => Math.Round(cells[i].Cell.Left);
-            double Right(int i) => Math.Round(cells[i].Cell.Right) - 1;
+            double Left(int i) => Lines(cells[i].Cell.Left);
+            double Right(int i) => Lines(cells[i].Cell.Right) - 1;
             int active = cells.FindIndex(c => c.Active);
             double sl = active >= 0 ? Left(active) - TitleTabs.ClassicOverhang : double.MinValue;
             double sr = active >= 0 ? Right(active) + TitleTabs.ClassicOverhang : double.MinValue;
@@ -75,7 +81,8 @@ namespace KillerNotes.Shell
             var runs = new List<(Rect, Brush)>();
             void Run(double x0, double x1, double y0, double y1, Brush brush)
             {
-                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), brush));
+                // A row of the page can be half a line tall.
+                if (x1 > x0 - 1 && y1 > y0 - 1) runs.Add((new Rect(x0 * unit, y0 * unit, (x1 - x0 + 1) * unit, (y1 - y0 + 1) * unit), brush));
             }
             void Behind(double x0, double x1, double y0, double y1, Brush brush)
             {

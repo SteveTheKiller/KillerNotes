@@ -76,14 +76,17 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
-        // The search box is 24 tall and has 2 of the caption over and under it, so the caption is 28.
+        // The search box is as tall as the window's buttons and stands on their line. The tabs make the caption 28.
         [Fact]
         public Task TheSearchAndTheTabsAreInTheCaption() => Classic(3, 1700, (real, _) =>
         {
             real.Shoot("classic-3-tabs");
             Rect bar = Bar(real), search = In(real, real.Named<Control>("TitleNoteSearch"));
             Assert.Equal(28, bar.Height, 0.1);
-            Assert.Equal((308.0, 24.0, bar.Top + 2), (search.Width, search.Height, search.Top));
+            Rect button = In(real, real.Named<Control>("CloseBtn"));
+            Assert.Equal((308.0, 18.0, bar.Top + 5), (search.Width, search.Height, search.Top));
+            foreach (Rect at in new[] { search, In(real, real.Named<Control>("SearchFilterBtn")), In(real, real.Named<Control>("SidebarReplaceBtn")) })
+                Assert.Equal((button.Top, button.Height), (at.Top, at.Height));
             Assert.True(Up(real), "The tabs aren't in the caption.");
             Assert.True(In(real, Strip(real)).Left - search.Right >= 119, "Nothing is left to drag the window by.");
             Assert.Equal(bar.Bottom, Page(real).Top, 0.1);
@@ -202,9 +205,9 @@ namespace KillerNotes.Linux.Window.Tests
                     for (int i = 0; i < 3; i++)
                     {
                         string want = i == open ? $"caption {White} {Light} {Face}" : $"caption {White} {Light} {Closed} {White} {Light} {Face}";
-                        Assert.Equal((size, i, want), (size, i, Down(tabs[i].Right - 45 * screen, bar, under)));
+                        Assert.Equal((size, i, want), (size, i, Down(tabs[i].Right - 45 * screen * app, bar, under)));
                     }
-                    Assert.Equal((size, $"caption {White} {Light} {Face}"), (size, Down(tabs[0].Left - 20 * screen, bar, under)));
+                    Assert.Equal((size, $"caption {White} {Light} {Face}"), (size, Down(tabs[0].Left - 20 * screen * app, bar, under)));
 
                     string left = $"{White} {Light}", right = $"{Shade} {Dark}";
                     string[] across =
@@ -213,10 +216,27 @@ namespace KillerNotes.Linux.Window.Tests
                         $"caption {left} {Closed} {left} {Face} {right} {Closed} {right} caption",
                         $"caption {left} {Closed} {right} {left} {Closed} {left} {Face} {right} caption",
                     ];
-                    Assert.Equal((size, across[open]), (size, Along(Line((Bar(real).Top + 7) * screen), tabs[0].Left - 6 * screen, tabs[2].Right + 3 * screen)));
+                    double row = Line((Bar(real).Top + 7 * app) * screen), first = tabs[0].Left - 6 * screen * app, end = In(real, real.Named<Control>("NewTabButton")).Left * screen;
+                    Assert.Equal((size, across[open]), (size, Along(row, first, end)));
+
+                    // The bar grows with the app as one piece, and every line of an edge is as thick as the next one.
+                    Assert.Equal(28 * app, Bar(real).Height, 0.6);
+                    // Within a pixel, which is less than a unit on a larger screen.
+                    Assert.Equal(18 * app, In(real, real.Named<Control>("TitleNoteSearch")).Height, 0.6);
+                    Assert.Equal(In(real, real.Named<Control>("CloseBtn")).Height, In(real, real.Named<Control>("TitleNoteSearch")).Height, 0.1);
+                    // One pixel until 200%, as on the window's buttons.
+                    int line = Math.Max(1, (int)Math.Floor(app * screen + 0.001)), length = 0;
+                    string was = "caption";
+                    for (int x = (int)first; x < (int)end; x++)
+                    {
+                        string now = Color(x, row);
+                        if (now == was) { length++; continue; }
+                        if (was is White or Light or Shade or Dark) Assert.Equal((size, x, was, line), (size, x, was, length));
+                        (was, length) = (now, 1);
+                    }
 
                     // The open tab's right side ends in the page's white line, and its face goes on through the next one.
-                    double middle = tabs[open].Right - 45 * screen, beyond = tabs[open].Right + 8 * screen;
+                    double middle = tabs[open].Right - 45 * screen * app, beyond = tabs[open].Right + 8 * screen * app;
                     Assert.Equal((size, $"{Face} {right} {White}"), (size, Along(page, middle, beyond)));
                     Assert.Equal((size, $"{Face} {Light}"), (size, Along(inner, middle, beyond)));
                 }

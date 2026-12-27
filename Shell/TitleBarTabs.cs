@@ -2,6 +2,7 @@ using System;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using KillerFamily.Windowing;
 using KillerNotes.Services;
@@ -15,7 +16,7 @@ using KillerNotes.Services;
 // still opens into its note. The tabs share the bar there (TitleTabs.Widest at most, Crowded at
 // least), fill its height, and always leave at least TitleTabs.Grab of empty title bar after the note
 // search to drag the window by. One open note shows no strip at all, here or in the row. When the
-// bar is too short for even one tab, or the tabs are at the bottom, the strip sits in its own row as
+// bar is too short for two tabs, or the tabs are at the bottom, the strip sits in its own row as
 // before; the setting stays on and the tabs come back up once the window is wide enough again.
 //
 // 98SE holds the same things in its title bar by the same rules. Its caption is short, so it grows to
@@ -27,7 +28,8 @@ using KillerNotes.Services;
 //     inside the card's top edge, clear of both rounded corners, so the active tab's foot always
 //     lands on the card and never on the sidebar.
 //   - The title bar sits outside ScaleHost, so the tabs there keep the title bar's fixed size at
-//     any app size, as the wordmark and caption buttons do. The tuck is measured from the card's
+//     any app size, as the wordmark and caption buttons do. 98SE's whole bar takes the app size
+//     (FitClassicCaption), and everything here is measured in the bar's own units. The tuck is measured from the card's
 //     top edge and stroke as they land in the title bar, so it follows the app size and a theme
 //     whose ContentPaneMargin has a top inset.
 //   - A notepad can hold any number of tabs, where KillerScan has five. The fit rule below.
@@ -41,7 +43,8 @@ using KillerNotes.Services;
 //   4. As many tabs show as fit, the open note's always among them, and the overflow button lists
 //      the rest.
 //   5. The note search folds to its icon, once there is no room for a second tab beside the open one.
-//   6. The strip goes in its own row, and the note search has its full width back.
+//   6. The strip goes in its own row once two tabs at Narrowest don't fit beside the icon either, and
+//      the note search has its full width back.
 // The search's width comes from the window's width and the number of tabs alone (TitleSearchFit), so
 // one width always looks the same and nothing moves back and forth at a boundary. A search in use
 // keeps the width it has, and one that was hidden by hand stays hidden (TitleSearch.cs).
@@ -70,7 +73,7 @@ namespace KillerNotes.Shell
             NotePaneFace.SizeChanged += (_, _) => QueueTitleTabs();
             ((INotifyCollectionChanged)_tabs.Tabs).CollectionChanged += (_, _) => QueueTitleTabs();
             Loaded += (_, _) => QueueTitleTabs();
-            DpiChanged += (_, _) => QueueTitleTabs();
+            DpiChanged += (_, _) => { FitClassicCaption(); QueueTitleTabs(); };
             // 98SE's bar has another height, and its tabs another shape.
             ThemeManager.ThemeChanged += () =>
             {
@@ -82,23 +85,43 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>
-        /// 98SE's caption is short, so it grows to what rides in it: to the note search with the family's gap over and under
-        /// it, and at least to its tabs, whether they are up or not, so the page doesn't move with the second note. Behind the
-        /// lock screen only the title is left, and it has the theme's own height again. Every other theme's bar keeps its own.
+        /// 98SE's caption is short, so it grows to its tabs, whether they are up or not, so the page doesn't move with the
+        /// second note. The note search and its buttons are as tall as the window's own buttons. Behind the lock screen only
+        /// the title is left, and it has the theme's own height again. The bar grows with the app size as one piece there,
+        /// tabs, search, name and buttons. Every other theme's bar keeps its size.
         /// </summary>
         private void FitClassicCaption()
         {
             const string key = "TitleBarHeight";
             bool classic = ThemeManager.Current == Theme.SE98;
-            foreach (var button in new[] { SearchFilterBtn, SidebarReplaceBtn })
-                button.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "RailButton");
+            double scale = classic ? TitleTabs.BarScale(_appScale, classic) : 1, button = TryFindResource("CaptionButtonHeight") is double tall ? tall : 18;
+            if (!(TitleBarHost.LayoutTransform is ScaleTransform now ? now.ScaleX == scale : scale == 1))
+            {
+                TitleBarHost.LayoutTransform = new ScaleTransform(scale, scale);
+                // Rounding counts in the bar's own units, which aren't pixels off 100%. The height below is whole pixels already.
+                if (scale == 1) TitleBarHost.ClearValue(UseLayoutRoundingProperty); else TitleBarHost.UseLayoutRounding = false;
+                // Smooth letters off 100%, as in the page (AppScale.cs).
+                if (scale == 1) { TitleBarHost.ClearValue(TextOptions.TextFormattingModeProperty); TitleBarHost.ClearValue(TextOptions.TextRenderingModeProperty); }
+                else { TextOptions.SetTextFormattingMode(TitleBarHost, TextFormattingMode.Ideal); TextOptions.SetTextRenderingMode(TitleBarHost, TextRenderingMode.Grayscale); }
+            }
+            TitleNoteSearch.Height = classic ? button : 24;
+            SearchIconButton.Height = classic ? button - 4 : 20;   // inside the field's sunken edge
+            foreach (var tool in new[] { SearchFilterBtn, SidebarReplaceBtn })
+            {
+                tool.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "RailButton");
+                tool.Height = classic ? button : 24;
+                tool.Width = classic && TryFindResource("CaptionButtonWidth") is double wide ? wide : 24;
+            }
             if (!classic || TitleSearchSlot.Visibility != Visibility.Visible)
             {
                 NotesTitleBar.Resources.Remove(key);
                 return;
             }
             double tab = TryFindResource("TabBandHeight") is double band ? band : 0;
-            double bar = Math.Max(TitleTabs.ClassicBar(tab), TitleNoteSearch.Height + 2 * TitleTabs.Clear);
+            // An even height puts the buttons in the middle on whole pixels, and at every size the bar ends on one.
+            double bar = 2 * Math.Ceiling(Math.Max(TitleTabs.ClassicBar(tab), button + 2 * TitleTabs.Clear) / 2);
+            double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX * scale;
+            bar = Math.Round(bar * pixels) / pixels;
             if (!(NotesTitleBar.Resources[key] is double was && was == bar)) NotesTitleBar.Resources[key] = bar;
         }
 
@@ -154,8 +177,12 @@ namespace KillerNotes.Shell
             double titleEnd = TitleNoteSearch.IsVisible ? searchLeft + _titleSearchWidth : searchLeft;
             bool fits = FitStrip(Math.Max(titleEnd + TitleTabs.Grab, page), to, out var strip);
             (left, width) = (strip.Left, strip.Width);
-            return fits;
+            // A search that is in use may push all but the open note's tab into the list, so nothing jumps while you type.
+            return fits && (TwoShow(strip) || _tabsInTitle && TitleSearchInUse);
         }
+
+        // A lone tab tells nothing, and beside it the search was only an icon.
+        private bool TwoShow(TitleTabStrip strip) => strip.Shown >= Math.Min(2, _tabs.Tabs.Count);
 
         // The strip runs from the first tab's foot curve to the new note button, the last tab's curve and the overflow
         // button before it.
@@ -178,10 +205,11 @@ namespace KillerNotes.Shell
             if (Start(roomy) <= wanted) return roomy;
             // Nothing narrower than this helps when the page's own edge holds the strip back.
             double small = UpTo(page);
-            bool up = FitStrip(Start(small), to, out var strip);
-            if ((up && strip.Shown > 1) || !fold) return small;
-            if (Start(SearchFolded) < Start(small) && FitStrip(Start(SearchFolded), to, out _)) return SearchFolded;
-            return up ? small : SearchWidest;
+            if (FitStrip(Start(small), to, out var strip) && TwoShow(strip) || !fold) return small;
+            // The search gives up its box only for two tabs that aren't crowded.
+            int tabs = _tabs.Tabs.Count;
+            double two = TitleTabs.Room(Math.Min(2, tabs), 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom * (tabs > 2 ? 2 : 1));
+            return Start(SearchFolded) + two <= to ? SearchFolded : SearchWidest;
         }
 
         /// <summary>
