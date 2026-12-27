@@ -48,7 +48,7 @@
 - Fourteen themes including a full 98SE recreation; Dark, Light, Black, 98SE and Trash Polka each carry eight accent colors for 49 looks in all
 - Localized in twenty-eight languages, falling back to English
 - One self-contained Windows EXE, no runtime install; installs per-user or for all users, or runs portable
-- Sync with your Linux computers and Android phones, end-to-end encrypted, and off until you turn it on
+- Sync between Windows, Linux and Android, end-to-end encrypted, and off until you turn it on
 - GPLv3, no account, no telemetry
     </description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerNotes/releases/tag/vREPLACE_VERSION</releaseNotes>
