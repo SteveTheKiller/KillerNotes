@@ -172,7 +172,7 @@ namespace KillerNotes.Shell
                 {
                     From = from,
                     To = _outlineOpen ? 220 : 0,
-                    Duration = Controls.Anim.Length(160),
+                    Duration = Controls.Anim.Length(Controls.Anim.SlideMs),
                     EasingFunction = new QuadraticEase { EasingMode = _outlineOpen ? EasingMode.EaseOut : EasingMode.EaseIn }
                 };
                 bool opens = _outlineOpen;

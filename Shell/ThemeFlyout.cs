@@ -41,7 +41,6 @@ namespace KillerNotes.Shell
         // 7 gap from the divider, the 26px pill and its 2px right margin, with no slack, so the
         // pill's right edge lands 8px inside the card.
         private const double AccentStripWidth = 35;
-        private const double AccentStripSlideMs = 180;
 
         /// <summary>A second click on these buttons closes their menu. The language menu does it by itself.</summary>
         private void InitMenuButtons()
@@ -421,9 +420,9 @@ namespace KillerNotes.Shell
                 if (dot.RenderTransform is ScaleTransform scale)
                 {
                     scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                        new DoubleAnimation(pop ? 1.06 : 1, Controls.Anim.Length(100)));
+                        new DoubleAnimation(pop ? 1.06 : 1, Controls.Anim.Length(Controls.Anim.HoverMs)));
                     scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                        new DoubleAnimation(pop ? 1.03 : 1, Controls.Anim.Length(100)));
+                        new DoubleAnimation(pop ? 1.03 : 1, Controls.Anim.Length(Controls.Anim.HoverMs)));
                 }
                 dot.Effect = pop
                     ? new DropShadowEffect
@@ -468,7 +467,7 @@ namespace KillerNotes.Shell
             }
             double from = double.IsNaN(_accentStripHost.Width) ? _accentStripHost.ActualWidth : _accentStripHost.Width;
             var animation = new DoubleAnimation(from, show ? AccentStripWidth : 0,
-                Controls.Anim.Length(AccentStripSlideMs))
+                Controls.Anim.Length(Controls.Anim.TileMs))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };

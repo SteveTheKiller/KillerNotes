@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -25,8 +26,16 @@ namespace KillerNotes.Linux.Window.Tests
 
         private static async Task Rest(RealWindow real)
         {
-            for (int i = 0; i < 20; i++) { real.Settle(); await Task.Delay(25); }
+            for (int i = 0; i < 20 / Anim.Speed; i++) { real.Settle(); await Task.Delay(25); }
         }
+
+        /// <summary>For looking at a motion right after it starts: a busy computer can take longer for that than the motion does.</summary>
+        private static Task RunSlowly(Func<RealWindow, Task> test) => RealWindow.Run(async real =>
+        {
+            Anim.Speed = .3;
+            try { await test(real); }
+            finally { Anim.Speed = 1; }
+        });
 
         private static double SidebarWide(RealWindow real) => real.Named<Control>("SidebarPanel") is { IsVisible: true } panel ? panel.Bounds.Width : 0;
 
@@ -87,7 +96,7 @@ namespace KillerNotes.Linux.Window.Tests
         [InlineData("ToggleShortcutsOverlay", "ShortcutsOverlay")]
         [InlineData("ShowAboutOverlay", "AboutOverlay")]
         [InlineData("OpenFontsDialog", "FontsOverlay")]
-        public Task ACardFadesOutAndTheNoteHasTheKeyboardAgain(string open, string name) => RealWindow.Run(async real =>
+        public Task ACardFadesOutAndTheNoteHasTheKeyboardAgain(string open, string name) => RunSlowly(async real =>
         {
             var card = real.Named<Control>(name);
             try
@@ -125,7 +134,7 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
-        public Task TheOutlineAndTheReplaceRowSlide() => RealWindow.Run(async real =>
+        public Task TheOutlineAndTheReplaceRowSlide() => RunSlowly(async real =>
         {
             var outline = real.Named<Border>("OutlinePane");
             var row = real.Named<Control>("ReplaceRow");
@@ -161,7 +170,7 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
-        public Task ThePickedThemeFadesIn() => RealWindow.Run(async real =>
+        public Task ThePickedThemeFadesIn() => RunSlowly(async real =>
         {
             Pictures? Pair() => Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer((Avalonia.Visual)real.Window.Content!)!
                 .Children.OfType<Panel>().Select(p => new Pictures(p)).FirstOrDefault(p => p.Two);
@@ -185,7 +194,7 @@ namespace KillerNotes.Linux.Window.Tests
         private sealed record Pictures(Panel Panel) { internal bool Two => Panel.Children.Count == 2 && Panel.Children.All(c => c is Image); }
 
         [Fact]
-        public Task TheSearchBoxGrowsOutOfItsIcon() => RealWindow.Run(async real =>
+        public Task TheSearchBoxGrowsOutOfItsIcon() => RunSlowly(async real =>
         {
             var box = real.Named<Control>("TitleNoteSearch");
             real.Window.Width = 1200;

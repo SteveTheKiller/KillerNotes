@@ -220,7 +220,7 @@ namespace KillerNotes.Shell
                         KbShowDetail(keyId);
                         if (KbMap[_kbLayer].ContainsKey(keyId))   // only bound keys lift
                         {
-                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(90)));
+                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(Controls.Anim.LiftMs)));
                             KbMarqueeStart(act);   // a cut-off caption scrolls, marquee-style
                         }
                     };
@@ -228,7 +228,7 @@ namespace KillerNotes.Shell
                     {
                         _kbHoverAct = null; _kbHoverId = null;
                         _kbDetail?.Text = " ";
-                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(130)));
+                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(Controls.Anim.LowerMs)));
                         KbMarqueeStop(act);
                     };
                     _kbKeys[id] = (key, act, bar);

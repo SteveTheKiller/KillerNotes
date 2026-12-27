@@ -62,8 +62,6 @@ namespace KillerNotes.Shell
 #endif
         private DispatcherOperation? _findRefreshOperation;
 
-        private const double FindBarMs = 160;
-
         // Floating-card placement. The bar is dragged by its grip anywhere inside the note
         // body and remembers where it was left, under Software\KillerNotes\Settings the same
         // way the format bar and the app scale do.
@@ -592,7 +590,7 @@ namespace KillerNotes.Shell
                 if (!_findPlaced) { ApplySavedFindBarPosition(); _findPlaced = true; }
                 else ClampFindBar();
 
-                var fade = new DoubleAnimation(0, 1, Controls.Anim.Length(FindBarMs))
+                var fade = new DoubleAnimation(0, 1, Controls.Anim.Length())
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
@@ -620,7 +618,7 @@ namespace KillerNotes.Shell
 
             // Fade out rather than blink away; on completion collapse it and drop the animation
             // so the next open starts from a clean Opacity.
-            var fade = new DoubleAnimation(FindBar.Opacity, 0, Controls.Anim.Length(FindBarMs - 20))
+            var fade = new DoubleAnimation(FindBar.Opacity, 0, Controls.Anim.Length())
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             };
@@ -691,9 +689,9 @@ namespace KillerNotes.Shell
         private void SlideReplaceRow()
         {
             ReplaceRow.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            var slide = new DoubleAnimation(0, ReplaceRow.DesiredSize.Height - ReplaceRow.Margin.Top, Controls.Anim.Length(160))
+            var slide = new DoubleAnimation(0, ReplaceRow.DesiredSize.Height - ReplaceRow.Margin.Top, Controls.Anim.Length(Controls.Anim.SlideMs))
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                EasingFunction = Controls.Anim.SlideEase
             };
             slide.Completed += (_, _) =>
             {

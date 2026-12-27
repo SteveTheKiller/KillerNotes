@@ -48,9 +48,9 @@ namespace KillerNotes.Shell
             TitleNoteSearch.BeginAnimation(WidthProperty, null);
             TitleNoteSearch.Width = width;
             if (!animate || !Controls.Anim.Enabled || !TitleNoteSearch.IsVisible || from <= 0) return;
-            var slide = new DoubleAnimation(from, width, Controls.Anim.Length(140))
+            var slide = new DoubleAnimation(from, width, Controls.Anim.Length(Controls.Anim.GrowMs))
             {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop
+                EasingFunction = Controls.Anim.SlideEase, FillBehavior = FillBehavior.Stop
             };
             TitleNoteSearch.BeginAnimation(WidthProperty, slide);
         }
