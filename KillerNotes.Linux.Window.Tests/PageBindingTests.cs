@@ -50,7 +50,14 @@ namespace KillerNotes.Linux.Window.Tests
         {
             var list = real.Named<ListBox>("NotesList");
             List<ListBoxItem> Rows() => [.. list.GetRealizedContainers().OfType<ListBoxItem>()];
-            await real.Until(() => Rows().Any(r => r.DataContext is GroupHeader) && Rows().Any(r => r.DataContext is Note), "a group and a note in the list");
+            await real.Until(() =>
+            {
+                // Other tests leave notes behind, and only the rows in view are made.
+                var items = list.Items.ToList();
+                int group = Enumerable.Range(0, Math.Max(0, items.Count - 1)).FirstOrDefault(i => items[i] is GroupHeader && items[i + 1] is Note, -1);
+                if (group >= 0) list.ScrollIntoView(group);
+                return Rows().Any(r => r.DataContext is GroupHeader) && Rows().Any(r => r.DataContext is Note);
+            }, "a group and a note in the list");
             foreach (var row in Rows())
             {
                 if (row.DataContext is Note note) Assert.Equal(note.Title, AutomationProperties.GetName(row));

@@ -189,6 +189,7 @@ namespace KillerNotes.Linux.Window.Tests
             UpdateService.Handler = new NewerRelease();
             LinuxUpdate.Ask = (_, _) => { Thread.Sleep(600); return null; };
             var seen = new HashSet<ConfirmDialog>();
+            bool over = false;   // or it would close the next test's questions too
             try
             {
                 real.Window.GetType().GetMethod("ShowAboutOverlay", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(real.Window, null);
@@ -205,6 +206,7 @@ namespace KillerNotes.Linux.Window.Tests
                     for (int i = 0; i < 150; i++)
                     {
                         await Task.Delay(30);
+                        if (over) return;
                         foreach (var dialog in Windows().OfType<ConfirmDialog>().Where(w => w.IsVisible).ToList()) { seen.Add(dialog); dialog.Close(); }
                     }
                 });
@@ -215,6 +217,7 @@ namespace KillerNotes.Linux.Window.Tests
             }
             finally
             {
+                over = true;
                 (UpdateService.Handler, LinuxUpdate.Ask) = (handler, ask);
                 foreach (var open in Windows().OfType<ConfirmDialog>().Where(w => w.IsVisible).ToList()) open.Close();
                 await CloseAbout(real);

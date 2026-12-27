@@ -53,7 +53,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             string root = Path.Combine(Path.GetTempPath(), "kn-tip-" + Guid.NewGuid().ToString("N"));
             string? path = Environment.GetEnvironmentVariable("XCURSOR_PATH"), theme = Environment.GetEnvironmentVariable("XCURSOR_THEME");
-            var button = new Avalonia.Controls.Button { Content = "x" };
+            var button = new Avalonia.Controls.Button { Content = "x", Width = 40, Height = 40 };
             try
             {
                 Environment.SetEnvironmentVariable("XCURSOR_PATH", root);
@@ -70,10 +70,14 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Window.SetRenderScaling(2);
                 ((Avalonia.Controls.Panel)real.Window.GetVisualDescendants().OfType<Avalonia.Controls.Panel>().First()).Children.Add(button);
                 real.Settle();
+                var pointer = Avalonia.VisualExtensions.TranslatePoint(button, new Avalonia.Point(10, 10), real.Window)!.Value;
+                real.Window.MouseMove(pointer);
                 Avalonia.Controls.ToolTip.SetIsOpen(button, true);
                 real.Settle();
-                // The arrow's 40 rows are the screen's own pixels, 20 units at 200%, and 4 units come after them.
-                Assert.Equal(24, Avalonia.Controls.ToolTip.GetVerticalOffset(button), 1);
+                var tip = RealWindow.Shown<Avalonia.Controls.ToolTip>().Single();
+                double top = Avalonia.VisualExtensions.PointToScreen(tip, new Avalonia.Point()).Y, at = Avalonia.VisualExtensions.PointToScreen(real.Window, pointer).Y;
+                // The arrow's 40 rows are the screen's own pixels, and 4 units, 8 pixels at 200%, come after them.
+                Assert.Equal(48, top - at, 1.0);
             }
             finally
             {

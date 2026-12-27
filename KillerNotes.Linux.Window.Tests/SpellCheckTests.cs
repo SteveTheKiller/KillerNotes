@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using KillerNotes.Services;
+using KillerNotes.Spelling;
 using Xunit;
 
 namespace KillerNotes.Linux.Window.Tests
@@ -16,7 +18,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             Environment.SetEnvironmentVariable("DICPATH", _folder);
             Environment.SetEnvironmentVariable("LC_ALL", "en_US.UTF-8");
-            // Only the folder above, whatever the machine has installed.
+            // The folder above comes first; /usr/share is always looked in as well.
             Environment.SetEnvironmentVariable("XDG_DATA_DIRS", _folder);
         }
 
@@ -76,10 +78,20 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task WithoutADictionaryItStaysOffAndSaysWhatToInstall() => RealWindow.Run(real =>
         {
-            real.WriteNote("see teh cat ");
-            real.Press(Key.P, ControlShift);
-            Assert.Contains("hunspell-en", real.Status);
-            Assert.Equal(0, Red(real, 0, 11));
+            // The system's own folder is always looked in, so it takes a language this machine has no dictionary for.
+            Environment.SetEnvironmentVariable("LC_ALL", "C");
+            var was = LocaleManager.Current;
+            var (locale, language) = new[] { (Locale.EnUS, "en"), (Locale.De, "de"), (Locale.SlSI, "sl"), (Locale.TrTR, "tr"), (Locale.ViVN, "vi"), (Locale.IdID, "id") }
+                .First(l => SpellingFolders.Find(SpellingFolders.Places(), [l.Item2]).Count == 0);
+            try
+            {
+                LocaleManager.Apply(locale);
+                real.WriteNote("see teh cat ");
+                real.Press(Key.P, ControlShift);
+                Assert.Contains("hunspell-" + language, real.Status);
+                Assert.Equal(0, Red(real, 0, 11));
+            }
+            finally { LocaleManager.Apply(was); }
         });
 
         // One that names an encoding nobody knows is left out like one that can't be read, and looked at again next time.
