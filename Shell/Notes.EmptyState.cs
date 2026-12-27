@@ -79,6 +79,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_DeleteNoteHead"), n.Title),
                 DeleteNoteBody(TrashRetention.Days),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            dlg.Destructive();
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
 
@@ -110,6 +111,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_DeleteNotesHead"), notes.Count),
                 DeleteNoteBody(TrashRetention.Days),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            dlg.Destructive();
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
 

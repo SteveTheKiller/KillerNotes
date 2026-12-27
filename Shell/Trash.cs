@@ -146,6 +146,7 @@ namespace KillerNotes.Shell
                     : string.Format(Loc("Str_Dlg_DeleteForeverNHead"), notes.Count),
                 Loc("Str_Dlg_DeleteForeverBody"),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            dlg.DefaultToCancel();
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
 
@@ -182,6 +183,7 @@ namespace KillerNotes.Shell
                 Loc("Str_Dlg_EmptyTrashHead"),
                 string.Format(Loc("Str_Dlg_EmptyTrashBody"), confirmed.Count),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            dlg.DefaultToCancel();
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
 

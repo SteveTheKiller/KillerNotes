@@ -2658,6 +2658,7 @@ namespace KillerNotes.Controls
                     string.Format(Str("Str_Graph_OverwriteHead", "Replace \"{0}\"?"), name),
                     Str("Str_Graph_OverwriteBody", "The positions saved under that name are replaced by the ones on screen now."),
                     Str("Str_Btn_Replace", "Replace")) { Owner = this };
+                ask.DefaultToCancel();
                 ask.ShowDialog();
                 if (!ask.Confirmed) return;
             }
@@ -2672,6 +2673,7 @@ namespace KillerNotes.Controls
                 // The existing Delete caption, not a new "Forget" one: the button really does
                 // delete the saved arrangement, and it already reads correctly in twelve languages.
                 Str("Str_Btn_Delete", "Delete")) { Owner = this };
+            ask.DefaultToCancel();
             ask.ShowDialog();
             if (!ask.Confirmed) return;
             NoteStore.DeleteGraphLayout(name);

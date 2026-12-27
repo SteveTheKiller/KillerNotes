@@ -363,6 +363,7 @@ namespace KillerNotes.Shell
                     : Loc("Str_Lock_QuitBodyOther"),
                 Loc("Str_Lock_QuitAnyway"),
                 Loc("Str_Lock_KeepRunning")) { Owner = this };
+            dlg.DefaultToCancel();
             dlg.ShowDialog();
             _quitAccepted = dlg.Confirmed;
             return dlg.Confirmed;

@@ -370,6 +370,7 @@ namespace KillerNotes.Controls
                 string.Format(Loc("Str_Tags_DeleteHead"), name),
                 Loc("Str_Tags_DeleteBody"),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            confirm.DefaultToCancel();
             confirm.ShowDialog();
             if (!confirm.Confirmed) return;
             NoteStore.DeleteTag(name);

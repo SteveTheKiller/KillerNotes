@@ -443,6 +443,7 @@ namespace KillerNotes.Controls
                 string.Format(Loc("Str_Dlg_DeleteNoteHead"), name),
                 Loc("Str_Dlg_DeleteDbBody"),
                 Loc("Str_Btn_Delete")) { Owner = this };
+            confirm.DefaultToCancel();
             confirm.ShowDialog();
             if (!confirm.Confirmed) return;
 

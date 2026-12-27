@@ -226,6 +226,7 @@ namespace KillerNotes.Shell
                 string.Format(Loc("Str_Dlg_DeleteGroupHead"), g.Name),
                 Loc("Str_Dlg_DeleteGroupBody"),
                 Loc("Str_Btn_Delete")) { Owner = GroupDialogOwner };
+            confirm.Destructive();
             confirm.ShowDialog();
             if (!confirm.Confirmed) return;
             var affectedRoles = new[] { TemplatesGroupSetting, DailyGroupSetting }
