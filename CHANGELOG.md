@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux and Android, bold, color, alignment, lists and other formatting change only the table cells you selected. They also changed cells beside them. A merged cell at the edge of the selection is selected, copied and cleared whole.
 - On Linux, the pointer is a hand only where a click does something, a touchpad scrolls a wide note both ways at once, the speech model window keeps your size after a language change, and the startup question about an update no longer opens on top of a dialog.
 - On Linux, the window opens where it was closed, and comes back from the tray or the dock as it was, maximized or in full screen too. If its screen is gone, it opens on one that is there.
+- On Windows, the window keeps its size when KillerNotes is closed. After closing it minimized, the app opened tiny, and after closing it maximized, Restore did nothing.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a bigger monitor its close button was out of sight.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
 - On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, into a text box while another window closes, and with Wayland into an open dialog after a click on the window behind it. `Ctrl+,` opens App Settings again right after you closed it, where it took a second press.
