@@ -108,7 +108,8 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task OnTheGroupCard() => RealWindow.Run(async real =>
         {
-            var group = real.Find<Control>().Select(c => c.DataContext).OfType<GroupHeader>().First(g => g.Path.Length > 0);
+            // From the list, not the screen: the notes of other tests can push the groups out of view.
+            var group = real.Named<ListBox>("NotesList").Items.OfType<GroupHeader>().First(g => g.Path.Length > 0);
             Call(real.Window, "FillGroupCard", group);
             string wrong = await WrongOnCard(real, "group", real.Window.GroupCard, ("Group manager", "EC50"), ("Collapse", "E73F"));
             // Graph is in the drawer of hidden tiles, which opens beside the card.
@@ -146,7 +147,7 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 Call(real.Window, "FillEditorCard", false, true, true);
                 await Card(real, "editor", (ContextMenu)typeof(MainWindow).GetField("EditorCard", Hidden)!.GetValue(real.Window)!,
-                    ("Save as", "E792"), ("Preview", "F19D"), ("Numbered list", "NumberedLines"));
+                    ("Save as", "E792"), ("Preview", "F19D"), ("Numbered list", "NumberedLines"), ("Spelling", "Spelling"));
             }
             finally { preview.IsVisible = was; kind.SetValue(real.Window, plain); }
         });

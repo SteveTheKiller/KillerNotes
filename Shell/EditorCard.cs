@@ -93,7 +93,7 @@ namespace KillerNotes.Shell
                 {
                     Click("wrap", "\uE751", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
                     Click("syntax", "\uE943", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
-                    Click("spell", "\uF87B", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled },
+                    Click("spell", "\uF87B", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled, Drawing = IconDrawing.Spelling },
                     NoteCards.Flyout("\uE9A6", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
                 });
                 if (PreviewMenuItem.Visibility == Visibility.Visible)
