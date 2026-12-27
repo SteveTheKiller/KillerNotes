@@ -26,6 +26,9 @@ public partial class MainWindow
             if (e.ClickCount == 2) MaximizeBtn_Click(this, new RoutedEventArgs());
             else BeginMoveDrag(e);
         };
+        // As wide as MainWindow.xaml asks on Windows; that line of it isn't translated. Before the menu, whose Size takes the next
+        // press wherever it is: of two handlers here, Avalonia asks the later one first.
+        System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(8) });
         InitializeSystemMenu();
         HoldSessionForHeldEdits();
     }
