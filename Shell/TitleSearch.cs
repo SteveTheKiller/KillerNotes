@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using KillerNotes.Services;
 
@@ -34,7 +35,24 @@ namespace KillerNotes.Shell
             double width = TitleSearchFit(fold: true);
             _titleSearchCrowded = width == SearchFolded;
             if (_titleSearchExpanded == _titleSearchCrowded) SetTitleSearchExpanded(!_titleSearchCrowded);
-            else if (TitleNoteSearch.Width != width) TitleNoteSearch.Width = width;
+            else if (_titleSearchWidth != width) SetTitleSearchWidth(width);
+        }
+
+        // The width the search has or is on its way to. The tabs are placed beside this one.
+        private double _titleSearchWidth = SearchWidest;
+
+        private void SetTitleSearchWidth(double width, bool animate = false)
+        {
+            double from = TitleNoteSearch.ActualWidth;
+            _titleSearchWidth = width;
+            TitleNoteSearch.BeginAnimation(WidthProperty, null);
+            TitleNoteSearch.Width = width;
+            if (!animate || !Controls.Anim.Enabled || !TitleNoteSearch.IsVisible || from <= 0) return;
+            var slide = new DoubleAnimation(from, width, Controls.Anim.Length(140))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop
+            };
+            TitleNoteSearch.BeginAnimation(WidthProperty, slide);
         }
 
         private void InitTitleSearch()
@@ -64,8 +82,10 @@ namespace KillerNotes.Shell
             SearchFieldContent.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             SearchFilterBtn.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             SidebarReplaceBtn.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            if (!expanded) TitleNoteSearch.Width = SearchFolded;
-            else if (opened) TitleNoteSearch.Width = TitleSearchFit(fold: false);
+            // Folded or unfolded for the tabs, it moves with them, at once.
+            bool animate = IsLoaded && !_titleSearchCrowded;
+            if (!expanded) SetTitleSearchWidth(SearchFolded, animate);
+            else if (opened) SetTitleSearchWidth(TitleSearchFit(fold: false), animate);
             if (!expanded) SetSidebarReplaceOpen(false);
             if (moveFocus) SearchIconButton.Focus();
             if (persist)

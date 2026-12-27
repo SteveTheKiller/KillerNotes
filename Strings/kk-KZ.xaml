@@ -581,6 +581,7 @@
     <sys:String x:Key="Str_Ctx_TitleColorReset">Атау түсін қалпына келтіру</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">markdown және HTML анықтау</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Жазба markdown немесе HTML тәрізді болса, алдын ала қарауды ұсыну (барлық жазбалар)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Анимациялар</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Жазбаларды қойындыларда ашу</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Өшірулі болса, жазба оқып отырған жазбаның орнына ашылады, ал қойындылар жолағы жасырылады</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Жаңа жазбаларды мәтіннен бастау</sys:String>

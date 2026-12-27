@@ -20,7 +20,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using KillerNotes.Controls;
 using KillerNotes.Services;
 #if !NET48
 using KillerNotes.Documents;
@@ -139,7 +141,7 @@ namespace KillerNotes.Shell
             bool hadFocus = OutlineList.IsKeyboardFocusWithin;
             _outlineOpen = !_outlineOpen;
             App.SetSetting(OutlineSetting, _outlineOpen ? "1" : "0");
-            ApplyOutlineState();
+            ApplyOutlineState(animate: true);
             if (_outlineOpen)
             {
                 RefreshOutline();
@@ -154,10 +156,30 @@ namespace KillerNotes.Shell
             else if (hadFocus) FocusEditorFromOutline();
         }
 
-        private void ApplyOutlineState()
+        private void ApplyOutlineState(bool animate = false)
         {
-            OutlinePane.Visibility = _outlineOpen ? Visibility.Visible : Visibility.Collapsed;
-            OutlineCol.Width = new GridLength(_outlineOpen ? 220 : 0);
+            double from = OutlineCol.ActualWidth;
+            void Settle()
+            {
+                OutlineCol.BeginAnimation(ColumnDefinition.WidthProperty, null);
+                OutlinePane.Visibility = _outlineOpen ? Visibility.Visible : Visibility.Collapsed;
+                OutlineCol.Width = new GridLength(_outlineOpen ? 220 : 0);
+            }
+            if (animate && Controls.Anim.Enabled)
+            {
+                OutlinePane.Visibility = Visibility.Visible;
+                var slide = new GridLengthAnimation
+                {
+                    From = from,
+                    To = _outlineOpen ? 220 : 0,
+                    Duration = Controls.Anim.Length(160),
+                    EasingFunction = new QuadraticEase { EasingMode = _outlineOpen ? EasingMode.EaseOut : EasingMode.EaseIn }
+                };
+                bool opens = _outlineOpen;
+                slide.Completed += (_, _) => { if (opens == _outlineOpen) Settle(); };
+                OutlineCol.BeginAnimation(ColumnDefinition.WidthProperty, slide);
+            }
+            else Settle();
             // The pane runs to the editor card's bottom-right corner, so it takes that rounded
             // corner. Its top is square: it starts at the title's rule, not at the card's edge.
             var r = TryFindResource("PanelCornerRadius") is CornerRadius cr ? cr : new CornerRadius(4);

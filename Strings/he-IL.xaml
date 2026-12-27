@@ -526,6 +526,7 @@
     <sys:String x:Key="Str_Ctx_TitleColorReset">איפוס צבע הכותרת</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">זיהוי Markdown ו-HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">הצעת תצוגה מקדימה כשהערה נראית כמו Markdown או HTML (בכל ההערות)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">הנפשות</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">פתיחת הערות בלשוניות</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">כשהאפשרות כבויה, הערה נפתחת במקום ההערה שנקראת כעת, ורצועת הלשוניות מוסתרת</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">התחלת הערות חדשות בגוף ההערה</sys:String>

@@ -61,6 +61,7 @@ namespace KillerNotes.Shell
             if (_security.IsLocked || !NoteStore.IsOpen) return;
             foreach (var card in new[] { AboutOverlay, ShortcutsOverlay, FontsOverlay, WhatsNewOverlay })
                 if (card.IsVisible) FadeOverlayOut(card);
+            FinishOverlayFades();   // the action takes the keyboard
             switch (action)
             {
                 case DockList.New: CreateNewNote(focusTitle: true); break;

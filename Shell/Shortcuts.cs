@@ -20,6 +20,7 @@ namespace KillerNotes.Shell
         private void InitShortcuts()
         {
             PreviewKeyDown += Shortcuts_PreviewKeyDown;
+            PreviewMouseDown += (_, _) => FinishOverlayFades();   // About.Extras.cs
             new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, FontsOverlay, WhatsNewOverlay);
             PreviewTextInput += (_, e) =>
             {
@@ -193,6 +194,7 @@ namespace KillerNotes.Shell
 
         private void Shortcuts_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            FinishOverlayFades();   // About.Extras.cs
             // The What's new card is modal: Esc closes it and the app's shortcuts wait behind it.
             if (WhatsNewOwnsKey(e)) return;   // WhatsNew.cs
             if (HandleKeyboardOverlay(e)) return;
@@ -578,17 +580,17 @@ namespace KillerNotes.Shell
 
         private void ToggleShortcutsOverlay()
         {
-            if (ShortcutsOverlay.Visibility == Visibility.Visible) { HideShortcutsOverlay(); return; }
+            if (_overlayFocus.ActiveOverlay == ShortcutsOverlay) { HideShortcutsOverlay(); return; }
             if (AboutOverlay.Visibility == Visibility.Visible) FadeOverlayOut(AboutOverlay);
             ApplyPersistedShortcutView();   // KeyboardMap.cs (LIST or KEYBOARD, remembered)
-            _overlayFocus.Open(RootGrid, ShortcutsOverlay, Keyboard.FocusedElement);
+            _overlayFocus.Open(RootGrid, ShortcutsOverlay, OverlayOpener());
             FadeOverlayIn(ShortcutsOverlay);
             FocusKeyboardOverlay();
         }
 
         private void HideShortcutsOverlay()
         {
-            if (ShortcutsOverlay.Visibility == Visibility.Visible) CloseKeyboardOverlay(ShortcutsOverlay);
+            if (ShortcutsOverlay.Visibility == Visibility.Visible) FadeOverlayOut(ShortcutsOverlay);
         }
 
         private void FocusKeyboardOverlay()
@@ -604,9 +606,8 @@ namespace KillerNotes.Shell
             else if (_overlayFocus.ActiveOverlay == FontsOverlay) FontHeaderCombo.Focus();
         }
 
-        private void CloseKeyboardOverlay(UIElement overlay)
+        private void FocusAfterOverlay(IInputElement? previous)
         {
-            var previous = _overlayFocus.Close(overlay);
             if (OverlayFocusScope.CanRestore(previous))
             {
                 Keyboard.Focus(previous);
@@ -627,9 +628,9 @@ namespace KillerNotes.Shell
                 if (!e.IsRepeat)
                 {
                     if (e.Key == Key.Escape || e.Key == Key.F1 && overlay == ShortcutsOverlay ||
-                        e.Key == Key.F12 && overlay == AboutOverlay) CloseKeyboardOverlay(overlay);
-                    else if (e.Key == Key.F1) { CloseKeyboardOverlay(overlay); ToggleShortcutsOverlay(); }
-                    else { CloseKeyboardOverlay(overlay); ShowAboutOverlay(); }
+                        e.Key == Key.F12 && overlay == AboutOverlay) FadeOverlayOut(overlay);
+                    else if (e.Key == Key.F1) { FadeOverlayOut(overlay); ToggleShortcutsOverlay(); }
+                    else { FadeOverlayOut(overlay); ShowAboutOverlay(); }
                 }
                 e.Handled = true;
             }

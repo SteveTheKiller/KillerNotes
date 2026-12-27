@@ -611,6 +611,7 @@
          is for anyone who wants it to stop guessing entirely. -->
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Розпізнавати Markdown і HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Пропонувати перегляд, коли нотатка схожа на Markdown або HTML (усі нотатки)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Анімація</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Відкривати нотатки у вкладках</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Якщо вимкнено, нотатка відкривається замість тієї, яку ви читаєте, а панель вкладок ховається</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Починати нові нотатки з тексту</sys:String>

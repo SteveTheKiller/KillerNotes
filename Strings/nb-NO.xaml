@@ -609,6 +609,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
          is for anyone who wants it to stop guessing entirely. -->
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Gjenkjenn Markdown og HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Tilby forhåndsvisning når et notat ser ut som Markdown eller HTML (alle notater)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animasjoner</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Åpne notater i faner</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Når dette er av, åpnes et notat i stedet for det du leser, og fanelinjen skjules</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Start nye notater i teksten</sys:String>

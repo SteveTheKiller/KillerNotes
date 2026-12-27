@@ -573,6 +573,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
          is for anyone who wants it to stop guessing entirely. -->
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Markdown és HTML észlelése</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Előnézet felajánlása, ha egy jegyzet markdownnak vagy HTML-nek tűnik (minden jegyzet)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animációk</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Jegyzetek megnyitása lapokon</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Kikapcsolva a jegyzet az éppen olvasott helyén nyílik meg, és a lapsáv elrejtőzik</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Új jegyzetek indítása a szövegben</sys:String>

@@ -583,6 +583,7 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Ctx_TitleColorReset">Atur ulang warna judul</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Deteksi Markdown dan HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Tawarkan pratinjau saat catatan tampak seperti Markdown atau HTML (semua catatan)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animasi</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Buka catatan di tab</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Jika dimatikan, catatan terbuka menggantikan yang sedang Anda baca dan bilah tab disembunyikan</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Mulai catatan baru di isi catatan</sys:String>

@@ -207,7 +207,7 @@ namespace KillerNotes.Shell
             SyncFontCombos();
             if (AboutOverlay.Visibility == Visibility.Visible) FadeOverlayOut(AboutOverlay);
             if (ShortcutsOverlay.Visibility == Visibility.Visible) FadeOverlayOut(ShortcutsOverlay);
-            _overlayFocus.Open(RootGrid, FontsOverlay, Keyboard.FocusedElement);
+            _overlayFocus.Open(RootGrid, FontsOverlay, OverlayOpener());
             FadeOverlayIn(FontsOverlay);
             FontHeaderCombo.Focus();
         }

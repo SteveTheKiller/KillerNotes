@@ -111,6 +111,10 @@
                         <CheckBox x:Name="NewNoteInBodyBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" ToolTip="{DynamicResource Str_Settings_NewNoteInBodyHint}">
                             <TextBlock Text="{DynamicResource Str_Settings_NewNoteInBody}" TextWrapping="Wrap"/>
                         </CheckBox>
+                        <!-- Fades and slides (AnimationSwitch.cs). On by default. -->
+                        <CheckBox x:Name="AnimationsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                            <TextBlock Text="{DynamicResource Str_Settings_Animations}" TextWrapping="Wrap"/>
+                        </CheckBox>
                     </StackPanel>
 
                     <StackPanel Style="{StaticResource SettingsSection}">

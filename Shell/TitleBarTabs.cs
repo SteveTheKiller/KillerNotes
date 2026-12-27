@@ -151,7 +151,7 @@ namespace KillerNotes.Shell
         {
             left = width = 0;
             if (!TitleTabStretch(out double searchLeft, out double page, out double to)) return false;
-            double titleEnd = TitleNoteSearch.IsVisible ? searchLeft + TitleNoteSearch.Width : searchLeft;
+            double titleEnd = TitleNoteSearch.IsVisible ? searchLeft + _titleSearchWidth : searchLeft;
             bool fits = FitStrip(Math.Max(titleEnd + TitleTabs.Grab, page), to, out var strip);
             (left, width) = (strip.Left, strip.Width);
             return fits;

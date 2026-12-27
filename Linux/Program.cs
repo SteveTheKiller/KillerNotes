@@ -75,6 +75,7 @@ public partial class App : Application
         KillerFamily.Layout.ShortcutHints.Initialize(GetSetting, SetSetting);
         AppTheme.MigrateSavedTheme();
         ThemeManager.Initialize();
+        Controls.AnimationSwitch.Start();
         // The order App.xaml merges them in: the theme first, then these.
         Resources.MergedDictionaries.Add(System.Windows.ResourceDictionary.Load("Controls/Controls.xaml"));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
@@ -89,7 +90,6 @@ public partial class App : Application
             ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
-        KillerFamily.Accessibility.DesktopMotion.Watch();
         KillerNotes.Services.IconTheme.Watch();
         KillerNotes.Services.CursorTheme.PlaceTips();
         KillerNotes.Surface.NoteSurface.DragDistance = () => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;

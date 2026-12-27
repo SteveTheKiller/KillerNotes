@@ -89,7 +89,7 @@ namespace KillerNotes.Shell
                 if (h <= 0) h = 40;
                 var tt = new TranslateTransform(0, -(h + 10));
                 FormatBar.RenderTransform = tt;
-                var a = new DoubleAnimation(-(h + 10), 0, TimeSpan.FromMilliseconds(180))
+                var a = new DoubleAnimation(-(h + 10), 0, Controls.Anim.Length(180))
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                 };
@@ -419,7 +419,7 @@ namespace KillerNotes.Shell
                 }
                 if (animate && _fmtFullHeight > 0)
                 {
-                    var a = new DoubleAnimation(_fmtFullHeight, minH, TimeSpan.FromMilliseconds(120))
+                    var a = new DoubleAnimation(_fmtFullHeight, minH, Controls.Anim.Length(120))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
                     a.Completed += (_, _) => Settle();
                     FormatBar.BeginAnimation(HeightProperty, a);
@@ -446,7 +446,7 @@ namespace KillerNotes.Shell
                 }
                 if (animate && _fmtFullHeight > minH)
                 {
-                    var a = new DoubleAnimation(minH, _fmtFullHeight, TimeSpan.FromMilliseconds(120))
+                    var a = new DoubleAnimation(minH, _fmtFullHeight, Controls.Anim.Length(120))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                     a.Completed += (_, _) => Restore();
                     FormatBar.BeginAnimation(HeightProperty, a);

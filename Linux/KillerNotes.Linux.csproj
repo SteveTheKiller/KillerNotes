@@ -38,7 +38,7 @@
   <!-- The WPF note editor: RichTextBox and its FlowDocument, with everything built on them. Surface is the editor
        here, and Linux\Editor.Linux.cs gives the window what these files gave it. -->
   <ItemGroup>
-    <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStylePreviewAdorner.cs;..\Controls\ThemeTransition.cs" />
+    <WpfEditor Include="..\Controls\GridLengthAnimation.cs;..\Controls\ImageResizeAdorner.cs;..\Controls\TableStylePreviewAdorner.cs" />
     <!-- Screens\SketchShapes.cs draws sketches here, by the same rules. -->
     <WpfEditor Include="..\Models\SketchModel.cs" />
     <!-- The RichTextBox's XamlPackage: loading and saving it, paste cleaning and syntax colors. -->

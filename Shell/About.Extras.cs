@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -23,21 +24,60 @@ namespace KillerNotes.Shell
             => _about.SetCloseToTray(AboutCloseToTray.IsChecked == true);
 
         // The About, F1 and Fonts overlays are keyboard-managed: About opens inside a focus scope
-        // and focuses the card after its fade, and the three close through CloseKeyboardOverlay.
+        // and focuses the card after its fade, and the three close through FadeOverlayOut.
         partial void ShowingCard(ref bool handled)
         {
             HideShortcutsOverlay();
-            _overlayFocus.Open(RootGrid, AboutOverlay, Keyboard.FocusedElement);
+            _overlayFocus.Open(RootGrid, AboutOverlay, OverlayOpener());
             FadeOverlayIn(AboutOverlay);
             FocusKeyboardOverlay();
             handled = true;
         }
 
+        private bool IsKeyboardOverlay(UIElement overlay) =>
+            overlay == AboutOverlay || overlay == ShortcutsOverlay || overlay == FontsOverlay;
+
+        // What had the keyboard before the card that is fading out. The family's OverlayFocus lets it go back only
+        // once the card is gone.
+        private IInputElement? _overlayPrevious;
+
+        private IInputElement? OverlayOpener() =>
+            _overlayFadesOut.Keys.Any(IsKeyboardOverlay) ? _overlayPrevious : Keyboard.FocusedElement;
+
+        partial void OnOverlayShowing(UIElement overlay)
+        {
+            if (IsKeyboardOverlay(overlay)) overlay.IsHitTestVisible = true;
+        }
+
+        // The window takes clicks again at once, through the fading card.
         partial void OverlayFadingOut(UIElement overlay, ref bool handled)
         {
-            if (overlay != AboutOverlay && overlay != ShortcutsOverlay && overlay != FontsOverlay) return;
-            CloseKeyboardOverlay(overlay);
-            handled = true;
+            if (!IsKeyboardOverlay(overlay)) return;
+            overlay.IsHitTestVisible = false;
+            if (_overlayFocus.ActiveOverlay == overlay) _overlayPrevious = _overlayFocus.Release(overlay);
+        }
+
+        partial void OnOverlayHidden(UIElement overlay)
+        {
+            if (!IsKeyboardOverlay(overlay)) return;
+            overlay.IsHitTestVisible = true;
+            if (_overlayFocus.ActiveOverlay != null) return;   // another card has the keyboard
+            var previous = _overlayPrevious;
+            _overlayPrevious = null;
+            if (!_security.IsLocked) FocusAfterOverlay(previous);   // Shortcuts.cs
+        }
+
+        /// <summary>Ends a card's fade now, for a key, a click or an action that goes on in the window. The keyboard would
+        /// stay in the card until the fade ends.</summary>
+        private void FinishOverlayFades()
+        {
+            foreach (var overlay in _overlayFadesOut.Keys.ToList())
+            {
+                _overlayFadesOut.Remove(overlay);
+                overlay.BeginAnimation(UIElement.OpacityProperty, null);
+                overlay.Visibility = Visibility.Collapsed;
+                OnOverlayHidden(overlay);
+            }
         }
 
         partial void CloseShortcutsForAbout(ref bool handled)

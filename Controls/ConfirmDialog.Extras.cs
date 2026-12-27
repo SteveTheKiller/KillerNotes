@@ -6,16 +6,6 @@ namespace KillerNotes.Controls
     // APP-OWNED: KillerNotes' side of the family confirm dialog (ConfirmDialog.xaml.cs).
     public partial class ConfirmDialog
     {
-        // Cancel the first close, fade out, then close for real (Anim.FadeOutAndClose). A
-        // DialogResult set before this survives the cancel and is delivered by the real close.
-        private bool _closeFaded;
-
-        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
-        {
-            if (Anim.FadeOutAndClose(this, ref _closeFaded)) { e.Cancel = true; return; }
-            base.OnClosing(e);
-        }
-
         // KillerNotes' dialog keys: Enter answers OK, Esc cancels (also when Cancel is hidden),
         // and Alt+C toggles the first checkbox. Each key shows in its control's tooltip.
         partial void OnDialogSourceInitialized()

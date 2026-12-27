@@ -76,7 +76,7 @@ namespace KillerNotes.Shell
             FlyoutPlacement.UsePane(ContentPane);
             FlyoutPlacement.Attach(ThemeMenu, null);   // a big menu: always the pane corner
             ThemeMenu.IsOpen = true;
-            ThemeMenu.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)));
+            ThemeMenu.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Controls.Anim.Length()));
         }
 
         private void BuildThemeMenu()
@@ -298,17 +298,34 @@ namespace KillerNotes.Shell
 
         private void ThemeRadio_Checked(object sender, RoutedEventArgs e)
         {
-            if (sender is not RadioButton { Tag: Theme theme } || theme == ThemeManager.Saved) return;
-            // The crossfade lives in ThemeManager.Publish, which animates the palette's brushes
-            // in place. Nothing here needs to capture or cover the window - see the comment on
-            // the live palette for why every snapshot-based version of this throbbed.
-            ThemeManager.Apply(theme);
-            ApplyThemeBorder(this);
-            // Corner preference is owned by ApplyCornerState (never ApplyThemeBorder - see its
-            // comment): re-evaluate here because 98SE squares even a floating window.
-            ApplyCornerState();
-            ApplyThemeElevation();
+            if (sender is RadioButton { Tag: Theme theme } && theme != ThemeManager.Saved) PickTheme(theme);
+        }
+
+        private void PickTheme(Theme theme)
+        {
+            CrossFade(() =>
+            {
+                ThemeManager.Apply(theme);
+                ApplyThemeBorder(this);
+                // Corner preference is owned by ApplyCornerState (never ApplyThemeBorder - see its
+                // comment): re-evaluate here because 98SE squares even a floating window.
+                ApplyCornerState();
+                ApplyThemeElevation();
+            });
             UpdateAccentStrip(animate: true);
+        }
+
+        /// <summary>Changes the window's look and fades the old one into the new one.</summary>
+        private void CrossFade(Action change)
+        {
+            void Change()
+            {
+                change();
+                // Trash Polka draws a new accent's ink on worker threads. The picture of the new look waits for it.
+                Controls.ThemeMotif.FinishComposes();
+            }
+            if (Content is FrameworkElement page) Controls.ThemeTransition.CrossFade(page, Change);
+            else Change();
         }
 
         /// <summary>98SE is intentionally flat. Clearing the effects themselves is more robust
@@ -404,9 +421,9 @@ namespace KillerNotes.Shell
                 if (dot.RenderTransform is ScaleTransform scale)
                 {
                     scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                        new DoubleAnimation(pop ? 1.06 : 1, TimeSpan.FromMilliseconds(100)));
+                        new DoubleAnimation(pop ? 1.06 : 1, Controls.Anim.Length(100)));
                     scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                        new DoubleAnimation(pop ? 1.03 : 1, TimeSpan.FromMilliseconds(100)));
+                        new DoubleAnimation(pop ? 1.03 : 1, Controls.Anim.Length(100)));
                 }
                 dot.Effect = pop
                     ? new DropShadowEffect
@@ -424,12 +441,12 @@ namespace KillerNotes.Shell
                 if (animate && _stripOpen && _stripFamily != current && _accentStrip is not null)
                 {
                     var target = current;
-                    var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(90));
+                    var fadeOut = new DoubleAnimation(1, 0, Controls.Anim.Length(90));
                     fadeOut.Completed += (_, _) =>
                     {
                         PopulateAccentStrip(target);
                         _accentStrip.BeginAnimation(OpacityProperty,
-                            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(90)));
+                            new DoubleAnimation(0, 1, Controls.Anim.Length(90)));
                     };
                     _accentStrip.BeginAnimation(OpacityProperty, fadeOut);
                 }
@@ -451,7 +468,7 @@ namespace KillerNotes.Shell
             }
             double from = double.IsNaN(_accentStripHost.Width) ? _accentStripHost.ActualWidth : _accentStripHost.Width;
             var animation = new DoubleAnimation(from, show ? AccentStripWidth : 0,
-                TimeSpan.FromMilliseconds(AccentStripSlideMs))
+                Controls.Anim.Length(AccentStripSlideMs))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
@@ -471,7 +488,7 @@ namespace KillerNotes.Shell
         private bool PickAccent(Border dot)
         {
             if (dot.Tag is not Accent accent) return false;
-            ThemeManager.ApplyAccent(ThemeManager.Saved, accent);
+            CrossFade(() => ThemeManager.ApplyAccent(ThemeManager.Saved, accent));
             RingAccentStrip();
             return true;
         }

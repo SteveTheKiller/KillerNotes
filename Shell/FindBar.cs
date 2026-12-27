@@ -569,6 +569,7 @@ namespace KillerNotes.Shell
             if (_findOpen) { FindBox.Focus(); FindBox.SelectAll(); return; }
 
             _findOpen = true;
+            HideReplaceRow();         // still there when the bar opens again in the middle of its fade
             FindRailBtn.Tag = "on";   // light the rail toggle while the bar is open (family pattern)
             // A card that floats has no edge to slide out of, so it fades in. Clear any held
             // animation first or the Opacity write below is ignored.
@@ -591,7 +592,7 @@ namespace KillerNotes.Shell
                 if (!_findPlaced) { ApplySavedFindBarPosition(); _findPlaced = true; }
                 else ClampFindBar();
 
-                var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(FindBarMs))
+                var fade = new DoubleAnimation(0, 1, Controls.Anim.Length(FindBarMs))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
@@ -614,13 +615,12 @@ namespace KillerNotes.Shell
             FindRailBtn.Tag = null;   // clear the rail toggle's lit state
 
             // The replace row does not survive a close: the next Ctrl+F opens plain find, and
-            // only Ctrl+H brings the row back (#14).
+            // only Ctrl+H brings the row back (#14). It fades out with the bar.
             _replaceOpen = false;
-            ReplaceRow.Visibility = Visibility.Collapsed;
 
             // Fade out rather than blink away; on completion collapse it and drop the animation
             // so the next open starts from a clean Opacity.
-            var fade = new DoubleAnimation(FindBar.Opacity, 0, TimeSpan.FromMilliseconds(FindBarMs - 20))
+            var fade = new DoubleAnimation(FindBar.Opacity, 0, Controls.Anim.Length(FindBarMs - 20))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             };
@@ -630,6 +630,7 @@ namespace KillerNotes.Shell
                 // already running, so this must not collapse it back.
                 if (_findOpen) return;
                 FindBar.Visibility = Visibility.Collapsed;
+                HideReplaceRow();
                 FindBar.BeginAnimation(UIElement.OpacityProperty, null);
                 FindBar.Opacity = 0;
             };
@@ -671,6 +672,7 @@ namespace KillerNotes.Shell
         internal void OpenReplaceBar()
         {
             if (!CanEditCurrentNote()) return;   // a trashed note or a read-only database
+            bool barWasOpen = _findOpen;
             OpenFindBar();
             if (!_replaceOpen)
             {
@@ -678,10 +680,36 @@ namespace KillerNotes.Shell
                 ReplaceRow.Visibility = Visibility.Visible;
                 // The card just got taller; pull it back inside the note body if it was parked
                 // against the bottom edge. After layout, so the new height is real.
-                Dispatcher.BeginInvoke(new Action(ClampFindBar), DispatcherPriority.Loaded);
+                if (barWasOpen && Controls.Anim.Enabled) SlideReplaceRow();
+                else Dispatcher.BeginInvoke(new Action(ClampFindBar), DispatcherPriority.Loaded);
             }
             ReplaceBox.Focus();
             ReplaceBox.SelectAll();
+        }
+
+        /// <summary>The row slides out under the find row of a bar that is already there.</summary>
+        private void SlideReplaceRow()
+        {
+            ReplaceRow.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var slide = new DoubleAnimation(0, ReplaceRow.DesiredSize.Height - ReplaceRow.Margin.Top, Controls.Anim.Length(160))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            slide.Completed += (_, _) =>
+            {
+                if (!_replaceOpen) return;
+                ReplaceRow.BeginAnimation(MaxHeightProperty, null);
+                ReplaceRow.MaxHeight = double.PositiveInfinity;
+                Dispatcher.BeginInvoke(new Action(ClampFindBar), DispatcherPriority.Loaded);
+            };
+            ReplaceRow.BeginAnimation(MaxHeightProperty, slide);
+        }
+
+        private void HideReplaceRow()
+        {
+            ReplaceRow.BeginAnimation(MaxHeightProperty, null);
+            ReplaceRow.MaxHeight = double.PositiveInfinity;
+            ReplaceRow.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>What the given hit becomes: the replace box verbatim, or for regex the

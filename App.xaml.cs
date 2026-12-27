@@ -52,6 +52,7 @@ namespace KillerNotes
             KillerFamily.Theming.AccentShadow.Initialize();
             Controls.AltDrag.Register();   // Alt+drag moves any window (Controls/AltDrag.cs)
             Services.AppTheme.Configure();
+            Controls.AnimationSwitch.Start();   // the Animations box in App Settings, before the first window
             // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
             // Before the uninstall prompts and the first window, so they turn too.
             Services.LayoutDirection.Install();

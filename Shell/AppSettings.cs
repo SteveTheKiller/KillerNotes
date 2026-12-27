@@ -70,6 +70,7 @@ namespace KillerNotes.Shell
             if (_appSettings != null) { _appSettings.Activate(); return; }
             HideShortcutsOverlay();
             if (AboutOverlay.Visibility == Visibility.Visible) FadeOverlayOut(AboutOverlay);
+            FinishOverlayFades();   // the keyboard is back in the window before the dialog takes it
 
             // The values the About card used to refresh each time it opened.
             _about.ShowSettings();     // Features/About/AboutController.Extras.cs
@@ -95,6 +96,8 @@ namespace KillerNotes.Shell
             dialog.NewNoteInBodyBox.IsChecked = App.GetSetting(NewNoteInBodySetting) == "1";
             dialog.NewNoteInBodyBox.Click += (_, _) =>
                 App.SetSetting(NewNoteInBodySetting, dialog.NewNoteInBodyBox.IsChecked == true ? "1" : "0");
+            dialog.AnimationsBox.IsChecked = AnimationSwitch.On;
+            dialog.AnimationsBox.Click += (_, _) => AnimationSwitch.On = dialog.AnimationsBox.IsChecked == true;
             Mirror(dialog.IdleLockCombo, AboutIdleLockCombo);
             Mirror(dialog.QuickHotkeyCombo, AboutQuickHotkeyCombo);
             Mirror(dialog.ShowHotkeyCombo, AboutShowHotkeyCombo);

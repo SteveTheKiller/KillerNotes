@@ -220,7 +220,7 @@ namespace KillerNotes.Shell
                         KbShowDetail(keyId);
                         if (KbMap[_kbLayer].ContainsKey(keyId))   // only bound keys lift
                         {
-                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, TimeSpan.FromMilliseconds(90)));
+                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(90)));
                             KbMarqueeStart(act);   // a cut-off caption scrolls, marquee-style
                         }
                     };
@@ -228,7 +228,7 @@ namespace KillerNotes.Shell
                     {
                         _kbHoverAct = null; _kbHoverId = null;
                         _kbDetail?.Text = " ";
-                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(130)));
+                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(130)));
                         KbMarqueeStop(act);
                     };
                     _kbKeys[id] = (key, act, bar);
@@ -265,7 +265,8 @@ namespace KillerNotes.Shell
         /// the key is hovered. No-op when the full text already fits.</summary>
         private void KbMarqueeStart(TextBlock act)
         {
-            if (act.Visibility != Visibility.Visible || act.Parent is not Border host) return;
+            // The line under the keyboard has the whole caption, also while nothing moves.
+            if (!Controls.Anim.Enabled || act.Visibility != Visibility.Visible || act.Parent is not Border host) return;
             // Measure with a probe TextBlock, NOT FormattedText: the probe inherits the same
             // text formatting mode as the live control, so its width matches what actually
             // renders (FormattedText under-reports by a couple of pixels).
@@ -293,7 +294,7 @@ namespace KillerNotes.Shell
             host.Child = cv;
             if (act.RenderTransform is not TranslateTransform tt) return;
             tt.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(0, -over, TimeSpan.FromMilliseconds(Math.Max(600, over * 40)))
+                new DoubleAnimation(0, -over, Controls.Anim.Length(Math.Max(600, over * 40)))
                 { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(350) });
         }
 

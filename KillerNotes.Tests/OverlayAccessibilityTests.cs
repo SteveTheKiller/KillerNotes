@@ -163,6 +163,7 @@ namespace KillerNotes.Tests
             scope.Open(root, overlay, null);
             void Field(string name, object value) => typeof(MainWindow).GetField(name, Private)!.SetValue(window, value);
             Field("_overlayFocus", scope);
+            Field("_overlayFadesOut", new System.Collections.Generic.Dictionary<UIElement, System.Windows.Media.Animation.DoubleAnimation>());
             Field("ShortcutsOverlay", overlay);
             Field("AboutOverlay", new Grid());
             Field("WhatsNewOverlay", new Grid { Visibility = Visibility.Collapsed });   // The key handler checks the What's new card first.
@@ -186,6 +187,7 @@ namespace KillerNotes.Tests
             scope.Open(root, overlay, background);
             void Field(string name, object value) => typeof(MainWindow).GetField(name, Private)!.SetValue(window, value);
             Field("_overlayFocus", scope);
+            Field("_overlayFadesOut", new System.Collections.Generic.Dictionary<UIElement, System.Windows.Media.Animation.DoubleAnimation>());
             Field("FontsOverlay", overlay);
             Field("Editor", new RichTextBox());
             Field("NotesList", new ListBox());
@@ -194,7 +196,7 @@ namespace KillerNotes.Tests
 
             Assert.Null(scope.ActiveOverlay);
             Assert.True(background.IsHitTestVisible);
-            Assert.Equal(Visibility.Collapsed, overlay.Visibility);
+            Assert.False(overlay.IsHitTestVisible);   // clicks go through the card while it fades
         });
 
         [Fact]

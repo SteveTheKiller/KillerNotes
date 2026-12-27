@@ -190,8 +190,7 @@ namespace KillerNotes.Shell
             if (!_closeFadeComplete && IsLoaded && RootGrid.Opacity > 0.01 && MayFade(e))
             {
                 e.Cancel = true;
-                var fade = new DoubleAnimation(RootGrid.Opacity, 0,
-                    TimeSpan.FromMilliseconds(Anim.FadeMs))
+                var fade = new DoubleAnimation(RootGrid.Opacity, 0, Anim.Length())
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
                 };

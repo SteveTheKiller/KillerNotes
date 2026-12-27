@@ -62,8 +62,7 @@ namespace KillerNotes.Shell
                 SidebarReplaceRow.Visibility = Visibility.Visible;
                 TitleSearchFlyout.Visibility = Visibility.Visible;
             }
-            bool animate = SystemParameters.ClientAreaAnimation;
-            var duration = new Duration(TimeSpan.FromMilliseconds(animate ? 140 : 0));
+            var duration = Controls.Anim.Length(140);
             var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
             foreach (var element in new FrameworkElement[] { TitleSearchFlyout, SidebarReplaceRow })
             {

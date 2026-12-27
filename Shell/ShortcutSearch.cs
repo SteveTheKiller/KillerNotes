@@ -72,6 +72,7 @@ namespace KillerNotes.Shell
                 return;
             }
             HideShortcutsOverlay();
+            FinishOverlayFades();
             ShortcutSearchBox.Text = "";
             // After the overlay has closed and focus is back where it was, so the keys land where
             // they would have if pressed by hand.

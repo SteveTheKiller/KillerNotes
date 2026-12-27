@@ -583,6 +583,7 @@
     <sys:String x:Key="Str_Ctx_TitleColorReset">عنوان کا رنگ ری سیٹ کریں</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">markdown اور HTML کی شناخت</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">جب نوٹ markdown یا HTML جیسا لگے تو پیش منظر کی پیشکش کریں (تمام نوٹس)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">اینیمیشنز</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">نوٹس ٹیبز میں کھولیں</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">آف ہونے پر نیا نوٹ آپ کے پڑھے جا رہے نوٹ کی جگہ کھلتا ہے اور ٹیب پٹی چھپ جاتی ہے</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">نئے نوٹ متن سے شروع کریں</sys:String>

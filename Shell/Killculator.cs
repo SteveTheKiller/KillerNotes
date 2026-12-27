@@ -141,7 +141,7 @@ namespace KillerNotes.Shell
             // it now, before the slide starts, so the panel is left back at its natural size.
             double floor = MeasureKalcFloor();
             KalcPanel.Height = 0;
-            var grow = new DoubleAnimation(0, h, TimeSpan.FromMilliseconds(220))
+            var grow = new DoubleAnimation(0, h, Controls.Anim.Length(220))
             { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop };
             grow.Completed += (_, _) =>
             {
@@ -175,7 +175,7 @@ namespace KillerNotes.Shell
             double h = KalcPanel.ActualHeight > 0 ? KalcPanel.ActualHeight : 380;
             KalcPanel.BeginAnimation(FrameworkElement.HeightProperty, null);
             KalcPanel.Height = h;
-            var shrink = new DoubleAnimation(h, 0, TimeSpan.FromMilliseconds(190))
+            var shrink = new DoubleAnimation(h, 0, Controls.Anim.Length(190))
             { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }, FillBehavior = FillBehavior.Stop };
             shrink.Completed += (_, _) =>
             {

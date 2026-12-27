@@ -29,6 +29,12 @@ namespace KillerNotes.Controls
         {
             overlay.BeginAnimation(UIElement.OpacityProperty, null);
             overlay.Visibility = Visibility.Collapsed;
+            return Release(overlay);
+        }
+
+        /// <summary>Gives the window back while the overlay is still fading out.</summary>
+        public IInputElement? Release(UIElement overlay)
+        {
             if (ActiveOverlay != overlay) return null;
             ActiveOverlay = null;
             foreach (var child in _blocked)

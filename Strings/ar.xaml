@@ -593,6 +593,7 @@
     <!-- App-wide off switch for the markdown/HTML detection -->
     <sys:String x:Key="Str_Ctx_PreviewGlobal">اكتشاف Markdown وHTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">اقتراح معاينة عندما تبدو الملاحظة بصيغة Markdown أو HTML (كل الملاحظات)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">الحركات</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">فتح الملاحظات في علامات تبويب</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">عند إيقافه، تُفتح الملاحظة مكان الملاحظة التي تقرؤها ويختفي شريط علامات التبويب</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">بدء الملاحظات الجديدة في النص</sys:String>

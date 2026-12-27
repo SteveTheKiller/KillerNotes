@@ -418,7 +418,7 @@
                         </Border>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True"
                                IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
-                               PopupAnimation="Fade" Placement="Bottom">
+                               PopupAnimation="{DynamicResource PopupFade}" Placement="Bottom">
                             <Border Background="{DynamicResource MenuBackgroundBrush}"
                                     BorderBrush="{DynamicResource MenuBorderBrush}"
                                     BorderThickness="1" CornerRadius="{DynamicResource FlyoutCornerRadius}" Padding="2" Margin="0,2,6,6"

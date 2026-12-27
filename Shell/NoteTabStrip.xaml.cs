@@ -515,7 +515,7 @@ namespace KillerNotes.Shell
         // only changes on the drop, and then every tab glides from where it was drawn into its new place. Escape or a
         // lost mouse puts it all back. The tab is selected on the press, as before, so a click is still a click.
 
-        private static readonly Duration SlideTime = new(TimeSpan.FromMilliseconds(170));
+        private static Duration SlideTime => Controls.Anim.Length(170);
         private long? _pressId;
         private bool _dragging;
         private long _dragId;

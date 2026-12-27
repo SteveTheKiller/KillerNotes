@@ -581,6 +581,7 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Ctx_TitleColorReset">Reimposta colore del titolo</sys:String>
     <sys:String x:Key="Str_Ctx_PreviewGlobal">Rileva markdown e HTML</sys:String>
     <sys:String x:Key="Str_TT_PreviewGlobal">Offri un'anteprima quando una nota sembra markdown o HTML (tutte le note)</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animazioni</sys:String>
     <sys:String x:Key="Str_Settings_TabbedView">Apri le note in schede</sys:String>
     <sys:String x:Key="Str_Settings_TabbedViewHint">Se disattivato, una nota sostituisce quella che stai leggendo e la barra delle schede si nasconde</sys:String>
     <sys:String x:Key="Str_Settings_NewNoteInBody">Inizia le nuove note nel testo</sys:String>
