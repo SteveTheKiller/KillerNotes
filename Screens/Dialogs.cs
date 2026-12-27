@@ -167,7 +167,7 @@ namespace KillerNotes.Screens
             scrim.Tapped += (_, _) => app.Close(this);
             Children.Add(scrim);
             Card = app.Kit.Card(scrolls ? new Scroller(content, new(Kit.CardPadding), new(app.Kit.CardCorner)) : content);
-            Card.Margin = new(18, app.Safe.Top + 18, 18, app.Safe.Bottom + 18);
+            Card.Margin = new(app.Safe.Left + 18, app.Safe.Top + 18, app.Safe.Right + 18, app.Safe.Bottom + 18);
             Card.HorizontalAlignment = HorizontalAlignment.Stretch;
             Card.VerticalAlignment = atBottom ? VerticalAlignment.Bottom : VerticalAlignment.Center;
             Children.Add(Card);
@@ -267,7 +267,11 @@ namespace KillerNotes.Screens
             var dialog = new Dialog(app, content);
             var rows = new StackPanel();
             foreach (var (text, icon, isChosen, action) in choices)
-                rows.Children.Add(app.Kit.Row(text, () => { app.Close(dialog); action(); }, icon, isChosen));
+            {
+                var row = app.Kit.Row(text, () => { app.Close(dialog); action(); }, icon, isChosen);
+                if (isChosen) row.Loaded += (_, _) => row.BringIntoView();
+                rows.Children.Add(row);
+            }
             content.Children.Add(rows);
             app.Show(dialog);
             return dialog;

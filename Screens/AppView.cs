@@ -198,7 +198,8 @@ namespace KillerNotes.Screens
 
         private double _keyboard;
 
-        /// <summary>The parts of the screen that the system draws over: the status bar and the navigation bar.</summary>
+        /// <summary>The parts of the screen that the system draws over: the status bar and the navigation bar. Left is where the text
+        /// begins, which is the right side of the phone in a language that runs from right to left.</summary>
         internal Thickness Safe { get; private set; }
 
         internal bool IsKeyboardOpen => _keyboard > 0;
@@ -216,6 +217,8 @@ namespace KillerNotes.Screens
         {
             var top = TopLevel.GetTopLevel(this);
             Safe = (Settings.Is("FullScreen") ? Host.FullScreenEdges(top?.RenderScaling ?? 1) : null) ?? top?.InsetsManager?.SafeAreaPadding ?? default;
+            // Android means the left of the phone. Here left is where the text begins.
+            if (FlowDirection == FlowDirection.RightToLeft) Safe = new(Safe.Right, Safe.Top, Safe.Left, Safe.Bottom);
             Hole = FindHole(top);
             if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
             _root.Margin = new(0, 0, 0, _keyboard);
