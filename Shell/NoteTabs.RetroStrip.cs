@@ -48,6 +48,10 @@ namespace KillerNotes.Shell
             put(right, right, top + 2, last, k);
         }
 
+        /// <summary>A brush for a tab that is fading in or out, whose edges fade with it.</summary>
+        private static Brush Faint(Brush brush, double shown) =>
+            shown < 1 && brush is SolidColorBrush { Color: var c } ? new SolidColorBrush(Color.FromArgb((byte)(c.A * Math.Max(0, shown)), c.R, c.G, c.B)) : brush;
+
         /// <summary>
         /// 98SE's tabs in the title bar, behind the strip, whose own faces are see-through there. Nothing is drawn where a
         /// corner is cut or a closed tab stands lower, so the caption shows. The page is laid out apart from the caption, so
@@ -79,10 +83,11 @@ namespace KillerNotes.Shell
             double sr = active >= 0 ? Right(active) + TitleTabs.ClassicOverhang : double.MinValue;
 
             var runs = new List<(Rect, Brush)>();
+            double shown = 1;
             void Run(double x0, double x1, double y0, double y1, Brush brush)
             {
                 // A row of the page can be half a line tall.
-                if (x1 > x0 - 1 && y1 > y0 - 1) runs.Add((new Rect(x0 * unit, y0 * unit, (x1 - x0 + 1) * unit, (y1 - y0 + 1) * unit), brush));
+                if (x1 > x0 - 1 && y1 > y0 - 1) runs.Add((new Rect(x0 * unit, y0 * unit, (x1 - x0 + 1) * unit, (y1 - y0 + 1) * unit), Faint(brush, shown)));
             }
             void Behind(double x0, double x1, double y0, double y1, Brush brush)
             {
@@ -93,11 +98,13 @@ namespace KillerNotes.Shell
             for (int i = 0; i < cells.Count; i++)
             {
                 if (i == active) continue;
+                shown = cells[i].Opacity;
                 Behind(Left(i) + 2, Right(i) - 2, closed + 2, page - 1, dark);
                 RetroTabEdges(Behind, Left(i), Right(i), closed, page - 1);
             }
             if (active >= 0)
             {
+                shown = cells[active].Opacity;
                 Run(sl + 2, sr - 2, open + 2, inner - 1, gray);
                 Run(sl + 2, sr, inner, face - 1, gray);
                 RetroTabEdges(Run, sl, sr, open, inner - 1);
@@ -144,9 +151,10 @@ namespace KillerNotes.Shell
             double sl = active >= 0 ? TabLeft(active) - 2 : double.MinValue, sr = active >= 0 ? TabRight(active) + 2 : double.MinValue;
 
             var runs = new List<(Rect, Brush)>();
+            double shown = 1;
             void Run(double x0, double x1, double y0, double y1, Brush brush)
             {
-                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), brush));
+                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), Faint(brush, shown)));
             }
             // A run on an inactive tab skips the columns the selected tab stands over.
             void Behind(double x0, double x1, double y0, double y1, Brush brush)
@@ -168,6 +176,7 @@ namespace KillerNotes.Shell
             for (int i = 0; i < cells.Count; i++)
             {
                 if (i == active) continue;
+                shown = cells[i].Opacity;
                 double a = TabLeft(i), b = TabRight(i), t = inactiveTop;
                 Behind(a, b, selectedTop, t - 1, face);
                 Behind(a, a + 1, t, t, face);
@@ -179,6 +188,7 @@ namespace KillerNotes.Shell
                 // face carries on over it down to the page.
                 Behind(a + 2, b - 2, top - 1, top - 1, inactive);
             }
+            shown = 1;
 
             // The page's top edge, open across the selected tab. Under a docked bar the panel's sides run down to
             // the bar's bottom; over a floating bar the card's raised edge draws them.
@@ -275,6 +285,7 @@ namespace KillerNotes.Shell
 
             if (active >= 0)
             {
+                shown = cells[active].Opacity;
                 double t = selectedTop;
                 Run(sl, sl + 1, t, t, face);
                 Run(sl, sl, t + 1, t + 1, face);
@@ -327,9 +338,10 @@ namespace KillerNotes.Shell
             double sl = active >= 0 ? TabLeft(active) - 2 : double.MinValue, sr = active >= 0 ? TabRight(active) + 2 : double.MinValue;
 
             var runs = new List<(Rect, Brush)>();
+            double shown = 1;
             void Run(double x0, double x1, double y0, double y1, Brush brush)
             {
-                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), brush));
+                if (x1 >= x0 && y1 >= y0) runs.Add((new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), Faint(brush, shown)));
             }
             void Behind(double x0, double x1, double y0, double y1, Brush brush)
             {
@@ -347,6 +359,7 @@ namespace KillerNotes.Shell
             for (int i = 0; i < cells.Count; i++)
             {
                 if (i == active) continue;
+                shown = cells[i].Opacity;
                 double a = TabLeft(i), b = TabRight(i), t = inactiveBottom;
                 Behind(a, b, t + 1, selectedBottom, face);
                 Behind(a, a + 1, t, t, face);
@@ -365,6 +378,7 @@ namespace KillerNotes.Shell
                 // Turned over, the tab's own face stops one column short of its #808080 side; the face fills it.
                 Behind(b - 2, b - 2, cardLast + 1, t - 2, inactive);
             }
+            shown = 1;
 
             // The page's foot, open across the selected tab. Where no selected tab hangs from a page corner, the
             // corner is cut as a tab's is: the foot rows stop two pixels short of the side, one diagonal pixel
@@ -381,6 +395,7 @@ namespace KillerNotes.Shell
 
             if (active >= 0)
             {
+                shown = cells[active].Opacity;
                 double t = selectedBottom;
                 Run(sl, sl + 1, t, t, face);
                 Run(sl, sl, t - 1, t - 1, face);

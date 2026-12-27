@@ -70,6 +70,11 @@ namespace KillerNotes.Tests
 
             // Closing the active tab hands the editor to its neighbor and drops the outline.
             Call(window, "CloseTab", a);
+            for (int i = 0; i < 200 && Ids(window).Contains(a); i++)   // it fades out first
+            {
+                System.Threading.Thread.Sleep(10);
+                Pump(window);
+            }
             Pump(window);
             Assert.DoesNotContain(a, Ids(window));
             Assert.Equal(b, Tabs(window).ActiveId);

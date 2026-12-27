@@ -75,9 +75,17 @@ namespace KillerNotes.Shell
             if (_tabs.Find(_currentId) is { } tab) tab.Title = DisplayTitle(title);
         }
 
-        private void AfterTabsChanged()
+        /// <summary>The strip's new width and, in the title bar, its new place in the same layout pass, so the tabs slide from
+        /// where they were.</summary>
+        private void FitTabStrip()
         {
             NoteTabBar.Refresh();
+            if (_tabsInTitle) UpdateTitleTabs();   // TitleBarTabs.cs
+        }
+
+        private void AfterTabsChanged()
+        {
+            FitTabStrip();
             SyncOpenInTabFlags();
             SaveTabs();
             UpdateTabChrome();
@@ -194,15 +202,28 @@ namespace KillerNotes.Shell
 
         private void CloseTab(long id)
         {
+            if (_tabs.Find(id) is not { } tab) return;
+            NoteTabBar.FadeOut(tab, () =>
+            {
+                // While it faded the notepad can have been locked, and then the tab stays, or another one opened, which
+                // has tabs of its own.
+                if (!NoteTabBar.Held && ReferenceEquals(_tabs.Find(id), tab)) RemoveTab(id);
+            });
+        }
+
+        private void RemoveTab(long id)
+        {
             if (id != _currentId)
             {
                 _tabs.Close(id);
                 AfterTabsChanged();
                 return;
             }
+            // Again after the fade: the note could still be typed in.
             if (!SaveCurrentNote(refreshList: false)) return;
             SaveNotePosition();
             long? next = _tabs.Close(id);
+            FitTabStrip();   // before anything lays it out
             CloseCurrentNote();   // Trash.cs: the editor lets go of the note
             if (next is long n)
             {

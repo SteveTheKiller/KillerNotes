@@ -32,6 +32,8 @@ namespace KillerNotes.Shell
             TabItems.PreviewMouseMove += TabItems_PreviewMouseMove;
             TabItems.PreviewMouseLeftButtonUp += TabItems_PreviewMouseLeftButtonUp;
             TabItems.LostMouseCapture += TabItems_LostMouseCapture;
+            Controls.TabGlide.Follow(TabItems);
+            ((System.Collections.Specialized.INotifyCollectionChanged)TabItems.Items).CollectionChanged += (_, _) => RepaintFor(Math.Max(Controls.Anim.FadeMs, Controls.Anim.RoomMs));
             Unloaded += (_, _) =>
             {
                 Services.ThemeManager.ThemeChanged -= OnThemeChanged;
@@ -388,16 +390,17 @@ namespace KillerNotes.Shell
             else RetroTabJoinLine.SetResourceReference(VisibilityProperty, "RetroTabJoinVisibility");
         }
 
-        /// <summary>Each tab on the strip, left to right, as the cell the strip gives it, in the given visual's space.</summary>
-        internal System.Collections.Generic.List<(Rect Cell, bool Active)> VisibleCells(Visual to)
+        /// <summary>Each tab on the strip, left to right, as the cell the strip gives it, in the given visual's space, and how
+        /// much of it shows while it fades in or out.</summary>
+        internal System.Collections.Generic.List<(Rect Cell, bool Active, double Opacity)> VisibleCells(Visual to)
         {
-            var cells = new System.Collections.Generic.List<(Rect, bool)>();
+            var cells = new System.Collections.Generic.List<(Rect, bool, double)>();
             if (_set is null) return cells;
             foreach (var tab in _set.Tabs)
             {
                 if (!tab.IsStripVisible || TabItems.ItemContainerGenerator.ContainerFromItem(tab) is not ContentPresenter cell
                     || cell.ActualWidth <= 0 || !cell.IsVisible) continue;
-                cells.Add((cell.TransformToVisual(to).TransformBounds(new Rect(cell.RenderSize)), tab.IsActive));
+                cells.Add((cell.TransformToVisual(to).TransformBounds(new Rect(cell.RenderSize)), tab.IsActive, cell.Opacity));
             }
             return cells;
         }
@@ -507,6 +510,13 @@ namespace KillerNotes.Shell
         {
             if (e.Key is Key.Enter or Key.Space && ((FrameworkElement)sender).DataContext is NoteTab tab)
             { e.Handled = true; TabSelected?.Invoke(tab.NoteId); }
+        }
+
+        /// <summary>Fades the tab out, then has remove take it out of the set. It is called at once when nothing is animated.</summary>
+        internal void FadeOut(NoteTab tab, Action remove)
+        {
+            RepaintFor(Controls.Anim.FadeMs);
+            Controls.TabGlide.Close(TabItems, tab, remove);
         }
 
         // ---- Dragging a tab, the way a card's tiles move while it is being customized (CardBuilder's edit drag) ----
@@ -775,9 +785,11 @@ namespace KillerNotes.Shell
             foreach (var (tab, x) in drawn)
             {
                 if (double.IsNaN(x) || Cell(tab) is not { } cell) continue;
+                // First, because it takes the kit's own slide for a tab that moved (TabGlide) off the cell.
+                var mover = Mover(cell);
                 double from = x - cell.TranslatePoint(new Point(), TabItems).X;
                 if (Math.Abs(from) < 0.5) continue;
-                Mover(cell).X = from;
+                mover.X = from;
                 Slide(cell, 0, Controls.Anim.SettleMs, null);
             }
             _dragTabs = new();
@@ -817,5 +829,16 @@ namespace KillerNotes.Shell
         }
 
         private void OnRenderFrame(object? sender, EventArgs e) => TabItems.InvalidateArrange();
+
+        /// <summary>The same for a motion of the kit's (TabGlide), which doesn't say when it ends.</summary>
+        private void RepaintFor(double ms)
+        {
+            if (!Controls.Anim.Enabled || !IsVisible) return;
+            _sliding++;
+            Repaint(true);
+            var end = new System.Windows.Threading.DispatcherTimer { Interval = Controls.Anim.Length(ms).TimeSpan + TimeSpan.FromMilliseconds(60) };
+            end.Tick += (_, _) => { end.Stop(); if (--_sliding <= 0) { _sliding = 0; Repaint(_dragging); } };
+            end.Start();
+        }
     }
 }
