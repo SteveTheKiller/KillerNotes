@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -47,12 +48,11 @@ namespace KillerNotes.Linux.Window.Tests
         /// <summary>Asks, checks that the deleting answer is red, and presses Enter.</summary>
         private static async Task Ask(RealWindow real, System.Action question)
         {
-            Color? words = null;
-            var red = (real.Window.FindResource("DangerRed") as ISolidColorBrush)!.Color;
+            Color face = default;
             var answered = Answer();
             question();   // comes back once it is answered
             await answered;
-            Assert.Equal(red, words);
+            Assert.True(face.R > face.G + 60 && face.R > face.B + 60, $"The deleting answer is {face}.");
 
             async Task Answer()
             {
@@ -63,7 +63,17 @@ namespace KillerNotes.Linux.Window.Tests
                     dialog = RealWindow.Windows.OfType<ConfirmDialog>().FirstOrDefault(w => w.IsVisible);
                 }
                 await Task.Delay(200);
-                words = (dialog!.FindControl<Button>("OkButton")!.Foreground as ISolidColorBrush)?.Color;
+                if (dialog == null) throw new System.InvalidOperationException("Nothing was asked.");
+                var ok = dialog.FindControl<Button>("OkButton")!;
+                using (var picture = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(dialog)!)
+                using (var pixels = picture.Lock())
+                {
+                    var at = ok.TranslatePoint(new Avalonia.Point(8, ok.Bounds.Height / 2), dialog)!.Value;
+                    int start = (int)at.Y * pixels.RowBytes + (int)at.X * 4;
+                    byte Part(int i) => System.Runtime.InteropServices.Marshal.ReadByte(pixels.Address, start + i);
+                    bool blueFirst = pixels.Format == Avalonia.Platform.PixelFormat.Bgra8888;
+                    face = Color.FromRgb(Part(blueFirst ? 2 : 0), Part(1), Part(blueFirst ? 0 : 2));
+                }
                 Avalonia.Headless.HeadlessWindowExtensions.KeyPress(dialog, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
                 Avalonia.Headless.HeadlessWindowExtensions.KeyRelease(dialog, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             }

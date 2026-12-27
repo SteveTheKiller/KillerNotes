@@ -92,8 +92,10 @@ namespace KillerNotes.Linux.Window.Tests
                 T? box = null;
                 try
                 {
-                    await Until(() => (box = Tops.OfType<T>().LastOrDefault(t => t.IsVisible)) != null, typeof(T).Name);
-                    await what(box!);
+                    // Not Until: it runs the window's queued work itself, and work that opens a dialog later, once the one
+                    // before has faded out, would keep it from ever coming back.
+                    for (int i = 0; i < 500 && (box = Tops.OfType<T>().LastOrDefault(t => t.IsVisible)) == null; i++) await Task.Delay(20);
+                    await what(box ?? throw new TimeoutException($"No {typeof(T).Name} opened."));
                 }
                 catch (Exception ex) { wrong = ex; }
                 (box as Avalonia.Controls.Window)?.Close();
