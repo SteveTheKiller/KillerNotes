@@ -53,7 +53,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Large notepads are much faster: the list, search and autosave with thousands of notes, saving a note with a long recording, and the graph. On Windows, exporting all notes takes about half as long.
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
 - On Windows and Linux, a window's main button, such as OK, Save or Download, is filled with the accent. An answer that deletes or replaces is red, and where nothing brings the old state back, `Enter` cancels.
-- On Android, the trash can that answers a delete question is red, and in 98SE menus and questions no longer have a shadow.
+- On Android, a delete question has a red Delete button, with Cancel at the other side of the card. In 98SE menus and questions no longer have a shadow.
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
 - On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, the title bar grows with the app size there, its buttons are sharp at every display scaling, and drop-down lists look like Windows 98's.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
