@@ -27,7 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the window opens where it was closed, and comes back from the tray or the dock as it was, maximized or in full screen too. If its screen is gone, it opens on one that is there.
 - On Windows with monitors of different sizes, a maximized window fits the one it is on. On a bigger monitor its close button was out of sight.
 - On Linux, Exit closes KillerNotes when Close to system tray is on. It went back to the tray.
-- On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, and into a text box while another window closes.
+- On Linux, typing goes where it should: into the password prompt after Unlock in the quick note window, into a text box while another window closes, and with Wayland into an open dialog after a click on the window behind it. `Ctrl+,` opens App Settings again right after you closed it, where it took a second press.
 - On Linux, a screen reader says what the lock, language, search filter and replace buttons do, not only their shortcuts. It also names each control as you move to it with the keyboard, and with Wayland Orca finds KillerNotes. The arrow keys walk the language and theme menus from the first press. On Windows and Linux, screen readers are told about messages, such as why a quick note can't be saved.
 - On Windows and Linux, a new graph opens with linked notes near each other and unlinked groups side by side, instead of in a tangle. In a graph you already have, press `R` to arrange it.
 - In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen.
