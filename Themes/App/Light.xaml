@@ -14,7 +14,7 @@
     <SolidColorBrush x:Key="KnCatHelp"   Color="#128c07" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatEdit"   Color="#cc6a00" po:Freeze="True"/>
     <!-- Nothing white: chrome #cccccc, menus, bars and side panes #d6d6d6, the note and
-         panels #e0e0e0, fields #e6e6e6. Each step is a reasonable gray, not paper. -->
+         panels #e0e0e0, fields #f2f2f2. Each step is a reasonable gray, not paper. -->
     <SolidColorBrush x:Key="ContentPaneBrush" Color="#FFE0E0E0" po:Freeze="True"/>
     <!-- The slider track KillerNotes reviewed for contrast against the menu surface (KN-P08). The
          family track follows the input edge, which reads too faint on Dark. Proposed to KillerUI. -->

@@ -15,7 +15,6 @@ public partial class MainWindow
     {
         WindowDecorations = Avalonia.Controls.WindowDecorations.None;
         KillerFamily.Compat.WindowShadow.Give(this);
-        TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);   // gray smoothing, as the Windows app draws
         HookEvents();
         _ = (SidebarCol, RailCol, NewNoteCol, GutterCol, EditorCol, PreviewDividerCol, PreviewCol, OutlineCol);
         TitleIcon.Source = AppIcon.Main;
