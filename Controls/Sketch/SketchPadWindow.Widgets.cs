@@ -89,7 +89,7 @@ namespace KillerNotes.Controls.Sketch
         private Button FillButton()
         {
             _fillSquare = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(2), BorderThickness = new Thickness(1.5), Background = Brushes.Transparent };
-            _fillSquare.SetResourceReference(Border.BorderBrushProperty, "TextBrush");
+            _fillSquare.Ink(Border.BorderBrushProperty);
             var b = new Button
             {
                 Width = 34, Height = 28, Padding = new Thickness(0), Margin = new Thickness(0, 0, 6, 6),
@@ -104,7 +104,6 @@ namespace KillerNotes.Controls.Sketch
         private Button OpacityButton()
         {
             _opacityText = new TextBlock { Text = OpacityLabel(), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            _opacityText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             var b = new Button
             {
                 Width = 42, Height = 28, Padding = new Thickness(0), Margin = new Thickness(0, 0, 6, 6),
@@ -279,29 +278,23 @@ namespace KillerNotes.Controls.Sketch
         }
 
         // Text tool marker: a bold "A", the mini-Paint convention for a text tool.
-        private static UIElement IconText()
+        private static UIElement IconText() => new TextBlock
         {
-            var t = new TextBlock
-            {
-                Text = "A", FontSize = 16, FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            };
-            t.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            return t;
-        }
+            Text = "A", FontSize = 16, FontWeight = FontWeights.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
 
         private static UIElement IconBucket()
         {
-            // A proper paint bucket: wire handle, tapered body, and accent-colored paint in the opening.
+            // A proper paint bucket: wire handle, tapered body, and paint up to the opening.
             var c = new Canvas { Width = 17, Height = 17 };
             var handle = new System.Windows.Shapes.Path { StrokeThickness = 1.4, Data = Geometry.Parse("M5,5.5 C5,1.5 12,1.5 12,5.5") };
             handle.InkStroke();
             var body = new System.Windows.Shapes.Path { StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round, Data = Geometry.Parse("M2.5,6 L4.3,15.2 Q8.5,16.6 12.7,15.2 L14.5,6 Z") };
             body.InkStroke();
-            body.SetResourceReference(Shape.FillProperty, "MutedTextBrush");
             var rim = new Ellipse { Width = 12, Height = 3.4, StrokeThickness = 1.2 };
             rim.InkStroke();
-            rim.SetResourceReference(Shape.FillProperty, "PrimaryBrush");
+            rim.InkFill();
             Canvas.SetLeft(rim, 2.5); Canvas.SetTop(rim, 4.3);
             c.Children.Add(handle);
             c.Children.Add(body);
@@ -380,20 +373,19 @@ namespace KillerNotes.Controls.Sketch
     /// These bind to the OWNING BUTTON's Foreground rather than pinning to TextBrush. The active
     /// tool is filled with SelectionBg and given SelectionFg; ink pinned to TextBrush ignored that,
     /// so on any theme whose text is dark the selected tool's icon went dark-on-dark and vanished -
-    /// exactly the icon the highlight exists to point at. Unselected buttons carry no Foreground of
-    /// their own, so the binding resolves to the button style's value, which is the TextBrush these
-    /// used to read directly. Every icon here lives inside a Button.
+    /// exactly the icon the highlight exists to point at. The button's style gives it the words'
+    /// color for each state, dark on the gray face. Every icon here lives inside a Button.
     ///
     /// A separate static class because extension methods cannot live in a non-static one, and
     /// SketchPadWindow is a Window.
     /// </summary>
     internal static class SketchIcons
     {
-        // For shapes only. They are elements here because the Linux build's Shape is no type of its own.
+        // These two are for shapes only. They are elements here because the Linux build's Shape is no type of its own.
         internal static void InkStroke(this FrameworkElement s) => Ink(s, Shape.StrokeProperty);
         internal static void InkFill(this FrameworkElement s) => Ink(s, Shape.FillProperty);
 
-        private static void Ink(FrameworkElement s, DependencyProperty target) =>
+        internal static void Ink(this FrameworkElement s, DependencyProperty target) =>
             s.SetBinding(target, new System.Windows.Data.Binding(nameof(Control.Foreground))
             {
                 RelativeSource = new System.Windows.Data.RelativeSource(

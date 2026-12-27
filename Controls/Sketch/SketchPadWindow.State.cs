@@ -60,22 +60,8 @@ namespace KillerNotes.Controls.Sketch
             if (PolyActive && t != Tool.Polygon) CancelPoly();
             if (t != Tool.Select && _sel != null) { _sel = null; RenderCanvas(); }
             _tool = t;
-            foreach (var kv in _toolBtns)
-            {
-                if (kv.Key == t)
-                {
-                    // Foreground as well as Background. SelectionBg/SelectionFg are a matched pair;
-                    // setting only the fill left a dark glyph on a dark selection, so the active
-                    // tool was invisible - which is the whole point of marking it.
-                    kv.Value.SetResourceReference(Control.BackgroundProperty, "SelectionBg");
-                    kv.Value.SetResourceReference(Control.ForegroundProperty, "SelectionFg");
-                }
-                else
-                {
-                    kv.Value.ClearValue(Control.BackgroundProperty);
-                    kv.Value.ClearValue(Control.ForegroundProperty);
-                }
-            }
+            // The style's own chosen state: the selection's fill and its words, also under the mouse, with Trash Polka's artwork out of the way.
+            foreach (var kv in _toolBtns) kv.Value.Tag = kv.Key == t ? "on" : null;
             _canvas.Cursor = t == Tool.Pen ? Cursors.Pen : t == Tool.Text ? Cursors.IBeam : t == Tool.Select ? Cursors.Arrow : Cursors.Cross;
             if (t != Tool.Eraser) HideEraseCursor();
         }
@@ -124,7 +110,7 @@ namespace KillerNotes.Controls.Sketch
         private void ToggleFill()
         {
             _fill = !_fill;
-            if (_fill) _fillSquare.SetResourceReference(Border.BackgroundProperty, "PrimaryBrush");
+            if (_fill) _fillSquare.Ink(Border.BackgroundProperty);
             else { _fillSquare.ClearValue(Border.BackgroundProperty); _fillSquare.Background = Brushes.Transparent; }
         }
     }

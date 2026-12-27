@@ -550,7 +550,7 @@ namespace KillerNotes.Controls.Sketch
 
             var copy = new Button { Content = Label(0xE8C8, L("Str_Sketch_CopyImage", "Copy to clipboard")), Height = 28,
                 Padding = new Thickness(8, 0, 8, 0), Margin = new Thickness(0, 0, 0, 6),
-                RenderTransform = new TranslateTransform(0, 4), Style = Application.Current.TryFindResource("OutlineButton") as Style };
+                RenderTransform = new TranslateTransform(0, 4), Style = Surface() };
             Tip(copy, L("Str_Sketch_CopyImageTip", "Copy the drawing to the clipboard as an image"));
             SketchBind(copy, "Ctrl+C", Key.C, CopyToClipboard, ModifierKeys.Control);
             copy.Click += (_, _) => CopyToClipboard();

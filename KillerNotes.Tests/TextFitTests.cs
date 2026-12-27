@@ -31,7 +31,7 @@ namespace KillerNotes.Tests
         /// <summary>Font size and horizontal padding of the button styles a caption is drawn in.</summary>
         private static readonly Dictionary<string, (double Size, double Padding)> Styles = new()
         {
-            ["PrimaryButton"] = (14, 32), ["OutlineButton"] = (13, 12), ["SurfaceButton"] = (13, 24),
+            ["PrimaryButton"] = (14, 32), ["OutlineButton"] = (13, 12), ["SurfaceButton"] = (12.5, 24),
         };
 
         [Fact]

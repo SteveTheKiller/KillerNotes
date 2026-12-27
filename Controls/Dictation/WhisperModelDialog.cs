@@ -161,7 +161,7 @@ namespace KillerNotes.Controls.Dictation
                 Margin = new Thickness(0, 4, 0, 0),
             };
             _cancelBtn = new Button { Content = L("Str_Btn_Cancel", "Cancel"), MinWidth = 84, Height = 30,
-                                      Margin = new Thickness(0, 0, 8, 0), Style = S("OutlineButton") };
+                                      Margin = new Thickness(0, 0, 8, 0), Style = S("SurfaceButton") };
             _cancelBtn.Click += (_, _) => Cancel();
             _goBtn = new Button { Content = L("Str_Whisper_Download", "Download"), MinWidth = 110, Height = 30,
                                   Style = S("OutlineButton") };
