@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows, saving a note no longer lowers the quality of its JPEG photos or stops its animated GIFs, and undo brings a deleted picture back instead of an empty space.
 - On Windows and Linux, undoing a link made from an unlinked mention, or a conversion while a search hides the note, also changes the open note. The next save brought the old text back. Undoing a replace in all notes no longer drops what you typed just before.
-- On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows.
+- On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows. With Wayland, it still takes clicks and keys after a dialog opens while the mouse is moving.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything.
 - On Linux, the mouse works on every button of the sketch pad. Only drawing did.
 - On Android, the side panel shows all of your notes the first time it slides in after a start. It showed only the first one until you opened it again.

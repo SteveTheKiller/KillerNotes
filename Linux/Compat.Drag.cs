@@ -103,6 +103,7 @@ namespace KillerNotes
                 {
                     var frame = new Avalonia.Threading.DispatcherFrame();
                     _ = drag.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+                    WaylandInput.KeepRunning();   // this waits inside a mouse move
                     Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
                 }
                 return drag.GetAwaiter().GetResult();
