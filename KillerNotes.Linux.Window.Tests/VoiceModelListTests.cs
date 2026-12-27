@@ -78,7 +78,15 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.True(Says("None downloaded"));
                 Assert.Empty(Directory.GetFiles(folder));
             }
-            finally { dialog.Close(); Directory.Delete(folder, true); }
+            finally
+            {
+                // It fades out first, and until it is gone the next test's keys don't reach the main window.
+                dialog.Close();
+                await real.Until(() => !dialog.IsVisible, "App Settings to close");
+                real.Window.Activate();
+                real.Settle();
+                Directory.Delete(folder, true);
+            }
         });
     }
 }
