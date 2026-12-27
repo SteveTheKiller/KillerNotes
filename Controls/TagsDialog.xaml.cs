@@ -126,9 +126,9 @@ namespace KillerNotes.Controls
 
             var actions = new StackPanel { Orientation = Orientation.Horizontal };
             Grid.SetColumn(actions, 2);
-            actions.Children.Add(RowButton("", Loc("Str_TT_TagRecolor"), () => RecolorTag(name), "Alt+C"));
-            actions.Children.Add(RowButton("", Loc("Str_TT_TagRename"),  () => BeginRename(grid, label, name), "F2"));
-            actions.Children.Add(RowButton("", Loc("Str_TT_TagDelete"),  () => DeleteTag(name), "Ctrl+D"));
+            actions.Children.Add(RowButton("\uE790", Loc("Str_TT_TagRecolor"), () => RecolorTag(name), "Alt+C"));
+            actions.Children.Add(RowButton("\uE8AC", Loc("Str_TT_TagRename"),  () => BeginRename(grid, label, name), "F2"));
+            actions.Children.Add(RowButton("\uE74D", Loc("Str_TT_TagDelete"),  () => DeleteTag(name), "Ctrl+D"));
             grid.Children.Add(actions);
 
             var row = new ListBoxItem { Content = grid, Tag = name, HorizontalContentAlignment = HorizontalAlignment.Stretch };

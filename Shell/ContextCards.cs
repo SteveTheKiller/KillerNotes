@@ -23,10 +23,10 @@ namespace KillerNotes.Shell
 
         private ContextMenu FillSortCard(ContextMenu card) => Refill(card, new[]
         {
-            SortTile("created", "", "Str_Sort_Created", "Alt+4"),
-            SortTile("title", "", "Str_Sort_Title", "Alt+5"),
-            SortTile("custom", "", "Str_Sort_Custom", "Alt+6"),
-            new CardTile("", Loc("Str_Ctx_ReverseOrder"), "Alt+7", ReverseSort, Enabled: _sortField != "custom") { Id = "reverse" },
+            SortTile("created", "\uE823", "Str_Sort_Created", "Alt+4"),
+            SortTile("title", "\uE97E", "Str_Sort_Title", "Alt+5"),
+            SortTile("custom", "\uE76F", "Str_Sort_Custom", "Alt+6"),
+            new CardTile("\uEC8F", Loc("Str_Ctx_ReverseOrder"), "Alt+7", ReverseSort, Enabled: _sortField != "custom") { Id = "reverse" },
         });
 
         /// <summary>Reverse order (Alt+7): flips the active sort's direction; custom order has none.</summary>
@@ -48,7 +48,7 @@ namespace KillerNotes.Shell
         {
             Refill(card, new[]
             {
-                new CardTile(TitleSearchHides ? "" : "",
+                new CardTile(TitleSearchHides ? "\uE70D" : "\uE70E",
                     Loc(TitleSearchHides ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
                     () => SearchBarVisibility_Click(this, new RoutedEventArgs())) { Id = "searchbar" },
             });
@@ -64,7 +64,7 @@ namespace KillerNotes.Shell
         /// <summary>Fills the rail button's card in place; RailMenu_Opening (ThemeFlyout.cs) then places and opens it.</summary>
         internal ContextMenu FillDictationCard(ContextMenu card) => Refill(card, new[]
         {
-            new CardTile("", Loc("Str_Whisper_Menu"), "Alt+Q", () => SpeechModel_Click(this, new RoutedEventArgs())) { Id = "speechmodel" },
+            new CardTile("\uE720", Loc("Str_Whisper_Menu"), "Alt+Q", () => SpeechModel_Click(this, new RoutedEventArgs())) { Id = "speechmodel" },
         });
 
         /// <summary>The mentions strip's card: hide the strip (Alt+M).</summary>
@@ -72,7 +72,7 @@ namespace KillerNotes.Shell
 
         private ContextMenu FillMentionsCard(ContextMenu card) => Refill(card, new[]
         {
-            new CardTile("", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions" },
+            new CardTile("\uED1A", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions" },
         });
 
         private void BacklinkBar_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillMentionsCard((ContextMenu)BacklinkBar.ContextMenu!);

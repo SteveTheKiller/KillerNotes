@@ -568,7 +568,7 @@ namespace KillerNotes.Controls.Dictation
 
             _printBtn = new Button { Content = L("Str_Dict_Print", "Print to note"), MinWidth = 120, Height = 30,
                                      IsDefault = true, Style = S("PrimaryButton") };
-            SetButtonFace(_printBtn, 0xE749, L("Str_Dict_Print", "Print to note"));
+            SetButtonFace(_printBtn, 0xED0E,L("Str_Dict_Print", "Print to note"));
             _printBtn.Click += (_, _) => PrintText();
             row.Children.Add(_printBtn);
 

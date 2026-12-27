@@ -125,7 +125,7 @@ namespace KillerNotes.Shell
         /// <summary>The MDL2 glyph each sort shows, the same one its row has in the sort menu.</summary>
         internal static string SortGlyphFor(string field) => field switch
         {
-            "title" => "\uE8CB",
+            "title" => "\uE97E",
             "custom" => "\uE76F",
             _ => "\uE823",
         };

@@ -47,6 +47,7 @@ namespace KillerNotes.Shell
         private void InitFormatBar()
         {
             InitializeFormatBarMenus();
+            FmtNumberingIcon.Children.Add(new DrawnIcon(IconDrawing.NumberedLines) { VerticalAlignment = VerticalAlignment.Center });
             ApplyFormatBarPlacement(restoreMinimized: false);
             var inv = CultureInfo.InvariantCulture;
             if (double.TryParse(App.GetSetting("FmtBarFrac"), NumberStyles.Float, inv, out double f) &&

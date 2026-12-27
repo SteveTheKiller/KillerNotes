@@ -59,7 +59,7 @@ namespace KillerNotes.Shell
                 Tile("\uE738", "Str_Ctx_RemoveFromGroup", null, () => AssignGroup(SelectedOrSame(selected), ""),
                     selected.Any(n => n.Notebook.Length > 0)),
                 Tile("\uE8F4", "Str_Ctx_NewGroup", "Ctrl+G", () => NewGroupForNotes(SelectedOrSame(selected))),
-                Tile("\uE902", "Str_Ctx_ManageGroups", "Alt+Shift+O", () =>
+                Tile("\uEC50", "Str_Ctx_ManageGroups", "Alt+Shift+O", () =>
                 {
                     var groups = SelectedOrSame(selected).Select(n => n.Notebook)
                         .Distinct(StringComparer.OrdinalIgnoreCase).ToList();

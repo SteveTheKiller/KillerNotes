@@ -43,11 +43,11 @@ namespace KillerNotes.Shell
                 {
                     // Cut and Copy need something to act on: a selection, or for Copy the image under the pointer.
                     // With nothing selected they sit dimmed.
-                    Act("cut", "", "Str_Ctx_Cut", "Ctrl+X", () => ApplicationCommands.Cut.Execute(null, Editor),
+                    Act("cut", "\uE8C6", "Str_Ctx_Cut", "Ctrl+X", () => ApplicationCommands.Cut.Execute(null, Editor),
                         !Editor.IsReadOnly && !Editor.Selection.IsEmpty),
-                    Click("copy", "", "Str_Ctx_Copy", "Ctrl+C", EditorCopyMenuItem_Click,
+                    Click("copy", "\uE8C8", "Str_Ctx_Copy", "Ctrl+C", EditorCopyMenuItem_Click,
                         PictureClicked || !Editor.Selection.IsEmpty),
-                    Act("paste", "", "Str_Ctx_Paste", "Ctrl+V", () => ApplicationCommands.Paste.Execute(null, Editor),
+                    Act("paste", "\uE77F", "Str_Ctx_Paste", "Ctrl+V", () => ApplicationCommands.Paste.Execute(null, Editor),
                         ApplicationCommands.Paste.CanExecute(null, Editor)),
                 },
             };
@@ -55,33 +55,33 @@ namespace KillerNotes.Shell
             if (!onObject)
                 text.AddRange(new[]
                 {
-                    Click("link","", "Str_Card_Link", "Ctrl+K", LinkMenu_Click),
-                    Click("list", "", "Str_Card_List", "Ctrl+Shift+J", (s, e) => { SelectCaretLine(); ConvertToList_Click(s, e); }),
+                    Click("link","\uE71B", "Str_Card_Link", "Ctrl+K", LinkMenu_Click),
+                    Click("list", "\uE8FD", "Str_Card_List", "Ctrl+Shift+J", (s, e) => { SelectCaretLine(); ConvertToList_Click(s, e); }),
                 });
             var markdown = !onObject && UsesMarkdownTools ? MarkdownTiles().ToList() : new List<CardTile>();
             var recording = new List<CardTile>();
             if (onRecording)
                 recording.AddRange(new[]
                 {
-                    Click("play", "", "Str_Card_Play", "Alt+Shift+P", RecPlayPause_Click),
-                    Click("louder", "", "Str_Card_Louder", "Alt+Shift+Up", RecVolumeUp_Click),
-                    Click("quieter", "", "Str_Card_Quieter", "Alt+Shift+Down", RecVolumeDown_Click),
-                    Click("editrec", "", "Str_Card_EditRec", "Ctrl+Shift+F9", RecEdit_Click),
-                    Click("saverec", "", "Str_Card_SaveAs", "Ctrl+Shift+F10", RecSaveAs_Click),
-                    Click("copyrec", "", "Str_Card_CopyFile", "Ctrl+Shift+F11", RecCopyFile_Click),
+                    Click("play", "\uE768", "Str_Card_Play", "Alt+Shift+P", RecPlayPause_Click),
+                    Click("louder", "\uE995", "Str_Card_Louder", "Alt+Shift+Up", RecVolumeUp_Click),
+                    Click("quieter", "\uE993", "Str_Card_Quieter", "Alt+Shift+Down", RecVolumeDown_Click),
+                    Click("editrec", "\uE70F", "Str_Card_EditRec", "Ctrl+Shift+F9", RecEdit_Click),
+                    Click("saverec", "\uE792", "Str_Card_SaveAs", "Ctrl+Shift+F10", RecSaveAs_Click),
+                    Click("copyrec", "\uE8C8", "Str_Card_CopyFile", "Ctrl+Shift+F11", RecCopyFile_Click),
                 });
             var table = new List<CardTile>();
             if (_tblMenuCell != null)
                 table.AddRange(new[]
                 {
-                    Click("rowabove", "", "Str_Card_RowAbove", "Alt+Shift+A", TableRowAbove_Click),
-                    Click("rowbelow", "", "Str_Card_RowBelow", "Alt+Shift+B", TableRowBelow_Click),
-                    Click("colleft", "", "Str_Card_ColLeft", "Alt+Shift+L", TableColLeft_Click),
-                    Click("colright", "", "Str_Card_ColRight", "Alt+Shift+R", TableColRight_Click),
-                    Click("tablestyle", "", "Str_Card_TableStyle", "Alt+Shift+S", TableStyle_Click),
-                    Click("delrow", "", "Str_Ctx_TblDelRow", "Alt+Shift+D", TableDelRow_Click),
-                    Click("delcol", "", "Str_Ctx_TblDelCol", "Alt+Shift+C", TableDelCol_Click),
-                    Click("deltable", "", "Str_Ctx_TblDelete", "Alt+Shift+X", TableDelete_Click),
+                    Click("rowabove", "\uE74A", "Str_Card_RowAbove", "Alt+Shift+A", TableRowAbove_Click),
+                    Click("rowbelow", "\uE74B", "Str_Card_RowBelow", "Alt+Shift+B", TableRowBelow_Click),
+                    Click("colleft", "\uE72B", "Str_Card_ColLeft", "Alt+Shift+L", TableColLeft_Click),
+                    Click("colright", "\uE72A", "Str_Card_ColRight", "Alt+Shift+R", TableColRight_Click),
+                    Click("tablestyle", "\uE790", "Str_Card_TableStyle", "Alt+Shift+S", TableStyle_Click),
+                    Click("delrow", "\uE738", "Str_Ctx_TblDelRow", "Alt+Shift+D", TableDelRow_Click),
+                    Click("delcol", "\uE738", "Str_Ctx_TblDelCol", "Alt+Shift+C", TableDelCol_Click),
+                    Click("deltable", "\uE74D", "Str_Ctx_TblDelete", "Alt+Shift+X", TableDelete_Click),
                 });
             // Each row of the table card acts on one thing: the whole table (two wide tiles), then rows, then columns.
             string[] tableOrder = ["tablestyle", "deltable", "rowabove", "rowbelow", "delrow", "colleft", "colright", "delcol"];
@@ -91,13 +91,13 @@ namespace KillerNotes.Shell
             {
                 view.AddRange(new[]
                 {
-                    Click("wrap", "", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
-                    Click("syntax", "", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
-                    Click("spell", "", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled },
-                    NoteCards.Flyout("", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
+                    Click("wrap", "\uE751", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
+                    Click("syntax", "\uE943", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
+                    Click("spell", "\uF87B", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled },
+                    NoteCards.Flyout("\uE9A6", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
                 });
                 if (PreviewMenuItem.Visibility == Visibility.Visible)
-                    view.Add(NoteCards.Flyout("", Loc("Str_Card_Preview"), "F4", PreviewRows(), id: "preview"));
+                    view.Add(NoteCards.Flyout("\uF19D", Loc("Str_Card_Preview"), "F4", PreviewRows(), id: "preview"));
             }
 
             // Plain text keeps the one customizable grid. A right-click on a thing (an image, a recording, a table
@@ -176,16 +176,16 @@ namespace KillerNotes.Shell
                 new(glyph, Loc(label), keys, run, false, writable) { Id = id };
             return
             [
-                Md("bold", "", "Str_Kb_Bold", "Ctrl+B", () => EditingCommands.ToggleBold.Execute(null, Editor)),
-                Md("italic", "", "Str_Kb_Italic", "Ctrl+I", () => EditingCommands.ToggleItalic.Execute(null, Editor)),
-                Md("strike", "", "Str_KS_Strike", "Ctrl+Shift+S", () => Strike_Click(this, new RoutedEventArgs())),
-                Md("mono", "", "Str_KS_Mono", "Ctrl+Shift+M", () => Mono_Click(this, new RoutedEventArgs())) with { Shown = Loc("Str_Card_Code") },
-                Md("heading", "", "Str_Kb_Heading", "Alt+1", () => Heading_Click(this, new RoutedEventArgs())),
-                Md("bullets", "", "Str_Kb_Bullets", "Ctrl+Shift+L", () => EditingCommands.ToggleBullets.Execute(null, Editor)),
-                Md("numbered", "", "Str_Kb_Numbered", "Ctrl+Shift+N", () => EditingCommands.ToggleNumbering.Execute(null, Editor)),
-                Md("checkbox", "", "Str_Kb_Checkbox", "Alt+C", () => Checkbox_Click(this, new RoutedEventArgs())),
-                Md("table", "", "Str_KS_Table", "Ctrl+Shift+T", () => TableBtn_Click(this, new RoutedEventArgs())),
-                Md("rule", "", "Str_Kb_Rule", "Ctrl+Shift+R", () => InsertRule_Click(this, new RoutedEventArgs())),
+                Md("bold", "\uE8DD", "Str_Kb_Bold", "Ctrl+B", () => EditingCommands.ToggleBold.Execute(null, Editor)),
+                Md("italic", "\uE8DB", "Str_Kb_Italic", "Ctrl+I", () => EditingCommands.ToggleItalic.Execute(null, Editor)),
+                Md("strike", "\uEDE0", "Str_KS_Strike", "Ctrl+Shift+S", () => Strike_Click(this, new RoutedEventArgs())),
+                Md("mono", "\uE943", "Str_KS_Mono", "Ctrl+Shift+M", () => Mono_Click(this, new RoutedEventArgs())) with { Shown = Loc("Str_Card_Code") },
+                Md("heading", "\uE8D2", "Str_Kb_Heading", "Alt+1", () => Heading_Click(this, new RoutedEventArgs())),
+                Md("bullets", "\uE8FD", "Str_Kb_Bullets", "Ctrl+Shift+L", () => EditingCommands.ToggleBullets.Execute(null, Editor)),
+                Md("numbered", "\uEA37", "Str_Kb_Numbered", "Ctrl+Shift+N", () => EditingCommands.ToggleNumbering.Execute(null, Editor)) with { Drawing = IconDrawing.NumberedLines },
+                Md("checkbox", "\uE73A", "Str_Kb_Checkbox", "Alt+C", () => Checkbox_Click(this, new RoutedEventArgs())),
+                Md("table", "\uE8A9", "Str_KS_Table", "Ctrl+Shift+T", () => TableBtn_Click(this, new RoutedEventArgs())),
+                Md("rule", "\uE738", "Str_Kb_Rule", "Ctrl+Shift+R", () => InsertRule_Click(this, new RoutedEventArgs())),
             ];
         }
 
@@ -197,8 +197,8 @@ namespace KillerNotes.Shell
         {
             var tiles = new[]
             {
-                (PageWidthMode.Full, ""), (PageWidthMode.Wide, ""),
-                (PageWidthMode.Medium, ""), (PageWidthMode.Narrow, ""),
+                (PageWidthMode.Full, "\uE740"), (PageWidthMode.Wide, "\uE9A6"),
+                (PageWidthMode.Medium, "\uE8E3"), (PageWidthMode.Narrow, "\uE799"),
             }.Select(w => new CardTile(w.Item2, Loc(PageWidthLabel(w.Item1)), PageWidthGesture(w.Item1), () => ApplyPageWidth(w.Item1))
             { Checked = w.Item1 == _pageWidth, Id = "width" + w.Item1.ToString().ToLowerInvariant() });
             var slot = CardBuilder.Slot(CardBuilder.TileStrip(EditorCard, Loc("Str_Card_Width"), 4, tiles), new Thickness(0));

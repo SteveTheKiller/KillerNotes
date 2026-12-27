@@ -98,7 +98,7 @@ namespace KillerNotes.Controls
                 // Copy file and Export keep the explanation their old menu rows carried: the caption
                 // under the glyph already names the action, and what it does is the useful part.
                 Tile("copyfile", "\uE8C8", "Str_Ctx_CopyFile", "Alt+C", copy) with { Hint = CardBuilder.Tip(Loc("Str_TT_CopyFile"), "Alt+C") },
-                Tile("export", "\uE74E", "Str_Card_Export", "Ctrl+E", export) with { Hint = CardBuilder.Tip(Loc("Str_TT_ExportKndb"), "Ctrl+E") },
+                Tile("export", "\uEDE1", "Str_Card_Export", "Ctrl+E", export) with { Hint = CardBuilder.Tip(Loc("Str_TT_ExportKndb"), "Ctrl+E") },
                 Tile("showfile", "\uE838", "Str_Card_ShowFile", "Ctrl+R", reveal),
             }));
             return card;

@@ -101,18 +101,18 @@ namespace KillerNotes.Shell
 
             var tiles = new List<CardTile>
             {
-                Act("pin", "", allPinned ? "Str_Card_Unpin" : "Str_Card_Pin", "Alt+P", PinNote_Click) with { Checked = allPinned },
-                Act("rename", "", "Str_Card_Rename", "F2", RenameNote_Click, one && !NoteStore.IsReadOnly),
-                Act("share", "", "Str_Card_Share", "Alt+S", ShareNote_Click, one),
-                Act("export", "", "Str_Card_Export", "F8", ExportNoteAs_Click, one),
-                Act("history", "", "Str_Card_History", "Alt+H", History_Click, one),
-                Act("duplicate", "", "Str_Card_Duplicate", "Alt+Shift+U", DuplicateNote_Click, one),
-                NoteCards.Flyout("", Loc("Str_Card_Tags"), "Alt+K", TagsMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "tags"),
-                NoteCards.Flyout("", Loc("Str_Card_Group"), "Alt+G", GroupMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "group"),
+                Act("pin", "\uE718", allPinned ? "Str_Card_Unpin" : "Str_Card_Pin", "Alt+P", PinNote_Click) with { Checked = allPinned },
+                Act("rename", "\uE8AC", "Str_Card_Rename", "F2", RenameNote_Click, one && !NoteStore.IsReadOnly),
+                Act("share", "\uE72D", "Str_Card_Share", "Alt+S", ShareNote_Click, one),
+                Act("export", "\uEDE1", "Str_Card_Export", "F8", ExportNoteAs_Click, one),
+                Act("history", "\uE81C", "Str_Card_History", "Alt+H", History_Click, one),
+                Act("duplicate", "\uE8C8", "Str_Card_Duplicate", "Alt+Shift+U", DuplicateNote_Click, one),
+                NoteCards.Flyout("\uE8EC", Loc("Str_Card_Tags"), "Alt+K", TagsMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "tags"),
+                NoteCards.Flyout("\uE8B7", Loc("Str_Card_Group"), "Alt+G", GroupMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "group"),
                 // Format: one note only. A mixed selection has no single direction, and converting a
                 // batch silently both ways is not something to do behind one click.
-                Act("markdown", "", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
-                Act("template", "", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
+                Act("markdown", "\uE943", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
+                Act("template", "\uE7C3", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
             };
             // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).
             if (!one) tiles.RemoveAll(t => !t.Enabled);
@@ -141,8 +141,8 @@ namespace KillerNotes.Shell
             NoteCard.Items.Add(NoteCards.Header(NoteCard, title));
             NoteCard.Items.Add(NoteCards.Grid(NoteCard, new[]
             {
-                new CardTile("", Loc("Str_Ctx_Restore"), "Ctrl+F8", () => RestoreNote_Click(this, new RoutedEventArgs())) { Id = "restore" },
-                new CardTile("", Loc("Str_Ctx_DeleteForever"), "Ctrl+F9", () => DeleteForever_Click(this, new RoutedEventArgs())) { Id = "deleteforever" },
+                new CardTile("\uE7A7", Loc("Str_Ctx_Restore"), "Ctrl+F8", () => RestoreNote_Click(this, new RoutedEventArgs())) { Id = "restore" },
+                new CardTile("\uE74D", Loc("Str_Ctx_DeleteForever"), "Ctrl+F9", () => DeleteForever_Click(this, new RoutedEventArgs())) { Id = "deleteforever" },
             }));
         }
 

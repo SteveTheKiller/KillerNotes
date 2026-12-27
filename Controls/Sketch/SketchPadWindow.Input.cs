@@ -432,10 +432,10 @@ namespace KillerNotes.Controls.Sketch
                     if (hit.Pts.Count >= 6)
                         tiles.Add(Tile("straighten", "\uE738", L("Str_Sketch_Straighten", "Straighten line"), L("Str_Sketch_Straighten", "Straighten line"), "Ctrl+Shift+L", () => Straighten(hit)));
                     else
-                        tiles.Add(Tile("arc", "\uE7AD", L("Str_Sketch_Arc", "Arc line"), L("Str_Sketch_Arc", "Arc line"), "Ctrl+Shift+A", () => StartArc(hit)));
+                        tiles.Add(Tile("arc", "\uE7AD", L("Str_Sketch_Arc", "Arc line"), L("Str_Sketch_Arc", "Arc line"), "Ctrl+Shift+A", () => StartArc(hit)) with { Drawing = IconDrawing.ArcLine });
                 }
                 if (hit.Kind == SketchKind.Image)
-                    tiles.Add(Tile("resetopacity", "\uE72C", L("Str_Sketch_ResetOpacity", "Reset opacity"), L("Str_Sketch_ResetOpacity", "Reset opacity"), "Ctrl+Shift+O",
+                    tiles.Add(Tile("resetopacity", "\uE777", L("Str_Sketch_ResetOpacity", "Reset opacity"), L("Str_Sketch_ResetOpacity", "Reset opacity"), "Ctrl+Shift+O",
                         () => { PushUndo(); hit.Opacity = 1; _wheelObj = null; RenderCanvas(); }));
                 if (hit.Kind == SketchKind.Text)
                 {

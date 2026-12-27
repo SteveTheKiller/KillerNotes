@@ -102,7 +102,7 @@ namespace KillerNotes.Tests
 
         [Theory]
         [InlineData("created", "\uE823")]
-        [InlineData("title", "\uE8CB")]
+        [InlineData("title", "\uE97E")]
         [InlineData("custom", "\uE76F")]
         public void TheSortButtonWearsTheSameGlyphAsItsMenuRow(string field, string glyph)
             => Assert.Equal(glyph, MainWindow.SortGlyphFor(field));

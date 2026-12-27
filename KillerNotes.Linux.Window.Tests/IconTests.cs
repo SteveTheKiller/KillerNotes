@@ -1,0 +1,235 @@
+using System.Reflection;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using KillerFamily.Controls;
+using KillerNotes.Controls;
+using KillerNotes.Controls.Sketch;
+using KillerNotes.Models;
+using KillerNotes.Services;
+using KillerNotes.Shell;
+using Xunit;
+using ContextMenu = KillerFamily.Compat.ContextMenu;
+using MenuItem = KillerFamily.Compat.MenuItem;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>A button's icon says what the button does, and the same thing has the same icon wherever it stands.</summary>
+    public sealed class IconTests
+    {
+        private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
+
+        private static object? Call(object on, string method, params object?[] with) => on.GetType().GetMethod(method, Hidden)!.Invoke(on, with);
+
+        /// <summary>The icon somebody sees on it: a drawing by its name, or a glyph by its number.</summary>
+        private static string Icon(Control on)
+        {
+            foreach (var part in on.GetVisualDescendants().OfType<Control>().Where(c => c.IsVisible))
+            {
+                if (part is DrawnIcon) return typeof(DrawnIcon).GetField("_drawing", Hidden)!.GetValue(part)!.ToString()!;
+                if (part is TextBlock { Text: { Length: 1 } text } && text[0] is >= '\uE000' and < '\uF900') return ((int)text[0]).ToString("X4");
+            }
+            return "none";
+        }
+
+        /// <summary>Compares the icons of the buttons with these names, and keeps a picture of the window they are in and where in it they are.</summary>
+        private static async Task<string> Wrong(RealWindow real, string place, Func<IEnumerable<Button>> among, params (string Name, string Icon)[] wanted)
+        {
+            await Task.Delay(400);
+            real.Settle();
+            string wrong = "", spots = "";
+            TopLevel? top = null;
+            foreach (var (name, icon) in wanted)
+            {
+                var button = among().FirstOrDefault(b => b.IsEffectivelyVisible && (b.Name == name || AutomationProperties.GetName(b) == name));
+                if (button == null)
+                {
+                    wrong += $"{place}: no \"{name}\", only {string.Join(", ", among().Where(b => b.IsEffectivelyVisible).Select(b => AutomationProperties.GetName(b)))}\n";
+                    continue;
+                }
+                if (Icon(button) != icon) wrong += $"{place}, {name}: {Icon(button)} and not {icon}\n";
+                top = TopLevel.GetTopLevel(button)!;
+                var at = button.TranslatePoint(new Point(), top)!.Value;
+                spots += FormattableString.Invariant($"{name}|{at.X}|{at.Y}|{button.Bounds.Width}|{button.Bounds.Height}\n");
+            }
+            if (top != null && Environment.GetEnvironmentVariable("KN_WINDOW_SHOTS") is { Length: > 0 } folder)
+            {
+                RealWindow.Shoot(place, top);
+                File.WriteAllText(Path.Combine(folder, place + ".txt"), spots);
+            }
+            return wrong;
+        }
+
+        private static async Task Expect(RealWindow real, string place, TopLevel top, params (string Name, string Icon)[] wanted) =>
+            None(await Wrong(real, place, () => top.GetVisualDescendants().OfType<Button>(), wanted));
+
+        private static void None(string wrong) => Assert.True(wrong == "", wrong);
+
+        private static async Task<string> WrongOnCard(RealWindow real, string place, ContextMenu card, params (string Name, string Icon)[] wanted)
+        {
+            card.PlacementTarget ??= real.Window;
+            card.IsOpen = true;
+            real.Settle();
+            try { return await Wrong(real, place, () => card.GetVisualDescendants().OfType<Button>(), wanted); }
+            finally { card.IsOpen = false; real.Settle(); }
+        }
+
+        private static async Task Card(RealWindow real, string place, ContextMenu card, params (string Name, string Icon)[] wanted) =>
+            None(await WrongOnCard(real, place, card, wanted));
+
+        [Fact]
+        public Task OnTheRail() => RealWindow.Run(real => Expect(real, "rail", real.Window,
+            ("OrganizeRailBtn", "EC50"), ("OutlineRailBtn", "E8A4"), ("GraphRailBtn", "F0B9"), ("DensityBtn", "E8A1")));
+
+        [Fact]
+        public Task OnTheFormatBar() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("a line");
+            await Expect(real, "formatbar", real.Window, ("FmtBulletsBtn", "E8FD"), ("FmtNumberingBtn", "NumberedLines"));
+        });
+
+        [Fact]
+        public Task OnTheKillculator() => RealWindow.Run(async real =>
+        {
+            Call(real.Window, "ToggleKalc");
+            try { await Expect(real, "killculator", real.Window, ("Sum", "ED0E"), ("Equation", "ED0E")); }
+            finally { Call(real.Window, "ToggleKalc"); await Task.Delay(400); real.Settle(); }
+        });
+
+        [Fact]
+        public Task OnTheNoteCard() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("a line");
+            Call(real.Window, "FillNoteCard", real.Find<Control>().Select(c => c.DataContext).OfType<Note>().Where(n => n.Id == real.NoteId).Take(1).ToList());
+            await Card(real, "note", real.Window.NoteCard, ("Export", "EDE1"));
+        });
+
+        [Fact]
+        public Task OnTheGroupCard() => RealWindow.Run(async real =>
+        {
+            var group = real.Find<Control>().Select(c => c.DataContext).OfType<GroupHeader>().First(g => g.Path.Length > 0);
+            Call(real.Window, "FillGroupCard", group);
+            string wrong = await WrongOnCard(real, "group", real.Window.GroupCard, ("Group manager", "EC50"), ("Collapse", "E73F"));
+            // Graph is in the drawer of hidden tiles, which opens beside the card.
+            var card = real.Window.GroupCard;
+            card.IsOpen = true;
+            real.Settle();
+            var driver = (CardBuilder.EditDriver)card.GetVisualDescendants().OfType<Control>().First(c => c.GetValue(CardBuilder.EditDriverProperty) is not null)
+                .GetValue(CardBuilder.EditDriverProperty)!;
+            try
+            {
+                driver.Editing(true);
+                wrong += await Wrong(real, "group-hidden", () => RealWindow.Shown<Button>().Where(b => b.Name == null), ("Graph", "F0B9"));
+            }
+            finally { driver.Editing(false); card.IsOpen = false; real.Settle(); }
+            None(wrong);
+        });
+
+        [Fact]
+        public Task OnTheSortCard() => RealWindow.Run(real => Card(real, "sort", (ContextMenu)Call(real.Window, "BuildSortCard")!, ("Title", "E97E"), ("Reverse order", "EC8F")));
+
+        [Fact]
+        public void OnTheSortButton() => Assert.Equal("\uE97E", MainWindow.SortGlyphFor("title"));
+
+        [Fact]
+        public Task OnTheEditorsCard() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("# A heading");
+            var preview = (MenuItem)typeof(MainWindow).GetField("PreviewMenuItem", Hidden)!.GetValue(real.Window)!;
+            bool was = preview.IsVisible;
+            preview.IsVisible = true;
+            var kind = typeof(MainWindow).GetField("_docKind", Hidden)!;
+            object plain = kind.GetValue(real.Window)!;
+            kind.SetValue(real.Window, Enum.Parse(kind.FieldType, "Markdown"));   // the Markdown tiles show on a Markdown note only
+            try
+            {
+                Call(real.Window, "FillEditorCard", false, true, true);
+                await Card(real, "editor", (ContextMenu)typeof(MainWindow).GetField("EditorCard", Hidden)!.GetValue(real.Window)!,
+                    ("Save as", "E792"), ("Preview", "F19D"), ("Numbered list", "NumberedLines"));
+            }
+            finally { preview.IsVisible = was; kind.SetValue(real.Window, plain); }
+        });
+
+        [Fact]
+        public Task OnTheSketchPad() => RealWindow.Run(async real =>
+        {
+            Call(real.Window, "ShowSketchPad");
+            await Task.Delay(800);
+            real.Settle();
+            var pad = RealWindow.Windows.OfType<SketchPadWindow>().Single();
+            try
+            {
+                None(await Wrong(real, "sketchpad", () => pad.GetVisualDescendants().OfType<Button>(), ("Print to note (Ctrl+Enter)", "ED0E"))
+                    + await WrongOnCard(real, "sketch-line", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Line, Pts = [10, 10, 90, 90] }, false), ("Arc line", "ArcLine"))
+                    + await WrongOnCard(real, "sketch-picture", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Image, Pts = [10, 10, 90, 90] }, false), ("Reset opacity", "E777")));
+            }
+            finally
+            {
+                pad.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(pad), "the sketch pad to close");
+            }
+        });
+
+        [Fact]
+        public Task OnTheDictationWindow() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("a line");
+            Call(real.Window, "OpenDictation");
+            await Task.Delay(800);
+            real.Settle();
+            var pad = RealWindow.Windows.OfType<KillerNotes.Controls.Dictation.DictationWindow>().Single();
+            try { await Expect(real, "dictation", pad, ("Print to note", "ED0E")); }
+            finally
+            {
+                pad.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(pad), "dictation to close");
+            }
+        });
+
+        [Fact]
+        public Task OnTheGraphsCard() => RealWindow.Run(async real =>
+        {
+            var graph = new GraphWindow(_ => { }, _ => { }, -1, "Graph");
+            graph.Show();
+            await real.Until(() => graph.IsMoving, "the nodes to start moving");
+            await real.Until(() => !graph.IsMoving, "the nodes to arrive");
+            try { await Card(real, "graph", (ContextMenu)Call(graph, "BuildCanvasCard")!, ("Groups", "F12B"), ("Shape", "F158")); }
+            finally
+            {
+                graph.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(graph), "the graph to close");
+            }
+        });
+
+        [Fact]
+        public Task InTheDatabasesWindow() => RealWindow.Run(async real =>
+        {
+            var dialog = new DatabasesDialog();
+            dialog.Show();
+            try
+            {
+                None(await Wrong(real, "databases", () => dialog.GetVisualDescendants().OfType<Button>(), ("DeleteBtn", "E74D"))
+                    + await WrongOnCard(real, "database", DatabasesDialog.BuildDbCard(new MenuItem(), new MenuItem(), new MenuItem(), new MenuItem(), new MenuItem()), ("Export", "EDE1")));
+            }
+            finally
+            {
+                dialog.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(dialog), "the window to close");
+            }
+        });
+
+        [Fact]
+        public Task InTheTagsWindow() => RealWindow.Run(async real =>
+        {
+            var dialog = new TagsDialog();
+            dialog.Show();
+            try { await Expect(real, "tags", dialog, ("Delete tag", "E74D")); }
+            finally
+            {
+                dialog.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(dialog), "the window to close");
+            }
+        });
+    }
+}

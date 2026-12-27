@@ -744,7 +744,7 @@
                             Click="SidebarToggle_Click" ToolTip="{DynamicResource Str_TT_CollapseSidebar}"/>
                     <StackPanel x:Name="RailStack" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6">
                         <!-- The group manager window (GroupManager.cs / Alt+Shift+O). -->
-                        <Button x:Name="OrganizeRailBtn" Style="{StaticResource RailButton}" Content="&#xE902;"
+                        <Button x:Name="OrganizeRailBtn" Style="{StaticResource RailButton}" Content="&#xEC50;"
                                 Margin="0,0,0,10" Click="OrganizeRail_Click"/>
                         <!-- Whole-notepad export (1.7.0, NewMenu.cs). EDE1 = export. -->
                         <Button x:Name="LibraryRailBtn" Style="{StaticResource RailButton}" Content="&#xEDE1;"
@@ -810,15 +810,15 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <!-- Outline of the open note's headings (Headings.cs / Alt+O). E700 = the
-                             stacked-lines glyph; accent-colored while the pane is open. -->
-                        <Button x:Name="OutlineRailBtn" Style="{StaticResource RailButton}" Content="&#xE700;"
+                        <!-- Outline of the open note's headings (Headings.cs / Alt+O). E8A4 = an
+                             indented list; accent-colored while the pane is open. -->
+                        <Button x:Name="OutlineRailBtn" Style="{StaticResource RailButton}" Content="&#xE8A4;"
                                 Margin="0,0,0,10" Click="Outline_Click"
                                 ToolTip="{DynamicResource Str_TT_Outline}"/>
                         <!-- Graph of the wikilinks between notes (GraphWindow.cs). An app-specific
                              toggle, so it sits ABOVE the universal ? / language / theme trio the
-                             whole family keeps in the same place. E9D9 = the node-graph glyph. -->
-                        <Button x:Name="GraphRailBtn" Style="{StaticResource RailButton}" Content="&#xE9D9;"
+                             whole family keeps in the same place. F0B9 = a network of nodes. -->
+                        <Button x:Name="GraphRailBtn" Style="{StaticResource RailButton}" Content="&#xF0B9;"
                                 Margin="0,0,0,10" Click="Graph_Click"
                                 ToolTip="{DynamicResource Str_TT_Graph}"/>
                         <Button x:Name="ShortcutsRailBtn" Style="{StaticResource RailButton}" Content="?"
@@ -1777,7 +1777,7 @@
                                                 Height="32" MinHeight="0" Margin="0,0,3,0" ToolTip="{DynamicResource Str_TT_CalcPrintSum}"
                                                 AutomationProperties.Name="{DynamicResource Str_Btn_CalcPrintSum}" AutomationProperties.HelpText="{DynamicResource Str_TT_CalcPrintSum}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <a11y:Glyph Text="&#xE749;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                <a11y:Glyph Text="&#xED0E;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <TextBlock Text="{DynamicResource Str_Btn_CalcPrintSum}" FontSize="12" VerticalAlignment="Center"/>
                                             </StackPanel>
@@ -1786,7 +1786,7 @@
                                                 Height="32" MinHeight="0" Margin="3,0,0,0" ToolTip="{DynamicResource Str_TT_CalcPrintEq}"
                                                 AutomationProperties.Name="{DynamicResource Str_Btn_CalcPrintEq}" AutomationProperties.HelpText="{DynamicResource Str_TT_CalcPrintEq}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <a11y:Glyph Text="&#xE749;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                <a11y:Glyph Text="&#xED0E;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <TextBlock Text="{DynamicResource Str_Btn_CalcPrintEq}" FontSize="12" VerticalAlignment="Center"/>
                                             </StackPanel>
@@ -2185,11 +2185,8 @@
                     </Button>
                     <Button x:Name="FmtNumberingBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Numbering}"
                             Command="EditingCommands.ToggleNumbering" CommandTarget="{Binding ElementName=Editor}">
-                        <Grid Height="24">
-                            <TextBlock Text="&#xEA37;" FontFamily="Segoe MDL2 Assets" FontSize="18.65" VerticalAlignment="Top">
-                                <TextBlock.RenderTransform><TranslateTransform Y="2.741"/></TextBlock.RenderTransform>
-                            </TextBlock>
-                        </Grid>
+                        <!-- Its icon is a drawing, put in by InitFormatBar (FormatBar.cs). -->
+                        <Grid x:Name="FmtNumberingIcon" Height="24"/>
                     </Button>
                     <!-- Checkbox line (1.3.1, Checklist.cs): a box at the head of the line, clickable. -->
                     <Button x:Name="FmtCheckBtn" Style="{StaticResource FmtButton}" ToolTip="{DynamicResource Str_TT_Checkbox}"
