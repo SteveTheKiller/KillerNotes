@@ -377,6 +377,36 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // On the desktop, 98SE's dialogs and cards cast no shadow either (FlyoutShadowOpacity is 0 there).
+        [Theory]
+        [InlineData("Dark", true)]
+        [InlineData("Light", true)]
+        [InlineData("98SE", false)]
+        public async Task CardsHaveAShadowButNotIn98SE(string theme, bool has)
+        {
+            Start(theme);
+            await Phone.Run(Folder, phone =>
+            {
+                void Check(Visual under, string name)
+                {
+                    phone.Settle();
+                    phone.Picture($"74-{theme}-{name}");
+                    var card = under.GetVisualDescendants().OfType<Grained>().First(g => under == phone.App.Note ? g is SelectionBar : g.BorderBrush == phone.App.Kit.P["MenuBorderBrush"]);
+                    Assert.Equal(has, card.BoxShadow.Count > 0);
+                }
+                _ = Dialogs.Ask(phone.App, "Delete \"Rack\"?", null, "trash", phone.App.Kit.W["Btn_Delete"]);
+                phone.Settle();
+                Check(phone.App.Front!, "question");
+                phone.App.Back();
+                Sheets.Note(phone.App, Rack());
+                phone.Settle();
+                Check(phone.App.Front!, "menu");
+                phone.App.Back();
+                phone.App.Note.ShowSelection();
+                Check(phone.App.Note, "bar");
+            }, Width, Height);
+        }
+
         [Fact]
         public async Task ALongNoteAndItsListHaveTheShadowToo()
         {

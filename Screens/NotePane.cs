@@ -879,7 +879,7 @@ namespace KillerNotes.Screens
             BorderThickness = new(1);
             CornerRadius = k.P.Corner("PanelCornerRadius");
             Cover(k);
-            BoxShadow = BoxShadows.Parse("0 4 16 0 #90000000");
+            BoxShadow = k.Lift("0 4 16 0 #90000000");
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Top;
             if (_follow == null) return;

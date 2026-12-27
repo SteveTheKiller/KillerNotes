@@ -354,6 +354,9 @@ namespace KillerNotes.Screens
         /// <summary>The corners of what reaches a card's edge, just inside of its line.</summary>
         internal double CardCorner => Math.Max(0, CardRadius - 1);
 
+        /// <summary>What a card casts on the screen behind it. Nothing in 98SE, as on the desktop.</summary>
+        internal BoxShadows Lift(string shadow) => P.Theme == "98SE" ? default : BoxShadows.Parse(shadow);
+
         /// <summary>The card that menus and questions are on.</summary>
         internal Border Card(Control content)
         {
@@ -364,7 +367,7 @@ namespace KillerNotes.Screens
                 BorderBrush = P["MenuBorderBrush"],
                 BorderThickness = new(1),
                 CornerRadius = new(CardRadius),
-                BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
+                BoxShadow = Lift("0 8 28 0 #B0000000"),
                 Padding = new(CardPadding),
                 MaxWidth = 420,
             };
