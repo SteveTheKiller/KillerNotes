@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Denne databasen har ikke passord, så alle som kan åpne mappen, kan lese sikkerhetskopiene.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Personvernerklæring</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Fortsett</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Synkroniser med en annen enhet</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Denne notatblokken synkroniseres allerede. Det som er på den andre enheten, legges i en ny.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Bruk mobildata til bilder og opptak</sys:String>

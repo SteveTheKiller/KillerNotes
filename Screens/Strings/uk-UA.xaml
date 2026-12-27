@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Ця база даних не має пароля, тож будь-хто, хто може відкрити папку, може прочитати її копії.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Політика конфіденційності</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Продовжити</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Синхронізувати з іншим пристроєм</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Цей блокнот уже синхронізується. Те, що є на іншому пристрої, потрапить у новий.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Використовувати мобільні дані для зображень і записів</sys:String>

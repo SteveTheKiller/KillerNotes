@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">此数据库没有密码，因此任何能打开该文件夹的人都能读取它的备份。</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">隐私政策</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">继续</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">与另一台设备同步</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">此笔记本已在同步。另一台设备上的内容会放进一个新的笔记本。</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">使用移动数据传输图片和录音</sys:String>

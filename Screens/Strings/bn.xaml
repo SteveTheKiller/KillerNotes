@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">এই ডেটাবেসের কোনো পাসওয়ার্ড নেই, তাই ফোল্ডারটি খুলতে পারে এমন যে কেউ এর ব্যাকআপ পড়তে পারে।</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">গোপনীয়তা নীতি</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">চালিয়ে যান</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">আরেকটি ডিভাইসের সঙ্গে সিঙ্ক করুন</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">এই নোটপ্যাড আগে থেকেই সিঙ্ক হচ্ছে। অন্য ডিভাইসে যা আছে, তা একটি নতুন নোটপ্যাডে আসবে।</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">ছবি ও রেকর্ডিংয়ের জন্য মোবাইল ডেটা ব্যবহার করুন</sys:String>

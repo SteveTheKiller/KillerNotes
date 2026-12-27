@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Cette base de données n'a pas de mot de passe : toute personne pouvant ouvrir le dossier peut lire ses sauvegardes.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Politique de confidentialité</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Continuer</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Synchroniser avec un autre appareil</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Ce bloc-notes est déjà synchronisé. Le contenu de l'autre appareil ira dans un nouveau bloc-notes.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Utiliser les données mobiles pour les images et les enregistrements</sys:String>

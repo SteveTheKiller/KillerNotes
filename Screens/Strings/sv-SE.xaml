@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Den här databasen har inget lösenord, så alla som kan öppna mappen kan läsa dess säkerhetskopior.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Integritetspolicy</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Fortsätt</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Synkronisera med en annan enhet</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Det här anteckningsblocket synkroniseras redan. Det som finns på den andra enheten hamnar i ett nytt.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Använd mobildata för bilder och inspelningar</sys:String>

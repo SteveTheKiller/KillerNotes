@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Cơ sở dữ liệu này không có mật khẩu, nên ai mở được thư mục cũng đọc được các bản sao lưu.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Chính sách quyền riêng tư</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Tiếp tục</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Đồng bộ với thiết bị khác</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Sổ này đã được đồng bộ. Những gì có trên thiết bị kia sẽ vào một sổ mới.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Dùng dữ liệu di động cho hình ảnh và bản ghi âm</sys:String>

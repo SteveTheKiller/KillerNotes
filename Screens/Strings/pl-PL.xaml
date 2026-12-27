@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Ta baza danych nie ma hasła, więc każdy, kto może otworzyć folder, może odczytać jej kopie.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Polityka prywatności</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Dalej</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Synchronizuj z innym urządzeniem</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Ten notatnik już się synchronizuje. To, co jest na drugim urządzeniu, trafi do nowego.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Używaj danych komórkowych do obrazów i nagrań</sys:String>

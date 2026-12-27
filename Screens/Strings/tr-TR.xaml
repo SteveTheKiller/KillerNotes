@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Bu veritabanının parolası yok, bu yüzden klasörü açabilen herkes yedeklerini okuyabilir.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Gizlilik politikası</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Devam</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Başka bir cihazla senkronize et</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Bu not defteri zaten senkronize ediliyor. Diğer cihazdakiler yeni bir not defterine gelir.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Resimler ve ses kayıtları için mobil veri kullan</sys:String>

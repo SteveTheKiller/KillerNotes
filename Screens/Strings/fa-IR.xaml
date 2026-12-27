@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">این پایگاه داده گذرواژه ندارد، پس هر کسی که بتواند پوشه را باز کند می‌تواند پشتیبان‌های آن را بخواند.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">سیاست حریم خصوصی</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">ادامه</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">همگام‌سازی با دستگاه دیگر</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">این دفترچه یادداشت از قبل همگام می‌شود. آنچه روی دستگاه دیگر است به یک دفترچه تازه می‌رود.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">استفاده از داده تلفن همراه برای تصویرها و ضبط‌ها</sys:String>

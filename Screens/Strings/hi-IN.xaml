@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">इस डेटाबेस का कोई पासवर्ड नहीं है, इसलिए फ़ोल्डर खोल सकने वाला कोई भी व्यक्ति इसके बैकअप पढ़ सकता है।</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">गोपनीयता नीति</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">जारी रखें</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">दूसरे डिवाइस के साथ सिंक करें</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">यह नोटपैड पहले से सिंक हो रहा है। दूसरे डिवाइस पर जो कुछ है, वह एक नए नोटपैड में आएगा।</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">चित्रों और रिकॉर्डिंग के लिए मोबाइल डेटा का इस्तेमाल करें</sys:String>

@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Este banco de dados não tem senha, então qualquer pessoa que abra a pasta pode ler os backups.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Política de privacidade</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Continuar</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Sincronizar com outro dispositivo</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Este bloco já está sincronizado. O que está no outro dispositivo vai para um novo.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Usar dados móveis para imagens e gravações</sys:String>

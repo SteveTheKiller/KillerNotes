@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">لا توجد كلمة مرور لقاعدة البيانات هذه، لذا يستطيع أي شخص يفتح المجلد قراءة نسخها الاحتياطية.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">سياسة الخصوصية</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">متابعة</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">المزامنة مع جهاز آخر</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">تتم مزامنة دفتر الملاحظات هذا بالفعل. سيوضع ما على الجهاز الآخر في دفتر جديد.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">استخدام بيانات الهاتف للصور والتسجيلات</sys:String>

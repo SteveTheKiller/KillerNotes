@@ -75,7 +75,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">This database has no password, so anyone who can open the folder can read its backups.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Privacy policy</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Continue</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Sync with another device</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">This notepad syncs already. What's on the other device goes into a new one.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Use mobile data for pictures and recordings</sys:String>

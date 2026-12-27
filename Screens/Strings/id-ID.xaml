@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Basis data ini tidak memiliki kata sandi, jadi siapa pun yang dapat membuka folder dapat membaca cadangannya.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Kebijakan privasi</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Lanjutkan</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Sinkronkan dengan perangkat lain</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Buku catatan ini sudah disinkronkan. Isi perangkat lain akan masuk ke buku catatan baru.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Gunakan data seluler untuk gambar dan rekaman</sys:String>

@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">למסד הנתונים הזה אין סיסמה, ולכן כל מי שיכול לפתוח את התיקייה יכול לקרוא את הגיבויים שלו.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">מדיניות פרטיות</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">המשך</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">סנכרון עם מכשיר אחר</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">פנקס ההערות הזה כבר מסתנכרן. מה שנמצא במכשיר האחר ייכנס לפנקס חדש.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">שימוש בנתונים סלולריים לתמונות ולהקלטות</sys:String>

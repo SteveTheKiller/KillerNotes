@@ -70,7 +70,6 @@
     <sys:String x:Key="Str_Phone_BackupPlain">Diese Datenbank hat kein Kennwort, daher kann jeder, der den Ordner öffnen kann, ihre Sicherungen lesen.</sys:String>
     <sys:String x:Key="Str_Phone_PrivacyPolicy">Datenschutzerklärung</sys:String>
 
-    <sys:String x:Key="Str_Phone_Continue">Weiter</sys:String>
     <sys:String x:Key="Str_Phone_SyncWith">Mit einem anderen Gerät synchronisieren</sys:String>
     <sys:String x:Key="Str_Phone_SyncAnother">Dieser Notizblock wird schon synchronisiert. Was auf dem anderen Gerät ist, kommt in einen neuen.</sys:String>
     <sys:String x:Key="Str_Phone_MobileData">Mobile Daten für Bilder und Aufnahmen verwenden</sys:String>
