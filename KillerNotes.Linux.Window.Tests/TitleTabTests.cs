@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using KillerNotes.Shell;
 using Xunit;
 
@@ -115,6 +116,39 @@ namespace KillerNotes.Linux.Window.Tests
                     real.Shoot("tabs-12-" + name + "-list");
                     real.Press(Key.Escape);
                     await real.Until(() => !RealWindow.Shown<MenuItem>().Any(), "the list to close");
+                }
+            }
+            finally { await Open(real, 2, 1200); }
+        });
+
+        /// <summary>Nothing in the strip cuts the open tab's shadow, at its first tab or its last, in the title bar or in a row
+        /// of its own, and the strip's buttons still take the mouse.</summary>
+        [Theory]
+        [InlineData(1200)]
+        [InlineData(760)]
+        public Task TheOpenTabsShadowHasRoomAtBothEnds(double wide) => RealWindow.Run(async real =>
+        {
+            try
+            {
+                await Open(real, 4, wide);
+                Assert.Equal(wide > 1000, InTitleBar(real));
+                foreach (bool first in new[] { true, false })
+                {
+                    var tab = first ? Faces(real)[0] : Faces(real)[^1];
+                    real.Click(tab, new Point(20, 12));
+                    await Wide(real, wide);
+                    Rect shadow = In(real, tab).Inflate(new Thickness(KillerNotes.Controls.TabShade.Reach, 0));
+                    for (var up = tab.GetVisualParent() as Control; up != null && up != real.Window; up = up.GetVisualParent() as Control)
+                        if (up.ClipToBounds)
+                            Assert.True(In(real, up).Left <= shadow.Left + 0.6 && In(real, up).Right >= shadow.Right - 0.6,
+                                $"{up.GetType().Name} from {In(real, up).Left} to {In(real, up).Right} cuts the shadow from {shadow.Left} to {shadow.Right}.");
+                }
+                foreach (string name in new[] { "TabOverflowButton", "NewTabButton" })
+                {
+                    var button = real.Named<Button>(name);
+                    Rect at = In(real, button);
+                    var hit = real.Window.InputHitTest(new Point(at.Left + 2, at.Center.Y)) as Visual;
+                    Assert.True(!button.IsVisible || hit != null && (hit == button || button.IsVisualAncestorOf(hit)), $"{name} is covered by {hit?.GetType().Name}.");
                 }
             }
             finally { await Open(real, 2, 1200); }

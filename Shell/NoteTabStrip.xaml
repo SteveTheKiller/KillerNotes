@@ -4,7 +4,7 @@
  xmlns:controls="clr-namespace:KillerNotes.Controls"
  xmlns:kn="clr-namespace:KillerNotes.Shell"
  xmlns:theme="clr-namespace:KillerFamily.Theming"
- Focusable="False">
+ Focusable="False" ClipToBounds="False">
  <UserControl.Resources>
   <!-- KillerShell's PaneViewButton (FilePane.xaml), for the new-note button. -->
   <Style x:Key="PaneViewButton" TargetType="Button" BasedOn="{StaticResource ViewToggleBtn}">
@@ -104,9 +104,8 @@
             Foreground="{DynamicResource MutedTextBrush}" Width="22" Height="20" Margin="2,4,2,3" VerticalAlignment="Center"
             FocusVisualStyle="{x:Null}" ToolTip="{DynamicResource Str_TT_TabOverflow}"
             AutomationProperties.Name="{DynamicResource Str_TT_TabOverflow}" Click="TabOverflow_Click"/>
-    <ScrollViewer x:Name="TabScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
-                  Background="Transparent" FocusVisualStyle="{x:Null}" HorizontalContentAlignment="Left"
-                  UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <!-- Not a scroller: that cuts the open tab's shadow at both ends. Tabs that don't fit go in the overflow list. -->
+    <Border x:Name="TabScroll" Background="Transparent" UseLayoutRounding="True" SnapsToDevicePixels="True">
      <Grid x:Name="TabStripHost" HorizontalAlignment="Left" UseLayoutRounding="True" SnapsToDevicePixels="True">
       <ItemsControl x:Name="TabItems" Focusable="False" UseLayoutRounding="True" SnapsToDevicePixels="True">
        <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Style.Triggers>
@@ -361,7 +360,7 @@
        </ItemsControl.ItemTemplate>
       </ItemsControl>
      </Grid>
-    </ScrollViewer>
+    </Border>
    </DockPanel>
   </Grid>
  </Border>
