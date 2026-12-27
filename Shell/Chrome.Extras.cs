@@ -12,13 +12,10 @@ namespace KillerNotes.Shell
     /// APP-OWNED: KillerNotes' side of the family window chrome (Shell/Chrome.cs): the corner
     /// state that squares the window when maximized, snapped or on 98SE and keeps the client edge
     /// in step, the themed frame border (WindowEdgeBrush first), the themed system menu, the
-    /// maximize tooltip, F11 fullscreen over the taskbar, and the close fade's flag.
+    /// maximize tooltip, and F11 fullscreen over the taskbar.
     /// </summary>
     public partial class MainWindow
     {
-        // Read and set by the close fade (Notes.EmptyState.cs).
-        private bool _closeFadeComplete;
-
         /// <summary>Call from the constructor right after SourceInitialized is wired to
         /// MainWindow_SourceInitialized, so this runs after the kit's handler.</summary>
         private void InitChromeExtras()

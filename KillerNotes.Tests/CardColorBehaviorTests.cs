@@ -111,11 +111,7 @@ namespace KillerNotes.Tests
             finally
             {
                 if (window != null) PinAutomationNames(window,new System.Collections.Generic.HashSet<DependencyObject>());
-                if (window?.FindName("RootGrid") is Grid root)
-                {
-                    root.BeginAnimation(UIElement.OpacityProperty,null);
-                    root.Opacity = 0;
-                }
+                if (window != null) window.Opacity = 0;   // closes at once, with no fade
                 window?.Close();
                 // The motif memo (finished layers, pieces) is static and every shell test shares one dispatcher, so a
                 // later test that opens a window at the same size painted finished layers at once instead of waiting

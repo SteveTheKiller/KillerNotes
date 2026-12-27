@@ -7,7 +7,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using KillerNotes.Controls;
 using KillerNotes.Models;
@@ -166,6 +165,8 @@ namespace KillerNotes.Shell
             e is not WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown };
 #endif
 
+        private bool _closeFaded;
+
         // Save on close; Chrome.cs saves window placement in OnClosed.
         protected override void OnClosing(CancelEventArgs e)
         {
@@ -174,7 +175,7 @@ namespace KillerNotes.Shell
             if (_tray.HideInstead(e)) return;
 #else
             if (_tray.KeepRunning(e)) return;   // Linux/KeepRunning.cs, named as Killendar's is beside the kit's stub
-            if (_tray.Exiting) _closeFadeComplete = true;   // Exit closes once, with no fade
+            if (_tray.Exiting) _closeFaded = true;  // Exit closes once, with no fade
 #endif
             if (!ConfirmQuitWhileLocked()) { e.Cancel = true; return; }   // LockNow.cs
             CancelBackgroundJob();   // VaultExport.cs - an export removes its partial folder, an import writes nothing
@@ -182,26 +183,10 @@ namespace KillerNotes.Shell
             {
                 e.Cancel = true;
                 _quitAccepted = false;   // LockNow.cs - the quit is off, so the held edits stay held
-                RootGrid.BeginAnimation(UIElement.OpacityProperty, null);
-                RootGrid.Opacity = 1;
-                _closeFadeComplete = false;
+                _closeFaded = false;   // the next close fades again
                 return;
             }
-            if (!_closeFadeComplete && IsLoaded && RootGrid.Opacity > 0.01 && MayFade(e))
-            {
-                e.Cancel = true;
-                var fade = new DoubleAnimation(RootGrid.Opacity, 0, Anim.Length())
-                {
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-                };
-                fade.Completed += (_, _) =>
-                {
-                    _closeFadeComplete = true;
-                    Dispatcher.BeginInvoke(new Action(Close));
-                };
-                RootGrid.BeginAnimation(UIElement.OpacityProperty, fade);
-                return;
-            }
+            if (MayFade(e) && Anim.FadeOutAndClose(this, ref _closeFaded)) { e.Cancel = true; return; }
             CloseGroupManager();
             _security.FinishRekey();   // SecurityController - backups finish moving to the new password
             NoteStore.Close();

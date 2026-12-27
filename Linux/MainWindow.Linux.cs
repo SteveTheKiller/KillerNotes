@@ -136,8 +136,6 @@ public partial class MainWindow
 
     // ---- Caption buttons ----
 
-    private bool _closeFadeComplete;
-
     private void MinimizeBtn_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void MaximizeBtn_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void CloseBtn_Click(object? sender, RoutedEventArgs e) => Close();
