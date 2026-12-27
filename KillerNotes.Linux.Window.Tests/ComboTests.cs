@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using KillerNotes.Shell;
 using Xunit;
 
@@ -55,6 +56,36 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Equal(new[] { 7, 5, 3, 1 }, rows);
             }
             finally { card.IsVisible = false; Services.ThemeManager.Apply(previous); real.Settle(); }
+        });
+
+        // A drop-down nobody gave a style has the same arrow in 98SE, and its old chevron in the other themes.
+        [Theory]
+        [InlineData(Services.Theme.SE98, true)]
+        [InlineData(Services.Theme.Dark, false)]
+        public Task ADropDownWithoutAStyleHasTheThemesArrow(Services.Theme theme, bool classic) => RealWindow.Run(async real =>
+        {
+            var previous = Services.ThemeManager.Current;
+            var combo = new ComboBox { Width = 120, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+            var window = new Avalonia.Controls.Window { Width = 160, Height = 60, Content = combo };
+            try
+            {
+                Services.ThemeManager.Apply(theme);
+                window.Show();
+                for (int i = 0; i < 5; i++) { real.Settle(); await Task.Delay(40); }
+                RealWindow.Shoot($"combo-plain-{theme}", window);
+                using var picture = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)!;
+                using var pixels = picture.Lock();
+                var at = combo.TranslatePoint(new Point(), window)!.Value;
+                int right = (int)Math.Round(at.X + combo.Bounds.Width), top = (int)Math.Round(at.Y), foot = (int)Math.Round(at.Y + combo.Bounds.Height);
+                bool Black(int x, int y)
+                {
+                    unsafe { byte* p = (byte*)pixels.Address + y * pixels.RowBytes + x * 4; return p[0] + p[1] + p[2] < 48; }
+                }
+                var rows = Enumerable.Range(top + 5, foot - top - 10).Select(y => Enumerable.Range(right - 16, 12).Count(x => Black(x, y))).Where(n => n > 0);
+                if (classic) Assert.Equal(new[] { 7, 5, 3, 1 }, rows);
+                else Assert.Contains(combo.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "\uE70D" && t.IsEffectivelyVisible);
+            }
+            finally { window.Close(); Services.ThemeManager.Apply(previous); real.Settle(); }
         });
     }
 }
