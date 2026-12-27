@@ -704,6 +704,9 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Quitar</sys:String>
     <sys:String x:Key="Str_Voice_None">Ninguno descargado</sys:String>
     <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">¿Quitar este modelo?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Puedes volver a descargarlo.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Un modelo dañado no se puede usar. Quítalo y vuelve a descargarlo.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Espacio liberado: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Listo. A partir de ahora la transcripción usará este modelo.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Editar grabación...</sys:String>

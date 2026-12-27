@@ -710,6 +710,9 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Ta bort</sys:String>
     <sys:String x:Key="Str_Voice_None">Ingen är nedladdad</sys:String>
     <sys:String x:Key="Str_Voice_Total">Totalt: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Ta bort den här modellen?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Du kan ladda ned den igen.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">En skadad modell går inte att använda. Ta bort den och ladda ned den igen.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Frigjort: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Klar. Transkriberingen använder den här från och med nu.</sys:String>
 

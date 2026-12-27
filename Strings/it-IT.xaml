@@ -709,6 +709,9 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Rimuovi</sys:String>
     <sys:String x:Key="Str_Voice_None">Nessuno scaricato</sys:String>
     <sys:String x:Key="Str_Voice_Total">Totale: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Rimuovere questo modello?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Puoi scaricarlo di nuovo.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Un modello danneggiato non si può usare. Rimuovilo e scaricalo di nuovo.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Spazio liberato: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Pronto. La trascrizione userà questo modello d'ora in poi.</sys:String>
 

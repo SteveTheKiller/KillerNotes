@@ -646,6 +646,9 @@
     <sys:String x:Key="Str_Voice_Remove">حذف</sys:String>
     <sys:String x:Key="Str_Voice_None">مدلی دانلود نشده است</sys:String>
     <sys:String x:Key="Str_Voice_Total">مجموع: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">این مدل حذف شود؟</sys:String>
+    <sys:String x:Key="Str_Voice_Again">می‌توانید دوباره آن را دانلود کنید.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">مدل خراب قابل استفاده نیست. آن را حذف و دوباره دانلود کنید.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">فضای آزادشده: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">آماده. تبدیل به متن از این پس از این مدل استفاده می‌کند.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">ویرایش ضبط...</sys:String>

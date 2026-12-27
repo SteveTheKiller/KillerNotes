@@ -709,6 +709,9 @@
     <sys:String x:Key="Str_Voice_Remove">Жою</sys:String>
     <sys:String x:Key="Str_Voice_None">Жүктелген модель жоқ</sys:String>
     <sys:String x:Key="Str_Voice_Total">Барлығы: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Бұл модель жойылсын ба?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Оны қайта жүктеп алуға болады.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Бүлінген модельді қолдануға болмайды. Оны жойып, қайта жүктеп алыңыз.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Босатылған орын: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Дайын. Мәтінге айналдыру бұдан былай осыны пайдаланады.</sys:String>
 

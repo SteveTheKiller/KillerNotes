@@ -701,6 +701,9 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Odebrat</sys:String>
     <sys:String x:Key="Str_Voice_None">Žádný není stažený</sys:String>
     <sys:String x:Key="Str_Voice_Total">Celkem: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Odebrat tento model?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Můžete ho stáhnout znovu.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Poškozený model nelze použít. Odeberte ho a stáhněte znovu.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Uvolněno: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Připraveno. Přepis bude od nynějška používat tento model.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Upravit nahrávku...</sys:String>

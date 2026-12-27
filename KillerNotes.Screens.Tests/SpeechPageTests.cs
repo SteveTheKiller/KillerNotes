@@ -213,7 +213,8 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => phone.Shows("Download canceled."));
 
                 phone.Tap("Remove: Fast, English");
-                Assert.False(models.Has("ggml-tiny.en.bin"));
+                phone.Tap("Remove");
+                await phone.Until(() => !models.Has("ggml-tiny.en.bin"));
                 Assert.EndsWith("ggml-base.en.bin", models.Model);
             }, Width, Height);
         }
@@ -239,11 +240,20 @@ namespace KillerNotes.Screens.Tests
                     Assert.True(File.Exists(small));
                     Assert.True(phone.Shows("Most accurate: in use"));
                 }
+                Assert.True(phone.Shows("A broken model can't be used. Remove it and download it again."));
                 phone.Tap("Remove: Most accurate, All languages");
-                Assert.False(File.Exists(small));
+                Assert.True(phone.Shows("Remove this model?"));
+                phone.Tap("Cancel");
+                Assert.True(File.Exists(small));
+                phone.Tap("Remove: Most accurate, All languages");
+                phone.Picture("57-remove-model");
+                phone.Tap("Remove");
+                await phone.Until(() => !File.Exists(small));
                 Assert.True(phone.Shows("Freed: \u20665 MB\u2069"));
                 phone.Tap("Remove: Recommended, English");
-                Assert.True(phone.Shows("None downloaded"));
+                phone.Tap("Remove");
+                await phone.Until(() => phone.Shows("None downloaded"));
+                Assert.False(phone.Shows("A broken model can't be used. Remove it and download it again."));
             }, Width, Height);
         }
 

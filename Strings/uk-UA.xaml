@@ -742,6 +742,9 @@
     <sys:String x:Key="Str_Voice_Remove">Вилучити</sys:String>
     <sys:String x:Key="Str_Voice_None">Немає завантажених моделей</sys:String>
     <sys:String x:Key="Str_Voice_Total">Усього: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Вилучити цю модель?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Її можна завантажити знову.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Пошкоджену модель не можна використовувати. Вилучіть її та завантажте знову.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Звільнено: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Готово. Відтепер розпізнавання використовуватиме цю модель.</sys:String>
 

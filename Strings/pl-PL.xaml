@@ -624,6 +624,9 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Usuń</sys:String>
     <sys:String x:Key="Str_Voice_None">Brak pobranych modeli</sys:String>
     <sys:String x:Key="Str_Voice_Total">Razem: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Usunąć ten model?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Możesz pobrać go ponownie.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Uszkodzonego modelu nie można używać. Usuń go i pobierz ponownie.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Zwolnione miejsce: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Gotowe. Przepisywanie będzie od teraz korzystać z tego modelu.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Edytuj nagranie...</sys:String>

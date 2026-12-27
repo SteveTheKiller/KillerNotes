@@ -702,6 +702,9 @@
     <sys:String x:Key="Str_Voice_Remove">削除</sys:String>
     <sys:String x:Key="Str_Voice_None">ダウンロード済みのモデルはありません</sys:String>
     <sys:String x:Key="Str_Voice_Total">合計: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">このモデルを削除しますか?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">もう一度ダウンロードできます。</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">破損したモデルは使えません。削除してからもう一度ダウンロードしてください。</sys:String>
     <sys:String x:Key="Str_Voice_Freed">空いた容量: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">準備完了。今後の文字起こしにはこれを使用します。</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">録音を編集...</sys:String>

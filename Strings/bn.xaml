@@ -704,6 +704,9 @@
     <sys:String x:Key="Str_Voice_Remove">সরান</sys:String>
     <sys:String x:Key="Str_Voice_None">কোনোটি ডাউনলোড করা নেই</sys:String>
     <sys:String x:Key="Str_Voice_Total">মোট: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">এই মডেলটি সরাবেন?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">আপনি এটি আবার ডাউনলোড করতে পারবেন।</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">ত্রুটিপূর্ণ মডেল ব্যবহার করা যায় না। এটি সরিয়ে আবার ডাউনলোড করুন।</sys:String>
     <sys:String x:Key="Str_Voice_Freed">খালি হয়েছে: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">প্রস্তুত। এখন থেকে প্রতিলিপিতে এটিই ব্যবহার হবে।</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">রেকর্ডিং সম্পাদনা...</sys:String>

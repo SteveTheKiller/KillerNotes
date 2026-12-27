@@ -711,6 +711,9 @@
     <sys:String x:Key="Str_Voice_Remove">ہٹائیں</sys:String>
     <sys:String x:Key="Str_Voice_None">کوئی ماڈل ڈاؤن لوڈ نہیں ہوا</sys:String>
     <sys:String x:Key="Str_Voice_Total">کل: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">کیا یہ ماڈل ہٹانا ہے؟</sys:String>
+    <sys:String x:Key="Str_Voice_Again">آپ اسے دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">خراب ماڈل استعمال نہیں ہو سکتا۔ اسے ہٹا کر دوبارہ ڈاؤن لوڈ کریں۔</sys:String>
     <sys:String x:Key="Str_Voice_Freed">خالی ہوئی جگہ: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">تیار۔ ٹرانسکرپشن اب سے اسے استعمال کرے گی۔</sys:String>
 

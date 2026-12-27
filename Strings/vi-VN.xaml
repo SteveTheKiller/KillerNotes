@@ -744,6 +744,9 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Voice_Remove">Gỡ</sys:String>
     <sys:String x:Key="Str_Voice_None">Chưa tải mô hình nào</sys:String>
     <sys:String x:Key="Str_Voice_Total">Tổng cộng: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Gỡ mô hình này?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Bạn có thể tải lại.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Không thể dùng mô hình bị hỏng. Hãy gỡ rồi tải lại.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Đã giải phóng: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Sẵn sàng. Từ giờ quá trình chuyển thành văn bản sẽ dùng mô hình này.</sys:String>
 

@@ -704,6 +704,9 @@
     <sys:String x:Key="Str_Voice_Remove">移除</sys:String>
     <sys:String x:Key="Str_Voice_None">沒有已下載的模型</sys:String>
     <sys:String x:Key="Str_Voice_Total">總計：{0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">移除此模型？</sys:String>
+    <sys:String x:Key="Str_Voice_Again">您可以重新下載。</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">已損壞的模型無法使用。請移除後重新下載。</sys:String>
     <sys:String x:Key="Str_Voice_Freed">已釋放：{0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">就緒。之後的轉錄都會使用這個模型。</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">編輯錄音...</sys:String>

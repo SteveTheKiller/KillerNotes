@@ -643,6 +643,9 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Odstrani</sys:String>
     <sys:String x:Key="Str_Voice_None">Noben model ni prenesen</sys:String>
     <sys:String x:Key="Str_Voice_Total">Skupaj: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Želite odstraniti ta model?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Lahko ga znova prenesete.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Poškodovanega modela ni mogoče uporabiti. Odstranite ga in znova prenesite.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Sproščeno: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Pripravljeno. Odslej bo prepis uporabljal ta model.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Uredi posnetek...</sys:String>

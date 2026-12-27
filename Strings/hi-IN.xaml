@@ -646,6 +646,9 @@
     <sys:String x:Key="Str_Voice_Remove">हटाएँ</sys:String>
     <sys:String x:Key="Str_Voice_None">कोई डाउनलोड नहीं किया गया</sys:String>
     <sys:String x:Key="Str_Voice_Total">कुल: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">यह मॉडल हटाएँ?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">आप इसे फिर से डाउनलोड कर सकते हैं।</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">खराब मॉडल का उपयोग नहीं हो सकता। इसे हटाकर फिर से डाउनलोड करें।</sys:String>
     <sys:String x:Key="Str_Voice_Freed">खाली हुई जगह: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">तैयार। अब से लिखित रूप इसी से बनेगा।</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">रिकॉर्डिंग संपादित करें...</sys:String>

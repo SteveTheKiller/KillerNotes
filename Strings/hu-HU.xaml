@@ -704,6 +704,9 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Voice_Remove">Eltávolítás</sys:String>
     <sys:String x:Key="Str_Voice_None">Nincs letöltött modell</sys:String>
     <sys:String x:Key="Str_Voice_Total">Összesen: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Eltávolítja ezt a modellt?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Később újra letölthető.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">A sérült modell nem használható. Távolítsa el, majd töltse le újra.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Felszabadítva: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Kész. Az átírás mostantól ezt fogja használni.</sys:String>
 

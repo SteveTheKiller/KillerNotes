@@ -727,6 +727,9 @@
     <sys:String x:Key="Str_Voice_Remove">إزالة</sys:String>
     <sys:String x:Key="Str_Voice_None">لم يتم تنزيل أي نموذج</sys:String>
     <sys:String x:Key="Str_Voice_Total">الإجمالي: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">هل تريد إزالة هذا النموذج؟</sys:String>
+    <sys:String x:Key="Str_Voice_Again">يمكنك تنزيله مرة أخرى.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">لا يمكن استخدام نموذج تالف. أزله ثم نزّله مرة أخرى.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">المساحة المحررة: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">جاهز. سيستخدم التحويل إلى نص هذا النموذج من الآن فصاعدًا.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">تحرير التسجيل...</sys:String>

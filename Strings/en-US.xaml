@@ -742,6 +742,9 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Remove</sys:String>
     <sys:String x:Key="Str_Voice_None">None downloaded</sys:String>
     <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Remove this model?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">You can download it again.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">A broken model can't be used. Remove it and download it again.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Freed: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Ready. Transcription will use this from now on.</sys:String>
 

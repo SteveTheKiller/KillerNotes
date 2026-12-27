@@ -703,6 +703,9 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Entfernen</sys:String>
     <sys:String x:Key="Str_Voice_None">Keines heruntergeladen</sys:String>
     <sys:String x:Key="Str_Voice_Total">Gesamt: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Dieses Modell entfernen?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Es lässt sich wieder herunterladen.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Ein beschädigtes Modell lässt sich nicht verwenden. Entfernen Sie es und laden Sie es neu herunter.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Freigegeben: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Bereit. Die Transkription verwendet ab jetzt dieses Modell.</sys:String>
     <sys:String x:Key="Str_Dict_EditRec">Aufnahme bearbeiten...</sys:String>

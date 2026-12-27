@@ -711,6 +711,9 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Hapus</sys:String>
     <sys:String x:Key="Str_Voice_None">Belum ada yang diunduh</sys:String>
     <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Hapus model ini?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Anda dapat mengunduhnya lagi.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Model yang rusak tidak dapat dipakai. Hapus lalu unduh lagi.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Ruang yang dikosongkan: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Siap. Transkripsi akan memakai ini mulai sekarang.</sys:String>
 

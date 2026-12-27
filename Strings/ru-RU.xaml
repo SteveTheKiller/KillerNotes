@@ -709,6 +709,9 @@
     <sys:String x:Key="Str_Voice_Remove">Удалить</sys:String>
     <sys:String x:Key="Str_Voice_None">Нет загруженных моделей</sys:String>
     <sys:String x:Key="Str_Voice_Total">Всего: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Удалить эту модель?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Её можно загрузить снова.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Повреждённую модель нельзя использовать. Удалите её и загрузите снова.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Освобождено: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Готово. Расшифровка теперь будет использовать её.</sys:String>
 

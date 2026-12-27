@@ -43,12 +43,38 @@ namespace KillerNotes.Linux.Window.Tests
                 inUse = "";
                 await real.Until(() => Removes().All(b => b.IsEnabled), "it can be removed afterwards");
 
-                Removes()[2].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-                real.Settle();
+                Assert.True(Says("A broken model can't be used. Remove it and download it again."));
+
+                // Removing asks first, and a no leaves the model there.
+                async Task Remove(int at, string answer)
+                {
+                    var answered = Answer();
+                    Removes()[at].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));   // comes back once it is answered
+                    await answered;
+                    real.Settle();
+
+                    async Task Answer()
+                    {
+                        ConfirmDialog? question = null;
+                        for (int i = 0; i < 100 && question == null; i++)
+                        {
+                            await Task.Delay(30);
+                            question = RealWindow.Windows.OfType<ConfirmDialog>().FirstOrDefault(w => w.IsVisible);
+                        }
+                        if (question == null) throw new InvalidOperationException("Nothing was asked.");
+                        await Task.Delay(200);
+                        RealWindow.Shoot("voice-model-question", question);
+                        question.FindControl<Button>(answer)!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                    }
+                }
+                await Remove(2, "CancelButton");
+                Assert.True(File.Exists(Path.Combine(folder, "ggml-small.bin")));
+                await Remove(2, "OkButton");
                 Assert.False(File.Exists(Path.Combine(folder, "ggml-small.bin")));
                 Assert.True(Says("Freed: 5 MB"));
                 Assert.True(Says("Total: 5 MB"));
-                while (Removes().Length > 0) { Removes()[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); real.Settle(); }
+                while (Removes().Length > 0) await Remove(0, "OkButton");
+                Assert.False(Says("A broken model can't be used. Remove it and download it again."));
                 Assert.True(Says("None downloaded"));
                 Assert.Empty(Directory.GetFiles(folder));
             }

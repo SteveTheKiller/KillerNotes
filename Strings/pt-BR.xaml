@@ -742,6 +742,9 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Remover</sys:String>
     <sys:String x:Key="Str_Voice_None">Nenhum baixado</sys:String>
     <sys:String x:Key="Str_Voice_Total">Total: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Remover este modelo?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Você pode baixá-lo de novo.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">Um modelo corrompido não pode ser usado. Remova-o e baixe de novo.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Espaço liberado: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Pronto. A transcrição usará este modelo a partir de agora.</sys:String>
 

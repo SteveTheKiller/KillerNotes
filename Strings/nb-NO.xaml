@@ -740,6 +740,9 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Voice_Remove">Fjern</sys:String>
     <sys:String x:Key="Str_Voice_None">Ingen er lastet ned</sys:String>
     <sys:String x:Key="Str_Voice_Total">Totalt: {0}</sys:String>
+    <sys:String x:Key="Str_Voice_Ask">Fjerne denne modellen?</sys:String>
+    <sys:String x:Key="Str_Voice_Again">Du kan laste den ned igjen.</sys:String>
+    <sys:String x:Key="Str_Voice_BrokenHint">En ødelagt modell kan ikke brukes. Fjern den og last den ned på nytt.</sys:String>
     <sys:String x:Key="Str_Voice_Freed">Frigjort: {0}</sys:String>
     <sys:String x:Key="Str_Whisper_Done">Klar. Transkribering bruker denne fra nå av.</sys:String>
 

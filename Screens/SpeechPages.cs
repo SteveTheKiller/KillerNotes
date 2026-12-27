@@ -16,6 +16,7 @@ namespace KillerNotes.Screens
 
         private readonly Action? _ready;
         private readonly TextBlock _said;
+        private TextBlock? _broken;   // says what to do about one that is
 
         internal SpeechPage(AppView app, Action? ready = null) : base(app)
         {
@@ -59,7 +60,11 @@ namespace KillerNotes.Screens
             var sum = K.Text(total == 0 ? W["Voice_None"] : W.Of("Voice_Total", Weight(total)), 14, "MutedTextBrush");
             sum.Margin = new(0, 12, 0, 0);
             all.Children.Add(sum);
-            Child = Titled(W["Whisper_Title"], all);
+            _broken = K.Text(W["Voice_BrokenHint"], 14, "MutedTextBrush");
+            _broken.Margin = new(0, 4, 0, 0);
+            _broken.IsVisible = false;
+            all.Children.Add(_broken);
+            Child =Titled(W["Whisper_Title"], all);
         }
 
         private Border Stored(string file, string name, string language, long bytes)
@@ -74,13 +79,25 @@ namespace KillerNotes.Screens
             return new Border { Child = new DockPanel { Children = { remove, words } }, MinHeight = 56, BorderBrush = K.P.Flat("CardBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
 
             // Reads the whole file the first time.
-            async void Check() { if (!await Task.Run(() => SpeechModels.IsWhole(path))) hint.Text = about + ", " + W["Voice_Broken"]; }
-
-            void Remove()
+            async void Check()
             {
-                if (SpeechModels.InUse(path)) { _said.Text = name + ": " + W["Voice_InUse"]; return; }
+                if (await Task.Run(() => SpeechModels.IsWhole(path)) || !File.Exists(path)) return;
+                hint.Text = about + ", " + W["Voice_Broken"];
+                if (_broken != null) _broken.IsVisible = true;
+            }
+
+            async void Remove()
+            {
+                if (IsUsed() || !await Dialogs.Ask(App, W["Voice_Ask"], name + ", " + about + "\n" + W["Voice_Again"], "trash", W["Voice_Remove"]) || IsUsed()) return;
                 _said.Text = "";
                 if (Models.Remove(file) is { } freed) _said.Text = W.Of("Voice_Freed", Weight(freed));
+            }
+
+            bool IsUsed()
+            {
+                bool used = SpeechModels.InUse(path);
+                if (used) _said.Text = name + ": " + W["Voice_InUse"];
+                return used;
             }
         }
 
