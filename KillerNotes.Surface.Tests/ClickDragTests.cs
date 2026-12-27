@@ -41,5 +41,29 @@ namespace KillerNotes.Surface.Tests
             stage.Window.MouseUp(four, MouseButton.Left);
             Assert.Equal((new NotePosition(0, 0), new NotePosition(1, 10)), (stage.Editor.Start, stage.Editor.End));
         });
+
+        [Fact]
+        public Task ADragBackAfterATripleClickKeepsTheFirstLine() => Stage.Run("<P>one two</P><P>three four</P><P>five</P>", stage =>
+        {
+            var (two, four) = (stage.At(0, 5), stage.At(1, 7));
+            stage.Click(four);
+            stage.ClickAgain(four);
+            stage.Window.MouseDown(four, MouseButton.Left);
+            stage.Window.MouseMove(two, RawInputModifiers.LeftMouseButton);
+            stage.Window.MouseUp(two, MouseButton.Left);
+            Assert.Equal((new NotePosition(0, 0), new NotePosition(1, 10)), (stage.Editor.Start, stage.Editor.End));
+        });
+
+        /// <summary>The space after a word goes with it, where WPF's word ends too.</summary>
+        [Fact]
+        public Task ADragThatEndsOnSpacesTakesThem() => Stage.Run("<P>alpha beta   gamma</P>", stage =>
+        {
+            var (alpha, gap) = (stage.At(0, 2), stage.At(0, 12));
+            stage.Click(alpha);
+            stage.Window.MouseDown(alpha, MouseButton.Left);
+            stage.Window.MouseMove(gap, RawInputModifiers.LeftMouseButton);
+            stage.Window.MouseUp(gap, MouseButton.Left);
+            Assert.Equal((new NotePosition(0, 0), new NotePosition(0, 13)), (stage.Editor.Start, stage.Editor.End));
+        });
     }
 }

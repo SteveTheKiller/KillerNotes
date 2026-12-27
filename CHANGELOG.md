@@ -41,7 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, a tooltip at the bottom of the screen no longer covers its button, and a drop-down list left open when its window hides opens again on the next click.
 - On Linux with Wayland, such as on GNOME, the window has a shadow around it, as on Windows.
 - On Linux with X11 and no compositor, menus and dialogs no longer have a white box around them.
-- On Linux, dragging an edge or corner of the window sizes it. Only the dots in the bottom corner did. `Alt`+right-drag sizes it on X11 too, and on GNOME it stops when the button is let go.
+- On Linux, dragging an edge or corner of the window sizes it. Only the dots in the bottom corner did. `Alt`+right-drag sizes it on X11 too, and on GNOME it stops when the button is let go. After Size in the window menu the arrow keys work too, and on X11 after Move.
 - On Linux, the update command works on Ubuntu without curl installed, and on openSUSE the repository it adds refreshes itself.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
 - On Windows and Linux, gray buttons such as Cancel and the calculator's keys stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed. In the Trash Polka theme, the sketch pad marks the tool you chose.
