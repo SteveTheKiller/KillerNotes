@@ -651,7 +651,11 @@ namespace KillerNotes
         /// Settings under Software\KillerNotes\Settings and the notes databases are deliberately
         /// left alone. Deletes the marker VALUES, not the key - the Settings subkey lives under
         /// the same key.</summary>
-        private static void RemovePerUserInstall()
+        /// <remarks>The copy for everyone stays, so the desktop icon goes over to it.</remarks>
+        private static void RemovePerUserInstall() =>
+            Services.DesktopIcon.HandOver(DesktopLnk, link => CreateShortcut(link, MachineExe), RemovePerUserFiles);
+
+        private static void RemovePerUserFiles()
         {
             try { if (File.Exists(StartMenuLnk)) File.Delete(StartMenuLnk); } catch { }
             try { if (Directory.Exists(StartMenuDir)) Directory.Delete(StartMenuDir, false); } catch { }

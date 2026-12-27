@@ -41,6 +41,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Engine\KillerNotes.Engine.csproj" />
+    <!-- The Windows app's, tested here because this project opens no window. -->
+    <Compile Include="..\Services\DesktopIcon.cs" Link="DesktopIcon.cs" />
   </ItemGroup>
 
 </Project>
