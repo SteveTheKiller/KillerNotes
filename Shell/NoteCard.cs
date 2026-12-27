@@ -106,7 +106,7 @@ namespace KillerNotes.Shell
                 Act("share", "\uE72D", "Str_Card_Share", "Alt+S", ShareNote_Click, one),
                 Act("export", "\uEDE1", "Str_Card_Export", "F8", ExportNoteAs_Click, one),
                 Act("history", "\uE81C", "Str_Card_History", "Alt+H", History_Click, one),
-                Act("duplicate", "\uE8C8", "Str_Card_Duplicate", "Alt+Shift+U", DuplicateNote_Click, one),
+                Act("duplicate", "\uF413", "Str_Card_Duplicate", "Alt+Shift+U", DuplicateNote_Click, one),
                 NoteCards.Flyout("\uE8EC", Loc("Str_Card_Tags"), "Alt+K", TagsMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "tags"),
                 NoteCards.Flyout("\uE8B7", Loc("Str_Card_Group"), "Alt+G", GroupMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "group"),
                 // Format: one note only. A mixed selection has no single direction, and converting a

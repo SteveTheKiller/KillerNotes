@@ -799,7 +799,7 @@ namespace KillerNotes.Controls.Dictation
                     _wav = _undo; _undo = null;
                     RefreshAfterEdit(0);
                 }, canEdit && _undo != null),
-                Tile("clearcuts", "\uE894", L("Str_Dict_ClearCuts", "Clear slices"), L("Str_Dict_ClearCuts", "Clear slices"), "Alt+L",
+                Tile("clearcuts", "\uE75C", L("Str_Dict_ClearCuts", "Clear slices"), L("Str_Dict_ClearCuts", "Clear slices"), "Alt+L",
                     () => _wave.ClearCuts(), canEdit && !wholeThing),
                 Tile("deleteseg", "\uE74D", L("Str_Dict_DeleteSeg", "Delete segment"), L("Str_Dict_DeleteSeg", "Delete segment"), "Alt+D",
                     () => ApplyEdit(WavEdit.Remove(_wav!, MsAt(from), MsAt(to)), from), canEdit && !wholeThing),

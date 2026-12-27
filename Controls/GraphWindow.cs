@@ -2276,7 +2276,7 @@ namespace KillerNotes.Controls
                 n.Ghost
                     ? Tile("create", "", Str("Str_GraphCard_Create", "Create"), Str("Str_Ctx_GraphCreate", "Create this note"), "Enter", () => OpenNode(n))
                     : Tile("open", "", Str("Str_GraphCard_Open", "Open"), Str("Str_Ctx_GraphOpen", "Open note"), "Enter", () => OpenNode(n)),
-                Tile("copylink", "", Str("Str_GraphCard_CopyLink", "Copy link"), Str("Str_Ctx_GraphCopy", "Copy as [[link]]"), "Ctrl+C", CopyMenuNodeLink),
+                Tile("copylink", "", Str("Str_GraphCard_CopyLink", "Copy link"), Str("Str_Ctx_GraphCopy", "Copy as [[link]]"), "Ctrl+C", CopyMenuNodeLink) with { Drawing = IconDrawing.CopyLink },
                 Tile("linkshere", "", Str("Str_GraphCard_LinksHere", "Links here"), Str("Str_Ctx_GraphIsolate", "Show only what links here"), "F", IsolateMenuNode),
                 // "Arrange by distance" belongs HERE, on the note, not on the canvas card. It lays
                 // the graph out in rings by how many links each note is from ONE note - so it is
@@ -2333,7 +2333,7 @@ namespace KillerNotes.Controls
                 Tile("connection", "\uF003", Str("Str_GraphCard_Connection", "Connection"), Str("Str_Ctx_GraphArrangeForce", "By connection"), "R", ArrangeForce),
                 Tile("circle", "\uEA3A", Str("Str_GraphCard_Circle", "Circle"), Str("Str_Ctx_GraphArrangeCircle", "In a circle"), "C", ArrangeCircle),
                 Tile("grid", "\uE80A", Str("Str_GraphCard_Grid", "Grid"), Str("Str_Ctx_GraphArrangeGrid", "In a grid"), "G", ArrangeGrid),
-                Tile("groups", "\uF12B", Str("Str_GraphCard_Groups", "Groups"), Str("Str_Ctx_GraphArrangeGroups", "By group"), "B", ArrangeByGroup),
+                Tile("groups", "\uF12B", Str("Str_GraphCard_Groups", "Groups"), Str("Str_Ctx_GraphArrangeGroups", "By group"), "B", ArrangeByGroup) with { Drawing = IconDrawing.Groups },
                 Tile("showall", "\uE9A6", Str("Str_GraphCard_ShowAll", "Show all"), Str("Str_Ctx_GraphShowAll", "Show everything"), "Esc",
                      () => { ClearIsolation(); ClearSelection(); }),
                 Tile("pinall", "\uE718", Str("Str_GraphCard_PinAll", "Pin all"), Str("Str_TT_GraphHold", "Keep every note where it is put. Off, dragging a note makes the notes it links to move out of the way."), "P",

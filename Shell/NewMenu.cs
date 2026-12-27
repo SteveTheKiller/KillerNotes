@@ -53,14 +53,14 @@ namespace KillerNotes.Shell
                 new(glyph, Loc(caption), keys, () => run(this, new RoutedEventArgs())) { Id = id, Shown = shown == null ? null : Loc(shown) };
             NewMenu.Items.Add(NoteCards.Grid(NewMenu, new[]
             {
-                Act("rich", "", "Str_KS_NewNote", "Str_Card_Rich", "Ctrl+N", NewNote_Click),
-                Act("markdown", "", "Str_Ctx_NewMarkdownNote", "Str_Card_Markdown", "Alt+N", NewMarkdownNote_Click),
-                Act("today", "", "Str_Ctx_TodayNote", null, "Alt+D", TodayNote_Click),
-                NoteCards.Flyout("", Loc("Str_Ctx_NewNoteInGroupMenu"), null, NewInGroupMenu.Items.Cast<object>().ToList(), id: "ingroup")
+                Act("rich", "\uE710", "Str_KS_NewNote", "Str_Card_Rich", "Ctrl+N", NewNote_Click),
+                Act("markdown", "\uE943", "Str_Ctx_NewMarkdownNote", "Str_Card_Markdown", "Alt+N", NewMarkdownNote_Click),
+                Act("today", "\uE787", "Str_Ctx_TodayNote", null, "Alt+D", TodayNote_Click),
+                NoteCards.Flyout("\uE8B7", Loc("Str_Ctx_NewNoteInGroupMenu"), null, NewInGroupMenu.Items.Cast<object>().ToList(), id: "ingroup")
                     with { Shown = Loc("Str_Card_Group") },
-                NoteCards.Flyout("", Loc("Str_Ctx_NewFromTemplate"), "Alt+T", TemplateMenu.Items.Cast<object>().ToList(), id: "template")
+                NoteCards.Flyout("\uE8A5", Loc("Str_Ctx_NewFromTemplate"), "Alt+T", TemplateMenu.Items.Cast<object>().ToList(), id: "template")
                     with { Shown = Loc("Str_Card_Templates") },
-                Act("import", "", "Str_Ctx_ImportFolder", "Str_Card_Import", "Alt+Shift+I", ImportFolder_Click),
+                Act("import", "\uE8B5", "Str_Ctx_ImportFolder", "Str_Card_Import", "Alt+Shift+I", ImportFolder_Click),
             }));
             Dispatcher.BeginInvoke(new System.Action(() =>
             {

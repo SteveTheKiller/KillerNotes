@@ -439,7 +439,7 @@ namespace KillerNotes.Controls.Sketch
                         () => { PushUndo(); hit.Opacity = 1; _wheelObj = null; RenderCanvas(); }));
                 if (hit.Kind == SketchKind.Text)
                 {
-                    tiles.Add(Tile("edittext", "\uE70F", L("Str_Sketch_EditText", "Edit text"), L("Str_Sketch_EditText", "Edit text"), "F10",
+                    tiles.Add(Tile("edittext", "\uE933", L("Str_Sketch_EditText", "Edit text"), L("Str_Sketch_EditText", "Edit text"), "F10",
                         () => BeginTextEntry(new Point(hit.X, hit.Y), hit)));
                     // Bold is an on/off tile, filled while the text is bold.
                     tiles.Add(Tile("bold", "\uE8DD", L("Str_Sketch_Bold", "Bold"),
@@ -448,7 +448,7 @@ namespace KillerNotes.Controls.Sketch
                 }
                 tiles.Add(Tile("front", "\uE74A", L("Str_SketchCard_Front", "Front"), L("Str_Sketch_Front", "Bring to front"), "Ctrl+Shift+Up", () => Reorder(hit, true)));
                 tiles.Add(Tile("back", "\uE74B", L("Str_SketchCard_Back", "Back"), L("Str_Sketch_Back", "Send to back"), "Ctrl+Shift+Down", () => Reorder(hit, false)));
-                tiles.Add(Tile("duplicate", "\uE8C8", L("Str_Sketch_Duplicate", "Duplicate"), L("Str_Sketch_Duplicate", "Duplicate"), "Ctrl+D", () => Duplicate(hit)));
+                tiles.Add(Tile("duplicate", "\uF413", L("Str_Sketch_Duplicate", "Duplicate"), L("Str_Sketch_Duplicate", "Duplicate"), "Ctrl+D", () => Duplicate(hit)));
                 menu.Items.Add(KillerNotes.Shell.NoteCards.Grid(menu, tiles));
             }
             else
@@ -458,9 +458,9 @@ namespace KillerNotes.Controls.Sketch
                 // Clear all on an empty canvas, so the card never changes shape.
                 menu.Items.Add(KillerNotes.Shell.NoteCards.Grid(menu, new[]
                 {
-                    Tile("addimage", "\uE91B", L("Str_Sketch_AddImageMenu", "Add image..."), L("Str_Sketch_AddImageMenu", "Add image..."), "I", AddImageFromFile),
+                    Tile("addimage", "\uEB9F", L("Str_Sketch_AddImageMenu", "Add image..."), L("Str_Sketch_AddImageMenu", "Add image..."), "I", AddImageFromFile),
                     Tile("pasteimage", "\uE77F", L("Str_Sketch_PasteImage", "Paste image"), L("Str_Sketch_PasteImage", "Paste image"), "Ctrl+V", PasteImage, canPaste),
-                    Tile("clearall", "\uE894", L("Str_Sketch_Clear", "Clear all"), L("Str_Sketch_Clear", "Clear all"), "F8", ClearAll, _objects.Count > 0),
+                    Tile("clearall", "\uED62", L("Str_Sketch_Clear", "Clear all"), L("Str_Sketch_Clear", "Clear all"), "F8", ClearAll, _objects.Count > 0),
                 }));
             }
             return menu;

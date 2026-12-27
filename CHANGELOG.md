@@ -62,7 +62,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
 - On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, the title bar grows with the app size there, its buttons are sharp at every display scaling, and drop-down lists look like Windows 98's.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
-- On Windows and Linux, fifteen icons show what they do, such as linked dots for the graph, 1 and 2 for a numbered list and a trash can for deleting a tag or database.
+- On Windows and Linux, many icons show better what they do, such as linked dots for the graph, a stack of notes for groups, 1 and 2 for a numbered list and a trash can for deleting a tag or database.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.
 - The app has a new icon, with matching ones for shared notes (.knote) and databases (.kndb). On Windows, Markdown, HTML and text files that KillerNotes opens by default each have their own.
 - On Windows and Linux, one soft shadow runs around the note and its open tab, over the title bar too, and it's lighter in Light.

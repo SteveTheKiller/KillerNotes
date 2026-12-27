@@ -50,7 +50,7 @@ namespace KillerNotes.Shell
             {
                 new CardTile(TitleSearchHides ? "\uE70D" : "\uE70E",
                     Loc(TitleSearchHides ? "Str_Search_ShowBar" : "Str_Search_HideBar"), "Alt+F3",
-                    () => SearchBarVisibility_Click(this, new RoutedEventArgs())) { Id = "searchbar" },
+                    () => SearchBarVisibility_Click(this, new RoutedEventArgs())) { Id = "searchbar", Drawing = TitleSearchHides ? IconDrawing.None : IconDrawing.HideBar },
             });
             card.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
             return card;
@@ -72,7 +72,7 @@ namespace KillerNotes.Shell
 
         private ContextMenu FillMentionsCard(ContextMenu card) => Refill(card, new[]
         {
-            new CardTile("\uED1A", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions", Drawing = IconDrawing.EyeOff },
+            new CardTile("\uED1A", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions", Drawing = IconDrawing.HideBar },
         });
 
         private void BacklinkBar_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillMentionsCard((ContextMenu)BacklinkBar.ContextMenu!);

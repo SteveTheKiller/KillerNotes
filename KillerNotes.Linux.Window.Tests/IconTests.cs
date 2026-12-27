@@ -80,7 +80,26 @@ namespace KillerNotes.Linux.Window.Tests
 
         [Fact]
         public Task OnTheRail() => RealWindow.Run(real => Expect(real, "rail", real.Window,
-            ("OrganizeRailBtn", "EC50"), ("OutlineRailBtn", "E8A4"), ("GraphRailBtn", "F0B9"), ("DensityBtn", "E8A1")));
+            ("OrganizeRailBtn", "GroupsEdit"), ("LineNumBtn", "LineNumbers"), ("OutlineRailBtn", "E8A4"), ("GraphRailBtn", "F0B9"), ("DensityBtn", "E8A1")));
+
+        [Fact]
+        public Task ADrawnIconOnTheRailLightsUpWithItsButton() => RealWindow.Run(real =>
+        {
+            var button = real.Named<Button>("LineNumBtn");
+            var icon = button.GetVisualDescendants().OfType<DrawnIcon>().Single();
+            object? was = button.Tag;
+            Avalonia.Media.Color Ink() { real.Settle(); return ((Avalonia.Media.ISolidColorBrush)icon.BorderBrush!).Color; }
+            Avalonia.Media.Color Theme(string key) => ((Avalonia.Media.ISolidColorBrush)real.Window.FindResource(key)!).Color;
+            try
+            {
+                button.Tag = null;
+                Assert.Equal(Theme("TextBrush"), Ink());
+                button.Tag = "on";
+                Assert.Equal(Theme("PrimaryBrush"), Ink());
+            }
+            finally { button.Tag = was; }
+            return Task.CompletedTask;
+        });
 
         [Fact]
         public Task OnTheFormatBar() => RealWindow.Run(async real =>
@@ -102,7 +121,33 @@ namespace KillerNotes.Linux.Window.Tests
         {
             real.WriteNote("a line");
             Call(real.Window, "FillNoteCard", real.Find<Control>().Select(c => c.DataContext).OfType<Note>().Where(n => n.Id == real.NoteId).Take(1).ToList());
-            await Card(real, "note", real.Window.NoteCard, ("Export", "EDE1"));
+            await Card(real, "note", real.Window.NoteCard, ("Export", "EDE1"), ("Duplicate", "F413"));
+        });
+
+        [Fact]
+        public Task OnTheNewNoteCard() => RealWindow.Run(async real =>
+        {
+            var card = (ContextMenu)typeof(MainWindow).GetField("NewMenu", Hidden)!.GetValue(real.Window)!;
+            await Card(real, "newnote", card, ("New note from template", "E8A5"));
+        });
+
+        [Fact]
+        public Task OnATabsCard() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("a line");
+            Call(real.Window, "ShowTabCard", real.NoteId, real.Window, false);
+            try
+            {
+                None(await Wrong(real, "tab", () => RealWindow.Shown<Button>().Where(b => b.Name == null), ("Close tab", "E8BB"), ("Close other tabs", "EA39")));
+            }
+            finally { real.Press(Avalonia.Input.Key.Escape); }
+        });
+
+        [Fact]
+        public Task WhereABarIsHidden() => RealWindow.Run(async real =>
+        {
+            None(await WrongOnCard(real, "search", real.Window.BuildSearchIconCard(), ("Hide search bar", "HideBar"))
+                + await WrongOnCard(real, "mentions", real.Window.BuildMentionsCard(), ("Hide this strip", "HideBar")));
         });
 
         [Fact]
@@ -111,7 +156,7 @@ namespace KillerNotes.Linux.Window.Tests
             // From the list, not the screen: the notes of other tests can push the groups out of view.
             var group = real.Named<ListBox>("NotesList").Items.OfType<GroupHeader>().First(g => g.Path.Length > 0);
             Call(real.Window, "FillGroupCard", group);
-            string wrong = await WrongOnCard(real, "group", real.Window.GroupCard, ("Group manager", "EC50"), ("Collapse", "E73F"));
+            string wrong = await WrongOnCard(real, "group", real.Window.GroupCard, ("Group manager", "GroupsEdit"), ("Collapse", "E73F"));
             // Graph is in the drawer of hidden tiles, which opens beside the card.
             var card = real.Window.GroupCard;
             card.IsOpen = true;
@@ -153,9 +198,6 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
-        public Task OnTheMentionsCard() => RealWindow.Run(real => Card(real, "mentions", real.Window.BuildMentionsCard(), ("Hide this strip", "EyeOff")));
-
-        [Fact]
         public Task InThePasswordBox() => RealWindow.Run(async real =>
         {
             var dialog = new PasswordDialog("Unlock", "", "Unlock");
@@ -187,8 +229,10 @@ namespace KillerNotes.Linux.Window.Tests
             var pad = RealWindow.Windows.OfType<SketchPadWindow>().Single();
             try
             {
-                None(await Wrong(real, "sketchpad", () => pad.GetVisualDescendants().OfType<Button>(), ("Print to note (Ctrl+Enter)", "ED0E"))
-                    + await WrongOnCard(real, "sketch-line", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Line, Pts = [10, 10, 90, 90] }, false), ("Arc line", "ArcLine"))
+                None(await Wrong(real, "sketchpad", () => pad.GetVisualDescendants().OfType<Button>(), ("Print to note (Ctrl+Enter)", "ED0E"), ("Clear all", "ED62"))
+                    + await WrongOnCard(real, "sketch-empty", pad.BuildCanvasCard(null, false), ("Add image", "EB9F"), ("Clear all", "ED62"))
+                    + await WrongOnCard(real, "sketch-text", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Text, Text = "words", Pts = [10, 10] }, false), ("Edit text", "E933"))
+                    + await WrongOnCard(real, "sketch-line", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Line, Pts = [10, 10, 90, 90] }, false), ("Arc line", "ArcLine"), ("Duplicate", "F413"))
                     + await WrongOnCard(real, "sketch-picture", pad.BuildCanvasCard(new SketchObject { Kind = SketchKind.Image, Pts = [10, 10, 90, 90] }, false), ("Reset opacity", "E777")));
             }
             finally
@@ -206,7 +250,14 @@ namespace KillerNotes.Linux.Window.Tests
             await Task.Delay(800);
             real.Settle();
             var pad = RealWindow.Windows.OfType<KillerNotes.Controls.Dictation.DictationWindow>().Single();
-            try { await Expect(real, "dictation", pad, ("Print to note", "ED0E")); }
+            try
+            {
+                await Expect(real, "dictation", pad, ("Print to note", "ED0E"));
+                // A right-click selects the piece under it before the card opens.
+                object wave = typeof(KillerNotes.Controls.Dictation.DictationWindow).GetField("_wave", Hidden)!.GetValue(pad)!;
+                wave.GetType().GetProperty("SelectedSegment", Hidden)!.SetValue(wave, 0);
+                await Card(real, "wave", pad.BuildWaveCard(), ("Clear slices", "E75C"));
+            }
             finally
             {
                 pad.Close();
@@ -221,7 +272,12 @@ namespace KillerNotes.Linux.Window.Tests
             graph.Show();
             await real.Until(() => graph.IsMoving, "the nodes to start moving");
             await real.Until(() => !graph.IsMoving, "the nodes to arrive");
-            try { await Card(real, "graph", (ContextMenu)Call(graph, "BuildCanvasCard")!, ("Groups", "F12B"), ("Shape", "F158")); }
+            try
+            {
+                await Card(real, "graph", (ContextMenu)Call(graph, "BuildCanvasCard")!, ("Groups", "Groups"), ("Shape", "F158"));
+                object node = ((System.Collections.IEnumerable)typeof(GraphWindow).GetField("_nodes", Hidden)!.GetValue(graph)!).Cast<object>().First();
+                await Card(real, "graph-note", (ContextMenu)Call(graph, "BuildNodeCard", node)!, ("Copy link", "CopyLink"));
+            }
             finally
             {
                 graph.Close();

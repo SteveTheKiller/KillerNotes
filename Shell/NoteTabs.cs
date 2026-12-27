@@ -287,8 +287,8 @@ namespace KillerNotes.Shell
 
         private CardTile[] TabPlacementTiles() =>
         [
-            new("", Loc("Str_Layout_TabsTop"), null, () => SetTabPlacement(false)) { Checked = !NoteTabBar.TabsAtBottom },
-            new("", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom },
+            new("\uE70E", Loc("Str_Layout_TabsTop"), null, () => SetTabPlacement(false)) { Checked = !NoteTabBar.TabsAtBottom },
+            new("\uE70D", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom },
         ];
 
         // A tab's right-click card: its title after the note's format mark, Close as the X in the header's
@@ -298,10 +298,10 @@ namespace KillerNotes.Shell
             ContextMenu menu;
             if (id is long noteId && _tabs.Find(noteId) is { } tab)
             {
-                // Close is the header's corner X, with the glyph the tile had.
-                var close = new CardTile("", Loc("Str_KS_CloseTab"),
+                // Close is the header's corner X.
+                var close = new CardTile("\uE8BB", Loc("Str_KS_CloseTab"),
                     "Ctrl+W", () => CloseTab(noteId));
-                var others = new CardTile("", Loc("Str_KS_CloseOthers"), null, () => CloseOtherTabs(noteId),
+                var others = new CardTile("\uEA39", Loc("Str_KS_CloseOthers"), null, () => CloseOtherTabs(noteId),
                     Enabled: _tabs.Tabs.Count > 1);
                 menu = NoteCards.Menu();
                 menu.Items.Add(NoteCards.Header(menu, tab.Title, deleteName: close.Caption, deleteKeys: close.Keys,
@@ -337,7 +337,7 @@ namespace KillerNotes.Shell
             }
             else
             {
-                var glyph = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16 };
+                var glyph = new TextBlock { Text = "\uE8D2", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16 };
                 glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
                 mark = glyph;
             }

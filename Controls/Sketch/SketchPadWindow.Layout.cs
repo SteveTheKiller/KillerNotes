@@ -146,7 +146,7 @@ namespace KillerNotes.Controls.Sketch
         {
             // Keep each toolbar group together when a narrow window or long labels need another row.
             var toolbar = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var clear = ActionButton(Glyph(0xE894), L("Str_Sketch_Clear", "Clear all"), ClearAll);
+            var clear = ActionButton(Glyph(0xED62), L("Str_Sketch_Clear", "Clear all"), ClearAll);
             clear.Margin = new Thickness(8, 0, 0, 6);
             clear.VerticalAlignment = VerticalAlignment.Top;
             clear.RenderTransform = new TranslateTransform(0, 4);
