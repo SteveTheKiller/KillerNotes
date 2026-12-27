@@ -72,7 +72,7 @@ namespace KillerNotes.Shell
 
         private ContextMenu FillMentionsCard(ContextMenu card) => Refill(card, new[]
         {
-            new CardTile("\uED1A", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions" },
+            new CardTile("\uED1A", Loc("Str_Ctx_HideMentions"), "Alt+M", ToggleBacklinkBar) { Id = "hidementions", Drawing = IconDrawing.EyeOff },
         });
 
         private void BacklinkBar_ContextMenuOpening(object sender, ContextMenuEventArgs e) => FillMentionsCard((ContextMenu)BacklinkBar.ContextMenu!);

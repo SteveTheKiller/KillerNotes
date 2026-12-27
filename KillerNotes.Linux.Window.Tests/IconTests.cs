@@ -147,9 +147,35 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 Call(real.Window, "FillEditorCard", false, true, true);
                 await Card(real, "editor", (ContextMenu)typeof(MainWindow).GetField("EditorCard", Hidden)!.GetValue(real.Window)!,
-                    ("Save as", "E792"), ("Preview", "F19D"), ("Numbered list", "NumberedLines"), ("Spelling", "Spelling"));
+                    ("Save as", "E792"), ("Preview", "F19D"), ("Numbered list", "NumberedLines"), ("Spelling", "Spelling"), ("Strikethrough", "Strikethrough"));
             }
             finally { preview.IsVisible = was; kind.SetValue(real.Window, plain); }
+        });
+
+        [Fact]
+        public Task OnTheMentionsCard() => RealWindow.Run(real => Card(real, "mentions", real.Window.BuildMentionsCard(), ("Hide this strip", "EyeOff")));
+
+        [Fact]
+        public Task InThePasswordBox() => RealWindow.Run(async real =>
+        {
+            var dialog = new PasswordDialog("Unlock", "", "Unlock");
+            dialog.Show();
+            try
+            {
+                var eye = dialog.GetVisualDescendants().OfType<Button>().First(b => b.Name == "RevealButton");
+                string wrong = await Wrong(real, "password-hidden", () => [eye], ("Show password", "E890"));
+                var size = eye.Bounds.Size;
+                Call(dialog, "Reveal_Click", eye, new Avalonia.Interactivity.RoutedEventArgs());
+                wrong += await Wrong(real, "password-shown", () => [eye], ("Hide password", "EyeOff"));
+                if (eye.Bounds.Size != size) wrong += $"the button went from {size} to {eye.Bounds.Size}\n";
+                Call(dialog, "Reveal_Click", eye, new Avalonia.Interactivity.RoutedEventArgs());
+                None(wrong + await Wrong(real, "password-again", () => [eye], ("Show password", "E890")));
+            }
+            finally
+            {
+                dialog.Close();
+                await real.Until(() => !RealWindow.Windows.Contains(dialog), "the window to close");
+            }
         });
 
         [Fact]

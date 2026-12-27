@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using KillerFamily.Controls;
 
 namespace KillerNotes.Controls
 {
@@ -18,6 +19,9 @@ namespace KillerNotes.Controls
             base.OnClosing(e);
         }
 
+        // Drawn, so it shows with any version of the icon font.
+        private readonly DrawnIcon _hideIcon = new(IconDrawing.EyeOff, 12) { Visibility = Visibility.Hidden };
+
         public bool Confirmed { get; private set; }
         public bool ExtraClicked { get; private set; }    // the first extra button (e.g. "New database...")
         public bool Extra2Clicked { get; private set; }   // the second extra button (e.g. "Open another...")
@@ -29,6 +33,7 @@ namespace KillerNotes.Controls
                               string? extra2Text = null, bool showCancel = true)
         {
             InitializeComponent();
+            RevealIcon.Children.Add(_hideIcon);
             DialogShortcuts.Button(this, OkButton, "Enter", Key.Enter);
             DialogShortcuts.Bind(this, TitleBar, "Esc", Key.Escape, ModifierKeys.None, () => Cancel_Click(this, new RoutedEventArgs()));
             DialogShortcuts.Describe(CancelButton, "Esc");
@@ -153,7 +158,9 @@ namespace KillerNotes.Controls
             if (reveal) PwPlain.Text = PwBox.Password; else PwBox.Password = PwPlain.Text ?? "";
             PwPlain.Visibility = reveal ? Visibility.Visible : Visibility.Collapsed;
             PwBox.Visibility = reveal ? Visibility.Collapsed : Visibility.Visible;
-            RevealGlyph.Text = reveal ? "\uED1A" : "\uE890";   // MDL2 Hide / View
+            // Hidden and not collapsed, so the button keeps its size.
+            RevealGlyph.Visibility = reveal ? Visibility.Hidden : Visibility.Visible;
+            _hideIcon.Visibility = reveal ? Visibility.Visible : Visibility.Hidden;
             string tip = TryFindResource(reveal ? "Str_Pw_Hide" : "Str_Pw_Show") as string ?? "";
             RevealButton.ToolTip = tip;
             System.Windows.Automation.AutomationProperties.SetName(RevealButton, tip);

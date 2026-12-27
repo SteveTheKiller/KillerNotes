@@ -178,7 +178,7 @@ namespace KillerNotes.Shell
             [
                 Md("bold", "\uE8DD", "Str_Kb_Bold", "Ctrl+B", () => EditingCommands.ToggleBold.Execute(null, Editor)),
                 Md("italic", "\uE8DB", "Str_Kb_Italic", "Ctrl+I", () => EditingCommands.ToggleItalic.Execute(null, Editor)),
-                Md("strike", "\uEDE0", "Str_KS_Strike", "Ctrl+Shift+S", () => Strike_Click(this, new RoutedEventArgs())),
+                Md("strike", "\uEDE0", "Str_KS_Strike", "Ctrl+Shift+S", () => Strike_Click(this, new RoutedEventArgs())) with { Drawing = IconDrawing.Strikethrough },
                 Md("mono", "\uE943", "Str_KS_Mono", "Ctrl+Shift+M", () => Mono_Click(this, new RoutedEventArgs())) with { Shown = Loc("Str_Card_Code") },
                 Md("heading", "\uE8D2", "Str_Kb_Heading", "Alt+1", () => Heading_Click(this, new RoutedEventArgs())),
                 Md("bullets", "\uE8FD", "Str_Kb_Bullets", "Ctrl+Shift+L", () => EditingCommands.ToggleBullets.Execute(null, Editor)),
