@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using KillerNotes.Engine.Tests;
 using KillerNotes.Models;
@@ -67,6 +69,47 @@ namespace KillerNotes.Screens.Tests
                 OnlyIcon(phone, "Btn_Create");
                 phone.Picture($"70-{theme}-create");
             }, width, height);
+        }
+
+        // The reds of the desktop's DangerButton (Controls/MarkerStroke.cs). 98SE has no filled red there, only red words.
+        [Theory]
+        [InlineData("Dark", "#D93A3A", "#FFFFFF")]
+        [InlineData("Light", "#A81C1C", "#FFFFFF")]
+        [InlineData("98SE", null, "#A81C1C")]
+        [InlineData("Black", "#D93A3A", "#FFFFFF")]
+        [InlineData("TrashPolka", "#D93A3A", "#FFFFFF")]
+        [InlineData("Mourning", "#D93A3A", "#FFFFFF")]
+        public async Task TheAnswerThatDeletesIsRed(string theme, string? face, string icon)
+        {
+            long id = Start(theme);
+            await Phone.Run(Folder, phone =>
+            {
+                Color? FaceOf(string words) => ((Avalonia.Controls.Primitives.TemplatedControl)phone.Find(words)).Background is ISolidColorBrush { Color.A: > 0 } brush ? brush.Color : null;
+                Color IconOf(string words) => ((ISolidColorBrush)phone.Find(words).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First().Stroke!).Color;
+                var w = phone.App.Kit.W;
+
+                Sheets.Note(phone.App, NoteStore.List<NoteRecord>().Single(n => n.Id == id));
+                phone.Settle();
+                phone.Tap(w["Ctx_DeleteNote"]);
+                phone.Settle();
+                phone.Picture($"73-{theme}-delete");
+                Assert.Equal(face == null ? null : Color.Parse(face), FaceOf(w["Btn_Delete"]));
+                Assert.Equal(Color.Parse(icon), IconOf(w["Btn_Delete"]));
+                Assert.Null(FaceOf(w["Btn_Cancel"]));
+
+                // Enter on a real keyboard never deletes by itself.
+                phone.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Enter, Avalonia.Input.RawInputModifiers.None);
+                phone.Window.KeyReleaseQwerty(Avalonia.Input.PhysicalKey.Enter, Avalonia.Input.RawInputModifiers.None);
+                phone.Settle();
+                Assert.False(NoteStore.GetNote<NoteRecord>(id)!.IsDeleted);
+                phone.App.CloseAll();
+
+                // A question that deletes nothing keeps the accent.
+                _ = Dialogs.Ask(phone.App, "New note?", null, "plus", w["Btn_Create"]);
+                phone.Settle();
+                Assert.Null(FaceOf(w["Btn_Create"]));
+                Assert.Equal(phone.App.Kit.P.Color("PrimaryBrush"), IconOf(w["Btn_Create"]));
+            }, 360, 720);
         }
 
         [Theory]

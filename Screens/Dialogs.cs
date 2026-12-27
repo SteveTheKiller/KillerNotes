@@ -198,16 +198,17 @@ namespace KillerNotes.Screens
 
         internal static Tap Cancel(AppView app, Action action) => app.Kit.Act("close", app.Kit.W["Btn_Cancel"], action, "MutedTextBrush");
 
-        /// <summary>A yes or no question. The other button and Back both mean no.</summary>
+        /// <summary>A yes or no question. The other button and Back both mean no. A yes with the trash can deletes, and is red.</summary>
         internal static Task<bool> Ask(AppView app, string title, string? body, string icon, string yes)
         {
             var done = new TaskCompletionSource<bool>();
             var content = Head(app.Kit, title, body);
             var dialog = new Dialog(app, content);
             bool answer = false;
+            void Yes() { answer = true; app.Close(dialog); }
             content.Children.Add(Answers(
                 Cancel(app, () => app.Close(dialog)),
-                app.Kit.Act(icon, yes, () => { answer = true; app.Close(dialog); })));
+                icon == "trash" ? app.Kit.Danger(icon, yes, Yes) : app.Kit.Act(icon, yes, Yes)));
             app.Show(dialog, () => done.TrySetResult(answer));
             return done.Task;
         }

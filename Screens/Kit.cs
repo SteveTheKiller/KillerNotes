@@ -151,6 +151,17 @@ namespace KillerNotes.Screens
             return tap;
         }
 
+        /// <summary>The answer that deletes something, in the red of the Windows app's delete buttons.</summary>
+        internal Tap Danger(string icon, string text, Action action)
+        {
+            var fill = P.DangerFill;
+            var tap = Button(Icon(icon, 21, new ImmutableSolidColorBrush(fill == null ? P.DangerWords : Colors.White)), text, action);
+            tap.Padding = new(14, 0);
+            if (fill is { } red)
+                tap.Colors(new ImmutableSolidColorBrush(red), new ImmutableSolidColorBrush(new Color(red.A, (byte)(red.R * 0.6), (byte)(red.G * 0.6), (byte)(red.B * 0.6))));
+            return tap;
+        }
+
         internal Tap Primary(string icon, string text, Action action, bool words = false)
         {
             var tap = Button(Face(icon, text, 17, OnPrimary, words), text, action);
