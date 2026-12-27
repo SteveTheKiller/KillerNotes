@@ -60,7 +60,7 @@ internal sealed class RecordingChip : IDrawnPicture
         var wave = new Rect(WaveAt, middle - WaveHigh / 2, WaveWide, WaveHigh);
         Bars(context, wave, muted, 1);
         if (Progress is > 0 and var played)
-            using (context.PushClip(wave.WithWidth(WaveWide * Math.Min(1, played)))) Bars(context, wave, accent, 1);
+            using (context.PushClip(wave.WithWidth(WaveWide * Math.Min(1, played)))) Bars(context, wave, Brush("OutlineFillBrush"), 1);
         Bars(context, wave, Brush("PrimaryBrush"), 0.55);
 
         var length = Text(DurationText.Format(Progress == null ? Recording.DurationMs : PositionMs), "Consolas", 11, muted);

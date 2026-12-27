@@ -83,7 +83,7 @@ namespace KillerNotes.Screens
             else
             {
                 tap.BorderBrush = K.P["InputBorderBrush"];
-                tap.Colors(K.IsOutlined ? K.Ground("MenuBackgroundBrush") : K.P["SurfaceBrush"], new ImmutableSolidColorBrush(K.P.Color("PrimaryBrush"), 0.45));
+                tap.Colors(K.IsOutlined ? K.Ground("MenuBackgroundBrush") : K.P["SurfaceBrush"], new ImmutableSolidColorBrush(K.P.FillColor, 0.45));
             }
             return tap;
         }
@@ -114,7 +114,7 @@ namespace KillerNotes.Screens
         {
             if (K.IsOutlined) { K.MakePrimary(tap); return; }
             tap.BorderBrush = K.P["PrimaryBrush"];
-            tap.Colors(null, new ImmutableSolidColorBrush(K.P.Color("PrimaryBrush"), 0.45));
+            tap.Colors(null, new ImmutableSolidColorBrush(K.P.FillColor, 0.45));
         }
 
         /// <summary>Takes a little more than half of the screen. Where that is not enough for five rows

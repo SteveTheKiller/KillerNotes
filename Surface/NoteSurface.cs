@@ -60,6 +60,9 @@ namespace KillerNotes.Surface
         /// <summary>The color of links and, faintly, of what is selected.</summary>
         internal Color Accent { get => GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
 
+        /// <summary>What is behind the selection when that isn't a faint accent: Light's highlighter ink, where the accent is dark.</summary>
+        internal Color? SelectionInk { get; set { if (field == value) return; field = value; LayOutAgain(); } }
+
         /// <summary>The empty space around the note. It scrolls with it.</summary>
         internal Thickness Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
 
@@ -131,7 +134,7 @@ namespace KillerNotes.Surface
         protected override bool BypassFlowDirectionPolicies => true;
 
         internal NoteLook Look => _look ??= new NoteLook(FontFamily, FontSize, Foreground ?? Brushes.Black, new ImmutableSolidColorBrush(Accent),
-            new ImmutableSolidColorBrush(new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader, Live = LiveColors }.For(Editor.Note);
+            new ImmutableSolidColorBrush(SelectionInk is { } ink ? new Color(0x99, ink.R, ink.G, ink.B) : new Color(0x55, Accent.R, Accent.G, Accent.B)), Brushes.Gray) { Direction = FlowDirection, Tints = _tints, Drawn = DrawPicture, Lines = TableLines, Header = TableHeader, Live = LiveColors }.For(Editor.Note);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {

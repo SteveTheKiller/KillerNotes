@@ -133,7 +133,7 @@ namespace KillerNotes.Screens
             _status = K.Text("", 15, "MutedTextBrush");
             _status.Margin = new(0, 6, 0, 12);
             AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
-            _done.Background = K.P["PrimaryBrush"];
+            _done.Background = K.P.Fill;
             _track = new Border { Height = 4, CornerRadius = new(2), Background = K.Veil(0.15), Child = _done };
             _track.SizeChanged += (_, _) => Follow();
             _cancel = K.IconButton("close", W["Btn_Cancel"], () => App.Close(this), 22, 56);

@@ -58,6 +58,14 @@ namespace KillerNotes.Screens
         /// <summary>One plain color, also where the theme has a gradient for a whole window.</summary>
         internal IBrush Flat(string name) => new ImmutableSolidColorBrush(Color(name));
 
+        /// <summary>Whether the theme writes its accents in highlighter ink, as Light does: things are filled with the ink, and
+        /// thin things and words are dark.</summary>
+        internal bool HasInk => _brushes.ContainsKey("MarkerBrush");
+
+        /// <summary>The accent where it fills something, and what is behind OnPrimaryBrush.</summary>
+        internal IBrush Fill => Brush(HasInk ? "AccentFillBrush" : "PrimaryBrush");
+        internal Color FillColor => Color(HasInk ? "AccentFillBrush" : "PrimaryBrush");
+
         internal CornerRadius Corner(string name = "ControlCornerRadius") => new(_corners.GetValueOrDefault(name, 0));
 
         internal bool IsDark => Luminance(Color("PaneBrush")) < 0.4;

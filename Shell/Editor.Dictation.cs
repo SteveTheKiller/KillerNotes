@@ -362,7 +362,7 @@ namespace KillerNotes.Shell
                 // Zero-width at rest. NOT frozen - the clip Rect is what animates during playback.
                 Clip = new RectangleGeometry(new Rect(0, 0, 0, ChipWaveH)),
             };
-            played.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "OutlineBtnBrush");
+            played.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "OutlineFillBrush");
 
             // A second, SHORTER copy of the envelope drawn over the first in a different theme
             // color, so the loud middle of each bar reads differently from its tips. Two Paths

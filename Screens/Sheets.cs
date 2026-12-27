@@ -499,7 +499,7 @@ namespace KillerNotes.Screens
             foreach (string theme in Palette.Themes)
             {
                 var colors = new Palette(theme, app.Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
-                var sample = new Border { Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1), Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Flat("PrimaryBrush") } };
+                var sample = new Border { Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1), Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill } };
                 var row = k.Row(w["Theme_" + (theme == "98SE" ? "SE98" : theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
                 row.Padding = new(8, 4, 28, 4);   // a little room between the names and the accents
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();

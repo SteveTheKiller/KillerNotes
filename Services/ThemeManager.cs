@@ -1618,6 +1618,7 @@ namespace KillerNotes.Services
             // PrimaryButton's text and hover tint again, for a SurfaceToggle that is on, which is filled with the accent in every theme.
             combined["ToggleOnTextBrush"] = ColorContrast.ToggleOnText(combined);
             combined["ToggleOnHoverTintBrush"] = ColorContrast.AccentHoverTint(combined, "PrimaryFillBrush", "ToggleOnTextBrush");
+            KillerFamily.Theming.InkTheme.Finish(combined);   // Light writes its accents in highlighter ink
 
             // Highlighted ComboBox item text - same shape: the PrimaryBrush the trigger always
             // set, white on 98SE where the highlight bar is the solid navy MenuHoverBrush.

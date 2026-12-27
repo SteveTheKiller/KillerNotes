@@ -373,7 +373,7 @@ namespace KillerNotes.Screens
             tap.Padding = Density == 2 ? new(8, 4) : new(8, 7);
             tap.BorderThickness = new(1);
             tap.BorderBrush = open ? K.P["PrimaryBrush"] : Brushes.Transparent;
-            if (open) tap.Colors(K.P["SelectionBg"], Kit.Pressed(K.P.Color("SelectionBg")));
+            if (open) tap.Colors(K.P["SelectionBg"], K.Pressed(K.P.Color("SelectionBg")));
             else tap.Colors(null, K.P.Flat("RowHoverBrush"));
             return new HoldTap(_app, tap, () => Sheets.Note(_app, note)) { Margin = new(0, 1, 2, 1) };
         }

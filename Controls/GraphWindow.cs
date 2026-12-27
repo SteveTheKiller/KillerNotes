@@ -819,7 +819,7 @@ namespace KillerNotes.Controls
             // below. Res is still right for the two that feed drawing LOGIC rather than a single
             // property: accent is copied onto every node and compared against GroupBrush by the
             // color-by-group mode, which needs a value it can hold, not a deferred lookup.
-            var accent = Res("PrimaryBrush", Color.FromRgb(0xB8, 0x29, 0xFF));
+            var accent = Res("AccentFillBrush", Color.FromRgb(0xB8, 0x29, 0xFF));
             var ghostBrush = Res("MutedTextBrush", Color.FromRgb(0x88, 0x88, 0x88));
             // ONE frozen shadow for every node. Frozen means WPF can share it across the whole
             // canvas instead of tracking one per element, which matters when there are hundreds.

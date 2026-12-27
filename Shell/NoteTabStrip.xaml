@@ -3,6 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:controls="clr-namespace:KillerNotes.Controls"
  xmlns:kn="clr-namespace:KillerNotes.Shell"
+ xmlns:theme="clr-namespace:KillerFamily.Theming"
  Focusable="False">
  <UserControl.Resources>
   <!-- KillerShell's PaneViewButton (FilePane.xaml), for the new-note button. -->
@@ -174,7 +175,10 @@
                     AutomationProperties.Name="{Binding CloseLabel}"/>
             <!-- A title too long for the tab fades out on the right and scrolls to its end while the
                  pointer is on the tab (KillerUI TabTitleScroll). -->
-            <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center" Margin="6,0,0,0"
+            <Grid Margin="6,0,0,0" VerticalAlignment="Center">
+            <!-- The active tab's name stands on a marker stroke where the theme has ink. -->
+            <theme:MarkerBack x:Name="tabMark" Words="{Binding Title}" Margin="-7,-3,-4,-3" Visibility="Collapsed"/>
+            <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center"
                     controls:TabTitleScroll.HoverSource="{Binding ElementName=tabBd}">
              <StackPanel Orientation="Horizontal">
               <TextBlock x:Name="tabLbl" Text="{Binding Title}" FontFamily="{DynamicResource MonoFont}" FontSize="12"
@@ -184,11 +188,12 @@
               </TextBlock>
              </StackPanel>
             </Border>
+            </Grid>
            </DockPanel>
            <!-- The accent line along the active tab's foot, fading out at both ends. -->
            <Border x:Name="tabAccentLine" IsHitTestVisible="False" Panel.ZIndex="8"
                    Height="2" VerticalAlignment="Bottom" Margin="8,0,5,-2"
-                   Background="{DynamicResource TabActiveRingBrush}"
+                   Background="{DynamicResource TabFootLineBrush}"
                    SnapsToDevicePixels="True" Visibility="Collapsed">
             <Border.OpacityMask>
              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -262,9 +267,12 @@
            <Setter TargetName="tabBd" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
            <Setter TargetName="tabAccentLine" Property="Visibility" Value="Visible"/>
            <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+           <Setter TargetName="tabMark" Property="Visibility" Value="Visible"/>
           </DataTrigger>
-          <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not. -->
+          <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not. That color
+               couldn't be read on the ink, so it has no stroke. -->
           <DataTrigger Binding="{Binding HasTitleColor}" Value="True">
+           <Setter TargetName="tabMark" Property="Visibility" Value="Collapsed"/>
            <Setter TargetName="tabLbl" Property="Foreground">
             <Setter.Value>
              <MultiBinding Converter="{StaticResource TabTitleConverter}">

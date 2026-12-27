@@ -32,7 +32,7 @@ namespace KillerNotes.Screens.Tests
             foreach (string name in Needed) Assert.NotNull(palette[name]);
             Assert.True(Palette.Contrast(palette.Color("TextBrush"), palette.Color("PaneBrush")) >= 4.5, "text on the note");
             Assert.True(Palette.Contrast(palette.Color("TextBrush"), palette.Color("BackgroundBrush")) >= 4.5, "text on the panel");
-            Assert.True(Palette.Contrast(palette.Color("OnPrimaryBrush"), palette.Color("PrimaryBrush")) >= 3, "text on a button");
+            Assert.True(Palette.Contrast(palette.Color("OnPrimaryBrush"), palette.FillColor) >= 3, "text on a button");
         }
 
         [Theory]

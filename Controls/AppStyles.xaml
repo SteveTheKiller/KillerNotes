@@ -42,7 +42,7 @@
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentFillBrush}"/>
         <Setter Property="SelectionOpacity" Value="0.3"/>
         <Setter Property="Template">
             <Setter.Value>

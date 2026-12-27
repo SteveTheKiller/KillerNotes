@@ -35,6 +35,7 @@ namespace KillerNotes.Linux.Window.Tests
         {
             using var picture = top.CaptureRenderedFrame()!;
             using var pixels = picture.Lock();
+            Assert.True(at.X >= 0 && at.Y >= 0 && at.Right <= pixels.Size.Width && at.Bottom <= pixels.Size.Height, $"{at} isn't all in a picture of {pixels.Size}");
             bool bgra = pixels.Format == Avalonia.Platform.PixelFormat.Bgra8888;
             var all = new byte[at.Width * at.Height * 3];
             int n = 0;
@@ -176,7 +177,7 @@ namespace KillerNotes.Linux.Window.Tests
                 await Rest(real);
                 Services.ThemeManager.ApplyAccent(Services.Theme.Dark, Services.Accent.Blue);
                 await DrawsAsNew(real, title, "accent");
-                Services.ThemeManager.Apply(Services.Theme.Light);
+                Services.ThemeManager.Apply(Services.Theme.Black);   // Light's letters are flat
                 await DrawsAsNew(real, title, "theme");
             }
             finally

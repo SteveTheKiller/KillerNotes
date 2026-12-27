@@ -142,6 +142,10 @@ namespace KillerNotes.Services
             ThemeManager.Mirror(d, "SketchMenuSeparatorBrush", "CardBorderBrush");
             // The keyboard map's keys and buttons. They stay clean where the pane they match carries film grain (98SE).
             ThemeManager.Mirror(d, "KeyboardKeyBrush", "PaneBrush");
+            // The calculator's = and Print keys under the mouse and held. Ink gets paler and full, never darker.
+            bool ink = d["MarkerBrush"] is SolidColorBrush;
+            d["KalcAccentHoverBrush"] = d[ink ? "OutlineHoverBrush" : "PrimaryBrush"];
+            d["KalcAccentPressedBrush"] = d[ink ? "MarkerBrush" : "PrimaryPressedBrush"];
 
             // The focused edit field's edge, halfway between the resting and hovered edges.
             if (d["InputHoverBrush"] is SolidColorBrush hoverEdge && d["InputBorderBrush"] is SolidColorBrush restEdge)

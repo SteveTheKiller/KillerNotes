@@ -606,7 +606,7 @@ namespace KillerNotes.Controls
             // the dialog behind it. Defaults to BackgroundBrush, so nothing else moves.
             Background = R("TextFieldBrush"), Foreground = R("TextBrush"),
             BorderBrush = R("InputBorderBrush"), BorderThickness = new Thickness(1),
-            CaretBrush = R("TextBrush"), SelectionBrush = R("PrimaryBrush"),
+            CaretBrush = R("TextBrush"), SelectionBrush = R("AccentFillBrush"),
             Padding = new Thickness(4, 0, 4, 0),
 #if NET48
             Template = MakeTextBoxTemplate()

@@ -140,7 +140,7 @@ namespace KillerNotes.Controls.Dictation
             _bar.Minimum = 0;
             _bar.Maximum = 100;
             // A default ProgressBar is system green on a themed card. Foreground is the fill.
-            _bar.SetResourceReference(ForegroundProperty, "OutlineBtnBrush");
+            _bar.SetResourceReference(ForegroundProperty, "OutlineFillBrush");
             _bar.SetResourceReference(BackgroundProperty, "PaneBrush");
             _bar.SetResourceReference(BorderBrushProperty, "InputBorderBrush");
             body.Children.Add(_bar);

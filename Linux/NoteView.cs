@@ -120,6 +120,7 @@ internal sealed class NoteView : ScrollViewer
     private static void Recolor(NoteSurface surface)
     {
         if (WpfExtensions.TryFindResource(Application.Current!, "PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
+        surface.SelectionInk = (WpfExtensions.TryFindResource(Application.Current!, "MarkerBrush") as ISolidColorBrush)?.Color;
         surface.TableLines = WpfExtensions.TryFindResource(Application.Current!, "TextBrush") as IBrush;
         surface.TableHeader = WpfExtensions.TryFindResource(Application.Current!, "TableHeaderBrush") as IBrush;
         // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE.

@@ -196,6 +196,7 @@ namespace KillerNotes.Screens
             shown.FontSize = 16;
             shown.Foreground = K.P.Flat("TextBrush");
             shown.Accent = K.P.Color("PrimaryBrush");
+            shown.SelectionInk = K.P.HasInk ? K.P.FillColor : null;
             Surface.IsReadOnly = !Current.CanEdit;
             _drawn?.IsReadOnly = true;
             NumberLines();
