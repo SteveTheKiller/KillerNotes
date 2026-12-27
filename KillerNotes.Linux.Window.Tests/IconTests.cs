@@ -173,6 +173,24 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
+        public Task InTheNoteCardsGroupList() => RealWindow.Run(async real =>
+        {
+            real.WriteNote("a line");
+            Call(real.Window, "FillNoteCard", real.Find<Control>().Select(c => c.DataContext).OfType<Note>().Where(n => n.Id == real.NoteId).Take(1).ToList());
+            var card = real.Window.NoteCard;
+            card.PlacementTarget ??= real.Window;
+            card.IsOpen = true;
+            real.Settle();
+            try
+            {
+                card.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "Group").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                // The rail has a Group manager too, with a name.
+                None(await Wrong(real, "group-list", () => RealWindow.Shown<Button>().Where(b => b.Name == null), ("New group", "E8F4"), (real.Window.FindResource("Str_Ctx_ManageGroups")!.ToString()!.TrimEnd('.', '\u2026'), "GroupsEdit")));
+            }
+            finally { card.IsOpen = false; real.Settle(); }
+        });
+
+        [Fact]
         public Task OnTheSortCard() => RealWindow.Run(real => Card(real, "sort", (ContextMenu)Call(real.Window, "BuildSortCard")!, ("Title", "E97E"), ("Reverse order", "EC8F")));
 
         [Fact]

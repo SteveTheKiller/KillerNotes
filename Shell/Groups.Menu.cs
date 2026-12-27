@@ -64,7 +64,7 @@ namespace KillerNotes.Shell
                     var groups = SelectedOrSame(selected).Select(n => n.Notebook)
                         .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     OpenGroupManager(groups.Count == 1 && groups[0].Length > 0 ? groups[0] : null);   // GroupManager.cs
-                }),
+                }) with { Drawing = KillerFamily.Controls.IconDrawing.GroupsEdit },
             }));
         }
 
