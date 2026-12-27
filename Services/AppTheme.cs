@@ -75,8 +75,9 @@ namespace KillerNotes.Services
             // KillerNotes' own layout tokens that follow a family brush. Set before the family
             // contract so its KillerShell defaults for the same names do not apply here.
             ThemeManager.Mirror(d, "BarEdgeBrush", "PaneBorderBrush");
-            // The search field takes the darkest tone, SurfaceBrush, unless a theme states it.
-            ThemeManager.Mirror(d, "SearchFieldBrush", "SurfaceBrush");
+            // The search field and the dialogs' text boxes take the darkest tone, SurfaceBrush, unless a theme states it.
+            // Light's are the family's pale field, the same as its other text boxes and drop-downs.
+            ThemeManager.Mirror(d, "SearchFieldBrush", theme == Theme.Light ? "TextFieldBrush" : "SurfaceBrush");
             // The note counts and the lock's circle: the pane color, not a gray button's lighter fill, so
             // their dim text stays readable. 98SE's pane is white here, so its chip is button-face gray.
             ThemeManager.Mirror(d, "ChipBrush", theme == Theme.SE98 ? "SurfaceBrush" : "PaneBrush");
