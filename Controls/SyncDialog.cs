@@ -122,7 +122,17 @@ namespace KillerNotes.Controls
                 Top = to < Top && Owner is { WindowState: WindowState.Normal } behind ? Math.Max(to, Math.Min(Top, behind.Top)) : to;
             };
             _desk.Changed += Show; _host.Changed += Heard; Closed += (_, _) => End();
+            Closing += (_, e) => { if (e.Cancel || !Anim.FadeOutAndClose(this, ref _leaving)) return; e.Cancel = true; _card.IsHitTestVisible = false; };
             Show();
+        }
+
+        private bool _leaving;
+
+        /// <summary>Closes this window, and then opens what comes after it. Closing takes as long as the fade.</summary>
+        private void CloseThen(Action next)
+        {
+            Close();
+            if (_ended) next(); else Closed += (_, _) => Dispatcher.BeginInvoke(next, DispatcherPriority.Input);
         }
 
         /// <summary>What <see cref="Window.Top"/> counts for each unit of a height. On Linux it's in the screen's own pixels.</summary>
@@ -247,7 +257,7 @@ namespace KillerNotes.Controls
             _escape = Close; var lines = new StackPanel(); Add(lines); var devices = new StackPanel { Margin = new Thickness(4) }; var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             list.Children.Add(Label(Text("Devices"), 0)); list.Children.Add(Pane(devices)); Add(list);
             Button add = Push(Text("AddDevice"), () => _desk.Invite()), code = Push(Text("NewCode"), () => _desk.Open(SyncPage.NewCode)), off = Push(Text("TurnOff"), () => _desk.Open(SyncPage.TurnOff));
-            Add(Tools(new[] { add, code }.Concat(_app.Places.Select(p => Push(p.Button, () => { Close(); p.Open(); }))).ToArray()));
+            Add(Tools(new[] { add, code }.Concat(_app.Places.Select(p => Push(p.Button, () => CloseThen(p.Open)))).ToArray()));
             var close = Push(Word("Str_Sys_Close"), Close, true); Foot(off, close); _first = close; string was = "";
             _refresh = () =>
             {
@@ -396,7 +406,7 @@ namespace KillerNotes.Controls
                 SyncAct.None => null, SyncAct.Decide or SyncAct.Answer or SyncAct.Offer => Text("ActDecide"), SyncAct.Pair => _desk.Page == SyncPage.Off ? null : Text("EnterCode"), SyncAct.Update => Word("Str_Btn_Update"), SyncAct.PutCopyBack => Text("ActPutBack"),
                 SyncAct.KeepCopy => Text("ActKeep"), SyncAct.SaveCode => Text("ActShow"), SyncAct.NewCode => Text("NewCode"), SyncAct.StopCode => Text("ActStop"), SyncAct.Forget => Word("Str_Btn_OK"), _ => Text("ActAgain"),
             };
-            return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; Close(); _app.Update(); });
+            return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; CloseThen(_app.Update); });
         }
 
         /// <summary>The list as every pane is drawn: its shadow behind it, the bevels, and the grain last.</summary>
