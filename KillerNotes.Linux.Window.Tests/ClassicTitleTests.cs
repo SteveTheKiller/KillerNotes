@@ -176,6 +176,7 @@ namespace KillerNotes.Linux.Window.Tests
         [InlineData(1.5, 1.0, true)]
         [InlineData(1.0, 1.25, false)]
         [InlineData(1.0, 1.5, false)]
+        [InlineData(1.0, 2.0, false)]   // two pixels from here on
         [InlineData(1.1, 1.25, false)]
         [InlineData(1.0, 1.0, true)]
         [InlineData(1.25, 1.0, true)]
