@@ -166,7 +166,7 @@ namespace KillerNotes.Screens
         private async Task Discard()
         {
             var wav = _wav;
-            if (!await Dialogs.Ask(App, $"{W["Dict_Chip"]} {DurationText.Format(Length)}", null, "trash", W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
+            if (!await Dialogs.Ask(App, W.Of("Dlg_DeleteNoteHead", $"{W["Dict_Chip"]} {DurationText.Format(Length)}"), null, "trash", W["Btn_Delete"]) || !ReferenceEquals(wav, _wav) || _picture != null) return;
             App.Player.Stop();
             (_wav, _ms, Wave.Progress, Wave.Peaks) = (null, 0, -1, []);
             _before.Clear();

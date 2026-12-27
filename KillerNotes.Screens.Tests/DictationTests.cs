@@ -394,6 +394,33 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        // It asks, as for a note, and names the recording and not that one is being made.
+        [Theory]
+        [InlineData("EnUS", "Delete \"Recording 0:0")]
+        [InlineData("TrTR", "\"Kayıt 0:0")]
+        [InlineData("Ar", "تسجيل 0:0")]
+        [InlineData("FaIR", "«ضبط 0:0")]
+        [InlineData("IdID", "Rekaman 0:0")]
+        [InlineData("UrPK", "ریکارڈنگ 0:0")]
+        public async Task DeletingARecordingAsks(string language, string asks)
+        {
+            Remember(Add("Rack", Line(NoteNode.Run("cables "))), "Light", language);
+            await Phone.Run(Folder, async phone =>
+            {
+                var w = phone.App.Kit.W;
+                OpenPad(phone, w["Dict_Title"]);
+                phone.Tap(w["Dict_Record"]);
+                Say(phone);
+                await Task.Delay(120);
+                phone.Tap(w["Dict_Stop"]);
+                phone.Tap(w["Btn_Delete"]);
+                phone.Settle();
+                phone.Picture($"76-{language}");
+                Assert.True(phone.Shows(asks), string.Join(" | ", phone.Texts()));
+                Assert.Contains(phone.Texts(), t => t.StartsWith(w["Dlg_DeleteNoteHead"].Split("{0}")[0] + w["Dict_Chip"], StringComparison.Ordinal));
+            }, Width, Height);
+        }
+
         [Theory]
         [InlineData("TrashPolka", "EnUS", 360, 720)]
         [InlineData("Light", "HeIL", 360, 720)]

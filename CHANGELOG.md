@@ -36,6 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
 - On Windows and Linux, a second click on a button that opens a menu closes the menu instead of opening it again, as does a second right-click beside the sidebar's icons, and a new notepad in the Databases window can be named right away, without clicking its name first.
+- In Arabic, Indonesian, Persian and Urdu, a voice recording in a note is called a recording. It said that one was being made.
 - After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
 - On Windows and Linux, a tag's new color shows in the notes list right away.
 - On Linux, a tooltip at the bottom of the screen no longer covers its button, and a drop-down list left open when its window hides opens again on the next click.

@@ -171,7 +171,7 @@
     <sys:String x:Key="Str_Dict_NoEngine">ٹرانسکرپشن کے لیے اسپیچ ماڈل درکار ہے۔ ریکارڈ کرنے کے بعد اسے ڈاؤن لوڈ کرنے کے لیے "ٹرانسکرائب کریں" منتخب کریں۔ ریکارڈنگ اور شامل کرنا اس کے بغیر بھی کام کرتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">ریکارڈنگ اس نوٹ میں محفوظ نہیں ہو سکی۔</sys:String>
     <sys:String x:Key="Str_Dict_Missing">وہ ریکارڈنگ اب اس نوٹ میں نہیں ہے۔</sys:String>
-    <sys:String x:Key="Str_Dict_Chip">ریکارڈنگ جاری ہے</sys:String>
+    <sys:String x:Key="Str_Dict_Chip">ریکارڈنگ</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">تیر سے چلائیں، منتقل کرنے کے لیے کھینچیں، ایڈٹ یا شیئر کرنے کے لیے رائٹ کلک کریں</sys:String>
 
     <!-- Wordmark -->
