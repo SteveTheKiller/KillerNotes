@@ -440,12 +440,12 @@ namespace KillerNotes.Shell
                 if (animate && _stripOpen && _stripFamily != current && _accentStrip is not null)
                 {
                     var target = current;
-                    var fadeOut = new DoubleAnimation(1, 0, Controls.Anim.Length(90));
+                    var fadeOut = new DoubleAnimation(1, 0, Controls.Anim.Length(Controls.Anim.FadeMs / 2));
                     fadeOut.Completed += (_, _) =>
                     {
                         PopulateAccentStrip(target);
                         _accentStrip.BeginAnimation(OpacityProperty,
-                            new DoubleAnimation(0, 1, Controls.Anim.Length(90)));
+                            new DoubleAnimation(0, 1, Controls.Anim.Length(Controls.Anim.FadeMs / 2)));
                     };
                     _accentStrip.BeginAnimation(OpacityProperty, fadeOut);
                 }

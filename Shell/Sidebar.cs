@@ -395,8 +395,8 @@ namespace KillerNotes.Shell
             {
                 From = fromPx,
                 To = targetPx,
-                Duration = Controls.Anim.Length(160),
-                EasingFunction = new QuadraticEase { EasingMode = _sidebarCollapsed ? EasingMode.EaseIn : EasingMode.EaseOut }
+                Duration = Controls.Anim.Length(Controls.Anim.FoldMs),
+                EasingFunction = Controls.Anim.FoldEase
             };
             anim.Completed += (_, _) =>
             {

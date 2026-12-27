@@ -511,11 +511,10 @@ namespace KillerNotes.Shell
 
         // ---- Dragging a tab, the way a card's tiles move while it is being customized (CardBuilder's edit drag) ----
         // A press on a tab, past the drag distance, picks it up: the strip holds the mouse, the tab follows the
-        // pointer along the strip, and each tab it passes slides one tab's width out of its way over 170 ms. The order
+        // pointer along the strip, and each tab it passes slides one tab's width out of its way. The order
         // only changes on the drop, and then every tab glides from where it was drawn into its new place. Escape or a
         // lost mouse puts it all back. The tab is selected on the press, as before, so a click is still a click.
 
-        private static Duration SlideTime => Controls.Anim.Length(170);
         private long? _pressId;
         private bool _dragging;
         private long _dragId;
@@ -739,7 +738,7 @@ namespace KillerNotes.Shell
                 var tab = _dragTabs[i];
                 if (_shiftTargets.TryGetValue(tab.NoteId, out double was) && Math.Abs(was - target) < 0.01) continue;
                 _shiftTargets[tab.NoteId] = target;
-                if (Cell(tab) is { } other) Slide(other, target, null);
+                if (Cell(tab) is { } other) Slide(other, target, Controls.Anim.RoomMs, null);
             }
         }
 
@@ -779,7 +778,7 @@ namespace KillerNotes.Shell
                 double from = x - cell.TranslatePoint(new Point(), TabItems).X;
                 if (Math.Abs(from) < 0.5) continue;
                 Mover(cell).X = from;
-                Slide(cell, 0, null);
+                Slide(cell, 0, Controls.Anim.SettleMs, null);
             }
             _dragTabs = new();
         }
@@ -793,13 +792,10 @@ namespace KillerNotes.Shell
             return t;
         }
 
-        private void Slide(UIElement cell, double to, Action? done)
+        private void Slide(UIElement cell, double to, double ms, Action? done)
         {
             var t = Mover(cell);
-            var glide = new System.Windows.Media.Animation.DoubleAnimation(to, SlideTime)
-            {
-                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
-            };
+            var glide = new System.Windows.Media.Animation.DoubleAnimation(to, Controls.Anim.Length(ms)) { EasingFunction = Controls.Anim.SlideEase };
             _sliding++;
             Repaint(true);
             glide.Completed += (_, _) => { if (--_sliding <= 0) { _sliding = 0; Repaint(_dragging); } done?.Invoke(); };

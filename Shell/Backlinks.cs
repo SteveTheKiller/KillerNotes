@@ -64,8 +64,8 @@ namespace KillerNotes.Shell
             double to = _backlinkCollapsed ? 0 : full;
             BacklinkRowClip.Width = _backlinkCollapsed ? 0 : double.NaN;
             BacklinkRow.Opacity = _backlinkCollapsed ? 0 : 1;
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-            var dur = TimeSpan.FromMilliseconds(200);
+            var ease = Controls.Anim.FoldEase;
+            var dur = Controls.Anim.Length(Controls.Anim.FoldMs);
             BacklinkRowClip.BeginAnimation(WidthProperty,
                 new DoubleAnimation(from, to, dur) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
             BacklinkRow.BeginAnimation(OpacityProperty,

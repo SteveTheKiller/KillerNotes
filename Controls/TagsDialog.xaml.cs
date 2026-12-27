@@ -213,9 +213,9 @@ namespace KillerNotes.Controls
             if (drawer.Child is not { } child) return;
             child.Measure(new Size(drawer.ActualWidth > 0 ? drawer.ActualWidth : double.PositiveInfinity, double.PositiveInfinity));
             double full = child.DesiredSize.Height;
-            var slide = new System.Windows.Media.Animation.DoubleAnimation(opening ? full : 0, Anim.Length(opening ? Anim.DrawerMs : Anim.FadeMs))
+            var slide = new System.Windows.Media.Animation.DoubleAnimation(opening ? full : 0, Anim.Length(Anim.SlideMs))
             {
-                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
+                EasingFunction = Anim.SlideEase,
             };
             // The row shows as it starts out and hides once it is all the way back in; a click mid-slide
             // flips Tag first, so a finished close never hides a drawer that is opening again.
