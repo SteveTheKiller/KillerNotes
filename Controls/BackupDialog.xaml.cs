@@ -164,14 +164,10 @@ namespace KillerNotes.Controls
         private async void BackupNow_Click(object sender, RoutedEventArgs e)
         {
             if (BackupService.Folder is not string folder) { DlgStatus.Text = Loc("Str_Bk_NoFolder"); return; }
-            // The open notepad's file and key are read here, on the UI thread: the worker backs up
-            // through its own connection, so autosave, MCP commands and a lock closing the store
-            // cannot reach it.
-            var live = BackupService.CaptureLive(_dbFile);
             SetBusy(true);
             try
             {
-                string path = await Task.Run(() => BackupService.BackupNow(folder, _dbFile, DateTime.Now, BackupService.Keep, live));
+                string path = await BackupService.Start(folder, _dbFile, DateTime.Now, BackupService.Keep);
                 SetBusy(false);
                 Refresh();
                 DlgStatus.Text = string.Format(Loc("Str_Bk_Done"), Path.GetFileName(path));

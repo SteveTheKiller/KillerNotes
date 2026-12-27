@@ -188,6 +188,7 @@ namespace KillerNotes.Shell
             }
             if (MayFade(e) && Anim.FadeOutAndClose(this, ref _closeFaded)) { e.Cancel = true; return; }
             CloseGroupManager();
+            BackupService.Stop();   // it leaves no half file, and the schedule takes it again at the next start
             _security.FinishRekey();   // SecurityController - backups finish moving to the new password
             NoteStore.Close();
             base.OnClosing(e);

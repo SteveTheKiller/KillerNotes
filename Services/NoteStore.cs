@@ -2655,6 +2655,8 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             if (_db == null) throw new InvalidOperationException("database not open");
             if (IsReadOnly) throw new InvalidOperationException("database is open read-only");
             if (string.IsNullOrEmpty(newPassword)) newPassword = null;
+            // A backup still reading the file would keep it from being replaced, and end up with the old password.
+            BackupService.Stop();
 
             string? oldPassword = _password;   // Close() clears it; kept for rollback
             long reservedNoteId = _lastIssuedNoteId;   // organizational undo survives a password change
@@ -2821,14 +2823,17 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
 
         /// <summary>Copies a database to destPath through its own connection to the file, never the
         /// shared one, so it is safe off the UI thread while the store keeps working or closes. The
-        /// copy is keyed with the same password, like BackupTo. A writer holding the file for its
-        /// commit makes SQLite answer busy without waiting, so the copy starts over a moment later.</summary>
-        public static void BackupFrom(BackupSource source, string destPath)
+        /// copy is keyed with the same password, like BackupTo. It goes in small steps
+        /// (VaultSnapshot.Copy), so a save in between doesn't wait for all of it, and it can be stopped.
+        /// A writer holding the file for its commit makes SQLite answer busy without waiting, so the
+        /// copy starts over a moment later.</summary>
+        public static void BackupFrom(BackupSource source, string destPath, System.Threading.CancellationToken stop = default)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
             while (true)
             {
-                try { CopyFrom(source, destPath); return; }
+                stop.ThrowIfCancellationRequested();
+                try { CopyFrom(source, destPath, stop); return; }
                 catch (SqliteException ex) when ((ex.SqliteErrorCode == 5 || ex.SqliteErrorCode == 6) && clock.Elapsed < TimeSpan.FromSeconds(30))
                 {
                     System.Threading.Thread.Sleep(20);
@@ -2836,7 +2841,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             }
         }
 
-        private static void CopyFrom(BackupSource source, string destPath)
+        private static void CopyFrom(BackupSource source, string destPath, System.Threading.CancellationToken stop)
         {
             if (File.Exists(destPath)) File.Delete(destPath);
             var from = new SqliteConnectionStringBuilder { DataSource = source.Path, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
@@ -2846,7 +2851,8 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
             using var dest = new SqliteConnection(to.ConnectionString);
             reader.Open();
             dest.Open();
-            reader.BackupDatabase(dest);
+            using var copy = SQLitePCL.raw.sqlite3_backup_init(dest.Handle!, "main", reader.Handle!, "main");
+            VaultSnapshot.Copy(copy, () => { }, stop, TimeSpan.FromMinutes(30));
         }
 
         // ---- Folder import (1.6.0, Services/FolderImporter.cs) ----

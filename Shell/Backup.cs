@@ -50,18 +50,24 @@ namespace KillerNotes.Shell
             RunBackup();
         }
 
-        private void RunBackup(bool scheduled = false)
+        // Copying and checking a large notepad takes seconds, so BackupService does it on a worker thread.
+        private async void RunBackup(bool scheduled = false)
         {
             string db = NoteStore.ActiveDbFile;
-            var now = DateTime.Now;
             if (BackupService.Folder is not string folder) return;
+            if (scheduled && BackupService.IsRunning) return;
 
             if (!SaveCurrentNote(refreshList: false)) return;
             try
             {
-                string path = BackupService.BackupNow(folder, db, now, BackupService.Keep);
+                string path = await BackupService.Start(folder, db, DateTime.Now, BackupService.Keep);
                 FlashStatus(string.Format(Loc("Str_St_BackedUp"), Path.GetFileName(path)));
                 ShowTipOnce("backup");   // SaveState.cs
+            }
+            catch (OperationCanceledException) when (NoteStore.IsOpen && NoteStore.IsActiveFile(db))
+            {
+                RunBackup(scheduled);   // the notepad got another password in the middle of it
+                return;
             }
             catch (Exception ex)
             {

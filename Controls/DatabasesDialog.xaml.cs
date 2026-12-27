@@ -405,6 +405,7 @@ namespace KillerNotes.Controls
             if (File.Exists(dest)) { DlgStatus.Text = string.Format(Loc("Str_Db_Exists"), newName); return false; }
             try
             {
+                BackupService.Stop();   // Windows moves no file that is being read
                 SyncBackup.MoveDatabase(Path.Combine(NoteStore.DbDir, oldName), dest);
                 NoteStore.DropLock(Path.Combine(NoteStore.DbDir, oldName));
                 // Renaming the active file must retarget the setting or the app would
@@ -449,6 +450,7 @@ namespace KillerNotes.Controls
 
             try
             {
+                BackupService.Stop();
                 SyncBackup.Delete(name);   // first, because a notepad that's gone can't be deleted again
                 File.Delete(Path.Combine(NoteStore.DbDir, name));
                 NoteStore.DropLock(Path.Combine(NoteStore.DbDir, name));
@@ -508,6 +510,7 @@ namespace KillerNotes.Controls
                 confirm.ShowDialog();
                 if (confirm.Confirmed)
                 {
+                    BackupService.Stop();
                     foreach (string f in dbs)
                     {
                         try

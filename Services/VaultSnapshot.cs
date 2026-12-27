@@ -50,16 +50,17 @@ namespace KillerNotes.Services
             }
         }
 
+        /// <summary>Copies an open notepad in steps, for exports and for backups.</summary>
         internal static void Copy(SQLitePCL.sqlite3_backup backup, Action checkOwner, CancellationToken cancellation,
             TimeSpan timeout, Action? afterStep = null)
         {
-            if (backup == null || backup.IsInvalid) throw new IOException("The export snapshot could not start.");
+            if (backup == null || backup.IsInvalid) throw new IOException("The copy of the notepad could not start.");
             var clock = Stopwatch.StartNew();
             int restarts = 0, lastRemaining = int.MaxValue;
             while (true)
             {
                 checkOwner();
-                if (clock.Elapsed > timeout) throw new IOException("The export snapshot timed out.");
+                if (clock.Elapsed > timeout) throw new IOException("The copy of the notepad took too long.");
                 // A write through any other connection (an autosave) restarts the copy from its
                 // first page. While the user keeps typing, a large vault could restart until the
                 // timeout, so after a few restarts the rest is copied in one pass under one read
@@ -67,7 +68,7 @@ namespace KillerNotes.Services
                 int result = SQLitePCL.raw.sqlite3_backup_step(backup, restarts >= MaxRestarts ? -1 : 128);
                 if (result == SQLitePCL.raw.SQLITE_DONE) break;
                 if (result != SQLitePCL.raw.SQLITE_OK && result != SQLitePCL.raw.SQLITE_BUSY && result != SQLitePCL.raw.SQLITE_LOCKED)
-                    throw new IOException("The export snapshot could not finish (SQLite " + result + ").");
+                    throw new IOException("The copy of the notepad could not finish (SQLite " + result + ").");
                 if (result == SQLitePCL.raw.SQLITE_OK)
                 {
                     // A step that copied pages and left as many as before started over too.

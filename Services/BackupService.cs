@@ -35,6 +35,8 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using System.Text.RegularExpressions;
 
@@ -241,6 +243,51 @@ namespace KillerNotes.Services
 
         // ---- Doing it ----
 
+        // One backup at a time, whoever asks: the schedule, Shift+F6 or the Backups dialog.
+        private sealed class Run(string file, string folder)
+        {
+            internal readonly CancellationTokenSource Stop = new();
+            internal Task<string> Task = null!;
+            internal bool Is(string otherFile, string otherFolder) => file == otherFile && folder == otherFolder && !Task.IsCompleted;
+        }
+
+        private static readonly object Gate = new();
+        private static Run? _run;
+
+        internal static bool IsRunning { get { lock (Gate) return _run is { Task.IsCompleted: false }; } }
+
+        /// <summary>A backup on a worker thread, so the window stays usable. Asked again while one of the same notepad
+        /// runs, it hands back that one; another notepad's waits for it. Call it on the window's thread: the open
+        /// notepad's file and key are read here, and the worker backs up through its own connection, so autosave, MCP
+        /// commands and a lock closing the store cannot reach it. Stopped, the task is canceled.</summary>
+        internal static Task<string> Start(string folder, string dbFile, DateTime now, int keep)
+        {
+            var live = CaptureLive(dbFile);
+            string file = Path.GetFullPath(Path.Combine(NoteStore.DbDir, dbFile));   // the data folder can change meanwhile
+            lock (Gate)
+            {
+                if (_run?.Is(file, folder) == true) return _run.Task;
+                Task before = _run?.Task ?? Task.CompletedTask;
+                var run = new Run(file, folder);
+                var stop = run.Stop.Token;
+                run.Task = before.ContinueWith(_ => BackupNow(folder, file, now, keep, live, stop), stop, TaskContinuationOptions.None, TaskScheduler.Default);
+                _run = run;
+                return run.Task;
+            }
+        }
+
+        /// <summary>Stops a running backup and waits until its unfinished file is gone. It counts as neither made nor
+        /// failed, so the schedule takes it the next time. For closing the app, and before the notepad's file is replaced.</summary>
+        internal static void Stop()
+        {
+            Run? run;
+            lock (Gate) run = _run;
+            if (run == null || run.Task.IsCompleted) return;
+            run.Stop.Cancel();
+            try { run.Task.Wait(TimeSpan.FromSeconds(20)); }   // a network folder that hangs must not keep the app open
+            catch (AggregateException) { /* the one who started it hears about it */ }
+        }
+
         /// <summary>Writes one backup of `dbFile` into the folder, checks it, stamps the moment, and
         /// prunes. Returns the path written. Throws on failure so the caller can say why, after
         /// remembering the failure for the health warning.</summary>
@@ -251,17 +298,17 @@ namespace KillerNotes.Services
             NoteStore.IsOpen && NoteStore.IsActiveFile(dbFile)
                 ? NoteStore.CaptureBackupSource() : null;
 
-        public static string BackupNow(string folder, string dbFile, DateTime now, int keep, NoteStore.BackupSource? live)
+        public static string BackupNow(string folder, string dbFile, DateTime now, int keep, NoteStore.BackupSource? live, CancellationToken stop = default)
         {
-            try { return WriteBackup(folder, dbFile, now, keep, live); }
-            catch (Exception ex)
+            try { return WriteBackup(folder, dbFile, now, keep, live, stop); }
+            catch (Exception ex) when (!stop.IsCancellationRequested)
             {
                 RememberFailure(dbFile, now, ex.Message);
                 throw;
             }
         }
 
-        private static string WriteBackup(string folder, string dbFile, DateTime now, int keep, NoteStore.BackupSource? live)
+        private static string WriteBackup(string folder, string dbFile, DateTime now, int keep, NoteStore.BackupSource? live, CancellationToken stop)
         {
             Directory.CreateDirectory(folder);
             string dest = Path.Combine(folder, FileNameFor(dbFile, now));
@@ -272,8 +319,8 @@ namespace KillerNotes.Services
             {
                 if (live is { } origin)
                 {
-                    NoteStore.BackupFrom(origin, pending);   // consistent, and keyed like the source
-                    VerifyCopy(pending, origin.Password);
+                    NoteStore.BackupFrom(origin, pending, stop);   // consistent, and keyed like the source
+                    VerifyCopy(pending, origin.Password, stop);
                 }
                 else
                 {
@@ -283,6 +330,7 @@ namespace KillerNotes.Services
                     File.Copy(source, pending);
                     if (!SameBytes(source, pending)) throw new IOException("The backup copy does not match the database.");
                 }
+                stop.ThrowIfCancellationRequested();
                 File.Move(pending, dest);
             }
             finally
@@ -416,10 +464,14 @@ namespace KillerNotes.Services
 
         /// <summary>Opens a written copy with its key and runs quick_check; throws unless it is
         /// sound. A wrong key or damaged page throws from SQLite itself.</summary>
-        public static void VerifyCopy(string path, string? password)
+        public static void VerifyCopy(string path, string? password, CancellationToken stop = default)
         {
             using var db = OpenCopy(path, password);
-            string result = Scalar(db, "PRAGMA quick_check") as string ?? "";
+            using var interrupt = stop.Register(() => SQLitePCL.raw.sqlite3_interrupt(db.Handle!));
+            string result;
+            try { result = Scalar(db, "PRAGMA quick_check") as string ?? ""; }
+            catch (SqliteException) when (stop.IsCancellationRequested) { throw new OperationCanceledException(stop); }
+            stop.ThrowIfCancellationRequested();
             if (result != "ok") throw new IOException("The backup copy failed its check: " + result);
             Scalar(db, "SELECT count(*) FROM notes");
         }
