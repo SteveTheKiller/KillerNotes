@@ -350,7 +350,7 @@ namespace KillerNotes.Controls
 
         private static Button Push(string text, Action run, bool main = false)
         {
-            var button = new Button { Content = text, MinWidth = 80, Padding = new Thickness(14, 2, 14, 2), FontSize = 12, IsDefault = main }; button.SetResourceReference(StyleProperty, main ? "OutlineButton" : "SurfaceButton"); button.SetResourceReference(HeightProperty, "DialogButtonHeight");
+            var button = new Button { Content = text, MinWidth = 80, Padding = new Thickness(14, 2, 14, 2), FontSize = 12, IsDefault = main }; button.SetResourceReference(StyleProperty, main ? "PrimaryButton" : "SurfaceButton"); button.SetResourceReference(HeightProperty, "DialogButtonHeight");
             System.Windows.Automation.AutomationProperties.SetName(button, text); button.Click += (_, _) => run(); return button;
         }
         private static Button Push(string text, Func<Task> run, bool main = false) => Push(text, () => { _ = run(); }, main);
