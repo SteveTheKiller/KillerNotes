@@ -92,7 +92,7 @@ namespace KillerNotes.Screens
                 _typed.Stop();
                 _typed.Start();
             };
-            var field = K.Field(_search, K.Icon("search", 17, "DimTextBrush"), K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44), 44);
+            var field = K.Field(_search, before: K.Icon("search", 17, "DimTextBrush"), after: K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44), height: 44);
             field.Margin = new(12, 2, 0, 8);
             Put(field, 1, 0);
 

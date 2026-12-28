@@ -924,7 +924,7 @@ namespace KillerNotes.Screens
             }
             DockPanel.SetDock(_count, Dock.Right);
             row.Children.Add(_count);
-            row.Children.Add(k.Field(_box, k.Icon("search", 16, "DimTextBrush"), height: 44));
+            row.Children.Add(k.Field(_box, before: k.Icon("search", 16, "DimTextBrush"), height: 44));
             Child = row;
             Padding = new(10, 6, 4, 6);
             Background = k.Ground("BackgroundBrush");
