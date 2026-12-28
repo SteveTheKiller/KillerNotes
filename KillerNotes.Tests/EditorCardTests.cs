@@ -35,15 +35,18 @@ namespace KillerNotes.Tests
                 .Single(e => (string?)e.Attribute(X + "Name") == "EditorCard");
 
         [Fact]
-        public void EveryShortcutSurfaceStillExists()
+        public void EveryShortcutSurfaceStillExists() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             string src = File.ReadAllText(Path.Combine(Root(), "Shell", "ActionShortcuts.cs"));
-            string xaml = File.ReadAllText(Path.Combine(Root(), "Shell", "MainWindow.xaml"));
             var surfaces = Regex.Matches(src, @"\), ""([A-Za-z]+)""\),").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
             Assert.NotEmpty(surfaces);
             foreach (string name in surfaces)
-                Assert.True(xaml.Contains("x:Name=\"" + name + "\""), $"The shortcut table names {name}, which no longer exists, so its key drops off the tooltip.");
-        }
+                Assert.True(window.FindName(name) is FrameworkElement, $"The shortcut table names {name}, which the window doesn't find, so its key drops off the tooltip and works while the control is hidden.");
+            // The kit's footer brings the Portable link along, so no x:Name in the window's own XAML names it.
+            var link = ((KillerFamily.Controls.FooterCorner)window.FindName("FooterCell")).PortableText;
+            Assert.Same(link, window.FindName("PortableBadge"));
+            Assert.Equal("Ctrl+Shift+F12", System.Windows.Automation.AutomationProperties.GetAcceleratorKey(link));
+        });
 
         /// <summary>1.7.1: the editor card is a KillerUI tile card built in EditorCard.cs. The XAML element is an
         /// empty card, and the builder names every tile the old strips carried.</summary>

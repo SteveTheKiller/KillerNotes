@@ -28,6 +28,8 @@ namespace KillerNotes.Shell
             FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
             FooterLink.AddClickHandler(PortableBadge, Install_Click);
             PortableBadge.SetResourceReference(FrameworkElement.ToolTipProperty, "Str_Btn_Install");
+            // Ctrl+Shift+F12 looks the link up by this name, to say its key and to do nothing while the link is hidden (ActionShortcuts.cs).
+            this.RegisterName(nameof(PortableBadge), PortableBadge);
 #if NET48
             // The kit's ring instead of WPF's dotted line, which has the system's text color and vanishes on dark themes.
             foreach (var link in new[] { VersionLabel, PortableBadge, FooterCell.Copyright })
