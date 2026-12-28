@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -24,6 +25,7 @@ namespace KillerNotes.Shell
         private TextBlock? _kbDetail;
         private TextBlock? _kbHoverAct;   // caption of the key under the mouse
         private string? _kbHoverId;
+        private string? _kbFocusId;       // the key with the keyboard on it
         private readonly Dictionary<string, (Border Cap, TextBlock Act, Rectangle Bar)> _kbKeys = [];
         private readonly Dictionary<KbLayer, Button> _kbLayerBtns = [];
 
@@ -202,7 +204,7 @@ namespace KillerNotes.Shell
                     inner.Children.Add(capText);
                     inner.Children.Add(actHost);
                     inner.Children.Add(bar);
-                    var key = new Border
+                    var key = new KeyCap
                     {
                         Width = U * w - 4, Height = 44, CornerRadius = new CornerRadius(4),
                         BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 4, 0),
@@ -227,9 +229,16 @@ namespace KillerNotes.Shell
                     key.MouseLeave += (_, _2) =>
                     {
                         _kbHoverAct = null; _kbHoverId = null;
-                        _kbDetail?.Text = " ";
+                        KbShowDetail(_kbFocusId);   // back to the key with the keyboard on it, if there is one
                         lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(Controls.Anim.LowerMs)));
                         KbMarqueeStop(act);
+                    };
+                    key.GotKeyboardFocus += (_, _2) => { _kbFocusId = keyId; KbShowDetail(keyId); };
+                    key.LostKeyboardFocus += (_, _2) =>
+                    {
+                        _kbFocusId = null;
+                        key.Focusable = KbMap[_kbLayer].ContainsKey(keyId);
+                        KbShowDetail(_kbHoverId);
                     };
                     _kbKeys[id] = (key, act, bar);
                     r.Children.Add(key);
@@ -251,12 +260,32 @@ namespace KillerNotes.Shell
             host.Children.Add(_kbDetail);
         }
 
-        private void KbShowDetail(string id)
+        private void KbShowDetail(string? id)
         {
             if (_kbDetail is null) return;
-            if (KbMap[_kbLayer].TryGetValue(id, out var b))
+            if (id is not null && KbMap[_kbLayer].TryGetValue(id, out var b))
                 _kbDetail.Text = $"{Loc(KbSectionKeyFor(b.Cat))} :: {Loc(b.Label)}";
             else _kbDetail.Text = " ";
+        }
+
+        /// <summary>The shortcut in words, such as Ctrl+Shift+N. A cap with a picture on it goes by its name.</summary>
+        private static string KbSpoken(KbLayer layer, string id)
+        {
+            string cap = KbRows.SelectMany(row => row).First(key => key.Id == id).Cap;
+            if (cap.Length == 0 || cap[0] > '~') cap = id;
+            return string.Join("+", KbLayerMods[layer].Where(mod => mod[0] != 'R').Append(cap));
+        }
+
+        /// <summary>A key on the board. A plain Border has no automation peer, so a lit key would never reach a screen reader.</summary>
+        private sealed class KeyCap : Border
+        {
+#if NET48 || WINDOWS
+            protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this);
+#else
+            protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new Avalonia.Automation.Peers.ControlAutomationPeer(this);
+#endif
         }
 
         // ---- Caption marquee (hover a lit key whose caption is cut off) ----
@@ -331,14 +360,19 @@ namespace KillerNotes.Shell
                     act.Text = Loc(b.Label);
                     act.SetResourceReference(TextBlock.ForegroundProperty, "KnCat" + b.Cat);
                     act.Visibility = Visibility.Visible;
+                    cap.Focusable = true;
+                    System.Windows.Automation.AutomationProperties.SetName(cap, KbSpoken(layer, kv.Key) + "   " + act.Text);
                 }
                 else
                 {
                     cap.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
                     bar.Visibility = Visibility.Collapsed;
                     act.Visibility = Visibility.Collapsed;
+                    cap.Focusable = kv.Key == _kbFocusId;   // holding Ctrl for a look at its layer doesn't throw the keyboard out of the board
+                    System.Windows.Automation.AutomationProperties.SetName(cap, "");
                 }
             }
+            KbShowDetail(_kbHoverId ?? _kbFocusId);
             // Modifier caps that define the layer glow accent; the captions follow suit.
             string[] allMods = ["Ctrl", "RCtrl", "Shift", "RShift", "Alt", "RAlt"];
             foreach (var m in allMods)
