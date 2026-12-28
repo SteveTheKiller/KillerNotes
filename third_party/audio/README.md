@@ -126,7 +126,7 @@ Its locally calculated SHA-256 is
 The previous 1.7.4 archive remains for provenance.
 
 The engine is not embedded in the exe. `Services/SpeechEngine.cs` downloads it with the
-first speech model from the `speech-engine-1.9.5` release of this repository: the three
+first speech model from the `speech-engine-1.9.5-2` release of this repository: the three
 core DLLs plus ONE CPU backend, chosen from the processor's features (AVX2, AVX, SSE4.2 or
 baseline x64). Each file is pinned by SHA-256 and checked before it is installed under
 `%LOCALAPPDATA%\KillerNotes\speech\1.9.5`. The CPU backends are runtime-loaded modules
@@ -139,13 +139,17 @@ These are the files the release serves, and the hashes the app pins:
 
 | DLL | SHA-256 |
 |---|---|
-| `ggml-base.dll` | `90d9411c713e71e96937457fba6432f08cd9595ad539b3e21f5130fb82e42811` |
-| `ggml.dll` | `b300f1f6a73ce224e950630937d19a11b06aa051d0596d27bd2b2e82057d063c` |
-| `libwhisper.dll` | `36cc9ea86e96973cca62e2aca3ced617f24e27faea551f11fbd4180a5fb3680f` |
-| `ggml-cpu-x64.dll` | `0a5084ffbd679e89ebca1ba5910499a8d5e3ac7d378cab5fa917fdcea4fa2fce` |
-| `ggml-cpu-sse42.dll` | `9d5dc858f4afd6fa9d9d03af2854766383c3679db7b476b39dd5dc18c9291fa6` |
-| `ggml-cpu-sandybridge.dll` | `c943c52adba6d3054913e5431f297651e99a7768b0cab0bf37362da691e23cbe` |
-| `ggml-cpu-haswell.dll` | `a270be86d5657ac4bc61865dd78a628a9820f5708d485a11b23c9f9dfdc3b5ba` |
+| `ggml-base.dll` | `6a9b9750aa78bc00f554cf2c9fe262fcccff9292d29d2ebeab61e732b301165b` |
+| `ggml.dll` | `9aa6c07c71cc395b701787be4fb886853871341029fe36902662ae4b99934614` |
+| `libwhisper.dll` | `fc8dc06e459171c61d4321df5162d676dd7d09ddfd8583b03f1ba9bb14439bcc` |
+| `ggml-cpu-x64.dll` | `4556ee907144a66f98d9be5b27b11e9ebece9a4fc4a95ac64cdd1bffffe2276d` |
+| `ggml-cpu-sse42.dll` | `39dcf52fefafba4c7423949eab51aa0123863a9c842e4aaf8aa2ff59631fe1ef` |
+| `ggml-cpu-sandybridge.dll` | `4911aafc3563818cd1d3a08c2dc2ded52bf83a3e43f966a4a281a2c849e62a18` |
+| `ggml-cpu-haswell.dll` | `48e78386c6f0620d15b94abd90a867348d72d830e914ddfb2db9d7082085d49b` |
+
+KillerNotes 1.6.0 to 2.0.1 downloads the first build, from `speech-engine-1.9.5`. That release has to stay
+for them. The two builds differ only in the folder that whisper's error messages name: the second says
+`/_/`. Later versions accept both, so nobody downloads the engine again.
 
 Rebuild on Linux with CMake 4.2.3, Ninja 1.13.1 and llvm-mingw 20260616 (ucrt, x86_64):
 
@@ -170,6 +174,7 @@ cmake -S . -B ../whisper-build -G Ninja \
   -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_CUDA=OFF -DGGML_VULKAN=OFF \
   -DGGML_BLAS=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON \
   -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_CURL=OFF \
+  "-DCMAKE_C_FLAGS=-ffile-prefix-map=$(dirname "$PWD")=/_" "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$(dirname "$PWD")=/_" \
   '-DCMAKE_SHARED_LINKER_FLAGS=-static-libgcc -static-libstdc++' \
   '-DCMAKE_MODULE_LINKER_FLAGS=-static-libgcc -static-libstdc++'
 cmake --build ../whisper-build -j12

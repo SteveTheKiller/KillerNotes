@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using KillerNotes.Services;
 using Xunit;
 
@@ -130,6 +131,18 @@ namespace KillerNotes.Tests
                 Assert.True(SpeechModels.HashMatches(Path.Combine(dir, file), sha), file);
                 Assert.Equal(bytes, new FileInfo(Path.Combine(dir, file)).Length);
             }
+        }
+
+        // An app update must not turn dictation off for somebody who has the engine: a file with neither hash is deleted.
+        [Fact]
+        public void TheEngineOfAnEarlierVersionIsStillAccepted()
+        {
+            foreach (var (file, sha) in SpeechEngine.Core.Select(f => (f.File, f.Sha256)).Concat(SpeechEngine.CpuBuilds.Select(f => (f.File, f.Sha256))))
+            {
+                Assert.Matches("^[0-9a-f]{64}$", SpeechEngine.EarlierSha256[file]);
+                Assert.NotEqual(sha, SpeechEngine.EarlierSha256[file]);
+            }
+            Assert.Equal(SpeechEngine.Core.Length + SpeechEngine.CpuBuilds.Length, SpeechEngine.EarlierSha256.Count);
         }
 
         [Fact]
