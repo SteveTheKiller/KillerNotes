@@ -101,15 +101,15 @@ It is a full editor, with encrypted notepads, groups and tags, Markdown, sketche
 <td width="50%"><img src="notes-landing/screenshots/03.png" alt="Sepulchre theme with the sidebar on the right and a Markdown runbook in Split view"><br><sub>Sepulchre, sidebar on the right: Split view shows Markdown source and the rendered page side by side.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/04.png" alt="Dark theme with a teal accent, tabs on the bottom, and the tab card open"><br><sub>Dark in teal, tabs on the bottom: the tab card moves the tabs or closes the others.</sub></td>
-<td width="50%"><img src="notes-landing/screenshots/05.png" alt="Black theme with a red accent showing one note highlighted in thirteen languages with line numbers"><br><sub>Black in red: one note highlighted in thirteen languages, with line numbers.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/04.png" alt="Light theme with an orange accent, tabs on the bottom, and the tab card open"><br><sub>Light in orange, tabs on the bottom: the tab card moves the tabs or closes the others.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/05.png" alt="Black theme with a green accent showing one note highlighted in thirteen languages with line numbers"><br><sub>Black in green: one note highlighted in thirteen languages, with line numbers.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="notes-landing/screenshots/09.png" alt="Dark theme with a purple accent, tabs in the title bar, and the sidebar hidden"><br><sub>Dark in purple: tabs in the title bar and the sidebar hidden.</sub></td>
 <td width="50%"><img src="notes-landing/screenshots/07.png" alt="98SE theme with a Markdown runbook in Source view and the editor card open"><br><sub>98SE: a Markdown runbook in Source view with the editor card.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/06.png" alt="Malaise theme with SketchPad, Dictation waveform, and speech model chooser"><br><sub>Malaise: a rack diagram, recording waveform, and offline speech model chooser.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/06.png" alt="Mourning theme with SketchPad, Dictation waveform, and speech model chooser"><br><sub>Mourning: a rack diagram, recording waveform, and offline speech model chooser.</sub></td>
 <td width="50%"><img src="notes-landing/screenshots/14.png" alt="KillerNotes unlock screen with a password visibility control"><br><sub>Unlock an encrypted notebook or choose another database.</sub></td>
 </tr>
 </table>
