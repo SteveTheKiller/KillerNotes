@@ -111,7 +111,7 @@ namespace KillerNotes.Controls
             // The card and not the window, because the shadow around it isn't the same in every theme.
             var inside = new Grid { Width = Wide }; foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) inside.RowDefinitions.Add(new RowDefinition { Height = height });
             // Many devices or a small screen: the page scrolls, and the buttons stay.
-            var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height - 140) };
+            var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height / Math.Max(1, KillerFamily.Windowing.DialogScale.Of(owner)) - 140) };
             Grid.SetRow(scrolls, 1); Grid.SetRow(_foot, 2); inside.Children.Add(caption); inside.Children.Add(scrolls); inside.Children.Add(_foot);
             _card.SetResourceReference(StyleProperty, "DialogCard"); _card.Content = inside; Content = _card;
 
@@ -127,6 +127,7 @@ namespace KillerNotes.Controls
             _desk.Changed += Show; _host.Changed += Heard; Closed += (_, _) => End();
             Closing += (_, e) => { if (e.Cancel || !Anim.FadeOutAndClose(this, ref _leaving)) return; e.Cancel = true; _card.IsHitTestVisible = false; };
             Show();
+            KillerFamily.Windowing.DialogScale.Apply(this);
         }
 
         private bool _leaving;
