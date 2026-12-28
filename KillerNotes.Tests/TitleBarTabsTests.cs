@@ -152,8 +152,8 @@ namespace KillerNotes.Tests
                 if (Faces(strip).Count() < 2) failures.Add("Only one tab shows at 1080 wide.");
                 window.Width = 1600;
 
-                // One open note has no strip. The second brings it back, and with room for one tab and its buttons beside
-                // the folded search it stays in the title bar with the other note in the overflow menu.
+                // One open note has no strip. The second brings it back, and with room for two tabs that aren't crowded beside
+                // the folded search it stays in the title bar. With more notes open the overflow button needs its room too.
                 Call(window, "CloseTabsBut", many[many.Count - 1]);
                 Call(window, "AfterTabsChanged");
                 Settle(window);
@@ -163,17 +163,20 @@ namespace KillerNotes.Tests
                 if (strip.Visibility != Visibility.Collapsed) failures.Add("The strip shows with one note open.");
                 host.OpenNote(a);
                 if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide beside one note, want 308.");
-                window.Width -= stretch + 278 - 170;   // 308 open, 30 folded; one crowded tab takes 168 with its curves and buttons
+                window.Width -= stretch + 278 - 284;   // 308 open, 30 folded; two tabs at 120 take 282 with their curves and the button
                 InTitle("two tabs in a short stretch");
                 if (System.Math.Abs(search.ActualWidth - 30) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide in the short stretch, want its icon.");
-                if (Faces(strip).Count() != 1) failures.Add($"{Faces(strip).Count()} tabs show in the short stretch, want one.");
-                if (Tabs(window).Tabs.First(t => t.IsStripVisible).NoteId != a) failures.Add("The open note has no tab in the short stretch.");
+                if (Faces(strip).Count() != 2) failures.Add($"{Faces(strip).Count()} tabs show in the short stretch, want both.");
                 window.Width -= 6;
                 InRow("two tabs a few pixels short");
                 if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide with the tabs in their row, want 308.");
                 window.Width += 6;
                 host.OpenNote(b); host.OpenNote(c); host.OpenNote(many[0]);
+                InRow("five tabs without room for the overflow button");
+                window.Width += 26;
                 InTitle("five tabs in a short stretch");
+                if (Faces(strip).Count() != 2) failures.Add($"{Faces(strip).Count()} of five tabs show in the short stretch, want two.");
+                if (!Tabs(window).Tabs.Any(t => t.IsStripVisible && t.NoteId == many[0])) failures.Add("The open note has no tab in the short stretch.");
 
                 window.Width = window.MinWidth;
                 InRow("the narrowest window");
