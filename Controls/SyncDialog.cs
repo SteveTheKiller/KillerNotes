@@ -373,7 +373,7 @@ namespace KillerNotes.Controls
         /// <summary>The same button with an icon before its word, or after it. <paramref name="mirrored"/> takes its place in a right-to-left language.</summary>
         private static Button Drawn(string icon, Button button, string? mirrored = null, bool after = false)
         {
-            var both = new StackPanel { Orientation = Orientation.Horizontal }; var word = new TextBlock { Text = (string)button.Content, Margin = after ? new Thickness(0, 0, 7, 0) : new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var both = new StackPanel { Orientation = Orientation.Horizontal }; var word = new TextBlock { Text = $"{button.Content}",Margin = after ? new Thickness(0, 0, 7, 0) : new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var glyph = new Glyph { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
 #if NET48 || WINDOWS
             var style = new Style(typeof(Glyph)); style.Setters.Add(new Setter(TextBlock.TextProperty, icon));
