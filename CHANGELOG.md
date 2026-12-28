@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 2.0.2 adds encrypted sync between your computers and phones without an account, stops Windows from wearing down a note's photos with every save, and makes large notepads much faster.
 
+### Security
+
+- An imported or pasted note that can't be fully checked for outside pictures is refused. A paste keeps its plain text.
+
 ### Fixed
 
 - On Windows, saving a note no longer lowers the quality of its JPEG photos or stops its animated GIFs, and undo brings a deleted picture back instead of an empty space.

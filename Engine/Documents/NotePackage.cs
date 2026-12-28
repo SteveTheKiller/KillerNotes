@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using KillerFamily.Files;
 
 namespace KillerNotes.Documents
 {
@@ -166,7 +167,7 @@ namespace KillerNotes.Documents
             {
                 using var reader = XmlReader.Create(new MemoryStream(part),
                     new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false });
-                return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+                return BoundedXml.Load(reader, LoadOptions.PreserveWhitespace);
             }
 
             private static byte[] Bytes(ZipArchiveEntry part)

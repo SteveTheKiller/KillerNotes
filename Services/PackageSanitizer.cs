@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using System.Xml.Linq;
+using KillerFamily.Files;
 
 namespace KillerNotes.Services
 {
@@ -19,18 +19,18 @@ namespace KillerNotes.Services
         public static System.Windows.IDataObject? SanitizePaste(System.Windows.IDataObject data)
         {
             byte[]? clean = null;
-            bool tooLarge = false;
+            bool refused = false;
             try { clean = CleanedPackage(data); }
-            catch (PackageTooLargeException) { tooLarge = true; }   // the paste still has its text
+            catch (PackageRefusedException) { refused = true; }   // the paste still has its text
             // A dirty package's plain Xaml twin can name the same outside picture, so it never
             // travels with a cleaned package; on its own it goes only when it names one itself.
-            bool dropXaml = tooLarge || clean != null || XamlNamesOutsidePicture(data);
+            bool dropXaml = refused || clean != null || XamlNamesOutsidePicture(data);
             if (clean == null && !dropXaml) return null;
             var copy = new System.Windows.DataObject();
             foreach (string format in data.GetFormats(false))
             {
                 if (clean != null && format == System.Windows.DataFormats.XamlPackage) { copy.SetData(format, new MemoryStream(clean)); continue; }
-                if (tooLarge && format == System.Windows.DataFormats.XamlPackage) continue;
+                if (refused && format == System.Windows.DataFormats.XamlPackage) continue;
                 if (dropXaml && format == System.Windows.DataFormats.Xaml) continue;
                 try { copy.SetData(format, data.GetData(format, false)); }
                 catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or OutOfMemoryException) { }
@@ -107,7 +107,7 @@ namespace KillerNotes.Services
                     if (s.CanSeek) s.Position = 0;
                 }
                 if (string.IsNullOrWhiteSpace(xaml)) return false;
-                return PackageCleaner.OutsideReferences(XDocument.Parse(xaml)).Count > 0;
+                return PackageCleaner.OutsideReferences(BoundedXml.Parse(xaml!)).Count > 0;
             }
             catch (System.Xml.XmlException) { return true; }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or IOException or NotSupportedException)

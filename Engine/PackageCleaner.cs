@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
+using KillerFamily.Files;
 
 namespace KillerNotes.Services
 {
@@ -20,8 +22,8 @@ namespace KillerNotes.Services
         private static readonly string[] SourceAttributes = ["Source", "UriSource", "ImageSource", "BaseUri", "NavigateUri"];
 
         /// <summary>The blob with every outside reference removed, or the same array when it had
-        /// none or is not a package this can read. One that unpacks to far too much throws
-        /// PackageTooLargeException.</summary>
+        /// none or is not a package this can read. One that nothing could look through throws
+        /// PackageRefusedException.</summary>
         internal static byte[] WithoutOutsideReferences(byte[] blob)
         {
             if (!PackageParts.IsPackage(blob)) return blob;
@@ -38,10 +40,15 @@ namespace KillerNotes.Services
         private static byte[]? Cleaned(byte[] part)
         {
             XDocument doc;
-            try { doc = XDocument.Load(new MemoryStream(part, writable: false), LoadOptions.PreserveWhitespace); }
-            // A picture, or XML too broken for the editor. Only this part is passed over, so a
-            // broken one cannot shield the rest.
-            catch (System.Xml.XmlException) { return null; }
+            try { doc = BoundedXml.Load(new MemoryStream(part, writable: false), LoadOptions.PreserveWhitespace); }
+            catch (XmlException)
+            {
+                // The editor opens deeper parts than this reads, so one of those must not go on to it.
+                if (IsRefused(part)) throw new PackageTooDeepException();
+                // A picture, or XML too broken for the editor. Only this part is passed over, so a
+                // broken one cannot shield the rest.
+                return null;
+            }
             var outside = OutsideReferences(doc);
             if (outside.Count == 0) return null;
             // A bitmap left without its source will not load, and a package that will not
@@ -60,6 +67,20 @@ namespace KillerNotes.Services
             var clean = new MemoryStream();
             doc.Save(clean, SaveOptions.DisableFormatting);
             return clean.ToArray();
+        }
+
+        // Whether a part was left unread because of its depth or its document type, whatever it is called:
+        // the package can point at a part with a picture's name.
+        private static bool IsRefused(byte[] part)
+        {
+            using var reader = XmlReader.Create(new MemoryStream(part, writable: false), new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, XmlResolver = null });
+            try
+            {
+                while (reader.Read())
+                    if (reader.NodeType == XmlNodeType.DocumentType || reader.Depth > BoundedXml.MaximumDepth) return true;
+            }
+            catch (XmlException) { }
+            return false;
         }
 
         // Both spellings carry a URI: the attribute (UriSource="...", or the

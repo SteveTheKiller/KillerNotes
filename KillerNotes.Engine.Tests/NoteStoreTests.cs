@@ -127,6 +127,31 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(comesIn ? 2 : 1, NoteStore.List<NoteRecord>().Count());
         }
 
+        // The editor on Windows opens 500 levels, so a part that is only passed over would keep its outside picture.
+        [Theory]
+        [InlineData("Xaml/Document.xaml", "", 300, false)]
+        [InlineData("Xaml/Document.dat", "", 300, false)]
+        [InlineData("Xaml/Image1.png", "", 300, false)]   // the note under a picture's name
+        [InlineData("Xaml/Document.xaml", "", 20000, false)]
+        [InlineData("Xaml/Document.xaml", "<!DOCTYPE Section [<!ENTITY e \"x\">]>", 0, false)]
+        [InlineData("Xaml/Document.xaml", "", 100, true)]
+        public void ASharedNoteThatCannotBeLookedThroughStaysOut(string mainPart, string before, int levels, bool comesIn)
+        {
+            byte[] body = Packages.With(before + "<Section>" + string.Concat(Enumerable.Repeat("<Section>", levels)) +
+                "<Paragraph><Run>hi</Run><InlineUIContainer><Image Source=\"\\\\host\\share\\x.png\"/></InlineUIContainer></Paragraph>" +
+                string.Concat(Enumerable.Repeat("</Section>", levels)) + "</Section>", mainPart);
+            string file = Path.Combine(_folder, "shared.knote");
+            long own = Add("Shared", body, "hi");
+            NoteStore.ExportNote(own, file, null);
+
+            if (comesIn) NoteStore.ImportNotes(file, null);
+            else Assert.Throws<PackageTooDeepException>(() => NoteStore.ImportNotes(file, null));
+
+            var copies = NoteStore.List<NoteRecord>().Where(n => n.Id != own).ToList();
+            Assert.Equal(comesIn ? 1 : 0, copies.Count);
+            Assert.All(copies, n => Assert.DoesNotContain("host", Packages.Text(NoteStore.LoadContent(n.Id)!, mainPart)));
+        }
+
         [Fact]
         public void FreeSpaceIsReadWhereTheNotepadIs()
         {

@@ -6,9 +6,15 @@ using System.IO.Compression;
 
 namespace KillerNotes.Services
 {
-    /// <summary>A package unpacks to more than a note can be. It is not a damaged one, which can be kept as it is:
-    /// nothing could look through this one, so it must not be stored or pasted.</summary>
-    internal sealed class PackageTooLargeException() : Exception("The note is too large to open safely.");
+    /// <summary>A package nothing could look through. It is not a damaged one, which can be kept as it is: the editor
+    /// may open this one, so it must not be stored or pasted.</summary>
+    internal abstract class PackageRefusedException(string message) : Exception(message);
+
+    /// <summary>It unpacks to more than a note can be.</summary>
+    internal sealed class PackageTooLargeException() : PackageRefusedException("The note is too large to open safely.");
+
+    /// <summary>A part nests deeper than any note, or brings a document type, which no note has.</summary>
+    internal sealed class PackageTooDeepException() : PackageRefusedException("The note is built in a way that is not safe to open.");
 
     /// <summary>
     /// The XAML files inside a stored rich note, which is a XamlPackage: a zip by the Open Packaging

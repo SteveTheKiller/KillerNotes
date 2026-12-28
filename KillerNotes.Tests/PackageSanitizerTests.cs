@@ -202,6 +202,29 @@ namespace KillerNotes.Tests
             Assert.Equal("lure", clean.GetData(DataFormats.UnicodeText));
         });
 
+        /// <summary>WPF opens a note of 300 levels, so one that is too deep to look through is never handed to it.</summary>
+        [Fact]
+        public void APackageThatIsTooDeepToLookThroughIsNotPasted() => Sta.Run(() =>
+        {
+            byte[] deep = PictureBlob(x => Regex.Replace(x, "^(<Section[^>]*>)(.*)(</Section>)$", m => m.Groups[1].Value +
+                string.Concat(Enumerable.Repeat("<Section>", 300)) + m.Groups[2].Value + string.Concat(Enumerable.Repeat("</Section>", 300)) + m.Groups[3].Value,
+                RegexOptions.Singleline));
+            var doc = new FlowDocument();
+            new TextRange(doc.ContentStart, doc.ContentEnd).Load(new MemoryStream(deep), DataFormats.XamlPackage);
+            Assert.Contains("lure", new TextRange(doc.ContentStart, doc.ContentEnd).Text);
+
+            var data = new DataObject();
+            data.SetData(DataFormats.XamlPackage, new MemoryStream(deep));
+            data.SetData(DataFormats.Xaml, Xaml(deep));
+            data.SetData(DataFormats.UnicodeText, "lure");
+            IDataObject? clean = PackageSanitizer.SanitizePaste(data);
+
+            Assert.NotNull(clean);
+            Assert.False(clean!.GetDataPresent(DataFormats.XamlPackage));
+            Assert.False(clean.GetDataPresent(DataFormats.Xaml));
+            Assert.Equal("lure", clean.GetData(DataFormats.UnicodeText));
+        });
+
         /// <summary>WPF throws when a paste is given an object with nothing in it.</summary>
         [Fact]
         public void APackageThatIsTooLargeAndAloneCancelsThePaste() => Sta.Run(() =>
