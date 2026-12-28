@@ -71,13 +71,13 @@ namespace KillerNotes.Screens
             _more = K.Button(new Panel(), W["Sketch_MoreColors"].TrimEnd('.', '…'), MoreColors, Small);
             _options = Options();
 
-            var chosen = new Grained
+            var chosen = new Surface
             {
                 Child = new Sideways(_chosen),
                 Background = K.Ground("MenuBackgroundBrush"), BorderBrush = K.P["MenuBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(8),
             };
-            chosen.Cover(K);
+            chosen.Cover(K.P);
             _chosenBar = chosen;
             _all.Children.AddRange([_top, Board, _chosenBar, _tools, _options]);
             Child = _all;

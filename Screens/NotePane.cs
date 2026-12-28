@@ -697,8 +697,8 @@ namespace KillerNotes.Screens
             string text = Current == null ? "" : _problem.Length > 0 ? _problem : Reason();
             if (text.Length == 0) { Place(); return; }
             var line = K.Text(text, 13.5, "MenuTextBrush");
-            var banner = new Grained { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9) };
-            banner.Cover(K);
+            var banner = new Surface { Child = line, Background = K.P["MenuBackgroundBrush"], BorderBrush = K.P["WarnBrush"], BorderThickness = new(3, 0, 0, 0), Padding = new(14, 9) };
+            banner.Cover(K.P);
             _banner = banner;
             AutomationProperties.SetLiveSetting(_banner, AutomationLiveSetting.Polite);
             SetRow(_banner, 1);
@@ -812,7 +812,7 @@ namespace KillerNotes.Screens
 
     /// <summary>Cut, copy and paste over the selected text, and the way into a link. A recording has a
     /// list of what can be done with it above them.</summary>
-    internal sealed class SelectionBar : Grained
+    internal sealed class SelectionBar : Surface
     {
         internal SelectionBar(AppView app, NotePane pane)
         {
@@ -878,7 +878,7 @@ namespace KillerNotes.Screens
             BorderBrush = k.P["MenuBorderBrush"];
             BorderThickness = new(1);
             CornerRadius = k.P.Corner("PanelCornerRadius");
-            Cover(k);
+            Cover(k.P);
             BoxShadow = k.Lift("0 4 16 0 #90000000");
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Top;
@@ -891,7 +891,7 @@ namespace KillerNotes.Screens
     }
 
     /// <summary>Looks for words in the open note.</summary>
-    internal sealed class FindBar : Grained
+    internal sealed class FindBar : Surface
     {
         private readonly AppView _app;
         private readonly NotePane _pane;
@@ -928,7 +928,7 @@ namespace KillerNotes.Screens
             Child = row;
             Padding = new(10, 6, 4, 6);
             Background = k.Ground("BackgroundBrush");
-            Cover(k);
+            Cover(k.P);
         }
 
         internal string Count => _count.Text ?? "";

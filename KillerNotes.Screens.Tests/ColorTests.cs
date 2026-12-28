@@ -354,7 +354,7 @@ namespace KillerNotes.Screens.Tests
                 await phone.Until(() => phone.App.Background is Avalonia.Media.ImageBrush { Stretch: Avalonia.Media.Stretch.None });
                 phone.Picture("67-TrashPolka-note");
                 // One behind the note. Two would make it stronger than on the panel.
-                Assert.Single(phone.App.GetVisualDescendants().OfType<Grain>(), g => !g.GetVisualAncestors().Any(a => a is Grained));
+                Assert.Single(phone.App.GetVisualDescendants().OfType<Grain>(), g => !g.GetVisualAncestors().Any(a => a is Surface));
                 phone.App.OpenPanel();
                 phone.Picture("67-TrashPolka-panel");
                 phone.App.ClosePanel(atOnce: true);
@@ -391,7 +391,7 @@ namespace KillerNotes.Screens.Tests
                 {
                     phone.Settle();
                     phone.Picture($"74-{theme}-{name}");
-                    var card = under.GetVisualDescendants().OfType<Grained>().First(g => under == phone.App.Note ? g is SelectionBar : g.BorderBrush == phone.App.Kit.P["MenuBorderBrush"]);
+                    var card = under.GetVisualDescendants().OfType<Surface>().First(g => under == phone.App.Note ? g is SelectionBar : g.BorderBrush == phone.App.Kit.P["MenuBorderBrush"]);
                     Assert.Equal(has, card.BoxShadow.Count > 0);
                 }
                 _ = Dialogs.Ask(phone.App, "Delete \"Rack\"?", null, "trash", phone.App.Kit.W["Btn_Delete"]);

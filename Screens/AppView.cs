@@ -102,7 +102,8 @@ namespace KillerNotes.Screens
                 _ink = Ink.Has(palette) ? new Ink(palette, Host.Log) : null;
                 DrawInk();
             }
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { HasGrain = Settings.Is(Grain.Setting, true), Failed = Failed };
+            Grain.IsOn = Settings.Is(Grain.Setting, true);
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { Failed = Failed };
         }
 
         /// <summary>Something a tap started went wrong, such as writing to a disk that is full. It says so, and the app goes on.</summary>
@@ -140,7 +141,7 @@ namespace KillerNotes.Screens
             Foreground = Kit.P.Flat("TextBrush");
             Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.P.Flat("PaneBrush");
             _grain.Children.Clear();
-            _grain.Children.Add(new Grain(Kit));
+            _grain.Children.Add(new Grain(Kit.P));
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
             Note.Build();
@@ -546,7 +547,7 @@ namespace KillerNotes.Screens
         {
             if (_toast != null) _root.Children.Remove(_toast);
             _toastEnds?.Stop();
-            var toast = new Grained
+            var toast = new Surface
             {
                 Child = Kit.Text(text, 14.5, "MenuTextBrush"),
                 Background = Kit.Ground("MenuBackgroundBrush"),
@@ -560,7 +561,7 @@ namespace KillerNotes.Screens
                 VerticalAlignment = VerticalAlignment.Bottom,
                 IsHitTestVisible = false,
             };
-            toast.Cover(Kit);
+            toast.Cover(Kit.P);
             _toast = toast;
             AutomationProperties.SetLiveSetting(_toast,AutomationLiveSetting.Polite);
             AutomationProperties.SetName(_toast, text);

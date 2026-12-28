@@ -13,14 +13,13 @@ namespace KillerNotes.Screens
     /// </summary>
     internal sealed class Ink
     {
-        /// <summary>The ground of a button that the Windows app leaves open to the note's picture.</summary>
+        /// <summary>The ground of a button that lets the picture show through.</summary>
         internal const string Button = "Button";
 
         /// <summary>How much smaller than in a window on a monitor the pictures are drawn.</summary>
         internal const double Scale = 0.8;
 
-        // The theme's color below, which picture, and how strong it is. The note has the strength the
-        // Windows app gives its page (Shell/PageInk.cs).
+        // The theme's color below, which picture, and how strong it is.
         private static readonly (string Name, string Ground, int Seed, double Strength)[] Parts =
         [
             ("PaneBrush", "PaneBrush", TrashPolkaInk.WindowSeed, 0.13),

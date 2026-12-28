@@ -8,7 +8,7 @@ using Avalonia.Media;
 namespace KillerNotes.Screens
 {
     /// <summary>Something that covers the whole screen, with a title and a way back at the top.</summary>
-    internal class Page : Grained
+    internal class Page : Surface
     {
         protected AppView App { get; }
         protected Kit K => App.Kit;
@@ -18,7 +18,7 @@ namespace KillerNotes.Screens
         {
             App = app;
             Background = app.Kit.Ground("BackgroundBrush");
-            Cover(app.Kit);
+            Cover(app.Kit.P);
         }
 
         /// <summary>Puts what was made on the page into the note, because the note is being saved or put away.
