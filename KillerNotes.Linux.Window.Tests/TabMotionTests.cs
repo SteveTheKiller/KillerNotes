@@ -21,10 +21,24 @@ namespace KillerNotes.Linux.Window.Tests
         private static Control Cell(RealWindow real, NoteTab tab) => (Control)Strip(real).TabItems.ContainerFromItem(tab)!;
         private static double X(RealWindow real, NoteTab tab) => Cell(real, tab).TranslatePoint(new Point(), Strip(real).TabItems)!.Value.X;
 
+        /// <summary>Until every tab is fully there and has stopped moving, however long that takes.</summary>
         private static async Task Rest(RealWindow real)
         {
-            for (int i = 0; i < 25 / Anim.Speed; i++) { real.Settle(); await Task.Delay(25); }
+            double[]? last = null;
+            int still = 0;
+            await real.Until(() =>
+            {
+                var cells = Set(real).Tabs.Select(tab => Strip(real).TabItems.ContainerFromItem(tab)).ToList();
+                bool there = cells.All(cell => cell is { Opacity: 1 });
+                double[] now = there ? [.. Set(real).Tabs.Select(tab => InWindow(real, tab))] : [];
+                still = there && last?.SequenceEqual(now) == true ? still + 1 : 0;
+                last = now;
+                return still >= 8;
+            }, "the tabs to rest", 30);
         }
+
+        /// <summary>A closed tab can't be clicked until its fade is over, and then it is gone or back.</summary>
+        private static Task FadeEnds(RealWindow real, Control cell) => real.Until(() => cell.IsHitTestVisible, "the fade to end", 30);
 
         /// <summary>The window stays for the next test, so the look at each layout has to end.</summary>
         private static async Task AtEachLayout(RealWindow real, Action look, Func<Task> during)
@@ -36,7 +50,7 @@ namespace KillerNotes.Linux.Window.Tests
             finally { strip.LayoutUpdated -= Look; }
         }
 
-        /// <summary>Tabs in the row above the page or in the title bar, and motions slow enough to look at on a busy computer.</summary>
+        /// <summary>Tabs in the row above the page or in the title bar, and motions so slow that a busy computer can't miss one between two looks.</summary>
         private static Task With(int tabs, Func<RealWindow, Task> test, Theme? theme = null) => RealWindow.Run(async real =>
         {
             var was = ThemeManager.Current;
@@ -57,7 +71,7 @@ namespace KillerNotes.Linux.Window.Tests
                 if (theme is { } wanted) ThemeManager.Apply(wanted);
                 while (Set(real).Tabs.Count < tabs) real.WriteNote("a note in a tab");
                 await Rest(real);
-                Anim.Speed = .2;
+                Anim.Speed = .05;
                 await test(real);
             }
             finally
@@ -90,12 +104,12 @@ namespace KillerNotes.Linux.Window.Tests
             var before = tabs.ToDictionary(tab => tab, tab => InWindow(real, tab));
             double by = titleBar ? cell.Bounds.Width : -cell.Bounds.Width;
             Call(real, "CloseTab", tabs[1].NoteId);
-            await real.Until(() => cell.Opacity is > 0 and < 1, "the tab to fade");
+            await real.Until(() => cell.Opacity is > 0 and < 1, "the tab to fade", 30);
             Assert.Equal(4, Set(real).Tabs.Count);
             Assert.All(tabs, tab => Assert.Equal(before[tab], InWindow(real, tab), 1));
-            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go");
+            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go", 30);
             var seen = new List<double>();
-            for (int i = 0; i < 100 && (seen.Count == 0 || Math.Abs(seen[^1]) < Math.Abs(by) - .5); i++)
+            for (int i = 0; i < 1000 && (seen.Count == 0 || Math.Abs(seen[^1]) < Math.Abs(by) - .5); i++)
             {
                 real.Settle();
                 seen.Add(InWindow(real, move[0]) - before[move[0]]);
@@ -145,7 +159,7 @@ namespace KillerNotes.Linux.Window.Tests
             long id = real.NoteId;
             Call(real, "CloseTab", id);
             real.Named<TextBox>("TitleBox").Text = "typed at the last moment";
-            await real.Until(() => real.NoteId != id, "the next note to open");
+            await real.Until(() => real.NoteId != id, "the next note to open", 30);
             Assert.Equal("typed at the last moment", NoteStore.GetNote(id)!.Title);
         });
 
@@ -155,28 +169,37 @@ namespace KillerNotes.Linux.Window.Tests
         {
             long id = real.NoteId;
             var tab = Set(real).Find(id)!;
-            Call(real, "CloseTab", id);
-            await real.InDialog<InputDialog>(() => real.Press(Key.K, RawInputModifiers.Control), _ => Task.Delay((int)(2 * Anim.FadeMs / Anim.Speed)));
+            var cell = Cell(real, tab);
+            // In one go and slower still, or the tab can be gone before the dialog is there: it reads the clipboard first,
+            // and the window goes on working meanwhile. A link for a note that is gone is turned down (IsStillOpen).
+            Anim.Speed = .01;
+            void Open()
+            {
+                Call(real, "CloseTab", id);
+                Assert.False(cell.IsHitTestVisible);
+                real.Press(Key.K, RawInputModifiers.Control);
+            }
+            await real.InDialog<InputDialog>(Open, _ => { Anim.Speed = .05; return FadeEnds(real, cell); });
             Assert.Equal(id, real.NoteId);
             Assert.Contains(tab, Set(real).Tabs);
-            await real.Until(() => Cell(real, tab).Opacity == 1, "the tab to come back");
+            await real.Until(() => Cell(real, tab).Opacity == 1, "the tab to come back", 30);
         });
 
         [Fact]
         public Task ASketchPadOpenedWhileTheTabFadesKeepsTheNoteOpen() => With(3, async real =>
         {
             long id = real.NoteId;
+            var cell = Cell(real, Set(real).Find(id)!);
             Call(real, "CloseTab", id);
             real.Press(Key.F7);
             var pad = RealWindow.Windows.OfType<SketchPadWindow>().Single(w => w.IsVisible);
             try
             {
-                await Task.Delay((int)(2 * Anim.FadeMs / Anim.Speed));
-                real.Settle();
+                await FadeEnds(real, cell);
                 Assert.Equal(id, real.NoteId);
             }
             finally { pad.Close(); }
-            await real.Until(() => !RealWindow.Windows.OfType<SketchPadWindow>().Any(w => w.IsVisible), "the pad to close");
+            await real.Until(() => !RealWindow.Windows.OfType<SketchPadWindow>().Any(w => w.IsVisible), "the pad to close", 30);
 
             // One that was open before is no reason to keep the tab.
             real.Press(Key.F7);
@@ -184,7 +207,7 @@ namespace KillerNotes.Linux.Window.Tests
             try
             {
                 Call(real, "CloseTab", id);
-                await real.Until(() => real.NoteId != id, "the next note to open");
+                await real.Until(() => real.NoteId != id, "the next note to open", 30);
             }
             finally { pad.Close(); }
         });
@@ -224,9 +247,9 @@ namespace KillerNotes.Linux.Window.Tests
             var tab = Set(real).Tabs[1];
             var cell = Cell(real, tab);
             Call(real, "CloseTab", tab.NoteId);
-            await real.Until(() => cell.Opacity < .6, "the tab to fade");
+            await real.Until(() => cell.Opacity < .6, "the tab to fade", 30);
             real.Shoot("tab-motion-98-fading");
-            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go");
+            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go", 30);
             for (int i = 0; i < 3; i++) { real.Settle(); await Task.Delay(100); real.Shoot($"tab-motion-98-sliding-{i}"); }
             await Rest(real);
             var after = TitleBar(real);
@@ -243,9 +266,9 @@ namespace KillerNotes.Linux.Window.Tests
             var tab = Set(real).Tabs[1];
             var cell = Cell(real, tab);
             Call(real, "CloseTab", tab.NoteId);
-            await real.Until(() => cell.Opacity < .6, "the tab to fade");
+            await real.Until(() => cell.Opacity < .6, "the tab to fade", 30);
             real.Shoot("tab-motion-dark-fading");
-            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go");
+            await real.Until(() => Set(real).Tabs.Count == 3, "the tab to go", 30);
             for (int i = 0; i < 3; i++) { real.Settle(); await Task.Delay(100); real.Shoot($"tab-motion-dark-sliding-{i}"); }
         }, Theme.Dark);
 

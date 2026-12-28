@@ -45,7 +45,7 @@ namespace KillerNotes.Linux.Window.Tests
                 RealWindow.Shoot("group-manager-divider", manager);
                 Assert.InRange(panes.ColumnDefinitions[0].ActualWidth, was + 50, was + 70);
             }
-            finally { Close(real, manager); }
+            finally { await Close(real, manager); }
         });
 
         [Fact]
@@ -74,13 +74,15 @@ namespace KillerNotes.Linux.Window.Tests
                 }
                 Assert.True(long_ > 0, "no title is longer than its cell, so nothing was there to stop");
             }
-            finally { Close(real, manager); }
+            finally { await Close(real, manager); }
         });
 
-        /// <summary>Closes the manager and gives the main window back its focus, where the next test types.</summary>
-        private static void Close(RealWindow real, Avalonia.Controls.Window manager)
+        /// <summary>Closes the manager and gives the main window back its focus, where the next test types. It fades first, and
+        /// asked for meanwhile it would only be brought to the front.</summary>
+        private static async Task Close(RealWindow real, Avalonia.Controls.Window manager)
         {
             manager.Close();
+            await real.Until(() => !RealWindow.Windows.Contains(manager), "the group manager to close", 30);
             real.Window.Activate();
             real.Surface.Focus();
             real.Settle();
