@@ -44,5 +44,5 @@
   root.lang = lang === 'zh' ? 'zh-Hant' : lang === 'zh-cn' ? 'zh-Hans' : lang;
   if (/^(ar|he|fa|ur)$/.test(lang)) root.dir = 'rtl';
   document.querySelectorAll('[data-join]').forEach(function (place) { place.textContent = words[place.getAttribute('data-join')]; });
-  document.title = 'KillerNotes: ' + words[0];
+  document.title = 'KillerNotes | ' + words[0];
 }());

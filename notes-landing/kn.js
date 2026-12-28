@@ -3,6 +3,36 @@
 (function () {
   var root = document.documentElement;
   var originalTitle = document.title;
+  // What stands after "KillerNotes | " in the title of the front page, the privacy page and the help page. The other pages use their menu words.
+  var TITLES = {
+    "es": ["Notas cifradas gratuitas", "Privacidad", "Ayuda"],
+    "fr": ["Notes chiffrées gratuites", "Confidentialité", "Aide"],
+    "de": ["Kostenlose verschlüsselte Notizen", "Datenschutz", "Hilfe"],
+    "it": ["Note cifrate gratuite", "Privacy", "Guida"],
+    "pt": ["Notas criptografadas gratuitas", "Privacidade", "Ajuda"],
+    "nb": ["Gratis krypterte notater", "Personvern", "Hjelp"],
+    "sv": ["Gratis krypterade anteckningar", "Integritet", "Hjälp"],
+    "pl": ["Darmowe szyfrowane notatki", "Prywatność", "Pomoc"],
+    "cs": ["Bezplatné šifrované poznámky", "Soukromí", "Nápověda"],
+    "hu": ["Ingyenes titkosított jegyzetek", "Adatvédelem", "Súgó"],
+    "sl": ["Brezplačni šifrirani zapiski", "Zasebnost", "Pomoč"],
+    "tr": ["Ücretsiz şifreli notlar", "Gizlilik", "Yardım"],
+    "ru": ["Бесплатные зашифрованные заметки", "Конфиденциальность", "Справка"],
+    "uk": ["Безкоштовні зашифровані нотатки", "Конфіденційність", "Довідка"],
+    "kk": ["Тегін шифрланған жазбалар", "Құпиялық", "Анықтама"],
+    "vi": ["Ghi chú mã hóa miễn phí", "Quyền riêng tư", "Trợ giúp"],
+    "id": ["Catatan terenkripsi gratis", "Privasi", "Bantuan"],
+    "ja": ["無料の暗号化メモ", "プライバシー", "ヘルプ"],
+    "ko": ["무료 암호화 메모", "개인정보", "도움말"],
+    "zh-cn": ["免费加密笔记", "隐私", "帮助"],
+    "zh": ["免費加密筆記", "隱私權", "說明"],
+    "bn": ["বিনামূল্যের এনক্রিপ্টেড নোট", "গোপনীয়তা", "সহায়তা"],
+    "hi": ["मुफ़्त एन्क्रिप्टेड नोट", "गोपनीयता", "सहायता"],
+    "ar": ["ملاحظات مشفّرة مجانية", "الخصوصية", "المساعدة"],
+    "he": ["הערות מוצפנות בחינם", "פרטיות", "עזרה"],
+    "fa": ["یادداشت‌های رمزگذاری‌شده‌ی رایگان", "حریم خصوصی", "راهنما"],
+    "ur": ["مفت خفیہ کردہ نوٹس", "رازداری", "مدد"]
+  };
   var UI_EN = { ui_theme:'Theme', ui_language:'Language', ui_close:'Close', ui_more:'More', ui_copy:'Copy', ui_accent:'Accent color', ui_expand:'Expand section', ui_click:'click me', ui_image:'Expanded KillerNotes screenshot', ui_egg:'All 80 Notepad tabs may finally rest in peace.', ui_red:'Red', ui_orange:'Orange', ui_yellow:'Yellow', ui_green:'Green', ui_teal:'Teal', ui_blue:'Blue', ui_purple:'Purple', ui_magenta:'Magenta', mcp_gh:'KillerMCP on GitHub', ui_store:'Get KillerNotes from the Microsoft Store' };
   function uiText(key) {
     var lang = root.getAttribute('lang');
@@ -74,8 +104,9 @@
       });
     });
     var page = window.location.pathname.split('/').pop();
-    var key = page === 'help.html' || page === 'help' ? 'nav_help' : page === 'technical.html' || page === 'technical' ? 'nav_tech' : page === 'about.html' || page === 'about' ? 'nav_about' : page === 'privacy.html' || page === 'privacy' ? 'pp_h' : null;
-    var title = root.getAttribute('lang') === 'en' ? originalTitle : key ? 'KillerNotes | ' + localizedText(key) : page.indexOf('mcp') >= 0 ? 'KillerNotes | KillerMCP' : 'KillerNotes | ' + localizedText('f_crypt_t');
+    var titleWords = TITLES[heroLang], words = !titleWords ? '' : /^mcp/.test(page) ? 'MCP' : /^about/.test(page) ? localizedText('nav_about') :
+      /^technical/.test(page) ? localizedText('nav_tech') : /^privacy/.test(page) ? titleWords[1] : /^help/.test(page) ? titleWords[2] : titleWords[0];
+    var title = words ? 'KillerNotes | ' + words : originalTitle;
     if (document.title !== title) document.title = title;
     var intro = document.querySelector('.page-hero p[data-i18n], .tagline[data-i18n]');
     if (page.indexOf('mcp') >= 0) {
