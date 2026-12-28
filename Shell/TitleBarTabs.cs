@@ -105,8 +105,9 @@ namespace KillerNotes.Shell
             }
             double height = TitleBarSize.Grow(TitleBarHost, tall, _appScale, classic);
             // Smooth letters off 100%, as in the page (AppScale.cs).
+            // WPF hands a visual only a stated value, so clearing alone would leave the letters gray at 100%.
+            TextOptions.SetTextRenderingMode(TitleBarHost, scale == 1 ? default : TextRenderingMode.Grayscale);
             if (scale == 1) TitleBarHost.ClearValue(TextOptions.TextRenderingModeProperty);
-            else TextOptions.SetTextRenderingMode(TitleBarHost, TextRenderingMode.Grayscale);
             // The bar is laid out in its own units. Outside 98SE its buttons are as tall as it is.
             SetIn(barKey, height / scale);
             if (classic) NotesTitleBar.Resources.Remove(buttonKey); else SetIn(buttonKey, height / scale);

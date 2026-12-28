@@ -33,6 +33,18 @@ namespace KillerNotes.Tests
             Assert.Equal(1.2, Size());
         });
 
+        // The property says ClearType again either way. What is drawn is in the visual.
+        [Fact]
+        public void TheTitleBarsLettersAreTheWindowsOwnAgainAtFullSize() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            var host = (System.Windows.Media.Visual)window.FindName("TitleBarHost");
+            object Drawn() => typeof(System.Windows.Media.Visual).GetProperty("VisualTextRenderingMode", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(host)!;
+            window.ApplyAppScale(1.2);
+            Assert.Equal(System.Windows.Media.TextRenderingMode.Grayscale, Drawn());
+            window.ApplyAppScale(1);
+            Assert.Equal(System.Windows.Media.TextRenderingMode.Auto, Drawn());
+        });
+
         // Ctrl or Shift can come up a moment before 0 does.
         [Theory]
         [InlineData(false, true)]
