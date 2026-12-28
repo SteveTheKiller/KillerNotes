@@ -1,0 +1,123 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using KillerNotes.Controls;
+using KillerNotes.Services;
+using Xunit;
+using PasswordBox = KillerFamily.Compat.PasswordBox;
+using Wpf = KillerFamily.Compat.Wpf;
+
+namespace KillerNotes.Linux.Window.Tests
+{
+    /// <summary>Selected words in a text or password box can be read in every theme and accent, as on Windows, where a theme
+    /// says how strongly its selection is drawn.</summary>
+    public sealed class SelectedWordsTests
+    {
+        [Fact]
+        public Task SelectedWordsCanBeReadInEveryThemeAndAccent() => RealWindow.Run(real =>
+        {
+            var before = ThemeManager.Current;
+            var seen = new List<string>(); var wrong = new List<string>();
+            var window = new Avalonia.Controls.Window { Width = 320, Height = 60, ShowInTaskbar = false };
+            window.Show();
+            try
+            {
+                foreach (Theme theme in Enum.GetValues<Theme>())
+                    foreach (Accent accent in ThemeManager.SupportsAccents(theme) ? Enum.GetValues<Accent>() : [Accent.Green])
+                    {
+                        ThemeManager.LoadDict(theme, accent);
+                        var field = new KillerFamily.Compat.TextBox { Text = "homeassistant", Theme = (ControlTheme)Application.Current!.FindResource("EditFieldTextBox")! };
+                        foreach (var (kind, box) in new (string, TextBox)[] { ("text", new KillerFamily.Compat.TextBox { Text = "homeassistant" }), ("field", field), ("password", new PasswordBox { Password = "homeassistant" }) })
+                        {
+                            string look = $"{theme} {accent} {kind}";
+                            var (letter, fill) = Drawn(real, window, box);
+                            double contrast = Contrast(letter, fill);
+                            string line = string.Create(CultureInfo.InvariantCulture, $"{look}: {letter} on {fill} is {contrast:0.0} to 1");
+                            seen.Add(line);
+                            if (contrast < 4) wrong.Add(line);   // Decay's paler field gives 4.2, as on Windows
+                        }
+                    }
+            }
+            finally
+            {
+                window.Close();
+                ThemeManager.Apply(before);
+                real.Settle();
+            }
+            Assert.True(wrong.Count == 0, $"{wrong.Count} of {seen.Count} can't be read:\n" + string.Join("\n", wrong));
+        });
+
+        /// <summary>The color picker's numbers and a notepad's name being typed over ask for a selection of their own.</summary>
+        [Fact]
+        public Task BoxesWithTheirOwnSelectionGetIt() => RealWindow.Run(async real =>
+        {
+            var theme = ThemeManager.Current;
+            ThemeManager.LoadDict(Theme.SE98, Accent.Yellow);   // where a selection isn't the accent's fill
+            var picker = new ColorPickerDialog(null, Avalonia.Media.Colors.Red);
+            picker.Show();
+            try
+            {
+                real.Settle();
+                var boxes = picker.GetVisualDescendants().OfType<TextBox>().ToList();
+                Assert.NotEmpty(boxes);
+                Assert.All(boxes, box => Assert.Same(Application.Current!.FindResource("TextSelectionBrush"), box.SelectionBrush));
+            }
+            finally { picker.Close(); ThemeManager.Apply(theme); real.Settle(); }
+
+            var before = Directory.GetFiles(NoteStore.DbDir, "*.db");
+            string? demo = NoteStore.DemoDbFile;
+            NoteStore.DemoDbFile = null;   // with it, the list shows the demo's own notepad and no other
+            var dialog = new DatabasesDialog();
+            try
+            {
+                dialog.Show();
+                for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(30); }
+                real.Click(dialog.FindControl<Button>("NewBtn")!);
+                var box = Assert.IsType<TextBox>(exactMatch: false, @object: dialog.FocusManager?.GetFocusedElement());
+                RealWindow.Shoot("rename-notepad", dialog);
+                Assert.Equal(1, Wpf.GetSelectionOpacity(box));   // the row's own selection, at full strength
+            }
+            finally
+            {
+                dialog.Close();
+                NoteStore.DemoDbFile = demo;
+                real.Window.Activate();
+                real.Settle();
+                foreach (string made in Directory.GetFiles(NoteStore.DbDir, "*.db").Except(before)) File.Delete(made);
+            }
+        });
+
+        /// <summary>The selection is what the middle rows show most, and a letter is what stands out from it most.</summary>
+        private static (Color Letter, Color Fill) Drawn(RealWindow real, Avalonia.Controls.Window window, TextBox box)
+        {
+            box.Margin = new Thickness(8);
+            box.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
+            window.Content = new Grid { Background = (IBrush)Application.Current!.FindResource("BackgroundBrush")!, Children = { box } };
+            real.Settle();
+            box.Focus();
+            box.SelectAll();
+            real.Settle();
+            using var picture = window.CaptureRenderedFrame()!;
+            using var pixels = picture.Lock();
+            var seen = new Dictionary<Color, int>();
+            int middle = (int)(box.Bounds.Y + box.Bounds.Height / 2);
+            for (int y = middle - 4; y < middle + 4; y++)
+                for (int x = 18; x < 60; x++)
+                {
+                    int at = Marshal.ReadInt32(pixels.Address, y * pixels.RowBytes + x * 4);
+                    byte low = (byte)at, green = (byte)(at >> 8), high = (byte)(at >> 16);
+                    var color = pixels.Format == Avalonia.Platform.PixelFormat.Rgba8888 ? Color.FromRgb(low, green, high) : Color.FromRgb(high, green, low);
+                    seen[color] = seen.GetValueOrDefault(color) + 1;
+                }
+            Color fill = seen.MaxBy(c => c.Value).Key;
+            return (seen.Keys.MaxBy(c => Contrast(c, fill)), fill);
+        }
+
+        private static double Contrast(Color one, Color other) => DatabaseRowPalette.Contrast(one, other);
+    }
+}

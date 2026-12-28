@@ -98,8 +98,8 @@ namespace KillerNotes
         extension(Avalonia.Controls.TextBox box)
         {
             public static AvaloniaProperty SelectionTextBrushProperty => Avalonia.Controls.TextBox.SelectionForegroundBrushProperty;
-            /// <summary>The selection brush is drawn as it is, so it carries its own opacity.</summary>
-            public double SelectionOpacity { get => 1; set { } }
+            /// <summary>How strongly the selection is drawn. A box that sets none takes the theme's strength from its style.</summary>
+            public double SelectionOpacity { get => KillerFamily.Compat.Wpf.GetSelectionOpacity(box); set => KillerFamily.Compat.Wpf.SetSelectionOpacity(box, value); }
             /// <summary>Where a character stands in the field, or an empty rectangle before the field has a template.</summary>
             public Rect GetRectFromCharacterIndex(int index)
             {
