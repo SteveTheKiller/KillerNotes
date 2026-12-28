@@ -44,7 +44,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - With a Windows contrast theme on, the Caps Lock warning under the password box is in the theme's text color. On white it was hard to read.
 - On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.
-- On Windows, closing the keyboard shortcuts or About no longer leaves a focus ring over the window when a link in the card had the keyboard.
 - On Windows and Linux, a second click on a button that opens a menu closes the menu instead of opening it again, as does a second right-click beside the sidebar's icons, and a new notepad in the Databases window can be named right away, without clicking its name first.
 - In Arabic, Indonesian, Persian and Urdu, a voice recording in a note is called a recording. It said that one was being made.
 - After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
