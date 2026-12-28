@@ -12,7 +12,8 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // The dotted ring around the note while it has the keyboard, in the real window. Opens a window, so it runs with the
+    // The note has no frame around it, whatever key put the keyboard there. Only high contrast draws its ring, so the
+    // ring's place is checked too, in the real window. Opens a window, so it runs with the
     // window tests on a lab VM, never on a desktop somebody works at.
     [Collection("Application resources")]
     public sealed class EditorFocusRingTests
@@ -43,7 +44,7 @@ namespace KillerNotes.Tests
         [InlineData(Theme.SE98, true)]
         [InlineData(Theme.Dark, false)]
         [InlineData(Theme.SE98, false)]
-        public void TheRingAroundTheNoteShowsWholeBelowTheFormatBar(Theme theme, bool docked) => CardColorBehaviorTests.WithShell((window, host) =>
+        public void TheNoteHasNoFrameAndHighContrastsRingLiesBelowTheFormatBar(Theme theme, bool docked) => CardColorBehaviorTests.WithShell((window, host) =>
         {
             Theme previous = ThemeManager.Current;
             // WPF draws focus rings only after keyboard use, which a test window never sees.
@@ -78,6 +79,7 @@ namespace KillerNotes.Tests
                 Assert.NotNull(ring);
                 Rect r = Bounds(ring!, root), b = Bounds(bar, root), e = Bounds(editor, root);
                 Assert.True(r.Width > e.Width / 2, $"The widest ring is {r.Width:0.#} wide, not the note's.");
+                Assert.True(VisualTreeHelper.GetDrawing(ring!) is null or { Children.Count: 0 }, "The note has a frame around it outside high contrast.");
                 // Clear of the bar and of 98SE's sunken frame, whose two lines sit on the note's top edge right under it.
                 if (docked) Assert.True(r.Top >= b.Bottom + 1.5, $"The ring's top is at {r.Top:0.#}, on or under the bar that ends at {b.Bottom:0.#}.");
                 Assert.True(r.Left >= e.Left - 0.5 && r.Right <= e.Right + 0.5, $"The ring runs {r.Left:0.#}-{r.Right:0.#} past the note's {e.Left:0.#}-{e.Right:0.#}.");

@@ -35,7 +35,7 @@ namespace KillerNotes.Shell
         private bool? _ringBelowTitle;
 
         /// <summary>
-        /// The ring around the note while it has the keyboard. With the title above the note it sits just outside the
+        /// High contrast's ring around the note while it has the keyboard. No other theme draws one. With the title above the note it sits just outside the
         /// text area, in the gap under the title rule and on the pane's bottom edge, so the text can run the full height
         /// of the pane (scrolling under EditorFade.cs's fades) without the ring crossing the first or last line. With the
         /// format bar docked the note starts right under the bar, so the ring's top comes 2 px inside the note's top
@@ -49,6 +49,7 @@ namespace KillerNotes.Shell
             var focusRing = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing));
             focusRing.SetValue(FrameworkElement.MarginProperty, new Thickness(2, titleAbove ? -4 : 2, 2, -2));
             focusRing.SetValue(KillerFamily.Accessibility.FocusRing.InsetProperty, 2.0);
+            focusRing.SetValue(KillerFamily.Accessibility.FocusRing.ContrastOnlyProperty, true);
             var focusStyle = new Style(typeof(Control));
             focusStyle.Setters.Add(new Setter(Control.TemplateProperty,
                 new ControlTemplate(typeof(Control)) { VisualTree = focusRing }));

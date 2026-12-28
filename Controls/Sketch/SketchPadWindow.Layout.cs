@@ -474,15 +474,12 @@ namespace KillerNotes.Controls.Sketch
             frame.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
             frame.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
             frame.SetResourceReference(Border.BorderThicknessProperty, "AboutPanelBorderThickness");
+            // No frame around the sketch for the keyboard, except in high contrast.
 #if NET48
-            _canvas.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "SketchCanvasKeyboardFocus");
+            _canvas.FocusVisualStyle = KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle;
 #else
             _canvas.FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<UIElement>(() =>
-            {
-                var ring = new Border { BorderThickness = new Thickness(1), Margin = new Thickness(3), IsHitTestVisible = false };
-                ring.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush");
-                return ring;
-            });
+                new KillerFamily.Accessibility.FocusRing { Inset = 2, Margin = new Thickness(2), IsVisible = SystemParameters.HighContrast });
 #endif
 
             // The shadow rides a SEPARATE sibling behind the pane, never the pane itself - an

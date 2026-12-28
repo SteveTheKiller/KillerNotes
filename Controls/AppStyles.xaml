@@ -16,16 +16,6 @@
          Segoe UI fallback for editions without it. -->
     <FontFamily x:Key="ContentFont">Bahnschrift, Segoe UI</FontFamily>
 
-    <Style x:Key="SketchCanvasKeyboardFocus" TargetType="Control">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Control">
-                    <Border BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" Margin="3"/>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <!-- New note keeps the classic gray face; its inherited bevel reverses on press. -->
     <Style x:Key="NewNoteButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Tag" Value="{DynamicResource UseDialogCaption}"/>

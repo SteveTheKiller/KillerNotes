@@ -94,7 +94,7 @@ internal sealed class NoteView : ScrollViewer
         surface.SetResourceReference(NoteSurface.FontFamilyProperty, _font);
         surface.SetResourceReference(NoteSurface.ForegroundProperty, "TextBrush");
         surface.Editor.Changed += EngineChanged;
-        // The ring shows only for the keyboard, as on Windows; a click into the note shows the caret alone.
+        // High contrast's ring shows only for the keyboard, as on Windows; a click into the note shows the caret alone.
         surface.GotFocus += (_, e) => ShowRing(e.NavigationMethod is Avalonia.Input.NavigationMethod.Tab or Avalonia.Input.NavigationMethod.Directional);
         surface.LostFocus += (_, _) => ShowRing(false);
         // The surface handles its own presses, so the ring hears them before it does.
@@ -107,9 +107,10 @@ internal sealed class NoteView : ScrollViewer
         return surface;
     }
 
-    // The ring goes around the view, not the surface, which is as tall as the whole note.
+    // Only high contrast has a ring around the note. It goes around the view, not the surface, which is as tall as the whole note.
     private void ShowRing(bool show)
     {
+        show &= System.Windows.SystemParameters.HighContrast;
         if (show == (Avalonia.Controls.Primitives.AdornerLayer.GetAdorner(this) != null)) return;
         Avalonia.Controls.Primitives.AdornerLayer.SetIsClipEnabled(_ring, false);
         Avalonia.Controls.Primitives.AdornerLayer.SetAdorner(this, show ? _ring : null);

@@ -14,7 +14,7 @@ namespace KillerNotes.Tests
     public sealed class SketchPaneAppearanceTests
     {
         [Fact]
-        public void FocusingTheCanvasKeepsItsPaneBorderAndProvidesASeparateKeyboardFocusVisual() => CardColorBehaviorTests.WithShell((_, _) =>
+        public void FocusingTheCanvasKeepsItsPaneBorderAndOnlyHighContrastFramesIt() => CardColorBehaviorTests.WithShell((_, _) =>
         {
             var pad = new SketchPadWindow(null, (_, _, _) => { });
             try
@@ -27,7 +27,7 @@ namespace KillerNotes.Tests
                     .Single(b => ReferenceEquals(b.Background, Application.Current.FindResource("PaneBrush")));
                 Assert.True(canvas.Focus());
                 Assert.Same(Application.Current.FindResource("PaneBorderBrush"), frame.BorderBrush);
-                Assert.NotNull(canvas.FocusVisualStyle);
+                Assert.Same(KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle, canvas.FocusVisualStyle);
             }
             finally { pad.Close(); }
         });
