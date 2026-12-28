@@ -92,12 +92,14 @@ namespace KillerNotes.Controls
         private readonly StackPanel _body = new StackPanel(), _page = new StackPanel(); private readonly Grid _foot = new Grid { Margin = new Thickness(8, 0, 8, 8) };
         private readonly StackPanel _says = new StackPanel(); private readonly Glyph _mark = new Glyph(); private readonly TextBlock _spoken = Words("", 12);
         private readonly ContentControl _card = new ContentControl { Opacity = 0 };
+        /// <summary>The same for every page. It is the least at which no page's buttons go on in a second row, in any of the 28 languages.</summary>
+        private const double Wide = 392;
         private SyncPage? _shown; private Action _refresh = () => { }, _escape = () => { }; private FrameworkElement? _first; private bool _wasBusy, _ended; private (string Text, SyncTone Tone)? _own;
 
         internal SyncDialog(Window? owner, SyncHost host, SyncDesk desk, SyncDialogApp app)
         {
             _host = host; _desk = desk; _app = app;
-            Title = Text("Title"); Width = 452; SizeToContent = SizeToContent.Height; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+            Title = Text("Title"); SizeToContent = SizeToContent.WidthAndHeight; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
             ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; UseLayoutRounding = true;
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display); TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
             Owner = owner; WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
@@ -106,7 +108,8 @@ namespace KillerNotes.Controls
             var caption = new DialogTitleBar { Subtitle = Text("Title") }; caption.CloseRequested += (_, _) => Close();
             LiveText.Announce(_spoken); _says.Children.Add(Marked(_mark, _spoken)); _says.Margin = new Thickness(0, 0, 0, 8);
             _body.Margin = new Thickness(8); _body.Children.Add(_says); _body.Children.Add(_page);
-            var inside = new Grid(); foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) inside.RowDefinitions.Add(new RowDefinition { Height = height });
+            // The card and not the window, because the shadow around it isn't the same in every theme.
+            var inside = new Grid { Width = Wide }; foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) inside.RowDefinitions.Add(new RowDefinition { Height = height });
             // Many devices or a small screen: the page scrolls, and the buttons stay.
             var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height - 140) };
             Grid.SetRow(scrolls, 1); Grid.SetRow(_foot, 2); inside.Children.Add(caption); inside.Children.Add(scrolls); inside.Children.Add(_foot);
@@ -160,7 +163,7 @@ namespace KillerNotes.Controls
                     case SyncPage.Off: OffPage(); break;
                     case SyncPage.Invite: InvitePage(); break;
                     case SyncPage.Guest: GuestPage(); break;
-                    case SyncPage.Adding: Head(Text("Adding", _desk.Guest ?? "")); Foot(Push(Text("Back"), _desk.Back)); break;
+                    case SyncPage.Adding: Head(Text("Adding", _desk.Guest ?? "")); Foot(BackButton()); break;
                     case SyncPage.Code: CodePage(); break;
                     case SyncPage.Status: StatusPage(); break;
                     case SyncPage.Enter: EnterPage(); break;
@@ -214,7 +217,7 @@ namespace KillerNotes.Controls
             Head(Text("InviteHead")); var known = new StackPanel(); Add(known); IReadOnlyList<SyncKnown>? had = null;
             var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
             bool setup = _desk.Code != null; string now = ""; string? was = null; if (setup && _host.Means.OnlyRights) Add(Words(Text("OnlyRights"), top: 8));   // only now is it known for sure, because the keys are saved
-            Button back = Push(Text(setup ? "NotNow" : "Back"), _desk.Back), copy = Push(Word("Str_Ctx_Copy"), () => Copy(now)), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
+            Button back = setup ? Push(Text("NotNow"), _desk.Back) : BackButton(), copy = Drawn("\uE8C8", Push(Word("Str_Ctx_Copy"), () => Copy(now))), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
             _refresh = () =>
             {
                 if (!_desk.IsBusy && had != _desk.Known) { had = _desk.Known; known.Children.Clear(); if (had.Count > 0) KnownList(known, had); }
@@ -233,7 +236,7 @@ namespace KillerNotes.Controls
 
         private void OfferedPage()
         {
-            if (_desk.Offered is not { } offer) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            if (_desk.Offered is not { } offer) { Foot(BackButton()); return; }
             Head(Text("OfferHead", offer.Title)); Add(Words(Text("OfferFrom", offer.Device, offer.Items), 13)); Add(Words(Text("OfferText"), top: 8)); Add(Words(Text("CardText"), top: 8));
             Foot(Push(Text("NotNow"), _desk.Back), Push(Word("Str_Btn_No"), () => _desk.Refuse()), Push(Word("Str_Btn_Add"), () => _desk.Take(), true));
         }
@@ -242,12 +245,12 @@ namespace KillerNotes.Controls
 
         private void CodePage()
         {
-            if (_desk.Code is not { } code) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            if (_desk.Code is not { } code) { Foot(BackButton()); return; }
             Head(Text("CodeHead")); Add(Words(Text("CodeText"))); var counts = Words("", top: 8); Add(counts);
             _refresh = () => { counts.Text = _desk.IsNewCode ? Text("CodeNew") : _desk.MayCount ? Text("CodeMayCount") : ""; counts.Visibility = counts.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; };
             var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Styled(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
-            Button print = null!; print = Push(Text("Print"), () => Print(Sheet(code), print));
-            place.Children.Add(Middle(Tools(print, Push(Word("Str_Btn_Save"), () => Store(Sheet(code))), Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString())))));
+            Button print = null!; print = Drawn("\uE749", Push(Text("Print"), () => Print(Sheet(code), print)));
+            place.Children.Add(Middle(Tools(print, Drawn("\uE74E", Push(Word("Str_Btn_Save"), () => Store(Sheet(code)))), Drawn("\uE8C8", Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString()))))));
             Foot(Push(Text("NotNow"), _desk.Back), Push(Text("CodeSaved"), () => _desk.Saved(), true)); _first = print;
         }
         private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _desk.Title, _app.Writer.Date(DateTime.Now, false), Word);
@@ -257,8 +260,8 @@ namespace KillerNotes.Controls
             _escape = Close; var lines = new StackPanel(); Add(lines); var devices = new StackPanel { Margin = new Thickness(4) }; var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             list.Children.Add(Label(Text("Devices"), 0)); list.Children.Add(Pane(devices)); Add(list);
             Button add = Push(Text("AddDevice"), () => _desk.Invite()), code = Push(Text("NewCode"), () => _desk.Open(SyncPage.NewCode)), off = Push(Text("TurnOff"), () => _desk.Open(SyncPage.TurnOff));
-            Add(Tools(new[] { add, code }.Concat(_app.Places.Select(p => Push(p.Button, () => CloseThen(p.Open)))).ToArray()));
-            var close = Push(Word("Str_Sys_Close"), Close, true); Foot(off, close); _first = close; string was = "";
+            Add(Tools(add, code));
+            var close = Push(Word("Str_Sys_Close"), Close, true); Foot(new[] { off }.Concat(_app.Places.Select(p => Push(p.Button, () => CloseThen(p.Open)))).Concat(new[] { close }).ToArray()); _first = close; string was = "";
             _refresh = () =>
             {
                 var says = _desk.Sentences; var status = _desk.Status; bool can = _desk.CanChange;
@@ -292,26 +295,26 @@ namespace KillerNotes.Controls
         private void EnterPage()
         {
             Head(Text("EnterCode")); Add(Words(Text("EnterText"))); Add(Label(Text("CodeLabel"))); var code = CodeBox(Text("CodeLabel")); Add(code); Add(Label(Text("DeviceName"))); Add(Name());
-            Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.Enter(code.Text ?? ""), true)); _first = code;
+            Foot(BackButton(), NextButton(() => _ = _desk.Enter(code.Text ?? ""))); _first = code;
         }
 
         private void CardPage()
         {
-            if (_desk.Card is not { } card) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            if (_desk.Card is not { } card) { Foot(BackButton()); return; }
             Head(Text("CardHead", card.Device)); Add(Words(Text("CardItems", card.Name, card.Items), 13)); Add(Words(Text("CardText"), top: 8));
-            var open = new StackPanel(); Add(open); Foot(Push(Text("Back"), _desk.Back), Push(Text("Join"), () => _desk.Join(), true));
+            var open = new StackPanel(); Add(open); Foot(BackButton(), Push(Text("Join"), () => _desk.Join(), true));
             _refresh = () => { open.Children.Clear(); if (_app.Unprotected() is not { } bare) return; open.Children.Add(Row(Words(bare.Why), Push(bare.Button, () => { bare.Ask(); Show(); }), SyncTone.Asks, 8)); };
         }
 
         private void DecidePage()
         {
-            if (_desk.Status?.Question is not { } asks) { Foot(Push(Text("Back"), _desk.Back)); return; }
+            if (_desk.Status?.Question is not { } asks) { Foot(BackButton()); return; }
             bool joins = asks.Asks == SyncAsks.Joining; Head(Text(joins ? "JoinHead" : "BackupHead")); Add(Words(Word(joins ? "Str_Sync_Joining" : "Str_Sync_Backup"))); var numbers = new StackPanel { Margin = new Thickness(10, 6, 10, 6) }; var pane = Pane(numbers); pane.Margin = new Thickness(0, 8, 0, 8); Add(pane); string was = "";
-            if (joins) { Add(Words(Text("JoinText"))); Foot(Push(Text("Back"), _desk.Back), Push(Text("JoinThem"), () => _desk.Decide(SyncChoice.Join), true)); }
+            if (joins) { Add(Words(Text("JoinText"))); Foot(BackButton(), Push(Text("JoinThem"), () => _desk.Decide(SyncChoice.Join), true)); }
             else
             {
                 Add(Beside(Words(Text("WhatsInSyncText")), Push(Text("WhatsInSync"), () => _desk.Decide(SyncChoice.WhatsInSync)))); var other = Beside(Words(Text("ThisBackupText")), Push(Text("ThisBackup"), () => _desk.Decide(SyncChoice.ThisBackup))); other.Margin = new Thickness(0, 8, 0, 0); Add(other);
-                Foot(Push(Text("Back"), _desk.Back));
+                Foot(BackButton());
             }
             _refresh = () =>
             {
@@ -322,18 +325,19 @@ namespace KillerNotes.Controls
 
         private void VanishedPage()
         {
-            Head(Text("VanishedHead")); var text = Words(""); Add(text); Foot(Push(Text("Back"), _desk.Back), Push(Text("DeleteToo"), () => _desk.Answer(true)), Push(Text("BringBack"), () => _desk.Answer(false), true));
+            // The answer that deletes is red and alone on the left, and the two that don't are together on the right.
+            Head(Text("VanishedHead")); var text = Words(""); Add(text); Add(Tools(Push(Text("DeleteToo"), () => { _ = _desk.Answer(true); }, deletes: true))); Foot(null, BackButton(), Push(Text("BringBack"), () => _desk.Answer(false), true));
             _refresh = () => { if (_desk.Sentences is var says && new[] { says.Headline }.Concat(says.More).FirstOrDefault(l => l.Act == SyncAct.Answer) is { } line) text.Text = line.Say(_app.Writer); };
         }
 
         private void RemovePage()
         {
-            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); if (_desk.Leaving?.Also is { Count: > 0 } also) Add(Words(Text("RemoveAlso", string.Join(", ", also)), top: 8)); var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
+            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); if (_desk.Leaving?.Also is { Count: > 0 } also) Add(Words(Text("RemoveAlso", string.Join(", ", also)), top: 8)); var back = BackButton(); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
         }
 
         private void NewCodePage()
         {
-            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = CodeBox(Text("HaveCode")); Add(old); Foot(Push(Text("Back"), _desk.Back), Push(Text("Next"), () => _desk.MakeCode(old.Text ?? ""), true)); _first = old;
+            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = CodeBox(Text("HaveCode")); Add(old); Foot(BackButton(), NextButton(() => _desk.MakeCode(old.Text ?? ""))); _first = old;
         }
 
         private void TurnOffPage()
@@ -342,7 +346,7 @@ namespace KillerNotes.Controls
             var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = CodeBox(Text("HaveCode")); more.Children.Add(code); Add(more);
             // Not Click, because a screen reader changes the box without one.
             too.Checked += (_, _) => more.Visibility = Visibility.Visible; too.Unchecked += (_, _) => more.Visibility = Visibility.Collapsed;
-            var back = Push(Text("Back"), _desk.Back); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
+            var back = BackButton(); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
         }
 
         // ---- what they're made of ----
@@ -358,21 +362,40 @@ namespace KillerNotes.Controls
             var head = Words(text, 18); head.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFont"); TextOptions.SetTextFormattingMode(head, TextFormattingMode.Ideal); head.Margin = new Thickness(0, 0, 0, 4); Add(head);
         }
 
-        private static Button Push(string text, Action run, bool main = false)
+        private static Button Push(string text, Action run, bool main = false, bool deletes = false)
         {
-            var button = new Button { Content = text, MinWidth = 80, Padding = new Thickness(14, 2, 14, 2), FontSize = 12, IsDefault = main }; button.SetResourceReference(StyleProperty, main ? "PrimaryButton" : "SurfaceButton"); button.SetResourceReference(HeightProperty, "DialogButtonHeight");
+            var button = new Button { Content = text, MinWidth = 80, Padding = new Thickness(14, 2, 14, 2), FontSize = 12, IsDefault = main };
+            if (deletes) KillerFamily.Theming.DangerButton.Paint(button); else button.SetResourceReference(StyleProperty, main ? "PrimaryButton" : "SurfaceButton");
+            button.SetResourceReference(HeightProperty, "DialogButtonHeight");
             System.Windows.Automation.AutomationProperties.SetName(button, text); button.Click += (_, _) => run(); return button;
         }
         private static Button Push(string text, Func<Task> run, bool main = false) => Push(text, () => { _ = run(); }, main);
+        /// <summary>The same button with an icon before its word, or after it. <paramref name="mirrored"/> takes its place in a right-to-left language.</summary>
+        private static Button Drawn(string icon, Button button, string? mirrored = null, bool after = false)
+        {
+            var both = new StackPanel { Orientation = Orientation.Horizontal }; var word = new TextBlock { Text = (string)button.Content, Margin = after ? new Thickness(0, 0, 7, 0) : new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var glyph = new Glyph { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+#if NET48 || WINDOWS
+            var style = new Style(typeof(Glyph)); style.Setters.Add(new Setter(TextBlock.TextProperty, icon));
+            if (mirrored != null) { var turned = new Trigger { Property = FlowDirectionProperty, Value = FlowDirection.RightToLeft }; turned.Setters.Add(new Setter(TextBlock.TextProperty, mirrored)); style.Triggers.Add(turned); }
+            glyph.Style = style;
+#else
+            void Point() => glyph.Text = mirrored != null && glyph.FlowDirection == FlowDirection.RightToLeft ? mirrored : icon;
+            glyph.PropertyChanged += (_, e) => { if (e.Property == FrameworkElement.FlowDirectionProperty) Point(); }; Point();
+#endif
+            foreach (var part in after ? new UIElement[] { word, glyph } : new UIElement[] { glyph, word }) both.Children.Add(part); button.Content = both; return button;
+        }
+        private Button BackButton() => Drawn("\uE72B", Push(Text("Back"), new Action(_desk.Back)), "\uE72A");
+        private static Button NextButton(Action run) => Drawn("\uE72A", Push(Text("Next"), run, true), "\uE72B", after: true);
 
-        /// <summary>The first one stands on the left if there are more. They go below each other where a language needs the room.</summary>
-        private void Foot(params Button[] buttons)
+        /// <summary>The first one stands on the left if there are more, and nothing does where it's null. They go below each other where a language needs the room.</summary>
+        private void Foot(params Button?[] buttons)
         {
             _foot.ColumnDefinitions.Clear(); _foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); _foot.ColumnDefinitions.Add(new ColumnDefinition());
             // Both sides are the same kind of row, or one stands a pixel lower than the other at 125%.
             WrapPanel Side(int column, HorizontalAlignment to) { var row = Wraps(); row.HorizontalAlignment = to; row.VerticalAlignment = VerticalAlignment.Bottom; row.Margin = new Thickness(0, -4, 0, 0); Grid.SetColumn(row, column); _foot.Children.Add(row); return row; }
             WrapPanel left = Side(0, HorizontalAlignment.Left), right = Side(1, HorizontalAlignment.Right);
-            foreach (var button in buttons) { bool goesLeft = buttons.Length > 1 && button == buttons[0]; button.VerticalAlignment = VerticalAlignment.Bottom; if (!goesLeft) button.Margin = new Thickness(8, 0, 0, 0); (goesLeft ? left : right).Children.Add(button); }
+            foreach (var button in buttons) { if (button == null) continue; bool goesLeft = buttons.Length > 1 && button == buttons[0]; button.VerticalAlignment = VerticalAlignment.Bottom; if (!goesLeft) button.Margin = new Thickness(8, 0, 0, 0); (goesLeft ? left : right).Children.Add(button); }
         }
         private static WrapPanel Tools(params Button[] buttons) { var row = Wraps(); row.Margin = new Thickness(0, 4, 0, 0); foreach (var button in buttons) { button.Margin = new Thickness(0, 0, 8, 0); button.VerticalAlignment = VerticalAlignment.Bottom; row.Children.Add(button); } return row; }
         /// <summary>Each line is 4 higher than a button. With a margin above it instead, a button of a fixed height loses its lower edge at 125%.</summary>
@@ -442,8 +465,8 @@ namespace KillerNotes.Controls
             var icon = new AppIcon { Width = Icon, Height = Icon }; if (DialogChrome.SetTitleIcon(icon)) { Canvas.SetLeft(icon, (Card - Icon) / 2); Canvas.SetTop(icon, (Card - Icon) / 2); card.Children.Add(icon); }
             return card;
         }
-        /// <summary>In the app's own font S and 5 look nearly the same.</summary>
-        private static readonly FontFamily CodeFont = new FontFamily("Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace");
+        /// <summary>In the app's own font S and 5 look nearly the same. On Linux the app puts an installed one in its place (Linux/Kit/CodeFont.cs).</summary>
+        private static readonly FontFamily CodeFont = new FontFamily("Consolas, Courier New");
         private static TextBox CodeBox(string name) { var box = Box(name); box.FontFamily = CodeFont; return box; }
         private static TextBlock CodeText(string code) { var text = Middle(Words(code, 16, top: 8)); text.FlowDirection = FlowDirection.LeftToRight; text.TextAlignment = TextAlignment.Center; text.FontFamily = CodeFont; return text; }
 

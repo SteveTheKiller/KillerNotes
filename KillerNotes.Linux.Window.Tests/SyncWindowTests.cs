@@ -6,6 +6,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using KillerFamily.Accessibility;
 using KillerFamily.Sync;
 using KillerNotes.Controls;
 using KillerNotes.Documents;
@@ -103,6 +104,79 @@ namespace KillerNotes.Linux.Window.Tests
             return (long)command.ExecuteScalar()!;
         }
 
+        private static SyncDesk Desk(TopLevel box) => (SyncDesk)typeof(SyncDialog).GetField("_desk", Own)!.GetValue(box)!;
+
+        // A question that nobody really asked leaves by itself, so it's put back.
+        private static void Draw(RealWindow real, TopLevel box, SyncPage page)
+        {
+            for (int again = 0; again < 5; again++)
+            {
+                if (Desk(box).Page != page) Desk(box).Open(page);
+                typeof(SyncDialog).GetField("_shown", Own)!.SetValue(box, null);
+                typeof(SyncDialog).GetMethod("Show", Own | BindingFlags.DeclaredOnly)!.Invoke(box, null);
+                real.Settle();
+                if (Desk(box).Page == page) return;
+            }
+            Assert.Fail($"{page} doesn't stay");
+        }
+
+        private static void InBothDirections(RealWindow real, TopLevel box, SyncPage page, Action<bool> look)
+        {
+            var spoke = LocaleManager.Current;
+            Draw(real, box, page);
+            look(false);
+            try
+            {
+                LocaleManager.Apply(Locale.Ar);
+                Draw(real, box, page);
+                look(true);
+            }
+            finally
+            {
+                LocaleManager.Apply(spoke);
+                Draw(real, box, page);
+            }
+        }
+
+        // Back's arrow stands before its word and Next's after it, each on the side it points to.
+        private static void TheArrowsPointTheWayTheyGo(RealWindow real, TopLevel box) => InBothDirections(real, box, SyncPage.Enter, isRight =>
+        {
+            foreach (string key in new[] { "Back", "Next" })
+            {
+                var button = In<Button>(box).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == SyncDialog.Text(key));
+                var arrow = In<Glyph>(button).Single();
+                var word = In<TextBlock>(button).Single(t => t is not Glyph);
+                bool left = (key == "Back") != isRight;
+                Assert.Equal(left ? "\uE72B" : "\uE72A", arrow.Text);
+                Assert.Equal(left, arrow.TranslatePoint(new(arrow.Bounds.Width / 2, 0), box)!.Value.X < word.TranslatePoint(new(word.Bounds.Width / 2, 0), box)!.Value.X);
+            }
+        });
+
+        /// <summary>Every page has the same width, and in no language does a row of its buttons go on below.</summary>
+        private static void TheButtonsStandInOneRow(RealWindow real, TopLevel box, SyncPage page)
+        {
+            var spoke = LocaleManager.Current;
+            try
+            {
+                foreach (Locale language in Enum.GetValues<Locale>())
+                {
+                    LocaleManager.Apply(language);
+                    Draw(real, box, page);
+                    Assert.Equal(392, ((Control)((ContentControl)box.Content!).Content!).Bounds.Width);
+                    foreach (var row in In<WrapPanel>(box))
+                    {
+                        var buttons = row.Children.Where(b => b.IsVisible).ToArray();
+                        Assert.True(buttons.Select(b => b.Bounds.Bottom).Distinct().Count() < 2, $"{language}: " + string.Join(", ", buttons.Select(b => Avalonia.Automation.AutomationProperties.GetName(b) + " " + b.Bounds)));
+                    }
+                }
+            }
+            finally
+            {
+                LocaleManager.Apply(spoke);
+                Draw(real, box, page);
+            }
+        }
+
         [Fact]
         public Task ItLetsAnotherDeviceInAndTheOpenNoteGoesOnMeanwhile() => Run(async (real, second, security) =>
         {
@@ -124,6 +198,9 @@ namespace KillerNotes.Linux.Window.Tests
                 await Push(real, box, "Add");
                 await Sees(real, box, "Save your recovery code");
                 await Shoot("window-code", box);
+                Assert.Equal(["\uE749Print", "\uE74ESave", "\uE8C8Copy"], In<Button>(box).Where(b => b.IsEffectivelyVisible && In<Glyph>(b).Any() && b.Content is StackPanel)
+                    .Select(b => string.Concat(In<TextBlock>(b).Select(t => t.Text))));
+                TheButtonsStandInOneRow(real, box, SyncPage.Code);
                 Assert.Equal(2, SyncBackup.Of(NoteStore.ActiveDbFile).Count);   // before it was turned on, and before the other one came in
                 Assert.All(SyncBackup.Of(NoteStore.ActiveDbFile), path => Assert.True(Count(path, null) > 0));
                 Assert.Null(BackupService.LastBackup(NoteStore.ActiveDbFile));   // the scheduled ones go on as before
@@ -137,6 +214,28 @@ namespace KillerNotes.Linux.Window.Tests
                 await Sees(real, box, "Up to date.");
                 await Sees(real, box, "This device");
                 await Shoot("window-status", box);
+                TheButtonsStandInOneRow(real, box, SyncPage.Status);
+
+                // The answer that deletes is at one side and the two that don't are at the other, in both directions.
+                InBothDirections(real, box, SyncPage.Vanished, isRight =>
+                {
+                    double At(string key) { var b = In<Button>(box).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == SyncDialog.Text(key)); return b.TranslatePoint(new(b.Bounds.Width / 2, 0), box)!.Value.X; }
+                    double middle = box.ClientSize.Width / 2;
+                    Assert.True(isRight ? At("DeleteToo") > middle && At("Back") > At("BringBack") : At("DeleteToo") < middle && At("Back") < At("BringBack"));
+                    Assert.True(Math.Abs(At("DeleteToo") - At("Back")) > 80, $"{At("DeleteToo")} and {At("Back")}");
+                });
+                TheButtonsStandInOneRow(real, box, SyncPage.Vanished);
+                var theme = ThemeManager.Current;
+                try
+                {
+                    ThemeManager.Apply(Theme.SE98);   // a gray button there, with red words
+                    InBothDirections(real, box, SyncPage.Vanished, _ =>
+                    {
+                        var delete = In<Button>(box).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == SyncDialog.Text("DeleteToo"));
+                        Assert.Equal(Avalonia.Media.Color.Parse("#a81c1c"), Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(delete.Foreground).Color);
+                    });
+                }
+                finally { ThemeManager.Apply(theme); }
             });
             await InTheWindow(real, async box =>
             {
@@ -167,7 +266,17 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 await Push(real, box, "Enter a code");
                 await Sees(real, box, "Code");
+                var field = In<TextBox>(box).First();
+                field.Text = second.Desk.Invitation!.Code.ToString();
+                real.Settle();
+                // The box shows the whole code, in letters of one width.
+                var scrolls = In<ScrollViewer>(field).First();
+                Assert.True(scrolls.Extent.Width <= scrolls.Viewport.Width, $"{scrolls.Extent.Width} in {scrolls.Viewport.Width}");
+                double Wide(string text) => new Avalonia.Media.TextFormatting.TextLayout(text, new(field.FontFamily), field.FontSize, null).WidthIncludingTrailingWhitespace;
+                Assert.Equal(Wide("WWWW"), Wide("1111"), 0.01);
+                TheArrowsPointTheWayTheyGo(real, box);
                 In<TextBox>(box).First().Text = second.Desk.Invitation!.Code.ToString();
+                real.Settle();
                 await Push(real, box, "Next");
                 await Sees(real, box, "Join " + SecondDevice.Name + "?");
                 await Sees(real, box, "no password");
