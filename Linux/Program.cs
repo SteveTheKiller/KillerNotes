@@ -154,12 +154,14 @@ internal static class Startup
     /// name: the system also picks it for scripts the app's own faces lack, and a stand-in without those letters would leave the text blank.</summary>
     internal static FontManagerOptions Fonts(IEnumerable<string> installed)
     {
+        var own = installed.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // A stand-in that isn't installed leaves code in the app's own proportional font.
+        string code = new[] { "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono", "Noto Mono", "Ubuntu Sans Mono", "Ubuntu Mono", "Adwaita Mono" }.FirstOrDefault(own.Contains) ?? "Liberation Mono";
         var faces = new Dictionary<string, Avalonia.Media.FontFamily>
         {
             ["Segoe UI"] = new("avares://KillerNotes/Fonts/#Killer Sans UI"),
-            ["Microsoft Sans Serif"] = new("Liberation Sans"), ["Consolas"] = new("Liberation Mono"), ["Courier New"] = new("Liberation Mono"),
+            ["Microsoft Sans Serif"] = new("Liberation Sans"), ["Consolas"] = new(code), ["Courier New"] = new(code),
         };
-        var own = installed.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (string name in faces.Keys.Where(own.Contains).ToList()) faces.Remove(name);
         faces["Segoe MDL2 Assets"] = faces["Marlett"] = new("avares://KillerNotes/Fonts/#Killer Icons");
         return new() { DefaultFamilyName = "avares://KillerNotes/Fonts/#Killer Sans UI", FontFamilyMappings = faces };

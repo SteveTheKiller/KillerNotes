@@ -38,6 +38,17 @@ namespace KillerNotes.Linux.Tests
             }, CancellationToken.None);
         }
 
+        /// <summary>Not every Linux has Liberation Mono. In a font that isn't there, code came out in the app's own proportional one.</summary>
+        [Theory]
+        [InlineData("DejaVu Sans Mono", "DejaVu Sans Mono", "Noto Sans Mono")]
+        [InlineData("Liberation Mono", "DejaVu Sans Mono", "Liberation Mono")]
+        [InlineData("Ubuntu Sans Mono", "Ubuntu Sans", "Ubuntu Sans Mono")]
+        public void CodeIsDrawnInAFixedWidthFontThatIsInstalled(string wanted, params string[] installed)
+        {
+            var faces = Startup.Fonts(installed).FontFamilyMappings!;
+            Assert.Equal((wanted, wanted), (faces["Consolas"].Name, faces["Courier New"].Name));
+        }
+
         /// <summary>The system also picks an installed font for letters the app's own lack, and a stand-in under its name would leave them blank.</summary>
         [Fact]
         public void AWindowsFontThatIsInstalledKeepsItsName()
