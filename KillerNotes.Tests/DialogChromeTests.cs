@@ -127,11 +127,17 @@ namespace KillerNotes.Tests
             FrameworkElement content = Host(win, dpi);
             var style = Application.Current.TryFindResource("OverlayCloseButton");
             var close = Descendants(content).OfType<Button>().First(b => ReferenceEquals(b.Style, style));
-            Rect ink;
-            // A flat theme draws Win98's pixel X as a Path (CaptionDrawnGlyphVisibility) instead of the font glyph.
-            var drawn = Descendants(close).OfType<System.Windows.Shapes.Path>().FirstOrDefault(p => p.Visibility == Visibility.Visible);
+            Rect ink = Rect.Empty;
+            double near = 0.5;
+            // 98SE draws Win98's X in whole pixels (RetroCaptionFace) instead of the font glyph, so it can only be
+            // centered to the pixel.
+            var drawn = Descendants(close).OfType<RetroCaptionFace>().FirstOrDefault(f => f.Visibility == Visibility.Visible);
             if (drawn is not null)
-                ink = drawn.TransformToAncestor(close).TransformBounds(new Rect(0, 0, drawn.ActualWidth, drawn.ActualHeight));
+            {
+                foreach (var (l, t, r, b) in RetroCaption.Mark('\uE8BB', (int)Math.Round(close.ActualWidth * dpi), (int)Math.Round(close.ActualHeight * dpi), dpi))
+                    ink.Union(new Rect(l / dpi, t / dpi, (r - l) / dpi, (b - t) / dpi));
+                near = 1 / dpi + 0.01;
+            }
             else
             {
                 var text = Descendants(close).OfType<TextBlock>().First(t => t.Visibility == Visibility.Visible);
@@ -143,9 +149,10 @@ namespace KillerNotes.Tests
             }
             double w = close.ActualWidth, h = close.ActualHeight;
 
-            Assert.InRange(ink.Left + ink.Width / 2 - w / 2, -0.5, 0.5);
-            Assert.InRange(ink.Top + ink.Height / 2 - h / 2, -0.5, 0.5);
-            if ((Theme)themeId != Theme.SE98) return;
+            Assert.InRange(ink.Left + ink.Width / 2 - w / 2, -near, near);
+            Assert.InRange(ink.Top + ink.Height / 2 - h / 2, -near, near);
+            Assert.Equal((Theme)themeId == Theme.SE98, drawn is not null);
+            if (drawn is null) return;
             // Half a pixel clear of the 2 px bevel on every side, so no edge pixel touches it.
             Assert.True(ink.Left >= 2.5 && ink.Right <= w - 2.5, $"The X {ink} runs into the bevel of a {w}x{h} button.");
             Assert.True(ink.Top >= 2.5 && ink.Bottom <= h - 2.5, $"The X {ink} runs into the bevel of a {w}x{h} button.");

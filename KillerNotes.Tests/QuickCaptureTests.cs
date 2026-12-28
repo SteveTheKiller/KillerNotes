@@ -253,6 +253,10 @@ namespace KillerNotes.Tests
         [Fact]
         public void OpenWithAddsKillerNotesForMarkdownAndTextWithoutTakingThemOver()
         {
+            // The icons come out of the app, which can be read only once WPF knows its addresses. When this test ran
+            // before any that opens a window, it didn't.
+            _ = System.IO.Packaging.PackUriHelper.UriSchemePack;
+            if (Application.ResourceAssembly == null) Application.ResourceAssembly = typeof(App).Assembly;
             string branch = @"Software\KillerNotesTests\" + Guid.NewGuid().ToString("N");
             using var root = Registry.CurrentUser.CreateSubKey(branch);
             try
