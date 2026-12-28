@@ -6,6 +6,7 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
+    [Collection("Application resources")]
     public sealed class KeyboardFocusRingStyleTests
     {
         // A style that sets FocusVisualStyle to null switches the family keyboard ring off for every
@@ -43,6 +44,20 @@ namespace KillerNotes.Tests
                 .ToList();
             Assert.Empty(off);
         }
+
+        // The keys of the F1 card's keyboard are borders, which the family ring doesn't reach by itself. WPF's own
+        // dotted line hardly shows on them.
+        [Fact]
+        public void TheKeyboardMapsKeysHaveTheFamilyRing() => CardColorBehaviorTests.WithShell((window, _) =>
+        {
+            var type = window.GetType();
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            type.GetMethod("BuildKeyboardView", own)!.Invoke(window, null);
+            var keys = ((System.Collections.IDictionary)type.GetField("_kbKeys", own)!.GetValue(window)!).Values.Cast<object>()
+                .Select(key => (System.Windows.FrameworkElement)key.GetType().GetField("Item1")!.GetValue(key)!).ToList();
+            Assert.NotEmpty(keys);
+            Assert.All(keys, key => Assert.Same(KillerFamily.Accessibility.AccessibleControls.FocusStyleFor(key), key.FocusVisualStyle));
+        });
 
         private static string Root()
         {
