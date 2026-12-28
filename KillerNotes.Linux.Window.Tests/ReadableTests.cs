@@ -103,6 +103,32 @@ namespace KillerNotes.Linux.Window.Tests
             });
         }));
 
+        /// <summary>A field that is given no height stands as tall as a drop-down, and 98SE has its own height, as on Windows.</summary>
+        [Fact]
+        public Task ASearchBoxHasRoomForItsMagnifier() => RealWindow.Run(async real =>
+        {
+            void Call(string method, params object?[] with) =>
+                typeof(KillerNotes.Shell.MainWindow).GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(real.Window, with);
+            Call("ToggleShortcutsOverlay");
+            Call("ApplyShortcutView", false, false);
+            try
+            {
+                await InThemes(real, async theme =>
+                {
+                    await Task.Delay(300);
+                    real.Settle();
+                    RealWindow.Shoot($"f1-{theme}", real.Window);
+                    var box = real.Named<TextBox>("ShortcutSearchBox");
+                    Assert.Equal((theme, theme == Theme.SE98 ? 22 : 26), (theme, box.Bounds.Height));
+                    box.Focus();
+                    real.Settle();
+                    var edge = box.GetVisualDescendants().OfType<Border>().First(b => b.Name == "bd");
+                    Assert.Same(real.Window.FindResource("PrimaryBrush"), edge.BorderBrush);   // the keyboard is here
+                });
+            }
+            finally { Call("HideShortcutsOverlay"); await Task.Delay(400); real.Settle(); }
+        });
+
         [Theory]
         [InlineData("LockButton")]
         [InlineData("MinimizeBtn")]
