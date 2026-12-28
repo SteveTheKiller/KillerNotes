@@ -3497,7 +3497,8 @@
                         <ScrollViewer Grid.Row="1" Style="{StaticResource OverlayScrollViewer}"
                                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <ScrollViewer.Resources>
-                                <Style x:Key="OverlayVerticalScrollBar" TargetType="ScrollBar" BasedOn="{StaticResource OverlayCloseClearScrollBar}"/>
+                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>
+                                <CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius>
                             </ScrollViewer.Resources>
                         <StackPanel Margin="18,14,18,18">
                             <!-- Inner title hides when the caption band already says it (flat
@@ -3604,11 +3605,11 @@
                                 Margin="{DynamicResource AboutCloseMargin}" Panel.ZIndex="2"/>
                         <ScrollViewer x:Name="ShortcutScroller" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled" Style="{StaticResource OverlayScrollViewer}"
-                                      BorderBrush="{x:Null}"
                                       CanContentScroll="False" PanningMode="VerticalOnly" Focusable="False"
                                       PreviewMouseWheel="ShortcutScroller_PreviewMouseWheel">
                             <ScrollViewer.Resources>
-                                <Style x:Key="OverlayVerticalScrollBar" TargetType="ScrollBar" BasedOn="{StaticResource OverlayCloseClearScrollBar}"/>
+                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>
+                                <CornerRadius x:Key="ScrollCueCorners">5</CornerRadius>
                             </ScrollViewer.Resources>
                         <StackPanel Margin="24,18,24,18">
                             <Grid Margin="0,0,0,12">

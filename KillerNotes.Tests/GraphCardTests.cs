@@ -450,7 +450,7 @@ namespace KillerNotes.Tests
             var saved = merged.ToList();
             merged.Clear();
             merged.Add(theme);
-            foreach (string p in new[] { "Controls/Controls.xaml", $"Strings/{language}.xaml", "Controls/AppStyles.xaml", "Controls/OverlayScrollViewer.xaml" })
+            foreach (string p in new[] { "Controls/Controls.xaml", $"Strings/{language}.xaml", "Controls/AppStyles.xaml" })
                 merged.Add(new ResourceDictionary { Source = new Uri("/KillerNotes;component/" + p, UriKind.Relative) });
             try { body(); }
             finally

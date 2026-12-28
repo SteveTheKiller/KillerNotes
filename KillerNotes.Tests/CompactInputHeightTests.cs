@@ -191,7 +191,7 @@ namespace KillerNotes.Tests
             try
             {
                 foreach (string path in new[] { theme, "Controls/Controls.xaml", "Strings/en-US.xaml",
-                    "Controls/AppStyles.xaml", "Controls/OverlayScrollViewer.xaml" })
+                    "Controls/AppStyles.xaml" })
                 {
                     var dictionary = new ResourceDictionary { Source = new Uri("/KillerNotes;component/" + path, UriKind.Relative) };
                     app.Resources.MergedDictionaries.Add(dictionary);

@@ -40,7 +40,7 @@ namespace KillerNotes.Tests
                 foreach (string resource in new[]
                 {
                     "Themes/Dark.xaml", "Controls/Controls.xaml", "Strings/en-US.xaml",
-                    "Controls/AppStyles.xaml", "Controls/OverlayScrollViewer.xaml",
+                    "Controls/AppStyles.xaml",
                 })
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary
                     {

@@ -49,23 +49,14 @@ def but(f,*pairs):
 w.run('AppStyles.xaml',but(lambda:w.dictionary('Controls/AppStyles.xaml'),
     ('<ControlTemplate TargetType="TemplatedControl" x:Key="EditFieldTemplate">','<ControlTemplate TargetType="TextBox" x:Key="EditFieldTemplate">')))
 plain_load=w.load; lowered=[]
-def with_cues(p):
-    """OverlayScrollViewer has its own scroll bar by name, so here a card scrolls with the kit's viewer, which draws the
-    same edge shades. Where the bar stops short of the card's close button, the class below keeps it there."""
+def with_lower_name(p):
+    """The wordmark's two fonts sit higher in their line here than in WPF, so less lift puts "Killer" where Windows has it.
+    The main window's bar is shorter than a dialog's caption, which makes half a pixel of difference."""
     e=plain_load(p)
-    # The wordmark's two fonts sit higher in their line here than in WPF, so less lift puts "Killer" where Windows has it.
-    # The main window's bar is shorter than a dialog's caption, which makes half a pixel of difference.
     for t in e.getElementsByTagName('TranslateTransform'):
         if t.getAttribute('Y')=='-5': t.setAttribute('Y','-1.1' if p.startswith('Shell/') else '-0.6'); lowered.append(p)
-    for s in list(e.getElementsByTagName('ScrollViewer')):
-        if s.getAttribute('Style')!='{StaticResource OverlayScrollViewer}': continue
-        s.setAttribute('Style','{StaticResource ShadowScrollViewer}'); w.hand['overlay scroll viewer']+=1
-        for r in w.kids(s):
-            if r.tagName=='ScrollViewer.Resources' and 'OverlayCloseClearScrollBar' in r.toxml(): s.removeChild(r); s.setAttribute('Classes','clear-of-close')
     return e
-w.load=with_cues
-CLEAR='''<Window.Styles><Style Selector="ScrollViewer.clear-of-close /template/ ScrollBar#PART_VerticalScrollBar"><Setter Property="Margin" Value="0,32,0,0"/></Style></Window.Styles>
-  '''
+w.load=with_lower_name
 def main_window():
     load=w.load
     def named(p):
@@ -93,7 +84,7 @@ def main_window():
         if not w.hand['editor host']: raise SystemExit('translate: MainWindow.xaml no longer has EditorAdornerHost')
         return e
     w.load=named; w.window('Shell/MainWindow'); w.load=load
-w.run('MainWindow.xaml',but(main_window,('<Window.Resources>',CLEAR+'<Window.Resources>')))
+w.run('MainWindow.xaml',main_window)
 def tab_strip():
     body=w.control(w.begin('Shell/NoteTabStrip'))
     # The open tab's feet curve out past the first and last tab. WPF does not cut a list at its own edge.

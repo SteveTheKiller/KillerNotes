@@ -102,7 +102,7 @@ namespace KillerNotes.Tests
             {
                 app.Resources.MergedDictionaries.Clear();
                 app.Resources.MergedDictionaries.Add(ThemeHarness.Create(Theme.Dark, ThemeHarness.FirstRunAccent(Theme.Dark)));
-                foreach (string resource in new[] { "Controls/Controls.xaml", "Strings/en-US.xaml", "Controls/AppStyles.xaml", "Controls/OverlayScrollViewer.xaml" })
+                foreach (string resource in new[] { "Controls/Controls.xaml", "Strings/en-US.xaml", "Controls/AppStyles.xaml" })
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/KillerNotes;component/" + resource, UriKind.Relative) });
                 window = new MainWindow();
                 new WindowInteropHelper(window).EnsureHandle();

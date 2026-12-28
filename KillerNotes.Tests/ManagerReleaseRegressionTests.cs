@@ -93,7 +93,7 @@ namespace KillerNotes.Tests
             var saved = dictionaries.ToList();
             dictionaries.Clear();
             dictionaries.Add(ThemeHarness.Create(Theme.Dark, ThemeHarness.FirstRunAccent(Theme.Dark)));
-            foreach (string path in new[] { "Controls/Controls.xaml", "Strings/en-US.xaml", "Controls/AppStyles.xaml", "Controls/OverlayScrollViewer.xaml" })
+            foreach (string path in new[] { "Controls/Controls.xaml", "Strings/en-US.xaml", "Controls/AppStyles.xaml" })
                 dictionaries.Add(new ResourceDictionary { Source = new Uri("/KillerNotes;component/" + path, UriKind.Relative) });
             var fake = new FakeHost();
             var win = new GroupManagerWindow(fake);

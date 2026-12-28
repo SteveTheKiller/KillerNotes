@@ -35,7 +35,7 @@ namespace KillerNotes.Tests
         private static IEnumerable<string> WindowXaml() =>
             Directory.GetFiles(Path.Combine(Root(), "Shell"), "*.xaml")
                 .Concat(Directory.GetFiles(Path.Combine(Root(), "Controls"), "*.xaml", SearchOption.AllDirectories))
-                .Where(f => !f.EndsWith("Controls.xaml", StringComparison.Ordinal) && !f.EndsWith("AppStyles.xaml", StringComparison.Ordinal)                            && !f.EndsWith("OverlayScrollViewer.xaml", StringComparison.Ordinal));
+                .Where(f => !f.EndsWith("Controls.xaml", StringComparison.Ordinal) && !f.EndsWith("AppStyles.xaml", StringComparison.Ordinal));
 
         private static string AllCode() => string.Join("\n",
             new[] { "Shell", "Controls", "Features" }

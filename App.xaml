@@ -14,9 +14,7 @@
                      whatever sits there (it took AppStyles and NewNoteButton with it). -->
                 <ResourceDictionary Source="Strings/en-US.xaml"/>
                 <!-- KillerNotes' own styles. -->
-                <ResourceDictionary Source="Controls/AppStyles.xaml"/>
-                <ResourceDictionary Source="Controls/OverlayScrollViewer.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Controls/AppStyles.xaml"/>            </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
