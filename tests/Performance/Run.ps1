@@ -5,8 +5,8 @@
 .DESCRIPTION
     Builds the test project, then runs the opt-in benchmark tests against synthetic notebooks of
     1,000, 10,000 and 50,000 notes. Each run writes its results to a new timestamped folder under
-    C:\Users\steve\scratch\kn-perf (or -OutRoot). Only the newest -Keep runs are kept; older run
-    folders are deleted every time this script runs, so the scratch folder never grows.
+    kn-perf in the temp folder (or -OutRoot). Only the newest -Keep runs are kept; older run
+    folders are deleted every time this script runs, so that folder never grows.
     Nothing here ships in the app. Works in Windows PowerShell 5.1 and PowerShell 7.
 
 .EXAMPLE
@@ -17,7 +17,7 @@
 param(
     [ValidateSet('1k', '10k', '50k')]
     [string[]]$Sizes = @('1k', '10k', '50k'),
-    [string]$OutRoot = 'C:\Users\steve\scratch\kn-perf',
+    [string]$OutRoot = (Join-Path ([IO.Path]::GetTempPath()) 'kn-perf'),
     [ValidateRange(1, 50)]
     [int]$Keep = 3
 )

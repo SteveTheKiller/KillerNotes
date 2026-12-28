@@ -61,7 +61,7 @@
     <LinearGradientBrush x:Key="WindowFrameBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#cbcbcb" Offset="0" /><GradientStop Color="#bcbcbc" Offset="1" /></LinearGradientBrush>
     <Thickness x:Key="WindowFramePadding">5,4,5,5</Thickness>
     <sys:Double x:Key="WordmarkEmbossOpacity">1</sys:Double>
-    <!-- KillerNotes' registered palette exceptions (KillerHarness/family/theme-contract.json). -->
+    <!-- KillerNotes' own colors, different from the shared 98SE theme on purpose. -->
     <SolidColorBrush x:Key="PaneBrush" Color="#ffffff" po:Freeze="True"/>
     <SolidColorBrush x:Key="AppBorderBrush" Color="#c0c0c0" po:Freeze="True"/>
 </ResourceDictionary>
