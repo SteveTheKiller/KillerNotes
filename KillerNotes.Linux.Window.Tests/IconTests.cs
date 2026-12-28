@@ -144,6 +144,10 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
+        public Task OnTheWindowsCard() => RealWindow.Run(real =>
+            Card(real, "window", (ContextMenu)Call(real.Window, "BuildSystemMenu", false)!, ("Fullscreen", "FourCorners")));
+
+        [Fact]
         public Task WhereABarIsHidden() => RealWindow.Run(async real =>
         {
             None(await WrongOnCard(real, "search", real.Window.BuildSearchIconCard(), ("Hide search bar", "HideBar"))
