@@ -207,7 +207,7 @@ namespace KillerNotes.Screens
             Add(Words(Text("OffText")));
             var on = new StackPanel();
             if (_host.Means.OnlyRights) on.Children.Add(Words(Text("OnlyRights"), 10));
-            on.Children.Add(Label(Text("DeviceName")));
+            on.Children.Add(Caption(Text("DeviceName")));
             on.Children.Add(DeviceName());
             on.Children.Add(Main("sync", Text("TurnOn"), _desk.TurnOn));
             Add(on);
@@ -361,9 +361,9 @@ namespace KillerNotes.Screens
             Add(Words(Text("EnterText")));
             var (field, box) = Code(Text("CodeLabel"));
             box.Text = _code;
-            Add(Label(Text("CodeLabel")));
+            Add(Caption(Text("CodeLabel")));
             Add(field);
-            Add(Label(Text("DeviceName")));
+            Add(Caption(Text("DeviceName")));
             Add(DeviceName());
             void Go() => App.Watch(_desk.Enter(box.Text ?? ""));
             Enters(box, Go);
@@ -444,7 +444,7 @@ namespace KillerNotes.Screens
             Head(Text("NewCode"));
             Add(Words(Text("NewCodeText")));
             var (field, box) = Code(Text("HaveCode"));
-            Add(Label(Text("HaveCode")));
+            Add(Caption(Text("HaveCode")));
             Add(field);
             void Go() => _desk.MakeCode(box.Text ?? "");
             Enters(box, Go);
@@ -456,7 +456,7 @@ namespace KillerNotes.Screens
             Head(Text("TurnOffHead"));
             Add(Words(Text("TurnOffText")));
             var (field, box) = Code(Text("HaveCode"));
-            var more = new StackPanel { IsVisible = false, Children = { Words(Text("EndCopyText"), 10), Label(Text("HaveCode")), field } };
+            var more = new StackPanel { IsVisible = false, Children = { Words(Text("EndCopyText"), 10), Caption(Text("HaveCode")), field } };
             bool copyToo = false;
             var line = Line(Text("EndCopy"), null, K.Switch(false, Text("EndCopy"), on => more.IsVisible = copyToo = on));
             line.Margin = new(0, 10, 0, 0);
@@ -505,7 +505,7 @@ namespace KillerNotes.Screens
             return words;
         }
 
-        private TextBlock Label(string text)
+        private TextBlock Caption(string text)
         {
             var label = Words(text, 16, 13, "MutedTextBrush");
             label.Margin = new(0, 16, 0, 5);

@@ -450,11 +450,13 @@ namespace KillerNotes.Screens.Tests
 
         private static NoteRecord Rack() => NoteStore.List<NoteRecord>().Single();
 
-        private static void OpenPicker(Phone phone)
+        /// <param name="isChosen">The title has a color from the picker already, and the picker's tile says so.</param>
+        private static void OpenPicker(Phone phone, bool isChosen = false)
         {
+            var k = phone.App.Kit;
             Sheets.Note(phone.App, Rack());
             phone.Settle();
-            phone.Tap(phone.App.Kit.W["Dlg_PickColor"]);
+            phone.Tap(isChosen ? k.Chosen(k.W["Dlg_PickColor"]) : k.W["Dlg_PickColor"]);
         }
 
         [Fact]
@@ -470,8 +472,8 @@ namespace KillerNotes.Screens.Tests
                 Assert.False(phone.Shows("Pick a color"));
 
                 // Calling it off changes nothing, and the picker starts at the color the title has.
-                OpenPicker(phone);
-                Assert.Equal("#12AB9F", ((TextBox)phone.Find("Hex color")).Text);
+                OpenPicker(phone, isChosen: true);
+                Assert.Equal("#12AB9F",((TextBox)phone.Find("Hex color")).Text);
                 phone.Type("Hex color", "#FF0000");
                 phone.Tap("Cancel");
                 Assert.Equal("#12AB9F", Rack().TitleColor);

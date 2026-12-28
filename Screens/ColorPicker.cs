@@ -44,47 +44,12 @@ namespace KillerNotes.Screens
             return kept.Count > 0 ? kept : [.. First.Select(Color.Parse)];
         }
 
-        // Equal columns that end exactly at the edge. A UniformGrid rounds each one up, and the last is cut off.
-        private static Grid Columns(int count) => new() { ColumnDefinitions = new(string.Join(",", Enumerable.Repeat("*", count))), ColumnSpacing = 6, RowSpacing = 6 };
-
-        private static void Append(Grid to, Control control)
-        {
-            var (row, column) = Math.DivRem(to.Children.Count, to.ColumnDefinitions.Count);
-            if (row == to.RowDefinitions.Count) to.RowDefinitions.Add(new(GridLength.Auto));
-            Grid.SetRow(control, row);
-            Grid.SetColumn(control, column);
-            to.Children.Add(control);
-        }
-
-        /// <summary>Ready-made colors as solid tiles. The first takes the color away, and the last opens the picker
-        /// and shows the color that was picked there.</summary>
+        /// <summary>Ready-made colors, each named by its color. The first tile takes the color away.</summary>
         /// <param name="heard">What the last tile is called, where there are tiles for two things.</param>
         internal static Grid Tiles(AppView app, int columns, (string Name, string Icon) none, IEnumerable<string> ready, Color? now, Action<string?> picked, string? heard = null)
         {
-            var (k, w) = (app.Kit, app.Kit.W);
-            // A phone held sideways has the width for one row, and not the height for two.
-            var tiles = Columns(app.Bounds.Width > app.Bounds.Height ? columns * 2 : columns);
-            void Tile(string name, IBrush? face, Control? sign, bool chosen, Action action)
-            {
-                var tap = k.Button(sign ?? new Control(), name, action, 0);
-                (tap.MinHeight, tap.HorizontalAlignment) = (44, HorizontalAlignment.Stretch);
-                (tap.BorderBrush, tap.BorderThickness) = (k.P["InputBorderBrush"], new(1));
-                if (face != null) tap.Colors(face, face);
-                if (chosen) AutomationProperties.SetItemStatus(tap, w["Db_FlagActive"]);
-                Append(tiles, tap);
-            }
-            static Control Tick(Color ground) => Kit.Icon("tick", 22, new SolidColorBrush(Palette.On(ground)));
-
-            Tile(none.Name, null, k.Icon(now == null ? "tick" : none.Icon, now == null ? 22 : 16), now == null, () => picked(null));
-            var all = ready.Select(Color.Parse).Distinct().ToList();
-            foreach (var color in all) Tile(Spoken(w, color), new SolidColorBrush(color), color == now ? Tick(color) : null, color == now, () => picked(Hex(color)));
-
-            var own = now is { } other && !all.Contains(other) ? now : null;
-            var rainbow = new LinearGradientBrush { StartPoint = new(0, 0, RelativeUnit.Relative), EndPoint = new(1, 0, RelativeUnit.Relative) };
-            for (int i = 0; i <= 6; i++) rainbow.GradientStops.Add(new(new HsvColor(1, i * 60 % 360, 0.62, 0.95).ToRgb(), i / 6.0));
-            Tile(heard ?? w["Dlg_PickColor"], own is { } face ? new SolidColorBrush(face) : rainbow, own is { } ground ? Tick(ground) : Kit.Icon("theme", 22, new SolidColorBrush(Palette.On(Colors.White))),
-                own != null, () => Show(app, now ?? k.P.Color("PrimaryBrush"), color => picked(Hex(color))));
-            return tiles;
+            var w = app.Kit.W;
+            return ColorTiles.Make(app, columns, ready.Select(Color.Parse).Select(color => (Spoken(w, color), color)), () => now, color => picked(color is { } one ? Hex(one) : null), heard ?? w["Dlg_PickColor"], none);
         }
 
         internal static void Show(AppView app, Color start, Action<Color> picked, Action? closed = null)
@@ -175,7 +140,7 @@ namespace KillerNotes.Screens
 
             // ---- The colors that are kept ----
 
-            var kept = Columns(5);
+            var kept = ColorTiles.Columns(5);
             void Keep()
             {
                 kept.Children.Clear();
@@ -185,7 +150,7 @@ namespace KillerNotes.Screens
                     var tap = k.Button(content, name, action, 40);
                     tap.HorizontalAlignment = HorizontalAlignment.Stretch;
                     (tap.BorderBrush, tap.BorderThickness) = (k.P[replaces ? "PrimaryBrush" : "InputBorderBrush"], new(replaces ? 2 : 1));
-                    Append(kept, tap);
+                    ColorTiles.Append(kept, tap);
                     return tap;
                 }
                 for (int i = 0; i < all.Count; i++)

@@ -10,7 +10,7 @@ namespace KillerNotes.Screens
     /// <summary>What KillerNotes has of its own in the kit's Kit/Kit.cs: its sign, its icon, and what its words, colors and icons are called.</summary>
     internal sealed partial class Kit
     {
-        private const string ChosenWord = "Db_FlagActive", ShowWord = "Pw_Show", HideWord = "Pw_Hide", FieldBrush = "TextFieldBrush";
+        internal const string ChosenWord = "Db_FlagActive", ShowWord = "Pw_Show", HideWord = "Pw_Hide", FieldBrush = "TextFieldBrush", CloseIcon = "close";
 
         // Icons with a thicker line, and those that turn around where text runs from right to left.
         private static readonly HashSet<string> Dots = ["more", "bullets", "custom"];
