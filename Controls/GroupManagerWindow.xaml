@@ -17,6 +17,7 @@
         WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResize"
         Background="Transparent" ShowInTaskbar="True">
     <Window.Resources>
+        <local:SelectedTitleConverter x:Key="SelectedTitleConverter"/>
         <BitmapImage x:Key="ModernGroupFolder" UriSource="/KillerNotes;component/Resources/group-folder.png"/>
         <BitmapImage x:Key="ClassicGroupFolder" UriSource="/KillerNotes;component/Resources/group-folder-classic.png"/>
     </Window.Resources>
@@ -101,13 +102,17 @@
                                             </Image.Style>
                                         </Image>
                                         <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                                   VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{Binding GlyphBrush}">
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Setter Property="Foreground" Value="{Binding GlyphBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFolder}" Value="False">
                                                             <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -134,6 +139,25 @@
                                                     <DataTrigger Binding="{Binding ColorMarkerBrush}" Value="{x:Null}">
                                                         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                                                     </DataTrigger>
+                                                    <!-- On the selection a group's own color is made readable, as in the sidebar. -->
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Tag" Value="{DynamicResource SelectionBg}"/>
+                                                        <Setter Property="Foreground">
+                                                            <Setter.Value>
+                                                                <MultiBinding Converter="{StaticResource SelectedTitleConverter}">
+                                                                    <Binding Path="ColorMarkerBrush"/>
+                                                                    <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                                                                </MultiBinding>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsSelected}" Value="True"/>
+                                                            <Condition Binding="{Binding ColorMarkerBrush}" Value="{x:Null}"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
@@ -205,6 +229,24 @@
                                                                 <DataTrigger Binding="{Binding TitleBrush}" Value="{x:Null}">
                                                                     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                                                                 </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                                    <Setter Property="Tag" Value="{DynamicResource SelectionBg}"/>
+                                                                    <Setter Property="Foreground">
+                                                                        <Setter.Value>
+                                                                            <MultiBinding Converter="{StaticResource SelectedTitleConverter}">
+                                                                                <Binding Path="TitleBrush"/>
+                                                                                <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                                                                            </MultiBinding>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                                                                        <Condition Binding="{Binding TitleBrush}" Value="{x:Null}"/>
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                                                </MultiDataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </TextBlock.Style>

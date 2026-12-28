@@ -67,6 +67,42 @@ namespace KillerNotes.Linux.Window.Tests
             finally { SyncBackup.Delete(NoteStore.ActiveDbFile); }
         });
 
+        [Fact]
+        public Task TheGroupManagerCanBeReadInEveryTheme() => RealWindow.Run(async real => await InThemes(real, async theme =>
+        {
+            var open = typeof(KillerNotes.Shell.MainWindow).GetMethod("OpenGroupManager", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            await real.InDialog<GroupManagerWindow>(() => open.Invoke(real.Window, [null]), async box =>
+            {
+                await Task.Delay(400);
+                T Named<T>(string name) where T : Control => box.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
+                var rows = box.GetVisualDescendants().OfType<TreeViewItem>().Take(2).ToList();   // All notes, which is chosen, and No group
+                Assert.Equal([true, false], rows.Select(r => r.IsSelected));
+                Assert.All(rows[0].GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible), t => Assert.Equal((theme, t.Text, Now("SelectionFg")), (theme, t.Text, Of(t))));
+                TextBlock Name(TreeViewItem row) => row.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text!.Length > 1);
+                Assert.Equal((theme, Now("TextBrush")), (theme, Of(Name(rows[1]))));
+
+                var note = box.GetVisualDescendants().OfType<ListBoxItem>().First();
+                note.IsSelected = true;
+                real.Settle();
+                var title = note.GetVisualDescendants().OfType<TextBlock>().First();
+                Assert.Equal((theme, title.Text, Now("SelectionFg")), (theme, title.Text, Of(title)));
+
+                // A group's own color stays, as far as it can be read there.
+                if (Application.Current!.FindResource("SelectionBg") is ISolidColorBrush under)
+                    foreach (var row in box.GetVisualDescendants().OfType<TreeViewItem>().Skip(2).Take(6).ToList())
+                    {
+                        row.IsSelected = true;
+                        real.Settle();
+                        Assert.True(DatabaseRowPalette.Contrast(Of(Name(row)), under.Color) >= 4.5, $"{theme}: {Name(row).Text} is {Of(Name(row))}");
+                    }
+
+                var hint = Named<TextBlock>("SearchHint");
+                var glass = ((Panel)hint.Parent!).Children.OfType<TextBlock>().First(t => t != hint);
+                double end = glass.Bounds.Left + glass.FontSize;   // its box takes the whole row
+                Assert.True(hint.Bounds.Left >= end + 3, $"{theme}: the magnifier ends at {end}, the hint starts at {hint.Bounds.Left}");
+            });
+        }));
+
         [Theory]
         [InlineData("LockButton")]
         [InlineData("MinimizeBtn")]

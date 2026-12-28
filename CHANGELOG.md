@@ -39,7 +39,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a new graph opens with linked notes near each other and unlinked groups side by side, instead of in a tangle. In a graph you already have, press `R` to arrange it.
 - In Arabic, Hebrew, Persian and Urdu, a dialog's title no longer covers the wordmark. On Linux, menus open beside their buttons there instead of partly off the screen. On an Android phone on its side, the back button no longer lies under the camera there.
 - On Windows, choosing another note font changes every note, and the headers of tables from web pages and imported Markdown are bold.
-- On Windows and Linux, the lists of backups and earlier versions can be read in dark themes, and the title bar's buttons under the mouse in light ones. The red of delete buttons and errors is easier to read in most themes.
+- On Windows and Linux, the lists of backups and earlier versions can be read in dark themes, the chosen row of the group manager in 98SE, and the title bar's buttons under the mouse in light themes. The red of delete buttons and errors is easier to read in most themes.
 - With a Windows contrast theme on, the Caps Lock warning under the password box is in the theme's text color. On white it was hard to read.
 - On Windows, a fast spin of the mouse wheel scrolls the whole way. On Linux, the wheel moves dialogs, menus and cards as far as on Windows.
 - On Windows, the top few pixels under the title bar take clicks again. They dragged the window.

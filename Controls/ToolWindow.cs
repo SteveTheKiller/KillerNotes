@@ -14,7 +14,7 @@ namespace KillerNotes.Controls
         /// <summary>Call it in the pad's constructor, once it has its size, its limits and its content.</summary>
         internal static void OpenOver(Window pad, Window? owner)
         {
-            DialogScale.Apply(pad, (FrameworkElement)pad.Content!,DialogScale.Of(owner), shrinks: true);
+            DialogScale.Apply(pad, (FrameworkElement)pad.Content!, DialogScale.Of(owner), shrinks: true);
             if (DialogScale.Drawn(pad) != 1) pad.Loaded += (_, _) => WorkAreaFit.Fit(pad, keepMargin: false);
             if (owner == null) { pad.WindowStartupLocation = WindowStartupLocation.CenterScreen; return; }
 

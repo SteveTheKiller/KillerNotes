@@ -101,10 +101,15 @@ namespace KillerNotes.Controls
 #if !NET48
             // Avalonia applies the padding once, where the XAML's 13 counts on twice.
             SearchBox.Padding = new Thickness(26, 0, 4, 0);
+            const double left = 26;
+#else
+            const double left = 17;   // and on Windows the box adds what its own padding has more on the left
 #endif
+            // A compact theme (98SE) has an inset of its own for every box, which would put the text over the magnifier.
+            SearchBox.Resources["CompactInputPadding"] = new Thickness(left, 1, 2, 1);
             Tree.ItemsSource = _roots;
             RestoreSavedBounds();
-            DialogScale.Apply(this, (FrameworkElement)Content!,DialogScale.Of(null), shrinks: true);
+            DialogScale.Apply(this, (FrameworkElement)Content!, DialogScale.Of(null), shrinks: true);
             if (DialogScale.Drawn(this) != 1) Loaded += (_, _) => WorkAreaFit.Fit(this, keepMargin: false);
             UpdateChrome();
             _host.GroupsChanged += OnGroupsChanged;
