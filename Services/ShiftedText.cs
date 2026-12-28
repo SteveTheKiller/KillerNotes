@@ -112,10 +112,10 @@ namespace KillerNotes.Services
             using var package = new MemoryStream();
             range.Save(package, DataFormats.XamlPackage);
             var document = new FlowDocument();
-            // The writer asks the document for the direction of a table.
+            // The writer asks the document for the direction of a table and the font of its text.
             DependencyObject? home = range.Start.Parent;
             while (home is FrameworkContentElement { Parent: { } above } and not FlowDocument) home = above;
-            if (home is FlowDocument whole) document.FlowDirection = whole.FlowDirection;
+            if (home is FlowDocument whole) (document.FlowDirection, document.FontFamily) = (whole.FlowDirection, whole.FontFamily);
             // The loaded range, not the whole copy: that would end part of a line with a paragraph break.
             var copy = new TextRange(document.ContentStart, document.ContentEnd);
             copy.Load(package, DataFormats.XamlPackage);

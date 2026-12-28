@@ -288,7 +288,14 @@ namespace KillerNotes.Shell
 
         private static string DocumentText(FlowDocument document) => new TextRange(document.ContentStart, document.ContentEnd).Text;
 
-        internal static void WriteRtf(FlowDocument document, Stream file) => ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
+        internal static void WriteRtf(FlowDocument document, Stream file)
+        {
+            // WPF's writer names no font for text in tables and lists, and Word gives that the document's. Outside an
+            // editor a document without one has WPF's own, Georgia.
+            if (document.Parent == null && document.ReadLocalValue(FlowDocument.FontFamilyProperty) == DependencyProperty.UnsetValue)
+                document.FontFamily = new FontFamily("Segoe UI");
+            ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
+        }
 
         /// <summary>A saved note as the .html and .rtf exports render it. A markdown note is
         /// converted from its source, as the MCP export does, rather than loaded as the

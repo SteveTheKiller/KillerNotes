@@ -153,6 +153,27 @@ namespace KillerNotes.Tests
             Assert.DoesNotContain(@"\rtlrow", rtf);
         });
 
+        // WPF's writer names no font for the text in tables and lists, and Word gives that the file's default one (\deff).
+        [Theory]
+        [InlineData(false, null, "Segoe UI")]
+        [InlineData(true, null, "Segoe UI")]
+        [InlineData(false, "Verdana", "Verdana")]
+        [InlineData(true, "Verdana", "Verdana")]
+        public void AnRtfExportNamesTheNotesFontAsItsDefault(bool shifted, string? own, string font) => Sta.Run(() =>
+        {
+            var two = new Run("2");
+            if (shifted) (two.BaselineAlignment, two.FontSize) = (BaselineAlignment.Subscript, 8);
+            var document = new FlowDocument(new List(new ListItem(new Paragraph(two)))) { FontSize = 12 };
+            if (own != null) document.FontFamily = new System.Windows.Media.FontFamily(own);
+
+            using var file = new MemoryStream();
+            Shell.MainWindow.WriteRtf(document, file);
+            string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
+            string standard = System.Text.RegularExpressions.Regex.Match(rtf, @"\\deff(\d+)").Groups[1].Value;
+            Assert.Equal(font, System.Text.RegularExpressions.Regex.Match(rtf, @"\{\\f" + standard + @"\\[^ ]* ([^;]+);").Groups[1].Value);
+            Assert.DoesNotContain("Georgia", rtf);
+        });
+
         // Read back by WPF, and by the reader Linux and Android use.
         internal static void AssertRtf(byte[] rtf, BaselineAlignment shift, double full)
         {
