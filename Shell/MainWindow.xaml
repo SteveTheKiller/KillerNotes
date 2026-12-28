@@ -383,7 +383,7 @@
                                                 <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource InputFocusBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
@@ -509,7 +509,7 @@
                                                 <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource InputFocusBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
@@ -2730,7 +2730,7 @@
                                                 <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource InputFocusBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
@@ -2809,7 +2809,7 @@
                                                 <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource InputFocusBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>

@@ -150,12 +150,6 @@ namespace KillerNotes.Services
             d["KalcAccentHoverBrush"] = d[ink ? "OutlineHoverBrush" : "PrimaryBrush"];
             d["KalcAccentPressedBrush"] = d[ink ? "MarkerBrush" : "PrimaryPressedBrush"];
 
-            // The focused edit field's edge, halfway between the resting and hovered edges.
-            if (d["InputHoverBrush"] is SolidColorBrush hoverEdge && d["InputBorderBrush"] is SolidColorBrush restEdge)
-                d["InputFocusBrush"] = flat ? d["InputHoverBrush"] : Frozen(Mix(restEdge.Color, hoverEdge.Color, 0.5));
-            else
-                d["InputFocusBrush"] = d.Contains("InputHoverBrush") ? d["InputHoverBrush"] : d["PrimaryBrush"];
-
             // The sidebar and header slots, which the Fonts dialog can override (Shell/Fonts.cs).
             // Killer Sans UI for the sidebar; Lacquer at 20 for group and Trash headings, raised
             // 5px to center its capitals, except 98SE, which keeps Killer Sans bold at 18.
