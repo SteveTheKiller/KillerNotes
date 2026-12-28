@@ -206,12 +206,11 @@ namespace KillerNotes.Shell
             // like the window's own beside them, as tall and on the same line: the middle of the bar, not of the strip.
             NewTabButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "PaneViewButton");
             TabOverflowButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "GrungeCalendarNavButton");
-            double tall = on && TryFindResource("CaptionButtonHeight") is double caption ? caption : 20;
             var around = on ? new Thickness(2, 0, 2, KillerFamily.Windowing.TitleTabs.Clear + KillerFamily.Windowing.TitleTabs.ClassicFoot)
                             : new Thickness(2, 4, 2, 3);
             foreach (var button in new[] { NewTabButton, TabOverflowButton })
             {
-                if (button.Height != tall) button.Height = tall;
+                if (on) button.SetResourceReference(HeightProperty, "CaptionButtonHeight"); else button.Height = 20;
                 if (button.Margin != around) button.Margin = around;
             }
             if (!on) return;

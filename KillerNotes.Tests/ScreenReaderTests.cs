@@ -87,8 +87,9 @@ namespace KillerNotes.Tests
         public void FooterLinksAreHyperlinksAndTheVersionOpensAboutFromAScreenReader() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             MarkdownAuthoringTests.Ready(window);
-            var version = (TextBlock)window.FindName("VersionLabel");
-            foreach (UIElement link in ((Panel)version.Parent).Children)
+            var footer = (KillerFamily.Controls.FooterCorner)window.FindName("FooterCell");
+            var version = footer.VersionText;
+            foreach (UIElement link in new[] { version, footer.PortableText, footer.Copyright })
             {
                 var peer = UIElementAutomationPeer.CreatePeerForElement(link)!;
                 Assert.Equal(AutomationControlType.Hyperlink, peer.GetAutomationControlType());
@@ -243,7 +244,7 @@ namespace KillerNotes.Tests
         public void LinksDrawTheFamilyFocusRingRatherThanTheDottedDefault() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             MarkdownAuthoringTests.Ready(window);
-            var version = (TextBlock)window.FindName("VersionLabel");
+            var version = ((KillerFamily.Controls.FooterCorner)window.FindName("FooterCell")).VersionText;
             PumpUntil(() => version.IsLoaded);
             Assert.NotNull(version.FocusVisualStyle);
             Assert.NotSame(FrameworkElement.FocusVisualStyleProperty.GetMetadata(typeof(TextBlock)).DefaultValue, version.FocusVisualStyle);

@@ -49,7 +49,7 @@ namespace KillerNotes.Shell
                 _sidebarBaseWidth = SidebarCol.ActualWidth * _appScaleApplied;
             _appScaleApplied = scale;
             ScaleHost.LayoutTransform = scale == 1.0 ? Transform.Identity : new ScaleTransform(scale, scale);
-            FitClassicCaption();     // TitleBarTabs.cs: 98SE's title bar grows too
+            FitTitleBar();           // TitleBarTabs.cs: the title bar grows too
             RefreshSidebarWidth();   // Sidebar.cs: panel keeps its on-screen width; the rail scales with the app
             RebuildLineNumbers();    // LineNumbers.cs: gutter numbers track the app zoom
         }

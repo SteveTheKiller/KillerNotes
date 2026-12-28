@@ -295,8 +295,7 @@ namespace KillerNotes.Tests
         }
 
         [Theory]
-        // English text whose order is fixed: the copyright line and paths.
-        [InlineData("Shell/MainWindow.xaml", "FooterCopyright")]
+        // Text whose order is fixed, such as paths.
         [InlineData("Controls/BackupDialog.xaml", "FolderBox")]
         // A keyboard's layout and a calculator's keypad and readout are physical, not reading order.
         [InlineData("Shell/MainWindow.xaml", "ShortcutKeyboardHost")]

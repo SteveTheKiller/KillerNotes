@@ -41,6 +41,9 @@ namespace KillerNotes.Shell
             Closed += (_, _) => Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
         }
 
+        // The bar has the same size in its own units at every app size, so its SizeChanged doesn't tell.
+        partial void TitleBarGrew() => QueueCaptionHeight();
+
         // Measured once the change is laid out.
         private void QueueCaptionHeight() =>
             Dispatcher.BeginInvoke(new Action(SyncCaptionHeight), System.Windows.Threading.DispatcherPriority.Loaded);

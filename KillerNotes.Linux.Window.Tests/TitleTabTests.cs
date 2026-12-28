@@ -13,7 +13,8 @@ namespace KillerNotes.Linux.Window.Tests
     {
         private static NoteTabStrip Strip(RealWindow real) => real.Find<NoteTabStrip>().Single();
 
-        private static Rect In(RealWindow real, Control c) => new(c.TranslatePoint(new Point(), real.Window)!.Value, c.Bounds.Size);
+        private static Rect In(RealWindow real, Control c) => new Rect(c.TranslatePoint(new Point(), real.Window)!.Value,
+            c.TranslatePoint(new Point(c.Bounds.Width, c.Bounds.Height), real.Window)!.Value).Normalize();
 
         private static List<NoteTabFace> Faces(RealWindow real) =>
             real.Find<NoteTabFace>().Where(f => f.IsEffectivelyVisible).OrderBy(f => In(real, f).X).ToList();
@@ -281,6 +282,53 @@ namespace KillerNotes.Linux.Window.Tests
                 Services.ThemeManager.Apply(previous);
                 await Open(real, 2, 1200);
             }
+        });
+
+        // The name, the search, the tabs and the window's buttons grow with the app like the page under them, and the bar ends
+        // on a whole pixel with the page right under it.
+        [Theory]
+        [InlineData(Services.Theme.Dark, 1.25)]
+        [InlineData(Services.Theme.Dark, 1.50)]
+        [InlineData(Services.Theme.Light, 1.10)]
+        [InlineData(Services.Theme.Light, 0.85)]
+        [InlineData(Services.Theme.SE98, 1.25)]
+        public Task TheWholeBarGrowsWithTheApp(Services.Theme theme, double scale) => RealWindow.Run(async real =>
+        {
+            var main = (MainWindow)real.Window;
+            var previous = Services.ThemeManager.Current;
+            string[] parts = ["LogoBar", "TitleNoteSearch", "SearchFilterBtn", "CloseBtn", "MinimizeBtn"];
+            Size[] Sizes() => [.. parts.Select(name => In(real, real.Named<Control>(name)).Size)];
+            async Task Grow(double to)
+            {
+                main.ApplyAppScale(to);
+                for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(30); }
+            }
+            try
+            {
+                Services.ThemeManager.Apply(theme);
+                await Open(real, 2, 1900);
+                await Grow(1);
+                var before = Sizes();
+                double bar = In(real, TitleBar(real)).Height;
+                Assert.True(InTitleBar(real));
+                await Grow(scale);
+                real.Shoot($"bar-{theme}-{scale * 100:0}");
+                Rect now = In(real, TitleBar(real));
+                Assert.Equal(bar * scale, now.Height, 0.6);
+                Assert.Equal(Math.Round(now.Bottom), now.Bottom, 0.01);
+                foreach (var (name, was, size) in parts.Zip(before, Sizes()))
+                {
+                    Assert.True(Math.Abs(was.Width * scale - size.Width) <= 1.6, $"{name} is {size.Width} wide, not {was.Width * scale}.");
+                    Assert.True(Math.Abs(was.Height * scale - size.Height) <= 1.6, $"{name} is {size.Height} tall, not {was.Height * scale}.");
+                }
+                Assert.True(InTitleBar(real));
+                Assert.All(Tabs(real), tab => Assert.True(tab.Top >= now.Top - 0.01, "A tab stands over the bar's top."));
+                Assert.True(In(real, real.Named<Control>("CloseBtn")).Bottom <= now.Bottom + 0.01, "The close button runs over the page.");
+                await Grow(1);
+                Assert.Equal(before, Sizes());
+                Assert.Equal(bar, In(real, TitleBar(real)).Height);
+            }
+            finally { main.ApplyAppScale(1.0); Services.ThemeManager.Apply(previous); }
         });
 
         // The open tab and the pane under it are one surface, with no line between them, at every app size. Off 100% a

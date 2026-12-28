@@ -84,7 +84,7 @@ namespace KillerNotes.Linux.Window.Tests
             Rect bar = Bar(real), search = In(real, real.Named<Control>("TitleNoteSearch"));
             Assert.Equal(28, bar.Height, 0.1);
             Rect button = In(real, real.Named<Control>("CloseBtn"));
-            Assert.Equal((308.0, 18.0, bar.Top + 5), (search.Width, search.Height, search.Top));
+            Assert.Equal((308.0, 24.0, bar.Top + 2), (search.Width, search.Height, search.Top));
             foreach (Rect at in new[] { search, In(real, real.Named<Control>("SearchFilterBtn")), In(real, real.Named<Control>("SidebarReplaceBtn")) })
                 Assert.Equal((button.Top, button.Height), (at.Top, at.Height));
             Assert.True(Up(real), "The tabs aren't in the caption.");
@@ -222,8 +222,8 @@ namespace KillerNotes.Linux.Window.Tests
 
                     // The bar grows with the app as one piece, and every line of an edge is as thick as the next one.
                     Assert.Equal(28 * app, Bar(real).Height, 0.6);
-                    // Within a pixel, which is less than a unit on a larger screen.
-                    Assert.Equal(18 * app, In(real, real.Named<Control>("TitleNoteSearch")).Height, 0.6);
+                    // Within a pixel, over and under together.
+                    Assert.Equal(24 * app, In(real, real.Named<Control>("TitleNoteSearch")).Height, 1.1);
                     Assert.Equal(In(real, real.Named<Control>("CloseBtn")).Height, In(real, real.Named<Control>("TitleNoteSearch")).Height, 0.1);
                     // One pixel until 200%, as on the window's buttons.
                     int line = Math.Max(1, (int)Math.Floor(app * screen + 0.001)), length = 0;

@@ -161,7 +161,7 @@
             </Setter>
         </Style>
         <Style x:Key="FmtSeparator" TargetType="Rectangle" BasedOn="{StaticResource AnnotationBarSeparator}"/>
-        <!-- The search's filter and replace buttons on 98SE's navy caption (TitleBarTabs.cs, FitClassicCaption): the raised
+        <!-- The search's filter and replace buttons on 98SE's navy caption (TitleBarTabs.cs, FitTitleBar): the raised
              gray caption button, its glyph in the accent while the replace row is open, as the rail's buttons show it. -->
         <Style x:Key="ClassicToolButton" TargetType="Button" BasedOn="{StaticResource ChromeButton}">
             <Style.Triggers>
@@ -279,7 +279,7 @@
             </Border.Background>
         </Border>
         <!-- ZIndex 1 so the wordmark's drips can hang into the top of the content row below. -->
-        <!-- The host takes 98SE's app size (TitleBarTabs.cs, FitClassicCaption). It has no height of its own, because the
+        <!-- The host takes the app size (TitleBarTabs.cs, FitTitleBar). It has no height of its own, because the
              Linux Grid's own height stays outside its scale. -->
         <Grid x:Name="TitleBarHost" Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Panel.ZIndex="1">
         <Grid x:Name="NotesTitleBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}">
@@ -2992,9 +2992,8 @@
                     <!-- Page width presets (Editor.View.cs, #31), the way KillerPDF's footer carries
                          its view modes: four radios drawn as a page with a text column of shrinking
                          width. Tooltips, names and gestures come from DescribeSurface at startup.
-                         One short rule on each side of the group, with the same gap on both. -->
-                    <Border Width="1" Height="12" Margin="8,0,4,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                            Background="{DynamicResource TextFooter}" Opacity="0.35"/>
+                         The kit's line on each side of the group; the right one is FooterCorner's. -->
+                    <fam:FooterDivider Margin="8,0,4,0"/>
                     <RadioButton x:Name="PageWidthFullRadio" GroupName="PageWidthGroup" AutomationProperties.Name="{DynamicResource Str_PW_Full}" Style="{StaticResource FooterModeButton}" Checked="PageWidthRadio_Checked">
                         <Grid Width="13" Height="13">
                             <Border BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" BorderThickness="1"/>
@@ -3019,44 +3018,9 @@
                             <Border Width="3" Height="5" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Opacity="0.55"/>
                         </Grid>
                     </RadioButton>
-                    <Border Width="1" Height="12" Margin="4,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                            Background="{DynamicResource TextFooter}" Opacity="0.35"/>
                 </StackPanel>
-                <!-- Cell 2: the version + copyright block, its own sunken cell. The visible gap
-                     between this and the status cell IS the divider - Win98 never drew a standalone
-                     rule there, which is why the two 1px lines I tried first looked nothing like
-                     it. FooterCellMargin supplies that gap. -->
-                <!-- HorizontalAlignment=Right so the cell HUGS the version + copyright instead of
-                     stretching across the remaining width. That puts the separator immediately to
-                     the left of the version, and gives the status cell all the room it needs. -->
-                <Grid Grid.Column="2" HorizontalAlignment="Right" Margin="{DynamicResource FooterCellMargin}">
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}"
-                            BorderThickness="{DynamicResource FooterCellLightThickness}" Panel.ZIndex="2"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}"
-                            BorderThickness="{DynamicResource FooterCellDarkThickness}" Panel.ZIndex="2"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Margin="{DynamicResource FooterCornerPadding}">
-                    <!-- The version, PORTABLE and the copyright are three links with one hover and press look
-                         (Controls/FooterLink.cs). They are LinkTextBlocks so a screen reader reports links it can open (#22). -->
-                    <controls:LinkTextBlock x:Name="VersionLabel" Opacity="0.75" Text="v1.3.1"
-                               Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
-                               FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"
-                               ToolTip="{DynamicResource Str_TT_About}"/>
-                    <!-- Shown only when running from outside the installed location; opens the install dialog.
-                         The version and PORTABLE clicks are wired in MainWindow's constructor with
-                         FooterLink.AddClickHandler: an attached Click written here never reaches the link. -->
-                    <controls:LinkTextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}"
-                               ToolTip="{DynamicResource Str_Btn_Install}"
-                               Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
-                               FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <!-- 20px trailing margin keeps the copyright clear of the corner grip (family standard) -->
-                    <!-- English, so it keeps its own reading order in a right-to-left interface;
-                         mirrored with the rest, its sign landed at the far end (LayoutDirection.cs). -->
-                    <controls:LinkTextBlock x:Name="FooterCopyright" FlowDirection="LeftToRight" Text="&#x00A9; 2026 Steve the Killer" fam:FooterLink.NavigateUri="https://thekiller.net"
-                               Opacity="0.75" Foreground="{DynamicResource TextFooter}" FontSize="16" TextOptions.TextFormattingMode="Ideal"
-                               VerticalAlignment="Center" FontFamily="{DynamicResource BrandSansFont}" Margin="0,0,20,0"/>
-                </StackPanel>
-                </Grid>
+                <!-- The version, PORTABLE and the copyright (Controls/FooterCorner.cs), wired in Footer.cs. -->
+                <fam:FooterCorner x:Name="FooterCell" Grid.Column="2"/>
             </Grid>
             </Grid>
         </Border>

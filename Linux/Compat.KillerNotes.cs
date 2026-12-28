@@ -3,7 +3,17 @@
 global using AutomationPeer = Avalonia.Automation.Peers.AutomationPeer;
 global using AutomationControlType = Avalonia.Automation.Peers.AutomationControlType;
 global using FrameworkElementAutomationPeer = KillerFamily.Compat.ElementPeer;
+global using static KillerNotes.InheritedNames;
 
+namespace KillerNotes
+{
+    /// <summary>Properties every WPF element inherits, which the kit's footer names without saying whose they are.</summary>
+    internal static class InheritedNames
+    {
+        internal static AvaloniaProperty VisibilityProperty => KillerFamily.Compat.Wpf.VisibilityProperty;
+        internal static AvaloniaProperty ToolTipProperty => ToolTip.TipProperty;
+    }
+}
 namespace Microsoft.Win32
 {
     // Lock now's "lock with the computer" (Shell/LockNow.cs), told by the desktop's bus instead of Windows (ScreenLock.cs).

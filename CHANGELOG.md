@@ -60,7 +60,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a window's main button, such as OK, Save or Download, is filled with the accent. An answer that deletes or replaces is red, and where nothing brings the old state back, `Enter` cancels.
 - On Android, a delete question has a red Delete button, with Cancel at the other side of the card. In 98SE menus and questions no longer have a shadow.
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, the title bar grows with the app size there, its buttons are sharp at every display scaling, and drop-down lists look like Windows 98's.
+- On Windows and Linux, the title bar grows with the app size in every theme, with the wordmark, search box, note tabs and buttons in it. It stayed small.
+- On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, its buttons fill the bar and are sharp at every display scaling, drop-down lists look like Windows 98's, and the footer's version and copyright are darker.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - On Windows and Linux, many icons show better what they do, such as linked dots for the graph, a stack of notes for groups, 1 and 2 for a numbered list and a trash can for deleting a tag or database.
 - Updated the SQLite bindings to 10.0.16 and Markdown processing to Markdig 1.8.0, and Avalonia to 12.2.2 on Linux and Android.

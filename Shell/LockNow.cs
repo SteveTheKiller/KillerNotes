@@ -162,7 +162,7 @@ namespace KillerNotes.Shell
 
             ScaleHost.Visibility = Visibility.Hidden;
             TitleSearchSlot.Visibility = Visibility.Collapsed;
-            FitClassicCaption();   // TitleBarTabs.cs
+            FitTitleBar();   // TitleBarTabs.cs
             // DatabasesBtn stays live: Manage databases is the way to another notepad, or a new
             // one, when this password is lost (SecurityController.ApplyLockedSelection).
             BackupWarningBtn.Visibility = Visibility.Collapsed;   // names the notepad's backup state
@@ -196,7 +196,7 @@ namespace KillerNotes.Shell
             LockedPanel.Visibility = Visibility.Collapsed;
             ScaleHost.Visibility = Visibility.Visible;
             TitleSearchSlot.Visibility = Visibility.Visible;
-            FitClassicCaption();   // TitleBarTabs.cs
+            FitTitleBar();        // TitleBarTabs.cs
             ShowPrivacyState();   // SaveState.cs
             HandlePendingOpenFile();         // Sharing.cs - a .knote or .kndb opened while locked
             // A launch that ended on the locked screen skipped the What's new card; it shows now

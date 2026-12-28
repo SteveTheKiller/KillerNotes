@@ -20,16 +20,15 @@ using KillerNotes.Services;
 // before; the setting stays on and the tabs come back up once the window is wide enough again.
 //
 // 98SE holds the same things in its title bar by the same rules. Its caption is short, so it grows to
-// them (FitClassicCaption), and its tabs are Windows 98's, drawn by the window behind the strip
+// them (FitTitleBar), and its tabs are Windows 98's, drawn by the window behind the strip
 // (NoteTabs.RetroStrip.cs).
 //
 // KillerNotes differs from KillerScan in three ways:
 //   - The card does not span the window: the sidebar sits on its left or right. The strip is kept
 //     inside the card's top edge, clear of both rounded corners, so the active tab's foot always
 //     lands on the card and never on the sidebar.
-//   - The title bar sits outside ScaleHost, so the tabs there keep the title bar's fixed size at
-//     any app size, as the wordmark and caption buttons do. 98SE's whole bar takes the app size
-//     (FitClassicCaption), and everything here is measured in the bar's own units. The tuck is measured from the card's
+//   - The title bar sits outside ScaleHost and takes the app size itself, as one piece
+//     (FitTitleBar), and everything here is measured in the bar's own units. The tuck is measured from the card's
 //     top edge and stroke as they land in the title bar, so it follows the app size and a theme
 //     whose ContentPaneMargin has a top inset.
 //   - A notepad can hold any number of tabs, where KillerScan has five. The fit rule below.
@@ -73,57 +72,67 @@ namespace KillerNotes.Shell
             NotePaneFace.SizeChanged += (_, _) => QueueTitleTabs();
             ((INotifyCollectionChanged)_tabs.Tabs).CollectionChanged += (_, _) => QueueTitleTabs();
             Loaded += (_, _) => QueueTitleTabs();
-            DpiChanged += (_, _) => { FitClassicCaption(); QueueTitleTabs(); };
+            DpiChanged += (_, _) => { FitTitleBar(); QueueTitleTabs(); };
             // 98SE's bar has another height, and its tabs another shape.
             ThemeManager.ThemeChanged += () =>
             {
-                FitClassicCaption();
+                FitTitleBar();
                 Dispatcher.BeginInvoke(new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
             };
-            FitClassicCaption();
+            FitTitleBar();
             ApplySidebarInsets();
         }
 
         /// <summary>
-        /// 98SE's caption is short, so it grows to its tabs, whether they are up or not, so the page doesn't move with the
-        /// second note. The note search and its buttons are as tall as the window's own buttons. Behind the lock screen only
-        /// the title is left, and it has the theme's own height again. The bar grows with the app size as one piece there,
-        /// tabs, search, name and buttons. Every other theme's bar keeps its size.
+        /// The title bar grows with the app size as one piece, in every theme: the name, the search, the tabs and the buttons
+        /// (KillerUI TitleBarSize). 98SE's caption is short, so it is as tall as its tabs need, whether they are up or not, and
+        /// the page doesn't move with the second note. The note search and its buttons are as tall as the window's own buttons
+        /// there. Behind the lock screen only the title is left, and it has the theme's own height again.
         /// </summary>
-        private void FitClassicCaption()
+        private void FitTitleBar()
         {
-            const string key = "TitleBarHeight";
+            const string barKey = "TitleBarHeight", buttonKey = "CaptionButtonHeight";
             bool classic = ThemeManager.Current == Theme.SE98;
-            double scale = classic ? TitleTabs.BarScale(_appScale, classic) : 1, button = TryFindResource("CaptionButtonHeight") is double tall ? tall : 18;
-            if (!(TitleBarHost.LayoutTransform is ScaleTransform now ? now.ScaleX == scale : scale == 1))
+            double scale = TitleTabs.BarScale(_appScale, classic), tall = TryFindResource(barKey) is double own ? own : 29;
+            if (classic && TitleSearchSlot.Visibility == Visibility.Visible)
             {
-                TitleBarHost.LayoutTransform = new ScaleTransform(scale, scale);
-                // Rounding counts in the bar's own units, which aren't pixels off 100%. The height below is whole pixels already.
-                if (scale == 1) TitleBarHost.ClearValue(UseLayoutRoundingProperty); else TitleBarHost.UseLayoutRounding = false;
-                // Smooth letters off 100%, as in the page (AppScale.cs).
-                if (scale == 1) { TitleBarHost.ClearValue(TextOptions.TextFormattingModeProperty); TitleBarHost.ClearValue(TextOptions.TextRenderingModeProperty); }
-                else { TextOptions.SetTextFormattingMode(TitleBarHost, TextFormattingMode.Ideal); TextOptions.SetTextRenderingMode(TitleBarHost, TextRenderingMode.Grayscale); }
+                double tab = TryFindResource("TabBandHeight") is double band ? band : 0;
+                tall = 2 * Math.Ceiling(Math.Max(TitleTabs.ClassicBar(tab), tall) / 2);   // even, so the buttons stand in the middle on whole pixels
             }
+            double height = TitleBarSize.Grow(TitleBarHost, tall, _appScale, classic);
+            // Smooth letters off 100%, as in the page (AppScale.cs).
+            if (scale == 1) TitleBarHost.ClearValue(TextOptions.TextRenderingModeProperty);
+            else TextOptions.SetTextRenderingMode(TitleBarHost, TextRenderingMode.Grayscale);
+            // The bar is laid out in its own units. Outside 98SE its buttons are as tall as it is.
+            SetIn(barKey, height / scale);
+            if (classic) NotesTitleBar.Resources.Remove(buttonKey); else SetIn(buttonKey, height / scale);
+
+            double button = TitleBarHost.TryFindResource(buttonKey) is double caption ? caption : 18;
             TitleNoteSearch.Height = classic ? button : 24;
             SearchIconButton.Height = classic ? button - 4 : 20;   // inside the field's sunken edge
             foreach (var tool in new[] { SearchFilterBtn, SidebarReplaceBtn })
             {
                 tool.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "RailButton");
                 tool.Height = classic ? button : 24;
-                tool.Width = classic && TryFindResource("CaptionButtonWidth") is double wide ? wide : 24;
+                tool.Width = classic && TitleBarHost.TryFindResource("CaptionButtonWidth") is double wide ? wide : 24;
             }
-            if (!classic || TitleSearchSlot.Visibility != Visibility.Visible)
+            if (height == _titleBarHeight) return;
+            _titleBarHeight = height;
+            QueueTitleTabs();
+            if (!IsLoaded) return;
+            TitleBarGrew();
+            // Trash Polka pins its ink to the window, and a surface that only moved doesn't paint again by itself.
+            Dispatcher.BeginInvoke(new Action(Controls.ThemeMotif.Retune), DispatcherPriority.Loaded);
+
+            void SetIn(string key, double value)
             {
-                NotesTitleBar.Resources.Remove(key);
-                return;
+                if (!(NotesTitleBar.Resources[key] is double was && was == value)) NotesTitleBar.Resources[key] = value;
             }
-            double tab = TryFindResource("TabBandHeight") is double band ? band : 0;
-            // An even height puts the buttons in the middle on whole pixels, and at every size the bar ends on one.
-            double bar = 2 * Math.Ceiling(Math.Max(TitleTabs.ClassicBar(tab), button + 2 * TitleTabs.Clear) / 2);
-            double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX * scale;
-            bar = Math.Round(bar * pixels) / pixels;
-            if (!(NotesTitleBar.Resources[key] is double was && was == bar)) NotesTitleBar.Resources[key] = bar;
         }
+        private double _titleBarHeight;
+
+        /// <summary>Windows drags the window by a strip of its own (Chrome.Extras.cs).</summary>
+        partial void TitleBarGrew();
 
         /// <summary>On unless the tile turned it off, as in KillerScan and KillerShot.</summary>
         internal static bool TabsInTitleOn(string? saved) => saved != "0";

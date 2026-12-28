@@ -42,10 +42,7 @@ namespace KillerNotes.Shell
             LoadPageInk();       // PageInk.cs: the Trash Polka page ink, before anything paints
             TextInputMenu.Register();   // Controls/TextInputMenu.cs: every plain text box's Cut, Copy, Paste, Undo, Redo and Select all card
             InitializeComponent();
-            // Footer links: wired here, since an attached FooterLink.Click in XAML never reaches the link.
-            // Each is a tab stop and answers Enter and Space as well as the mouse.
-            KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
-            KillerFamily.Controls.FooterLink.AddClickHandler(PortableBadge, Install_Click);
+            InitFooter();   // Footer.cs
             // The About card's version opens the release notes from Enter, Space and a screen reader too.
             AboutVersionBlock.Invoked = () => _about.OpenReleaseNotes();
             WireDragRelease();   // Sharing.cs: a release disarms the sidebar drags
@@ -78,8 +75,6 @@ namespace KillerNotes.Shell
             _about    = new AboutController(this);               // Features/About
             _security = new SecurityController(this);            // Features/Security
             InitAppSettingsValues();                             // AppSettings.cs (before InitLockNow and InitQuickNote fill them)
-
-            VersionLabel.Text = $"v{Services.AppInfo.Version}";  // Services/AppInfo.cs
 
             RestoreWindowPlacement();                            // Chrome.cs (size/position from previous run)
             SourceInitialized += MainWindow_SourceInitialized;   // Chrome.cs (taskbar-aware maximize + corners)
