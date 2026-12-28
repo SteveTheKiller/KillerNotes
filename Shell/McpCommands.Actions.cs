@@ -184,7 +184,8 @@ namespace KillerNotes.Shell
             {
                 case "tag-definitions":
                     RequireEmpty(values);
-                    json = KillerNotes.Cli.Program.SerializeJson(NoteStore.ListTags().Select(t => new KillerNotes.Cli.NamedItem { Name = t.Name, Color = t.Color }).ToList());
+                    var tagOrder = NoteStore.ListTags().Select(t => t.Name).ToList();
+                    json = KillerNotes.Cli.Program.SerializeJson(KillerNotes.Cli.Program.Tags("", (Microsoft.Data.Sqlite.SqliteConnection)NoteStore.OpenSession!).OrderBy(t => tagOrder.IndexOf(t.Name)).ToList());
                     return true;
                 case "template-group":
                 case "daily-group":
