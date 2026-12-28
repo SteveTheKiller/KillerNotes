@@ -56,7 +56,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, About says when the update check fails, and the check works where GitHub turns it away because a whole office shares one address. On Windows, a window that was open during an update says to close it and open KillerNotes again.
 - On Windows, uninstalling the copy for your account no longer keeps a copy installed for everyone from starting with Windows, and the desktop icon stays when a copy for everyone replaces your own. It was deleted.
 - On Windows, the install question lists what it adds on two lines. On Linux, the open tab matches a format bar docked under it.
-- On Windows and Linux, a translation file opened with `--lang-file` still loads when some of its texts are no longer in the app, and a message names the ones left out.
+- On Windows and Linux, a translation file opened with `--lang-file` still loads when some of its texts are no longer in the app, and a message names the ones left out. On Linux, KillerNotes no longer crashes with that option when your account has no file watchers left.
 - On Windows and Linux, gray buttons such as Cancel and the calculator's keys stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed. In the Trash Polka theme, the sketch pad marks the tool you chose.
 
 ### Changed
