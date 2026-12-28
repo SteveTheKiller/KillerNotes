@@ -52,7 +52,7 @@ namespace KillerNotes.Controls.Dictation
             // turns into a resize handle where the drag and the X should be. 4 is the Win98-style
             // thin frame grab.
             WindowChrome.SetWindowChrome(this, new WindowChrome
-            { CaptionHeight = 0, ResizeBorderThickness = new Thickness(flat ? 4 : 8), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0) });
+            { CaptionHeight = 0, ResizeBorderThickness = new Thickness((flat ? 4 : 8) * KillerFamily.Windowing.DialogScale.Drawn(this)), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0) });
             _outerBorder.CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r
                 ? r : new CornerRadius(7);
             double so = Application.Current.TryFindResource("PaneShadowOpacity") is double v ? v : 0.60;
@@ -107,30 +107,13 @@ namespace KillerNotes.Controls.Dictation
             // user grows it if the take warrants (2026-08-08; it was 760x430).
             Width = 520; Height = 360;
             MinWidth = 520; MinHeight = 360;
-            // NOT Owner = owner - same free-sibling z-order as the SketchPad (see its ctor
-            // comment), or the notes window could never come above this one.
-            if (owner != null)
-            {
-                WindowStartupLocation = WindowStartupLocation.Manual;
-                Rect r = owner.WindowState == WindowState.Maximized
-                    ? SystemParameters.WorkArea
-                    : new Rect(owner.Left, owner.Top,
-                               owner.ActualWidth > 0 ? owner.ActualWidth : owner.Width,
-                               owner.ActualHeight > 0 ? owner.ActualHeight : owner.Height);
-                Left = r.Left + (r.Width - Width) / 2;
-                Top = r.Top + (r.Height - Height) / 2;
-                void OwnerClosed(object? sender, EventArgs args) => Close();
-                owner.Closed += OwnerClosed;
-                Closed += (_, _) => owner.Closed -= OwnerClosed;
-            }
-            else WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            UseLayoutRounding = true;
             // 8 on the normal themes; thin on a flat theme or it eats the caption - see the
             // matching logic in EnsureCardChrome, which re-derives this on every theme change.
             WindowChrome.SetWindowChrome(this, new WindowChrome
             { CaptionHeight = 0, ResizeBorderThickness = new Thickness(TryFindResource("UseDialogCaption") is true ? 4 : 8), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0) });
 
             BuildUi();
+            ToolWindow.OpenOver(this, owner);   // never Owner = owner
             DialogShortcuts.Button(this, _recordBtn, "Alt+R", Key.R, ModifierKeys.Alt);
             DialogShortcuts.Button(this, _playBtn, "Alt+P", Key.P, ModifierKeys.Alt);
             DialogShortcuts.Button(this, _transcribeBtn, "Alt+T", Key.T, ModifierKeys.Alt);

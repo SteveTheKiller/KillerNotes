@@ -19,7 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, KillerNotes no longer closes when the file picker shows a very thin or very large picture, or when a font is dropped on the Fonts card from a phone. On GNOME, it no longer stops responding when its window closes to the tray just before a tooltip shows. With Wayland, it still takes clicks and keys after a dialog opens while the mouse is moving.
 - On Windows and Linux, the window keeps working during a scheduled backup and after `Shift+F6`. With a large notepad it stopped responding for several seconds.
 - On Linux, exporting all notes works. It stopped with an error before it wrote anything. Code in a note has a fixed-width font also where Liberation Mono isn't installed.
-- On Linux, the mouse works on every button of the sketch pad. Only drawing did.
+- On Linux, the mouse works on every button of the sketch pad, where only drawing did, and a small sketch shows whole when you open it again.
 - On Android, the side panel shows all of your notes the first time it slides in after a start. It showed only the first one until you opened it again.
 - On Android, a note whose sketches come from a version before 1.6.0 can be edited once the PC has saved it. It stayed view only.
 - On Windows, the file picker no longer downloads pictures that OneDrive keeps online only. On Windows and Linux, it turns phone photos the right way up.
@@ -66,7 +66,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a window's main button, such as OK, Save or Download, is filled with the accent. An answer that deletes or replaces is red, and where nothing brings the old state back, `Enter` cancels.
 - On Android, the answer that deletes something is a red trash can alone at one side of the card, with the others at the far side, and holding an icon shows its word. In 98SE menus and questions no longer have a shadow. The settings have more room and lines you can see.
 - On Windows and Linux, the encrypted database engine is updated to SQLCipher 4.22.0 (SQLite 3.55.0). Existing notepads and passwords open unchanged.
-- On Windows and Linux, the title bar and the footer grow with the app size in every theme, with everything in them. They stayed small.
+- On Windows and Linux, the title bar, the footer, dialogs, tooltips, the group manager and the sketch and dictation pads grow with the app size in every theme. They stayed small.
 - On Windows and Linux, 98SE has its search box and note tabs in the title bar like the other themes, its buttons fill the bar and are sharp at every display scaling, drop-down lists look like Windows 98's, and the footer's version and copyright are darker.
 - On Windows and Linux, the file picker shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - On Windows and Linux, many icons show better what they do, such as linked dots for the graph, a stack of notes for groups, 1 and 2 for a numbered list and a trash can for deleting a tag or database.

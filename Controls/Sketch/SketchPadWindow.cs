@@ -11,6 +11,7 @@ using System.Windows.Shell;
 using KillerNotes.Models;
 using KillerNotes.Services;
 using KillerFamily.Controls;
+using KillerFamily.Windowing;
 
 namespace KillerNotes.Controls.Sketch
 {
@@ -157,26 +158,6 @@ namespace KillerNotes.Controls.Sketch
             Background = Brushes.Transparent;
             Width = 900; Height = 720;
             MinWidth = 520; MinHeight = 460;
-            // NOT Owner = owner. An owned window sits permanently ABOVE its owner, so the main
-            // window could never be brought over an open dictation or sketch pad
-            // (2026-08-08). The pads are free siblings: normal
-            // z-order, click whichever should be on top. What Owner used to provide is done by
-            // hand - centered over the main window at open, and closed with it.
-            if (owner != null)
-            {
-                WindowStartupLocation = WindowStartupLocation.Manual;
-                Rect r = owner.WindowState == WindowState.Maximized
-                    ? SystemParameters.WorkArea
-                    : new Rect(owner.Left, owner.Top,
-                               owner.ActualWidth > 0 ? owner.ActualWidth : owner.Width,
-                               owner.ActualHeight > 0 ? owner.ActualHeight : owner.Height);
-                Left = r.Left + (r.Width - Width) / 2;
-                Top = r.Top + (r.Height - Height) / 2;
-                void OwnerClosed(object? sender, EventArgs args) => Close();
-                owner.Closed += OwnerClosed;
-                Closed += (_, _) => owner.Closed -= OwnerClosed;
-            }
-            else WindowStartupLocation = WindowStartupLocation.CenterScreen;
             UseLayoutRounding = true;
             // Text rendering, matching MainWindow.xaml:10 and FileDialog.xaml:16-17. This window set
             // neither, so its text fell back to Ideal formatting with default (grayscale) rendering
@@ -228,6 +209,7 @@ namespace KillerNotes.Controls.Sketch
             _canvasBaseW = _canvasBaseH = 1;
 
             BuildUi();
+            ToolWindow.OpenOver(this, owner);   // never Owner = owner
             SetTool(Tool.Pen);
             UpdateUndoButtons();
             SketchBind(_canvas, "Ctrl+Shift+Up", Key.Up, () => Reorder(_sel!, true), ModifierKeys.Control | ModifierKeys.Shift, () => _sel != null);
@@ -503,13 +485,14 @@ namespace KillerNotes.Controls.Sketch
         /// <summary>Scales an image down until it fits the working area with room for the pad's
         /// own chrome, leaving anything already small enough exactly as it is. High quality
         /// resampling, because this result IS the artwork from here on, not a preview.</summary>
-        private static BitmapSource FitForEditing(BitmapSource src)
+        private BitmapSource FitForEditing(BitmapSource src)
         {
             var area = SystemParameters.WorkArea;
+            double drawn = DialogScale.Drawn(this);
             // Room for the toolbar, the button row, the borders and the shadow halo, plus a
             // margin so the window is not jammed against the screen edges.
-            double maxW = Math.Max(320, area.Width - 220);
-            double maxH = Math.Max(240, area.Height - 260);
+            double maxW = Math.Max(320, area.Width / drawn - 220);
+            double maxH = Math.Max(240, area.Height / drawn - 260);
             double scale = Math.Min(maxW / Math.Max(1, src.PixelWidth),
                                     maxH / Math.Max(1, src.PixelHeight));
             if (scale >= 1.0) return src;
@@ -522,22 +505,25 @@ namespace KillerNotes.Controls.Sketch
         // Grow / shrink the window so its drawing canvas lands at (targetW, targetH), restoring a
         // reopened sketch to the size it was drawn. Deferred until layout has run so the canvas and
         // chrome sizes are current; clamped to the screen work area and the window minimums.
-        private void ResizeCanvasTo(int targetW, int targetH)
+        // Done twice, because the buttons take another line when the window gets narrower.
+        private void ResizeCanvasTo(int targetW, int targetH, bool again = true)
         {
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (WindowState == WindowState.Maximized) return;   // don't fight a maximized window
-                // Measured against the SCROLLER's viewport, not the canvas: the canvas is centered
+                // Measured against the SCROLLER, not the canvas: the canvas is centered
                 // in it and may be smaller, and counting that letterbox as chrome sized the window
-                // larger every time an image was opened.
-                double cw = _zoomHost?.ViewportWidth ?? _canvas.ActualWidth;
-                double ch = _zoomHost?.ViewportHeight ?? _canvas.ActualHeight;
+                // larger every time an image was opened. Its bars don't count, they go once the canvas fits.
+                double cw = _zoomHost?.ActualWidth ?? _canvas.ActualWidth;
+                double ch = _zoomHost?.ActualHeight ?? _canvas.ActualHeight;
                 if (cw < 1 || ch < 1) return;
-                double chromeW = ActualWidth - cw, chromeH = ActualHeight - ch;   // borders, toolbar, buttons, shadow halo
+                double drawn = DialogScale.Drawn(this);
+                double chromeW = ActualWidth - cw * drawn, chromeH = ActualHeight - ch * drawn;   // borders, toolbar, buttons, shadow halo
                 var area = SystemParameters.WorkArea;
-                Width = Math.Max(MinWidth, Math.Min(area.Width, targetW + chromeW));
-                Height = Math.Max(MinHeight, Math.Min(area.Height, targetH + chromeH));
-            }), System.Windows.Threading.DispatcherPriority.Loaded);
+                Width = Math.Max(MinWidth, Math.Min(area.Width, targetW * drawn + chromeW));
+                Height = Math.Max(MinHeight, Math.Min(area.Height, targetH * drawn + chromeH));
+                if (again) ResizeCanvasTo(targetW, targetH, again: false);
+            }),System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
         // ---- Close fade ----
@@ -606,7 +592,7 @@ namespace KillerNotes.Controls.Sketch
             WindowChrome.SetWindowChrome(this, new WindowChrome
             {
                 CaptionHeight = 0,
-                ResizeBorderThickness = new Thickness(flat ? 4 : 24),
+                ResizeBorderThickness = new Thickness((flat ? 4 : 24) * DialogScale.Drawn(this)),
                 CornerRadius = new CornerRadius(0),
                 GlassFrameThickness = new Thickness(0),
                 UseAeroCaptionButtons = false,

@@ -77,6 +77,7 @@ namespace KillerNotes.Shell
             };
             _quickNote = window;
             RefreshQuickNoteState(useSavedTarget: true);
+            KillerFamily.Windowing.DialogScale.Apply(window);
             window.Show();
             window.Activate();
             window.Topmost = true; window.Topmost = false;   // in front of whatever was focused

@@ -108,6 +108,8 @@ namespace KillerNotes.Controls
 
         private void Cancel_Click(object sender, RoutedEventArgs e) { Confirmed = false; Close(); }
 
+        public new bool? ShowDialog() { KillerFamily.Windowing.DialogScale.Apply(this); return base.ShowDialog(); }
+
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             Fields.IsEnabled = false;

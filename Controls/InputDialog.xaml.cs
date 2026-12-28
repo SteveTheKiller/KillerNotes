@@ -12,6 +12,8 @@ namespace KillerNotes.Controls
         // DialogResult set before this survives the cancel and is delivered by the real close.
         private bool _closeFaded;
 
+        public new bool? ShowDialog() { KillerFamily.Windowing.DialogScale.Apply(this); return base.ShowDialog(); }
+
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             if (Anim.FadeOutAndClose(this, ref _closeFaded)) { e.Cancel = true; return; }

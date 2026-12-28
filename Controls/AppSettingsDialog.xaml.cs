@@ -14,6 +14,8 @@ namespace KillerNotes.Controls
     {
         private bool _closeFaded;
 
+        public new bool? ShowDialog() { KillerFamily.Windowing.DialogScale.Apply(this); return base.ShowDialog(); }
+
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             // A valid number typed without leaving the box still counts; an invalid one is dropped.

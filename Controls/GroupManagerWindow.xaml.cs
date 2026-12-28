@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
 using System.Windows.Threading;
+using KillerFamily.Windowing;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
@@ -102,8 +103,10 @@ namespace KillerNotes.Controls
             SearchBox.Padding = new Thickness(26, 0, 4, 0);
 #endif
             Tree.ItemsSource = _roots;
-            UpdateChrome();
             RestoreSavedBounds();
+            DialogScale.Apply(this, (FrameworkElement)Content!,DialogScale.Of(null), shrinks: true);
+            if (DialogScale.Drawn(this) != 1) Loaded += (_, _) => WorkAreaFit.Fit(this, keepMargin: false);
+            UpdateChrome();
             _host.GroupsChanged += OnGroupsChanged;
             ThemeManager.ThemeChanged += OnThemeChanged;
             LocaleManager.LocaleChanged += OnLocaleChanged;
@@ -171,7 +174,7 @@ namespace KillerNotes.Controls
             WindowChrome.SetWindowChrome(this, new WindowChrome
             {
                 CaptionHeight = 0,
-                ResizeBorderThickness = new Thickness(flat ? 4 : 24),
+                ResizeBorderThickness = new Thickness((flat ? 4 : 24) * DialogScale.Drawn(this)),
                 CornerRadius = new CornerRadius(0),
                 GlassFrameThickness = new Thickness(0),
                 UseAeroCaptionButtons = false,
@@ -611,7 +614,8 @@ namespace KillerNotes.Controls
         {
             var r = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
             if (r.IsEmpty || double.IsNaN(r.X)) return;
-            App.SetSetting(BoundsSetting, string.Join(",", new[] { r.X, r.Y, r.Width, r.Height }
+            double scale = DialogScale.Drawn(this);   // kept as at 100%, or it would grow at every opening
+            App.SetSetting(BoundsSetting, string.Join(",", new[] { r.X, r.Y, r.Width / scale, r.Height / scale }
                 .Select(x => x.ToString("0.##", CultureInfo.InvariantCulture))));
         }
     }

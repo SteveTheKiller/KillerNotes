@@ -282,6 +282,7 @@ namespace KillerNotes.Controls.Sketch
             if (need < 100) return;                          // bogus measure - keep default
             double slack = need - _railViewport.ActualHeight + 2;
             if (Math.Abs(slack) < 2) return;
+            slack *= KillerFamily.Windowing.DialogScale.Drawn(this);
             Height = Math.Max(MinHeight, Math.Min(Height + slack, SystemParameters.WorkArea.Height - 20));
         }
 

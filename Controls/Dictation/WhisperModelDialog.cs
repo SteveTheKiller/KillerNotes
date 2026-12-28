@@ -58,6 +58,8 @@ namespace KillerNotes.Controls.Dictation
             DialogShortcuts.Button(this, _cancelBtn, "Esc", Key.Escape);
         }
 
+        public new bool? ShowDialog() { KillerFamily.Windowing.DialogScale.Apply(this); return base.ShowDialog(); }
+
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             _cts?.Cancel();
