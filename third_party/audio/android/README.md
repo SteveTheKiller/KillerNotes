@@ -11,18 +11,18 @@ downloads the one that is chosen and checks its SHA-256 (`Engine/SpeechModels.cs
 
 | File | SHA-256 |
 |---|---|
-| `arm64-v8a/libggml-base.so` | `0dd0d8fdbe99037a4be50d6d80b60f1776cd66467f7e6064161c2c3138b71c32` |
-| `arm64-v8a/libggml-cpu-android_armv8.0_1.so` | `a7372e1583864b53c373902eace421384ed780b7a9c10d0632b4ad72746855df` |
-| `arm64-v8a/libggml-cpu-android_armv8.2_1.so` | `2907f270f1208cc10b9be14258b05dd67468bc8b76e4017d769f329447c684ce` |
-| `arm64-v8a/libggml-cpu-android_armv8.2_2.so` | `26a8f3ba2dd834a5eb65e92ea4532a11397260b7a611359ead0bc5aed6ee72c4` |
-| `arm64-v8a/libggml-cpu-android_armv8.6_1.so` | `522841232f5f1af4690f68ed75e3e1b391aeba08e387f614a5647cb7a82d88db` |
-| `arm64-v8a/libggml-cpu-android_armv9.0_1.so` | `9ba616e8a5b94eae795fcfaa0068d0ada6b27a92dd2766b27ad352820666786f` |
-| `arm64-v8a/libggml-cpu-android_armv9.2_1.so` | `d58b2ab300bd4a38af38b8c367d8ec23d5a31db85eaa8045d9f0774f1cf53c3f` |
-| `arm64-v8a/libggml-cpu-android_armv9.2_2.so` | `ff0ce8513253067d8b4e16673b029bac222ab84e6188eca016a41cdfdf00f053` |
-| `arm64-v8a/libggml.so` | `d82b61e1db0edd66ae5a3daede223eecd9ffca89c5c5a362190b3ee60f54219d` |
-| `arm64-v8a/libkn_speech.so` | `cf17012c566e5d1d61a9e2a18750b5e55722324da246d781441f9be0e6f6f16f` |
-| `arm64-v8a/libwhisper.so` | `a1405c0f3ce10fd25711ff0392788970ce4151b7313cfa21abd8dad85b5297ef` |
-| `x86_64/libkn_speech.so` | `7c517168a315a279e91574e03b166f7fe06a32423da07be8892fa249964e20bd` |
+| `arm64-v8a/libggml-base.so` | `ed7757fda27935476c820b23a571a5f71caff1ed854f237bf57c790d92a77e7d` |
+| `arm64-v8a/libggml-cpu-android_armv8.0_1.so` | `1f44a9aeb9969aeb659619924572834335e08e99d1539e72500d3213c5f32344` |
+| `arm64-v8a/libggml-cpu-android_armv8.2_1.so` | `673b41f4986dc058a9a9d06542e2766c68cab1c59f395776463f4cb0a3cf31b6` |
+| `arm64-v8a/libggml-cpu-android_armv8.2_2.so` | `83495c0a683fcc07ed8a35adaec6434e8ef9581c4a2a518ae2fb56e8b65b34b0` |
+| `arm64-v8a/libggml-cpu-android_armv8.6_1.so` | `e24d7314182cec55e47120e2db462da398f77680bba949ef6025d152b96fbe46` |
+| `arm64-v8a/libggml-cpu-android_armv9.0_1.so` | `55d1890c1119103dc7258fd9386e1b6f87aebf747e27119dca39fd6dc29fc406` |
+| `arm64-v8a/libggml-cpu-android_armv9.2_1.so` | `0e5b0d8b0f1345224679ade2c88c5c2adcaea570e70fb0b0b44c15726b098e2e` |
+| `arm64-v8a/libggml-cpu-android_armv9.2_2.so` | `cb4e5de369071cc30207638914f86e5fe2f6febf7580ad4573312f06ffb25ef8` |
+| `arm64-v8a/libggml.so` | `970e2dd43630aea2ff477b0718f7c92db7f7deebc0be022765b204e4390233bb` |
+| `arm64-v8a/libkn_speech.so` | `c08de761c279d745e8b815d7a9d66a69441d1e8a445048a1b6a35172c9c0d039` |
+| `arm64-v8a/libwhisper.so` | `fab56773dc278f20b40dfd5806bb0bcbb208a9f5286d6038ebfe659637e1cf45` |
+| `x86_64/libkn_speech.so` | `a2bcce41e876039ec0d5f6a1a5959bed30d98f8e469beca0c78f3ea348b6930b` |
 
 Phones differ a lot in what their processors can do, so on arm64 ggml is there once for each kind, and
 `kn_speech_load` takes the best one that runs. The x86_64 library is for virtual phones and has everything
@@ -31,7 +31,9 @@ in one file.
 ## Building them again
 
 `Build.ps1` needs the Android NDK (these were built with r29) and a folder with `cmake.exe` (3.22 or newer)
-and `ninja.exe`. It writes the stripped libraries to `<Work>\out\<ABI>` and prints their hashes.
+and `ninja.exe`. It writes the stripped libraries to `<Work>\out\<ABI>` and prints their hashes. whisper's
+error messages say `/_/` for the folders of the computer that built it, and the script stops when a library
+still names one. No folder it is given can have a space in its name.
 
 ```powershell
 .\Build.ps1 -Ndk C:\path\android-ndk-r29 -CMake C:\path\cmake\bin -Work C:\path\work
