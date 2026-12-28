@@ -156,8 +156,7 @@ internal static class Startup
     internal static FontManagerOptions Fonts(IEnumerable<string> installed)
     {
         var own = installed.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        // A stand-in that isn't installed leaves code in the app's own proportional font.
-        string code = new[] { "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono", "Noto Mono", "Ubuntu Sans Mono", "Ubuntu Mono", "Adwaita Mono" }.FirstOrDefault(own.Contains) ?? "Liberation Mono";
+        string code = KillerFamily.Controls.CodeFont.Pick(own);
         var faces = new Dictionary<string, Avalonia.Media.FontFamily>
         {
             ["Segoe UI"] = new("avares://KillerNotes/Fonts/#Killer Sans UI"),

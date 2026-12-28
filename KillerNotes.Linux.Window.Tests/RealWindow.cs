@@ -38,7 +38,7 @@ namespace KillerNotes.Linux.Window.Tests
             if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
             Args = ["--demo"];
             Startup.Defaults();
-            var builder = AppBuilder.Configure<RealApp>().UseSkia().With(Startup.Fonts([])).UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            var builder = AppBuilder.Configure<RealApp>().UseSkia().With(Startup.Fonts(SkiaSharp.SKFontManager.Default.GetFontFamilies())).UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
             // The test session sets the app up itself and leaves it without a lifetime, which is what holds the main window.
             typeof(AppBuilder).GetField("_lifetime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .SetValue(builder, new ClassicDesktopStyleApplicationLifetime());
