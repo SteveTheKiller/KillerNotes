@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 adds encrypted sync between your computers and phones without an account, stops Windows from wearing down a note's photos with every save, and makes large notepads much faster.
+2.0.2 adds encrypted sync between your computers and phones, stops Windows from wearing down a note's photos with every save, and makes large notepads much faster.
 
 ### Security
 
@@ -80,7 +80,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- Sync keeps a notepad the same on your Windows and Linux computers and Android phones, with no account. It's off until you turn it on with the button beside the lock, or beside the number of notes on a phone. You pair a device with a code, and a recovery code brings everything back if you lose them all. Notes, pictures and recordings are encrypted on your device before they're sent, and the server can't read them.
+- Sync keeps a notepad the same on your Windows and Linux computers and Android phones. It's off until you turn it on with the button beside the lock, or beside the number of notes on a phone. You pair a device with a code, and a recovery code brings everything back if you lose them all. Notes, pictures and recordings are encrypted on your device before they're sent, and the server can't read them.
 - On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide away and come back over the note when the mouse rests at that edge.
 - On Windows and Linux, a note's tab fades in and out, and the other tabs slide over. App Settings has an Animations switch, on by default. With it off, tabs, menus, sidebars and dialogs change at once.
 - App Settings, and the Speech model page on Android, list the voice models you downloaded with their language and size, and remove the ones you don't need.
