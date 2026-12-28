@@ -199,9 +199,6 @@ namespace KillerNotes.Services
             flat ? "/KillerNotes;component/Fonts/#Killer Sans"
                  : "/KillerNotes;component/Fonts/#Lacquer, /KillerNotes;component/Fonts/#Killer Sans UI");
 
-        private static Color Mix(Color a, Color b, double t) => Color.FromArgb(255,
-            (byte)Math.Round(a.R + (b.R - a.R) * t), (byte)Math.Round(a.G + (b.G - a.G) * t), (byte)Math.Round(a.B + (b.B - a.B) * t));
-
         private static void Merge(ResourceDictionary d, string path, bool overwrite)
         {
             ResourceDictionary source;
