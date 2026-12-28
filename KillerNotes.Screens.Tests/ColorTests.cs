@@ -296,6 +296,27 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        [Fact]
+        public async Task TheFilmGrainStaysAsItWasLeftAfterARestart()
+        {
+            Start("Dark");
+            foreach (bool on in new[] { false, true })
+            {
+                await Phone.Run(Folder, phone =>
+                {
+                    Sheets.Theme(phone.App);
+                    phone.Settle();
+                    phone.Tap("Film Grain");
+                }, Width, Height);
+                Grain.IsOn = !on;   // what the last run of the app knew is gone, and only the settings are left
+                await Phone.Run(Folder, phone =>
+                {
+                    var at = phone.App.TranslatePoint(new(Width * 0.5, Height * 0.6), phone.Window)!.Value;
+                    Assert.Equal(on, phone.ColorsIn(new PixelRect((int)at.X, (int)at.Y, 1, 60)) > 10);
+                }, Width, Height);
+            }
+        }
+
         // What stands over the note or beside it covers the ground, and so has the grain itself.
         [Fact]
         public async Task EveryBarHasTheFilmGrainToo()
