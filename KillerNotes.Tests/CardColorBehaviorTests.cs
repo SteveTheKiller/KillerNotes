@@ -111,6 +111,8 @@ namespace KillerNotes.Tests
             finally
             {
                 if (window != null) PinAutomationNames(window,new System.Collections.Generic.HashSet<DependencyObject>());
+                // The app size said last counts for every window without an owner, in the tests that come after this one too.
+                if (window != null) KillerFamily.Windowing.DialogScale.SetAppSize(window, 1);
                 if (window != null) window.Opacity = 0;   // closes at once, with no fade
                 window?.Close();
                 // The motif memo (finished layers, pieces) is static and every shell test shares one dispatcher, so a
