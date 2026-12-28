@@ -200,40 +200,4 @@
 
   <!-- Every build input, including each complete theme dictionary, lives in this repository.
        SDK-style globbing picks it up without explicit Compile or Page entries. -->
-
-  <!-- Fody writes the exe again after the compiler and puts the full path of the .pdb file back, with the folders of
-       the computer that built it. The path the compiler had written (Directory.Build.props) goes over it, filled up
-       with zeros so nothing in the file moves. The .pdb file itself has to stay: What's new knows a test build by it
-       (WhatsNewBuild in Shell\WhatsNew.cs). -->
-  <UsingTask TaskName="MapPdbPath" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-    <ParameterGroup>
-      <File Required="true" />
-      <From Required="true" />
-      <To Required="true" />
-    </ParameterGroup>
-    <Task>
-      <Using Namespace="System.IO" />
-      <Using Namespace="System.Text" />
-      <Code Type="Fragment" Language="cs"><![CDATA[
-        byte[] file = System.IO.File.ReadAllBytes(File), from = Encoding.UTF8.GetBytes(From), to = new byte[from.Length];
-        byte[] name = Encoding.UTF8.GetBytes(To);
-        if (name.Length > to.Length) { Log.LogError("The mapped path is longer than the real one: " + To); return false; }
-        name.CopyTo(to, 0);
-        bool found = false;
-        for (int i = Array.IndexOf(file, from[0]); i >= 0 && i <= file.Length - from.Length; i = Array.IndexOf(file, from[0], i + 1))
-        {
-            int n = 1;
-            while (n < from.Length && file[i + n] == from[n]) n++;
-            if (n < from.Length) continue;
-            to.CopyTo(file, i);
-            found = true;
-        }
-        if (found) System.IO.File.WriteAllBytes(File, file);
-      ]]></Code>
-    </Task>
-  </UsingTask>
-  <Target Name="MapPdbPathAfterFody" AfterTargets="FodyTarget" Condition="'$(PathMap)' != ''">
-    <MapPdbPath File="@(IntermediateAssembly->'%(FullPath)')" From="@(_DebugSymbolsIntermediatePath->'%(FullPath)')"
-                To="$([System.String]::Copy('/_/%(_DebugSymbolsIntermediatePath.Identity)').Replace('\', '/'))" />
-  </Target>
 </Project>
