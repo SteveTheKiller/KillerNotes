@@ -449,9 +449,14 @@ namespace KillerNotes.Shell
         {
             if (runs.Count != _runs.Count) return false;
             for (int i = 0; i < runs.Count; i++)
-                if (runs[i].Rect != _runs[i].Rect || !ReferenceEquals(runs[i].Brush, _runs[i].Brush)) return false;
+                if (runs[i].Rect != _runs[i].Rect || !Alike(runs[i].Brush, _runs[i].Brush)) return false;
             return true;
         }
+
+        // By color, because a fading tab's edges get new brushes every time (MainWindow.Faint). Compared as objects they
+        // always differed, and as drawing asks for a layout and every layout comes back here, that went round and round.
+        private static bool Alike(Brush a, Brush b) => ReferenceEquals(a, b)
+            || a is SolidColorBrush one && b is SolidColorBrush two && one.Color == two.Color && one.Opacity == two.Opacity;
 
         protected override void OnRender(DrawingContext dc)
         {

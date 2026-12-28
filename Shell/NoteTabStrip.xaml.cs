@@ -829,14 +829,30 @@ namespace KillerNotes.Shell
 
         private void OnRenderFrame(object? sender, EventArgs e) => TabItems.InvalidateArrange();
 
-        /// <summary>The same for a motion of the kit's (TabGlide), which doesn't say when it ends.</summary>
+        /// <summary>The same for a motion of the kit's (TabGlide), which doesn't say when it ends. The timer comes before
+        /// drawing: at its usual priority it waits for a frame that leaves some time over. On a slow computer none does,
+        /// because each one lays the window out again, and the frames would never end.</summary>
         private void RepaintFor(double ms)
         {
             if (!Controls.Anim.Enabled || !IsVisible) return;
             _sliding++;
             Repaint(true);
-            var end = new System.Windows.Threading.DispatcherTimer { Interval = Controls.Anim.Length(ms).TimeSpan + TimeSpan.FromMilliseconds(60) };
-            end.Tick += (_, _) => { end.Stop(); if (--_sliding <= 0) { _sliding = 0; Repaint(_dragging); } };
+            var end = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal)
+            { Interval = Controls.Anim.Length(ms).TimeSpan + TimeSpan.FromMilliseconds(60) };
+            end.Tick += (_, _) =>
+            {
+                end.Stop();
+                if (--_sliding > 0) return;
+                _sliding = 0;
+                Repaint(_dragging);
+                // A new tab's fade waits for such time too, so on a slow computer it only starts now.
+                foreach (var cell in VisibleCells(this))
+                    if (cell.Opacity < 1)
+                    {
+                        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => RepaintFor(Controls.Anim.FadeMs)));
+                        break;
+                    }
+            };
             end.Start();
         }
     }

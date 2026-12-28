@@ -35,6 +35,19 @@ namespace KillerNotes.Tests
                 Pump(window);
             }
             Assert.False(bar.RenderTransform is TranslateTransform, "the format bar's drop-in never landed");
+            // The tabs that opened just now fade in, too.
+            var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+            bool Moving() => (bool)typeof(NoteTabStrip).GetField("_repainting", Any)!.GetValue(strip)! || strip.VisibleCells(strip).Any(c => c.Opacity < 1);
+            until = System.DateTime.UtcNow.AddSeconds(5);
+            // More than once, because a fade that ends late is followed by one more round of painting.
+            int still = 0;
+            while (still < 5 && System.DateTime.UtcNow < until)
+            {
+                System.Threading.Thread.Sleep(15);
+                Pump(window);
+                still = Moving() ? 0 : still + 1;
+            }
+            Assert.True(still >= 5, "the tabs never came to rest");
             window.UpdateLayout();
         }
         private static long[] Ids(MainWindow window) => Tabs(window).Tabs.Select(t => t.NoteId).ToArray();
@@ -180,6 +193,64 @@ namespace KillerNotes.Tests
             Pump(window);
             Assert.Equal(new[] { a, b, c }, Ids(window));
             Assert.Equal(b, Tabs(window).ActiveId);
+        });
+
+        /// <summary>On a slow computer one layout of the window can take longer than a frame. A tab's motion asks for a
+        /// layout every frame, so its end must not wait for a moment without one: the window would never rest again.</summary>
+        [Fact]
+        public void ATabsMotionEndsWhenEveryFrameIsSlow() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            var (_, a, _, _, _) = ThreeTabs(window, host);
+            int layouts = 0, during = 0, after = 0;
+            System.EventHandler count = (_, _) => layouts++;
+            window.LayoutUpdated += count;
+            // Whether slow frames leave a gap is luck. This never does: there is always something waiting that comes
+            // after drawing and before anything in the background.
+            bool busy = true;
+            void Busy() { if (busy) window.Dispatcher.BeginInvoke(DispatcherPriority.Input, new System.Action(Busy)); }
+            Busy();
+            Call(window, "CloseTab", a);
+            var frame = new DispatcherFrame();
+            var look = new DispatcherTimer(DispatcherPriority.Send) { Interval = System.TimeSpan.FromSeconds(2) };
+            look.Tick += (_, _) =>
+            {
+                if (during == 0) { during = layouts; layouts = 0; return; }
+                after = layouts;
+                look.Stop(); busy = false; frame.Continue = false;
+            };
+            look.Start();
+            Dispatcher.PushFrame(frame);
+            window.LayoutUpdated -= count;
+            Assert.DoesNotContain(a, Ids(window));
+            Assert.True(during > 5, $"the closing tab moved nothing ({during} layouts)");
+            Assert.True(after <= 2, $"two seconds after a tab was closed the window still laid itself out, {after} times in two more");
+        });
+
+        /// <summary>In 98SE the window paints the tabs' edges after each layout, and painting asks for a layout. While a tab
+        /// fades that has to settle all the same, not go on until WPF gives up after some 150 rounds.</summary>
+        [Fact]
+        public void On98SEAFadingTabSettlesInEveryFrame() => CardColorBehaviorTests.WithShell((window, host) =>
+        {
+            ThemeManager.Apply(Theme.SE98);
+            var (_, a, _, _, _) = ThreeTabs(window, host);
+            int inFrame = 0, most = 0, fading = 0;
+            var strip = (NoteTabStrip)window.FindName("NoteTabBar");
+            System.EventHandler count = (_, _) => most = System.Math.Max(most, ++inFrame);
+            System.EventHandler next = (_, _) => { inFrame = 0; if (strip.VisibleCells(strip).Any(c => c.Opacity is > 0 and < 1)) fading++; };
+            window.LayoutUpdated += count;
+            CompositionTarget.Rendering += next;
+            try
+            {
+                Call(window, "CloseTab", a);
+                var frame = new DispatcherFrame();
+                var end = new DispatcherTimer(DispatcherPriority.Send) { Interval = System.TimeSpan.FromSeconds(1) };
+                end.Tick += (_, _) => { end.Stop(); frame.Continue = false; };
+                end.Start();
+                Dispatcher.PushFrame(frame);
+            }
+            finally { window.LayoutUpdated -= count; CompositionTarget.Rendering -= next; }
+            Assert.True(fading > 0, "no frame showed the tab half faded");
+            Assert.True(most <= 12, $"one frame laid the window out {most} times");
         });
 
         // Three tabs, laid out, with the strip and each tab's cell left edge in the strip's own space.
