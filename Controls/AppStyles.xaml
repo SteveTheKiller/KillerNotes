@@ -141,8 +141,8 @@
         </Setter>
     </Style>
 
-    <!-- THE dialog edit field, defined ONCE - a single template serving both the TextBox and
-         PasswordBox styles below. Matches the main window's search box exactly:
+    <!-- THE dialog edit field, defined ONCE. A password box is the kit's (Controls.xaml, DarkPasswordBox).
+         Matches the main window's search box exactly:
          - SearchFieldBrush fill, never BackgroundBrush: several palettes define BackgroundBrush
            as a GRADIENT, and a field synthesized from it painted the window's gradient into
            itself; the field must be non-gradient (2026-08-08).
@@ -177,8 +177,7 @@
                 <Setter TargetName="inputWellInnerDark" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="inputWellInnerLight" Property="Visibility" Value="Collapsed"/>
             </Trigger>
-            <!-- Single-line fields stand as tall as a dropdown (26px); a password box has no
-                 AcceptsReturn and falls back to single-line. Before the compact trigger, so a
+            <!-- Single-line fields stand as tall as a dropdown (26px). Before the compact trigger, so a
                  compact theme's own floor wins. -->
             <DataTrigger Binding="{Binding AcceptsReturn, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="False">
                 <Setter TargetName="InputRoot" Property="MinHeight" Value="26"/>
@@ -214,23 +213,6 @@
         <Setter Property="SelectionOpacity" Value="{DynamicResource TextSelectionOpacity}"/>
         <Setter Property="SelectionTextBrush" Value="{DynamicResource TextSelectionTextBrush}"/>
         <Setter Property="Padding" Value="6,0"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Template" Value="{StaticResource EditFieldTemplate}"/>
-    </Style>
-
-    <Style x:Key="EditFieldPasswordBox" TargetType="PasswordBox">
-        <Setter Property="Background" Value="{DynamicResource SearchFieldBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}"/>
-        <Setter Property="SelectionOpacity" Value="{DynamicResource TextSelectionOpacity}"/>
-        <!-- Segoe UI draws its masking dot near the baseline, 2px low in the 26px field. Padding
-             cannot lift it: the caret spans the line and would ride up with it. Consolas draws
-             the same size dot on the line's middle, and a password field shows nothing else. -->
-        <Setter Property="Padding" Value="6,0"/>
-        <Setter Property="FontFamily" Value="Consolas"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template" Value="{StaticResource EditFieldTemplate}"/>
     </Style>

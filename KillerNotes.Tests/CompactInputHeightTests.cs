@@ -63,7 +63,7 @@ namespace KillerNotes.Tests
             {
                 ("implicit TextBox", new TextBox { Text = "Sample" }),
             };
-            foreach (string key in new[] { "DarkTextBox", "EditFieldTextBox", "EditFieldPasswordBox", "DialogPickerTextBox" })
+            foreach (string key in new[] { "DarkTextBox", "EditFieldTextBox", "DarkPasswordBox", "DialogPickerTextBox" })
             {
                 var style = (Style)app.FindResource(key);
                 Control field = style.TargetType == typeof(PasswordBox) ? new PasswordBox() : new TextBox { Text = "Sample" };
@@ -148,7 +148,7 @@ namespace KillerNotes.Tests
         public void PasswordDotsSitInTheMiddleOfTheField() => WithResources("Themes/Black.xaml", app =>
         {
             var box = new PasswordBox { Password = "abcdefg", FontSize = 13,
-                Style = (Style)app.FindResource("EditFieldPasswordBox"), Background = Brushes.Black,
+                Style = (Style)app.FindResource("DarkPasswordBox"), Background = Brushes.Black,
                 Foreground = Brushes.White, BorderThickness = new Thickness(0) };
             var root = new Border { Width = 300, Background = Brushes.Black, Child = box };
             root.Measure(new Size(300, double.PositiveInfinity));
