@@ -10,8 +10,8 @@ using Xunit;
 namespace KillerNotes.Tests
 {
     /// <summary>Picking a language that reads the other way keeps the language menu open, turned beside the rail on
-    /// its new side, and it still closes the way any menu does. Real clicks, so it needs a real desktop (SN02's
-    /// console session); a hidden desktop gives a menu no mouse.</summary>
+    /// its new side, and it still closes the way any menu does. Real clicks, so it needs a real desktop, signed in at
+    /// the screen; a hidden desktop gives a menu no mouse.</summary>
     [Collection("Application resources")]
     public sealed class LanguageMenuTurnTests
     {

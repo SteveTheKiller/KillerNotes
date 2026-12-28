@@ -11,7 +11,7 @@ namespace KillerNotes.Tests
     /// arrived WPF moved the pointer there with the button already down, the stale candidate was
     /// past the threshold, and a drag of the PREVIOUS note began. Windows then sat in its drag
     /// loop: right-click did nothing until another click dropped the note somewhere, reordering
-    /// the list (reproduced on SN01, 2026-11-12, 15 ms clicks down a list of picture notes).
+    /// the list (reproduced on 2026-11-12, 15 ms clicks down a list of picture notes).
     /// </summary>
     public sealed class DragGateTests
     {

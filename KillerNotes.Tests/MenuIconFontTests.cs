@@ -10,8 +10,8 @@ namespace KillerNotes.Tests
     /// <summary>
     /// A menu row's Icon set to a bare glyph string (Icon="&amp;#xE74D;", the form used all over
     /// MainWindow.xaml) has to draw in the icon font. It rendered in the menu's text font instead,
-    /// which has no such glyph, so every one of those rows showed an empty gutter (SN01, 1.7.0
-    /// lab check). The family template's icon slot now sets Segoe MDL2 Assets for its content.
+    /// which has no such glyph, so every one of those rows showed an empty gutter (seen in
+    /// 1.7.0). The family template's icon slot now sets Segoe MDL2 Assets for its content.
     /// </summary>
     [Collection("Application resources")]
     public sealed class MenuIconFontTests

@@ -173,8 +173,7 @@ namespace KillerNotes.Linux.Tests
     }
 
     /// <summary>A test that needs the desktop's picture reader: skipped, with the reason, where gdk-pixbuf or its SVG
-    /// loader isn't installed, so a bare machine says what is missing instead of failing. The Linux lab machines
-    /// (SN03, SN04) have both, so the tests run there.</summary>
+    /// loader isn't installed, so a bare machine says what is missing instead of failing.</summary>
     public sealed class PictureReaderFactAttribute : FactAttribute
     {
         private static readonly string? Missing = Probe();
@@ -185,13 +184,13 @@ namespace KillerNotes.Linux.Tests
         internal static string? Probe(string library = "libgdk_pixbuf-2.0.so.0")
         {
             if (!System.Runtime.InteropServices.NativeLibrary.TryLoad(library, out var handle))
-                return $"needs gdk-pixbuf ({library}): install libgdk-pixbuf-2.0-0, or run on SN03/SN04";
+                return $"needs gdk-pixbuf ({library}): install libgdk-pixbuf-2.0-0";
             System.Runtime.InteropServices.NativeLibrary.Free(handle);
             string svg = Path.Combine(Path.GetTempPath(), "kn-probe-" + Guid.NewGuid().ToString("N") + ".svg");
             try
             {
                 File.WriteAllText(svg, "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>");
-                return IconTheme.Decode(svg, 8) == null ? "needs gdk-pixbuf's SVG loader: install librsvg2-common, or run on SN03/SN04" : null;
+                return IconTheme.Decode(svg, 8) == null ? "needs gdk-pixbuf's SVG loader: install librsvg2-common" : null;
             }
             finally { File.Delete(svg); }
         }

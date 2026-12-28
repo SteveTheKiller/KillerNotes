@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.IO.Packaging;
 using System.Runtime.CompilerServices;
 
@@ -22,6 +24,18 @@ namespace KillerNotes.Tests
     /// </summary>
     internal static class TestStartup
     {
+        /// <summary>These tests open windows and take the mouse, the keyboard and the clipboard, so they refuse to run on a
+        /// computer somebody works on, even a single one of them. A machine kept for tests says so with a file that a person
+        /// puts there by hand. GitHub's machines are thrown away after each run and need none. It comes first, and when it
+        /// throws, no test can start.</summary>
+        [ModuleInitializer]
+        internal static void OnlyOnATestMachine()
+        {
+            string marker = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "killer-test-machine");
+            if (!File.Exists(marker) && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true")
+                throw new InvalidOperationException("Refused: these tests take over the screen, and this isn't a machine kept for tests (" + marker + " is missing).");
+        }
+
         [ModuleInitializer]
         internal static void RegisterPackScheme() => _ = PackUriHelper.UriSchemePack;
 

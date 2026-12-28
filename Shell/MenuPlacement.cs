@@ -114,7 +114,7 @@ namespace KillerNotes.Shell
         /// <summary>Second look once WPF has laid the popup out, in screen pixels. Whichever side of the
         /// click the card ended up on, its near edges move to the family gap from it. WPF flips a card
         /// that does not fit at a screen edge, and the halo then sat between card and click: 39px off
-        /// (measured on SN02, 2026-12-09). The move is never more than the halo and the gap, so a card
+        /// (measured on 2026-12-09). The move is never more than the halo and the gap, so a card
         /// WPF had to push onto the screen stays there.
         private static void SnapToCursor(ContextMenu menu, Point screen, Thickness halo)
         {
