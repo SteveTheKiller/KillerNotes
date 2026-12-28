@@ -31,8 +31,8 @@ namespace KillerNotes.Tests
             Assert.NotNull(contents.Clip);
             Assert.False(contents.Clip.FillContains(new Point(0, 0)));
             Assert.True(contents.Clip.FillContains(new Point(20, 20)));
-            Assert.True(scroller.BorderBrush == null || scroller.BorderBrush.Opacity == 0,
-                "The scroll cue must not add a second rule below the card's border.");
+            // The viewer's border is the top cue's rule. Its style names a color for whoever asks for one with a thickness.
+            Assert.True(scroller.BorderThickness.Top == 0, "The scroll cue must not add a second rule below the card's border.");
         });
 
         [Fact]

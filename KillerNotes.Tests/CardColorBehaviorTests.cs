@@ -115,6 +115,8 @@ namespace KillerNotes.Tests
                 if (window != null) KillerFamily.Windowing.DialogScale.SetAppSize(window, 1);
                 if (window != null) window.Opacity = 0;   // closes at once, with no fade
                 window?.Close();
+                // A group manager this test closed is still open while it fades, and the next test would find two.
+                foreach (var manager in app.Windows.OfType<GroupManagerWindow>().ToArray()) KillerNotes.Controls.Anim.FinishFadeClose(manager);
                 // The motif memo (finished layers, pieces) is static and every shell test shares one dispatcher, so a
                 // later test that opens a window at the same size painted finished layers at once instead of waiting
                 // on the disk decode. Each shell test starts with no motif state.

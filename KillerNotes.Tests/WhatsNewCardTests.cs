@@ -132,7 +132,8 @@ namespace KillerNotes.Tests
                 var label = (TextBlock)((ContentControl)window.FindName("WhatsNewShowCheck")).Content;
                 Rect labelBox = Bounds(label, root), headerBox = Bounds(header, root);
                 // "Show" has no descender; its first 24px are the word.
-                double killerFoot = InkFoot(bitmap, killerBox.Left, killerBox.Right, headerBox.Top, headerBox.Bottom + 12, ((SolidColorBrush)killer.Foreground).Color);
+                // The torn font drops specks under the end of the word, and Light draws them as dark as the letters.
+                double killerFoot = InkFoot(bitmap, killerBox.Left, killerBox.Left + killerBox.Width * 0.6, headerBox.Top, headerBox.Bottom + 12, ((SolidColorBrush)killer.Foreground).Color);
                 double labelFoot = InkFoot(bitmap, labelBox.Left, labelBox.Left + 24, labelBox.Top, labelBox.Bottom, ((SolidColorBrush)label.Foreground).Color);
                 _output.WriteLine($"{theme}: Killer foot {killerFoot}, label foot {labelFoot}");
                 Assert.True(Math.Abs(killerFoot - labelFoot) <= 1, $"{theme}: the foot of Killer is {killerFoot - labelFoot:0} px off the box label's.");
