@@ -47,7 +47,7 @@ Write-Host "    KillerNotes $Tag"
 Step 2    # Quick checks
 $repo = Assert-ReleaseRepository -Version $Version -FactFiles $factFiles
 Assert-TestPass -Repository $PSScriptRoot -Helper (Join-Path $PSScriptRoot 'build\docs-only-tests.ps1') -HowToTest (
-    "KillerNotes' tests run on SN02 and never on this PC. Run test.ps1 there in a Git clone of this commit, then copy " +
+    "KillerNotes' tests run on a lab PC and never on this one. Run test.ps1 there in a Git clone of this commit, then copy " +
     "the clone's .git\killer-test-pass into .git here.")
 if (-not $SkipSign) { Assert-SimplySign }
 
