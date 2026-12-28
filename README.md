@@ -5,7 +5,7 @@
   </picture></a>
 </p>
 
-A searchable, organized replacement for 80 Notepad tabs: rich notes in tabs, instant full-text search, checked backups, optional AES-256 encryption for the whole database, and optional encrypted sync between Windows, Linux, and Android with no account.
+A searchable, organized replacement for 80 Notepad tabs on Windows, Linux, and Android. Your notes save themselves, turn up as you type, and can be encrypted, backed up, and kept the same on all your devices.
 
 The [help page](https://killernotes.net/help.html) covers workflows and shortcuts, and the [technical page](https://killernotes.net/technical.html) covers storage, rendering, and security.
 
@@ -19,7 +19,7 @@ The [help page](https://killernotes.net/help.html) covers workflows and shortcut
 - Markdown and HTML preview in Source, Rendered, or Split view, with no browser engine
 - Autosave, version history, a trash, and scheduled backups that are verified and can be test-restored
 - Several databases, each optionally encrypted with SQLCipher, with Lock now, auto-lock, and password-protected .knote and .kndb sharing
-- Sync between your computers and phones, off until you turn it on: end-to-end encrypted, with no account, paired by a code and brought back with a recovery code
+- Sync between your computers and phones, off until you turn it on: end-to-end encrypted, paired by a code, and brought back with a recovery code
 - Offline dictation, SketchPad drawings, recordings, and the Killculator
 - Quick note from the tray, the jump list or Win+Alt+N, and Super+Alt+N on Linux
 - Import from Obsidian or any Markdown folder, open .md, .txt, .rtf, .log and .html files, and export everything as Markdown

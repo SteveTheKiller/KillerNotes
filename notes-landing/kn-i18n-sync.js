@@ -398,4 +398,49 @@
     if (words.s160_privacy) words.sy_priv = words.s160_privacy.replace(firstTwo, words.sy_priv);
     if (words.and_rec_d) words.sy_rec_d = words.and_rec_d.replace(nothingUploaded[locale] || second, nothingUploaded[locale] ? '' : '$1');
   });
+
+  // What the app does, where the texts above and in the older files list what it doesn't have. In this order: the second
+  // sentence of sy_d, all of and_work_d, a last sentence for sy_app, the last sentence of app_p2, and the second and
+  // third line of hero_note.
+  var does = {
+    "sl": ["Dokler je ne vklopite, je izklopljena.", "Zapiski, skupine, oznake, skice, Markdown in kalkulator delujejo kar na telefonu.", "Napravo dodate s kodo.", "Vse deluje na vaši napravi.", "Vaši zapiski so v datoteki na vaši napravi.", "Sinhronizacija jih šifrira, preden jo zapustijo."],
+    "it": ["È disattivata finché non la attivi.", "Note, gruppi, tag, schizzi, Markdown e calcolatrice funzionano direttamente sul telefono.", "Un dispositivo si aggiunge con un codice.", "Tutto funziona sul tuo dispositivo.", "Le tue note stanno in un file sul tuo dispositivo.", "La sincronizzazione le cifra prima che lo lascino."],
+    "hu": ["Ki van kapcsolva, amíg be nem kapcsolja.", "A jegyzetek, csoportok, címkék, rajzok, a Markdown és a számológép mind magán a telefonon futnak.", "Új eszközt egy kóddal adhat hozzá.", "Minden a saját eszközén fut.", "A jegyzetei egy fájlban vannak a saját eszközén.", "A szinkronizálás titkosítja őket, mielőtt elhagynák."],
+    "pl": ["Jest wyłączona, dopóki jej nie włączysz.", "Notatki, grupy, tagi, szkice, Markdown i kalkulator działają w samym telefonie.", "Urządzenie dodajesz kodem.", "Wszystko działa na twoim urządzeniu.", "Twoje notatki są w pliku na twoim urządzeniu.", "Synchronizacja szyfruje notatki, zanim opuszczą urządzenie."],
+    "cs": ["Dokud ji nezapnete, je vypnutá.", "Poznámky, skupiny, štítky, náčrty, Markdown i kalkulačka běží přímo v telefonu.", "Zařízení přidáte kódem.", "Vše běží na vašem zařízení.", "Vaše poznámky jsou v souboru na vašem zařízení.", "Synchronizace je zašifruje dřív, než ho opustí."],
+    "es": ["Está desactivada hasta que la actives.", "Las notas, los grupos, las etiquetas, los bocetos, Markdown y la calculadora funcionan en el propio teléfono.", "Añades un dispositivo con un código.", "Todo funciona en tu propio dispositivo.", "Tus notas están en un archivo de tu propio dispositivo.", "La sincronización las cifra antes de que salgan de él."],
+    "de": ["Sie ist aus, bis du sie einschaltest.", "Notizen, Gruppen, Tags, Skizzen, Markdown und der Rechner laufen direkt auf dem Handy.", "Ein Gerät fügst du mit einem Code hinzu.", "Alles läuft auf deinem eigenen Gerät.", "Deine Notizen liegen in einer Datei auf deinem eigenen Gerät.", "Die Synchronisierung verschlüsselt sie, bevor sie es verlassen."],
+    "fr": ["Elle est désactivée tant que vous ne l'activez pas.", "Les notes, les groupes, les étiquettes, les croquis, Markdown et la calculatrice fonctionnent directement sur le téléphone.", "Vous ajoutez un appareil avec un code.", "Tout fonctionne sur votre propre appareil.", "Vos notes sont dans un fichier sur votre propre appareil.", "La synchronisation les chiffre avant qu'elles ne le quittent."],
+    "ja": ["オンにするまでは無効です。", "ノート、グループ、タグ、スケッチ、Markdown、電卓はすべてスマートフォン本体で動作します。", "デバイスはコードで追加します。", "すべてお使いのデバイス上で動作します。", "ノートはお使いのデバイス上のファイルに保存されます。", "同期では、デバイスから送信する前に暗号化します。"],
+    "tr": ["Siz açana kadar kapalıdır.", "Notlar, gruplar, etiketler, çizimler, Markdown ve hesap makinesi doğrudan telefonda çalışır.", "Bir cihazı kodla eklersiniz.", "Hepsi kendi cihazınızda çalışır.", "Notlarınız kendi cihazınızdaki bir dosyada durur.", "Senkronizasyon, notlar cihazdan çıkmadan önce onları şifreler."],
+    "zh": ["同步預設關閉，由您自己開啟。", "筆記、群組、標籤、草圖、Markdown 和計算機都直接在手機上執行。", "用代碼即可新增裝置。", "一切都在您自己的裝置上執行。", "您的筆記存放在您自己裝置上的一個檔案中。", "同步會在筆記離開裝置前先加密。"],
+    "zh-cn": ["同步默认关闭，由你自己打开。", "笔记、分组、标签、草图、Markdown 和计算器都直接在手机上运行。", "用代码即可添加设备。", "一切都在你自己的设备上运行。", "你的笔记存放在你自己设备上的一个文件中。", "同步会在笔记离开设备前先加密。"],
+    "bn": ["আপনি চালু না করা পর্যন্ত এটি বন্ধ থাকে।", "নোট, গ্রুপ, ট্যাগ, স্কেচ, Markdown ও ক্যালকুলেটর সবই সরাসরি ফোনে চলে।", "একটি কোড দিয়ে ডিভাইস যোগ করেন।", "সবকিছু আপনার নিজের ডিভাইসেই চলে।", "আপনার নোট থাকে আপনার নিজের ডিভাইসের একটি ফাইলে।", "ডিভাইস থেকে বেরোনোর আগেই সিঙ্ক সেগুলো এনক্রিপ্ট করে।"],
+    "ru": ["Она выключена, пока вы её не включите.", "Заметки, группы, теги, рисунки, Markdown и калькулятор работают в самом телефоне.", "Устройство добавляется по коду.", "Всё работает на вашем устройстве.", "Ваши заметки хранятся в файле на вашем устройстве.", "Синхронизация шифрует их до того, как они его покинут."],
+    "kk": ["Оны өзіңіз қоспайынша өшірулі тұрады.", "Жазбалар, топтар, тегтер, сызбалар, Markdown және калькулятор телефонның өзінде жұмыс істейді.", "Құрылғы код арқылы қосылады.", "Бәрі өз құрылғыңызда жұмыс істейді.", "Жазбаларыңыз өз құрылғыңыздағы файлда сақталады.", "Синхрондау оларды құрылғыдан шықпай тұрып шифрлайды."],
+    "vi": ["Tính năng này tắt cho đến khi bạn bật.", "Ghi chú, nhóm, nhãn, bản phác thảo, Markdown và máy tính đều chạy ngay trên điện thoại.", "Bạn thêm thiết bị bằng một mã.", "Tất cả đều chạy trên thiết bị của bạn.", "Ghi chú của bạn nằm trong một tệp trên thiết bị của bạn.", "Tính năng đồng bộ mã hóa ghi chú trước khi chúng rời thiết bị."],
+    "uk": ["Вона вимкнена, доки ви її не ввімкнете.", "Нотатки, групи, теги, малюнки, Markdown і калькулятор працюють у самому телефоні.", "Пристрій додається за кодом.", "Усе працює на вашому пристрої.", "Ваші нотатки зберігаються у файлі на вашому пристрої.", "Синхронізація шифрує їх до того, як вони його залишать."],
+    "nb": ["Den er av til du slår den på.", "Notater, grupper, etiketter, skisser, Markdown og kalkulatoren kjører på selve telefonen.", "Du legger til en enhet med en kode.", "Alt kjører på din egen enhet.", "Notatene dine ligger i en fil på din egen enhet.", "Synkroniseringen krypterer dem før de forlater den."],
+    "pt": ["Ela fica desativada até você ativar.", "Notas, grupos, tags, esboços, Markdown e a calculadora funcionam no próprio celular.", "Você adiciona um dispositivo com um código.", "Tudo funciona no seu próprio dispositivo.", "Suas notas ficam em um arquivo no seu próprio dispositivo.", "A sincronização as criptografa antes que saiam dele."],
+    "sv": ["Den är av tills du slår på den.", "Anteckningar, grupper, taggar, skisser, Markdown och kalkylatorn körs i själva mobilen.", "Du lägger till en enhet med en kod.", "Allt körs på din egen enhet.", "Dina anteckningar ligger i en fil på din egen enhet.", "Synkroniseringen krypterar dem innan de lämnar den."],
+    "ko": ["직접 켜기 전까지는 꺼져 있습니다.", "메모, 그룹, 태그, 스케치, Markdown, 계산기가 모두 휴대폰 자체에서 실행됩니다.", "기기는 코드로 추가합니다.", "모든 것이 내 기기에서 실행됩니다.", "메모는 내 기기의 파일에 저장됩니다.", "동기화할 때는 메모가 기기를 떠나기 전에 암호화합니다."],
+    "ar": ["تبقى المزامنة متوقفة حتى تشغّلها.", "تعمل الملاحظات والمجموعات والوسوم والرسومات وMarkdown والآلة الحاسبة على الهاتف نفسه.", "تضيف جهازًا باستخدام رمز.", "كل شيء يعمل على جهازك.", "ملاحظاتك محفوظة في ملف على جهازك.", "تشفّرها المزامنة قبل أن تغادره."],
+    "he": ["הסנכרון כבוי עד שמפעילים אותו.", "הערות, קבוצות, תגיות, סקיצות, Markdown והמחשבון פועלים בטלפון עצמו.", "מוסיפים מכשיר באמצעות קוד.", "הכול פועל במכשיר שלך.", "ההערות שלך נמצאות בקובץ במכשיר שלך.", "הסנכרון מצפין אותן לפני שהן יוצאות ממנו."],
+    "fa": ["تا وقتی روشنش نکنید خاموش است.", "یادداشت‌ها، گروه‌ها، برچسب‌ها، طرح‌ها، Markdown و ماشین‌حساب همگی روی خود گوشی اجرا می‌شوند.", "دستگاه را با یک کد اضافه می‌کنید.", "همه چیز روی دستگاه خودتان اجرا می‌شود.", "یادداشت‌های شما در فایلی روی دستگاه خودتان است.", "همگام‌سازی پیش از خروج از دستگاه آن‌ها را رمزگذاری می‌کند."],
+    "ur": ["جب تک آپ اسے آن نہ کریں یہ بند رہتی ہے۔", "نوٹس، گروپس، ٹیگز، خاکے، Markdown اور کیلکولیٹر سب خود فون پر چلتے ہیں۔", "ڈیوائس ایک کوڈ سے شامل ہوتی ہے۔", "سب کچھ آپ کی اپنی ڈیوائس پر چلتا ہے۔", "آپ کے نوٹس آپ کی اپنی ڈیوائس کی ایک فائل میں رہتے ہیں۔", "مطابقت پذیری انہیں ڈیوائس سے نکلنے سے پہلے انکرپٹ کرتی ہے۔"],
+    "hi": ["जब तक आप इसे चालू न करें, यह बंद रहता है।", "नोट, समूह, टैग, स्केच, Markdown और कैलकुलेटर सब फ़ोन पर ही चलते हैं।", "आप कोड से डिवाइस जोड़ते हैं।", "सब कुछ आपके अपने डिवाइस पर चलता है।", "आपके नोट आपके अपने डिवाइस की एक फ़ाइल में रहते हैं।", "सिंक उन्हें डिवाइस से बाहर जाने से पहले एन्क्रिप्ट करता है।"],
+    "id": ["Fitur ini mati sampai Anda mengaktifkannya.", "Catatan, grup, tag, sketsa, Markdown, dan kalkulator semuanya berjalan di ponsel itu sendiri.", "Anda menambahkan perangkat dengan sebuah kode.", "Semuanya berjalan di perangkat Anda sendiri.", "Catatan Anda berada dalam satu file di perangkat Anda sendiri.", "Sinkronisasi mengenkripsinya sebelum meninggalkan perangkat."]
+  };
+  var secondSentence = new RegExp('^(' + sentence + '\\s*)' + sentence), nextToLast = /[^.。।۔:：]*[.。।۔](\s*[^.。।۔]*[.。।۔])\s*$/;
+
+  Object.keys(does).forEach(function (locale) {
+    var words = I18N[locale], say = does[locale];
+    if (!words) return;
+    var space = /^(ja|zh|zh-cn)$/.test(locale) ? '' : ' ';
+    words.sy_d = words.sy_d.replace(secondSentence, '$1' + say[0]);
+    words.and_work_d = say[1];
+    words.sy_app = words.sy_app.replace(nextToLast, '$1') + space + say[2];
+    if (words.app_p2) words.app_p2 = words.app_p2.replace(lastSentence, '') + space + say[3];
+    if (words.hero_note) words.hero_note = words.hero_note.split(/<br\s*\/?>/)[0] + '<br>' + say[4] + '<br>' + say[5];
+  });
 }());
