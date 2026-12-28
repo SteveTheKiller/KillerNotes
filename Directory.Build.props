@@ -1,0 +1,13 @@
+<Project>
+  <!-- The compiler writes the full path of the .pdb file into every program, and with it the folders of the computer
+       that built it. In Release builds of what is shipped, "/_/" stands in for the repository. The test projects are
+       not named here, because some of them find the repository by the path of their own source. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <ShippedProjects>;KillerNotes;KillerNotes.Engine;KillerNotes.Surface;KillerNotes.Screens;KillerNotes.Linux;KillerNotes.Android;</ShippedProjects>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ShippedProjects)' != '' And $(ShippedProjects.Contains(';$(MSBuildProjectName);'))">
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <!-- Source Link writes the same folder into the .pdb file, and the engine's is packed into KillerNotes.exe. -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>
