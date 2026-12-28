@@ -1,19 +1,17 @@
 using System.Text;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
-using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>The cards for a note, a group, tags, the outline, the themes and the languages.</summary>
+    /// <summary>The cards for a note, a group, tags, the outline and the languages.</summary>
     internal static class Sheets
     {
         internal static readonly string[] TitleColors = ["#DD504B", "#E8962C", "#E8D44B", "#1EA54C", "#50AEE8", "#9A6AE8", "#E85CA8", "#9A9A9A"];
@@ -449,69 +447,6 @@ namespace KillerNotes.Screens
                 all.Children.Add(row);
             }
             dialog = Dialogs.Custom(app, k.W["TT_Language"], all);
-        }
-
-        /// <summary>The themes by name and, for those that have them, the accents as pills below each other
-        /// at the end, as in the Windows app.</summary>
-        internal static void Theme(AppView app)
-        {
-            var (k, w) = (app.Kit, app.Kit.W);
-            Dialog dialog = null!;
-            void Again(string theme, string? accent)
-            {
-                app.Settings["Theme"] = theme;
-                if (accent != null) app.Settings[Palette.AccentSetting(theme)] = accent;
-                app.Close(dialog);
-                app.Restyle();
-                if (accent != null || Palette.HasAccents(theme)) Theme(app);
-            }
-            var all = new StackPanel();
-            UniformGrid? pills = null;
-            if (Palette.HasAccents(k.P.Theme))
-            {
-                pills = new UniformGrid { Columns = 1, RowSpacing = 8, Width = 42 };
-                foreach (string accent in Palette.Accents)
-                {
-                    bool chosen = accent == k.P.Accent;
-                    // Each shows its accent the way a selection does.
-                    var face = new Palette(k.P.Theme, accent)["SelectionBg"];
-                    var pill = k.Button(new Control(), w["Swatch_" + accent], () => Again(k.P.Theme, accent), 42);
-                    (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
-                    (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
-                    pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
-                    pill.Colors(face, face);
-                    if (chosen)
-                    {
-                        AutomationProperties.SetItemStatus(pill, w["Db_FlagActive"]);
-                        pill.Loaded += (_, _) => pill.BringIntoView();
-                    }
-                    pills.Children.Add(pill);
-                }
-                // They fill the height of the card, and scroll where that is too low for them.
-                pills.Loaded += (_, _) =>
-                {
-                    if (pills.FindAncestorOfType<Scroller>() is not { } scroll) return;
-                    void Fit() => pills.MinHeight = Math.Max(0, scroll.Viewport.Height - scroll.Room);
-                    scroll.SizeChanged += (_, _) => Fit();
-                    Fit();
-                };
-            }
-            foreach (string theme in Palette.Themes)
-            {
-                var colors = new Palette(theme, app.Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
-                var sample = new Border { Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1), Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill } };
-                var row = k.Row(w["Theme_" + (theme == "98SE" ? "SE98" : theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
-                row.Padding = new(8, 4, 28, 4);   // a little room between the names and the accents
-                if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
-                all.Children.Add(row);
-            }
-            string name = w["Theme_FilmGrain"];
-            var grain = k.Switch(Grain.IsOn, name, on => { app.Settings.Set(Grain.Setting, on); Grain.Turn(app, on); });
-            Grid.SetColumn(grain, 1);
-            var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(name), grain } };
-            dialog = Dialogs.Custom(app, w["TT_Theme"], all, beside: pills, below: line);
-            // Only as wide as the names and accents need, with no empty middle.
-            dialog.Card.HorizontalAlignment = HorizontalAlignment.Center;
         }
     }
 }

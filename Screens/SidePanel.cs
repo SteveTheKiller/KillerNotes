@@ -142,7 +142,7 @@ namespace KillerNotes.Screens
                 ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
                 ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
-                ("theme", W["TT_Theme"], () => Sheets.Theme(_app)),
+                ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
             // Markdown as it looks, and its source again. Other notes have only one look.

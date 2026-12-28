@@ -977,9 +977,9 @@ namespace KillerNotes.Screens.Tests
             _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme };
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture($"14-{theme}-colors");
-                var places = Palette.Accents.Select(a => phone.Middle(phone.Find(a))).ToList();
+                var places = Palette.Accents.Select(a => phone.Middle(phone.Find(a == phone.App.Kit.P.Accent ? phone.App.Kit.Chosen(a) : a))).ToList();
                 Assert.All(places, p => Assert.Equal(places[0].X, p.X, 1));
                 Assert.All(places, p => Assert.InRange(p.Y, 24, SmallHeight - 24));
                 for (int i = 1; i < places.Count; i++) Assert.True(places[i].Y - places[i - 1].Y >= 40, "too close for a finger");
@@ -1055,7 +1055,7 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Show(new AboutPage(phone.App));
                 phone.Picture($"11-{theme}-about");
                 phone.App.CloseAll();
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture($"11-{theme}-themes");
                 Assert.Empty(phone.Host.Problems);
             });

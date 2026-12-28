@@ -57,8 +57,7 @@ namespace KillerNotes.Screens.Tests
             {
                 _ = Dialogs.Ask(phone.App, "Delete \"Rack\"?", "It goes to the trash.", "trash", phone.App.Kit.W["Btn_Delete"]);
                 phone.Settle();
-                OnlyIcon(phone, "Btn_Cancel");
-                IconAndWords(phone, "Btn_Delete");
+                OnlyIcon(phone, "Btn_Cancel", "Btn_Delete");
                 phone.Picture($"70-{theme}-ask");
                 phone.App.Back();
                 _ = Dialogs.Line(phone.App, "Name", "Rack", phone.App.Kit.W["Btn_Rename"]);
@@ -72,15 +71,15 @@ namespace KillerNotes.Screens.Tests
             }, width, height);
         }
 
-        // The reds of the desktop's DangerButton (Controls/MarkerStroke.cs). 98SE's button is gray there, with red words.
+        // The red the desktop's themes write words in.
         [Theory]
-        [InlineData("Dark", "#D93A3A", "#FFFFFF")]
-        [InlineData("Light", "#A81C1C", "#FFFFFF")]
-        [InlineData("98SE", "#C0C0C0", "#A81C1C")]
-        [InlineData("Black", "#D93A3A", "#FFFFFF")]
-        [InlineData("TrashPolka", "#D93A3A", "#FFFFFF")]
-        [InlineData("Mourning", "#D93A3A", "#FFFFFF")]
-        public async Task TheAnswerThatDeletesIsRed(string theme, string face, string icon)
+        [InlineData("Dark", "#FF6666")]
+        [InlineData("Light", "#A81C1C")]
+        [InlineData("98SE", "#A81C1C")]
+        [InlineData("Black", "#E04444")]
+        [InlineData("TrashPolka", "#E04444")]
+        [InlineData("Mourning", "#FF8A8A")]
+        public async Task TheAnswerThatDeletesIsRed(string theme, string icon)
         {
             long id = Start(theme);
             await Phone.Run(Folder, phone =>
@@ -94,14 +93,10 @@ namespace KillerNotes.Screens.Tests
                 phone.Tap(w["Ctx_DeleteNote"]);
                 phone.Settle();
                 phone.Picture($"73-{theme}-delete");
-                Assert.Equal(Color.Parse(face), FaceOf(w["Btn_Delete"]));
                 Assert.Equal(Color.Parse(icon), IconOf(w["Btn_Delete"]));
+                Assert.Null(FaceOf(w["Btn_Delete"]));
                 Assert.Null(FaceOf(w["Btn_Cancel"]));
-                IconAndWords(phone, "Btn_Delete");
-                Assert.Equal(Color.Parse(icon), ((ISolidColorBrush)phone.Find(w["Btn_Delete"]).GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color);
-                // 98SE's button is a raised gray one: light above and on the left, dark below and on the right.
-                string[] edges = theme == "98SE" ? ["#FFFFFF", "#000000", "#DFDFDF", "#808080"] : [];
-                Assert.Equal(edges.Select(Color.Parse), phone.Find(w["Btn_Delete"]).GetVisualDescendants().OfType<Border>().Where(b => b.BorderThickness != default).Select(b => ((ISolidColorBrush)b.BorderBrush!).Color));
+                OnlyIcon(phone, "Btn_Delete", "Btn_Cancel");
 
                 // Enter on a real keyboard never deletes by itself.
                 phone.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Enter, Avalonia.Input.RawInputModifiers.None);
@@ -118,7 +113,28 @@ namespace KillerNotes.Screens.Tests
             }, 360, 720);
         }
 
-        // A thumb that means one of the two answers can't reach the other, and every language's word fits on its line.
+        // Holding an icon says its word at the bottom of the screen, over the card, and letting go deletes nothing.
+        [Fact]
+        public async Task HoldingAnAnswerSaysItsWordAndDoesNothing()
+        {
+            Start("Dark");
+            await Phone.Run(Folder, async phone =>
+            {
+                string delete = phone.App.Kit.W["Btn_Delete"];
+                var answer = Dialogs.Ask(phone.App, "Rack?", null, "trash", delete);
+                phone.Settle();
+                await phone.Hold(delete);
+                Assert.Contains(phone.App.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == delete && t.IsEffectivelyVisible);
+                Assert.False(answer.IsCompleted);
+                Assert.IsType<Dialog>(phone.App.Front);
+                phone.Picture("76-held");
+                await Task.Delay(600);
+                phone.Tap(delete);
+                Assert.True(await answer);
+            }, 360, 720);
+        }
+
+        // A thumb that means one of the two answers can't reach the other, in every language.
         [Fact]
         public async Task CancelIsFarFromTheAnswerThatDeletesInEveryLanguage()
         {
@@ -137,11 +153,9 @@ namespace KillerNotes.Screens.Tests
                         Rect all = On(card), no = On(phone.Find(w["Btn_Cancel"])), yes = On(phone.Find(w[key]));
                         string where = $"{language} {key}: {no} {yes} in {all}";
                         bool turned = phone.App.FlowDirection == FlowDirection.RightToLeft;
-                        Assert.True(no.Width >= 48 && no.Height >= 48 && yes.Width >= 140 && yes.Height >= 48, where);
-                        Assert.True(turned ? all.Right - no.Right < 24 && yes.X - all.X < 24 : no.X - all.X < 24 && all.Right - yes.Right < 24, where);
-                        Assert.True((turned ? no.X - yes.Right : yes.X - no.Right) >= 24, where);
-                        var word = phone.Find(w[key]).GetVisualDescendants().OfType<TextBlock>().Single();
-                        Assert.True(word.TextLayout.TextLines.Count == 1 && !word.TextLayout.TextLines[0].HasOverflowed && yes.Contains(On(word)), where + " " + On(word));
+                        Assert.True(no.Width >= 48 && no.Height >= 48 && yes.Width >= 48 && yes.Height >= 48, where);
+                        Assert.True(turned ? all.Right - yes.Right < 24 && no.X - all.X < 24 : yes.X - all.X < 24 && all.Right - no.Right < 24, where);
+                        Assert.True((turned ? yes.X - no.Right : no.X - yes.Right) >= 100, where);
                         if (key == "Ctx_EmptyTrash") phone.Picture($"75-{language}");
                         phone.App.Back();
                     }

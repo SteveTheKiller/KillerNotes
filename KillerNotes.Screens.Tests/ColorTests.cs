@@ -20,7 +20,7 @@ namespace KillerNotes.Screens.Tests
             _ = new Settings(Path.Combine(Folder, "settings.json")) { ["LastNote"] = NoteStore.ActiveDbFile + "|" + id, ["Theme"] = theme, ["Locale"] = language };
         }
 
-        private static string[] AccentNames(Phone phone) => [.. Palette.Accents.Select(a => phone.App.Kit.W["Swatch_" + a])];
+        private static string[] AccentNames(Phone phone) => [.. Palette.Accents.Select(a => a == phone.App.Kit.P.Accent ? phone.App.Kit.Chosen(phone.App.Kit.W["Swatch_" + a]) : phone.App.Kit.W["Swatch_" + a])];
 
         [Theory]
         [InlineData("Black", "EnUS")]
@@ -33,15 +33,15 @@ namespace KillerNotes.Screens.Tests
             Start(theme, language);
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture($"60-{theme}-pills");
                 var pills = AccentNames(phone).Select(phone.Find).ToList();
                 Assert.All(pills, p => Assert.True(p.Bounds.Width >= 40 && p.Bounds.Height >= 60, p.Bounds.ToString()));
                 Assert.All(pills, p => Assert.InRange(phone.Middle(p).Y, 24, Height - 24));
                 string purple = phone.App.Kit.W["Swatch_Purple"];
-                phone.Tap(purple);
+                if (phone.App.Kit.P.Accent != "Purple") phone.Tap(purple);
                 Assert.Equal((theme, "Purple"), (phone.App.Kit.P.Theme, phone.App.Kit.P.Accent));
-                Assert.Equal(phone.App.Kit.W["Db_FlagActive"], AutomationProperties.GetItemStatus(phone.Find(purple)));
+                Assert.Equal(phone.App.Kit.W["Db_FlagActive"], AutomationProperties.GetItemStatus(phone.Find(phone.App.Kit.Chosen(purple))));
             }, Width, Height);
         }
 
@@ -54,29 +54,23 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Light", "HeIL", 485, 1078)]
         [InlineData("Dark", "De", 360, 720)]
         [InlineData("Dark", "EnUS", 720, 360)]
-        public async Task TheThemeMenuIsAsWideAsItsContents(string theme, string language, double width, double height)
+        public async Task TheThemeMenuIsAsWideAsEveryOtherCard(string theme, string language, double width, double height)
         {
             Start(theme, language);
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture($"60-{theme}-{language}-{width}-menu");
                 var w = phone.App.Kit.W;
                 var card = phone.App.GetVisualDescendants().OfType<Dialog>().Single().Card;
                 Assert.Equal(width / 2, phone.Middle(card).X, 1.0);
+                Assert.Equal(Math.Min(420, width - 36), card.Bounds.Width, 1.0);
 
                 var names = Palette.Themes.Select(t => w["Theme_" + (t == "98SE" ? "SE98" : t)]).ToHashSet();
                 var texts = phone.App.GetVisualDescendants().OfType<TextBlock>().ToList();
                 var rows = texts.Where(t => t.Text != null && names.Contains(t.Text)).ToList();
                 Assert.Equal(names.Count, rows.Count);
                 Assert.All(rows, t => Assert.Single(t.TextLayout.TextLines));
-
-                Assert.All(rows, t => Assert.Equal(28, t.FindAncestorOfType<Tap>()!.Padding.Right));
-                // The widest line of the menu, a name or the film grain switch, leaves no empty space.
-                double free = rows.Max(t => t.Bounds.Width) - rows.Max(t => t.TextLayout.Width);
-                var grain = texts.Single(t => t.Text == w["Theme_FilmGrain"]);
-                double beside = grain.Bounds.Width - grain.TextLayout.Width;
-                Assert.True(Math.Min(free, beside) < 2, $"the card is {card.Bounds.Width} wide, with {free} empty beside the names and {beside} beside the switch");
             }, width, height);
         }
 
@@ -92,13 +86,13 @@ namespace KillerNotes.Screens.Tests
                 foreach (string theme in order)
                 {
                     phone.App.CloseAll();
-                    Sheets.Theme(phone.App);
+                    Dialogs.Theme(phone.App);
                     phone.Settle();
                     var names = phone.App.GetVisualDescendants().OfType<Button>().Select(b => (AutomationProperties.GetName(b) ?? "").Split(',')[0]).ToList();
                     Assert.Equal(order, names.Where(order.Contains));
                     if (!phone.App.Kit.P.Theme.Equals(theme.Replace(" ", ""), StringComparison.Ordinal)) phone.Tap(theme);
                     phone.App.CloseAll();
-                    Sheets.Theme(phone.App);
+                    Dialogs.Theme(phone.App);
                     phone.Settle();
                     int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
                     Assert.Equal((theme, Array.IndexOf(order, theme) < 5 ? 8 : 0), (theme, accents));
@@ -268,7 +262,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Picture($"67-{theme}-panel");
                 app.ClosePanel(atOnce: true);
 
-                Sheets.Theme(app);
+                Dialogs.Theme(app);
                 phone.Picture($"67-{theme}-menu");
                 Assert.InRange(phone.Middle(phone.Find(w["Theme_FilmGrain"])).Y, Height / 2, Height - 24);
                 phone.Tap(w["Theme_FilmGrain"]);
@@ -283,12 +277,12 @@ namespace KillerNotes.Screens.Tests
                 Assert.Equal(1, all["card"]);
 
                 // It stays off in another theme, and comes back.
-                Sheets.Theme(app);
+                Dialogs.Theme(app);
                 phone.Settle();
                 phone.Tap(w["Theme_Cyanotic"]);
                 Look();
                 Assert.Equal(1, all["note"]);
-                Sheets.Theme(app);
+                Dialogs.Theme(app);
                 phone.Settle();
                 phone.Tap(w["Theme_FilmGrain"]);
                 Look();
@@ -304,7 +298,7 @@ namespace KillerNotes.Screens.Tests
             {
                 await Phone.Run(Folder, phone =>
                 {
-                    Sheets.Theme(phone.App);
+                    Dialogs.Theme(phone.App);
                     phone.Settle();
                     phone.Tap("Film Grain");
                 }, Width, Height);
@@ -357,7 +351,7 @@ namespace KillerNotes.Screens.Tests
             Start("Black");
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture("67-Black-sideways");
                 Assert.InRange(phone.Middle(phone.Find("Film Grain")).Y, Width / 2, Width - 24);
                 phone.App.Back();
@@ -379,7 +373,7 @@ namespace KillerNotes.Screens.Tests
                 phone.App.OpenPanel();
                 phone.Picture("67-TrashPolka-panel");
                 phone.App.ClosePanel(atOnce: true);
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture("67-TrashPolka-menu");
             }, Width, Height);
         }
@@ -391,7 +385,7 @@ namespace KillerNotes.Screens.Tests
             Start();
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Settle();
                 var accents = phone.Find("Magenta").FindAncestorOfType<Scroller>()!;
                 Assert.Equal((0d, 0d), (accents.ShadowAbove, accents.ShadowBelow));
@@ -650,12 +644,12 @@ namespace KillerNotes.Screens.Tests
             Start();
             await Phone.Run(Folder, phone =>
             {
-                Sheets.Theme(phone.App);
+                Dialogs.Theme(phone.App);
                 phone.Picture("65-theme");
                 phone.Tap("Magenta");
                 Assert.Equal("Magenta", phone.App.Kit.P.Accent);
                 phone.Picture("65-theme-magenta");
-                Assert.InRange(phone.Middle(phone.Find("Magenta")).Y, 60, Width - 40);   // the chosen one is in sight
+                Assert.InRange(phone.Middle(phone.Find(phone.App.Kit.Chosen("Magenta"))).Y, 60, Width - 40);   // the chosen one is in sight
                 phone.App.Back();
                 Sheets.Language(phone.App);
                 phone.Picture("65-language");

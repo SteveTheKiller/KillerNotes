@@ -136,5 +136,9 @@ namespace KillerNotes.Screens
             content.Children.Add(Answers(app.Kit.Act("tick", app.Kit.W["Btn_OK"], () => { app.Close(dialog); read(); })));
             app.Show(dialog, closed);
         }
+
+        // Where the kit's theme card reads and keeps what was chosen.
+        private static string? Kept(AppView app, string setting) => app.Settings[setting];
+        private static void Keep(AppView app, string setting, string value) => app.Settings[setting] = value;
     }
 }

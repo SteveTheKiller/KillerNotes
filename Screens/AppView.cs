@@ -103,7 +103,7 @@ namespace KillerNotes.Screens
                 DrawInk();
             }
             Grain.IsOn = Settings.Is(Grain.Setting, true);
-            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { Failed = Failed };
+            return new Kit(palette, new Words(Settings["Locale"] ?? Words.For(CultureInfo.CurrentUICulture)), _ink) { Failed = Failed, Told = Toast };
         }
 
         /// <summary>Something a tap started went wrong, such as writing to a disk that is full. It says so, and the app goes on.</summary>

@@ -93,7 +93,7 @@ namespace KillerNotes.Screens.Tests
                 // The note is behind it. Its row in the list is called Rack too, and has no second line.
                 Assert.DoesNotContain(All(phone), p => p.GetProvider<IValueProvider>()?.Value?.Contains("Second line") == true);
 
-                Sheets.Theme(app);
+                Dialogs.Theme(app);
                 Assert.Contains("Film Grain", Names(phone));
                 Assert.DoesNotContain(search, Names(phone));
 
