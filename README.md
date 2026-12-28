@@ -1,5 +1,8 @@
 <p align="center">
-  <a href="https://killernotes.net"><img src="docs/wordmark.png" height="180" alt="KillerNotes - Free Encrypted Notepad"></a>
+  <a href="https://killernotes.net"><picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/wordmark-light.png">
+    <img src="docs/wordmark.png" height="180" alt="KillerNotes: Free Encrypted Notes with Sync for Windows, Linux, and Android">
+  </picture></a>
 </p>
 
 A searchable, organized replacement for 80 Notepad tabs: rich notes in tabs, instant full-text search, checked backups, optional AES-256 encryption for the whole database, and optional encrypted sync between Windows, Linux, and Android with no account.
