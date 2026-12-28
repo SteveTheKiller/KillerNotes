@@ -73,7 +73,10 @@ namespace KillerNotes.Shell
         /// <summary>The title box renames the active tab as it is typed.</summary>
         private void RenameActiveTab(string title)
         {
-            if (_tabs.Find(_currentId) is { } tab) tab.Title = DisplayTitle(title);
+            if (_tabs.Find(_currentId) is not { } tab || tab.Title == DisplayTitle(title)) return;
+            tab.Title = DisplayTitle(title);
+            NoteTabBar.Refresh();   // the tabs are as wide as the longest name needs
+            QueueTitleTabs();
         }
 
         /// <summary>The strip's new width and, in the title bar, its new place in the same layout pass, so the tabs slide from

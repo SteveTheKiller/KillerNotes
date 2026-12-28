@@ -26,9 +26,11 @@ namespace KillerNotes.Shell
 
         private void InitTitleTrim()
         {
-            TitleBox.TextChanged += (_, _) => UpdateTitleTrim();
+            // A title being typed stays where it is until it's done.
+            void Place() { if (!TitleBox.IsKeyboardFocusWithin) ClearTitleOfFormatBar(); UpdateTitleTrim(); }
+            TitleBox.TextChanged += (_, _) => Place();
             TitleBox.SizeChanged += (_, _) => UpdateTitleTrim();
-            TitleBox.IsKeyboardFocusWithinChanged += (_, _) => UpdateTitleTrim();
+            TitleBox.IsKeyboardFocusWithinChanged += (_, _) => Place();
             TitleBox.IsVisibleChanged += (_, _) => UpdateTitleTrim();
         }
 

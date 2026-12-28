@@ -188,7 +188,7 @@ namespace KillerNotes.Linux.Window.Tests
         /// <summary>Right-clicks the rail between its buttons and picks a tile of its card.</summary>
         private static async Task Pick(RealWindow real, string tile)
         {
-            var host = (Control)real.Named<StackPanel>("RailStack").GetVisualParent()!;
+            var host = real.Named<Grid>("SidebarRail");
             real.Click(host, new Point(12, 60), MouseButton.Right);
             Button? found = null;
             await real.Until(() => (found = RealWindow.Shown<Button>().FirstOrDefault(b => AutomationProperties.GetName(b) == tile)) != null, tile);
@@ -201,7 +201,7 @@ namespace KillerNotes.Linux.Window.Tests
 
         private static Rect Place(RealWindow real, Control control) => new Rect(control.Bounds.Size).TransformToAABB(control.TransformToVisual(real.Window)!.Value);
         private static Rect Page(RealWindow real) => Place(real, real.Named<Border>("ContentPane"));
-        private static Rect Rail(RealWindow real) => Place(real, (Control)real.Named<StackPanel>("RailStack").GetVisualParent()!);
+        private static Rect Rail(RealWindow real) => Place(real, real.Named<Grid>("SidebarRail"));
         private static bool Shown(RealWindow real) => real.Named<StackPanel>("RailStack").GetSelfAndVisualAncestors().All(v => v.IsVisible && v.Opacity > 0);
 
         private static void Do(MainWindow main, string method, params object[] with) =>

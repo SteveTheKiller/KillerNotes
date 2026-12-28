@@ -337,14 +337,16 @@ namespace KillerNotes.Shell
                 TitleBox.Margin = own;
                 return;
             }
-            const double Gap = 8, LeastRoom = 120, UnderBar = 4;
+            const double Gap = 8, UnderBar = 4;
+            // Above 100% a title that the bar would cut short goes under it.
+            double leastRoom = _appScale > 1 ? Math.Max(120, TitleWidth() + TitleBox.Padding.Left + TitleBox.Padding.Right + 2 * TitleTextInset) : 120;
             double hw = host.ActualWidth, bw = FormatBar.ActualWidth;
             double left = FormatBar.HorizontalAlignment == HorizontalAlignment.Right
                 ? hw - bw - FormatBar.Margin.Right
                 : FormatBar.Margin.Left;
             double before = left - own.Left;           // room between the pane edge and the bar
             double after = hw - own.Right - (left + bw);   // room between the bar and the far edge
-            var room = Math.Max(before, after) - Gap < LeastRoom
+            var room = Math.Max(before, after) - Gap < leastRoom
                 ? new Thickness(own.Left, FormatBar.Margin.Top + FormatBar.ActualHeight + UnderBar, own.Right, own.Bottom)
                 : before >= after
                 ? new Thickness(own.Left, own.Top, Math.Max(own.Right, hw - left + Gap), own.Bottom)

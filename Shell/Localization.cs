@@ -85,7 +85,8 @@ namespace KillerNotes.Shell
 
             // Sidebar collapse tooltip is set from code (Sidebar.cs).
             ApplySidebarState();
-            UpdateNewNoteLabel();   // re-pick the "New note" wording for the new language
+            WrapSidebarToolbar();   // "New note" has another width now
+            FitSearchHint();        // TitleSearch.cs
             UpdateSortButtons();
             if (NoteCard.IsOpen) FillNoteCard(_cardNotes);
             if (GroupCard.IsOpen && _ctxGroup != null) FillGroupCard(_ctxGroup);

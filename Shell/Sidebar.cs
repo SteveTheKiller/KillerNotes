@@ -16,7 +16,8 @@ namespace KillerNotes.Shell
     public partial class MainWindow
     {
         private bool _sidebarCollapsed;
-        // The user's chosen sidebar width in SCREEN px (scale-independent). The column's
+        // The user's chosen sidebar width in SCREEN px (scale-independent), set by dragging alone: at a large
+        // app size the column can be wider than it (PanelMinLogical). The column's
         // logical width is this divided by the app scale (AppScale.cs), so the sidebar keeps
         // the same on-screen width when the whole UI is zoomed instead of widening and sliding
         // the icon rail out from under the cursor.
@@ -33,27 +34,34 @@ namespace KillerNotes.Shell
         // scaling empty air at high zoom - at 176% every spare logical unit is visible.
         private const double RailW = 24;
 
-        // The panel's floor in LOGICAL units. The toolbar WRAPS when narrow (the sort
-        // trio drops under the New-note button, SidebarToolbar_SizeChanged), so this
-        // only needs to cover the widest single row of the wrapped layout - past it
-        // the sidebar grows with the zoom instead of cutting anything off.
-        private const double PanelMinLogical = 160;
+        /// <summary>
+        /// The least the sidebar takes in logical units, so past it the sidebar grows with the zoom instead of cutting
+        /// anything off: the New note button with its word, and the date of an open note inside a group. The sort button
+        /// goes under New note (SidebarToolbar_SizeChanged), and a date further in wraps.
+        /// </summary>
+        private double PanelMinLogical()
+        {
+            // Around a date: the group's bar and indent, the open note's dot, the scroll bar and the rail.
+            const double AroundDate = 90;
+            double sides = SidebarHeaderBlock.Margin.Left + SidebarHeaderBlock.Margin.Right
+                + (ScaleHost.TryFindResource("SidebarPanelMargin") is Thickness t ? t.Left + t.Right : 8);
+            var dates = TryFindResource("SidebarFont") as FontFamily ?? FontFamily;
+            return Math.Ceiling(Math.Max(NewNoteWidth() + sides + RailW,
+                TextWidth(this, "2028-08-08 08:08", dates, FontWeights.Normal, 10) + AroundDate));
+        }
 
         /// <summary>Expanded sidebar column width in logical units for scale s: the
-        /// remembered on-screen width, floored so the toolbar always fits.</summary>
-        private double ExpandedLogicalWidth(double s) => Math.Max(_sidebarBaseWidth / s, PanelMinLogical);
+        /// remembered on-screen width, floored so everything in it fits.</summary>
+        private double ExpandedLogicalWidth(double s) => Math.Max(_sidebarBaseWidth / s, PanelMinLogical());
 
-        /// <summary>Wrap decision ONLY - the wording is UpdateNewNoteLabel's job (it
-        /// drops the "New note" label to the bare plus glyph against its own column, and its
-        /// column reflects whatever this handler decides). The sort button drops to its own row
-        /// exactly when even the bare glyph cannot share a row with it, and snaps back
-        /// the moment it can. One writer per concern, so the two can't fight.</summary>
-        private void SidebarToolbar_SizeChanged(object sender, SizeChangedEventArgs e)
+        /// <summary>The sort button drops to its own row when New note with its word cannot share one with it, and
+        /// comes back the moment it can.</summary>
+        private void SidebarToolbar_SizeChanged(object sender, SizeChangedEventArgs e) => WrapSidebarToolbar();
+
+        private void WrapSidebarToolbar()
         {
-            if (SortBtns.ActualWidth <= 0) return;
-            // The split chevron (NewMenu.cs) shares the column, so it counts toward the "+".
-            double plus = Math.Max(NewNoteBtn.MinWidth, MeasureNewNoteWidth(withLabel: false)) + NewMenuBtnWidth();
-            bool wrap = SidebarToolbarWraps(e.NewSize.Width, plus, SortBtns.ActualWidth);
+            if (SortBtns.ActualWidth <= 0 || SidebarToolbar.ActualWidth <= 0) return;
+            bool wrap = SidebarToolbarWraps(SidebarToolbar.ActualWidth, NewNoteWidth(), SortBtns.ActualWidth);
             if (wrap == (Grid.GetRow(SortBtns) == 1)) return;
             if (wrap)
             {
@@ -73,13 +81,24 @@ namespace KillerNotes.Shell
                 SortBtns.Margin = new Thickness(0);
                 SortBtns.ClearValue(HeightProperty);
             }
-            UpdateNewNoteLabel();   // the button's column just changed shape - re-pick now
         }
 
-        /// <summary>True when even a bare "+" New note button cannot share the row with the
-        /// sort buttons. Until then the label steps down instead of the row wrapping.</summary>
-        internal static bool SidebarToolbarWraps(double toolbarWidth, double plusButtonWidth, double sortButtonsWidth)
-            => toolbarWidth < plusButtonWidth + sortButtonsWidth;
+        /// <summary>True when the New note button cannot share the row with the sort button.</summary>
+        internal static bool SidebarToolbarWraps(double toolbarWidth, double newNoteWidth, double sortButtonsWidth)
+            => toolbarWidth < newNoteWidth + sortButtonsWidth;
+
+        // The icons stack up from the bottom, and at a large app size they would run up over the arrow, so they shrink to
+        // the room below it, as KillerPDF's do.
+        private void FitRail()
+        {
+            double natural = RailIcons.Margin.Top + RailIcons.Margin.Bottom;
+            foreach (UIElement icon in RailStack.Children)
+                if (icon.Visibility != Visibility.Collapsed) natural += icon.DesiredSize.Height;
+            double below = SidebarRail.ActualHeight - (SidebarToggleBtn.Margin.Top + SidebarToggleBtn.ActualHeight + 4);
+            double scale = below <= 0 || below >= natural ? 1 : below / natural;
+            if (RailIcons.LayoutTransform is ScaleTransform now ? now.ScaleX == scale : scale == 1) return;
+            RailIcons.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+        }
 
         private void SidebarToggle_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
 
@@ -100,9 +119,8 @@ namespace KillerNotes.Shell
             _sidebarCollapsed = App.GetSetting("SidebarCollapsed") == "1";
             ApplySidebarState();
             InitNotesFade();
-            // "New note" label steps down as its column narrows; SizeChanged fires on the
-            // first layout too, so the initial wording is set without an extra call.
-            SidebarPanel.SizeChanged += (_, _) => UpdateNewNoteLabel();
+            SidebarRail.SizeChanged += (_, _) => FitRail();
+            RailStack.SizeChanged += (_, _) => FitRail();
         }
 
         // ---- Sidebar resize grip (MainWindow.xaml SidebarResizeGrip) ----
@@ -118,7 +136,7 @@ namespace KillerNotes.Shell
             if (_sidebarCollapsed) return;
 
             double s = _appScale <= 0 ? 1 : _appScale;
-            double min = Math.Max(SidebarMinWidth / s, PanelMinLogical);
+            double min = Math.Max(SidebarMinWidth / s, PanelMinLogical());
             double max = Math.Max(SidebarMaxWidth / s, min);
             // On a right-hand sidebar the grip is on the panel's left edge, so dragging left widens it.
             double change = _sidebarRight ? -e.HorizontalChange : e.HorizontalChange;
@@ -144,32 +162,18 @@ namespace KillerNotes.Shell
             App.SetSetting("SidebarWidth", _sidebarBaseWidth.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
-        // ---- Responsive "New note" button ----
-        // Shrink the short label slightly before falling back to the large plus sign.
-        private void UpdateNewNoteLabel()
-        {
-            if (NewNoteBtn == null || NewNoteCol == null || NewNoteLabel == null) return;
-            double available = NewNoteCol.ActualWidth - NewMenuBtnWidth();
-            if (available <= 0) return;
-            var show = MeasureNewNoteWidth(withLabel: true) <= available ? Visibility.Visible : Visibility.Collapsed;
-            if (NewNoteLabel.Visibility != show) NewNoteLabel.Visibility = show;
-        }
+        /// <summary>The width New note needs: the plus glyph, the word and its gap, the button's own padding and border, and
+        /// the menu arrow beside it (NewMenu.cs).</summary>
+        private double NewNoteWidth() => TextWidth(NewNoteBtn, "\uE710", new FontFamily("Segoe MDL2 Assets"), FontWeights.Normal, 12)
+            + NewNoteLabel.Margin.Left + TextWidth(NewNoteBtn, Loc("Str_KS_NewNote"), NewNoteBtn.FontFamily, NewNoteBtn.FontWeight, NewNoteBtn.FontSize)
+            + NewNoteBtn.Padding.Left + NewNoteBtn.Padding.Right
+            + NewNoteBtn.BorderThickness.Left + NewNoteBtn.BorderThickness.Right + 2 + NewMenuBtnWidth();
 
-        /// <summary>The New note button's width with or without its label: the plus glyph, the
-        /// label and its gap, and the button's own padding and border.</summary>
-        private double MeasureNewNoteWidth(bool withLabel)
-        {
-            double dip = VisualTreeHelper.GetDpi(NewNoteBtn).PixelsPerDip;
-            double Text(string text, Typeface face, double size) => new FormattedText(text, CultureInfo.CurrentUICulture,
-                FlowDirection.LeftToRight, face, size, Brushes.Black, dip).WidthIncludingTrailingWhitespace;
-            double width = Text("\uE710", new Typeface("Segoe MDL2 Assets"), 12);
-            if (withLabel)
-                width += NewNoteLabel.Margin.Left + Text(Loc("Str_KS_NewNote"),
-                    new Typeface(NewNoteBtn.FontFamily, NewNoteBtn.FontStyle, NewNoteBtn.FontWeight, NewNoteBtn.FontStretch), NewNoteBtn.FontSize);
-            return width
-                 + NewNoteBtn.Padding.Left + NewNoteBtn.Padding.Right
-                 + NewNoteBtn.BorderThickness.Left + NewNoteBtn.BorderThickness.Right + 2;
-        }
+        /// <summary>How wide a line of text is.</summary>
+        internal static double TextWidth(Visual at, string text, FontFamily family, FontWeight weight, double size) =>
+            new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                new Typeface(family, FontStyles.Normal, weight, FontStretches.Normal), size, Brushes.Black,
+                VisualTreeHelper.GetDpi(at).PixelsPerDip).WidthIncludingTrailingWhitespace;
 
         // ---- Notes-list edge fades ----
         // Each overlay appears only while more content exists in its direction.
@@ -346,12 +350,6 @@ namespace KillerNotes.Shell
 
             if (_sidebarCollapsed)
             {
-                // Remember the expanded on-screen width (respects a splitter drag) before
-                // collapsing. ActualWidth is in ScaleHost's pre-scale space, so scale it up.
-                // Not mid-slide: the width is then part way to where it was going, not what was chosen.
-                // Nor when it is folded already (a language change), where it is only the rail's.
-                if (SidebarPanel.Visibility == Visibility.Visible && SidebarCol.ActualWidth > 0 && !SidebarCol.HasAnimatedProperties)
-                    _sidebarBaseWidth = SidebarCol.ActualWidth * s;
                 SidebarResizeGrip.IsEnabled = false;   // nothing to resize down to the bare rail
             }
             else
@@ -452,7 +450,7 @@ namespace KillerNotes.Shell
             {
                 // Screen-constant bounds, floored at the logical minimum the toolbar
                 // needs (Max keeps Min <= Max when the zoom pushes 480/s under it).
-                SidebarCol.MinWidth = Math.Max(SidebarMinWidth / s, PanelMinLogical);
+                SidebarCol.MinWidth = Math.Max(SidebarMinWidth / s, PanelMinLogical());
                 SidebarCol.MaxWidth = Math.Max(SidebarMaxWidth / s, SidebarCol.MinWidth);
                 SidebarCol.Width = new GridLength(ExpandedLogicalWidth(s));
             }

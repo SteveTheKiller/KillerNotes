@@ -10,6 +10,17 @@ namespace KillerNotes.Shell
         internal TextBlock VersionLabel => FooterCell.VersionText;
         internal TextBlock PortableBadge => FooterCell.PortableText;
 
+        /// <summary>The footer is outside ScaleHost, as the title bar is, and takes the app size the same way.</summary>
+        private void SizeFooter()
+        {
+            double tall = KillerFamily.Windowing.TitleBarSize.Footer(24, _appScale, FooterParts, FooterGrip);
+            var row = RootGrid.RowDefinitions[2];
+            if (row.Height.Value == tall) return;
+            row.Height = new GridLength(tall);
+            // Trash Polka pins its ink to the window, and a surface that only moved doesn't paint again by itself.
+            if (IsLoaded) Dispatcher.BeginInvoke(new System.Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         private void InitFooter()
         {
             VersionLabel.Text = $"v{Services.AppInfo.Version}";

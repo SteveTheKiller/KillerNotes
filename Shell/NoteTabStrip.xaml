@@ -94,10 +94,7 @@
     <Button x:Name="NewTabButton" DockPanel.Dock="Right" Style="{StaticResource PaneViewButton}"
             Width="22" Height="20" Margin="2,4,2,3" VerticalAlignment="Center"
             ToolTip="{DynamicResource Str_TT_NewNote}" AutomationProperties.Name="{DynamicResource Str_TT_NewNote}" Click="NewTab_Click">
-     <Path Width="11" Height="11" Stretch="None" IsHitTestVisible="False" SnapsToDevicePixels="True"
-           UseLayoutRounding="True" RenderOptions.EdgeMode="Aliased"
-           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-           Data="M5,0 H6 V5 H11 V6 H6 V11 H5 V6 H0 V5 H5 Z"/>
+     <controls:PlusMark Width="11" Height="11" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>
     <Button x:Name="TabOverflowButton" DockPanel.Dock="Right" Visibility="Collapsed"
             Style="{StaticResource GrungeCalendarNavButton}" Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10"

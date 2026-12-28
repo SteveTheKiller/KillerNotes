@@ -141,6 +141,30 @@ namespace KillerNotes.Shell
         internal double FlareRoom() => Classic ? KillerFamily.Windowing.TitleTabs.ClassicOverhang
             : TryFindResource("TabCornerRadius") is CornerRadius r && r.TopLeft > 0 ? Math.Ceiling(r.TopLeft) : 8;
 
+        /// <summary>Set above 100%: a name that is whole at 100% stays whole, and the overflow list takes tabs instead.</summary>
+        internal bool WholeNames
+        {
+            get => _wholeNames;
+            set { if (_wholeNames != value) { _wholeNames = value; Refresh(); } }
+        }
+        private bool _wholeNames;
+
+        /// <summary>How wide a tab has to be for the longest open name, up to TabMax, or 0 where names may fade out.</summary>
+        internal double NameRoom()
+        {
+            if (_set is null || !WholeNames) return 0;
+            double Sides(string key) => TabBar.TryFindResource(key) is Thickness t ? t.Left + t.Right : 0;
+            // The gap before the name, the divider and a pixel for rounding.
+            double around = 6 + 1 + 1 + Sides("TabMargin") + Sides("TabCloseMargin")
+                + Math.Max(Sides("TabPadding"), Math.Max(Sides("TabActivePadding"), Sides("TabFocusPadding")))
+                + (TabBar.TryFindResource("NoteTabCloseSize") is double close ? close : 24);
+            var family = TabBar.TryFindResource("MonoFont") as FontFamily ?? FontFamily;
+            double widest = 0;
+            foreach (var tab in _set.Tabs)
+                widest = Math.Max(widest, MainWindow.TextWidth(this, tab.Title, family, FontWeights.Normal, 12));
+            return Math.Min(TabMax, Math.Ceiling(widest + around));
+        }
+
         private static bool Classic => Services.ThemeManager.Current == Services.Theme.SE98;
 
         public bool TabsAtBottom { get; private set; }
@@ -274,7 +298,7 @@ namespace KillerNotes.Shell
             }
             if (_set is null) return;
             var tabs = _set.Tabs;
-            double min = TabMin > 0 ? TabMin : 160, max = Math.Max(min, TabMax);
+            double min = Math.Max(TabMin > 0 ? TabMin : 160, NameRoom()), max = Math.Max(min, TabMax);
             double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - ButtonRoom - 2 * TitleFlareRoom);
             // The small allowance keeps a strip sized for exactly this many tabs (the title bar's) from overflowing on rounding.
             bool overflow = (available + 0.01) / min < tabs.Count;

@@ -4,24 +4,23 @@ using Xunit;
 namespace KillerNotes.Tests
 {
     /// <summary>
-    /// The sidebar toolbar (Sidebar.cs): the New note button steps down to a bare "+" first, and
-    /// the sort buttons drop to their own row only when even the "+" cannot share the row.
+    /// The sidebar toolbar (Sidebar.cs): New note always keeps its word, and the sort button drops to its own row when
+    /// the two can't share one.
     /// </summary>
     public sealed class SidebarToolbarTests
     {
-        private const double Plus = 37, Sorts = 134;
+        private const double NewNote = 128, Sort = 58;
 
         [Fact]
-        public void The_plus_and_the_sorts_share_a_row_whenever_they_fit()
+        public void New_note_and_the_sort_button_share_a_row_whenever_they_fit()
         {
-            Assert.False(MainWindow.SidebarToolbarWraps(Plus + Sorts, Plus, Sorts));
-            Assert.False(MainWindow.SidebarToolbarWraps(184, Plus, Sorts));   // a 232 right-hand sidebar
+            Assert.False(MainWindow.SidebarToolbarWraps(NewNote + Sort, NewNote, Sort));
         }
 
         [Fact]
-        public void The_sorts_wrap_only_when_the_plus_cannot_fit_beside_them()
+        public void The_sort_button_wraps_when_new_note_cannot_fit_beside_it()
         {
-            Assert.True(MainWindow.SidebarToolbarWraps(Plus + Sorts - 1, Plus, Sorts));
+            Assert.True(MainWindow.SidebarToolbarWraps(NewNote + Sort - 1, NewNote, Sort));
         }
     }
 }

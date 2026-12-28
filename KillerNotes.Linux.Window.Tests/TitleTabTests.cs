@@ -306,7 +306,7 @@ namespace KillerNotes.Linux.Window.Tests
             try
             {
                 Services.ThemeManager.Apply(theme);
-                await Open(real, 2, 1900);
+                await Open(real, 2, 2000);   // room for the whole search and both names at 150% too
                 await Grow(1);
                 var before = Sizes();
                 double bar = In(real, TitleBar(real)).Height;

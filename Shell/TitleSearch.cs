@@ -17,6 +17,19 @@ namespace KillerNotes.Shell
 
         private const double SearchWidest = 308, SearchNarrowest = 200, SearchFolded = 30;
 
+        /// <summary>Where the whole hint doesn't fit, its shortcut goes before a word does. The tooltip always has both.</summary>
+        private void FitSearchHint()
+        {
+            string hint = Loc("Str_SearchPlaceholder");
+            double room = _titleSearchWidth - 12;   // the field's edge and the gap after the hint
+            foreach (var part in new FrameworkElement[] { SearchIconButton, SearchFilterBtn, SidebarReplaceBtn })
+                room -= part.Width + part.Margin.Left + part.Margin.Right;
+            int shortcut = hint.LastIndexOf('(');
+            if (shortcut > 0 && TextWidth(SearchBox, hint, SearchBox.FontFamily, FontWeights.Normal, SearchBox.FontSize) > room)
+                hint = hint.Substring(0, shortcut).TrimEnd();
+            if (SearchHint.Text != hint) SearchHint.Text = hint;
+        }
+
         /// <summary>Whether the search is an icon, hidden by hand or folded for the tabs. The menus then offer to show it.</summary>
         private bool TitleSearchHides => _titleSearchAutoHide || (_titleSearchCrowded && !_titleSearchExpanded);
 
@@ -45,6 +58,7 @@ namespace KillerNotes.Shell
         {
             double from = TitleNoteSearch.ActualWidth;
             _titleSearchWidth = width;
+            FitSearchHint();
             TitleNoteSearch.BeginAnimation(WidthProperty, null);
             TitleNoteSearch.Width = width;
             if (!animate || !Controls.Anim.Enabled || !TitleNoteSearch.IsVisible || from <= 0) return;

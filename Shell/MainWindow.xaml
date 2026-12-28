@@ -258,7 +258,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>   <!-- title bar - sized by the bar's own Height, see below -->
             <RowDefinition Height="*"/>    <!-- sidebar + editor -->
-            <RowDefinition Height="24"/>   <!-- footer (family standard) -->
+            <RowDefinition Height="24"/>   <!-- footer: 24 at 100% (Footer.cs SizeFooter) -->
         </Grid.RowDefinitions>
 
         <!-- ============ Title bar ============ -->
@@ -416,7 +416,8 @@
                                                    Margin="4,0,6,0" VerticalAlignment="Center"
                                                    FontFamily="{DynamicResource UiFont}" FontSize="12"
                                                    Foreground="{DynamicResource DimTextBrush}"/>
-                                        <TextBlock Text="{DynamicResource Str_SearchPlaceholder}" Foreground="{DynamicResource DimTextBrush}"
+                                        <!-- FitSearchHint (TitleSearch.cs) drops the shortcut where the field is narrow. -->
+                                        <TextBlock x:Name="SearchHint" Text="{DynamicResource Str_SearchPlaceholder}" Foreground="{DynamicResource DimTextBrush}"
                                                    FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,8,0"
                                                    TextTrimming="CharacterEllipsis">
                                             <TextBlock.Style>
@@ -647,9 +648,9 @@
         </Grid>
 
         <!-- ============ Sidebar + editor ============ -->
-        <!-- ScaleHost: the app-wide accessibility zoom (AppScale.cs) scales THIS grid only, so
-             the title bar and footer stay a fixed size and the logo you scroll to zoom (LogoBar)
-             never moves. -->
+        <!-- ScaleHost: the app-wide accessibility zoom (AppScale.cs) scales THIS grid. The title bar
+             (TitleBarTabs.cs FitTitleBar) and the footer (Footer.cs SizeFooter) take the app size
+             themselves, each as one piece. -->
         <!-- Chrome-colored backing behind the scaled row: at a fractional app zoom the scaled
              content can land a sub-pixel short of the row slot, and the window backdrop showed
              through the seam as a dark stripe above the footer. Backed with the same
@@ -742,7 +743,9 @@
                             Content="&#xE76B;" FontSize="16"
                             VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,10,0,0"
                             Click="SidebarToggle_Click" ToolTip="{DynamicResource Str_TT_CollapseSidebar}"/>
-                    <StackPanel x:Name="RailStack" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6">
+                    <!-- Shrinks where the icons need more room than there is below the arrow (Sidebar.cs FitRail). -->
+                    <Grid x:Name="RailIcons" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6">
+                    <StackPanel x:Name="RailStack">
                         <StackPanel.Resources>
                             <!-- For an icon the kit draws. RailButton prints its content as text. -->
                             <Style x:Key="DrawnRailButton" TargetType="Button" BasedOn="{StaticResource RailButton}">
@@ -862,6 +865,7 @@
                         <Button x:Name="SettingsButton" Style="{StaticResource RailButton}" Content="&#xE713;"
                                 Click="SettingsButton_Click" ToolTip="{DynamicResource Str_Settings_Title}"/>
                     </StackPanel>
+                    </Grid>
                 </Grid>
 
                 <!-- Clip host: during the collapse/expand slide the panel is frozen at full
@@ -909,7 +913,7 @@
                                 </Button.ContextMenu>
                             </Button>
                             <!-- 1.7.0: the UI font with the plus glyph, so the brush lettering stays on the
-                                 wordmark. Narrow sidebars drop the label and keep the glyph (Sidebar.cs). -->
+                                 wordmark. The sidebar is never too narrow for the word (Sidebar.cs). -->
                             <Button x:Name="NewNoteBtn" Style="{StaticResource NewNoteButton}"
                                     Click="NewNote_Click" HorizontalAlignment="Stretch"
                                     Height="30" MinWidth="34" Padding="10,1" FontFamily="{DynamicResource UiFont}" FontSize="13" FontWeight="SemiBold"
@@ -1417,7 +1421,8 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" FlowDirection="{DynamicResource SidebarTextFlow}"
+                                    <!-- The sidebar is wide enough for a date (Sidebar.cs PanelMinLogical); one deep inside groups wraps. -->
+                                    <TextBlock Text="{Binding ModifiedDisplay}" FontSize="10" TextWrapping="Wrap" FlowDirection="{DynamicResource SidebarTextFlow}"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                Visibility="{Binding DateVisibility}">
                                         <TextBlock.Style>
@@ -2936,6 +2941,15 @@
                  CELLS, and what looks like a divider is the gap between two of them. The cells are
                  the two Grids below, wrapping the status text and the version block. Everything
                  here is transparent/0 by default, so the other twelve keep a flat, plain footer. -->
+            <!-- Film grain over the bar -->
+            <Border IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}">
+                <Border.Background>
+                    <ImageBrush x:Name="StatusGrainBrush" TileMode="Tile"
+                                ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
+                </Border.Background>
+            </Border>
+            <!-- Everything that takes the app size, as one piece (Footer.cs). -->
+            <Grid x:Name="FooterParts">
             <!-- The family inset is 16px. A Win98 status bar has its cells hard against the window
                  edge, so a beveled theme drops this to almost nothing - otherwise the sunken cell
                  starts 16px in and leaves dead space in the bottom-left corner. -->
@@ -2949,24 +2963,13 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <!-- Film grain over the bar (negative margin pulls it to the full width) -->
-                <Border Grid.ColumnSpan="3" IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}" Margin="-16,0">
-                    <Border.Background>
-                        <ImageBrush x:Name="StatusGrainBrush" TileMode="Tile"
-                                    ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
-                    </Border.Background>
-                </Border>
-                <!-- Cell 1: the status text. The bevels are SIBLINGS of the text inside this Grid,
-                     crossed (dark on the light thickness) so the cell reads as pressed in. -->
+                <!-- Cell 1: the status text, pressed in where the theme has edges. -->
                 <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
                     <TextBlock x:Name="StatusText" Text="{DynamicResource Str_St_Ready}"
                                Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"
                                Margin="{DynamicResource FooterStatusInset}"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}"
-                            BorderThickness="{DynamicResource FooterCellLightThickness}"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}"
-                            BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
+                    <fam:FooterSunken/>
                 </Grid>
                 <!-- Footer actions in the Auto column, so they sit beside the version cell and never
                      squeeze the status text: Cancel for a running vault export (VaultExport.cs), and
@@ -3023,11 +3026,13 @@
                 <fam:FooterCorner x:Name="FooterCell" Grid.Column="2"/>
             </Grid>
             </Grid>
+            </Grid>
         </Border>
 
         <!-- KillerUI bottom-right resize grip (6 dots). Sits at the visible
-             content corner and forwards a HTBOTTOMRIGHT resize to Windows on drag. -->
-        <Canvas x:Name="ResizeGripDots" Grid.Row="2" Width="13" Height="13" Panel.ZIndex="50"
+             content corner and forwards a HTBOTTOMRIGHT resize to Windows on drag. It grows with the footer. -->
+        <Grid x:Name="FooterGrip" Grid.Row="2" Panel.ZIndex="50">
+        <Canvas x:Name="ResizeGripDots" Width="13" Height="13"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"
                 Background="Transparent" Cursor="SizeNWSE"
                 MouseLeftButtonDown="ResizeGrip_MouseDown">
@@ -3067,6 +3072,7 @@
                 <Line X1="12.5" Y1="10.5" X2="10.5" Y2="12.5" Stroke="{DynamicResource BevelLightBrush}"/>
             </Canvas>
         </Canvas>
+        </Grid>
 
         <!-- The window frame itself now lives in FrameHost, OUTSIDE RootGrid - see the comment on
              FrameHost at the top of this file. It used to be four RowSpan=3 overlays right here,

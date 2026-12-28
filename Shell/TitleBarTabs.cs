@@ -38,7 +38,8 @@ using KillerNotes.Services;
 // notes or a narrower window, room is given up in this order, and comes back in reverse:
 //   1. The tabs shrink from TitleTabs.Widest to Narrowest.
 //   2. The note search shrinks from SearchWidest to SearchNarrowest.
-//   3. The tabs shrink to TitleTabs.Crowded.
+//   3. The tabs shrink to TitleTabs.Crowded. Above 100% they stop at the width the longest open name needs
+//      (NoteTabStrip.NameRoom), so a larger app size doesn't cut a name.
 //   4. As many tabs show as fit, the open note's always among them, and the overflow button lists
 //      the rest.
 //   5. The note search folds to its icon, once there is no room for a second tab beside the open one.
@@ -72,14 +73,17 @@ namespace KillerNotes.Shell
             NotePaneFace.SizeChanged += (_, _) => QueueTitleTabs();
             ((INotifyCollectionChanged)_tabs.Tabs).CollectionChanged += (_, _) => QueueTitleTabs();
             Loaded += (_, _) => QueueTitleTabs();
-            DpiChanged += (_, _) => { FitTitleBar(); QueueTitleTabs(); };
+            DpiChanged += (_, _) => { FitTitleBar(); SizeFooter(); QueueTitleTabs(); };
             // 98SE's bar has another height, and its tabs another shape.
             ThemeManager.ThemeChanged += () =>
             {
                 FitTitleBar();
-                Dispatcher.BeginInvoke(new Action(() => UpdateTitleTabs(force: true)), DispatcherPriority.Loaded);
+                SizeFooter();
+                RefreshSidebarWidth();   // the theme's fonts are wider or narrower
+                Dispatcher.BeginInvoke(new Action(() => { WrapSidebarToolbar(); FitSearchHint(); UpdateTitleTabs(force: true); }), DispatcherPriority.Loaded);
             };
             FitTitleBar();
+            SizeFooter();
             ApplySidebarInsets();
         }
 
@@ -194,9 +198,24 @@ namespace KillerNotes.Shell
         private bool TwoShow(TitleTabStrip strip) => strip.Shown >= Math.Min(2, _tabs.Tabs.Count);
 
         // The strip runs from the first tab's foot curve to the new note button, the last tab's curve and the overflow
-        // button before it.
-        private bool FitStrip(double from, double to, out TitleTabStrip strip) =>
-            TitleTabs.Fit(from, to, _tabs.Tabs.Count, 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom, NoteTabStrip.ButtonRoom, out strip);
+        // button before it. No tab gets narrower than the longest open name needs: the list takes tabs first.
+        private bool FitStrip(double from, double to, out TitleTabStrip strip)
+        {
+            double name = NoteTabBar.NameRoom(), feet = 2 * NoteTabBar.FlareRoom();
+            for (int tabs = _tabs.Tabs.Count, shown = tabs; shown > 0; shown--)
+            {
+                double list = shown < tabs ? NoteTabStrip.ButtonRoom : 0;
+                if (!TitleTabs.Fit(from, to - list, shown, feet, NoteTabStrip.ButtonRoom, 0, out strip) || strip.TabWidth < name) continue;
+                strip.Width += list;
+                return true;
+            }
+            strip = default;
+            return false;
+        }
+
+        /// <summary>The room for this many tabs that aren't crowded and have their names whole.</summary>
+        private double RoomFor(int tabs, double buttons) => TitleTabs.Room(tabs, 2 * NoteTabBar.FlareRoom(), buttons)
+            + Math.Max(1, tabs) * Math.Max(0, NoteTabBar.NameRoom() - TitleTabs.Narrowest);
 
         /// <summary>
         /// The width the note search gets beside the open tabs, by the order in the header. With fold off it is the width
@@ -206,10 +225,10 @@ namespace KillerNotes.Shell
         {
             if (!NoteTabBar.IsShown || !TitleTabStretch(out double searchLeft, out double page, out double to)) return SearchWidest;
             // The widest search that lets the strip start at a point, and where the strip starts beside a search.
-            double UpTo(double from) => Math.Max(SearchNarrowest, Math.Min(SearchWidest, Math.Floor(from - TitleTabs.Grab - searchLeft)));
+            double UpTo(double from) => Math.Max(SearchNarrowest,Math.Min(SearchWidest, Math.Floor(from - TitleTabs.Grab - searchLeft)));
             double Start(double search) => Math.Max(searchLeft + search + TitleTabs.Grab, page);
 
-            double wanted = to - TitleTabs.Room(_tabs.Tabs.Count, 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom);
+            double wanted = to - RoomFor(_tabs.Tabs.Count, NoteTabStrip.ButtonRoom);
             double roomy = UpTo(wanted);
             if (Start(roomy) <= wanted) return roomy;
             // Nothing narrower than this helps when the page's own edge holds the strip back.
@@ -217,7 +236,7 @@ namespace KillerNotes.Shell
             if (FitStrip(Start(small), to, out var strip) && TwoShow(strip) || !fold) return small;
             // The search gives up its box only for two tabs that aren't crowded.
             int tabs = _tabs.Tabs.Count;
-            double two = TitleTabs.Room(Math.Min(2, tabs), 2 * NoteTabBar.FlareRoom(), NoteTabStrip.ButtonRoom * (tabs > 2 ? 2 : 1));
+            double two = RoomFor(Math.Min(2, tabs), NoteTabStrip.ButtonRoom * (tabs > 2 ? 2 : 1));
             return Start(SearchFolded) + two <= to ? SearchFolded : SearchWidest;
         }
 

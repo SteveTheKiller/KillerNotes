@@ -13,10 +13,6 @@ namespace KillerNotes.Shell
         // placement. MenuPlacement.cs has the detail.
         private static bool _menuPlacementHooked;
 
-        // The scale the content was last laid out at. The kit has already stored the new scale in
-        // _appScale when ApplyAppScaleTo runs, so the sidebar's old on-screen width is read with this.
-        private double _appScaleApplied = 1.0;
-
         partial void ConfigureAppScale(ref double min, ref double max, ref double step, ref bool smoothText)
         {
             if (!_menuPlacementHooked) { _menuPlacementHooked = true; HookContextMenuPlacement(); }
@@ -42,14 +38,10 @@ namespace KillerNotes.Shell
         partial void ApplyAppScaleTo(double scale, ref bool handled)
         {
             handled = true;
-            // Capture the sidebar's current on-screen width before the scale changes (this
-            // respects any splitter drag the user made), so RefreshSidebarWidth can hold that
-            // same on-screen width at the new scale (Sidebar.cs).
-            if (!_sidebarCollapsed && SidebarCol.ActualWidth > 0)
-                _sidebarBaseWidth = SidebarCol.ActualWidth * _appScaleApplied;
-            _appScaleApplied = scale;
             ScaleHost.LayoutTransform = scale == 1.0 ? Transform.Identity : new ScaleTransform(scale, scale);
+            NoteTabBar.WholeNames = scale > 1;
             FitTitleBar();           // TitleBarTabs.cs: the title bar grows too
+            SizeFooter();            // Footer.cs: and so does the footer
             RefreshSidebarWidth();   // Sidebar.cs: panel keeps its on-screen width; the rail scales with the app
             RebuildLineNumbers();    // LineNumbers.cs: gutter numbers track the app zoom
         }
