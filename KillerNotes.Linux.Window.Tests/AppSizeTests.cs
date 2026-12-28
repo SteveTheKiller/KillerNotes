@@ -141,6 +141,48 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal(was, In(real, real.Named<Grid>("SidebarHost")).Width, 1.0);
         });
 
+        // "DAY NOTES" ended in dots at 192%. A name too long for the sidebar at 100% may, but shows no less of itself.
+        [Theory]
+        [InlineData(Theme.Dark)]
+        [InlineData(Theme.SE98)]
+        public Task AGroupNameIsWholeAtEverySizeIfItIsAt100(Theme theme) => Window(theme, async (real, main) =>
+        {
+            // The made-up notepad has groups of its own, some inside others.
+            const string Long = "Server room cabling and labels for the new building";
+            void Refresh() => typeof(MainWindow).GetMethod("RefreshList", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(main, [false]);
+            try
+            {
+                Refresh();   // back to the top of the list, where the groups are
+                await Settle(real);
+                List<TextBlock> Shown() => [.. real.Named<ListBox>("NotesList").GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "GroupNameText" && t.IsEffectivelyVisible)];
+                await Each(real, main, (size, wrong) =>
+                {
+                    if (Shown().Count == 0) wrong.Add($"{size:P0}: no group shows");
+                    foreach (var name in Shown().Where(n => n.TextLayout.TextLines[0].HasCollapsed)) wrong.Add($"{size:P0}: {name.Text} is cut off at {name.Bounds.Width:0}");
+                });
+
+                main.ApplyAppScale(1.0);
+                await Settle(real);
+                double before = In(real, real.Named<Grid>("SidebarHost")).Width;
+                NoteStore.AddGroup(Long);
+                Refresh();
+                await Settle(real);
+                Assert.Equal(before, In(real, real.Named<Grid>("SidebarHost")).Width, 1.0);
+                double room = Shown().Single(n => n.Text!.Contains("cabling")).Bounds.Width;
+                foreach (double size in new[] { 1.5, 1.92, 2.5 })
+                {
+                    main.ApplyAppScale(size);
+                    await Settle(real);
+                    Assert.True(Shown().Single(n => n.Text!.Contains("cabling")).Bounds.Width >= room - 1, $"{size:P0} shows less of a long name");
+                }
+            }
+            finally
+            {
+                NoteStore.DeleteGroup(Long);
+                Refresh();
+            }
+        });
+
         private static unsafe double Shade(WriteableBitmap picture, double x, double y)
         {
             using var pixels = picture.Lock();

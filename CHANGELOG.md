@@ -46,7 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, a second click on a button that opens a menu closes the menu instead of opening it again, as does a second right-click beside the sidebar's icons, and a new notepad in the Databases window can be named right away, without clicking its name first.
 - In Arabic, Indonesian, Persian and Urdu, a voice recording in a note is called a recording. It said that one was being made.
 - After a language change, the save state, the linked notes and an untitled note's tab switch right away, and on Windows and Linux a collapsed sidebar keeps its width. Theme names are translated in every language.
-- On Windows and Linux, a large app size no longer cuts off New note, dates, tab names, the search box's hint or the plus of the new tab button, and the sidebar's icons stay below its arrow. Trying one no longer leaves the sidebar wider or, on Windows, the letters less sharp at 100%.
+- On Windows and Linux, a large app size no longer cuts off New note, dates, group names, tab names, the search box's hint or the plus of the new tab button, and the sidebar's icons stay below its arrow. Trying one no longer leaves the sidebar wider or, on Windows, the letters less sharp at 100%.
 - On Windows and Linux, a tag's new color shows in the notes list right away.
 - On Linux, a tooltip at the bottom of the screen no longer covers its button, a drop-down list left open when its window hides opens again on the next click, and a closed one changes its text with the language.
 - On Linux with Wayland, such as on GNOME, the window has a shadow around it, as on Windows.

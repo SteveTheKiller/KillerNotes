@@ -36,8 +36,9 @@ namespace KillerNotes.Shell
 
         /// <summary>
         /// The least the sidebar takes in logical units, so past it the sidebar grows with the zoom instead of cutting
-        /// anything off: the New note button with its word, and the date of an open note inside a group. The sort button
-        /// goes under New note (SidebarToolbar_SizeChanged), and a date further in wraps.
+        /// anything off: the New note button with its word, the date of an open note inside a group, and the group names
+        /// that show in full at 100%. The sort button goes under New note (SidebarToolbar_SizeChanged), and a date
+        /// further in wraps.
         /// </summary>
         private double PanelMinLogical()
         {
@@ -46,8 +47,34 @@ namespace KillerNotes.Shell
             double sides = SidebarHeaderBlock.Margin.Left + SidebarHeaderBlock.Margin.Right
                 + (ScaleHost.TryFindResource("SidebarPanelMargin") is Thickness t ? t.Left + t.Right : 8);
             var dates = TryFindResource("SidebarFont") as FontFamily ?? FontFamily;
-            return Math.Ceiling(Math.Max(NewNoteWidth() + sides + RailW,
-                TextWidth(this, "2028-08-08 08:08", dates, FontWeights.Normal, 10) + AroundDate));
+            double least = Math.Max(NewNoteWidth() + sides + RailW,
+                TextWidth(this, "2028-08-08 08:08", dates, FontWeights.Normal, 10) + AroundDate);
+            // No wider than at 100%, where the user sets the width and a longer name ends in dots.
+            return Math.Ceiling(Math.Max(least, Math.Min(GroupNamesWidth(), _sidebarBaseWidth)));
+        }
+
+        private double _groupNamesWidth;   // as the sidebar was last sized for
+
+        /// <summary>The width the longest group name needs with everything beside it.</summary>
+        private double GroupNamesWidth()
+        {
+            // The group's bar, the arrow, the gaps, the scroll bar, the panel's edges and the rail.
+            const double Around = 96;
+            var font = TryFindResource("HeaderFont") as FontFamily ?? FontFamily;
+            var weight = TryFindResource("HeaderFontWeight") is FontWeight w ? w : FontWeights.Normal;
+            double size = TryFindResource("HeaderFontSize") is double d ? d : 20, widest = 0;
+            foreach (object row in _sidebarItems)
+                if (row is Models.GroupHeader g)
+                    widest = Math.Max(widest, g.GutterWidth + TextWidth(this, g.Name, font, weight, size)
+                        + (g.Count == 0 ? 0 : Math.Max(18, 12 + TextWidth(this, g.CountDisplay, FontFamily, FontWeights.Normal, 10))));
+            return _groupNamesWidth = widest == 0 ? 0 : widest + Around;
+        }
+
+        /// <summary>After the list was filled: another width only when the group names need one.</summary>
+        private void FitSidebarToGroups()
+        {
+            double was = _groupNamesWidth;
+            if (!_sidebarCollapsed && Math.Abs(GroupNamesWidth() - was) > 0.5) RefreshSidebarWidth();
         }
 
         /// <summary>Expanded sidebar column width in logical units for scale s: the

@@ -94,6 +94,7 @@ namespace KillerNotes.Shell
             ReconcileSidebar(BuildSidebarItems());   // Groups.cs (headers + notes, #4); in place
             NotesList.SelectedItem = _sidebarItems.FirstOrDefault(o => o is Note n && n.Id == _currentId);
             _syncingSelection = false;
+            FitSidebarToGroups();   // Sidebar.cs
 
             QueueGlobalSearchPreview();
             StatusText.Text = DefaultStatus();
