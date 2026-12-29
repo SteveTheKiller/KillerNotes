@@ -416,6 +416,9 @@ namespace KillerNotes.Screens
 
             all.Children.Add(Heading(W["Settings_Behavior"]));
             Switch(W["Settings_NewNoteInBody"], W["Phone_NewNoteInBodyHint"], "NewNoteInBody");
+            // The engine asks for this one too, by the desktop's words.
+            string detect = W["Ctx_PreviewGlobal"];
+            all.Children.Add(Line(detect, W["TT_PreviewGlobal"], K.Switch(s["DetectMarkdown"] != "off", detect, on => { s["DetectMarkdown"] = on ? "on" : "off"; App.Note.ReadAgain(); })));
             Switch(W["About_ShowTips"], null, AppView.ShowTips, true);
 
             if (App.Host.Speech != null)

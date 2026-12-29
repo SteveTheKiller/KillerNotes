@@ -31,6 +31,11 @@
     <Compile Include="..\Services\LinkPolicy.cs" Link="LinkPolicy.cs" />
   </ItemGroup>
 
+  <!-- Markdown and HTML as they look, read by the same code as in the Linux app. -->
+  <ItemGroup>
+    <Compile Include="..\Services\PreviewDocument.cs;..\Services\NoteHtml.cs;..\Services\HtmlSpans.cs;..\Services\Headings.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- And the calculator counts the same way in each. -->
   <ItemGroup>
     <Compile Include="..\Services\CalcEngine.cs" Link="CalcEngine.cs" />

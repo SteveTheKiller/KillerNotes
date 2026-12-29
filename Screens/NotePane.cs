@@ -23,7 +23,7 @@ namespace KillerNotes.Screens
         private static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(2), RetryAfter = TimeSpan.FromSeconds(10);
 
         private readonly AppView _app;
-        private readonly DispatcherTimer _save, _wake;
+        private readonly DispatcherTimer _save, _wake, _reread;
         private TextBox? _title;
         private Tap? _panelButton;
         private ScrollViewer? _scroll;
@@ -42,6 +42,8 @@ namespace KillerNotes.Screens
             _save.Tick += (_, _) => SaveNow();
             _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
             _wake.Tick += (_, _) => { _wake.Stop(); if (_panelButton != null) _panelButton.Opacity = 0.65; };
+            _reread = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };   // as on the desktop
+            _reread.Tick += (_, _) => ReadAgain();
             AddHandler(PointerPressedEvent, (_, _) => EndFade(), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         }
 
@@ -106,6 +108,7 @@ namespace KillerNotes.Screens
             BuildLine();
             if (_calculator != null) { _calculator = null; OpenCalculator(); }
 
+            if (_drawn != null) { Leave(); Draw(); }   // it has colors of the theme in it
             Dress();
             ShowBanner();
             Place();
@@ -397,7 +400,7 @@ namespace KillerNotes.Screens
 
         /// <summary>The picture that is selected, if nothing else is.</summary>
         internal (NotePosition At, NoteNode Picture)? PictureHere() =>
-            Editor is { HasSelection: true } editor && editor.Start.Block == editor.End.Block && editor.End.Offset - editor.Start.Offset == 1
+            Shown?.Editor is { HasSelection: true } editor && editor.Start.Block == editor.End.Block && editor.End.Offset - editor.Start.Offset == 1
                 && editor.PictureAt(editor.Start) is { Picture: not null } picture ? (editor.Start, picture) : null;
 
         private bool PictureTapped(NotePosition at, NoteNode picture, Rect place)
@@ -431,8 +434,9 @@ namespace KillerNotes.Screens
             Editor!.Changed += EditorChanged;
             _title = null;
             if (_empty != null) _empty.IsVisible = false;
-            // Markdown opens as it was looked at last. One with nothing in it is there to be written.
-            if (note.IsMarkdown && _app.Settings["PreviewMode"] == "Rendered" && !string.IsNullOrWhiteSpace(MarkdownNote.TextOf(note.Note))) Draw();
+            // Markdown and HTML open as they were looked at last. One with nothing in it is there to be written.
+            Kind = Read();
+            if (Kind != Reads.Plain && _app.Settings["PreviewMode"] == "Rendered" && !string.IsNullOrWhiteSpace(Source)) Draw();
             Dress();
             ShowBanner();
             Place();
@@ -485,7 +489,8 @@ namespace KillerNotes.Screens
             _app.Player.Stop();
             _heard = null;
             Leave();
-            (Surface, _drawn, Current, _title) = (null, null, null, null);
+            _reread.Stop();
+            (Surface, _drawn, Current, _title, Kind) = (null, null, null, null, Reads.Plain);
             if (_empty != null) _empty.IsVisible = true;
             ShowBanner();
             PlaceBar();
@@ -552,7 +557,35 @@ namespace KillerNotes.Screens
             SaveNow();
         }
 
-        // ---- Markdown as it looks ----
+        // ---- Markdown and HTML as they look ----
+
+        internal enum Reads { Plain, Markdown, Html }
+
+        /// <summary>What the note's text reads as. Not what it is stored as: a note stored as Markdown always reads as
+        /// that, and any other by what is in it, unless that was switched off. The desktop apps have the same rule
+        /// (Shell/Preview.cs).</summary>
+        internal Reads Kind { get; private set; }
+
+        private string Source => Editor is not { } editor ? "" : Current?.IsMarkdown == true ? MarkdownNote.TextOf(editor.Note) : NoteText.Of(editor.Note);
+
+        private Reads Read()
+        {
+            if (Current?.IsMarkdown == true) return Reads.Markdown;
+            if (_app.Settings["DetectMarkdown"] == "off") return Reads.Plain;
+            string text = Source;
+            return MarkdownDetection.HasHtml(text) ? Reads.Html : MarkdownDetection.IsMarkdown(text) ? Reads.Markdown : Reads.Plain;
+        }
+
+        /// <summary>The text or the setting changed. A note that no longer reads as anything is its source again.</summary>
+        internal void ReadAgain()
+        {
+            _reread.Stop();
+            var kind = Read();
+            if (kind == Kind) return;
+            if (kind == Reads.Plain) Show(rendered: false);
+            Kind = kind;
+            _app.Side.FollowNote();
+        }
 
         // What the source describes, over the source. Nothing is ever saved from it: Surface and Editor stay
         // the source's, whichever of the two is on the screen.
@@ -563,10 +596,10 @@ namespace KillerNotes.Screens
         /// <summary>The note as it is on the screen.</summary>
         internal NoteSurface? Shown => _drawn ?? Surface;
 
-        /// <summary>Shows a Markdown note as it looks, or its source again.</summary>
+        /// <summary>Shows Markdown or HTML as it looks, or its source again.</summary>
         internal void Show(bool rendered)
         {
-            if (Current?.IsMarkdown != true || rendered == IsRendered) return;
+            if (Kind == Reads.Plain || rendered == IsRendered) return;
             CloseExtras();
             HideKeyboard();
             Leave();
@@ -578,8 +611,14 @@ namespace KillerNotes.Screens
 
         private void Draw()
         {
-            _drawn = new NoteSurface(MarkdownView.ToNote(MarkdownNote.TextOf(Editor!.Note)));
+            string source = Source;
+            NoteNode note;
+            try { note = PreviewDocument.Themed(PreviewDocument.Render(source), Shade("CardBorderBrush"), Shade("TextBrush")); }
+            // Such as quotes in quotes a few hundred times. The words are still there to read.
+            catch (Exception ex) when (ex is not OutOfMemoryException) { note = MarkdownNote.ToNote(source); }
+            _drawn = new NoteSurface(note) { LiveColors = true };
             Listen(_drawn);
+            string Shade(string key) => FormattableString.Invariant($"#{K.P.Color(key).ToUInt32():X8}");
         }
 
         // The title stands on the one that is on the screen.
@@ -619,6 +658,8 @@ namespace KillerNotes.Screens
             _seen = editor.Note;
             Touched();
             // The calculator writes into the source while its looks are on the screen.
+            if (IsRendered) ReadAgain();
+            else { _reread.Stop(); _reread.Start(); }
             if (!IsRendered) return;
             Leave();
             Draw();

@@ -145,8 +145,8 @@ namespace KillerNotes.Screens
                 ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
-            // Markdown as it looks, and its source again. Other notes have only one look.
-            _eye = K.IconButton("eye", W.Name("TT_PreviewMd"), () => Look(true), 21, 46);
+            // Markdown and HTML as they look, and their source again. Other notes have only one look.
+            _eye = K.IconButton("eye", W["Preview_Rendered"], () => Look(true), 21, 46);
             _source = K.IconButton("braces", W["Preview_Source"], () => Look(false), 21, 46);
             foreach (var one in new[] { _source, _eye }) rail.Children.Insert(0, one);
             FollowNote();
@@ -184,7 +184,7 @@ namespace KillerNotes.Screens
         private const double Tool = 46;
         private Control? _eye, _source, _books;
 
-        // The one that is picked is how Markdown opens from then on.
+        // The one that is picked is how Markdown and HTML open from then on.
         private void Look(bool rendered)
         {
             _app.Settings["PreviewMode"] = rendered ? "Rendered" : "Source";
@@ -194,9 +194,9 @@ namespace KillerNotes.Screens
         /// <summary>Offers the look that the open note does not have.</summary>
         internal void FollowNote()
         {
-            bool isMarkdown = _app.Note.Current?.IsMarkdown == true;
-            _eye?.IsVisible = isMarkdown && !_app.Note.IsRendered;
-            _source?.IsVisible = isMarkdown && _app.Note.IsRendered;
+            bool hasLooks = _app.Note.Kind != NotePane.Reads.Plain;
+            _eye?.IsVisible = hasLooks && !_app.Note.IsRendered;
+            _source?.IsVisible = hasLooks && _app.Note.IsRendered;
         }
 
         private void OnNote(Action action)

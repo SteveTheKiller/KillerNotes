@@ -143,7 +143,7 @@ namespace KillerNotes.Screens.Tests
             {
                 phone.App.OpenPanel();
                 phone.Settle();
-                phone.Tap(phone.App.Kit.W.Name("TT_PreviewMd"));
+                phone.Tap("Rendered");
                 Assert.True(phone.App.Note.IsRendered);
                 Assert.False(phone.App.IsPanelOpen);
                 // Only what is drawn is read out, under the same title.
@@ -166,7 +166,7 @@ namespace KillerNotes.Screens.Tests
         public async Task MarkdownOpensAsItWasLeftAndOtherNotesHaveNoEye()
         {
             Start(mode: "Rendered");
-            long rich = Add("Rack", Notes.From("<P>**cables**</P>"));
+            long rich = Add("Rack", Notes.From("<P>cables</P>"));
             await Phone.Run(Folder, phone =>
             {
                 Assert.True(phone.App.Note.IsRendered);
@@ -174,7 +174,7 @@ namespace KillerNotes.Screens.Tests
                 Assert.False(phone.App.Note.IsRendered);
                 phone.App.OpenPanel();
                 phone.Settle();
-                foreach (string name in new[] { phone.App.Kit.W.Name("TT_PreviewMd"), "Source" })
+                foreach (string name in new[] { "Rendered", "Source" })
                     Assert.Throws<InvalidOperationException>(() => phone.Find(name));
                 // A new one is there to be written.
                 phone.App.NewNote(NoteRecord.FormatMarkdown);

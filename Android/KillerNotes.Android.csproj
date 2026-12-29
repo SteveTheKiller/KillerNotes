@@ -37,7 +37,6 @@
   <ItemGroup Condition="'$(WithDemo)' == 'true'">
     <Compile Include="..\Shell\DemoMode.cs" Link="Demo\DemoMode.cs" />
     <Compile Include="..\Linux\DemoMode.Linux.cs" Link="Demo\DemoMode.Linux.cs" />
-    <Compile Include="..\Services\Headings.cs" Link="Demo\Headings.cs" />
     <AvaloniaResource Include="..\Resources\Demo\*.png" Link="Resources\Demo\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(WithDemo)' != 'true'">

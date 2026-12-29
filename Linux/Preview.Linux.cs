@@ -113,22 +113,9 @@ public partial class MainWindow
         catch (Exception ex) { StatusText.Text = string.Format(Loc("Str_St_PreviewFailed"), ex.Message); }
     }
 
-    /// <summary>Code on the code tint and tables in the text color, as the theme has them now.</summary>
     private NoteNode Themed(NoteNode note)
     {
-        string? code = Shade("CardBorderBrush"), ink = Shade("TextBrush");
-        return Walk(note);
-
+        return PreviewDocument.Themed(note, Shade("CardBorderBrush"), Shade("TextBrush"));
         string? Shade(string key) => TryFindResource(key) is ISolidColorBrush brush ? Hex(brush.Color) : null;
-
-        NoteNode Walk(NoteNode node)
-        {
-            var children = new NoteNode[node.Children.Count];
-            bool changed = false;
-            for (int i = 0; i < children.Length; i++) changed |= !ReferenceEquals(children[i] = Walk(node.Children[i]), node.Children[i]);
-            if (changed) node = node.WithChildren(children);
-            if (node.Kind is NodeKind.Paragraph or NodeKind.Run && IsMono(node["FontFamily"])) return node.With("Background", code);
-            return node.Kind is NodeKind.Table or NodeKind.TableCell ? node.With("BorderBrush", ink) : node;
-        }
     }
 }

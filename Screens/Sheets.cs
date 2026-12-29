@@ -395,7 +395,9 @@ namespace KillerNotes.Screens
 
         // ---- The rail ----
 
-        internal static List<(int Level, string Text, int Block)> Headings(NoteEditor editor, bool isMarkdown)
+        /// <param name="isMarkdown">It is stored as Markdown, where only the # makes a heading.</param>
+        /// <param name="readsMarkdown">A rich note with Markdown in it has headings of both kinds, as on the desktop.</param>
+        internal static List<(int Level, string Text, int Block)> Headings(NoteEditor editor, bool isMarkdown, bool readsMarkdown)
         {
             var found = new List<(int, string, int)>();
             bool code = false;
@@ -403,13 +405,9 @@ namespace KillerNotes.Screens
             {
                 if (!editor.Blocks[i].IsParagraph) continue;
                 string text = NoteInlines.Text(editor.Blocks[i].Node).Trim();
-                int level = isMarkdown ? text.TakeWhile(c => c == '#').Count() : editor.HeadingAt(i);
-                if (isMarkdown)
-                {
-                    if (text.StartsWith("```", StringComparison.Ordinal)) code = !code;
-                    if (code || level is 0 or > 6 || text.Length <= level || text[level] != ' ') continue;
-                    text = text[level..].Trim();
-                }
+                if (readsMarkdown && text.StartsWith("```", StringComparison.Ordinal)) code = !code;
+                int marks = readsMarkdown && !code ? Services.Headings.LevelOfMarkdown(text) : 0, level = marks > 0 ? marks : isMarkdown ? 0 : editor.HeadingAt(i);
+                if (marks > 0) text = text[marks..].Trim();
                 if (level > 0 && text.Length > 0) found.Add((level, text, i));
             }
             return found;
@@ -419,7 +417,7 @@ namespace KillerNotes.Screens
         {
             if (app.Note.Editor is not { } editor || app.Note.Current is not { } note) return;
             var (k, w) = (app.Kit, app.Kit.W);
-            var headings = Headings(editor, note.IsMarkdown);
+            var headings = Headings(editor, note.IsMarkdown, app.Note.Kind == NotePane.Reads.Markdown);
             if (headings.Count == 0) { app.Toast(w["Phone_NoHeadings"]); return; }
             var rows = new StackPanel();
             Dialog dialog = null!;
