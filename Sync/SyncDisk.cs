@@ -116,7 +116,16 @@ namespace KillerFamily.Sync
             return true;
         }, stop);
 
-        private string At(string path) => path.Length == 0 ? _root : Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
+        // Names can come from a file that somebody else has written. Whatever they say, nothing outside the folder is ever touched, so only
+        // plain names count. Windows leaves out a period or a space at the end, and ".. " would be the folder above.
+        private string At(string path)
+        {
+            if (path.Length == 0) return _root;
+            string[] names = path.Split('/');
+            if (names.Any(n => n.Length == 0 || n == "." || n == ".." || n.IndexOfAny(NotInNames) >= 0 || Path.DirectorySeparatorChar == '\\' && (n[n.Length - 1] is '.' or ' '))) throw new IOException("A name that leads out of the folder.");
+            return names.Aggregate(_root, Path.Combine);
+        }
+        private static readonly char[] NotInNames = Path.GetInvalidFileNameChars();
 
         // Also after something wasn't found, because all of it can have gone in between.
         private void IsThere() { if (!Directory.Exists(_root)) throw new SyncPlaceException(SyncProblem.Unreachable); }

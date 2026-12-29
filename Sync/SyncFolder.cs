@@ -591,11 +591,16 @@ namespace KillerFamily.Sync
                 try
                 {
                     var from = new SyncReader(inside); var had = new Had { Count = from.Number(), Whole = from.Number() };
-                    for (int left = from.Many(1); left > 0; left--) had.Files.Add(from.Text());
+                    // Anybody who can write here can put a name in. One that no device makes would lead somewhere else, and that's never read or deleted.
+                    for (int left = from.Many(1); left > 0; left--) if (from.Text() is var f && (IsOwn(f) || IsLess(f))) had.Files.Add(f);
                     return had;
                 }
                 catch (SyncFormatException) { return null; }
             }
+            private static bool IsOwn(string f) => (IsItems(f) || f.StartsWith("s/", StringComparison.Ordinal)) && IsHex(f.Substring(2), Counted + Named + Sized) && WhenOf(f) is >= 0 and <= MostCount;
+            /// <summary><see cref="Less"/></summary>
+            private static bool IsLess(string f) => f.Split('<') is { Length: 2 } two && two[0].StartsWith("h", StringComparison.Ordinal) && IsNumber(two[0].Substring(1)) && IsNumber(two[1]);
+            private static bool IsNumber(string text) => text.Length is > 0 and < 20 && text.All(c => c >= '0' && c <= '9');
         }
 
         /// <summary>u: the big files this device counts on, and those it has let go of, with the time by its own clock.</summary>
