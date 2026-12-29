@@ -11,15 +11,16 @@ using KillerNotes.Services;
 
 namespace KillerNotes.Shell
 {
+    /// <summary>An answer with only the parts its command filled in.</summary>
     [DataContract]
     internal sealed class McpActionResult
     {
-        [DataMember(Name = "id")] public long Id { get; set; }
-        [DataMember(Name = "title")] public string Title { get; set; } = "";
-        [DataMember(Name = "format")] public string Format { get; set; } = "";
-        [DataMember(Name = "content")] public string Content { get; set; } = "";
-        [DataMember(Name = "output")] public string Output { get; set; } = "";
-        [DataMember(Name = "count")] public int Count { get; set; }
+        [DataMember(Name = "id", EmitDefaultValue = false)] public long Id { get; set; }
+        [DataMember(Name = "title", EmitDefaultValue = false)] public string? Title { get; set; }
+        [DataMember(Name = "format", EmitDefaultValue = false)] public string? Format { get; set; }
+        [DataMember(Name = "content", EmitDefaultValue = false)] public string? Content { get; set; }
+        [DataMember(Name = "output", EmitDefaultValue = false)] public string? Output { get; set; }
+        [DataMember(Name = "count", EmitDefaultValue = false)] public int? Count { get; set; }
     }
 
     public partial class MainWindow
@@ -37,11 +38,11 @@ namespace KillerNotes.Shell
             {
                 case "templates":
                     RequireEmpty(values);
-                    json = KillerNotes.Cli.Program.SerializeJson(TemplateNotes().Select(n => new KillerNotes.Cli.NoteSummary { Id = n.Id, Title = n.Title, Group = n.Notebook, Tags = n.Tags, Format = n.IsMarkdown ? "markdown" : "rich" }).ToList());
+                    json = SummariesOf(TemplateNotes());
                     return true;
                 case "trash-list":
                     RequireEmpty(values);
-                    json = KillerNotes.Cli.Program.SerializeJson(NoteStore.ListTrash().Select(n => new KillerNotes.Cli.NoteSummary { Id = n.Id, Title = n.Title, Group = n.Notebook, Tags = n.Tags, Format = n.IsMarkdown ? "markdown" : "rich" }).ToList());
+                    json = SummariesOf(NoteStore.ListTrash());
                     return true;
                 case "detect-markdown":
                     string? value = Take(values, "--value"); RequireEmpty(values);
@@ -77,7 +78,7 @@ namespace KillerNotes.Shell
                         // prepare and write in one transaction. --dry-run is the preview.
                         string folder = ValidateInputFolder(Take(values, "--path", true)!); bool dryRun = TakeFlag(values, "--dry-run"); RequireEmpty(values);
                         var plan = FolderImporter.Plan(folder, NoteStore.ImportState(), System.Threading.CancellationToken.None);
-                        result.Content = PreviewText(plan);
+                        result.Content = KillerNotes.Cli.Program.ShowGroup(PreviewText(plan, dialog: false));
                         result.Count = plan.Notes.Count;
                         if (dryRun || plan.Notes.Count == 0) break;
                         var ids = NoteStore.ImportBatch(FolderImporter.Prepare(plan, null, System.Threading.CancellationToken.None));
@@ -90,7 +91,7 @@ namespace KillerNotes.Shell
                     long templateId = TakeNamedId(values, "--template-id"); RequireNote(templateId);
                     string? title = Take(values, "--title"); string? group = Take(values, "--group"); RequireEmpty(values);
                     if (title != null) ValidateText(title, "title", 240);
-                    if (group != null) ValidateOptionalText(group, "group", 240);
+                    if (group != null) group = TakeGroup(group);
                     result.Id = CreateFromTemplate(templateId, title, group, open: false);
                     if (result.Id < 0) throw new InvalidOperationException("The template could not be copied");
                     RefreshList(); result.Title = RequireNote(result.Id).Title;
@@ -191,8 +192,8 @@ namespace KillerNotes.Shell
                 case "daily-group":
                     string setting = command == "template-group" ? TemplatesGroupSetting : DailyGroupSetting;
                     string? selection = Take(values, "--name"); RequireEmpty(values);
-                    if (selection != null) { if (selection.Length > 0) RequireGroup(selection); SetDbScopedSetting(setting, selection.Length == 0 ? null : selection); _sync?.Look(); }
-                    result.Content = DbScopedSetting(setting) ?? "";
+                    if (selection != null) { if (selection.Length > 0) selection = RequireGroup(selection); SetDbScopedSetting(setting, selection.Length == 0 ? null : selection); _sync?.Look(); }
+                    result.Content = KillerNotes.Cli.Program.ShowGroup(DbScopedSetting(setting) ?? "");
                     break;
                 case "backup-now":
                     result.Output = ValidateOutputPath(Take(values, "--output", true)!); RequireEmpty(values);
@@ -210,7 +211,7 @@ namespace KillerNotes.Shell
                         if (!string.Equals(path, renamed, StringComparison.OrdinalIgnoreCase) && NoteStore.ListGroupTree().Any(g => string.Equals(g.Path, renamed, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("A sibling group already has that name");
                         NoteStore.RenameGroup(path, leaf);
                         RepointGroupSettings(path, renamed);   // Templates.cs
-                        result.Content = renamed;
+                        result.Content = KillerNotes.Cli.Program.ShowGroup(renamed);
                     }
                     else
                     {
@@ -258,7 +259,37 @@ namespace KillerNotes.Shell
             return true;
         }
 
-        private static string RequireGroup(string path) => NoteStore.ListGroupTree().FirstOrDefault(g => string.Equals(g.Path, path, StringComparison.OrdinalIgnoreCase)).Path ?? throw new InvalidOperationException("The group was not found");
+        private static string SummariesOf(IEnumerable<Note> notes) =>
+            KillerNotes.Cli.Program.SerializeJson(KillerNotes.Cli.Program.Summaries((Microsoft.Data.Sqlite.SqliteConnection)NoteStore.OpenSession!, notes.Select(n => n.Id).ToList()));
+
+        private static List<string> GroupPaths() => NoteStore.ListGroupTree().Select(g => g.Path).ToList();
+
+        /// <summary>The group a command puts a note in, "Work / Home". A nested one is made if it isn't there, with the
+        /// groups above it.</summary>
+        private static string TakeGroup(string text)
+        {
+            string path = KillerNotes.Cli.Program.GroupPath(ValidateOptionalText(text, "group", 240), GroupPaths());
+            if (path.Contains(NoteStore.GroupSep)) AddGroupPath(path);
+            return path;
+        }
+
+        private static void AddGroupPath(string path)
+        {
+            string parent = "";
+            foreach (string leaf in path.Split([NoteStore.GroupSep], StringSplitOptions.None))
+            {
+                string full = NoteStore.GroupPath(parent, leaf);
+                NoteStore.AddGroup(full, parent);   // leaves one that is there as it is
+                parent = full;
+            }
+        }
+
+        private static string RequireGroup(string text)
+        {
+            var known = GroupPaths();
+            string path = KillerNotes.Cli.Program.GroupPath(text, known);
+            return known.FirstOrDefault(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException("The group was not found");
+        }
         private static string ValidateTagName(string name) { ValidateText(name, "tag", 240); if (name.Contains(',') || name.Trim() != name) throw new ArgumentException("Tag names cannot contain commas or surrounding spaces"); return name; }
         private static long TakeNamedId(List<string> values, string name) => long.TryParse(Take(values, name, true), NumberStyles.None, CultureInfo.InvariantCulture, out long id) && id > 0 ? id : throw new ArgumentException("Invalid " + name);
     }

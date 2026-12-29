@@ -36,7 +36,7 @@ namespace KillerNotes.Cli
         [DataMember(Name = "title")] public string Title { get; set; } = "";
         [DataMember(Name = "group")] public string Group { get; set; } = "";
         [DataMember(Name = "tags")] public string Tags { get; set; } = "";
-        [DataMember(Name = "snippet")] public string Snippet { get; set; } = "";
+        [DataMember(Name = "snippet", EmitDefaultValue = false)] public string? Snippet { get; set; } = "";
         [DataMember(Name = "created")] public string Created { get; set; } = "";
         [DataMember(Name = "modified")] public string Modified { get; set; } = "";
         [DataMember(Name = "format")] public string Format { get; set; } = "rich";
@@ -502,7 +502,7 @@ namespace KillerNotes.Cli
             var connection = liveConnection ?? ownedConnection!;
             using var command = connection.CreateCommand();
             var clauses = new List<string> { "deleted = ''" };
-            if (!string.IsNullOrWhiteSpace(group)) { clauses.Add("notebook = $group COLLATE NOCASE"); command.Parameters.AddWithValue("$group", group!.Trim()); }
+            if (!string.IsNullOrWhiteSpace(group)) { clauses.Add("notebook = $group COLLATE NOCASE"); command.Parameters.AddWithValue("$group", GroupPath(group!.Trim(), GroupPaths(connection))); }
             if (!string.IsNullOrWhiteSpace(tag))
             {
                 clauses.Add("(',' || replace(tags, ', ', ',') || ',') LIKE $tag ESCAPE '\\' COLLATE NOCASE");
@@ -511,6 +511,45 @@ namespace KillerNotes.Cli
             command.CommandText = SummarySelect + " WHERE " + string.Join(" AND ", clauses) + " ORDER BY pinned DESC, modified DESC, id DESC LIMIT $limit";
             command.Parameters.AddWithValue("$limit", ValidateLimit(limit));
             return ReadSummaries(command);
+        }
+
+        /// <summary>These notes in this order, the trashed ones too, without what they say.</summary>
+        internal static List<NoteSummary> Summaries(SqliteConnection connection, IReadOnlyList<long> ids)
+        {
+            if (ids.Count == 0) return [];
+            using var command = connection.CreateCommand();
+            command.CommandText = SummarySelect + " WHERE id IN (" + string.Join(",", ids) + ")";
+            var found = ReadSummaries(command).ToDictionary(n => n.Id);
+            foreach (var note in found.Values) note.Snippet = null;
+            return ids.Where(found.ContainsKey).Select(id => found[id]).ToList();
+        }
+
+        /// <summary>A nested group's path the way the app shows it, "Work / Home".</summary>
+        internal static string ShowGroup(string path) => path.Replace(NoteStore.GroupSep, " / ");
+
+        /// <summary>The path in the database for a group a command names, "Work / Home" or as it is stored. A group that
+        /// isn't there yet goes under the ones of its path that are.</summary>
+        internal static string GroupPath(string text, List<string> known)
+        {
+            if (text.Contains(NoteStore.GroupSep)) return text;
+            var same = known.Where(p => string.Equals(ShowGroup(p), text, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (same.Count > 1) throw new ArgumentException("More than one group reads \"" + text + "\". Rename one of them in KillerNotes first");
+            if (same.Count == 1) return same[0];
+            string path = "";
+            foreach (string leaf in text.Split([" / "], StringSplitOptions.None).Select(p => p.Trim()).Where(p => p.Length > 0))
+            {
+                string next = NoteStore.GroupPath(path, leaf);
+                path = known.FirstOrDefault(p => string.Equals(p, next, StringComparison.OrdinalIgnoreCase)) ?? next;
+            }
+            return path;
+        }
+
+        private static List<string> GroupPaths(SqliteConnection connection)
+        {
+            using var command = connection.CreateCommand(); command.CommandText = "SELECT name FROM groups";
+            var paths = new List<string>(); using var rows = command.ExecuteReader();
+            while (rows.Read()) paths.Add(rows.GetString(0));
+            return paths;
         }
 
         public static NoteContent Get(string database, long id, int maximumCharacters, SqliteConnection? liveConnection = null)
@@ -526,7 +565,7 @@ namespace KillerNotes.Cli
             int cap = ValidateContentLimit(maximumCharacters);
             return new NoteContent
             {
-                Id = row.GetInt64(0), Title = row.GetString(1), Group = row.GetString(2), Tags = row.GetString(3),
+                Id = row.GetInt64(0), Title = row.GetString(1), Group = ShowGroup(row.GetString(2)), Tags = row.GetString(3),
                 Created = row.GetString(4), Modified = row.GetString(5), Format = FormatName(row.GetInt64(6)),
                 Pinned = row.GetInt64(7) != 0, Content = content.Length <= cap ? content : content[..CutBefore(content, cap)], Truncated = content.Length > cap,
             };
@@ -540,7 +579,9 @@ namespace KillerNotes.Cli
             using var ownedConnection = liveConnection == null ? OpenReadOnly(database) : null;
             var connection = liveConnection ?? ownedConnection!; using var command = connection.CreateCommand();
             command.CommandText = "SELECT g.name, g.color, count(n.id) FROM groups g LEFT JOIN notes n ON n.notebook = g.name COLLATE NOCASE AND n.deleted = '' GROUP BY g.name, g.color ORDER BY g.sort_order, g.name COLLATE NOCASE";
-            return ReadNamedItems(command);
+            var groups = ReadNamedItems(command);
+            foreach (var item in groups) item.Name = ShowGroup(item.Name);
+            return groups;
         }
 
         public static List<NamedItem> Tags(string database, SqliteConnection? liveConnection = null)
@@ -611,7 +652,7 @@ namespace KillerNotes.Cli
             var result = new List<NoteSummary>(); using var rows = command.ExecuteReader();
             while (rows.Read()) result.Add(new NoteSummary
             {
-                Id = rows.GetInt64(0), Title = rows.GetString(1), Group = rows.GetString(2), Tags = rows.GetString(3), Snippet = rows.IsDBNull(4) ? "" : rows.GetString(4),
+                Id = rows.GetInt64(0), Title = rows.GetString(1), Group = ShowGroup(rows.GetString(2)), Tags = rows.GetString(3), Snippet = rows.IsDBNull(4) ? "" : rows.GetString(4),
                 Created = rows.GetString(5), Modified = rows.GetString(6), Format = FormatName(rows.GetInt64(7)), Pinned = rows.GetInt64(8) != 0,
             });
             return result;

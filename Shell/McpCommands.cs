@@ -47,9 +47,9 @@ namespace KillerNotes.Shell
                         RequireEmpty(values);
                         ValidateText(title, "title", 240);
                         ValidateOptionalText(content, "content", KillerNotes.Cli.Program.MaxContentCharacters);
-                        ValidateOptionalText(group, "group", 240);
                         ValidateOptionalText(tags, "tags", 1000);
                         if (color.Length > 0) ValidateColor(color);
+                        group = TakeGroup(group);
                         long id = NoteStore.Create(ValidateText(title, "title", 240), Note.FormatMarkdown);
                         try { SaveMarkdown(id, title, ValidateOptionalText(content, "content", KillerNotes.Cli.Program.MaxContentCharacters)); }
                         catch
@@ -58,7 +58,7 @@ namespace KillerNotes.Shell
                             try { NoteStore.Delete(id); } catch { /* the save failure is the one to report */ }
                             throw;
                         }
-                        if (group.Length > 0) NoteStore.SetNoteGroup(id, ValidateText(group, "group", 240));
+                        if (group.Length > 0) NoteStore.SetNoteGroup(id, group);
                         if (tags.Length > 0) NoteStore.SetNoteTags(id, ValidateText(tags, "tags", 1000));
                         if (color.Length > 0) NoteStore.SetTitleColor(id, ValidateColor(color));
                         RefreshList();
@@ -77,9 +77,9 @@ namespace KillerNotes.Shell
                         RequireEmpty(values);
                         ValidateText(title, "title", 240);
                         if (content != null) ValidateOptionalText(content, "content", KillerNotes.Cli.Program.MaxContentCharacters);
-                        if (group != null) ValidateOptionalText(group, "group", 240);
                         if (tags != null) ValidateOptionalText(tags, "tags", 1000);
                         if (!string.IsNullOrEmpty(color)) ValidateColor(color!);
+                        if (group != null) group = TakeGroup(group);
                         if (content != null) SaveMarkdown(id, ValidateText(title, "title", 240), ValidateOptionalText(content, "content", KillerNotes.Cli.Program.MaxContentCharacters));
                         else if (!string.Equals(title, note.Title, StringComparison.Ordinal))
                         {
@@ -87,7 +87,7 @@ namespace KillerNotes.Shell
                             string plain = note.Format == Note.FormatMarkdown ? MarkdownBlob.Decode(blob) : DocumentText(LoadNoteDocument(id));
                             NoteStore.Save(id, ValidateText(title, "title", 240), blob, plain);
                         }
-                        if (group != null) NoteStore.SetNoteGroup(id, ValidateOptionalText(group, "group", 240));
+                        if (group != null) NoteStore.SetNoteGroup(id, group);
                         if (tags != null) NoteStore.SetNoteTags(id, ValidateOptionalText(tags, "tags", 1000));
                         if (color != null) NoteStore.SetTitleColor(id, color.Length == 0 ? "" : ValidateColor(color));
                         RefreshList();
@@ -102,17 +102,20 @@ namespace KillerNotes.Shell
                         string? color = Take(values, "--color");
                         RequireEmpty(values);
                         if (!string.IsNullOrEmpty(color)) color = ValidateColor(color!);
-                        NoteStore.AddGroup(name, parent);
-                        string path = NoteStore.GroupPath(parent, name);
+                        var known = GroupPaths();
+                        string shown = parent.Length == 0 ? name : KillerNotes.Cli.Program.ShowGroup(KillerNotes.Cli.Program.GroupPath(parent, known)) + " / " + name;
+                        string path = KillerNotes.Cli.Program.GroupPath(shown, known);
+                        if (path.Length == 0) throw new ArgumentException("Invalid group");
+                        AddGroupPath(path);
                         if (!string.IsNullOrEmpty(color)) NoteStore.SetGroupColor(path, color!);
-                        RefreshList(); result = new McpCommandResult { Name = path }; break;
+                        RefreshList(); result = new McpCommandResult { Name = KillerNotes.Cli.Program.ShowGroup(path) }; break;
                     }
                 case "set-group-color":
                     {
                         string name = ValidateText(Take(values, "--name", true)!, "group", 240);
                         string color = Take(values, "--color", true)!;
-                        RequireEmpty(values); NoteStore.SetGroupColor(name, color.Length == 0 ? "" : ValidateColor(color));
-                        RefreshList(); result = new McpCommandResult { Name = name, Color = color }; break;
+                        RequireEmpty(values); name = RequireGroup(name); NoteStore.SetGroupColor(name, color.Length == 0 ? "" : ValidateColor(color));
+                        RefreshList(); result = new McpCommandResult { Name = KillerNotes.Cli.Program.ShowGroup(name), Color = color }; break;
                     }
                 case "set-title-color":
                     {
@@ -129,7 +132,7 @@ namespace KillerNotes.Shell
                         long id = ImportImage(path);
                         if (group.Length > 0)
                         {
-                            try { NoteStore.SetNoteGroup(id, group); }
+                            try { NoteStore.SetNoteGroup(id, TakeGroup(group)); }
                             catch
                             {
                                 // The picture is already a note. A failed group must not leave it behind, or a retry stacks another.

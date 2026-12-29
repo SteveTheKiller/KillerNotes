@@ -123,7 +123,8 @@ namespace KillerNotes.Shell
 
         /// <summary>The preview: what goes where, what is new, what clashes, what stays behind.
         /// Lists are cut to a few names so the dialog stays readable.</summary>
-        private string PreviewText(ImportPlan plan)
+        /// <summary>What an import would do. The last line is about the dialog's button, so a command leaves it out.</summary>
+        private string PreviewText(ImportPlan plan, bool dialog = true)
         {
             var sb = new StringBuilder();
             sb.Append(string.Format(Loc("Str_Dlg_ImportBody"), plan.Notes.Count, plan.Folder,
@@ -137,7 +138,7 @@ namespace KillerNotes.Shell
             if (plan.Skipped.Count > 0)
                 sb.Append("\n\n").Append(string.Format(Loc("Str_Dlg_ImportSkipped"), plan.Skipped.Count,
                     Few(plan.Skipped.Select(s => s.File + " (" + Loc("Str_Imp_Why_" + s.Reason) + ")").ToList())));
-            sb.Append("\n\n").Append(Loc("Str_Dlg_ImportNothingYet"));
+            if (dialog) sb.Append("\n\n").Append(Loc("Str_Dlg_ImportNothingYet"));
             return sb.ToString();
         }
 

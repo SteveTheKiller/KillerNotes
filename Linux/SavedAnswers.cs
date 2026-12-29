@@ -36,10 +36,12 @@ internal sealed class DataContractJsonSerializer(Type type)
 
     public object? ReadObject(Stream stream) => System.Text.Json.JsonSerializer.Deserialize(stream, _info);
 
-    /// <summary>The one contract that has EmitDefaultValue off: its answer names only what the command gave back.</summary>
+    /// <summary>The contracts that have EmitDefaultValue off: an answer names only what the command gave back, and a
+    /// note's list entry leaves out only what it says.</summary>
     private static void LeaveOutWhatIsMissing(JsonTypeInfo info)
     {
-        if (info.Type != typeof(McpCommandResult)) return;
+        if (info.Type == typeof(NoteSummary)) info.Properties.Single(p => p.Name == "snippet").ShouldSerialize = static (_, value) => value != null;
+        if (info.Type != typeof(McpCommandResult) && info.Type != typeof(McpActionResult)) return;
         foreach (var property in info.Properties) property.ShouldSerialize = static (_, value) => value is not (null or 0L);
     }
 }
