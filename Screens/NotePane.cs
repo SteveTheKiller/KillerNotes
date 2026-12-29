@@ -807,6 +807,11 @@ namespace KillerNotes.Screens
             surface.Holding = hash => Current?.Held(hash) ?? (NoteStore.IsOpen ? NoteStore.GetAttachment(hash) : null);
             surface.TakeIn = attachment => Current?.Hold(attachment);
             surface.CopyFailed = () => _app.Toast(W["St_ClipBusy"]);
+            surface.GoingOut = note => Current is { IsMarkdown: false } ? RecordingChoice.WordsOf(W, hash => surface.Holding(hash)).InPlaceOf(note) : note;
+            surface.Copied = held =>
+            {
+                if (_app.Host.Speech != null && held.Any(a => a is { Kind: AttachmentKind.Recording, Transcript: null })) _app.Toast(W["Rec_CopyMissing"]);
+            };
         }
 
         // ---- Saving ----

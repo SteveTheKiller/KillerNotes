@@ -724,6 +724,16 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Vložit úsek sem</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Zrušit rozdělení</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Vrátit úpravu zpět</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Nahrávka, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Nahrávka, {0}, bez přepisu</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Jak mají být nahrávky v souboru?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Jako zvuk se dají přehrát přímo na stránce. Jako text je na stránce to, co se v nich říká.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Jako zvuk se uloží do složky vedle souboru. Jako text je v souboru to, co se v nich říká.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Jako zvuk</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Jako text</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Nahrávky bez přepisu: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Přesto exportovat</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Zkopírováno. Jedna z nahrávek ještě nemá přepis. Přepsat ji můžete po jejím otevření.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Upraveno. Přehrajte si to, nebo to přepište znovu.</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">Poznámka se změnila. Odkaz nebyl použit.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Odkazovat lze pouze text - vyberte slova, ne obrázek nebo nahrávku</sys:String>

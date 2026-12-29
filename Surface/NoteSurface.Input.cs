@@ -479,6 +479,13 @@ namespace KillerNotes.Surface
         /// <summary>Adds a copy's other forms, such as HTML and RTF for other apps. The surface itself knows only text.</summary>
         internal Action<DataTransferItem, NoteNode>? CopyFormats { get; set; }
 
+        /// <summary>What other apps get of a copy or a drag, with words for what they can't play. A paste into a note of
+        /// this app still gets the copy itself.</summary>
+        internal Func<NoteNode, NoteNode>? GoingOut { get; set; }
+
+        /// <summary>After a copy, with the drawings and recordings in it.</summary>
+        internal Action<IReadOnlyList<Attachment>>? Copied { get; set; }
+
         internal async Task Cut()
         {
             if (IsReadOnly || !Editor.HasSelection) return;
@@ -492,7 +499,8 @@ namespace KillerNotes.Surface
         {
             if (!Editor.HasSelection) return false;
             var note = Editor.Copy();
-            string text = TextOf(note);
+            var gone = GoingOut?.Invoke(note) ?? note;
+            string text = TextOf(gone);
             var held = new List<Attachment>();
             foreach (var picture in note.Descendants())
                 if (picture.Kind == NodeKind.Image && Attachments.TryParseMarker(picture["ToolTip"], out _, out string hash) && Holding?.Invoke(hash) is { } attachment)
@@ -501,7 +509,7 @@ namespace KillerNotes.Surface
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) throw new InvalidOperationException("There is no clipboard.");
                 if (CopyFormats == null) await clipboard.SetTextAsync(text);
-                else await clipboard.SetDataAsync(Parcel(text, note));
+                else await clipboard.SetDataAsync(Parcel(text, gone));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -509,6 +517,7 @@ namespace KillerNotes.Surface
                 return false;
             }
             _copied = (text, note, held);
+            Copied?.Invoke(held);
             return true;
         }
 
@@ -578,7 +587,8 @@ namespace KillerNotes.Surface
             var (note, start, end) = (Editor.Note, Editor.Start, Editor.End);
             var copy = Editor.Copy();
             string mark = Guid.NewGuid().ToString("N");
-            var parcel = Parcel(TextOf(copy), copy, item => item.Set(OwnDrag, mark));
+            var gone = GoingOut?.Invoke(copy) ?? copy;
+            var parcel = Parcel(TextOf(gone), gone, item => item.Set(OwnDrag, mark));
             _dragging = (mark, this, copy, start, end, false);
             // A drop anywhere in this window is this app's: only another app's Move takes the text out of the note.
             var window = TopLevel.GetTopLevel(this);

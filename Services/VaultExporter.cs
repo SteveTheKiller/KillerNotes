@@ -53,7 +53,7 @@ namespace KillerNotes.Services
 
         private static readonly string[] Keys =
         [
-            "Str_Untitled", "Str_Vault_ReportTitle", "Str_Vault_NothingLost", "Str_Vault_SomeLost",
+            "Str_Untitled", "Str_Rec_Missing", "Str_Vault_ReportTitle", "Str_Vault_NothingLost", "Str_Vault_SomeLost",
             "Str_Vault_NotIncluded", "Str_Vault_LostMedia", "Str_Vault_NoteFailed", "Str_Vault_CheckHead",
             "Str_Vault_CheckClean", "Str_Vault_Unresolved", "Str_MdLoss_Tables", "Str_MdLoss_Colors",
         ];
@@ -74,6 +74,7 @@ namespace KillerNotes.Services
         public string Title = "";
         public string File = "";          // relative to the export folder, '/' separated
         public int MediaLost;
+        public int NotTranscribed;         // recordings that are there as sound only
         public List<string> Losses = [];   // Str_MdLoss_* keys
         public List<string> Assets = [];   // relative to the export folder
         public int UnresolvedLinks;
@@ -280,6 +281,17 @@ namespace KillerNotes.Services
             Attachment? Stored(string hash) { lock (source) return source.GetAttachment(hash); }
             byte[]? blob;
             lock (source) blob = source.LoadContent(note.Id);
+
+            // The note with what its recordings say below them, or null when none has been transcribed.
+            Documents.NoteNode? WithWords()
+            {
+                var recordings = RecordingText.In(blob, Stored);
+                outcome.NotTranscribed = recordings.Count(r => r.Transcript == null);
+                if (recordings.Count == outcome.NotTranscribed) return null;
+                try { return new RecordingText(Stored, "", "").Below(Documents.NotePackage.Read(blob!)); }
+                catch (InvalidDataException) { return null; }   // WPF opens some notes our reader does not
+            }
+
             string body;
             if (note.IsMarkdown)
             {
@@ -296,12 +308,12 @@ namespace KillerNotes.Services
                 }
                 // Pictures and sketches go to a sibling <name>.assets folder, recordings as their
                 // audio files; what could not be written is counted, never silently dropped.
-                (body, outcome.MediaLost) = MarkdownWriter.FromDocument(doc, path, Stored);
+                (body, outcome.MediaLost) = WithWords() is { } said ? NoteMarkdownFile.Of(said, path, Stored) : MarkdownWriter.FromDocument(doc, path, Stored);
                 // Pictures are carried as files, so only what markdown has no way to say is a loss.
                 outcome.Losses = MarkdownConvert.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
 #else
                 var doc = blob == null ? Documents.NoteNode.Create(Documents.NodeKind.Section) : Documents.NotePackage.Read(blob);
-                (body, outcome.MediaLost) = NoteMarkdownFile.Of(doc, path, Stored);
+                (body, outcome.MediaLost) = NoteMarkdownFile.Of(WithWords() ?? doc, path, Stored);
                 outcome.Losses = NoteMarkdown.Losses(doc).Where(k => k != "Str_MdLoss_Images").ToList();
 #endif
             }
@@ -425,6 +437,13 @@ namespace KillerNotes.Services
                 parts.AddRange(note.Losses.Select(k => text[k]));
                 sb.Append("- ").Append(note.Title.Length > 0 ? note.Title : text["Str_Untitled"])
                   .Append(" (").Append(note.File).Append("): ").Append(string.Join("; ", parts)).Append('\n');
+            }
+            var silent = result.Notes.Where(n => n.NotTranscribed > 0).ToList();
+            if (silent.Count > 0)
+            {
+                sb.Append('\n').Append(string.Format(text["Str_Rec_Missing"], silent.Sum(n => n.NotTranscribed))).Append("\n\n");
+                foreach (var note in silent)
+                    sb.Append("- ").Append(note.Title.Length > 0 ? note.Title : text["Str_Untitled"]).Append(" (").Append(note.File).Append(")\n");
             }
             sb.Append("\n## ").Append(text["Str_Vault_CheckHead"]).Append("\n\n");
             if (result.Problems.Count == 0) sb.Append(text["Str_Vault_CheckClean"]).Append('\n');

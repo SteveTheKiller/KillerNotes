@@ -666,6 +666,16 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Prilepi odsek sem</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Počisti reze</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Razveljavi urejanje</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Posnetek, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Posnetek, {0}, brez prepisa</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Kako naj gredo posnetki v datoteko?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Kot zvok jih je mogoče predvajati na strani. Kot besedilo je na strani to, kar je v njih povedano.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Kot zvok gredo v mapo poleg datoteke. Kot besedilo je v datoteki to, kar je v njih povedano.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Kot zvok</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Kot besedilo</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Posnetki brez prepisa: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Vseeno izvozi</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Kopirano. Eden od posnetkov še nima prepisa. Odprite posnetek, da ga prepišete.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Urejeno. Predvajajte posnetek ali ga znova prepišite.</sys:String>
     <sys:String x:Key="Str_KS_Link">Vstavi / uredi povezavo</sys:String>
     <sys:String x:Key="Str_Ctx_Link">Povezava...</sys:String>

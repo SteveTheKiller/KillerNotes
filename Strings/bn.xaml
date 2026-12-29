@@ -727,6 +727,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">এখানে অংশ পেস্ট করুন</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">কাটাগুলো মুছুন</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">সম্পাদনা পূর্বাবস্থায়</sys:String>
+    <sys:String x:Key="Str_Rec_Length">রেকর্ডিং, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">রেকর্ডিং, {0}, প্রতিলিপি করা হয়নি</sys:String>
+    <sys:String x:Key="Str_Rec_Head">রেকর্ডিংগুলো ফাইলে কীভাবে যাবে?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">শব্দ হিসেবে দিলে পেজেই চালানো যাবে। লেখা হিসেবে দিলে রেকর্ডিংয়ে যা বলা হয়েছে তা পেজে থাকবে।</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">শব্দ হিসেবে দিলে ফাইলের পাশে একটি ফোল্ডারে যাবে। লেখা হিসেবে দিলে রেকর্ডিংয়ে যা বলা হয়েছে তা ফাইলে থাকবে।</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">শব্দ হিসেবে</sys:String>
+    <sys:String x:Key="Str_Rec_Text">লেখা হিসেবে</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">প্রতিলিপি ছাড়া রেকর্ডিং: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">তবুও রপ্তানি করুন</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">কপি হয়েছে। এর একটি রেকর্ডিংয়ের এখনো প্রতিলিপি নেই। প্রতিলিপি করতে রেকর্ডিংটি খুলুন।</sys:String>
     <sys:String x:Key="Str_Dict_Edited">সম্পাদিত। চালিয়ে দেখুন, বা আবার প্রতিলিপি করুন।</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">নোটটি পরিবর্তিত হয়েছে। লিঙ্ক প্রয়োগ করা হয়নি।</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">কেবল লেখা লিঙ্ক করা যায় - শব্দ নির্বাচন করুন, ছবি বা রেকর্ডিং নয়</sys:String>

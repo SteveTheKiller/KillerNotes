@@ -25,17 +25,19 @@ namespace KillerNotes.Services
 
         /// <param name="colors">Whether colors somebody chose go along. They are for the page: on the clipboard, text
         /// in a light color would land on somebody's white paper.</param>
-        internal static string Of(NoteNode note, bool colors)
+        /// <param name="recordings">Gives the recordings, which the page can then play. Without it they are the pictures
+        /// of their players, so RecordingText has to come first.</param>
+        internal static string Of(NoteNode note, bool colors, Func<string, Attachment?>? recordings = null)
         {
             var html = new StringBuilder();
             var look = TextLook.Of(note);
-            foreach (var block in note.Children) Block(html, block, look, colors);
+            foreach (var block in note.Children) Block(html, block, look, colors, recordings);
             return html.ToString();
         }
 
         // ---- Blocks ----
 
-        private static void Block(StringBuilder html, NoteNode block, TextLook around, bool colors)
+        private static void Block(StringBuilder html, NoteNode block, TextLook around, bool colors, Func<string, Attachment?>? recordings)
         {
             var look = around.In(block);
             switch (block.Kind)
@@ -48,7 +50,7 @@ namespace KillerNotes.Services
                 case NodeKind.Paragraph:
                     html.Append(colors ? "<p" + Behind(Ground(block)) + ">" : "<p style=\"margin:0\">");
                     if (!colors && block.Children.All(n => n.Kind == NodeKind.Run && n.Text.Length == 0)) html.Append("<br/>");
-                    else foreach (var inline in block.Children) Inline(html, inline, look, colors, false, false);
+                    else foreach (var inline in block.Children) Inline(html, inline, look, colors, recordings, false, false);
                     html.Append("</p>");
                     break;
                 case NodeKind.List:
@@ -59,7 +61,7 @@ namespace KillerNotes.Services
                     if (type != null) html.Append(" type=\"").Append(type).Append('"');
                     if (tag == "ol" && TextLook.Number(block["StartIndex"]) is double start and > 1) html.Append(" start=\"").Append(start.ToString(CultureInfo.InvariantCulture)).Append('"');
                     html.Append(colors ? Behind(Ground(block)) : "").Append('>');
-                    foreach (var item in block.Children) Contained(html, "li", item, look, Ground(item), colors);
+                    foreach (var item in block.Children) Contained(html, "li", item, look, Ground(item), colors, recordings);
                     html.Append("</").Append(tag).Append('>');
                     break;
                 case NodeKind.Table:
@@ -68,7 +70,7 @@ namespace KillerNotes.Services
                         foreach (var row in group.Children)
                         {
                             html.Append("<tr>");
-                            foreach (var cell in row.Children) Contained(html, "td", cell, look.In(group).In(row), Ground(cell, row, group, block), colors);
+                            foreach (var cell in row.Children) Contained(html, "td", cell, look.In(group).In(row), Ground(cell, row, group, block), colors, recordings);
                             html.Append("</tr>");
                         }
                     html.Append("</table>");
@@ -76,11 +78,11 @@ namespace KillerNotes.Services
                 case NodeKind.Section:
                     string box = colors ? Behind(Ground(block)) : "";
                     if (box.Length > 0) html.Append("<div").Append(box).Append('>');
-                    foreach (var child in block.Children) Block(html, child, look, colors);
+                    foreach (var child in block.Children) Block(html, child, look, colors, recordings);
                     if (box.Length > 0) html.Append("</div>");
                     break;
                 case NodeKind.BlockUIContainer:
-                    Picture(html, block);
+                    Picture(html, block, recordings);
                     break;
             }
         }
@@ -88,7 +90,7 @@ namespace KillerNotes.Services
         /// <summary>A list item or a table cell. A paragraph alone in it needs no tag of its own, unless it has a color
         /// to put there.</summary>
         /// <param name="ground">The color that fills it.</param>
-        private static void Contained(StringBuilder html, string tag, NoteNode holder, TextLook around, string? ground, bool colors)
+        private static void Contained(StringBuilder html, string tag, NoteNode holder, TextLook around, string? ground, bool colors, Func<string, Attachment?>? recordings)
         {
             var look = around.In(holder);
             bool several = holder.Children.Count(n => n.Kind == NodeKind.Paragraph) > 1;
@@ -99,21 +101,29 @@ namespace KillerNotes.Services
             html.Append(colors ? Behind(ground) : "").Append('>');
             foreach (var block in holder.Children)
                 if (block.Kind == NodeKind.Paragraph && !several && !(colors && Ground(block) != null))
-                    foreach (var inline in block.Children) Inline(html, inline, look.In(block), colors, false, false);
-                else Block(html, block, look, colors);
+                    foreach (var inline in block.Children) Inline(html, inline, look.In(block), colors, recordings, false, false);
+                else Block(html, block, look, colors, recordings);
             html.Append("</").Append(tag).Append('>');
         }
 
-        private static void Picture(StringBuilder html, NoteNode holder)
+        private static void Picture(StringBuilder html, NoteNode holder, Func<string, Attachment?>? recordings)
         {
-            if (TextLook.PictureIn(holder)?.Picture is not { } file) return;
+            var picture = TextLook.PictureIn(holder);
+            if (recordings != null && Attachments.TryParseMarker(picture?["ToolTip"], out var marked, out string hash) && marked == AttachmentKind.Recording
+                && recordings(hash) is { } recording)
+            {
+                string sound = AudioCodec.Sniff(recording.Payload) == AudioCodec.Format.Flac ? "flac" : "wav";
+                html.Append("<audio controls=\"controls\" src=\"data:audio/").Append(sound).Append(";base64,").Append(Convert.ToBase64String(recording.Payload)).Append("\"></audio>");
+                return;
+            }
+            if (picture?.Picture is not { } file) return;
             string type = file.Extension switch { "jpg" => "jpeg", "tif" => "tiff", var other => other };
             html.Append("<img src=\"data:image/").Append(Attribute(type)).Append(";base64,").Append(Convert.ToBase64String(file.Bytes)).Append("\"/>");
         }
 
         // ---- What is in a line ----
 
-        private static void Inline(StringBuilder html, NoteNode inline, TextLook around, bool colors, bool under, bool strike)
+        private static void Inline(StringBuilder html, NoteNode inline, TextLook around, bool colors, Func<string, Attachment?>? recordings, bool under, bool strike)
         {
             var look = around.In(inline);
             if (inline.Kind != NodeKind.Hyperlink)   // a link is always underlined
@@ -132,18 +142,18 @@ namespace KillerNotes.Services
                     break;
                 case NodeKind.Floater or NodeKind.Figure:
                     html.Append("<div style=\"float:").Append(inline.Kind == NodeKind.Floater && inline["HorizontalAlignment"] == "Right" ? "right" : "left").Append("\">");
-                    foreach (var block in inline.Children) Block(html, block, look, colors);
+                    foreach (var block in inline.Children) Block(html, block, look, colors, recordings);
                     html.Append("</div>");
                     break;
                 case var kind when NoteInlines.IsSpan(kind):
                     string? href = kind == NodeKind.Hyperlink ? LinkPolicy.AllowedHref(Uri.TryCreate(inline["NavigateUri"], UriKind.Absolute, out var uri) ? uri : null) : null;
                     if (href != null) html.Append("<a href=\"").Append(Attribute(href)).Append("\" target=\"_blank\" rel=\"noopener\">");
                     if (kind == NodeKind.Hyperlink) look = look with { Paint = null };   // the page colors its links
-                    foreach (var child in inline.Children) Inline(html, child, look, colors, under, strike);
+                    foreach (var child in inline.Children) Inline(html, child, look, colors, recordings, under, strike);
                     if (href != null) html.Append("</a>");
                     break;
                 default:
-                    Picture(html, inline);
+                    Picture(html, inline, recordings);
                     break;
             }
         }

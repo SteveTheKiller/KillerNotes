@@ -766,6 +766,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">Вставити фрагмент сюди</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Прибрати розрізи</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Скасувати зміну</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Запис, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Запис, {0}, не розпізнано</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Як додати записи до файлу?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Як звук їх можна слухати просто на сторінці. Як текст на сторінці буде те, що в них сказано.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Як звук вони потраплять у папку поруч із файлом. Як текст у файлі буде те, що в них сказано.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Як звук</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Як текст</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Записи без розпізнаного тексту: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Усе одно експортувати</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Скопійовано. Один із записів ще не розпізнано. Відкрийте запис, щоб розпізнати його.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Відредаговано. Прослухайте або розпізнайте знову.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu

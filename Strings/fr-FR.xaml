@@ -727,6 +727,16 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Coller le segment ici</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Effacer les découpes</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Annuler la modification</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Enregistrement, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Enregistrement, {0}, non transcrit</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Comment mettre les enregistrements dans le fichier ?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">En son, on peut les écouter dans la page. En texte, la page contient ce qu’ils disent.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">En son, ils vont dans un dossier à côté du fichier. En texte, le fichier contient ce qu’ils disent.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">En son</sys:String>
+    <sys:String x:Key="Str_Rec_Text">En texte</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Enregistrements sans transcription : {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Exporter quand même</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Copié. Un enregistrement n’a pas encore de transcription. Ouvrez-le pour le transcrire.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Modifié. Réécoutez-le, ou transcrivez-le de nouveau.</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">La note a changé. Le lien n’a pas été appliqué.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Seul du texte peut être lié - sélectionnez des mots, pas une image ou un enregistrement</sys:String>

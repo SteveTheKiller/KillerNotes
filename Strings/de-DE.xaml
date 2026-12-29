@@ -726,6 +726,16 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Segment hier einfügen</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Schnitte entfernen</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Bearbeitung rückgängig</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Aufnahme, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Aufnahme, {0}, nicht transkribiert</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Wie sollen die Aufnahmen in die Datei?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Als Ton lassen sie sich auf der Seite abspielen. Als Text steht auf der Seite, was gesagt wird.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Als Ton kommen sie in einen Ordner neben der Datei. Als Text steht in der Datei, was gesagt wird.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Als Ton</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Als Text</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Aufnahmen ohne Transkript: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Trotzdem exportieren</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Kopiert. Eine Aufnahme darin hat noch kein Transkript. Zum Transkribieren die Aufnahme öffnen.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Bearbeitet. Abspielen oder erneut transkribieren.</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">Die Notiz wurde geändert. Der Link wurde nicht übernommen.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Nur Text kann verlinkt werden - Wörter auswählen, kein Bild und keine Aufnahme</sys:String>

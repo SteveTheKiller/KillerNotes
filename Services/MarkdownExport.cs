@@ -7,8 +7,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 #if NET48
 using System.Windows.Documents;
-#else
-using KillerNotes.Documents;
 #endif
 
 namespace KillerNotes.Services
@@ -32,11 +30,12 @@ namespace KillerNotes.Services
         internal static bool Write(FlowDocument doc, string path, Func<string, Attachment?>? attachments = null,
             Action<string, byte[]>? writeAsset = null, Action<string, string>? publish = null) =>
             Write(path, (full, assets) => MarkdownWriter.FromDocument(doc, full, attachments, assets), writeAsset, publish);
-#else
-        internal static bool Write(NoteNode note, string path, Func<string, Attachment?>? attachments = null,
+#endif
+
+        /// <summary>The same for a note as it is stored.</summary>
+        internal static bool Write(Documents.NoteNode note, string path, Func<string, Attachment?>? attachments = null,
             Action<string, byte[]>? writeAsset = null, Action<string, string>? publish = null) =>
             Write(path, (full, assets) => NoteMarkdownFile.Of(note, full, attachments, assets), writeAsset, publish);
-#endif
 
         private static bool Write(string path, Func<string, MarkdownAssets, (string Markdown, int Lost)> text,
             Action<string, byte[]>? writeAsset, Action<string, string>? publish)

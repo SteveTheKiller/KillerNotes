@@ -734,6 +734,16 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Klistra in avsnitt här</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Rensa delningar</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Ångra redigering</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Inspelning, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Inspelning, {0}, inte transkriberad</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Hur ska inspelningarna läggas i filen?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Som ljud kan de spelas upp på sidan. Som text står det på sidan vad som sägs.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Som ljud hamnar de i en mapp bredvid filen. Som text står det i filen vad som sägs.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Som ljud</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Som text</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Inspelningar utan transkription: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Exportera ändå</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Kopierat. En av inspelningarna är inte transkriberad än. Öppna inspelningen för att transkribera den.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Redigerat. Spela upp eller transkribera igen.</sys:String>
 
     <!-- Hyperlinks (Links.cs, 1.1.3) -->

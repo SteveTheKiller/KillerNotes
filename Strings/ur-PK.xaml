@@ -735,6 +735,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">حصہ یہاں چسپاں کریں</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">کٹ صاف کریں</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">ترمیم کالعدم کریں</sys:String>
+    <sys:String x:Key="Str_Rec_Length">ریکارڈنگ، {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">ریکارڈنگ، {0}، ٹرانسکرائب نہیں ہوئی</sys:String>
+    <sys:String x:Key="Str_Rec_Head">ریکارڈنگز فائل میں کیسے جائیں؟</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">آواز کے طور پر، انہیں صفحے ہی میں چلایا جا سکتا ہے۔ متن کے طور پر، صفحے میں وہ لکھا ہو گا جو ان میں کہا گیا ہے۔</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">آواز کے طور پر، یہ فائل کے ساتھ ایک فولڈر میں جاتی ہیں۔ متن کے طور پر، فائل میں وہ لکھا ہو گا جو ان میں کہا گیا ہے۔</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">آواز کے طور پر</sys:String>
+    <sys:String x:Key="Str_Rec_Text">متن کے طور پر</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">ریکارڈنگز جو ٹرانسکرائب نہیں ہوئیں: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">پھر بھی برآمد کریں</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">کاپی ہو گیا۔ اس کی ایک ریکارڈنگ ابھی ٹرانسکرائب نہیں ہوئی۔ ٹرانسکرائب کرنے کے لیے ریکارڈنگ کھولیں۔</sys:String>
     <sys:String x:Key="Str_Dict_Edited">ایڈٹ ہو گیا۔ اسے چلا کر سنیں، یا دوبارہ ٹرانسکرائب کریں۔</sys:String>
 
     <!-- Hyperlinks -->

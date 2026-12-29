@@ -727,6 +727,16 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Pegar segmento aquí</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Quitar cortes</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Deshacer edición</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Grabación, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Grabación, {0}, sin transcribir</sys:String>
+    <sys:String x:Key="Str_Rec_Head">¿Cómo deben ir las grabaciones en el archivo?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Como sonido, se pueden reproducir en la página. Como texto, la página tiene lo que dicen.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Como sonido, van a una carpeta junto al archivo. Como texto, el archivo tiene lo que dicen.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Como sonido</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Como texto</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Grabaciones sin transcripción: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Exportar de todos modos</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Copiado. Una grabación aún no tiene transcripción. Abra la grabación para transcribirla.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Editado. Reprodúzcalo o transcríbalo de nuevo.</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">La nota ha cambiado. No se aplicó el enlace.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Solo se puede enlazar texto - seleccione palabras, no una imagen o grabación</sys:String>

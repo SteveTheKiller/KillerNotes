@@ -727,6 +727,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">在此貼上片段</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">清除切段</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">復原編輯</sys:String>
+    <sys:String x:Key="Str_Rec_Length">錄音，{0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">錄音，{0}，未轉錄</sys:String>
+    <sys:String x:Key="Str_Rec_Head">錄音要以什麼形式放進檔案？</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">以聲音放入，可以在網頁中播放。以文字放入，網頁中會寫出錄音裡說的話。</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">以聲音放入，會存到檔案旁邊的資料夾。以文字放入，檔案中會寫出錄音裡說的話。</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">以聲音放入</sys:String>
+    <sys:String x:Key="Str_Rec_Text">以文字放入</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">未轉錄的錄音：{0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">仍要匯出</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">已複製。其中有錄音尚未轉錄。開啟該錄音即可轉錄。</sys:String>
     <sys:String x:Key="Str_Dict_Edited">已編輯。可以播放，或再次轉錄。</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">筆記已變更，未套用連結。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">只有文字可以加連結 - 請選取文字，而非圖片或錄音</sys:String>

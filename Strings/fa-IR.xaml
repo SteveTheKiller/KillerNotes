@@ -669,6 +669,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">چسباندن قطعه در اینجا</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">پاک کردن برش‌ها</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">واگرد ویرایش</sys:String>
+    <sys:String x:Key="Str_Rec_Length">ضبط، {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">ضبط، {0}، به متن تبدیل نشده</sys:String>
+    <sys:String x:Key="Str_Rec_Head">ضبط‌ها چگونه در فایل قرار بگیرند؟</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">به‌صورت صدا، در خود صفحه پخش می‌شوند. به‌صورت متن، آنچه گفته شده در صفحه می‌آید.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">به‌صورت صدا، در پوشه‌ای کنار فایل قرار می‌گیرند. به‌صورت متن، آنچه گفته شده در فایل می‌آید.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">به‌صورت صدا</sys:String>
+    <sys:String x:Key="Str_Rec_Text">به‌صورت متن</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">ضبط‌هایی که به متن تبدیل نشده‌اند: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">در هر حال برون‌بری شود</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">کپی شد. یکی از ضبط‌های آن هنوز به متن تبدیل نشده است. برای تبدیل، آن ضبط را باز کنید.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">ویرایش شد. آن را پخش کنید، یا دوباره به متن تبدیل کنید.</sys:String>
     <sys:String x:Key="Str_KS_Link">درج / ویرایش پیوند</sys:String>
     <sys:String x:Key="Str_Ctx_Link">پیوند...</sys:String>

@@ -764,6 +764,16 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Lim inn segment her</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Fjern oppdelinger</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Angre redigering</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Opptak, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Opptak, {0}, ikke transkribert</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Hvordan skal opptakene inn i filen?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Som lyd kan de spilles av på siden. Som tekst står det på siden hva som blir sagt.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Som lyd havner de i en mappe ved siden av filen. Som tekst står det i filen hva som blir sagt.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Som lyd</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Som tekst</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Opptak uten transkripsjon: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Eksporter likevel</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Kopiert. Et av opptakene er ikke transkribert ennå. Åpne opptaket for å transkribere det.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Redigert. Spill det av, eller transkriber det på nytt.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu

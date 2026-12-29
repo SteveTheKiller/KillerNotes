@@ -285,6 +285,12 @@ namespace KillerNotes.Services
 
         private static void AppendImage(StringBuilder sb, Image img)
         {
+            // Notes with recordings go through NoteHtmlFile. This is for one that only WPF can read.
+            if (Attachments.TryParseMarker(img.ToolTip, out var kind, out string hash) && kind == AttachmentKind.Recording)
+            {
+                AppendRecording(sb, new KillerNotes.Shell.RecordingRef(hash, NoteStore.GetAttachment(hash)?.DurationMs ?? 0));
+                return;
+            }
             if (img.Source is not BitmapSource src) return;
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(src));

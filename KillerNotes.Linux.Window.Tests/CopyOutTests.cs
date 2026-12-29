@@ -34,10 +34,10 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
-        public Task ACopiedRecordingGoesOutAsItsNameAndLength() => RealWindow.Run(async real =>
+        public Task ACopiedRecordingGoesOutAsWhatItSays() => RealWindow.Run(async real =>
         {
             real.WriteNote("said");
-            var recording = new KillerNotes.Services.Attachment(KillerNotes.Services.AttachmentKind.Recording, [1, 2, 3, 4, 5, 6, 7, 8], 12_000);
+            var recording = new KillerNotes.Services.Attachment(KillerNotes.Services.AttachmentKind.Recording, [1, 2, 3, 4, 5, 6, 7, 8], 12_000) { Transcript = "Bring the drill." };
             typeof(KillerNotes.Shell.MainWindow).GetMethod("Remember", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(real.Window, [recording]);
             var chip = KillerNotes.Documents.NoteNode.Image(new KillerNotes.Documents.NotePicture([0x89, 0x50, 0x4e, 0x47], "png")).With("ToolTip", "kn-rec:" + recording.Hash);
             real.Editor.Open(KillerNotes.Documents.NoteNode.Create(KillerNotes.Documents.NodeKind.Section,
@@ -51,10 +51,11 @@ namespace KillerNotes.Linux.Window.Tests
             await Task.Delay(50);
             var clipboard = TopLevel.GetTopLevel(real.Window)!.Clipboard!;
             string html = Encoding.UTF8.GetString((await clipboard.TryGetValueAsync(DataFormat.CreateBytesPlatformFormat("text/html")))!);
-            Assert.Contains("[Recording 0:12]", html);
+            Assert.Contains("Recording, 0:12<br/>Bring the drill.", html);
             Assert.DoesNotContain("<img", html);
+            Assert.Equal(["before", "Recording, 0:12", "Bring the drill.", "after"], (await clipboard.TryGetTextAsync())!.TrimEnd().Split('\n').Select(line => line.TrimEnd('\r')));
             string rtf = Encoding.ASCII.GetString((await clipboard.TryGetValueAsync(DataFormat.CreateBytesPlatformFormat("text/rtf")))!);
-            Assert.Contains("[Recording 0:12]", rtf);
+            Assert.Contains("Bring the drill.", rtf);
             Assert.DoesNotContain(@"\pict", rtf);
         });
     }

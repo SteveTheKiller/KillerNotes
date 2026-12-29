@@ -145,9 +145,14 @@ namespace KillerNotes.Shell
                 case "export":
                     {
                         long id = TakeId(values); Note note = RequireNote(id);
-                        string output = ValidateOutputPath(Take(values, "--output", true)!); RequireEmpty(values);
-                        bool leftOut = ExportForMcp(note, output);
-                        result = new McpCommandResult { Id = id, Output = output, Warning = leftOut ? "Some pictures or recordings could not be written." : null }; break;
+                        string output = ValidateOutputPath(Take(values, "--output", true)!), kind = Path.GetExtension(output).ToLowerInvariant();
+                        string? recordings = Take(values, "--recordings"); RequireEmpty(values);
+                        if (recordings is not (null or "sound" or "text")) throw new ArgumentException("--recordings must be sound or text");
+                        if (recordings == "sound" && !CanCarrySound(kind)) throw new ArgumentException("Only .html and .md can have recordings as sound");
+                        bool leftOut = ExportForMcp(note, output, asSound: recordings != "text" && CanCarrySound(kind), out int notTranscribed);
+                        string warning = (leftOut ? "Some pictures or recordings could not be written. " : "") +
+                            (notTranscribed > 0 ? $"Recordings without a transcription, of which the file has only the length: {notTranscribed}." : "");
+                        result = new McpCommandResult { Id = id, Output = output, Warning = warning.Length > 0 ? warning.TrimEnd() : null }; break;
                     }
                 default: throw new ArgumentException("Unsupported write command");
             }
@@ -163,10 +168,17 @@ namespace KillerNotes.Shell
         /// <summary>Writes the export the way the app's own Export does: a failure leaves nothing
         /// half written, so a retry is not refused for a file that already exists. Returns true
         /// when something embedded was left out.</summary>
-        private bool ExportForMcp(Note note, string output)
+        private bool ExportForMcp(Note note, string output, bool asSound, out int notTranscribed)
         {
+            notTranscribed = 0;
             if (_currentId == note.Id && !SaveCurrentNote(false)) throw new IOException(StatusText.Text);
             byte[] blob = NoteStore.LoadContent(note.Id) ?? [];
+            if (note.Format != Note.FormatMarkdown && Path.GetExtension(output).ToLowerInvariant() is ".txt" or ".md" or ".html" or ".rtf"
+                && RecordingText.In(blob, NoteStore.GetAttachment) is { Count: > 0 } recordings && AsNodes(blob) is { } tree)
+            {
+                if (!asSound) notTranscribed = recordings.Count(r => r.Transcript == null);
+                return WriteWithRecordings(tree, output, note.Title, asSound, NoteStore.GetAttachment);
+            }
             var doc = note.Format == Note.FormatMarkdown ? RenderedMarkdown(MarkdownBlob.Decode(blob)) : LoadNoteDocument(note.Id);
             switch (Path.GetExtension(output).ToLowerInvariant())
             {

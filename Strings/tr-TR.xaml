@@ -727,6 +727,16 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Bölümü buraya yapıştır</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Dilimleri temizle</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Düzenlemeyi geri al</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Kayıt, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Kayıt, {0}, yazıya dökülmedi</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Kayıtlar dosyaya nasıl eklensin?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Ses olarak eklenirse sayfada dinlenebilir. Metin olarak eklenirse sayfada kayıtta söylenenler yazar.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Ses olarak eklenirse dosyanın yanındaki bir klasöre konur. Metin olarak eklenirse dosyada kayıtta söylenenler yazar.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Ses olarak</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Metin olarak</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Yazıya dökülmemiş kayıtlar: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Yine de dışa aktar</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Kopyalandı. İçinde henüz yazıya dökülmemiş bir kayıt var. Yazıya dökmek için kaydı açın.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Düzenlendi. Geri oynatın veya yeniden yazıya dökün.</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">Not değişti. Bağlantı uygulanmadı.</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">Yalnızca metin bağlanabilir - resim veya kayıt değil, sözcük seçin</sys:String>

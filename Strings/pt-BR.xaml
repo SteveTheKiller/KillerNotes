@@ -766,6 +766,16 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Colar trecho aqui</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Limpar cortes</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Desfazer edição</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Gravação, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Gravação, {0}, não transcrita</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Como as gravações devem ir para o arquivo?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Como som, elas podem ser ouvidas na página. Como texto, a página traz o que elas dizem.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Como som, elas vão para uma pasta ao lado do arquivo. Como texto, o arquivo traz o que elas dizem.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Como som</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Como texto</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Gravações sem transcrição: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Exportar mesmo assim</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Copiado. Uma das gravações ainda não tem transcrição. Abra a gravação para transcrevê-la.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Editada. Reproduza-a ou transcreva-a novamente.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu

@@ -735,6 +735,16 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Tempel segmen di sini</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Hapus potongan</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Urungkan edit</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Rekaman, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Rekaman, {0}, belum ditranskripsikan</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Bagaimana rekaman dimasukkan ke file?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Sebagai suara, rekaman bisa diputar di halaman. Sebagai teks, halaman berisi apa yang diucapkan.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Sebagai suara, rekaman masuk ke folder di samping file. Sebagai teks, file berisi apa yang diucapkan.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Sebagai suara</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Sebagai teks</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Rekaman tanpa transkripsi: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Tetap ekspor</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Disalin. Ada rekaman yang belum ditranskripsikan. Buka rekaman itu untuk mentranskripsikannya.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Telah diedit. Putar ulang, atau transkripsikan lagi.</sys:String>
 
     <!-- Hyperlinks -->

@@ -190,7 +190,7 @@ namespace KillerNotes.Cli
             Console.WriteLine("  set-group-color --name path --color color");
             Console.WriteLine("  set-title-color --id id --color color");
             Console.WriteLine("  import-image --path absolute-image [--group name]");
-            Console.WriteLine("  export --id id --output new-absolute-path.(txt|md|html|rtf|knote)");
+            Console.WriteLine("  export --id id --output new-absolute-path.(txt|md|html|rtf|knote) [--recordings sound|text]");
             Console.WriteLine("  share --id id --output new-absolute-path.knote [--password password]");
             Console.WriteLine("  export-all --output new-absolute-folder");
             Console.WriteLine("  import-folder --path absolute-folder [--dry-run]");

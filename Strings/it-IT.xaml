@@ -733,6 +733,16 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Incolla segmento qui</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Cancella i tagli</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Annulla modifica</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Registrazione, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Registrazione, {0}, non trascritta</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Come vanno messe le registrazioni nel file?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Come audio, si possono ascoltare nella pagina. Come testo, la pagina contiene quello che dicono.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Come audio, vanno in una cartella accanto al file. Come testo, il file contiene quello che dicono.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Come audio</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Come testo</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Registrazioni senza trascrizione: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Esporta comunque</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Copiato. Una registrazione non ha ancora la trascrizione. Aprila per trascriverla.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Modificato. Riascoltalo, o trascrivilo di nuovo.</sys:String>
 
     <!-- Hyperlinks -->

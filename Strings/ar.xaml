@@ -750,6 +750,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">لصق المقطع هنا</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">مسح التقسيمات</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">التراجع عن التحرير</sys:String>
+    <sys:String x:Key="Str_Rec_Length">تسجيل، {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">تسجيل، {0}، لم يُحوَّل إلى نص</sys:String>
+    <sys:String x:Key="Str_Rec_Head">كيف توضع التسجيلات في الملف؟</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">كصوت، يمكن تشغيلها في الصفحة. كنص، تحتوي الصفحة على ما قيل فيها.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">كصوت، توضع في مجلد بجانب الملف. كنص، يحتوي الملف على ما قيل فيها.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">كصوت</sys:String>
+    <sys:String x:Key="Str_Rec_Text">كنص</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">تسجيلات لم تُحوَّل إلى نص: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">تصدير على أي حال</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">تم النسخ. يوجد فيه تسجيل لم يُحوَّل إلى نص بعد. افتح التسجيل لتحويله إلى نص.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">تم التحرير. شغّله للاستماع، أو حوّله إلى نص مرة أخرى.</sys:String>
 
     <!-- Hyperlinks -->

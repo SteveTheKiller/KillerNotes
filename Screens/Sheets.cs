@@ -318,7 +318,13 @@ namespace KillerNotes.Screens
             try
             {
                 if (NoteStore.LoadContent(note.Id) is not { } content) return;
-                var (file, isWhole) = AsFile(app, note, content, ending);
+                bool asSound = false;
+                if (!note.IsMarkdown && RecordingText.In(content, NoteStore.GetAttachment) is { Count: > 0 } recordings)
+                {
+                    if (await RecordingChoice.AsSound(app, recordings, ending) is not { } chosen) return;
+                    asSound = chosen;
+                }
+                var (file, isWhole) = AsFile(app, note, content, ending, asSound);
                 var type = new FilePickerFileType(ending) { Patterns = ["*." + ending], MimeTypes = [mime] };
                 if (await app.Pick(() => app.Host.NewFile(files, new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ending, FileTypeChoices = [type] })) is not { } to) return;
                 await using (to) await to.WriteAsync(file);
@@ -333,19 +339,19 @@ namespace KillerNotes.Screens
 
         // What the desktop's ExportNoteAs writes. A phone gives one file and no folder beside it, so a Markdown file goes
         // without its pictures and says so.
-        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending)
+        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending, bool asSound)
         {
             var (k, w) = (app.Kit, app.Kit.W);
             string source = note.IsMarkdown ? MarkdownNote.Decode(content) : "";
             if (ending is "txt" or "md" && note.IsMarkdown) return (Encoding.UTF8.GetBytes(source), true);
             var whole = note.IsMarkdown ? MarkdownView.ToNote(source, toKeep: true) : NotePackage.Read(content);
+            if (!asSound) whole = RecordingChoice.WordsOf(w, NoteStore.GetAttachment).InPlaceOf(whole);
             if (ending == "txt") return (Encoding.UTF8.GetBytes(NoteText.Of(whole)), true);
             if (ending == "md")
             {
                 var (text, lost) = NoteMarkdownFile.Of(whole, "note.md", NoteStore.GetAttachment);
                 return (Encoding.UTF8.GetBytes(text), lost == 0);
             }
-            whole = RecordingText.Of(whole, hash => NoteStore.GetAttachment(hash)?.DurationMs, w["Dict_Chip"]);
             if (ending == "rtf")
             {
                 using var file = new MemoryStream();
@@ -353,7 +359,7 @@ namespace KillerNotes.Screens
                 return (file.ToArray(), true);
             }
             string Hex(string brush) => k.P.Flat(brush) is ISolidColorBrush { Color: var c } ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : "#808080";
-            return (Encoding.UTF8.GetBytes(NoteHtmlFile.Page(NoteHtmlFile.Of(whole, colors: true), NameOf(app, note.Title), Hex("PaneBrush"), Hex("TextBrush"), Hex("PrimaryBrush"), Hex("CardBorderBrush"))), true);
+            return (Encoding.UTF8.GetBytes(NoteHtmlFile.Page(NoteHtmlFile.Of(whole, colors: true, NoteStore.GetAttachment), NameOf(app, note.Title), Hex("PaneBrush"), Hex("TextBrush"), Hex("PrimaryBrush"), Hex("CardBorderBrush"))), true);
         }
 
         // Rich Text knows PNG and JPEG. A picture that can't be drawn is left out.

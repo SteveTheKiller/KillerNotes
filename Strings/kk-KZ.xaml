@@ -733,6 +733,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">Үзіндіні осы жерге қою</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Тілімдерді тазарту</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Өңдеуді болдырмау</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Аудиожазба, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Аудиожазба, {0}, мәтінге айналдырылмаған</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Аудиожазбалар файлға қалай қойылсын?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Дыбыс ретінде оларды бетте тыңдауға болады. Мәтін ретінде бетте олардағы айтылған сөз тұрады.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Дыбыс ретінде олар файлдың жанындағы қалтаға түседі. Мәтін ретінде файлда олардағы айтылған сөз тұрады.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Дыбыс ретінде</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Мәтін ретінде</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Мәтінге айналдырылмаған аудиожазбалар: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Бәрібір экспорттау</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Көшірілді. Ішінде әлі мәтінге айналдырылмаған аудиожазба бар. Мәтінге айналдыру үшін оны ашыңыз.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Өңделді. Тыңдаңыз немесе қайта мәтінге айналдырыңыз.</sys:String>
 
     <!-- Hyperlinks -->

@@ -728,6 +728,16 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Dict_PasteSeg">Szegmens beillesztése ide</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Szeletek törlése</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Szerkesztés visszavonása</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Felvétel, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Felvétel, {0}, nincs átírva</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Hogyan kerüljenek a felvételek a fájlba?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Hangként az oldalon lejátszhatók. Szövegként az áll az oldalon, ami elhangzik bennük.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Hangként a fájl melletti mappába kerülnek. Szövegként az áll a fájlban, ami elhangzik bennük.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Hangként</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Szövegként</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Átirat nélküli felvételek: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Exportálás így is</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Másolva. Van benne egy felvétel, amely még nincs átírva. Az átíráshoz nyissa meg a felvételt.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Szerkesztve. Játssza le, vagy írja át újra.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu

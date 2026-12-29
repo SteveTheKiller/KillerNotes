@@ -208,8 +208,11 @@ namespace KillerNotes.Shell
             if (n != null) ExportNoteAs(n);
         }
 
-        private void ExportNoteAs(Note n)
+        private bool _isExporting;   // a note whose recordings are being transcribed first
+
+        private async void ExportNoteAs(Note n)
         {
+            if (_isExporting) { StatusText.Text = Loc("Str_St_JobBusy"); return; }
             bool saved = SaveCurrentNote(refreshList: false);
             if (!saved && n.Id != _currentId) return;
             if (!saved && (_loadFailed || EditorGestureInFlight)) return;
@@ -224,6 +227,22 @@ namespace KillerNotes.Shell
             try
             {
                 string ext = Path.GetExtension(dlg.FileName).ToLowerInvariant();
+                if (ext != ".knote" && (saved ? NoteStore.GetFormat(n.Id) : _currentFormat) != Note.FormatMarkdown
+                    && RecordingText.In(StoredForm(saved, n.Id), RecordingPayload) is { Count: > 0 } recordings)
+                {
+                    string? notepad = NoteStore.DatabaseId;
+                    _isExporting = true;
+                    if (await RecordingsAsSound(recordings, ext) is not { } asSound || NoteStore.DatabaseId != notepad) return;
+                    // The note could be edited, or left, while they were transcribed.
+                    if (_currentId == n.Id) saved = SaveCurrentNote(refreshList: false);
+                    else if (!saved) return;
+                    if (AsNodes(StoredForm(saved, n.Id)) is { } note)
+                    {
+                        bool leftOut = WriteWithRecordings(note, dlg.FileName, n.Title, asSound, RecordingPayload);
+                        StatusText.Text = string.Format(Loc(leftOut ? "Str_St_ExportedToImgSkip" : "Str_St_ExportedTo"), dlg.FileName);
+                        return;
+                    }
+                }
                 // .rtf and .html are rendered formats: a markdown note goes out converted from its
                 // source, the same as the MCP export, never as its per-line source view.
                 bool rendered = ext is ".rtf" or ".html";
@@ -282,9 +301,20 @@ namespace KillerNotes.Shell
                     : string.Format(Loc("Str_St_ExportedTo"), dlg.FileName);
             }
             catch (Exception ex) { StatusText.Text = string.Format(Loc("Str_St_ExportFailed"), ex.Message); }
+            finally { _isExporting = false; }
+        }
+
+        /// <summary>A stored note as a tree, or null for one that our reader does not take but WPF opens.</summary>
+        private static NoteNode? AsNodes(byte[]? package)
+        {
+            try { return package == null ? null : NotePackage.Read(package); }
+            catch (InvalidDataException) { return null; }
         }
 
 #if NET48
+        /// <summary>A rich note as it is stored, or the open one with edits that could not be saved.</summary>
+        private byte[]? StoredForm(bool saved, long id) => saved ? NoteStore.LoadContent(id) : SerializeRichDocument([]);
+
         private static FlowDocument RenderedMarkdown(string source) => MarkdownConvert.ToDocument(source, 14, tables: true);
 
         /// <summary>The open note with edits that could not be saved.</summary>
@@ -301,7 +331,7 @@ namespace KillerNotes.Shell
             byte[]? stored = savedId is { } id ? NoteStore.GetFormat(id) == Note.FormatMarkdown ? null : NoteStore.LoadContent(id)
                 : CurrentIsMarkdown ? null : SerializeRichDocument([]);
             if (stored != null)
-                try { WriteRtf(stored, file, hash => RecordingPayload(hash)?.DurationMs); return; }
+                try { WriteRtf(stored, file, RecordingPayload); return; }
                 catch (InvalidDataException) { file.SetLength(0); }   // WPF opens some notes our reader does not
             WriteRtf(document, file);
         }
@@ -315,12 +345,12 @@ namespace KillerNotes.Shell
                 if (document.ReadLocalValue(FlowDocument.FontSizeProperty) == DependencyProperty.UnsetValue) document.FontSize = 13;
                 if (document.ReadLocalValue(FlowDocument.TextAlignmentProperty) == DependencyProperty.UnsetValue) document.TextAlignment = TextAlignment.Left;
             }
-            WriteRtf(SavePackage(document.ContentStart, document.ContentEnd), file, hash => NoteStore.GetAttachment(hash)?.DurationMs);
+            WriteRtf(SavePackage(document.ContentStart, document.ContentEnd), file, NoteStore.GetAttachment);
         }
 
-        /// <summary>A note's package as RTF, by the writer the Linux app uses. A recording leaves its word and length, as in the HTML.</summary>
-        internal static void WriteRtf(byte[] package, Stream file, Func<string, int?> lengthOf, bool part = false) =>
-            NoteRtf.Write(RecordingText.Of(NotePackage.Read(package), lengthOf, LocaleManager.Loc("Str_Dict_Chip")), file, RtfPng, part);
+        /// <summary>A note's package as RTF, by the writer the Linux app uses. A recording leaves what it says.</summary>
+        internal static void WriteRtf(byte[] package, Stream file, Func<string, Attachment?> stored, bool part = false) =>
+            NoteRtf.Write(WordsOf(stored).InPlaceOf(NotePackage.Read(package)), file, RtfPng, part);
 
         // RTF knows PNG and JPEG. Every other picture goes out as PNG, and one that WPF can't read is left out.
         private static byte[]? RtfPng(byte[] picture)

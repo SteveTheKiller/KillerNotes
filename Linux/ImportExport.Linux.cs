@@ -51,11 +51,11 @@ public partial class MainWindow
 
     private Attachment? RecordingPayload(string hash) => HeldAttachment(hash);
 
-    /// <summary>Recordings as Windows exports them: their word and length, not the picture of the chip. The length comes
-    /// from the editor first, which holds a recording made since the last save.</summary>
-    private NoteNode RecordingsAsText(NoteNode note) => RecordingText.Of(note,
-        hash => HeldAttachment(hash)?.DurationMs,
-        Application.Current?.TryFindResource("Str_Dict_Chip") as string ?? "Recording");
+    // The editor holds a recording made since the last save.
+    private NoteNode RecordingsAsText(NoteNode note) => WordsOf(HeldAttachment).InPlaceOf(note);
+
+    /// <summary>A rich note as it is stored, or the open one with edits that could not be saved.</summary>
+    private byte[]? StoredForm(bool saved, long id) => saved ? NoteStore.LoadContent(id) : NotePackage.Write(Editor.Engine.Note);
 
     private string DocumentToHtml(NoteNode note, string title) =>
         NoteHtmlFile.Page(NoteHtmlFile.Of(RecordingsAsText(note), colors: true), title,

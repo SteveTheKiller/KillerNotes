@@ -734,6 +734,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">여기에 구간 붙여넣기</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">자른 위치 지우기</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">편집 실행 취소</sys:String>
+    <sys:String x:Key="Str_Rec_Length">녹음, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">녹음, {0}, 텍스트로 변환되지 않음</sys:String>
+    <sys:String x:Key="Str_Rec_Head">녹음을 파일에 어떻게 넣을까요?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">소리로 넣으면 페이지에서 재생할 수 있습니다. 텍스트로 넣으면 녹음에서 말한 내용이 페이지에 들어갑니다.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">소리로 넣으면 파일 옆의 폴더에 저장됩니다. 텍스트로 넣으면 녹음에서 말한 내용이 파일에 들어갑니다.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">소리로</sys:String>
+    <sys:String x:Key="Str_Rec_Text">텍스트로</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">텍스트로 변환되지 않은 녹음: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">그대로 내보내기</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">복사했습니다. 아직 텍스트로 변환되지 않은 녹음이 있습니다. 녹음을 열면 변환할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">편집했습니다. 재생해 보거나 다시 텍스트로 변환하세요.</sys:String>
 
     <!-- Hyperlinks (Links.cs, 1.1.3) -->

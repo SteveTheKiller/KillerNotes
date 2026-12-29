@@ -725,6 +725,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">在此粘贴片段</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">清除切分</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">撤销编辑</sys:String>
+    <sys:String x:Key="Str_Rec_Length">录音，{0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">录音，{0}，未转写</sys:String>
+    <sys:String x:Key="Str_Rec_Head">录音以什么形式放进文件？</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">作为声音，可以在网页中播放。作为文字，网页中会写出录音里说的话。</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">作为声音，会放进文件旁边的文件夹。作为文字，文件中会写出录音里说的话。</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">作为声音</sys:String>
+    <sys:String x:Key="Str_Rec_Text">作为文字</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">未转写的录音：{0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">仍然导出</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">已复制。其中有录音尚未转写。打开该录音即可转写。</sys:String>
     <sys:String x:Key="Str_Dict_Edited">已编辑。可回放，或重新转写。</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">笔记已更改，未应用链接。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">只有文字可以添加链接 - 请选择文字，而不是图片或录音</sys:String>

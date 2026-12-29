@@ -669,6 +669,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">הדבקת קטע כאן</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">ניקוי חיתוכים</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">ביטול העריכה</sys:String>
+    <sys:String x:Key="Str_Rec_Length">הקלטה, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">הקלטה, {0}, לא תומללה</sys:String>
+    <sys:String x:Key="Str_Rec_Head">איך להכניס את ההקלטות לקובץ?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">כשמע, אפשר לנגן אותן בדף. כטקסט, בדף יופיע מה שנאמר בהן.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">כשמע, הן יישמרו בתיקייה ליד הקובץ. כטקסט, בקובץ יופיע מה שנאמר בהן.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">כשמע</sys:String>
+    <sys:String x:Key="Str_Rec_Text">כטקסט</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">הקלטות ללא תמלול: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">לייצא בכל זאת</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">הועתק. יש בו הקלטה שעוד לא תומללה. כדי לתמלל אותה, יש לפתוח את ההקלטה.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">נערכה. אפשר לנגן אותה או לתמלל אותה שוב.</sys:String>
     <sys:String x:Key="Str_KS_Link">הוספה / עריכה של קישור</sys:String>
     <sys:String x:Key="Str_Ctx_Link">קישור...</sys:String>

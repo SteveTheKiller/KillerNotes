@@ -725,6 +725,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">ここに区間を貼り付け</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">分割をクリア</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">編集を元に戻す</sys:String>
+    <sys:String x:Key="Str_Rec_Length">録音、{0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">録音、{0}、文字起こしなし</sys:String>
+    <sys:String x:Key="Str_Rec_Head">録音をファイルにどう入れますか?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">音声なら、ページの中で再生できます。テキストなら、話している内容がページに入ります。</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">音声なら、ファイルの横のフォルダーに入ります。テキストなら、話している内容がファイルに入ります。</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">音声で</sys:String>
+    <sys:String x:Key="Str_Rec_Text">テキストで</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">文字起こしされていない録音: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">このままエクスポート</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">コピーしました。まだ文字起こしされていない録音があります。録音を開くと文字起こしできます。</sys:String>
     <sys:String x:Key="Str_Dict_Edited">編集しました。再生するか、もう一度文字起こししてください。</sys:String>
     <sys:String x:Key="Str_St_LinkNoteChanged">ノートが変更されました。リンクは適用されませんでした。</sys:String>
     <sys:String x:Key="Str_St_LinkNotText">リンクにできるのはテキストのみです - 画像や録音ではなく単語を選択してください</sys:String>

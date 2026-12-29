@@ -10,6 +10,34 @@ namespace KillerNotes.Linux.Window.Tests
     public sealed class VaultExportTests
     {
         [Fact]
+        public Task ARecordingIsBesideItsNoteWithItsWordsBelowTheLink() => RealWindow.Run(_ =>
+        {
+            KillerNotes.Services.Attachment Recording(byte last) => new(KillerNotes.Services.AttachmentKind.Recording, [.. "RIFF"u8, 9, 9, 9, last], 12_000);
+            var (said, silent) = (Recording(1), Recording(2));
+            KillerNotes.Services.NoteStore.KeepTranscript(said, "Bring the drill.");
+            foreach (var (title, recording) in new[] { ("Said", said), ("Silent", silent) })
+            {
+                byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+                var note = KillerNotes.Documents.NoteNode.Create(KillerNotes.Documents.NodeKind.Section, KillerNotes.Documents.NoteNode.Create(KillerNotes.Documents.NodeKind.BlockUIContainer,
+                    KillerNotes.Documents.NoteNode.Image(new KillerNotes.Documents.NotePicture(png, "png")).With("ToolTip", "kn-rec:" + recording.Hash)));
+                KillerNotes.Services.NoteStore.SaveEditorState(KillerNotes.Services.NoteStore.Create(title), title, KillerNotes.Documents.NotePackage.Write(note), "", [], [recording]);
+            }
+            string folder = Path.Combine(Path.GetTempPath(), "kn-export-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                using var source = KillerNotes.Services.NoteStore.OpenVaultSource();
+                KillerNotes.Services.VaultExporter.Export(folder, source.Notes, source, KillerNotes.Services.VaultExportText.From(KillerNotes.Services.LocaleManager.Loc), null, CancellationToken.None);
+                Assert.Contains("[Recording 0:12](Said.assets/recording-1.wav)\r\n\r\nBring the drill.", File.ReadAllText(Path.Combine(folder, "Said.md")));
+                Assert.True(File.Exists(Path.Combine(folder, "Said.assets", "recording-1.wav")));
+                string report = File.ReadAllText(Path.Combine(folder, "export-report.md"));
+                Assert.Contains("Recordings without a transcription: ", report);
+                Assert.Contains("- Silent (Silent.md)", report);
+                Assert.DoesNotContain("- Said (Said.md)", report);
+            }
+            finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+        });
+
+        [Fact]
         public Task EveryNoteIsWrittenToTheFolder() => RealWindow.Run(async real =>
         {
             real.WriteNote("goes out with the rest");

@@ -733,6 +733,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">Вставить фрагмент сюда</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Убрать разрезы</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Отменить правку</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Запись, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Запись, {0}, без расшифровки</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Как поместить записи в файл?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Как звук их можно слушать прямо на странице. Как текст на странице будет то, что в них сказано.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Как звук они попадут в папку рядом с файлом. Как текст в файле будет то, что в них сказано.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Как звук</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Как текст</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Записи без расшифровки: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Всё равно экспортировать</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Скопировано. Одна из записей ещё не расшифрована. Откройте запись, чтобы расшифровать её.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Изменено. Прослушайте или расшифруйте заново.</sys:String>
 
     <!-- Hyperlinks -->

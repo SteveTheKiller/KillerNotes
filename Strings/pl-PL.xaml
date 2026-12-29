@@ -647,6 +647,16 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Dict_PasteSeg">Wklej fragment tutaj</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Wyczyść cięcia</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Cofnij edycję</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Nagranie, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Nagranie, {0}, bez zapisu tekstowego</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Jak umieścić nagrania w pliku?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Jako dźwięk można je odtworzyć na stronie. Jako tekst strona zawiera to, co w nich powiedziano.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Jako dźwięk trafią do folderu obok pliku. Jako tekst plik zawiera to, co w nich powiedziano.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Jako dźwięk</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Jako tekst</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Nagrania bez zapisu tekstowego: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Eksportuj mimo to</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Skopiowano. Jedno z nagrań nie zostało jeszcze przepisane. Otwórz nagranie, aby je przepisać.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Zmieniono. Odtwórz je albo przepisz ponownie.</sys:String>
     <sys:String x:Key="Str_KS_Link">Wstaw / edytuj łącze</sys:String>
     <sys:String x:Key="Str_Ctx_Link">Łącze...</sys:String>

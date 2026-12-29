@@ -197,17 +197,17 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
-        public void ARecordingLeavesItsWordAndLengthInRichText() => Sta.Run(() =>
+        public void ARecordingLeavesWhatItSaysInRichText() => Sta.Run(() =>
         {
-            const string hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+            var recording = new Attachment(AttachmentKind.Recording, [1, 2, 3, 4], 12_000) { Transcript = "Bring the drill." };
             var picture = NoteNode.Image(new NotePicture(Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), "png"))
-                .With("ToolTip", Attachments.Marker(AttachmentKind.Recording, hash));
+                .With("ToolTip", Attachments.Marker(AttachmentKind.Recording, recording.Hash));
             byte[] note = NotePackage.Write(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("solo ")), NoteNode.Create(NodeKind.BlockUIContainer, picture)));
 
             using var file = new MemoryStream();
-            MainWindow.WriteRtf(note, file, asked => asked == hash ? 12000 : null);
+            MainWindow.WriteRtf(note, file, asked => asked == recording.Hash ? recording : null);
             string rtf = Encoding.ASCII.GetString(file.ToArray());
-            Assert.Contains(" 0:12]", rtf);
+            Assert.Contains("Bring the drill.", rtf);
             Assert.DoesNotContain(@"\pict", rtf);
         });
 

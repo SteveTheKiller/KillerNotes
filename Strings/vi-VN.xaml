@@ -768,6 +768,16 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Dict_PasteSeg">Dán đoạn tại đây</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Xóa các điểm cắt</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Hoàn tác chỉnh sửa</sys:String>
+    <sys:String x:Key="Str_Rec_Length">Bản ghi âm, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Bản ghi âm, {0}, chưa chuyển thành văn bản</sys:String>
+    <sys:String x:Key="Str_Rec_Head">Đưa bản ghi âm vào tệp như thế nào?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">Dạng âm thanh thì có thể phát ngay trong trang. Dạng văn bản thì trang có những gì được nói trong đó.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">Dạng âm thanh thì nằm trong thư mục bên cạnh tệp. Dạng văn bản thì tệp có những gì được nói trong đó.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">Dạng âm thanh</sys:String>
+    <sys:String x:Key="Str_Rec_Text">Dạng văn bản</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Bản ghi âm chưa chuyển thành văn bản: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Vẫn xuất</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Đã sao chép. Có một bản ghi âm chưa chuyển thành văn bản. Mở bản ghi âm đó để chuyển.</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Đã chỉnh sửa. Phát lại hoặc chuyển thành văn bản lần nữa.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu

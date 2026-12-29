@@ -767,6 +767,17 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">Clear slices</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">Undo edit</sys:String>
     <sys:String x:Key="Str_Dict_Edited">Edited. Play it back, or transcribe it again.</sys:String>
+    <!-- Recordings in an exported note. {0} is a length such as 0:12 in the first two, and a number in Str_Rec_Missing. -->
+    <sys:String x:Key="Str_Rec_Length">Recording, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">Recording, {0}, not transcribed</sys:String>
+    <sys:String x:Key="Str_Rec_Head">How should the recordings go into the file?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">As sound, they can be played in the page. As text, the page has what they say.</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">As sound, they go into a folder beside the file. As text, the file has what they say.</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">As sound</sys:String>
+    <sys:String x:Key="Str_Rec_Text">As text</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">Recordings without a transcription: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">Export anyway</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">Copied. A recording in it has no transcription yet. Open the recording to transcribe it.</sys:String>
 
     <!-- Floating images and recordings (Editor.Float.cs, 1.2.0). No strings: floating has no menu
          item and no wording - dragging an object IS the gesture. -->

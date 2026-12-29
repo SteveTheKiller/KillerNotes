@@ -669,6 +669,16 @@
     <sys:String x:Key="Str_Dict_PasteSeg">खंड यहाँ पेस्ट करें</sys:String>
     <sys:String x:Key="Str_Dict_ClearCuts">कटाव हटाएँ</sys:String>
     <sys:String x:Key="Str_Dict_UndoEdit">संपादन पूर्ववत करें</sys:String>
+    <sys:String x:Key="Str_Rec_Length">रिकॉर्डिंग, {0}</sys:String>
+    <sys:String x:Key="Str_Rec_NoWords">रिकॉर्डिंग, {0}, लिखित रूप नहीं है</sys:String>
+    <sys:String x:Key="Str_Rec_Head">रिकॉर्डिंग फ़ाइल में किस रूप में जाएँ?</sys:String>
+    <sys:String x:Key="Str_Rec_InPage">ध्वनि के रूप में, इन्हें पेज पर ही चलाया जा सकता है। टेक्स्ट के रूप में, पेज पर वह लिखा होगा जो इनमें कहा गया है।</sys:String>
+    <sys:String x:Key="Str_Rec_Beside">ध्वनि के रूप में, ये फ़ाइल के साथ वाले फ़ोल्डर में जाती हैं। टेक्स्ट के रूप में, फ़ाइल में वह लिखा होगा जो इनमें कहा गया है।</sys:String>
+    <sys:String x:Key="Str_Rec_Sound">ध्वनि के रूप में</sys:String>
+    <sys:String x:Key="Str_Rec_Text">टेक्स्ट के रूप में</sys:String>
+    <sys:String x:Key="Str_Rec_Missing">बिना लिखित रूप वाली रिकॉर्डिंग: {0}</sys:String>
+    <sys:String x:Key="Str_Rec_Without">फिर भी निर्यात करें</sys:String>
+    <sys:String x:Key="Str_Rec_CopyMissing">कॉपी हो गया। इसकी एक रिकॉर्डिंग का अभी लिखित रूप नहीं है। लिखित रूप देने के लिए रिकॉर्डिंग खोलें।</sys:String>
     <sys:String x:Key="Str_Dict_Edited">संपादित हो गया। इसे चलाकर सुनें, या फिर से लिखित रूप दें।</sys:String>
     <sys:String x:Key="Str_KS_Link">लिंक डालें / संपादित करें</sys:String>
     <sys:String x:Key="Str_Ctx_Link">लिंक...</sys:String>

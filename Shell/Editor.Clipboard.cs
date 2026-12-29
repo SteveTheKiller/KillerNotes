@@ -7,6 +7,8 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using KillerNotes.Documents;
+using KillerNotes.Services;
 
 namespace KillerNotes.Shell
 {
@@ -158,7 +160,13 @@ namespace KillerNotes.Shell
         /// <summary>Serializes the selection to the formats WPF's native copy produces and
         /// puts them on the clipboard, retrying while another process holds it. Returns
         /// false only if the clipboard could not be set at all.</summary>
-        private bool TrySetClipboardFromSelection() => TryPutOnClipboard(BuildSelectionData());
+        private bool TrySetClipboardFromSelection()
+        {
+            var data = BuildSelectionData();
+            if (!TryPutOnClipboard(data)) return false;
+            if (data.GetData(DataFormats.XamlPackage) is MemoryStream package) SayWhatCopyLacks(RecordingText.In(package.ToArray(), RecordingPayload));
+            return true;
+        }
 
         /// <summary>The selection in every clipboard format, with sketches and recordings marked
         /// and their payloads carried along (Editor.RecordingStore.cs), so a paste keeps them
@@ -192,10 +200,20 @@ namespace KillerNotes.Shell
                 package = SaveMarked(range.Start, range.End);
             }
             catch { /* plain text still goes up */ }
+            string? fragment = null;
+            try
+            {
+                if (package != null && RecordingText.In(package, RecordingPayload).Count > 0)
+                {
+                    (string words, fragment) = CopiedWords(range, package, RecordingPayload);
+                    data.SetData(DataFormats.UnicodeText, words);
+                }
+            }
+            catch { /* the text without them is there */ }
             // Set in this order, because a program can take the first format it knows.
             try
             {
-                if (package != null) data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(CopiedRtf(range, package, hash => RecordingPayload(hash)?.DurationMs)));
+                if (package != null) data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(CopiedRtf(range, package, RecordingPayload)));
             }
             catch { /* content with no RTF form - plain text still goes up */ }
             try
@@ -212,10 +230,13 @@ namespace KillerNotes.Shell
                 // it keeps hyperlinks as real links instead of blue text. The selection is
                 // rebuilt as its own document so partial paragraphs render cleanly.
                 if (package == null) throw new InvalidOperationException();
-                var doc = new FlowDocument();
-                using var copy = new MemoryStream(package, false);
-                new TextRange(doc.ContentStart, doc.ContentEnd).Load(copy, DataFormats.XamlPackage);
-                string fragment = KillerNotes.Services.HtmlExport.FragmentFromDocument(doc);
+                if (fragment == null)
+                {
+                    var doc = new FlowDocument();
+                    using var copy = new MemoryStream(package, false);
+                    new TextRange(doc.ContentStart, doc.ContentEnd).Load(copy, DataFormats.XamlPackage);
+                    fragment = KillerNotes.Services.HtmlExport.FragmentFromDocument(doc);
+                }
                 if (fragment.Length > 0)
                     data.SetData(DataFormats.Html, KillerNotes.Services.HtmlExport.ClipboardEnvelope(fragment));
             }
@@ -228,22 +249,33 @@ namespace KillerNotes.Shell
 
         /// <summary>A selection as RTF. One inside a single line is packaged without its paragraph, which the reader of notes
         /// does not take, so that one goes through a document of its own.</summary>
-        internal static byte[] CopiedRtf(TextRange range, byte[] package, Func<string, int?> lengthOf)
+        internal static byte[] CopiedRtf(TextRange range, byte[] package, Func<string, Attachment?> stored)
         {
             using var file = new MemoryStream();
-            try { WriteRtf(package, file, lengthOf, part: true); }
-            catch (InvalidDataException)
-            {
-                var doc = new FlowDocument();
-                using (var copy = new MemoryStream(package, false))
-                    new TextRange(doc.ContentStart, doc.ContentEnd).Load(copy, DataFormats.XamlPackage);
-                // Part of a line comes without the line, and what the line has would be this document's instead: another font, justified.
-                if (range.Start.Paragraph is { } line)
-                    (doc.FlowDirection, doc.TextAlignment, doc.FontFamily, doc.FontSize) = (line.FlowDirection, line.TextAlignment, line.FontFamily, line.FontSize);
-                file.SetLength(0);
-                WriteRtf(SavePackage(doc.ContentStart, doc.ContentEnd), file, lengthOf, part: true);
-            }
+            NoteRtf.Write(WordsOf(stored).InPlaceOf(CopiedNote(range, package)), file, RtfPng, part: true);
             return file.ToArray();
+        }
+
+        private static NoteNode CopiedNote(TextRange range, byte[] package)
+        {
+            if (AsNodes(package) is { } note) return note;
+            var doc = new FlowDocument();
+            using (var copy = new MemoryStream(package, false))
+                new TextRange(doc.ContentStart, doc.ContentEnd).Load(copy, DataFormats.XamlPackage);
+            // Part of a line comes without the line, and what the line has would be this document's instead: another font, justified.
+            if (range.Start.Paragraph is { } line)
+                (doc.FlowDirection, doc.TextAlignment, doc.FontFamily, doc.FontSize) = (line.FlowDirection, line.TextAlignment, line.FontFamily, line.FontSize);
+            return NotePackage.Read(SavePackage(doc.ContentStart, doc.ContentEnd));
+        }
+
+        /// <summary>What a selection with recordings says, for the forms other apps read. They can't play one.</summary>
+        internal static (string Text, string Html) CopiedWords(TextRange range, byte[] package, Func<string, Attachment?> stored)
+        {
+            var note = WordsOf(stored).InPlaceOf(CopiedNote(range, package));
+            string text = Documents.NoteText.Of(note);
+            // A part of one line is copied without a line end.
+            if (!range.Text.EndsWith("\n", StringComparison.Ordinal)) text = text.TrimEnd('\r', '\n');
+            return (text, NoteHtmlFile.Of(note, colors: false));
         }
     }
 }
