@@ -22,6 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
 - Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and the command line keeps its Markdown signs too.
 
+### Changed
+
+- On Windows and Linux, right-click cards and menus grow with the app size.
+
 ### Added
 
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
