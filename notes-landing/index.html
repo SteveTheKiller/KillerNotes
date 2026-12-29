@@ -104,7 +104,12 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 .package-commands code { font: 13px/1.6 Consolas, 'Courier New', monospace; white-space: pre; user-select: all; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
-.shotfade { --shot-ratio: 1440 / 900; }
+/* As tall as the first picture, so the page never moves when the pictures change. The lower ones stand in its middle.
+   The first one has a clear background and its own shadows. */
+.shotfade { --shot-ratio: 1320 / 1220; }
+.hero2 .shotfade img { object-position: 50% 50%; }
+.hero2 .shotfade img.clear { filter: none; }
+.lightbox img[src$="/sync.webp"] { border: 0; box-shadow: none; }
 /* Linux tab: the files on the left, the repository on the right. */
 .lin { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; }
 .lin > div { min-width: 0; }
@@ -263,7 +268,8 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 </div>
 <div class="hero2-shots">
 <button class="shotfade" type="button">
-<img class="on" src="screenshots/03.png" data-idx="5" alt="" width="1440" height="900">
+<img class="on clear" src="screenshots/sync.webp" data-idx="20" alt="" width="1320" height="1220">
+<img src="screenshots/03.png" data-idx="5" alt="" width="1440" height="900">
 <img src="screenshots/tp-1.jpg" data-idx="1" alt="" width="1238" height="874">
 <img src="screenshots/04.png" data-idx="6" alt="" width="1280" height="800">
 <img src="screenshots/13.png" data-idx="15" alt="" width="1440" height="900">
@@ -279,6 +285,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <button class="feature-tab" type="button" role="tab" aria-selected="false">5</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">6</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">7</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">8</button>
 </div>
 </div>
 </section>
@@ -503,6 +510,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <span data-i18n="shot_and_panel">Trash Polka on a phone: the side panel with groups, tags, and tools.</span>
 <span data-i18n="shot_and_sketch">Cyanotic on a phone: a server closet drawn in SketchPad.</span>
 <span data-i18n="shot_and_trio">Light, Delirium and Greed on three phones: two open notes and the note list.</span>
+<span data-i18n="shot_sync">The same notes on a PC and three phones: sync keeps every device up to date.</span>
 </div>
 <script src="landing-tabs.js?v=8"></script><script src="landing-tab-pick.js?v=1"></script>
 <script src="kn-i18n.js?v=35"></script>
@@ -515,7 +523,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <script src="kn-i18n-201.js?v=2"></script>
 <script src="kn-i18n-sync.js?v=2"></script>
 <script src="kn-i18n-themes.js?v=1"></script>
-<script src="kn-i18n-shots.js?v=1"></script>
+<script src="kn-i18n-shots.js?v=2"></script>
 <script src="killersetup.js?v=2" data-app="KillerNotes"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kn.js?v=21"></script>
@@ -543,7 +551,8 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
     { file:'android-1.jpg', key:'shot_and_note' },
     { file:'android-2.jpg', key:'shot_and_panel' },
     { file:'android-3.jpg', key:'shot_and_sketch' },
-    { file:'android-trio.webp', key:'shot_and_trio' }
+    { file:'android-trio.webp', key:'shot_and_trio' },
+    { file:'sync.webp', key:'shot_sync' }
   ];
   function descriptionFor(n) {
     var caption = document.querySelector('[data-i18n="' + screenshots[n - 1].key + '"]');
