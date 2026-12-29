@@ -70,24 +70,48 @@ namespace KillerNotes.Screens
                 app.Side.Refresh();
             }));
 
-            var tiles = new Avalonia.Controls.Primitives.UniformGrid { Columns = 4 };
-            void Tile(string icon, string key, Action action)
+            // One that can't be changed has only two.
+            var tiles = new Grid { ColumnDefinitions = new(NoteStore.IsReadOnly ? "*,*" : "*,*,*,*"), RowDefinitions = new("Auto,Auto") };
+            var captions = new List<TextBlock>();
+            void Tile(string icon, string key, Action action, string? caption = null, string? name = null)
             {
-                var label = k.Text(w[key], 12.5, "MenuTextBrush");
+                var label = k.Text(caption ?? w[key], 12.5, "MenuTextBrush");
                 label.TextAlignment = TextAlignment.Center;
                 label.HorizontalAlignment = HorizontalAlignment.Center;
-                var tile = k.Button(new StackPanel { Spacing = 8, Children = { Centered(k.Icon(icon, 20, "MenuTextBrush")), label } }, w[key], () => Then(action));
+                var picture = icon is "torich" or "tomarkdown" ? k.WideIcon(icon, 20, "MenuTextBrush") : k.Icon(icon, 20, "MenuTextBrush");
+                var tile = k.Button(new StackPanel { Spacing = 8, Children = { Centered(picture), label } }, name ?? w[key], () => Then(action));
                 tile.MinHeight = 70;
                 tile.HorizontalAlignment = HorizontalAlignment.Stretch;
+                // The icons of a row stand in one line, also beside a caption of two.
+                (tile.VerticalAlignment, tile.VerticalContentAlignment, tile.Padding) = (VerticalAlignment.Stretch, VerticalAlignment.Top, new(0, 12, 0, 8));
+                Grid.SetColumn(tile, captions.Count % tiles.ColumnDefinitions.Count);
+                Grid.SetRow(tile, captions.Count / tiles.ColumnDefinitions.Count);
                 tiles.Children.Add(tile);
+                captions.Add(label);
             }
+            // No word is broken in two: all captions get a little smaller where one is too long.
+            tiles.SizeChanged += (_, _) =>
+            {
+                double room = tiles.Bounds.Width / tiles.ColumnDefinitions.Count - 4, size = 12.5;
+                foreach (string word in captions.SelectMany(c => c.Text!.Split(' ', '\n')))
+                {
+                    var alone = k.Text(word, 12.5);
+                    alone.Measure(Avalonia.Size.Infinity);
+                    size = Math.Min(size, 12.5 * room / Math.Max(1, alone.DesiredSize.Width));
+                }
+                foreach (var caption in captions) caption.FontSize = Math.Max(11, size);
+            };
             if (!NoteStore.IsReadOnly)
             {
                 Tile(note.Pinned ? "unpin" : "pin", note.Pinned ? "Card_Unpin" : "Card_Pin", () => { NoteStore.SetPinned(note.Id, !note.Pinned); app.Side.Refresh(); });
                 Tile("rename", "Card_Rename", () => app.Watch(Rename(app, note)));
             }
-            if (app.Host.Share != null) Tile("share", "Card_Share", () => app.Watch(Share(app, note)));
-            Tile("export", "Card_Export", () => app.Watch(Export(app, note)));
+            // Both words, or nobody would look for the other one behind it.
+            if (app.Host.Share == null) Tile("export", "Card_Export", () => SendOut(app, note));
+            else Tile("share", "Card_Share", () => SendOut(app, note), w["Card_Share"] + "\n" + w["Card_Export"], w["Card_Share"] + ", " + w["Card_Export"]);
+            if (!NoteStore.IsReadOnly)
+                Tile(note.IsMarkdown ? "torich" : "tomarkdown", note.IsMarkdown ? "Phone_CardRich" : "Card_Markdown", () => app.Watch(Convert(app, note)),
+                    name: w[note.IsMarkdown ? "Ctx_ConvertToRich" : "Ctx_ConvertToMarkdown"]);
             Tile("history", "Card_History", () => History(app, note));
             if (!NoteStore.IsReadOnly)
             {
@@ -154,6 +178,39 @@ namespace KillerNotes.Screens
                 else if (OpenNote.Load(note.Id) is { } open && !open.Save(title, open.Note) && !open.CanEdit) app.Toast(w.Reason(open));
                 app.Side.Refresh();
             });
+        }
+
+        /// <summary>Changes a rich note to Markdown or back, by the desktop's code. The note as it was goes into its history.</summary>
+        private static async Task Convert(AppView app, NoteRecord note)
+        {
+            var w = app.Kit.W;
+            while (OpenNote.Load(note.Id) is { } open)
+            {
+                if (!open.CanEdit) { app.Toast(w.Reason(open)); return; }
+                bool toRich = open.IsMarkdown;
+                string body = w[toRich ? "Dlg_ToRichBody" : "Dlg_ToMarkdownBody"];
+                if (!toRich && NoteMarkdown.Losses(open.Note) is { Count: > 0 } losses) body += "\n\n" + string.Join("\n", losses.Select(key => "- " + w.Whole(key)));
+                if (!await Dialogs.Ask(app, w.Of(toRich ? "Dlg_ToRichHead" : "Dlg_ToMarkdownHead", NameOf(app, open.Title)), body, "tick", w["Btn_Convert"])) return;
+                // Another device changed it while the question was open, so that was about another text.
+                if (NoteStore.StampNow(note.Id) != open.Stamp) continue;
+                Try(app, "Phone_SaveFailed", () =>
+                {
+                    if (toRich)
+                    {
+                        var made = MarkdownView.ToNote(MarkdownNote.TextOf(open.Note), toKeep: true);
+                        NoteStore.SetFormat(note.Id, NoteRecord.FormatRich, NotePackage.Write(made), NoteText.Of(made));
+                    }
+                    else
+                    {
+                        string made = NoteMarkdown.Converted(open.Note, detects: app.Settings["DetectMarkdown"] != "off");
+                        NoteStore.SetFormat(note.Id, NoteRecord.FormatMarkdown, MarkdownNote.Encode(made), made);
+                    }
+                    if (app.Note.Current?.Id == note.Id) app.Note.Reload();
+                    app.Side.Refresh();
+                    app.Toast(w[toRich ? "St_ConvertedToRich" : "St_ConvertedToMarkdown"]);
+                });
+                return;
+            }
         }
 
         private static void Duplicate(AppView app, NoteRecord note) => Try(app, "Phone_SaveFailed", () =>
@@ -238,27 +295,79 @@ namespace KillerNotes.Screens
             app.Host.Share!(path, ending == ".flac" ? "audio/flac" : "audio/wav");
         });
 
-        private static async Task Export(AppView app, NoteRecord note)
+        private static readonly (string Ending, string Icon, string Mime)[] Files =
+            [("txt", "outline", "text/plain"), ("rtf", "title", "application/rtf"), ("html", "link", "text/html"), ("md", "braces", "text/markdown")];
+
+        /// <summary>The ways out of the app: another app, or a file of a kind the desktop apps write too.</summary>
+        private static void SendOut(AppView app, NoteRecord note)
+        {
+            var w = app.Kit.W;
+            // "Text file (*.txt)|*.txt|Rich text (*.rtf)|*.rtf|..." is the desktop's list, in every language.
+            string[] names = w["Filter_Save"].Split('|');
+            var choices = new List<(string, string?, bool, Action)>();
+            if (app.Host.Share != null) choices.Add((w["Card_Share"], "share", false, () => app.Watch(Share(app, note))));
+            foreach (var (ending, icon, mime) in Files)
+                choices.Add((names[Array.IndexOf(names, "*." + ending) - 1], icon, false, () => app.Watch(Export(app, note, ending, mime))));
+            Dialogs.List(app, NameOf(app, note.Title), choices);
+        }
+
+        private static async Task Export(AppView app, NoteRecord note, string ending, string mime)
         {
             var w = app.Kit.W;
             if (TopLevel.GetTopLevel(app)?.StorageProvider is not { } files) return;
-            string ending = note.IsMarkdown ? "md" : "txt";
-            var type = new FilePickerFileType(ending) { Patterns = ["*." + ending], MimeTypes = [note.IsMarkdown ? "text/markdown" : "text/plain"] };
+            string name = FileName(NameOf(app, note.Title));
             try
             {
                 if (NoteStore.LoadContent(note.Id) is not { } content) return;
-                string text = note.IsMarkdown ? MarkdownNote.Decode(content) : NoteText.Of(NotePackage.Read(content));
-                var file = await app.Pick(() => files.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = FileName(NameOf(app, note.Title)), DefaultExtension = ending, FileTypeChoices = [type] }));
-                if (file == null) return;
-                await using (var to = await file.OpenWriteAsync())
-                    await to.WriteAsync(Encoding.UTF8.GetBytes(text));
-                app.Toast(w.Of("St_ExportedTo", file.Name));
+                var (file, isWhole) = AsFile(app, note, content, ending);
+                var type = new FilePickerFileType(ending) { Patterns = ["*." + ending], MimeTypes = [mime] };
+                if (await app.Pick(() => app.Host.NewFile(files, new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ending, FileTypeChoices = [type] })) is not { } to) return;
+                await using (to) await to.WriteAsync(file);
+                app.Toast(w.Of(isWhole ? "St_ExportedTo" : "St_ExportedToImgSkip", name + "." + ending));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 app.Host.Log(ex);
                 app.Toast(w.Of("St_ExportFailed", ex.Message));
             }
+        }
+
+        // What the desktop's ExportNoteAs writes. A phone gives one file and no folder beside it, so a Markdown file goes
+        // without its pictures and says so.
+        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending)
+        {
+            var (k, w) = (app.Kit, app.Kit.W);
+            string source = note.IsMarkdown ? MarkdownNote.Decode(content) : "";
+            if (ending is "txt" or "md" && note.IsMarkdown) return (Encoding.UTF8.GetBytes(source), true);
+            var whole = note.IsMarkdown ? MarkdownView.ToNote(source, toKeep: true) : NotePackage.Read(content);
+            if (ending == "txt") return (Encoding.UTF8.GetBytes(NoteText.Of(whole)), true);
+            if (ending == "md")
+            {
+                var (text, lost) = NoteMarkdownFile.Of(whole, "note.md", NoteStore.GetAttachment);
+                return (Encoding.UTF8.GetBytes(text), lost == 0);
+            }
+            whole = RecordingText.Of(whole, hash => NoteStore.GetAttachment(hash)?.DurationMs, w["Dict_Chip"]);
+            if (ending == "rtf")
+            {
+                using var file = new MemoryStream();
+                NoteRtf.Write(whole, file, Png);
+                return (file.ToArray(), true);
+            }
+            string Hex(string brush) => k.P.Flat(brush) is ISolidColorBrush { Color: var c } ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : "#808080";
+            return (Encoding.UTF8.GetBytes(NoteHtmlFile.Page(NoteHtmlFile.Of(whole, colors: true), NameOf(app, note.Title), Hex("PaneBrush"), Hex("TextBrush"), Hex("PrimaryBrush"), Hex("CardBorderBrush"))), true);
+        }
+
+        // Rich Text knows PNG and JPEG. A picture that can't be drawn is left out.
+        private static byte[]? Png(byte[] picture)
+        {
+            try
+            {
+                using var drawn = KillerNotes.Surface.PictureBitmap.Open(picture);
+                using var file = new MemoryStream();
+                drawn.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                return file.ToArray();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
         }
 
         private static void History(AppView app, NoteRecord note)

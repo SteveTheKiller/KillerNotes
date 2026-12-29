@@ -150,14 +150,10 @@ namespace KillerNotes.Shell
 #if NET48
             string beforePlain = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
 
-            string source = MarkdownBlob.TextOf(doc);
-            string md = DetectMarkdownGlobally && PreviewDocument.IsMarkdown(source)
-                ? source
-                : MarkdownConvert.FromDocument(doc);
+            string md = AsMarkdown(doc, blob);
 #else
             string beforePlain = Documents.NoteText.Of(doc);
-            string source = PlainSource(doc);
-            string md = DetectMarkdownGlobally && MarkdownDetection.IsMarkdown(source) ? source : NoteMarkdown.Of(doc);
+            string md = NoteMarkdown.Converted(doc, DetectMarkdownGlobally);
 #endif
             NoteStore.SetFormat(note.Id, Note.FormatMarkdown, MarkdownBlob.Encode(md), md);
             PushConvertUndo(note, Note.FormatRich, beforeBlob, beforePlain);
@@ -198,12 +194,16 @@ namespace KillerNotes.Shell
         /// the rich editor has them, and flattening them to loose paragraphs lost the structure.</summary>
         internal static FlowDocument RichDocumentFromMarkdown(string markdown, double fontSize)
             => MarkdownConvert.ToDocument(markdown, fontSize, tables: true);
-#else
-        /// <summary>The note's text when it has nothing but text, or "" when it holds a picture.</summary>
-        private static string PlainSource(Documents.NoteNode note)
+
+        /// <summary>A rich note as a conversion stores it. One that holds markdown already keeps its text, by the code
+        /// the other apps use (NoteMarkdown.Converted).</summary>
+        private static string AsMarkdown(FlowDocument document, byte[]? stored)
         {
-            try { return Documents.MarkdownNote.TextOf(note); }
-            catch (InvalidOperationException) { return ""; }
+            string source = new TextRange(document.ContentStart, document.ContentEnd).Text;
+            if (!DetectMarkdownGlobally || !MarkdownDetection.IsMarkdown(source)) return MarkdownConvert.FromDocument(document);
+            try { if (stored != null) return NoteMarkdown.Converted(Documents.NotePackage.Read(stored), detects: true); }
+            catch (InvalidDataException) { }   // WPF opens some notes our reader does not
+            return MarkdownBlob.TextOf(document);
         }
 #endif
 

@@ -22,6 +22,79 @@ namespace KillerNotes.Services
             return all.Trim('\n') + "\n";
         }
 
+        /// <summary>The note as a conversion stores it. One that holds markdown already keeps its text as it was typed:
+        /// the writer would put a backslash before every sign, and the headings would be gone.</summary>
+        /// <param name="detects">Whether the setting for detecting markdown is on.</param>
+        internal static string Converted(NoteNode note, bool detects) =>
+            detects && MarkdownDetection.IsMarkdown(NoteText.Of(note)) ? Typed(note) : Of(note);
+
+        // ---- Markdown that was typed into a rich note ----
+
+        private static string Typed(NoteNode note)
+        {
+            var lines = new List<string>();
+            Typed(lines, note.Children, TextLook.Plain);
+            return string.Join("\n", lines);
+        }
+
+        private static void Typed(List<string> lines, IReadOnlyList<NoteNode> blocks, TextLook around)
+        {
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var block = blocks[i];
+                var look = around.In(block);
+                bool open = false;   // a line right under it would become a part of it
+                switch (block.Kind)
+                {
+                    case NodeKind.Paragraph when block.Children.Count == 0 && TextLook.Side(block["BorderThickness"], 3) > 0:
+                        lines.Add("---");
+                        break;
+                    case NodeKind.Paragraph:
+                        var line = new StringBuilder();
+                        foreach (var inline in block.Children) Inline(line, inline, look, false, false, false, typed: true);
+                        lines.AddRange(Checklist.ToMarkdownLine(line.ToString()).Split('\n'));
+                        break;
+                    case NodeKind.List:
+                        TypedList(lines, block, look);
+                        open = true;
+                        break;
+                    case NodeKind.Section:
+                        bool quote = TextLook.Side(block["BorderThickness"], 0) > 0;
+                        var inside = new List<string>();
+                        Typed(inside, block.Children, look);
+                        lines.AddRange(quote ? inside.Select(l => l.Length == 0 ? ">" : "> " + l) : inside);
+                        open = quote;
+                        break;
+                    case NodeKind.Table:
+                        var table = new StringBuilder();
+                        Block(table, block, 0, around);
+                        lines.AddRange(table.ToString().TrimEnd('\n').Split('\n'));
+                        open = true;
+                        break;
+                }
+                if (open && i < blocks.Count - 1 && blocks[i + 1].Children.Count > 0) lines.Add("");
+            }
+        }
+
+        private static void TypedList(List<string> lines, NoteNode list, TextLook look)
+        {
+            bool ordered = IsOrdered(list);
+            int number = StartOf(list);
+            foreach (var item in list.Children)
+            {
+                string marker = ordered ? number++.ToString(CultureInfo.InvariantCulture) + ". " : "- ";
+                var inside = new List<string>();
+                Typed(inside, item.Children, look.In(item));
+                for (int i = 0; i < inside.Count; i++)
+                    if (i > 0) lines.Add(inside[i].Length == 0 ? "" : new string(' ', marker.Length) + inside[i]);
+                    else if (Checklist.Of(inside[i], true) == Checklist.State.None) lines.Add(marker + inside[i]);
+                    else lines.Add(ordered ? marker + inside[i].Substring(2) : inside[i]);   // "- [ ] " has a dash of its own
+            }
+        }
+
+        private static bool IsOrdered(NoteNode list) => list["MarkerStyle"] is "Decimal" or "LowerLatin" or "UpperLatin" or "LowerRoman" or "UpperRoman";
+        private static int StartOf(NoteNode list) => int.TryParse(list["StartIndex"], NumberStyles.Integer, CultureInfo.InvariantCulture, out int start) ? start : 1;
+
         // ---- Blocks ----
 
         private static void Block(StringBuilder text, NoteNode block, int depth, TextLook around)
@@ -83,8 +156,8 @@ namespace KillerNotes.Services
         private static void List(StringBuilder text, NoteNode list, int depth, TextLook look)
         {
             string indent = new(' ', depth * 2);
-            bool ordered = list["MarkerStyle"] is "Decimal" or "LowerLatin" or "UpperLatin" or "LowerRoman" or "UpperRoman";
-            int number = int.TryParse(list["StartIndex"], NumberStyles.Integer, CultureInfo.InvariantCulture, out int start) ? start : 1;
+            bool ordered = IsOrdered(list);
+            int number = StartOf(list);
             foreach (var item in list.Children)
             {
                 string marker = ordered ? number++.ToString(CultureInfo.InvariantCulture) + ". " : "- ";
@@ -149,32 +222,38 @@ namespace KillerNotes.Services
             return wordless ? plain : " (" + plain + ")";
         }
 
-        private static void Inline(StringBuilder text, NoteNode inline, TextLook around, bool inBold, bool inItalic, bool inStrike)
+        /// <param name="typed">The words are markdown themselves, so they go out as they are.</param>
+        private static void Inline(StringBuilder text, NoteNode inline, TextLook around, bool inBold, bool inItalic, bool inStrike, bool typed = false)
         {
             var look = around.In(inline);
             bool strike = inStrike || NoteFormat.DecorationsOf(inline).Contains("Strikethrough");
             switch (inline.Kind)
             {
                 case NodeKind.Run:
+                    // Typed signs and real bold in one run would be four asterisks.
+                    if (typed && inline.Text.IndexOfAny(['*', '#', '`']) >= 0) { text.Append(inline.Text); break; }
                     string sign = (look.Bold && !inBold ? "**" : "") + (look.Italic && !inItalic ? "*" : "");
-                    Marked(text, MarkdownEscape.Text(inline.Text), sign + (strike ? "~~" : ""), (strike ? "~~" : "") + Reversed(sign));
+                    Marked(text, typed ? inline.Text : MarkdownEscape.Text(inline.Text), sign + (strike ? "~~" : ""), (strike ? "~~" : "") + Reversed(sign));
                     break;
 
                 case NodeKind.LineBreak:
-                    text.Append("  \n");
+                    text.Append(typed ? "\n" : "  \n");
                     break;
 
                 case NodeKind.Hyperlink:
                     var held = new StringBuilder();
-                    foreach (var child in inline.Children) Inline(held, child, look, inBold, inItalic, inStrike);
+                    foreach (var child in inline.Children) Inline(held, child, look, inBold, inItalic, inStrike, typed);
                     string label = held.ToString().Trim();
+                    // An address that became a link while it was typed, as in [the host](https://example.com).
+                    if (typed && label.TrimEnd('/') == inline["NavigateUri"]?.TrimEnd('/')) { text.Append(label); break; }
                     if (Href(inline) is { } href) text.Append('[').Append(label.Length > 0 ? label : href).Append("](").Append(href).Append(')');
                     else text.Append(label).Append(Refused(inline, label.Length == 0));
                     break;
 
                 case var kind when NoteInlines.IsSpan(kind):
                     var inner = new StringBuilder();
-                    foreach (var child in inline.Children) Inline(inner, child, look, inBold || look.Bold, inItalic || look.Italic, strike);
+                    foreach (var child in inline.Children) Inline(inner, child, look, inBold || look.Bold, inItalic || look.Italic, strike, typed);
+                    if (typed && inner.ToString().IndexOfAny(['*', '#', '`']) >= 0) { text.Append(inner); break; }
                     Marked(text, inner.ToString(), (look.Italic && !inItalic ? "*" : "") + (look.Bold && !inBold ? "**" : ""),
                         (look.Bold && !inBold ? "**" : "") + (look.Italic && !inItalic ? "*" : ""));
                     break;

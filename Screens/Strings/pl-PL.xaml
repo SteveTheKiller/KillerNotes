@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Nie udało się zapisać: {0}. Twoje zmiany nadal tu są, a zapis zostanie ponowiony automatycznie.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Ta notatka zawiera szkice lub nagrania ze starszej wersji. Otwórz ją raz w KillerNotes w systemie Windows, a będzie można ją edytować także tutaj.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Tekst z formatem</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Notatka stanie się zwykłym tekstem markdown. Poprzednia wersja zostanie w historii.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown zostanie wyświetlony jako tekst sformatowany. Poprzednia wersja zostanie w historii.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Cofnij</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Ponów</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Kolejność notatek</sys:String>

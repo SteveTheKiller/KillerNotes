@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">ذخیره ناموفق بود: {0}. ویرایش‌های شما هنوز اینجا هستند و ذخیره خودبه‌خود دوباره امتحان می‌شود.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">این یادداشت طرح‌ها یا ضبط‌هایی از یک نسخه قدیمی‌تر دارد. آن را یک بار در KillerNotes روی Windows باز کنید تا اینجا هم قابل ویرایش شود.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">متن غنی</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">یادداشت به متن ساده Markdown تبدیل می‌شود. نسخه قبلی در تاریخچه می‌ماند.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown به متن قالب‌بندی‌شده رندر می‌شود. نسخه قبلی در تاریخچه می‌ماند.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">واگرد</sys:String>
     <sys:String x:Key="Str_Phone_Redo">انجام دوباره</sys:String>
     <sys:String x:Key="Str_Phone_Sort">ترتیب یادداشت‌ها</sys:String>

@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">सहेजना विफल रहा: {0}। आपके बदलाव अब भी यहीं हैं, और सहेजने की कोशिश अपने आप फिर होगी।</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">इस नोट में पुराने संस्करण के चित्र या रिकॉर्डिंग हैं। इसे Windows पर KillerNotes में एक बार खोलें, फिर इसे यहाँ भी संपादित किया जा सकेगा।</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">रिच टेक्स्ट</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">नोट सादा Markdown टेक्स्ट बन जाता है। पिछला संस्करण इतिहास में रहता है।</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown को फ़ॉर्मैट किए हुए टेक्स्ट में रेंडर किया जाता है। पिछला संस्करण इतिहास में रहता है।</sys:String>
     <sys:String x:Key="Str_Phone_Undo">पूर्ववत करें</sys:String>
     <sys:String x:Key="Str_Phone_Redo">फिर से करें</sys:String>
     <sys:String x:Key="Str_Phone_Sort">नोट का क्रम</sys:String>

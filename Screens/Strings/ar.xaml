@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">فشل الحفظ: {0}. لا تزال تعديلاتك هنا، وستُعاد محاولة الحفظ تلقائيًا.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">تحتوي هذه الملاحظة على رسوم أو تسجيلات من إصدار أقدم. افتحها مرة واحدة في KillerNotes على Windows ليصبح تعديلها ممكنًا هنا أيضًا.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">نص منسق</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">تصبح الملاحظة نص Markdown عاديًا. يحتفظ السجل بالإصدار السابق.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">يُعرض Markdown كنص منسق. يحتفظ السجل بالإصدار السابق.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">تراجع</sys:String>
     <sys:String x:Key="Str_Phone_Redo">إعادة</sys:String>
     <sys:String x:Key="Str_Phone_Sort">ترتيب الملاحظات</sys:String>

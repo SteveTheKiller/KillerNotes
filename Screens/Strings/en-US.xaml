@@ -6,6 +6,11 @@
          own files in the Strings folder of the repository. -->
     <sys:String x:Key="Str_Phone_SaveFailed">Save failed: {0}. Your edits are still here, and saving is tried again by itself.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">This note holds sketches or recordings from an older version. Open it once in KillerNotes on Windows, and it can be edited here too.</sys:String>
+    <!-- On a tile of the note card, so no word in it may be long. -->
+    <sys:String x:Key="Str_Phone_CardRich">Rich text</sys:String>
+    <!-- In place of the desktop's, which name Ctrl+Z. -->
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">The note becomes plain markdown text. History keeps the version before it.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">The markdown is rendered into formatted text. History keeps the version before it.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Undo</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Redo</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Order of the notes</sys:String>

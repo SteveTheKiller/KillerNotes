@@ -36,6 +36,12 @@
     <Compile Include="..\Services\PreviewDocument.cs;..\Services\NoteHtml.cs;..\Services\HtmlSpans.cs;..\Services\Headings.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- A note as another kind of note, or as a file, by the code of the desktop apps. -->
+  <ItemGroup>
+    <Compile Include="..\Services\NoteMarkdown.cs;..\Services\NoteMarkdownFile.cs;..\Services\MarkdownExport.cs;..\Services\MarkdownEscape.cs;..\Services\Checklist.cs;..\Services\TextLook.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="..\Services\NoteHtmlFile.cs;..\Services\NoteRtf.cs;..\Services\NoteRtf.Read.cs;..\Linux\RecordingText.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- And the calculator counts the same way in each. -->
   <ItemGroup>
     <Compile Include="..\Services\CalcEngine.cs" Link="CalcEngine.cs" />

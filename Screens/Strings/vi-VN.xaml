@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Lưu thất bại: {0}. Nội dung chỉnh sửa của bạn vẫn còn ở đây và ứng dụng sẽ tự thử lưu lại.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Ghi chú này có bản phác thảo hoặc bản ghi âm từ phiên bản cũ. Hãy mở nó một lần trong KillerNotes trên Windows, sau đó có thể chỉnh sửa cả ở đây.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Có định dạng</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Ghi chú sẽ thành văn bản markdown thuần. Phiên bản trước vẫn còn trong lịch sử.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown được kết xuất thành văn bản có định dạng. Phiên bản trước vẫn còn trong lịch sử.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Hoàn tác</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Làm lại</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Thứ tự ghi chú</sys:String>

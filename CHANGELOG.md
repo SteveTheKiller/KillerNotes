@@ -19,11 +19,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a window that opens maximized shows the Restore button right away.
 - The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
+- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and the command line keeps its Markdown signs too.
 
 ### Added
 
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the side panel, and App Settings can turn the detection off.
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
+- Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.
+- Android exports a note as text, Rich Text, a web page or Markdown. Share and Export are one tile on the note's card.
 
 ## [2.0.2] - 2026-12-28
 

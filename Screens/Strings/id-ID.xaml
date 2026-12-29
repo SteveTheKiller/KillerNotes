@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Penyimpanan gagal: {0}. Edit Anda masih ada di sini, dan penyimpanan akan dicoba lagi secara otomatis.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Catatan ini berisi sketsa atau rekaman dari versi lama. Buka sekali di KillerNotes pada Windows, lalu catatan ini juga bisa diedit di sini.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Teks kaya</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Catatan menjadi teks Markdown biasa. Versi sebelumnya tetap ada di riwayat.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown dirender menjadi teks berformat. Versi sebelumnya tetap ada di riwayat.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Urungkan</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Ulangi</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Urutan catatan</sys:String>

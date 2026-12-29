@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Shranjevanje ni uspelo: {0}. Spremembe so še vedno tukaj, shranjevanje pa se bo ponovilo samo.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Ta zapisek vsebuje skice ali posnetke iz starejše različice. Enkrat ga odprite v programu KillerNotes v sistemu Windows, nato ga boste lahko urejali tudi tukaj.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Obogateno besedilo</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Zapisek postane navadno besedilo Markdown. Prejšnja različica ostane v zgodovini.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown se izriše kot oblikovano besedilo. Prejšnja različica ostane v zgodovini.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Razveljavi</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Uveljavi</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Vrstni red zapiskov</sys:String>

@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">保存失败：{0}。您的编辑内容仍在这里，稍后会自动重试。</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">此笔记包含旧版本的草图或录音。在 Windows 版 KillerNotes 中打开一次后，这里也可以编辑。</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">富文本</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">笔记将变为纯 Markdown 文本。之前的版本会保留在历史中。</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown 将呈现为带格式的文本。之前的版本会保留在历史中。</sys:String>
     <sys:String x:Key="Str_Phone_Undo">撤销</sys:String>
     <sys:String x:Key="Str_Phone_Redo">重做</sys:String>
     <sys:String x:Key="Str_Phone_Sort">笔记排序</sys:String>

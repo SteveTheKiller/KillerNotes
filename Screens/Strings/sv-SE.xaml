@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Det gick inte att spara: {0}. Dina ändringar finns kvar här och ett nytt försök görs automatiskt.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Den här anteckningen har skisser eller inspelningar från en äldre version. Öppna den en gång i KillerNotes på Windows, så går den att redigera här också.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Formaterad text</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Anteckningen blir ren Markdown-text. Den tidigare versionen finns kvar i historiken.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown-koden återges som formaterad text. Den tidigare versionen finns kvar i historiken.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Ångra</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Gör om</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Anteckningarnas ordning</sys:String>

@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Lagring mislyktes: {0}. Endringene dine er fortsatt her, og lagringen prøves igjen av seg selv.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Dette notatet har skisser eller opptak fra en eldre versjon. Åpne det én gang i KillerNotes på Windows, så kan det redigeres her også.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Rik tekst</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Notatet blir ren Markdown-tekst. Den forrige versjonen blir liggende i loggen.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown gjengis som formatert tekst. Den forrige versjonen blir liggende i loggen.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Angre</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Gjør om</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Rekkefølge på notatene</sys:String>

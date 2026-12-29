@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">محفوظ کرنا ناکام ہو گیا: {0}۔ آپ کی ترمیمات اب بھی یہاں ہیں، اور محفوظ کرنے کی کوشش خود بخود دوبارہ ہوگی۔</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">اس نوٹ میں پرانے ورژن کے خاکے یا ریکارڈنگز ہیں۔ اسے Windows پر KillerNotes میں ایک بار کھولیں، پھر یہاں بھی اس میں ترمیم ہو سکے گی۔</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">رچ ٹیکسٹ</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">نوٹ سادہ markdown متن بن جاتا ہے۔ پچھلا ورژن ہسٹری میں رہتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">markdown کو فارمیٹ شدہ متن میں رینڈر کیا جاتا ہے۔ پچھلا ورژن ہسٹری میں رہتا ہے۔</sys:String>
     <sys:String x:Key="Str_Phone_Undo">کالعدم کریں</sys:String>
     <sys:String x:Key="Str_Phone_Redo">دوبارہ کریں</sys:String>
     <sys:String x:Key="Str_Phone_Sort">نوٹس کی ترتیب</sys:String>

@@ -138,10 +138,10 @@ namespace KillerNotes.Shell
                         NoteStore.Snapshot(result.Id, force: true);
                         string plain; byte[] blob;
 #if NET48
-                        if (target == Note.FormatMarkdown) { plain = MarkdownConvert.FromDocument(document); blob = MarkdownBlob.Encode(plain); }
+                        if (target == Note.FormatMarkdown) { plain = AsMarkdown(document, NoteStore.LoadContent(result.Id)); blob = MarkdownBlob.Encode(plain); }
                         else { var range = new TextRange(document.ContentStart, document.ContentEnd); plain = range.Text; using var stream = new MemoryStream(); range.Save(stream, DataFormats.XamlPackage); blob = stream.ToArray(); }
 #else
-                        if (target == Note.FormatMarkdown) { plain = NoteMarkdown.Of(document); blob = MarkdownBlob.Encode(plain); }
+                        if (target == Note.FormatMarkdown) { plain = NoteMarkdown.Converted(document, DetectMarkdownGlobally); blob = MarkdownBlob.Encode(plain); }
                         else { plain = DocumentText(document); blob = Documents.NotePackage.Write(document); }
 #endif
                         NoteStore.SetFormat(result.Id, target, blob, plain); NoteStore.SetLinks(result.Id, WikiLinks.Parse(plain));

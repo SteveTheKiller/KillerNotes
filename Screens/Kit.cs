@@ -17,6 +17,18 @@ namespace KillerNotes.Screens
         private static readonly HashSet<string> Dots = ["more", "bullets", "custom"];
         private static readonly HashSet<string> Directions = ["left", "right", "back", "indent", "outdent", "bullets", "undo", "redo"];
 
+        /// <summary>One of the two icons for changing a note's kind, as high as the others and wider. Their arrow turns
+        /// around with the text, and nothing else in them shows it.</summary>
+        internal Control WideIcon(string name, double height, string color) => new Viewbox
+        {
+            Width = height * 40 / 24, Height = height,
+            Child = new Canvas
+            {
+                Width = 40, Height = 24,
+                Children = { new Avalonia.Controls.Shapes.Path { Data = Icons.Get(name), Stroke = P.Flat(color), StrokeThickness = 1.6, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round } },
+            },
+        };
+
         /// <summary>The app's name as its sign: one word in typewriter, one in paint.</summary>
         // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
         // drop the bigger word below the smaller one.

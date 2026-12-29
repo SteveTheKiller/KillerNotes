@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">儲存失敗：{0}。您的編輯內容仍在這裡，稍後會自動重試。</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">這則筆記含有舊版本的草圖或錄音。在 Windows 版 KillerNotes 中開啟一次後，就能在這裡編輯。</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">格式化文字</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">筆記將變成純 Markdown 文字。先前的版本會保留在歷程中。</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown 會呈現為帶格式的文字。先前的版本會保留在歷程中。</sys:String>
     <sys:String x:Key="Str_Phone_Undo">復原</sys:String>
     <sys:String x:Key="Str_Phone_Redo">取消復原</sys:String>
     <sys:String x:Key="Str_Phone_Sort">筆記排序</sys:String>

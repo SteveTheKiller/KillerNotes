@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">저장하지 못했습니다: {0}. 편집 내용은 그대로 남아 있으며 자동으로 다시 저장을 시도합니다.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">이 메모에는 이전 버전의 스케치나 녹음이 들어 있습니다. Windows용 KillerNotes에서 한 번 열면 여기에서도 편집할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">서식 있는 텍스트</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">메모가 일반 Markdown 텍스트가 됩니다. 이전 버전은 기록에 남습니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown이 서식 있는 텍스트로 렌더링됩니다. 이전 버전은 기록에 남습니다.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">실행 취소</sys:String>
     <sys:String x:Key="Str_Phone_Redo">다시 실행</sys:String>
     <sys:String x:Key="Str_Phone_Sort">메모 순서</sys:String>

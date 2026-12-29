@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Uložení se nezdařilo: {0}. Vaše úpravy tu stále jsou a uložení se samo zkusí znovu.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Tato poznámka obsahuje skici nebo nahrávky ze starší verze. Otevřete ji jednou v KillerNotes ve Windows a půjde upravovat i tady.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Formátovaný text</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Z poznámky se stane prostý text v markdownu. Předchozí verze zůstane v historii.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown se vykreslí jako formátovaný text. Předchozí verze zůstane v historii.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Zpět</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Znovu</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Pořadí poznámek</sys:String>

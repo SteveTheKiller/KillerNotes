@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">保存に失敗しました: {0}。編集内容はここに残っており、保存は自動的に再試行されます。</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">このノートには古いバージョンのスケッチまたは録音が含まれています。Windows の KillerNotes で一度開くと、ここでも編集できるようになります。</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">リッチ テキスト</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">ノートはプレーンなマークダウン テキストになります。変換前のバージョンは履歴に残ります。</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">マークダウンが書式付きテキストとして表示されます。変換前のバージョンは履歴に残ります。</sys:String>
     <sys:String x:Key="Str_Phone_Undo">元に戻す</sys:String>
     <sys:String x:Key="Str_Phone_Redo">やり直し</sys:String>
     <sys:String x:Key="Str_Phone_Sort">ノートの並び順</sys:String>

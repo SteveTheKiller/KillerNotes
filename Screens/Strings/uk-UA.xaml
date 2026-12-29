@@ -4,6 +4,11 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Не вдалося зберегти: {0}. Ваші зміни залишилися тут, спроба повториться сама.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">У цій нотатці є ескізи або записи зі старішої версії. Відкрийте її один раз у KillerNotes для Windows, і її можна буде редагувати й тут.</sys:String>
+    <!-- In place of the desktop's, which is too long for a tile. -->
+    <sys:String x:Key="Str_Card_Rename">Назва</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Текст із форматом</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">Нотатка стане звичайним текстом Markdown. Попередня версія залишиться в історії.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Markdown буде показано як форматований текст. Попередня версія залишиться в історії.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Скасувати</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Повторити</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Порядок нотаток</sys:String>

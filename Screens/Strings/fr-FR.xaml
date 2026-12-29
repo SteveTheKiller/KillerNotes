@@ -4,6 +4,9 @@
 
     <sys:String x:Key="Str_Phone_SaveFailed">Échec de l'enregistrement : {0}. Vos modifications sont toujours là et une nouvelle tentative aura lieu automatiquement.</sys:String>
     <sys:String x:Key="Str_Phone_OldAttachments">Cette note contient des croquis ou des enregistrements d'une ancienne version. Ouvrez-la une fois dans KillerNotes sous Windows pour pouvoir aussi la modifier ici.</sys:String>
+    <sys:String x:Key="Str_Phone_CardRich">Texte enrichi</sys:String>
+    <sys:String x:Key="Str_Dlg_ToMarkdownBody">La note devient du texte markdown brut. L'historique garde la version précédente.</sys:String>
+    <sys:String x:Key="Str_Dlg_ToRichBody">Le markdown est rendu en texte mis en forme. L'historique garde la version précédente.</sys:String>
     <sys:String x:Key="Str_Phone_Undo">Annuler</sys:String>
     <sys:String x:Key="Str_Phone_Redo">Rétablir</sys:String>
     <sys:String x:Key="Str_Phone_Sort">Ordre des notes</sys:String>
