@@ -158,7 +158,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=12">
 <link rel="stylesheet" href="landing-tab-pick.css?v=1">
-<link rel="stylesheet" href="landing-android.css?v=5">
+<link rel="stylesheet" href="landing-android.css?v=6">
 <link rel="stylesheet" href="sums.css?v=9">
 <link rel="stylesheet" href="killersetup.css?v=3">
 </head>
@@ -245,7 +245,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <p class="tagline" data-i18n="tagline">One searchable, encrypted notepad instead of 80 Notepad tabs - rich text, inline images, real tables, and every note always saved, shareable as tear-off .knote files.</p>
 <div class="cta-row">
 <a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerNotes.exe" class="download-btn kset-get"><img src="brand/killersetup.png?v=2" alt="" width="38" height="38"><span><b data-i18n="kset_get">Download KillerSetup</b><small dir="ltr"></small></span></a>
-<a href="#android" class="gh-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_get">Get it for Android</span></a>
+<a href="https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk" class="gh-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_get">Get it for Android</span></a>
 <a href="#grp-6" class="gh-btn kset-linux"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="kset_linux">KillerSetup for Linux</span></a>
 </div>
 <div class="package-commands">
@@ -290,39 +290,12 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 </div>
 </section>
 
-<!-- The hash is filled in, and its block loses "hidden", when the APK is released. Its markup differs from the
-     hero's on purpose: release.ps1 writes the size, date and hash of the Windows app into every block that
-     looks like those. -->
-<section class="android" id="android" aria-labelledby="android-title">
-<h2 class="sec-h" id="android-title" data-i18n="and_h">The whole notepad, on your phone</h2>
-<div class="feature-stage">
-<div class="android-copy">
-<p class="android-lead" data-i18n="and_p">KillerNotes for Android is a full editor, not just a viewer. Write, draw, and record wherever the work is, and keep every note on your phone.</p>
-<div class="fx-list">
-<div class="feature-card" id="sync"><h3 data-i18n="sy_t">The same on all your devices</h3><p data-i18n="sy_d">Turn on sync, scan a code with your phone or type it on another computer, and all of them show the same notes, pictures and recordings. It's off until you turn it on. Everything is encrypted on your device before it's sent, and only your devices and your recovery code can open it. I can't read it.</p></div>
-<div class="feature-card"><h3 data-i18n="and_crypt_t">Locked like on Windows</h3><p data-i18n="and_crypt_d">A password encrypts the whole notepad with the same AES-256 encryption. Open it with the password or your fingerprint, and it locks again when the screen does.</p></div>
-<div class="feature-card"><h3 data-i18n="and_work_t">Works offline</h3><p data-i18n="and_work_d">Notes, groups, tags, sketches, Markdown, and the calculator all run on the phone itself.</p></div>
-<div class="feature-card"><h3 data-i18n="and_rec_t">Talk, and get text</h3><p data-i18n="sy_rec_d">Record into a note and turn the recording into text on the phone itself. You download a speech model once, and after that it needs no connection.</p></div>
-<div class="feature-card"><h3 data-i18n="and_look_t">Looks like yours</h3><p data-i18n="and_look_d">The same 14 themes and 28 languages as on Windows, plus a full screen mode and a layout for tablets.</p></div>
-</div>
-<div class="android-get">
-<a href="https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_dl">Download for Android</span></a>
-<span class="android-req" data-i18n="and_req">Android 10 or newer, 64-bit</span>
-</div>
-</div>
-<div class="android-phones">
-<button class="fx-shot" type="button" data-idx="16"><img src="screenshots/android-1.jpg" alt="" width="780" height="1688" loading="lazy"></button>
-<button class="fx-shot" type="button" data-idx="17"><img src="screenshots/android-2.jpg" alt="" width="780" height="1688" loading="lazy"></button>
-<button class="fx-shot" type="button" data-idx="18"><img src="screenshots/android-3.jpg" alt="" width="780" height="1688" loading="lazy"></button>
-</div>
-</div>
-</section>
-
 <section class="features2" aria-labelledby="features-title">
 <h2 class="sec-h" id="features-title" data-i18n="features_h">What it does</h2>
 <div class="tabs" role="tablist">
 <button class="tab on" type="button" role="tab" id="grp-tab-0" aria-controls="grp-0" aria-selected="true" data-tab="0" data-i18n="grp_write">Write &amp; find</button>
 <button class="tab" type="button" role="tab" id="grp-tab-6" aria-controls="grp-6" aria-selected="false" data-tab="6" data-i18n="grp_linux">Linux</button>
+<button class="tab" type="button" role="tab" id="grp-tab-7" aria-controls="android" aria-selected="false" data-tab="7">Android</button>
 <button class="tab" type="button" role="tab" id="grp-tab-1" aria-controls="grp-1" aria-selected="false" data-tab="1" data-i18n="grp_organize">Organize &amp; protect</button>
 <button class="tab" type="button" role="tab" id="grp-tab-2" aria-controls="grp-2" aria-selected="false" data-tab="2" data-i18n="grp_tools">Built-in tools</button>
 <button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3" data-i18n="grp_files">Import &amp; export</button>
@@ -383,6 +356,26 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <div class="fx-list lin-more">
 <div class="feature-card"><h3 data-i18n="f_lin_same_t">The same notepad</h3><p data-i18n="f_lin_same_d">The same notes, themes and languages as on Windows, on Wayland or X11. A .kndb file is the same file on both systems, including one encrypted with a password, so a notepad made on one opens on the other.</p></div>
 <div class="feature-card"><h3 data-i18n="f_lin_desk_t">Part of your desktop</h3><p data-i18n="f_lin_desk_d">The menu entry opens KillerNotes, and double-clicking a <code>.knote</code> or <code>.kndb</code> file opens it there. KillerNotes can keep running after you close its window, with a tray icon on desktops that have one.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="7" id="android" role="tabpanel" aria-labelledby="grp-tab-7">
+<div class="android-tab">
+<div class="android-phones">
+<button class="fx-shot" type="button" data-idx="18"><img src="screenshots/android-3.jpg" alt="" width="780" height="1688" loading="lazy"></button>
+</div>
+<div class="android-copy">
+<div class="fx-list">
+<div class="feature-card" id="sync"><h3 data-i18n="sy_t">The same on all your devices</h3><p data-i18n="sy_d">Turn on sync, scan a code with your phone or type it on another computer, and all of them show the same notes, pictures and recordings. It's off until you turn it on. Everything is encrypted on your device before it's sent, and only your devices and your recovery code can open it. I can't read it.</p></div>
+<div class="feature-card"><h3 data-i18n="and_crypt_t">Locked like on Windows</h3><p data-i18n="and_crypt_d">A password encrypts the whole notepad with the same AES-256 encryption. Open it with the password or your fingerprint, and it locks again when the screen does.</p></div>
+<div class="feature-card"><h3 data-i18n="and_work_t">Works offline</h3><p data-i18n="and_work_d">Notes, groups, tags, sketches, Markdown, and the calculator all run on the phone itself.</p></div>
+<div class="feature-card"><h3 data-i18n="and_rec_t">Talk, and get text</h3><p data-i18n="sy_rec_d">Record into a note and turn the recording into text on the phone itself. You download a speech model once, and after that it needs no connection.</p></div>
+<div class="feature-card"><h3 data-i18n="and_look_t">Looks like yours</h3><p data-i18n="and_look_d">The same 14 themes and 28 languages as on Windows, plus a full screen mode and a layout for tablets.</p></div>
+</div>
+<div class="android-get">
+<a href="https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_dl">Download for Android</span></a>
+<span class="android-req" data-i18n="and_req">Android 10 or newer, 64-bit</span>
+</div>
+</div>
 </div>
 </div>
 <div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
@@ -512,8 +505,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <span data-i18n="shot_and_trio">Light, Delirium and Greed on three phones: two open notes and the note list.</span>
 <span data-i18n="shot_sync">The same notes on a PC and three phones: sync keeps every device up to date.</span>
 </div>
-<script src="landing-tabs.js?v=8"></script><script src="landing-tab-pick.js?v=1"></script>
-<script src="kn-i18n.js?v=35"></script>
+<script src="landing-tabs.js?v=9"></script><script src="landing-tab-pick.js?v=1"></script><script src="kn-i18n.js?v=35"></script>
 <script src="kn-i18n-170.js?v=8"></script>
 <script src="kn-i18n-ar.js?v=5"></script><script src="kn-i18n-he.js?v=5"></script><script src="kn-i18n-fa.js?v=6"></script><script src="kn-i18n-ur.js?v=5"></script><script src="kn-i18n-hi.js?v=5"></script><script src="kn-i18n-id.js?v=5"></script>
 <script src="kn-i18n-android.js?v=3"></script>
