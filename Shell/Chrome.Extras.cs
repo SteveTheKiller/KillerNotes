@@ -81,7 +81,7 @@ namespace KillerNotes.Shell
             if (_fullscreen && !_fsSwitching && WindowState != WindowState.Maximized) _fullscreen = false;
             // Square the corners when flush to screen edges, round when floating.
             ApplyCornerState();
-            MaximizeBtn?.ToolTip = FindResource(WindowState == WindowState.Maximized ? "Str_Sys_Restore" : "Str_Sys_Maximize");
+            DescribeMaximizeButton();   // ActionShortcuts.cs
         }
 
         // Fullscreen (F11) maximizes over the WHOLE monitor instead of the work area, so the

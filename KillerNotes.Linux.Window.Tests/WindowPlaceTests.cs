@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using KillerFamily.Shell;
 using KillerFamily.Windowing;
 using KillerNotes.Services;
@@ -136,6 +137,46 @@ namespace KillerNotes.Linux.Window.Tests
             }
             finally { App.OnWayland = false; await CloseForGood(real, window); }
         });
+
+        /// <summary>Its button restores it then, so it shows that mark and says so before anything changes the window.</summary>
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(true, true)]
+        [InlineData(false, false)]
+        public Task TheMaximizeButtonIsRightAsTheWindowOpens(bool wayland, bool maximized) => RealWindow.Run(async real =>
+        {
+            App.OnWayland = wayland;
+            MainWindow? window = null;
+            try
+            {
+                window = Open(real, maximized);
+                Assert.Equal(maximized ? WindowState.Maximized : WindowState.Normal, window.WindowState);
+                var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "MaximizeBtn");
+                Assert.Contains(maximized ? "\uE923" : "\uE922", button.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+                Assert.Equal((maximized ? "Restore" : "Maximize", maximized ? "Restore" : "Maximize"), (Tip(real, button), Avalonia.Automation.AutomationProperties.GetName(button)));
+
+                window.WindowState = maximized ? WindowState.Normal : WindowState.Maximized;
+                real.Settle();
+                Assert.Equal((maximized ? "Maximize" : "Restore", maximized ? "Maximize" : "Restore"), (Tip(real, button), Avalonia.Automation.AutomationProperties.GetName(button)));
+            }
+            finally
+            {
+                App.OnWayland = false;
+                if (window != null) await CloseForGood(real, window);
+            }
+        });
+
+        /// <summary>The tip's first line. Its words load as it shows, and the shortcut stands below them.</summary>
+        private static string? Tip(RealWindow real, Button button)
+        {
+            ToolTip.SetIsOpen(button, true);
+            real.Settle();
+            var lines = Assert.IsAssignableFrom<Panel>(ToolTip.GetTip(button));
+            string? words = ((TextBlock)lines.Children[0]).Text;
+            ToolTip.SetIsOpen(button, false);
+            real.Settle();
+            return words;
+        }
 
         private static MainWindow Open(RealWindow real, bool maximized = false)
         {

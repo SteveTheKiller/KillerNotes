@@ -149,9 +149,8 @@ public partial class MainWindow
             if (normalAgain) TakeNormalPlace();
         }
         if (MaximizeBtn == null) return;
-        bool maximized = WindowState == WindowState.Maximized;
-        SetMaximizeGlyph(MaximizeBtn, char.ConvertFromUtf32(maximized ? 0xE923 : 0xE922));
-        MaximizeBtn.ToolTip = FindResource(maximized ? "Str_Sys_Restore" : "Str_Sys_Maximize");
+        SetMaximizeGlyph(MaximizeBtn, char.ConvertFromUtf32(WindowState == WindowState.Maximized ? 0xE923 : 0xE922));
+        DescribeMaximizeButton();
     }
 
     // 98SE draws its box beside the glyph, so there only the glyph's own text changes.

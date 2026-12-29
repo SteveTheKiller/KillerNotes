@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. It used to come out with a control character, and a group created under another one landed on its own.
 - The command line's trash list shows when each note was created and changed, and answers no longer carry empty fields.
 - On Windows, a window that opens maximized shows the Restore button right away.
+- The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
 
 ## [2.0.2] - 2026-12-28
 

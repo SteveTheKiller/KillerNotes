@@ -153,14 +153,22 @@ namespace KillerNotes.Shell
                 ("FmtStrikeBtn", "Str_KS_Strike"), ("FmtMonoBtn", "Str_KS_Mono"),
                 ("FmtCheckBtn", "Str_KS_Checkbox"), ("FmtHeadingBtn", "Str_KS_Headings"),
                 ("FmtRuleBtn", "Str_KS_Rule"), ("CloseBtn", "Str_Sys_Close"),
-                ("MaximizeBtn", "Str_Sys_Maximize"), ("MinimizeBtn", "Str_Sys_Minimize")
+                ("MinimizeBtn", "Str_Sys_Minimize")
             ];
             foreach (var (name, label) in aliases)
-            {
-                var binding = KsTable.Last(b => b.Label == label && b.Keys.Length > 0);
-                if (FindName(name) is FrameworkElement surface)
-                    DescribeSurface(surface, label, binding.Keys);
-            }
+                if (FindName(name) is FrameworkElement surface) DescribeSurface(surface, label, KeysOf(label));
+            DescribeMaximizeButton();
+        }
+
+        private static string KeysOf(string label) => KsTable.Last(b => b.Label == label && b.Keys.Length > 0).Keys;
+
+        /// <summary>The button's name, tip and shortcut are those of what it does now. Said again whenever the window's
+        /// state changes, and once the window has its saved state.</summary>
+        private void DescribeMaximizeButton()
+        {
+            if (MaximizeBtn == null) return;
+            string label = WindowState == WindowState.Maximized ? "Str_Sys_Restore" : "Str_Sys_Maximize";
+            DescribeSurface(MaximizeBtn, label, KeysOf(label));
         }
 
         private static void DescribeSurface(FrameworkElement surface, string label, string gesture)
