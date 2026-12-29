@@ -158,13 +158,13 @@ namespace KillerNotes.Tests
             Assert.Contains(@"\rtlrow", rtf);
         });
 
-        // Text that names no font gets the file's default one (\deff) in Word.
+        // Text in a list names the note's font. Without a name Word would give it the file's default one.
         [Theory]
         [InlineData(false, null, "Segoe UI")]
         [InlineData(true, null, "Segoe UI")]
         [InlineData(false, "Verdana", "Verdana")]
         [InlineData(true, "Verdana", "Verdana")]
-        public void AnRtfExportNamesTheNotesFontAsItsDefault(bool shifted, string? own, string font) => Sta.Run(() =>
+        public void AnRtfExportNamesTheNotesFontOnTheText(bool shifted, string? own, string font) => Sta.Run(() =>
         {
             var two = new Run("2");
             if (shifted) (two.BaselineAlignment, two.FontSize) = (BaselineAlignment.Subscript, 8);
@@ -174,8 +174,8 @@ namespace KillerNotes.Tests
             using var file = new MemoryStream();
             Shell.MainWindow.WriteRtf(document, file);
             string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
-            string standard = System.Text.RegularExpressions.Regex.Match(rtf, @"\\deff(\d+)").Groups[1].Value;
-            Assert.Equal(font, System.Text.RegularExpressions.Regex.Match(rtf, @"\{\\f" + standard + @"\\[^ ]* ([^;]+);").Groups[1].Value);
+            string used = System.Text.RegularExpressions.Regex.Match(rtf, @"\{\\f(\d+)[^ {}]* 2\}").Groups[1].Value;
+            Assert.Equal(font, System.Text.RegularExpressions.Regex.Match(rtf, @"\{\\f" + used + @"\\[^ ]* ([^;]+);").Groups[1].Value);
             Assert.DoesNotContain("Georgia", rtf);
         });
 
