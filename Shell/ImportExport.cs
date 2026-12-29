@@ -280,7 +280,7 @@ namespace KillerNotes.Shell
         }
 
 #if NET48
-        private static FlowDocument RenderedMarkdown(string source) => MarkdownConvert.ToDocument(source, 14);
+        private static FlowDocument RenderedMarkdown(string source) => MarkdownConvert.ToDocument(source, 14, tables: true);
 
         /// <summary>The open note with edits that could not be saved.</summary>
         private FlowDocument OpenExportDocument(bool rendered) =>

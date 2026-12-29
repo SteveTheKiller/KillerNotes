@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
+- On Windows, exporting a Markdown note to Rich Text or a web page keeps its tables.
 - Joining a line of code to a plain line no longer leaves old syntax colors in the middle of a word.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. It used to come out with a control character, and a group created under another one landed on its own.
 - The command line's trash list shows when each note was created and changed, and answers no longer carry empty fields.

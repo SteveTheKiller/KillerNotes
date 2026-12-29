@@ -195,6 +195,24 @@ namespace KillerNotes.Tests
             Assert.DoesNotContain("**bold**", html);
         });
 
+        [Fact]
+        public void AMarkdownNotesTableIsExportedAsATable() => Sta.Run(() =>
+        {
+            using var store = new TempStore();
+            const string source = "| Song | Key |\n|---|---|\n| Amp | E |\n\nend";
+            long id = NoteStore.Create("Md", Note.FormatMarkdown);
+            NoteStore.SaveMarkdown(id, "Md", MarkdownBlob.Encode(source), source);
+
+            string html = HtmlExport.FragmentFromDocument(MainWindow.LoadExportDocument(id));
+            Assert.Contains("<table", html);
+            Assert.Contains("Amp", html);
+
+            using var file = new MemoryStream();
+            MainWindow.WriteRtf(MainWindow.LoadExportDocument(id), file);
+            string rtf = Encoding.ASCII.GetString(file.ToArray());
+            Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(rtf, @"\\row\b").Count);
+        });
+
         // ---- BF-106 ----
 
         [Fact]
