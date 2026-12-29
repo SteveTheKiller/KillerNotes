@@ -104,7 +104,7 @@ namespace KillerFamily.Sync
         /// <summary>The same, but <see cref="Saved"/> didn't come back with an answer. So it may count already, and whoever doesn't keep it may have none.</summary>
         public bool MayCount => _fresh != null && _tried;
         /// <summary>Whether devices and the recovery code can be changed here and now.</summary>
-        public bool CanChange => _host.Loop is { Removed: false } && Status is { ListIsAt: null, Question: null };
+        public bool CanChange => _host.Loop is { Removed: false } && Status is { ListIsAt: null, Question: null, Stopped: SyncStop.None };
         /// <summary>What goes into the picture for a phone's camera. A browser never sends what stands behind the # to a website.</summary>
         public string LinkOf(SyncCode code) => code.Kind == SyncCodeKind.Pairing ? Link + "#" + code : code.ToString();
 

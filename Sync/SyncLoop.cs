@@ -194,6 +194,8 @@ namespace KillerFamily.Sync
 
         /// <summary>A signed step took this device off the list. It sends nothing anymore.</summary>
         public bool Removed { get; private set; }
+        /// <summary>It was removed, or it has stopped by itself. Either way it reads and sends nothing.</summary>
+        private bool Halted { get; set; }
         /// <summary>This device's own number in here, for an app that has to take its keys away without this file (<see cref="SyncMeans.Forget"/>). It never leaves the device, and no log may have it.</summary>
         public string Device => _me.Keys.Id.ToString();
         /// <summary>Without a server, two devices changed the list at the same moment. One of them has to be paired again.</summary>
@@ -249,13 +251,13 @@ namespace KillerFamily.Sync
             await _one.WaitAsync(stop).ConfigureAwait(false);
             try
             {
-                if (await In(b => Stopped, stop).ConfigureAwait(false) != SyncStop.None) { await Tell(stop).ConfigureAwait(false); return true; }
+                if (await In(b => Stopped, stop).ConfigureAwait(false) != SyncStop.None) { await OnlyHear(stop).ConfigureAwait(false); await Tell(stop).ConfigureAwait(false); return true; }
                 var open = _roads.Where(r => r.Until == null).ToList(); _older = _called = _moved = false; bool both = await In(b => Hold, stop).ConfigureAwait(false) == 0 || await OnlyRead(open, stop).ConfigureAwait(false);
                 if (both) await Both(open, stop).ConfigureAwait(false);
-                if (_older && !Removed) await OnlyRead(open, stop).ConfigureAwait(false);
-                if (Removed) await EndOffers(stop).ConfigureAwait(false);
+                if (_older && !Halted) await OnlyRead(open, stop).ConfigureAwait(false);
+                if (Halted)await EndOffers(stop).ConfigureAwait(false);
                 await Tell(stop).ConfigureAwait(false);
-                if (both && !_older && !Removed) { await Rest(open, stop).ConfigureAwait(false); if (_wrote || _moved || open.Count < _roads.Length) await Tell(stop).ConfigureAwait(false); }
+                if (both && !_older && !Halted) { await Rest(open, stop).ConfigureAwait(false); if (_wrote || _moved || open.Count < _roads.Length) await Tell(stop).ConfigureAwait(false); }
                 return true;
             }
             catch (SyncStopException ex)
@@ -267,13 +269,32 @@ namespace KillerFamily.Sync
             finally { _one.Release(); }
         }
 
+        /// <summary>
+        /// This device has stopped. All that's left for it is to hear that somebody removed it, because a phone erases itself then.
+        /// It reads none of the items for that and changes none, as maybe that isn't possible.
+        /// </summary>
+        private async Task OnlyHear(CancellationToken stop)
+        {
+            var open = _roads.Where(r => r.Until == null && r.Way != SyncWay.Local).ToList();
+            foreach (var road in open.ToArray())
+            {
+                if (Removed) return;
+                await On(road, open, async () =>
+                {
+                    var steps = await road.Place.Steps(await In(b => b.Mark(road.Way, steps: true), stop).ConfigureAwait(false), stop).ConfigureAwait(false);
+                    if (steps.Count > 0) await In(b => { if (b.HearsItsRemoval(road.Way, steps)) Keep(_app.Store, b.List, b.Keys); return 0; }, stop).ConfigureAwait(false);
+                    road.Trouble = null;
+                }).ConfigureAwait(false);
+            }
+        }
+
         /// <summary>Reads and writes.</summary>
         private async Task Both(List<Road> open, CancellationToken stop)
         {
             bool looked = false; var lockedOut = new HashSet<SyncId>();
             for (int i = 0; i < Tries; i++)
             {
-                for (int round = 0; round < Rounds && open.Count > 0 && !Removed && !_older; round++)
+                for (int round = 0; round < Rounds && open.Count > 0 && !Halted && !_older; round++)
                 {
                     bool busy = false;
                     foreach (var road in open.ToArray())
@@ -283,7 +304,7 @@ namespace KillerFamily.Sync
                         await On(road, open, async () =>
                         {
                             if (round == 0) { await Make(road, stop).ConfigureAwait(false); await Learn(road, stop).ConfigureAwait(false); }
-                            if (Removed) return;
+                            if (Halted)return;
                             if (round == 0 && await LockOut(road, stop).ConfigureAwait(false) is var gone && road == Decides) lockedOut.UnionWith(gone);
                             bool news = await Fetch(road, stop).ConfigureAwait(false); if (_older) return;
                             if (news || !looked) { await Look(stop).ConfigureAwait(false); looked = true; }
@@ -293,10 +314,10 @@ namespace KillerFamily.Sync
                     }
                     if (!busy) break;
                 }
-                if (Removed || _older || !await Settle(open, lockedOut, stop).ConfigureAwait(false)) break;
+                if (Halted || _older || !await Settle(open, lockedOut, stop).ConfigureAwait(false)) break;
             }
             // What was changed here gets its count also without a connection, so that it comes before whatever arrives later.
-            if (!looked && !Removed && !_older && _roads.Any(r => r.Read)) await Look(stop).ConfigureAwait(false);
+            if (!looked && !Halted && !_older && _roads.Any(r => r.Read)) await Look(stop).ConfigureAwait(false);
         }
 
         private async Task<T> In<T>(Func<SyncBook, T> work, CancellationToken stop)
@@ -310,7 +331,8 @@ namespace KillerFamily.Sync
                 var book = _book ??= new SyncBook(_app.Store, _me.Keys, ListOf(_app.Store)!, KeysOf(_app.Store)!);
                 // Before anything else, because a released app may have written something that can't even be read again.
                 if (Stopped == SyncStop.None && SyncBook.IsUsedUp(_app.Store.Count)) Stop(SyncStop.UsedUp);
-                Removed = book.Removed || Stopped != SyncStop.None; answer = work(book); Removed = book.Removed || Stopped != SyncStop.None;
+                Ask(); answer = work(book); Ask();
+                void Ask() { Removed = book.Removed; Halted = Removed || Stopped != SyncStop.None; }
             }, stop).ConfigureAwait(false);
             if (!open || off) throw new ClosedException();
             _good = mine; return answer;
@@ -611,7 +633,8 @@ namespace KillerFamily.Sync
         {
             // Nothing of the items is read, because maybe that isn't possible.
             if (Stopped is var why && why != SyncStop.None)
-                return new SyncStatus(_roads.Select(r => new SyncWayStatus(r.Way, SyncState.Removed, r.Last ??= At(_app.Store.GetNote(LastNote + (int)r.Way)), 0)).ToArray(), 0, 0, Array.Empty<SyncDevice>(), null, Array.Empty<SyncLeftOut>()) { Stopped = why, NeverJoined = Hold == Joining };
+                return new SyncStatus(_roads.Select(r => new SyncWayStatus(r.Way, SyncState.Removed, r.Last ??= At(_app.Store.GetNote(LastNote + (int)r.Way)), 0)).ToArray(), 0, 0, Array.Empty<SyncDevice>(), null, Array.Empty<SyncLeftOut>())
+                    { Stopped = Removed ? SyncStop.None : why, RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NeverJoined = Hold == Joining };
             var now = Now(); var store = _app.Store; bool holds = Hold != 0; var (going, of, asks) = Removed || holds ? (Array.Empty<SyncEntry>(), 0, false) : Vanishing(); if (!asks) going = Array.Empty<SyncEntry>(); var asked = new HashSet<ItemName>(going.Select(e => e.Name));
             var load = new HashSet<SyncFile>(Removed ? Array.Empty<SyncFile>() : _app.FilesToLoad()); int here = _app.NotReported(); var send = new HashSet<ItemName>(); var ways = new List<SyncWayStatus>();
             foreach (var road in _roads)
@@ -638,7 +661,7 @@ namespace KillerFamily.Sync
             return new SyncStatus(ways, send.Count + here, store.Waiting().Count(n => !asked.Contains(n) && !n.Kind.StartsWith(Own, StringComparison.Ordinal)), devices, vanished, b.LeftOut)
             {
                 Code = b.List.RecoveryWaits ? SyncCodeState.NewOneWaits : store.GetNote(CodeNote) != null || FreshCounts(b) ? SyncCodeState.NotSaved : CodeOf(b, b.List.Recovery.Id) == null && _roads.All(r => r.Read) ? SyncCodeState.Missing : SyncCodeState.Fine,
-                NewCode = FreshCounts(b) ? CodeOf(b, b.List.Recovery.Id)?.Place ?? Array.Empty<byte>() : null, NeverJoined = Removed && Hold == Joining, CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), SpaceGrows = server?.At != null && Math.Min(SyncServerInfo.Most, Allowed) is var most && most > server.Value.Limit ? most : null, CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Removed ? _question : null,
+                NewCode = FreshCounts(b) ? CodeOf(b, b.List.Recovery.Id)?.Place ?? Array.Empty<byte>() : null, NeverJoined = Removed && Hold == Joining, CodeChanges = b.List.RecoveryChanges, ListIsAt = Elsewhere(b), Space = server?.At == null ? null : (server.Value.Used, Math.Min(server.Value.Limit, Allowed)), SpaceGrows = server?.At != null && Math.Min(SyncServerInfo.Most, Allowed) is var most && most > server.Value.Limit ? most : null, CopyEnds = server?.Ends, FilesToLoad = load.Count, Question = holds && !Halted ? _question : null,
                 RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name, Offers = _offers, Wrong = b.Wrong,
             };
 

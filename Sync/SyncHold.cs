@@ -109,10 +109,10 @@ namespace KillerFamily.Sync
                 await On(road, open, async () =>
                 {
                     await Make(road, stop).ConfigureAwait(false); await Learn(road, stop).ConfigureAwait(false);
-                    if (!Removed) { await Fetch(road, stop).ConfigureAwait(false); road.Trouble = null; }
+                    if (!Halted) { await Fetch(road, stop).ConfigureAwait(false); road.Trouble = null; }
                 }).ConfigureAwait(false);
             // What one way doesn't have, another one could.
-            return !Removed && _roads.All(r => r.Way == SyncWay.Local || open.Contains(r)) && await Compare(stop).ConfigureAwait(false);
+            return !Halted && _roads.All(r => r.Way == SyncWay.Local || open.Contains(r)) && await Compare(stop).ConfigureAwait(false);
         }
 
         /// <summary>Everything has arrived. Now it can be compared, or done if somebody has decided.</summary>

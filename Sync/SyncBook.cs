@@ -506,6 +506,24 @@ namespace KillerFamily.Sync
             }
         }
 
+        /// <summary>For a device that has stopped by itself: whether one of these steps takes it off the list. Nothing else of them counts, and no item is touched.</summary>
+        internal bool HearsItsRemoval(SyncWay way, IReadOnlyList<SyncListStep> steps)
+        {
+            if (Removed || way != SyncWay.Server && (Ways & SyncWay.Server) != 0) return false;
+            var list = List; var keys = Keys;
+            for (bool rose = true; rose;)
+            {
+                rose = false;
+                foreach (var s in steps)
+                {
+                    if (list.Open(s.Bytes, keys, _me, s.Arrived, out var next, out var opened, Believes) != SyncRefusal.None) continue;
+                    list = next!; keys = opened!; rose = true; if (!list.HasRemoved(_me.Id)) continue;
+                    Note(Out, list.Author!.Value.ToBytes().Concat(BitConverter.GetBytes(s.Arrived.ToUniversalTime().Ticks)).ToArray()); List = list; Keys = keys; return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Only for a recovery code, see <see cref="SyncList.Open"/>.</summary>
         internal bool Believes { get; set; }
 

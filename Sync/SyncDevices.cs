@@ -132,7 +132,7 @@ namespace KillerFamily.Sync
             {
                 var from = new SyncReader((await In(b => _app.Store.GetNote(note), stop).ConfigureAwait(false))!); var until = new DateTime(from.Number(), DateTimeKind.Utc); var code = SyncCode.Read(from.Text())!; var device = DevicePublic.Read(from.Raw(128)); string name = from.Text(); byte[] pass = from.Raw(32);
                 changed |= await Step(by, b => !b.List.Knows(device.Id) && Now() < until ? b.Add(device, name) : null, stop).ConfigureAwait(false);
-                if (Removed) return true;
+                if (Halted) return true;
                 byte[]? number = null, welcome = null; await In(b => { if (b.List.Find(device.Id) == null) return 0; number = b.Keys.NumberOfDevice(device.Id); welcome = code.SealWelcome(b.List, b.Keys, device); return 0; }, stop).ConfigureAwait(false);
                 if (welcome != null)
                 {
@@ -176,16 +176,16 @@ namespace KillerFamily.Sync
             {
                 await On(by, open, async () =>
                 {
-                    changed |= await Codes(by, stop).ConfigureAwait(false); if (Removed) return;
+                    changed |= await Codes(by, stop).ConfigureAwait(false); if (Halted) return;
                     foreach (var device in lockedOut) changed |= await Step(by, b => Leaving().Contains(device) && b.List.Find(device) != null ? b.Remove(device) : null, stop).ConfigureAwait(false);
-                    changed |= await Join(by, open, stop).ConfigureAwait(false); if (Removed) return;
+                    changed |= await Join(by, open, stop).ConfigureAwait(false); if (Halted) return;
                     changed |= await Give(by, stop).ConfigureAwait(false);
                 }).ConfigureAwait(false);
                 await In(b => { foreach (var d in Leaving().Where(d => b.List.Find(d) == null)) Left(b, d); return 0; }, stop).ConfigureAwait(false);
             }
-            if (!Removed) changed |= await Meet(stop).ConfigureAwait(false);
-            if (!Removed) foreach (var road in open.ToArray()) await On(road, open, () => PutBack(road, stop)).ConfigureAwait(false);
-            return changed && !Removed;
+            if (!Halted) changed |= await Meet(stop).ConfigureAwait(false);
+            if (!Halted) foreach (var road in open.ToArray()) await On(road, open, () => PutBack(road, stop)).ConfigureAwait(false);
+            return changed && !Halted;
         }
 
         private void Left(SyncBook book, SyncId device)
@@ -208,7 +208,7 @@ namespace KillerFamily.Sync
                 int number = 0; byte[]? step = await In(b => { number = b.List.Number; return make(b); }, stop).ConfigureAwait(false);
                 if (step == null) return changed;
                 await by.Place.AddStep(step, stop).ConfigureAwait(false); await Learn(by, stop).ConfigureAwait(false);
-                if (Removed) return true;
+                if (Halted) return true;
                 if (await In(b => b.List.Number == number, stop).ConfigureAwait(false)) return changed;   // nobody takes it, so there's no use in sending it again
                 changed = true;
             }

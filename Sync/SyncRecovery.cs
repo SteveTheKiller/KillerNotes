@@ -74,7 +74,7 @@ namespace KillerFamily.Sync
             try
             {
                 await In(b => { Here(b); Decided(); return 0; }, stop).ConfigureAwait(false);
-                var by = Decides ?? throw new SyncPlaceException(SyncProblem.Unreachable); await Learn(by, stop).ConfigureAwait(false); if (Removed) throw new SyncPlaceException(SyncProblem.LockedOut);
+                var by = Decides ?? throw new SyncPlaceException(SyncProblem.Unreachable); await Learn(by, stop).ConfigureAwait(false); if (Halted) throw new SyncPlaceException(SyncProblem.LockedOut);
                 // Something is written here, so as in a pass, every way is read first. The file could be older than anybody knows.
                 if (!by.Read) await Fetch(by, stop).ConfigureAwait(false);
                 foreach (var road in _roads) if (!road.Read) await On(road, new List<Road>(), () => Fetch(road, stop)).ConfigureAwait(false);
@@ -103,7 +103,7 @@ namespace KillerFamily.Sync
                     if (said != null) return said;
                     // The way in first, or a code could count that finds nothing.
                     await (asOld ?? by.Place).Paper(number, SyncCode.PassOf(code.Token), code.Place, entry!, stop).ConfigureAwait(false);
-                    await by.Place.AddStep(step, stop).ConfigureAwait(false); await Learn(by, stop).ConfigureAwait(false); if (Removed) throw new SyncPlaceException(SyncProblem.LockedOut);
+                    await by.Place.AddStep(step, stop).ConfigureAwait(false); await Learn(by, stop).ConfigureAwait(false); if (Halted) throw new SyncPlaceException(SyncProblem.LockedOut);
                 }
                 throw new SyncPlaceException(SyncProblem.Damaged);
 

@@ -283,7 +283,7 @@ namespace KillerFamily.Sync
         {
             HashSet<string> names; bool can = false;
             // A device that's on it with a code of its own can't be told from another one with the same name, and asking it again would be odd.
-            try { names = await In(b => { can = Elsewhere(b) == null && _roads.Any(r => r.Place is ISyncServer) && !Removed; return new HashSet<string>(b.List.Members.Select(m => m.Name), StringComparer.Ordinal); }, stop).ConfigureAwait(false); } catch (ClosedException) { return null; }
+            try { names = await In(b => { can = Elsewhere(b) == null && _roads.Any(r => r.Place is ISyncServer) && !Halted; return new HashSet<string>(b.List.Members.Select(m => m.Name), StringComparer.Ordinal); }, stop).ConfigureAwait(false); } catch (ClosedException) { return null; }
             if (!can) return Array.Empty<SyncKnown>();
             lock (_secrets)
             {
@@ -358,7 +358,7 @@ namespace KillerFamily.Sync
                     else changed |= await In(b => { if (_app.Store.GetNote(LeavesNote + id) != null) return false; _app.Store.PutNote(LeavesNote + id, new byte[] { 1 }); return true; }, stop).ConfigureAwait(false);
                 }
                 if (a.Step != SyncPeople.Step.Wanted) continue;
-                changed |= await Step(by, b => !b.List.Knows(id) ? b.Add(a.Device, a.Name) : null, stop).ConfigureAwait(false); if (Removed) return true;
+                changed |= await Step(by, b => !b.List.Knows(id) ? b.Add(a.Device, a.Name) : null, stop).ConfigureAwait(false); if (Halted) return true;
                 // The same order as in pairing: the step, the way in, and only then everything that's needed for it.
                 byte[]? door = await In(b => b.List.Find(id) == null ? null : b.Keys.NumberOfCopy.Concat(b.Keys.NumberOfDevice(_me.Keys.Id)).Concat(b.Keys.NumberOfDevice(id)).ToArray(), stop).ConfigureAwait(false); if (door == null) continue;
                 await by.Place.Admit(SyncBytes.Cut(door, 64, 32), a.Pass, stop).ConfigureAwait(false);

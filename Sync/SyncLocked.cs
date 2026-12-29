@@ -81,7 +81,7 @@ namespace KillerFamily.Sync
             // One is enough, because everything goes everywhere. With two, what came from here or is known already would come back
             // over the other one, and nobody could tell without the key.
             var road = _roads.Where(r => r.Read && r.Way != SyncWay.Local && r.Mark != null && !r.Given).OrderBy(r => r.Way != SyncWay.Server).FirstOrDefault();
-            if (road == null || Removed) return null;
+            if (road == null || Halted) return null;
             road.Given = true;
             return new SyncLocked(road.Place, road.Mark!, new HashSet<string>(road.Sent, StringComparer.Ordinal), _own, Pause, AfterLooking);
         }
