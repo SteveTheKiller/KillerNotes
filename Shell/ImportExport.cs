@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
 
@@ -236,7 +237,11 @@ namespace KillerNotes.Shell
                         AtomicFile.Write(dlg.FileName, staged =>
                         {
                             using var fs = File.Create(staged);
+#if NET48
+                            WriteRtf(saved ? n.Id : null, doc, fs);
+#else
                             WriteRtf(doc, fs);
+#endif
                         });
                         break;
                     case ".html":
@@ -288,13 +293,47 @@ namespace KillerNotes.Shell
 
         private static string DocumentText(FlowDocument document) => new TextRange(document.ContentStart, document.ContentEnd).Text;
 
+        /// <summary>A note as RTF. A rich one goes out as it is stored, because a loaded one has the theme's colors on its
+        /// table lines, and those are nearly white in a dark theme. <paramref name="savedId"/> is null for the open note
+        /// with edits that could not be saved.</summary>
+        private void WriteRtf(long? savedId, FlowDocument document, Stream file)
+        {
+            byte[]? stored = savedId is { } id ? NoteStore.GetFormat(id) == Note.FormatMarkdown ? null : NoteStore.LoadContent(id)
+                : CurrentIsMarkdown ? null : SerializeRichDocument([]);
+            if (stored != null)
+                try { WriteRtf(stored, file, hash => RecordingPayload(hash)?.DurationMs); return; }
+                catch (InvalidDataException) { file.SetLength(0); }   // WPF opens some notes our reader does not
+            WriteRtf(document, file);
+        }
+
         internal static void WriteRtf(FlowDocument document, Stream file)
         {
-            // WPF's writer names no font for text in tables and lists, and Word gives that the document's. Outside an
-            // editor a document without one has WPF's own, Georgia.
-            if (document.Parent == null && document.ReadLocalValue(FlowDocument.FontFamilyProperty) == DependencyProperty.UnsetValue)
-                document.FontFamily = new FontFamily("Segoe UI");
-            ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
+            // Outside an editor a document has WPF's own font and size, and justified lines.
+            if (document.Parent == null)
+            {
+                if (document.ReadLocalValue(FlowDocument.FontFamilyProperty) == DependencyProperty.UnsetValue) document.FontFamily = new FontFamily("Segoe UI");
+                if (document.ReadLocalValue(FlowDocument.FontSizeProperty) == DependencyProperty.UnsetValue) document.FontSize = 13;
+                if (document.ReadLocalValue(FlowDocument.TextAlignmentProperty) == DependencyProperty.UnsetValue) document.TextAlignment = TextAlignment.Left;
+            }
+            WriteRtf(SavePackage(document.ContentStart, document.ContentEnd), file, hash => NoteStore.GetAttachment(hash)?.DurationMs);
+        }
+
+        /// <summary>A note's package as RTF, by the writer the Linux app uses. A recording leaves its word and length, as in the HTML.</summary>
+        internal static void WriteRtf(byte[] package, Stream file, Func<string, int?> lengthOf, bool part = false) =>
+            NoteRtf.Write(RecordingText.Of(NotePackage.Read(package), lengthOf, LocaleManager.Loc("Str_Dict_Chip")), file, RtfPng, part);
+
+        // RTF knows PNG and JPEG. Every other picture goes out as PNG, and one that WPF can't read is left out.
+        private static byte[]? RtfPng(byte[] picture)
+        {
+            try
+            {
+                var png = new PngBitmapEncoder();
+                png.Frames.Add(BitmapFrame.Create(new MemoryStream(picture), BitmapCreateOptions.None, BitmapCacheOption.OnLoad));
+                using var file = new MemoryStream();
+                png.Save(file);
+                return file.ToArray();
+            }
+            catch { return null; }
         }
 
         /// <summary>A saved note as the .html and .rtf exports render it. A markdown note is

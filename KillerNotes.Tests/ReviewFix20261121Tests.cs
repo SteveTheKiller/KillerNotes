@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using KillerNotes.Documents;
 using KillerNotes.Models;
 using KillerNotes.Services;
 using KillerNotes.Shell;
@@ -193,6 +194,21 @@ namespace KillerNotes.Tests
             Assert.Contains("Title", html);
             Assert.DoesNotContain("# Title", html);
             Assert.DoesNotContain("**bold**", html);
+        });
+
+        [Fact]
+        public void ARecordingLeavesItsWordAndLengthInRichText() => Sta.Run(() =>
+        {
+            const string hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+            var picture = NoteNode.Image(new NotePicture(Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), "png"))
+                .With("ToolTip", Attachments.Marker(AttachmentKind.Recording, hash));
+            byte[] note = NotePackage.Write(NoteNode.Create(NodeKind.Section, NoteNode.Paragraph(NoteNode.Run("solo ")), NoteNode.Create(NodeKind.BlockUIContainer, picture)));
+
+            using var file = new MemoryStream();
+            MainWindow.WriteRtf(note, file, asked => asked == hash ? 12000 : null);
+            string rtf = Encoding.ASCII.GetString(file.ToArray());
+            Assert.Contains(" 0:12]", rtf);
+            Assert.DoesNotContain(@"\pict", rtf);
         });
 
         [Fact]

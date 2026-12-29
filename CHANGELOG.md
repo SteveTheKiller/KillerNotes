@@ -9,6 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
+- On Windows, text copied from a dark theme into another program is black instead of almost white.
+- On Windows, Rich Text exports and copies keep table lines, bullets, quote bars and picture sizes. A voice recording leaves the words `[Recording 0:12]` instead of a picture.
 - On Windows, exporting a Markdown note to Rich Text or a web page keeps its tables.
 - Joining a line of code to a plain line no longer leaves old syntax colors in the middle of a word.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. It used to come out with a control character, and a group created under another one landed on its own.

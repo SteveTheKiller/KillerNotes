@@ -180,11 +180,22 @@ namespace KillerNotes.Shell
             var range = new TextRange(Editor.Selection.Start, Editor.Selection.End);
             var data = new DataObject();
             data.SetData(DataFormats.UnicodeText, range.Text);
+            byte[]? package = null;
             try
             {
-                using var rtf = new MemoryStream();
-                KillerNotes.Services.ShiftedText.SaveRtf(range, rtf);
-                data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(rtf.ToArray()));
+                // Serialized once and reused below for the RTF and HTML copies; this is the costliest
+                // format on a large selection. The DataObject gets its own stream over the
+                // bytes, deliberately NOT disposed: it hands that stream to whoever pastes.
+                // XamlPackage is the format that carries images, so a KillerNotes-to-KillerNotes
+                // paste keeps them. Recording chips go up as their marked pictures, built on a
+                // copy so the copy never touches the editor's undo history (Editor.RecordingStore.cs).
+                package = SaveMarked(range.Start, range.End);
+            }
+            catch { /* plain text still goes up */ }
+            // Set in this order, because a program can take the first format it knows.
+            try
+            {
+                if (package != null) data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(CopiedRtf(range, package, hash => RecordingPayload(hash)?.DurationMs)));
             }
             catch { /* content with no RTF form - plain text still goes up */ }
             try
@@ -194,19 +205,7 @@ namespace KillerNotes.Shell
                 data.SetData(DataFormats.Xaml, Encoding.UTF8.GetString(xaml.ToArray()));
             }
             catch { /* as above */ }
-            byte[]? package = null;
-            try
-            {
-                // Serialized once and reused below for the HTML copy; this is the costliest
-                // format on a large selection. The DataObject gets its own stream over the
-                // bytes, deliberately NOT disposed: it hands that stream to whoever pastes.
-                // XamlPackage is the format that carries images, so a KillerNotes-to-KillerNotes
-                // paste keeps them. Recording chips go up as their marked pictures, built on a
-                // copy so the copy never touches the editor's undo history (Editor.RecordingStore.cs).
-                package = SaveMarked(range.Start, range.End);
-                data.SetData(DataFormats.XamlPackage, new MemoryStream(package, false));
-            }
-            catch { /* as above */ }
+            if (package != null) data.SetData(DataFormats.XamlPackage, new MemoryStream(package, false));
             try
             {
                 // HTML is what browsers, mail clients and Office prefer, and unlike WPF's RTF
@@ -225,6 +224,26 @@ namespace KillerNotes.Shell
             // The flush that makes the content survive the app closing follows in the
             // background (TryPutOnClipboard).
             return data;
+        }
+
+        /// <summary>A selection as RTF. One inside a single line is packaged without its paragraph, which the reader of notes
+        /// does not take, so that one goes through a document of its own.</summary>
+        internal static byte[] CopiedRtf(TextRange range, byte[] package, Func<string, int?> lengthOf)
+        {
+            using var file = new MemoryStream();
+            try { WriteRtf(package, file, lengthOf, part: true); }
+            catch (InvalidDataException)
+            {
+                var doc = new FlowDocument();
+                using (var copy = new MemoryStream(package, false))
+                    new TextRange(doc.ContentStart, doc.ContentEnd).Load(copy, DataFormats.XamlPackage);
+                // Part of a line comes without the line, and what the line has would be this document's instead: another font, justified.
+                if (range.Start.Paragraph is { } line)
+                    (doc.FlowDirection, doc.TextAlignment, doc.FontFamily, doc.FontSize) = (line.FlowDirection, line.TextAlignment, line.FontFamily, line.FontSize);
+                file.SetLength(0);
+                WriteRtf(SavePackage(doc.ContentStart, doc.ContentEnd), file, lengthOf, part: true);
+            }
+            return file.ToArray();
         }
     }
 }

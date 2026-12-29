@@ -72,8 +72,7 @@ namespace KillerNotes.Tests
             Assert.Equal(("Subscript", "8", null), (runs[0]["BaselineAlignment"], runs[0]["FontSize"], runs[0]["Typography.Variants"]));
         });
 
-        // WPF's RTF writer knows a shift only as Typography.Variants, so the stored form has to be handed to it that way,
-        // at the full size: its reader and the Linux and Android one both make the text smaller themselves.
+        // The file has the full size: WPF's reader and the Linux and Android one both make the text smaller themselves.
         [Theory]
         [InlineData(BaselineAlignment.Subscript, null, null, 12.0)]
         [InlineData(BaselineAlignment.Superscript, null, null, 12.0)]
@@ -108,7 +107,7 @@ namespace KillerNotes.Tests
             }
         });
 
-        // Part of a right-to-left line copied stays right-to-left, as WPF's own writer leaves it without a shift.
+        // Part of a line copied keeps the line's direction, alignment and font.
         [Theory]
         [InlineData(FlowDirection.RightToLeft, true)]
         [InlineData(FlowDirection.RightToLeft, false)]
@@ -120,12 +119,19 @@ namespace KillerNotes.Tests
             var p = (Paragraph)document.Blocks.FirstBlock;
             if (onTheLine) p.FlowDirection = direction; else document.FlowDirection = direction;
 
-            using var file = new MemoryStream();
-            ShiftedText.SaveRtf(new TextRange(Two(document).ContentStart, p.ContentEnd), file);
-            string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
+            document.TextAlignment = TextAlignment.Left;
+            document.FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+
+            var range = new TextRange(Two(document).ContentStart, p.ContentEnd);
+            using var package = new MemoryStream();
+            range.Save(package, DataFormats.XamlPackage);
+            byte[] copied = Shell.MainWindow.CopiedRtf(range, package.ToArray(), _ => null);
+            string rtf = System.Text.Encoding.ASCII.GetString(copied);
+            Assert.Equal(direction == FlowDirection.RightToLeft, rtf.Contains(@"\rtlpar"));
             Assert.Equal(direction == FlowDirection.RightToLeft, rtf.Contains(@"\rtlch"));
-            Assert.Equal(direction == FlowDirection.LeftToRight, rtf.Contains(@"\ltrch"));
-            AssertRtf(file.ToArray(), BaselineAlignment.Subscript, 12);
+            Assert.DoesNotContain(@"\qj", rtf);
+            Assert.DoesNotContain("Georgia", rtf);
+            AssertRtf(copied, BaselineAlignment.Subscript, 12);
         });
 
         // In a right-to-left interface the document and every paragraph are right-to-left.
@@ -146,14 +152,13 @@ namespace KillerNotes.Tests
             var document = new FlowDocument(table) { FontSize = 12, FlowDirection = FlowDirection.RightToLeft };
 
             using var file = new MemoryStream();
-            ShiftedText.SaveRtf(new TextRange(document.ContentStart, document.ContentEnd), file);
+            Shell.MainWindow.WriteRtf(document, file);
             string rtf = System.Text.Encoding.ASCII.GetString(file.ToArray());
             Assert.Contains(@"\rtlpar", rtf);
-            Assert.DoesNotContain(@"\ltrch", rtf);
-            Assert.DoesNotContain(@"\rtlrow", rtf);
+            Assert.Contains(@"\rtlrow", rtf);
         });
 
-        // WPF's writer names no font for the text in tables and lists, and Word gives that the file's default one (\deff).
+        // Text that names no font gets the file's default one (\deff) in Word.
         [Theory]
         [InlineData(false, null, "Segoe UI")]
         [InlineData(true, null, "Segoe UI")]

@@ -174,7 +174,11 @@ namespace KillerNotes.Shell
                     AtomicFile.Write(output, staged =>
                     {
                         using var stream = new FileStream(staged, FileMode.CreateNew);
+#if NET48
+                        WriteRtf(note.Id, doc, stream);
+#else
                         WriteRtf(doc, stream);
+#endif
                     });
                     break;
                 case ".html":

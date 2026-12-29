@@ -1,7 +1,6 @@
 #if NET48
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -97,38 +96,6 @@ namespace KillerNotes.Services
                         run.ClearValue(Typography.VariantsProperty);
                     else Set(run, old, had: false);
                 }
-        }
-
-        /// <summary>A range as RTF. WPF's writer leaves BaselineAlignment out and writes a shift only for
-        /// Typography.Variants, so shifted runs get that, at their full size, in a copy the note never sees.</summary>
-        internal static void SaveRtf(TextRange range, Stream file)
-        {
-            // An edge can sit inside a shifted run, which RunsIn leaves out.
-            if (!new[] { range.Start.Parent, range.End.Parent }.OfType<Run>().Concat(RunsIn(range.Start, range.End)).Any(Had))
-            {
-                range.Save(file, DataFormats.Rtf);
-                return;
-            }
-            using var package = new MemoryStream();
-            range.Save(package, DataFormats.XamlPackage);
-            var document = new FlowDocument();
-            // The writer asks the document for the direction of a table and the font of its text.
-            DependencyObject? home = range.Start.Parent;
-            while (home is FrameworkContentElement { Parent: { } above } and not FlowDocument) home = above;
-            if (home is FlowDocument whole) (document.FlowDirection, document.FontFamily) = (whole.FlowDirection, whole.FontFamily);
-            // The loaded range, not the whole copy: that would end part of a line with a paragraph break.
-            var copy = new TextRange(document.ContentStart, document.ContentEnd);
-            copy.Load(package, DataFormats.XamlPackage);
-            // Part of a line comes without the line, and with it goes the direction.
-            if (range.Start.Paragraph is { } line && line == range.End.Paragraph && copy.Start.Paragraph is { } part)
-                part.FlowDirection = line.FlowDirection;
-            foreach (var run in RunsIn(document.ContentStart, document.ContentEnd).Where(Had).ToList())
-            {
-                Typography.SetVariants(run, run.BaselineAlignment == BaselineAlignment.Subscript ? FontVariants.Subscript : FontVariants.Superscript);
-                run.FontSize = Math.Round(run.FontSize / Shrink, 2);
-                run.ClearValue(Inline.BaselineAlignmentProperty);
-            }
-            copy.Save(file, DataFormats.Rtf);
         }
 
         // Shifted in the stored form, where the size is already the smaller one. 2.0.0's form never changed the size.
