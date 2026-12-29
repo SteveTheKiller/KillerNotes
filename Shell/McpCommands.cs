@@ -148,6 +148,7 @@ namespace KillerNotes.Shell
                         string output = ValidateOutputPath(Take(values, "--output", true)!), kind = Path.GetExtension(output).ToLowerInvariant();
                         string? recordings = Take(values, "--recordings"); RequireEmpty(values);
                         if (recordings is not (null or "sound" or "text")) throw new ArgumentException("--recordings must be sound or text");
+                        if (recordings != null && kind == ".knote") throw new ArgumentException("A .knote file always has the recordings and their transcriptions, so --recordings doesn't apply");
                         if (recordings == "sound" && !CanCarrySound(kind)) throw new ArgumentException("Only .html and .md can have recordings as sound");
                         bool leftOut = ExportForMcp(note, output, asSound: recordings != "text" && CanCarrySound(kind), out int notTranscribed);
                         string warning = (leftOut ? "Some pictures or recordings could not be written. " : "") +

@@ -238,7 +238,7 @@ namespace KillerNotes.Shell
                     else if (!saved) return;
                     if (AsNodes(StoredForm(saved, n.Id)) is { } note)
                     {
-                        bool leftOut = WriteWithRecordings(note, dlg.FileName, n.Title, asSound, RecordingPayload);
+                        bool leftOut = WriteWithRecordings(note, dlg.FileName, n.Title, asSound, RecordingText.Knowing(recordings, RecordingPayload));
                         StatusText.Text = string.Format(Loc(leftOut ? "Str_St_ExportedToImgSkip" : "Str_St_ExportedTo"), dlg.FileName);
                         return;
                     }

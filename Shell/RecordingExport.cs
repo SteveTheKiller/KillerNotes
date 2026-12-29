@@ -106,7 +106,7 @@ namespace KillerNotes.Shell
                     error = DictationRecorder.LastError;
                     return heard;
                 });
-                if (!NoteStore.IsOpen || NoteStore.DatabaseId != notepad) return null;
+                if (!NoteStore.IsOpen || NoteStore.DatabaseId != notepad) { StatusText.Text = ""; return null; }
                 if (!string.IsNullOrWhiteSpace(text)) NoteStore.KeepTranscript(recordings[i], text!);
                 else problem = text == null ? error ?? Loc("Str_Dict_Failed") : Loc("Str_Dict_NoSpeech");
             }

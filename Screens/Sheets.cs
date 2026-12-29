@@ -319,12 +319,14 @@ namespace KillerNotes.Screens
             {
                 if (NoteStore.LoadContent(note.Id) is not { } content) return;
                 bool asSound = false;
+                Func<string, Attachment?> stored = NoteStore.GetAttachment;
                 if (!note.IsMarkdown && RecordingText.In(content, NoteStore.GetAttachment) is { Count: > 0 } recordings)
                 {
                     if (await RecordingChoice.AsSound(app, recordings, ending) is not { } chosen) return;
                     asSound = chosen;
+                    stored = RecordingText.Knowing(recordings, stored);
                 }
-                var (file, isWhole) = AsFile(app, note, content, ending, asSound);
+                var (file, isWhole) = AsFile(app, note, content, ending, asSound, stored);
                 var type = new FilePickerFileType(ending) { Patterns = ["*." + ending], MimeTypes = [mime] };
                 if (await app.Pick(() => app.Host.NewFile(files, new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ending, FileTypeChoices = [type] })) is not { } to) return;
                 await using (to) await to.WriteAsync(file);
@@ -339,13 +341,13 @@ namespace KillerNotes.Screens
 
         // What the desktop's ExportNoteAs writes. A phone gives one file and no folder beside it, so a Markdown file goes
         // without its pictures and says so.
-        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending, bool asSound)
+        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending, bool asSound, Func<string, Attachment?> stored)
         {
             var (k, w) = (app.Kit, app.Kit.W);
             string source = note.IsMarkdown ? MarkdownNote.Decode(content) : "";
             if (ending is "txt" or "md" && note.IsMarkdown) return (Encoding.UTF8.GetBytes(source), true);
             var whole = note.IsMarkdown ? MarkdownView.ToNote(source, toKeep: true) : NotePackage.Read(content);
-            if (!asSound) whole = RecordingChoice.WordsOf(w, NoteStore.GetAttachment).InPlaceOf(whole);
+            if (!asSound) whole = RecordingChoice.WordsOf(w, stored).InPlaceOf(whole);
             if (ending == "txt") return (Encoding.UTF8.GetBytes(NoteText.Of(whole)), true);
             if (ending == "md")
             {

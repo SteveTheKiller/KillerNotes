@@ -483,7 +483,7 @@ namespace KillerNotes.Surface
         /// this app still gets the copy itself.</summary>
         internal Func<NoteNode, NoteNode>? GoingOut { get; set; }
 
-        /// <summary>After a copy, with the drawings and recordings in it.</summary>
+        /// <summary>After a copy, not a cut, with the drawings and recordings in it.</summary>
         internal Action<IReadOnlyList<Attachment>>? Copied { get; set; }
 
         internal async Task Cut()
@@ -491,11 +491,13 @@ namespace KillerNotes.Surface
             if (IsReadOnly || !Editor.HasSelection) return;
             var (note, anchor, caret) = (Editor.Note, Editor.Anchor, Editor.Caret);
             // Only now is it safe to remove the text. After an edit in the meantime it is something else that is selected.
-            if (await Copy() && ReferenceEquals(note, Editor.Note) && anchor == Editor.Anchor && caret == Editor.Caret) Editor.DeleteSelection();
+            if (await Copy(isCut: true) && ReferenceEquals(note, Editor.Note) && anchor == Editor.Anchor && caret == Editor.Caret) Editor.DeleteSelection();
         }
 
         /// <summary>False when nothing was copied.</summary>
-        internal async Task<bool> Copy()
+        internal Task<bool> Copy() => Copy(isCut: false);
+
+        private async Task<bool> Copy(bool isCut)
         {
             if (!Editor.HasSelection) return false;
             var note = Editor.Copy();
@@ -517,7 +519,7 @@ namespace KillerNotes.Surface
                 return false;
             }
             _copied = (text, note, held);
-            Copied?.Invoke(held);
+            if (!isCut) Copied?.Invoke(held);
             return true;
         }
 

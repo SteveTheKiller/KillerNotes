@@ -104,6 +104,29 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Fact]
+        public Task TheCommandLineExportsThemEitherWay() => RealWindow.Run(real =>
+        {
+            Record(real, 5, null);
+            string folder = Directory.CreateTempSubdirectory("kn-rec-").FullName;
+            string Command(string name, params string[] more) => (string)typeof(MainWindow).GetMethod("ExecuteMcpCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(real.Window, [(string[])["export", "--id", real.NoteId.ToString(), "--output", Path.Combine(folder, name), .. more]])!;
+            string Refused(string name, string how) => Assert.IsType<ArgumentException>(Assert.Throws<TargetInvocationException>(() => Command(name, "--recordings", how)).InnerException).Message;
+            try
+            {
+                Assert.DoesNotContain("warning\":\"", Command("a.html"));
+                Assert.Contains("<audio", File.ReadAllText(Path.Combine(folder, "a.html")));
+                Assert.Contains("Recordings without a transcription", Command("b.html", "--recordings", "text"));
+                Assert.Contains("Recording, 0:12, not transcribed", File.ReadAllText(Path.Combine(folder, "b.html")));
+                Command("a.txt");
+                Assert.Contains("Recording, 0:12, not transcribed", File.ReadAllText(Path.Combine(folder, "a.txt")));
+                Assert.Contains(".html and .md", Refused("a.rtf", "sound"));
+                Assert.Contains("sound or text", Refused("c.html", "loud"));
+                Assert.Contains(".knote", Refused("a.knote", "text"));
+            }
+            finally { Directory.Delete(folder, recursive: true); }
+        });
+
+        [Fact]
         public Task OneWithoutWordsCanGoAsItsLength() => RealWindow.Run(async real =>
         {
             Record(real, 4, null);

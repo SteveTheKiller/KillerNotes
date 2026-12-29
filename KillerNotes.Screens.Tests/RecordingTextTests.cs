@@ -101,6 +101,18 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
+        public void WordsThatANotepadCouldNotKeepAreInTheFile()
+        {
+            // A notepad that can only be read gives the recording back without what was just transcribed.
+            Attachment? Fresh(string hash) => Stored(hash) is { } a ? new(a.Kind, a.Payload, a.DurationMs) : null;
+            var known = RecordingText.Knowing([_said], Fresh);
+            Assert.Equal(Words, known(_said.Hash)!.Transcript);
+            Assert.Null(known(_unheard.Hash)!.Transcript);
+            Assert.Null(known("nothing"));
+            Assert.Equal("corrected", RecordingText.Knowing([_said], _ => new(_said.Kind, _said.Payload, 12_000) { Transcript = "corrected" })(_said.Hash)!.Transcript);
+        }
+
+        [Fact]
         public void EverythingElseStays()
         {
             var note = Note(NoteNode.Create(NodeKind.BlockUIContainer, NoteNode.Image(new NotePicture([0x89, 0x50, 0x4e, 0x47], "png"))), Line("text"));

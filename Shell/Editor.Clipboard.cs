@@ -131,7 +131,7 @@ namespace KillerNotes.Shell
         {
             e.Handled = true;
             if (Editor.Selection.IsEmpty) return;
-            if (!TrySetClipboardFromSelection()) { FlashStatus(Loc("Str_St_ClipBusy")); return; }
+            if (!TrySetClipboardFromSelection(isCut: true)) { FlashStatus(Loc("Str_St_ClipBusy")); return; }
             // Only now is it safe to remove the text. A TextRange edit lands on the
             // RichTextBox's own undo stack, so Ctrl+Z still restores a cut.
             Editor.Selection.Text = string.Empty;
@@ -160,11 +160,11 @@ namespace KillerNotes.Shell
         /// <summary>Serializes the selection to the formats WPF's native copy produces and
         /// puts them on the clipboard, retrying while another process holds it. Returns
         /// false only if the clipboard could not be set at all.</summary>
-        private bool TrySetClipboardFromSelection()
+        private bool TrySetClipboardFromSelection(bool isCut = false)
         {
             var data = BuildSelectionData();
             if (!TryPutOnClipboard(data)) return false;
-            if (data.GetData(DataFormats.XamlPackage) is MemoryStream package) SayWhatCopyLacks(RecordingText.In(package.ToArray(), RecordingPayload));
+            if (!isCut && data.GetData(DataFormats.XamlPackage) is MemoryStream package) SayWhatCopyLacks(RecordingText.In(package.ToArray(), RecordingPayload));
             return true;
         }
 

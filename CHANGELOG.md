@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- Voice recordings go along when you export or copy a note: as sound in a web page or beside a Markdown file, or as their transcription in any kind of file and in other programs.
+- Voice recordings go along when you export or copy a note: as sound in a web page and, on Windows and Linux, beside a Markdown file, or as their transcription in any kind of file and in other programs.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 - Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.
