@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
 - On Windows, text copied from a dark theme into another program is black instead of almost white.
-- On Windows, Rich Text exports and copies keep table lines, bullets, quote bars and picture sizes. A voice recording leaves the words `[Recording 0:12]` instead of a picture.
+- On Windows, Rich Text exports and copies keep table lines, bullets, quote bars and picture sizes.
 - On Windows, exporting a Markdown note to Rich Text or a web page keeps its tables.
 - Joining a line of code to a plain line no longer leaves old syntax colors in the middle of a word.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. It used to come out with a control character, and a group created under another one landed on its own.
@@ -25,9 +25,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - On Windows and Linux, right-click cards and menus grow with the app size.
+- On Windows and Linux, the headings in the Sync window are in Killer Sans, as on Android.
 
 ### Added
 
+- Voice recordings go along when you export or copy a note: as sound in a web page or beside a Markdown file, or as their transcription in any kind of file and in other programs.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 - Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.

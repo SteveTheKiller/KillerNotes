@@ -360,7 +360,9 @@ namespace KillerNotes.Controls
         private void Add(UIElement part) => _page.Children.Add(part);
         private void Head(string text)
         {
-            var head = Words(text, 18); head.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFont"); TextOptions.SetTextFormattingMode(head, TextFormattingMode.Ideal); head.Margin = new Thickness(0, 0, 0, 4); Add(head);
+            // In Killer Sans, as on the phone. 98SE keeps its own heading font.
+            var head = Words(text, 18); if (Services.ThemeManager.Current == Services.Theme.SE98) head.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFont"); else head.FontFamily = Services.ThemeManager.KillerSansUiStack;
+            TextOptions.SetTextFormattingMode(head, TextFormattingMode.Ideal); head.Margin = new Thickness(0, 0, 0, 4); Add(head);
         }
 
         private static Button Push(string text, Action run, bool main = false, bool deletes = false)
