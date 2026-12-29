@@ -260,6 +260,41 @@ namespace KillerNotes.Tests
             Assert.Single(document.Blocks.OfType<Table>());
         });
 
+        [Fact]
+        public void ARefusedConversionSaysInWordsWhatWouldBeLost() => Sta.RunApplication(() =>
+        {
+            var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            var words = new ResourceDictionary { Source = new Uri("/KillerNotes;component/Strings/en-US.xaml", UriKind.Relative) };
+            app.Resources.MergedDictionaries.Add(words);
+            try
+            {
+                using var store = new TempStore();
+                var group = new TableRowGroup();
+                group.Rows.Add(new TableRow());
+                group.Rows[0].Cells.Add(new TableCell(new Paragraph(new Run("cell"))));
+                var table = new Table();
+                table.RowGroups.Add(group);
+                var picture = new System.Windows.Controls.Image
+                {
+                    Source = System.Windows.Media.Imaging.BitmapSource.Create(2, 2, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[16], 8),
+                };
+                var document = new FlowDocument(table);
+                document.Blocks.Add(new Paragraph(new InlineUIContainer(picture)));
+                document.Blocks.Add(new Paragraph(new Run("red") { Foreground = System.Windows.Media.Brushes.Red }));
+                using var stream = new MemoryStream();
+                new TextRange(document.ContentStart, document.ContentEnd).Save(stream, DataFormats.XamlPackage);
+                long id = NoteStore.Create("Lossy");
+                NoteStore.Save(id, "Lossy", stream.ToArray(), "text");
+
+                var error = Assert.Throws<TargetInvocationException>(() => Execute(DetachedShell(), "convert", "--id", id.ToString(), "--format", "markdown"));
+
+                Assert.Equal("Conversion loses formatting. Review these features and pass --allow-loss: Tables become plain lines of text; " +
+                    "Images and sketches are dropped; Text and highlight colors are dropped", error.InnerException!.Message);
+                Assert.Equal(Note.FormatRich, NoteStore.GetFormat(id));
+            }
+            finally { app.Resources.MergedDictionaries.Remove(words); }
+        });
+
         // Editing a recording after switching notes or databases: RecordingPersistenceTests.
 
         [Theory]

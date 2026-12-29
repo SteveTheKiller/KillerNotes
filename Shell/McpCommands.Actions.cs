@@ -134,7 +134,7 @@ namespace KillerNotes.Shell
                         var document = source.IsMarkdown ? RenderedMarkdown(MarkdownBlob.Decode(NoteStore.LoadContent(result.Id))) : LoadNoteDocument(result.Id);
                         var losses = target == Note.FormatMarkdown ? NoteMarkdown.Losses(document) : [];
 #endif
-                        if (losses.Count > 0 && !allowLoss) throw new InvalidOperationException("Conversion loses formatting. Review these features and pass --allow-loss: " + string.Join(", ", losses));
+                        if (losses.Count > 0 && !allowLoss) throw new InvalidOperationException("Conversion loses formatting. Review these features and pass --allow-loss: " + string.Join("; ", losses.Select(Loc)));
                         NoteStore.Snapshot(result.Id, force: true);
                         string plain; byte[] blob;
 #if NET48

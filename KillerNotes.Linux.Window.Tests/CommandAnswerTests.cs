@@ -1,6 +1,7 @@
 using System.Runtime.Serialization.Json;
 using System.Text;
 using KillerNotes.Cli;
+using KillerNotes.Documents;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
@@ -96,6 +97,36 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Throws<ArgumentException>(() => Ask(real, "create", "--title", "Nowhere", "--content", "text", "--group", "In / Out"));
             Assert.Equal(notes, NoteStore.List().Count);
             Assert.Equal(3, NoteStore.ListGroupTree().Count(g => g.Path.StartsWith("In", StringComparison.Ordinal)));
+        });
+
+        [Fact]
+        public Task ARefusedConversionSaysInWordsWhatWouldBeLost() => RealWindow.Run(real =>
+        {
+            const string refused = "Conversion loses formatting. Review these features and pass --allow-loss: ";
+            const string tables = "Tables become plain lines of text", images = "Images and sketches are dropped", colors = "Text and highlight colors are dropped";
+            static NoteNode Words(string text) => NoteNode.Paragraph(NoteNode.Run(text));
+            NoteNode Table() => NoteNode.Create(NodeKind.Table, NoteNode.Create(NodeKind.TableRowGroup, NoteNode.Create(NodeKind.TableRow, NoteNode.Create(NodeKind.TableCell, Words("cell")))));
+            NoteNode Picture() => NoteNode.Paragraph(NoteNode.Create(NodeKind.InlineUIContainer, NoteNode.Image(new NotePicture([1, 2, 3], "png"))));
+            NoteNode Colored() => NoteNode.Paragraph(NoteNode.Run("red").With("Foreground", "#FFFF0000"));
+            string Refusal(params NoteNode[] blocks)
+            {
+                long id = NoteStore.Create("Lossy");
+                NoteStore.Save(id, "Lossy", NotePackage.Write(NoteNode.Create(NodeKind.Section, blocks)), "text");
+                string message = Assert.Throws<InvalidOperationException>(() => Ask(real, "convert", "--id", id.ToString(), "--format", "markdown")).Message;
+                Assert.Equal(Models.Note.FormatRich, NoteStore.GetFormat(id));
+                return message;
+            }
+
+            Assert.Equal(refused + tables, Refusal(Table()));
+            Assert.Equal(refused + images, Refusal(Picture()));
+            Assert.Equal(refused + colors, Refusal(Colored()));
+            Assert.Equal(refused + tables + "; " + images + "; " + colors, Refusal(Table(), Picture(), Colored()));
+            try
+            {
+                LocaleManager.Apply(Locale.De);
+                Assert.Equal(refused + "Tabellen werden zu einfachen Textzeilen", Refusal(Table()));
+            }
+            finally { LocaleManager.Apply(Locale.EnUS); }
         });
 
         [Fact]
