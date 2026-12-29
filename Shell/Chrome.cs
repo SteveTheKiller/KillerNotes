@@ -42,6 +42,8 @@ namespace KillerNotes.Shell
             // saved size larger than this monitor's work area is shrunk and moved onto it.
             WorkAreaFit.Fit(this);
             DwmChrome.SetRoundedCorners(this, rounded: RoundedCornersWanted());
+            // A window that opens maximized never changes its state, so nothing else would set its mark.
+            ShowMaximizeMark();
             DwmChrome.SetThemeBorder(this);
             // Both grips: the dots, and the lines the 98SE theme shows instead.
             foreach (string name in new[] { "ResizeGripDots", "ResizeGripLines" })
@@ -81,12 +83,17 @@ namespace KillerNotes.Shell
             base.OnStateChanged(e);
             // Square the corners when maximized (flush to the screen edges), round when floating.
             DwmChrome.SetRoundedCorners(this, rounded: RoundedCornersWanted());
-            // Maximize glyph (Segoe MDL2) toggles to a restore glyph when maximized. A button whose
-            // content is a layout (98SE's drawn box beside the font glyph) keeps that layout, and
-            // only its glyph text changes.
+            ShowMaximizeMark();
+            AfterWindowStateChanged();
+        }
+
+        // Maximize glyph (Segoe MDL2) toggles to a restore glyph when maximized. A button whose
+        // content is a layout (98SE's drawn box beside the font glyph) keeps that layout, and
+        // only its glyph text changes.
+        private void ShowMaximizeMark()
+        {
             if (MaximizeBtn != null)
                 SetMaximizeGlyph(MaximizeBtn, WindowState == WindowState.Maximized ? "\uE923" : "\uE922");
-            AfterWindowStateChanged();
         }
 
         private static void SetMaximizeGlyph(Button button, string glyph)

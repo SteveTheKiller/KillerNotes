@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.3] - Unreleased
 
+### Fixed
+
+- On Windows, a window that opens maximized shows the Restore button right away.
+
 ## [2.0.2] - 2026-12-28
 
 2.0.2 adds encrypted sync between your computers and phones, stops Windows from wearing down a note's photos with every save, and makes large notepads much faster.
