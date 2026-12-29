@@ -922,6 +922,7 @@ namespace KillerNotes.Screens
                     case Key.S: Note.SaveNow(); e.Handled = true; break;
                     case Key.M: Note.OpenDictation(); e.Handled = true; break;
                 }
+            else if (e.Key == Key.F4) { Note.PickNext(); e.Handled = true; }
             else if (e.Key == Key.F5) { Note.ToggleCalculator(); e.Handled = true; }
             else if (e.Key == Key.F7) { Note.OpenSketchPad(); e.Handled = true; }
             else if (e.Key == Key.F9) { if (_panelOpen) ClosePanel(); else OpenPanel(); e.Handled = true; }

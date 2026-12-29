@@ -184,7 +184,7 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
-        public async Task FindAndTheOutlineBringTheSourceBackForNow()
+        public async Task FindBringsTheSourceBackForNowAndTheOutlineDoesNot()
         {
             Start(string.Concat(Enumerable.Repeat("words\n\n", 60)) + "## Rollback\n\nUndo it.", mode: "Rendered");
             await Phone.Run(Folder, phone =>
@@ -197,9 +197,10 @@ namespace KillerNotes.Screens.Tests
                 Sheets.Outline(phone.App);
                 phone.Settle();
                 phone.Tap("Rollback");
-                Assert.False(note.IsRendered);
-                Assert.InRange(note.Surface!.CaretRect(note.Editor!.Caret).Y, 0, note.Surface.Bounds.Height);
-                Assert.Equal("## Rollback", NoteInlines.Text(note.Editor.Blocks[note.Editor.Caret.Block].Node));
+                Assert.True(note.IsRendered);
+                var shown = note.Shown!;
+                Assert.InRange(shown.CaretRect(shown.Editor.Caret).Y, 0, shown.Bounds.Height);
+                Assert.Equal("Rollback", NoteInlines.Text(shown.Editor.Blocks[shown.Editor.Caret.Block].Node));
                 Assert.Equal("Rendered", phone.App.Settings["PreviewMode"]);
             }, 360, 720);
         }

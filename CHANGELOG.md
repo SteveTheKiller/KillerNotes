@@ -19,10 +19,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a window that opens maximized shows the Restore button right away.
 - The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
+- On Linux and Android, going to a heading or a line far down a long note always brings it onto the screen.
 
 ### Added
 
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the side panel, and App Settings can turn the detection off.
+- Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 
 ## [2.0.2] - 2026-12-28
 

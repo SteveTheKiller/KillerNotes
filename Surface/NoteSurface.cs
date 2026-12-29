@@ -196,7 +196,17 @@ namespace KillerNotes.Surface
             SlideTo(_across);
             _header?.Arrange(new(Left, Page.Top, Math.Max(0, size.Width - Left - Right), _header.DesiredSize.Height));
             if (_tops[0] != Top) Stack();
-            if (_followCaret) { _followCaret = false; ShowCaret(); }
+            if (_followCaret)
+            {
+                _followCaret = false;
+                // What comes onto the screen on the way is laid out, and moves the caret off it again where it is taller than its guess.
+                for (int i = 0; i < 5; i++)
+                {
+                    ShowCaret();
+                    LayOutScreen();
+                    if (CaretRect(Editor.Caret) is var stands && stands.Y >= 0 && stands.Bottom <= _viewport.Height) break;
+                }
+            }
             LayOutScreen();
             ScrollInvalidated?.Invoke(this, EventArgs.Empty);
             _composer.RaisePlace();

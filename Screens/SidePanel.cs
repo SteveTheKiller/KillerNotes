@@ -146,9 +146,9 @@ namespace KillerNotes.Screens
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
             // Markdown and HTML as they look, and their source again. Other notes have only one look.
-            _eye = K.IconButton("eye", W["Preview_Rendered"], () => Look(true), 21, 46);
-            _source = K.IconButton("braces", W["Preview_Source"], () => Look(false), 21, 46);
-            foreach (var one in new[] { _source, _eye }) rail.Children.Insert(0, one);
+            Control Look(string icon, NotePane.Preview view) => K.IconButton(icon, W["Preview_" + view], () => OverNote(() => _app.Note.Pick(view)), 21, 46);
+            _looks = [(NotePane.Preview.Split, Look("split", NotePane.Preview.Split)), (NotePane.Preview.Rendered, Look("eye", NotePane.Preview.Rendered)), (NotePane.Preview.Source, Look("braces", NotePane.Preview.Source))];
+            rail.Children.InsertRange(0, _looks.Select(look => look.Button));
             FollowNote();
             Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
@@ -182,21 +182,14 @@ namespace KillerNotes.Screens
         }
 
         private const double Tool = 46;
-        private Control? _eye, _source, _books;
+        private Control? _books;
+        private (NotePane.Preview View, Control Button)[] _looks = [];
 
-        // The one that is picked is how Markdown and HTML open from then on.
-        private void Look(bool rendered)
-        {
-            _app.Settings["PreviewMode"] = rendered ? "Rendered" : "Source";
-            OverNote(() => _app.Note.Show(rendered));
-        }
-
-        /// <summary>Offers the look that the open note does not have.</summary>
+        /// <summary>Offers the looks that the open note does not have now, and both beside each other where they fit.</summary>
         internal void FollowNote()
         {
-            bool hasLooks = _app.Note.Kind != NotePane.Reads.Plain;
-            _eye?.IsVisible = hasLooks && !_app.Note.IsRendered;
-            _source?.IsVisible = hasLooks && _app.Note.IsRendered;
+            foreach (var (view, button) in _looks)
+                button.IsVisible = _app.Note.Kind != NotePane.Reads.Plain && view != _app.Note.View && (view != NotePane.Preview.Split || _app.Note.FitsSplit);
         }
 
         private void OnNote(Action action)
