@@ -72,10 +72,10 @@ namespace KillerNotes.Screens.Tests
 
         public static TheoryData<string> Translations() => [.. Words.Languages.Select(l => l.File).Where(f => f != "en-US")];
 
-        private static Dictionary<string, string> PhoneTexts(string language)
+        private static Dictionary<string, string> PhoneTexts(string language, string folder = "PhoneStrings")
         {
-            using var file = typeof(Words).Assembly.GetManifestResourceStream($"PhoneStrings/{language}.xaml");
-            Assert.True(file != null, $"Screens/Strings/{language}.xaml is missing");
+            using var file = typeof(Words).Assembly.GetManifestResourceStream($"{folder}/{language}.xaml");
+            Assert.True(file != null, $"{folder}/{language}.xaml is missing");
             return System.Xml.Linq.XDocument.Load(file).Root!.Elements()
                 .ToDictionary(e => e.Attribute(System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml"))!.Value, e => e.Value);
         }
@@ -86,7 +86,10 @@ namespace KillerNotes.Screens.Tests
         {
             const char shortDash = (char)0x2013, longDash = (char)0x2014;
             var (english, texts) = (PhoneTexts("en-US"), PhoneTexts(language));
-            Assert.Equal(english.Keys, texts.Keys);
+            // A language can have a shorter word of its own for one of the desktop's texts, where that doesn't fit a phone.
+            var desktop = PhoneTexts("en-US", "Strings");
+            foreach (string shorter in texts.Keys.Except(english.Keys)) english[shorter] = desktop[shorter];
+            Assert.Equal(english.Keys.Order(), texts.Keys.Order());
             foreach (var (key, text) in texts)
             {
                 Assert.False(string.IsNullOrWhiteSpace(text), key);
