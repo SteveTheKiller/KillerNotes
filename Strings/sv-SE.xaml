@@ -1466,9 +1466,16 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} använder en nyare version av KillerNotes. Uppdatera KillerNotes på den här enheten för att fortsätta synkronisera.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopian på servern har tagits bort. Dina anteckningar finns kvar här.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Två enheter ändrade enhetslistan samtidigt. Lägg till den här enheten igen för att fortsätta synkronisera.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Den här enheten synkroniseras två gånger, till exempel för att dess disk har kopierats. Dina anteckningar finns kvar här. Lägg till den här som en ny enhet.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Synkroniseringen kan inte fortsätta här, eftersom en annan enhet skickade något som inte kan stämma. Dina anteckningar finns kvar här. Slå på synkroniseringen igen eller lägg till den här enheten igen.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">Enheten {0} skickade något som inte kan stämma. Ta bort den enheten.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Två datorer synkroniserar som den här enda enheten, till exempel efter att en disk har kopierats.
+Dina anteckningar finns kvar här.
+Lägg till den här som en ny enhet.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">En annan enhet skickade en ändring som inte kan stämma, så synkroniseringen stannade här.
+Dina anteckningar finns kvar här.
+Dina andra enheter behåller sina.
+Välj ”{0}” på en enhet och sedan ”{1}” på de andra.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Enheten {0} skickade en ändring som inte kan stämma, så den togs inte med.
+Allt annat fortsätter att synkroniseras.
+Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Den här enheten togs bort från synkroniseringen den {0}. Dina anteckningar finns kvar här.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} tog bort den här enheten från synkroniseringen den {1}. Dina anteckningar finns kvar här.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Det finns anteckningar både här och på de andra enheterna. Inget slås ihop förrän du säger till.</sys:String>

@@ -1461,9 +1461,16 @@
     <sys:String x:Key="Str_Sync_NewerOn">{0} 使用的是較新版的 KillerNotes。如要繼續同步，請更新這部裝置上的 KillerNotes。</sys:String>
     <sys:String x:Key="Str_Sync_Gone">伺服器上的複本已刪除。你的筆記還在這裡。</sys:String>
     <sys:String x:Key="Str_Sync_Forked">兩部裝置同時變更了裝置清單。如要繼續同步，請重新新增這部裝置。</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">這部裝置正在重複同步，例如因為它的磁碟被複製過。你的筆記還在這裡。請將這一部新增為新裝置。</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">同步無法在這裡繼續，因為另一部裝置傳送了不可能正確的內容。你的筆記還在這裡。請重新開啟同步，或重新新增這部裝置。</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} 傳送了不可能正確的內容。請移除那部裝置。</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">兩部電腦正以這同一部裝置的身分同步，例如在複製磁碟之後。
+你的筆記還在這裡。
+請將這一部新增為新裝置。</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">另一部裝置傳送了不可能正確的變更，因此同步在這裡停止了。
+你的筆記還在這裡。
+你的其他裝置也會保留各自的筆記。
+請在一部裝置上選擇「{0}」，然後在其他裝置上選擇「{1}」。</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} 傳送了不可能正確的變更，因此沒有納入。
+其他內容會繼續同步。
+如果再次出現這則訊息，請移除那部裝置，然後重新新增。</sys:String>
     <sys:String x:Key="Str_Sync_Removed">這部裝置已在 {0} 從同步中移除。你的筆記還在這裡。</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} 在 {1} 將這部裝置從同步中移除。你的筆記還在這裡。</sys:String>
     <sys:String x:Key="Str_Sync_Joining">這裡和其他裝置上都有筆記。在你同意之前，不會合併任何內容。</sys:String>

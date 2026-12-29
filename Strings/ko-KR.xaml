@@ -1466,9 +1466,16 @@
     <sys:String x:Key="Str_Sync_NewerOn">{0} 기기에서 더 새로운 버전의 KillerNotes를 사용합니다. 계속 동기화하려면 이 기기의 KillerNotes를 업데이트하세요.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">서버에 있던 사본이 삭제되었습니다. 메모는 여기에 그대로 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">두 기기에서 동시에 기기 목록을 변경했습니다. 계속 동기화하려면 이 기기를 다시 추가하세요.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">디스크가 복사된 경우처럼 이 기기가 두 번 동기화되고 있습니다. 메모는 여기에 그대로 있습니다. 이 기기를 새 기기로 추가하세요.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">다른 기기가 올바를 수 없는 내용을 보내서 여기에서는 동기화를 계속할 수 없습니다. 메모는 여기에 그대로 있습니다. 동기화를 다시 켜거나 이 기기를 다시 추가하세요.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} 기기가 올바를 수 없는 내용을 보냈습니다. 그 기기를 제거하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">디스크를 복사한 뒤처럼, 컴퓨터 두 대가 이 기기 하나로 동기화되고 있습니다.
+메모는 여기에 그대로 있습니다.
+이 컴퓨터를 새 기기로 추가하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">다른 기기가 올바를 수 없는 변경 사항을 보내서 여기에서 동기화가 중지되었습니다.
+메모는 여기에 그대로 있습니다.
+다른 기기의 메모도 그대로 유지됩니다.
+한 기기에서 "{0}", 그다음 나머지 기기에서 "{1}"을(를) 선택하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} 기기가 올바를 수 없는 변경 사항을 보내서 반영하지 않았습니다.
+나머지는 모두 계속 동기화됩니다.
+이 메시지가 다시 나타나면 그 기기를 제거한 뒤 다시 추가하세요.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">이 기기는 {0}에 동기화에서 제거되었습니다. 메모는 여기에 그대로 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} 기기가 {1}에 이 기기를 동기화에서 제거했습니다. 메모는 여기에 그대로 있습니다.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">여기에도, 다른 기기에도 메모가 있습니다. 허락하기 전에는 메모를 합치지 않습니다.</sys:String>

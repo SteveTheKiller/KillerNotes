@@ -235,7 +235,7 @@ namespace KillerFamily.Sync
             }
             catch (ClosedException) { return false; }
         }
-        /// <summary>Somebody has read <see cref="SyncStatus.LeftOut"/>.</summary>
+        /// <summary>Somebody has read <see cref="SyncStatus.LeftOut"/> and <see cref="SyncStatus.Wrong"/>. A device that does it again is named again.</summary>
         public async Task<bool> ForgetLeftOut(CancellationToken stop)
         {
             try { return await In(b => { b.ForgetLeftOut(); return true; }, stop).ConfigureAwait(false); }

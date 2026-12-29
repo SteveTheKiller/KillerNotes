@@ -1459,9 +1459,16 @@
     <sys:String x:Key="Str_Sync_NewerOn">{0} では新しいバージョンの KillerNotes が使われています。同期を続けるには、このデバイスの KillerNotes を更新してください。</sys:String>
     <sys:String x:Key="Str_Sync_Gone">サーバー上のコピーは削除されました。ノートはこのデバイスに残っています。</sys:String>
     <sys:String x:Key="Str_Sync_Forked">2 台のデバイスが同時にデバイス一覧を変更しました。同期を続けるには、このデバイスをもう一度追加してください。</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">ディスクがコピーされたなどの理由で、このデバイスが二重に同期されています。ノートはこのデバイスに残っています。こちらを新しいデバイスとして追加してください。</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">別のデバイスから正しいはずのない内容が送られたため、ここでは同期を続けられません。ノートはこのデバイスに残っています。同期をもう一度オンにするか、このデバイスをもう一度追加してください。</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} から正しいはずのない内容が送られました。そのデバイスを削除してください。</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">ディスクのコピー後などに、2 台のコンピューターがこの 1 台のデバイスとして同期しています。
+ノートはこのデバイスに残っています。
+こちらを新しいデバイスとして追加してください。</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">別のデバイスから正しいはずのない変更が送られたため、ここでは同期が停止しました。
+ノートはこのデバイスに残っています。
+ほかのデバイスのノートもそのまま残ります。
+1 台で「{0}」を選び、次にほかのデバイスで「{1}」を選んでください。</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} から正しいはずのない変更が送られたため、取り込みませんでした。
+それ以外の同期は続きます。
+この表示がまた出る場合は、そのデバイスを削除してからもう一度追加してください。</sys:String>
     <sys:String x:Key="Str_Sync_Removed">このデバイスは {0} に同期から削除されました。ノートはこのデバイスに残っています。</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{1} に、{0} がこのデバイスを同期から削除しました。ノートはこのデバイスに残っています。</sys:String>
     <sys:String x:Key="Str_Sync_Joining">このデバイスにも、ほかのデバイスにもノートがあります。あなたが許可するまで、ノートはまとめられません。</sys:String>

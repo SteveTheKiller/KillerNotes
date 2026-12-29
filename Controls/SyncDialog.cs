@@ -111,7 +111,9 @@ namespace KillerNotes.Controls
             // The card and not the window, because the shadow around it isn't the same in every theme.
             var inside = new Grid { Width = Wide }; foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) inside.RowDefinitions.Add(new RowDefinition { Height = height });
             // Many devices or a small screen: the page scrolls, and the buttons stay.
-            var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height / Math.Max(1, KillerFamily.Windowing.DialogScale.Of(owner)) - 140) };
+            var scrolls = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false, MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height / Math.Max(1, KillerFamily.Windowing.DialogScale.Of(owner)) - 140) };
+            // At 125% a page that fits can still be a fraction of a pixel too tall, and an automatic bar would take its width then.
+            _body.SizeChanged += (_, e) => scrolls.VerticalScrollBarVisibility = e.NewSize.Height + 16 > scrolls.MaxHeight + 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
             Grid.SetRow(scrolls, 1); Grid.SetRow(_foot, 2); inside.Children.Add(caption); inside.Children.Add(scrolls); inside.Children.Add(_foot);
             _card.SetResourceReference(StyleProperty, "DialogCard"); _card.Content = inside; Content = _card;
 
@@ -402,7 +404,12 @@ namespace KillerNotes.Controls
         }
         private static WrapPanel Tools(params Button[] buttons) { var row = Wraps(); row.Margin = new Thickness(0, 4, 0, 0); foreach (var button in buttons) { button.Margin = new Thickness(0, 0, 8, 0); button.VerticalAlignment = VerticalAlignment.Bottom; row.Children.Add(button); } return row; }
         /// <summary>Each line is 4 higher than a button. With a margin above it instead, a button of a fixed height loses its lower edge at 125%.</summary>
-        private static WrapPanel Wraps() => new WrapPanel { ItemHeight = (Application.Current?.TryFindResource("DialogButtonHeight") as double? ?? 26) + 4 };
+        private static WrapPanel Wraps() => new ButtonRow { ItemHeight = (Application.Current?.TryFindResource("DialogButtonHeight") as double? ?? 26) + 4 };
+        /// <summary>Its own width is rounded to whole pixels, and so is each button's. At 125% the sum can come out a fraction wider, and the last button would go to a second row that nobody sees.</summary>
+        private sealed class ButtonRow : WrapPanel
+        {
+            protected override Size ArrangeOverride(Size finalSize) { base.ArrangeOverride(new Size(finalSize.Width + 1, finalSize.Height)); return finalSize; }
+        }
         private static T Middle<T>(T part) where T : FrameworkElement { part.HorizontalAlignment = HorizontalAlignment.Center; return part; }
 
         private static Grid Beside(UIElement words, Button? button)

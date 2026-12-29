@@ -1459,9 +1459,16 @@
     <sys:String x:Key="Str_Sync_NewerOn">{0} 使用的是较新版本的 KillerNotes。要继续同步，请更新此设备上的 KillerNotes。</sys:String>
     <sys:String x:Key="Str_Sync_Gone">服务器上的副本已删除。你的笔记仍在这里。</sys:String>
     <sys:String x:Key="Str_Sync_Forked">两台设备同时更改了设备列表。要继续同步，请重新添加此设备。</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">此设备正在重复同步，例如因为它的磁盘被复制过。你的笔记仍在这里。请将这一台添加为新设备。</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">同步无法在这里继续，因为另一台设备发送了不可能正确的内容。你的笔记仍在这里。请重新开启同步，或重新添加此设备。</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} 发送了不可能正确的内容。请移除那台设备。</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">两台电脑正以这同一台设备的身份同步，例如在复制磁盘之后。
+你的笔记仍在这里。
+请将这一台添加为新设备。</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">另一台设备发送了不可能正确的更改，因此同步在这里停止了。
+你的笔记仍在这里。
+你的其他设备也会保留各自的笔记。
+请在一台设备上选择“{0}”，然后在其他设备上选择“{1}”。</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} 发送了不可能正确的更改，因此未被采用。
+其他内容会继续同步。
+如果再次出现此提示，请移除那台设备，然后重新添加。</sys:String>
     <sys:String x:Key="Str_Sync_Removed">此设备已于 {0} 从同步中移除。你的笔记仍在这里。</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} 于 {1} 将此设备从同步中移除。你的笔记仍在这里。</sys:String>
     <sys:String x:Key="Str_Sync_Joining">这里和其他设备上都有笔记。在你同意之前，不会进行任何合并。</sys:String>

@@ -1461,9 +1461,16 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} adlı cihaz daha yeni bir KillerNotes sürümü kullanıyor. Senkronizasyona devam etmek için bu cihazdaki KillerNotes uygulamasını güncelleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Sunucudaki kopya silindi. Notlarınız hâlâ burada.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">İki cihaz, cihaz listesini aynı anda değiştirdi. Senkronizasyona devam etmek için bu cihazı yeniden ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Bu cihaz iki kez senkronize ediliyor, örneğin diski kopyalandığı için. Notlarınız hâlâ burada. Bunu yeni bir cihaz olarak ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Başka bir cihaz doğru olması mümkün olmayan bir şey gönderdiği için senkronizasyon burada devam edemiyor. Notlarınız hâlâ burada. Senkronizasyonu yeniden açın veya bu cihazı yeniden ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} adlı cihaz doğru olması mümkün olmayan bir şey gönderdi. O cihazı çıkarın.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">İki bilgisayar bu tek cihaz olarak senkronize ediliyor, örneğin bir disk kopyalandıktan sonra.
+Notlarınız hâlâ burada.
+Bunu yeni bir cihaz olarak ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Başka bir cihaz doğru olması mümkün olmayan bir değişiklik gönderdi, bu yüzden senkronizasyon burada durdu.
+Notlarınız hâlâ burada.
+Diğer cihazlarınızdaki notlar da yerinde kalır.
+Bir cihazda "{0}", ardından diğerlerinde "{1}" düğmesini seçin.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} adlı cihaz doğru olması mümkün olmayan bir değişiklik gönderdi, bu yüzden o değişiklik alınmadı.
+Diğer her şey senkronize edilmeye devam ediyor.
+Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Bu cihaz {0} tarihinde senkronizasyondan çıkarıldı. Notlarınız hâlâ burada.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} adlı cihaz, bu cihazı {1} tarihinde senkronizasyondan çıkardı. Notlarınız hâlâ burada.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Hem burada hem diğer cihazlarda notlar var. Siz onaylamadan hiçbir şey birleştirilmez.</sys:String>

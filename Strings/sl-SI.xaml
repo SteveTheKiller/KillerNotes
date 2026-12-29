@@ -1368,9 +1368,16 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">Naprava {0} uporablja novejši KillerNotes. Če želite še naprej sinhronizirati, posodobite aplikacijo v tej napravi.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopija v strežniku je bila izbrisana. Vaši zapiski so še vedno tukaj.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dve napravi sta hkrati spremenili seznam naprav. Če želite še naprej sinhronizirati, to napravo znova dodajte.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Ta naprava se sinhronizira dvakrat, na primer zato, ker je bil njen disk kopiran. Vaši zapiski so še vedno tukaj. Dodajte to napravo kot novo.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Sinhronizacija se tukaj ne more nadaljevati, ker je druga naprava poslala nekaj, kar ne more biti pravilno. Vaši zapiski so še vedno tukaj. Znova vklopite sinhronizacijo ali znova dodajte to napravo.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">Naprava {0} je poslala nekaj, kar ne more biti pravilno. Odstranite to napravo.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dva računalnika se sinhronizirata kot ta ena naprava, na primer po kopiranju diska.
+Vaši zapiski so še vedno tukaj.
+Dodajte ta računalnik kot novo napravo.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Druga naprava je poslala spremembo, ki ne more biti pravilna, zato se je sinhronizacija tukaj ustavila.
+Vaši zapiski so še vedno tukaj.
+Druge vaše naprave obdržijo svoje.
+V eni napravi izberite »{0}«, nato v drugih »{1}«.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Naprava {0} je poslala spremembo, ki ne more biti pravilna, zato ni bila upoštevana.
+Vse drugo se sinhronizira naprej.
+Če se to znova pojavi, odstranite to napravo in jo znova dodajte.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Ta naprava je bila dne {0} odstranjena iz sinhronizacije. Vaši zapiski so še vedno tukaj.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Naprava {0} je dne {1} to napravo odstranila iz sinhronizacije. Vaši zapiski so še vedno tukaj.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Zapiski so tukaj in v drugih napravah. Dokler tega ne potrdite, se nič ne združi.</sys:String>

@@ -1462,9 +1462,16 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} utilise une version plus récente de KillerNotes. Mettez KillerNotes à jour sur cet appareil pour continuer à synchroniser.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">La copie sur le serveur a été supprimée. Vos notes sont toujours ici.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Deux appareils ont modifié la liste des appareils en même temps. Pour continuer à synchroniser, ajoutez à nouveau celui-ci.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Cet appareil est synchronisé deux fois, par exemple parce que son disque a été copié. Vos notes sont toujours ici. Ajoutez celui-ci comme nouvel appareil.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">La synchronisation ne peut pas continuer ici, car un autre appareil a envoyé quelque chose qui ne peut pas être correct. Vos notes sont toujours ici. Réactivez la synchronisation ou ajoutez à nouveau cet appareil.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">L'appareil {0} a envoyé quelque chose qui ne peut pas être correct. Retirez cet appareil.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Deux ordinateurs se synchronisent en tant que ce seul appareil, par exemple après la copie d'un disque.
+Vos notes sont toujours ici.
+Ajoutez celui-ci comme nouvel appareil.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Un autre appareil a envoyé une modification qui ne peut pas être correcte, la synchronisation s'est donc arrêtée ici.
+Vos notes sont toujours ici.
+Vos autres appareils gardent les leurs.
+Choisissez « {0} » sur un appareil, puis « {1} » sur les autres.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">L'appareil {0} a envoyé une modification qui ne peut pas être correcte, elle a donc été laissée de côté.
+Tout le reste continue de se synchroniser.
+Si ce message revient, retirez cet appareil et ajoutez-le à nouveau.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Cet appareil a été retiré de la synchronisation le {0}. Vos notes sont toujours ici.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} a retiré cet appareil de la synchronisation le {1}. Vos notes sont toujours ici.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Il y a des notes ici et sur les autres appareils. Rien ne sera réuni sans votre accord.</sys:String>

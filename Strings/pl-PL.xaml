@@ -1388,9 +1388,16 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">Urządzenie {0} używa nowszej wersji KillerNotes. Zaktualizuj aplikację na tym urządzeniu, aby dalej synchronizować.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopia na serwerze została usunięta. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dwa urządzenia zmieniły listę urządzeń w tym samym czasie. Aby dalej synchronizować, dodaj to urządzenie ponownie.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">To urządzenie synchronizuje się podwójnie, na przykład dlatego, że skopiowano jego dysk. Twoje notatki nadal tu są. Dodaj to urządzenie jako nowe.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Synchronizacja nie może tu działać dalej, ponieważ inne urządzenie wysłało coś, co nie może być poprawne. Twoje notatki nadal tu są. Włącz synchronizację ponownie albo dodaj to urządzenie jeszcze raz.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">Urządzenie {0} wysłało coś, co nie może być poprawne. Usuń to urządzenie.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dwa komputery synchronizują się jako to jedno urządzenie, na przykład po skopiowaniu dysku.
+Twoje notatki nadal tu są.
+Dodaj ten komputer jako nowe urządzenie.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Inne urządzenie wysłało zmianę, która nie może być poprawna, dlatego synchronizacja się tu zatrzymała.
+Twoje notatki nadal tu są.
+Na pozostałych urządzeniach notatki też zostają.
+Wybierz „{0}” na jednym urządzeniu, a potem „{1}” na pozostałych.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Urządzenie {0} wysłało zmianę, która nie może być poprawna, dlatego została pominięta.
+Wszystko inne nadal się synchronizuje.
+Jeśli to się powtórzy, usuń to urządzenie i dodaj je ponownie.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Dnia {0} to urządzenie zostało usunięte z synchronizacji. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Urządzenie {0} usunęło to urządzenie z synchronizacji dnia {1}. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Notatki są tutaj i na innych urządzeniach. Nic nie zostanie połączone, dopóki nie potwierdzisz.</sys:String>

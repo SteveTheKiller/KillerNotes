@@ -152,7 +152,7 @@ namespace KillerFamily.Sync
         /// <summary>The devices on the list that sent something with a count that can't be real. It may be that they only handed it on.</summary>
         internal IReadOnlyList<string> Wrong => List.Members.Where(m => _store.GetNote(Far + m.Id) != null).Select(m => m.Name).ToArray();
         /// <summary>Somebody has read it.</summary>
-        public void ForgetLeftOut() { foreach (string n in _store.Notes(Left).ToArray()) _store.PutNote(n, null); }
+        public void ForgetLeftOut() { foreach (string n in _store.Notes(Left).Concat(_store.Notes(Far)).ToArray()) _store.PutNote(n, null); }
 
         // ---- the ways ----
 

@@ -9,7 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - A PC whose disk was copied no longer syncs twice as the same device, where one of two changes could be lost without a word. One of them stops, says so and can be added as a new device.
-- Damaged data from one device no longer stops sync on the others. When a device has to be removed because of it, the Sync window names it.
+- Damaged data from one device no longer stops sync on the others. The Sync window names the device it came from.
+- On Windows, the Sync window no longer loses its Close button in German at 125 percent.
 - On Linux, the sync keys stay protected when the key ring isn't available for a moment.
 - On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
 - On Windows, text copied from a dark theme into another program is black instead of almost white.

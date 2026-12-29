@@ -110,10 +110,12 @@ namespace KillerFamily.Sync
 
         // ---- which page ----
 
-        private void Begin() => Page = _host.IsJoining ? SyncPage.Asking : _host.Loop == null ? SyncPage.Off : Code != null ? SyncPage.Code : SyncPage.Status;
+        /// <summary>Sync has stopped on all of these devices, or will, so one of them starts it again and the others come to that one. The page for that has both buttons.</summary>
+        private bool StartsOver => Status?.Stopped == SyncStop.UsedUp;
+        private void Begin() => Page = _host.IsJoining ? SyncPage.Asking : _host.Loop == null || StartsOver ? SyncPage.Off : Code != null ? SyncPage.Code : SyncPage.Status;
         private void To(SyncPage page, SyncLine? message = null) { Page = page; Message = message; if (page != SyncPage.Invite && page != SyncPage.Guest && page != SyncPage.Adding) { _guest = null; Invitation = null; } Changed?.Invoke(); }
         /// <summary>After another device has joined, or nobody has. At the setup, the recovery code comes next.</summary>
-        private SyncPage After => Code != null ? SyncPage.Code : _host.Loop != null ? SyncPage.Status : SyncPage.Off;
+        private SyncPage After => StartsOver ? SyncPage.Off : Code != null ? SyncPage.Code : _host.Loop != null ? SyncPage.Status : SyncPage.Off;
         private static SyncLine Fine(string key, params object[] with) => new SyncLine(key, SyncTone.Fine, SyncAct.None, with);
         private static SyncLine Asks(string key, params object[] with) => new SyncLine(key, SyncTone.Asks, SyncAct.None, with);
 
@@ -127,7 +129,8 @@ namespace KillerFamily.Sync
                 case SyncPage.Asking when _host.Answer == SyncAnswer.Yes && loop != null: _asks = true; To(SyncPage.Status); return;
                 case SyncPage.Asking when _host.Answer is SyncAnswer.No or SyncAnswer.TimeUp && !_host.IsJoining: To(SyncPage.Enter, Asks(_host.Answer == SyncAnswer.No ? "SaidNo" : "TimeUp")); return;
                 case SyncPage.Adding when _guest is { } guest && Status?.Devices.Any(d => d.Id.Equals(guest.Id)) == true: To(After, Fine("Added", guest.Name)); return;
-                case SyncPage.Off when loop != null: To(After); return;
+                case SyncPage.Off when loop != null && !StartsOver: To(After); return;
+                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered when StartsOver: To(SyncPage.Off); return;
                 case SyncPage.Status when _asks && Status?.Question != null: _asks = false; To(SyncPage.Decide); return;
                 case SyncPage.Decide when loop != null && Status?.Question == null: case SyncPage.Vanished when loop != null && Status?.Vanished == null: To(SyncPage.Status); return;
                 case SyncPage.Offered when Status is { } now && now.Offers.All(o => !o.Id.Equals(Offered!.Id)): To(SyncPage.Status, Asks("OfferOver")); return;

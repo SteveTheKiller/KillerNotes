@@ -1469,9 +1469,16 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} usa una versione più recente di KillerNotes. Aggiorna l'app su questo dispositivo per continuare a sincronizzare.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">La copia sul server è stata eliminata. Le tue note sono ancora qui.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Due dispositivi hanno modificato l'elenco dei dispositivi nello stesso momento. Per continuare a sincronizzare, aggiungi di nuovo questo.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Questo dispositivo è sincronizzato due volte, per esempio perché il suo disco è stato copiato. Le tue note sono ancora qui. Aggiungi questo come nuovo dispositivo.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Qui la sincronizzazione non può continuare, perché un altro dispositivo ha inviato qualcosa che non può essere corretto. Le tue note sono ancora qui. Riattiva la sincronizzazione o aggiungi di nuovo questo dispositivo.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">Il dispositivo {0} ha inviato qualcosa che non può essere corretto. Rimuovi quel dispositivo.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Due computer si sincronizzano come questo unico dispositivo, per esempio dopo la copia di un disco.
+Le tue note sono ancora qui.
+Aggiungi questo come nuovo dispositivo.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Un altro dispositivo ha inviato una modifica che non può essere corretta, quindi qui la sincronizzazione si è fermata.
+Le tue note sono ancora qui.
+Gli altri tuoi dispositivi conservano le loro.
+Scegli "{0}" su un dispositivo, poi "{1}" sugli altri.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Il dispositivo {0} ha inviato una modifica che non può essere corretta, quindi è stata esclusa.
+Tutto il resto continua a sincronizzarsi.
+Se questo messaggio ricompare, rimuovi quel dispositivo e aggiungilo di nuovo.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Questo dispositivo è stato rimosso dalla sincronizzazione in data {0}. Le tue note sono ancora qui.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} ha rimosso questo dispositivo dalla sincronizzazione in data {1}. Le tue note sono ancora qui.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Ci sono note qui e sugli altri dispositivi. Non verrà unito nulla finché non lo decidi tu.</sys:String>

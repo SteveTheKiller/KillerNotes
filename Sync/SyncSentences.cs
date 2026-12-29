@@ -76,8 +76,10 @@ namespace KillerFamily.Sync
 
         public string Say(SyncWriter by) => string.Format(System.Globalization.CultureInfo.CurrentCulture, by.Text(Key), With.Select(w => w switch
         {
-            DateTime day => by.Date(day.ToLocalTime(), false), DateTimeOffset moment => by.Date(moment.LocalDateTime, true), long bytes => by.Size(bytes), _ => w,
+            DateTime day => by.Date(day.ToLocalTime(), false), DateTimeOffset moment => by.Date(moment.LocalDateTime, true), long bytes => by.Size(bytes), Button button => by.Text(SyncSentences.Start + button.Key), _ => w,
         }).ToArray());
+        /// <summary>The name of a button, as it stands on it.</summary>
+        internal sealed class Button { internal Button(string key) => Key = key; internal string Key { get; } public override string ToString() => Key; }
     }
 
     /// <summary>
@@ -105,7 +107,7 @@ namespace KillerFamily.Sync
         {
             ("Off", 0), ("Copy", 0), ("NotThisDevice", 0), ("KeysClosed", 0), ("Asking", 0), ("Starting", 0), ("Broke", 0), ("SyncFull", 0), ("TooMany", 0),
             ("UpToDate", 0), ("Working", 0), ("OfflineWaits", 1), ("Offline", 0), ("ServerAway", 0), ("FolderAway", 0), ("LockedOut", 0), ("Full", 0), ("FullFiles", 1), ("FolderFull", 0),
-            ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2), ("Twin", 0), ("UsedUp", 0), ("Wrong", 1),
+            ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2), ("Twin", 0), ("UsedUp", 2), ("Wrong", 1),
             ("Joining", 0), ("Backup", 0), ("Vanished", 2), ("VanishedBy", 3),
             ("CopyEnds", 1), ("CodeNotSaved", 0), ("CodeMissing", 0), ("CodeWaits", 1), ("LeftOut", 2), ("ToSend", 1), ("ToShow", 1), ("FilesToSend", 1), ("FilesToLoad", 1), ("QuietDevice", 2), ("ListIsAt", 1),
             ("Last", 1), ("Never", 0), ("Space", 2), ("SpaceGrows", 3), ("Offer", 2), ("AskedSoon", 1), ("AskedUntil", 1),
@@ -147,7 +149,8 @@ namespace KillerFamily.Sync
         public static SyncSentences About(SyncStatus? status, bool broke, bool online, DateTime now)
         {
             if (status is not { } s) return new SyncSentences(broke ? Broke() : new SyncLine("Starting", SyncTone.Waits, SyncAct.None));
-            if (s.Stopped != SyncStop.None) return new SyncSentences(new SyncLine(s.Stopped == SyncStop.Twin ? "Twin" : "UsedUp", SyncTone.Asks, SyncAct.Pair));
+            if (s.Stopped == SyncStop.Twin) return new SyncSentences(new SyncLine("Twin", SyncTone.Asks, SyncAct.Pair));
+            if (s.Stopped == SyncStop.UsedUp) return new SyncSentences(new SyncLine("UsedUp", SyncTone.Asks, SyncAct.Pair, new SyncLine.Button("TurnOn"), new SyncLine.Button("EnterCode")));
             if (s.State == SyncState.Removed)
                 return new SyncSentences(s.RemovedOn is not { } on ? new SyncLine("NotThisDevice", SyncTone.Asks, SyncAct.Pair) : s.RemovedBy is { } by ? new SyncLine("RemovedBy", SyncTone.Asks, SyncAct.Pair, by, on) : new SyncLine("Removed", SyncTone.Asks, SyncAct.Pair, on));
 
@@ -156,7 +159,7 @@ namespace KillerFamily.Sync
             if (broke) lines.Add(Broke());
             if (s.Question is { } q) lines.Add(new SyncLine(q.Asks == SyncAsks.Joining ? "Joining" : "Backup", SyncTone.Asks, SyncAct.Decide));
             if (s.Vanished is { } v) lines.Add(v.By.Count > 0 ? new SyncLine("VanishedBy", SyncTone.Asks, SyncAct.Answer, v.Items, v.Of, string.Join(", ", v.By)) : new SyncLine("Vanished", SyncTone.Asks, SyncAct.Answer, v.Items, v.Of));
-            foreach (string wrong in s.Wrong) lines.Add(new SyncLine("Wrong", SyncTone.Asks, SyncAct.None, wrong));
+            foreach (string wrong in s.Wrong) lines.Add(new SyncLine("Wrong", SyncTone.Asks, SyncAct.Forget, wrong));
             // Whatever somebody has to decide comes first, and "Up to date" isn't the whole truth then.
             bool waits = false; foreach (var way in ways) if (way.State > SyncState.Working || lines.Count == 0) { var line = Of(way, s, online); if (lines.All(l => l.Key != line.Key)) lines.Add(line); waits |= line.Key == Start + "OfflineWaits"; }
             // Everything is here, but not all of it is shown yet, so nobody should think that this is how it looks elsewhere.

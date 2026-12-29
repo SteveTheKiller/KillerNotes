@@ -1510,9 +1510,16 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} uses a newer KillerNotes. Update this one to go on syncing.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">The copy on the server was deleted. Your notes are still here.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Two devices changed the list of devices at the same time. To go on syncing, add this one again.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">This device is in sync twice, for example because its disk was copied. Your notes are still here. Add this one as a new device.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Sync can't go on here, because another device sent something that can't be right. Your notes are still here. Turn sync on again, or add this device again.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">{0} sent something that can't be right. Remove that device.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Two computers are syncing as this one device, for example after a disk was copied.
+Your notes are still here.
+Add this one as a new device.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Another device sent a change that can't be right, so sync stopped here.
+Your notes are still here.
+Your other devices keep theirs.
+Choose "{0}" on one device, then "{1}" on the others.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} sent a change that can't be right, so it was left out.
+Everything else keeps syncing.
+If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">This device was removed from sync on {0}. Your notes are still here.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} removed this device from sync on {1}. Your notes are still here.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">There are notes here and on the other devices. Nothing is joined until you say so.</sys:String>

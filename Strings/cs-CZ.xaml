@@ -1458,9 +1458,16 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">Zařízení {0} používá novější KillerNotes. Aby synchronizace pokračovala, aktualizujte aplikaci v tomto zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopie na serveru byla smazána. Vaše poznámky tu pořád jsou.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dvě zařízení změnila seznam zařízení ve stejnou chvíli. Chcete-li dál synchronizovat, přidejte toto zařízení znovu.</sys:String>
-    <sys:String x:Key="Str_Sync_Twin">Toto zařízení se synchronizuje dvakrát, například proto, že byl zkopírován jeho disk. Vaše poznámky tu pořád jsou. Přidejte toto zařízení jako nové.</sys:String>
-    <sys:String x:Key="Str_Sync_UsedUp">Synchronizace tu nemůže pokračovat, protože jiné zařízení odeslalo něco, co nemůže být správně. Vaše poznámky tu pořád jsou. Zapněte synchronizaci znovu, nebo přidejte toto zařízení znovu.</sys:String>
-    <sys:String x:Key="Str_Sync_Wrong">Zařízení {0} odeslalo něco, co nemůže být správně. Odeberte ho.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dva počítače se synchronizují jako toto jedno zařízení, například po zkopírování disku.
+Vaše poznámky tu pořád jsou.
+Přidejte tento počítač jako nové zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp" xml:space="preserve">Jiné zařízení odeslalo změnu, která nemůže být správně, proto se tu synchronizace zastavila.
+Vaše poznámky tu pořád jsou.
+Ostatním zařízením jejich poznámky zůstanou.
+Na jednom zařízení zvolte „{0}“ a na ostatních pak „{1}“.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Zařízení {0} odeslalo změnu, která nemůže být správně, proto byla vynechána.
+Vše ostatní se synchronizuje dál.
+Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Toto zařízení bylo dne {0} odebráno ze synchronizace. Vaše poznámky tu pořád jsou.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Zařízení {0} dne {1} odebralo toto zařízení ze synchronizace. Vaše poznámky tu pořád jsou.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Poznámky jsou tady i v ostatních zařízeních. Nic se nespojí, dokud to nepotvrdíte.</sys:String>
