@@ -73,9 +73,9 @@ namespace KillerNotes.Screens
             // One that can't be changed has only two.
             var tiles = new Grid { ColumnDefinitions = new(NoteStore.IsReadOnly ? "*,*" : "*,*,*,*"), RowDefinitions = new("Auto,Auto") };
             var captions = new List<TextBlock>();
-            void Tile(string icon, string key, Action action, string? caption = null, string? name = null)
+            void Tile(string icon, string key, Action action, string? name = null)
             {
-                var label = k.Text(caption ?? w[key], 12.5, "MenuTextBrush");
+                var label = k.Text(w[key], 12.5, "MenuTextBrush");
                 label.TextAlignment = TextAlignment.Center;
                 label.HorizontalAlignment = HorizontalAlignment.Center;
                 var picture = icon is "torich" or "tomarkdown" ? k.WideIcon(icon, 20, "MenuTextBrush") : k.Icon(icon, 20, "MenuTextBrush");
@@ -93,7 +93,7 @@ namespace KillerNotes.Screens
             tiles.SizeChanged += (_, _) =>
             {
                 double room = tiles.Bounds.Width / tiles.ColumnDefinitions.Count - 4, size = 12.5;
-                foreach (string word in captions.SelectMany(c => c.Text!.Split(' ', '\n')))
+                foreach (string word in captions.SelectMany(c => c.Text!.Split(' ')))
                 {
                     var alone = k.Text(word, 12.5);
                     alone.Measure(Avalonia.Size.Infinity);
@@ -106,9 +106,8 @@ namespace KillerNotes.Screens
                 Tile(note.Pinned ? "unpin" : "pin", note.Pinned ? "Card_Unpin" : "Card_Pin", () => { NoteStore.SetPinned(note.Id, !note.Pinned); app.Side.Refresh(); });
                 Tile("rename", "Card_Rename", () => app.Watch(Rename(app, note)));
             }
-            // Both words, or nobody would look for the other one behind it.
-            if (app.Host.Share == null) Tile("export", "Card_Export", () => SendOut(app, note));
-            else Tile("share", "Card_Share", () => SendOut(app, note), w["Card_Share"] + "\n" + w["Card_Export"], w["Card_Share"] + ", " + w["Card_Export"]);
+            // The files are behind it too.
+            Tile(app.Host.Share == null ? "export" : "share", app.Host.Share == null ? "Card_Export" : "Card_Share", () => SendOut(app, note));
             if (!NoteStore.IsReadOnly)
                 Tile(note.IsMarkdown ? "torich" : "tomarkdown", note.IsMarkdown ? "Phone_CardRich" : "Card_Markdown", () => app.Watch(Convert(app, note)),
                     name: w[note.IsMarkdown ? "Ctx_ConvertToRich" : "Ctx_ConvertToMarkdown"]);

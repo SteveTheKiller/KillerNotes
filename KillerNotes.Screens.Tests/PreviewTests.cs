@@ -37,18 +37,15 @@ namespace KillerNotes.Screens.Tests
 
         private static void Pick(Phone phone, string name)
         {
-            phone.App.OpenPanel();
             phone.Settle();
             phone.Tap(name);
         }
 
         private static bool Offers(Phone phone, string name)
         {
-            phone.App.OpenPanel();
             phone.Settle();
             try { return phone.Find(name) != null; }
             catch (InvalidOperationException) { return false; }
-            finally { if (!phone.App.IsWide) phone.App.ClosePanel(); phone.Settle(); }
         }
 
         [Fact]

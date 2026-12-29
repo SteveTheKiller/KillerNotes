@@ -23,10 +23,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the side panel, and App Settings can turn the detection off.
+- Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 - Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.
-- Android exports a note as text, Rich Text, a web page or Markdown. Share and Export are one tile on the note's card.
+- Android exports a note as text, Rich Text, a web page or Markdown, from Share on the note's card.
 
 ## [2.0.2] - 2026-12-28
 

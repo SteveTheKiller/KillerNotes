@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
 using KillerNotes.Models;
@@ -136,16 +138,15 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
-        public async Task TheEyeInThePanelShowsItAndTheSourceComesBack()
+        public async Task TheEyeOnTheNoteShowsItAndTheSourceComesBack()
         {
             Start();
             await Phone.Run(Folder, phone =>
             {
-                phone.App.OpenPanel();
-                phone.Settle();
+                Assert.Throws<InvalidOperationException>(() => phone.Find("Source"));
                 phone.Tap("Rendered");
                 Assert.True(phone.App.Note.IsRendered);
-                Assert.False(phone.App.IsPanelOpen);
+                Assert.Throws<InvalidOperationException>(() => phone.Find("Rendered"));
                 // Only what is drawn is read out, under the same title.
                 var read = Read(phone);
                 Assert.Contains(read, v => v.StartsWith("Failover\nCall first, then the host.", StringComparison.Ordinal));
@@ -153,12 +154,74 @@ namespace KillerNotes.Screens.Tests
                 Assert.Contains("Runbook", read);
                 Assert.Equal("Rendered", phone.App.Settings["PreviewMode"]);
 
-                phone.App.OpenPanel();
-                phone.Settle();
                 phone.Tap("Source");
                 Assert.False(phone.App.Note.IsRendered);
                 Assert.Contains(Read(phone), v => v.StartsWith("# Failover", StringComparison.Ordinal));
                 Assert.Equal("Source", phone.App.Settings["PreviewMode"]);
+
+                // There is one place for it. The panel has none.
+                phone.App.OpenPanel();
+                phone.Settle();
+                Assert.DoesNotContain(phone.App.Side.GetVisualDescendants().OfType<Avalonia.Controls.Control>(), c => c.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(c) is "Rendered" or "Source" or "Split");
+            }, 360, 720);
+        }
+
+        /// <summary>Across from the panel's button, clear of the title, and gone with it when the note scrolls. In full
+        /// screen it is in the line at the top, clear of a camera.</summary>
+        [Theory]
+        [InlineData("EnUS", "Black", false)]
+        [InlineData("HeIL", "Light", false)]
+        [InlineData("EnUS", "98SE", false)]
+        [InlineData("EnUS", "TrashPolka", false)]
+        [InlineData("EnUS", "Black", true)]
+        [InlineData("HeIL", "Dark", true)]
+        public async Task TheEyeStandsInTheNotesCorner(string language, string theme, bool full)
+        {
+            Start(Source + string.Concat(Enumerable.Repeat("\n\nwords", 60)), theme, language);
+            await Phone.Run(Folder, async phone =>
+            {
+                if (theme == "TrashPolka") await phone.Until(() => phone.App.Background is Avalonia.Media.ImageBrush { Stretch: Avalonia.Media.Stretch.None });
+                Avalonia.Rect Place(Avalonia.Visual one) => new Avalonia.Rect(one.Bounds.Size).TransformToAABB(one.TransformToVisual(phone.Window)!.Value);
+                var hole = new Avalonia.Rect(160, 0, 40, 54);
+                if (full)
+                {
+                    (phone.Host.Hole, phone.Host.Edges) = (hole, new(0, 54, 0, 0));
+                    phone.App.Settings.Set("FullScreen", true);
+                    phone.App.ApplyFullScreen();
+                }
+                var note = phone.App.Note;
+                phone.Picture($"63-eye-{theme}-{language}-{(full ? "full" : "round")}");
+                note.Show(rendered: true);
+                phone.Picture($"64-braces-{theme}-{language}-{(full ? "full" : "round")}");
+                note.Show(rendered: false);
+                note.Title!.Text = "Northwind Dental, the quarterly review of the whole year";
+                phone.Settle();
+                foreach (string view in new[] { "Rendered", "Source" })
+                {
+                    phone.Picture($"62-eye-{theme}-{language}-{(full ? "full" : "round")}-{view}");
+                    string name = phone.App.Kit.W["Preview_" + view];
+                    var place = Place(phone.Find(name));
+                    if (full)
+                    {
+                        Assert.True(place.Bottom <= 54, place.ToString());
+                        Assert.False(place.Intersects(hole.Deflate(new Avalonia.Thickness(7, 0))), place.ToString());
+                    }
+                    else
+                    {
+                        Assert.True(language == "HeIL" ? place.X < 12 : place.Right > 348, place.ToString());
+                        var text = note.Title!.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().Single();
+                        foreach (var line in text.TextLayout.HitTestTextRange(0, text.Text!.Length))
+                            Assert.False(line.TransformToAABB(text.TransformToVisual(phone.Window)!.Value).Intersects(place), $"{line} {place}");
+                    }
+                    note.Shown!.Offset = new(0, 300);
+                    phone.Settle();
+                    Assert.Equal(full, Place(phone.Find(name)).Bottom > 0);
+                    note.Shown.Offset = default;
+                    phone.Settle();
+                    phone.Tap(name);
+                }
+                Assert.False(note.IsRendered);
+                Assert.Empty(phone.Host.Problems);
             }, 360, 720);
         }
 

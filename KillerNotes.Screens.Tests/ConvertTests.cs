@@ -159,8 +159,8 @@ namespace KillerNotes.Screens.Tests
                 string? name = null;
                 phone.Host.Picks = suggested => { name = suggested; return file; };
                 Card(phone, id);
-                phone.Tap("Share, Export");
-                Assert.NotNull(phone.Find("Share"));
+                Assert.False(phone.Shows("Export"));   // one word, like every other tile
+                phone.Tap("Share");
                 phone.Picture("72-ways-out");
                 phone.Tap(choice);
                 await phone.Until(() => phone.Shows("Exported to Runbook." + ending));

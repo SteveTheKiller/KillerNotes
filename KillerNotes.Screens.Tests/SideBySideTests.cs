@@ -41,11 +41,31 @@ namespace KillerNotes.Screens.Tests
 
         private static bool Offers(Phone phone, string name)
         {
-            phone.App.OpenPanel();
             phone.Settle();
             try { return phone.Find(name) != null; }
             catch (InvalidOperationException) { return false; }
-            finally { if (!phone.App.IsWide) phone.App.ClosePanel(); phone.Settle(); }
+        }
+
+        // The buttons stand in the note's far corner, and nothing of the rendered half is behind them.
+        [Fact]
+        public async Task TheButtonsLeaveTheRenderedHalfReadable()
+        {
+            Start(source: "# A heading that is long enough to reach the other end of its half\n\nCall.");
+            await Phone.Run(Folder, phone =>
+            {
+                var drawn = OnScreen(phone)[1];
+                double line = drawn.TranslatePoint(drawn.CaretRect(default).TopLeft, phone.Window)!.Value.Y;
+                foreach (string name in new[] { "Rendered", "Source" })
+                {
+                    var button = phone.Find(name);
+                    Assert.True(phone.Middle(button).X > 650);
+                    Assert.True(button.TranslatePoint(new(0, button.Bounds.Height), phone.Window)!.Value.Y <= line);
+                }
+                drawn.Offset = new(0, 0);
+                phone.Tap("Source");
+                Assert.Equal(Preview.Source, phone.App.Note.View);
+                Assert.Equal("Source", phone.App.Settings["PreviewMode"]);
+            }, 800, 360);
         }
 
         [Fact]
@@ -58,8 +78,6 @@ namespace KillerNotes.Screens.Tests
                 Assert.True(Offers(phone, "Rendered"));
                 Turn(phone, 720, 360);
                 Assert.True(Offers(phone, "Rendered"));
-                phone.App.OpenPanel();
-                phone.Settle();
                 phone.Tap("Split");
                 Assert.Equal("Split", phone.App.Settings["PreviewMode"]);
                 var both = OnScreen(phone);

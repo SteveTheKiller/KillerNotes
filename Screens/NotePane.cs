@@ -43,7 +43,7 @@ namespace KillerNotes.Screens
             _save = new DispatcherTimer { Interval = SaveAfter };
             _save.Tick += (_, _) => SaveNow();
             _wake = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
-            _wake.Tick += (_, _) => { _wake.Stop(); if (_panelButton != null) _panelButton.Opacity = 0.65; };
+            _wake.Tick += (_, _) => { _wake.Stop(); Dim(0.65); };
             _reread = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };   // as on the desktop
             _reread.Tick += (_, _) => ReadAgain();
             SizeChanged += (_, _) => Dispatcher.UIThread.Post(Fit);
@@ -94,23 +94,22 @@ namespace KillerNotes.Screens
             // Small and out of the way, and still there for whoever cannot swipe or has the screen read out.
             // It is on the panel's side, before the title, and scrolls away with that, or it would cover the
             // beginning of the lines.
-            _panelButton = K.IconButton("right", W.Name("TT_ExpandSidebar"), OpenPanel, 15);
-            _panelButton.Width = _panelButton.Height = 42;
-            _panelButton.MinWidth = _panelButton.MinHeight = 42;
-            _panelButton.CornerRadius = new(21);
-            _panelButton.BorderThickness = new(1);
-            _panelButton.BorderBrush = K.Veil(0.3);
-            _panelButton.Colors(K.Veil(0.09), K.P.Flat("RowHoverBrush"));
-            _panelButton.Focusable = false;
-            _panelButton.Opacity = 0.65;
+            _panelButton = Round("right", W.Name("TT_ExpandSidebar"), OpenPanel, 15);
             _panelButton.HorizontalAlignment = HorizontalAlignment.Left;
             _panelButton.VerticalAlignment = VerticalAlignment.Top;
             _panelButton.Margin = new(ButtonEdge, 8, 0, 0);
             var scrolled = new TranslateTransform();
             _panelButton.RenderTransform = scrolled;
-            _scroll.PropertyChanged += (_, change) => { if (change.Property == ScrollViewer.OffsetProperty) scrolled.Y = -((Vector)change.NewValue!).Y; };
-            if (AppView.Moves) _panelButton.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
-            var beside = new Panel { ClipToBounds = true, Children = { _panelButton } };
+            _scroll.PropertyChanged += (_, change) => { if (change.Property == ScrollViewer.OffsetProperty) { scrolled.Y = -((Vector)change.NewValue!).Y; MoveViews(); } };
+            _aside.PropertyChanged += (_, change) => { if (change.Property == ScrollViewer.OffsetProperty) MoveViews(); };
+            // Across from it, Markdown and HTML as they look, and their source again.
+            _views = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = ButtonGap, Margin = new(0, 8, ButtonEdge, 0),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, RenderTransform = new TranslateTransform(),
+            };
+            _views.Children.AddRange(Views.Select(v => Round(v.Icon, W["Preview_" + v.View], () => Pick(v.View), 19)));
+            var beside = new Panel { ClipToBounds = true, Children = { _panelButton, _views } };
             SetRow(beside, 3);
             Children.Add(beside);
             BuildLine();
@@ -122,6 +121,42 @@ namespace KillerNotes.Screens
             Place();
         }
 
+        private Tap Round(string icon, string name, Action action, double size)
+        {
+            var tap = K.IconButton(icon, name, action, size);
+            tap.Width = tap.Height = tap.MinWidth = tap.MinHeight = ButtonWide;
+            (tap.CornerRadius, tap.BorderThickness, tap.BorderBrush) = (new(ButtonWide / 2), new(1), K.Veil(0.3));
+            tap.Colors(K.Veil(0.09), K.P.Flat("RowHoverBrush"));
+            (tap.Focusable, tap.Opacity) = (false, 0.65);
+            if (AppView.Moves) tap.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
+            return tap;
+        }
+
+        // The round buttons step back while somebody types.
+        private void Dim(double opacity)
+        {
+            _panelButton?.Opacity = opacity;
+            if (_views != null) foreach (var tap in _views.Children) tap.Opacity = opacity;
+        }
+
+        private static readonly (string Icon, Preview View)[] Views = [("split", Preview.Split), ("eye", Preview.Rendered), ("braces", Preview.Source)];
+        private StackPanel? _views;
+        private Tap[] _lineViews = [];
+
+        // Offers the looks that the note does not have now, and both beside each other where they fit.
+        private void FollowView()
+        {
+            if (_views == null) return;
+            for (int i = 0; i < Views.Length; i++)
+                _views.Children[i].IsVisible = _lineViews[i].IsVisible = Kind != Reads.Plain && Views[i].View != View && (Views[i].View != Preview.Split || FitsSplit);
+            _views.IsVisible = !HasLine;
+            MoveViews();
+            TurnTitle();
+        }
+
+        // They scroll away with what is under them, which is the rendered half where there are two.
+        private void MoveViews() => ((TranslateTransform)_views!.RenderTransform!).Y = -(View == Preview.Split ? _aside! : _scroll!).Offset.Y;
+
         private void OpenPanel()
         {
             _app.OpenPanel();
@@ -130,11 +165,11 @@ namespace KillerNotes.Screens
 
         // ---- The line at the top in full screen ----
 
-        private const double ButtonEdge = 8, LineTall = 50, LineTool = 44;
+        private const double ButtonEdge = 8, ButtonWide = 42, ButtonGap = 8, PageEdge = 18, LineTall = 50, LineTool = 44;
         private DockPanel? _line;
         private Tap? _linePanel, _undo, _redo, _findButton, _newNote;
 
-        // Three buttons before a camera and two behind it. The note scrolls under the line.
+        // Three buttons before a camera and up to three behind it. The note scrolls under the line.
         private void BuildLine()
         {
             _line = new DockPanel { Margin = new(6, 0), LastChildFill = false, IsVisible = false };
@@ -151,6 +186,7 @@ namespace KillerNotes.Screens
             _redo = Put("redo", W["Phone_Redo"], () => Editor?.Redo(), Dock.Left);
             _newNote = Put("plus", W["Card_NewNote"], () => _app.NewNote(), Dock.Right, 18);
             _findButton = Put("search", W.Name("TT_FindRail"), () => { if (_find == null) OpenFind(); else CloseExtras(); }, Dock.Right);
+            _lineViews = [.. Views.Reverse().Select(v => Put(v.Icon, W["Preview_" + v.View], () => Pick(v.View), Dock.Right)).Reverse()];   // docked from the end inward
             Children.Insert(0, _line);
         }
 
@@ -238,8 +274,8 @@ namespace KillerNotes.Screens
         /// <summary>Numbers the lines of the note, or not. Markdown has them beside its source only.</summary>
         internal void NumberLines() => Surface?.LineNumbers = _app.Settings.Is("LineNumbers") ? K.P.Flat("DimTextBrush") : null;
 
-        // The title reads the way of its first letter, like the lines under it. The room for the panel
-        // button stays on the button's side.
+        // The title reads the way of its first letter, like the lines under it. The room for the round
+        // buttons stays on their sides.
         private void TurnTitle()
         {
             if (_title == null) return;
@@ -247,8 +283,11 @@ namespace KillerNotes.Screens
             _title.FlowDirection = direction;
             // Beside the open panel there is no button. Under the panel the title stays where it is.
             bool isBeside = !HasLine && !(_app.IsWide && _app.IsPanelOpen);
-            double room = isBeside && Shown is { } shown ? Math.Max(0, ButtonEdge + 42 + 8 - shown.Left) : 0;
-            _title.Padding = direction == FlowDirection ? new(room, 0, 0, 0) : new(0, 0, room, 0);
+            double room = isBeside && Shown is { } shown ? Math.Max(0, ButtonEdge + ButtonWide + ButtonGap - shown.Left) : 0;
+            // Beside each other, those of the looks stand over the rendered half, which has no title.
+            int views = HasLine || View == Preview.Split ? 0 : _views?.Children.Count(tap => tap.IsVisible) ?? 0;
+            double end = views == 0 ? 0 : ButtonEdge + views * (ButtonWide + ButtonGap) - PageEdge;
+            _title.Padding = direction == FlowDirection ? new(room, 0, end, 0) : new(end, 0, room, 0);
         }
 
         private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
@@ -266,7 +305,7 @@ namespace KillerNotes.Screens
             _linePanel!.IsVisible = !(_app.IsWide && _app.IsPanelOpen);
             FollowLine();
             PlaceBar();
-            TurnTitle();
+            FollowView();
         }
 
         private void PlaceBar()
@@ -283,7 +322,9 @@ namespace KillerNotes.Screens
             _bar.Padding = new(0, 0, 0, below);
             _bar.Height = FormatBar.Tall + below;
             // What stands below the note keeps clear of the system's bar. With nothing there, the note does.
-            foreach (var surface in new[] { Shown, _drawn }) surface?.Page = new(18, HasLine ? 6 : 12, 18, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
+            // The rendered half has no title beside the round buttons, so it begins under them.
+            foreach (var surface in new[] { Shown, _drawn })
+                surface?.Page = new(PageEdge, HasLine ? 6 : surface == Shown ? 12 : 8 + ButtonWide + 6, PageEdge, 40 + (_bar.IsVisible || counts ? 0 : _app.Safe.Bottom));
         }
 
         // ---- The calculator ----
@@ -470,7 +511,6 @@ namespace KillerNotes.Screens
             ShowBanner();
             Place();
             _bar?.Follow();
-            _app.Side.FollowNote();
             return true;
         }
 
@@ -525,7 +565,6 @@ namespace KillerNotes.Screens
             if (_empty != null) _empty.IsVisible = true;
             ShowBanner();
             PlaceBar();
-            _app.Side.FollowNote();
         }
 
         /// <summary>Loads the open note again after something else changed it in the database.</summary>
@@ -617,7 +656,7 @@ namespace KillerNotes.Screens
             bool isNew = kind != Kind;
             Kind = kind;
             if (View == Preview.Split) DrawAgain();
-            if (isNew) _app.Side.FollowNote();
+            if (isNew) FollowView();
         }
 
         /// <summary>By the names the desktop apps save them under.</summary>
@@ -695,7 +734,7 @@ namespace KillerNotes.Screens
                 if (staysPut) Arrange(); else Dress();
                 Place();
             }
-            _app.Side.FollowNote();
+            FollowView();
         }
 
         // After typing. It stays where it was scrolled to.
@@ -813,7 +852,7 @@ namespace KillerNotes.Screens
         private void Changed()
         {
             _dirty = true;
-            if (_panelButton != null) _panelButton.Opacity = 0.12;
+            Dim(0.12);
             _wake.Stop();
             _wake.Start();
             _save.Interval = SaveAfter;

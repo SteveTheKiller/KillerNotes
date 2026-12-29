@@ -397,7 +397,7 @@ namespace KillerNotes.Screens.Tests
                 phone.Tap("Northwind Dental");
                 Assert.Equal("Northwind Dental", Row(other).Notebook);
 
-                await Menu(other, "Share, Export");
+                await Menu(other, "Share");
                 phone.Tap("Share");
                 phone.Picture("12-share");
                 phone.Type("Password", "test-password-1");
