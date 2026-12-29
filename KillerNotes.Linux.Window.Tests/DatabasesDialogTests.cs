@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using KillerFamily.Shell;
 using KillerNotes.Controls;
 using KillerNotes.Services;
 using Xunit;
@@ -40,44 +40,39 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         // Its folder button opens the notes folder in the desktop's file manager, as Explorer opens it on Windows. Nothing
-        // really starts: the test keeps what would.
+        // really opens: the test keeps what would.
         [Fact]
         public Task TheFolderButtonOpensTheNotesFolder() => RealWindow.Run(async real =>
         {
-            var started = new List<ProcessStartInfo>();
-            var previous = FileReveal.Start;
-            FileReveal.Start = info => { started.Add(info); return true; };
+            var asked = new System.Collections.Concurrent.ConcurrentQueue<string>(); bool answers = true;
+            var (ask, open) = (FolderView.Ask, FolderView.Open);
+            FolderView.Ask = (method, path) => { asked.Enqueue(method + " " + path); return Task.FromResult(answers); };
+            FolderView.Open = folder => asked.Enqueue("open " + folder);
             var dialog = new DatabasesDialog();
+            async Task Asked(params string[] what)
+            {
+                for (int i = 0; i < 100 && asked.Count < what.Length; i++) { real.Settle(); await Task.Delay(30); }
+                Assert.Equal(what, asked); asked.Clear();
+            }
             try
             {
                 dialog.Show();
                 for (int i = 0; i < 6; i++) { real.Settle(); await Task.Delay(30); }
                 var button = dialog.FindControl<Button>("ExplorerBtn")!;
                 real.Click(button);
-                var open = Assert.Single(started);
-                Assert.Equal("xdg-open", open.FileName);
-                Assert.Equal([NoteStore.DbDir], open.ArgumentList);
+                await Asked("ShowFolders " + NoteStore.DbDir);
 
-                // A file in it is picked out in its folder, through the file manager's own call.
-                started.Clear();
-                FileReveal.Item(Path.Combine(NoteStore.DbDir, "notes.db"));
-                var show = Assert.Single(started);
-                Assert.Equal("dbus-send", show.FileName);
-                Assert.Contains("org.freedesktop.FileManager1.ShowItems", show.ArgumentList);
-                Assert.Contains("array:string:" + new Uri(Path.Combine(NoteStore.DbDir, "notes.db")).AbsoluteUri, show.ArgumentList);
-
-                // dbus-send takes a comma as the end of one file and the start of the next.
-                started.Clear();
-                FileReveal.Item("/tmp/a, b.db");
-                Assert.Contains("array:string:file:///tmp/a%2C%20b.db", Assert.Single(started).ArgumentList);
+                // A file in it is picked out in its folder.
+                string file = Path.Combine(NoteStore.DbDir, "notes.db");
+                FileReveal.Item(file);
+                await Asked("ShowItems " + file);
 
                 // Where no file manager answers that call, the folder opens instead.
-                started.Clear();
-                FileReveal.Start = info => { started.Add(info); return info.FileName != "dbus-send"; };
-                FileReveal.Item(Path.Combine(NoteStore.DbDir, "notes.db"));
-                Assert.Equal(["dbus-send", "xdg-open"], started.Select(s => s.FileName));
+                answers = false;
+                FileReveal.Item(file);
+                await Asked("ShowItems " + file, "open " + NoteStore.DbDir);
             }
-            finally { FileReveal.Start = previous; dialog.Close(); real.Window.Activate(); real.Settle(); }
+            finally { (FolderView.Ask, FolderView.Open) = (ask, open); dialog.Close(); real.Window.Activate(); real.Settle(); }
         });
     }
 }
