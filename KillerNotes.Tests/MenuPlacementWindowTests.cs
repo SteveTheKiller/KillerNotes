@@ -24,9 +24,11 @@ namespace KillerNotes.Tests
         private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
 
         [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ARightClickCardOpensAtTheCursor(bool rightToLeft) => CardColorBehaviorTests.WithShell((_, _) =>
+        [InlineData(false, 1)]
+        [InlineData(true, 1)]
+        [InlineData(false, 1.5)]
+        [InlineData(true, 1.5)]
+        public void ARightClickCardOpensAtTheCursor(bool rightToLeft, double drawn) => CardColorBehaviorTests.WithShell((_, _) =>
         {
             // The language sets the direction, as in the app: once LayoutDirection.Install has run (App.OnStartup, or
             // an earlier test in the same process), every menu takes the language's direction as it opens, whatever
@@ -47,6 +49,8 @@ namespace KillerNotes.Tests
                 menu.PlacementTarget = (FrameworkElement)host.Content;
                 menu.Placement = PlacementMode.AbsolutePoint;
                 menu.IsOpen = true;
+                // At a larger app size the whole menu is drawn larger, and the room for its shadow with it.
+                if (drawn != 1) menu.LayoutTransform = new System.Windows.Media.ScaleTransform(drawn, drawn);
                 Pump();
                 var cursor = new Point(600, 300);
                 MainWindow.PlaceAtScreenPoint(menu, cursor);
@@ -56,8 +60,8 @@ namespace KillerNotes.Tests
                 double scale = source.CompositionTarget!.TransformToDevice.M11;
                 Assert.True(GetWindowRect(source.Handle, out var rect));
                 var halo = (Thickness)Application.Current.FindResource("MenuHaloMargin");
-                double cardLeft = rect.Left + halo.Left * scale, cardRight = rect.Right - halo.Right * scale;
-                double cardTop = rect.Top + halo.Top * scale;
+                double cardLeft = rect.Left + halo.Left * drawn * scale, cardRight = rect.Right - halo.Right * drawn * scale;
+                double cardTop = rect.Top + halo.Top * drawn * scale;
 
                 // The family gap: left to right the card's top-left sits 5 right of and below the
                 // cursor; right to left its top-right sits 5 left of it and below.

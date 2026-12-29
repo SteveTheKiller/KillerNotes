@@ -99,6 +99,7 @@ namespace KillerNotes.Shell
             CardTile Act(string id, string glyph, string caption, string keys, RoutedEventHandler run, bool enabled = true) =>
                 new(glyph, Loc(caption), keys, () => run(this, new RoutedEventArgs()), false, enabled) { Id = id };
 
+            bool toRich = one && first!.IsMarkdown;
             var tiles = new List<CardTile>
             {
                 Act("pin", "\uE718", allPinned ? "Str_Card_Unpin" : "Str_Card_Pin", "Alt+P", PinNote_Click) with { Checked = allPinned },
@@ -111,7 +112,9 @@ namespace KillerNotes.Shell
                 NoteCards.Flyout("\uE8B7", Loc("Str_Card_Group"), "Alt+G", GroupMenu.Items.Cast<object>().ToList(), _cardNotes.Count > 0, "group"),
                 // Format: one note only. A mixed selection has no single direction, and converting a
                 // batch silently both ways is not something to do behind one click.
-                Act("markdown", "\uE943", "Str_Card_Markdown", "Alt+F", ConvertFormat_Click, one) with { Checked = one && first!.IsMarkdown },
+                // The tile says what the note becomes. Its name says that it converts, for the tooltip and a screen reader.
+                Act("markdown", "\uE943", toRich ? "Str_Ctx_ConvertToRich" : "Str_Ctx_ConvertToMarkdown", "Alt+F", ConvertFormat_Click, one) with
+                { Shown = Loc(toRich ? "Str_Card_Rich" : "Str_Card_Markdown"), Drawing = toRich ? KillerFamily.Controls.IconDrawing.ToRichText : KillerFamily.Controls.IconDrawing.ToMarkdown },
                 Act("template", "\uE7C3", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
             };
             // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).

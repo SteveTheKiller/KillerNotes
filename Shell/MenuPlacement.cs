@@ -75,6 +75,9 @@ namespace KillerNotes.Shell
                 // handler leaves alone - one number in Controls.xaml, read by both.
                 var halo = Application.Current?.TryFindResource("MenuHaloMargin") as Thickness?
                            ?? new Thickness(0);
+                // The room for the shadow grows with a menu that is drawn at the app's size.
+                double drawn = KillerFamily.Windowing.DialogScale.MenuScale(menu);
+                halo = new Thickness(halo.Left * drawn, halo.Top * drawn, halo.Right * drawn, halo.Bottom * drawn);
 
                 // A menu usually takes its direction from the element it opened on, and
                 // LayoutDirection leaves an inherited value that already matches the language
