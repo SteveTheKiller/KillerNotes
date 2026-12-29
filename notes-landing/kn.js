@@ -127,6 +127,8 @@
   }
   // The highlighter ink of the Light theme, the same file on every site.
   document.head.appendChild(document.createElement('script')).src = new URL('landing-ink.js?v=1', document.currentScript.src).href;
+  // The names of the top bar's icons, also the same file on every site.
+  document.head.appendChild(document.createElement('script')).src = new URL('landing-bar.js?v=1', document.currentScript.src).href;
   var THEMES = ['dark','light','hc','blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka'];
   // Themes that take an accent. Trash Polka keeps its own accent, stored apart from the others.
   var NEUTRAL = ['dark','light','hc','trashpolka'];
@@ -505,10 +507,9 @@
   applyLang(savedLang);
   new MutationObserver(localizeChrome).observe(document.body, { childList:true, subtree:true });
 })();
-/* Top bar fit: the bar never wraps. When it runs out of room, the Microsoft Store and KillerMCP
-   buttons shrink to their logos first, then the navigation links move into a More menu from the
-   end, then the Download button drops its label, and last the Store and KillerMCP buttons join
-   the menu. Re-measured on resize, font load and language changes. */
+/* Top bar fit: the bar never wraps. When it runs out of room, the navigation links move into a More
+   menu from the end, then the Download button drops its label, and last the icons after it join the
+   menu from the end, Android's as the last one. Re-measured on resize, font load and language changes. */
 (function () {
   var bar = document.querySelector('.topbar');
   if (!bar || !window.MutationObserver) return;
@@ -537,25 +538,36 @@
     return { el: el, slot: m };
   }
   var links = nav ? [].slice.call(nav.children).map(mark) : [];
-  var extras = [bar.querySelector('.tb-mcp-link'), bar.querySelector('.tb-store')].filter(function (e) { return e && e.parentNode === bar; }).map(mark);
+  var extras = [].slice.call(bar.querySelectorAll('.tb-store, .tb-linux, .tb-android, .tb-mcp-link')).filter(function (e) { return e.parentNode === bar; }).map(mark);
+  // The narrowest screens are phones, so Android's icon stays in the bar the longest.
+  var kept = extras.filter(function (m) { return m.el.classList.contains('tb-android'); })[0];
   var all = links.concat(extras);
   var busy = false;
 
-  // A phone shows the one pixel that a wider page can let go.
-  function over() { return bar.scrollWidth > bar.clientWidth + (window.innerWidth < 766 ? 0 : 1); }
+  // The items are measured against the bar's own padding. A bar that is too full spills over on both sides
+  // on a phone, and scrollWidth counts only one of them and, in Chrome, none of the padding.
+  function over() {
+    var box = bar.getBoundingClientRect(), style = getComputedStyle(bar), scale = box.width / bar.offsetWidth || 1;
+    var left = box.left + parseFloat(style.paddingLeft) * scale - 1, right = box.right - parseFloat(style.paddingRight) * scale + 1;
+    return [].some.call(bar.children, function (c) {
+      var r = c.getBoundingClientRect();
+      return r.width > 0 && (r.left < left || r.right > right);
+    });
+  }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   function fit() {
     busy = true;
     close();
     all.forEach(function (m) { m.slot.parentNode.insertBefore(m.el, m.slot); });
-    bar.classList.remove('tb-compact', 'tb-dl-icon');
+    bar.classList.remove('tb-dl-icon');
     more.hidden = true;
-    if (over()) bar.classList.add('tb-compact');
     if (over()) {
       more.hidden = false;
       for (var i = links.length - 1; i >= 0 && over(); i--) menu.insertBefore(links[i].el, menu.firstChild);
       if (over()) bar.classList.add('tb-dl-icon');
-      for (var j = 0; j < extras.length && over(); j++) menu.appendChild(extras[j].el);
+      for (var j = extras.length - 1; j >= 0 && over(); j--) if (extras[j] !== kept) menu.appendChild(extras[j].el);
+      if (kept && over()) menu.appendChild(kept.el);
+      extras.forEach(function (m) { if (m.el.parentNode === menu) menu.appendChild(m.el); });
       if (!menu.children.length) more.hidden = true;
     }
     observer.takeRecords();
@@ -572,7 +584,8 @@
   window.addEventListener('resize', queue);
   // Logos, flags and fonts change widths without a DOM change, so watch every item's size too.
   if (window.ResizeObserver) {
-    var sizes = new ResizeObserver(function () { if (!busy) queue(); });
+    // What is in the More menu gets its size when the menu opens, and measuring again would close it.
+    var sizes = new ResizeObserver(function (seen) { if (!busy && seen.some(function (s) { return !menu.contains(s.target); })) queue(); });
     sizes.observe(bar);
     [].forEach.call(bar.children, function (c) { sizes.observe(c); });
   }

@@ -373,7 +373,6 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
   .tb-spacer { display: none; }
   /* Row 1: home logo on the left, download button pushed to the right */
   .tb-dl { margin-left: auto; padding: 7px 13px; font-size: 12px; }
-  .topbar .tb-store { display: none; }
   /* Row 2: section nav on its own full-width centered line */
   .topbar .tb-nav { order: 1; flex-basis: 100%; justify-content: center; gap: 2px; padding-top: 7px; border-top: 1px solid var(--border); }
   .tb-nav a { padding: 6px 10px; font-size: 13.5px; }
@@ -397,12 +396,7 @@ html[data-theme="light"] .tb-nav a { text-shadow: none; }
 .tb-dl:active { transform: translateY(1px); box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
 .tb-dl svg { width: 18px; height: 18px; fill: currentColor; }
 
-/* Shared KillerMCP topbar link */
-.tb-mcp-link, .tb-store { display: inline-flex; align-items: center; gap: 7px; min-height: 35px; padding: 0 12px 0 8px; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--text); font-family: var(--kt-font-ui); font-size: 19px; line-height: 1; text-decoration: none; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.25); transition: transform 0.12s, box-shadow 0.15s, border-color 0.12s; }
-.tb-mcp-link:hover, .tb-store:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 72%, var(--text)); transform: translateY(-1px); box-shadow: 0 7px 14px rgba(0,0,0,0.4); filter: none; }
-.tb-mcp-link.on { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 3px 8px rgba(0,0,0,0.25); }
-.tb-mcp-link img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
-.tb-store svg { width: 20px; height: 20px; fill: currentColor; flex: 0 0 auto; }
+/* KillerMCP's name in the More menu. The bar's icons are in landing-bar.css. */
 .tb-mcp-wordmark { display: inline-flex; align-items: baseline; }
 .tb-mcp-wordmark > span:first-child { font-family: var(--kt-font-wordmark); }
 .tb-mcp-accent { position: relative; top: 0; color: var(--accent); font-family: var(--kt-font-accent); font-size: 1.28em; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
@@ -863,16 +857,12 @@ html[data-yellow-outline] .mcp-download:hover,
 html[data-yellow-outline] .mcp-download:focus-visible {
   text-shadow: none !important;
 }
-/* Top bar fit (see the top bar fit script): one row at every width. The Store and KillerMCP
-   buttons shrink to their logos, then items move into the More menu, instead of wrapping. */
+/* Top bar fit (see the top bar fit script): one row at every width. Items move into the More menu
+   instead of wrapping. */
 .topbar { flex-wrap: nowrap !important; min-width: 0; max-width: 100%; }
 .topbar > * { flex-shrink: 0; }
 .topbar .tb-nav { order: 0 !important; flex: 0 0 auto !important; flex-wrap: nowrap !important; padding-top: 0 !important; border-top: 0 !important; }
-.topbar > .tb-store { display: inline-flex !important; }
-.topbar.tb-compact > .tb-store > span,
-.topbar.tb-compact > .tb-mcp-link > .tb-mcp-wordmark,
 .topbar.tb-dl-icon > .tb-dl > span { display: none; }
-.topbar.tb-compact > .tb-store, .topbar.tb-compact > .tb-mcp-link { gap: 0; padding: 0 6px; }
 .tb-more { position: relative; display: inline-flex; align-items: center; }
 .tb-more[hidden] { display: none; }
 .tb-more-toggle { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; padding: 0; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--text); cursor: pointer; }
