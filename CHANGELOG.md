@@ -19,7 +19,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a window that opens maximized shows the Restore button right away.
 - The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
-- On Linux and Android, going to a heading or a line far down a long note always brings it onto the screen.
 
 ### Added
 

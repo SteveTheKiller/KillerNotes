@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 #if NET48
 using System.Windows.Documents;
 #else
@@ -12,6 +13,9 @@ namespace KillerNotes.Services
     {
         private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
             .UseAdvancedExtensions().Build();
+
+        // Drawn, but not a sign of HTML: they are common in Markdown, which would then lose its headings.
+        private static readonly Regex Lowered = new(@"^</?su[bp](?=\s|/?>)", RegexOptions.IgnoreCase);
 
         public static bool HasHtml(string source) => MarkdownDetection.HasHtml(source);
 
@@ -38,7 +42,7 @@ namespace KillerNotes.Services
         {
             // Preserve technical placeholders while leaving code examples untouched.
             string prepared = MarkdownDetection.Tokens.Replace(source, token => token.Value.StartsWith("<") &&
-                !MarkdownDetection.HtmlTag.IsMatch(token.Value) ? WebUtility.HtmlEncode(token.Value) : token.Value);
+                !MarkdownDetection.HtmlTag.IsMatch(token.Value) && !Lowered.IsMatch(token.Value) ? WebUtility.HtmlEncode(token.Value) : token.Value);
             return Markdown.ToHtml(prepared, Pipeline);
         }
     }

@@ -130,6 +130,19 @@ namespace KillerNotes.Screens.Tests
             }, 360, 720);
         }
 
+        /// <summary>It keeps its headings, and a conversion to Markdown keeps its text as it is.</summary>
+        [Fact]
+        public async Task LoweredTextInMarkdownIsDrawnAndDoesNotMakeItHtml()
+        {
+            Start("<P># Water</P><P></P><P>H&lt;sub&gt;2&lt;/sub&gt;O is **wet**, m&lt;SUP&gt;2&lt;/SUP&gt; and &lt;subject&gt;.</P>", "Rendered");
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Equal(NotePane.Reads.Markdown, phone.App.Note.Kind);
+                Assert.Contains("H2O is wet, m2 and <subject>.", Assert.Single(OnScreen(phone)));
+                Assert.Contains(phone.App.Note.Shown!.Editor.Note.Descendants(), n => n.Text == "2" && n["BaselineAlignment"] == "Subscript");
+            }, 360, 720);
+        }
+
         [Fact]
         public async Task AMarkdownNoteShowsTheHtmlInIt()
         {
