@@ -28,8 +28,12 @@ namespace KillerNotes.Surface.Tests
             return bytes;
         }
 
+        private static NoteNode Numbered(string style, int start, params string[] items) =>
+            NoteNode.Create(NodeKind.List, [.. items.Select(words => NoteNode.Create(NodeKind.ListItem, NoteNode.Paragraph(NoteNode.Run(words))))]).With("MarkerStyle", style).With("StartIndex", start.ToString());
+
         [Fact]
-        public Task AnEnglishNoteIsNotMirroredInARightToLeftApp() => Stage.Run("<P>Friday only</P><L><I><P>first</P></I></L>", stage =>
+        public Task AnEnglishNoteIsNotMirroredInARightToLeftApp() => Stage.Run(NoteNode.Create(NodeKind.Section,
+            Notes.From("<P>Friday only</P><L><I><P>first</P></I></L>").Children[0], Numbered("Disc", 1, "first"), Numbered("Decimal", 1, "first", "second")), stage =>
         {
             stage.Window.FocusManager!.Focus(null);
             var before = Pixels(stage);
@@ -119,6 +123,59 @@ namespace KillerNotes.Surface.Tests
                 for (int x = (int)text + 4; x < 490; x++) if (bytes[y * row + x * 4 + 1] != 0xFF) ink++;
             Assert.True(ink > 5);
         });
+
+        // What a list has that the same one without numbers hasn't is the numbers.
+        [Theory]
+        [InlineData("first", "Decimal", 1, false)]
+        [InlineData("first", "Decimal", 1, true)]
+        [InlineData("first", "UpperRoman", 8, true)]
+        [InlineData("first", "Decimal", 998, true)]
+        [InlineData("שלום", "Decimal", 1, false)]
+        [InlineData("שלום", "Decimal", 1, true)]
+        [InlineData("שלום", "LowerLatin", 1, true)]
+        [InlineData("שלום", "Decimal", 98, false)]
+        [InlineData("שלום", "Decimal", 98, true)]
+        [InlineData("سلام", "Decimal", 1, true)]
+        public async Task ANumberStandsBesideItsText(string words, string style, int start, bool turned)
+        {
+            byte[] with = [], without = [];
+            double text = 0;
+            foreach (string marks in new[] { style, "None" })
+                await Stage.Run(NoteNode.Create(NodeKind.Section, Numbered(marks, start, words)), stage =>
+                {
+                    if (turned) Turn(stage);
+                    stage.Window.FocusManager!.Focus(null);
+                    text = CaretAt(stage, 0);
+                    if (marks == "None") without = Pixels(stage); else with = Pixels(stage);
+                });
+            var ink = new List<int>();
+            int row = with.Length / 400;
+            for (int i = 0; i < with.Length; i++) if (with[i] != without[i]) ink.Add(i % row / 4);
+            Assert.NotEmpty(ink);
+            // Between the edge of the page and the first letter, close to that.
+            if (text < Middle) { Assert.InRange(ink.Min(), 0, text); Assert.InRange(ink.Max(), text - 10, text - 4); }
+            else { Assert.InRange(ink.Min(), text + 4, text + 10); Assert.InRange(ink.Max(), text, 499); }
+        }
+
+        /// <summary>The period is behind the number, the way the list is read.</summary>
+        [Theory]
+        [InlineData("first", false)]
+        [InlineData("שלום", true)]
+        public async Task ThePeriodFollowsTheNumber(string words, bool leftward)
+        {
+            foreach (bool turned in new[] { false, true })
+                await Stage.Run(NoteNode.Create(NodeKind.Section, Numbered("Decimal", 1, words)), stage =>
+                {
+                    if (turned) Turn(stage);
+                    stage.Window.FocusManager!.Focus(null);
+                    var bytes = Pixels(stage);
+                    int row = bytes.Length / 400, text = (int)CaretAt(stage, 0);
+                    var (from, to) = leftward ? (text + 3, 499) : (0, text - 3);
+                    // The highest ink of the first and of the last column that has some: the number is tall, the period is not.
+                    var tops = Enumerable.Range(from, to - from).Select(x => Enumerable.Range(0, 60).Where(y => bytes[y * row + x * 4 + 1] < 0xA0).DefaultIfEmpty(-1).First()).Where(y => y >= 0).ToList();
+                    Assert.Equal(leftward, tops[0] > tops[^1] + 3);
+                });
+        }
 
         [Fact]
         public Task TheFirstColumnIsWhereItsTextStarts() =>

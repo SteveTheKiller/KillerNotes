@@ -298,7 +298,8 @@ namespace KillerNotes.Surface
                 height += Stack(list.Children[i], look.Inside(list.Children[i]), new(leftward ? at.X : at.X + ListIndent, top), width - ListIndent);
                 string marker = ListMarker.For(list, i);
                 if (marker.Length == 0 || Places.Count == first) continue;
-                var text = new ParagraphLayout(NoteNode.Paragraph(NoteNode.Run(marker)), look, _note, 200);
+                // A number has no letters of its own to say which way it reads.
+                var text = new ParagraphLayout(NoteNode.Paragraph(NoteNode.Run(marker)), look with { Direction = leftward ? FlowDirection.RightToLeft : FlowDirection.LeftToRight }, _note, 200);
                 var beside = Places[first];
                 double y = beside.Text is { } line ? beside.Rect.Y + line.Baseline - text.Baseline : beside.Rect.Y;
                 double from = text.Caret(0).X, to = text.Caret(marker.Length).X;
