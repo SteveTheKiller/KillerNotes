@@ -116,6 +116,64 @@ namespace KillerNotes.Tests
             shell.AssertColor("return", Color.FromRgb(86, 156, 214));
         });
 
+        [Fact]
+        public void UndoTakesBackTheTypingAndItsColorsAndRedoSurvivesAPause() => Sta.Run(() =>
+        {
+            using var shell = new SyntaxEditor(false, "foreach ($i in 1..5) { Write-Host $i }", Prose);
+            string start = shell.Text;
+            shell.Paint();
+            Assert.False(shell.Editor.CanUndo);
+
+            shell.Type(3, "x");
+            string typed = shell.Text;
+            shell.Paint();
+            shell.AssertPlain("forxeach");
+
+            shell.Editor.Undo();
+            shell.Paint();
+            Assert.Equal(start, shell.Text);
+            shell.AssertColor("foreach", Keyword);
+
+            Assert.True(shell.Editor.CanRedo);
+            shell.Editor.Redo();
+            shell.Paint();
+            Assert.Equal(typed, shell.Text);
+            shell.AssertPlain("forxeach");
+            shell.AssertColor("Write-Host", Type);
+        });
+
+        [Fact]
+        public void ColorsThatUndoBringsBackOutOfDateAreCheckedAgain() => Sta.Run(() =>
+        {
+            using var shell = new SyntaxEditor(false, "foreach ($i in 1..5) { Write-Host $i }");
+            shell.Paint();
+            shell.Type(3, "x");       // no pause before the next step, so this one still has the old color
+            shell.Editor.AppendText(" # done");
+            shell.Paint();
+            shell.Editor.Undo();
+            Assert.DoesNotContain("done", shell.Text);
+            shell.Paint();
+            shell.AssertPlain("forxeach");
+            Assert.True(shell.Editor.CanRedo);
+        });
+
+        [Fact]
+        public void ALineOfCodeJoinedToAPlainLineLosesItsOldColorsAndTheUsersColorStays() => Sta.Run(() =>
+        {
+            using var shell = new SyntaxEditor(false, "Plain words stand here", "foreach ($i in 1..5) { Write-Host $i }");
+            var plain = (Paragraph)shell.Editor.Document.Blocks.FirstBlock;
+            var own = Color.FromRgb(200, 100, 50);
+            new TextRange(plain.ContentStart, plain.ContentStart.GetPositionAtOffset(6)!).ApplyPropertyValue(TextElement.ForegroundProperty, new SolidColorBrush(own));
+            shell.Paint();
+            shell.AssertColor("foreach", Keyword);
+            var keyword = ((Paragraph)shell.Editor.Document.Blocks.LastBlock).Inlines.OfType<Run>().First(r => r.Text == "foreach");
+            shell.Editor.Selection.Select(plain.ContentEnd.GetPositionAtOffset(-3)!, keyword.ContentStart.GetPositionAtOffset(3)!);
+            shell.Editor.Selection.Text = "";
+            shell.Paint();
+            shell.AssertPlain("words stand heeach");
+            shell.AssertColor("Plain", own);
+        });
+
         internal sealed class SyntaxEditor : IDisposable
         {
             private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -156,6 +214,24 @@ namespace KillerNotes.Tests
                     ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
                 _host.Show();
                 Pump();
+                Editor.IsUndoEnabled = false;   // as opening a note does
+                Editor.IsUndoEnabled = true;
+                Editor.TextChanged += (_, e) =>
+                {
+                    if (e.UndoAction is UndoAction.Undo or UndoAction.Redo) Call("RecheckSyntaxColors");
+                    if (typeof(MainWindow).GetField("_applyingSyntax", Members)!.GetValue(Shell) is true) return;
+                    Call("QueueSyntaxHighlighting");
+                };
+            }
+
+            /// <summary>Types into the first paragraph.</summary>
+            public void Type(int at, string text)
+            {
+                var where = Editor.Document.Blocks.FirstBlock.ContentStart;
+                while (where.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.Text) where = where.GetNextContextPosition(LogicalDirection.Forward)!;
+                where = where.GetPositionAtOffset(at)!;
+                Editor.Selection.Select(where, where);
+                Editor.Selection.Text = text;
             }
 
             public string Text => new TextRange(Editor.Document.ContentStart, Editor.Document.ContentEnd).Text;

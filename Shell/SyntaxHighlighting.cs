@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -99,6 +100,8 @@ namespace KillerNotes.Shell
         private readonly Dictionary<Paragraph, int> _syntaxFlatIndex = [];
         private bool _syntaxFlatDirty = true;
         private bool _syntaxRepaintQueued;
+        private bool _syntaxPainted;   // this note has been colored since it was opened
+        private const string SyntaxStale = "\0";   // no paragraph's text, so the next pass looks at its colors again
 #endif
         private long _fenceVersion = -1;
         private KillerNotes.Services.MarkdownFence _fenceReader = new();
@@ -162,6 +165,9 @@ namespace KillerNotes.Shell
         private void LoadSyntaxHighlightState(bool on)
         {
             _syntaxHighlight = on;
+#if NET48
+            _syntaxPainted = false;
+#endif
             SyncSyntaxButton();
             QueueSyntaxHighlighting();
         }
@@ -222,7 +228,7 @@ namespace KillerNotes.Shell
             // note (2026-08-08).
             bool was = _applyingSyntax;
             _applyingSyntax = true;
-            Editor.BeginChange();
+            var change = new SyntaxChange(Editor, offRecord: true);
             try
             {
                 foreach (var colored in _syntaxColored.ToList())
@@ -240,8 +246,86 @@ namespace KillerNotes.Shell
             }
             finally
             {
-                Editor.EndChange();
+                change.Dispose();
                 _applyingSyntax = was;
+            }
+        }
+
+        /// <summary>Undo and redo bring text back in the colors it had, which can be out of date. The next pass checks them
+        /// again, and a note whose highlighting is off by now loses them.</summary>
+        private void RecheckSyntaxColors()
+        {
+            if (_syntaxHighlight)
+                foreach (var p in _syntaxSeen.Keys.ToList())
+                {
+                    var seen = _syntaxSeen[p];
+                    seen.Text = SyntaxStale;
+                    _syntaxSeen[p] = seen;
+                }
+            else if (_syntaxPainted)
+            {
+                bool was = _applyingSyntax;
+                _applyingSyntax = true;
+                try
+                {
+                    using var change = new SyntaxChange(Editor, offRecord: true);
+                    foreach (var p in Paragraphs(Editor.Document.Blocks)) ClearSyntaxForegrounds(p);
+                }
+                finally { _applyingSyntax = was; }
+            }
+        }
+
+        /// <summary>One change block for the painting that leaves no step of its own in the undo history. The colors join
+        /// the edit they belong to, so Ctrl+Z takes back both, and Ctrl+Y brings back both. Coloring splits runs, and every
+        /// step in the history counts on the runs being where it left them, so it can't simply go unrecorded.
+        /// Off the record is only for an empty history and for colors that split nothing.</summary>
+        private sealed class SyntaxChange : IDisposable
+        {
+            private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            private static readonly Type? Manager = typeof(TextElement).Assembly.GetType("MS.Internal.Documents.UndoManager");
+            private static readonly MethodInfo? Of = Manager?.GetMethod("GetUndoManager", Members);
+            private static readonly PropertyInfo? Enabled = Manager?.GetProperty("IsEnabled", Members);
+            private static readonly PropertyInfo? Open = Manager?.GetProperty("OpenedUnit", Members);
+            private static readonly MethodInfo? Last = Manager?.GetMethod("PeekUndoStack", Members);
+            private static readonly MethodInfo? Reopen = Manager?.GetMethod("Reopen", Members);
+            private static readonly MethodInfo? Close = Manager?.GetMethods(Members).FirstOrDefault(m =>
+                m.Name == "Close" && m.GetParameters() is { Length: 2 } two && two[1].ParameterType.IsEnum && !two[0].ParameterType.IsEnum);
+
+            private readonly RichTextBox _editor;
+            private readonly object? _history;
+            private readonly object? _step;
+            private readonly bool _off;
+
+            public SyntaxChange(RichTextBox editor, bool offRecord)
+            {
+                _editor = editor;
+                if (Of != null && Enabled != null && Open != null && Last != null && Reopen != null && Close != null
+                    && Of.Invoke(null, [editor]) is { } history && Enabled.GetValue(history) is true && Open.GetValue(history) == null)
+                {
+                    _history = history;
+                    if (offRecord || !editor.CanUndo && !editor.CanRedo)
+                    {
+                        Enabled.SetValue(history, false);
+                        _off = true;
+                    }
+                    else if (Last.Invoke(history, null) is { } step)
+                    {
+                        // A step WPF has locked can't take the colors. They get their own, as they always did.
+                        try { Reopen.Invoke(history, [step]); _step = step; }
+                        catch (TargetInvocationException) { }
+                    }
+                }
+                editor.BeginChange();
+            }
+
+            public void Dispose()
+            {
+                try { _editor.EndChange(); }
+                finally
+                {
+                    if (_off) Enabled!.SetValue(_history, true);
+                    else if (_step != null) Close!.Invoke(_history, [_step, Enum.Parse(Close.GetParameters()[1].ParameterType, "Commit")]);
+                }
             }
         }
 
@@ -298,7 +382,8 @@ namespace KillerNotes.Shell
                 // they starved input until the note stopped scrolling at all after a few
                 // seconds (2026-08-08). A read-only pass now touches
                 // no change machinery, and painting spreads across frames.
-                bool changeOpen = false;
+                SyntaxChange? change = null;
+                bool canRedo = Editor.CanRedo;   // splitting a run now would cost the user the redo
                 int paintBudget = 12;
                 try
                 {
@@ -386,33 +471,44 @@ namespace KillerNotes.Shell
                             break;
                         }
                         paintBudget--;
-                        if (!changeOpen) { Editor.BeginChange(); changeOpen = true; }
 
-                        // The paragraph changed: drop its local foregrounds first so stale token
-                        // colors cannot linger where the tokens moved.
-                        if (_syntaxColored.Remove(p))
-                        {
-                            try { RestoreParagraphForeground(p); }
-                            catch (InvalidOperationException) { }
-                        }
-                        if (text.Length > MaxHighlightChars)
-                        {
-                            // The StackOverflow guard. A giant blob carries the block onward
-                            // rather than breaking it - including an open comment, since the blob
-                            // was never inspected and cannot be known to have closed one.
-                            _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
-                            continue;
-                        }
-                        if (string.IsNullOrWhiteSpace(text))
-                        {
-                            // blank line inside a block: carries both the language and an open
-                            // comment through, because a help header has blank lines in it
-                            _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
-                            continue;
-                        }
-                        var tokens = markdown ? CollectMarkdownTokens(_fenceParts[i], ref context, ref inComment)
-                                              : CollectMixedSyntaxTokens(text, ref context, ref inComment);
+                        // No tokens in two cases. A giant blob is the StackOverflow guard: it was never
+                        // inspected, so it carries the block onward, including an open comment it cannot be
+                        // known to have closed. A blank line inside a block carries both through as well,
+                        // because a help header has blank lines in it.
+                        List<(int Start, int Length, Color Color)> tokens =
+                            text.Length > MaxHighlightChars || string.IsNullOrWhiteSpace(text) ? []
+                            : markdown ? CollectMarkdownTokens(_fenceParts[i], ref context, ref inComment)
+                            : CollectMixedSyntaxTokens(text, ref context, ref inComment);
                         _syntaxSeen[p] = (text, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
+
+                        // Colors that are right already are not written again, so undo and redo keep both their
+                        // text and the steps after it.
+                        var wanted = WantedColors(tokens, text.Length);
+                        if (ColorsMatch(p, wanted))
+                        {
+                            if (tokens.Count > 0) _syntaxColored.Add(p);
+                            else _syntaxColored.Remove(p);
+                            continue;
+                        }
+                        _syntaxPainted = true;
+                        change ??= new SyntaxChange(Editor, offRecord: canRedo);
+                        if (canRedo)
+                        {
+                            if (!RecolorRuns(p, wanted)) _syntaxSeen[p] = (SyntaxStale, context, _syntaxDocVersion, inComment, inputLanguage, inputComment);
+                            _syntaxColored.Add(p);
+                            continue;
+                        }
+
+                        // The paragraph changed: drop its local foregrounds first so stale token colors cannot
+                        // linger where the tokens moved. One that was not colored before can still hold some, from
+                        // a colored line joined to it, and those go without the colors the user chose.
+                        try
+                        {
+                            if (_syntaxColored.Remove(p)) RestoreParagraphForeground(p);
+                            else ClearSyntaxForegrounds(p);
+                        }
+                        catch (InvalidOperationException) { }
                         if (tokens.Count > 0)
                         {
                             _syntaxColored.Add(p);
@@ -420,7 +516,7 @@ namespace KillerNotes.Shell
                         }
                     }
                 }
-                finally { if (changeOpen) Editor.EndChange(); }
+                finally { change?.Dispose(); }
             }
             finally
             {
@@ -927,6 +1023,57 @@ namespace KillerNotes.Shell
                 i.ClearValue(TextElement.ForegroundProperty);
                 if (i is Span s) ClearInlineForegrounds(s.Inlines);
             }
+        }
+
+        /// <summary>Removes only the highlighter's own colors, and leaves one the user chose.</summary>
+        private static void ClearSyntaxForegrounds(Paragraph p)
+        {
+            var palette = SyntaxPalette();
+            foreach (var run in Runs(p.Inlines))
+                if (run.ReadLocalValue(TextElement.ForegroundProperty) is SolidColorBrush b && palette.Contains(b.Color))
+                    run.ClearValue(TextElement.ForegroundProperty);
+        }
+
+        /// <summary>The tokens as one color for each character. Where two overlap the first one wins, as it does when they are
+        /// painted back to front.</summary>
+        private static Color?[] WantedColors(List<(int Start, int Length, Color Color)> tokens, int length)
+        {
+            var wanted = new Color?[length];
+            foreach (var t in tokens.OrderByDescending(t => t.Start))
+                for (int i = Math.Max(0, t.Start); i < t.Start + t.Length && i < length; i++) wanted[i] = t.Color;
+            return wanted;
+        }
+
+        private static bool ColorsMatch(Paragraph p, Color?[] wanted)
+        {
+            var palette = SyntaxPalette();
+            var painted = PaintedColors(p, wanted.Length);
+            for (int i = 0; i < wanted.Length; i++)
+                if (wanted[i] is { } color ? painted[i] != color : painted[i] is { } other && palette.Contains(other)) return false;
+            return true;
+        }
+
+        /// <summary>Colors the runs as they stand and splits none. One that needs two colors stays plain, and false says so.</summary>
+        private static bool RecolorRuns(Paragraph p, Color?[] wanted)
+        {
+            var palette = SyntaxPalette();
+            bool whole = true;
+            int seen = 0;
+            for (TextPointer? at = p.ContentStart; at != null && at.CompareTo(p.ContentEnd) < 0 && seen < wanted.Length; at = at.GetNextContextPosition(LogicalDirection.Forward))
+            {
+                var context = at.GetPointerContext(LogicalDirection.Forward);
+                if (context == TextPointerContext.ElementStart && at.GetAdjacentElement(LogicalDirection.Forward) is LineBreak) seen++;
+                if (context != TextPointerContext.Text || at.Parent is not Run run) continue;
+                int end = Math.Min(wanted.Length, seen + at.GetTextRunLength(LogicalDirection.Forward));
+                Color? color = wanted[seen];
+                for (int i = seen + 1; i < end; i++)
+                    if (wanted[i] != color) { color = null; whole = false; break; }
+                var has = run.ReadLocalValue(TextElement.ForegroundProperty) as SolidColorBrush;
+                if (color is { } one) { if (has?.Color != one) run.Foreground = SynBrush(one); }
+                else if (has != null && palette.Contains(has.Color)) run.ClearValue(TextElement.ForegroundProperty);
+                seen = end;
+            }
+            return whole;
         }
 
         // Frozen and shared. The apply loop used to allocate a SolidColorBrush per token, so a

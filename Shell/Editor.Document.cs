@@ -141,7 +141,11 @@ namespace KillerNotes.Shell
         private void Editor_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_swappingChips) return;   // a save or load trading chips for markers (Editor.RecordingStore.cs)
-            if (e.UndoAction is UndoAction.Undo or UndoAction.Redo) RestoreUndonePictures();
+            if (e.UndoAction is UndoAction.Undo or UndoAction.Redo)
+            {
+                RestoreUndonePictures();
+                RecheckSyntaxColors();    // SyntaxHighlighting.cs
+            }
             OnEditorEdited();             // Notes.Document.cs
         }
 
