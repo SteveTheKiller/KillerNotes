@@ -120,7 +120,7 @@ namespace KillerNotes.Linux.Window.Tests
             var window = new MainWindow();
             try
             {
-                if (minimized) App.StartMinimized(window);
+                if (minimized) KillerFamily.Windowing.MinimizedStart.StartMinimized(window, App.OnWayland);
                 window.Opened += (_, _) => window.WindowState = WindowState.Normal;
                 window.Show();
                 real.Settle();

@@ -14,7 +14,7 @@ namespace KillerNotes.Linux.Window.Tests
             var window = new Avalonia.Controls.Window { WindowState = WindowState.Maximized };
             try
             {
-                App.StartMinimized(window);
+                KillerFamily.Windowing.MinimizedStart.StartMinimized(window, App.OnWayland);
                 Assert.Equal(WindowState.Minimized, window.WindowState);   // before Show: nothing to flash
                 window.Show();
                 window.WindowState = WindowState.Normal;   // the first restore

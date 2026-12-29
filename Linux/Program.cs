@@ -16,29 +16,6 @@ public partial class App : Application
     internal static bool OnWayland;
     /// <summary>Started with --quick-note, as the desktop file's Quick note action does.</summary>
     internal static bool PendingQuickNote => QuickCapture.IsQuickNoteLaunch(Args);
-    /// <summary>Puts the window away before it is shown, so it never flashes up, and brings back a maximized window on
-    /// the first restore, as Windows does (StartupRegistration.StartMinimized). Where the desktop shows it anyway
-    /// (Wayland has no window to put away before it is shown), it is put away the moment it opens.</summary>
-    internal static void StartMinimized(Avalonia.Controls.Window window)
-    {
-        bool maximized = window.WindowState == WindowState.Maximized, restored = false, opening = OnWayland;
-        window.WindowState = WindowState.Minimized;
-        window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            opening = false;
-            if (window.WindowState != WindowState.Minimized && !restored) window.WindowState = WindowState.Minimized;
-        });
-        void Changed(object? sender, Avalonia.AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property != Avalonia.Controls.Window.WindowStateProperty || window.WindowState == WindowState.Minimized) return;
-            if (!window.IsVisible || opening) return;   // the desktop's own first show, or its maximizing under Wayland, not a restore
-            restored = true;
-            window.PropertyChanged -= Changed;
-            if (maximized && window.WindowState == WindowState.Normal) window.WindowState = WindowState.Maximized;
-        }
-        window.PropertyChanged += Changed;
-    }
-
     /// <summary>The demo notepad's switch, in either spelling Windows takes (App.xaml.cs).</summary>
     internal static bool IsDemo(string[] args) => args.Any(a => a.Equals("--demo", StringComparison.OrdinalIgnoreCase) || a.Equals("/demo", StringComparison.OrdinalIgnoreCase));
     /// <summary>The file the app was started with, opened once the notepad is (Sharing.cs).</summary>
@@ -106,7 +83,7 @@ public partial class App : Application
         // File window icons are read for the screen's own pixels, as Windows hands them out for its scale.
         window.Opened += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;
         window.ScalingChanged += (_, _) => KillerNotes.Services.IconTheme.Scale = window.RenderScaling;
-        if (Args.Contains(KillerFamily.Deployment.StartupRegistration.MinimizedArgument) || PendingQuickNote) StartMinimized(window);
+        if (Args.Contains(KillerFamily.Deployment.StartupRegistration.MinimizedArgument) || PendingQuickNote) KillerFamily.Windowing.MinimizedStart.StartMinimized(window, OnWayland);
         if (!Shell.MainWindow.DemoMode)
         {
             StartLaunchPipeServer();

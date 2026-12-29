@@ -330,7 +330,7 @@ namespace KillerNotes.Linux.Tests
         {
             var window = new CompatWindow { Width = 200, Height = 100, WindowState = WindowState.Maximized };
             var tray = CloseToTray.Attach(window, "KillerNotes", key => key, () => true);
-            App.StartMinimized(window);
+            KillerFamily.Windowing.MinimizedStart.StartMinimized(window, App.OnWayland);
             window.Show();
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.Equal(WindowState.Minimized, window.WindowState);
