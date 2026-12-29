@@ -529,6 +529,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         {
             bool hadTags = TableExists("tags");
             Exec(SchemaSql);
+            Exec(TranscriptsSql);   // NoteStore.Transcripts.cs
             Exec(GraphLayoutSql);
             Exec(HistorySql);
             Exec(AttachmentRefsSql);
@@ -1146,6 +1147,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             var there = StoredWhole(all, tx);
             foreach (var a in all)
             {
+                PutTranscript(_db!, a.Hash, a.Transcript, tx);   // also for a recording that is there already
                 if (there.Contains(a.Hash)) continue;
                 using var cmd = _db!.CreateCommand();
                 cmd.Transaction = tx;
@@ -1173,6 +1175,7 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
             var found = new Attachment((AttachmentKind)r.GetInt64(0), (byte[])r.GetValue(1), (int)r.GetInt64(2));
             if (found.Hash != hash) { _soundPayloads.Remove(hash); return null; }   // a row whose bytes do not match its name is not that payload
             _soundPayloads[hash] = (found.Kind, found.DurationMs);
+            if (found.Kind == AttachmentKind.Recording) found.Transcript = TranscriptIn(_db, hash);
             return found;
         }
 
@@ -1182,7 +1185,8 @@ CREATE INDEX IF NOT EXISTS note_history_note ON note_history(note_id, saved);";
         {
             using var cmd = _db!.CreateCommand();
             cmd.Transaction = tx;
-            cmd.CommandText = "DELETE FROM attachments WHERE hash NOT IN (SELECT hash FROM attachment_refs)";
+            cmd.CommandText = "DELETE FROM attachments WHERE hash NOT IN (SELECT hash FROM attachment_refs); " +
+                              "DELETE FROM transcripts WHERE hash NOT IN (SELECT hash FROM attachment_refs)";
             cmd.ExecuteNonQuery();
         }
 
@@ -3066,7 +3070,9 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
                 using var r = cmd.ExecuteReader();
                 if (!r.Read()) return null;
                 var found = new Attachment((AttachmentKind)r.GetInt64(0), (byte[])r.GetValue(1), (int)r.GetInt64(2));
-                return found.Hash == hash ? found : null;
+                if (found.Hash != hash) return null;
+                if (found.Kind == AttachmentKind.Recording) found.Transcript = TranscriptIn(_conn, hash);
+                return found;
             }
 
             public void Dispose()
@@ -3118,7 +3124,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
                 dest.Open();
                 using (var schema = dest.CreateCommand())
                 {
-                    schema.CommandText = SchemaSql;
+                    schema.CommandText = SchemaSql + TranscriptsSql;
                     schema.ExecuteNonQuery();
                 }
 
@@ -3451,6 +3457,7 @@ WHERE notebook = $op OR notebook LIKE $like ESCAPE '\'";
                 insert.Parameters.AddWithValue("$p", row.GetValue(1));
                 insert.Parameters.AddWithValue("$d", row.GetInt64(2));
                 insert.ExecuteNonQuery();
+                if (row.GetInt64(0) == (long)AttachmentKind.Recording) PutTranscript(target, hash, TranscriptIn(source, hash), targetTx);
             }
         }
 

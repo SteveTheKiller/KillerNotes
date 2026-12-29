@@ -204,8 +204,16 @@ namespace KillerNotes.Screens
 
         private void Moved()
         {
-            if (_work.IsDone) { App.Host.StayAwake(false); _box.Text = _work.Text; }
+            if (_work.IsDone) { App.Host.StayAwake(false); _box.Text = _work.Text; KeepWords(); }
             Follow();
+        }
+
+        // For the exports that can't carry sound, also when the text isn't printed.
+        private void KeepWords()
+        {
+            if (Typed.Length == 0 || !Attachments.TryParseMarker(_picture["ToolTip"], out _, out string hash)) return;
+            try { if ((_pane.Current?.Held(hash) ?? NoteStore.GetAttachment(hash)) is { } recording) NoteStore.KeepTranscript(recording, Typed); }
+            catch (Microsoft.Data.Sqlite.SqliteException ex) { App.Host.Log(ex); }
         }
 
         private void Follow()
@@ -224,6 +232,7 @@ namespace KillerNotes.Screens
         {
             if (_isPrinted) return true;
             if (Typed.Length == 0) { App.Toast(W["Dict_NoText"]); return false; }
+            KeepWords();
             if (_pane.Current is not { CanEdit: true } || _pane.Editor is not { } editor) return false;
             bool isThere = ReferenceEquals(editor.PictureAt(_at), _picture);
             if (isThere) editor.MoveTo(new(_at.Block, editor.Blocks[_at.Block].Length)); else editor.MoveTo(editor.End);

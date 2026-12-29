@@ -16,6 +16,10 @@ namespace KillerNotes.Services
         public byte[] Payload { get; } = payload;
         public int DurationMs { get; } = durationMs;
         public string Hash { get; } = Attachments.HashOf(payload);
+
+        /// <summary>What a recording says, or null while nobody has had it transcribed. Set through
+        /// NoteStore.KeepTranscript, which also stores it.</summary>
+        public string? Transcript { get; set; }
     }
 
     /// <summary>
@@ -126,6 +130,9 @@ namespace KillerNotes.Services
                 w.Write(a.Payload.Length);
                 w.Write(a.Payload);
             }
+            // After the payloads, because a version without transcripts stops reading there.
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].Transcript is { } words) { w.Write(i); w.Write(words); }
             w.Flush();
             return ms.ToArray();
         }
@@ -146,6 +153,12 @@ namespace KillerNotes.Services
                 if (kind is not (AttachmentKind.Sketch or AttachmentKind.Recording) || length < 0 || length > blob.Length)
                     throw new InvalidDataException("attachment entry");
                 list.Add(new Attachment(kind, r.ReadBytes(length), duration));
+            }
+            while (r.BaseStream.Length - r.BaseStream.Position > sizeof(int))
+            {
+                int of = r.ReadInt32();
+                if (of < 0 || of >= list.Count) throw new InvalidDataException("transcript entry");
+                list[of].Transcript = r.ReadString();
             }
             return list;
         }

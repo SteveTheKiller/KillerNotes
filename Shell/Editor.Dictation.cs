@@ -139,7 +139,7 @@ namespace KillerNotes.Shell
             if (_currentId < 0) { StatusText.Text = Loc("Str_St_CalcNoNote"); return; }
             if (_dictation == null)
             {
-                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote);
+                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, keepWords: KeepWordsOfRecording);
                 _dictation = pad;
                 _dictationOwner = NoteStore.DatabaseId;
                 pad.Closed += (_, _) =>
@@ -168,6 +168,15 @@ namespace KillerNotes.Shell
             if (_dictationOwner == null || _dictationOwner == NoteStore.DatabaseId) return true;
             StatusText.Text = Loc("Str_Dict_WrongNotepad");
             return false;
+        }
+
+        /// <summary>What the pad heard in a recording of a note, kept for the exports that can't carry sound. The one the
+        /// editor holds gets it too, because it may not be saved yet.</summary>
+        private void KeepWordsOfRecording(EmbeddedRecording of, string words)
+        {
+            if (of.Database != NoteStore.DatabaseId || RecordingPayload(of.Hash) is not { } recording) return;
+            try { NoteStore.KeepTranscript(recording, words); }
+            catch (Microsoft.Data.Sqlite.SqliteException ex) { StatusText.Text = ex.Message; }
         }
 
         /// <summary>"Print to note": drop the transcript in at the caret as ordinary text, so it is

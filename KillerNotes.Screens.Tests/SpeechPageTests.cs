@@ -36,6 +36,27 @@ namespace KillerNotes.Screens.Tests
 
         private static string[] Lines(Phone phone) => [.. phone.App.Note.Editor!.Blocks.Select(b => NoteInlines.Text(b.Node).Trim('￼', ' '))];
 
+        // What the notepad knows about the recording behind "cables".
+        private static string? Said(Phone phone) =>
+            Attachments.TryParseMarker(phone.App.Note.Editor!.PictureAt(new(0, 7))!["ToolTip"], out _, out string hash) ? NoteStore.GetAttachment(hash)?.Transcript : null;
+
+        [Fact]
+        public async Task ItsWordsAreKeptWithoutPrintingThem()
+        {
+            Start(models: "ggml-base.en.bin");
+            await Phone.Run(Folder, async phone =>
+            {
+                Record(phone);
+                phone.Tap("Transcribe");
+                await phone.Until(() => phone.Shows("Transcribed."));
+                phone.App.Close((Page)phone.App.Front!);
+                phone.Settle();
+                phone.App.Note.SaveNow();
+                Assert.Equal(["cables", "the end"], Lines(phone));
+                Assert.Equal(Heard, Said(phone));
+            }, Width, Height);
+        }
+
         private static TextBox Box(Phone phone) => phone.App.Front!.GetVisualDescendants().OfType<TextBox>().Single();
 
         [Fact]
@@ -62,6 +83,8 @@ namespace KillerNotes.Screens.Tests
                 Assert.Null(phone.App.Front);
                 Assert.Equal(["cables", "Buy milk and two sets of strings.", "the end"], Lines(phone));
                 Assert.NotNull(phone.App.Note.Editor!.PictureAt(new(0, 7)));   // the recording stays
+                Assert.True(phone.App.Note.SaveNow());
+                Assert.Equal("Buy milk and two sets of strings.", Said(phone));   // and knows what it says
                 phone.Picture("50-printed");
                 Assert.Equal("ggml-base.en.bin", Assert.Single(phone.Host.Listener.Models));
                 Assert.Empty(phone.Host.Problems);
