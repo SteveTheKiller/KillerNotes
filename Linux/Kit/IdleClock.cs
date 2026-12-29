@@ -2,12 +2,15 @@ using System.Runtime.InteropServices;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Tmds.DBus.Protocol;
+using KillerNotes.Services;
 
-namespace KillerNotes.Features.Security;
+namespace KillerFamily.Security;
 
-/// <summary>How long the computer has been idle, for the idle lock (AutoLock.cs), as Windows counts it: input anywhere
-/// counts. The desktop is asked every few seconds, by GNOME's idle monitor, the freedesktop screen saver (KDE and others)
-/// or X11's screen saver extension. A desktop that answers none of them leaves the time since input in KillerNotes.</summary>
+/// <summary>How long the computer has been idle, for an idle lock, as Windows counts it: input anywhere counts. The
+/// desktop is asked every few seconds, by GNOME's idle monitor, the Wayland idle protocol (KDE and others) or X11's
+/// screen saver extension. A desktop that answers none of them leaves the time since input in the app.
+/// org.freedesktop.ScreenSaver isn't asked: KDE answers it in milliseconds where the interface says seconds, and not at
+/// all on Wayland.</summary>
 internal static class IdleClock
 {
     private static readonly System.Diagnostics.Stopwatch Since = System.Diagnostics.Stopwatch.StartNew();
@@ -19,21 +22,26 @@ internal static class IdleClock
     private static volatile Answer? _desktop;
     private static bool _asking;
 
+    // These clocks and the desktop's stand still while the computer sleeps, so that time is counted apart.
+    private static readonly SleepClock Sleep = new(() => Clock(7), () => Clock(1));   // CLOCK_BOOTTIME, CLOCK_MONOTONIC
+
+    /// <summary>The first reading after the computer wakes includes the time it slept, so a long sleep locks even when
+    /// the key that woke it has already started the clocks again. Only the lock's own timer may read this.</summary>
     internal static TimeSpan Elapsed
     {
         get
         {
             var desktop = _desktop is { } d && d.Age.Elapsed < Every * 3 ? d.Idle + d.Age.Elapsed : (TimeSpan?)null;
-            return Of(Since.Elapsed, desktop);
+            return Of(Since.Elapsed, desktop) + Sleep.Take();
         }
     }
 
-    /// <summary>The idle time from KillerNotes' own clock and the desktop's, which is null when it can't say. Input in
-    /// KillerNotes is input on the computer, so the shorter one is right.</summary>
+    /// <summary>The idle time from the app's own clock and the desktop's, which is null when it can't say. Input in the app
+    /// is input on the computer, so the shorter one is right.</summary>
     internal static TimeSpan Of(TimeSpan app, TimeSpan? desktop) => desktop is { } d && d < app ? d : app;
 
-    /// <summary>Called once at startup. Handled input counts too. Without <paramref name="desktop"/> only input in
-    /// KillerNotes counts.</summary>
+    /// <summary>Called once at startup. Handled input counts too. Without <paramref name="desktop"/> only input in the app
+    /// counts.</summary>
     internal static void Watch(bool desktop = true)
     {
         InputElement.KeyDownEvent.AddClassHandler<Avalonia.Controls.TopLevel>((_, _) => Since.Restart(), RoutingStrategies.Tunnel, true);
@@ -53,23 +61,28 @@ internal static class IdleClock
             bus = DBusConnection.Session;
             await bus.ConnectAsync();
         }
-        catch { bus = null; }   // no session bus: X11 alone, or KillerNotes' own clock
+        catch { bus = null; }   // no session bus: X11 alone, or the app's own clock
+        string? wayland = WaylandIdle.Socket();
         bool x11 = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"));
-        // The bus is connected once; if it restarts, its sources go quiet and X11 or KillerNotes' own clock is used.
+        // The bus is connected once; if it restarts, its sources go quiet and X11 or the app's own clock is used.
         var sources = new List<Func<Task<TimeSpan?>>>();
         if (bus != null)
         {
             sources.Add(() => Call(bus, "org.gnome.Mutter.IdleMonitor", "/org/gnome/Mutter/IdleMonitor/Core", "GetIdletime",
                 static (m, _) => (TimeSpan?)TimeSpan.FromMilliseconds(m.GetBodyReader().ReadUInt64())));
-            sources.Add(() => Call(bus, "org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", "GetSessionIdleTime",
-                static (m, _) => (TimeSpan?)TimeSpan.FromSeconds(m.GetBodyReader().ReadUInt32())));
+        }
+        if (wayland != null)
+        {
+            var idle = new WaylandIdle(Every);
+            _ = idle.Listen(wayland);
+            sources.Add(() => Task.FromResult(idle.Idle));
         }
         if (x11) sources.Add(() => Task.FromResult(X11Idle()));
         await Poll(sources, Heard, wait => Task.Delay(wait), CancellationToken.None);
     }
 
     /// <summary>What a round of asking heard. A round that heard nothing keeps the last answer, which Elapsed stops
-    /// trusting once it is three rounds old, so one dropped call can't hand the lock KillerNotes' own clock while the
+    /// trusting once it is three rounds old, so one dropped call can't hand the lock the app's own clock while the
     /// person works in another program.</summary>
     internal static void Heard(TimeSpan? idle)
     {
@@ -78,8 +91,8 @@ internal static class IdleClock
 
     /// <summary>
     /// Asks the sources in order every round, and the first that answers counts. None is ever given up on: at login the
-    /// desktop's idle monitor can come up after KillerNotes. A round that hears nothing reports
-    /// null and waits twice as long as the last, up to five minutes; an answer brings back the ten-second pace.
+    /// desktop's idle monitor can come up after the app. A round that hears nothing reports null and waits twice as
+    /// long as the last, up to five minutes; an answer brings back the ten-second pace.
     /// </summary>
     internal static async Task Poll(IReadOnlyList<Func<Task<TimeSpan?>>> sources, Action<TimeSpan?> report, Func<TimeSpan, Task> wait, CancellationToken stop)
     {
@@ -137,6 +150,11 @@ internal static class IdleClock
         }
     }
 
+    private static TimeSpan Clock(int which) =>
+        OperatingSystem.IsLinux() && clock_gettime(which, out var now) == 0 ? new TimeSpan(now.Seconds * TimeSpan.TicksPerSecond + now.Nanoseconds / 100) : TimeSpan.Zero;
+
+    private struct Timespec { public nint Seconds, Nanoseconds; }
+    [DllImport("libc.so.6")] private static extern int clock_gettime(int clock, out Timespec now);
     [DllImport("libX11.so.6")] private static extern IntPtr XOpenDisplay(IntPtr name);
     [DllImport("libX11.so.6")] private static extern int XCloseDisplay(IntPtr display);
     [DllImport("libX11.so.6")] private static extern IntPtr XDefaultRootWindow(IntPtr display);

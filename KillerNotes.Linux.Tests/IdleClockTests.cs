@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using KillerNotes.Features.Security;
+using KillerFamily.Security;
 using Xunit;
 
 namespace KillerNotes.Linux.Tests

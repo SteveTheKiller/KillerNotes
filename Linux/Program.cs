@@ -47,7 +47,7 @@ public partial class App : Application
         KillerFamily.Controls.WheelNotch.Register();   // a notch of the wheel goes as far as on Windows
         // An AppImage copy updates itself from this release asset; build/package-linux.ps1 gives it that name.
         KillerNotes.Services.LinuxUpdate.AppImageAsset = "KillerNotes-x86_64.AppImage";
-        Features.Security.IdleClock.Watch();
+        KillerFamily.Security.IdleClock.Watch();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         KillerFamily.Theming.AccentShadow.Initialize();
         KillerFamily.Layout.ShortcutHints.Initialize(GetSetting, SetSetting);

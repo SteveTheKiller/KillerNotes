@@ -25,8 +25,8 @@ namespace KillerNotes.Features.Security
 
 #if !NET48
         /// <summary>Time since the last input anywhere on the desktop, as the desktop reports it, or since the last
-        /// input in KillerNotes when the desktop can't say (Linux\IdleClock.cs).</summary>
-        internal static TimeSpan SystemIdle() => IdleClock.Elapsed;
+        /// input in KillerNotes when the desktop can't say (Linux\Kit\IdleClock.cs).</summary>
+        internal static TimeSpan SystemIdle() => KillerFamily.Security.IdleClock.Elapsed;
 #else
         /// <summary>Time since the last keyboard or mouse input anywhere in this Windows session.</summary>
         internal static TimeSpan SystemIdle()
