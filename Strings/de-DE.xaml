@@ -1461,6 +1461,9 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} benutzt ein neueres KillerNotes. Aktualisiere dieses hier, um weiter zu synchronisieren.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Die Kopie auf dem Server wurde gelöscht. Deine Notizen sind noch hier.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Zwei Geräte haben die Geräteliste gleichzeitig geändert. Füge dieses hier neu hinzu, um weiter zu synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Dieses Gerät wird doppelt synchronisiert, zum Beispiel weil seine Festplatte kopiert wurde. Deine Notizen sind noch hier. Füge dieses Gerät als neues Gerät hinzu.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Hier kann die Synchronisierung nicht weitergehen, weil ein anderes Gerät etwas gesendet hat, das nicht stimmen kann. Deine Notizen sind noch hier. Schalte die Synchronisierung neu ein oder füge dieses Gerät neu hinzu.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">{0} hat etwas gesendet, das nicht stimmen kann. Entferne dieses Gerät.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Dieses Gerät wurde am {0} aus der Synchronisierung entfernt. Deine Notizen sind noch hier.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} hat dieses Gerät am {1} aus der Synchronisierung entfernt. Deine Notizen sind noch hier.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Hier und auf den anderen Geräten gibt es Notizen. Nichts wird zusammengeführt, bevor du zustimmst.</sys:String>

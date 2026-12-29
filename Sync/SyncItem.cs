@@ -129,7 +129,7 @@ namespace KillerFamily.Sync
     {
         public const int MostBytes = 900 * 1024;
         /// <summary>Nobody counts this far. A higher one comes from a fault, and after the highest number there is, nothing could be changed anymore.</summary>
-        private const long MostCount = 1L << 53;
+        internal const long MostCount = 1L << 53;
         /// <summary>The part of a copy that says whose change it holds.</summary>
         public const string CopyPart = "copy";
 
@@ -339,7 +339,7 @@ namespace KillerFamily.Sync
             SortedDictionary<SyncId, long> Counts() { var all = NoCounts(); foreach (var d in devices) if (from.Number() is var n && n > 0) all[d] = n <= MostCount ? n : throw SyncReader.Damaged(); return all; }
         }
 
-        private SyncMark Next(SyncId device, long count) => count > HighestCount ? new SyncMark(device, count) : throw new ArgumentException("A step's count is above every count before it.");
+        private SyncMark Next(SyncId device, long count) => count > MostCount ? throw new ArgumentException("Nobody could read that count again.") : count > HighestCount ? new SyncMark(device, count) : throw new ArgumentException("A step's count is above every count before it.");
         private IEnumerable<SyncStep> Step(SyncMark mark, IEnumerable<ItemName>? items) => items == null ? Together : Together.Concat(new[] { new SyncStep(mark, items.Concat(new[] { Name })) });
         private static PartValue Last(Part part) => part.Values[part.Values.Length - 1];
         private static bool Differs(Part part) => part.Values.Length > 1 && part.Values.Any(v => !v.SameAs(Last(part)));

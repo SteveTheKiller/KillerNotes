@@ -1487,6 +1487,9 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_NewerOn">Egy másik eszközön ({0}) újabb KillerNotes fut. A szinkronizálás folytatásához frissítse az alkalmazást ezen az eszközön.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">A szerveren lévő másolatot törölték. A jegyzetei továbbra is itt vannak.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Két eszköz egyszerre módosította az eszközök listáját. A szinkronizálás folytatásához adja hozzá újra ezt az eszközt.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Ez az eszköz kétszer szinkronizál, például mert lemásolták a lemezét. A jegyzetei továbbra is itt vannak. Adja hozzá ezt új eszközként.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Itt nem folytatódhat a szinkronizálás, mert egy másik eszköz olyasmit küldött, ami nem lehet helyes. A jegyzetei továbbra is itt vannak. Kapcsolja be újra a szinkronizálást, vagy adja hozzá újra ezt az eszközt.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">Egy eszköz ({0}) olyasmit küldött, ami nem lehet helyes. Távolítsa el azt az eszközt.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Ezt az eszközt eltávolították a szinkronizálásból (dátum: {0}). A jegyzetei továbbra is itt vannak.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Egy másik eszköz ({0}) eltávolította ezt az eszközt a szinkronizálásból (dátum: {1}). A jegyzetei továbbra is itt vannak.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Itt is és a többi eszközön is vannak jegyzetek. Semmi sem lesz egyesítve, amíg jóvá nem hagyja.</sys:String>

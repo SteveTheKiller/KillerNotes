@@ -36,7 +36,7 @@ public sealed class SyncKeyring(string app)
             {
                 var key = Task.Run(() => Ask(number)).GetAwaiter().GetResult();
                 if (key != null) _known[Convert.ToHexStringLower(key.Number)] = key;
-                if (number == null) _new = key;
+                _new ??= key;   // one that was loaded is good for saving too, without another question
                 return key;
             }
             catch (SyncSecretsException) { _no = true; throw; }

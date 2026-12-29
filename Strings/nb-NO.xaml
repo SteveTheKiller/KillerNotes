@@ -1506,6 +1506,9 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} bruker en nyere versjon av KillerNotes. Oppdater KillerNotes på denne enheten for å fortsette å synkronisere.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopien på serveren er slettet. Notatene dine er fortsatt her.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">To enheter endret listen over enheter samtidig. Legg til denne enheten på nytt for å fortsette å synkronisere.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Denne enheten synkroniseres to ganger, for eksempel fordi disken ble kopiert. Notatene dine er fortsatt her. Legg til denne som en ny enhet.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Synkroniseringen kan ikke fortsette her, fordi en annen enhet sendte noe som ikke kan stemme. Notatene dine er fortsatt her. Slå på synkroniseringen igjen, eller legg til denne enheten på nytt.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">Enheten {0} sendte noe som ikke kan stemme. Fjern den enheten.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Denne enheten ble fjernet fra synkroniseringen den {0}. Notatene dine er fortsatt her.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} fjernet denne enheten fra synkroniseringen den {1}. Notatene dine er fortsatt her.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Det finnes notater både her og på de andre enhetene. Ingenting slås sammen før du godtar det.</sys:String>

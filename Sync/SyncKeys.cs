@@ -163,6 +163,8 @@ namespace KillerFamily.Sync
         Fork,
         /// <summary>A recovery code that has to wait longer, because it was made without the old one.</summary>
         TooEarly,
+        /// <summary>An item with a count that nobody ever gets to.</summary>
+        TooFar,
     }
 
     /// <summary>

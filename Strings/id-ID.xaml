@@ -1468,6 +1468,9 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} memakai KillerNotes yang lebih baru. Perbarui KillerNotes di perangkat ini untuk terus menyinkronkan.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Salinan di server sudah dihapus. Catatan Anda masih ada di sini.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dua perangkat mengubah daftar perangkat pada saat yang sama. Untuk terus menyinkronkan, tambahkan perangkat ini lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Perangkat ini disinkronkan dua kali, misalnya karena disknya disalin. Catatan Anda masih ada di sini. Tambahkan yang ini sebagai perangkat baru.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Sinkronisasi tidak dapat dilanjutkan di sini, karena perangkat lain mengirim sesuatu yang tidak mungkin benar. Catatan Anda masih ada di sini. Aktifkan lagi sinkronisasi, atau tambahkan perangkat ini lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">Perangkat {0} mengirim sesuatu yang tidak mungkin benar. Keluarkan perangkat itu.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Perangkat ini dikeluarkan dari sinkronisasi pada tanggal {0}. Catatan Anda masih ada di sini.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} mengeluarkan perangkat ini dari sinkronisasi pada tanggal {1}. Catatan Anda masih ada di sini.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Ada catatan di sini dan di perangkat lain. Tidak ada yang digabungkan sebelum Anda menyetujuinya.</sys:String>

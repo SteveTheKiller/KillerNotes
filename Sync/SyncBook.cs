@@ -72,6 +72,13 @@ namespace KillerFamily.Sync
         public int Items { get; }
     }
 
+    /// <summary>Sync can't go on here before this device joins again like a new one. Nothing of the transaction stays.</summary>
+    internal sealed class SyncStopException : Exception
+    {
+        internal SyncStopException(SyncStop why) : base("Sync has stopped on this device: " + why + ".") => Why = why;
+        internal SyncStop Why { get; }
+    }
+
     /// <summary>
     /// One device's side of a synced calendar or notepad: what it has, what each way still misses, and who belongs. It knows no
     /// server, folder or network. Those bring what arrived and take away what is missing.
@@ -85,13 +92,22 @@ namespace KillerFamily.Sync
         private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
         /// <summary>Where each device has files of its own and never writes another one's.</summary>
         private const SyncWay Own = SyncWay.Folder | SyncWay.Drive;
-        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", MarkOf = "mark:", Again = "again:", Out = "out";
+        private const string Unread = "unread:", Left = "left:", Since = "since", Using = "ways", MarkOf = "mark:", Again = "again:", Out = "out", Far = "far:";
         /// <summary>Before the hex of a SHA-256: the note that is there as long as <see cref="Keeps"/> says so. KillerNotes looks for it in the notepad itself.</summary>
         internal const string Owed = "file:";
         /// <summary>Goes up with any format in this folder, so that an updated app reads again what the one before it couldn't.</summary>
         internal const byte Reads = 1;
         /// <summary>The count for what a device already had when it joined, if the others have it too. Every change that somebody makes has a higher one.</summary>
         internal const long Joined = 1;
+        /// <summary>
+        /// Counts go up by one with each change, so nobody is ever this far ahead of anybody. One that is comes from a fault or from
+        /// somebody who wants to do harm. If it were taken, every device's next count would be above it, until there are none left.
+        /// </summary>
+        internal const long Ahead = 1L << 32;
+        /// <summary>Whether so little is left above this count that another device's next one could be the last.</summary>
+        internal static bool IsUsedUp(long count) => count > SyncItem.MostCount - Ahead;
+        /// <summary>The count never goes down, and never so far up that nobody could read it again.</summary>
+        private long Rise(long to) => IsUsedUp(to) ? throw new SyncStopException(SyncStop.UsedUp) : to > _store.Count ? _store.Count = to : _store.Count;
         private readonly ISyncStore _store;
         private readonly DeviceKeys _me;
 
@@ -133,6 +149,8 @@ namespace KillerFamily.Sync
         /// <summary>For the status page: what removed devices sent that nobody takes anymore, and that this device doesn't have.</summary>
         public IReadOnlyList<SyncLeftOut> LeftOut => _store.Notes(Left).GroupBy(n => n.Substring(n.Length - 32)).OrderBy(n => n.Key, StringComparer.Ordinal)
             .Select(n => new SyncLeftOut(List.Removed.Where(r => r.Id.ToString() == n.Key).Select(r => r.Name).FirstOrDefault() ?? "", n.Count())).ToArray();
+        /// <summary>The devices on the list that sent something with a count that can't be real. It may be that they only handed it on.</summary>
+        internal IReadOnlyList<string> Wrong => List.Members.Where(m => _store.GetNote(Far + m.Id) != null).Select(m => m.Name).ToArray();
         /// <summary>Somebody has read it.</summary>
         public void ForgetLeftOut() { foreach (string n in _store.Notes(Left).ToArray()) _store.PutNote(n, null); }
 
@@ -179,7 +197,7 @@ namespace KillerFamily.Sync
             foreach (var c in changes) if (_store.Get(c.Name)?.State is { InConflict: true } open) before.AddRange(End(open));
             var overtaken = changes.Select(c => Overtaken(c, _store.Get(c.Name)?.State)).Where(o => o != null).Select(o => o!).ToArray();
             names = names.Concat(overtaken.Select(o => o.Name)).ToArray();
-            long count = _store.Count = Math.Max(_store.Count, Joined) + 1; var together = names.Length > 1 ? names : null;
+            long count = Rise(Math.Max(_store.Count, Joined) + 1); var together = names.Length > 1 ? names : null;
             foreach (var c in changes.Concat(overtaken))
             {
                 var state = _store.Get(c.Name)?.State ?? SyncItem.New(c.Name.Kind, c.Name.Id);
@@ -200,7 +218,7 @@ namespace KillerFamily.Sync
             if (c.Parts.Length == 0 || _store.Get(c.Name) is not { State: null, Held: { } held } e || held.Seen.ContainsKey(_me.Id) || held.Gone.ContainsKey(_me.Id)) return false;
             if (!held.InConflict && c.Parts.All(p => held.Shown(p.Name)?.SameAs(p.Value) ?? p.Value.IsNone) && held.Parts.All(p => held.Shown(p)!.IsNone || c.Parts.Any(mine => mine.Name == p)))
             {
-                _store.Count = Math.Max(_store.Count, held.HighestCount); _store.Put(new SyncEntry(held, null, e.Missing));
+                Rise(held.HighestCount); _store.Put(new SyncEntry(held, null, e.Missing));
                 return true;
             }
             // Not as one step with others: whoever has it already must not wait for the rest because of this.
@@ -223,7 +241,7 @@ namespace KillerFamily.Sync
                 var was = e.State ?? SyncItem.New(c.Name.Kind, c.Name.Id); before.Add(was); if (c.Parts.Length == 0) return null;
                 return CopyOf(was, _me.Id, c.Parts);
             }
-            _store.Count = Math.Max(_store.Count, e.Full.HighestCount); _store.Put(new SyncEntry(e.Full, null, e.Missing));
+            Rise(e.Full.HighestCount); _store.Put(new SyncEntry(e.Full, null, e.Missing));
             before.AddRange(e.Full.InConflict ? End(e.Full) : new[] { e.Full });
             return c.Parts.Length > 0 ? ItemChange.Write(c.Name, c.Based ?? e.State ?? SyncItem.New(c.Name.Kind, c.Name.Id), c.Parts) : null;
         }
@@ -245,14 +263,15 @@ namespace KillerFamily.Sync
         }
 
         private SyncItem Mine(SyncItem state) { _store.Put(new SyncEntry(state, _store.Get(state.Name)?.Held, Keeping)); return state; }
-        private IReadOnlyList<SyncItem> End(SyncItem open) => open.Split(_me.Id, ++_store.Count, n => _store.Get(n) != null).Select(Mine).ToArray();
+        private IReadOnlyList<SyncItem> End(SyncItem open) => open.Split(_me.Id, Rise(_store.Count + 1), n => _store.Get(n) != null).Select(Mine).ToArray();
 
         // ---- something arrives ----
 
         /// <summary>Keeps what arrived. Nothing of it is shown before <see cref="Show(Func{SyncItem, bool})"/>, so many can come in one after the other.</summary>
         public SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem) => Receive(way, number, sealedItem, out _);
         /// <param name="author">Who sent it, if it was taken.</param>
-        internal SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem, out SyncId author)
+        /// <param name="look">Gets it before anything here changes, with what this device has of it.</param>
+        internal SyncRefusal Receive(SyncWay way, byte[] number, byte[] sealedItem, out SyncId author, Action<SyncItem, SyncEntry?>? look = null)
         {
             string hex = SyncBytes.ToHex(number);
             var refusal = Keys.Open(number, sealedItem, List.Find, out var item, out author);
@@ -269,11 +288,19 @@ namespace KillerFamily.Sync
                 if (way == SyncWay.Server && _store.Get(item!.Name) is { } mine && (mine.Missing & way) == 0) _store.Put(new SyncEntry(mine.State, mine.Held, mine.Missing | way));
             }
             if (refusal != SyncRefusal.None) return refusal;
+            if (item!.HighestCount > _store.Count + Ahead)
+            {
+                // Nothing of it counts, also not what it says about this device. What this device has goes to the ways once more when
+                // the other one is off the list. Until then it stays, or the two would write over each other forever.
+                if (author.Equals(_me.Id)) throw new SyncStopException(SyncStop.UsedUp);
+                Note(Far + author, new byte[] { 1 }); return SyncRefusal.TooFar;
+            }
 
-            Owe(item!, Ways);
+            var had = _store.Get(item.Name); look?.Invoke(item, had);
+            Owe(item, Ways);
             // In the order in which the entry puts them together. A deletion drops the values it knew, so in another order the text
             // that's still shown here could be missing in this, and nobody would hear that this device has it.
-            var had = _store.Get(item!.Name); var held = had?.Held == null ? item : SyncItem.Merge(had.Held, item); var full = had?.State == null ? held : SyncItem.Merge(had.State, held);
+            var held = had?.Held == null ? item : SyncItem.Merge(had.Held, item); var full = had?.State == null ? held : SyncItem.Merge(had.State, held);
             bool news = had == null || !Same(full, had.Full), allThere = Same(full, item);
             // Only this device's own marks count here already. The others do in Show. What the app finds in its rows before that
             // was changed by somebody who didn't know of this yet, so it must not come out as newer.
@@ -315,7 +342,7 @@ namespace KillerFamily.Sync
             {
                 var waiting = _store.Waiting().ToArray().Select(n => _store.Get(n)).Where(e => e?.Held != null).Select(e => e!).ToArray();
                 // Whatever is changed here from now on comes after all of it, also after what stays hidden.
-                _store.Count = waiting.Select(e => e.Full.HighestCount).Concat(new[] { _store.Count }).Max();
+                Rise(waiting.Select(e => e.Full.HighestCount).DefaultIfEmpty(0).Max());
                 by.Left = new Queue<ItemName>(waiting.Select(e => e.Name));
             }
             // Nothing is written before the app has said yes to all of these, because it looks at the states for that.

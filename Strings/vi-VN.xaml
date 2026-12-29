@@ -1512,6 +1512,9 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sync_NewerOn">Thiết bị {0} đang dùng KillerNotes phiên bản mới hơn. Hãy cập nhật KillerNotes trên thiết bị này để tiếp tục đồng bộ.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Bản sao trên máy chủ đã bị xóa. Ghi chú của bạn vẫn còn ở đây.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Hai thiết bị đã thay đổi danh sách thiết bị cùng lúc. Để tiếp tục đồng bộ, hãy thêm lại thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Thiết bị này đang được đồng bộ hai lần, chẳng hạn vì ổ đĩa của nó đã được sao chép. Ghi chú của bạn vẫn còn ở đây. Hãy thêm máy này như một thiết bị mới.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Không thể tiếp tục đồng bộ ở đây, vì một thiết bị khác đã gửi nội dung không thể đúng. Ghi chú của bạn vẫn còn ở đây. Hãy bật lại đồng bộ hoặc thêm lại thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">Thiết bị {0} đã gửi nội dung không thể đúng. Hãy gỡ thiết bị đó.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Thiết bị này đã bị gỡ khỏi đồng bộ vào ngày {0}. Ghi chú của bạn vẫn còn ở đây.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Thiết bị {0} đã gỡ thiết bị này khỏi đồng bộ vào ngày {1}. Ghi chú của bạn vẫn còn ở đây.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Ở đây và trên các thiết bị khác đều có ghi chú. Sẽ không gộp gì cho đến khi bạn đồng ý.</sys:String>

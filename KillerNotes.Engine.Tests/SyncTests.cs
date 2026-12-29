@@ -448,6 +448,52 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("Play", NoteStore.List<NoteRecord>().Single(n => n.Title == "a").Notebook);
         }
 
+        /// <summary>Taking it would leave no count for anybody's next change, so nobody could sync that notepad again.</summary>
+        [Theory]
+        [InlineData(1L << 53)]
+        [InlineData((1L << 53) - 1)]
+        public void ACountThatCantBeRealIsRefusedAndSyncGoesOn(long count)
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            var item = _devices.Server.Values.Single(i => i.Kind == "note");
+            _devices.Put("newer", item.Write(PretendDevices.IdOf("newer"), count, [new("notebook", PartType.Last, PartValue.Of([1]))]));
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.Talk(device);
+                Assert.Equal(["newer"], _devices.Loop.Status!.Wrong);
+                Assert.Equal(SyncStop.None, _devices.Loop.Status.Stopped);
+            }
+            Make("b", "<P>afterwards</P>");
+            _devices.Talk("phone");
+            _devices.Talk("pc");
+            Assert.Equal("afterwards", Text(Find("b")));
+            Assert.Equal("start", Text(Find("a")));
+        }
+
+        /// <summary>What a notepad looks like that took such a count with 2.0.2. The notes stay, and sync says that it can't go on.</summary>
+        [Theory]
+        [InlineData(1L << 53)]
+        [InlineData((1L << 53) - 1)]
+        public void ANotepadThatTookSuchACountKeepsItsNotes(long count)
+        {
+            _devices.On("pc");
+            Make("a", "<P>start</P>");
+            Same("pc", "phone");
+            _devices.On("pc");
+            _devices.Notepad.Together(() => ((ISyncStore)_devices.Notepad).Count = count);
+            Type(Find("a"), "a", "<P>goes on</P>");
+            Make("b", "<P>new</P>");
+            Assert.True(PretendDevices.Now(_devices.Loop.Pass(CancellationToken.None)));
+            Assert.Equal(SyncStop.UsedUp, _devices.Loop.Status!.Stopped);
+            _devices.Restart();
+            Assert.True(PretendDevices.Now(_devices.Loop.Pass(CancellationToken.None)));
+            Assert.Equal(SyncStop.UsedUp, _devices.Loop.Status!.Stopped);
+            Assert.Equal("goes on", Text(Find("a")));
+            Assert.Equal("new", Text(Find("b")));
+        }
+
         [Fact]
         public void AKindThisVersionDoesNotKnowIsPassedOnAndLeftAlone()
         {

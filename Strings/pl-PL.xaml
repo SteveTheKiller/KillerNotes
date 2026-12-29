@@ -1388,6 +1388,9 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">Urządzenie {0} używa nowszej wersji KillerNotes. Zaktualizuj aplikację na tym urządzeniu, aby dalej synchronizować.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">Kopia na serwerze została usunięta. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dwa urządzenia zmieniły listę urządzeń w tym samym czasie. Aby dalej synchronizować, dodaj to urządzenie ponownie.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">To urządzenie synchronizuje się podwójnie, na przykład dlatego, że skopiowano jego dysk. Twoje notatki nadal tu są. Dodaj to urządzenie jako nowe.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">Synchronizacja nie może tu działać dalej, ponieważ inne urządzenie wysłało coś, co nie może być poprawne. Twoje notatki nadal tu są. Włącz synchronizację ponownie albo dodaj to urządzenie jeszcze raz.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">Urządzenie {0} wysłało coś, co nie może być poprawne. Usuń to urządzenie.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Dnia {0} to urządzenie zostało usunięte z synchronizacji. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">Urządzenie {0} usunęło to urządzenie z synchronizacji dnia {1}. Twoje notatki nadal tu są.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Notatki są tutaj i na innych urządzeniach. Nic nie zostanie połączone, dopóki nie potwierdzisz.</sys:String>

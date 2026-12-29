@@ -124,10 +124,24 @@ namespace KillerFamily.Sync
         /// never sent, and they're nowhere but here. An app that deletes what was removed keeps these.
         /// </summary>
         public bool NeverJoined { get; internal set; }
+        /// <summary>For <see cref="SyncState.Removed"/>: this device isn't removed. It has stopped by itself, and it has to join again like a new one.</summary>
+        public SyncStop Stopped { get; internal set; }
+        /// <summary>The names of devices that sent a count nobody ever gets to. What they sent was refused, and everything else goes on.</summary>
+        public IReadOnlyList<string> Wrong { get; internal set; } = Array.Empty<string>();
         /// <summary>For <see cref="SyncState.Newer"/>: a device with a newer app, or null if none has said so.</summary>
         public string? NewerOn { get; internal set; }
         /// <summary>What another device of this one offers to this device (<see cref="SyncDesk.Take"/>, <see cref="SyncDesk.Refuse"/>).</summary>
         public IReadOnlyList<SyncOffer> Offers { get; internal set; } = Array.Empty<SyncOffer>();
+    }
+
+    /// <summary>Why a device has stopped by itself. It neither reads nor writes anymore, and everything stays as it is here.</summary>
+    public enum SyncStop
+    {
+        None,
+        /// <summary>Somebody else writes under this device's name, because the whole computer was copied.</summary>
+        Twin,
+        /// <summary>The counts in this file are used up, because a device sent one that can't be real before anybody refused that.</summary>
+        UsedUp,
     }
 
     /// <summary>How it stands with the recovery code.</summary>

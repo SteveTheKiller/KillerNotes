@@ -1367,6 +1367,9 @@
     <sys:String x:Key="Str_Sync_NewerOn">המכשיר {0} משתמש בגרסה חדשה יותר של KillerNotes. כדי להמשיך לסנכרן, יש לעדכן את המכשיר הזה.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">העותק בשרת נמחק. ההערות שלך עדיין כאן.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">שני מכשירים שינו את רשימת המכשירים באותו זמן. כדי להמשיך לסנכרן, יש להוסיף את המכשיר הזה מחדש.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">המכשיר הזה מסונכרן פעמיים, למשל כי הדיסק שלו הועתק. ההערות שלך עדיין כאן. יש להוסיף את המכשיר הזה כמכשיר חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">הסנכרון לא יכול להמשיך כאן, כי מכשיר אחר שלח משהו שלא יכול להיות נכון. ההערות שלך עדיין כאן. יש להפעיל את הסנכרון מחדש, או להוסיף את המכשיר הזה מחדש.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">המכשיר {0} שלח משהו שלא יכול להיות נכון. יש להסיר את המכשיר הזה.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">המכשיר הזה הוסר מהסנכרון בתאריך {0}, וההערות שלך עדיין כאן.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">המכשיר {0} הסיר את המכשיר הזה מהסנכרון בתאריך {1}, וההערות שלך עדיין כאן.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">יש הערות גם כאן וגם במכשירים האחרים. שום דבר לא ימוזג בלי אישור שלך.</sys:String>

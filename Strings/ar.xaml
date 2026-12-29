@@ -1488,6 +1488,9 @@
     <sys:String x:Key="Str_Sync_NewerOn">الجهاز {0} يستخدم إصدارًا أحدث من KillerNotes. حدّث هذا الجهاز لمواصلة المزامنة.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">حُذفت النسخة الموجودة على الخادم. ملاحظاتك ما زالت هنا.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">غيّر جهازان قائمة الأجهزة في الوقت نفسه. لمواصلة المزامنة، أضف هذا الجهاز من جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">تتم مزامنة هذا الجهاز مرتين، ربما لأن قرصه نُسخ. ملاحظاتك ما زالت هنا. أضف هذا الجهاز كجهاز جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">لا يمكن متابعة المزامنة هنا، لأن جهازًا آخر أرسل شيئًا لا يمكن أن يكون صحيحًا. ملاحظاتك ما زالت هنا. شغّل المزامنة من جديد، أو أضف هذا الجهاز من جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">أرسل الجهاز {0} شيئًا لا يمكن أن يكون صحيحًا. أزل ذلك الجهاز.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">تمت إزالة هذا الجهاز من المزامنة بتاريخ {0}، وملاحظاتك ما زالت هنا.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">الجهاز {0} أزال هذا الجهاز من المزامنة بتاريخ {1}، وملاحظاتك ما زالت هنا.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">توجد ملاحظات هنا وعلى الأجهزة الأخرى. لن يتم دمج أي شيء حتى توافق.</sys:String>

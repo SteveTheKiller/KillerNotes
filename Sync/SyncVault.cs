@@ -61,6 +61,8 @@ namespace KillerFamily.Sync
                 string to = At(name), half = to + ".new";
                 if (secret == null) { try { File.Delete(to); File.Delete(half); } catch (DirectoryNotFoundException) { } return; }
                 byte[]? closed = _seal.Seal(secret, What(name)); byte[] bytes = new[] { closed == null ? Plain : Sealed }.Concat(closed ?? secret).ToArray();
+                // The key ring was there before, so it comes back. Until then nothing that was sealed is left lying open.
+                if (closed == null && IsSealed(to)) throw new SyncSecretsException("The key ring isn't there right now.");
                 Make(_folder);
                 // The old one stays until the new one is on the disk whole, also if the power goes.
                 File.Delete(half); using (var file = Create(half)) { file.Write(bytes, 0, bytes.Length); file.Flush(true); }
@@ -73,6 +75,11 @@ namespace KillerFamily.Sync
             }
         }
 
+        private static bool IsSealed(string file)
+        {
+            try { using var from = File.OpenRead(file); return from.ReadByte() == Sealed; }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return false; }
+        }
         private static byte[] What(string name) => SyncBytes.Utf8.GetBytes("killer-sync 1 secret " + name);
         private string At(string name) => name.Length > 0 && name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9') ? Path.Combine(_folder, name + ".key") : throw new ArgumentException("A name is made of small letters and numbers.");
 

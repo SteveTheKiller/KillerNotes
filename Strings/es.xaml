@@ -1462,6 +1462,9 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Sync_NewerOn">{0} usa una versión más reciente de KillerNotes. Actualiza KillerNotes en este dispositivo para seguir sincronizando.</sys:String>
     <sys:String x:Key="Str_Sync_Gone">La copia del servidor se ha eliminado. Tus notas siguen aquí.</sys:String>
     <sys:String x:Key="Str_Sync_Forked">Dos dispositivos han cambiado la lista de dispositivos a la vez. Para seguir sincronizando, vuelve a añadir este.</sys:String>
+    <sys:String x:Key="Str_Sync_Twin">Este dispositivo se sincroniza dos veces, por ejemplo porque se copió su disco. Tus notas siguen aquí. Añade este como un dispositivo nuevo.</sys:String>
+    <sys:String x:Key="Str_Sync_UsedUp">La sincronización no puede continuar aquí, porque otro dispositivo envió algo que no puede ser correcto. Tus notas siguen aquí. Vuelve a activar la sincronización o vuelve a añadir este dispositivo.</sys:String>
+    <sys:String x:Key="Str_Sync_Wrong">El dispositivo {0} envió algo que no puede ser correcto. Quita ese dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Removed">Este dispositivo se quitó de la sincronización el {0}. Tus notas siguen aquí.</sys:String>
     <sys:String x:Key="Str_Sync_RemovedBy">{0} quitó este dispositivo de la sincronización el {1}. Tus notas siguen aquí.</sys:String>
     <sys:String x:Key="Str_Sync_Joining">Hay notas aquí y en los otros dispositivos. No se juntará nada hasta que tú lo digas.</sys:String>
