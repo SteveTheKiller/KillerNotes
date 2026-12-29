@@ -42,6 +42,25 @@ Discuss new or replacement dependencies before adding them. Explain why they are
 
 Do not suppress vulnerability warnings or weaken validation to make a sample pass. Preserve existing files and user data when an operation fails, and explain any compatibility or data-loss risk.
 
+### What KillerNotes uses
+
+| Package | Why |
+|---------|-----|
+| Microsoft.Data.Sqlite.Core | ADO.NET SQLite wrapper (managed) |
+| SQLitePCLRaw.provider.e_sqlcipher | Managed P/Invoke shim to the SQLCipher native (static provider, because the bundle's dynamic loader breaks under Costura) |
+| SQLCipher + LibTomCrypt (vendored) | The encryption native on Windows and Linux, built from upstream source in `third_party/sqlcipher/` after the NuGet lib package line was deprecated |
+| SQLitePCLRaw.lib.e_sqlcipher.android | The encryption native on Android |
+| Avalonia | The interface of the Linux and Android apps (MIT) |
+| Markdig | Parses Markdown for native preview and rich text conversion (managed, MIT) |
+| PolySharp | net48 polyfills for modern C# syntax (compile-time only) |
+| libFLAC | Lossless storage for embedded recordings (native, BSD-3-Clause) |
+| libmp3lame | MP3 export only, never storage (native, LGPL-2.1, source shipped with every release) |
+| whisper.cpp (+ ggml) | Offline speech recognition for dictation (native, MIT; downloaded on first use on Windows, included in the Linux and Android apps) |
+
+The audio natives are built from their upstream release tarballs. The tarballs, hashes and build commands are in `third_party/audio/README.md`. Speech models download on demand from whisper.cpp's Hugging Face repository. On Windows the engine downloads from this repository's `speech-engine-1.9.5` release, hash-pinned in `Services/SpeechEngine.cs`. With `third_party/audio/` empty the Windows app still builds, and stores recordings as WAV. The Linux and Android builds need it.
+
+Every release runs `dotnet list package --vulnerable --include-transitive`. Costura.Fody embeds every managed dependency and a self-extracting bootstrap carries e_sqlcipher.dll, so the release ships as one signed exe.
+
 ## Pull request descriptions
 
 Include:
