@@ -131,7 +131,7 @@ namespace KillerNotes.Services
 
                     byte[]? group = row.Group.Length == 0 ? null : (GroupSyncId(row.Group) ?? NewGroup(row.Group)) is { } uid ? SyncId.Parse(uid).ToBytes() : null;
                     byte[]? shown = GroupIn(old, InGroup)?.ToBytes();
-                    if (shown == null && old?.Shown(InGroup)?.Here is { } named && OnlyInRows(Group, SyncId.From(named))) shown = named;
+                    if (shown == null && old?.Shown(InGroup)?.Here is { } named && ReadId(named) is { } newGroup && OnlyInRows(Group, newGroup)) shown = named;
                     if (!Equal(group, shown)) changes.Add(new(InGroup, PartType.Last, group == null ? PartValue.None : PartValue.Of(group)));
 
                     var tags = TagsOfRow(row);
@@ -410,7 +410,7 @@ namespace KillerNotes.Services
             {
                 var live = AllShown(Group);
                 // A group whose parent is gone is on top.
-                var parents = live.ToDictionary(g => g.Key, g => g.Value.Shown(Parent)?.Here is { } id ? ShownFor(new(Group, SyncId.From(id))) : null);
+                var parents = live.ToDictionary(g => g.Key, g => ReadId(g.Value.Shown(Parent)?.Here) is { } id ? ShownFor(new(Group, id)) : null);
                 // Two groups that were moved into each other: the one with the lowest ID comes out on top.
                 foreach (var start in live.Keys.OrderBy(id => id))
                 {
@@ -462,7 +462,7 @@ namespace KillerNotes.Services
             {
                 if (Live(name) is not { } item) return null;
                 // Only ever into a lower ID, so this comes to an end whatever arrives.
-                SyncId? into = _joined.TryGetValue(name, out var stays) ? stays : item.Shown(Into)?.Here is { } id ? SyncId.From(id) : null;
+                SyncId? into = _joined.TryGetValue(name, out var stays) ? stays : ReadId(item.Shown(Into)?.Here);
                 if (into is { } other && other.CompareTo(name.Id) < 0 && ShownFor(new(name.Kind, other)) is { } shown) return shown;
                 return item.Shown(Name)?.Here != null ? name.Id : null;
             }
@@ -689,7 +689,7 @@ namespace KillerNotes.Services
             private SyncId? GroupIn(SyncItem? item, string part)
             {
                 Lists();
-                return item?.Shown(part)?.Here is { } id && ShownFor(new(Group, SyncId.From(id))) is { } shown && _groups.ContainsKey(shown) ? shown : null;
+                return ReadId(item?.Shown(part)?.Here) is { } id && ShownFor(new(Group, id)) is { } shown && _groups.ContainsKey(shown) ? shown : null;
             }
 
             /// <summary>A note's tags in the order it shows them. Of several that were joined, the place of the one that stays counts.</summary>
@@ -704,12 +704,21 @@ namespace KillerNotes.Services
                 var found = new List<(SyncId, SyncId, long)>();
                 foreach (string part in note?.Parts.Where(p => p.StartsWith(TagPart, StringComparison.Ordinal)) ?? [])
                 {
-                    if (note?.Shown(part)?.Here is not { } place) continue;
-                    var id = SyncId.Parse(part.Substring(TagPart.Length));
-                    if (ShownFor(new(Tag, id)) is { } shown && _tags.ContainsKey(shown)) found.Add((id, shown, new SyncReader(place).Number()));
-                    else if (inRows && OnlyInRows(Tag, id)) found.Add((id, id, new SyncReader(place).Number()));
+                    if (note?.Shown(part)?.Here is not { } place || ReadId(part.Substring(TagPart.Length)) is not { } id) continue;
+                    if (ShownFor(new(Tag, id)) is { } shown && _tags.ContainsKey(shown)) found.Add((id, shown, ReadPlace(place)));
+                    else if (inRows && OnlyInRows(Tag, id)) found.Add((id, id, ReadPlace(place)));
                 }
                 return found;
+            }
+
+            // Any device that belongs can send these, also a broken one. What can't be read is passed over, or no pass would ever end again.
+            private static SyncId? ReadId(byte[]? bytes) => bytes?.Length == SyncId.Size ? SyncId.From(bytes) : null;
+            private static SyncId? ReadId(string hex) => hex.Length == 2 * SyncId.Size ? ReadId(SyncBytes.FromHex(hex)) : null;
+            /// <summary>A tag's place among a note's tags. One that can't be read, or that leaves no room behind it, is the first.</summary>
+            private static long ReadPlace(byte[] bytes)
+            {
+                try { return new SyncReader(bytes).Number() is >= 0 and < int.MaxValue and var place ? place : 0; }
+                catch (SyncFormatException) { return 0; }
             }
 
             /// <summary>A group or tag that was here, and that the book hasn't heard of. A new note can name one, because it's

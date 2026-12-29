@@ -390,6 +390,64 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal("start", Text(Find("a")));
         }
 
+        /// <summary>A device that belongs sends a tag or a group under something that is no ID. That is passed over, and everything else goes on.</summary>
+        [Theory]
+        [InlineData("a tag that is no ID")]
+        [InlineData("a tag with a short ID")]
+        [InlineData("a tag in capitals")]
+        [InlineData("a tag without a place")]
+        [InlineData("a tag in the last place there is")]
+        [InlineData("a short group")]
+        [InlineData("a long group")]
+        [InlineData("a group in a short one")]
+        [InlineData("a group joined into a short one")]
+        [InlineData("a short group for templates")]
+        public void ATagOrGroupThatCantBeReadIsPassedOver(string what)
+        {
+            _devices.Roles["pc"] = new GroupRoles("Work", "Work");
+            _devices.On("pc");
+            NoteStore.AddGroup("Work");
+            Make("a", "<P>start</P>");
+            NoteStore.SetNoteGroup(Find("a"), "Work");
+            NoteStore.SetNoteTags(Find("a"), "Red");
+            Same("pc", "phone");
+            SyncItem Of(string kind, string name) => _devices.Server.Values.Single(i => i.Kind == kind && (name.Length == 0 || i.Shown("name")?.Here is { } called && System.Text.Encoding.UTF8.GetString(called) == name));
+            string id = Of("tag", "Red").Id.ToString();
+            var (kind, part, value) = what switch
+            {
+                "a tag that is no ID" => ("note", "tag:zz", new byte[] { 0 }),
+                "a tag with a short ID" => ("note", "tag:" + id.Substring(2), [0]),
+                "a tag in capitals" => ("note", "tag:" + new string('A', 32), [0]),
+                "a tag without a place" => ("note", "tag:" + id, []),
+                "a tag in the last place there is" => ("note", "tag:" + id, [255, 255, 255, 255, 255, 255, 255, 255, 127]),
+                "a short group" => ("note", "group", [1, 2, 3]),
+                "a long group" => ("note", "group", new byte[17]),
+                "a group in a short one" => ("group", "parent", [1, 2, 3]),
+                "a group joined into a short one" => ("group", "into", [1, 2, 3]),
+                _ => ("notepad", "templates", new byte[] { 1, 2, 3 }),
+            };
+            var item = Of(kind, kind == "group" ? "Work" : "");
+            _devices.Put("newer", item.Write(PretendDevices.IdOf("newer"), item.HighestCount + 1, [new(part,PartType.Last, PartValue.Of(value))]));
+
+            foreach (string device in new[] { "pc", "phone" })
+            {
+                _devices.On(device);
+                _devices.Talk(device);
+                var note = NoteStore.List<NoteRecord>().Single(n => n.Title == "a");
+                Assert.Equal("start", Text(note.Id));
+                Assert.Equal("Red", note.Tags);
+                Assert.Equal(part == "group" ? "" : "Work", note.Notebook);
+            }
+            Type(Find("a"), "a", "<P>goes on</P>");
+            NoteStore.SetNoteTags(Find("a"), "Red, Blue");
+            NoteStore.SetNoteGroup(Find("a"), "Play");
+            Same("phone", "pc");
+            _devices.On("pc");
+            Assert.Equal("goes on", Text(Find("a")));
+            Assert.Equal("Red, Blue", NoteStore.List<NoteRecord>().Single(n => n.Title == "a").Tags);
+            Assert.Equal("Play", NoteStore.List<NoteRecord>().Single(n => n.Title == "a").Notebook);
+        }
+
         [Fact]
         public void AKindThisVersionDoesNotKnowIsPassedOnAndLeftAlone()
         {
