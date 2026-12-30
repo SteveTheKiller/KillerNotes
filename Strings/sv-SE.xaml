@@ -1580,7 +1580,9 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_DeleteToo">Ta bort även här</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Hämta tillbaka dem överallt</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Stänga ute {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Den enheten får inget nytt från och med nu. En telefon tar bort sin kopia nästa gång den synkroniserar. Det som redan finns på en dator går inte att ta tillbaka härifrån.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Den enheten får inget nytt från och med nu
+En telefon tar bort sin kopia nästa gång den synkroniserar
+En dator behåller det den redan har</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Stäng ute</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Med den gamla koden gäller den nya direkt. Utan den gäller den nya efter 7 dagar, och fram till dess kan vilken som helst av dina enheter stoppa den.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Återställningskod, om du har den</sys:String>

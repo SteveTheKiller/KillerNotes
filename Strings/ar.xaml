@@ -1602,7 +1602,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">الحذف من هنا أيضًا</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">إعادتها على كل الأجهزة</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">حظر الجهاز {0}؟</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">لن يحصل هذا الجهاز على أي جديد من الآن. الهاتف يحذف نسخته في المرة التالية التي يتزامن فيها. أما ما هو موجود بالفعل على حاسوب فلا يمكن استرجاعه من هنا.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">لن يحصل هذا الجهاز على أي جديد من الآن
+الهاتف يحذف نسخته في المرة التالية التي يتزامن فيها
+الحاسوب يحتفظ بما لديه بالفعل</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">حظر</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">مع الرمز القديم يصبح الرمز الجديد صالحًا فورًا. ومن دونه يصبح صالحًا بعد 7 أيام، ويمكن لأي جهاز من أجهزتك إيقافه حتى ذلك الحين.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">رمز الاسترداد، إن كان لديك</sys:String>

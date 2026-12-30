@@ -1481,7 +1481,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">حذف در اینجا هم</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">برگرداندن آن‌ها در همه‌جا</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">دستگاه {0} مسدود شود؟</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">آن دستگاه از این به بعد چیز تازه‌ای نمی‌گیرد. گوشی در همگام‌سازی بعدی رونوشت خود را حذف می‌کند. آنچه از قبل روی رایانه است از اینجا پس گرفته نمی‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">آن دستگاه از این به بعد چیز تازه‌ای نمی‌گیرد
+گوشی در همگام‌سازی بعدی رونوشت خود را حذف می‌کند
+رایانه آنچه را از قبل دارد نگه می‌دارد</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">مسدود کردن</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">اگر کد قبلی را داشته باشید، کد تازه فوراً معتبر می‌شود. بدون آن، کد تازه بعد از 7 روز معتبر می‌شود و تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">کد بازیابی، اگر دارید</sys:String>

@@ -1480,7 +1480,9 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Hier ook verwijderen</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Overal terughalen</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">{0} buitensluiten?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Het krijgt vanaf nu niets nieuws meer. Een telefoon verwijdert zijn kopie bij de volgende synchronisatie. Wat al op een computer staat, kan hiervandaan niet worden teruggehaald.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Het krijgt vanaf nu niets nieuws meer
+Een telefoon verwijdert zijn kopie bij de volgende synchronisatie
+Een computer houdt wat er al op staat</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Buitensluiten</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Met de oude code geldt de nieuwe meteen. Zonder de oude geldt de nieuwe na 7 dagen, en tot dan kan elk van je apparaten het tegenhouden.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Herstelcode, als je die hebt</sys:String>

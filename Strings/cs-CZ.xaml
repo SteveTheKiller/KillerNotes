@@ -1572,7 +1572,9 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_DeleteToo">Smazat i tady</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Vrátit je všude</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Zablokovat zařízení {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Od teď nedostane nic nového. Telefon svou kopii při příští synchronizaci smaže. To, co už je v počítači, odsud nejde vzít zpátky.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Od teď nedostane nic nového
+Telefon svou kopii při příští synchronizaci smaže
+Počítač si nechá to, co už má</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Zablokovat</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Se starým kódem začne nový platit hned. Bez něj začne nový platit po 7 dnech a do té doby to může kterékoli z vašich zařízení zastavit.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kód pro obnovení, pokud ho máte</sys:String>

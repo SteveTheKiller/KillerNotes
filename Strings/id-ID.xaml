@@ -1582,7 +1582,9 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Hapus di sini juga</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Kembalikan di semua perangkat</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Blokir perangkat {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Perangkat itu tidak mendapat hal baru lagi mulai sekarang. Ponsel menghapus salinannya saat sinkronisasi berikutnya. Yang sudah ada di komputer tidak bisa ditarik kembali dari sini.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Perangkat itu tidak mendapat hal baru lagi mulai sekarang
+Ponsel menghapus salinannya saat sinkronisasi berikutnya
+Komputer menyimpan apa yang sudah ada padanya</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Blokir</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Dengan kode lama, kode baru langsung berlaku. Tanpa kode lama, kode baru berlaku setelah 7 hari, dan perangkat Anda yang mana pun bisa menghentikannya sebelum itu.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kode pemulihan, jika Anda punya</sys:String>

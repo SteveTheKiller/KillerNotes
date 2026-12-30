@@ -1483,7 +1483,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">यहाँ भी हटाएँ</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">इन्हें हर जगह वापस लाएँ</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">डिवाइस {0} को ब्लॉक करें?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">अब से उस डिवाइस को कुछ भी नया नहीं मिलेगा। फ़ोन अगली बार सिंक होते ही अपनी कॉपी हटा देता है। जो किसी कंप्यूटर पर पहले से है, उसे यहाँ से वापस नहीं लिया जा सकता।</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">अब से उस डिवाइस को कुछ भी नया नहीं मिलेगा
+फ़ोन अगली बार सिंक होते ही अपनी कॉपी हटा देता है
+कंप्यूटर पर जो पहले से है, वह वहीं रहता है</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">ब्लॉक करें</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">पुराने कोड के साथ नया कोड तुरंत मान्य हो जाता है। उसके बिना, नया कोड 7 दिन बाद मान्य होता है, और तब तक आपका कोई भी डिवाइस उसे रोक सकता है।</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">रिकवरी कोड, अगर आपके पास है</sys:String>

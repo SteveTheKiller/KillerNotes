@@ -1583,7 +1583,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">Мұнда да жою</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Барлық жерде қайтару</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">{0} құрылғысын бұғаттау керек пе?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Бұдан былай ол жаңа ештеңе алмайды. Телефон келесі синхрондау кезінде өз көшірмесін жояды. Компьютерде бар нәрсені бұл жерден қайтарып алу мүмкін емес.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Бұдан былай ол жаңа ештеңе алмайды
+Телефон келесі синхрондау кезінде өз көшірмесін жояды
+Компьютерде бұрыннан бар нәрсе сол жерде қалады</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Бұғаттау</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Ескі код болса, жаңасы бірден жарамды болады. Онсыз жаңасы 7 күннен кейін жарамды болады, ал оған дейін кез келген құрылғыңыз оны тоқтата алады.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Қалпына келтіру коды, болса</sys:String>

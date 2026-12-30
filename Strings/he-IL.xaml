@@ -1481,7 +1481,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">מחיקה גם כאן</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">להחזיר אותן בכל המכשירים</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">לחסום את המכשיר {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">מעכשיו הוא לא יקבל שום דבר חדש. טלפון מוחק את העותק שלו בסנכרון הבא. את מה שכבר נמצא במחשב אי אפשר לקחת בחזרה מכאן.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">מעכשיו הוא לא יקבל שום דבר חדש
+טלפון מוחק את העותק שלו בסנכרון הבא
+מחשב שומר את מה שכבר יש בו</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">חסימה</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">עם הקוד הישן, הקוד החדש בתוקף מיד. בלעדיו, הקוד החדש נכנס לתוקף אחרי 7 ימים, ועד אז כל אחד מהמכשירים שלך יכול לבטל אותו.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">קוד השחזור, אם יש ברשותך</sys:String>

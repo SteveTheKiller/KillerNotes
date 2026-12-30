@@ -1620,7 +1620,9 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_DeleteToo">Slett her også</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Hent dem tilbake overalt</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">Stenge ute {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">Den enheten får ikke noe nytt fra nå av. En telefon sletter kopien sin neste gang den synkroniserer. Det som allerede ligger på en datamaskin, kan ikke hentes tilbake herfra.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">Den enheten får ikke noe nytt fra nå av
+En telefon sletter kopien sin neste gang den synkroniserer
+En datamaskin beholder det den allerede har</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Steng ute</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Med den gamle koden gjelder den nye med en gang. Uten den gjelder den nye etter 7 dager, og frem til da kan hvilken som helst av enhetene dine stoppe den.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Gjenopprettingskode, hvis du har den</sys:String>

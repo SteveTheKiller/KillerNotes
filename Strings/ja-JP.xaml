@@ -1573,7 +1573,9 @@
     <sys:String x:Key="Str_Sync_DeleteToo">ここでも削除</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">すべてのデバイスで元に戻す</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">{0} をブロックしますか?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">そのデバイスには、今後新しい内容が届かなくなります。スマートフォンの場合は、次に同期するときにコピーが削除されます。すでにコンピューターに入っている内容は、ここからは取り戻せません。</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">そのデバイスには、今後新しい内容が届かなくなります
+スマートフォンの場合は、次に同期するときにコピーが削除されます
+コンピューターの場合は、すでにある内容がそのまま残ります</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">ブロック</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">古いコードがあれば、新しいコードはすぐに有効になります。ない場合は 7 日後に有効になり、それまではどのデバイスからでも中止できます。</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">復元コード（お持ちの場合）</sys:String>

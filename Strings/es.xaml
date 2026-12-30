@@ -1576,7 +1576,9 @@ Si esto vuelve a aparecer, quita ese dispositivo y vuelve a añadirlo.</sys:Stri
     <sys:String x:Key="Str_Sync_DeleteToo">Eliminar aquí también</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Recuperarlas en todas partes</sys:String>
     <sys:String x:Key="Str_Sync_RemoveHead">¿Bloquear {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_RemoveText">A partir de ahora ese dispositivo no recibe nada nuevo. Un teléfono elimina su copia la próxima vez que se sincroniza. Lo que ya está en un ordenador no se puede recuperar desde aquí.</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveText" xml:space="preserve">A partir de ahora ese dispositivo no recibe nada nuevo
+Un teléfono elimina su copia la próxima vez que se sincroniza
+Un ordenador conserva lo que ya tiene</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Bloquear</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeText">Con el código antiguo, el nuevo vale al momento. Sin él, el nuevo vale después de 7 días, y cualquiera de tus dispositivos puede detenerlo hasta entonces.</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Código de recuperación, si lo tienes</sys:String>
