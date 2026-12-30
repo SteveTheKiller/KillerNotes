@@ -36,7 +36,7 @@ namespace KillerNotes.Linux.Window.Tests
                 Do(main, "ToggleSidebar"); await Wait(real, 500);
                 Rect rail = Rail(real);
                 Assert.True(Shown(real), "the rail left at once");
-                Assert.Equal(24 * app, rail.Width, 1);
+                Assert.Equal(32 * app, rail.Width, 1);
                 await Wait(real, 1200);
                 Assert.False(Shown(real), "the rail is still there");
 

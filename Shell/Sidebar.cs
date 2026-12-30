@@ -24,15 +24,15 @@ namespace KillerNotes.Shell
         private double _sidebarBaseWidth = SidebarDefaultWidth;
 
         // First-run sidebar width and the drag bounds, all in SCREEN px. The dragged width is
-        // remembered across runs in the "SidebarWidth" setting.
-        private const double SidebarDefaultWidth = 300;
-        private const double SidebarMinWidth = 230;
-        private const double SidebarMaxWidth = 480;
+        // remembered across runs in the "SidebarWidth" setting. All of them include the rail.
+        private const double SidebarDefaultWidth = 308;
+        private const double SidebarMinWidth = 238;
+        private const double SidebarMaxWidth = 488;
 
         // Rail column width, LOGICAL units (scales with the app zoom). Kept tight to the
-        // 20-logical RailButtons + their 2px inset so the strip hugs the icons instead of
+        // 28-logical RailButtons + their 2px inset so the strip hugs the icons instead of
         // scaling empty air at high zoom - at 176% every spare logical unit is visible.
-        private const double RailW = 24;
+        private const double RailW = 32;
 
         /// <summary>
         /// The least the sidebar takes in logical units, so past it the sidebar grows with the zoom instead of cutting
@@ -43,7 +43,7 @@ namespace KillerNotes.Shell
         private double PanelMinLogical()
         {
             // Around a date: the group's bar and indent, the open note's dot, the scroll bar and the rail.
-            const double AroundDate = 90;
+            const double AroundDate = 98;
             double sides = SidebarHeaderBlock.Margin.Left + SidebarHeaderBlock.Margin.Right
                 + (ScaleHost.TryFindResource("SidebarPanelMargin") is Thickness t ? t.Left + t.Right : 8);
             var dates = TryFindResource("SidebarFont") as FontFamily ?? FontFamily;
@@ -458,7 +458,7 @@ namespace KillerNotes.Shell
         /// state. The PANEL divides by the app scale so it keeps a fixed ON-SCREEN width while
         /// the UI zooms (AppScale.cs); the RAIL stays a constant RailW LOGICAL so it scales
         /// with the app and its (scaling) icons never clip - bigger zoom, bigger targets. At
-        /// scale 1.0 these are the remembered width / 230-480 / RailW values, so nothing changes
+        /// scale 1.0 these are the remembered width / 238-488 / RailW values, so nothing changes
         /// until the app is zoomed. Called on collapse/expand and on every scale change.</summary>
         internal void RefreshSidebarWidth()
         {
@@ -476,7 +476,7 @@ namespace KillerNotes.Shell
             else
             {
                 // Screen-constant bounds, floored at the logical minimum the toolbar
-                // needs (Max keeps Min <= Max when the zoom pushes 480/s under it).
+                // needs (Max keeps Min <= Max when the zoom pushes 488/s under it).
                 SidebarCol.MinWidth = Math.Max(SidebarMinWidth / s, PanelMinLogical());
                 SidebarCol.MaxWidth = Math.Max(SidebarMaxWidth / s, SidebarCol.MinWidth);
                 SidebarCol.Width = new GridLength(ExpandedLogicalWidth(s));

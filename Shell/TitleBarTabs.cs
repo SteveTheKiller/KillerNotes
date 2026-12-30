@@ -117,7 +117,7 @@ namespace KillerNotes.Shell
             SearchIconButton.Height = classic ? button - 4 : 20;   // inside the field's sunken edge
             foreach (var tool in new[] { SearchFilterBtn, SidebarReplaceBtn })
             {
-                tool.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "RailButton");
+                tool.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "SmallGlyphButton");
                 tool.Height = classic ? button : 24;
                 tool.Width = classic && TitleBarHost.TryFindResource("CaptionButtonWidth") is double wide ? wide : 24;
             }

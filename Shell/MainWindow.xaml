@@ -399,7 +399,7 @@
                                     <!-- 14, not 11. The field's height is fixed at 26 on the Border, so
                                          the glyph can grow without the box growing with it. -->
                                     <Button x:Name="SearchIconButton" Grid.Column="0" Content="&#xE773;"
-                                            Style="{StaticResource RailButton}" FontSize="14" Width="26" Height="20"
+                                            Style="{StaticResource SmallGlyphButton}" FontSize="14" Width="26" Height="20"
                                             Foreground="{DynamicResource DimTextBrush}" Margin="2,0,0,0" VerticalAlignment="Center"
                                             AutomationProperties.Name="{DynamicResource Str_KS_Search}"
                                             ToolTip="{DynamicResource Str_SearchPlaceholder}" Click="SearchIcon_Click"
@@ -477,11 +477,11 @@
                             <!-- Filters and saved searches (SearchFilters.cs, 1.6.0): inserts tag:, group:,
                                  title: and date filters into the box, and saves or recalls a search. -->
                             <Button x:Name="SearchFilterBtn" Grid.Column="1" Click="SearchFilter_Click"
-                                    Style="{StaticResource RailButton}" FontSize="12" Width="24" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center" Content="&#xE71C;"
                                     ToolTip="{DynamicResource Str_TT_SearchFilters}"/>
                             <Button x:Name="SidebarReplaceBtn" Grid.Column="2" Click="SidebarReplace_Click"
-                                    Style="{StaticResource RailButton}" FontSize="12" Width="24" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center" Content="&#xE8AB;"
                                     ToolTip="{DynamicResource Str_TT_SidebarReplace}"/>
                         </Grid>
@@ -682,7 +682,7 @@
             <Grid x:Name="SidebarHost" Grid.Column="0" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition x:Name="RailCol" Width="24"/>
+                    <ColumnDefinition x:Name="RailCol" Width="32"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- RESIZE GRIP, on the notes panel's inner edge so the line sits immediately to
@@ -733,14 +733,14 @@
                 </Thumb>
 
                 <!-- Icon rail on the inner lip: collapse chevron top; ? and theme pinned bottom.
-                     The rail column is a constant LOGICAL RailW=24 (Sidebar.cs), so it widens
+                     The rail column is a constant LOGICAL RailW=32 (Sidebar.cs), so it widens
                      with the app zoom and its scaling icons never clip - and it hugs the
-                     20-logical buttons so high zoom doesn't scale up empty air. -->
+                     28-logical buttons so high zoom doesn't scale up empty air. -->
                 <Grid x:Name="SidebarRail" Grid.Column="1" Background="Transparent" MouseRightButtonUp="SidebarRail_MouseRightButtonUp">
                     <!-- Centered with no lean, so every glyph has the same space to the grab
                          handle as to the editor pane. -->
                     <Button x:Name="SidebarToggleBtn" Style="{StaticResource RailButton}"
-                            Content="&#xE76B;" FontSize="16"
+                            Content="&#xE76B;"
                             VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,10,0,0"
                             Click="SidebarToggle_Click" ToolTip="{DynamicResource Str_TT_CollapseSidebar}"/>
                     <!-- Shrinks where the icons need more room than there is below the arrow (Sidebar.cs FitRail). -->
@@ -768,7 +768,7 @@
                         <!-- The group manager window (GroupManager.cs / Alt+Shift+O). -->
                         <Button x:Name="OrganizeRailBtn" Style="{StaticResource DrawnRailButton}"
                                 Margin="0,0,0,10" Click="OrganizeRail_Click">
-                            <fam:DrawnIconHolder Drawing="GroupsEdit"/>
+                            <fam:DrawnIconHolder Drawing="GroupsEdit" Size="20"/>
                         </Button>
                         <!-- Whole-notepad export (1.7.0, NewMenu.cs). EDE1 = export. -->
                         <Button x:Name="LibraryRailBtn" Style="{StaticResource RailButton}" Content="&#xEDE1;"
@@ -812,7 +812,7 @@
                         <Button x:Name="LineNumBtn"
                                 Margin="0,0,0,10" Click="LineNumbers_Click"
                                 Style="{StaticResource DrawnRailButton}" ToolTip="{DynamicResource Str_TT_LineNumbers}">
-                            <fam:DrawnIconHolder Drawing="LineNumbers"/>
+                            <fam:DrawnIconHolder Drawing="LineNumbers" Size="20"/>
                         </Button>
                         <!-- Outline of the open note's headings (Headings.cs / Alt+O). E8A4 = an
                              indented list; accent-colored while the pane is open. -->
@@ -826,7 +826,7 @@
                                 Margin="0,0,0,10" Click="Graph_Click"
                                 ToolTip="{DynamicResource Str_TT_Graph}"/>
                         <Button x:Name="ShortcutsRailBtn" Style="{StaticResource RailButton}" Content="?"
-                                FontFamily="Consolas" FontSize="18" Margin="0,0,0,10"
+                                FontFamily="Consolas" FontSize="22" Margin="0,0,0,10"
                                 Click="ShortcutHelp_Click" ToolTip="{DynamicResource Str_TT_Shortcuts}"/>
                         <!-- F2B7 (LocaleLanguage - globe with characters in front): language picker,
                              opens the locale menu upward (Controls/LanguageMenu.cs fills it on click
@@ -2320,7 +2320,7 @@
                               ToolTip="{DynamicResource Str_TT_Preview}" ToolTipOpening="PreviewPicker_ToolTipOpening"
                               AutomationProperties.Name="{DynamicResource Str_TT_Preview}"/>
                     <Rectangle x:Name="FmtEndSeparator" Style="{StaticResource FmtSeparator}"/>
-                    <Button x:Name="FmtHideBtn" Style="{StaticResource RailButton}" Content="&#xE70E;" FontSize="12"
+                    <Button x:Name="FmtHideBtn" Style="{StaticResource SmallGlyphButton}" Content="&#xE70E;" FontSize="12"
                             Width="22" Height="22" VerticalAlignment="Center"
                             ToolTip="{DynamicResource Str_TT_HideBar}" Click="FormatBarToggle_Click"/>
                 </WrapPanel>
@@ -2612,7 +2612,7 @@
                              ToggleBacklinkCollapse, animated). Folded, only the chevron and the count
                              stay, so the strip is still there to reopen. Alt+M still hides it whole. -->
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BacklinkCollapseBtn" Style="{StaticResource RailButton}"
+                            <Button x:Name="BacklinkCollapseBtn" Style="{StaticResource SmallGlyphButton}"
                                     Width="22" MinWidth="0" Height="22" Margin="4,0,0,0" Padding="0"
                                     VerticalAlignment="Center" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                     Content="&#xE76C;" Click="BacklinkCollapse_Click"/>
@@ -2763,15 +2763,15 @@
                                  Buttons on the RailButton style, lit via Tag="on" like every
                                  other toggle in the family - no ToggleButton restyle needed. -->
                             <Button x:Name="FindCaseBtn" Click="FindOption_Click"
-                                    Style="{StaticResource RailButton}" FontSize="11" Width="26" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="11" Width="26" Height="24"
                                     FontFamily="Consolas" Content="Aa"
                                     ToolTip="{DynamicResource Str_TT_FindCase}"/>
                             <Button x:Name="FindWordBtn" Click="FindOption_Click"
-                                    Style="{StaticResource RailButton}" FontSize="11" Width="26" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="11" Width="26" Height="24"
                                     FontFamily="Consolas" Content="ab"
                                     ToolTip="{DynamicResource Str_TT_FindWord}"/>
                             <Button x:Name="FindRegexBtn" Click="FindOption_Click"
-                                    Style="{StaticResource RailButton}" FontSize="11" Width="26" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="11" Width="26" Height="24"
                                     FontFamily="Consolas" Content=".*"
                                     ToolTip="{DynamicResource Str_TT_FindRegex}"/>
 
@@ -2784,10 +2784,10 @@
                                        Foreground="{DynamicResource DimTextBrush}"/>
 
                             <Button Content="&#xE70E;" Click="FindPrev_Click"
-                                    Style="{StaticResource RailButton}" FontSize="12" Width="26" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="26" Height="24"
                                     ToolTip="{DynamicResource Str_TT_FindPrev}"/>
                             <Button Content="&#xE70D;" Click="FindNext_Click"
-                                    Style="{StaticResource RailButton}" FontSize="12" Width="26" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="26" Height="24"
                                     ToolTip="{DynamicResource Str_TT_FindNext}"/>
                             <!-- The shared caption X: the glyph and the red hover live in the
                                  style, so this close matches every other close in the app. -->
