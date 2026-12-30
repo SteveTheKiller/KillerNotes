@@ -35,10 +35,13 @@ namespace KillerNotes.Services
 
         /// <summary>Killer Sans UI (Killer Sans scaled to Segoe UI proportions) with the Segoe fallback stack.</summary>
         private static readonly string AssemblyName = typeof(ThemeManager).Assembly.GetName().Name!;
+        // The fonts are in this assembly, so their base names it instead of the program that was started: a test
+        // runner would otherwise miss Lacquer and Killer Sans and draw a system face.
+        private static readonly Uri FontBase = new($"pack://application:,,,/{AssemblyName};component/");
         /// <summary>The interface language the font stacks are built for, a culture name such as "zh-CN".</summary>
         internal static string UiLanguage { get; private set; } = "en-US";
         internal static FontFamily KillerSansUiStack { get; private set; } = UiStack(UiLanguage);
-        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
+        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(FontBase, "./Fonts/#Killer Sans");
         internal static FontFamily LacquerHeadingStack { get; private set; } = HeadingStack(UiLanguage);
         // The title bar's file name: Killer Sans over the language's fallbacks, so a CJK name is not left to the
         // system default face.
@@ -47,11 +50,11 @@ namespace KillerNotes.Services
         // The title and heading stacks draw CJK characters at UiFontStack.CjkScale against their Latin text (#490).
         // The UI stack keeps CJK at full size: menus, dialogs and buttons draw at 10 to 13, where 90% clogs the strokes.
         private static FontFamily UiStack(string language) =>
-            UiFontStack.Family(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
+            UiFontStack.Family(FontBase, UiFontStack.For(language));
         private static FontFamily TitleStack(string language) =>
-            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
+            UiFontStack.Family(FontBase, UiFontStack.ScaledTitle(language));
         private static FontFamily HeadingStack(string language) =>
-            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
+            UiFontStack.Family(FontBase, UiFontStack.ScaledHeading(language));
 
         /// <summary>
         /// Builds the font stacks for an interface language and republishes the theme when they
@@ -181,9 +184,9 @@ namespace KillerNotes.Services
         /// own <paramref name="preferred"/> when that already clears WCAG AA (4.5:1), and
         /// otherwise falls back to whichever pole - near-black or white - scores higher.
         /// </summary>
-        private static SolidColorBrush ReadableOn(SolidColorBrush? fill, SolidColorBrush? preferred)
+        internal static SolidColorBrush ReadableOn(SolidColorBrush? fill, SolidColorBrush? preferred)
         {
-            var white = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+            var white = Frozen(Color.FromRgb(0xFF, 0xFF, 0xFF));
             if (fill == null) return preferred ?? white;
             if (preferred != null && Contrast(fill.Color, preferred.Color) >= 4.5) return preferred;
 
@@ -542,7 +545,7 @@ namespace KillerNotes.Services
             // round every secondary button.
             Mirror("ChipEdgeBrush", "PaneBorderBrush");
             // A gray button is lighter than anything it can stand on, so it shows on a pane, a card, a
-            // dialog or a flyout alike.
+            // dialog or a flyout alike. KillerUI's tests/ButtonFill holds every theme to that.
             if (!combined.Contains("ChipFaceBrush")) combined["ChipFaceBrush"] = ColorContrast.ButtonFace(combined);
             // One hover for it, whether it is built in code or in XAML (ChipHoverFaceBrush below).
             if (!combined.Contains("ChipHoverBrush"))
@@ -632,7 +635,7 @@ namespace KillerNotes.Services
             //
             // That is exactly what happened: ConfirmDialog.xaml bound its caption row to
             // DialogTitleBarHeight, so clicking Install (or any other confirm) killed the app on
-            // every theme, and it looked as if the installer only closed the app.
+            // every theme, which looked like the installer closing it (2026-08-10).
             // Derived here rather than declared per theme so 98SE's own 20 is picked up too, and
             // so no palette file has to carry the same number twice in two types.
             combined["DialogTitleBarRowHeight"] = new GridLength(
@@ -863,7 +866,7 @@ namespace KillerNotes.Services
             }
             // A palette can fill buttons with a deeper shade than its accent text (PrimaryFillBaseBrush).
             combined["PrimaryFillBrush"] = ButtonFill(combined.Contains("PrimaryFillBaseBrush") ? combined["PrimaryFillBaseBrush"] : combined["PrimaryBrush"]);
-            object? outlineBase =combined.Contains("OutlineHoverFillBaseBrush") ? combined["OutlineHoverFillBaseBrush"] : combined["OutlineHoverBrush"];
+            object? outlineBase = combined.Contains("OutlineHoverFillBaseBrush") ? combined["OutlineHoverFillBaseBrush"] : combined["OutlineHoverBrush"];
             combined["OutlineHoverBrush"] = ButtonFill(outlineBase);
             // Pressed is the same accent pushed in: a flat, deeper shade of the hover fill. The old
             // OutlinePressedBrush wash read as gray against every accent.
@@ -1091,13 +1094,14 @@ namespace KillerNotes.Services
             // AnnotationBarButton), never the list rows' RowHoverBrush, which can't be told from the pane in
             // some themes. 98SE states the flat button face and raises the button's edge instead.
             if (!combined.Contains("ToolHoverFaceBrush")) combined["ToolHoverFaceBrush"] = ColorContrast.ToolHover(combined);
-            // An icon-only SurfaceButton's faces (Controls.xaml): the chip face, hover and pressed fills
-            // every SurfaceButton already had. 98SE states them transparent, a Win98 toolbar button.
-            // The hovered face is SurfaceButton's own: a toolbar button has no face at rest, so its wash can be darker.
+            // SurfaceButton's hovered face. A toolbar button has no face at rest, so its wash can be darker
+            // than this one, which has to be lighter than the gray button it replaces.
             if (!combined.Contains("ChipHoverFaceBrush")) combined["ChipHoverFaceBrush"] = ColorContrast.ButtonHover(combined, "SurfaceHoverBrush");
             // Its hovered edge lights up too, because in some themes the words leave little room for a
             // lighter fill. A gray, never the accent, which is OutlineButton's.
             Mirror("ChipHoverEdgeBrush", "DimTextBrush");
+            // An icon-only SurfaceButton's faces (Controls.xaml): the chip face, hover and pressed fills
+            // every SurfaceButton already had. 98SE states them transparent, a Win98 toolbar button.
             Mirror("IconButtonFaceBrush", "ChipFaceBrush");
             Mirror("IconButtonHoverFaceBrush", "ChipHoverFaceBrush");
             Mirror("IconButtonPressedFaceBrush", "SurfaceBrush");
@@ -1196,12 +1200,6 @@ namespace KillerNotes.Services
             // 2 in, so the icon sits square in the corner.
             SetIfAbsent("TitleIconMargin", new Thickness(0, 2, 7, 0));
             SetIfAbsent("TitleIconSize", 27.0);
-            // The main window's title icon keeps its own size and margin: TitleIcon* are the dialog
-            // caption's, pinned to the band's top, and the main title block follows KillerPDF's instead.
-            // 98SE (the caption-band theme) keeps its 16px Win98 icon there.
-            bool mainCaptionBand = combined["UseDialogCaption"] is true;
-            SetIfAbsent("MainTitleIconSize", mainCaptionBand ? 16.0 : 27.0);
-            SetIfAbsent("MainTitleIconMargin", mainCaptionBand ? new Thickness(0, 0, 4, 0) : new Thickness(0, 0, 7, 0));
             SetIfAbsent("TitleTextMargin", new Thickness(0));
             SetIfAbsent("TitleWordmarkBoldSize", 22.52);
             SetIfAbsent("TitleWordmarkSize", 15.0);
@@ -1272,8 +1270,8 @@ namespace KillerNotes.Services
                 combined["AboutCloseHeight"] = flat ? 14.0 : 26.0;
                 // The card X's centre sits 17px below the card's top and 17px in from its right,
                 // where the file picker's and the confirm dialog's X sit on their title rows, so
-                // every window's close lands in the same corner. At 6,6 it sat 20 and 21 in, and
-                // its place looked random against the dialogs.
+                // every window's close lands in the same corner (at 6,6 it sat
+                // 20 and 21 in, and read as randomly placed against the dialogs).
                 combined["AboutCloseMargin"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 3, 2, 0);
 
                 // ...and the rest of the OverlayCloseButton split (Controls.xaml): the ordinary

@@ -7,8 +7,9 @@ using Microsoft.Win32.SafeHandles;
 
 namespace KillerNotes.Services
 {
-    /// <summary>Pins installation paths against rename and reparse-point substitution.</summary>
-    internal static class InstallationFiles
+    /// <summary>Pins installation paths against rename and reparse-point substitution. What an app removes in its own
+    /// uninstall goes in its InstallationFiles.Extras.cs (KillerScan).</summary>
+    internal static partial class InstallationFiles
     {
         /// <summary>Keep every existing directory ancestor immovable during owned-file cleanup. With
         /// <paramref name="mustExist"/>, a missing ancestor fails instead of being skipped, as the

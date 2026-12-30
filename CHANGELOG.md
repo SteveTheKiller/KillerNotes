@@ -29,6 +29,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, the New note button shows all of its words on narrow phones.
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
 - Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and the command line keeps its Markdown signs too.
+- On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version.
+- A file name typed with a dot at its end is saved with one dot before its type instead of two.
 
 ### Changed
 
