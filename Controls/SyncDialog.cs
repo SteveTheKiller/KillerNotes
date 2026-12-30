@@ -31,7 +31,12 @@ namespace KillerNotes.Controls
     /// <summary>What the sync window has to know from its app.</summary>
     internal sealed class SyncDialogApp
     {
-        internal SyncDialogApp(SyncWriter writer) => Writer = writer;
+        internal SyncDialogApp(SyncWriter writer) => Writer = InOrder(writer);
+        /// <summary>
+        /// Names, times and sizes with English letters in an Arabic or Hebrew text. Without this "Laptop (2)" stands there with one of
+        /// its brackets at the wrong end, and "1:34 AM" as "AM 1:34".
+        /// </summary>
+        internal static SyncWriter InOrder(SyncWriter by) => new SyncWriter(by.Text, (day, time) => Services.BidiText.Date(by.Date(day, time))!, bytes => Services.BidiText.LeftToRight(by.Size(bytes))!) { Name = name => Services.BidiText.Isolate(name)! };
         /// <summary>For an app that still gives the name. It isn't needed, because the window takes the open file's.</summary>
         internal SyncDialogApp(string title, SyncWriter writer) : this(writer) { }
         internal SyncWriter Writer { get; }
@@ -58,9 +63,9 @@ namespace KillerNotes.Controls
             if (sign.Content is not Glyph glyph) sign.Content = glyph = new Glyph();
             glyph.Text = ((char)(asks ? 0xE7BA : 0xE895)).ToString();
             glyph.Opacity = host.IsOpen && line.Key == SyncDialog.Off ? 0.55 : 1;
-            string says = arrived is { } count ? string.Format(locked, count) : now.Sign(by);
+            string says = arrived is { } count ? string.Format(locked, count) : now.Sign(SyncDialogApp.InOrder(by));
             sign.ToolTip = SyncDialog.Text("Title") + "\n" + says;
-            System.Windows.Automation.AutomationProperties.SetName(sign, SyncDialog.Text("Title") + ". " + says.Replace("\n", " "));
+            System.Windows.Automation.AutomationProperties.SetName(sign, SyncDialog.Text("Title") + ". " + SyncDialog.Spoken(says).Replace("\n", " "));
         }
     }
 
@@ -88,7 +93,9 @@ namespace KillerNotes.Controls
         }.ToDictionary(k => "Str_Sync_" + k.Key, k => k.With, StringComparer.Ordinal);
 
         private static string Word(string key) => Application.Current?.TryFindResource(key) as string ?? key;
-        internal static string Text(string key, params object[] with) => with.Length == 0 ? Word("Str_Sync_" + key) : string.Format(Word("Str_Sync_" + key), with);
+        internal static string Text(string key, params object[] with) => with.Length == 0 ? Word("Str_Sync_" + key) : string.Format(Word("Str_Sync_" + key), with.Select(w => w is string name ? Services.BidiText.Isolate(name)! : w).ToArray());
+        /// <summary>For a screen reader, which reads the words in the order they're in.</summary>
+        internal static string Spoken(string text) => text.Replace("\u200E", "").Replace("\u200F", "");
 
         private readonly SyncHost _host; private readonly SyncDesk _desk; private readonly SyncDialogApp _app;
         private readonly DispatcherTimer _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -337,7 +344,7 @@ namespace KillerNotes.Controls
         /// <summary>A device in a list, with one line about it.</summary>
         private static Grid Named(string device, string more, Button? button)
         {
-            var name = Words(device); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
+            var name = Words(Services.BidiText.Isolate(device)!); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(name); words.Children.Add(Words(more, 11, "MutedTextBrush"));
             var row = Beside(words, button); row.Margin = new Thickness(6, 4, 4, 4); return row;
         }
@@ -355,7 +362,7 @@ namespace KillerNotes.Controls
         private void MinePage()
         {
             Head(Text("MineHead")); Add(Lines(Text("MineText"))); var list = new StackPanel { Margin = new Thickness(4) }; var pane = Pane(list); pane.Margin = new Thickness(0, 8, 0, 0); Add(pane);
-            foreach (string device in _desk.Mine) { var name = Words(device); name.Margin = new Thickness(6, 4, 4, 4); list.Children.Add(name); }
+            foreach (string device in _desk.Mine) { var name = Words(Services.BidiText.Isolate(device)!); name.Margin = new Thickness(6, 4, 4, 4); list.Children.Add(name); }
             var back = BackButton(); Foot(back, Push(Text("Join"), () => _desk.JoinMine(), true)); _first = back;
         }
 
@@ -367,7 +374,7 @@ namespace KillerNotes.Controls
                 var lists = (_desk.Status?.Branches ?? Array.Empty<SyncBranch>()).Select(b => (List: b, Words: About(b))).ToArray(); string now = string.Join("\n\n", lists.Select(l => l.Words)); if (was == now) return; was = now; all.Children.Clear();
                 foreach (var (list, words) in lists)
                 {
-                    var use = Push(Text("ListUse"), () => _desk.Choose(list)); System.Windows.Automation.AutomationProperties.SetName(use, Text("ListUse") + ", " + words.Replace("\n", ", "));
+                    var use = Push(Text("ListUse"), () => _desk.Choose(list)); System.Windows.Automation.AutomationProperties.SetName(use, Text("ListUse") + ", " + Spoken(words).Replace("\n", ", "));
                     var row = Beside(Words(words), use); row.Margin = new Thickness(10, 8, 8, 8); var pane = Pane(row); pane.Margin = new Thickness(0, 8, 0, 0); all.Children.Add(pane);
                 }
             };

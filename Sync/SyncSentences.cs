@@ -58,6 +58,8 @@ namespace KillerFamily.Sync
         /// <summary>A moment on this computer's own clock, and whether the time of day belongs to it.</summary>
         internal Func<DateTime, bool, string> Date { get; }
         internal Func<long, string> Size { get; }
+        /// <summary>What a device, a calendar or a notepad is called. In a text that reads the other way, a window has to keep its parts in order.</summary>
+        internal Func<string, string> Name { get; set; } = name => name;
 
         /// <summary>A size for people, on this culture's own number format. It counts in thousands, like the limits do, so 100 MB don't read as 95.4.</summary>
         public static string InBytes(long bytes)
@@ -80,7 +82,7 @@ namespace KillerFamily.Sync
 
         public string Say(SyncWriter by) => string.Format(System.Globalization.CultureInfo.CurrentCulture, by.Text(Key), With.Select(w => w switch
         {
-            DateTime day => by.Date(day.ToLocalTime(), false), DateTimeOffset moment => by.Date(moment.LocalDateTime, true), long bytes => by.Size(bytes), Button button => by.Text(SyncSentences.Start + button.Key), _ => w,
+            DateTime day => by.Date(day.ToLocalTime(), false), DateTimeOffset moment => by.Date(moment.LocalDateTime, true), long bytes => by.Size(bytes), Button button => by.Text(SyncSentences.Start + button.Key), string name => by.Name(name), _ => w,
         }).ToArray());
         /// <summary>The name of a button, as it stands on it.</summary>
         internal sealed class Button { internal Button(string key) => Key = key; internal string Key { get; } public override string ToString() => Key; }
