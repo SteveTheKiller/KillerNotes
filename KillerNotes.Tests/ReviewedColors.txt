@@ -51,12 +51,14 @@
 #   - CardBuilder.cs again (2026-12-27): the red of a delete icon, in two shades by contrast. The words beside it say the same
 #   - NoteTabs.RetroStrip.cs (2026-12-27): the theme's own edge color, thinner while a tab fades out
 #   - SyncDialog.cs again (2026-12-27): the white ground of the QR code on the printed card
+#   - CapCenterMargin.cs again (KillerUI kit file, 2026-12-30): the same measuring at another app size, never painted
+#   - RailToggle.cs (2026-12-30): a pressed rail darkens with black at low alpha, and a theme without a color counts as black
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	6
 Controls/AppStyles.xaml	1
 Controls/Bevel.cs	2
-Controls/CapCenterMargin.cs	2
+Controls/CapCenterMargin.cs	3
 Controls/CardBuilder.cs	12
 Controls/ColorPickerDialog.cs	16
 Controls/ConfirmDialog.xaml	4
@@ -110,6 +112,7 @@ Shell/NoteTabs.RetroStrip.cs	1
 Shell/Notes.Crud.cs	1
 Shell/Preview.cs	1
 Shell/RailAutohide.cs	1
+Shell/RailToggle.cs	2
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5
 Shell/SyntaxHighlighting.cs	2
