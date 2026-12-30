@@ -92,7 +92,7 @@ namespace KillerNotes.Controls
         private readonly StackPanel _body = new StackPanel(), _page = new StackPanel(); private readonly Grid _foot = new Grid { Margin = new Thickness(8, 0, 8, 8) };
         private readonly StackPanel _says = new StackPanel(); private readonly Glyph _mark = new Glyph(); private readonly TextBlock _spoken = Words("", 12);
         private readonly ContentControl _card = new ContentControl { Opacity = 0 };
-        /// <summary>The same for every page. It is the least at which no page's buttons go on in a second row, in any of the 28 languages.</summary>
+        /// <summary>The same for every page. It is the least at which no page's buttons go on in a second row, in any language.</summary>
         private const double Wide = 392;
         private SyncPage? _shown; private Action _refresh = () => { }, _escape = () => { }; private FrameworkElement? _first; private bool _wasBusy, _ended; private (string Text, SyncTone Tone)? _own;
 

@@ -109,6 +109,8 @@ namespace KillerFamily.Sync
         internal byte[]? NewCode { get; set; }
         /// <summary>From when on the new recovery code counts, if one waits.</summary>
         public DateTime? CodeChanges { get; internal set; }
+        /// <summary>Only a folder, with <see cref="SyncState.Behind"/>: the list has gone on behind a new recovery code that this device can't take before that day (UTC). Until then it sends nothing.</summary>
+        public DateTime? HeldUntil { get; internal set; }
         /// <summary>
         /// Null if devices and the recovery code can be changed here. Otherwise the name of a device where they can, because it uses
         /// the server and this one doesn't. Turning on the server here helps too.
@@ -164,5 +166,7 @@ namespace KillerFamily.Sync
         Missing,
         /// <summary>Somebody has made a new one without the old one. Any device can stop it (<see cref="SyncLoop.StopCode"/>).</summary>
         NewOneWaits,
+        /// <summary>Only a folder: the file that the code opens isn't there and couldn't be written, so right now the code opens nothing. It's tried again in every pass.</summary>
+        NotThere,
     }
 }

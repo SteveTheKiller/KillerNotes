@@ -50,6 +50,12 @@ namespace KillerFamily.Sync
         /// <summary>Somebody was removed since the recovery code was made. In a folder, the code's file still opens what a removed device knows, so there should be a new one.</summary>
         internal bool RenewsCode => _store.GetNote(RenewNote) != null;
 
+        /// <summary>The list has gone on behind an end of the 7 days that this device can't believe before that day. Whatever it sent until then could be read by somebody who was removed. Null if nothing is held up.</summary>
+        internal DateTime? HeldUntil { get; private set; }
+        /// <summary>Whether that's the list with such an end and nothing behind it, which is no reason to stop.</summary>
+        internal static bool IsEarly(ISyncStore store, byte[] hash) => store.GetNote(EarlyNote) is { } early && SyncBytes.Compare(early, hash) == 0;
+        private const string EarlyNote = "loop:early";
+
         /// <summary>Whether that list is on a side that doesn't count here. Null if nothing is known of it, and true if a person or a removal decided so.</summary>
         internal static bool? IsLost(ISyncStore store, byte[] hash) => store.GetNote(LostNote + SyncBytes.ToHex(hash)) is { Length: 1 } why ? why[0] == Refused : (bool?)null;
         private const byte Settled = 1, Refused = 2;
@@ -60,7 +66,7 @@ namespace KillerFamily.Sync
         /// <param name="now">For what was kept here, if nothing lies there.</param>
         private SyncRefusal LearnAll(IReadOnlyList<SyncListStep> steps, Action<SyncList, byte[]>? turned, DateTime? now = null)
         {
-            Branches = Array.Empty<SyncBranch>(); var arrived = steps.Count > 0 ? steps[0].Arrived : now ?? DateTime.UtcNow;
+            Branches = Array.Empty<SyncBranch>(); HeldUntil = null; var arrived = steps.Count > 0 ? steps[0].Arrived : now ?? DateTime.UtcNow;
             // What was found once counts also after somebody has taken it out of the folder.
             var all = steps.Concat(_store.Notes(StepNote).Concat(_store.Notes(RivalNote)).ToArray().Select(n => new SyncListStep(_store.GetNote(n)!, arrived, null))).ToArray();
             // The same steps say the same as the last time, unless one waits for its day or for an answer.
@@ -107,8 +113,10 @@ namespace KillerFamily.Sync
                 var before = List; if ((said = Learn(next.Step, next.Arrived)) != SyncRefusal.None) return false;
                 Follows(before, next.Step); turned?.Invoke(before, next.Step); return true;
             }
-            if (newer) said = SyncRefusal.Newer;
-            else if (after[HashOf(List)].Any(g => g.Any(k => List.Open(k.Step, Keys, _me, k.Arrived, out _, out _, Believes) == SyncRefusal.TooEarly))) said = SyncRefusal.TooEarly;
+            // The end of a new recovery code's 7 days, which this device can't believe yet. Alone it changes no key, so everything goes on.
+            var early = after[HashOf(List)].Select(g => g.FirstOrDefault(k => List.Open(k.Step, Keys, _me, k.Arrived, out _, out _, Believes) == SyncRefusal.TooEarly)).FirstOrDefault(k => k != null);
+            Note(EarlyNote, early == null ? null : SyncBytes.FromHex(early.Hash)); if (early != null && after[early.Hash].Any(g => g.Any(k => IsNext(early.List, k)))) HeldUntil = List.RecoveryChanges;
+            if (newer) said = SyncRefusal.Newer; else if (early != null) said = SyncRefusal.TooEarly;
             return false;
 
             Known[] Behind(Known k) { var found = new List<Known> { k }; for (int i = 0; i < found.Count && found.Count <= MostRivals; i++) found.AddRange(after[found[i].Hash].Select(g => g.FirstOrDefault(n => IsNext(found[i].List, n))).Where(n => n != null).Select(n => n!)); return found.ToArray(); }

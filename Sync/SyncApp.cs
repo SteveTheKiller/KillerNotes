@@ -79,7 +79,7 @@ namespace KillerFamily.Sync
     public sealed class SyncSelf
     {
         private readonly ISyncSecrets _secrets;
-        private SyncSelf(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file, long sent) { _secrets = secrets; Keys = keys; Token = token; File = file; Sent = sent; }
+        private SyncSelf(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file, long sent, string? folder) { _secrets = secrets; Keys = keys; Token = token; File = file; Sent = sent; Folder = folder; }
 
         public DeviceKeys Keys { get; }
         internal byte[] Token { get; }
@@ -87,10 +87,17 @@ namespace KillerFamily.Sync
         public string File { get; private set; }
         /// <summary>The highest count that may have been sent. A file with a lower one is from before that.</summary>
         internal long Sent { get; private set; }
+        /// <summary>
+        /// The folder that somebody has chosen on this device, or null for the server. It's beside the keys and not in the file,
+        /// because an app from before folders takes a record with one for none at all. So sync is off there, and it never sends a
+        /// folder's calendar or notepad to the server.
+        /// </summary>
+        internal string? Folder { get; private set; }
 
-        public static SyncSelf Make(ISyncSecrets secrets, string file) => new SyncSelf(secrets, DeviceKeys.Make(), SyncCrypto.Random(32), file, 0);
+        public static SyncSelf Make(ISyncSecrets secrets, string file) => Make(secrets, file, null);
+        internal static SyncSelf Make(ISyncSecrets secrets, string file, string? folder) => new SyncSelf(secrets, DeviceKeys.Make(), SyncCrypto.Random(32), file, 0, folder);
         /// <summary>With a key set that was ready for this, see <see cref="SyncOffer"/>.</summary>
-        internal static SyncSelf With(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file) => new SyncSelf(secrets, keys, token, file, 0);
+        internal static SyncSelf With(ISyncSecrets secrets, DeviceKeys keys, byte[] token, string file, string? folder) => new SyncSelf(secrets, keys, token, file, 0, folder);
 
         /// <summary>Null if this computer isn't that device.</summary>
         internal static SyncSelf? Load(ISyncSecrets secrets, SyncId device)
@@ -98,8 +105,8 @@ namespace KillerFamily.Sync
             if (secrets.Load(NameOf(device)) is not { } bytes) return null;
             try
             {
-                var from = new SyncReader(bytes); if (from.One() != 1) return null;
-                var me = new SyncSelf(secrets, DeviceKeys.Read(from.Raw(2 * SyncCrypto.PairSize)), from.Raw(32), from.Text(), from.Number());
+                var from = new SyncReader(bytes); byte version = from.One(); if (version != 1 && version != 2) return null;
+                var me = new SyncSelf(secrets, DeviceKeys.Read(from.Raw(2 * SyncCrypto.PairSize)), from.Raw(32), from.Text(), from.Number(), version == 2 ? from.Text() : null);
                 return me.Keys.Id.Equals(device) ? me : null;
             }
             catch (SyncFormatException) { return null; }
@@ -115,10 +122,12 @@ namespace KillerFamily.Sync
 
         internal void Save()
         {
-            var to = new MemoryStream(); to.WriteByte(1); to.Raw(Keys.ToBytes()); to.Raw(Token); to.Text(File); to.Number(Sent);
+            var to = new MemoryStream(); to.WriteByte(Folder == null ? (byte)1 : (byte)2); to.Raw(Keys.ToBytes()); to.Raw(Token); to.Text(File); to.Number(Sent); if (Folder != null) to.Text(Folder);
             _secrets.Save(NameOf(Keys.Id), to.ToArray());
         }
         internal void Moved(string file) { SyncTimes.Forget(_secrets, File); File = file; Save(); }
+        /// <summary>Somebody has chosen another way since these keys were made.</summary>
+        internal void In(string? folder) { if (Folder != folder) { Folder = folder; Save(); } }
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
         internal void Forget() { SyncTimes.Forget(_secrets, File); Forget(_secrets, Keys.Id); }

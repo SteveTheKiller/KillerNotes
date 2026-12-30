@@ -46,10 +46,10 @@ namespace KillerFamily.Sync
         /// <param name="name">What the others call this device.</param>
         /// <returns>Null if the calendar or notepad is closed or locked.</returns>
         public static Task<SyncJoin?> Ask(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, CancellationToken stop) => Ask(app, secrets, file, name, code, boxes, () => DateTime.UtcNow, stop);
-        internal static async Task<SyncJoin?> Ask(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<DateTime> now, CancellationToken stop)
+        internal static async Task<SyncJoin?> Ask(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<DateTime> now, CancellationToken stop, string? folder = null)
         {
             if (!SyncList.IsName(name)) throw new ArgumentException("A device has a name of up to 100 characters.");
-            var me = SyncSelf.Make(secrets, file); var until = now() + SyncLoop.CodeTime;
+            var me = SyncSelf.Make(secrets, file, folder); var until = now() + SyncLoop.CodeTime;
             // The note comes first. If it ends in between, Open finds no keys for it and takes it away, and keys that nothing names would stay forever.
             var to = new MemoryStream(); to.Number(until.Ticks); to.WriteByte((byte)boxes.Way); to.Text(code.ToString()); to.Text(name); to.Raw(me.Keys.Id.ToBytes());
             if (!await app.Together(() => app.Store.PutNote(Note, to.ToArray()), stop).ConfigureAwait(false)) return null;
@@ -61,12 +61,12 @@ namespace KillerFamily.Sync
         /// <param name="boxes">Makes the way that was used.</param>
         /// <returns>Null if nothing waits, or if the calendar or notepad is closed or locked.</returns>
         public static Task<SyncJoin?> Open(ISyncApp app, ISyncSecrets secrets, Func<SyncWay, ISyncPlace> boxes, CancellationToken stop) => Open(app, secrets, boxes, () => DateTime.UtcNow, stop);
-        internal static async Task<SyncJoin?> Open(ISyncApp app, ISyncSecrets secrets, Func<SyncWay, ISyncPlace> boxes, Func<DateTime> now, CancellationToken stop)
+        internal static async Task<SyncJoin?> Open(ISyncApp app, ISyncSecrets secrets, Func<SyncWay, ISyncPlace> boxes, Func<DateTime> now, CancellationToken stop, Func<string, ISyncPlace>? folders = null)
         {
             byte[]? note = null; if (!await app.Together(() => note = app.Store.GetNote(Note), stop).ConfigureAwait(false) || note == null) return null;
             var from = new SyncReader(note); var until = new DateTime(from.Number(), DateTimeKind.Utc); var way = (SyncWay)from.One(); var code = SyncCode.Read(from.Text()); string name = from.Text();
             if (code == null || SyncSelf.Load(secrets, from.Id()) is not { } me) { await app.Together(() => app.Store.PutNote(Note, null), stop).ConfigureAwait(false); return null; }
-            var join = new SyncJoin(app, secrets, me, boxes(way), code, until) { Now = now };
+            var join = new SyncJoin(app, secrets, me, me.Folder == null ? boxes(way) : folders?.Invoke(me.Folder) ?? throw new SyncPlaceException(SyncProblem.Unreachable), code, until) { Now = now };
             // Maybe it ended before it had said anything.
             if (now() < until && await join._boxes.ReadBox(code.Place, stop, b => code.OpenCard(b) != null).ConfigureAwait(false) is { } box && code.OpenCard(box) != null) await join.Hello(name, stop).ConfigureAwait(false);
             return join;

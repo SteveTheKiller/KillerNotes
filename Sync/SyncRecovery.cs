@@ -53,6 +53,8 @@ namespace KillerFamily.Sync
         private const string GoneNote = "loop:gone:";
         /// <summary>The device that a recovery has made already.</summary>
         private const string SelfNote = "loop:self";
+        /// <summary>Before a waiting code's number: when somebody came here with it for the first time. A folder doesn't know when the code was made, and the 7 days shall not begin again with every try.</summary>
+        private const string SinceNote = "loop:since:";
         private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
         /// <summary>Somebody has saved the code that <see cref="TurnOn"/> has given, or a new one that counts although <see cref="UseCode"/> has never said so.</summary>
@@ -186,12 +188,12 @@ namespace KillerFamily.Sync
             if (code.Kind != SyncCodeKind.Recovery || !SyncList.IsName(name)) throw new ArgumentException("It takes a recovery code, and a name of up to 100 characters.");
             return Recover(app, secrets, file, name, code, boxes, way, System.IO.File.Exists, stop, isRight);
         }
-        internal static async Task<(SyncRecovered, DateTime?)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, Func<string, bool> isThere, CancellationToken stop, Func<IReadOnlyList<string>, Task<bool>>? isRight = null)
+        internal static async Task<(SyncRecovered, DateTime?)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, Func<string, bool> isThere, CancellationToken stop, Func<IReadOnlyList<string>, Task<bool>>? isRight = null, string? folder = null)
         {
             if (await boxes.ReadBox(code.Place, stop, b => code.OpenRecovery(b, out _, out _, out _)).ConfigureAwait(false) is not { } entry || !code.OpenRecovery(entry, out var paper, out var list, out var keys)) return (SyncRecovered.NotThere, null);
-            byte[]? made = null, was = null; if (!await app.Together(() => { made = app.Store.GetNote(SelfNote); was = app.Store.GetNote(MeNote); }, stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
+            byte[]? made = null, was = null, seen = null; string since = SinceNote + paper!.Id; if (!await app.Together(() => { made = app.Store.GetNote(SelfNote); was = app.Store.GetNote(MeNote); seen = app.Store.GetNote(since); }, stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
             var memory = new InMemory(); var book = new SyncBook(memory, paper!, list!, keys!); var place = way(new SyncDoor(keys!, paper!.Id, code.Token) { Record = new SyncRecordOf(memory, () => book, paper) });
-            var early = new List<SyncListStep>();   // an end of the 7 days that came too early, and everything behind it, as long as the list hasn't gone on without it
+            var today = DateTime.MinValue; var early = new List<SyncListStep>();   // an end of the 7 days that came too early, and everything behind it, as long as the list hasn't gone on without it
             try
             {
                 // It goes the same way as the devices, which take no end of the 7 days that comes too early.
@@ -204,6 +206,12 @@ namespace KillerFamily.Sync
                     // Or a server has lost everything and got all steps back at one moment. Then a device's end looks too early
                     // although it wasn't, and nobody could follow with the code. It's believed only if no other step has taken its
                     // place, which is what happens to one that was really too early. A thief's code gets nothing from it, because all others check.
+                    else if (book.Branches.Count == 0 && book.List.Since is { } first)
+                    {
+                        if (At(seen) == null || At(seen) > first) { byte[] now = BitConverter.GetBytes(first.Ticks); if (!await app.Together(() => app.Store.PutNote(since, now), stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null); }
+                        // Its own 7 days here are over. The other devices still count theirs, so this takes nothing from them.
+                        if (book.List.RecoveryChanges <= today) { await place.AddStep(book.EndRecoveryWait(), stop).ConfigureAwait(false); await Follow().ConfigureAwait(false); }
+                    }
                     if (Counts() || Waits()) { book.Believes = true; if (!place.Ordered) await Follow().ConfigureAwait(false); else foreach (var s in Counts() ? after : early.ToArray()) Learn(s); }
                 }
                 // Somebody who was removed can have gone on from an older list. The code itself can't tell the two apart.
@@ -216,15 +224,17 @@ namespace KillerFamily.Sync
                 var old = was == null ? null : SyncSelf.Readable(secrets, SyncId.From(was)); if (old != null && IsCopy(old, file, isThere)) old = null;
                 if (old != null && book.List.Find(old.Keys.Id) != null)
                 {
+                    old.In(folder);
                     await place.Admit(book.Keys.NumberOfDevice(old.Keys.Id), SyncCode.PassOf(old.Token), stop).ConfigureAwait(false); return (SyncRecovered.Yes, null);
                 }
                 var me = made == null ? null : SyncSelf.Readable(secrets, SyncId.From(made));
                 if (me == null || book.List.HasRemoved(me.Keys.Id))
                 {
                     // Written down before the list names it, or every try would leave one more device there.
-                    me = SyncSelf.Make(secrets, file); byte[] id = me.Keys.Id.ToBytes(); if (!await app.Together(() => app.Store.PutNote(SelfNote, id), stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
+                    me = SyncSelf.Make(secrets, file, folder); byte[] id = me.Keys.Id.ToBytes(); if (!await app.Together(() => app.Store.PutNote(SelfNote, id), stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
                     me.Save();
                 }
+                else me.In(folder);
                 for (int i = 0; i < Tries && book.List.Find(me.Keys.Id) == null; i++) { await place.AddStep(book.Add(me.Keys.Public, name), stop).ConfigureAwait(false); await Follow().ConfigureAwait(false); }
                 if (book.List.Find(me.Keys.Id) == null) throw new SyncPlaceException(SyncProblem.Damaged);
                 await place.Admit(book.Keys.NumberOfDevice(me.Keys.Id), SyncCode.PassOf(me.Token), stop).ConfigureAwait(false);
@@ -239,7 +249,13 @@ namespace KillerFamily.Sync
             {
                 var steps = await place.Steps(book.Mark(place.Way, steps: true), stop).ConfigureAwait(false);
                 // Without an order, each one is tried until nothing fits anymore, and whatever is left may follow on an early end.
-                if (!place.Ordered) { Check(book.Learn(place.Way, steps, false)); early.Clear(); early.AddRange(steps); return; }
+                if (!place.Ordered)
+                {
+                    // First as they were the first time that somebody came here with this code, and then as they are now.
+                    if (steps.Count > 0) today = steps[0].Arrived.ToUniversalTime();
+                    if (At(seen) is { } first && first <= today) Check(book.Learn(place.Way, steps.Select(s => new SyncListStep(s.Bytes, first, null)).ToArray(), false));
+                    Check(book.Learn(place.Way, steps, false)); early.Clear(); early.AddRange(steps); return;
+                }
                 foreach (var s in steps) { int number = book.List.Number; var said = Learn(s); if (book.List.Number > number) early.Clear(); else if (early.Count > 0 || said == SyncRefusal.TooEarly) early.Add(s); }
             }
             SyncRefusal Learn(SyncListStep s) { var said = book.Learn(s.Bytes, s.Arrived); Check(said); if (place.Ordered) book.SetMark(place.Way, s.Next, steps: true); return said; }

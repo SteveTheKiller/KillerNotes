@@ -14,9 +14,11 @@ namespace KillerFamily.Sync
     public sealed class SyncOffer
     {
         private const string Purpose = "killer-sync 1 offer";
-        private SyncOffer(SyncId me, DeviceKeys keys, byte[] token, string device, string title, long items, DateTime until, SyncList list, SyncKeys sync)
+        /// <summary>The first byte. An app from before folders passes over one that lies in a folder, because it couldn't take it.</summary>
+        private const byte OnServer = 1, InFolder = 2;
+        private SyncOffer(SyncId me, DeviceKeys keys, byte[] token, string device, string title, long items, DateTime until, SyncList list, SyncKeys sync, SyncWay way)
         {
-            Me = me; Keys = keys; Token = token; Device = device; Title = title; Items = items; Until = until; List = list; Sync = sync;
+            Way = way; Me = me; Keys = keys; Token = token; Device = device; Title = title; Items = items; Until = until; List = list; Sync = sync;
         }
 
         /// <summary>The device that offers it.</summary>
@@ -27,6 +29,9 @@ namespace KillerFamily.Sync
         public long Items { get; }
         /// <summary>When it ends by itself (UTC).</summary>
         public DateTime Until { get; }
+
+        /// <summary>How the others there sync it. In a folder, somebody may have to say where that is on this device.</summary>
+        public SyncWay Way { get; }
 
         /// <summary>Who this device is in the one that it came through, and in the new one.</summary>
         internal SyncId Me { get; }
@@ -40,22 +45,22 @@ namespace KillerFamily.Sync
         /// Everything that the asked device needs, for its spare keys alone. It travels in the calendar or notepad that both have,
         /// and the other devices there must not find out what's offered.
         /// </summary>
-        internal static byte[] Seal(SyncId home, DevicePublic spare, string title, long items, DateTime until, SyncList list, SyncKeys keys)
+        internal static byte[] Seal(SyncId home, DevicePublic spare, string title, long items, DateTime until, SyncList list, SyncKeys keys, SyncWay way = SyncWay.Server)
         {
             byte[] once = SyncCrypto.MakePair(), mine = SyncCrypto.PublicOf(once), shared = SyncCrypto.Shared(once, spare.Receive, home.ToBytes()) ?? throw new ArgumentException("That isn't a device's key.");
             var to = new MemoryStream(); to.Text(title); to.Number(items); to.Number(until.Ticks); SyncCode.Welcome(to, list, keys, spare); SyncCrypto.Fill(to);
-            return SyncCrypto.Lock(Key(shared, mine, spare), Also(home, spare.Id), new byte[] { 1 }.Concat(mine).ToArray(), to.ToArray());
+            return SyncCrypto.Lock(Key(shared, mine, spare), Also(home, spare.Id), new[] { way == SyncWay.Folder ? InFolder : OnServer }.Concat(mine).ToArray(), to.ToArray());
         }
         internal static SyncOffer? Open(SyncId home, SyncId me, DeviceKeys spare, byte[] token, string device, byte[] bytes)
         {
-            if (bytes.Length < 65 || bytes[0] != 1) return null;
+            if (bytes.Length < 65 || bytes[0] != OnServer && bytes[0] != InFolder) return null;
             byte[] once = SyncBytes.Cut(bytes, 1, 64);
             if (SyncCrypto.Shared(spare.Receiving, once, home.ToBytes()) is not { } shared || SyncCrypto.Unlock(Key(shared, once, spare.Public), Also(home, spare.Id), 65, bytes) is not { } plain) return null;
             try
             {
                 var from = new SyncReader(plain); string title = from.Text(); long items = from.Number(), until = from.Number();
                 return until <= DateTime.MaxValue.Ticks && SyncCode.Welcomed(from, spare, out var list, out var keys) && SyncCrypto.Filled(from) && list!.Find(spare.Id) != null
-                    ? new SyncOffer(me, spare, token, device, title, items, new DateTime(until, DateTimeKind.Utc), list, keys!) : null;
+                    ? new SyncOffer(me, spare, token, device, title, items, new DateTime(until, DateTimeKind.Utc), list, keys!, bytes[0] == InFolder ? SyncWay.Folder : SyncWay.Server) : null;
             }
             catch (SyncFormatException) { return null; }
         }
@@ -273,6 +278,7 @@ namespace KillerFamily.Sync
         /// <summary>What each device said about its spares the last time, and what of it was good. Checking takes a while.</summary>
         private readonly Dictionary<SyncId, (byte[] Said, List<byte[]> Good)> _checked = new Dictionary<SyncId, (byte[], List<byte[]>)>();
 
+        private static bool CanOffer(Road road) => road.Place is ISyncServer || road.Place is SyncFolder && road.Way == SyncWay.Folder;
         private static ItemName OfferOf(SyncId spare) => new ItemName(OneOffer, SyncId.From(SyncBytes.Cut(SyncCrypto.Sha256(SyncBytes.Utf8.GetBytes("killer-sync 1 offer").Concat(spare.ToBytes()).ToArray()), 0, SyncId.Size)));
 
         // ---- what a person does ----
@@ -283,7 +289,7 @@ namespace KillerFamily.Sync
         {
             HashSet<string> names; bool can = false;
             // A device that's on it with a code of its own can't be told from another one with the same name, and asking it again would be odd.
-            try { names = await In(b => { can = Elsewhere(b) == null && _roads.Any(r => r.Place is ISyncServer) && !Halted; return new HashSet<string>(b.List.Members.Select(m => m.Name), StringComparer.Ordinal); }, stop).ConfigureAwait(false); } catch (ClosedException) { return null; }
+            try { names = await In(b => { can = Elsewhere(b) == null && _roads.Any(CanOffer) && !Halted; return new HashSet<string>(b.List.Members.Select(m => m.Name), StringComparer.Ordinal); }, stop).ConfigureAwait(false); } catch (ClosedException) { return null; }
             if (!can) return Array.Empty<SyncKnown>();
             lock (_secrets)
             {
@@ -313,13 +319,14 @@ namespace KillerFamily.Sync
         /// the same offer twice, because two files with one device's keys would write over each other.
         /// </summary>
         /// <returns>False if the calendar or notepad is closed or locked, or if the offer was taken already.</returns>
-        internal static async Task<bool> Take(ISyncApp app, ISyncSecrets secrets, string file, SyncOffer offer, Func<string, bool> isThere, CancellationToken stop)
+        internal static async Task<bool> Take(ISyncApp app, ISyncSecrets secrets, string file, SyncOffer offer, Func<string, bool> isThere, CancellationToken stop, string? folder = null)
         {
+            if (offer.Way == SyncWay.Folder != (folder != null)) throw new ArgumentException("It lies somewhere else.");
             if (Taken(secrets, offer.Id) != false || SyncSpare.Readable(secrets, offer.Me)?.Any(s => !s.Used && s.Keys.Id.Equals(offer.Id)) != true) return false;
             // The file is named last. If the app ends before that, the offer is still there. And if somebody says yes to it once
             // more, the first file counts as a copy of the second one and doesn't sync.
-            var me = SyncSelf.With(secrets, offer.Keys, offer.Token, "");
-            if (!await Begin(app, me, offer.List, offer.Sync, SyncWay.Server, stop, ask: true, isThere: isThere).ConfigureAwait(false)) { me.Forget(); return false; }
+            var me = SyncSelf.With(secrets, offer.Keys, offer.Token, "", folder);
+            if (!await Begin(app, me, offer.List, offer.Sync, offer.Way, stop, ask: true, isThere: isThere).ConfigureAwait(false)) { me.Forget(); return false; }
             me.Moved(file); SyncSpare.Use(secrets, offer.Me, offer.Id); return true;
         }
         /// <summary>Null if nobody can tell, because the keys are there and can't be read.</summary>
@@ -345,7 +352,7 @@ namespace KillerFamily.Sync
         /// <returns>Whether the list changed, or has to.</returns>
         private async Task<bool> Give(Road by, CancellationToken stop)
         {
-            if (by.Place is not ISyncServer) return false;
+            if (!CanOffer(by)) return false;
             bool changed = false; var asked = SyncPeople.Change(_secrets, all => { Tidy(all); return all.All.Where(a => a.Into.Equals(_copy)).ToArray(); });
             foreach (var a in asked)
             {
@@ -362,7 +369,7 @@ namespace KillerFamily.Sync
                 // The same order as in pairing: the step, the way in, and only then everything that's needed for it.
                 byte[]? door = await In(b => b.List.Find(id) == null ? null : b.Keys.NumberOfCopy.Concat(b.Keys.NumberOfDevice(_me.Keys.Id)).Concat(b.Keys.NumberOfDevice(id)).ToArray(), stop).ConfigureAwait(false); if (door == null) continue;
                 await by.Place.Admit(SyncBytes.Cut(door, 64, 32), a.Pass, stop).ConfigureAwait(false);
-                byte[] offer = await In(b => SyncOffer.Seal(a.From, a.Device, Title, _app.Store.All().Count(e => e.State != null && Counts(e.State)), a.Until, b.List, b.Keys), stop).ConfigureAwait(false);
+                byte[] offer = await In(b => SyncOffer.Seal(a.From, a.Device, Title, _app.Store.All().Count(e => e.State != null && Counts(e.State)), a.Until, b.List, b.Keys, by.Way), stop).ConfigureAwait(false);
                 Mark(a, n => { n.Step = SyncPeople.Step.Ready; n.Numbers = door; n.Sealed = offer; n.Title = Title; });
             }
             return changed;
@@ -502,7 +509,8 @@ namespace KillerFamily.Sync
         private async Task ShutOut(SyncPeople.Asked a, CancellationToken stop)
         {
             if (a.Out || a.Shut || a.Numbers.Length != 96 || SyncSelf.Readable(_secrets, a.Me) is not { } me) return;
-            var ways = _ways(new SyncDoor(SyncBytes.Cut(a.Numbers, 0, 32), SyncBytes.Cut(a.Numbers, 32, 32), me.Token)).ToArray(); bool done = true;
+            // A folder lets everybody in, so there's nothing to lock. The new key does it.
+            var ways = me.Folder != null ? Array.Empty<ISyncPlace>() : (Folder == null ? _ways : _server)(new SyncDoor(SyncBytes.Cut(a.Numbers, 0, 32), SyncBytes.Cut(a.Numbers, 32, 32), me.Token)).ToArray(); bool done = true;
             foreach (var way in ways) { try { await way.LockOut(SyncBytes.Cut(a.Numbers, 64, 32), stop).ConfigureAwait(false); } catch (SyncPlaceException) { done = false; } finally { (way as IDisposable)?.Dispose(); } }
             if (done) Mark(a, n => n.Shut = true);
         }

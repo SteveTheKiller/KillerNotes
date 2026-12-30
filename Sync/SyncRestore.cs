@@ -61,9 +61,11 @@ namespace KillerFamily.Sync
         /// <param name="file">Where the calendar or notepad is.</param>
         /// <param name="name">What the others will call this device.</param>
         /// <returns>The recovery code. Nobody can show it again, because nobody keeps it. Null if the calendar or notepad is closed or locked.</returns>
-        public static async Task<SyncCode?> TurnOn(ISyncApp app, ISyncSecrets secrets, string file, string name, CancellationToken stop)
+        public static Task<SyncCode?> TurnOn(ISyncApp app, ISyncSecrets secrets, string file, string name, CancellationToken stop) => TurnOn(app, secrets, file, name, null, stop);
+        /// <param name="folder">Where a sync program or a network drive keeps it the same for everybody. Null for the server.</param>
+        public static async Task<SyncCode?> TurnOn(ISyncApp app, ISyncSecrets secrets, string file, string name, string? folder, CancellationToken stop)
         {
-            var me = SyncSelf.Make(secrets, file); var paper = DeviceKeys.Make(); var code = SyncCode.Make(SyncCodeKind.Recovery); var keys = SyncKeys.Make(); var list = SyncList.First(me.Keys, name, paper.Public);
+            var me = SyncSelf.Make(secrets, file, folder); var paper = DeviceKeys.Make(); var code = SyncCode.Make(SyncCodeKind.Recovery); var keys = SyncKeys.Make(); var list = SyncList.First(me.Keys, name, paper.Public);
             var entry = Tell(paper, code, code.SealRecovery(paper, list, keys));
             if (await Begin(app, me, list, keys, 0, stop, b => { b.Change(new[] { entry }); app.Store.PutNote(CodeNote, new byte[] { 1 }); app.Store.PutNote(SyncBook.FirstNote, list.Seal(keys, me.Keys)); }).ConfigureAwait(false)) return code;
             me.Forget(); return null;
@@ -155,6 +157,14 @@ namespace KillerFamily.Sync
             }
             if (road.Way != SyncWay.Local) await TakeCodesOff(road, stop).ConfigureAwait(false);
             if (need >= Everything || look) await LetIn(road, need >= Everything, look, stop).ConfigureAwait(false);
+            if (road.Place is SyncFolder folder && road.Way != SyncWay.Local && !((Now() - road.CodesAt)?.Duration() < Old))
+                try
+                {
+                    foreach (var code in await In(b => Belong(b, road).Codes, stop).ConfigureAwait(false)) await folder.KeepPaper(code.Number, code.Place, code.Entry, stop).ConfigureAwait(false);
+                    road.CodesAt = Now(); road.NoCode = false;
+                }
+                // Somebody may only have it open. In all other cases a person has to know, and it's tried again in the next pass.
+                catch (SyncPlaceException ex) { road.NoCode |= ex.Problem != SyncProblem.Unreachable; }
             if (need > 0) await In(b => { _app.Store.PutNote(note, null); _wrote = true; return 0; }, stop).ConfigureAwait(false);
         }
 

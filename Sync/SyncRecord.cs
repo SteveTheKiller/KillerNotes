@@ -59,7 +59,7 @@ namespace KillerFamily.Sync
         {
             // One on a side that doesn't count here is nothing to wait for. An older one that this device has never had means that there are two sides.
             bool? lost = SyncBook.IsLost(_store, hash); byte[]? had = number == Number ? Hash : number < Number ? SyncBook.HashOf(_store, (int)number) : null;
-            return new Claim(lost == null && number > Number, lost == null && had != null && SyncBytes.Compare(hash, had) != 0, lost == true);
+            return new Claim(lost == null && number > Number && !SyncBook.IsEarly(_store, hash),lost == null && had != null && SyncBytes.Compare(hash, had) != 0, lost == true);
         }
         private Opened Open(string page, string device, byte[] sealedPage)
         {

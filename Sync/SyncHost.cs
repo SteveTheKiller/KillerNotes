@@ -17,6 +17,15 @@ namespace KillerFamily.Sync
         internal ISyncSecrets Secrets { get; }
         internal Func<SyncDoor, IEnumerable<ISyncPlace>> Ways { get; }
         internal Func<SyncWay, ISyncPlace> Boxes { get; }
+        /// <summary>The files in a folder that somebody has chosen, such as <see cref="SyncDisk"/>. Null as long as the app offers no folder. Then a device with one counts as away, and never goes to the server instead.</summary>
+        public Func<string, ISyncFiles>? Folders { get; set; }
+        /// <summary>For tests, each folder before it's used.</summary>
+        internal Action<SyncFolder> Making = _ => { };
+        private ISyncPlace Made(SyncFolder folder) { Making(folder); return folder; }
+        private ISyncFiles FilesIn(string folder) => Folders?.Invoke(folder) ?? throw new SyncPlaceException(SyncProblem.Unreachable);
+        /// <param name="folder">Null for the server.</param>
+        internal Func<SyncDoor, IEnumerable<ISyncPlace>> WaysIn(string? folder) => folder == null ? Ways : door => new[] { Made(new SyncFolder(FilesIn(folder), door)) };
+        internal ISyncPlace BoxesIn(string? folder) => folder == null ? Boxes(SyncWay.Server) : Made(SyncFolder.ForBoxes(FilesIn(folder)));
         /// <summary>This system has nothing to keep a device's keys in, so only the rights of a file protect them (<see cref="SyncVault.OnlyRights"/>).</summary>
         public bool OnlyRights => Secrets is SyncVault { OnlyRights: true };
         /// <summary>Takes a device's keys away (<see cref="SyncLoop.Device"/>). Only for a file that goes too, because the app can be ended in the middle of <see cref="SyncLoop.TurnOff"/>. Once they're gone, it does nothing.</summary>
@@ -207,12 +216,12 @@ namespace KillerFamily.Sync
                 try
                 {
                     if (what.Restored) { await SyncLoop.PutBackABackup(what.App, stop).ConfigureAwait(false); what.Restored = false; }
-                    if (await SyncJoin.Open(what.App, Means.Secrets, Means.Boxes, Now, stop).ConfigureAwait(false) is { } join)
+                    if (await SyncJoin.Open(what.App, Means.Secrets, Means.Boxes, Now, stop, Means.BoxesIn).ConfigureAwait(false) is { } join)
                     {
                         Say(stay, () => { Answer = SyncAnswer.Waiting; _problem = null; _joining = join; });
                         var said = await AnswerTo(stay, join, stop).ConfigureAwait(false); Say(stay, () => { Answer = said; _problem = null; _joining = null; });
                     }
-                    using var loop = await SyncLoop.Open(what.App, Means.Secrets, what.File, Means.Ways, IsThere, stop).ConfigureAwait(false);
+                    using var loop = await SyncLoop.Open(what.App, Means.Secrets, what.File, Means.Ways, IsThere, stop, Means.WaysIn).ConfigureAwait(false);
                     if (loop == null) { var off = await SyncLoop.WhyOff(what.App, Means.Secrets, what.File, IsThere, stop).ConfigureAwait(false); Say(stay, () => { _off = off; _problem = null; }); return null; }
                     loop.Allowed = Allowed; loop.Title = what.Title; loop.TakesOffers = Means.TakesOffers; Opening(loop); loop.StatusChanged += Tell; Say(stay, () => { _problem = null; _loop = loop; });
                     NetworkAvailabilityChangedEventHandler back = (_, now) => { if (now.IsAvailable) loop.Hurry(); Tell(); }; NetworkChange.NetworkAvailabilityChanged += back;

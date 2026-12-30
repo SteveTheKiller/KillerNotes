@@ -61,6 +61,10 @@ namespace KillerFamily.Sync
         public SyncDesk(SyncHost host, string device, string link, Func<Task<string?>> backup) { _host = host; Device = device; Link = link; _backup = backup; Begin(); }
         public string Link { get; }
         public string Device { get; set; }
+        /// <summary>The folder that somebody has chosen for turning sync on, for a code or for what's <see cref="Offered"/>. Null for the server.</summary>
+        public string? Folder { get; set; }
+        /// <summary>Whether this app can sync through a folder at all.</summary>
+        public bool TakesFolders => _host.Means.Folders != null;
 
         // ---- what's to be seen ----
 
@@ -168,7 +172,7 @@ namespace KillerFamily.Sync
                 case SyncAct.Decide: To(SyncPage.Decide); break;
                 case SyncAct.Answer: To(SyncPage.Vanished); break;
                 case SyncAct.Pair: To(SyncPage.Enter); break;
-                case SyncAct.Offer: if (Status?.Offers.FirstOrDefault() is { } offer) { Offered = offer; To(SyncPage.Offered); } break;
+                case SyncAct.Offer: if (Status?.Offers.FirstOrDefault() is { } offer) { Offered = offer; Folder = offer.Way == SyncWay.Folder ? _host.Loop?.Folder : null; To(SyncPage.Offered); } break;
                 case SyncAct.SaveCode: To(Code != null ? SyncPage.Code : SyncPage.NewCode); break;
                 case SyncAct.NewCode: To(SyncPage.NewCode); break;
                 case SyncAct.StopCode: _ = Do(async (loop, stop) => await loop.StopCode(stop)); break;
@@ -220,7 +224,7 @@ namespace KillerFamily.Sync
         public Task TurnOn() => Do(async stop =>
         {
             Named(); var what = Opened; await Backup();
-            var code = await Away(() => SyncLoop.TurnOn(what.App, _host.Means.Secrets, what.File, Device.Trim(), stop)) ?? throw new ClosedException();
+            var code = await Away(() => SyncLoop.TurnOn(what.App, _host.Means.Secrets, what.File, Device.Trim(), Folder, stop)) ?? throw new ClosedException();
             _host.Keep(what.File, code); _host.Restart(); To(SyncPage.Invite); await Invite(await Running(stop), stop);
         });
 
@@ -239,8 +243,9 @@ namespace KillerFamily.Sync
         /// <summary>Yes to what's <see cref="Offered"/>. It gets a new file here, which is open afterwards.</summary>
         public Task Take() => Do(async stop =>
         {
-            var offer = Offered!; if (NewFile == null || !await NewFile(offer.Title)) return;
-            var what = Opened; if (!await Away(() => SyncLoop.Take(what.App, _host.Means.Secrets, what.File, offer, _host.IsThere, stop))) throw new ClosedException();
+            var offer = Offered!; string? folder = offer.Way == SyncWay.Folder ? Folder : null; if (offer.Way == SyncWay.Folder && folder == null) throw new SaysException(Asks("NothingThere"));   // its own words come with the folder's
+            if (NewFile == null || !await NewFile(offer.Title)) return;
+            var what = Opened; if (!await Away(() => SyncLoop.Take(what.App, _host.Means.Secrets, what.File, offer, _host.IsThere, stop, folder))) throw new ClosedException();
             _host.Restart(); await Running(stop); _asks = IsNew = true; To(SyncPage.Status);
         });
         public Task Refuse() => Do(async (loop, stop) => { if (!await Away(() => loop.Refuse(Offered!, stop))) return false; To(SyncPage.Status); return true; });
@@ -271,9 +276,9 @@ namespace KillerFamily.Sync
 
         public Task Enter(string text) => Do(async stop =>
         {
-            Named(); var code = Read(text) ?? throw new SaysException(Asks("NotACode")); var what = Opened;
+            Named(); var code = Read(text) ?? throw new SaysException(Asks("NotACode")); var what = Opened; string? folder = Folder;
             if (code.Kind == SyncCodeKind.Pairing) { Card = await Boxes(b => SyncJoin.Look(code, b, stop)) ?? throw new SaysException(Asks("CodeOver")); _typed = code; To(SyncPage.Card); return; }
-            var (said, from) = await Boxes(b => SyncLoop.Recover(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, door => _host.Means.Ways(door).First(w => w.Way == b.Way), _host.IsThere, stop));
+            var (said, from) = await Boxes(b => SyncLoop.Recover(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, door => _host.Means.WaysIn(folder)(door).First(w => w.Way == b.Way), _host.IsThere, stop, folder: folder));
             switch (said)
             {
                 case SyncRecovered.Closed: throw new ClosedException();
@@ -288,15 +293,15 @@ namespace KillerFamily.Sync
         /// <summary>Yes to the <see cref="Card"/>. The other device asks its person now.</summary>
         public Task Join() => Do(async stop =>
         {
-            var what = Opened; var code = _typed!;
+            var what = Opened; var code = _typed!; string? folder = Folder;
             // Without a connection right now, the host says it once more.
-            try { if (await Boxes(b => SyncJoin.Ask(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, _host.Now, stop)) == null) throw new ClosedException(); } catch (SyncPlaceException) { }
+            try { if (await Boxes(b => SyncJoin.Ask(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, _host.Now, stop, folder)) == null) throw new ClosedException(); } catch (SyncPlaceException) { }
             _typed = null; _host.Asks(); To(SyncPage.Asking);
         });
 
         private async Task<T> Boxes<T>(Func<ISyncPlace, Task<T>> work)
         {
-            var boxes = _host.Means.Boxes(SyncWay.Server);
+            var boxes = _host.Means.BoxesIn(Folder);
             try { return await Away(() => work(boxes)); } finally { (boxes as IDisposable)?.Dispose(); }
         }
 

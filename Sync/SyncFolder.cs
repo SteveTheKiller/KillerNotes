@@ -626,6 +626,15 @@ namespace KillerFamily.Sync
             return true;
         }, stop);
 
+        /// <summary>Whoever tidies up can take a recovery code's file away, and then the code opens nothing. Another file under the same number doesn't count.</summary>
+        internal Task KeepPaper(byte[] device, byte[] box, byte[] entry, CancellationToken stop) => Alone(async () =>
+        {
+            string name = "r" + Short(box) + Short(device); byte[] right = Box(0, entry); var (read, there) = await ReadNow(name, stop).ConfigureAwait(false);
+            if (!read) throw new SyncPlaceException(SyncProblem.Unreachable);
+            if (there == null || SyncBytes.Compare(there, right) != 0) await _files.Write(name, right, stop).ConfigureAwait(false);
+            return true;
+        }, stop);
+
         public Task LockOut(byte[] device, CancellationToken stop) => Alone(async () =>
         {
             foreach (var f in (await _files.List("", stop).ConfigureAwait(false)).Where(f => !f.IsFolder && IsEntry(f.Name) && f.Name.EndsWith(Short(device), StringComparison.Ordinal)))
