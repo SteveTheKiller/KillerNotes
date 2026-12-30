@@ -1034,8 +1034,8 @@
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Border Width="14">
-                                                                    <!-- 3px line at the ancestor's spine x (8px into the slot); rounds
-                                                                         its bottom on the last row of that ancestor's subtree. -->
+                                                                    <!-- 3px line at the ancestor's spine x (8px into the slot); ends
+                                                                         on the last row of that ancestor's subtree. -->
                                                                     <Border Width="3" HorizontalAlignment="Left" VerticalAlignment="Stretch">
                                                                         <Border.Style>
                                                                             <Style TargetType="Border">
@@ -1050,7 +1050,7 @@
                                                                                         <Setter Property="Background" Value="{Binding Brush}"/>
                                                                                     </DataTrigger>
                                                                                     <DataTrigger Binding="{Binding IsLast}" Value="True">
-                                                                                        <Setter Property="CornerRadius" Value="0,0,1.5,1.5"/>
+                                                                                        <Setter Property="CornerRadius" Value="{DynamicResource GroupLineBottomCorners}"/>
                                                                                         <Setter Property="Margin" Value="8,0,0,5"/>
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
@@ -1062,8 +1062,9 @@
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
                                                     <!-- Group spine (#8): a colored line down the left of the group - on the
-                                                         header and every child note, capped (rounded, inset) at the group's top
-                                                         and bottom so groups don't merge, square + full-height in between so the
+                                                         header and every child note, inset at the group's top
+                                                         and bottom so groups don't merge (Services/AppTheme.cs has the corners of
+                                                         its ends), full-height in between so the
                                                          rows join seamlessly. Group color when set, else a muted theme line. It
                                                          replaces the chevron: short on a collapsed header, grown down the notes
                                                          when expanded. -->
@@ -1085,12 +1086,12 @@
                                                                          header itself when collapsed, giving a short pill); middle rows stay
                                                                          square + full-height so they join with no seam. -->
                                                                     <DataTrigger Binding="{Binding IsFirstInGroup}" Value="True">
-                                                                        <Setter Property="CornerRadius" Value="1.5,1.5,0,0"/>
+                                                                        <Setter Property="CornerRadius" Value="{DynamicResource GroupLineTopCorners}"/>
                                                                         <Setter Property="Margin" Value="8,5,0,0"/>
                                                                     </DataTrigger>
                                                                     <!-- A nested (subgroup) header's own spine starts just above its own
                                                                          header text (~2px) instead of stretching to the row top, so it never
-                                                                         crowds the parent group's name above; the rounded top corner stays.
+                                                                         crowds the parent group's name above; its top corners stay.
                                                                          Collapsed pills keep their centered treatment. -->
                                                                     <MultiDataTrigger>
                                                                         <MultiDataTrigger.Conditions>
@@ -1101,7 +1102,7 @@
                                                                         <Setter Property="Margin" Value="8,10.5,0,0"/>
                                                                     </MultiDataTrigger>
                                                                     <DataTrigger Binding="{Binding IsLastInGroup}" Value="True">
-                                                                        <Setter Property="CornerRadius" Value="0,0,1.5,1.5"/>
+                                                                        <Setter Property="CornerRadius" Value="{DynamicResource GroupLineBottomCorners}"/>
                                                                         <Setter Property="Margin" Value="8,0,0,5"/>
                                                                     </DataTrigger>
                                                                     <!-- Collapsed pill: a fixed-height, vertically centered bar instead of
@@ -1112,7 +1113,7 @@
                                                                             <Condition Binding="{Binding IsFirstInGroup}" Value="True"/>
                                                                             <Condition Binding="{Binding IsLastInGroup}" Value="True"/>
                                                                         </MultiDataTrigger.Conditions>
-                                                                        <Setter Property="CornerRadius" Value="1.5"/>
+                                                                        <Setter Property="CornerRadius" Value="{DynamicResource GroupLineBothCorners}"/>
                                                                         <Setter Property="Height" Value="14"/>
                                                                         <Setter Property="VerticalAlignment" Value="Center"/>
                                                                         <!-- The header's negative bottom margin lets its text overdraw the
@@ -1389,6 +1390,14 @@
                                                             </Setter.Value>
                                                         </Setter>
                                                     </DataTrigger>
+                                                    <!-- Without a color of its own the title is the selection's own text color. -->
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                                                            <Condition Binding="{Binding HasTitleColor}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>

@@ -35,6 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version.
 - A file name typed with a dot at its end is saved with one dot before its type instead of two.
 - On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the footer, in every theme but 98SE.
+- On Windows and Linux, the selected note's title in Light is dark and easy to read instead of gray.
 
 ### Changed
 

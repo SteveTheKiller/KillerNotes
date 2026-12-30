@@ -240,7 +240,7 @@ namespace KillerNotes.Models
         public int Level { get; set; }           // nesting level of the ancestor this rail represents
         public bool HasColor { get; set; }       // false = uncolored ancestor, template uses the muted theme line
         public Brush? Brush { get; set; }
-        public bool IsLast { get; set; }          // this row is the bottom of the ancestor's subtree - round the cap
+        public bool IsLast { get; set; }          // this row is the bottom of the ancestor's subtree, where its line ends
     }
 
     /// <summary>Sidebar group header row (#4). Lives in the composite sidebar list next

@@ -118,6 +118,12 @@ namespace KillerNotes.Services
                 d["MentionsCornerRadius"] = new CornerRadius(r, 0, r, 0);
             }
 
+            // The colored lines beside groups in the note list end square. 98SE's keep the ends they always had.
+            double end = theme == Theme.SE98 ? 1.5 : 0;
+            d["GroupLineTopCorners"] = new CornerRadius(end, end, 0, 0);
+            d["GroupLineBottomCorners"] = new CornerRadius(0, 0, end, end);
+            d["GroupLineBothCorners"] = new CornerRadius(end);
+
             // The editor pane's inner sunken ring sits PaneBevelInnerMargin inside its outer one.
             if (!d.Contains("ContentPaneInnerMargin"))
             {
