@@ -11,7 +11,7 @@ using M = Avalonia.Media;
 namespace KillerNotes.Services
 {
     /// <summary>The languages under their names in the Windows app, as in <see cref="Screens.Words.Languages"/>.</summary>
-    internal enum Locale { EnUS, Bn, CsCZ, De, Es, Fr, HuHU, ItIT, JaJP, KkKZ, PlPL, RuRU, NbNO, PtBR, TrTR, UkUA, ViVN, ZhCN, ZhTW, SlSI, SvSE, KoKR, Ar, HeIL, FaIR, UrPK, HiIN, IdID }
+    internal enum Locale { EnUS, Bn, CsCZ, De, Es, Fr, HuHU, ItIT, JaJP, KkKZ, PlPL, RuRU, NbNO, PtBR, TrTR, UkUA, ViVN, ZhCN, ZhTW, SlSI, SvSE, KoKR, Ar, HeIL, FaIR, UrPK, HiIN, IdID, NlNL, ThTH }
 
     internal static class ThemeManager
     {
