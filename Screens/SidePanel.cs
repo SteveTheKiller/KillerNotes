@@ -23,6 +23,9 @@ namespace KillerNotes.Screens
     internal sealed class SidePanel : Surface
     {
         internal const double RailWidth = 50;
+        // A chevron leaves a third of its box empty and a gear a sixth, so it takes more to look as large.
+        private const double RailIcon = 40, HeadIcon = 36, Arrow = 48;
+        private const double HeadHeight = 52, Apart = 60, Together = 46;
 
         private readonly AppView _app;
         private readonly ObservableCollection<Shown> _rows = [];
@@ -34,6 +37,7 @@ namespace KillerNotes.Screens
         private SyncBrief? _signed;   // what it shows
         private Grid? _all;
         private Tap? _lock;
+        private StackPanel? _rail;
         private string _searched = "";   // what the list was last made for
 
         /// <summary>A row and everything it shows, so that only rows that look different are made again.</summary>
@@ -72,13 +76,13 @@ namespace KillerNotes.Screens
             var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
             about.Padding = new(2, 0);
-            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), 19, Tool);
+            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), HeadIcon, Tool);
             var head = new DockPanel { Margin = new(10, 0, 0, 0) };
-            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), 19, Tool);
+            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), HeadIcon, Tool);
             foreach (var tool in new[] { _lock, _books }) { DockPanel.SetDock(tool, Dock.Right); head.Children.Add(tool); }
             head.Children.Add(about);
             _all.Children.Add(head);
-            Put(K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), 15), 0, 1);
+            Put(K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), Arrow), 0, 1);
 
             _search = K.Box(W.Name("SearchPlaceholder"));
             _search.Text = search;
@@ -134,7 +138,7 @@ namespace KillerNotes.Screens
             Put(new DockPanel { Children = { _sign, _count } }, 4, 0);
             ShowSync();
 
-            var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            var rail = _rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in new (string Icon, string, Action)[]
             {
                 ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
@@ -145,7 +149,7 @@ namespace KillerNotes.Screens
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
                 ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
-            }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, 21, 46));
+            }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, RailIcon, Together));
             Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
 
             Child = _all;
@@ -175,6 +179,11 @@ namespace KillerNotes.Screens
             Padding = new(_app.Safe.Left, top, 0, _app.Safe.Bottom);
             _lock?.Margin = new(0, 0, lockGap, 0);
             _books?.Margin = new(0, 0, booksGap, 0);
+            // The buttons grow and not the gaps, so that a finger never lands between two of them.
+            var tools = _rail?.Children ?? [];
+            // The 4 keep the uppermost as far from the arrow as from the next one.
+            double tall = tools.Count * Apart + 4 + HeadHeight + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
+            foreach (var tool in tools) tool.MinHeight = tall;
         }
 
         private const double Tool = 46;
@@ -207,7 +216,7 @@ namespace KillerNotes.Screens
         {
             if (!NoteStore.IsOpen || _all == null) return;
             _searched = _search?.Text ?? "";
-            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", 19);
+            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", HeadIcon);
             List<ListRow> rows;
             try { rows = NoteList.Rows(Search, Sort, _app.Settings.Is("TrashCollapsed", true), _app.Settings["SubgroupsOnTop"] != "0"); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); return; }

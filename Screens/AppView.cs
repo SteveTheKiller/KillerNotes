@@ -744,6 +744,8 @@ namespace KillerNotes.Screens
 
         /// <summary>The height of the app, also while the keyboard covers some of it.</summary>
         internal double Tall => Bounds.Height;
+        /// <summary>What the keyboard leaves of it.</summary>
+        internal double Room => Bounds.Height - _keyboard;
 
         private double Wide => Math.Min(Math.Min(PanelWidth + Safe.Left, Math.Max(300, Bounds.Width * 0.85)), Math.Max(0, Bounds.Width - 44));
 
