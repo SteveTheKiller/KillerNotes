@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows and Linux, the icons beside the note list are larger, sharper and easier to press, and a click in the free space above them opens or closes the sidebar.
 - On Windows and Linux, right-click cards and menus grow with the app size.
+- On Windows and Linux, headings in Trash Polka stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
 - On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text, with an icon for each.
 - On Windows and Linux, the headings in the Sync window are in Killer Sans, as on Android.
 
