@@ -52,7 +52,7 @@ namespace KillerNotes.Screens
         {
             var w = app.Kit.W;
             if (app.Settings[PhoneBackup.FolderSetting] == null) return w["Bk_NoFolder"];
-            return Last(app.Settings, NoteStore.ActiveDbFile) is { } last ? w.Of("Bk_Last", last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)) : w["Bk_Never"];
+            return Last(app.Settings, NoteStore.ActiveDbFile) is { } last ? w.Of("Bk_Last", w.OfRegion(last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))) : w["Bk_Never"];
         }
 
         private void Fill()

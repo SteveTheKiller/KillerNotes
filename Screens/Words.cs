@@ -6,7 +6,7 @@ namespace KillerNotes.Screens
 {
     /// <summary>The app's texts in one language: the Windows app's own, then those only a phone needs.
     /// What a language leaves out is in English.</summary>
-    internal sealed class Words
+    internal sealed partial class Words
     {
         /// <summary>The name a language is saved under (the Windows app's Locale), and its file.</summary>
         internal static readonly (string Name, string File)[] Languages =
@@ -93,8 +93,28 @@ namespace KillerNotes.Screens
                 if ((string?)element.Attribute(X + "Key") is not { } key || element.Name.LocalName != "String") continue;
                 bool whole = (string?)element.Attribute(XNamespace.Xml + "space") == "preserve";
                 string text = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+                text = string.Join('\n', text.Split('\n').Select(Ended));
                 foreach (var texts in into) texts[key] = text;
             }
         }
+
+        /// <summary>
+        /// Avalonia puts the sign that ends a right-to-left line on the right of a name or a number that's filled in. A mark in front of
+        /// it that nobody sees brings it to the left. The Linux app does the same (Ended in Linux/Kit/Compat/SystemWindows.cs).
+        /// </summary>
+        private static string Ended(string line)
+        {
+            int end = line.TrimEnd('.', '…', ':', ';', ',', '!', '?', '"', '\'', '\u201D', '\u2019', '\u00BB').Length, last = end - 1;
+            while (last >= 0 && line[last] != '}' && char.IsPunctuation(line[last])) last--;
+            return last >= 0 && end < line.Length && (line[last] == '}' || char.IsAsciiLetterOrDigit(line[last])) && RightToLeft().IsMatch(line) ? line.Insert(end, "\u200F") : line;
+        }
+        [GeneratedRegex("[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]")]
+        private static partial Regex RightToLeft();
+
+        /// <summary>A date or time that's written the same way everywhere, such as 2026-12-30 18:45. In a right-to-left app its parts would change places.</summary>
+        internal string InOrder(string time) => IsRightToLeft ? "\u200E" + time + "\u200E" : time;
+
+        /// <summary>A date or time as the phone's region writes it. One that's written from right to left is right already.</summary>
+        internal string OfRegion(string time) => CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? time : InOrder(time);
     }
 }

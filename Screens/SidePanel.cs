@@ -332,7 +332,7 @@ namespace KillerNotes.Screens
             if (Density < 2)
             {
                 if (note.Snippet.Length > 0 && Density == 0) words.Children.Add(Line(note.Snippet, 13, "MutedTextBrush", 0.91));
-                words.Children.Add(Line(Date(note), 12, "DimTextBrush", 0.78));
+                words.Children.Add(Line(W.InOrder(Date(note)), 12, "DimTextBrush", 0.78));
             }
             // On the filled row of the open note these are its one text color, a little fainter than the title.
             TextBlock Line(string text, double size, string color, double onFill)

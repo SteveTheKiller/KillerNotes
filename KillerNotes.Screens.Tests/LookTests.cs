@@ -113,6 +113,18 @@ namespace KillerNotes.Screens.Tests
             Assert.False(english.IsRightToLeft);
         }
 
+        /// <summary>Avalonia puts the last sign of a line on the wrong side of a name that's filled in, so a mark that nobody sees stands before it.</summary>
+        [Fact]
+        public void TheLastSignOfALineStaysAtItsEnd()
+        {
+            const string mark = "\u200F";
+            var hebrew = new Words("HeIL");
+            Assert.EndsWith("{0}" + mark + "?", hebrew["Sync_RemoveHead"], StringComparison.Ordinal);
+            Assert.Contains("{0}" + mark + ".\n", hebrew["Sync_CantRead"], StringComparison.Ordinal);   // each line ends on its own
+            Assert.DoesNotContain(mark, hebrew["Sync_UpToDate"], StringComparison.Ordinal);   // after a Hebrew letter it's right anyway
+            Assert.DoesNotContain(mark, new Words("EnUS")["Sync_RemoveHead"], StringComparison.Ordinal);
+        }
+
         [Theory]
         [InlineData("de-AT", "De")]
         [InlineData("zh-Hant-HK", "ZhTW")]

@@ -60,7 +60,7 @@ namespace KillerNotes.Screens
             head.Children.Add(new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Center, Spacing = 3,
-                Children = { name, k.Text($"{w.Of("Card_Edited", SidePanel.Date(note))}  ·  {w[note.IsMarkdown ? "Card_Markdown" : "Card_Rich"]}", 12.5, "MutedTextBrush") },
+                Children = { name, k.Text($"{w.Of("Card_Edited", w.InOrder(SidePanel.Date(note)))}  ·  {w[note.IsMarkdown ? "Card_Markdown" : "Card_Rich"]}", 12.5, "MutedTextBrush") },
             });
 
             var colors = ColorPicker.Tiles(app, 5, (w["Card_NoColor"], "close"), TitleColors, Color.TryParse(note.TitleColor, out var now) ? now : null, color => Then(() =>
@@ -382,7 +382,7 @@ namespace KillerNotes.Screens
             var (k, w) = (app.Kit, app.Kit.W);
             var versions = NoteStore.ListHistory(note.Id);
             if (versions.Count == 0) { app.Toast(w["Hist_Empty"]); return; }
-            Dialogs.List(app, w["Hist_Title"], versions.Select(v => (v.Saved.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), (string?)"history", false, (Action)(() =>
+            Dialogs.List(app, w["Hist_Title"], versions.Select(v => (w.InOrder(v.Saved.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)), (string?)"history", false, (Action)(() =>
             {
                 if (NoteStore.LoadVersion(v.Id) is not { } version) return;
                 Dialog dialog = null!;
@@ -396,7 +396,7 @@ namespace KillerNotes.Screens
                             NoteStore.RestoreVersion(note.Id, v.Id);
                             if (app.Note.Current?.Id == note.Id) app.Note.Reload();
                             app.Side.Refresh();
-                            app.Toast(w.Of("St_VersionRestored", v.Saved.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)));
+                            app.Toast(w.Of("St_VersionRestored", w.InOrder(v.Saved.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))));
                         });
                     }));
                 dialog = Dialogs.Custom(app, NameOf(app, version.Title), text);

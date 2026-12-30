@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Automation;
@@ -231,6 +232,69 @@ namespace KillerNotes.Screens.Tests
                 Assert.True(phone.Shows("Devices"));
             });
         }
+
+        /// <summary>
+        /// The time and the last sign of a sentence stand where somebody reads them. An Arabic or Hebrew text goes from right to left,
+        /// and a time or a name with English letters in it from left to right.
+        /// </summary>
+        [Theory]
+        [InlineData("HeIL", "en-US")]
+        [InlineData("HeIL", "de-DE")]
+        [InlineData("Ar", "en-US")]
+        [InlineData("EnUS", "en-US")]
+        public Task TimesAndLastSignsStandInOrder(string language, string region)
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                second.Desk.Device = "Laptop (2)";
+                await TurnOn(phone);
+                await second.Desk.Enter(Code(phone));
+                await second.Desk.Join();
+                await See(phone, "Add Laptop (2)?");
+                phone.Tap("Add");
+                await SaveCode(phone);
+                await phone.Until(() => phone.Texts().Count(t => t.StartsWith("Last synced: ", StringComparison.Ordinal)) == 2, BySelf);
+                var before = CultureInfo.CurrentCulture;
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(region);
+                try
+                {
+                    bool turned = language != "EnUS";
+                    phone.App.CloseAll();
+                    phone.App.Settings["Locale"] = language;
+                    phone.App.Restyle();
+                    phone.App.OpenPanel();
+                    phone.Settle();
+                    phone.Picture($"sync-order-{language}-{region}-list");
+                    Assert.True(Left(phone.App.Side, t => Clock().IsMatch(t), "20") < Left(phone.App.Side, t => Clock().IsMatch(t), ":"), "the note's time in the list");
+                    phone.App.CloseAll();
+                    SyncingPage.Show(phone.App);
+                    phone.Settle();
+                    await phone.Until(() => phone.Shows("Laptop (2)"), BySelf);
+                    phone.Picture($"sync-order-{language}-{region}");
+                    bool Last(string t) => Year().IsMatch(t);
+                    Assert.True(Left(Page(phone)!, Last, "20") < Left(Page(phone)!, Last, region == "en-US" ? "M" : ":"), "the time comes after the date");
+                    phone.Tap(phone.App.Kit.W["Sync_RemoveDevice"] + ", Laptop (2)");
+                    phone.Settle();
+                    phone.Picture($"sync-order-{language}-{region}-lock");
+                    bool Asks(string t) => t.Contains("Laptop (2)", StringComparison.Ordinal);
+                    string sign = language == "Ar" ? "؟" : "?";
+                    double name = Left(Page(phone)!, Asks, "L"), end = Left(Page(phone)!, Asks, sign);
+                    Assert.True(turned ? end <= name : end > name, $"the question mark is at {end} and the name at {name}");
+                }
+                finally { CultureInfo.CurrentCulture = before; }
+            });
+
+            static double Left(Visual inside, Func<string, bool> which, string part)
+            {
+                var text = inside.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text != null && which(t.Text));
+                return text.TextLayout.HitTestTextPosition(text.Text!.LastIndexOf(part, StringComparison.Ordinal)).X;
+            }
+        }
+        [GeneratedRegex("20[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")]
+        private static partial Regex Clock();
+        [GeneratedRegex("20[0-9]{2}.* .*[0-9]{1,2}:[0-9]{2}")]
+        private static partial Regex Year();
 
         [Fact]
         public Task ADeviceIsLockedOutAndSyncIsTurnedOff()

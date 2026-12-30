@@ -66,7 +66,8 @@ namespace KillerNotes.Screens
         private SyncingPage(AppView app, SyncHost host) : base(app)
         {
             _host = host;
-            _writer = SyncBrief.Writer(W.Whole);
+            var writer = SyncBrief.Writer(W.Whole);
+            _writer = new SyncWriter(W.Whole, (day, withTime) => W.OfRegion(writer.Date(day, withTime)), SyncWriter.InBytes);
             _spoken = K.Text("", 15);
             AutomationProperties.SetLiveSetting(_spoken, AutomationLiveSetting.Polite);
             _desk = new SyncDesk(host, app.Host.DeviceName, SyncBrief.JoinPage, Backup);
