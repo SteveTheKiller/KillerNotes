@@ -74,6 +74,10 @@ SAID={
   'Økten kunne ikke avsluttes fordi noen endringer fortsatt venter på notatblokken sin. Åpne den og lås opp for å lagre dem.',
   'KillerNotes gjør tale om til tekst med en talemodell. Den kjører helt på denne maskinen, og ingenting lastes opp. Velg en å laste ned.',
   'Åpne datamappen','Vis i mappen','Legger .db-filen på utklippstavlen som en fil - lim den inn i en mappe eller en e-post for å dele den','{0} er kopiert - lim den inn i en mappe eller en e-post'),
+ 'nl-NL':('Starten bij aanmelden','Notities vergrendelen als het scherm vergrendelt of de computer slaapt','Notities vergrendelen als KillerNotes zo lang niet is gebruikt:','In die naam staan tekens die niet zijn toegestaan','Die naam is gereserveerd. Kies een andere.',
+  'De sessie kon niet worden beëindigd, omdat er nog wijzigingen op hun notitieblok wachten. Open en ontgrendel het om ze op te slaan.',
+  'KillerNotes zet spraak om in tekst met een spraakmodel. Het werkt volledig op deze computer en er wordt niets geüpload. Kies er een om te downloaden.',
+  'De gegevensmap openen','Tonen in map','Zet de .db als bestand op het klembord. Plak het in een map of een e-mail om het te delen.','{0} gekopieerd, plak het in een map of een e-mail'),
  'pl-PL':('Uruchamiaj po zalogowaniu','Blokuj notatki, gdy ekran się blokuje lub komputer usypia','Blokuj notatki po bezczynności KillerNotes:','Ta nazwa zawiera niedozwolone znaki','Ta nazwa jest zarezerwowana. Wybierz inną.',
   'Nie udało się zakończyć sesji, ponieważ niektóre zmiany nadal czekają na swój notatnik. Otwórz go i odblokuj, aby je zapisać.',
   'KillerNotes zamienia mowę na tekst za pomocą modelu mowy. Działa on w całości na tym komputerze i nic nie jest wysyłane. Wybierz jeden do pobrania.',
@@ -94,6 +98,10 @@ SAID={
   'Sessionen kunde inte avslutas eftersom vissa ändringar fortfarande väntar på sitt anteckningsblock. Öppna det och lås upp för att spara dem.',
   'KillerNotes gör tal till text med en talmodell. Den körs helt på den här datorn och inget laddas upp. Välj en att ladda ned.',
   'Öppna datamappen','Visa i mappen','Lägger .db-filen i Urklipp som en fil - klistra in i en mapp eller ett e-postmeddelande för att dela den','{0} har kopierats - klistra in den i en mapp eller ett e-postmeddelande'),
+ 'th-TH':('เริ่ม&#8203;เมื่อ&#8203;เข้า&#8203;สู่&#8203;ระบบ','ล็อก&#8203;โน้ต&#8203;เมื่อ&#8203;หน้าจอ&#8203;ล็อก&#8203;หรือ&#8203;คอมพิวเตอร์&#8203;พัก&#8203;เครื่อง','ล็อก&#8203;โน้ต&#8203;เมื่อ&#8203;ไม่ได้&#8203;ใช้ KillerNotes นาน:','ชื่อ&#8203;นั้น&#8203;มี&#8203;อักขระ&#8203;ที่&#8203;ไม่&#8203;อนุญาต','ชื่อนี้สงวนไว้ เลือกชื่ออื่น',
+  'จบเซสชันไม่ได้ เพราะ&#8203;ยัง&#8203;มี&#8203;การ&#8203;แก้ไข&#8203;ที่&#8203;รอ&#8203;สมุด&#8203;โน้ต&#8203;อยู่ เปิด&#8203;และ&#8203;ปลดล็อก&#8203;สมุด&#8203;โน้ต&#8203;เพื่อ&#8203;บันทึก',
+  'KillerNotes ใช้&#8203;โมเดล&#8203;เสียง&#8203;พูด&#8203;เพื่อ&#8203;ถอด&#8203;เสียง&#8203;ที่&#8203;คุณ&#8203;พูด โมเดล&#8203;ทำงาน&#8203;ใน&#8203;เครื่อง&#8203;นี้&#8203;ทั้งหมด&#8203;และ&#8203;ไม่มี&#8203;การ&#8203;อัปโหลด&#8203;อะไร&#8203;เลย เลือก&#8203;โมเดล&#8203;เพื่อ&#8203;ดาวน์โหลด',
+  'เปิด&#8203;โฟลเดอร์&#8203;ข้อมูล','แสดงในโฟลเดอร์','ใส่ไฟล์ .db ลงในคลิปบอร์ด แล้ว&#8203;วาง&#8203;ใน&#8203;โฟลเดอร์&#8203;หรือ&#8203;อีเมล&#8203;เพื่อ&#8203;แชร์','คัดลอก {0} แล้ว วาง&#8203;ใน&#8203;โฟลเดอร์&#8203;หรือ&#8203;อีเมล&#8203;ได้&#8203;เลย'),
  'tr-TR':('Oturum açılınca başlat','Ekran kilitlendiğinde veya bilgisayar uykuya geçtiğinde notları kilitle','KillerNotes şu süre boşta kalınca notları kilitle:','Bu ad, izin verilmeyen karakterler içeriyor','Bu ad ayrılmıştır. Başka bir ad seçin.',
   'Oturum sonlandırılamadı, çünkü bazı değişiklikler hâlâ not defterlerini bekliyor. Kaydetmek için o not defterini açıp kilidini açın.',
   'KillerNotes konuşmayı bir konuşma modeliyle yazıya döker. Tamamen bu makinede çalışır ve hiçbir şey karşıya yüklenmez. İndirmek için birini seçin.',
@@ -129,6 +137,7 @@ TIP={
  'it-IT':'Il blocco dello schermo o la sospensione lo fanno da soli.','ja-JP':'画面のロックやスリープでも自動でこうなります。','kk-KZ':'Экран құлпы не компьютер ұйқысы мұны өзі жасайды.',
  'ko-KR':'화면이 잠기거나 컴퓨터가 절전 모드로 전환되면 자동으로 이렇게 됩니다.','nb-NO':'Når skjermen låses eller maskinen går i hvilemodus, skjer dette av seg selv.','pl-PL':'Zablokowanie ekranu lub uśpienie komputera robi to samo.',
  'pt-BR':'Bloquear a tela ou suspender o computador faz isso sozinho.','ru-RU':'Блокировка экрана или сон компьютера делают это сами.','sl-SI':'Zaklep zaslona ali spanje računalnika to naredi samo.',
+ 'nl-NL':'Dit gebeurt vanzelf als het scherm vergrendelt of de computer in slaapstand gaat.','th-TH':'เมื่อ&#8203;หน้าจอ&#8203;ล็อก&#8203;หรือ&#8203;พัก&#8203;เครื่อง โน้ตจะล็อกเอง',
  'sv-SE':'Det sker automatiskt när skärmen låses eller datorn går i viloläge.','tr-TR':'Ekranın kilitlenmesi ya da bilgisayarın uykuya geçmesi bunu kendiliğinden yapar.','uk-UA':"Блокування екрана чи сон комп'ютера роблять це самі.",
  'ur-PK':'اسکرین کے لاک یا کمپیوٹر کے سلیپ ہونے پر یہ خود ہو جاتا ہے۔','vi-VN':'Khóa màn hình hoặc cho máy ngủ cũng tự làm việc này.','zh-CN':'屏幕锁定或电脑睡眠时也会自动这样做。','zh-TW':'螢幕鎖定或電腦睡眠時也會自動這樣做。',
 }
@@ -151,12 +160,14 @@ QUICK={
  'kk-KZ':'Кеңес: «Жылдам жазбаны» негізгі терезесіз ашу үшін тапсырмалар тақтасындағы KillerNotes белгішесін тінтуірдің оң жақ түймесімен басыңыз.',
  'ko-KR':'팁: 독이나 작업 표시줄의 KillerNotes 아이콘을 오른쪽 클릭하면 기본 창 없이 빠른 메모를 열 수 있습니다.',
  'nb-NO':'Tips: høyreklikk på KillerNotes-ikonet i dokken eller på oppgavelinjen for å åpne Hurtignotat uten hovedvinduet.',
+ 'nl-NL':'Tip: klik met de rechtermuisknop op KillerNotes in het dock of de taakbalk om Snelle notitie te openen zonder het hoofdvenster.',
  'pl-PL':'Wskazówka: kliknij prawym przyciskiem ikonę KillerNotes w doku lub na pasku zadań, aby otworzyć Szybką notatkę bez głównego okna.',
  'pt-BR':'Dica: clique com o botão direito no ícone do KillerNotes na doca ou na barra de tarefas para abrir a Nota rápida sem a janela principal.',
  'ru-RU':'Совет: щёлкните правой кнопкой значок KillerNotes в доке или на панели задач, чтобы открыть «Быструю заметку» без главного окна.',
  'sl-SI':'Namig: z desnim klikom na ikono KillerNotes v doku ali opravilni vrstici odprete Hitri zapisek brez glavnega okna.',
  'sv-SE':'Tips: högerklicka på KillerNotes-ikonen i dockan eller aktivitetsfältet för att öppna Snabbanteckning utan huvudfönstret.',
- 'tr-TR':'İpucu: Hızlı notu ana pencere olmadan açmak için rıhtımdaki veya görev çubuğundaki KillerNotes simgesine sağ tıklayın.',
+ 'th-TH':'เคล็ดลับ: คลิกขวาที่ไอคอน KillerNotes บน&#8203;แถบงาน&#8203;เพื่อ&#8203;เปิด&#8203;โน้ต&#8203;ด่วน&#8203;โดย&#8203;ไม่&#8203;ต้อง&#8203;เปิด&#8203;หน้าต่าง&#8203;หลัก',
+ 'tr-TR':'İpucu:Hızlı notu ana pencere olmadan açmak için rıhtımdaki veya görev çubuğundaki KillerNotes simgesine sağ tıklayın.',
  'uk-UA':'Порада: клацніть правою кнопкою значок KillerNotes у доку або на панелі завдань, щоб відкрити «Швидку нотатку» без головного вікна.',
  'ur-PK':'ٹپ: مرکزی ونڈو کے بغیر فوری نوٹ کھولنے کے لیے ڈاک یا ٹاسک بار میں KillerNotes کے آئیکن پر رائٹ کلک کریں۔',
  'vi-VN':'Mẹo: nhấp chuột phải vào biểu tượng KillerNotes trên dock hoặc thanh tác vụ để mở Ghi chú nhanh mà không cần cửa sổ chính.',
@@ -176,6 +187,7 @@ NODICTIONARY={
  'nb-NO':'Ingen ordliste for stavekontroll er installert. Søk etter {0} blant pakkene','pl-PL':'Nie zainstalowano słownika pisowni. Wyszukaj w pakietach {0}',
  'pt-BR':'Nenhum dicionário ortográfico está instalado. Procure {0} nos pacotes','ru-RU':'Словарь для проверки орфографии не установлен. Найдите в пакетах {0}',
  'sl-SI':'Slovar za preverjanje črkovanja ni nameščen. Med paketi poiščite {0}','sv-SE':'Ingen ordlista för stavningskontroll är installerad. Sök efter {0} bland paketen',
+ 'nl-NL':'Er is geen woordenboek voor de spellingcontrole geïnstalleerd. Zoek in de pakketten naar {0}','th-TH':'ไม่มี&#8203;พจนานุกรม&#8203;ตรวจ&#8203;การ&#8203;สะกด&#8203;ติดตั้ง&#8203;อยู่ ค้นหา {0} ใน&#8203;แพ็กเกจ&#8203;ของ&#8203;ระบบ',
  'tr-TR':'Yüklü bir yazım sözlüğü yok. Paketlerde {0} arayın','uk-UA':'Словник для перевірки правопису не встановлено. Знайдіть у пакунках {0}',
  'ur-PK':'املا کی کوئی لغت انسٹال نہیں ہے۔ پیکیجز میں {0} تلاش کریں','vi-VN':'Chưa cài từ điển chính tả nào. Hãy tìm {0} trong các gói',
  'zh-CN':'未安装拼写词典。请在软件包中搜索 {0}','zh-TW':'未安裝拼字字典。請在套件中搜尋 {0}',
@@ -190,7 +202,7 @@ def said(language,s):
         if n!=1: raise SystemExit('words: %s has %s %d times'%(language,key,n))
     for key,text in zip(KEYS,SAID[language],strict=True): put(key,lambda _,t=text:t)
     def tip(t):
-        first=re.match(r'.*?[.。।۔]',t)
+        first=re.match(r'.*?(?= เมื่อ Windows)' if language=='th-TH' else r'.*?[.。।۔]',t)   # Thai ends a sentence with a space
         if not first or first.end()==len(t): raise SystemExit('words: the lock tip of %s is not two sentences'%language)
         return first.group()+('' if language.startswith(('ja','zh')) else ' ')+TIP[language]
     put('Str_Tip_lock',tip)

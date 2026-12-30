@@ -376,7 +376,7 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal(file, NoteStore.ActiveDbFile);
         });
 
-        /// <summary>The other 27 languages are held against the English one in the phone's StringsTests.</summary>
+        /// <summary>The other 29 languages are held against the English one in the phone's StringsTests.</summary>
         [Fact]
         public void EveryTextOfTheWindowIsThere()
         {

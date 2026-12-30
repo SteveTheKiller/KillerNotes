@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.1.0] - Unreleased
 
-2.1.0 makes the icons beside the note list larger, takes voice recordings along in exports, and lets Android show HTML notes, convert notes and export them.
+2.1.0 takes voice recordings along in exports, lets Android show HTML notes, convert notes and export them, and adds Dutch and Thai.
 
 ### Fixed
 
@@ -45,6 +45,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 - Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.
 - Android exports a note as text, Rich Text, a web page or Markdown, from Share on the note's card.
+- Dutch and Thai, which makes 30 languages.
 
 ## [2.0.2] - 2026-12-28
 

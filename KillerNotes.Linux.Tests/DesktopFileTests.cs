@@ -52,7 +52,7 @@ namespace KillerNotes.Linux.Tests
                 var group = groups["Desktop Action " + id];
                 Assert.Equal(("/opt/KillerNotes/KillerNotes " + argument, name, german), (group["Exec"], group["Name"], group["Name[de]"]));
                 Assert.NotEmpty(group["Icon"]);
-                Assert.Equal(28, group.Keys.Count(k => k.StartsWith("Name")));
+                Assert.Equal(30, group.Keys.Count(k => k.StartsWith("Name")));
             }
             Assert.Equal(DockList.Today, DockList.From([DockList.Today]));
             Assert.Null(DockList.From(["--quick-note"]));

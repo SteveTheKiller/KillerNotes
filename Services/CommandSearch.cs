@@ -23,7 +23,9 @@ namespace KillerNotes.Services
         /// <summary>A row matches when every word of the filter is in its name or its keys.</summary>
         public static bool Matches(string label, string keys, string filter)
         {
-            var words = filter.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            // Thai texts carry a mark without a width between their words, so that lines break there. Nobody types it.
+            label = label.Replace("\u200B", "");
+            var words = filter.Replace("\u200B", "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             return words.All(w => TextFold.FindAll(label, w).Count > 0 || TextFold.FindAll(keys, w).Count > 0);
         }
 

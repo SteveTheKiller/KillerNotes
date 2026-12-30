@@ -39,7 +39,7 @@ namespace KillerNotes.Spelling
         }
 
         // Where a language has many dictionaries and the country has none, the one most people write.
-        private static readonly Dictionary<string, string> Usual = new() { ["en"] = "US", ["de"] = "DE", ["es"] = "ES", ["pt"] = "BR", ["fr"] = "FR", ["nb"] = "NO", ["no"] = "NO" };
+        private static readonly Dictionary<string, string> Usual = new() { ["en"] = "US", ["de"] = "DE", ["es"] = "ES", ["pt"] = "BR", ["fr"] = "FR", ["nb"] = "NO", ["no"] = "NO", ["nl"] = "NL" };
 
         /// <summary>One dictionary for each language that has any, as the path of its files without the endings.</summary>
         internal static List<string> Find(IEnumerable<string> places, IEnumerable<string> languages)

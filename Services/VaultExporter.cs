@@ -61,7 +61,8 @@ namespace KillerNotes.Services
         internal static VaultExportText From(Func<string, string> loc)
         {
             var text = new VaultExportText();
-            foreach (string key in Keys) text._text[key] = loc(key);
+            // Thai texts carry a mark without a width between their words. It is for the screen, not for a file.
+            foreach (string key in Keys) text._text[key] = loc(key).Replace("\u200B", "");
             return text;
         }
 

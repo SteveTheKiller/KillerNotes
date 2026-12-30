@@ -17,7 +17,7 @@ namespace KillerNotes.Screens.Tests
         public void EveryTextWithALineBreakKeepsIt()
         {
             string[] files = [.. Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml"), .. Directory.GetFiles(Path.Combine(Repo(), "Screens", "Strings"), "*.xaml")];
-            Assert.Equal(56, files.Length);
+            Assert.Equal(60, files.Length);
             string[] lost = [.. files.SelectMany(file => (XDocument.Load(file, LoadOptions.PreserveWhitespace).Root?.Elements() ?? [])
                 .Where(text => text.Value.Trim().Contains('\n') && (string?)text.Attribute(XNamespace.Xml + "space") != "preserve")
                 .Select(text => $"{Path.GetFileName(file)}: {text.Attribute(Key)?.Value}"))];
@@ -30,7 +30,7 @@ namespace KillerNotes.Screens.Tests
         public void EveryLanguageHasTheSentencesAboutSync()
         {
             string[] files = Directory.GetFiles(Path.Combine(Repo(), "Strings"), "*.xaml");
-            Assert.Equal(28, files.Length);
+            Assert.Equal(30, files.Length);
             var keys = Texts(files.Single(f => Path.GetFileName(f) == "en-US.xaml")).Where(t => t.Key.StartsWith(SyncSentences.Start, StringComparison.Ordinal)).ToDictionary(t => t.Key, t => Places(t.Value).Count());
             foreach (var (key, with) in SyncSentences.Keys.Concat(SyncDesk.Keys)) keys[key] = with;
             var wrong = new List<string>();

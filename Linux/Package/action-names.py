@@ -10,7 +10,7 @@ def locale(name):
 
 def said(text, key):
     found = re.search(r'x:Key="%s"[^>]*>([^<]+)<' % key, text)
-    return found and found[1].strip()
+    return found and found[1].replace('&#8203;', '').strip()   # Thai's marks for line breaks
 
 languages = {locale(os.path.basename(f)[:-5]): open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(strings, '*.xaml'))}
 english = languages.pop('en')

@@ -96,7 +96,7 @@ EOF
 
 glibc=$(objdump -T "$app"/KillerNotes "$app"/*.so* | grep -oP 'GLIBC_\K[0-9.]+' | sort -V | tail -1)
 # ICU, OpenSSL, PulseAudio and the X11 and Wayland libraries are opened by name while it runs, so nothing in the files lists them.
-# The Noto fonts draw Chinese, Japanese, Korean, Hindi and Bengali, which the fonts inside the app do not have.
+# The Noto fonts draw Chinese, Japanese, Korean, Hindi, Bengali and Thai, which the fonts inside the app do not have.
 cat > "$root/DEBIAN/control" <<EOF
 Package: killernotes
 Version: $version
@@ -152,8 +152,8 @@ Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bi
 Requires: libxkbcommon.so.0()(64bit), libwayland-client.so.0()(64bit), libwayland-cursor.so.0()(64bit)
 Requires: libpulse.so.0()(64bit), libpulse-simple.so.0()(64bit)
 Recommends: xdg-desktop-portal, liberation-fonts, google-noto-sans-fonts, google-noto-sans-cjk-fonts, xdg-utils
-# Fedora splits Noto by script, so Hindi and Bengali need their own (Debian's fonts-noto-core holds them).
-Recommends: google-noto-sans-devanagari-fonts, google-noto-sans-bengali-fonts
+# Fedora splits Noto by script, so Hindi, Bengali and Thai need their own (Debian's fonts-noto-core holds them).
+Recommends: google-noto-sans-devanagari-fonts, google-noto-sans-bengali-fonts, google-noto-sans-thai-fonts
 # The file window's icons come from the desktop's theme, read by gdk-pixbuf (SVG through librsvg); drawn ones stand in without them.
 Recommends: libgdk_pixbuf-2.0.so.0()(64bit), shared-mime-info
 # Spell check's English dictionary: Fedora calls it hunspell-en-US and openSUSE myspell-en_US.

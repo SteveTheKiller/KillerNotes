@@ -20,13 +20,13 @@ namespace KillerNotes.Linux.Window.Tests
             var ring = TopLevel.GetTopLevel(menu)!.GetVisualDescendants().OfType<Control>().First(c => c.GetType().Name == "FocusRing" && c.IsEffectivelyVisible);
             Assert.Equal(new Point(-8, 0), ring.TranslatePoint(new Point(), row));   // around the row that lights up under the mouse, not through its circle
             Assert.Equal(Locale.Ar, press(Key.Down)?.Tag);
-            Assert.Equal(Locale.KoKR, press(Key.Right)?.Tag);
-            Assert.Equal(Locale.KkKZ, press(Key.Up)?.Tag);
+            Assert.Equal(Locale.NbNO, press(Key.Right)?.Tag);
+            Assert.Equal(Locale.KoKR, press(Key.Up)?.Tag);
             Assert.Equal(Locale.EnUS, press(Key.Left)?.Tag);
             press(Key.Right);
             Assert.Equal(Locale.EnUS, LocaleManager.Current);   // going there doesn't pick it
-            Assert.Equal(Locale.KkKZ, press(Key.Space)?.Tag);
-            Assert.Equal(Locale.KkKZ, LocaleManager.Current);
+            Assert.Equal(Locale.KoKR, press(Key.Space)?.Tag);
+            Assert.Equal(Locale.KoKR, LocaleManager.Current);
             Assert.True(menu.IsOpen);
         });
 

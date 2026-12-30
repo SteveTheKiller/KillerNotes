@@ -13,8 +13,8 @@ namespace KillerNotes.Screens
         [
             ("EnUS", "en-US"), ("Ar", "ar"), ("Bn", "bn"), ("CsCZ", "cs-CZ"), ("De", "de-DE"), ("Es", "es"), ("FaIR", "fa-IR"), ("Fr", "fr-FR"),
             ("HeIL", "he-IL"), ("HiIN", "hi-IN"), ("HuHU", "hu-HU"), ("IdID", "id-ID"), ("ItIT", "it-IT"), ("JaJP", "ja-JP"), ("KkKZ", "kk-KZ"),
-            ("KoKR", "ko-KR"), ("NbNO", "nb-NO"), ("PlPL", "pl-PL"), ("PtBR", "pt-BR"), ("RuRU", "ru-RU"), ("SlSI", "sl-SI"), ("SvSE", "sv-SE"),
-            ("TrTR", "tr-TR"), ("UkUA", "uk-UA"), ("UrPK", "ur-PK"), ("ViVN", "vi-VN"), ("ZhCN", "zh-CN"), ("ZhTW", "zh-TW"),
+            ("KoKR", "ko-KR"), ("NbNO", "nb-NO"), ("NlNL", "nl-NL"), ("PlPL", "pl-PL"), ("PtBR", "pt-BR"), ("RuRU", "ru-RU"), ("SlSI", "sl-SI"), ("SvSE", "sv-SE"),
+            ("ThTH", "th-TH"), ("TrTR", "tr-TR"), ("UkUA", "uk-UA"), ("UrPK", "ur-PK"), ("ViVN", "vi-VN"), ("ZhCN", "zh-CN"), ("ZhTW", "zh-TW"),
         ];
 
         private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
