@@ -97,7 +97,8 @@ namespace KillerNotes.Screens
             Put(field, 1, 0);
 
             var plus = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { K.Icon("plus", 15, K.OnPrimary), K.Painted(W["Card_NewNote"], 21, K.P.Flat(K.OnPrimary)) } };
-            var create = K.Button(plus, W["Card_NewNote"], () => _app.NewNote(), 44);
+            // On a narrow phone long words get smaller, as a long name on a card does.
+            var create = K.Button(new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new(8, 0), Child = plus }, W["Card_NewNote"], () => _app.NewNote(), 44);
             var more = K.IconButton("down", W["TT_NewMenu"], ChooseNew, 12, 42, K.OnPrimary);
             foreach (var part in new[] { create, more }) K.MakePrimary(part);
             double corner = K.P.Corner().TopLeft;

@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
 - On Linux and Android, the numbers of an English list no longer cover its text when the app is in Hebrew, Arabic, Persian or Urdu, and a Hebrew or Arabic list in an English app has the period on the correct side of its numbers.
 - On Linux, locking after idle time works on KDE, where it measured the time wrong, and counts the time the computer was asleep.
+- On Android, the New note button shows all of its words on narrow phones.
 - `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
 - Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and the command line keeps its Markdown signs too.
 

@@ -163,6 +163,36 @@ namespace KillerNotes.Screens.Tests
             }
         }
 
+        // On a narrow phone the words get smaller instead of losing their end, in every language.
+        [Theory]
+        [InlineData(320)]
+        [InlineData(360)]
+        public async Task TheNewNoteButtonShowsAllOfItsWords(double width)
+        {
+            var cut = new List<string>();
+            foreach (var (language, _) in Words.Languages)
+            {
+                Start("Dark", language);
+                await Phone.Run(Folder, phone =>
+                {
+                    phone.App.OpenPanel();
+                    phone.Settle();
+                    string words = phone.App.Kit.W["Card_NewNote"];
+                    var label = phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == words);
+                    var button = label.GetVisualAncestors().OfType<Button>().First();
+                    var parts = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Cast<Control>().Append(label);
+                    foreach (var part in parts)
+                    {
+                        double a = part.TranslatePoint(default, button)!.Value.X, b = part.TranslatePoint(new(part.Bounds.Width, 0), button)!.Value.X;
+                        if (Math.Min(a, b) < 0 || Math.Max(a, b) > button.Bounds.Width) cut.Add($"{language} {part.GetType().Name} {a:0} to {b:0} of {button.Bounds.Width:0}");
+                    }
+                    Assert.False(label.TextLayout.TextLines[0].HasCollapsed);
+                    phone.Picture($"77-{width}-{language}");
+                }, width, 720);
+            }
+            Assert.Empty(cut);
+        }
+
         [Theory]
         [MemberData(nameof(Looks))]
         public async Task ThePagesHaveIconsToo(string theme, string language, double width, double height)
