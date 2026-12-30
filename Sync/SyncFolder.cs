@@ -80,7 +80,7 @@ namespace KillerFamily.Sync
             if (lost) mark.Read.Clear();
             if (lost || since == null) _written.Clear();
 
-            var items = new List<SealedItem>(); long size = 0; bool more = false;
+            var items = new List<SealedItem>(); long size = 0; bool more = false; int unread = 0;
             // Its own files too: after an old backup of the notepad came back, they have what's newer.
             foreach (string device in devices)
             {
@@ -101,15 +101,15 @@ namespace KillerFamily.Sync
                     // But not one of its own files: it would count as delivered, and h can't notice when it goes.
                     if (!ours && device == _me) continue;
                     if (ours ? LengthOf(file.Name) != file.Length : file.Length > 2L * MostInOne) continue;
-                    if (_bad.TryGetValue(id, out var until) && Now() < until) continue;
+                    if (_bad.TryGetValue(id, out var until) && Now() < until) { if (ours) unread++; continue; }
                     if (size > 0 && size + file.Length > MostInOne) { more = true; continue; }
                     var (read, found) = await Items(path, stop).ConfigureAwait(false);
                     if (!read) continue;
-                    if (found == null) { _bad[id] = Now() + TryAgain; continue; }
+                    if (found == null) { _bad[id] = Now() + TryAgain; if (ours) unread++; continue; }
                     items.AddRange(found); size += file.Length; next.Read.Add(id);
                 }
             }
-            return new SyncFound(items, next.ToBytes(), more, lost);
+            return new SyncFound(items, next.ToBytes(), more, lost) { Unread = unread };
         }, stop);
 
         /// <summary>
@@ -200,11 +200,11 @@ namespace KillerFamily.Sync
         /// <summary>Before it writes: what's there, and what was there and hasn't been reported as gone yet.</summary>
         private async Task<Had> Begin(Mark mark, CancellationToken stop)
         {
-            var had = Had.From(await _files.Read(_me + "/h", stop).ConfigureAwait(false)); var own = await Own(stop).ConfigureAwait(false);
+            var had = Had.From(await Read(_me + "/h", stop).ConfigureAwait(false)); var own = await Own(stop).ConfigureAwait(false);
             long there = CountIn(had, own), known = Math.Max(_said, mark.Count);
             _count = Math.Max(_count, Math.Max(there, known));
             // From its first file on, the others can see what this device needs.
-            if (await _files.Read(_me + "/u", stop).ConfigureAwait(false) == null) await _files.Write(_me + "/u", new Uses().ToBytes(), stop).ConfigureAwait(false);
+            if (await Read(_me + "/u", stop).ConfigureAwait(false) == null) await _files.Write(_me + "/u", new Uses().ToBytes(), stop).ConfigureAwait(false);
             await IfPossible(() => Tidy(stop)).ConfigureAwait(false);
             var now = new Had { Whole = had?.Whole ?? 0 };
             now.Files.UnionWith(own);
@@ -341,7 +341,7 @@ namespace KillerFamily.Sync
         private async Task LetGo(IReadOnlyList<string> files, CancellationToken stop)
         {
             _need.ExceptWith(files);
-            var uses = Uses.From(await _files.Read(_me + "/u", stop).ConfigureAwait(false)) ?? new Uses(); long now = Now().Ticks; bool changed = false;
+            var uses = Uses.From(await Read(_me + "/u", stop).ConfigureAwait(false)) ?? new Uses(); long now = Now().Ticks; bool changed = false;
             foreach (string f in files)
                 if (!uses.All.TryGetValue(f, out long since) || since <= Uses.Whole) { uses.All[f] = now; changed = true; }
             var old = uses.All.Where(u => u.Value > Uses.Whole && now - u.Value >= Stays.Ticks).Select(u => u.Key).ToArray();
@@ -367,7 +367,7 @@ namespace KillerFamily.Sync
         /// <summary>Tries again later if it can't be written now. Whoever reads must not wait for that.</summary>
         private Task SayNeeds(CancellationToken stop) => _need.Count == 0 ? Task.CompletedTask : IfPossible(async () =>
         {
-            var uses = Uses.From(await _files.Read(_me + "/u", stop).ConfigureAwait(false)) ?? new Uses(); bool changed = false;
+            var uses = Uses.From(await Read(_me + "/u", stop).ConfigureAwait(false)) ?? new Uses(); bool changed = false;
             foreach (string f in _need) if (!uses.All.TryGetValue(f, out long since) || since > Uses.Whole) { uses.All[f] = Uses.Needed; changed = true; }
             if (changed) await _files.Write(_me + "/u", uses.ToBytes(), stop).ConfigureAwait(false);
             _need.Clear();
@@ -443,21 +443,24 @@ namespace KillerFamily.Sync
 
         // ---- boxes ----
 
-        public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop) => Alone<byte[]?>(async () =>
+        public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop, Func<byte[], bool>? opens = null) => Alone<byte[]?>(async () =>
         {
-            byte[]? found = null; bool fromEntry = false;
+            byte[]? found = null; bool fromEntry = false, newer = false;
             foreach (var f in (await _files.List("", stop).ConfigureAwait(false)).Where(f => !f.IsFolder))
             {
                 bool entry = IsEntry(f.Name), box = f.Name.StartsWith("b", StringComparison.Ordinal) && IsHex(f.Name.Substring(1), Named);
                 bool wanted = (entry || box) && f.Name.Substring(1, Named) == Short(number);
-                if (!box && !wanted || Frame.Inside(Frame.Box, (await ReadNow(f.Name, stop).ConfigureAwait(false)).Bytes) is not { } inside) continue;
+                if (!box && !wanted) continue;
+                byte[]? file = (await ReadNow(f.Name, stop).ConfigureAwait(false)).Bytes;
+                if (Frame.Inside(Frame.Box, file) is not { } inside) { newer |= wanted && Frame.IsNewer(file); continue; }
                 long until; byte[] bytes;
                 try { var from = new SyncReader(inside); until = from.Number(); bytes = from.Bytes(); }
                 catch (SyncFormatException) { continue; }
                 if (box && Now().Ticks - until > ClocksDiffer.Ticks) await IfPossible(() => _files.Delete(f.Name, stop)).ConfigureAwait(false);
-                else if (wanted && !fromEntry) { found = bytes; fromEntry = entry; }
+                else if (wanted && !fromEntry && opens?.Invoke(bytes) != false) { found = bytes; fromEntry = entry; }
             }
-            return found;
+            // Only if none of them is the right one.
+            return found ?? (newer ? throw new SyncPlaceException(SyncProblem.Newer) : (byte[]?)null);
         }, stop);
 
         public Task WriteBox(byte[] number, byte[]? bytes, TimeSpan keep, CancellationToken stop) => Alone(async () =>
@@ -504,10 +507,17 @@ namespace KillerFamily.Sync
         /// <summary>Throws if the whole folder isn't there.</summary>
         private Task IsThere(CancellationToken stop) => _files.List("", stop);
 
+        /// <summary>No device writes anything near these lengths. Whatever is longer was put there by somebody else, and only fills the memory.</summary>
+        private Task<byte[]?> Read(string path, CancellationToken stop)
+        {
+            const int mega = 1024 * 1024; int at = path.LastIndexOf('/');
+            return _files.Read(path, at < 0 || path[at - 1] == 's' ? mega : path[at - 1] == 'p' ? 5 * mega : 2 * MostInOne, stop);
+        }
+
         /// <summary>Not read if somebody has it open, or if it lies online only and there's no connection.</summary>
         private async Task<(bool Read, byte[]? Bytes)> ReadNow(string path, CancellationToken stop)
         {
-            try { return (true, await _files.Read(path, stop).ConfigureAwait(false)); }
+            try { return (true, await Read(path, stop).ConfigureAwait(false)); }
             catch (SyncPlaceException ex) when (ex.Problem == SyncProblem.Unreachable)
             {
                 await IsThere(stop).ConfigureAwait(false);
@@ -562,14 +572,14 @@ namespace KillerFamily.Sync
                 return to.ToArray();
             }
 
-            /// <summary>Null if it isn't there or isn't whole. A format after this one asks for a newer app.</summary>
-            internal static byte[]? Inside(byte kind, byte[]? file)
-            {
-                if (file == null || file.Length < Least || !Start.SequenceEqual(file.Take(Start.Length))) return null;
-                if (SyncBytes.Compare(SyncCrypto.Sha256(SyncBytes.Cut(file, 0, file.Length - 32)), SyncBytes.Cut(file, file.Length - 32, 32)) != 0) return null;
-                if (file[4] != 1) throw new SyncPlaceException(SyncProblem.Newer);
-                return file[5] == kind ? SyncBytes.Cut(file, 6, file.Length - Least) : null;
-            }
+            /// <summary>
+            /// Null if it isn't there, isn't whole or has a later format. Nobody needs a key for this much, so one such file must never
+            /// stop anything. A device with a newer app says so in an item of its own.
+            /// </summary>
+            internal static byte[]? Inside(byte kind, byte[]? file) => IsWhole(file) && file![4] == 1 && file[5] == kind ? SyncBytes.Cut(file, 6, file.Length - Least) : null;
+            internal static bool IsNewer(byte[]? file) => IsWhole(file) && file![4] != 1;
+            private static bool IsWhole(byte[]? file) => file != null && file.Length >= Least && Start.SequenceEqual(file.Take(Start.Length))
+                && SyncBytes.Compare(SyncCrypto.Sha256(SyncBytes.Cut(file, 0, file.Length - 32)), SyncBytes.Cut(file, file.Length - 32, 32)) == 0;
         }
 
         /// <summary>h: the files with items and steps that this device has put there.</summary>

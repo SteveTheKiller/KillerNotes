@@ -27,8 +27,8 @@ namespace KillerFamily.Sync
     {
         /// <summary>Nothing if this folder doesn't exist inside the whole one.</summary>
         Task<IReadOnlyList<SyncListed>> List(string folder, CancellationToken stop);
-        /// <summary>Null if there's no such file.</summary>
-        Task<byte[]?> Read(string file, CancellationToken stop);
+        /// <summary>Null if there's no such file, and nothing in it if it's longer than <paramref name="most"/>. Somebody else may have put it there.</summary>
+        Task<byte[]?> Read(string file, int most, CancellationToken stop);
         /// <summary>All of it is there afterwards, or nothing of it. Makes the folders it needs, but never the whole one.</summary>
         Task Write(string file, byte[] bytes, CancellationToken stop);
         /// <summary>Does nothing if it's gone already.</summary>
@@ -51,17 +51,33 @@ namespace KillerFamily.Sync
             return at.EnumerateFileSystemInfos().Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
         }, stop);
 
-        public Task<byte[]?> Read(string file, CancellationToken stop) => Do<byte[]?>(() =>
+        public Task<byte[]?> Read(string file, int most, CancellationToken stop) => Do<byte[]?>(() =>
         {
             try
             {
+                string at = At(file); if (LengthOf(at) is var length && (length <= 0 || length > most)) return Array.Empty<byte>();
                 // Without getting in the way of a program that's just putting it there.
-                using var stream = new FileStream(At(file), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                var to = new MemoryStream(); stream.CopyTo(to);
+                using var stream = new FileStream(at, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var to = new MemoryStream((int)length); byte[] some = new byte[81920];
+                for (int read; (read = stream.Read(some, 0, some.Length)) > 0; to.Write(some, 0, read))
+                {
+                    stop.ThrowIfCancellationRequested();
+                    if (to.Length + read > most) return Array.Empty<byte>();   // it has grown since
+                }
                 return to.ToArray();
             }
             catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { IsThere(); return null; }
         }, stop);
+
+        // On Linux a pipe or a device has no length, and nobody would ever get to the end of it. So neither is opened, also not through a link.
+        private static long LengthOf(string at)
+        {
+            var file = new FileInfo(at);
+#if NET
+            if (Path.DirectorySeparatorChar == '/' && file.ResolveLinkTarget(true) is FileInfo real) file = real;
+#endif
+            return file.Length;
+        }
 
         public Task Write(string file, byte[] bytes, CancellationToken stop) => Do(() =>
         {

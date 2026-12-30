@@ -87,7 +87,7 @@ namespace KillerFamily.Sync
         public async Task<SyncGuest?> Guest(SyncInvitation invitation, CancellationToken stop)
         {
             SyncGuest? guest = null;
-            await Somewhere(async p => { if (guest == null && await p.ReadBox(invitation.Code.Place, stop).ConfigureAwait(false) is { } box && invitation.Code.OpenHello(box, out var device, out string name, out byte[] pass)) guest = new SyncGuest(device!, name, pass); }).ConfigureAwait(false);
+            await Somewhere(async p => { if (guest == null && await p.ReadBox(invitation.Code.Place, stop, b => invitation.Code.OpenHello(b, out _, out _, out _)).ConfigureAwait(false) is { } box && invitation.Code.OpenHello(box, out var device, out string name, out byte[] pass)) guest = new SyncGuest(device!, name, pass); }).ConfigureAwait(false);
             return guest;
         }
 

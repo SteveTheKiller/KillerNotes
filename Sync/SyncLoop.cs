@@ -56,6 +56,8 @@ namespace KillerFamily.Sync
             internal SyncProblem? Trouble;
             /// <summary>It was read to the end since the app was started, and when that was the last time.</summary>
             internal bool Read; internal DateTime At;
+            /// <summary>There are files that can't be read, so nobody can say that it's all here.</summary>
+            internal bool Unread;
             /// <summary>Something went there or was refused, so it has to be read again.</summary>
             internal bool Again;
             /// <summary>In how many steps this device has looked for older ones that it doesn't keep.</summary>
@@ -417,7 +419,7 @@ namespace KillerFamily.Sync
                 while (at < items.Count);
                 // If it ends in between, the rest still counts as missing, and goes there once more.
                 while (!found.More && told < road.Stored.Count) await In(b => { Delivered(b, Spent()); return 0; }, stop).ConfigureAwait(false);
-                mark = found.Next; more = found.More;
+                mark = found.Next; more = found.More; road.Unread = found.Unread > 0;
 
                 void Delivered(SyncBook b, TimeSpan since)
                 {
@@ -640,8 +642,8 @@ namespace KillerFamily.Sync
             foreach (var road in _roads)
             {
                 string note = LastNote + (int)road.Way; var missing = store.Lacking(road.Way).ToArray(); int files = road.Way == SyncWay.Local ? 0 : b.Files(road.Way).Count(f => !load.Contains(f));   // what isn't here can't go either
-                var state = Removed ? SyncState.Removed : road.Trouble is { } problem ? Of(problem) : !road.Place.Ordered && Forked ? SyncState.Forked : b.NeedsUpdate(road.Way) ? SyncState.Newer
-                    : holds || !road.Read || here > 0 || missing.Length > 0 || b.CantRead(road.Way) ? SyncState.Working : SyncState.UpToDate;
+                var state = Removed ? SyncState.Removed : road.Trouble is { } problem ? Of(problem) : !road.Place.Ordered && Forked ? SyncState.Forked : b.NeedsUpdate(road.Way) || road.Unread && WhoReadsMore() != null ? SyncState.Newer
+                    : holds || !road.Read || here > 0 || missing.Length > 0 || road.Unread || b.CantRead(road.Way) ? SyncState.Working : SyncState.UpToDate;
                 var kept = At(store.GetNote(note)); road.Last ??= kept;
                 if (state == SyncState.UpToDate)
                 {
@@ -656,7 +658,7 @@ namespace KillerFamily.Sync
             var leaving = Leaving(); var devices = b.List.Members.Select(m => Device(m.Id, m.Name)).ToArray();
             var by = going.Select(e => News(e).Device).Distinct().Select(d => b.List.NameOf(d) ?? "").Where(n => n.Length > 0).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             var server = _roads.Where(r => r.Place is ISyncServer).Select(LastLook).Cast<(DateTime? At, long Used, long Limit, DateTime? Ends, HashSet<string> Unknown)?>().FirstOrDefault();
-            var newer = ways.All(w => w.State != SyncState.Newer) ? null : b.List.Members.FirstOrDefault(m => !m.Id.Equals(_me.Keys.Id) && store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("reads")?.Here is { Length: 1 } reads && reads[0] > Reads);
+            var newer = ways.All(w => w.State != SyncState.Newer) ? null : WhoReadsMore();
             var vanished = asks ? new SyncVanished(going.Length, of, by, going.SelectMany(e => SyncBytes.FromHex(What(e))!).ToArray()) : null;
             return new SyncStatus(ways, send.Count + here, store.Waiting().Count(n => !asked.Contains(n) && !n.Kind.StartsWith(Own, StringComparison.Ordinal)), devices, vanished, b.LeftOut)
             {
@@ -665,6 +667,7 @@ namespace KillerFamily.Sync
                 RemovedBy = b.RemovedBy?.By, RemovedOn = b.RemovedBy?.On, NewerOn = newer?.Name, Offers = _offers, Wrong = b.Wrong,
             };
 
+            SyncMember? WhoReadsMore() => b.List.Members.FirstOrDefault(m => !m.Id.Equals(_me.Keys.Id) && store.Get(new ItemName(OnePass, m.Id))?.Full.Shown("reads")?.Here is { Length: 1 } reads && reads[0] > Reads);
             SyncDevice Device(SyncId device, string name)
             {
                 var day = DayOf(device); bool isHeard = _heard.TryGetValue(device, out var heard) && !(day > heard);

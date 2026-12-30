@@ -170,7 +170,7 @@ namespace KillerFamily.Sync
 
         // ---- boxes: whoever pairs has no token yet, so none is ever sent ----
 
-        public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop) => Send(HttpMethod.Get, "box/" + SyncBytes.ToHex(number), false, null, null, Short, stop);
+        public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop, Func<byte[], bool>? opens = null) => Send(HttpMethod.Get, "box/" + SyncBytes.ToHex(number), false, null, null, Short, stop);
         public Task WriteBox(byte[] number, byte[]? bytes, TimeSpan keep, CancellationToken stop) => bytes == null
             ? Send(HttpMethod.Delete, "box/" + SyncBytes.ToHex(number), false, null, null, Short, stop)
             : Send(HttpMethod.Put, "box/" + SyncBytes.ToHex(number), false, bytes, (int)Math.Max(1, Math.Min(keep.TotalSeconds, LongestBox.TotalSeconds)), Short, stop);

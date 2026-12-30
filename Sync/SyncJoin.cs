@@ -39,7 +39,7 @@ namespace KillerFamily.Sync
         /// <summary>Who invites, and into what. It asks nobody anything.</summary>
         /// <param name="boxes">Where the other device may have put it: <see cref="SyncServer.ForBoxes(Uri?)"/> or <see cref="SyncFolder.ForBoxes"/>. The one with the card is the one to <c>Ask</c> with.</param>
         /// <returns>Null if the code was used already or its time is up.</returns>
-        public static async Task<SyncCard?> Look(SyncCode code, ISyncPlace boxes, CancellationToken stop) => await boxes.ReadBox(code.Place, stop).ConfigureAwait(false) is { } box ? code.OpenCard(box) : null;
+        public static async Task<SyncCard?> Look(SyncCode code, ISyncPlace boxes, CancellationToken stop) => await boxes.ReadBox(code.Place, stop, b => code.OpenCard(b) != null).ConfigureAwait(false) is { } box ? code.OpenCard(box) : null;
 
         /// <summary>Says who this device is. The other one asks its person now.</summary>
         /// <param name="file">Where the calendar or notepad is.</param>
@@ -68,7 +68,7 @@ namespace KillerFamily.Sync
             if (code == null || SyncSelf.Load(secrets, from.Id()) is not { } me) { await app.Together(() => app.Store.PutNote(Note, null), stop).ConfigureAwait(false); return null; }
             var join = new SyncJoin(app, secrets, me, boxes(way), code, until) { Now = now };
             // Maybe it ended before it had said anything.
-            if (now() < until && await join._boxes.ReadBox(code.Place, stop).ConfigureAwait(false) is { } box && code.OpenCard(box) != null) await join.Hello(name, stop).ConfigureAwait(false);
+            if (now() < until && await join._boxes.ReadBox(code.Place, stop, b => code.OpenCard(b) != null).ConfigureAwait(false) is { } box && code.OpenCard(box) != null) await join.Hello(name, stop).ConfigureAwait(false);
             return join;
         }
 
@@ -80,7 +80,7 @@ namespace KillerFamily.Sync
         /// <summary>Whether the other device has answered. With a yes, sync is turned on here.</summary>
         public async Task<SyncAnswer> Look(CancellationToken stop)
         {
-            byte[]? box = await _boxes.ReadBox(_code.Answer, stop).ConfigureAwait(false);
+            byte[]? box = await _boxes.ReadBox(_code.Answer, stop, b => _code.OpenWelcome(b, _me.Keys, out _, out _) || _code.IsNo(b)).ConfigureAwait(false);
             if (box != null && _code.OpenWelcome(box, _me.Keys, out var list, out var keys))
             {
                 // Somebody may have changed their mind in the same moment. Either the note goes first, or this does, and never only the keys.

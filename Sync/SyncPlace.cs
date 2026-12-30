@@ -25,6 +25,8 @@ namespace KillerFamily.Sync
         public bool More { get; }
         /// <summary>What this device had put there is gone. <see cref="SyncBook.Lost"/> puts it back.</summary>
         public bool Lost { get; }
+        /// <summary>How many files are there as a whole and can't be read. They're damaged, or from a newer app.</summary>
+        public int Unread { get; internal set; }
     }
 
     /// <summary>A step of the device list, as it lies there.</summary>
@@ -135,7 +137,8 @@ namespace KillerFamily.Sync
 
         // ---- boxes for pairing and recovery, under numbers that come from a code (SyncCode) ----
 
-        Task<byte[]?> ReadBox(byte[] number, CancellationToken stop);
+        /// <param name="opens">Whether it's the right one. In a folder anybody can put others under the same number, and the first that opens is taken.</param>
+        Task<byte[]?> ReadBox(byte[] number, CancellationToken stop, Func<byte[], bool>? opens = null);
         /// <param name="bytes">Null takes the box away. It never touches a recovery code's entry.</param>
         /// <param name="keep">How long it stays.</param>
         Task WriteBox(byte[] number, byte[]? bytes, TimeSpan keep, CancellationToken stop);

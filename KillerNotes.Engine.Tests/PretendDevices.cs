@@ -123,7 +123,7 @@ namespace KillerNotes.Engine.Tests
             public Task Admit(byte[] newcomer, byte[] pass, CancellationToken stop) => throw new NotSupportedException();
             public Task LockOut(byte[] who, CancellationToken stop) => throw new NotSupportedException();
             public Task Paper(byte[] paper, byte[] pass, byte[] box, byte[] entry, CancellationToken stop) => throw new NotSupportedException();
-            public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop) => throw new NotSupportedException();
+            public Task<byte[]?> ReadBox(byte[] number, CancellationToken stop, Func<byte[], bool>? opens = null) => throw new NotSupportedException();
             public Task WriteBox(byte[] number, byte[]? bytes, TimeSpan keep, CancellationToken stop) => throw new NotSupportedException();
             // It never calls back, so whoever wants to know has to ask.
             public Task Wait(CancellationToken stop) => Task.FromException(new SyncPlaceException(SyncProblem.Unreachable));

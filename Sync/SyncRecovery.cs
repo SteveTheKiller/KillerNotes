@@ -111,7 +111,7 @@ namespace KillerFamily.Sync
                 {
                     // This device may know it although it never got there.
                     byte[]? known = await In(b => _app.Store.All().Where(e => e.Name.Kind == OneCode).Select(e => CodeOf(b, e.Name.Id)).FirstOrDefault(k => k != null && SyncBytes.Compare(k.Place, c.Place) == 0)?.Entry, stop).ConfigureAwait(false);
-                    foreach (byte[]? e in new[] { known, known == null ? await by.Place.ReadBox(c.Place, stop).ConfigureAwait(false) : null }) if (e != null && c.OpenRecovery(e, out var keys, out _, out _)) return (keys, e);
+                    foreach (byte[]? e in new[] { known, known == null ? await by.Place.ReadBox(c.Place, stop, b => c.OpenRecovery(b, out _, out _, out _)).ConfigureAwait(false) : null }) if (e != null && c.OpenRecovery(e, out var keys, out _, out _)) return (keys, e);
                     return (null, null);
                 }
                 // Otherwise it would go only after 7 days. If this was done before, it isn't let in anymore.
@@ -182,7 +182,7 @@ namespace KillerFamily.Sync
         }
         internal static async Task<(SyncRecovered, DateTime?)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, Func<string, bool> isThere, CancellationToken stop)
         {
-            if (await boxes.ReadBox(code.Place, stop).ConfigureAwait(false) is not { } entry || !code.OpenRecovery(entry, out var paper, out var list, out var keys)) return (SyncRecovered.NotThere, null);
+            if (await boxes.ReadBox(code.Place, stop, b => code.OpenRecovery(b, out _, out _, out _)).ConfigureAwait(false) is not { } entry || !code.OpenRecovery(entry, out var paper, out var list, out var keys)) return (SyncRecovered.NotThere, null);
             byte[]? made = null, was = null; if (!await app.Together(() => { made = app.Store.GetNote(SelfNote); was = app.Store.GetNote(MeNote); }, stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
             var place = way(new SyncDoor(keys!, paper!.Id, code.Token)); var book = new SyncBook(new InMemory(), paper, list!, keys!);
             var early = new List<SyncListStep>();   // an end of the 7 days that came too early, and everything behind it, as long as the list hasn't gone on without it
