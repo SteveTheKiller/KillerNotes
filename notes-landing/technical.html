@@ -126,7 +126,7 @@
 <button class="lang-item" data-lang="ar">العربية</button><button class="lang-item" data-lang="he">עברית</button><button class="lang-item" data-lang="fa">فارسی</button><button class="lang-item" data-lang="ur">اردو</button>
 <button class="lang-item" data-lang="hi">हिन्दी</button><button class="lang-item" data-lang="id">Bahasa Indonesia</button>
 <button class="lang-item" data-lang="kk">&#1178;&#1072;&#1079;&#1072;&#1179;&#1096;&#1072;</button>
-<button class="lang-item" data-lang="nb">Norsk bokm&#229;l</button><button class="lang-item" data-lang="pl">Polski</button>
+<button class="lang-item" data-lang="nb">Norsk bokm&#229;l</button><button class="lang-item" data-lang="nl">Nederlands</button><button class="lang-item" data-lang="th">ไทย</button><button class="lang-item" data-lang="pl">Polski</button>
 <button class="lang-item" data-lang="hu">Magyar</button>
 <button class="lang-item" data-lang="pt">Portugu&#234;s (Brasil)</button><button class="lang-item" data-lang="ru">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</button>
 <button class="lang-item" data-lang="sl">Slovenščina</button><button class="lang-item" data-lang="sv">Svenska</button><button class="lang-item" data-lang="tr">T&#252;rk&#231;e</button>
@@ -369,7 +369,7 @@
 <tr><td data-i18n="t_spec_r11k">Syntax highlighting</td><td data-i18n="t_spec_r11v">16 languages, detected per paragraph; applied as TextEffects, stored text unchanged</td></tr>
 <tr><td data-i18n="t_spec_r12k">Drawing</td><td data-i18n="t_spec_r12v">SketchPad vector object list, flattened to an image in the note and reopenable for editing</td></tr>
 <tr><td data-i18n="t_spec_r13k">Themes</td><td data-i18n="t_spec_r13v">14 (98SE, Trash Polka, Black, Blood, Cyanotic, Dark, Decay, Delirium, Ectoplasm, Greed, Light, Malaise, Mourning, Sepulchre), live-switchable with per-theme accents</td></tr>
-<tr><td data-i18n="t_spec_r14k">Languages</td><td data-i18n="t_spec_r14v">28 (en, ar, bn, cs, de, es, fa, fr, he, hi, hu, id, it, ja, kk, ko, nb, pl, pt-BR, ru, sl, sv, tr, uk, ur, vi, zh-Hans, zh-Hant), live-switchable, right-to-left for ar, fa, he and ur, en-US fallback</td></tr>
+<tr><td data-i18n="t_spec_r14k">Languages</td><td data-i18n="t_spec_r14v">30 (en, ar, bn, cs, de, es, fa, fr, he, hi, hu, id, it, ja, kk, ko, nb, nl, pl, pt-BR, ru, sl, sv, th, tr, uk, ur, vi, zh-Hans, zh-Hant), live-switchable, right-to-left for ar, fa, he and ur, en-US fallback</td></tr>
 <tr><td data-i18n="t_spec_r15k">Share formats</td><td data-i18n="t_spec_r15v">.knote (single note), .kndb (whole database), file associations per user or for all users</td></tr>
 <tr><td data-i18n="t_spec_r16k">Import</td><td data-i18n="s160_spec_import">.txt, .log, .md, .html, .htm, .rtf, png/jpg/jpeg/gif/bmp images; folders of Markdown notes (KillerNotes export, Obsidian vault, other apps)</td></tr>
 <tr><td data-i18n="t_spec_r17k">Export</td><td>.md, <span data-i18n="s160_spec_export">.txt, .rtf, self-contained .html; whole notepad as a dated Markdown folder with attachments, report and manifest; notes also share as .knote</span></td></tr>
@@ -439,7 +439,7 @@
 <tr><td data-i18n="t_audio_r3k">Recommended</td><td data-i18n="t_audio_r3v"><code>ggml-base.en.bin</code></td><td data-i18n="t_audio_r3x2">142 MB</td><td data-i18n="t_audio_r3x3">The usual choice. Accurate enough to correct rather than rewrite, and quick on most machines.</td></tr>
 <tr><td data-i18n="t_audio_r4k">Most accurate</td><td data-i18n="t_audio_r4v"><code>ggml-small.en.bin</code></td><td data-i18n="t_audio_r4x2">466 MB</td><td data-i18n="t_audio_r4x3">Most accurate of the three. Noticeably slower on an older laptop.</td></tr>
 </table>
-<p data-i18n="s160_t_models">All three are the English-only (<code>.en</code>) builds, pulled from <code>huggingface.co/ggerganov/whisper.cpp</code> - whisper.cpp's own repository, not a mirror - and written to <code>%LOCALAPPDATA%\KillerNotes\models</code>, where they stay across updates. The one you chose is used, or the largest if that one is gone. Delete a file to reclaim the space; the chooser reopens from the right-click menu on the microphone in the sidebar rail, or with <code>Alt+Q</code>.</p>
+<p data-i18n="s160_t_models">All three are the English-only (<code>.en</code>) builds, pulled from <code>huggingface.co/ggerganov/whisper.cpp</code> - whisper.cpp's own repository, not a mirror - and written to <code>%LOCALAPPDATA%\KillerNotes\models</code>, where they stay across updates. The one you chose is used, or the largest if that one is gone. Delete a file to reclaim the space; the chooser reopens from the right-click menu on the microphone in the sidebar rail, or with <code>Alt+Q</code>. For other languages KillerNotes downloads the multilingual model of the same size.</p>
 <p data-i18n="t_audio_p7">All three audio natives are cross-compiled from their upstream release tarballs rather than taken from a mirror; the tarballs, hashes and exact build commands are in the source tree, and LAME's LGPL source is attached to every release.</p>
 </section>
 
@@ -463,7 +463,7 @@
 
 <section class="tech-sec" id="localization">
 <h2 data-i18n="t_loc_h">Localization</h2>
-<p data-i18n="t_loc_p1">The interface ships in twenty-eight languages: English, Arabic, Bengali, Czech, German, Spanish, Persian, French, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian (Bokmål), Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian, Urdu, Vietnamese, Simplified Chinese, Traditional Chinese, Slovenian and Swedish. Arabic, Hebrew, Persian and Urdu lay the whole interface out right to left. Switching is live - no restart, no relaunch - because every string is a <code>DynamicResource</code> lookup against a merged ResourceDictionary that is swapped in place, the same mechanism the themes use.</p>
+<p data-i18n="t_loc_p1">The interface ships in thirty languages: English, Arabic, Bengali, Czech, German, Spanish, Persian, French, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian (Bokmål), Dutch, Polish, Brazilian Portuguese, Russian, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Simplified Chinese, Traditional Chinese, Slovenian and Swedish. Arabic, Hebrew, Persian and Urdu lay the whole interface out right to left. Switching is live - no restart, no relaunch - because every string is a <code>DynamicResource</code> lookup against a merged ResourceDictionary that is swapped in place, the same mechanism the themes use.</p>
 <p data-i18n="t_loc_p2">Translation covers the whole surface, not just the menus: dialogs, tooltips, context menus, the status bar, the keyboard-shortcut overlay and its visual keyboard map. The shortcut <i>keycaps</i> stay in English on purpose - a key is a physical thing, and translating "Ctrl" helps nobody - while their descriptions are translated.</p>
 <p data-i18n="t_loc_p3">Each language is one XAML file in <code>Strings/</code>, plus a small code change that adds it to the language list. Missing keys fall back to en-US instead of rendering blank.</p>
 </section>
@@ -552,9 +552,11 @@
 <script src="kn-i18n-201.js?v=2"></script>
 <script src="kn-i18n-privacy.js?v=1"></script>
 <script src="kn-i18n-sync.js?v=2"></script>
-<script src="kn-i18n-themes.js?v=1"></script>
+<script src="kn-i18n-210.js?v=1"></script>
+<script src="kn-i18n-nl.js?v=1"></script><script src="kn-i18n-th.js?v=1"></script>
+<script src="kn-i18n-themes.js?v=2"></script>
 <script src="trash-polka.js?v=2"></script>
-<script src="kn.js?v=23"></script>
+<script src="kn.js?v=24"></script>
 <script>
 (function(){
   var lb=document.getElementById('dlightbox'), inner=document.getElementById('dlbInner');
