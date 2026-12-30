@@ -1446,29 +1446,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Жаңартудан кейін өзгерістер тізімін көрсету</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Синхрондау өшірулі.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Бұл осы құрылғыдағы басқа синхрондалатын кітапшаның көшірмесі, ол өздігінен синхрондалмайды. Синхрондалуы керек болса, оны жаңа құрылғы сияқты қосыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Бұл кітапша басқа құрылғыда синхрондалған. Оны мұнда да синхрондау үшін осы құрылғыны қайта қосыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Жүйе синхрондау кілттерін бермей тұр. Кілттер қоймасы құлыпталған болса, оның құлпын ашып, әрекетті қайталаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Синхрондалатын кітапшаның бұл көшірмесі синхрондалмайды.
+Оны да синхрондау үшін жаңа құрылғы сияқты қосыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Бұл кітапша басқа құрылғыда синхрондалған.
+Оны мұнда да синхрондау үшін осы құрылғыны қайта қосыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Осы құрылғыдағы синхрондау кілттерін оқу мүмкін емес.
+Кілттер қоймасы құлыпталған болса, оның құлпын ашып, әрекетті қайталаңыз.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Басқа құрылғыдағы келісім күтілуде.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Синхрондау басталып жатыр.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Синхрондау кезінде бірдеңе дұрыс болмады. Жазбаларыңыз осында аман, синхрондау өзі қайта әрекет жасайды.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Осы интернет байланысынан синхрондау қысқа уақытта тым көп рет қосылды. Әрекет өздігінен қайталанады және әдетте бір сағат ішінде сәтті болады.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Синхрондау сервері қазір жаңа кітапшаларды қабылдамайды. Әрекет өздігінен қайталанады.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Синхрондау кезінде бірдеңе дұрыс болмады.
+Жазбаларыңыз осында аман, синхрондау өзі қайта әрекет жасайды.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Осы интернет байланысынан синхрондау тым көп рет қосылды.
+Әрекет өздігінен қайталанады, әдетте бір сағат ішінде.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Синхрондау сервері қазір жаңа кітапшаларды қабылдамайды.
+Әрекет өздігінен қайталанады.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Бәрі жаңартылған.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Синхрондалуда.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Интернет байланысы жоқ. Күтіп тұрған өзгерістер: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Интернет байланысы жоқ.
+Күтіп тұрған өзгерістер: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Интернет байланысы жоқ.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Синхрондау серверіне қосылу мүмкін емес. Өзгерістеріңіз осында аман және кейінірек жіберіледі.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Синхрондау қалтасы қолжетімсіз. Өзгерістеріңіз осында аман және кейінірек жіберіледі.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Синхрондау сервері қазір бұл құрылғыны кіргізбей тұр. Әрекет өздігінен қайталанады.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Бұл кітапшаға арналған орын толды. Орын босағанша, жаңа өзгерістер осы құрылғыда қалады.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Бұл кітапшаға арналған орын толды ({0}). Жазбалар синхрондала береді. Орын босағанша, жаңа суреттер мен аудиожазбалар осы құрылғыда қалады.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Синхрондау қалтасына ештеңе сақтау мүмкін емес. Ол толы немесе тек оқуға арналған. Оған дейін жаңа өзгерістер осы құрылғыда қалады.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Синхрондалған деректердің бір бөлігін оқу мүмкін емес. Жазбаларыңыз осында аман, синхрондау өзі қайта әрекет жасайды.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Басқа құрылғыда KillerNotes бағдарламасының жаңарақ нұсқасы тұр. Синхрондауды жалғастыру үшін осы құрылғыдағы бағдарламаны жаңартыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} құрылғысында KillerNotes бағдарламасының жаңарақ нұсқасы тұр. Синхрондауды жалғастыру үшін осы құрылғыдағы бағдарламаны жаңартыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Сервердегі көшірме жойылды. Жазбаларыңыз әлі осында.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Екі құрылғы құрылғылар тізімін бір уақытта өзгертті. Синхрондауды жалғастыру үшін осы құрылғыны қайта қосыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Синхрондау серверіне қосылу мүмкін емес.
+Өзгерістеріңіз осында аман және кейінірек жіберіледі.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Синхрондау қалтасы қолжетімсіз.
+Өзгерістеріңіз осында аман және кейінірек жіберіледі.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Синхрондау сервері қазір бұл құрылғыны кіргізбей тұр.
+Әрекет өздігінен қайталанады.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Бұл кітапшаға арналған орын толды.
+Орын босағанша, жаңа өзгерістер осы құрылғыда қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Бұл кітапшаға арналған орын толды ({0}).
+Жазбалар синхрондала береді.
+Орын босағанша, жаңа суреттер мен аудиожазбалар осы құрылғыда қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Синхрондау қалтасы толы немесе тек оқуға арналған.
+Бұл түзетілгенше, жаңа өзгерістер осы құрылғыда қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Синхрондалған деректердің бір бөлігін оқу мүмкін емес.
+Жазбаларыңыз осында аман, синхрондау өзі қайта әрекет жасайды.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Басқа құрылғыда KillerNotes бағдарламасының жаңарақ нұсқасы тұр.
+Синхрондауды жалғастыру үшін осы құрылғыдағы бағдарламаны жаңартыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} құрылғысында KillerNotes бағдарламасының жаңарақ нұсқасы тұр.
+Синхрондауды жалғастыру үшін осы құрылғыдағы бағдарламаны жаңартыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Сервердегі көшірме жойылды.
+Жазбаларыңыз әлі осында.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Екі құрылғы құрылғылар тізімін бір уақытта өзгертті.
+Синхрондауды жалғастыру үшін осы құрылғыны қайта қосыңыз.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Екі компьютер осы бір құрылғы ретінде синхрондалып жатыр, мысалы, диск көшірілгеннен кейін.
 Жазбаларыңыз әлі осында.
 Мұны жаңа құрылғы ретінде қосыңыз.</sys:String>
@@ -1479,16 +1498,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} құрылғысы дұрыс болуы мүмкін емес өзгеріс жіберді, сондықтан ол есепке алынбады.
 Қалғанының бәрі синхрондала береді.
 Бұл қайта шықса, сол құрылғыны шығарып, қайтадан қосыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Бұл құрылғы {0} күні синхрондаудан шығарылды. Жазбаларыңыз әлі осында.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} құрылғысы {1} күні бұл құрылғыны синхрондаудан шығарды. Жазбаларыңыз әлі осында.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Мұнда да, басқа құрылғыларда да жазбалар бар. Сіз келіспейінше, ештеңе біріктірілмейді.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Бұл кітапша бұрын синхрондалған нұсқадан ескірек. Қай нұсқа дұрыс екенін айтпайынша, ештеңе өзгермейді.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Мұнда көп жазба жоғалып кетер еді, себебі оларды басқа құрылғы жойған ({1} ішінен {0}). Сіз жауап бермейінше, ештеңе болмайды.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Мұнда көп жазба жоғалып кетер еді ({1} ішінен {0}). Жойылған жері: {2}. Сіз жауап бермейінше, ештеңе болмайды.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Сервердегі көшірме {0} күні жойылады, себебі оны құрылғыларыңыздың бірі сұрады.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Бұл құрылғы {0} күні синхрондаудан шығарылды.
+Жазбаларыңыз әлі осында.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} құрылғысы {1} күні бұл құрылғыны синхрондаудан шығарды.
+Жазбаларыңыз әлі осында.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Мұнда да, басқа құрылғыларда да жазбалар бар.
+Сіз келіспейінше, ештеңе біріктірілмейді.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Бұл кітапша бұрын синхрондалған нұсқадан ескірек.
+Қай нұсқа дұрыс екенін айтпайынша, ештеңе өзгермейді.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Басқа құрылғы {1} жазбаның {0} данасын жойды.
+Сіз жауап бергенше, олар осында қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{2} құрылғысында {1} жазбаның {0} данасы жойылды.
+Сіз жауап бергенше, олар осында қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Сервердегі көшірме {0} күні жойылады.
+Оны құрылғыларыңыздың бірі сұрады.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Қалпына келтіру коды әлі сақталмаған.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Қалпына келтіру коды енді жұмыс істемеуі мүмкін. Жаңасын жасаңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Құрылғыларыңыздың бірі жаңа қалпына келтіру кодын жасады. Оны тоқтатпасаңыз, ол {0} күнінен бастап жарамды болады.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Қалпына келтіру коды енді жұмыс істемеуі мүмкін.
+Жаңасын жасаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Құрылғыларыңыздың бірі жаңа қалпына келтіру кодын жасады.
+Оны тоқтатпасаңыз, ол {0} күнінен бастап жарамды болады.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">{1} құрылғысы шығарылды, ал оның содан кейін жібергені есепке алынбады: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Жіберілетін өзгерістер: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Келіп жеткен, жазбаның босауын күтіп тұрған өзгерістер: {0}</sys:String>
@@ -1499,22 +1527,28 @@
     <sys:String x:Key="Str_Sync_Last">Соңғы синхрондау: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Әлі синхрондалмаған.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Пайдаланылған орын: {0} / {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Пайдаланылған орын: {0} / {1}. Бірінші аптадан кейін екінші құрылғы да синхрондалса, шек {2} болады.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Пайдаланылған орын: {0} / {1}
+Бірінші аптадан кейін екінші құрылғы да синхрондалса, шек {2} болады.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Жаңа өзгерістер: {0}. Оларды көру үшін құлпын ашыңыз.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Бұл сурет басқа құрылғыдан әлі келген жоқ. Ол келгенде, үстіне сурет салуға болады.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Бұл кітапша енді ашық емес. Оны ашып, әрекетті қайталаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Бұл кітапша енді ашық емес.
+Оны ашып, әрекетті қайталаңыз.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Сақтық көшірме жасалмады, сондықтан ештеңе өзгертілген жоқ. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Бұл құрылғыға ұзындығы 100 таңбадан аспайтын атау керек.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Бұл толық код емес. Қате терілмегенін тексеріңіз.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Бұл код бұрын пайдаланылған немесе оның 10 минуттық мерзімі өтіп кеткен. Жаңа код керек.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Бұл толық код емес.
+Қате терілмегенін тексеріңіз.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Бұл код бұрын пайдаланылған немесе оның 10 минуттық мерзімі өтіп кеткен.
+Екінші құрылғыдан жаңа код алыңыз.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Серверде бұл кодқа сай ештеңе жоқ.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Бұл қалпына келтіру коды қате немесе оны жаңарағы алмастырған.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Бұл қалпына келтіру коды {0} күнінен бастап жарамды.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Басқа құрылғы бас тартты.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Басқа құрылғы уақытында жауап бермеді.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} құрылғысы қосылды.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Құрылғы уақытында қосылмады. Жаңа кодпен қайта көріңіз.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Енді жаңа қалпына келтіру коды жарамды. Ескісі бұдан былай жұмыс істемейді.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Құрылғы уақытында қосылмады.
+Жаңа кодпен қайта көріңіз.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Енді жаңа қалпына келтіру коды жарамды.
+Ескісі бұдан былай жұмыс істемейді.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Синхрондау</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Бір сәт.</sys:String>
@@ -1522,24 +1556,33 @@
     <sys:String x:Key="Str_Sync_NotNow">Қазір емес</sys:String>
     <sys:String x:Key="Str_Sync_Next">Келесі</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Барлық құрылғыларыңызда бірдей</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Менің синхрондау серверіме көлемі 2 ГБ-қа дейінгі шифрланған көшірме жіберіледі. Оны тек құрылғыларыңыз бен қалпына келтіру кодыңыз аша алады. Мен оны оқи алмаймын. Құрылғыларыңыздың бірде-біреуі 12 ай бойы синхрондалмаса, бұл көшірме жойылады.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Менің синхрондау серверіме көлемі 2 ГБ-қа дейінгі шифрланған көшірме жіберіледі
+Мен оны оқи алмаймын, тек құрылғыларыңыз бен қалпына келтіру кодыңыз оқи алады
+Құрылғыларыңыздың бірде-біреуі 12 ай бойы синхрондалмаса, бұл көшірме жойылады</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Бұл жұмыс үстелінде кілттер қоймасы жоқ, сондықтан синхрондау кілттері тек сіздің пайдаланушы тіркелгіңіз аша алатын файлда сақталған.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Бұл кітапшаның мұнда құпия сөзі жоқ. Осы құрылғыны пайдаланатын кез келген адам оны аша алады.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Бұл кітапшаның мұнда құпия сөзі жоқ.
+Осы құрылғыны пайдаланатын кез келген адам оны аша алады.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Бұл құрылғының атауы</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Қосу</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Кодты енгізу</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Тағы құрылғы қосу</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Мұны басқа құрылғының камерасымен сканерлеңіз. Немесе сол жерде синхрондауды ашып, «{0}» дегенді таңдаңыз да, кодты теріңіз.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Мұны басқа құрылғының камерасымен сканерлеңіз
+Немесе сол жерде синхрондауды ашып, «{0}» дегенді таңдаңыз да, кодты теріңіз</sys:String>
     <sys:String x:Key="Str_Sync_Until">Бір рет жұмыс істейді, мерзімі: {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Жаңа код жасау</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">{0} құрылғысын қосу керек пе?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Ол мұндағының бәрін оқып, өзгерте алады. Өзіңіздікі болса ғана қосыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Ол мұндағының бәрін оқып, өзгерте алады
+Өзіңіздікі болса ғана қосыңыз</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} құрылғысы қосылуда.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Қалпына келтіру кодын сақтаңыз</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Барлық құрылғыңызды жоғалтсаңыз, бұл код бәрін қайтарады. Құрылғысыз немесе осы кодсыз деректеріңізді қалпына келтіру мүмкін емес. Мен оларды оқи алмаймын және көмектесе алмаймын.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Барлық құрылғыңызды жоғалтсаңыз, бұл код бәрін қайтарады
+Құрылғысыз немесе осы кодсыз деректеріңізді қалпына келтіру мүмкін емес
+Мен оларды оқи алмаймын және көмектесе алмаймын</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Ол сақтағаныңызды растағаннан кейін ғана жарамды болады.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Бұл код қазірдің өзінде жарамды болуы мүмкін. Қазір артқа қайтсаңыз да, оны сақтап қойыңыз.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Кілттер біржола жоғалса, басқа құрылғыдағы кодты немесе қалпына келтіру кодын енгізіңіз. Содан кейін бұл құрылғы жаңа болып саналады.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Бұл код қазірдің өзінде жарамды болуы мүмкін.
+Қазір артқа қайтсаңыз да, оны сақтап қойыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Кілттер біржола жоғалса, басқа құрылғыдағы кодты немесе қалпына келтіру кодын енгізіңіз
+Содан кейін бұл құрылғы жаңа болып саналады</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Сақтап қойдым</sys:String>
     <sys:String x:Key="Str_Sync_Print">Басып шығару</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Принтерге жіберілді.</sys:String>
@@ -1561,7 +1604,8 @@
     <sys:String x:Key="Str_Sync_ActShow">Көрсету</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Тоқтату</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Қайталау</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Басқа құрылғыда құрылғы қосқанда, онда код көрсетіледі. Қалпына келтіру кодыңыз мұнда да жарайды.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Код алу үшін басқа құрылғыда «Құрылғы қосу» таңдаңыз
+Қалпына келтіру кодыңыз мұнда да жарайды</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Код</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">{0} құрылғысына қосылу керек пе?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, жазбалар: {1}</sys:String>
@@ -1569,7 +1613,9 @@
     <sys:String x:Key="Str_Sync_Join">Қосылу</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Оларды біріктіру керек пе?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Біріктіру</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Бәрі сақталады. Екі жазба өзгеше болса, екеуі де қалады. Алдымен сақтық көшірме жасалады.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Бәрі сақталады
+Жазба екі құрылғыда өзгеше болса, екі нұсқасы да қалады
+Алдымен сақтық көшірме жасалады</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Қайсысы дұрыс?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Бірдей: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Тек мұнда: {0}</sys:String>
@@ -1578,7 +1624,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">Синхрондалған нұсқа</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Бұл құрылғы сақтық көшірмеден бері өзгергеннің бәрін алады.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Осы сақтық көшірме</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Барлық құрылғы сақтық көшірмеге қайтады. Содан кейін енгізілген өзгерістер жойылады, ал содан кейін жасалған жазбалар басқа құрылғыларда себетке түседі.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Барлық құрылғы сақтық көшірмеге қайтады
+Содан кейін енгізілген өзгерістер жойылады
+Содан кейін жасалған жазбалар басқа құрылғыларда себетке түседі</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Оларды мұнда да жою керек пе?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Мұнда да жою</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Барлық жерде қайтару</sys:String>
@@ -1587,12 +1635,17 @@
 Телефон келесі синхрондау кезінде өз көшірмесін жояды
 Компьютерде бұрыннан бар нәрсе сол жерде қалады</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Бұғаттау</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Ескі код болса, жаңасы бірден жарамды болады. Онсыз жаңасы 7 күннен кейін жарамды болады, ал оған дейін кез келген құрылғыңыз оны тоқтата алады.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Ескі код болса, жаңасы бірден жарамды болады
+Онсыз жаңасы 7 күннен кейін жарамды болады
+Оған дейін кез келген құрылғыңыз оны тоқтата алады</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Қалпына келтіру коды, болса</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Мұнда синхрондауды өшіру керек пе?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Бәрі осы құрылғыда қалады, ал басқа құрылғылар синхрондала береді.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Бәрі осы құрылғыда қалады
+Басқа құрылғыларыңыз синхрондала береді</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Сервердегі көшірмені де жою</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Қалпына келтіру коды болса, ол бірден жойылады. Онсыз 7 күннен кейін жойылады, ал оған дейін кез келген құрылғыңыз мұны тоқтата алады.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Қалпына келтіру коды болса, ол бірден жойылады
+Онсыз 7 күннен кейін жойылады
+Оған дейін кез келген құрылғыңыз мұны тоқтата алады</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Синхрондауды қалпына келтіру коды</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Барлық құрылғыңызды жоғалтсаңыз, бағдарламаны қайта орнатып, онда синхрондауды ашып, осы кодты енгізіңіз.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Құрылғысыз немесе осы кодсыз деректеріңізді қалпына келтіру мүмкін емес. Мен оларды оқи алмаймын және көмектесе алмаймын.</sys:String>
@@ -1603,11 +1656,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">Мұнда {0} да бар</sys:String>
     <sys:String x:Key="Str_Sync_Offered">Осында {1} ашылған бойда {0} құрылғысына сұрақ жіберіледі.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Осында {0} ашылған бойда сұрақ жіберіледі.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Сұрақ жіберілді. Жауап беру мерзімі: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Сұрақ жіберілді.
+Жауап беру мерзімі: {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} құрылғысы осы құрылғыға {1} қосқысы келеді.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Осы құрылғыға {0} қосылсын ба?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">{0} құрылғысынан, жазбалар: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Одан бұл құрылғыда әзірге ештеңе жоқ. Мұнда ол жеке кітапша болады.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Ол бұл құрылғыда әзірге жоқ
+Мұнда ол жеке кітапша болады</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Бұл ұсыныс аяқталды.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Ол мыналардан да айырылады: {0}</sys:String>
     <!-- Sync through a folder -->

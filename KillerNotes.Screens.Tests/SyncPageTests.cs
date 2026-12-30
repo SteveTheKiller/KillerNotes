@@ -99,6 +99,31 @@ namespace KillerNotes.Screens.Tests
             await See(phone, "Up to date.");
         }
 
+        /// <summary>The lines under a heading have no periods, so each one is a point of its own, as in the sync window on a computer.
+        /// Without that a line that wraps runs into the next one.</summary>
+        [Fact]
+        public Task EachLineUnderAHeadingIsAPointOfItsOwn()
+        {
+            Add("Rack", "one");
+            return Run(async (phone, second) =>
+            {
+                Open(phone);
+                await See(phone, "The same on all your devices");
+                string[] says = phone.App.Kit.W["Sync_OffText"].Split('\n');
+                Assert.Equal(3, says.Length);
+                var points = Page(phone)!.GetVisualDescendants().OfType<TextBlock>().Where(t => says.Contains(t.Text)).ToArray();
+                Assert.Equal(says, points.Select(t => t.Text));
+                var dots = Page(phone)!.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text == "\u2022").ToArray();
+                Assert.Equal(3, dots.Length);
+                foreach (var (dot, point) in dots.Zip(points))
+                {
+                    var (a, b) = (dot.TranslatePoint(default, phone.App)!.Value, point.TranslatePoint(default, phone.App)!.Value);
+                    Assert.True(Math.Abs(a.Y - b.Y) < 0.5 && a.X + dot.Bounds.Width <= b.X, $"The dot is at {a} and its line at {b}.");
+                }
+                phone.Picture("sync-points");
+            });
+        }
+
         /// <summary>As long as nobody turns it on, the app looks for no way to anywhere, also not in the background. The answers on
         /// Google Play say so.</summary>
         [Fact]
@@ -318,7 +343,7 @@ namespace KillerNotes.Screens.Tests
 
                 phone.Tap("Turn off");
                 await See(phone, "Turn off sync here?");
-                Assert.False(phone.Shows("With the recovery code it's deleted at once."));
+                Assert.False(phone.Shows("With the recovery code, it's deleted right away"));
                 phone.Tap("Turn off");
                 await See(phone, "The same on all your devices");
                 Assert.Equal(["Rack: one"], Everything());
@@ -399,7 +424,7 @@ namespace KillerNotes.Screens.Tests
             {
                 Open(phone);
                 phone.Tap("Enter a code");
-                await See(phone, "Another device shows one");
+                await See(phone, "To get a code, choose \"Add a device\" on another device");
                 Assert.True(InSight(phone, "Enter a code"), "a new page begins at its top");
                 phone.Type("Code", "3KF7-77");
                 foreach (int time in Enumerable.Range(1, 2))
@@ -508,7 +533,7 @@ namespace KillerNotes.Screens.Tests
                 await SaveCode(phone);
 
                 phone.Tap("New recovery code");
-                await See(phone, "With the old code, the new one counts at once.");
+                await See(phone, "With the old code, the new one works right away");
                 phone.Tap("Next");
                 await See(phone, "It only counts once you say that you've saved it.");
                 Assert.True(phone.App.Back());   // then the old one stays
@@ -528,13 +553,13 @@ namespace KillerNotes.Screens.Tests
                 second.Around = Refusing.Around(() => refuses);
                 await Synced(phone, second);
                 phone.Tap("New recovery code");
-                await See(phone, "With the old code, the new one counts at once.");
+                await See(phone, "With the old code, the new one works right away");
                 phone.Tap("Next");
                 await See(phone, "It only counts once you say that you've saved it.");
                 string code = Code(phone);
                 refuses = SyncProblem.Unreachable;
                 phone.Tap("I've saved it");
-                await See(phone, "This code may count already. Keep it, even if you go back now.");
+                await See(phone, "This code may already work.\nKeep it, even if you go back now.");
                 Assert.False(phone.Shows("It only counts once"));
                 Assert.Equal(code, Code(phone));
                 phone.Picture("sync-may-count");
@@ -556,11 +581,11 @@ namespace KillerNotes.Screens.Tests
                 phone.Back();
                 await phone.Until(() => phone.App.Sync.Host?.Problem != null, BySelf);
                 SyncingPage.Show(phone.App);
-                await See(phone, "If the keys are gone for good, enter a code from another device or your recovery code.");
+                await See(phone, "If the keys are lost for good, enter a code from another device or your recovery code");
                 Assert.False(phone.Shows("Turn on"));
                 phone.Picture("sync-keys-gone");
                 phone.Tap("Enter a code");
-                await See(phone, "Another device shows one");
+                await See(phone, "To get a code, choose \"Add a device\" on another device");
                 Assert.True(phone.App.Back());
                 second.IsVaultClosed = false;
                 phone.Tap("Try again");
@@ -582,17 +607,17 @@ namespace KillerNotes.Screens.Tests
                 await SaveCode(phone);
                 await phone.Until(() => second.Notes.Count == 30, BySelf);
                 second.Delete(NoteStore.List<NoteRecord>().Skip(5).Select(n => OtherDevice.NameOf(n.Id)));
-                await See(phone, "Many notes would disappear here");
+                await See(phone, "25 of 30 notes were deleted on " + Pc);
                 Assert.Equal(30, Everything().Count());
 
                 phone.Tap("Decide");
                 await See(phone, "Delete them here too?");
-                Assert.True(phone.Shows("(25 of 30)") && phone.Shows(Pc));
+                Assert.True(phone.Shows("25 of 30 notes were deleted on " + Pc));
                 phone.Picture("sync-vanished");
                 phone.Tap(deletes ? "Delete here too" : "Bring them back everywhere");
                 await See(phone, "Up to date.");
                 await phone.Until(() => Everything().Count() == (deletes ? 5 : 30) && second.Notes.Count == (deletes ? 5 : 30), BySelf);
-                Assert.False(phone.Shows("Many notes would disappear here"));
+                Assert.False(phone.Shows("25 of 30 notes were deleted on " + Pc));
             });
         }
 
@@ -629,7 +654,7 @@ namespace KillerNotes.Screens.Tests
                 phone.App.OpenPanel();
                 phone.Settle();
                 phone.Tap("App Settings");
-                phone.Tap("This notepad is older than what was synced. Nothing changes until you say which one counts.");
+                phone.Tap("This notepad is older than what was synced.\nNothing changes until you choose.");
                 await See(phone, "Devices");
                 Assert.False(phone.Shows("Add a device"));   // not before this is answered
                 phone.Tap("Decide");

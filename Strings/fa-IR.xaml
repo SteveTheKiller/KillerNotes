@@ -1344,29 +1344,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">نمایش فهرست تغییرات پس از به‌روزرسانی</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">همگام‌سازی خاموش است.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">این یک رونوشت از دفترچه یادداشت همگام‌شده دیگری روی همین دستگاه است و خودبه‌خود همگام نمی‌شود. اگر می‌خواهید همگام شود، آن را مثل یک دستگاه تازه اضافه کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">این دفترچه یادداشت روی دستگاه دیگری همگام می‌شد. برای اینکه اینجا هم همگام شود، این دستگاه را دوباره اضافه کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">سیستم کلیدهای همگام‌سازی را در اختیار برنامه نمی‌گذارد. اگر محل نگهداری کلیدهای سیستم قفل است، قفل آن را باز کنید و دوباره امتحان کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">این رونوشت از یک دفترچه یادداشت همگام‌شده، همگام نمی‌شود.
+برای همگام کردن آن، آن را مثل یک دستگاه تازه اضافه کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">این دفترچه یادداشت روی دستگاه دیگری همگام می‌شد.
+برای اینکه اینجا هم همگام شود، این دستگاه را دوباره اضافه کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">کلیدهای همگام‌سازی این دستگاه خوانده نمی‌شوند.
+اگر محل نگهداری کلیدهای سیستم قفل است، قفل آن را باز کنید و دوباره امتحان کنید.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">در انتظار تأیید روی دستگاه دیگر.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">همگام‌سازی در حال شروع است.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">در همگام‌سازی مشکلی پیش آمد. یادداشت‌های شما اینجا امن هستند و برنامه خودش دوباره تلاش می‌کند.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">همگام‌سازی در مدتی کوتاه بیش از حد از این اتصال اینترنت روشن شده است. برنامه خودش دوباره تلاش می‌کند و معمولاً ظرف یک ساعت درست می‌شود.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">سرور همگام‌سازی فعلاً دفترچه یادداشت تازه نمی‌پذیرد. برنامه خودش دوباره تلاش می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">در همگام‌سازی مشکلی پیش آمد.
+یادداشت‌های شما اینجا امن هستند و برنامه خودش دوباره تلاش می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">همگام‌سازی بیش از حد از این اتصال اینترنت روشن شده است.
+برنامه خودش دوباره تلاش می‌کند، معمولاً ظرف یک ساعت.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">سرور همگام‌سازی فعلاً دفترچه یادداشت تازه نمی‌پذیرد.
+برنامه خودش دوباره تلاش می‌کند.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">همه‌چیز به‌روز است.</sys:String>
     <sys:String x:Key="Str_Sync_Working">در حال همگام‌سازی.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">اتصال اینترنت برقرار نیست. تغییرات در انتظار: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">اتصال اینترنت برقرار نیست.
+تغییرات در انتظار: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">اتصال اینترنت برقرار نیست.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">دسترسی به سرور همگام‌سازی ممکن نیست. تغییرات شما اینجا امن هستند و بعداً فرستاده می‌شوند.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">دسترسی به پوشه همگام‌سازی ممکن نیست. تغییرات شما اینجا امن هستند و بعداً فرستاده می‌شوند.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">سرور همگام‌سازی فعلاً این دستگاه را راه نمی‌دهد. برنامه خودش دوباره تلاش می‌کند.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">فضای این دفترچه یادداشت پر شده است. تا وقتی جا باز نشود، تغییرات تازه روی همین دستگاه می‌مانند.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">فضای این دفترچه یادداشت پر شده است ({0}). یادداشت‌ها همچنان همگام می‌شوند. تا وقتی جا باز نشود، تصویرها و ضبط‌های تازه روی همین دستگاه می‌مانند.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">در پوشه همگام‌سازی نمی‌شود چیزی ذخیره کرد، چون پر یا فقط‌خواندنی است. تا آن وقت، تغییرات تازه روی همین دستگاه می‌مانند.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">یکی از چیزهای همگام‌شده خوانده نمی‌شود. یادداشت‌های شما اینجا امن هستند و برنامه خودش دوباره تلاش می‌کند.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">دستگاه دیگری از نسخه تازه‌تر KillerNotes استفاده می‌کند. برای ادامه همگام‌سازی، برنامه را روی این دستگاه به‌روز کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">دستگاه {0} از نسخه تازه‌تر KillerNotes استفاده می‌کند. برای ادامه همگام‌سازی، برنامه را روی این دستگاه به‌روز کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">رونوشت روی سرور حذف شده است. یادداشت‌های شما هنوز اینجا هستند.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">دو دستگاه فهرست دستگاه‌ها را هم‌زمان تغییر دادند. برای ادامه همگام‌سازی، این دستگاه را دوباره اضافه کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">دسترسی به سرور همگام‌سازی ممکن نیست.
+تغییرات شما اینجا امن هستند و بعداً فرستاده می‌شوند.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">دسترسی به پوشه همگام‌سازی ممکن نیست.
+تغییرات شما اینجا امن هستند و بعداً فرستاده می‌شوند.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">سرور همگام‌سازی فعلاً این دستگاه را راه نمی‌دهد.
+برنامه خودش دوباره تلاش می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">فضای این دفترچه یادداشت پر شده است.
+تا وقتی جا باز نشود، تغییرات تازه روی همین دستگاه می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">فضای این دفترچه یادداشت پر شده است ({0}).
+یادداشت‌ها همچنان همگام می‌شوند.
+تا وقتی جا باز نشود، تصویرها و ضبط‌های تازه روی همین دستگاه می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">پوشه همگام‌سازی پر یا فقط‌خواندنی است.
+تا وقتی این مشکل حل نشود، تغییرات تازه روی همین دستگاه می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">یکی از چیزهای همگام‌شده خوانده نمی‌شود.
+یادداشت‌های شما اینجا امن هستند و برنامه خودش دوباره تلاش می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">دستگاه دیگری از نسخه تازه‌تر KillerNotes استفاده می‌کند.
+برای ادامه همگام‌سازی، برنامه را روی این دستگاه به‌روز کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">دستگاه {0} از نسخه تازه‌تر KillerNotes استفاده می‌کند.
+برای ادامه همگام‌سازی، برنامه را روی این دستگاه به‌روز کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">رونوشت روی سرور حذف شده است.
+یادداشت‌های شما هنوز اینجا هستند.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">دو دستگاه فهرست دستگاه‌ها را هم‌زمان تغییر دادند.
+برای ادامه همگام‌سازی، این دستگاه را دوباره اضافه کنید.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">دو رایانه به‌عنوان همین یک دستگاه همگام می‌شوند، مثلاً پس از کپی شدن یک دیسک.
 یادداشت‌های شما هنوز اینجا هستند.
 این یکی را به‌عنوان دستگاه جدید اضافه کنید.</sys:String>
@@ -1377,16 +1396,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">دستگاه {0} تغییری فرستاد که نمی‌تواند درست باشد، برای همین کنار گذاشته شد.
 همگام‌سازی بقیه ادامه دارد.
 اگر این دوباره ظاهر شد، آن دستگاه را حذف و دوباره اضافه کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">این دستگاه در تاریخ {0} از همگام‌سازی حذف شد. یادداشت‌های شما هنوز اینجا هستند.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">دستگاه {0} در تاریخ {1} این دستگاه را از همگام‌سازی حذف کرد. یادداشت‌های شما هنوز اینجا هستند.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">هم اینجا و هم روی دستگاه‌های دیگر یادداشت هست. تا شما نخواهید، چیزی با هم یکی نمی‌شود.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">این دفترچه یادداشت از نسخه همگام‌شده قدیمی‌تر است. تا نگویید کدام ملاک است، چیزی تغییر نمی‌کند.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">ممکن است یادداشت‌های زیادی اینجا ناپدید شوند، چون دستگاه دیگری آن‌ها را حذف کرده است ({0} از {1}). تا پاسخ ندهید، اتفاقی نمی‌افتد.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">ممکن است یادداشت‌های زیادی اینجا ناپدید شوند ({0} از {1}). حذف روی: {2}؛ تا پاسخ ندهید، اتفاقی نمی‌افتد.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">رونوشت روی سرور در تاریخ {0} حذف می‌شود، چون یکی از دستگاه‌های شما این را خواسته است.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">این دستگاه در تاریخ {0} از همگام‌سازی حذف شد.
+یادداشت‌های شما هنوز اینجا هستند.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">دستگاه {0} در تاریخ {1} این دستگاه را از همگام‌سازی حذف کرد.
+یادداشت‌های شما هنوز اینجا هستند.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">هم اینجا و هم روی دستگاه‌های دیگر یادداشت هست.
+تا شما نخواهید، چیزی با هم یکی نمی‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">این دفترچه یادداشت از نسخه همگام‌شده قدیمی‌تر است.
+تا نگویید کدام ملاک است، چیزی تغییر نمی‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">دستگاه دیگری {0} یادداشت از {1} یادداشت را حذف کرده است.
+تا پاسخ ندهید، اینجا می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} یادداشت از {1} یادداشت روی {2} حذف شده است.
+تا پاسخ ندهید، اینجا می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">رونوشت روی سرور در تاریخ {0} حذف می‌شود.
+یکی از دستگاه‌های شما این را خواسته است.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">کد بازیابی هنوز ذخیره نشده است.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">شاید کد بازیابی دیگر کار نکند. یک کد تازه بسازید.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">یکی از دستگاه‌های شما کد بازیابی تازه‌ای ساخته است. اگر جلوی آن را نگیرید، از تاریخ {0} معتبر می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">شاید کد بازیابی دیگر کار نکند.
+یک کد تازه بسازید.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">یکی از دستگاه‌های شما کد بازیابی تازه‌ای ساخته است.
+اگر جلوی آن را نگیرید، از تاریخ {0} معتبر می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">دستگاه {1} حذف شد و آنچه پس از آن فرستاده بود کنار گذاشته شد: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">تغییرات آماده ارسال: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">تغییرات رسیده‌ای که منتظر آزاد شدن یادداشت هستند: {0}</sys:String>
@@ -1397,22 +1425,28 @@
     <sys:String x:Key="Str_Sync_Last">آخرین همگام‌سازی: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">هنوز همگام نشده است.</sys:String>
     <sys:String x:Key="Str_Sync_Space">فضای استفاده‌شده: {0} از {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">فضای استفاده‌شده: {0} از {1}. پس از هفته اول، به شرطی که دستگاه دومی هم همگام شود، این فضا به {2} می‌رسد.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">فضای استفاده‌شده: {0} از {1}
+پس از هفته اول، به شرطی که دستگاه دومی هم همگام شود، این فضا به {2} می‌رسد.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">تغییرات تازه: {0}. برای دیدنشان قفل را باز کنید.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">این تصویر هنوز از دستگاه دیگر نرسیده است. وقتی برسد، می‌توانید روی آن نقاشی کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">این دفترچه یادداشت دیگر باز نیست. آن را باز کنید و دوباره امتحان کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">این دفترچه یادداشت دیگر باز نیست.
+آن را باز کنید و دوباره امتحان کنید.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">پشتیبان‌گیری ممکن نشد، پس چیزی تغییر نکرد. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">این دستگاه به نامی با حداکثر 100 نویسه نیاز دارد.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">این کد کامل نیست. ببینید در تایپ آن اشتباهی نشده باشد.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">این کد قبلاً استفاده شده یا مهلت 10 دقیقه‌ای آن تمام شده است. کد تازه‌ای لازم است.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">این کد کامل نیست.
+ببینید در تایپ آن اشتباهی نشده باشد.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">این کد قبلاً استفاده شده یا مهلت 10 دقیقه‌ای آن تمام شده است.
+از دستگاه دیگر کد تازه‌ای بگیرید.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">روی سرور چیزی برای این کد وجود ندارد.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">این کد بازیابی اشتباه است یا کد تازه‌تری جای آن را گرفته است.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">این کد بازیابی از تاریخ {0} معتبر می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">دستگاه دیگر نپذیرفت.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">دستگاه دیگر به‌موقع پاسخ نداد.</sys:String>
     <sys:String x:Key="Str_Sync_Added">دستگاه {0} اضافه شد.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">دستگاه به‌موقع اضافه نشد. با یک کد تازه دوباره امتحان کنید.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">کد بازیابی تازه از حالا معتبر است. کد قبلی دیگر کار نمی‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">دستگاه به‌موقع اضافه نشد.
+با یک کد تازه دوباره امتحان کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">کد بازیابی تازه از حالا معتبر است.
+کد قبلی دیگر کار نمی‌کند.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">همگام‌سازی</sys:String>
     <sys:String x:Key="Str_Sync_Busy">یک لحظه.</sys:String>
@@ -1420,24 +1454,33 @@
     <sys:String x:Key="Str_Sync_NotNow">الان نه</sys:String>
     <sys:String x:Key="Str_Sync_Next">بعدی</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">همه‌چیز یکسان روی همه دستگاه‌هایتان</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">یک رونوشت رمزگذاری‌شده، تا 2 GB، به سرور همگام‌سازی من فرستاده می‌شود. فقط دستگاه‌های شما و کد بازیابی‌تان می‌توانند آن را باز کنند. من نمی‌توانم آن را بخوانم. اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، آن رونوشت حذف می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">یک رونوشت رمزگذاری‌شده، تا 2 GB، به سرور همگام‌سازی من فرستاده می‌شود
+من نمی‌توانم آن را بخوانم، فقط دستگاه‌های شما و کد بازیابی‌تان می‌توانند
+اگر هیچ‌کدام از دستگاه‌های شما 12 ماه همگام نشود، آن رونوشت حذف می‌شود</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">این میزکار محلی برای نگهداری کلیدها ندارد، برای همین کلیدهای همگام‌سازی در فایلی هستند که فقط حساب کاربری شما می‌تواند آن را باز کند.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">این دفترچه یادداشت اینجا گذرواژه ندارد. هر کسی که از این دستگاه استفاده کند می‌تواند آن را باز کند.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">این دفترچه یادداشت اینجا گذرواژه ندارد.
+هر کسی که از این دستگاه استفاده کند می‌تواند آن را باز کند.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">نام این دستگاه</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">روشن کردن</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">وارد کردن کد</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">افزودن دستگاه دیگر</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">این را با دوربین دستگاه دیگر اسکن کنید. یا آنجا همگام‌سازی را باز کنید، "{0}" را انتخاب کنید و کد را تایپ کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">این را با دوربین دستگاه دیگر اسکن کنید
+یا آنجا همگام‌سازی را باز کنید، "{0}" را انتخاب کنید و کد را تایپ کنید</sys:String>
     <sys:String x:Key="Str_Sync_Until">فقط یک بار کار می‌کند، تا {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">ساختن کد تازه</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">دستگاه {0} اضافه شود؟</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">آن دستگاه می‌تواند همه‌چیز اینجا را بخواند و تغییر دهد. فقط اگر مال خودتان است آن را اضافه کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">آن دستگاه می‌تواند همه‌چیز اینجا را بخواند و تغییر دهد
+فقط اگر مال خودتان است آن را اضافه کنید</sys:String>
     <sys:String x:Key="Str_Sync_Adding">دستگاه {0} در حال اضافه شدن است.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">کد بازیابی خود را ذخیره کنید</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">اگر همه دستگاه‌هایتان را از دست بدهید، این کد همه‌چیز را برمی‌گرداند. بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">اگر همه دستگاه‌هایتان را از دست بدهید، این کد همه‌چیز را برمی‌گرداند
+بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست
+من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">فقط وقتی معتبر می‌شود که بگویید آن را ذخیره کرده‌اید.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">شاید این کد همین حالا معتبر باشد. حتی اگر اکنون برگردید، آن را نگه دارید.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">اگر کلیدها برای همیشه از دست رفته‌اند، کدی از یک دستگاه دیگر یا کد بازیابی خود را وارد کنید. از آن پس این دستگاه یک دستگاه تازه به حساب می‌آید.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">شاید این کد همین حالا معتبر باشد.
+حتی اگر اکنون برگردید، آن را نگه دارید.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">اگر کلیدها برای همیشه از دست رفته‌اند، کدی از یک دستگاه دیگر یا کد بازیابی خود را وارد کنید
+از آن پس این دستگاه یک دستگاه تازه به حساب می‌آید</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">ذخیره‌اش کردم</sys:String>
     <sys:String x:Key="Str_Sync_Print">چاپ</sys:String>
     <sys:String x:Key="Str_Sync_Printed">به چاپگر فرستاده شد.</sys:String>
@@ -1459,7 +1502,8 @@
     <sys:String x:Key="Str_Sync_ActShow">نمایش آن</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">متوقف کردن آن</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">تلاش دوباره</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">وقتی در دستگاه دیگری یک دستگاه اضافه می‌کنید، آن دستگاه کدی نشان می‌دهد. کد بازیابی شما هم اینجا کار می‌کند.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">برای گرفتن کد، در دستگاه دیگری "افزودن دستگاه" را انتخاب کنید
+کد بازیابی شما هم اینجا کار می‌کند</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">کد</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">به همگام‌سازی دستگاه {0} می‌پیوندید؟</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}، یادداشت‌ها: {1}</sys:String>
@@ -1467,7 +1511,9 @@
     <sys:String x:Key="Str_Sync_Join">پیوستن</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">یادداشت‌ها یکی شوند؟</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">یکی کردن</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">همه‌چیز نگه داشته می‌شود. جایی که دو یادداشت فرق دارند، هر دو می‌مانند. اول یک نسخه پشتیبان ساخته می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">همه‌چیز نگه داشته می‌شود
+اگر یادداشتی روی دو دستگاه فرق داشته باشد، هر دو نسخه می‌مانند
+اول یک نسخه پشتیبان ساخته می‌شود</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">کدام ملاک است؟</sys:String>
     <sys:String x:Key="Str_Sync_Same">یکسان: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">فقط اینجا: {0}</sys:String>
@@ -1476,7 +1522,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">آنچه همگام شده</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">این دستگاه همه چیزهایی را که از زمان آن پشتیبان تغییر کرده است می‌گیرد.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">همین نسخه پشتیبان</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">همه دستگاه‌ها به آن پشتیبان برمی‌گردند. تغییرات بعد از آن لغو می‌شود و یادداشت‌هایی که بعد از آن ساخته شده‌اند، روی دستگاه‌های دیگر به سطل زباله می‌روند.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">همه دستگاه‌ها به آن پشتیبان برمی‌گردند
+تغییرات بعد از آن لغو می‌شود
+یادداشت‌هایی که بعد از آن ساخته شده‌اند، روی دستگاه‌های دیگر به سطل زباله می‌روند</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">اینجا هم حذف شوند؟</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">حذف در اینجا هم</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">برگرداندن آن‌ها در همه‌جا</sys:String>
@@ -1485,12 +1533,17 @@
 گوشی در همگام‌سازی بعدی رونوشت خود را حذف می‌کند
 رایانه آنچه را از قبل دارد نگه می‌دارد</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">مسدود کردن</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">اگر کد قبلی را داشته باشید، کد تازه فوراً معتبر می‌شود. بدون آن، کد تازه بعد از 7 روز معتبر می‌شود و تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">اگر کد قبلی را داشته باشید، کد تازه فوراً معتبر می‌شود
+بدون آن، کد تازه بعد از 7 روز معتبر می‌شود
+تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">کد بازیابی، اگر دارید</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">همگام‌سازی در اینجا خاموش شود؟</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">همه‌چیز روی این دستگاه می‌ماند و دستگاه‌های دیگر همگام‌سازی را ادامه می‌دهند.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">همه‌چیز روی این دستگاه می‌ماند
+دستگاه‌های دیگر شما همگام‌سازی را ادامه می‌دهند</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">رونوشت روی سرور هم حذف شود</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">با کد بازیابی، فوراً حذف می‌شود. بدون آن، بعد از 7 روز حذف می‌شود و تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">با کد بازیابی، فوراً حذف می‌شود
+بدون آن، بعد از 7 روز حذف می‌شود
+تا آن وقت هر یک از دستگاه‌های شما می‌تواند جلوی آن را بگیرد</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">کد بازیابی همگام‌سازی</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">اگر همه دستگاه‌هایتان را از دست دادید، برنامه را دوباره نصب کنید، آنجا همگام‌سازی را باز کنید و این کد را وارد کنید.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">بدون یک دستگاه یا این کد، داده‌های شما قابل بازیابی نیست. من نمی‌توانم آن‌ها را بخوانم و نمی‌توانم کمکی بکنم.</sys:String>
@@ -1501,11 +1554,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">{0} را هم دارد</sys:String>
     <sys:String x:Key="Str_Sync_Offered">به محض باز شدن {1} در اینجا، از دستگاه {0} پرسیده می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">به محض باز شدن {0} در اینجا پرسیده می‌شود.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">پرسیده شد. تا {0} می‌توان پاسخ داد.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">پرسش فرستاده شد.
+تا {0} می‌توان پاسخ داد.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">دستگاه {0} می‌خواهد {1} را به این دستگاه اضافه کند.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">{0} به این دستگاه اضافه شود؟</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">از {0}، یادداشت‌ها: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">هنوز چیزی از آن روی این دستگاه نیست. اینجا یک دفترچه یادداشت جداگانه می‌شود.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">هنوز روی این دستگاه نیست
+اینجا یک دفترچه یادداشت جداگانه می‌شود</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">این پیشنهاد به پایان رسیده است.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">این‌ها را هم از دست می‌دهد: {0}</sys:String>
     <!-- Sync through a folder -->

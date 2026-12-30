@@ -156,7 +156,7 @@ namespace KillerNotes.Screens.Tests
                     Assert.Equal(["Rack: one"], InTheFile());
                     phone.Back();
                 }
-                await phone.Until(() => phone.App.Front is Dialog && phone.Texts().Any(t => t.StartsWith(Pc + " removed this device from sync on ", StringComparison.Ordinal) && t.EndsWith("Your notes are still here.", StringComparison.Ordinal)), BySelf);
+                await phone.Until(() => phone.App.Front is Dialog && phone.Texts().Any(t => t.StartsWith(Pc + " removed this device on ", StringComparison.Ordinal) && t.EndsWith("Your notes are still here.", StringComparison.Ordinal)), BySelf);
                 phone.Tap("OK");
                 await phone.Until(() => phone.App.Sync.Host is { IsOpen: true, IsOff: true }, BySelf);
                 Assert.Equal(["Rack: one"], Everything());

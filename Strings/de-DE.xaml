@@ -1438,29 +1438,48 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Änderungen nach Updates anzeigen</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Die Synchronisierung ist aus.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Das ist eine Kopie eines anderen synchronisierten Notizblocks auf diesem Gerät. Sie wird nicht von selbst synchronisiert. Wenn sie das soll, füge sie wie ein neues Gerät hinzu.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Dieser Notizblock wurde auf einem anderen Gerät synchronisiert. Füge dieses Gerät neu hinzu, um ihn auch hier zu synchronisieren.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Das System gibt die Schlüssel für die Synchronisierung nicht heraus. Falls sein Schlüsselbund gesperrt ist, entsperre ihn und versuche es noch einmal.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Diese Kopie eines synchronisierten Notizblocks wird nicht synchronisiert.
+Soll sie das auch, füge sie wie ein neues Gerät hinzu.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Dieser Notizblock wurde auf einem anderen Gerät synchronisiert.
+Füge dieses Gerät neu hinzu, um ihn auch hier zu synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Die Synchronisierungsschlüssel auf diesem Gerät sind nicht lesbar.
+Falls sein Schlüsselbund gesperrt ist, entsperre ihn und versuche es noch einmal.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Warten auf das Ja am anderen Gerät.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Die Synchronisierung startet.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Bei der Synchronisierung ist etwas schiefgegangen. Deine Notizen sind hier sicher, und sie versucht es von selbst wieder.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Die Synchronisierung wurde über diese Internetverbindung in kurzer Zeit zu oft eingeschaltet. Es wird von selbst wieder versucht und klappt meist innerhalb einer Stunde.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Der Synchronisierungsserver nimmt gerade keine neuen Notizblöcke an. Es wird von selbst wieder versucht.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Bei der Synchronisierung ist etwas schiefgegangen.
+Deine Notizen sind hier sicher, und sie versucht es von selbst wieder.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Die Synchronisierung wurde über diese Internetverbindung zu oft eingeschaltet.
+Es wird von selbst wieder versucht, meist innerhalb einer Stunde.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Der Synchronisierungsserver nimmt gerade keine neuen Notizblöcke an.
+Es wird von selbst wieder versucht.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Auf dem neuesten Stand.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Wird synchronisiert.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Keine Internetverbindung. Wartende Änderungen: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Keine Internetverbindung.
+Wartende Änderungen: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Keine Internetverbindung.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Der Synchronisierungsserver ist nicht erreichbar. Deine Änderungen sind hier sicher und werden später gesendet.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Der Synchronisierungsordner ist nicht erreichbar. Deine Änderungen sind hier sicher und werden später gesendet.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Der Synchronisierungsserver lässt dieses Gerät gerade nicht herein. Es wird von selbst wieder versucht.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Der Platz für diesen Notizblock ist voll. Neue Änderungen bleiben auf diesem Gerät, bis wieder Platz ist.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Der Platz für diesen Notizblock ist voll ({0}). Notizen werden weiter synchronisiert. Neue Bilder und Aufnahmen bleiben auf diesem Gerät, bis wieder Platz ist.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Im Synchronisierungsordner kann nichts gespeichert werden. Er ist voll oder schreibgeschützt. Neue Änderungen bleiben so lange auf diesem Gerät.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Etwas Synchronisiertes ist nicht lesbar. Deine Notizen sind hier sicher, und es wird von selbst wieder versucht.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Ein anderes Gerät benutzt ein neueres KillerNotes. Aktualisiere dieses hier, um weiter zu synchronisieren.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} benutzt ein neueres KillerNotes. Aktualisiere dieses hier, um weiter zu synchronisieren.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Die Kopie auf dem Server wurde gelöscht. Deine Notizen sind noch hier.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Zwei Geräte haben die Geräteliste gleichzeitig geändert. Füge dieses hier neu hinzu, um weiter zu synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Der Synchronisierungsserver ist nicht erreichbar.
+Deine Änderungen sind hier sicher und werden später gesendet.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Der Synchronisierungsordner ist nicht erreichbar.
+Deine Änderungen sind hier sicher und werden später gesendet.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Der Synchronisierungsserver lässt dieses Gerät gerade nicht herein.
+Es wird von selbst wieder versucht.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Der Platz für diesen Notizblock ist voll.
+Neue Änderungen bleiben auf diesem Gerät, bis wieder Platz ist.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Der Platz für diesen Notizblock ist voll ({0}).
+Notizen werden weiter synchronisiert.
+Neue Bilder und Aufnahmen bleiben auf diesem Gerät, bis wieder Platz ist.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Der Synchronisierungsordner ist voll oder schreibgeschützt.
+Neue Änderungen bleiben auf diesem Gerät, bis das behoben ist.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Etwas Synchronisiertes ist nicht lesbar.
+Deine Notizen sind hier sicher, und es wird von selbst wieder versucht.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Ein anderes Gerät benutzt ein neueres KillerNotes.
+Aktualisiere dieses hier, um weiter zu synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} benutzt ein neueres KillerNotes.
+Aktualisiere dieses hier, um weiter zu synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Die Kopie auf dem Server wurde gelöscht.
+Deine Notizen sind noch hier.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Zwei Geräte haben die Geräteliste gleichzeitig geändert.
+Füge dieses hier neu hinzu, um weiter zu synchronisieren.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Zwei Computer synchronisieren als dieses eine Gerät, zum Beispiel nachdem eine Festplatte kopiert wurde.
 Deine Notizen sind noch hier.
 Füge diesen Computer als neues Gerät hinzu.</sys:String>
@@ -1471,16 +1490,25 @@ Wähle auf einem Gerät „{0}“ und auf den anderen danach „{1}“.</sys:Str
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} hat eine Änderung gesendet, die nicht stimmen kann. Sie wurde ausgelassen.
 Alles andere wird weiter synchronisiert.
 Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Dieses Gerät wurde am {0} aus der Synchronisierung entfernt. Deine Notizen sind noch hier.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} hat dieses Gerät am {1} aus der Synchronisierung entfernt. Deine Notizen sind noch hier.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Hier und auf den anderen Geräten gibt es Notizen. Nichts wird zusammengeführt, bevor du zustimmst.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Dieser Notizblock ist älter als das, was synchronisiert wurde. Nichts ändert sich, bevor du sagst, welcher Stand gilt.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Viele Notizen würden hier verschwinden, weil ein anderes Gerät sie gelöscht hat ({0} von {1}). Es passiert nichts, bevor du antwortest.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Viele Notizen würden hier verschwinden ({0} von {1}). Gelöscht auf: {2}. Es passiert nichts, bevor du antwortest.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Die Kopie auf dem Server wird am {0} gelöscht, weil eines deiner Geräte das verlangt hat.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Dieses Gerät wurde am {0} aus der Synchronisierung entfernt.
+Deine Notizen sind noch hier.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} hat dieses Gerät am {1} aus der Synchronisierung entfernt.
+Deine Notizen sind noch hier.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Hier und auf den anderen Geräten gibt es Notizen.
+Nichts wird zusammengeführt, bevor du zustimmst.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Dieser Notizblock ist älter als das, was synchronisiert wurde.
+Nichts ändert sich, bevor du sagst, welcher Stand gilt.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Ein anderes Gerät hat {0} von {1} Notizen gelöscht.
+Hier bleiben sie, bis du antwortest.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} von {1} Notizen wurden auf {2} gelöscht.
+Hier bleiben sie, bis du antwortest.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Die Kopie auf dem Server wird am {0} gelöscht.
+Eines deiner Geräte hat das verlangt.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Der Wiederherstellungscode ist noch nicht gesichert.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Der Wiederherstellungscode funktioniert vielleicht nicht mehr. Erstelle einen neuen.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Eines deiner Geräte hat einen neuen Wiederherstellungscode erstellt. Er gilt ab {0}, wenn du ihn nicht stoppst.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Der Wiederherstellungscode funktioniert vielleicht nicht mehr.
+Erstelle einen neuen.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Eines deiner Geräte hat einen neuen Wiederherstellungscode erstellt.
+Er gilt ab {0}, wenn du ihn nicht stoppst.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">{1} wurde entfernt, und was es danach noch gesendet hat, wurde ausgelassen: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Zu sendende Änderungen: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Angekommene Änderungen, die warten, bis eine Notiz frei ist: {0}</sys:String>
@@ -1491,22 +1519,28 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_Last">Zuletzt synchronisiert: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Noch nicht synchronisiert.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Belegter Platz: {0} von {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Belegter Platz: {0} von {1}. Nach der ersten Woche werden es {2}, sobald auch ein zweites Gerät synchronisiert.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Belegter Platz: {0} von {1}
+Nach der ersten Woche werden es {2}, sobald auch ein zweites Gerät synchronisiert.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Neue Änderungen: {0}. Entsperren, um sie zu sehen.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Dieses Bild ist vom anderen Gerät noch nicht angekommen. Sobald es da ist, kannst du darauf zeichnen.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Dieser Notizblock ist nicht mehr geöffnet. Öffne ihn und versuche es noch einmal.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Dieser Notizblock ist nicht mehr geöffnet.
+Öffne ihn und versuche es noch einmal.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Die Sicherung konnte nicht erstellt werden, deshalb wurde nichts geändert. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Dieses Gerät braucht einen Namen mit höchstens 100 Zeichen.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Das ist kein vollständiger Code. Prüfe ihn auf Tippfehler.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Dieser Code wurde schon benutzt, oder seine 10 Minuten sind um. Es braucht einen neuen.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Das ist kein vollständiger Code.
+Prüfe ihn auf Tippfehler.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Dieser Code wurde schon benutzt, oder seine 10 Minuten sind um.
+Hol dir einen neuen vom anderen Gerät.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Auf dem Server gibt es nichts zu diesem Code.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Dieser Wiederherstellungscode ist falsch, oder ein neuerer hat ihn ersetzt.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Dieser Wiederherstellungscode gilt ab {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Das andere Gerät hat Nein gesagt.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Das andere Gerät hat nicht rechtzeitig geantwortet.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} wurde hinzugefügt.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Das Gerät wurde nicht rechtzeitig hinzugefügt. Versuche es mit einem neuen Code noch einmal.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Der neue Wiederherstellungscode gilt jetzt. Der alte funktioniert nicht mehr.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Das Gerät wurde nicht rechtzeitig hinzugefügt.
+Versuche es mit einem neuen Code noch einmal.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Der neue Wiederherstellungscode gilt jetzt.
+Der alte funktioniert nicht mehr.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Synchronisierung</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Einen Moment.</sys:String>
@@ -1514,24 +1548,33 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_NotNow">Nicht jetzt</sys:String>
     <sys:String x:Key="Str_Sync_Next">Weiter</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Dasselbe auf allen deinen Geräten</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Eine verschlüsselte Kopie geht an meinen Synchronisierungsserver, bis zu 2 GB. Nur deine Geräte und dein Wiederherstellungscode können sie öffnen. Ich kann sie nicht lesen. Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird diese Kopie gelöscht.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Eine verschlüsselte Kopie geht an meinen Synchronisierungsserver, bis zu 2 GB
+Ich kann sie nicht lesen, das können nur deine Geräte und dein Wiederherstellungscode
+Wenn 12 Monate lang keines deiner Geräte synchronisiert, wird diese Kopie gelöscht</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Dieser Desktop hat keinen Schlüsselbund. Deshalb liegen die Schlüssel für die Synchronisierung in einer Datei, die nur dein Benutzerkonto öffnen kann.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Dieser Notizblock hat hier kein Passwort. Jeder, der dieses Gerät benutzt, kann ihn öffnen.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Dieser Notizblock hat hier kein Passwort.
+Jeder, der dieses Gerät benutzt, kann ihn öffnen.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Name dieses Geräts</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Einschalten</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Code eingeben</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Weiteres Gerät hinzufügen</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Scanne das mit der Kamera des anderen Geräts. Oder öffne dort die Synchronisierung, wähle „{0}“ und tippe den Code ein.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Scanne das mit der Kamera des anderen Geräts
+Oder öffne dort die Synchronisierung, wähle „{0}“ und tippe den Code ein</sys:String>
     <sys:String x:Key="Str_Sync_Until">Gilt einmal, bis {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Neuen Code erstellen</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">{0} hinzufügen?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Dieses Gerät kann dann hier alles lesen und ändern. Füge es nur hinzu, wenn es deines ist.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Dieses Gerät kann dann hier alles lesen und ändern
+Füge es nur hinzu, wenn es deines ist</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} wird hinzugefügt.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Sichere deinen Wiederherstellungscode</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Er bringt alles zurück, wenn du alle deine Geräte verlierst. Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Ich kann sie nicht lesen, und ich kann nicht helfen.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Er bringt alles zurück, wenn du alle deine Geräte verlierst
+Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen
+Ich kann sie nicht lesen, und ich kann nicht helfen</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Er gilt erst, wenn du bestätigst, dass du ihn gesichert hast.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Dieser Code gilt vielleicht schon. Bewahre ihn auf, auch wenn du jetzt zurückgehst.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Falls die Schlüssel endgültig verloren sind, gib einen Code von einem anderen Gerät oder deinen Wiederherstellungscode ein. Dieses Gerät zählt dann als neues.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Dieser Code gilt vielleicht schon.
+Bewahre ihn auf, auch wenn du jetzt zurückgehst.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Falls die Schlüssel endgültig verloren sind, gib einen Code von einem anderen Gerät oder deinen Wiederherstellungscode ein
+Dieses Gerät zählt dann als neues</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Ich habe ihn gesichert</sys:String>
     <sys:String x:Key="Str_Sync_Print">Drucken</sys:String>
     <sys:String x:Key="Str_Sync_Printed">An den Drucker gesendet.</sys:String>
@@ -1553,7 +1596,8 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_ActShow">Anzeigen</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Stoppen</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Erneut versuchen</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Ein anderes Gerät zeigt einen Code an, wenn du dort ein Gerät hinzufügst. Dein Wiederherstellungscode funktioniert hier auch.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Einen Code bekommst du, wenn du auf einem anderen Gerät „Gerät hinzufügen“ wählst
+Dein Wiederherstellungscode funktioniert hier auch</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Code</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Mit {0} verbinden?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, Notizen: {1}</sys:String>
@@ -1561,7 +1605,9 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_Join">Verbinden</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Zusammenführen?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Zusammenführen</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Alles bleibt erhalten. Wo sich zwei unterscheiden, bleiben beide. Vorher wird eine Sicherung erstellt.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Alles bleibt erhalten
+Unterscheidet sich eine Notiz auf zwei Geräten, bleiben beide Fassungen
+Vorher wird eine Sicherung erstellt</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Welcher Stand gilt?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Gleich: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Nur hier: {0}</sys:String>
@@ -1570,7 +1616,9 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_WhatsInSync">Der synchronisierte Stand</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Dieses Gerät bekommt alles, was sich seit der Sicherung geändert hat.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Diese Sicherung</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Alle Geräte gehen auf die Sicherung zurück. Was seitdem geändert wurde, wird rückgängig gemacht, und seitdem erstellte Notizen kommen auf den anderen Geräten in den Papierkorb.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Alle Geräte gehen auf die Sicherung zurück
+Was seitdem geändert wurde, wird rückgängig gemacht
+Seitdem erstellte Notizen kommen auf den anderen Geräten in den Papierkorb</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Auch hier löschen?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Auch hier löschen</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Überall zurückholen</sys:String>
@@ -1579,12 +1627,17 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
 Ein Telefon löscht seine Kopie beim nächsten Synchronisieren
 Ein Computer behält, was er schon hat</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Aussperren</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Mit dem alten Code gilt der neue sofort. Ohne ihn gilt der neue nach 7 Tagen, und bis dahin kann jedes deiner Geräte ihn stoppen.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Mit dem alten Code gilt der neue sofort
+Ohne ihn gilt der neue nach 7 Tagen
+Bis dahin kann jedes deiner Geräte ihn stoppen</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Wiederherstellungscode, falls vorhanden</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Synchronisierung hier ausschalten?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Alles bleibt auf diesem Gerät, und die anderen Geräte synchronisieren weiter.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Alles bleibt auf diesem Gerät
+Deine anderen Geräte synchronisieren weiter</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Auch die Kopie auf dem Server löschen</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Mit dem Wiederherstellungscode wird sie sofort gelöscht. Ohne ihn wird sie nach 7 Tagen gelöscht, und bis dahin kann jedes deiner Geräte das stoppen.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Mit dem Wiederherstellungscode wird sie sofort gelöscht
+Ohne ihn wird sie nach 7 Tagen gelöscht
+Bis dahin kann jedes deiner Geräte das stoppen</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Wiederherstellungscode für die Synchronisierung</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Wenn du alle deine Geräte verlierst, installiere die App neu, öffne dort die Synchronisierung und gib diesen Code ein.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Ohne ein Gerät oder diesen Code lassen sich deine Daten nicht wiederherstellen. Ich kann sie nicht lesen, und ich kann nicht helfen.</sys:String>
@@ -1595,11 +1648,13 @@ Ein Computer behält, was er schon hat</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Hat auch {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} wird gefragt, sobald {1} hier geöffnet ist.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Wird gefragt, sobald {0} hier geöffnet ist.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Gefragt. Antwort möglich bis {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Frage gesendet.
+Antwort möglich bis {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} möchte {1} zu diesem Gerät hinzufügen.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">{0} zu diesem Gerät hinzufügen?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Von {0}, Notizen: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Davon ist noch nichts auf diesem Gerät. Hier wird daraus ein eigener Notizblock.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Er ist noch nicht auf diesem Gerät
+Hier wird daraus ein eigener Notizblock</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dieses Angebot ist abgelaufen.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Das Gerät verliert auch: {0}</sys:String>
     <!-- Sync through a folder -->

@@ -1443,29 +1443,48 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Visa ändringslogg efter uppdateringar</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Synkroniseringen är av.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Det här är en kopia av ett annat synkroniserat anteckningsblock på den här enheten, och den synkroniseras inte av sig själv. Om den ska göra det, lägg till den som en ny enhet.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Anteckningsblocket har synkroniserats på en annan enhet. Lägg till den här enheten igen för att synkronisera det även här.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Systemet lämnar inte ut nycklarna för synkroniseringen. Om nyckelringen är låst, lås upp den och försök igen.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Den här kopian av ett synkroniserat anteckningsblock synkroniseras inte.
+Lägg till den som en ny enhet om den också ska synkroniseras.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Anteckningsblocket har synkroniserats på en annan enhet.
+Lägg till den här enheten igen för att synkronisera det även här.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Synkroniseringsnycklarna på den här enheten går inte att läsa.
+Om nyckelringen är låst, lås upp den och försök igen.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Väntar på att du godkänner på den andra enheten.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synkroniseringen startar.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Något gick fel med synkroniseringen. Dina anteckningar är säkra här, och ett nytt försök görs automatiskt.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Synkroniseringen har slagits på för många gånger från den här internetanslutningen på kort tid. Ett nytt försök görs automatiskt, och det brukar fungera inom en timme.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Synkroniseringsservern tar inte emot nya anteckningsblock just nu. Ett nytt försök görs automatiskt.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Något gick fel med synkroniseringen.
+Dina anteckningar är säkra här, och ett nytt försök görs automatiskt.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Synkroniseringen har slagits på för många gånger från den här internetanslutningen.
+Ett nytt försök görs automatiskt, oftast inom en timme.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Synkroniseringsservern tar inte emot nya anteckningsblock just nu.
+Ett nytt försök görs automatiskt.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Allt är uppdaterat.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synkroniserar.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Ingen internetanslutning. Ändringar som väntar: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Ingen internetanslutning.
+Ändringar som väntar: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Ingen internetanslutning.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Det går inte att nå synkroniseringsservern. Dina ändringar är säkra här och skickas senare.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Det går inte att nå synkroniseringsmappen. Dina ändringar är säkra här och skickas senare.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Synkroniseringsservern släpper inte in den här enheten just nu. Ett nytt försök görs automatiskt.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Utrymmet för det här anteckningsblocket är slut. Nya ändringar stannar på den här enheten tills det finns plats.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Utrymmet för det här anteckningsblocket är slut ({0}). Anteckningarna synkroniseras fortfarande. Nya bilder och inspelningar stannar på den här enheten tills det finns plats.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Det går inte att spara något i synkroniseringsmappen. Den är full eller skrivskyddad. Under tiden stannar nya ändringar på den här enheten.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Något som har synkroniserats går inte att läsa. Dina anteckningar är säkra här, och ett nytt försök görs automatiskt.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">En annan enhet använder en nyare version av KillerNotes. Uppdatera KillerNotes på den här enheten för att fortsätta synkronisera.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} använder en nyare version av KillerNotes. Uppdatera KillerNotes på den här enheten för att fortsätta synkronisera.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Kopian på servern har tagits bort. Dina anteckningar finns kvar här.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Två enheter ändrade enhetslistan samtidigt. Lägg till den här enheten igen för att fortsätta synkronisera.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Det går inte att nå synkroniseringsservern.
+Dina ändringar är säkra här och skickas senare.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Det går inte att nå synkroniseringsmappen.
+Dina ändringar är säkra här och skickas senare.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Synkroniseringsservern släpper inte in den här enheten just nu.
+Ett nytt försök görs automatiskt.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Utrymmet för det här anteckningsblocket är slut.
+Nya ändringar stannar på den här enheten tills det finns plats.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Utrymmet för det här anteckningsblocket är slut ({0}).
+Anteckningarna synkroniseras fortfarande.
+Nya bilder och inspelningar stannar på den här enheten tills det finns plats.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Synkroniseringsmappen är full eller skrivskyddad.
+Nya ändringar stannar på den här enheten tills det är löst.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Något som har synkroniserats går inte att läsa.
+Dina anteckningar är säkra här, och ett nytt försök görs automatiskt.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">En annan enhet använder en nyare version av KillerNotes.
+Uppdatera KillerNotes på den här enheten för att fortsätta synkronisera.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} använder en nyare version av KillerNotes.
+Uppdatera KillerNotes på den här enheten för att fortsätta synkronisera.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Kopian på servern har tagits bort.
+Dina anteckningar finns kvar här.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Två enheter ändrade enhetslistan samtidigt.
+Lägg till den här enheten igen för att fortsätta synkronisera.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Två datorer synkroniserar som den här enda enheten, till exempel efter att en disk har kopierats.
 Dina anteckningar finns kvar här.
 Lägg till den här som en ny enhet.</sys:String>
@@ -1476,16 +1495,25 @@ Välj ”{0}” på en enhet och sedan ”{1}” på de andra.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Enheten {0} skickade en ändring som inte kan stämma, så den togs inte med.
 Allt annat fortsätter att synkroniseras.
 Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Den här enheten togs bort från synkroniseringen den {0}. Dina anteckningar finns kvar här.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} tog bort den här enheten från synkroniseringen den {1}. Dina anteckningar finns kvar här.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Det finns anteckningar både här och på de andra enheterna. Inget slås ihop förrän du säger till.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Det här anteckningsblocket är äldre än det som har synkroniserats. Inget ändras förrän du säger vilket som gäller.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Många anteckningar skulle försvinna här eftersom en annan enhet har tagit bort dem ({0} av {1}). Inget händer förrän du svarar.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Många anteckningar skulle försvinna här ({0} av {1}). Borttagna på: {2}. Inget händer förrän du svarar.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Kopian på servern tas bort den {0}, eftersom en av dina enheter har bett om det.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Den här enheten togs bort från synkroniseringen den {0}.
+Dina anteckningar finns kvar här.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} tog bort den här enheten från synkroniseringen den {1}.
+Dina anteckningar finns kvar här.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Det finns anteckningar både här och på de andra enheterna.
+Inget slås ihop förrän du säger till.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Det här anteckningsblocket är äldre än det som har synkroniserats.
+Inget ändras förrän du säger vilket som gäller.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">En annan enhet har tagit bort {0} av {1} anteckningar.
+De finns kvar här tills du svarar.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} av {1} anteckningar togs bort på {2}.
+De finns kvar här tills du svarar.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Kopian på servern tas bort den {0}.
+En av dina enheter har bett om det.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Återställningskoden är inte sparad än.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Återställningskoden kanske inte fungerar längre. Skapa en ny.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">En av dina enheter har skapat en ny återställningskod. Den börjar gälla {0} om du inte stoppar den.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Återställningskoden kanske inte fungerar längre.
+Skapa en ny.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">En av dina enheter har skapat en ny återställningskod.
+Den börjar gälla {0} om du inte stoppar den.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Enheten {1} togs bort, och det den skickade efteråt togs inte med: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Ändringar att skicka: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Mottagna ändringar som väntar tills en anteckning är ledig: {0}</sys:String>
@@ -1496,22 +1524,28 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_Last">Senaste synkronisering: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Inget har synkroniserats än.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Använt utrymme: {0} av {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Använt utrymme: {0} av {1}. Efter den första veckan höjs gränsen till {2} när även en andra enhet synkroniserar.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Använt utrymme: {0} av {1}
+Efter den första veckan höjs gränsen till {2} när även en andra enhet synkroniserar.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nya ändringar: {0}. Lås upp för att se dem.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Bilden har inte kommit från den andra enheten än. Du kan rita på den när den finns här.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Det här anteckningsblocket är inte öppet längre. Öppna det och försök igen.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Det här anteckningsblocket är inte öppet längre.
+Öppna det och försök igen.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Säkerhetskopian kunde inte skapas, så ingenting ändrades. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Den här enheten behöver ett namn med högst 100 tecken.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Koden är inte komplett. Kontrollera att du inte har skrivit fel.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Koden har redan använts, eller så har dess 10 minuter gått ut. Det behövs en ny.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Koden är inte komplett.
+Kontrollera att du inte har skrivit fel.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Koden har redan använts, eller så har dess 10 minuter gått ut.
+Hämta en ny från den andra enheten.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Det finns inget på servern för den här koden.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Återställningskoden är fel, eller så har en nyare ersatt den.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Återställningskoden börjar gälla {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Den andra enheten sa nej.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Den andra enheten svarade inte i tid.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Enheten {0} har lagts till.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Enheten lades inte till i tid. Försök igen med en ny kod.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Den nya återställningskoden gäller nu. Den gamla fungerar inte längre.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Enheten lades inte till i tid.
+Försök igen med en ny kod.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Den nya återställningskoden gäller nu.
+Den gamla fungerar inte längre.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Ett ögonblick.</sys:String>
@@ -1519,24 +1553,33 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_NotNow">Inte nu</sys:String>
     <sys:String x:Key="Str_Sync_Next">Nästa</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Samma sak på alla dina enheter</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En krypterad kopia på högst 2 GB skickas till min synkroniseringsserver. Bara dina enheter och din återställningskod kan öppna den. Jag kan inte läsa den. Om ingen av dina enheter synkroniseras på 12 månader tas kopian bort.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">En krypterad kopia på högst 2 GB skickas till min synkroniseringsserver
+Jag kan inte läsa den, det kan bara dina enheter och din återställningskod
+Om ingen av dina enheter synkroniseras på 12 månader tas kopian bort</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Det här skrivbordet har ingen nyckelring, så nycklarna för synkroniseringen ligger i en fil som bara ditt användarkonto kan öppna.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Anteckningsblocket har inget lösenord här. Alla som använder den här enheten kan öppna det.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Anteckningsblocket har inget lösenord här.
+Alla som använder den här enheten kan öppna det.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Namn på den här enheten</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Slå på</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Ange en kod</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Lägg till en enhet till</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Skanna det här med den andra enhetens kamera. Eller öppna synkroniseringen där, välj "{0}" och skriv in koden.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Skanna det här med den andra enhetens kamera
+Eller öppna synkroniseringen där, välj "{0}" och skriv in koden</sys:String>
     <sys:String x:Key="Str_Sync_Until">Fungerar en gång, fram till {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Skapa en ny kod</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Lägga till {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Den enheten kommer att kunna läsa och ändra allt här. Lägg bara till den om den är din.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Den enheten kommer att kunna läsa och ändra allt här
+Lägg bara till den om den är din</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Enheten {0} läggs till.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Spara din återställningskod</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Med den får du tillbaka allt om du förlorar alla dina enheter. Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Jag kan inte läsa dem och jag kan inte hjälpa till.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Med den får du tillbaka allt om du förlorar alla dina enheter
+Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka
+Jag kan inte läsa dem och jag kan inte hjälpa till</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gäller först när du säger att du har sparat den.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Den här koden kanske redan gäller. Behåll den, även om du går tillbaka nu.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Om nycklarna är borta för gott anger du en kod från en annan enhet eller din återställningskod. Den här enheten räknas då som ny.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Den här koden kanske redan gäller.
+Behåll den, även om du går tillbaka nu.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Om nycklarna är borta för gott anger du en kod från en annan enhet eller din återställningskod
+Den här enheten räknas då som ny</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jag har sparat den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Skickat till skrivaren.</sys:String>
@@ -1558,7 +1601,8 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_ActShow">Visa den</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Stoppa den</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Försök igen</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">En annan enhet visar en när du lägger till en enhet där. Din återställningskod fungerar också här.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Du får en kod om du väljer "Lägg till en enhet" på en annan enhet
+Din återställningskod fungerar också här</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Kod</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Gå med i synkroniseringen för {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, anteckningar: {1}</sys:String>
@@ -1566,7 +1610,9 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_Join">Gå med</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Slå ihop dem?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Slå ihop</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Allt behålls. Om två anteckningar skiljer sig åt behålls båda. En säkerhetskopia görs först.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Allt behålls
+Om en anteckning skiljer sig mellan två enheter behålls båda versionerna
+En säkerhetskopia görs först</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Vilket gäller?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Lika: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Bara här: {0}</sys:String>
@@ -1575,7 +1621,9 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_WhatsInSync">Det synkroniserade</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Den här enheten får allt som har ändrats sedan säkerhetskopian.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Den här säkerhetskopian</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Alla enheter går tillbaka till säkerhetskopian. Det som har ändrats sedan dess ångras, och anteckningar som gjorts sedan dess hamnar i papperskorgen på de andra enheterna.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Alla enheter går tillbaka till säkerhetskopian
+Det som har ändrats sedan dess ångras
+Anteckningar som gjorts sedan dess hamnar i papperskorgen på de andra enheterna</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Ta bort dem även här?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Ta bort även här</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Hämta tillbaka dem överallt</sys:String>
@@ -1584,12 +1632,17 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
 En telefon tar bort sin kopia nästa gång den synkroniserar
 En dator behåller det den redan har</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Stäng ute</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Med den gamla koden gäller den nya direkt. Utan den gäller den nya efter 7 dagar, och fram till dess kan vilken som helst av dina enheter stoppa den.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Med den gamla koden gäller den nya direkt
+Utan den gäller den nya efter 7 dagar
+Fram till dess kan vilken som helst av dina enheter stoppa den</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Återställningskod, om du har den</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Stänga av synkroniseringen här?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Allt finns kvar på den här enheten, och de andra enheterna fortsätter att synkronisera.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Allt finns kvar på den här enheten
+Dina andra enheter fortsätter att synkronisera</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Ta även bort kopian på servern</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Med återställningskoden tas den bort direkt. Utan den tas den bort efter 7 dagar, och fram till dess kan vilken som helst av dina enheter stoppa det.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Med återställningskoden tas den bort direkt
+Utan den tas den bort efter 7 dagar
+Fram till dess kan vilken som helst av dina enheter stoppa det</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Återställningskod för synkroniseringen</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Om du förlorar alla dina enheter, installera appen igen, öppna synkroniseringen där och ange den här koden.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Har du varken en enhet eller den här koden går dina uppgifter inte att få tillbaka. Jag kan inte läsa dem och jag kan inte hjälpa till.</sys:String>
@@ -1600,11 +1653,13 @@ En dator behåller det den redan har</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Har också {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} får frågan så snart {1} är öppet här.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Får frågan så snart {0} är öppet här.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Tillfrågad. Kan svara till {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Frågan är skickad.
+Kan svara till {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} vill lägga till {1} på den här enheten.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Lägga till {0} på den här enheten?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Från {0}, anteckningar: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Inget av det finns på den här enheten än. Här blir det ett eget anteckningsblock.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Det finns inte på den här enheten än
+Här blir det ett eget anteckningsblock</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Det här erbjudandet har upphört.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Den förlorar också: {0}</sys:String>
     <!-- Sync through a folder -->

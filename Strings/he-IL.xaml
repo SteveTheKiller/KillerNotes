@@ -1344,29 +1344,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">הצגת יומן שינויים לאחר עדכונים</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">הסנכרון כבוי.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">זהו עותק של פנקס הערות מסונכרן אחר במכשיר הזה, והוא לא מסתנכרן מעצמו. כדי שיסתנכרן, יש להוסיף אותו כמו מכשיר חדש.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">פנקס ההערות הזה סונכרן במכשיר אחר. כדי לסנכרן אותו גם כאן, יש להוסיף את המכשיר הזה מחדש.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">המערכת לא מוסרת את מפתחות הסנכרון. אם מאגר המפתחות שלה נעול, יש לבטל את הנעילה ולנסות שוב.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">העותק הזה של פנקס הערות מסונכרן לא מסתנכרן.
+כדי שגם הוא יסתנכרן, יש להוסיף אותו כמו מכשיר חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">פנקס ההערות הזה סונכרן במכשיר אחר.
+כדי לסנכרן אותו גם כאן, יש להוסיף את המכשיר הזה מחדש.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">אי אפשר לקרוא את מפתחות הסנכרון במכשיר הזה.
+אם מאגר המפתחות שלו נעול, יש לבטל את הנעילה ולנסות שוב.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">ממתין לאישור במכשיר השני.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">הסנכרון מתחיל.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">משהו השתבש בסנכרון. ההערות שלך שמורות כאן בבטחה, ויתבצע ניסיון נוסף אוטומטית.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">הסנכרון הופעל יותר מדי פעמים מחיבור האינטרנט הזה בזמן קצר. יתבצע ניסיון נוסף אוטומטית, ובדרך כלל זה מצליח תוך שעה.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">שרת הסנכרון לא מקבל כרגע פנקסי הערות חדשים. יתבצע ניסיון נוסף אוטומטית.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">משהו השתבש בסנכרון.
+ההערות שלך שמורות כאן בבטחה, ויתבצע ניסיון נוסף אוטומטית.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">הסנכרון הופעל יותר מדי פעמים מחיבור האינטרנט הזה.
+יתבצע ניסיון נוסף אוטומטית, בדרך כלל תוך שעה.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">שרת הסנכרון לא מקבל כרגע פנקסי הערות חדשים.
+יתבצע ניסיון נוסף אוטומטית.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">הכול מעודכן.</sys:String>
     <sys:String x:Key="Str_Sync_Working">מסנכרן.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">אין חיבור לאינטרנט. שינויים בהמתנה: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">אין חיבור לאינטרנט.
+שינויים בהמתנה: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">אין חיבור לאינטרנט.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">אין גישה לשרת הסנכרון. השינויים שלך שמורים כאן בבטחה ויישלחו מאוחר יותר.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">אין גישה לתיקיית הסנכרון. השינויים שלך שמורים כאן בבטחה ויישלחו מאוחר יותר.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">שרת הסנכרון לא מאפשר כרגע למכשיר הזה להיכנס. יתבצע ניסיון נוסף אוטומטית.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">המקום של פנקס ההערות הזה נגמר. שינויים חדשים יישארו במכשיר הזה עד שיתפנה מקום.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">המקום של פנקס ההערות הזה נגמר ({0}). ההערות עדיין מסתנכרנות. תמונות והקלטות חדשות יישארו במכשיר הזה עד שיתפנה מקום.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">אי אפשר לשמור שום דבר בתיקיית הסנכרון. היא מלאה או לקריאה בלבד. עד שזה ישתנה, שינויים חדשים יישארו במכשיר הזה.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">לא ניתן לקרוא משהו שסונכרן. ההערות שלך שמורות כאן בבטחה, ויתבצע ניסיון נוסף אוטומטית.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">מכשיר אחר משתמש בגרסה חדשה יותר של KillerNotes. כדי להמשיך לסנכרן, יש לעדכן את המכשיר הזה.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">המכשיר {0} משתמש בגרסה חדשה יותר של KillerNotes. כדי להמשיך לסנכרן, יש לעדכן את המכשיר הזה.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">העותק בשרת נמחק. ההערות שלך עדיין כאן.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">שני מכשירים שינו את רשימת המכשירים באותו זמן. כדי להמשיך לסנכרן, יש להוסיף את המכשיר הזה מחדש.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">אין גישה לשרת הסנכרון.
+השינויים שלך שמורים כאן בבטחה ויישלחו מאוחר יותר.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">אין גישה לתיקיית הסנכרון.
+השינויים שלך שמורים כאן בבטחה ויישלחו מאוחר יותר.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">שרת הסנכרון לא מאפשר כרגע למכשיר הזה להיכנס.
+יתבצע ניסיון נוסף אוטומטית.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">המקום של פנקס ההערות הזה נגמר.
+שינויים חדשים יישארו במכשיר הזה עד שיתפנה מקום.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">המקום של פנקס ההערות הזה נגמר ({0}).
+ההערות עדיין מסתנכרנות.
+תמונות והקלטות חדשות יישארו במכשיר הזה עד שיתפנה מקום.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">תיקיית הסנכרון מלאה או לקריאה בלבד.
+שינויים חדשים יישארו במכשיר הזה עד שזה ייפתר.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">לא ניתן לקרוא משהו שסונכרן.
+ההערות שלך שמורות כאן בבטחה, ויתבצע ניסיון נוסף אוטומטית.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">מכשיר אחר משתמש בגרסה חדשה יותר של KillerNotes.
+כדי להמשיך לסנכרן, יש לעדכן את המכשיר הזה.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">המכשיר {0} משתמש בגרסה חדשה יותר של KillerNotes.
+כדי להמשיך לסנכרן, יש לעדכן את המכשיר הזה.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">העותק בשרת נמחק.
+ההערות שלך עדיין כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">שני מכשירים שינו את רשימת המכשירים באותו זמן.
+כדי להמשיך לסנכרן, יש להוסיף את המכשיר הזה מחדש.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">שני מחשבים מסתנכרנים בתור המכשיר האחד הזה, למשל אחרי העתקה של דיסק.
 ההערות שלך עדיין כאן.
 יש להוסיף את המחשב הזה כמכשיר חדש.</sys:String>
@@ -1377,16 +1396,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">המכשיר {0} שלח שינוי שלא יכול להיות נכון, ולכן השינוי לא נכלל.
 כל השאר ממשיך להסתנכרן.
 אם זה מופיע שוב, יש להסיר את המכשיר הזה ולהוסיף אותו מחדש.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">המכשיר הזה הוסר מהסנכרון בתאריך {0}, וההערות שלך עדיין כאן.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">המכשיר {0} הסיר את המכשיר הזה מהסנכרון בתאריך {1}, וההערות שלך עדיין כאן.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">יש הערות גם כאן וגם במכשירים האחרים. שום דבר לא ימוזג בלי אישור שלך.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">פנקס ההערות הזה ישן יותר ממה שסונכרן. שום דבר לא ישתנה עד שיוחלט איזה מהם קובע.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">הרבה הערות עלולות להיעלם כאן כי מכשיר אחר מחק אותן ({0} מתוך {1}). שום דבר לא יקרה בלי תשובה שלך.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">הרבה הערות עלולות להיעלם כאן ({0} מתוך {1}). נמחקו במכשירים: {2}. שום דבר לא יקרה בלי תשובה שלך.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">העותק בשרת יימחק בתאריך {0}, כי אחד המכשירים שלך ביקש זאת.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">המכשיר הזה הוסר מהסנכרון בתאריך {0}.
+ההערות שלך עדיין כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">המכשיר {0} הסיר את המכשיר הזה מהסנכרון בתאריך {1}.
+ההערות שלך עדיין כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">יש הערות גם כאן וגם במכשירים האחרים.
+שום דבר לא ימוזג בלי אישור שלך.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">פנקס ההערות הזה ישן יותר ממה שסונכרן.
+שום דבר לא ישתנה עד שיוחלט איזה מהם קובע.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">מכשיר אחר מחק {0} מתוך {1} הערות.
+הן יישארו כאן עד שתהיה תשובה שלך.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} מתוך {1} הערות נמחקו במכשיר {2}.
+הן יישארו כאן עד שתהיה תשובה שלך.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">העותק בשרת יימחק בתאריך {0}.
+אחד המכשירים שלך ביקש זאת.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">קוד השחזור עדיין לא נשמר.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">ייתכן שקוד השחזור כבר לא יעבוד. כדאי ליצור קוד חדש.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">אחד המכשירים שלך יצר קוד שחזור חדש. אם לא יבוטל, בתאריך {0} הוא ייכנס לתוקף.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">ייתכן שקוד השחזור כבר לא יעבוד.
+כדאי ליצור קוד חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">אחד המכשירים שלך יצר קוד שחזור חדש.
+אם לא יבוטל, בתאריך {0} הוא ייכנס לתוקף.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">המכשיר {1} הוסר, ומה שהוא שלח לאחר מכן לא נכלל: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">שינויים לשליחה: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">שינויים שהגיעו ומחכים שההערה תתפנה: {0}</sys:String>
@@ -1397,22 +1425,28 @@
     <sys:String x:Key="Str_Sync_Last">סנכרון אחרון: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">עדיין לא בוצע סנכרון.</sys:String>
     <sys:String x:Key="Str_Sync_Space">מקום בשימוש: {0} מתוך {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">מקום בשימוש: {0} מתוך {1}. אחרי השבוע הראשון המקום יגדל ל-{2}, אם גם מכשיר שני מסתנכרן.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">מקום בשימוש: {0} מתוך {1}
+אחרי השבוע הראשון המקום יגדל ל-{2}, אם גם מכשיר שני מסתנכרן.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">שינויים חדשים: {0}. יש לבטל את הנעילה כדי לראות אותם.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">התמונה הזו עוד לא הגיעה מהמכשיר השני. אפשר יהיה לצייר עליה אחרי שתגיע.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">פנקס ההערות הזה כבר לא פתוח. יש לפתוח אותו ולנסות שוב.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">פנקס ההערות הזה כבר לא פתוח.
+יש לפתוח אותו ולנסות שוב.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">לא ניתן היה ליצור את הגיבוי, ולכן שום דבר לא השתנה. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">למכשיר הזה צריך לתת שם באורך של עד 100 תווים.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">זה לא קוד מלא. כדאי לבדוק אם יש שגיאות הקלדה.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">בקוד הזה כבר השתמשו, או שעברו 10 הדקות שלו. צריך קוד חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">זה לא קוד מלא.
+כדאי לבדוק אם יש שגיאות הקלדה.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">בקוד הזה כבר השתמשו, או שעברו 10 הדקות שלו.
+יש לקבל קוד חדש מהמכשיר האחר.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">אין בשרת שום דבר עבור הקוד הזה.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">קוד השחזור הזה שגוי, או שקוד חדש יותר החליף אותו.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">החל מתאריך {0} קוד השחזור הזה יהיה בתוקף.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">המכשיר השני סירב.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">המכשיר השני לא ענה בזמן.</sys:String>
     <sys:String x:Key="Str_Sync_Added">המכשיר {0} נוסף.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">המכשיר לא נוסף בזמן. יש לנסות שוב עם קוד חדש.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">קוד השחזור החדש בתוקף מעכשיו. הקוד הישן כבר לא עובד.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">המכשיר לא נוסף בזמן.
+יש לנסות שוב עם קוד חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">קוד השחזור החדש בתוקף מעכשיו.
+הקוד הישן כבר לא עובד.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">סנכרון</sys:String>
     <sys:String x:Key="Str_Sync_Busy">רק רגע.</sys:String>
@@ -1420,24 +1454,33 @@
     <sys:String x:Key="Str_Sync_NotNow">לא עכשיו</sys:String>
     <sys:String x:Key="Str_Sync_Next">הבא</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">אותו דבר בכל המכשירים שלך</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">עותק מוצפן, בגודל של עד 2 GB, נשלח לשרת הסנכרון שלי. רק המכשירים שלך וקוד השחזור שלך יכולים לפתוח אותו. אין לי אפשרות לקרוא אותו. אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק יימחק.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">עותק מוצפן, בגודל של עד 2 GB, נשלח לשרת הסנכרון שלי
+אין לי אפשרות לקרוא אותו, רק למכשירים שלך ולקוד השחזור שלך יש
+אם אף אחד מהמכשירים שלך לא יסתנכרן במשך 12 חודשים, העותק יימחק</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">בשולחן העבודה הזה אין מאגר מפתחות, ולכן מפתחות הסנכרון נמצאים בקובץ שרק חשבון המשתמש שלך יכול לפתוח.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">לפנקס ההערות הזה אין כאן סיסמה. כל מי שמשתמש במכשיר הזה יכול לפתוח אותו.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">לפנקס ההערות הזה אין כאן סיסמה.
+כל מי שמשתמש במכשיר הזה יכול לפתוח אותו.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">שם המכשיר הזה</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">הפעלה</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">הזנת קוד</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">הוספת מכשיר נוסף</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">יש לסרוק את זה במצלמה של המכשיר השני. אפשר גם לפתוח שם את הסנכרון, לבחור "{0}" ולהקליד את הקוד.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">יש לסרוק את זה במצלמה של המכשיר השני
+אפשר גם לפתוח שם את הסנכרון, לבחור "{0}" ולהקליד את הקוד</sys:String>
     <sys:String x:Key="Str_Sync_Until">עובד פעם אחת, עד {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">יצירת קוד חדש</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">להוסיף את המכשיר {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">הוא יוכל לקרוא ולשנות כאן הכול. יש להוסיף אותו רק אם הוא שלך.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">הוא יוכל לקרוא ולשנות כאן הכול
+יש להוסיף אותו רק אם הוא שלך</sys:String>
     <sys:String x:Key="Str_Sync_Adding">המכשיר {0} מתווסף.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">שמירת קוד השחזור שלך</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">הוא מחזיר הכול אם כל המכשירים שלך אובדים. בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">הוא מחזיר הכול אם כל המכשירים שלך אובדים
+בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך
+אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">הוא נכנס לתוקף רק אחרי אישור שלך ששמרת אותו.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">ייתכן שהקוד הזה כבר בתוקף. כדאי לשמור אותו גם אם חוזרים עכשיו אחורה.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">אם המפתחות אבדו לצמיתות, אפשר להזין קוד ממכשיר אחר או את קוד השחזור שלך. המכשיר הזה ייחשב אז למכשיר חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">ייתכן שהקוד הזה כבר בתוקף.
+כדאי לשמור אותו גם אם חוזרים עכשיו אחורה.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">אם המפתחות אבדו לצמיתות, אפשר להזין קוד ממכשיר אחר או את קוד השחזור שלך
+המכשיר הזה ייחשב אז למכשיר חדש</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">שמרתי אותו</sys:String>
     <sys:String x:Key="Str_Sync_Print">הדפסה</sys:String>
     <sys:String x:Key="Str_Sync_Printed">נשלח למדפסת.</sys:String>
@@ -1459,7 +1502,8 @@
     <sys:String x:Key="Str_Sync_ActShow">להציג אותו</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">לבטל אותו</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">ניסיון נוסף</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">מכשיר אחר מציג קוד כשמוסיפים בו מכשיר. גם קוד השחזור שלך עובד כאן.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">כדי לקבל קוד, יש לבחור "הוספת מכשיר" במכשיר אחר
+גם קוד השחזור שלך עובד כאן</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">קוד</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">להצטרף לסנכרון של {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, הערות: {1}</sys:String>
@@ -1467,7 +1511,9 @@
     <sys:String x:Key="Str_Sync_Join">הצטרפות</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">למזג את ההערות?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">מיזוג</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">הכול נשמר. כששתי הערות שונות זו מזו, שתיהן נשארות. קודם נוצר גיבוי.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">הכול נשמר
+אם הערה שונה בין שני מכשירים, שתי הגרסאות נשארות
+קודם נוצר גיבוי</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">מה קובע?</sys:String>
     <sys:String x:Key="Str_Sync_Same">זהות: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">רק כאן: {0}</sys:String>
@@ -1476,7 +1522,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">מה שמסונכרן</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">המכשיר הזה יקבל את כל מה שהשתנה מאז הגיבוי.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">הגיבוי הזה</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">כל המכשירים חוזרים אל הגיבוי. מה שהשתנה מאז מבוטל, והערות שנוצרו מאז עוברות לפח במכשירים האחרים.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">כל המכשירים חוזרים אל הגיבוי
+מה שהשתנה מאז מבוטל
+הערות שנוצרו מאז עוברות לפח במכשירים האחרים</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">למחוק אותן גם כאן?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">מחיקה גם כאן</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">להחזיר אותן בכל המכשירים</sys:String>
@@ -1485,12 +1533,17 @@
 טלפון מוחק את העותק שלו בסנכרון הבא
 מחשב שומר את מה שכבר יש בו</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">חסימה</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">עם הקוד הישן, הקוד החדש בתוקף מיד. בלעדיו, הקוד החדש נכנס לתוקף אחרי 7 ימים, ועד אז כל אחד מהמכשירים שלך יכול לבטל אותו.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">עם הקוד הישן, הקוד החדש בתוקף מיד
+בלעדיו, הקוד החדש נכנס לתוקף אחרי 7 ימים
+עד אז כל אחד מהמכשירים שלך יכול לבטל אותו</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">קוד השחזור, אם יש ברשותך</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">לכבות כאן את הסנכרון?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">הכול נשאר במכשיר הזה, והמכשירים האחרים ממשיכים להסתנכרן.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">הכול נשאר במכשיר הזה
+המכשירים האחרים שלך ממשיכים להסתנכרן</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">למחוק גם את העותק בשרת</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">עם קוד השחזור הוא נמחק מיד. בלעדיו הוא נמחק אחרי 7 ימים, ועד אז כל אחד מהמכשירים שלך יכול לבטל את המחיקה.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">עם קוד השחזור הוא נמחק מיד
+בלעדיו הוא נמחק אחרי 7 ימים
+עד אז כל אחד מהמכשירים שלך יכול לבטל את המחיקה</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">קוד שחזור לסנכרון</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">אם כל המכשירים שלך אובדים, יש להתקין שוב את היישום, לפתוח שם את הסנכרון ולהזין את הקוד הזה.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">בלי אף מכשיר ובלי הקוד הזה, אי אפשר לשחזר את הנתונים שלך. אין לי אפשרות לקרוא אותם, ואין לי אפשרות לעזור.</sys:String>
@@ -1501,11 +1554,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">יש בו גם {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">המכשיר {0} יישאל ברגע ש-{1} ייפתח כאן.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">יישאל ברגע ש-{0} ייפתח כאן.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">השאלה נשלחה. אפשר לענות עד {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">השאלה נשלחה.
+אפשר לענות עד {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">המכשיר {0} רוצה להוסיף את {1} למכשיר הזה.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">להוסיף את {0} למכשיר הזה?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">מהמכשיר {0}, הערות: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">עדיין אין ממנו כלום במכשיר הזה. כאן הוא יהיה פנקס הערות נפרד.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">הוא עדיין לא במכשיר הזה
+כאן הוא יהיה פנקס הערות נפרד</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">ההצעה הזאת הסתיימה.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">הוא מאבד גם את: {0}</sys:String>
     <!-- Sync through a folder -->

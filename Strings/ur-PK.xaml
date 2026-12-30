@@ -1445,29 +1445,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">اپ ڈیٹس کے بعد تبدیلیوں کی فہرست دکھائیں</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">مطابقت پذیری بند ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">یہ اسی ڈیوائس پر موجود ایک اور مطابقت پذیر نوٹ پیڈ کی کاپی ہے، اور یہ خود سے مطابقت پذیر نہیں ہوتی۔ اگر آپ ایسا چاہتے ہیں تو اسے نئی ڈیوائس کی طرح شامل کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">یہ نوٹ پیڈ کسی دوسری ڈیوائس پر مطابقت پذیر ہوتا تھا۔ اسے یہاں بھی مطابقت پذیر کرنے کے لیے اس ڈیوائس کو دوبارہ شامل کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">سسٹم مطابقت پذیری کی کلیدیں نہیں دے رہا۔ اگر سسٹم میں کلیدیں رکھنے کی جگہ مقفل ہے تو اسے غیر مقفل کریں اور دوبارہ کوشش کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">مطابقت پذیر نوٹ پیڈ کی یہ کاپی مطابقت پذیر نہیں ہوتی۔
+اسے بھی مطابقت پذیر کرنے کے لیے نئی ڈیوائس کی طرح شامل کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">یہ نوٹ پیڈ کسی دوسری ڈیوائس پر مطابقت پذیر ہوتا تھا۔
+اسے یہاں بھی مطابقت پذیر کرنے کے لیے اس ڈیوائس کو دوبارہ شامل کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">اس ڈیوائس پر مطابقت پذیری کی کلیدیں پڑھی نہیں جا سکتیں۔
+اگر سسٹم میں کلیدیں رکھنے کی جگہ مقفل ہے تو اسے غیر مقفل کریں اور دوبارہ کوشش کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_Asking">دوسری ڈیوائس پر منظوری کا انتظار ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Starting">مطابقت پذیری شروع ہو رہی ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">مطابقت پذیری میں کوئی مسئلہ ہو گیا۔ آپ کے نوٹس یہاں محفوظ ہیں، اور دوبارہ کوشش خود بخود ہوگی۔</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">اس انٹرنیٹ کنکشن سے تھوڑے وقت میں بہت زیادہ بار مطابقت پذیری آن کی گئی ہے۔ دوبارہ کوشش خود بخود ہوگی، اور عام طور پر ایک گھنٹے کے اندر کامیاب ہو جاتی ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">مطابقت پذیری کا سرور ابھی نئے نوٹ پیڈ قبول نہیں کر رہا۔ دوبارہ کوشش خود بخود ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">مطابقت پذیری میں کوئی مسئلہ ہو گیا۔
+آپ کے نوٹس یہاں محفوظ ہیں، اور دوبارہ کوشش خود بخود ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">اس انٹرنیٹ کنکشن سے بہت زیادہ بار مطابقت پذیری آن کی گئی ہے۔
+دوبارہ کوشش خود بخود ہوگی، عام طور پر ایک گھنٹے کے اندر۔</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">مطابقت پذیری کا سرور ابھی نئے نوٹ پیڈ قبول نہیں کر رہا۔
+دوبارہ کوشش خود بخود ہوگی۔</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">سب کچھ تازہ ترین ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Working">مطابقت پذیری جاری ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">انٹرنیٹ کنکشن نہیں ہے۔ منتظر تبدیلیاں: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">انٹرنیٹ کنکشن نہیں ہے۔
+منتظر تبدیلیاں: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">انٹرنیٹ کنکشن نہیں ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">مطابقت پذیری کے سرور تک رسائی نہیں ہو رہی۔ آپ کی تبدیلیاں یہاں محفوظ ہیں اور بعد میں بھیج دی جائیں گی۔</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">مطابقت پذیری کے فولڈر تک رسائی نہیں ہو رہی۔ آپ کی تبدیلیاں یہاں محفوظ ہیں اور بعد میں بھیج دی جائیں گی۔</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">مطابقت پذیری کا سرور ابھی اس ڈیوائس کو اندر نہیں آنے دے رہا۔ دوبارہ کوشش خود بخود ہوگی۔</sys:String>
-    <sys:String x:Key="Str_Sync_Full">اس نوٹ پیڈ کی جگہ بھر گئی ہے۔ جگہ بننے تک نئی تبدیلیاں اسی ڈیوائس پر رہیں گی۔</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">اس نوٹ پیڈ کی جگہ بھر گئی ہے ({0})۔ نوٹس اب بھی مطابقت پذیر ہوتے ہیں۔ جگہ بننے تک نئی تصاویر اور ریکارڈنگز اسی ڈیوائس پر رہیں گی۔</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">مطابقت پذیری کے فولڈر میں کچھ محفوظ نہیں ہو سکتا۔ وہ بھرا ہوا ہے یا صرف پڑھنے کے لیے ہے۔ تب تک نئی تبدیلیاں اسی ڈیوائس پر رہیں گی۔</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">مطابقت پذیر کی گئی کوئی چیز پڑھی نہیں جا سکتی۔ آپ کے نوٹس یہاں محفوظ ہیں، اور دوبارہ کوشش خود بخود ہوگی۔</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">ایک دوسری ڈیوائس KillerNotes کا نیا ورژن استعمال کر رہی ہے۔ مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس پر ایپ اپ ڈیٹ کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">ڈیوائس {0} پر KillerNotes کا نیا ورژن استعمال ہو رہا ہے۔ مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس پر ایپ اپ ڈیٹ کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">سرور پر موجود کاپی حذف کر دی گئی ہے۔ آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">دو ڈیوائسز نے ایک ہی وقت میں ڈیوائسز کی فہرست تبدیل کی۔ مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس کو دوبارہ شامل کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">مطابقت پذیری کے سرور تک رسائی نہیں ہو رہی۔
+آپ کی تبدیلیاں یہاں محفوظ ہیں اور بعد میں بھیج دی جائیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">مطابقت پذیری کے فولڈر تک رسائی نہیں ہو رہی۔
+آپ کی تبدیلیاں یہاں محفوظ ہیں اور بعد میں بھیج دی جائیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">مطابقت پذیری کا سرور ابھی اس ڈیوائس کو اندر نہیں آنے دے رہا۔
+دوبارہ کوشش خود بخود ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">اس نوٹ پیڈ کی جگہ بھر گئی ہے۔
+جگہ بننے تک نئی تبدیلیاں اسی ڈیوائس پر رہیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">اس نوٹ پیڈ کی جگہ بھر گئی ہے ({0})۔
+نوٹس اب بھی مطابقت پذیر ہوتے ہیں۔
+جگہ بننے تک نئی تصاویر اور ریکارڈنگز اسی ڈیوائس پر رہیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">مطابقت پذیری کا فولڈر بھرا ہوا ہے یا صرف پڑھنے کے لیے ہے۔
+یہ ٹھیک ہونے تک نئی تبدیلیاں اسی ڈیوائس پر رہیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">مطابقت پذیر کی گئی کوئی چیز پڑھی نہیں جا سکتی۔
+آپ کے نوٹس یہاں محفوظ ہیں، اور دوبارہ کوشش خود بخود ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">ایک دوسری ڈیوائس KillerNotes کا نیا ورژن استعمال کر رہی ہے۔
+مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس پر ایپ اپ ڈیٹ کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">ڈیوائس {0} پر KillerNotes کا نیا ورژن استعمال ہو رہا ہے۔
+مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس پر ایپ اپ ڈیٹ کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">سرور پر موجود کاپی حذف کر دی گئی ہے۔
+آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">دو ڈیوائسز نے ایک ہی وقت میں ڈیوائسز کی فہرست تبدیل کی۔
+مطابقت پذیری جاری رکھنے کے لیے اس ڈیوائس کو دوبارہ شامل کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">دو کمپیوٹر اسی ایک ڈیوائس کے طور پر مطابقت پذیر ہو رہے ہیں، مثلاً ڈسک کاپی کرنے کے بعد۔
 آپ کے نوٹس اب بھی یہاں ہیں۔
 اسے نئی ڈیوائس کے طور پر شامل کریں۔</sys:String>
@@ -1478,16 +1497,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">ڈیوائس {0} نے ایسی تبدیلی بھیجی جو درست نہیں ہو سکتی، اس لیے وہ شامل نہیں کی گئی۔
 باقی سب کچھ مطابقت پذیر ہوتا رہے گا۔
 اگر یہ دوبارہ ظاہر ہو تو اس ڈیوائس کو ہٹا کر دوبارہ شامل کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">یہ ڈیوائس {0} کی تاریخ کو مطابقت پذیری سے ہٹا دی گئی۔ آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">ڈیوائس {0} نے {1} کی تاریخ کو اس ڈیوائس کو مطابقت پذیری سے ہٹا دیا۔ آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">نوٹس یہاں بھی ہیں اور دوسری ڈیوائسز پر بھی۔ آپ کے کہنے تک کچھ بھی آپس میں نہیں ملایا جائے گا۔</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">یہ نوٹ پیڈ مطابقت پذیر کیے گئے ڈیٹا سے پرانا ہے۔ جب تک آپ نہ بتائیں کہ کون سا معتبر ہے، کچھ تبدیل نہیں ہوگا۔</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">یہاں سے بہت سے نوٹس غائب ہو سکتے ہیں کیونکہ ایک دوسری ڈیوائس نے انہیں حذف کر دیا ہے ({1} میں سے {0})۔ آپ کے جواب دینے تک کچھ نہیں ہوگا۔</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">یہاں سے بہت سے نوٹس غائب ہو سکتے ہیں ({1} میں سے {0})۔ حذف ان پر ہوئے: {2}؛ آپ کے جواب دینے تک کچھ نہیں ہوگا۔</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">سرور پر موجود کاپی {0} کی تاریخ کو حذف کر دی جائے گی، کیونکہ آپ کی ایک ڈیوائس نے ایسا کرنے کو کہا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">یہ ڈیوائس {0} کی تاریخ کو مطابقت پذیری سے ہٹا دی گئی۔
+آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">ڈیوائس {0} نے {1} کی تاریخ کو اس ڈیوائس کو مطابقت پذیری سے ہٹا دیا۔
+آپ کے نوٹس اب بھی یہاں ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">نوٹس یہاں بھی ہیں اور دوسری ڈیوائسز پر بھی۔
+آپ کے کہنے تک کچھ بھی آپس میں نہیں ملایا جائے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">یہ نوٹ پیڈ مطابقت پذیر کیے گئے ڈیٹا سے پرانا ہے۔
+جب تک آپ نہ بتائیں کہ کون سا معتبر ہے، کچھ تبدیل نہیں ہوگا۔</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">ایک دوسری ڈیوائس نے {1} میں سے {0} نوٹس حذف کر دیے ہیں۔
+آپ کے جواب دینے تک وہ یہیں رہیں گے۔</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{2} پر {1} میں سے {0} نوٹس حذف کیے گئے ہیں۔
+آپ کے جواب دینے تک وہ یہیں رہیں گے۔</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">سرور پر موجود کاپی {0} کی تاریخ کو حذف کر دی جائے گی۔
+آپ کی ایک ڈیوائس نے ایسا کرنے کو کہا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">ریکوری کوڈ ابھی محفوظ نہیں کیا گیا۔</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">ہو سکتا ہے ریکوری کوڈ اب کام نہ کرے۔ نیا کوڈ بنائیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">آپ کی ایک ڈیوائس نے نیا ریکوری کوڈ بنایا ہے۔ اگر آپ اسے نہ روکیں تو وہ {0} کی تاریخ سے کارآمد ہو جائے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">ہو سکتا ہے ریکوری کوڈ اب کام نہ کرے۔
+نیا کوڈ بنائیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">آپ کی ایک ڈیوائس نے نیا ریکوری کوڈ بنایا ہے۔
+اگر آپ اسے نہ روکیں تو وہ {0} کی تاریخ سے کارآمد ہو جائے گا۔</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">ڈیوائس {1} ہٹا دی گئی، اور اس کے بعد اس نے جو بھیجا وہ شامل نہیں کیا گیا: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">بھیجنے والی تبدیلیاں: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">موصول شدہ تبدیلیاں جو نوٹ کے فارغ ہونے کی منتظر ہیں: {0}</sys:String>
@@ -1498,22 +1526,28 @@
     <sys:String x:Key="Str_Sync_Last">آخری مطابقت پذیری: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">ابھی تک مطابقت پذیری نہیں ہوئی۔</sys:String>
     <sys:String x:Key="Str_Sync_Space">استعمال شدہ جگہ: {1} میں سے {0}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">استعمال شدہ جگہ: {1} میں سے {0}۔ پہلے ہفتے کے بعد، جب کوئی دوسری ڈیوائس بھی مطابقت پذیر ہو، یہ جگہ بڑھ کر {2} ہو جائے گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">استعمال شدہ جگہ: {1} میں سے {0}
+پہلے ہفتے کے بعد، جب کوئی دوسری ڈیوائس بھی مطابقت پذیر ہو، یہ جگہ بڑھ کر {2} ہو جائے گی۔</sys:String>
     <sys:String x:Key="Str_Sync_Locked">نئی تبدیلیاں: {0}۔ انہیں دیکھنے کے لیے غیر مقفل کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">یہ تصویر ابھی دوسری ڈیوائس سے نہیں آئی۔ اس کے آنے کے بعد آپ اس پر ڈرائنگ کر سکتے ہیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">یہ نوٹ پیڈ اب کھلا نہیں ہے۔ اسے کھولیں اور دوبارہ کوشش کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">یہ نوٹ پیڈ اب کھلا نہیں ہے۔
+اسے کھولیں اور دوبارہ کوشش کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">بیک اپ نہیں بن سکا، اس لیے کچھ تبدیل نہیں کیا گیا۔ {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">اس ڈیوائس کو زیادہ سے زیادہ 100 حروف کا ایک نام درکار ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">یہ کوڈ مکمل نہیں ہے۔ دیکھ لیں کہ لکھنے میں کوئی غلطی تو نہیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">یہ کوڈ پہلے ہی استعمال ہو چکا ہے، یا اس کے 10 منٹ پورے ہو گئے ہیں۔ نیا کوڈ چاہیے۔</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">یہ کوڈ مکمل نہیں ہے۔
+دیکھ لیں کہ لکھنے میں کوئی غلطی تو نہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">یہ کوڈ پہلے ہی استعمال ہو چکا ہے، یا اس کے 10 منٹ پورے ہو گئے ہیں۔
+دوسری ڈیوائس سے نیا کوڈ لیں۔</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">اس کوڈ کے لیے سرور پر کچھ موجود نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">یہ ریکوری کوڈ غلط ہے، یا کسی نئے کوڈ نے اس کی جگہ لے لی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">یہ ریکوری کوڈ {0} کی تاریخ سے کارآمد ہوگا۔</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">دوسری ڈیوائس نے انکار کر دیا۔</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">دوسری ڈیوائس نے وقت پر جواب نہیں دیا۔</sys:String>
     <sys:String x:Key="Str_Sync_Added">ڈیوائس {0} شامل کر دی گئی۔</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">ڈیوائس وقت پر شامل نہیں ہو سکی۔ نئے کوڈ کے ساتھ دوبارہ کوشش کریں۔</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">نیا ریکوری کوڈ اب کارآمد ہے۔ پرانا کوڈ اب کام نہیں کرتا۔</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">ڈیوائس وقت پر شامل نہیں ہو سکی۔
+نئے کوڈ کے ساتھ دوبارہ کوشش کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">نیا ریکوری کوڈ اب کارآمد ہے۔
+پرانا کوڈ اب کام نہیں کرتا۔</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">مطابقت پذیری</sys:String>
     <sys:String x:Key="Str_Sync_Busy">ایک لمحہ۔</sys:String>
@@ -1521,24 +1555,33 @@
     <sys:String x:Key="Str_Sync_NotNow">ابھی نہیں</sys:String>
     <sys:String x:Key="Str_Sync_Next">اگلا</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">آپ کی تمام ڈیوائسز پر ایک جیسا</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">ایک انکرپٹڈ کاپی، جو 2 GB تک ہو سکتی ہے، میرے مطابقت پذیری کے سرور پر جاتی ہے۔ اسے صرف آپ کی ڈیوائسز اور آپ کا ریکوری کوڈ کھول سکتے ہیں۔ اسے پڑھنا میرے لیے ممکن نہیں۔ اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو وہ کاپی حذف کر دی جاتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">ایک انکرپٹڈ کاپی، جو 2 GB تک ہو سکتی ہے، میرے مطابقت پذیری کے سرور پر جاتی ہے
+میں اسے نہیں پڑھ سکتا، صرف آپ کی ڈیوائسز اور آپ کا ریکوری کوڈ پڑھ سکتے ہیں
+اگر 12 مہینے تک آپ کی کوئی بھی ڈیوائس مطابقت پذیر نہ ہو تو وہ کاپی حذف کر دی جاتی ہے</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">اس ڈیسک ٹاپ میں کلیدیں رکھنے کی کوئی جگہ نہیں ہے، اس لیے مطابقت پذیری کی کلیدیں ایک ایسی فائل میں ہیں جسے صرف آپ کا صارف اکاؤنٹ کھول سکتا ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">اس نوٹ پیڈ کا یہاں کوئی پاس ورڈ نہیں ہے۔ اس ڈیوائس کو استعمال کرنے والا کوئی بھی شخص اسے کھول سکتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">اس نوٹ پیڈ کا یہاں کوئی پاس ورڈ نہیں ہے۔
+اس ڈیوائس کو استعمال کرنے والا کوئی بھی شخص اسے کھول سکتا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">اس ڈیوائس کا نام</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">آن کریں</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">کوڈ درج کریں</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">ایک اور ڈیوائس شامل کریں</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">اسے دوسری ڈیوائس کے کیمرے سے اسکین کریں۔ یا وہاں مطابقت پذیری کھولیں، "{0}" منتخب کریں اور کوڈ لکھیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">اسے دوسری ڈیوائس کے کیمرے سے اسکین کریں
+یا وہاں مطابقت پذیری کھولیں، "{0}" منتخب کریں اور کوڈ لکھیں</sys:String>
     <sys:String x:Key="Str_Sync_Until">صرف ایک بار کام کرتا ہے، اس وقت تک: {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">نیا کوڈ بنائیں</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">ڈیوائس {0} شامل کریں؟</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">وہ ڈیوائس یہاں کی ہر چیز پڑھ اور بدل سکے گی۔ اسے صرف تب شامل کریں جب وہ آپ کی ہو۔</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">وہ ڈیوائس یہاں کی ہر چیز پڑھ اور بدل سکے گی
+اسے صرف تب شامل کریں جب وہ آپ کی ہو</sys:String>
     <sys:String x:Key="Str_Sync_Adding">ڈیوائس {0} شامل کی جا رہی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">اپنا ریکوری کوڈ محفوظ کریں</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو یہ کوڈ سب کچھ واپس لے آتا ہے۔ کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو یہ کوڈ سب کچھ واپس لے آتا ہے
+کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا
+اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">یہ تبھی کارآمد ہوتا ہے جب آپ بتا دیں کہ آپ نے اسے محفوظ کر لیا ہے۔</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">ہو سکتا ہے کہ یہ کوڈ پہلے ہی کارآمد ہو۔ ابھی واپس جائیں تب بھی اسے سنبھال کر رکھیں۔</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">اگر کلیدیں ہمیشہ کے لیے کھو گئی ہیں تو کسی دوسری ڈیوائس کا کوڈ یا اپنا ریکوری کوڈ درج کریں۔ پھر یہ ڈیوائس نئی شمار ہوگی۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">ہو سکتا ہے کہ یہ کوڈ پہلے ہی کارآمد ہو۔
+ابھی واپس جائیں تب بھی اسے سنبھال کر رکھیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">اگر کلیدیں ہمیشہ کے لیے کھو گئی ہیں تو کسی دوسری ڈیوائس کا کوڈ یا اپنا ریکوری کوڈ درج کریں
+پھر یہ ڈیوائس نئی شمار ہوگی</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">میں نے اسے محفوظ کر لیا ہے</sys:String>
     <sys:String x:Key="Str_Sync_Print">پرنٹ کریں</sys:String>
     <sys:String x:Key="Str_Sync_Printed">پرنٹر کو بھیج دیا گیا۔</sys:String>
@@ -1560,7 +1603,8 @@
     <sys:String x:Key="Str_Sync_ActShow">اسے دکھائیں</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">اسے روکیں</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">دوبارہ کوشش کریں</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">جب آپ دوسری ڈیوائس پر کوئی ڈیوائس شامل کرتے ہیں تو وہاں ایک کوڈ دکھائی دیتا ہے۔ آپ کا ریکوری کوڈ بھی یہاں کام کرتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">کوڈ حاصل کرنے کے لیے دوسری ڈیوائس پر "ڈیوائس شامل کریں" منتخب کریں
+آپ کا ریکوری کوڈ بھی یہاں کام کرتا ہے</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">کوڈ</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">ڈیوائس {0} کی مطابقت پذیری سے جڑیں؟</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}، نوٹس: {1}</sys:String>
@@ -1568,7 +1612,9 @@
     <sys:String x:Key="Str_Sync_Join">جڑیں</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">نوٹس کو آپس میں ملائیں؟</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">آپس میں ملائیں</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">سب کچھ رکھا جاتا ہے۔ جہاں دو نوٹس مختلف ہوں، دونوں رہتے ہیں۔ پہلے ایک بیک اپ بنایا جاتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">سب کچھ رکھا جاتا ہے
+اگر کوئی نوٹ دو ڈیوائسز پر مختلف ہو تو دونوں ورژن رہتے ہیں
+پہلے ایک بیک اپ بنایا جاتا ہے</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">کون سا معتبر ہے؟</sys:String>
     <sys:String x:Key="Str_Sync_Same">ایک جیسے: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">صرف یہاں: {0}</sys:String>
@@ -1577,7 +1623,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">جو مطابقت پذیر ہے</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">اس ڈیوائس کو وہ سب ملتا ہے جو بیک اپ کے بعد سے بدلا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">یہ بیک اپ</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">تمام ڈیوائسز بیک اپ پر واپس چلی جاتی ہیں۔ اس کے بعد کی تبدیلیاں کالعدم ہو جاتی ہیں، اور اس کے بعد بنائے گئے نوٹس دوسری ڈیوائسز پر ٹریش میں چلے جاتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">تمام ڈیوائسز بیک اپ پر واپس چلی جاتی ہیں
+اس کے بعد کی تبدیلیاں کالعدم ہو جاتی ہیں
+اس کے بعد بنائے گئے نوٹس دوسری ڈیوائسز پر ٹریش میں چلے جاتے ہیں</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">انہیں یہاں سے بھی حذف کریں؟</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">یہاں سے بھی حذف کریں</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">انہیں ہر جگہ واپس لائیں</sys:String>
@@ -1586,12 +1634,17 @@
 فون اگلی مطابقت پذیری پر اپنی کاپی حذف کر دیتا ہے
 کمپیوٹر پر جو کچھ پہلے سے موجود ہے وہ وہیں رہتا ہے</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">بلاک کریں</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">پرانے کوڈ کے ساتھ نیا کوڈ فوراً کارآمد ہو جاتا ہے۔ اس کے بغیر نیا کوڈ 7 دن بعد کارآمد ہوتا ہے، اور تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">پرانے کوڈ کے ساتھ نیا کوڈ فوراً کارآمد ہو جاتا ہے
+اس کے بغیر نیا کوڈ 7 دن بعد کارآمد ہوتا ہے
+تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">ریکوری کوڈ، اگر آپ کے پاس ہے</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">یہاں مطابقت پذیری بند کریں؟</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">سب کچھ اس ڈیوائس پر رہتا ہے، اور دوسری ڈیوائسز مطابقت پذیری جاری رکھتی ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">سب کچھ اس ڈیوائس پر رہتا ہے
+آپ کی دوسری ڈیوائسز مطابقت پذیری جاری رکھتی ہیں</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">سرور پر موجود کاپی بھی حذف کریں</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">ریکوری کوڈ کے ساتھ وہ فوراً حذف ہو جاتی ہے۔ اس کے بغیر وہ 7 دن بعد حذف ہوتی ہے، اور تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">ریکوری کوڈ کے ساتھ وہ فوراً حذف ہو جاتی ہے
+اس کے بغیر وہ 7 دن بعد حذف ہوتی ہے
+تب تک آپ کی کوئی بھی ڈیوائس اسے روک سکتی ہے</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">مطابقت پذیری کا ریکوری کوڈ</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">اگر آپ اپنی تمام ڈیوائسز کھو دیں تو ایپ دوبارہ انسٹال کریں، وہاں مطابقت پذیری کھولیں اور یہ کوڈ درج کریں۔</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">کسی ڈیوائس یا اس کوڈ کے بغیر آپ کا ڈیٹا واپس نہیں لایا جا سکتا۔ اسے پڑھنا میرے لیے ممکن نہیں، اور مدد کرنا بھی نہیں۔</sys:String>
@@ -1602,11 +1655,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">اس میں {0} بھی ہے</sys:String>
     <sys:String x:Key="Str_Sync_Offered">یہاں {1} کھلتے ہی ڈیوائس {0} سے پوچھا جائے گا۔</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">یہاں {0} کھلتے ہی پوچھا جائے گا۔</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">پوچھا گیا۔ {0} تک جواب دیا جا سکتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">سوال بھیج دیا گیا۔
+{0} تک جواب دیا جا سکتا ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_Offer">ڈیوائس {0} اس ڈیوائس میں {1} شامل کرنا چاہتی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">اس ڈیوائس میں {0} شامل کریں؟</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">{0} سے، نوٹس: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">اس میں سے ابھی کچھ بھی اس ڈیوائس پر نہیں ہے۔ یہاں یہ ایک الگ نوٹ پیڈ بنے گا۔</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">یہ ابھی اس ڈیوائس پر نہیں ہے
+یہاں یہ ایک الگ نوٹ پیڈ بنے گا</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">یہ پیشکش ختم ہو چکی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">اس ڈیوائس سے یہ بھی چلا جائے گا: {0}</sys:String>
     <!-- Sync through a folder -->

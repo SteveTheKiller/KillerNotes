@@ -1487,29 +1487,48 @@ Leave both boxes empty to share without one.</sys:String>
     <!-- Sync. The core picks the sentence (Sync/SyncSentences.cs and SyncDesk.cs). A number stands after a colon or in
          parentheses, so that no language needs a plural. -->
     <sys:String x:Key="Str_Sync_Off">Sync is off.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">This is a copy of another synced notepad on this device, and it doesn't sync by itself. If it should, add it like a new device.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">This notepad was synced on another device. To sync it here too, add this device again.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">The system isn't giving out the keys for sync. If its key ring is locked, unlock it and try again.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">This copy of a synced notepad doesn't sync.
+To sync it too, add it like a new device.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">This notepad was synced on another device.
+To sync it here too, add this device again.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">This device's sync keys can't be read.
+If your key ring is locked, unlock it and try again.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Waiting for a yes on the other device.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Sync is starting.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Something went wrong with sync. Your notes are safe here, and it tries again by itself.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Sync was turned on too many times from this internet connection in a short time. It tries again by itself, and that usually works within an hour.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">The sync server takes no new notepads right now. It tries again by itself.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Something went wrong with sync.
+Your notes are safe here, and it tries again by itself.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Sync was turned on too many times from this internet connection.
+It tries again by itself, usually within an hour.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">The sync server takes no new notepads right now.
+It tries again by itself.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Up to date.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Syncing.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">No internet connection. Changes waiting: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">No internet connection.
+Changes waiting: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">No internet connection.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">The sync server can't be reached. Your changes are safe here and will be sent later.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">The sync folder can't be reached. Your changes are safe here and will be sent later.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">The sync server isn't letting this device in right now. It tries again by itself.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">The space for this notepad is used up. New changes stay on this device until there's room.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">The space for this notepad is used up ({0}). Notes still sync. New pictures and recordings stay on this device until there's room.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Nothing can be saved in the sync folder. It's full or read-only. New changes stay on this device until then.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Something that was synced can't be read. Your notes are safe here, and it tries again by itself.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Another device uses a newer KillerNotes. Update this one to go on syncing.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} uses a newer KillerNotes. Update this one to go on syncing.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">The copy on the server was deleted. Your notes are still here.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Two devices changed the list of devices at the same time. To go on syncing, add this one again.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">The sync server can't be reached.
+Your changes are safe here and will be sent later.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">The sync folder can't be reached.
+Your changes are safe here and will be sent later.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">The sync server isn't letting this device in right now.
+It tries again by itself.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">The space for this notepad is used up.
+New changes stay on this device until there's room.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">The space for this notepad is used up ({0}).
+Notes still sync.
+New pictures and recordings wait here until there's room.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">The sync folder is full or read-only.
+New changes stay on this device until that's fixed.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Something that was synced can't be read.
+Your notes are safe here, and it tries again by itself.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Another device uses a newer KillerNotes.
+Update KillerNotes here to keep syncing.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} uses a newer KillerNotes.
+Update KillerNotes here to keep syncing.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">The copy on the server was deleted.
+Your notes are still here.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Two devices changed the device list at once.
+To keep syncing, add this device again.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Two computers are syncing as this one device, for example after a disk was copied.
 Your notes are still here.
 Add this one as a new device.</sys:String>
@@ -1520,16 +1539,25 @@ Choose "{0}" on one device, then "{1}" on the others.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} sent a change that can't be right, so it was left out.
 Everything else keeps syncing.
 If this comes back, remove that device and add it again.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">This device was removed from sync on {0}. Your notes are still here.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} removed this device from sync on {1}. Your notes are still here.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">There are notes here and on the other devices. Nothing is joined until you say so.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">This notepad is older than what was synced. Nothing changes until you say which one counts.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Many notes would disappear here because another device deleted them ({0} of {1}). Nothing happens until you answer.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Many notes would disappear here ({0} of {1}). Deleted on: {2}. Nothing happens until you answer.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">The copy on the server will be deleted on {0}, because one of your devices asked for it.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">This device was removed on {0}.
+Your notes are still here.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} removed this device on {1}.
+Your notes are still here.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">There are notes here and on your other devices.
+Nothing is joined until you say so.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">This notepad is older than what was synced.
+Nothing changes until you choose.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Another device deleted {0} of {1} notes.
+They stay here until you answer.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} of {1} notes were deleted on {2}.
+They stay here until you answer.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">The server's copy will be deleted on {0}.
+One of your devices asked for it.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">The recovery code isn't saved yet.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">The recovery code may not work anymore. Make a new one.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">One of your devices made a new recovery code. It counts from {0} unless you stop it.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Your recovery code may not work.
+Make a new one.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">One of your devices made a new recovery code.
+It starts working on {0} unless you stop it.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">{1} was removed, and what it sent after that was left out: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Changes to send: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Changes that arrived and wait until a note is free: {0}</sys:String>
@@ -1540,22 +1568,28 @@ If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Last synced: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Not synced yet.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Space used: {0} of {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Space used: {0} of {1}. The limit grows to {2} after the first week, once a second device syncs too.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Space used: {0} of {1}
+The limit grows to {2} after a week, once a second device syncs.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">New changes: {0}. Unlock to see them.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">This picture hasn't arrived from the other device yet. You can draw on it once it's here.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">This notepad isn't open anymore. Open it and try again.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">This notepad isn't open anymore.
+Open it and try again.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">The backup couldn't be made, so nothing was changed. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">This device needs a name of up to 100 characters.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">That isn't a complete code. Check it for typing mistakes.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">This code was used already, or its 10 minutes are up. A new one is needed.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">That isn't a complete code.
+Check it for typing mistakes.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">This code was used already, or its 10 minutes are up.
+Get a new one from the other device.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">There's nothing on the server for this code.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">This recovery code is wrong, or a newer one replaced it.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">This recovery code counts from {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">The other device said no.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">The other device didn't answer in time.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} was added.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">The device wasn't added in time. Try again with a new code.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">The new recovery code counts now. The old one doesn't work anymore.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">The device wasn't added in time.
+Try again with a new code.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">The new recovery code works now.
+The old one doesn't work anymore.</sys:String>
     <!-- Sync's pages, on the phone and in the sync window, and the sheet with the recovery code. -->
     <sys:String x:Key="Str_Sync_Title">Sync</sys:String>
     <sys:String x:Key="Str_Sync_Busy">One moment.</sys:String>
@@ -1563,24 +1597,33 @@ If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Not now</sys:String>
     <sys:String x:Key="Str_Sync_Next">Next</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">The same on all your devices</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">An encrypted copy goes to my sync server, up to 2 GB. Only your devices and your recovery code can open it. I can't read it. If none of your devices syncs for 12 months, that copy is deleted.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">An encrypted copy goes to my sync server, up to 2 GB
+I can't read it, only your devices and your recovery code can
+If none of your devices syncs for 12 months, that copy is deleted</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">This desktop has no key ring, so the keys for sync are in a file that only your user account can open.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">This notepad has no password here. Anybody who uses this device can open it.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">This notepad has no password here.
+Anyone who uses this device can open it.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Name of this device</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Turn on</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Enter a code</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Add another device</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Scan this with the other device's camera. Or open Sync there, choose "{0}" and type it.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Scan this with the other device's camera
+Or open Sync there, choose "{0}" and type it</sys:String>
     <sys:String x:Key="Str_Sync_Until">Works once, until {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Make a new code</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Add {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">It will be able to read and change everything here. Only add it if it's yours.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">It will be able to read and change everything here
+Only add it if it's yours</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} is being added.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Save your recovery code</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">It brings everything back if you lose all your devices. Without a device or this code, your data can't be recovered. I can't read it, and I can't help.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">It brings everything back if you lose all your devices
+Without a device or this code, your data can't be recovered
+I can't read it, and I can't help</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">It only counts once you say that you've saved it.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">This code may count already. Keep it, even if you go back now.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">If the keys are gone for good, enter a code from another device or your recovery code. This device then counts as a new one.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">This code may already work.
+Keep it, even if you go back now.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">If the keys are lost for good, enter a code from another device or your recovery code
+This device then counts as a new one</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">I've saved it</sys:String>
     <sys:String x:Key="Str_Sync_Print">Print</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sent to the printer.</sys:String>
@@ -1602,15 +1645,18 @@ If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_ActShow">Show it</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Stop it</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Try again</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Another device shows one when you add a device there. Your recovery code works here too.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">To get a code, choose "Add a device" on another device
+Your recovery code works here too</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Code</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Join {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, notes: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_CardText">Everything in it can be read on this device then.</sys:String>
+    <sys:String x:Key="Str_Sync_CardText">This device can then read everything in it.</sys:String>
     <sys:String x:Key="Str_Sync_Join">Join</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Join them?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Join them</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Everything is kept. Where two are different, both stay. A backup is made first.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Everything is kept
+If a note is different on two devices, both versions stay
+A backup is made first</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Which one counts?</sys:String>
     <sys:String x:Key="Str_Sync_Same">The same: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Only here: {0}</sys:String>
@@ -1619,7 +1665,9 @@ If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSync">What's in sync</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">This device gets everything that has changed since the backup.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">This backup</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">All devices go back to the backup. What was changed since then is undone, and notes made since then go to the trash on the other devices.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">All devices go back to the backup
+Changes made since then are undone
+Notes made since then go to the trash on the other devices</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Delete them here too?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Delete here too</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Bring them back everywhere</sys:String>
@@ -1628,12 +1676,17 @@ If this comes back, remove that device and add it again.</sys:String>
 A phone deletes its copy the next time it syncs
 A computer keeps what it already has</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Lock out</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">With the old code, the new one counts at once. Without it, the new one counts after 7 days, and any of your devices can stop it until then.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">With the old code, the new one works right away
+Without it, the new one works after 7 days
+Until then, any of your devices can stop it</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Recovery code, if you have it</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Turn off sync here?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Everything stays on this device, and the other devices go on syncing.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Everything stays on this device
+Your other devices keep syncing</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Also delete the copy on the server</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">With the recovery code it's deleted at once. Without it, it's deleted after 7 days, and any of your devices can stop that until then.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">With the recovery code, it's deleted right away
+Without it, it's deleted after 7 days
+Until then, any of your devices can stop it</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Sync recovery code</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">If you lose all your devices, install the app again, open Sync there and enter this code.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Without a device or this code, your data can't be recovered. I can't read it, and I can't help.</sys:String>
@@ -1644,11 +1697,13 @@ A computer keeps what it already has</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Also has {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} will be asked as soon as {1} is open here.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Will be asked as soon as {0} is open here.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Asked. Can answer until {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Question sent.
+It can be answered until {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} wants to add {1} to this device.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Add {0} to this device?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">From {0}, notes: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Nothing of it is on this device yet. It becomes a notepad of its own here.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">It isn't on this device yet
+It becomes a separate notepad here</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">This offer has ended.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">It also loses: {0}</sys:String>
     <!-- Sync through a folder. Two lines of a sentence each stand below each other, and lines without a period are a list. -->

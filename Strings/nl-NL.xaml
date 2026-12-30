@@ -1344,29 +1344,48 @@ Laat beide vakken leeg om zonder wachtwoord te delen.</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Verouderd</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Wijzigingen tonen na updates</sys:String>
     <sys:String x:Key="Str_Sync_Off">Synchronisatie staat uit.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Dit is een kopie van een ander gesynchroniseerd notitieblok op dit apparaat, en die synchroniseert niet vanzelf. Moet dat wel, voeg de kopie dan toe als nieuw apparaat.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Dit notitieblok werd op een ander apparaat gesynchroniseerd. Voeg dit apparaat opnieuw toe om het ook hier te synchroniseren.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Het systeem geeft de sleutels voor synchronisatie niet vrij. Is de sleutelbos vergrendeld, ontgrendel die dan en probeer het opnieuw.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Deze kopie van een gesynchroniseerd notitieblok synchroniseert niet.
+Moet die ook synchroniseren, voeg de kopie dan toe als nieuw apparaat.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Dit notitieblok werd op een ander apparaat gesynchroniseerd.
+Voeg dit apparaat opnieuw toe om het ook hier te synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">De synchronisatiesleutels op dit apparaat zijn niet leesbaar.
+Is de sleutelbos vergrendeld, ontgrendel die dan en probeer het opnieuw.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Wachten op een ja op het andere apparaat.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synchronisatie wordt gestart.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Er is iets misgegaan met de synchronisatie. Je notities zijn hier veilig, en het wordt vanzelf opnieuw geprobeerd.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Synchronisatie is via deze internetverbinding te vaak in korte tijd ingeschakeld. Het wordt vanzelf opnieuw geprobeerd, en dat lukt meestal binnen een uur.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">De synchronisatieserver neemt nu geen nieuwe notitieblokken aan. Het wordt vanzelf opnieuw geprobeerd.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Er is iets misgegaan met de synchronisatie.
+Je notities zijn hier veilig, en het wordt vanzelf opnieuw geprobeerd.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Synchronisatie is via deze internetverbinding te vaak ingeschakeld.
+Het wordt vanzelf opnieuw geprobeerd, meestal binnen een uur.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">De synchronisatieserver neemt nu geen nieuwe notitieblokken aan.
+Het wordt vanzelf opnieuw geprobeerd.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Bijgewerkt.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Bezig met synchroniseren.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Geen internetverbinding. Wachtende wijzigingen: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Geen internetverbinding.
+Wachtende wijzigingen: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Geen internetverbinding.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">De synchronisatieserver is niet bereikbaar. Je wijzigingen zijn hier veilig en worden later verstuurd.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">De synchronisatiemap is niet bereikbaar. Je wijzigingen zijn hier veilig en worden later verstuurd.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">De synchronisatieserver laat dit apparaat nu niet toe. Het wordt vanzelf opnieuw geprobeerd.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">De ruimte voor dit notitieblok is op. Nieuwe wijzigingen blijven op dit apparaat tot er plaats is.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">De ruimte voor dit notitieblok is op ({0}). Notities synchroniseren nog. Nieuwe afbeeldingen en opnamen blijven op dit apparaat tot er plaats is.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Er kan niets in de synchronisatiemap worden opgeslagen. De map is vol of alleen-lezen. Nieuwe wijzigingen blijven tot dan op dit apparaat.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Iets wat is gesynchroniseerd, kan niet worden gelezen. Je notities zijn hier veilig, en het wordt vanzelf opnieuw geprobeerd.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Een ander apparaat gebruikt een nieuwere KillerNotes. Werk deze bij om te blijven synchroniseren.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} gebruikt een nieuwere KillerNotes. Werk deze bij om te blijven synchroniseren.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">De kopie op de server is verwijderd. Je notities staan hier nog.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Twee apparaten hebben tegelijk de lijst met apparaten gewijzigd. Voeg dit apparaat opnieuw toe om te blijven synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">De synchronisatieserver is niet bereikbaar.
+Je wijzigingen zijn hier veilig en worden later verstuurd.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">De synchronisatiemap is niet bereikbaar.
+Je wijzigingen zijn hier veilig en worden later verstuurd.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">De synchronisatieserver laat dit apparaat nu niet toe.
+Het wordt vanzelf opnieuw geprobeerd.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">De ruimte voor dit notitieblok is op.
+Nieuwe wijzigingen blijven op dit apparaat tot er plaats is.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">De ruimte voor dit notitieblok is op ({0}).
+Notities synchroniseren nog.
+Nieuwe afbeeldingen en opnamen blijven op dit apparaat tot er plaats is.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">De synchronisatiemap is vol of alleen-lezen.
+Nieuwe wijzigingen blijven op dit apparaat tot dat is opgelost.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Iets wat is gesynchroniseerd, kan niet worden gelezen.
+Je notities zijn hier veilig, en het wordt vanzelf opnieuw geprobeerd.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Een ander apparaat gebruikt een nieuwere KillerNotes.
+Werk deze bij om te blijven synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} gebruikt een nieuwere KillerNotes.
+Werk deze bij om te blijven synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">De kopie op de server is verwijderd.
+Je notities staan hier nog.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Twee apparaten hebben tegelijk de lijst met apparaten gewijzigd.
+Voeg dit apparaat opnieuw toe om te blijven synchroniseren.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Twee computers synchroniseren als dit ene apparaat, bijvoorbeeld nadat een schijf is gekopieerd.
 Je notities staan hier nog.
 Voeg deze computer toe als nieuw apparaat.</sys:String>
@@ -1377,16 +1396,25 @@ Kies "{0}" op één apparaat en daarna "{1}" op de andere.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} stuurde een wijziging die niet kan kloppen, dus die is weggelaten.
 Al het andere blijft synchroniseren.
 Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Dit apparaat is op {0} uit de synchronisatie verwijderd. Je notities staan hier nog.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} heeft dit apparaat op {1} uit de synchronisatie verwijderd. Je notities staan hier nog.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Er zijn notities hier en op de andere apparaten. Er wordt niets samengevoegd tot jij het zegt.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Dit notitieblok is ouder dan wat is gesynchroniseerd. Er verandert niets tot je zegt welke versie geldt.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Hier zouden veel notities verdwijnen omdat een ander apparaat ze heeft verwijderd ({0} van {1}). Er gebeurt niets tot je antwoordt.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Hier zouden veel notities verdwijnen ({0} van {1}). Verwijderd op: {2}. Er gebeurt niets tot je antwoordt.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">De kopie op de server wordt op {0} verwijderd, omdat een van je apparaten daarom heeft gevraagd.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Dit apparaat is op {0} uit de synchronisatie verwijderd.
+Je notities staan hier nog.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} heeft dit apparaat op {1} uit de synchronisatie verwijderd.
+Je notities staan hier nog.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Er zijn notities hier en op de andere apparaten.
+Er wordt niets samengevoegd tot jij het zegt.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Dit notitieblok is ouder dan wat is gesynchroniseerd.
+Er verandert niets tot je zegt welke versie geldt.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Een ander apparaat heeft {0} van de {1} notities verwijderd.
+Hier blijven ze staan tot je antwoordt.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} van de {1} notities zijn verwijderd op {2}.
+Hier blijven ze staan tot je antwoordt.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">De kopie op de server wordt op {0} verwijderd.
+Een van je apparaten heeft daarom gevraagd.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">De herstelcode is nog niet bewaard.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">De herstelcode werkt misschien niet meer. Maak een nieuwe.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Een van je apparaten heeft een nieuwe herstelcode gemaakt. Die geldt vanaf {0}, tenzij je het tegenhoudt.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">De herstelcode werkt misschien niet meer.
+Maak een nieuwe.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Een van je apparaten heeft een nieuwe herstelcode gemaakt.
+Die geldt vanaf {0}, tenzij je het tegenhoudt.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">{1} is verwijderd, en wat het daarna stuurde is weggelaten: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Nog te versturen wijzigingen: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Aangekomen wijzigingen die wachten tot een notitie vrij is: {0}</sys:String>
@@ -1397,46 +1425,61 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Laatst gesynchroniseerd: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Nog niet gesynchroniseerd.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Gebruikte ruimte: {0} van {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Gebruikte ruimte: {0} van {1}. De limiet wordt na de eerste week {2}, zodra ook een tweede apparaat synchroniseert.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Gebruikte ruimte: {0} van {1}
+De limiet wordt na de eerste week {2}, zodra ook een tweede apparaat synchroniseert.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nieuwe wijzigingen: {0}. Ontgrendel om ze te zien.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Deze afbeelding is nog niet aangekomen van het andere apparaat. Zodra die er is, kun je erop tekenen.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Dit notitieblok is niet meer geopend. Open het en probeer het opnieuw.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Dit notitieblok is niet meer geopend.
+Open het en probeer het opnieuw.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">De back-up kon niet worden gemaakt, dus er is niets gewijzigd. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Dit apparaat heeft een naam van maximaal 100 tekens nodig.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Dat is geen volledige code. Controleer of je geen typefout hebt gemaakt.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Deze code is al gebruikt, of de 10 minuten zijn om. Er is een nieuwe nodig.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Dat is geen volledige code.
+Controleer of je geen typefout hebt gemaakt.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Deze code is al gebruikt, of de 10 minuten zijn om.
+Haal een nieuwe op het andere apparaat.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Op de server staat niets voor deze code.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Deze herstelcode is onjuist, of een nieuwere heeft hem vervangen.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Deze herstelcode geldt vanaf {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Het andere apparaat zei nee.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Het andere apparaat heeft niet op tijd geantwoord.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} is toegevoegd.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Het apparaat is niet op tijd toegevoegd. Probeer het opnieuw met een nieuwe code.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">De nieuwe herstelcode geldt nu. De oude werkt niet meer.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Het apparaat is niet op tijd toegevoegd.
+Probeer het opnieuw met een nieuwe code.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">De nieuwe herstelcode geldt nu.
+De oude werkt niet meer.</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synchronisatie</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Een ogenblik.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Terug</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Niet nu</sys:String>
     <sys:String x:Key="Str_Sync_Next">Volgende</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Hetzelfde op al je apparaten</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Een versleutelde kopie gaat naar mijn synchronisatieserver, tot 2 GB. Alleen je apparaten en je herstelcode kunnen die openen. Ik kan die niet lezen. Synchroniseert geen van je apparaten 12 maanden lang, dan wordt die kopie verwijderd.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Een versleutelde kopie gaat naar mijn synchronisatieserver, tot 2 GB
+Ik kan die niet lezen, dat kunnen alleen je apparaten en je herstelcode
+Synchroniseert geen van je apparaten 12 maanden lang, dan wordt die kopie verwijderd</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Dit bureaublad heeft geen sleutelbos, dus de sleutels voor synchronisatie staan in een bestand dat alleen jouw gebruikersaccount kan openen.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Dit notitieblok heeft hier geen wachtwoord. Iedereen die dit apparaat gebruikt, kan het openen.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Dit notitieblok heeft hier geen wachtwoord.
+Iedereen die dit apparaat gebruikt, kan het openen.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Naam van dit apparaat</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Inschakelen</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Code invoeren</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Nog een apparaat toevoegen</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Scan dit met de camera van het andere apparaat. Of open Synchronisatie daar, kies "{0}" en typ de code.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Scan dit met de camera van het andere apparaat
+Of open Synchronisatie daar, kies "{0}" en typ de code</sys:String>
     <sys:String x:Key="Str_Sync_Until">Werkt één keer, tot {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Nieuwe code maken</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">{0} toevoegen?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Het kan dan alles hier lezen en wijzigen. Voeg het alleen toe als het van jou is.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Het kan dan alles hier lezen en wijzigen
+Voeg het alleen toe als het van jou is</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} wordt toegevoegd.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Bewaar je herstelcode</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Hiermee haal je alles terug als je al je apparaten kwijt bent. Zonder apparaat of deze code zijn je gegevens niet te herstellen. Ik kan ze niet lezen en niet helpen.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Hiermee haal je alles terug als je al je apparaten kwijt bent
+Zonder apparaat of deze code zijn je gegevens niet te herstellen
+Ik kan ze niet lezen en niet helpen</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">De code geldt pas als je zegt dat je hem hebt bewaard.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Deze code geldt misschien al. Bewaar hem, ook als je nu teruggaat.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Zijn de sleutels voorgoed weg, voer dan een code van een ander apparaat of je herstelcode in. Dit apparaat telt daarna als een nieuw.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Deze code geldt misschien al.
+Bewaar hem, ook als je nu teruggaat.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Zijn de sleutels voorgoed weg, voer dan een code van een ander apparaat of je herstelcode in
+Dit apparaat telt daarna als een nieuw</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Ik heb hem bewaard</sys:String>
     <sys:String x:Key="Str_Sync_Print">Afdrukken</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Naar de printer gestuurd.</sys:String>
@@ -1458,7 +1501,8 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_ActShow">Tonen</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Tegenhouden</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Opnieuw proberen</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Een ander apparaat toont er een als je daar een apparaat toevoegt. Je herstelcode werkt hier ook.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Kies "Apparaat toevoegen" op een ander apparaat om een code te krijgen
+Je herstelcode werkt hier ook</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Code</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Meedoen met {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, notities: {1}</sys:String>
@@ -1466,7 +1510,9 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_Join">Meedoen</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Samenvoegen?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Samenvoegen</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Alles blijft bewaard. Waar twee versies verschillen, blijven ze allebei. Eerst wordt een back-up gemaakt.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Alles blijft bewaard
+Verschilt een notitie op twee apparaten, dan blijven beide versies
+Eerst wordt een back-up gemaakt</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Welke versie geldt?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Gelijk: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Alleen hier: {0}</sys:String>
@@ -1475,7 +1521,9 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSync">Wat is gesynchroniseerd</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Dit apparaat krijgt alles wat sinds de back-up is gewijzigd.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Deze back-up</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Alle apparaten gaan terug naar de back-up. Wat sindsdien is gewijzigd, wordt ongedaan gemaakt, en notities die sindsdien zijn gemaakt, gaan op de andere apparaten naar de prullenbak.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Alle apparaten gaan terug naar de back-up
+Wat sindsdien is gewijzigd, wordt ongedaan gemaakt
+Notities die sindsdien zijn gemaakt, gaan op de andere apparaten naar de prullenbak</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Hier ook verwijderen?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Hier ook verwijderen</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Overal terughalen</sys:String>
@@ -1484,12 +1532,17 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
 Een telefoon verwijdert zijn kopie bij de volgende synchronisatie
 Een computer houdt wat er al op staat</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Buitensluiten</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Met de oude code geldt de nieuwe meteen. Zonder de oude geldt de nieuwe na 7 dagen, en tot dan kan elk van je apparaten het tegenhouden.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Met de oude code geldt de nieuwe meteen
+Zonder de oude geldt de nieuwe na 7 dagen
+Tot dan kan elk van je apparaten het tegenhouden</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Herstelcode, als je die hebt</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Synchronisatie hier uitschakelen?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Alles blijft op dit apparaat, en de andere apparaten blijven synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Alles blijft op dit apparaat
+Je andere apparaten blijven synchroniseren</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Ook de kopie op de server verwijderen</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Met de herstelcode wordt de kopie meteen verwijderd. Zonder de code gebeurt dat na 7 dagen, en tot dan kan elk van je apparaten het tegenhouden.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Met de herstelcode wordt de kopie meteen verwijderd
+Zonder de code gebeurt dat na 7 dagen
+Tot dan kan elk van je apparaten het tegenhouden</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Herstelcode voor synchronisatie</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Ben je al je apparaten kwijt, installeer de app dan opnieuw, open Synchronisatie en voer deze code in.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Zonder apparaat of deze code zijn je gegevens niet te herstellen. Ik kan ze niet lezen en niet helpen.</sys:String>
@@ -1499,11 +1552,13 @@ Een computer houdt wat er al op staat</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Heeft ook {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} krijgt de vraag zodra {1} hier open is.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Krijgt de vraag zodra {0} hier open is.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Gevraagd. Kan antwoorden tot {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Vraag verstuurd.
+Kan antwoorden tot {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} wil {1} aan dit apparaat toevoegen.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">{0} aan dit apparaat toevoegen?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Van {0}, notities: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Er staat nog niets van op dit apparaat. Het wordt hier een eigen notitieblok.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Het staat nog niet op dit apparaat
+Het wordt hier een eigen notitieblok</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dit aanbod is verlopen.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Het verliest ook: {0}</sys:String>
     <!-- Sync through a folder -->

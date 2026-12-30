@@ -1483,29 +1483,48 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Vis endringslogg etter oppdateringer</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Synkronisering er slått av.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Dette er en kopi av en annen synkronisert notatblokk på denne enheten, og den synkroniseres ikke av seg selv. Hvis den skal det, legger du den til som en ny enhet.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Denne notatblokken har vært synkronisert på en annen enhet. Legg til denne enheten på nytt for å synkronisere den her også.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Systemet gir ikke ut nøklene for synkronisering. Lås opp nøkkelringen hvis den er låst, og prøv igjen.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Denne kopien av en synkronisert notatblokk synkroniseres ikke.
+Legg den til som en ny enhet hvis den også skal synkroniseres.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Denne notatblokken har vært synkronisert på en annen enhet.
+Legg til denne enheten på nytt for å synkronisere den her også.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Synkroniseringsnøklene på denne enheten kan ikke leses.
+Lås opp nøkkelringen hvis den er låst, og prøv igjen.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Venter på at du sier ja på den andre enheten.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synkroniseringen starter.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Noe gikk galt med synkroniseringen. Notatene dine er trygge her, og det prøves på nytt automatisk.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Synkronisering er slått på for mange ganger fra denne internettforbindelsen på kort tid. Det prøves på nytt automatisk, og det går vanligvis innen en time.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Synkroniseringsserveren tar ikke imot nye notatblokker akkurat nå. Det prøves på nytt automatisk.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Noe gikk galt med synkroniseringen.
+Notatene dine er trygge her, og det prøves på nytt automatisk.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Synkronisering er slått på for mange ganger fra denne internettforbindelsen.
+Det prøves på nytt automatisk, vanligvis innen en time.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Synkroniseringsserveren tar ikke imot nye notatblokker akkurat nå.
+Det prøves på nytt automatisk.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Alt er oppdatert.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synkroniserer.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Ingen internettforbindelse. Endringer som venter: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Ingen internettforbindelse.
+Endringer som venter: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Ingen internettforbindelse.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Får ikke kontakt med synkroniseringsserveren. Endringene dine er trygge her og sendes senere.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Får ikke tilgang til synkroniseringsmappen. Endringene dine er trygge her og sendes senere.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Synkroniseringsserveren slipper ikke inn denne enheten akkurat nå. Det prøves på nytt automatisk.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Plassen for denne notatblokken er brukt opp. Nye endringer blir liggende på denne enheten til det blir ledig plass.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Plassen for denne notatblokken er brukt opp ({0}). Notater synkroniseres fortsatt. Nye bilder og opptak blir liggende på denne enheten til det blir ledig plass.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Ingenting kan lagres i synkroniseringsmappen. Den er full eller skrivebeskyttet. Inntil videre blir nye endringer liggende på denne enheten.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Noe som ble synkronisert, kan ikke leses. Notatene dine er trygge her, og det prøves på nytt automatisk.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">En annen enhet bruker en nyere versjon av KillerNotes. Oppdater KillerNotes på denne enheten for å fortsette å synkronisere.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} bruker en nyere versjon av KillerNotes. Oppdater KillerNotes på denne enheten for å fortsette å synkronisere.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Kopien på serveren er slettet. Notatene dine er fortsatt her.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">To enheter endret listen over enheter samtidig. Legg til denne enheten på nytt for å fortsette å synkronisere.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Får ikke kontakt med synkroniseringsserveren.
+Endringene dine er trygge her og sendes senere.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Får ikke tilgang til synkroniseringsmappen.
+Endringene dine er trygge her og sendes senere.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Synkroniseringsserveren slipper ikke inn denne enheten akkurat nå.
+Det prøves på nytt automatisk.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Plassen for denne notatblokken er brukt opp.
+Nye endringer blir liggende på denne enheten til det blir ledig plass.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Plassen for denne notatblokken er brukt opp ({0}).
+Notater synkroniseres fortsatt.
+Nye bilder og opptak blir liggende på denne enheten til det blir ledig plass.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Synkroniseringsmappen er full eller skrivebeskyttet.
+Nye endringer blir liggende på denne enheten til det er løst.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Noe som ble synkronisert, kan ikke leses.
+Notatene dine er trygge her, og det prøves på nytt automatisk.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">En annen enhet bruker en nyere versjon av KillerNotes.
+Oppdater KillerNotes på denne enheten for å fortsette å synkronisere.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} bruker en nyere versjon av KillerNotes.
+Oppdater KillerNotes på denne enheten for å fortsette å synkronisere.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Kopien på serveren er slettet.
+Notatene dine er fortsatt her.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">To enheter endret listen over enheter samtidig.
+Legg til denne enheten på nytt for å fortsette å synkronisere.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">To datamaskiner synkroniserer som denne ene enheten, for eksempel etter at en disk ble kopiert.
 Notatene dine er fortsatt her.
 Legg til denne som en ny enhet.</sys:String>
@@ -1516,16 +1535,25 @@ Velg «{0}» på én enhet, og deretter «{1}» på de andre.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Enheten {0} sendte en endring som ikke kan stemme, så den ble utelatt.
 Alt annet synkroniseres fortsatt.
 Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Denne enheten ble fjernet fra synkroniseringen den {0}. Notatene dine er fortsatt her.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} fjernet denne enheten fra synkroniseringen den {1}. Notatene dine er fortsatt her.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Det finnes notater både her og på de andre enhetene. Ingenting slås sammen før du godtar det.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Denne notatblokken er eldre enn det som er synkronisert. Ingenting endres før du sier hvilken som gjelder.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Mange notater vil forsvinne her fordi en annen enhet har slettet dem ({0} av {1}). Ingenting skjer før du svarer.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Mange notater vil forsvinne her ({0} av {1}). Slettet på: {2}. Ingenting skjer før du svarer.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Kopien på serveren slettes den {0}, fordi en av enhetene dine har bedt om det.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Denne enheten ble fjernet fra synkroniseringen den {0}.
+Notatene dine er fortsatt her.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} fjernet denne enheten fra synkroniseringen den {1}.
+Notatene dine er fortsatt her.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Det finnes notater både her og på de andre enhetene.
+Ingenting slås sammen før du godtar det.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Denne notatblokken er eldre enn det som er synkronisert.
+Ingenting endres før du sier hvilken som gjelder.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">En annen enhet har slettet {0} av {1} notater.
+De blir liggende her til du svarer.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} av {1} notater ble slettet på {2}.
+De blir liggende her til du svarer.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Kopien på serveren slettes den {0}.
+En av enhetene dine har bedt om det.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Gjenopprettingskoden er ikke lagret ennå.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Gjenopprettingskoden virker kanskje ikke lenger. Lag en ny.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">En av enhetene dine har laget en ny gjenopprettingskode. Den gjelder fra {0} hvis du ikke stopper den.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Gjenopprettingskoden virker kanskje ikke lenger.
+Lag en ny.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">En av enhetene dine har laget en ny gjenopprettingskode.
+Den gjelder fra {0} hvis du ikke stopper den.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Enheten {1} ble fjernet, og det som ble sendt derfra etterpå, er utelatt: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Endringer som skal sendes: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Mottatte endringer som venter til et notat er ledig: {0}</sys:String>
@@ -1536,22 +1564,28 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_Last">Sist synkronisert: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Ikke synkronisert ennå.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Brukt plass: {0} av {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Brukt plass: {0} av {1}. Etter den første uken øker grensen til {2} når enda en enhet synkroniserer.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Brukt plass: {0} av {1}
+Etter den første uken øker grensen til {2} når enda en enhet synkroniserer.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nye endringer: {0}. Lås opp for å se dem.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Dette bildet har ikke kommet fra den andre enheten ennå. Du kan tegne på det når det er her.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Denne notatblokken er ikke åpen lenger. Åpne den og prøv igjen.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Denne notatblokken er ikke åpen lenger.
+Åpne den og prøv igjen.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Sikkerhetskopien kunne ikke lages, så ingenting ble endret. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Denne enheten trenger et navn på opptil 100 tegn.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Koden er ikke fullstendig. Se etter skrivefeil.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Denne koden er allerede brukt, eller de 10 minuttene er ute. Du trenger en ny.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Koden er ikke fullstendig.
+Se etter skrivefeil.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Denne koden er allerede brukt, eller de 10 minuttene er ute.
+Hent en ny fra den andre enheten.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Det finnes ingenting på serveren for denne koden.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Denne gjenopprettingskoden er feil, eller den er erstattet av en nyere.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Denne gjenopprettingskoden gjelder fra {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Den andre enheten sa nei.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Den andre enheten svarte ikke i tide.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} er lagt til.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Enheten ble ikke lagt til i tide. Prøv igjen med en ny kode.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Den nye gjenopprettingskoden gjelder nå. Den gamle virker ikke lenger.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Enheten ble ikke lagt til i tide.
+Prøv igjen med en ny kode.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Den nye gjenopprettingskoden gjelder nå.
+Den gamle virker ikke lenger.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Et øyeblikk.</sys:String>
@@ -1559,24 +1593,33 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_NotNow">Ikke nå</sys:String>
     <sys:String x:Key="Str_Sync_Next">Neste</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Det samme på alle enhetene dine</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En kryptert kopi på opptil 2 GB sendes til synkroniseringsserveren min. Bare enhetene dine og gjenopprettingskoden din kan åpne den. Jeg kan ikke lese den. Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">En kryptert kopi på opptil 2 GB sendes til synkroniseringsserveren min
+Jeg kan ikke lese den, det kan bare enhetene dine og gjenopprettingskoden din
+Hvis ingen av enhetene dine synkroniserer på 12 måneder, slettes kopien</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Dette skrivebordet har ingen nøkkelring, så nøklene for synkronisering ligger i en fil som bare brukerkontoen din kan åpne.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Denne notatblokken har ikke noe passord her. Alle som bruker denne enheten, kan åpne den.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Denne notatblokken har ikke noe passord her.
+Alle som bruker denne enheten, kan åpne den.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Navn på denne enheten</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Slå på</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Skriv inn en kode</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Legg til en enhet til</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Skann dette med kameraet på den andre enheten. Eller åpne synkroniseringen der, velg «{0}» og skriv inn koden.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Skann dette med kameraet på den andre enheten
+Eller åpne synkroniseringen der, velg «{0}» og skriv inn koden</sys:String>
     <sys:String x:Key="Str_Sync_Until">Virker én gang, frem til {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Lag en ny kode</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Legge til {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Den enheten vil kunne lese og endre alt her. Legg den bare til hvis den er din.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Den enheten vil kunne lese og endre alt her
+Legg den bare til hvis den er din</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} blir lagt til.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Lagre gjenopprettingskoden din</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Med den får du alt tilbake hvis du mister alle enhetene dine. Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Jeg kan ikke lese dem, og jeg kan ikke hjelpe.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Med den får du alt tilbake hvis du mister alle enhetene dine
+Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes
+Jeg kan ikke lese dem, og jeg kan ikke hjelpe</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Den gjelder først når du sier at du har lagret den.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Denne koden gjelder kanskje allerede. Ta vare på den, også om du går tilbake nå.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Hvis nøklene er borte for godt, skriver du inn en kode fra en annen enhet eller gjenopprettingskoden din. Denne enheten regnes da som ny.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Denne koden gjelder kanskje allerede.
+Ta vare på den, også om du går tilbake nå.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Hvis nøklene er borte for godt, skriver du inn en kode fra en annen enhet eller gjenopprettingskoden din
+Denne enheten regnes da som ny</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Jeg har lagret den</sys:String>
     <sys:String x:Key="Str_Sync_Print">Skriv ut</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sendt til skriveren.</sys:String>
@@ -1598,7 +1641,8 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_ActShow">Vis den</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Stopp den</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Prøv igjen</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">En annen enhet viser en når du legger til en enhet der. Gjenopprettingskoden din virker også her.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Du får en kode ved å velge «Legg til en enhet» på en annen enhet
+Gjenopprettingskoden din virker også her</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Kode</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Bli med i synkroniseringen til {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, notater: {1}</sys:String>
@@ -1606,7 +1650,9 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_Join">Bli med</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Slå dem sammen?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Slå sammen</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Alt beholdes. Hvis to notater er forskjellige, beholdes begge. Først lages en sikkerhetskopi.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Alt beholdes
+Hvis et notat er forskjellig på to enheter, beholdes begge versjonene
+Først lages en sikkerhetskopi</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Hvilken gjelder?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Like: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Bare her: {0}</sys:String>
@@ -1615,7 +1661,9 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_WhatsInSync">Den synkroniserte</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Denne enheten får alt som er endret siden sikkerhetskopien.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Denne sikkerhetskopien</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Alle enheter går tilbake til sikkerhetskopien. Det som er endret siden da, angres, og notater som er laget siden da, havner i papirkurven på de andre enhetene.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Alle enheter går tilbake til sikkerhetskopien
+Det som er endret siden da, angres
+Notater som er laget siden da, havner i papirkurven på de andre enhetene</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Slette dem her også?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Slett her også</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Hent dem tilbake overalt</sys:String>
@@ -1624,12 +1672,17 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
 En telefon sletter kopien sin neste gang den synkroniserer
 En datamaskin beholder det den allerede har</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Steng ute</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Med den gamle koden gjelder den nye med en gang. Uten den gjelder den nye etter 7 dager, og frem til da kan hvilken som helst av enhetene dine stoppe den.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Med den gamle koden gjelder den nye med en gang
+Uten den gjelder den nye etter 7 dager
+Frem til da kan hvilken som helst av enhetene dine stoppe den</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Gjenopprettingskode, hvis du har den</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Slå av synkronisering her?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Alt blir liggende på denne enheten, og de andre enhetene fortsetter å synkronisere.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Alt blir liggende på denne enheten
+De andre enhetene dine fortsetter å synkronisere</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Slett også kopien på serveren</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Med gjenopprettingskoden slettes den med en gang. Uten den slettes den etter 7 dager, og frem til da kan hvilken som helst av enhetene dine stoppe det.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Med gjenopprettingskoden slettes den med en gang
+Uten den slettes den etter 7 dager
+Frem til da kan hvilken som helst av enhetene dine stoppe det</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Gjenopprettingskode for synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Hvis du mister alle enhetene dine, installerer du appen på nytt, åpner synkroniseringen der og skriver inn denne koden.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Har du verken en enhet eller denne koden, kan dataene dine ikke gjenopprettes. Jeg kan ikke lese dem, og jeg kan ikke hjelpe.</sys:String>
@@ -1640,11 +1693,13 @@ En datamaskin beholder det den allerede har</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Har også {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} blir spurt så snart {1} er åpen her.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Blir spurt så snart {0} er åpen her.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Spurt. Kan svare til {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Spørsmålet er sendt.
+Kan svare til {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} vil legge til {1} på denne enheten.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Legge til {0} på denne enheten?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Fra {0}, notater: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Ingenting av den er på denne enheten ennå. Her blir den en egen notatblokk.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Den er ikke på denne enheten ennå
+Her blir den en egen notatblokk</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dette tilbudet er avsluttet.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Den mister også: {0}</sys:String>
     <!-- Sync through a folder -->

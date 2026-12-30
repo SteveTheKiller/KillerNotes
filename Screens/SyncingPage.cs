@@ -205,7 +205,7 @@ namespace KillerNotes.Screens
             Head(Text("OffHead"));
             var why = new StackPanel();
             Add(why);
-            Add(Words(Text("OffText")));
+            Add(Points(Text("OffText")));
             var on = new StackPanel();
             if (_host.Means.OnlyRights) on.Children.Add(Words(Text("OnlyRights"), 10));
             on.Children.Add(Caption(Text("DeviceName")));
@@ -228,7 +228,7 @@ namespace KillerNotes.Screens
                 bool isClosed = says.Act == SyncAct.TryAgain;
                 if (isClosed)
                 {
-                    var gone = Words(Text("KeysGone"));
+                    var gone = Points(Text("KeysGone"));
                     gone.Margin = new(0, 0, 0, 12);
                     why.Children.Add(gone);
                 }
@@ -239,7 +239,7 @@ namespace KillerNotes.Screens
 
         private void InvitePage()
         {
-            var text = Words(Text("InviteText", Text("EnterCode")));
+            var text = Points(Text("InviteText", Text("EnterCode")));
             var place = new StackPanel();
             var again = Main("sync", Text("NewInvite"), _desk.Invite);
             var rest = new StackPanel { Children = { again } };
@@ -270,7 +270,7 @@ namespace KillerNotes.Screens
         private void GuestPage()
         {
             Head(Text("GuestHead", _desk.Guest ?? ""));
-            Add(Words(Text("GuestText")));
+            Add(Points(Text("GuestText")));
             Add(Main("tick", W["Btn_Add"], _desk.LetIn));
             Add(Other("close", W["Btn_No"], _desk.SayNo, "MutedTextBrush"));
         }
@@ -279,7 +279,7 @@ namespace KillerNotes.Screens
         {
             if (_desk.Code is not { } code) return;
             var counts = Words("", 10);
-            var text = new StackPanel { Children = { Title(Text("CodeHead")), Words(Text("CodeText")), counts } };
+            var text = new StackPanel { Children = { Title(Text("CodeHead")), Points(Text("CodeText")), counts } };
             _refresh = () =>
             {
                 counts.Text = _desk.IsNewCode ? Text("CodeNew") : _desk.MayCount ? Text("CodeMayCount") : "";
@@ -359,7 +359,7 @@ namespace KillerNotes.Screens
         private void EnterPage()
         {
             Head(Text("EnterCode"));
-            Add(Words(Text("EnterText")));
+            Add(Points(Text("EnterText")));
             var (field, box) = Code(Text("CodeLabel"));
             box.Text = _code;
             Add(Caption(Text("CodeLabel")));
@@ -404,14 +404,14 @@ namespace KillerNotes.Screens
             });
             if (joins)
             {
-                Add(Words(Text("JoinText")));
+                Add(Points(Text("JoinText")));
                 Add(Main("tick", Text("JoinThem"), () => _desk.Decide(SyncChoice.Join)));
             }
             else
             {
                 Add(Words(Text("WhatsInSyncText")));
                 Add(Main("sync", Text("WhatsInSync"), () => _desk.Decide(SyncChoice.WhatsInSync), 10));
-                Add(Words(Text("ThisBackupText"), 22));
+                Add(Points(Text("ThisBackupText"), 22));
                 Add(Main("database", Text("ThisBackup"), () => _desk.Decide(SyncChoice.ThisBackup), 10));
             }
             _refresh = () =>
@@ -436,14 +436,14 @@ namespace KillerNotes.Screens
         private void RemovePage()
         {
             Head(Text("RemoveHead", _desk.Leaving?.Name ?? ""));
-            Add(Words(Text("RemoveText")));
+            Add(Points(Text("RemoveText")));
             Add(Main("lock", Text("LockOut"), () => _desk.Remove()));
         }
 
         private void NewCodePage()
         {
             Head(Text("NewCode"));
-            Add(Words(Text("NewCodeText")));
+            Add(Points(Text("NewCodeText")));
             var (field, box) = Code(Text("HaveCode"));
             Add(Caption(Text("HaveCode")));
             Add(field);
@@ -455,9 +455,9 @@ namespace KillerNotes.Screens
         private void TurnOffPage()
         {
             Head(Text("TurnOffHead"));
-            Add(Words(Text("TurnOffText")));
+            Add(Points(Text("TurnOffText")));
             var (field, box) = Code(Text("HaveCode"));
-            var more = new StackPanel { IsVisible = false, Children = { Words(Text("EndCopyText"), 10), Caption(Text("HaveCode")), field } };
+            var more = new StackPanel { IsVisible = false, Children = { Points(Text("EndCopyText"), 10), Caption(Text("HaveCode")), field } };
             bool copyToo = false;
             var line = Line(Text("EndCopy"), null, K.Switch(false, Text("EndCopy"), on => more.IsVisible = copyToo = on));
             line.Margin = new(0, 10, 0, 0);
@@ -504,6 +504,24 @@ namespace KillerNotes.Screens
             var words = K.Text(text, size, color);
             words.Margin = new(0, top, 0, 0);
             return words;
+        }
+
+        /// <summary>What a page has to say under its heading. Each line of it is a point with a dot, as in the sync window on a computer.</summary>
+        private Control Points(string text, double top = 0)
+        {
+            string[] all = text.Split('\n');
+            if (all.Length == 1) return Words(text, top);
+            var list = new StackPanel { Margin = new(0, top, 0, 0), Spacing = 6 };
+            foreach (string point in all)
+            {
+                var dot = Words("\u2022", color: "PrimaryBrush");
+                dot.VerticalAlignment = VerticalAlignment.Top;
+                AutomationProperties.SetAccessibilityView(dot, AccessibilityView.Raw);   // a screen reader says the line, not its dot
+                var words = Words(point);
+                Grid.SetColumn(words, 1);
+                list.Children.Add(new Grid { ColumnDefinitions = new("16,*"), Children = { dot, words } });
+            }
+            return list;
         }
 
         private TextBlock Caption(string text)

@@ -1345,29 +1345,48 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Po posodobitvi pokaži seznam sprememb</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Sinhronizacija je izklopljena.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">To je kopija druge sinhronizirane beležnice v tej napravi in se ne sinhronizira sama od sebe. Če želite, da se sinhronizira, jo dodajte kot novo napravo.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Ta beležnica se je sinhronizirala v drugi napravi. Če jo želite sinhronizirati tudi tukaj, znova dodajte to napravo.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Sistem ne izda ključev za sinhronizacijo. Če je njegova zbirka ključev zaklenjena, jo odklenite in poskusite znova.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Ta kopija sinhronizirane beležnice se ne sinhronizira.
+Če želite sinhronizirati tudi njo, jo dodajte kot novo napravo.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Ta beležnica se je sinhronizirala v drugi napravi.
+Če jo želite sinhronizirati tudi tukaj, znova dodajte to napravo.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Ključev za sinhronizacijo v tej napravi ni mogoče prebrati.
+Če je njena zbirka ključev zaklenjena, jo odklenite in poskusite znova.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Čakanje na potrditev v drugi napravi.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Sinhronizacija se zaganja.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Pri sinhronizaciji je šlo nekaj narobe. Vaši zapiski so tu na varnem, sinhronizacija pa bo sama poskusila znova.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Sinhronizacija je bila prek te internetne povezave v kratkem času vklopljena prevečkrat. Poskus se bo samodejno ponovil in običajno uspe v eni uri.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Strežnik za sinhronizacijo trenutno ne sprejema novih beležnic. Poskus se bo samodejno ponovil.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Pri sinhronizaciji je šlo nekaj narobe.
+Vaši zapiski so tu na varnem, sinhronizacija pa bo sama poskusila znova.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Sinhronizacija je bila prek te internetne povezave vklopljena prevečkrat.
+Poskus se bo samodejno ponovil, običajno v eni uri.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Strežnik za sinhronizacijo trenutno ne sprejema novih beležnic.
+Poskus se bo samodejno ponovil.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Vse je posodobljeno.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Sinhronizacija poteka.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Ni internetne povezave. Spremembe, ki čakajo: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Ni internetne povezave.
+Spremembe, ki čakajo: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Ni internetne povezave.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Strežnik za sinhronizacijo ni dosegljiv. Vaše spremembe so tu na varnem in bodo poslane pozneje.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Mapa za sinhronizacijo ni dosegljiva. Vaše spremembe so tu na varnem in bodo poslane pozneje.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Strežnik za sinhronizacijo te naprave trenutno ne spusti noter. Poskus se bo samodejno ponovil.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Prostor za to beležnico je zapolnjen. Nove spremembe ostanejo v tej napravi, dokler se prostor ne sprosti.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Prostor za to beležnico je zapolnjen ({0}). Zapiski se še sinhronizirajo. Nove slike in posnetki ostanejo v tej napravi, dokler se prostor ne sprosti.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">V mapo za sinhronizacijo ni mogoče ničesar shraniti. Polna je ali samo za branje. Do takrat ostanejo nove spremembe v tej napravi.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Nečesa, kar je bilo sinhronizirano, ni mogoče prebrati. Vaši zapiski so tu na varnem, sinhronizacija pa bo sama poskusila znova.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Druga naprava uporablja novejši KillerNotes. Če želite še naprej sinhronizirati, posodobite aplikacijo v tej napravi.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">Naprava {0} uporablja novejši KillerNotes. Če želite še naprej sinhronizirati, posodobite aplikacijo v tej napravi.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Kopija v strežniku je bila izbrisana. Vaši zapiski so še vedno tukaj.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Dve napravi sta hkrati spremenili seznam naprav. Če želite še naprej sinhronizirati, to napravo znova dodajte.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Strežnik za sinhronizacijo ni dosegljiv.
+Vaše spremembe so tu na varnem in bodo poslane pozneje.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Mapa za sinhronizacijo ni dosegljiva.
+Vaše spremembe so tu na varnem in bodo poslane pozneje.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Strežnik za sinhronizacijo te naprave trenutno ne spusti noter.
+Poskus se bo samodejno ponovil.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Prostor za to beležnico je zapolnjen.
+Nove spremembe ostanejo v tej napravi, dokler se prostor ne sprosti.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Prostor za to beležnico je zapolnjen ({0}).
+Zapiski se še sinhronizirajo.
+Nove slike in posnetki ostanejo v tej napravi, dokler se prostor ne sprosti.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Mapa za sinhronizacijo je polna ali samo za branje.
+Nove spremembe ostanejo v tej napravi, dokler se to ne uredi.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Nečesa, kar je bilo sinhronizirano, ni mogoče prebrati.
+Vaši zapiski so tu na varnem, sinhronizacija pa bo sama poskusila znova.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Druga naprava uporablja novejši KillerNotes.
+Če želite še naprej sinhronizirati, posodobite aplikacijo v tej napravi.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">Naprava {0} uporablja novejši KillerNotes.
+Če želite še naprej sinhronizirati, posodobite aplikacijo v tej napravi.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Kopija v strežniku je bila izbrisana.
+Vaši zapiski so še vedno tukaj.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Dve napravi sta hkrati spremenili seznam naprav.
+Če želite še naprej sinhronizirati, to napravo znova dodajte.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dva računalnika se sinhronizirata kot ta ena naprava, na primer po kopiranju diska.
 Vaši zapiski so še vedno tukaj.
 Dodajte ta računalnik kot novo napravo.</sys:String>
@@ -1378,16 +1397,25 @@ V eni napravi izberite »{0}«, nato v drugih »{1}«.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Naprava {0} je poslala spremembo, ki ne more biti pravilna, zato ni bila upoštevana.
 Vse drugo se sinhronizira naprej.
 Če se to znova pojavi, odstranite to napravo in jo znova dodajte.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Ta naprava je bila dne {0} odstranjena iz sinhronizacije. Vaši zapiski so še vedno tukaj.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">Naprava {0} je dne {1} to napravo odstranila iz sinhronizacije. Vaši zapiski so še vedno tukaj.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Zapiski so tukaj in v drugih napravah. Dokler tega ne potrdite, se nič ne združi.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Ta beležnica je starejša od tega, kar je že sinhronizirano. Nič se ne spremeni, dokler ne poveste, katera različica velja.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Tukaj bi izginilo veliko zapiskov, ker jih je izbrisala druga naprava ({0} od {1}). Dokler ne odgovorite, se nič ne zgodi.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Tukaj bi izginilo veliko zapiskov ({0} od {1}). Izbrisano v: {2}. Dokler ne odgovorite, se nič ne zgodi.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Kopija v strežniku bo izbrisana dne {0}, ker je to zahtevala ena od vaših naprav.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Ta naprava je bila dne {0} odstranjena iz sinhronizacije.
+Vaši zapiski so še vedno tukaj.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">Naprava {0} je dne {1} to napravo odstranila iz sinhronizacije.
+Vaši zapiski so še vedno tukaj.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Zapiski so tukaj in v drugih napravah.
+Dokler tega ne potrdite, se nič ne združi.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Ta beležnica je starejša od tega, kar je že sinhronizirano.
+Nič se ne spremeni, dokler ne poveste, katera različica velja.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Druga naprava je izbrisala zapiske: {0} od {1}.
+Tukaj ostanejo, dokler ne odgovorite.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">Izbrisani zapiski v napravi {2}: {0} od {1}.
+Tukaj ostanejo, dokler ne odgovorite.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Kopija v strežniku bo izbrisana dne {0}.
+To je zahtevala ena od vaših naprav.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Obnovitvena koda še ni shranjena.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Obnovitvena koda morda ne deluje več. Ustvarite novo.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Ena od vaših naprav je ustvarila novo obnovitveno kodo. Veljati začne dne {0}, če tega ne ustavite.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Obnovitvena koda morda ne deluje več.
+Ustvarite novo.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Ena od vaših naprav je ustvarila novo obnovitveno kodo.
+Veljati začne dne {0}, če tega ne ustavite.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Naprava {1} je bila odstranjena, zato to, kar je poslala pozneje, ni bilo upoštevano: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Spremembe za pošiljanje: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Prejete spremembe, ki čakajo, da se sprosti zapisek: {0}</sys:String>
@@ -1398,22 +1426,28 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_Last">Zadnja sinhronizacija: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Še ni sinhronizirano.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Porabljen prostor: {0} od {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Porabljen prostor: {0} od {1}. Po prvem tednu se omejitev poveča na {2}, če se sinhronizira tudi druga naprava.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Porabljen prostor: {0} od {1}
+Po prvem tednu se omejitev poveča na {2}, če se sinhronizira tudi druga naprava.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nove spremembe: {0}. Če jih želite videti, odklenite beležnico.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Ta slika še ni prispela iz druge naprave. Nanjo boste lahko risali, ko bo tukaj.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Ta beležnica ni več odprta. Odprite jo in poskusite znova.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Ta beležnica ni več odprta.
+Odprite jo in poskusite znova.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Varnostne kopije ni bilo mogoče ustvariti, zato ni bilo nič spremenjeno. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Ta naprava potrebuje ime z največ 100 znaki.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">To ni popolna koda. Preverite, ali je v njej tipkarska napaka.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Ta koda je že bila uporabljena ali pa je potekla njena 10-minutna veljavnost. Potrebna je nova.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">To ni popolna koda.
+Preverite, ali je v njej tipkarska napaka.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Ta koda je že bila uporabljena ali pa je potekla njena 10-minutna veljavnost.
+Novo dobite v drugi napravi.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Za to kodo v strežniku ni ničesar.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Ta obnovitvena koda je napačna ali pa jo je nadomestila novejša.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Ta obnovitvena koda velja od dne {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Druga naprava je zahtevo zavrnila.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Druga naprava ni odgovorila pravočasno.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Naprava {0} je dodana.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Naprave ni bilo mogoče pravočasno dodati. Poskusite znova z novo kodo.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Nova obnovitvena koda zdaj velja. Stara ne deluje več.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Naprave ni bilo mogoče pravočasno dodati.
+Poskusite znova z novo kodo.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Nova obnovitvena koda zdaj velja.
+Stara ne deluje več.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Sinhronizacija</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Trenutek.</sys:String>
@@ -1421,24 +1455,33 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_NotNow">Ne zdaj</sys:String>
     <sys:String x:Key="Str_Sync_Next">Naprej</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Enako v vseh vaših napravah</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">V moj strežnik za sinhronizacijo se pošlje šifrirana kopija, velika do 2 GB. Odprejo jo lahko samo vaše naprave in vaša obnovitvena koda. Jaz je ne morem prebrati. Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se ta kopija izbriše.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">V moj strežnik za sinhronizacijo se pošlje šifrirana kopija, velika do 2 GB
+Jaz je ne morem prebrati, to lahko samo vaše naprave in vaša obnovitvena koda
+Če se nobena od vaših naprav ne sinhronizira 12 mesecev, se ta kopija izbriše</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">To namizje nima zbirke ključev, zato so ključi za sinhronizacijo v datoteki, ki jo lahko odpre samo vaš uporabniški račun.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Ta beležnica tukaj nima gesla. Odpre jo lahko vsak, ki uporablja to napravo.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Ta beležnica tukaj nima gesla.
+Odpre jo lahko vsak, ki uporablja to napravo.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Ime te naprave</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Vklopi</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Vnesi kodo</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Dodaj še eno napravo</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Skenirajte to s kamero druge naprave. Ali pa tam odprite Sinhronizacijo, izberite »{0}« in vnesite kodo.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Skenirajte to s kamero druge naprave
+Ali pa tam odprite Sinhronizacijo, izberite »{0}« in vnesite kodo</sys:String>
     <sys:String x:Key="Str_Sync_Until">Deluje samo enkrat, do {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Ustvari novo kodo</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Dodam napravo {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Tukaj bo lahko vse brala in spreminjala. Dodajte jo samo, če je vaša.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Tukaj bo lahko vse brala in spreminjala
+Dodajte jo samo, če je vaša</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Dodajanje naprave {0} poteka.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Shranite svojo obnovitveno kodo</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Ta koda vrne vse nazaj, če izgubite vse naprave. Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne morem jih prebrati in ne morem pomagati.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Ta koda vrne vse nazaj, če izgubite vse naprave
+Brez naprave ali te kode vaših podatkov ni mogoče obnoviti
+Ne morem jih prebrati in ne morem pomagati</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Velja šele, ko potrdite, da je shranjena.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Ta koda morda že velja. Shranite jo, tudi če se zdaj vrnete nazaj.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Če so ključi za vedno izgubljeni, vnesite kodo z druge naprave ali svojo obnovitveno kodo. Ta naprava potem šteje kot nova.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Ta koda morda že velja.
+Shranite jo, tudi če se zdaj vrnete nazaj.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Če so ključi za vedno izgubljeni, vnesite kodo z druge naprave ali svojo obnovitveno kodo
+Ta naprava potem šteje kot nova</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kodo imam shranjeno</sys:String>
     <sys:String x:Key="Str_Sync_Print">Natisni</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Poslano v tiskalnik.</sys:String>
@@ -1460,7 +1503,8 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_ActShow">Pokaži jo</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Ustavi</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Poskusi znova</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Kodo pokaže druga naprava, ko tam dodate napravo. Tukaj deluje tudi vaša obnovitvena koda.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Kodo dobite, če v drugi napravi izberete »Dodaj napravo«
+Tukaj deluje tudi vaša obnovitvena koda</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Koda</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Se pridružim napravi {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, zapiski: {1}</sys:String>
@@ -1468,7 +1512,9 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_Join">Pridruži se</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Jih združim?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Združi</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Vse se ohrani. Če se dva zapiska razlikujeta, ostaneta oba. Najprej se naredi varnostna kopija.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Vse se ohrani
+Če se zapisek v dveh napravah razlikuje, ostaneta obe različici
+Najprej se naredi varnostna kopija</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Katera različica velja?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Enaki: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Samo tukaj: {0}</sys:String>
@@ -1477,7 +1523,9 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_WhatsInSync">Sinhronizirana različica</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Ta naprava dobi vse, kar se je spremenilo od varnostne kopije.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Ta varnostna kopija</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Vse naprave se vrnejo na varnostno kopijo. Kar je bilo spremenjeno pozneje, se razveljavi, zapiski, ustvarjeni pozneje, pa gredo v drugih napravah v koš.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Vse naprave se vrnejo na varnostno kopijo
+Kar je bilo spremenjeno pozneje, se razveljavi
+Zapiski, ustvarjeni pozneje, gredo v drugih napravah v koš</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Jih izbrišem tudi tukaj?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Izbriši tudi tukaj</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Vrni jih povsod</sys:String>
@@ -1486,12 +1534,17 @@ Vse drugo se sinhronizira naprej.
 Telefon svojo kopijo izbriše ob naslednji sinhronizaciji
 Računalnik obdrži, kar že ima</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Blokiraj</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">S staro kodo nova velja takoj. Brez nje začne nova veljati po 7 dneh, do takrat pa jo lahko ustavi katera koli od vaših naprav.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">S staro kodo nova velja takoj
+Brez nje začne nova veljati po 7 dneh
+Do takrat jo lahko ustavi katera koli od vaših naprav</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Obnovitvena koda, če jo imate</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Izklopim sinhronizacijo tukaj?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Vse ostane v tej napravi, druge naprave pa se še naprej sinhronizirajo.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Vse ostane v tej napravi
+Vaše druge naprave se še naprej sinhronizirajo</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Izbriši tudi kopijo v strežniku</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Z obnovitveno kodo se izbriše takoj. Brez nje se izbriše po 7 dneh, do takrat pa to lahko ustavi katera koli od vaših naprav.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Z obnovitveno kodo se izbriše takoj
+Brez nje se izbriše po 7 dneh
+Do takrat lahko to ustavi katera koli od vaših naprav</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Obnovitvena koda za sinhronizacijo</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Če izgubite vse naprave, znova namestite aplikacijo, tam odprite Sinhronizacijo in vnesite to kodo.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Brez naprave ali te kode vaših podatkov ni mogoče obnoviti. Ne morem jih prebrati in ne morem pomagati.</sys:String>
@@ -1502,11 +1555,13 @@ Računalnik obdrži, kar že ima</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Ima tudi {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">Naprava {0} bo dobila vprašanje, takoj ko bo tu odprta beležnica {1}.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Vprašanje bo dobila, takoj ko bo tu odprta beležnica {0}.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Vprašanje je poslano. Odgovor je mogoč do {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Vprašanje je poslano.
+Odgovor je mogoč do {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">Naprava {0} želi v to napravo dodati {1}.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Dodam {0} v to napravo?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Iz naprave {0}, zapiski: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">V tej napravi iz nje še ni ničesar. Tu bo samostojna beležnica.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">V tej napravi je še ni
+Tu bo samostojna beležnica</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ta ponudba je potekla.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Izgubi tudi: {0}</sys:String>
     <!-- Sync through a folder -->

@@ -1438,29 +1438,48 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Güncellemelerden sonra değişiklikleri göster</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Senkronizasyon kapalı.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Bu not defteri, bu cihazda senkronize edilen başka bir not defterinin kopyası ve kendiliğinden senkronize edilmiyor. Senkronize edilsin istiyorsanız yeni bir cihaz gibi ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Bu not defteri başka bir cihazda senkronize edilmiş. Burada da senkronize etmek için bu cihazı yeniden ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Sistem senkronizasyon anahtarlarını vermiyor. Sistemin anahtarlığı kilitliyse kilidini açıp yeniden deneyin.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Senkronize edilen bir not defterinin bu kopyası senkronize edilmiyor.
+Bunu da senkronize etmek için yeni bir cihaz gibi ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Bu not defteri başka bir cihazda senkronize edilmiş.
+Burada da senkronize etmek için bu cihazı yeniden ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Bu cihazdaki senkronizasyon anahtarları okunamıyor.
+Sistemin anahtarlığı kilitliyse kilidini açıp yeniden deneyin.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Diğer cihazda onay verilmesi bekleniyor.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Senkronizasyon başlatılıyor.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Senkronizasyonda bir sorun oluştu. Notlarınız burada güvende. İşlem kendiliğinden yeniden denenecek.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Bu internet bağlantısından kısa sürede çok fazla kez senkronizasyon açıldı. Kendiliğinden yeniden denenecek ve genellikle bir saat içinde olur.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Senkronizasyon sunucusu şu anda yeni not defteri kabul etmiyor. Kendiliğinden yeniden denenecek.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Senkronizasyonda bir sorun oluştu.
+Notlarınız burada güvende. İşlem kendiliğinden yeniden denenecek.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Bu internet bağlantısından çok fazla kez senkronizasyon açıldı.
+Kendiliğinden yeniden denenecek, genellikle bir saat içinde.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Senkronizasyon sunucusu şu anda yeni not defteri kabul etmiyor.
+Kendiliğinden yeniden denenecek.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Güncel.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Senkronize ediliyor.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">İnternet bağlantısı yok. Bekleyen değişiklikler: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">İnternet bağlantısı yok.
+Bekleyen değişiklikler: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">İnternet bağlantısı yok.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Senkronizasyon sunucusuna ulaşılamıyor. Değişiklikleriniz burada güvende ve daha sonra gönderilecek.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Senkronizasyon klasörüne ulaşılamıyor. Değişiklikleriniz burada güvende ve daha sonra gönderilecek.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Senkronizasyon sunucusu şu anda bu cihazın bağlanmasına izin vermiyor. Kendiliğinden yeniden denenecek.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Bu not defteri için ayrılan alan doldu. Yer açılana kadar yeni değişiklikler bu cihazda kalır.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Bu not defteri için ayrılan alan doldu ({0}). Notlar senkronize edilmeye devam eder. Yeni resimler ve ses kayıtları yer açılana kadar bu cihazda kalır.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Senkronizasyon klasörüne hiçbir şey kaydedilemiyor. Klasör dolu veya salt okunur. Bu sorun giderilene kadar yeni değişiklikler bu cihazda kalır.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Senkronize edilen bazı veriler okunamıyor. Notlarınız burada güvende. İşlem kendiliğinden yeniden denenecek.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Başka bir cihaz daha yeni bir KillerNotes sürümü kullanıyor. Senkronizasyona devam etmek için bu cihazdaki KillerNotes uygulamasını güncelleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} adlı cihaz daha yeni bir KillerNotes sürümü kullanıyor. Senkronizasyona devam etmek için bu cihazdaki KillerNotes uygulamasını güncelleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Sunucudaki kopya silindi. Notlarınız hâlâ burada.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">İki cihaz, cihaz listesini aynı anda değiştirdi. Senkronizasyona devam etmek için bu cihazı yeniden ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Senkronizasyon sunucusuna ulaşılamıyor.
+Değişiklikleriniz burada güvende ve daha sonra gönderilecek.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Senkronizasyon klasörüne ulaşılamıyor.
+Değişiklikleriniz burada güvende ve daha sonra gönderilecek.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Senkronizasyon sunucusu şu anda bu cihazın bağlanmasına izin vermiyor.
+Kendiliğinden yeniden denenecek.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Bu not defteri için ayrılan alan doldu.
+Yer açılana kadar yeni değişiklikler bu cihazda kalır.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Bu not defteri için ayrılan alan doldu ({0}).
+Notlar senkronize edilmeye devam eder.
+Yeni resimler ve ses kayıtları yer açılana kadar bu cihazda kalır.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Senkronizasyon klasörü dolu veya salt okunur.
+Bu giderilene kadar yeni değişiklikler bu cihazda kalır.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Senkronize edilen bazı veriler okunamıyor.
+Notlarınız burada güvende. İşlem kendiliğinden yeniden denenecek.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Başka bir cihaz daha yeni bir KillerNotes sürümü kullanıyor.
+Senkronizasyona devam etmek için bu cihazdaki KillerNotes uygulamasını güncelleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} adlı cihaz daha yeni bir KillerNotes sürümü kullanıyor.
+Senkronizasyona devam etmek için bu cihazdaki KillerNotes uygulamasını güncelleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Sunucudaki kopya silindi.
+Notlarınız hâlâ burada.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">İki cihaz, cihaz listesini aynı anda değiştirdi.
+Senkronizasyona devam etmek için bu cihazı yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">İki bilgisayar bu tek cihaz olarak senkronize ediliyor, örneğin bir disk kopyalandıktan sonra.
 Notlarınız hâlâ burada.
 Bunu yeni bir cihaz olarak ekleyin.</sys:String>
@@ -1471,16 +1490,25 @@ Bir cihazda "{0}", ardından diğerlerinde "{1}" düğmesini seçin.</sys:String
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">{0} adlı cihaz doğru olması mümkün olmayan bir değişiklik gönderdi, bu yüzden o değişiklik alınmadı.
 Diğer her şey senkronize edilmeye devam ediyor.
 Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Bu cihaz {0} tarihinde senkronizasyondan çıkarıldı. Notlarınız hâlâ burada.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} adlı cihaz, bu cihazı {1} tarihinde senkronizasyondan çıkardı. Notlarınız hâlâ burada.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Hem burada hem diğer cihazlarda notlar var. Siz onaylamadan hiçbir şey birleştirilmez.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Bu not defteri, senkronize edilen içerikten daha eski. Hangisinin geçerli olacağını seçene kadar hiçbir şey değişmez.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Başka bir cihaz sildiği için buradaki birçok not kaybolacak ({0} / {1}). Siz yanıt verene kadar hiçbir şey yapılmaz.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Buradaki birçok not kaybolacak ({0} / {1}). Silen cihaz: {2}. Siz yanıt verene kadar hiçbir şey yapılmaz.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Cihazlarınızdan biri istediği için sunucudaki kopya {0} tarihinde silinecek.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Bu cihaz {0} tarihinde senkronizasyondan çıkarıldı.
+Notlarınız hâlâ burada.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} adlı cihaz, bu cihazı {1} tarihinde senkronizasyondan çıkardı.
+Notlarınız hâlâ burada.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Hem burada hem diğer cihazlarda notlar var.
+Siz onaylamadan hiçbir şey birleştirilmez.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Bu not defteri, senkronize edilen içerikten daha eski.
+Hangisinin geçerli olacağını seçene kadar hiçbir şey değişmez.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Başka bir cihaz {1} nottan {0} tanesini sildi.
+Siz yanıt verene kadar burada kalırlar.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{2} cihazında {1} nottan {0} tanesi silindi.
+Siz yanıt verene kadar burada kalırlar.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Sunucudaki kopya {0} tarihinde silinecek.
+Bunu cihazlarınızdan biri istedi.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Kurtarma kodu henüz kaydedilmedi.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Kurtarma kodu artık çalışmayabilir. Yeni bir kod oluşturun.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Cihazlarınızdan biri yeni bir kurtarma kodu oluşturdu. Siz durdurmazsanız bu kod {0} tarihinden itibaren geçerli olur.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Kurtarma kodu artık çalışmayabilir.
+Yeni bir kod oluşturun.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Cihazlarınızdan biri yeni bir kurtarma kodu oluşturdu.
+Siz durdurmazsanız bu kod {0} tarihinden itibaren geçerli olur.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">{1} adlı cihaz çıkarıldı ve sonrasında gönderdikleri alınmadı: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Gönderilecek değişiklikler: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Gelen ve not düzenlemesinin bitmesini bekleyen değişiklikler: {0}</sys:String>
@@ -1491,22 +1519,28 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Son senkronizasyon: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Henüz senkronize edilmedi.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Kullanılan alan: {0} / {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Kullanılan alan: {0} / {1}. İlk haftadan sonra, ikinci bir cihaz da senkronize olunca sınır {2} olur.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Kullanılan alan: {0} / {1}
+İlk haftadan sonra, ikinci bir cihaz da senkronize olunca sınır {2} olur.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Yeni değişiklikler: {0}. Görmek için kilidi açın.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Bu resim diğer cihazdan henüz gelmedi. Geldiğinde üzerine çizim yapabilirsiniz.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Bu not defteri artık açık değil. Açıp yeniden deneyin.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Bu not defteri artık açık değil.
+Açıp yeniden deneyin.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Yedek alınamadığı için hiçbir şey değiştirilmedi. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Bu cihaza en fazla 100 karakterlik bir ad vermeniz gerekiyor.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Bu kod eksik. Yazım hatası olup olmadığını kontrol edin.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Bu kod daha önce kullanılmış ya da 10 dakikalık süresi dolmuş. Yeni bir kod gerekiyor.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Bu kod eksik.
+Yazım hatası olup olmadığını kontrol edin.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Bu kod daha önce kullanılmış ya da 10 dakikalık süresi dolmuş.
+Diğer cihazdan yeni bir kod alın.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Sunucuda bu koda ait hiçbir şey yok.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Bu kurtarma kodu yanlış ya da yerini daha yeni bir kod almış.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Bu kurtarma kodu {0} tarihinden itibaren geçerli.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Diğer cihazda istek reddedildi.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Diğer cihaz zamanında yanıt vermedi.</sys:String>
     <sys:String x:Key="Str_Sync_Added">{0} adlı cihaz eklendi.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Cihaz zamanında eklenemedi. Yeni bir kodla yeniden deneyin.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Yeni kurtarma kodu artık geçerli. Eskisi artık çalışmıyor.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Cihaz zamanında eklenemedi.
+Yeni bir kodla yeniden deneyin.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Yeni kurtarma kodu artık geçerli.
+Eskisi artık çalışmıyor.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Senkronizasyon</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Bir saniye.</sys:String>
@@ -1514,24 +1548,33 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Şimdi değil</sys:String>
     <sys:String x:Key="Str_Sync_Next">İleri</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Tüm cihazlarınızda aynı içerik</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">En fazla 2 GB boyutunda şifreli bir kopya senkronizasyon sunucuma gider. Onu yalnızca cihazlarınız ve kurtarma kodunuz açabilir. Ben okuyamam. Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa o kopya silinir.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">En fazla 2 GB boyutunda şifreli bir kopya senkronizasyon sunucuma gider
+Ben okuyamam, yalnızca cihazlarınız ve kurtarma kodunuz okuyabilir
+Cihazlarınızın hiçbiri 12 ay boyunca senkronize olmazsa o kopya silinir</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Bu masaüstünde anahtarlık yok, bu yüzden senkronizasyon anahtarları yalnızca kullanıcı hesabınızın açabildiği bir dosyada duruyor.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Bu not defterinin burada parolası yok. Bu cihazı kullanan herkes onu açabilir.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Bu not defterinin burada parolası yok.
+Bu cihazı kullanan herkes onu açabilir.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Bu cihazın adı</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Aç</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Kod gir</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Başka bir cihaz ekle</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Bunu diğer cihazın kamerasıyla tarayın. Ya da orada Senkronizasyon bölümünü açın, "{0}" seçeneğini seçin ve kodu yazın.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Bunu diğer cihazın kamerasıyla tarayın
+Ya da orada Senkronizasyon bölümünü açın, "{0}" seçeneğini seçin ve kodu yazın</sys:String>
     <sys:String x:Key="Str_Sync_Until">Bir kez kullanılır. Geçerlilik sonu: {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Yeni kod oluştur</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">{0} adlı cihaz eklensin mi?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">O cihaz buradaki her şeyi okuyabilecek ve değiştirebilecek. Yalnızca size aitse ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">O cihaz buradaki her şeyi okuyabilecek ve değiştirebilecek
+Yalnızca size aitse ekleyin</sys:String>
     <sys:String x:Key="Str_Sync_Adding">{0} adlı cihaz ekleniyor.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Kurtarma kodunuzu kaydedin</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Tüm cihazlarınızı kaybederseniz her şeyi bu kod geri getirir. Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamam ve yardım edemem.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Tüm cihazlarınızı kaybederseniz her şeyi bu kod geri getirir
+Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz
+Verilerinizi okuyamam ve yardım edemem</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Bu kod ancak kaydettiğinizi bildirdiğinizde geçerli olur.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Bu kod şimdiden geçerli olabilir. Şimdi geri dönseniz bile kodu saklayın.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Anahtarlar kalıcı olarak kaybolduysa başka bir cihazdaki kodu ya da kurtarma kodunuzu girin. Bu cihaz o zaman yeni bir cihaz sayılır.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Bu kod şimdiden geçerli olabilir.
+Şimdi geri dönseniz bile kodu saklayın.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Anahtarlar kalıcı olarak kaybolduysa başka bir cihazdaki kodu ya da kurtarma kodunuzu girin
+Bu cihaz o zaman yeni bir cihaz sayılır</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Kaydettim</sys:String>
     <sys:String x:Key="Str_Sync_Print">Yazdır</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Yazıcıya gönderildi.</sys:String>
@@ -1553,7 +1596,8 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_ActShow">Göster</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Durdur</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Yeniden dene</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Başka bir cihazda cihaz eklerken o cihaz bir kod gösterir. Kurtarma kodunuz da burada geçerlidir.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Kod almak için başka bir cihazda "Cihaz ekle" seçeneğini seçin
+Kurtarma kodunuz da burada geçerlidir</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Kod</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">{0} adlı cihazın senkronizasyonuna katılınsın mı?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, notlar: {1}</sys:String>
@@ -1561,7 +1605,9 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_Join">Katıl</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Notlar birleştirilsin mi?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Birleştir</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Her şey korunur. İki not farklıysa ikisi de kalır. Önce bir yedek alınır.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Her şey korunur
+Bir not iki cihazda farklıysa iki sürüm de kalır
+Önce bir yedek alınır</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Hangisi geçerli olsun?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Aynı olanlar: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Yalnızca burada: {0}</sys:String>
@@ -1570,7 +1616,9 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSync">Senkronize edilenler</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Bu cihaz, yedekten beri değişen her şeyi alır.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Bu yedek</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Tüm cihazlar yedeğe döner. O zamandan beri yapılan değişiklikler geri alınır, sonradan oluşturulan notlar ise diğer cihazlarda çöp kutusuna gider.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Tüm cihazlar yedeğe döner
+O zamandan beri yapılan değişiklikler geri alınır
+Sonradan oluşturulan notlar diğer cihazlarda çöp kutusuna gider</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Burada da silinsin mi?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Burada da sil</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Her yerde geri getir</sys:String>
@@ -1579,12 +1627,17 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
 Telefon, bir sonraki senkronizasyonda kendi kopyasını siler
 Bilgisayar, zaten sahip olduklarını korur</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Engelle</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Eski kod varsa yeni kod hemen geçerli olur. Yoksa 7 gün sonra geçerli olur ve o zamana kadar cihazlarınızdan herhangi biri onu durdurabilir.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Eski kod varsa yeni kod hemen geçerli olur
+Yoksa yeni kod 7 gün sonra geçerli olur
+O zamana kadar cihazlarınızdan herhangi biri onu durdurabilir</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kurtarma kodu (varsa)</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Burada senkronizasyon kapatılsın mı?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Her şey bu cihazda kalır, diğer cihazlar senkronize olmaya devam eder.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Her şey bu cihazda kalır
+Diğer cihazlarınız senkronize olmaya devam eder</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Sunucudaki kopyayı da sil</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Kurtarma koduyla hemen silinir. Kod olmadan 7 gün sonra silinir ve o zamana kadar cihazlarınızdan herhangi biri bunu durdurabilir.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Kurtarma koduyla hemen silinir
+Kod olmadan 7 gün sonra silinir
+O zamana kadar cihazlarınızdan herhangi biri bunu durdurabilir</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Senkronizasyon kurtarma kodu</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Tüm cihazlarınızı kaybederseniz uygulamayı yeniden kurun, orada Senkronizasyon bölümünü açın ve bu kodu girin.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Elinizde ne bir cihaz ne de bu kod varsa verileriniz kurtarılamaz. Verilerinizi okuyamam ve yardım edemem.</sys:String>
@@ -1595,11 +1648,13 @@ Bilgisayar, zaten sahip olduklarını korur</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Bunda {0} da var</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{1} burada açılır açılmaz {0} adlı cihaza sorulacak.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">{0} burada açılır açılmaz sorulacak.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Soruldu. Son yanıt tarihi: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Soru gönderildi.
+Son yanıt tarihi: {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0}, bu cihaza {1} eklemek istiyor.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">{0} bu cihaza eklensin mi?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Gönderen: {0}, notlar: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Bu cihazda henüz ondan hiçbir şey yok. Burada ayrı bir not defteri olacak.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Henüz bu cihazda değil
+Burada ayrı bir not defteri olacak</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Bu teklif sona erdi.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Şunları da kaybeder: {0}</sys:String>
     <!-- Sync through a folder -->

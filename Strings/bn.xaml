@@ -1438,29 +1438,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">আপডেটের পরে পরিবর্তনের তালিকা দেখান</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">সিঙ্ক বন্ধ আছে।</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">এটি এই ডিভাইসেই সিঙ্ক হওয়া অন্য একটি নোটপ্যাডের কপি, আর এটি নিজে থেকে সিঙ্ক হয় না। সিঙ্ক করতে চাইলে নতুন ডিভাইসের মতো এটিকে যোগ করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">এই নোটপ্যাড অন্য একটি ডিভাইসে সিঙ্ক হতো। এখানেও সিঙ্ক করতে এই ডিভাইসটি আবার যোগ করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">সিস্টেম সিঙ্কের গোপন কী দিচ্ছে না। সিস্টেমে এসব কী রাখার জায়গাটি লক করা থাকলে সেটি আনলক করে আবার চেষ্টা করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">সিঙ্ক করা নোটপ্যাডের এই কপি সিঙ্ক হয় না।
+এটিও সিঙ্ক করতে নতুন ডিভাইসের মতো যোগ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">এই নোটপ্যাড অন্য একটি ডিভাইসে সিঙ্ক হতো।
+এখানেও সিঙ্ক করতে এই ডিভাইসটি আবার যোগ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">এই ডিভাইসের সিঙ্ক কী পড়া যাচ্ছে না।
+সিস্টেমে এসব কী রাখার জায়গাটি লক করা থাকলে সেটি আনলক করে আবার চেষ্টা করুন।</sys:String>
     <sys:String x:Key="Str_Sync_Asking">অন্য ডিভাইসে অনুমতির অপেক্ষা করা হচ্ছে।</sys:String>
     <sys:String x:Key="Str_Sync_Starting">সিঙ্ক শুরু হচ্ছে।</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">সিঙ্কে কোনো সমস্যা হয়েছে। আপনার নোট এখানে নিরাপদে আছে, আর নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">এই ইন্টারনেট সংযোগ থেকে অল্প সময়ে অনেকবার সিঙ্ক চালু করা হয়েছে। নিজে থেকেই আবার চেষ্টা হবে, আর সাধারণত এক ঘণ্টার মধ্যে কাজ হয়ে যায়।</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">সিঙ্ক সার্ভার এই মুহূর্তে নতুন কোনো নোটপ্যাড নিচ্ছে না। নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">সিঙ্কে কোনো সমস্যা হয়েছে।
+আপনার নোট এখানে নিরাপদে আছে, আর নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">এই ইন্টারনেট সংযোগ থেকে অনেকবার সিঙ্ক চালু করা হয়েছে।
+নিজে থেকেই আবার চেষ্টা হবে, সাধারণত এক ঘণ্টার মধ্যে।</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">সিঙ্ক সার্ভার এই মুহূর্তে নতুন কোনো নোটপ্যাড নিচ্ছে না।
+নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">সব হালনাগাদ আছে।</sys:String>
     <sys:String x:Key="Str_Sync_Working">সিঙ্ক হচ্ছে।</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">ইন্টারনেট সংযোগ নেই। অপেক্ষায় থাকা পরিবর্তন: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">ইন্টারনেট সংযোগ নেই।
+অপেক্ষায় থাকা পরিবর্তন: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">ইন্টারনেট সংযোগ নেই।</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">সিঙ্ক সার্ভারে পৌঁছানো যাচ্ছে না। আপনার পরিবর্তনগুলো এখানে নিরাপদে আছে এবং পরে পাঠানো হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">সিঙ্ক ফোল্ডারে পৌঁছানো যাচ্ছে না। আপনার পরিবর্তনগুলো এখানে নিরাপদে আছে এবং পরে পাঠানো হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">সিঙ্ক সার্ভার এই মুহূর্তে এই ডিভাইসকে ঢুকতে দিচ্ছে না। নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_Full">এই নোটপ্যাডের জায়গা শেষ হয়ে গেছে। জায়গা না হওয়া পর্যন্ত নতুন পরিবর্তন এই ডিভাইসেই থাকবে।</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">এই নোটপ্যাডের জায়গা শেষ হয়ে গেছে ({0})। নোট এখনও সিঙ্ক হচ্ছে। জায়গা না হওয়া পর্যন্ত নতুন ছবি আর রেকর্ডিং এই ডিভাইসেই থাকবে।</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">সিঙ্ক ফোল্ডারে কিছুই সংরক্ষণ করা যাচ্ছে না। ফোল্ডারটি ভর্তি অথবা শুধু পড়ার জন্য। ততদিন নতুন পরিবর্তন এই ডিভাইসেই থাকবে।</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">সিঙ্ক হওয়া কোনো কিছু পড়া যাচ্ছে না। আপনার নোট এখানে নিরাপদে আছে, আর নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">অন্য একটি ডিভাইসে KillerNotes-এর নতুন সংস্করণ চলছে। সিঙ্ক চালিয়ে যেতে এই ডিভাইসে অ্যাপটি আপডেট করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} ডিভাইসে KillerNotes-এর নতুন সংস্করণ চলছে। সিঙ্ক চালিয়ে যেতে এই ডিভাইসে অ্যাপটি আপডেট করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">সার্ভারে থাকা কপিটি মুছে ফেলা হয়েছে। আপনার নোট এখনও এখানে আছে।</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">দুটি ডিভাইস একই সময়ে ডিভাইসের তালিকা বদলেছে। সিঙ্ক চালিয়ে যেতে এই ডিভাইসটি আবার যোগ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">সিঙ্ক সার্ভারে পৌঁছানো যাচ্ছে না।
+আপনার পরিবর্তনগুলো এখানে নিরাপদে আছে এবং পরে পাঠানো হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">সিঙ্ক ফোল্ডারে পৌঁছানো যাচ্ছে না।
+আপনার পরিবর্তনগুলো এখানে নিরাপদে আছে এবং পরে পাঠানো হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">সিঙ্ক সার্ভার এই মুহূর্তে এই ডিভাইসকে ঢুকতে দিচ্ছে না।
+নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">এই নোটপ্যাডের জায়গা শেষ হয়ে গেছে।
+জায়গা না হওয়া পর্যন্ত নতুন পরিবর্তন এই ডিভাইসেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">এই নোটপ্যাডের জায়গা শেষ হয়ে গেছে ({0})।
+নোট এখনও সিঙ্ক হচ্ছে।
+জায়গা না হওয়া পর্যন্ত নতুন ছবি আর রেকর্ডিং এই ডিভাইসেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">সিঙ্ক ফোল্ডারটি ভর্তি অথবা শুধু পড়ার জন্য।
+সমস্যা না মেটা পর্যন্ত নতুন পরিবর্তন এই ডিভাইসেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">সিঙ্ক হওয়া কোনো কিছু পড়া যাচ্ছে না।
+আপনার নোট এখানে নিরাপদে আছে, আর নিজে থেকেই আবার চেষ্টা হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">অন্য একটি ডিভাইসে KillerNotes-এর নতুন সংস্করণ চলছে।
+সিঙ্ক চালিয়ে যেতে এই ডিভাইসে অ্যাপটি আপডেট করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} ডিভাইসে KillerNotes-এর নতুন সংস্করণ চলছে।
+সিঙ্ক চালিয়ে যেতে এই ডিভাইসে অ্যাপটি আপডেট করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">সার্ভারে থাকা কপিটি মুছে ফেলা হয়েছে।
+আপনার নোট এখনও এখানে আছে।</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">দুটি ডিভাইস একই সময়ে ডিভাইসের তালিকা বদলেছে।
+সিঙ্ক চালিয়ে যেতে এই ডিভাইসটি আবার যোগ করুন।</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">দুটি কম্পিউটার এই একটি ডিভাইস হিসেবে সিঙ্ক হচ্ছে, যেমন ডিস্ক কপি করার পরে।
 আপনার নোট এখনও এখানে আছে।
 এটিকে নতুন ডিভাইস হিসেবে যোগ করুন।</sys:String>
@@ -1471,16 +1490,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">ডিভাইস {0} এমন একটি পরিবর্তন পাঠিয়েছে যা ঠিক হতে পারে না, তাই সেটি বাদ দেওয়া হয়েছে।
 বাকি সব সিঙ্ক হতে থাকবে।
 এটি আবার দেখা গেলে সেই ডিভাইসটি সরিয়ে আবার যোগ করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">এই ডিভাইসটি {0} তারিখে সিঙ্ক থেকে সরানো হয়েছে। আপনার নোট এখনও এখানে আছে।</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">ডিভাইস {0} এই ডিভাইসটিকে {1} তারিখে সিঙ্ক থেকে সরিয়ে দিয়েছে। আপনার নোট এখনও এখানে আছে।</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">এখানে এবং অন্য ডিভাইসগুলোতেও নোট আছে। আপনি না বলা পর্যন্ত কিছুই একত্র করা হবে না।</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">এই নোটপ্যাডটি সিঙ্ক হওয়া তথ্যের চেয়ে পুরোনো। কোনটি ধরা হবে তা আপনি না বলা পর্যন্ত কিছু বদলাবে না।</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">অন্য একটি ডিভাইস অনেক নোট মুছে ফেলায় সেগুলো এখান থেকেও হারিয়ে যেতে পারে ({1}-এর মধ্যে {0})। আপনি উত্তর না দেওয়া পর্যন্ত কিছুই হবে না।</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">অনেক নোট এখান থেকে হারিয়ে যেতে পারে ({1}-এর মধ্যে {0})। যেসব ডিভাইসে মোছা হয়েছে: {2}। আপনি উত্তর না দেওয়া পর্যন্ত কিছুই হবে না।</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">সার্ভারে থাকা কপিটি {0} তারিখে মুছে ফেলা হবে, কারণ আপনার একটি ডিভাইস তা চেয়েছে।</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">এই ডিভাইসটি {0} তারিখে সিঙ্ক থেকে সরানো হয়েছে।
+আপনার নোট এখনও এখানে আছে।</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">ডিভাইস {0} এই ডিভাইসটিকে {1} তারিখে সিঙ্ক থেকে সরিয়ে দিয়েছে।
+আপনার নোট এখনও এখানে আছে।</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">এখানে এবং অন্য ডিভাইসগুলোতেও নোট আছে।
+আপনি না বলা পর্যন্ত কিছুই একত্র করা হবে না।</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">এই নোটপ্যাডটি সিঙ্ক হওয়া তথ্যের চেয়ে পুরোনো।
+কোনটি ধরা হবে তা আপনি না বলা পর্যন্ত কিছু বদলাবে না।</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">অন্য একটি ডিভাইস {1}টির মধ্যে {0}টি নোট মুছে ফেলেছে।
+আপনি উত্তর না দেওয়া পর্যন্ত সেগুলো এখানেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{2} ডিভাইসে {1}টির মধ্যে {0}টি নোট মুছে ফেলা হয়েছে।
+আপনি উত্তর না দেওয়া পর্যন্ত সেগুলো এখানেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">সার্ভারে থাকা কপিটি {0} তারিখে মুছে ফেলা হবে।
+আপনার একটি ডিভাইস তা চেয়েছে।</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">রিকভারি কোড এখনও সংরক্ষণ করা হয়নি।</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">রিকভারি কোডটি হয়তো আর কাজ করবে না। নতুন একটি তৈরি করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">আপনার একটি ডিভাইস নতুন একটি রিকভারি কোড তৈরি করেছে। আপনি না থামালে এটি {0} তারিখ থেকে কার্যকর হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">রিকভারি কোডটি হয়তো আর কাজ করবে না।
+নতুন একটি তৈরি করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">আপনার একটি ডিভাইস নতুন একটি রিকভারি কোড তৈরি করেছে।
+আপনি না থামালে এটি {0} তারিখ থেকে কার্যকর হবে।</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">ডিভাইস {1} সরানো হয়েছে, আর এরপর সেটি যা পাঠিয়েছে তা বাদ দেওয়া হয়েছে: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">পাঠানোর মতো পরিবর্তন: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">পৌঁছে যাওয়া যেসব পরিবর্তন নোটটির ব্যবহার শেষ হওয়ার অপেক্ষায় আছে: {0}</sys:String>
@@ -1491,22 +1519,28 @@
     <sys:String x:Key="Str_Sync_Last">শেষ সিঙ্ক: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">এখনও সিঙ্ক হয়নি।</sys:String>
     <sys:String x:Key="Str_Sync_Space">ব্যবহৃত জায়গা: {1}-এর মধ্যে {0}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">ব্যবহৃত জায়গা: {1}-এর মধ্যে {0}। প্রথম সপ্তাহের পর, আরেকটি ডিভাইসও সিঙ্ক করলে, জায়গা বেড়ে {2} হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">ব্যবহৃত জায়গা: {1}-এর মধ্যে {0}
+প্রথম সপ্তাহের পর, আরেকটি ডিভাইসও সিঙ্ক করলে, জায়গা বেড়ে {2} হবে।</sys:String>
     <sys:String x:Key="Str_Sync_Locked">নতুন পরিবর্তন: {0}। দেখতে আনলক করুন।</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">এই ছবিটি এখনও অন্য ডিভাইস থেকে এসে পৌঁছায়নি। ছবিটি এলে আপনি এর ওপর আঁকতে পারবেন।</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">এই নোটপ্যাডটি আর খোলা নেই। এটি খুলে আবার চেষ্টা করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">এই নোটপ্যাডটি আর খোলা নেই।
+এটি খুলে আবার চেষ্টা করুন।</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">ব্যাকআপ তৈরি করা যায়নি, তাই কিছুই বদলানো হয়নি। {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">এই ডিভাইসের একটি নাম দরকার, সর্বোচ্চ ১০০ অক্ষরের মধ্যে।</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">এটি পুরো কোড নয়। টাইপে কোনো ভুল আছে কি না দেখে নিন।</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">এই কোডটি আগেই ব্যবহার করা হয়েছে, অথবা এর ১০ মিনিট পেরিয়ে গেছে। নতুন একটি কোড দরকার।</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">এটি পুরো কোড নয়।
+টাইপে কোনো ভুল আছে কি না দেখে নিন।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">এই কোডটি আগেই ব্যবহার করা হয়েছে, অথবা এর ১০ মিনিট পেরিয়ে গেছে।
+অন্য ডিভাইস থেকে নতুন একটি কোড নিন।</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">এই কোডের জন্য সার্ভারে কিছু নেই।</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">এই রিকভারি কোডটি ভুল, অথবা নতুন একটি কোড এর জায়গা নিয়েছে।</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">এই রিকভারি কোড {0} তারিখ থেকে কার্যকর হবে।</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">অন্য ডিভাইসটি না বলেছে।</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">অন্য ডিভাইসটি সময়মতো উত্তর দেয়নি।</sys:String>
     <sys:String x:Key="Str_Sync_Added">ডিভাইস {0} যোগ করা হয়েছে।</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">ডিভাইসটি সময়মতো যোগ হয়নি। নতুন কোড দিয়ে আবার চেষ্টা করুন।</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">নতুন রিকভারি কোডটি এখন কার্যকর। পুরোনোটি আর কাজ করে না।</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">ডিভাইসটি সময়মতো যোগ হয়নি।
+নতুন কোড দিয়ে আবার চেষ্টা করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">নতুন রিকভারি কোডটি এখন কার্যকর।
+পুরোনোটি আর কাজ করে না।</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">সিঙ্ক</sys:String>
     <sys:String x:Key="Str_Sync_Busy">এক মুহূর্ত।</sys:String>
@@ -1514,24 +1548,33 @@
     <sys:String x:Key="Str_Sync_NotNow">এখন নয়</sys:String>
     <sys:String x:Key="Str_Sync_Next">পরবর্তী</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">আপনার সব ডিভাইসে একই জিনিস</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">একটি এনক্রিপ্ট করা কপি আমার সিঙ্ক সার্ভারে যায়, যা সর্বোচ্চ ২ GB হতে পারে। শুধু আপনার ডিভাইস আর আপনার রিকভারি কোড সেটি খুলতে পারে। আমি সেটি পড়তে পারি না। ১২ মাস ধরে আপনার কোনো ডিভাইস সিঙ্ক না হলে সেই কপি মুছে ফেলা হয়।</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">একটি এনক্রিপ্ট করা কপি আমার সিঙ্ক সার্ভারে যায়, যা সর্বোচ্চ ২ GB হতে পারে
+আমি সেটি পড়তে পারি না, শুধু আপনার ডিভাইস আর আপনার রিকভারি কোড পারে
+১২ মাস ধরে আপনার কোনো ডিভাইস সিঙ্ক না হলে সেই কপি মুছে ফেলা হয়</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">এই ডেস্কটপে গোপন কী রাখার কোনো জায়গা নেই, তাই সিঙ্কের কীগুলো এমন একটি ফাইলে আছে যা শুধু আপনার ব্যবহারকারী অ্যাকাউন্ট খুলতে পারে।</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">এই নোটপ্যাডের এখানে কোনো পাসওয়ার্ড নেই। এই ডিভাইস ব্যবহার করেন এমন যে কেউ এটি খুলতে পারেন।</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">এই নোটপ্যাডের এখানে কোনো পাসওয়ার্ড নেই।
+এই ডিভাইস ব্যবহার করেন এমন যে কেউ এটি খুলতে পারেন।</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">এই ডিভাইসের নাম</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">চালু করুন</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">কোড লিখুন</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">আরেকটি ডিভাইস যোগ করুন</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">অন্য ডিভাইসের ক্যামেরা দিয়ে এটি স্ক্যান করুন। অথবা সেখানে সিঙ্ক খুলুন, "{0}" বেছে নিন আর কোডটি টাইপ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">অন্য ডিভাইসের ক্যামেরা দিয়ে এটি স্ক্যান করুন
+অথবা সেখানে সিঙ্ক খুলুন, "{0}" বেছে নিন আর কোডটি টাইপ করুন</sys:String>
     <sys:String x:Key="Str_Sync_Until">একবারই কাজ করে, {0} পর্যন্ত</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">নতুন কোড তৈরি করুন</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">ডিভাইস {0} যোগ করবেন?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">ডিভাইসটি এখানকার সবকিছু পড়তে ও বদলাতে পারবে। সেটি আপনার হলেই কেবল যোগ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">ডিভাইসটি এখানকার সবকিছু পড়তে ও বদলাতে পারবে
+সেটি আপনার হলেই কেবল যোগ করুন</sys:String>
     <sys:String x:Key="Str_Sync_Adding">ডিভাইস {0} যোগ করা হচ্ছে।</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">আপনার রিকভারি কোড সংরক্ষণ করুন</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">আপনি সব ডিভাইস হারালে এটি সবকিছু ফিরিয়ে আনে। কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">আপনি সব ডিভাইস হারালে এটি সবকিছু ফিরিয়ে আনে
+কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না
+আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">আপনি এটি সংরক্ষণ করেছেন বলে জানালে তবেই এটি কার্যকর হয়।</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">কোডটি হয়তো এর মধ্যেই কার্যকর হয়ে গেছে। এখন ফিরে গেলেও এটি রেখে দিন।</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">কীগুলো চিরতরে হারিয়ে গেলে অন্য ডিভাইসের একটি কোড বা আপনার রিকভারি কোড লিখুন। তখন এই ডিভাইস নতুন ডিভাইস হিসেবে গণ্য হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">কোডটি হয়তো এর মধ্যেই কার্যকর হয়ে গেছে।
+এখন ফিরে গেলেও এটি রেখে দিন।</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">কীগুলো চিরতরে হারিয়ে গেলে অন্য ডিভাইসের একটি কোড বা আপনার রিকভারি কোড লিখুন
+তখন এই ডিভাইস নতুন ডিভাইস হিসেবে গণ্য হবে</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">আমি এটি সংরক্ষণ করেছি</sys:String>
     <sys:String x:Key="Str_Sync_Print">প্রিন্ট করুন</sys:String>
     <sys:String x:Key="Str_Sync_Printed">প্রিন্টারে পাঠানো হয়েছে।</sys:String>
@@ -1553,7 +1596,8 @@
     <sys:String x:Key="Str_Sync_ActShow">দেখান</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">থামান</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">আবার চেষ্টা করুন</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">অন্য ডিভাইসে কোনো ডিভাইস যোগ করার সময় সেখানে একটি কোড দেখায়। আপনার রিকভারি কোডও এখানে কাজ করে।</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">কোড পেতে অন্য ডিভাইসে "ডিভাইস যোগ করুন" বেছে নিন
+আপনার রিকভারি কোডও এখানে কাজ করে</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">কোড</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">{0} ডিভাইসের সিঙ্কে যোগ দেবেন?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, নোট: {1}</sys:String>
@@ -1561,7 +1605,9 @@
     <sys:String x:Key="Str_Sync_Join">যোগ দিন</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">নোটগুলো একত্র করবেন?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">একত্র করুন</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">সবকিছু রাখা হয়। দুটি নোট আলাদা হলে দুটিই থাকে। আগে একটি ব্যাকআপ তৈরি করা হয়।</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">সবকিছু রাখা হয়
+একটি নোট দুই ডিভাইসে আলাদা হলে দুটি সংস্করণই থাকে
+আগে একটি ব্যাকআপ তৈরি করা হয়</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">কোনটি ধরা হবে?</sys:String>
     <sys:String x:Key="Str_Sync_Same">একই: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">শুধু এখানে: {0}</sys:String>
@@ -1570,7 +1616,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">সিঙ্কে যা আছে</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">ব্যাকআপের পর থেকে যা কিছু বদলেছে, তার সবই এই ডিভাইস পায়।</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">এই ব্যাকআপ</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">সব ডিভাইস ব্যাকআপে ফিরে যায়। তার পরে যা বদলেছিল তা বাতিল হয়ে যায়, আর তার পরে তৈরি করা নোট অন্য ডিভাইসগুলোতে ট্র্যাশে চলে যায়।</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">সব ডিভাইস ব্যাকআপে ফিরে যায়
+তার পরে যা বদলেছিল তা বাতিল হয়ে যায়
+তার পরে তৈরি করা নোট অন্য ডিভাইসগুলোতে ট্র্যাশে চলে যায়</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">এখানেও মুছে ফেলবেন?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">এখানেও মুছুন</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">সবখানে ফিরিয়ে আনুন</sys:String>
@@ -1579,12 +1627,17 @@
 ফোন পরের বার সিঙ্ক হওয়ার সময় তার কপি মুছে ফেলে
 কম্পিউটারে আগে থেকে যা আছে, তা সেখানেই থাকে</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">আটকে দিন</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">পুরোনো কোড থাকলে নতুনটি সঙ্গে সঙ্গে কার্যকর হয়। সেটি ছাড়া নতুনটি ৭ দিন পরে কার্যকর হয়, আর ততদিন আপনার যেকোনো ডিভাইস এটি থামাতে পারে।</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">পুরোনো কোড থাকলে নতুনটি সঙ্গে সঙ্গে কার্যকর হয়
+সেটি ছাড়া নতুনটি ৭ দিন পরে কার্যকর হয়
+ততদিন আপনার যেকোনো ডিভাইস এটি থামাতে পারে</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">রিকভারি কোড, যদি আপনার কাছে থাকে</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">এখানে সিঙ্ক বন্ধ করবেন?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">সবকিছু এই ডিভাইসে থাকে, আর অন্য ডিভাইসগুলো সিঙ্ক করতে থাকে।</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">সবকিছু এই ডিভাইসে থাকে
+আপনার অন্য ডিভাইসগুলো সিঙ্ক করতে থাকে</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">সার্ভারে থাকা কপিও মুছে ফেলুন</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">রিকভারি কোড থাকলে সেটি সঙ্গে সঙ্গে মুছে যায়। কোডটি ছাড়া ৭ দিন পরে মুছে যায়, আর ততদিন আপনার যেকোনো ডিভাইস তা থামাতে পারে।</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">রিকভারি কোড থাকলে সেটি সঙ্গে সঙ্গে মুছে যায়
+কোডটি ছাড়া ৭ দিন পরে মুছে যায়
+ততদিন আপনার যেকোনো ডিভাইস তা থামাতে পারে</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">সিঙ্কের রিকভারি কোড</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">আপনি সব ডিভাইস হারালে অ্যাপটি আবার ইনস্টল করুন, সেখানে সিঙ্ক খুলুন আর এই কোডটি লিখুন।</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">কোনো ডিভাইস বা এই কোড ছাড়া আপনার তথ্য ফিরিয়ে আনা যায় না। আমি সেটি পড়তে পারি না, আর আমি সাহায্যও করতে পারি না।</sys:String>
@@ -1595,11 +1648,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">এতে {0}-ও আছে</sys:String>
     <sys:String x:Key="Str_Sync_Offered">এখানে {1} খোলা হলেই ডিভাইস {0}-কে জিজ্ঞাসা করা হবে।</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">এখানে {0} খোলা হলেই জিজ্ঞাসা করা হবে।</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">জিজ্ঞাসা করা হয়েছে। {0} পর্যন্ত উত্তর দেওয়া যাবে।</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">প্রশ্ন পাঠানো হয়েছে।
+{0} পর্যন্ত উত্তর দেওয়া যাবে।</sys:String>
     <sys:String x:Key="Str_Sync_Offer">ডিভাইস {0} এই ডিভাইসে {1} যোগ করতে চায়।</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">এই ডিভাইসে {0} যোগ করবেন?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">{0} থেকে, নোট: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">এর কিছুই এখনও এই ডিভাইসে নেই। এখানে এটি একটি আলাদা নোটপ্যাড হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">এটি এখনও এই ডিভাইসে নেই
+এখানে এটি একটি আলাদা নোটপ্যাড হবে</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">এই প্রস্তাব শেষ হয়ে গেছে।</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">ডিভাইসটি এগুলোও হারাবে: {0}</sys:String>
     <!-- Sync through a folder -->

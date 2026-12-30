@@ -1445,29 +1445,48 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Tampilkan catatan perubahan setelah pembaruan</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Sinkronisasi nonaktif.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Ini salinan dari buku catatan lain yang disinkronkan di perangkat ini, dan salinan ini tidak tersinkron sendiri. Jika ingin disinkronkan, tambahkan seperti perangkat baru.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Buku catatan ini sebelumnya disinkronkan di perangkat lain. Untuk menyinkronkannya di sini juga, tambahkan perangkat ini lagi.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Sistem tidak memberikan kunci untuk sinkronisasi. Jika penyimpanan kuncinya terkunci, buka kunci lalu coba lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Salinan buku catatan yang disinkronkan ini tidak ikut disinkronkan.
+Untuk menyinkronkannya juga, tambahkan seperti perangkat baru.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Buku catatan ini sebelumnya disinkronkan di perangkat lain.
+Untuk menyinkronkannya di sini juga, tambahkan perangkat ini lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Kunci sinkronisasi di perangkat ini tidak bisa dibaca.
+Jika penyimpanan kuncinya terkunci, buka kunci lalu coba lagi.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Menunggu persetujuan Anda di perangkat lain.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Sinkronisasi dimulai.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Terjadi masalah pada sinkronisasi. Catatan Anda aman di sini, dan sinkronisasi akan dicoba lagi secara otomatis.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Sinkronisasi terlalu sering diaktifkan dari koneksi internet ini dalam waktu singkat. Akan dicoba lagi secara otomatis, dan biasanya berhasil dalam satu jam.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Server sinkronisasi sedang tidak menerima buku catatan baru. Akan dicoba lagi secara otomatis.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Terjadi masalah pada sinkronisasi.
+Catatan Anda aman di sini, dan sinkronisasi akan dicoba lagi secara otomatis.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Sinkronisasi terlalu sering diaktifkan dari koneksi internet ini.
+Akan dicoba lagi secara otomatis, biasanya dalam satu jam.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Server sinkronisasi sedang tidak menerima buku catatan baru.
+Akan dicoba lagi secara otomatis.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Semua sudah terbaru.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Menyinkronkan.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Tidak ada koneksi internet. Perubahan yang menunggu: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Tidak ada koneksi internet.
+Perubahan yang menunggu: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Tidak ada koneksi internet.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Server sinkronisasi tidak dapat dihubungi. Perubahan Anda aman di sini dan akan dikirim nanti.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Folder sinkronisasi tidak dapat diakses. Perubahan Anda aman di sini dan akan dikirim nanti.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Server sinkronisasi sedang tidak mengizinkan perangkat ini masuk. Akan dicoba lagi secara otomatis.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Ruang untuk buku catatan ini sudah penuh. Perubahan baru tetap di perangkat ini sampai ada ruang lagi.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Ruang untuk buku catatan ini sudah penuh ({0}). Catatan tetap disinkronkan. Gambar dan rekaman baru tetap di perangkat ini sampai ada ruang lagi.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Tidak ada yang bisa disimpan di folder sinkronisasi. Folder itu penuh atau hanya-baca. Sementara itu, perubahan baru tetap di perangkat ini.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Ada data tersinkron yang tidak dapat dibaca. Catatan Anda aman di sini, dan akan dicoba lagi secara otomatis.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Perangkat lain memakai KillerNotes yang lebih baru. Perbarui KillerNotes di perangkat ini untuk terus menyinkronkan.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} memakai KillerNotes yang lebih baru. Perbarui KillerNotes di perangkat ini untuk terus menyinkronkan.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Salinan di server sudah dihapus. Catatan Anda masih ada di sini.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Dua perangkat mengubah daftar perangkat pada saat yang sama. Untuk terus menyinkronkan, tambahkan perangkat ini lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Server sinkronisasi tidak dapat dihubungi.
+Perubahan Anda aman di sini dan akan dikirim nanti.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Folder sinkronisasi tidak dapat diakses.
+Perubahan Anda aman di sini dan akan dikirim nanti.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Server sinkronisasi sedang tidak mengizinkan perangkat ini masuk.
+Akan dicoba lagi secara otomatis.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Ruang untuk buku catatan ini sudah penuh.
+Perubahan baru tetap di perangkat ini sampai ada ruang lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Ruang untuk buku catatan ini sudah penuh ({0}).
+Catatan tetap disinkronkan.
+Gambar dan rekaman baru tetap di perangkat ini sampai ada ruang lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Folder sinkronisasi penuh atau hanya-baca.
+Perubahan baru tetap di perangkat ini sampai hal itu diperbaiki.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Ada data tersinkron yang tidak dapat dibaca.
+Catatan Anda aman di sini, dan akan dicoba lagi secara otomatis.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Perangkat lain memakai KillerNotes yang lebih baru.
+Perbarui KillerNotes di perangkat ini untuk terus menyinkronkan.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} memakai KillerNotes yang lebih baru.
+Perbarui KillerNotes di perangkat ini untuk terus menyinkronkan.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Salinan di server sudah dihapus.
+Catatan Anda masih ada di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Dua perangkat mengubah daftar perangkat pada saat yang sama.
+Untuk terus menyinkronkan, tambahkan perangkat ini lagi.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dua komputer disinkronkan sebagai satu perangkat ini, misalnya setelah disk disalin.
 Catatan Anda masih ada di sini.
 Tambahkan yang ini sebagai perangkat baru.</sys:String>
@@ -1478,16 +1497,25 @@ Pilih "{0}" di satu perangkat, lalu "{1}" di perangkat lainnya.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Perangkat {0} mengirim perubahan yang tidak mungkin benar, jadi perubahan itu tidak disertakan.
 Yang lainnya tetap disinkronkan.
 Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Perangkat ini dikeluarkan dari sinkronisasi pada tanggal {0}. Catatan Anda masih ada di sini.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} mengeluarkan perangkat ini dari sinkronisasi pada tanggal {1}. Catatan Anda masih ada di sini.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Ada catatan di sini dan di perangkat lain. Tidak ada yang digabungkan sebelum Anda menyetujuinya.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Versi buku catatan ini lebih lama daripada yang sudah disinkronkan. Tidak ada yang berubah sebelum Anda menentukan mana yang berlaku.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Banyak catatan akan hilang di sini karena perangkat lain menghapusnya ({0} dari {1}). Tidak ada yang terjadi sebelum Anda menjawab.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Banyak catatan akan hilang di sini ({0} dari {1}). Dihapus di: {2}. Tidak ada yang terjadi sebelum Anda menjawab.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Salinan di server akan dihapus pada tanggal {0}, karena salah satu perangkat Anda memintanya.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Perangkat ini dikeluarkan dari sinkronisasi pada tanggal {0}.
+Catatan Anda masih ada di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} mengeluarkan perangkat ini dari sinkronisasi pada tanggal {1}.
+Catatan Anda masih ada di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Ada catatan di sini dan di perangkat lain.
+Tidak ada yang digabungkan sebelum Anda menyetujuinya.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Versi buku catatan ini lebih lama daripada yang sudah disinkronkan.
+Tidak ada yang berubah sebelum Anda menentukan mana yang berlaku.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Perangkat lain menghapus {0} dari {1} catatan.
+Di sini catatan itu tetap ada sampai Anda menjawab.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} dari {1} catatan dihapus di {2}.
+Di sini catatan itu tetap ada sampai Anda menjawab.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Salinan di server akan dihapus pada tanggal {0}.
+Salah satu perangkat Anda memintanya.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Kode pemulihan belum disimpan.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Kode pemulihan mungkin sudah tidak berfungsi. Buat yang baru.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Salah satu perangkat Anda membuat kode pemulihan baru. Kode itu berlaku mulai tanggal {0}, kecuali Anda menghentikannya.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Kode pemulihan mungkin sudah tidak berfungsi.
+Buat yang baru.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Salah satu perangkat Anda membuat kode pemulihan baru.
+Kode itu berlaku mulai tanggal {0}, kecuali Anda menghentikannya.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Perangkat {1} sudah dikeluarkan, dan yang dikirimnya setelah itu tidak disertakan: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Perubahan yang akan dikirim: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Perubahan yang sudah tiba dan menunggu sampai ada catatan yang bebas: {0}</sys:String>
@@ -1498,22 +1526,28 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_Last">Terakhir disinkronkan: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Belum disinkronkan.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Ruang terpakai: {0} dari {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Ruang terpakai: {0} dari {1}. Setelah minggu pertama, batasnya naik menjadi {2} jika perangkat kedua juga disinkronkan.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Ruang terpakai: {0} dari {1}
+Setelah minggu pertama, batasnya naik menjadi {2} jika perangkat kedua juga disinkronkan.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Perubahan baru: {0}. Buka kunci untuk melihatnya.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Gambar ini belum tiba dari perangkat lain. Anda bisa menggambar di atasnya setelah gambar itu sampai.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Buku catatan ini sudah tidak terbuka. Buka lalu coba lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Buku catatan ini sudah tidak terbuka.
+Buka lalu coba lagi.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Cadangan tidak dapat dibuat, jadi tidak ada yang diubah. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Perangkat ini memerlukan nama dengan maksimal 100 karakter.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Kode belum lengkap. Periksa apakah ada salah ketik.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Kode ini sudah dipakai, atau masa berlakunya yang 10 menit sudah habis. Diperlukan kode baru.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Kode belum lengkap.
+Periksa apakah ada salah ketik.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Kode ini sudah dipakai, atau masa berlakunya yang 10 menit sudah habis.
+Dapatkan kode baru dari perangkat lain itu.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Tidak ada apa pun di server untuk kode ini.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Kode pemulihan ini salah, atau sudah diganti dengan yang lebih baru.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Kode pemulihan ini berlaku mulai tanggal {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Perangkat lain menolak.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Perangkat lain tidak menjawab tepat waktu.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Perangkat {0} sudah ditambahkan.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Perangkat tidak ditambahkan tepat waktu. Coba lagi dengan kode baru.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Kode pemulihan baru sekarang berlaku. Yang lama sudah tidak berfungsi.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Perangkat tidak ditambahkan tepat waktu.
+Coba lagi dengan kode baru.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Kode pemulihan baru sekarang berlaku.
+Yang lama sudah tidak berfungsi.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Sinkronisasi</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Tunggu sebentar.</sys:String>
@@ -1521,24 +1555,33 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_NotNow">Nanti saja</sys:String>
     <sys:String x:Key="Str_Sync_Next">Lanjut</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Sama di semua perangkat Anda</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Salinan terenkripsi, hingga 2 GB, dikirim ke server sinkronisasi saya. Hanya perangkat dan kode pemulihan Anda yang dapat membukanya. Saya tidak dapat membacanya. Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan itu dihapus.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Salinan terenkripsi, hingga 2 GB, dikirim ke server sinkronisasi saya
+Saya tidak dapat membacanya, hanya perangkat dan kode pemulihan Anda yang bisa
+Jika tidak ada perangkat Anda yang menyinkronkan selama 12 bulan, salinan itu dihapus</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Lingkungan desktop ini tidak memiliki penyimpanan kunci, jadi kunci untuk sinkronisasi ada di file yang hanya dapat dibuka oleh akun pengguna Anda.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Buku catatan ini tidak memiliki kata sandi di sini. Siapa pun yang memakai perangkat ini dapat membukanya.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Buku catatan ini tidak memiliki kata sandi di sini.
+Siapa pun yang memakai perangkat ini dapat membukanya.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Nama perangkat ini</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Aktifkan</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Masukkan kode</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Tambahkan perangkat lain</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Pindai kode ini dengan kamera perangkat lain. Atau buka Sinkronisasi di sana, pilih "{0}", lalu ketik kodenya.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Pindai kode ini dengan kamera perangkat lain
+Atau buka Sinkronisasi di sana, pilih "{0}", lalu ketik kodenya</sys:String>
     <sys:String x:Key="Str_Sync_Until">Hanya berlaku sekali, sampai {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Buat kode baru</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Tambahkan perangkat {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Perangkat itu akan dapat membaca dan mengubah semua yang ada di sini. Tambahkan hanya jika itu milik Anda.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Perangkat itu akan dapat membaca dan mengubah semua yang ada di sini
+Tambahkan hanya jika itu milik Anda</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Perangkat {0} sedang ditambahkan.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Simpan kode pemulihan Anda</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Kode ini mengembalikan semuanya jika Anda kehilangan semua perangkat. Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Saya tidak dapat membacanya, dan saya tidak dapat membantu.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Kode ini mengembalikan semuanya jika Anda kehilangan semua perangkat
+Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan
+Saya tidak dapat membacanya, dan saya tidak dapat membantu</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Kode ini baru berlaku setelah Anda menyatakan sudah menyimpannya.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Kode ini mungkin sudah berlaku. Simpan kode ini, meskipun Anda kembali sekarang.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Jika kunci hilang untuk selamanya, masukkan kode dari perangkat lain atau kode pemulihan Anda. Perangkat ini kemudian dianggap sebagai perangkat baru.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Kode ini mungkin sudah berlaku.
+Simpan kode ini, meskipun Anda kembali sekarang.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Jika kunci hilang untuk selamanya, masukkan kode dari perangkat lain atau kode pemulihan Anda
+Perangkat ini kemudian dianggap sebagai perangkat baru</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Sudah saya simpan</sys:String>
     <sys:String x:Key="Str_Sync_Print">Cetak</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Sudah dikirim ke printer.</sys:String>
@@ -1560,7 +1603,8 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_ActShow">Tampilkan</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Hentikan</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Coba lagi</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Perangkat lain menampilkan kode saat Anda menambahkan perangkat di sana. Kode pemulihan Anda juga bisa dipakai di sini.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Untuk mendapatkan kode, pilih "Tambah perangkat" di perangkat lain
+Kode pemulihan Anda juga bisa dipakai di sini</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Kode</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Bergabung dengan sinkronisasi perangkat {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, catatan: {1}</sys:String>
@@ -1568,7 +1612,9 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_Join">Gabung</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Gabungkan keduanya?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Gabungkan</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Semuanya disimpan. Jika ada dua yang berbeda, keduanya tetap ada. Cadangan dibuat terlebih dahulu.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Semuanya disimpan
+Jika sebuah catatan berbeda di dua perangkat, kedua versinya tetap ada
+Cadangan dibuat terlebih dahulu</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Mana yang berlaku?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Sama: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Hanya di sini: {0}</sys:String>
@@ -1577,7 +1623,9 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSync">Yang ada di sinkronisasi</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Perangkat ini mendapat semua perubahan sejak cadangan itu.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Cadangan ini</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Semua perangkat kembali ke cadangan itu. Perubahan sesudahnya dibatalkan, dan catatan yang dibuat sesudahnya masuk ke sampah di perangkat lain.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Semua perangkat kembali ke cadangan itu
+Perubahan sesudahnya dibatalkan
+Catatan yang dibuat sesudahnya masuk ke sampah di perangkat lain</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Hapus di sini juga?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Hapus di sini juga</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Kembalikan di semua perangkat</sys:String>
@@ -1586,12 +1634,17 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
 Ponsel menghapus salinannya saat sinkronisasi berikutnya
 Komputer menyimpan apa yang sudah ada padanya</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Blokir</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Dengan kode lama, kode baru langsung berlaku. Tanpa kode lama, kode baru berlaku setelah 7 hari, dan perangkat Anda yang mana pun bisa menghentikannya sebelum itu.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Dengan kode lama, kode baru langsung berlaku
+Tanpa kode lama, kode baru berlaku setelah 7 hari
+Sebelum itu, perangkat Anda yang mana pun bisa menghentikannya</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kode pemulihan, jika Anda punya</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Nonaktifkan sinkronisasi di sini?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Semuanya tetap ada di perangkat ini, dan perangkat lain terus menyinkronkan.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Semuanya tetap ada di perangkat ini
+Perangkat Anda yang lain terus menyinkronkan</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Hapus juga salinan di server</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Dengan kode pemulihan, salinan langsung dihapus. Tanpa kode itu, salinan dihapus setelah 7 hari, dan perangkat Anda yang mana pun bisa menghentikannya sebelum itu.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Dengan kode pemulihan, salinan langsung dihapus
+Tanpa kode itu, salinan dihapus setelah 7 hari
+Sebelum itu, perangkat Anda yang mana pun bisa menghentikannya</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Kode pemulihan sinkronisasi</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Jika Anda kehilangan semua perangkat, pasang lagi aplikasinya, buka Sinkronisasi di sana, lalu masukkan kode ini.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Tanpa satu pun perangkat dan tanpa kode ini, data Anda tidak dapat dipulihkan. Saya tidak dapat membacanya, dan saya tidak dapat membantu.</sys:String>
@@ -1602,11 +1655,13 @@ Komputer menyimpan apa yang sudah ada padanya</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Juga punya {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} akan ditanya begitu {1} dibuka di sini.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Akan ditanya begitu {0} dibuka di sini.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Sudah ditanya. Bisa menjawab sampai {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Pertanyaan terkirim.
+Bisa menjawab sampai {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} ingin menambahkan {1} ke perangkat ini.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Tambahkan {0} ke perangkat ini?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Dari {0}, catatan: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Belum ada isinya di perangkat ini. Di sini ia menjadi buku catatan tersendiri.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Belum ada di perangkat ini
+Di sini ia menjadi buku catatan tersendiri</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Tawaran ini sudah berakhir.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Perangkat itu juga kehilangan: {0}</sys:String>
     <!-- Sync through a folder -->

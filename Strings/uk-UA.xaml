@@ -1485,29 +1485,48 @@
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Показувати список змін після оновлень</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Синхронізацію вимкнено.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Це копія іншого синхронізованого блокнота на цьому пристрої, і сама вона не синхронізується. Якщо її треба синхронізувати, додайте її як новий пристрій.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Цей блокнот синхронізувався на іншому пристрої. Щоб синхронізувати його й тут, додайте цей пристрій знову.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Система не видає ключі синхронізації. Якщо в'язку ключів заблоковано, розблокуйте її та спробуйте ще раз.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Ця копія синхронізованого блокнота не синхронізується.
+Щоб синхронізувати і її, додайте її як новий пристрій.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Цей блокнот синхронізувався на іншому пристрої.
+Щоб синхронізувати його й тут, додайте цей пристрій знову.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Не вдається прочитати ключі синхронізації на цьому пристрої.
+Якщо в'язку ключів заблоковано, розблокуйте її та спробуйте ще раз.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Чекаємо на згоду на іншому пристрої.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Синхронізація запускається.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Під час синхронізації щось пішло не так. Ваші нотатки тут у безпеці, а синхронізація сама спробує ще раз.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Із цього підключення до інтернету синхронізацію вмикали забагато разів за короткий час. Спроба повториться автоматично й зазвичай вдається протягом години.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Сервер синхронізації зараз не приймає нових блокнотів. Спроба повториться автоматично.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Під час синхронізації щось пішло не так.
+Ваші нотатки тут у безпеці, а синхронізація сама спробує ще раз.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Із цього підключення до інтернету синхронізацію вмикали забагато разів.
+Спроба повториться автоматично, зазвичай протягом години.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Сервер синхронізації зараз не приймає нових блокнотів.
+Спроба повториться автоматично.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Дані актуальні.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Триває синхронізація.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Немає з'єднання з інтернетом. Змін у черзі: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Немає з'єднання з інтернетом.
+Змін у черзі: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Немає з'єднання з інтернетом.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Сервер синхронізації недоступний. Ваші зміни тут у безпеці, їх буде надіслано пізніше.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Папка синхронізації недоступна. Ваші зміни тут у безпеці, їх буде надіслано пізніше.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Сервер синхронізації поки не пускає цей пристрій. Спроба повториться автоматично.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Місце для цього блокнота закінчилося. Нові зміни залишатимуться на цьому пристрої, доки не з'явиться місце.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Місце для цього блокнота закінчилося ({0}). Нотатки й далі синхронізуються. Нові зображення та записи залишатимуться на цьому пристрої, доки не з'явиться місце.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">У папку синхронізації нічого не можна зберегти: вона заповнена або доступна лише для читання. Доти нові зміни залишатимуться на цьому пристрої.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Частину синхронізованих даних не вдається прочитати. Ваші нотатки тут у безпеці, а синхронізація сама спробує ще раз.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">На іншому пристрої встановлено новішу версію KillerNotes. Щоб синхронізація тривала, оновіть застосунок на цьому пристрої.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">На пристрої {0} встановлено новішу версію KillerNotes. Щоб синхронізація тривала, оновіть застосунок на цьому пристрої.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Копію на сервері видалено. Ваші нотатки й далі тут.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Два пристрої одночасно змінили список пристроїв. Щоб синхронізувати далі, додайте цей пристрій знову.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Сервер синхронізації недоступний.
+Ваші зміни тут у безпеці, їх буде надіслано пізніше.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Папка синхронізації недоступна.
+Ваші зміни тут у безпеці, їх буде надіслано пізніше.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Сервер синхронізації поки не пускає цей пристрій.
+Спроба повториться автоматично.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Місце для цього блокнота закінчилося.
+Нові зміни залишатимуться на цьому пристрої, доки не з'явиться місце.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Місце для цього блокнота закінчилося ({0}).
+Нотатки й далі синхронізуються.
+Нові зображення та записи залишатимуться на цьому пристрої, доки не з'явиться місце.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Папка синхронізації заповнена або доступна лише для читання.
+Нові зміни залишатимуться на цьому пристрої, доки це не виправлено.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Частину синхронізованих даних не вдається прочитати.
+Ваші нотатки тут у безпеці, а синхронізація сама спробує ще раз.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">На іншому пристрої встановлено новішу версію KillerNotes.
+Щоб синхронізація тривала, оновіть застосунок на цьому пристрої.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">На пристрої {0} встановлено новішу версію KillerNotes.
+Щоб синхронізація тривала, оновіть застосунок на цьому пристрої.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Копію на сервері видалено.
+Ваші нотатки й далі тут.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Два пристрої одночасно змінили список пристроїв.
+Щоб синхронізувати далі, додайте цей пристрій знову.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Два комп'ютери синхронізуються як один цей пристрій, наприклад після копіювання диска.
 Ваші нотатки й далі тут.
 Додайте цей комп'ютер як новий пристрій.</sys:String>
@@ -1518,16 +1537,25 @@
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Пристрій {0} надіслав зміну, яка не може бути правильною, тому її не враховано.
 Усе інше синхронізується далі.
 Якщо це з'явиться знову, вилучіть цей пристрій і додайте його ще раз.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">{0} цей пристрій було вилучено із синхронізації. Ваші нотатки й далі тут.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{1} пристрій {0} вилучив цей пристрій із синхронізації. Ваші нотатки й далі тут.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Нотатки є і тут, і на інших пристроях. Нічого не буде об'єднано, доки ви не дозволите.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Цей блокнот старіший за те, що вже синхронізовано. Нічого не зміниться, доки ви не виберете, яка версія правильна.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Тут зникло б багато нотаток, бо їх видалили на іншому пристрої ({0} з {1}). Нічого не станеться, доки ви не відповісте.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Тут зникло б багато нотаток ({0} з {1}). Видалено на: {2}. Нічого не станеться, доки ви не відповісте.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Копію на сервері буде видалено {0}, бо про це попросив один із ваших пристроїв.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">{0} цей пристрій було вилучено із синхронізації.
+Ваші нотатки й далі тут.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{1} пристрій {0} вилучив цей пристрій із синхронізації.
+Ваші нотатки й далі тут.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Нотатки є і тут, і на інших пристроях.
+Нічого не буде об'єднано, доки ви не дозволите.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Цей блокнот старіший за те, що вже синхронізовано.
+Нічого не зміниться, доки ви не виберете, яка версія правильна.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Інший пристрій видалив нотатки: {0} з {1}.
+Тут вони залишаться, доки ви не відповісте.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">Нотатки видалено на {2}: {0} з {1}.
+Тут вони залишаться, доки ви не відповісте.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Копію на сервері буде видалено {0}.
+Про це попросив один із ваших пристроїв.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Код відновлення ще не збережено.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Можливо, код відновлення вже не працює. Створіть новий.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Один із ваших пристроїв створив новий код відновлення. Він почне діяти {0}, якщо ви це не зупините.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Можливо, код відновлення вже не працює.
+Створіть новий.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Один із ваших пристроїв створив новий код відновлення.
+Він почне діяти {0}, якщо ви це не зупините.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Пристрій {1} вилучено, і все, що він надіслав після цього, не враховано: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Змін для надсилання: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Отримані зміни, які чекають, доки звільниться нотатка: {0}</sys:String>
@@ -1538,22 +1566,28 @@
     <sys:String x:Key="Str_Sync_Last">Остання синхронізація: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Синхронізації ще не було.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Використано місця: {0} з {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Використано місця: {0} з {1}. Після першого тижня ліміт зросте до {2}, якщо синхронізується й другий пристрій.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Використано місця: {0} з {1}
+Після першого тижня ліміт зросте до {2}, якщо синхронізується й другий пристрій.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Нові зміни: {0}. Розблокуйте блокнот, щоб побачити їх.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Це зображення ще не надійшло з іншого пристрою. Малювати на ньому можна буде, коли воно з'явиться тут.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Цей блокнот уже не відкритий. Відкрийте його та спробуйте ще раз.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Цей блокнот уже не відкритий.
+Відкрийте його та спробуйте ще раз.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Не вдалося створити резервну копію, тому нічого не змінено. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Цьому пристрою потрібна назва не довша за 100 символів.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Це неповний код. Перевірте, чи немає в ньому помилок.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Цей код уже використано або минув його термін дії (10 хвилин). Потрібен новий.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Це неповний код.
+Перевірте, чи немає в ньому помилок.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Цей код уже використано або минув його термін дії (10 хвилин).
+Отримайте новий на іншому пристрої.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">За цим кодом на сервері нічого немає.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Цей код відновлення неправильний, або його замінив новіший.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Цей код відновлення діє з {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">На іншому пристрої відповіли відмовою.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Інший пристрій не відповів вчасно.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Пристрій {0} додано.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Пристрій не встигли додати вчасно. Спробуйте ще раз із новим кодом.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Новий код відновлення вже діє. Старий більше не працює.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Пристрій не встигли додати вчасно.
+Спробуйте ще раз із новим кодом.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Новий код відновлення вже діє.
+Старий більше не працює.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Синхронізація</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Хвилинку.</sys:String>
@@ -1561,24 +1595,33 @@
     <sys:String x:Key="Str_Sync_NotNow">Не зараз</sys:String>
     <sys:String x:Key="Str_Sync_Next">Далі</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Те саме на всіх ваших пристроях</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">На мій сервер синхронізації надсилається зашифрована копія обсягом до 2 ГБ. Відкрити її можуть лише ваші пристрої та ваш код відновлення. Я не можу її прочитати. Якщо жоден із ваших пристроїв не синхронізується 12 місяців, цю копію буде видалено.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">На мій сервер синхронізації надсилається зашифрована копія обсягом до 2 ГБ
+Я не можу її прочитати, це можуть лише ваші пристрої та ваш код відновлення
+Якщо жоден із ваших пристроїв не синхронізується 12 місяців, цю копію буде видалено</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">У цьому середовищі немає в'язки ключів, тому ключі синхронізації лежать у файлі, відкрити який може лише ваш обліковий запис.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Цей блокнот тут не має пароля. Відкрити його може кожен, хто користується цим пристроєм.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Цей блокнот тут не має пароля.
+Відкрити його може кожен, хто користується цим пристроєм.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Назва цього пристрою</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Увімкнути</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Ввести код</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Додати ще пристрій</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Відскануйте це камерою іншого пристрою. Або відкрийте там синхронізацію, виберіть «{0}» і введіть код.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Відскануйте це камерою іншого пристрою
+Або відкрийте там синхронізацію, виберіть «{0}» і введіть код</sys:String>
     <sys:String x:Key="Str_Sync_Until">Діє один раз, до {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Створити новий код</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Додати пристрій {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Він зможе читати й змінювати тут усе. Додавайте його, лише якщо він ваш.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Він зможе читати й змінювати тут усе
+Додавайте його, лише якщо він ваш</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Пристрій {0} додається.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Збережіть код відновлення</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Цей код поверне все, якщо ви втратите всі пристрої. Без пристрою або цього коду ваші дані відновити неможливо. Я не можу їх прочитати й не можу допомогти.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Цей код поверне все, якщо ви втратите всі пристрої
+Без пристрою або цього коду ваші дані відновити неможливо
+Я не можу їх прочитати й не можу допомогти</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Він почне діяти лише після того, як ви підтвердите, що зберегли його.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Можливо, цей код уже діє. Збережіть його, навіть якщо зараз повернетеся назад.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Якщо ключі втрачено назавжди, введіть код з іншого пристрою або код відновлення. Після цього пристрій вважатиметься новим.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Можливо, цей код уже діє.
+Збережіть його, навіть якщо зараз повернетеся назад.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Якщо ключі втрачено назавжди, введіть код з іншого пристрою або код відновлення
+Після цього пристрій вважатиметься новим</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Код збережено</sys:String>
     <sys:String x:Key="Str_Sync_Print">Надрукувати</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Надіслано на принтер.</sys:String>
@@ -1600,7 +1643,8 @@
     <sys:String x:Key="Str_Sync_ActShow">Показати</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Зупинити</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Спробувати ще раз</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Код з'являється на іншому пристрої, коли на ньому додають пристрій. Ваш код відновлення теж підійде.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Щоб отримати код, виберіть «Додати пристрій» на іншому пристрої
+Ваш код відновлення теж підійде</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Код</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Приєднатися до пристрою {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, нотатки: {1}</sys:String>
@@ -1608,7 +1652,9 @@
     <sys:String x:Key="Str_Sync_Join">Приєднатися</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Об'єднати їх?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Об'єднати</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Усе зберігається. Якщо дві нотатки відрізняються, залишаються обидві. Спочатку створюється резервна копія.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Усе зберігається
+Якщо нотатка відрізняється на двох пристроях, залишаються обидві версії
+Спочатку створюється резервна копія</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Яка версія правильна?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Однакові: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Лише тут: {0}</sys:String>
@@ -1617,7 +1663,9 @@
     <sys:String x:Key="Str_Sync_WhatsInSync">Синхронізована версія</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Цей пристрій отримає все, що змінилося після резервної копії.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Ця резервна копія</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Усі пристрої повернуться до резервної копії. Усе, що змінили після неї, буде скасовано, а нотатки, створені після неї, на інших пристроях потраплять у кошик.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Усі пристрої повернуться до резервної копії
+Усе, що змінили після неї, буде скасовано
+Нотатки, створені після неї, на інших пристроях потраплять у кошик</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Видалити їх і тут?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Видалити й тут</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Повернути їх усюди</sys:String>
@@ -1626,12 +1674,17 @@
 Телефон видалить свою копію під час наступної синхронізації
 На комп'ютері залишиться те, що на ньому вже є</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Заблокувати</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Зі старим кодом новий починає діяти одразу. Без нього новий починає діяти через 7 днів, і до того будь-який із ваших пристроїв може це зупинити.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Зі старим кодом новий починає діяти одразу
+Без нього новий починає діяти через 7 днів
+До того будь-який із ваших пристроїв може це зупинити</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Код відновлення, якщо він у вас є</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Вимкнути тут синхронізацію?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Усе залишається на цьому пристрої, а інші пристрої синхронізуються далі.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Усе залишається на цьому пристрої
+Інші ваші пристрої синхронізуються далі</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Видалити також копію на сервері</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">З кодом відновлення її буде видалено одразу. Без нього її буде видалено через 7 днів, і до того будь-який із ваших пристроїв може це зупинити.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">З кодом відновлення її буде видалено одразу
+Без нього її буде видалено через 7 днів
+До того будь-який із ваших пристроїв може це зупинити</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Код відновлення синхронізації</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Якщо ви втратите всі пристрої, установіть застосунок знову, відкрийте в ньому синхронізацію та введіть цей код.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Без пристрою або цього коду ваші дані відновити неможливо. Я не можу їх прочитати й не можу допомогти.</sys:String>
@@ -1642,11 +1695,13 @@
     <sys:String x:Key="Str_Sync_KnownFrom">Там є і {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">Пристрій {0} отримає запитання, щойно тут буде відкрито {1}.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Отримає запитання, щойно тут буде відкрито {0}.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Запитання надіслано. Відповісти можна до {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Запитання надіслано.
+Відповісти можна до {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">Пристрій {0} хоче додати {1} на цей пристрій.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Додати {0} на цей пристрій?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">З пристрою {0}, нотатки: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">На цьому пристрої з нього ще нічого немає. Тут це буде окремий блокнот.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Його ще немає на цьому пристрої
+Тут це буде окремий блокнот</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ця пропозиція вже не діє.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Він також втратить: {0}</sys:String>
     <!-- Sync through a folder -->

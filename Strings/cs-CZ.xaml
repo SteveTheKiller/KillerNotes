@@ -1435,29 +1435,48 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Po aktualizaci zobrazit seznam změn</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Synchronizace je vypnutá.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Toto je kopie jiného synchronizovaného poznámkového bloku v tomto zařízení a sama se nesynchronizuje. Pokud chcete, aby se synchronizovala, přidejte ji jako nové zařízení.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Tento poznámkový blok se synchronizoval v jiném zařízení. Chcete-li ho synchronizovat i tady, přidejte toto zařízení znovu.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Systém nevydává klíče pro synchronizaci. Pokud je jeho klíčenka zamčená, odemkněte ji a zkuste to znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Tato kopie synchronizovaného poznámkového bloku se nesynchronizuje.
+Chcete-li ji také synchronizovat, přidejte ji jako nové zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Tento poznámkový blok se synchronizoval v jiném zařízení.
+Chcete-li ho synchronizovat i tady, přidejte toto zařízení znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Synchronizační klíče v tomto zařízení nejde přečíst.
+Pokud je jeho klíčenka zamčená, odemkněte ji a zkuste to znovu.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Čeká se na potvrzení v druhém zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Synchronizace se spouští.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Při synchronizaci se něco pokazilo. Vaše poznámky jsou tady v bezpečí a synchronizace to zkusí znovu sama.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Z tohoto internetového připojení byla synchronizace za krátkou dobu zapnuta příliš mnohokrát. Zkusí se to znovu automaticky a obvykle se to do hodiny podaří.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Synchronizační server teď nepřijímá nové poznámkové bloky. Zkusí se to znovu automaticky.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Při synchronizaci se něco pokazilo.
+Vaše poznámky jsou tady v bezpečí a synchronizace to zkusí znovu sama.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Z tohoto internetového připojení byla synchronizace zapnuta příliš mnohokrát.
+Zkusí se to znovu automaticky, obvykle do hodiny.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Synchronizační server teď nepřijímá nové poznámkové bloky.
+Zkusí se to znovu automaticky.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Vše je aktuální.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Synchronizuje se.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Nejste připojeni k internetu. Čekající změny: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Nejste připojeni k internetu.
+Čekající změny: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Nejste připojeni k internetu.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Synchronizační server není dostupný. Vaše změny jsou tady v bezpečí a odešlou se později.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Synchronizační složka není dostupná. Vaše změny jsou tady v bezpečí a odešlou se později.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Synchronizační server teď toto zařízení nepouští dovnitř. Zkusí se to znovu automaticky.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Místo pro tento poznámkový blok je zaplněné. Nové změny zůstanou v tomto zařízení, dokud se neuvolní místo.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Místo pro tento poznámkový blok je zaplněné ({0}). Poznámky se dál synchronizují. Nové obrázky a nahrávky zůstanou v tomto zařízení, dokud se neuvolní místo.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Do synchronizační složky nejde nic uložit. Je plná nebo jen pro čtení. Do té doby zůstanou nové změny v tomto zařízení.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Něco ze synchronizovaných dat nejde přečíst. Vaše poznámky jsou tady v bezpečí a synchronizace to zkusí znovu sama.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Jiné zařízení používá novější KillerNotes. Aby synchronizace pokračovala, aktualizujte aplikaci v tomto zařízení.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">Zařízení {0} používá novější KillerNotes. Aby synchronizace pokračovala, aktualizujte aplikaci v tomto zařízení.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Kopie na serveru byla smazána. Vaše poznámky tu pořád jsou.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Dvě zařízení změnila seznam zařízení ve stejnou chvíli. Chcete-li dál synchronizovat, přidejte toto zařízení znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Synchronizační server není dostupný.
+Vaše změny jsou tady v bezpečí a odešlou se později.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Synchronizační složka není dostupná.
+Vaše změny jsou tady v bezpečí a odešlou se později.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Synchronizační server teď toto zařízení nepouští dovnitř.
+Zkusí se to znovu automaticky.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Místo pro tento poznámkový blok je zaplněné.
+Nové změny zůstanou v tomto zařízení, dokud se neuvolní místo.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Místo pro tento poznámkový blok je zaplněné ({0}).
+Poznámky se dál synchronizují.
+Nové obrázky a nahrávky zůstanou v tomto zařízení, dokud se neuvolní místo.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Synchronizační složka je plná nebo jen pro čtení.
+Dokud se to nevyřeší, zůstanou nové změny v tomto zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Něco ze synchronizovaných dat nejde přečíst.
+Vaše poznámky jsou tady v bezpečí a synchronizace to zkusí znovu sama.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Jiné zařízení používá novější KillerNotes.
+Aby synchronizace pokračovala, aktualizujte aplikaci v tomto zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">Zařízení {0} používá novější KillerNotes.
+Aby synchronizace pokračovala, aktualizujte aplikaci v tomto zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Kopie na serveru byla smazána.
+Vaše poznámky tu pořád jsou.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Dvě zařízení změnila seznam zařízení ve stejnou chvíli.
+Chcete-li dál synchronizovat, přidejte toto zařízení znovu.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dva počítače se synchronizují jako toto jedno zařízení, například po zkopírování disku.
 Vaše poznámky tu pořád jsou.
 Přidejte tento počítač jako nové zařízení.</sys:String>
@@ -1468,16 +1487,25 @@ Na jednom zařízení zvolte „{0}“ a na ostatních pak „{1}“.</sys:Strin
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Zařízení {0} odeslalo změnu, která nemůže být správně, proto byla vynechána.
 Vše ostatní se synchronizuje dál.
 Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Toto zařízení bylo dne {0} odebráno ze synchronizace. Vaše poznámky tu pořád jsou.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">Zařízení {0} dne {1} odebralo toto zařízení ze synchronizace. Vaše poznámky tu pořád jsou.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Poznámky jsou tady i v ostatních zařízeních. Nic se nespojí, dokud to nepotvrdíte.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Tento poznámkový blok je starší než to, co se už synchronizovalo. Nic se nezmění, dokud neurčíte, která verze platí.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Zmizelo by tu hodně poznámek, protože je smazalo jiné zařízení ({0} z {1}). Dokud neodpovíte, nic se nestane.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Zmizelo by tu hodně poznámek ({0} z {1}). Smazáno v: {2}. Dokud neodpovíte, nic se nestane.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Kopie na serveru bude smazána dne {0}, protože o to požádalo jedno z vašich zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Toto zařízení bylo dne {0} odebráno ze synchronizace.
+Vaše poznámky tu pořád jsou.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">Zařízení {0} dne {1} odebralo toto zařízení ze synchronizace.
+Vaše poznámky tu pořád jsou.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Poznámky jsou tady i v ostatních zařízeních.
+Nic se nespojí, dokud to nepotvrdíte.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Tento poznámkový blok je starší než to, co se už synchronizovalo.
+Nic se nezmění, dokud neurčíte, která verze platí.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Jiné zařízení smazalo poznámky: {0} z {1}.
+Zůstanou tady, dokud neodpovíte.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">Poznámky smazané v zařízení {2}: {0} z {1}.
+Zůstanou tady, dokud neodpovíte.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Kopie na serveru bude smazána dne {0}.
+Požádalo o to jedno z vašich zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Kód pro obnovení ještě není uložený.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Kód pro obnovení už možná nefunguje. Vytvořte nový.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Jedno z vašich zařízení vytvořilo nový kód pro obnovení. Pokud to nezastavíte, začne platit dne {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Kód pro obnovení už možná nefunguje.
+Vytvořte nový.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Jedno z vašich zařízení vytvořilo nový kód pro obnovení.
+Pokud to nezastavíte, začne platit dne {0}.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Zařízení {1} bylo odebráno a to, co odeslalo potom, bylo vynecháno: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Změny k odeslání: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Přijaté změny, které čekají, až se uvolní poznámka: {0}</sys:String>
@@ -1488,22 +1516,28 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_Last">Poslední synchronizace: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Zatím nesynchronizováno.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Využité místo: {0} z {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Využité místo: {0} z {1}. Po prvním týdnu se limit zvýší na {2}, pokud se synchronizuje i druhé zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Využité místo: {0} z {1}
+Po prvním týdnu se limit zvýší na {2}, pokud se synchronizuje i druhé zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Nové změny: {0}. Zobrazíte je po odemknutí.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Tento obrázek ještě nedorazil z druhého zařízení. Kreslit na něj můžete, až tu bude.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Tento poznámkový blok už není otevřený. Otevřete ho a zkuste to znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Tento poznámkový blok už není otevřený.
+Otevřete ho a zkuste to znovu.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Zálohu se nepodařilo vytvořit, takže se nic nezměnilo. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Toto zařízení potřebuje název o délce nejvýše 100 znaků.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Tohle není celý kód. Zkontrolujte, jestli v něm není překlep.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Tento kód už byl použit, nebo vypršela jeho 10minutová platnost. Je potřeba nový.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Tohle není celý kód.
+Zkontrolujte, jestli v něm není překlep.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Tento kód už byl použit, nebo vypršela jeho 10minutová platnost.
+Získejte nový z druhého zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">K tomuto kódu na serveru nic není.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Tento kód pro obnovení je nesprávný, nebo ho nahradil novější.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Tento kód pro obnovení platí od {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Druhé zařízení to odmítlo.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Druhé zařízení neodpovědělo včas.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Zařízení {0} bylo přidáno.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Zařízení se nepodařilo přidat včas. Zkuste to znovu s novým kódem.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Nový kód pro obnovení teď platí. Starý už nefunguje.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Zařízení se nepodařilo přidat včas.
+Zkuste to znovu s novým kódem.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Nový kód pro obnovení teď platí.
+Starý už nefunguje.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Synchronizace</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Okamžik.</sys:String>
@@ -1511,24 +1545,33 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_NotNow">Teď ne</sys:String>
     <sys:String x:Key="Str_Sync_Next">Další</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Totéž ve všech vašich zařízeních</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Na můj synchronizační server se posílá šifrovaná kopie o velikosti až 2 GB. Otevřít ji mohou jen vaše zařízení a váš kód pro obnovení. Já ji přečíst neumím. Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie se smaže.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Na můj synchronizační server se posílá šifrovaná kopie o velikosti až 2 GB
+Já ji přečíst neumím, to mohou jen vaše zařízení a váš kód pro obnovení
+Pokud se žádné z vašich zařízení nesynchronizuje po dobu 12 měsíců, kopie se smaže</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Toto prostředí nemá klíčenku, takže klíče pro synchronizaci jsou v souboru, který může otevřít jen váš uživatelský účet.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Tento poznámkový blok tu nemá heslo. Otevřít ho může kdokoli, kdo používá toto zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Tento poznámkový blok tu nemá heslo.
+Otevřít ho může kdokoli, kdo používá toto zařízení.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Název tohoto zařízení</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Zapnout</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Zadat kód</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Přidat další zařízení</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Naskenujte to fotoaparátem druhého zařízení. Nebo tam otevřete synchronizaci, zvolte "{0}" a kód napište.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Naskenujte to fotoaparátem druhého zařízení
+Nebo tam otevřete synchronizaci, zvolte "{0}" a kód napište</sys:String>
     <sys:String x:Key="Str_Sync_Until">Funguje jen jednou, do {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Vytvořit nový kód</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Přidat zařízení {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Bude tu moci všechno číst a měnit. Přidejte ho, jen pokud je vaše.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Bude tu moci všechno číst a měnit
+Přidejte ho, jen pokud je vaše</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Zařízení {0} se přidává.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Uložte si kód pro obnovení</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Pokud přijdete o všechna zařízení, tento kód vám všechno vrátí. Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumím a pomoct vám nemůžu.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Pokud přijdete o všechna zařízení, tento kód vám všechno vrátí
+Bez zařízení nebo tohoto kódu nelze vaše data obnovit
+Přečíst je neumím a pomoct vám nemůžu</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Začne platit, až když potvrdíte, že je uložený.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Tento kód už možná platí. Uschovejte si ho, i když se teď vrátíte zpět.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Pokud jsou klíče nenávratně pryč, zadejte kód z jiného zařízení nebo svůj kód pro obnovení. Toto zařízení se pak počítá jako nové.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Tento kód už možná platí.
+Uschovejte si ho, i když se teď vrátíte zpět.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Pokud jsou klíče nenávratně pryč, zadejte kód z jiného zařízení nebo svůj kód pro obnovení
+Toto zařízení se pak počítá jako nové</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Mám ho uložený</sys:String>
     <sys:String x:Key="Str_Sync_Print">Vytisknout</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Odesláno do tiskárny.</sys:String>
@@ -1550,7 +1593,8 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_ActShow">Zobrazit</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Zastavit</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Zkusit znovu</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Kód se ukáže v druhém zařízení, když tam přidáváte zařízení. Funguje tu i váš kód pro obnovení.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Kód získáte, když v jiném zařízení zvolíte "Přidat zařízení"
+Funguje tu i váš kód pro obnovení</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Kód</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Připojit se k zařízení {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, poznámky: {1}</sys:String>
@@ -1558,7 +1602,9 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_Join">Připojit se</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Spojit je?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Spojit</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Všechno zůstane zachované. Pokud se dvě poznámky liší, zůstanou obě. Nejprve se vytvoří záloha.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Všechno zůstane zachované
+Pokud se poznámka ve dvou zařízeních liší, zůstanou obě verze
+Nejprve se vytvoří záloha</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Která verze platí?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Stejné: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Jen tady: {0}</sys:String>
@@ -1567,7 +1613,9 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_WhatsInSync">Synchronizovaná verze</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Toto zařízení dostane všechno, co se od zálohy změnilo.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Tato záloha</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Všechna zařízení se vrátí k záloze. Co se od té doby změnilo, se zruší, a poznámky vytvořené od té doby se v ostatních zařízeních přesunou do koše.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Všechna zařízení se vrátí k záloze
+Co se od té doby změnilo, se zruší
+Poznámky vytvořené od té doby se v ostatních zařízeních přesunou do koše</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Smazat je i tady?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Smazat i tady</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Vrátit je všude</sys:String>
@@ -1576,12 +1624,17 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
 Telefon svou kopii při příští synchronizaci smaže
 Počítač si nechá to, co už má</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Zablokovat</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Se starým kódem začne nový platit hned. Bez něj začne nový platit po 7 dnech a do té doby to může kterékoli z vašich zařízení zastavit.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Se starým kódem začne nový platit hned
+Bez něj začne nový platit po 7 dnech
+Do té doby to může zastavit kterékoli z vašich zařízení</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Kód pro obnovení, pokud ho máte</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Vypnout tady synchronizaci?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Všechno zůstane v tomto zařízení a ostatní zařízení se budou synchronizovat dál.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Všechno zůstane v tomto zařízení
+Vaše ostatní zařízení se budou synchronizovat dál</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Smazat také kopii na serveru</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">S kódem pro obnovení se smaže hned. Bez něj se smaže po 7 dnech a do té doby to může kterékoli z vašich zařízení zastavit.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">S kódem pro obnovení se smaže hned
+Bez něj se smaže po 7 dnech
+Do té doby to může zastavit kterékoli z vašich zařízení</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Kód pro obnovení synchronizace</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Pokud přijdete o všechna zařízení, nainstalujte aplikaci znovu, otevřete v ní synchronizaci a zadejte tento kód.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Bez zařízení nebo tohoto kódu nelze vaše data obnovit. Přečíst je neumím a pomoct vám nemůžu.</sys:String>
@@ -1592,11 +1645,13 @@ Počítač si nechá to, co už má</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Má také {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">Zařízení {0} dostane dotaz, jakmile tu bude otevřený {1}.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Dostane dotaz, jakmile tu bude otevřený {0}.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Dotaz odeslán. Odpovědět jde do {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Dotaz odeslán.
+Odpovědět jde do {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">Zařízení {0} chce do tohoto zařízení přidat {1}.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Přidat {0} do tohoto zařízení?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Ze zařízení {0}, poznámky: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">V tomto zařízení z něj zatím nic není. Bude tu jako samostatný poznámkový blok.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">V tomto zařízení zatím není
+Bude tu jako samostatný poznámkový blok</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Tato nabídka skončila.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Přijde také o: {0}</sys:String>
     <!-- Sync through a folder -->

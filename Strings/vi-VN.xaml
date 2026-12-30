@@ -1489,29 +1489,48 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Hiện nhật ký thay đổi sau khi cập nhật</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">Đồng bộ đang tắt.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Đây là bản sao của một sổ khác đang được đồng bộ trên thiết bị này, nên nó không tự đồng bộ. Nếu muốn đồng bộ, hãy thêm nó như một thiết bị mới.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Sổ này từng được đồng bộ trên một thiết bị khác. Để đồng bộ cả ở đây, hãy thêm lại thiết bị này.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">Hệ thống không cung cấp khóa để đồng bộ. Nếu chùm khóa của hệ thống đang khóa, hãy mở khóa rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Bản sao này của một sổ được đồng bộ sẽ không đồng bộ.
+Để đồng bộ cả bản này, hãy thêm nó như một thiết bị mới.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Sổ này từng được đồng bộ trên một thiết bị khác.
+Để đồng bộ cả ở đây, hãy thêm lại thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Không đọc được khóa đồng bộ trên thiết bị này.
+Nếu chùm khóa của hệ thống đang khóa, hãy mở khóa rồi thử lại.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Đang chờ bạn đồng ý trên thiết bị kia.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">Đang bắt đầu đồng bộ.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Đã xảy ra lỗi khi đồng bộ. Ghi chú của bạn vẫn an toàn ở đây và ứng dụng sẽ tự thử lại.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">Đồng bộ đã được bật quá nhiều lần từ kết nối Internet này trong thời gian ngắn. Ứng dụng sẽ tự thử lại và thường thành công trong vòng một giờ.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">Máy chủ đồng bộ hiện không nhận thêm sổ mới. Ứng dụng sẽ tự thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Đã xảy ra lỗi khi đồng bộ.
+Ghi chú của bạn vẫn an toàn ở đây và ứng dụng sẽ tự thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">Đồng bộ đã được bật quá nhiều lần từ kết nối Internet này.
+Ứng dụng sẽ tự thử lại, thường trong vòng một giờ.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">Máy chủ đồng bộ hiện không nhận thêm sổ mới.
+Ứng dụng sẽ tự thử lại.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Đã cập nhật mới nhất.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Đang đồng bộ.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Không có kết nối Internet. Thay đổi đang chờ: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Không có kết nối Internet.
+Thay đổi đang chờ: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Không có kết nối Internet.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Không thể kết nối máy chủ đồng bộ. Các thay đổi của bạn vẫn an toàn ở đây và sẽ được gửi sau.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Không thể truy cập thư mục đồng bộ. Các thay đổi của bạn vẫn an toàn ở đây và sẽ được gửi sau.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">Máy chủ đồng bộ hiện không cho thiết bị này kết nối. Ứng dụng sẽ tự thử lại.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">Dung lượng dành cho sổ này đã hết. Thay đổi mới sẽ nằm lại trên thiết bị này cho đến khi có chỗ trống.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">Dung lượng dành cho sổ này đã hết ({0}). Ghi chú vẫn được đồng bộ. Hình ảnh và bản ghi âm mới sẽ nằm lại trên thiết bị này cho đến khi có chỗ trống.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Không thể lưu gì vào thư mục đồng bộ. Thư mục đã đầy hoặc chỉ cho phép đọc. Trong lúc đó, thay đổi mới sẽ nằm lại trên thiết bị này.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Có nội dung đã đồng bộ không đọc được. Ghi chú của bạn vẫn an toàn ở đây và ứng dụng sẽ tự thử lại.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Một thiết bị khác đang dùng KillerNotes phiên bản mới hơn. Hãy cập nhật KillerNotes trên thiết bị này để tiếp tục đồng bộ.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">Thiết bị {0} đang dùng KillerNotes phiên bản mới hơn. Hãy cập nhật KillerNotes trên thiết bị này để tiếp tục đồng bộ.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">Bản sao trên máy chủ đã bị xóa. Ghi chú của bạn vẫn còn ở đây.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Hai thiết bị đã thay đổi danh sách thiết bị cùng lúc. Để tiếp tục đồng bộ, hãy thêm lại thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Không thể kết nối máy chủ đồng bộ.
+Các thay đổi của bạn vẫn an toàn ở đây và sẽ được gửi sau.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Không thể truy cập thư mục đồng bộ.
+Các thay đổi của bạn vẫn an toàn ở đây và sẽ được gửi sau.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">Máy chủ đồng bộ hiện không cho thiết bị này kết nối.
+Ứng dụng sẽ tự thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">Dung lượng dành cho sổ này đã hết.
+Thay đổi mới sẽ nằm lại trên thiết bị này cho đến khi có chỗ trống.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">Dung lượng dành cho sổ này đã hết ({0}).
+Ghi chú vẫn được đồng bộ.
+Hình ảnh và bản ghi âm mới sẽ nằm lại trên thiết bị này cho đến khi có chỗ trống.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">Thư mục đồng bộ đã đầy hoặc chỉ cho phép đọc.
+Thay đổi mới sẽ nằm lại trên thiết bị này cho đến khi khắc phục xong.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Có nội dung đã đồng bộ không đọc được.
+Ghi chú của bạn vẫn an toàn ở đây và ứng dụng sẽ tự thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Một thiết bị khác đang dùng KillerNotes phiên bản mới hơn.
+Hãy cập nhật KillerNotes trên thiết bị này để tiếp tục đồng bộ.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">Thiết bị {0} đang dùng KillerNotes phiên bản mới hơn.
+Hãy cập nhật KillerNotes trên thiết bị này để tiếp tục đồng bộ.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">Bản sao trên máy chủ đã bị xóa.
+Ghi chú của bạn vẫn còn ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Hai thiết bị đã thay đổi danh sách thiết bị cùng lúc.
+Để tiếp tục đồng bộ, hãy thêm lại thiết bị này.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Hai máy tính đang đồng bộ như cùng một thiết bị này, chẳng hạn sau khi sao chép ổ đĩa.
 Ghi chú của bạn vẫn còn ở đây.
 Hãy thêm máy này như một thiết bị mới.</sys:String>
@@ -1522,16 +1541,25 @@ Hãy chọn "{0}" trên một thiết bị, rồi "{1}" trên các thiết bị 
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">Thiết bị {0} đã gửi một thay đổi không thể đúng, nên thay đổi đó đã bị bỏ qua.
 Mọi thứ khác vẫn tiếp tục đồng bộ.
 Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi thêm lại.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Thiết bị này đã bị gỡ khỏi đồng bộ vào ngày {0}. Ghi chú của bạn vẫn còn ở đây.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">Thiết bị {0} đã gỡ thiết bị này khỏi đồng bộ vào ngày {1}. Ghi chú của bạn vẫn còn ở đây.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Ở đây và trên các thiết bị khác đều có ghi chú. Sẽ không gộp gì cho đến khi bạn đồng ý.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Sổ này cũ hơn nội dung đã đồng bộ. Sẽ không có gì thay đổi cho đến khi bạn chọn bản nào được giữ làm chuẩn.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Nhiều ghi chú ở đây sẽ biến mất vì một thiết bị khác đã xóa chúng ({0} trên {1}). Sẽ không có gì xảy ra cho đến khi bạn trả lời.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Nhiều ghi chú ở đây sẽ biến mất ({0} trên {1}). Đã xóa trên: {2}. Sẽ không có gì xảy ra cho đến khi bạn trả lời.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">Bản sao trên máy chủ sẽ bị xóa vào ngày {0} vì một trong các thiết bị của bạn đã yêu cầu.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Thiết bị này đã bị gỡ khỏi đồng bộ vào ngày {0}.
+Ghi chú của bạn vẫn còn ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">Thiết bị {0} đã gỡ thiết bị này khỏi đồng bộ vào ngày {1}.
+Ghi chú của bạn vẫn còn ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Ở đây và trên các thiết bị khác đều có ghi chú.
+Sẽ không gộp gì cho đến khi bạn đồng ý.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Sổ này cũ hơn nội dung đã đồng bộ.
+Sẽ không có gì thay đổi cho đến khi bạn chọn bản nào được giữ làm chuẩn.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Một thiết bị khác đã xóa {0} trên {1} ghi chú.
+Chúng vẫn ở đây cho đến khi bạn trả lời.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} trên {1} ghi chú đã bị xóa trên {2}.
+Chúng vẫn ở đây cho đến khi bạn trả lời.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">Bản sao trên máy chủ sẽ bị xóa vào ngày {0}.
+Một trong các thiết bị của bạn đã yêu cầu.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">Mã khôi phục chưa được lưu.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">Mã khôi phục có thể không còn dùng được. Hãy tạo mã mới.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Một trong các thiết bị của bạn đã tạo mã khôi phục mới. Mã này có hiệu lực từ ngày {0}, trừ khi bạn ngăn lại.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">Mã khôi phục có thể không còn dùng được.
+Hãy tạo mã mới.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Một trong các thiết bị của bạn đã tạo mã khôi phục mới.
+Mã này có hiệu lực từ ngày {0}, trừ khi bạn ngăn lại.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">Thiết bị {1} đã bị gỡ, và những gì nó gửi sau đó đã bị bỏ qua: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Thay đổi chờ gửi: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Thay đổi đã đến, đang chờ ghi chú được sửa xong: {0}</sys:String>
@@ -1542,22 +1570,28 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_Last">Đồng bộ lần cuối: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Chưa đồng bộ lần nào.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Dung lượng đã dùng: {0} trên {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Dung lượng đã dùng: {0} trên {1}. Sau tuần đầu tiên, giới hạn tăng lên {2} khi có thêm thiết bị thứ hai đồng bộ.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Dung lượng đã dùng: {0} trên {1}
+Sau tuần đầu tiên, giới hạn tăng lên {2} khi có thêm thiết bị thứ hai đồng bộ.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Thay đổi mới: {0}. Mở khóa để xem.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Hình ảnh này chưa được gửi đến từ thiết bị kia. Khi có ảnh, bạn sẽ vẽ lên được.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Sổ này không còn mở nữa. Hãy mở sổ rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Sổ này không còn mở nữa.
+Hãy mở sổ rồi thử lại.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Không tạo được bản sao lưu nên chưa có gì bị thay đổi. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Hãy đặt cho thiết bị này một tên dài tối đa 100 ký tự.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">Mã này chưa đầy đủ. Hãy kiểm tra xem có gõ nhầm không.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Mã này đã được dùng hoặc đã quá 10 phút. Cần có mã mới.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">Mã này chưa đầy đủ.
+Hãy kiểm tra xem có gõ nhầm không.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Mã này đã được dùng hoặc đã quá 10 phút.
+Hãy lấy mã mới từ thiết bị kia.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Trên máy chủ không có gì ứng với mã này.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Mã khôi phục này không đúng, hoặc đã được thay bằng mã mới hơn.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Mã khôi phục này có hiệu lực từ ngày {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">Thiết bị kia đã từ chối.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">Thiết bị kia không trả lời kịp.</sys:String>
     <sys:String x:Key="Str_Sync_Added">Đã thêm thiết bị {0}.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">Không kịp thêm thiết bị. Hãy thử lại bằng mã mới.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">Mã khôi phục mới đã có hiệu lực. Mã cũ không còn dùng được.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">Không kịp thêm thiết bị.
+Hãy thử lại bằng mã mới.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Mã khôi phục mới đã có hiệu lực.
+Mã cũ không còn dùng được.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Chờ một chút.</sys:String>
@@ -1565,24 +1599,33 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_NotNow">Để sau</sys:String>
     <sys:String x:Key="Str_Sync_Next">Tiếp</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">Giống nhau trên mọi thiết bị của bạn</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Một bản sao được mã hóa, tối đa 2 GB, sẽ được gửi đến máy chủ đồng bộ của tôi. Chỉ các thiết bị và mã khôi phục của bạn mới mở được nó. Tôi không đọc được. Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao đó sẽ bị xóa.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Một bản sao được mã hóa, tối đa 2 GB, sẽ được gửi đến máy chủ đồng bộ của tôi
+Tôi không đọc được, chỉ các thiết bị và mã khôi phục của bạn mới đọc được
+Nếu trong 12 tháng không có thiết bị nào của bạn đồng bộ, bản sao đó sẽ bị xóa</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Môi trường màn hình nền này không có chùm khóa, nên khóa để đồng bộ nằm trong một tệp chỉ tài khoản người dùng của bạn mở được.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Sổ này không có mật khẩu ở đây. Bất kỳ ai dùng thiết bị này đều mở được.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Sổ này không có mật khẩu ở đây.
+Bất kỳ ai dùng thiết bị này đều mở được.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Tên của thiết bị này</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Bật</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Nhập mã</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Thêm một thiết bị khác</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Quét mã này bằng máy ảnh của thiết bị kia. Hoặc mở Đồng bộ trên thiết bị đó, chọn "{0}" rồi gõ mã.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Quét mã này bằng máy ảnh của thiết bị kia
+Hoặc mở Đồng bộ trên thiết bị đó, chọn "{0}" rồi gõ mã</sys:String>
     <sys:String x:Key="Str_Sync_Until">Chỉ dùng được một lần, đến {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Tạo mã mới</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Thêm thiết bị {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Thiết bị đó sẽ có thể đọc và thay đổi mọi thứ ở đây. Chỉ thêm nếu đó là thiết bị của bạn.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Thiết bị đó sẽ có thể đọc và thay đổi mọi thứ ở đây
+Chỉ thêm nếu đó là thiết bị của bạn</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Đang thêm thiết bị {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Lưu mã khôi phục của bạn</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Mã này giúp lấy lại mọi thứ nếu bạn mất hết thiết bị. Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Mã này giúp lấy lại mọi thứ nếu bạn mất hết thiết bị
+Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được
+Tôi không đọc được dữ liệu và không thể giúp bạn</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Mã chỉ có hiệu lực khi bạn xác nhận là đã lưu nó.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Mã này có thể đã có hiệu lực. Hãy giữ lại mã, kể cả khi bạn quay lại bây giờ.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Nếu khóa đã mất vĩnh viễn, hãy nhập mã từ thiết bị khác hoặc mã khôi phục của bạn. Khi đó thiết bị này được tính là thiết bị mới.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Mã này có thể đã có hiệu lực.
+Hãy giữ lại mã, kể cả khi bạn quay lại bây giờ.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Nếu khóa đã mất vĩnh viễn, hãy nhập mã từ thiết bị khác hoặc mã khôi phục của bạn
+Khi đó thiết bị này được tính là thiết bị mới</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Tôi đã lưu</sys:String>
     <sys:String x:Key="Str_Sync_Print">In</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Đã gửi đến máy in.</sys:String>
@@ -1604,7 +1647,8 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_ActShow">Xem mã</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Ngăn lại</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Thử lại</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Thiết bị khác sẽ hiện một mã khi bạn thêm thiết bị ở đó. Mã khôi phục của bạn cũng dùng được ở đây.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Để lấy mã, hãy chọn "Thêm thiết bị" trên một thiết bị khác
+Mã khôi phục của bạn cũng dùng được ở đây</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Mã</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Tham gia đồng bộ với thiết bị {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, ghi chú: {1}</sys:String>
@@ -1612,7 +1656,9 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_Join">Tham gia</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Gộp lại với nhau?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Gộp lại</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Mọi thứ đều được giữ lại. Chỗ nào hai bên khác nhau thì giữ cả hai. Một bản sao lưu được tạo trước.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Mọi thứ đều được giữ lại
+Nếu một ghi chú khác nhau trên hai thiết bị, cả hai phiên bản đều được giữ
+Một bản sao lưu được tạo trước</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Bản nào được giữ làm chuẩn?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Giống nhau: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Chỉ có ở đây: {0}</sys:String>
@@ -1621,7 +1667,9 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_WhatsInSync">Bản đang đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Thiết bị này nhận mọi thay đổi có từ sau bản sao lưu.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Bản sao lưu này</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Mọi thiết bị quay về bản sao lưu. Những thay đổi sau đó bị hoàn tác, và trên các thiết bị khác, ghi chú tạo sau đó sẽ được chuyển vào thùng rác.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Mọi thiết bị quay về bản sao lưu
+Những thay đổi sau đó bị hoàn tác
+Trên các thiết bị khác, ghi chú tạo sau đó sẽ được chuyển vào thùng rác</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Xóa cả ở đây?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Xóa cả ở đây</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Khôi phục ở mọi nơi</sys:String>
@@ -1630,12 +1678,17 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
 Điện thoại sẽ xóa bản sao của nó trong lần đồng bộ tiếp theo
 Máy tính giữ lại những gì đã có</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Chặn</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Nếu có mã cũ, mã mới có hiệu lực ngay. Nếu không, mã mới có hiệu lực sau 7 ngày, và trước đó thiết bị nào của bạn cũng có thể ngăn lại.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Nếu có mã cũ, mã mới có hiệu lực ngay
+Nếu không, mã mới có hiệu lực sau 7 ngày
+Trước đó thiết bị nào của bạn cũng có thể ngăn lại</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Mã khôi phục, nếu bạn có</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Tắt đồng bộ ở đây?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Mọi thứ vẫn còn trên thiết bị này, và các thiết bị khác vẫn tiếp tục đồng bộ.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Mọi thứ vẫn còn trên thiết bị này
+Các thiết bị khác của bạn vẫn tiếp tục đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Xóa luôn bản sao trên máy chủ</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Nếu có mã khôi phục, bản sao bị xóa ngay. Nếu không, nó bị xóa sau 7 ngày, và trước đó thiết bị nào của bạn cũng có thể ngăn lại.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Nếu có mã khôi phục, bản sao bị xóa ngay
+Nếu không, nó bị xóa sau 7 ngày
+Trước đó thiết bị nào của bạn cũng có thể ngăn lại</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Mã khôi phục đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Nếu bạn mất hết thiết bị, hãy cài lại ứng dụng, mở Đồng bộ trong đó và nhập mã này.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Nếu không còn thiết bị nào và cũng không có mã này, dữ liệu của bạn sẽ không thể khôi phục được. Tôi không đọc được dữ liệu và không thể giúp bạn.</sys:String>
@@ -1646,11 +1699,13 @@ Máy tính giữ lại những gì đã có</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Cũng có {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">Thiết bị {0} sẽ được hỏi ngay khi {1} được mở ở đây.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Sẽ được hỏi ngay khi {0} được mở ở đây.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Đã hỏi. Có thể trả lời đến {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Đã gửi câu hỏi.
+Có thể trả lời đến {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">Thiết bị {0} muốn thêm {1} vào thiết bị này.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Thêm {0} vào thiết bị này?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">Từ {0}, ghi chú: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Chưa có gì của nó trên thiết bị này. Ở đây nó sẽ là một sổ riêng.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Nó chưa có trên thiết bị này
+Ở đây nó sẽ là một sổ riêng</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Lời đề nghị này đã kết thúc.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Thiết bị đó cũng mất: {0}</sys:String>
     <!-- Sync through a folder -->

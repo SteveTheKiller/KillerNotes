@@ -1485,29 +1485,48 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Mostrar as novidades após atualizações</sys:String>
     <!-- Sync -->
     <sys:String x:Key="Str_Sync_Off">A sincronização está desativada.</sys:String>
-    <sys:String x:Key="Str_Sync_Copy">Este bloco é uma cópia de outro bloco sincronizado neste dispositivo e não sincroniza sozinho. Se quiser que sincronize, adicione como um dispositivo novo.</sys:String>
-    <sys:String x:Key="Str_Sync_NotThisDevice">Este bloco era sincronizado em outro dispositivo. Para sincronizar aqui também, adicione este dispositivo de novo.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysClosed">O sistema não está liberando as chaves da sincronização. Se o chaveiro do sistema estiver bloqueado, desbloqueie e tente de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_Copy" xml:space="preserve">Esta cópia de um bloco sincronizado não sincroniza.
+Para sincronizá-la também, adicione como um dispositivo novo.</sys:String>
+    <sys:String x:Key="Str_Sync_NotThisDevice" xml:space="preserve">Este bloco era sincronizado em outro dispositivo.
+Para sincronizar aqui também, adicione este dispositivo de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysClosed" xml:space="preserve">Não dá para ler as chaves de sincronização deste dispositivo.
+Se o chaveiro do sistema estiver bloqueado, desbloqueie e tente de novo.</sys:String>
     <sys:String x:Key="Str_Sync_Asking">Aguardando você aceitar no outro dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_Starting">A sincronização está começando.</sys:String>
-    <sys:String x:Key="Str_Sync_Broke">Algo deu errado na sincronização. Suas notas estão seguras aqui, e haverá uma nova tentativa automática.</sys:String>
-    <sys:String x:Key="Str_Sync_TooMany">A sincronização foi ativada vezes demais a partir desta conexão com a internet em pouco tempo. Haverá uma nova tentativa automática, que geralmente funciona em até uma hora.</sys:String>
-    <sys:String x:Key="Str_Sync_SyncFull">O servidor de sincronização não está aceitando novos blocos no momento. Haverá uma nova tentativa automática.</sys:String>
+    <sys:String x:Key="Str_Sync_Broke" xml:space="preserve">Algo deu errado na sincronização.
+Suas notas estão seguras aqui, e haverá uma nova tentativa automática.</sys:String>
+    <sys:String x:Key="Str_Sync_TooMany" xml:space="preserve">A sincronização foi ativada vezes demais a partir desta conexão com a internet.
+Haverá uma nova tentativa automática, geralmente em até uma hora.</sys:String>
+    <sys:String x:Key="Str_Sync_SyncFull" xml:space="preserve">O servidor de sincronização não está aceitando novos blocos no momento.
+Haverá uma nova tentativa automática.</sys:String>
     <sys:String x:Key="Str_Sync_UpToDate">Tudo em dia.</sys:String>
     <sys:String x:Key="Str_Sync_Working">Sincronizando.</sys:String>
-    <sys:String x:Key="Str_Sync_OfflineWaits">Sem conexão com a internet. Alterações aguardando: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_OfflineWaits" xml:space="preserve">Sem conexão com a internet.
+Alterações aguardando: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Sem conexão com a internet.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">Não foi possível acessar o servidor de sincronização. Suas alterações estão seguras aqui e serão enviadas depois.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">Não foi possível acessar a pasta de sincronização. Suas alterações estão seguras aqui e serão enviadas depois.</sys:String>
-    <sys:String x:Key="Str_Sync_LockedOut">O servidor de sincronização não está deixando este dispositivo entrar no momento. Haverá uma nova tentativa automática.</sys:String>
-    <sys:String x:Key="Str_Sync_Full">O espaço deste bloco acabou. As novas alterações ficam neste dispositivo até haver espaço.</sys:String>
-    <sys:String x:Key="Str_Sync_FullFiles">O espaço deste bloco acabou ({0}). As notas continuam sincronizando. Novas imagens e gravações ficam neste dispositivo até haver espaço.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderFull">Não dá para salvar nada na pasta de sincronização. Ela está cheia ou é somente leitura. Enquanto isso, as novas alterações ficam neste dispositivo.</sys:String>
-    <sys:String x:Key="Str_Sync_Damaged">Não foi possível ler algo que foi sincronizado. Suas notas estão seguras aqui, e haverá uma nova tentativa automática.</sys:String>
-    <sys:String x:Key="Str_Sync_Newer">Outro dispositivo usa uma versão mais nova do KillerNotes. Atualize o KillerNotes neste dispositivo para continuar sincronizando.</sys:String>
-    <sys:String x:Key="Str_Sync_NewerOn">{0} usa uma versão mais nova do KillerNotes. Atualize o KillerNotes neste dispositivo para continuar sincronizando.</sys:String>
-    <sys:String x:Key="Str_Sync_Gone">A cópia no servidor foi excluída. Suas notas continuam aqui.</sys:String>
-    <sys:String x:Key="Str_Sync_Forked">Dois dispositivos alteraram a lista de dispositivos ao mesmo tempo. Para continuar sincronizando, adicione este aqui de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway" xml:space="preserve">Não foi possível acessar o servidor de sincronização.
+Suas alterações estão seguras aqui e serão enviadas depois.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway" xml:space="preserve">Não foi possível acessar a pasta de sincronização.
+Suas alterações estão seguras aqui e serão enviadas depois.</sys:String>
+    <sys:String x:Key="Str_Sync_LockedOut" xml:space="preserve">O servidor de sincronização não está deixando este dispositivo entrar no momento.
+Haverá uma nova tentativa automática.</sys:String>
+    <sys:String x:Key="Str_Sync_Full" xml:space="preserve">O espaço deste bloco acabou.
+As novas alterações ficam neste dispositivo até haver espaço.</sys:String>
+    <sys:String x:Key="Str_Sync_FullFiles" xml:space="preserve">O espaço deste bloco acabou ({0}).
+As notas continuam sincronizando.
+Novas imagens e gravações ficam neste dispositivo até haver espaço.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderFull" xml:space="preserve">A pasta de sincronização está cheia ou é somente leitura.
+As novas alterações ficam neste dispositivo até isso ser resolvido.</sys:String>
+    <sys:String x:Key="Str_Sync_Damaged" xml:space="preserve">Não foi possível ler algo que foi sincronizado.
+Suas notas estão seguras aqui, e haverá uma nova tentativa automática.</sys:String>
+    <sys:String x:Key="Str_Sync_Newer" xml:space="preserve">Outro dispositivo usa uma versão mais nova do KillerNotes.
+Atualize o KillerNotes neste dispositivo para continuar sincronizando.</sys:String>
+    <sys:String x:Key="Str_Sync_NewerOn" xml:space="preserve">{0} usa uma versão mais nova do KillerNotes.
+Atualize o KillerNotes neste dispositivo para continuar sincronizando.</sys:String>
+    <sys:String x:Key="Str_Sync_Gone" xml:space="preserve">A cópia no servidor foi excluída.
+Suas notas continuam aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_Forked" xml:space="preserve">Dois dispositivos alteraram a lista de dispositivos ao mesmo tempo.
+Para continuar sincronizando, adicione este aqui de novo.</sys:String>
     <sys:String x:Key="Str_Sync_Twin" xml:space="preserve">Dois computadores estão sincronizando como este único dispositivo, por exemplo depois que um disco foi copiado.
 Suas notas continuam aqui.
 Adicione este como um novo dispositivo.</sys:String>
@@ -1518,16 +1537,25 @@ Escolha "{0}" em um dispositivo e depois "{1}" nos outros.</sys:String>
     <sys:String x:Key="Str_Sync_Wrong" xml:space="preserve">O dispositivo {0} enviou uma alteração que não pode estar certa, então ela ficou de fora.
 Todo o resto continua sincronizando.
 Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:String>
-    <sys:String x:Key="Str_Sync_Removed">Este dispositivo foi removido da sincronização em {0}. Suas notas continuam aqui.</sys:String>
-    <sys:String x:Key="Str_Sync_RemovedBy">{0} removeu este dispositivo da sincronização em {1}. Suas notas continuam aqui.</sys:String>
-    <sys:String x:Key="Str_Sync_Joining">Há notas aqui e nos outros dispositivos. Nada será combinado sem a sua permissão.</sys:String>
-    <sys:String x:Key="Str_Sync_Backup">Este bloco é mais antigo do que o que foi sincronizado. Nada muda até você dizer qual vale.</sys:String>
-    <sys:String x:Key="Str_Sync_Vanished">Muitas notas sumiriam daqui porque outro dispositivo as excluiu ({0} de {1}). Nada acontece até você responder.</sys:String>
-    <sys:String x:Key="Str_Sync_VanishedBy">Muitas notas sumiriam daqui ({0} de {1}). Excluídas em: {2}. Nada acontece até você responder.</sys:String>
-    <sys:String x:Key="Str_Sync_CopyEnds">A cópia no servidor será excluída em {0}, a pedido de um dos seus dispositivos.</sys:String>
+    <sys:String x:Key="Str_Sync_Removed" xml:space="preserve">Este dispositivo foi removido da sincronização em {0}.
+Suas notas continuam aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_RemovedBy" xml:space="preserve">{0} removeu este dispositivo da sincronização em {1}.
+Suas notas continuam aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_Joining" xml:space="preserve">Há notas aqui e nos outros dispositivos.
+Nada será combinado sem a sua permissão.</sys:String>
+    <sys:String x:Key="Str_Sync_Backup" xml:space="preserve">Este bloco é mais antigo do que o que foi sincronizado.
+Nada muda até você dizer qual vale.</sys:String>
+    <sys:String x:Key="Str_Sync_Vanished" xml:space="preserve">Outro dispositivo excluiu {0} de {1} notas.
+Elas ficam aqui até você responder.</sys:String>
+    <sys:String x:Key="Str_Sync_VanishedBy" xml:space="preserve">{0} de {1} notas foram excluídas em {2}.
+Elas ficam aqui até você responder.</sys:String>
+    <sys:String x:Key="Str_Sync_CopyEnds" xml:space="preserve">A cópia no servidor será excluída em {0}.
+Um dos seus dispositivos pediu isso.</sys:String>
     <sys:String x:Key="Str_Sync_CodeNotSaved">O código de recuperação ainda não foi salvo.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMissing">O código de recuperação pode não funcionar mais. Crie um novo.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeWaits">Um dos seus dispositivos criou um novo código de recuperação. Ele passa a valer em {0}, a não ser que você o impeça.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMissing" xml:space="preserve">O código de recuperação pode não funcionar mais.
+Crie um novo.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeWaits" xml:space="preserve">Um dos seus dispositivos criou um novo código de recuperação.
+Ele passa a valer em {0}, a não ser que você o impeça.</sys:String>
     <sys:String x:Key="Str_Sync_LeftOut">O dispositivo {1} foi removido, e o que ele enviou depois ficou de fora: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToSend">Alterações a enviar: {0}</sys:String>
     <sys:String x:Key="Str_Sync_ToShow">Alterações recebidas que aguardam uma nota ficar livre: {0}</sys:String>
@@ -1538,22 +1566,28 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_Last">Última sincronização: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Never">Ainda não houve sincronização.</sys:String>
     <sys:String x:Key="Str_Sync_Space">Espaço usado: {0} de {1}</sys:String>
-    <sys:String x:Key="Str_Sync_SpaceGrows">Espaço usado: {0} de {1}. Depois da primeira semana, o limite sobe para {2}, desde que um segundo dispositivo também sincronize.</sys:String>
+    <sys:String x:Key="Str_Sync_SpaceGrows" xml:space="preserve">Espaço usado: {0} de {1}
+Depois da primeira semana, o limite sobe para {2}, desde que um segundo dispositivo também sincronize.</sys:String>
     <sys:String x:Key="Str_Sync_Locked">Novas alterações: {0}. Desbloqueie para ver.</sys:String>
     <sys:String x:Key="Str_Sync_PictureWaits">Esta imagem ainda não chegou do outro dispositivo. Você poderá desenhar nela quando ela estiver aqui.</sys:String>
-    <sys:String x:Key="Str_Sync_Closed">Este bloco não está mais aberto. Abra o bloco e tente de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_Closed" xml:space="preserve">Este bloco não está mais aberto.
+Abra o bloco e tente de novo.</sys:String>
     <sys:String x:Key="Str_Sync_NoBackup">Não foi possível fazer o backup, então nada foi alterado. {0}</sys:String>
     <sys:String x:Key="Str_Sync_NeedsName">Este dispositivo precisa de um nome com no máximo 100 caracteres.</sys:String>
-    <sys:String x:Key="Str_Sync_NotACode">O código não está completo. Confira se há erros de digitação.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeOver">Este código já foi usado ou os 10 minutos dele acabaram. É preciso um novo.</sys:String>
+    <sys:String x:Key="Str_Sync_NotACode" xml:space="preserve">O código não está completo.
+Confira se há erros de digitação.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeOver" xml:space="preserve">Este código já foi usado ou os 10 minutos dele acabaram.
+Obtenha um novo no outro dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_NothingThere">Não há nada no servidor para este código.</sys:String>
     <sys:String x:Key="Str_Sync_WrongCode">Este código de recuperação está errado ou foi substituído por um mais novo.</sys:String>
     <sys:String x:Key="Str_Sync_CodeLater">Este código de recuperação passa a valer em {0}.</sys:String>
     <sys:String x:Key="Str_Sync_SaidNo">O outro dispositivo recusou.</sys:String>
     <sys:String x:Key="Str_Sync_TimeUp">O outro dispositivo não respondeu a tempo.</sys:String>
     <sys:String x:Key="Str_Sync_Added">O dispositivo {0} foi adicionado.</sys:String>
-    <sys:String x:Key="Str_Sync_NotAdded">O dispositivo não foi adicionado a tempo. Tente de novo com um novo código.</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeCounts">O novo código de recuperação já está valendo. O antigo não funciona mais.</sys:String>
+    <sys:String x:Key="Str_Sync_NotAdded" xml:space="preserve">O dispositivo não foi adicionado a tempo.
+Tente de novo com um novo código.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">O novo código de recuperação já está valendo.
+O antigo não funciona mais.</sys:String>
     <!-- Sync's pages -->
     <sys:String x:Key="Str_Sync_Title">Sincronização</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Um momento.</sys:String>
@@ -1561,24 +1595,33 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_NotNow">Agora não</sys:String>
     <sys:String x:Key="Str_Sync_Next">Avançar</sys:String>
     <sys:String x:Key="Str_Sync_OffHead">O mesmo em todos os seus dispositivos</sys:String>
-    <sys:String x:Key="Str_Sync_OffText">Uma cópia criptografada, de até 2 GB, vai para o meu servidor de sincronização. Só os seus dispositivos e o seu código de recuperação podem abri-la. Eu não posso lê-la. Se nenhum dos seus dispositivos sincronizar por 12 meses, essa cópia é excluída.</sys:String>
+    <sys:String x:Key="Str_Sync_OffText" xml:space="preserve">Uma cópia criptografada, de até 2 GB, vai para o meu servidor de sincronização
+Eu não posso lê-la, só os seus dispositivos e o seu código de recuperação podem
+Se nenhum dos seus dispositivos sincronizar por 12 meses, essa cópia é excluída</sys:String>
     <sys:String x:Key="Str_Sync_OnlyRights">Esta área de trabalho não tem chaveiro, por isso as chaves da sincronização estão em um arquivo que só a sua conta de usuário pode abrir.</sys:String>
-    <sys:String x:Key="Str_Sync_NoPassword">Este bloco não tem senha aqui. Qualquer pessoa que use este dispositivo pode abri-lo.</sys:String>
+    <sys:String x:Key="Str_Sync_NoPassword" xml:space="preserve">Este bloco não tem senha aqui.
+Qualquer pessoa que use este dispositivo pode abri-lo.</sys:String>
     <sys:String x:Key="Str_Sync_DeviceName">Nome deste dispositivo</sys:String>
     <sys:String x:Key="Str_Sync_TurnOn">Ativar</sys:String>
     <sys:String x:Key="Str_Sync_EnterCode">Digitar um código</sys:String>
     <sys:String x:Key="Str_Sync_InviteHead">Adicionar outro dispositivo</sys:String>
-    <sys:String x:Key="Str_Sync_InviteText">Escaneie isto com a câmera do outro dispositivo. Ou abra a sincronização lá, escolha “{0}” e digite o código.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteText" xml:space="preserve">Escaneie isto com a câmera do outro dispositivo
+Ou abra a sincronização lá, escolha “{0}” e digite o código</sys:String>
     <sys:String x:Key="Str_Sync_Until">Vale uma única vez, até {0}</sys:String>
     <sys:String x:Key="Str_Sync_NewInvite">Criar um novo código</sys:String>
     <sys:String x:Key="Str_Sync_GuestHead">Adicionar {0}?</sys:String>
-    <sys:String x:Key="Str_Sync_GuestText">Esse dispositivo vai poder ler e alterar tudo o que está aqui. Adicione somente se ele for seu.</sys:String>
+    <sys:String x:Key="Str_Sync_GuestText" xml:space="preserve">Esse dispositivo vai poder ler e alterar tudo o que está aqui
+Adicione somente se ele for seu</sys:String>
     <sys:String x:Key="Str_Sync_Adding">Adicionando o dispositivo {0}.</sys:String>
     <sys:String x:Key="Str_Sync_CodeHead">Salve o seu código de recuperação</sys:String>
-    <sys:String x:Key="Str_Sync_CodeText">Ele traz tudo de volta se você perder todos os seus dispositivos. Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Eu não posso lê-los e não posso ajudar.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeText" xml:space="preserve">Ele traz tudo de volta se você perder todos os seus dispositivos
+Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados
+Eu não posso lê-los e não posso ajudar</sys:String>
     <sys:String x:Key="Str_Sync_CodeNew">Ele só passa a valer quando você disser que o salvou.</sys:String>
-    <sys:String x:Key="Str_Sync_CodeMayCount">Este código talvez já esteja valendo. Guarde-o, mesmo que você volte agora.</sys:String>
-    <sys:String x:Key="Str_Sync_KeysGone">Se as chaves se perderam de vez, digite um código de outro dispositivo ou o seu código de recuperação. Este dispositivo passa então a contar como novo.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeMayCount" xml:space="preserve">Este código talvez já esteja valendo.
+Guarde-o, mesmo que você volte agora.</sys:String>
+    <sys:String x:Key="Str_Sync_KeysGone" xml:space="preserve">Se as chaves se perderam de vez, digite um código de outro dispositivo ou o seu código de recuperação
+Este dispositivo passa então a contar como novo</sys:String>
     <sys:String x:Key="Str_Sync_CodeSaved">Já salvei</sys:String>
     <sys:String x:Key="Str_Sync_Print">Imprimir</sys:String>
     <sys:String x:Key="Str_Sync_Printed">Enviado para a impressora.</sys:String>
@@ -1600,7 +1643,8 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_ActShow">Mostrar</sys:String>
     <sys:String x:Key="Str_Sync_ActStop">Impedir</sys:String>
     <sys:String x:Key="Str_Sync_ActAgain">Tentar de novo</sys:String>
-    <sys:String x:Key="Str_Sync_EnterText">Outro dispositivo mostra um quando você adiciona um dispositivo nele. O seu código de recuperação também funciona aqui.</sys:String>
+    <sys:String x:Key="Str_Sync_EnterText" xml:space="preserve">Para obter um código, escolha “Adicionar um dispositivo” em outro dispositivo
+O seu código de recuperação também funciona aqui</sys:String>
     <sys:String x:Key="Str_Sync_CodeLabel">Código</sys:String>
     <sys:String x:Key="Str_Sync_CardHead">Entrar na sincronização de {0}?</sys:String>
     <sys:String x:Key="Str_Sync_CardItems">{0}, notas: {1}</sys:String>
@@ -1608,7 +1652,9 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_Join">Entrar</sys:String>
     <sys:String x:Key="Str_Sync_JoinHead">Combinar as notas?</sys:String>
     <sys:String x:Key="Str_Sync_JoinThem">Combinar</sys:String>
-    <sys:String x:Key="Str_Sync_JoinText">Tudo é mantido. Se duas notas forem diferentes, as duas ficam. Antes é feito um backup.</sys:String>
+    <sys:String x:Key="Str_Sync_JoinText" xml:space="preserve">Tudo é mantido
+Se uma nota for diferente em dois dispositivos, as duas versões ficam
+Antes é feito um backup</sys:String>
     <sys:String x:Key="Str_Sync_BackupHead">Qual vale?</sys:String>
     <sys:String x:Key="Str_Sync_Same">Iguais: {0}</sys:String>
     <sys:String x:Key="Str_Sync_OnlyHere">Só aqui: {0}</sys:String>
@@ -1617,7 +1663,9 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_WhatsInSync">O que está sincronizado</sys:String>
     <sys:String x:Key="Str_Sync_WhatsInSyncText">Este dispositivo recebe tudo o que mudou desde o backup.</sys:String>
     <sys:String x:Key="Str_Sync_ThisBackup">Este backup</sys:String>
-    <sys:String x:Key="Str_Sync_ThisBackupText">Todos os dispositivos voltam para o backup. O que foi alterado desde então é desfeito, e as notas criadas desde então vão para a lixeira nos outros dispositivos.</sys:String>
+    <sys:String x:Key="Str_Sync_ThisBackupText" xml:space="preserve">Todos os dispositivos voltam para o backup
+O que foi alterado desde então é desfeito
+As notas criadas desde então vão para a lixeira nos outros dispositivos</sys:String>
     <sys:String x:Key="Str_Sync_VanishedHead">Excluir aqui também?</sys:String>
     <sys:String x:Key="Str_Sync_DeleteToo">Excluir aqui também</sys:String>
     <sys:String x:Key="Str_Sync_BringBack">Restaurar em todos</sys:String>
@@ -1626,12 +1674,17 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
 Um telefone exclui a cópia dele na próxima sincronização
 Um computador mantém o que já tem</sys:String>
     <sys:String x:Key="Str_Sync_LockOut">Bloquear</sys:String>
-    <sys:String x:Key="Str_Sync_NewCodeText">Com o código antigo, o novo vale na hora. Sem ele, o novo vale depois de 7 dias, e qualquer um dos seus dispositivos pode impedi-lo até lá.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeText" xml:space="preserve">Com o código antigo, o novo vale na hora
+Sem ele, o novo vale depois de 7 dias
+Até lá, qualquer um dos seus dispositivos pode impedi-lo</sys:String>
     <sys:String x:Key="Str_Sync_HaveCode">Código de recuperação, se você o tiver</sys:String>
     <sys:String x:Key="Str_Sync_TurnOffHead">Desativar a sincronização aqui?</sys:String>
-    <sys:String x:Key="Str_Sync_TurnOffText">Tudo continua neste dispositivo, e os outros dispositivos seguem sincronizando.</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffText" xml:space="preserve">Tudo continua neste dispositivo
+Os seus outros dispositivos seguem sincronizando</sys:String>
     <sys:String x:Key="Str_Sync_EndCopy">Excluir também a cópia no servidor</sys:String>
-    <sys:String x:Key="Str_Sync_EndCopyText">Com o código de recuperação, ela é excluída na hora. Sem ele, é excluída depois de 7 dias, e qualquer um dos seus dispositivos pode impedir isso até lá.</sys:String>
+    <sys:String x:Key="Str_Sync_EndCopyText" xml:space="preserve">Com o código de recuperação, ela é excluída na hora
+Sem ele, é excluída depois de 7 dias
+Até lá, qualquer um dos seus dispositivos pode impedir isso</sys:String>
     <sys:String x:Key="Str_Sync_SheetTitle">Código de recuperação da sincronização</sys:String>
     <sys:String x:Key="Str_Sync_SheetUse">Se você perder todos os seus dispositivos, instale o aplicativo de novo, abra a sincronização nele e digite este código.</sys:String>
     <sys:String x:Key="Str_Sync_SheetOnly">Sem nenhum dispositivo e sem este código, seus dados não podem ser recuperados. Eu não posso lê-los e não posso ajudar.</sys:String>
@@ -1642,11 +1695,13 @@ Um computador mantém o que já tem</sys:String>
     <sys:String x:Key="Str_Sync_KnownFrom">Também tem {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offered">{0} receberá a pergunta assim que {1} estiver aberto aqui.</sys:String>
     <sys:String x:Key="Str_Sync_AskedSoon">Receberá a pergunta assim que {0} estiver aberto aqui.</sys:String>
-    <sys:String x:Key="Str_Sync_AskedUntil">Pergunta enviada. Pode responder até {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_AskedUntil" xml:space="preserve">Pergunta enviada.
+Pode responder até {0}.</sys:String>
     <sys:String x:Key="Str_Sync_Offer">{0} quer adicionar {1} a este dispositivo.</sys:String>
     <sys:String x:Key="Str_Sync_OfferHead">Adicionar {0} a este dispositivo?</sys:String>
     <sys:String x:Key="Str_Sync_OfferFrom">De {0}, notas: {1}</sys:String>
-    <sys:String x:Key="Str_Sync_OfferText">Ainda não há nada dele neste dispositivo. Aqui ele será um bloco separado.</sys:String>
+    <sys:String x:Key="Str_Sync_OfferText" xml:space="preserve">Ele ainda não está neste dispositivo
+Aqui ele será um bloco separado</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Esta oferta terminou.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Também perde: {0}</sys:String>
     <!-- Sync through a folder -->
