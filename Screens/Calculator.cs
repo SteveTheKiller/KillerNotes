@@ -57,7 +57,7 @@ namespace KillerNotes.Screens
             {
                 Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _line, _number } },
                 Background = K.P["TextFieldBrush"], BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1),
-                CornerRadius = K.P.Corner("PanelCornerRadius"), Padding = new(14, 4), Margin = new(3),
+                Padding = new(14, 4), Margin = new(3),
             };
 
             _keys = new UniformGrid { Rows = 5, Columns = 4 };
@@ -83,7 +83,7 @@ namespace KillerNotes.Screens
             else
             {
                 tap.BorderBrush = K.P["InputBorderBrush"];
-                tap.Colors(K.IsOutlined ? K.Ground("MenuBackgroundBrush") : K.P["SurfaceBrush"], new ImmutableSolidColorBrush(K.P.FillColor, 0.45));
+                tap.Colors(K.IsOutlined ? K.Ground("MenuBackgroundBrush") : K.P["SurfaceBrush"], K.Over(K.P.FillColor, 0.45));
             }
             return tap;
         }
@@ -101,7 +101,6 @@ namespace KillerNotes.Screens
             var tap = K.Button(content, name, action, 0);
             tap.Margin = new(3);
             tap.BorderThickness = new(1);
-            tap.CornerRadius = K.P.Corner("PanelCornerRadius");
             tap.HorizontalAlignment = HorizontalAlignment.Stretch;
             tap.VerticalAlignment = VerticalAlignment.Stretch;
             tap.Focusable = false;   // the keys of a real keyboard stay with the calculator
@@ -114,7 +113,7 @@ namespace KillerNotes.Screens
         {
             if (K.IsOutlined) { K.MakePrimary(tap); return; }
             tap.BorderBrush = K.P["PrimaryBrush"];
-            tap.Colors(null, new ImmutableSolidColorBrush(K.P.FillColor, 0.45));
+            tap.Colors(K.P.Theme == "98SE" ? null : K.P["SurfaceBrush"], K.Over(K.P.FillColor, 0.45));
         }
 
         /// <summary>Takes a little more than half of the screen. Where that is not enough for five rows

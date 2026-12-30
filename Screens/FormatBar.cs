@@ -137,10 +137,10 @@ namespace KillerNotes.Screens
                 bool lit = on.Contains(id);
                 if (lit == _lit.Contains(id)) continue;
                 var tool = _tools[id];
-                tool.Content = face(K.P.Flat(lit ? K.OnPrimary : "MenuTextBrush"));
+                tool.Content = face(K.P.Flat(lit ? K.OnPicked : "MenuTextBrush"));
                 tool.BorderThickness = default;
                 K.SayOn(tool, lit);
-                if (lit) K.MakePrimary(tool); else tool.Colors(null, K.P.Flat("RowHoverBrush"));
+                if (lit) K.MakePicked(tool); else tool.Colors(null, K.P.Flat("RowHoverBrush"));
             }
             _lit.Clear();
             _lit.UnionWith(on);

@@ -49,7 +49,7 @@ namespace KillerNotes.Screens
 
         internal UnlockPage(AppView app) : base(app)
         {
-            var circle =new Border { Width = 44, Height = 44, CornerRadius = new(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
+            var circle =new Border { Width = 44, Height = 44, CornerRadius = K.Round(22), Background = K.Veil(0.12), Child = K.Icon("lock", 20, "PrimaryBrush"), Margin = new(0, 0, 14, 0) };
             var what = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(_file, 16.5), K.Text(W["Pw_UnlockHead"], 13, "MutedTextBrush") } };
             (var field, _box) = K.Password(W["A11y_Password"]);
             _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; app.Watch(Unlock(_box.Text ?? "")); } };
@@ -78,7 +78,7 @@ namespace KillerNotes.Screens
             if (app.Host.Fingerprint is { IsReady: true } finger && finger.Holds(_file))
             {
                 var round = K.IconButton("fingerprint", W["Phone_UseFingerprint"], () => app.Watch(UseFingerprint()), 34, 72, "PrimaryBrush");
-                round.CornerRadius = new(36);
+                round.CornerRadius = K.Round(36);
                 round.BorderThickness = new(1);
                 round.BorderBrush = K.P.Flat("InputBorderBrush");
                 round.HorizontalAlignment = HorizontalAlignment.Center;
@@ -502,7 +502,7 @@ namespace KillerNotes.Screens
                     new Border
                     {
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
-                        BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
+                        BorderBrush = K.P["InputBorderBrush"], BorderThickness = new(1),
                     },
                     Copyright(),
                 },

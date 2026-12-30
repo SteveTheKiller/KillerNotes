@@ -67,6 +67,11 @@
     <Compile Include="..\Controls\GrainTexture.cs" Link="GrainTexture.cs" />
   </ItemGroup>
 
+  <!-- The brush stroke behind the app's name, the same way (AppName.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\MarkerStroke.cs" Link="MarkerStroke.cs" />
+  </ItemGroup>
+
   <!-- What a screen reader calls a color (ColorPicker.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\SpokenColor.cs" Link="SpokenColor.cs" />

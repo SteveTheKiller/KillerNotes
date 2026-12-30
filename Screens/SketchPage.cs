@@ -74,7 +74,7 @@ namespace KillerNotes.Screens
             var chosen = new Surface
             {
                 Child = new Sideways(_chosen),
-                Background = K.Ground("MenuBackgroundBrush"), BorderBrush = K.P["MenuBorderBrush"], BorderThickness = new(1), CornerRadius = K.P.Corner("PanelCornerRadius"),
+                Background = K.Ground("MenuBackgroundBrush"), BorderBrush = K.P["MenuBorderBrush"], BorderThickness = new(1),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(8),
             };
             chosen.Cover(K.P);
@@ -131,7 +131,7 @@ namespace KillerNotes.Screens
             }
         }
 
-        private Border Swatch(Color color) => new() { Width = 30, Height = 30, CornerRadius = K.P.Corner(), Background = new SolidColorBrush(color) };
+        private Border Swatch(Color color) => new() { Width = 30, Height = 30, Background = new SolidColorBrush(color) };
 
         // On a phone held sideways the tools stand beside the sheet, which needs the height.
         protected override Size MeasureOverride(Size available)
@@ -194,10 +194,10 @@ namespace KillerNotes.Screens
         {
             if (_lit.TryGetValue(tap, out bool was) && was == isOn) return;
             _lit[tap] = isOn;
-            tap.Content = face(isOn ? K.OnPrimary : "TextBrush");
+            tap.Content = face(isOn ? K.OnPicked : "TextBrush");
             tap.BorderThickness = default;
             K.SayOn(tap, isOn);
-            if (isOn) K.MakePrimary(tap); else tap.Colors(null, K.Veil(0.14));
+            if (isOn) K.MakePicked(tap); else tap.Colors(null, K.Held);
         }
 
         // What can be done with the selected object.

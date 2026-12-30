@@ -14,10 +14,17 @@ using Avalonia.Media.Immutable;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>A button that is nothing but its content and a color while it is pressed. Never a shadow.</summary>
+    /// <summary>A button that is nothing but its content and a color while it is pressed. Never a shadow. Its color is clean while it
+    /// can be tapped, and has the film grain while it can't.</summary>
     internal class Tap : Button
     {
         private IBrush? _rest, _down;
+        private Panel? _face;
+        private Grain? _off;
+
+        internal Palette? Look { get; init; }
+
+        internal static bool IsFace(IBrush? fill) => fill is not (null or ISolidColorBrush { Color.A: 0 });
 
         internal Tap()
         {
@@ -36,15 +43,18 @@ namespace KillerNotes.Screens
                     [!Cut.FillProperty] = tap[!BackgroundProperty],
                     [!Cut.LineProperty] = tap[!BorderBrushProperty],
                     [!Decorator.PaddingProperty] = tap[!BorderThicknessProperty],
+                    Look = tap.Look,
                     Child = inside,
                 };
+                (tap._face, tap._off) = (new Panel { Children = { inside } }, null);
+                tap.ShowOff();
                 return new Border
                 {
                     [!Border.BackgroundProperty] = tap[!BackgroundProperty],
                     [!Border.BorderBrushProperty] = tap[!BorderBrushProperty],
                     [!Border.BorderThicknessProperty] = tap[!BorderThicknessProperty],
                     [!Border.CornerRadiusProperty] = tap[!CornerRadiusProperty],
-                    Child = inside,
+                    Child = tap._face,
                 };
             });
             HorizontalContentAlignment = HorizontalAlignment.Center;
@@ -58,7 +68,19 @@ namespace KillerNotes.Screens
             Paint();
         }
 
-        private void Paint() => Background = _down != null && (IsPressed || IsMarked) ? _down : _rest;
+        private void Paint()
+        {
+            Background = _down != null && (IsPressed || IsMarked) ? _down : _rest;
+            ShowOff();
+        }
+
+        private void ShowOff()
+        {
+            if (_face == null || Look == null) return;
+            bool isOff = !IsEffectivelyEnabled && IsFace(Background);
+            if (isOff && _off == null) _face.Children.Insert(0, _off = new Grain(Look));
+            else if (!isOff && _off != null) { _face.Children.Remove(_off); _off = null; }
+        }
 
         /// <summary>Keeps the color of a pressed button, while its menu is open.</summary>
         internal bool IsMarked { get; set { field = value; Paint(); } }
@@ -67,8 +89,13 @@ namespace KillerNotes.Screens
         {
             base.OnPropertyChanged(change);
             if (change.Property == IsPressedProperty && _down != null) Paint();
-            if (change.Property == IsEffectivelyEnabledProperty) Opacity = IsEffectivelyEnabled ? 1 : 0.45;
+            if (change.Property != IsEffectivelyEnabledProperty) return;
+            Opacity = IsEffectivelyEnabled ? 1 : Faded;
+            ShowOff();
         }
+
+        /// <summary>How much is left of what can't be tapped.</summary>
+        internal const double Faded = 0.45;
     }
 
     /// <summary>Makes the app's controls in one theme and one language. After a change of either, a new
@@ -120,8 +147,8 @@ namespace KillerNotes.Screens
 
         internal Tap Button(Control content, string name, Action action, double size = Finger)
         {
-            var tap = new Tap { Content = content, MinWidth = size, MinHeight = size, CornerRadius = P.Corner() };
-            tap.Colors(null, Veil(0.14));
+            var tap = new Tap { Look = P, Content = content, MinWidth = size, MinHeight = size };
+            tap.Colors(null, Held);
             // What a tap does can fail, as on a full disk, and nothing above this would catch it.
             tap.Click += (_, _) => Try(action);
             AutomationProperties.SetName(tap, name);
@@ -205,7 +232,7 @@ namespace KillerNotes.Screens
         internal bool IsOutlined => P.Theme == "TrashPolka";
 
         /// <summary>The name of the color for what is on a primary button.</summary>
-        internal string OnPrimary => IsOutlined ? "TextBrush" : "OnPrimaryBrush";
+        internal string OnPrimary => IsOutlined ? "TextBrush" : OnPicked;
 
         internal void MakePrimary(Tap tap)
         {
@@ -213,13 +240,39 @@ namespace KillerNotes.Screens
             {
                 tap.BorderBrush = P["PrimaryBrush"];
                 tap.BorderThickness = new(1);
-                tap.Colors(ink?[Ink.Button] ?? P["BackgroundBrush"], P["PrimaryBrush"]);
+                tap.Colors(ink?[Ink.Button] ?? P["BackgroundBrush"], Picked);
             }
-            else tap.Colors(P.Fill, Pressed(P.FillColor));
+            else MakePicked(tap);
         }
+
+        // 98SE keeps its flat accent.
+        private bool IsClassic => P.Theme == "98SE";
+
+        /// <summary>What fills a main button and everything that is picked, on or selected, and the name of the color for what is on it.</summary>
+        internal IBrush Picked => IsClassic ? P.Fill : P["SelectionBg"];
+        internal string OnPicked => IsClassic ? "OnPrimaryBrush" : "SelectionFg";
+
+        internal void MakePicked(Tap tap) => tap.Colors(Picked, Pressed(Picked));
 
         /// <summary>A little of the text color over whatever is behind, which shows in every theme.</summary>
         internal IBrush Veil(double strength) => new ImmutableSolidColorBrush(P.Color("TextBrush"), strength);
+
+        /// <summary>A button without a face while a finger is on it.</summary>
+        internal IBrush Held => Over(P.Color("TextBrush"), 0.14);
+
+        /// <summary>That much of a color over what buttons stand on, as one clean color: through a see-through one the film grain of the
+        /// page would show. It is mixed with the ground nearest to the text, so it can be told from every other one too.</summary>
+        internal IBrush Over(Color color, double strength)
+        {
+            if (P.GrainOpacity <= 0) return new ImmutableSolidColorBrush(color, strength);
+            var text = P.Color("TextBrush");
+            var ground = new[] { "BackgroundBrush", "PaneBrush", "MenuBackgroundBrush" }.Select(P.Color).MinBy(one => Palette.Contrast(one, text));
+            byte Part(byte from, byte to) => (byte)Math.Round(from + (to - from) * strength);
+            return new ImmutableSolidColorBrush(Color.FromRgb(Part(ground.R, color.R), Part(ground.G, color.G), Part(ground.B, color.B)));
+        }
+
+        /// <summary>The round corners that 98SE keeps. In the other themes every corner is square.</summary>
+        internal CornerRadius Round(double radius) => IsClassic ? new(radius) : default;
 
         /// <summary>Only words: an address, or a choice that has no picture of its own.</summary>
         internal Tap TextButton(string text, Action action, string color = "PrimaryBrush")
@@ -239,7 +292,7 @@ namespace KillerNotes.Screens
             if (isOn) words.Foreground = color is { } fill ? new ImmutableSolidColorBrush(Palette.On(fill)) : P.Flat("SelectionFg");
             var chip = new ToggleButton
             {
-                IsChecked = isOn, MinHeight = 42, MinWidth = 42, Padding = new(13, 0), CornerRadius = P.Corner(), BorderThickness = new(1), BorderBrush = edge,
+                IsChecked = isOn, MinHeight = 42, MinWidth = 42, Padding = new(13, 0), BorderThickness = new(1), BorderBrush = edge,
                 Background = !isOn ? Brushes.Transparent : color == null ? P["SelectionBg"] : edge,
                 Content = icon == null ? words : text.Length == 0 ? Icon(icon, 20, ink) : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { Icon(icon, icon == "x" ? 13 : 17, ink), words } },
                 Template = new FuncControlTemplate<ToggleButton>((chip, _) => new Border
@@ -247,7 +300,6 @@ namespace KillerNotes.Screens
                     [!Border.BackgroundProperty] = chip[!TemplatedControl.BackgroundProperty],
                     [!Border.BorderBrushProperty] = chip[!TemplatedControl.BorderBrushProperty],
                     [!Border.BorderThicknessProperty] = chip[!TemplatedControl.BorderThicknessProperty],
-                    [!Border.CornerRadiusProperty] = chip[!TemplatedControl.CornerRadiusProperty],
                     [!Border.PaddingProperty] = chip[!TemplatedControl.PaddingProperty],
                     Child = new ContentPresenter { [!ContentPresenter.ContentProperty] = chip[!ContentControl.ContentProperty], HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
                 }),
@@ -301,16 +353,26 @@ namespace KillerNotes.Screens
             if (before != null) { before.Margin = new(0, 0, 10, 0); DockPanel.SetDock(before, Dock.Left); row.Children.Add(before); }
             if (after != null) { DockPanel.SetDock(after, Dock.Right); row.Children.Add(after); }
             row.Children.Add(box);
+            double end = after == null ? 12 : 0;
+            var off = new Grain(P) { Margin = new(-12, 0, -end, 0) };
             var field = new Border
             {
-                Child = row,
+                Child = new Panel { Children = { off, row } },
                 MinHeight = height,
-                Padding = new(12, 0, after == null ? 12 : 0, 0),
+                Padding = new(12, 0, end, 0),
                 Background = P[FieldBrush],
                 BorderBrush = P["InputBorderBrush"],
                 BorderThickness = new(1),
-                CornerRadius = P.Corner(),
             };
+            // The text box fades by itself, so only what is behind it is left to fade.
+            off.Opacity = Tap.Faded;
+            void Show()
+            {
+                bool isOff = off.IsVisible = !box.IsEffectivelyEnabled && !IsClassic;
+                field.Background = isOff ? new ImmutableSolidColorBrush(P.Color(FieldBrush), Tap.Faded) : P[FieldBrush];
+            }
+            box.PropertyChanged += (_, e) => { if (e.Property == InputElement.IsEffectivelyEnabledProperty) Show(); };
+            Show();
             box.GotFocus += (_, _) => field.BorderBrush = P["PrimaryBrush"];
             box.LostFocus += (_, _) => field.BorderBrush = P["InputBorderBrush"];
             // Anywhere in the field is the text box.
@@ -337,8 +399,9 @@ namespace KillerNotes.Screens
 
         internal Control Switch(bool on, string name, Action<bool> changed)
         {
-            var knob = new Ellipse();
-            var track = new Border { Width = 44, Height = 24, CornerRadius = new(12), BorderThickness = new(2), Child = knob, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            Avalonia.Controls.Shapes.Shape knob = IsClassic ? new Ellipse() : new Rectangle();
+            var off = new Grain(P);
+            var track = new Border { Width = 44, Height = 24, CornerRadius = Round(12), BorderThickness = new(2), Child = new Panel { Children = { off, knob } }, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             var toggle = new ToggleButton
             {
                 IsChecked = on,
@@ -351,25 +414,22 @@ namespace KillerNotes.Screens
             void Draw()
             {
                 bool isOn = toggle.IsChecked == true;
-                track.Background = isOn ? P.Fill : Brushes.Transparent;
-                track.BorderBrush = isOn ? P["PrimaryBrush"] : P.Flat("DimTextBrush");
+                track.Background = isOn ? Picked : Brushes.Transparent;
+                track.BorderBrush = !isOn ? P.Flat("DimTextBrush") : IsClassic ? P["PrimaryBrush"] : Picked;
+                off.IsVisible = isOn && !toggle.IsEffectivelyEnabled;   // it fades by itself
                 knob.Width = knob.Height = isOn ? 16 : 12;
-                knob.Fill = isOn ? P.Flat("OnPrimaryBrush") : P.Flat("DimTextBrush");
+                knob.Fill = P.Flat(isOn ? OnPicked : "DimTextBrush");
                 knob.HorizontalAlignment = isOn ? HorizontalAlignment.Right : HorizontalAlignment.Left;
                 knob.Margin = new(isOn ? 2 : 3);
             }
             toggle.IsCheckedChanged += (_, _) => { Draw(); Try(() => changed(toggle.IsChecked == true)); };
+            toggle.PropertyChanged += (_, e) => { if (e.Property == InputElement.IsEffectivelyEnabledProperty) Draw(); };
             AutomationProperties.SetName(toggle, name);
             Draw();
             return toggle;
         }
 
         internal const double CardPadding = 14;
-
-        private double CardRadius => Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5);
-
-        /// <summary>The corners of what reaches a card's edge, just inside of its line.</summary>
-        internal double CardCorner => Math.Max(0, CardRadius - 1);
 
         /// <summary>What a card casts on the screen behind it. Nothing in 98SE, as on the desktop.</summary>
         internal BoxShadows Lift(string shadow) => P.Theme == "98SE" ? default : BoxShadows.Parse(shadow);
@@ -383,7 +443,6 @@ namespace KillerNotes.Screens
                 Background = Ground("MenuBackgroundBrush"),
                 BorderBrush = P["MenuBorderBrush"],
                 BorderThickness = new(1),
-                CornerRadius = new(CardRadius),
                 BoxShadow = Lift("0 8 28 0 #B0000000"),
                 Padding = new(CardPadding),
                 MaxWidth = 420,

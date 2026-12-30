@@ -135,8 +135,7 @@ namespace KillerNotes.Screens
             using (var draw = picture.CreateDrawingContext())
             {
                 var ink = k.P.Flat("OutlineBtnBrush");
-                double corner = k.P.Corner().TopLeft;
-                draw.DrawRectangle(k.P.Flat("PaneBrush"), new Pen(ink), new Rect(0.5, 0.5, wide - 1, High - 1), corner, corner);
+                draw.DrawRectangle(k.P.Flat("PaneBrush"), new Pen(ink), new Rect(0.5, 0.5, wide - 1, High - 1));
                 draw.DrawGeometry(ink, new Pen(ink, 1.2, lineJoin: PenLineJoin.Round), StreamGeometry.Parse("M13,11 L24,18 L13,25 Z"));
                 SoundView.Draw(draw, new(36, (High - WaveHigh) / 2, WaveWide, WaveHigh), WavEdit.Envelope(wav, 70), k, -1);
                 draw.DrawText(length, new(36 + WaveWide + 9, (High - length.Height) / 2));

@@ -125,8 +125,8 @@ namespace KillerNotes.Screens
         {
             var tap = K.IconButton(icon, name, action, size);
             tap.Width = tap.Height = tap.MinWidth = tap.MinHeight = ButtonWide;
-            (tap.CornerRadius, tap.BorderThickness, tap.BorderBrush) = (new(ButtonWide / 2), new(1), K.Veil(0.3));
-            tap.Colors(K.Veil(0.09), K.P.Flat("RowHoverBrush"));
+            (tap.CornerRadius, tap.BorderThickness, tap.BorderBrush) = (K.Round(ButtonWide / 2), new(1), K.Veil(0.3));
+            tap.Colors(K.Over(K.P.Color("TextBrush"), 0.09), K.P.Flat("RowHoverBrush"));
             (tap.Focusable, tap.Opacity) = (false, 0.65);
             if (AppView.Moves) tap.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) }];
             return tap;
@@ -1092,7 +1092,6 @@ namespace KillerNotes.Screens
             Background = k.Ground("MenuBackgroundBrush");
             BorderBrush = k.P["MenuBorderBrush"];
             BorderThickness = new(1);
-            CornerRadius = k.P.Corner("PanelCornerRadius");
             Cover(k.P);
             BoxShadow = k.Lift("0 4 16 0 #90000000");
             HorizontalAlignment = HorizontalAlignment.Center;

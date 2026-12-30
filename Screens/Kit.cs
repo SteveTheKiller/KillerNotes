@@ -32,22 +32,9 @@ namespace KillerNotes.Screens
         /// <summary>The app's name as its sign: one word in typewriter, one in paint.</summary>
         // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
         // drop the bigger word below the smaller one.
-        internal TextBlock Wordmark(double size)
-        {
-            var sign = new TextBlock
-            {
-                FlowDirection = FlowDirection.LeftToRight,
-                VerticalAlignment = VerticalAlignment.Center,
-                TextWrapping = TextWrapping.NoWrap,
-                ClipToBounds = false,   // the painted letters hang below the line
-            };
-            sign.Inlines = new Avalonia.Controls.Documents.InlineCollection
-            {
-                new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
-                new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") },
-            };
-            return sign;
-        }
+        internal AppName Wordmark(double size) => new(P,
+            new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
+            new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") });
 
         /// <summary>The icon with the name beside it. The word "Killer", from the top of its K to its baseline, is
         /// level with the middle of the icon, so the icon hangs below the baseline. The taller "Notes" and the
@@ -60,7 +47,7 @@ namespace KillerNotes.Screens
             var shown = sign.TextLayout.TextLines[0];
             double low = (line.BuildGeometry(default)!.Bounds.Top - line.Baseline) / 2 + shown.Baseline - shown.Height / 2;
             low += icon * 2.5 / 256;   // the shape in kn-icon.png sits 3.5 of 256 pixels above the middle, and on whole pixels 2.5 lands closest to it
-            sign.Margin = new(0, -low, 0, low);
+            sign.Margin = new(0, -low, sign.Past, low);
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), sign } };
         }
 

@@ -81,7 +81,7 @@ namespace KillerNotes.Screens
             var scrim = new Border { Background = new SolidColorBrush(Colors.Black, 0.55) };
             scrim.Tapped += (_, _) => app.Close(this);
             Children.Add(scrim);
-            Card = app.Kit.Card(scrolls ? new Scroller(content, new(Kit.CardPadding), new(app.Kit.CardCorner)) : content);
+            Card = app.Kit.Card(scrolls ? new Scroller(content, new(Kit.CardPadding)) : content);
             Card.Margin = new(app.Safe.Left + 18, app.Safe.Top + 18, app.Safe.Right + 18, app.Safe.Bottom + 18);
             Card.VerticalAlignment = VerticalAlignment.Center;
             Card.MaxWidth = width;
@@ -232,20 +232,20 @@ namespace KillerNotes.Screens
                 head.Margin = new(4, 2, 4, 8);
                 var both = new DockPanel { Children = { head } };
                 // What scrolls reaches the edges of the card, and its shadow too. With something below, it ends there.
-                double room = Kit.CardPadding, end = room, round = app.Kit.CardCorner;
+                double room = Kit.CardPadding, end = room;
                 if (below != null)
                 {
-                    (end, round) = (0, 0);
+                    end = 0;
                     var foot = new Border { Margin = new(-room, 0), Padding = new(room, isApart ? 4 : 0, room, 0), Child = below };
                     if (isApart) (foot.BorderBrush, foot.BorderThickness) = (app.Kit.P["MenuBorderBrush"], new(0, 1, 0, 0));
                     DockPanel.SetDock(foot, Dock.Bottom);
                     both.Children.Add(foot);
                 }
                 var columns = new Grid { ColumnDefinitions = new("*,Auto") };
-                columns.Children.Add(new Scroller(content, new(room, 0, beside == null ? room : 6, end), new(0, 0, beside == null ? round : 0, round)) { Margin = new(-room, 0, beside == null ? -room : 0, -end) });
+                columns.Children.Add(new Scroller(content, new(room, 0, beside == null ? room : 6, end)) { Margin = new(-room, 0, beside == null ? -room : 0, -end) });
                 if (beside != null)
                 {
-                    var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Child = new Scroller(beside, new(6, 0, room, end), new(0, 0, round, 0)) { Margin = new(0, 0, -room, -end) } };
+                    var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Child = new Scroller(beside, new(6, 0, room, end)) { Margin = new(0, 0, -room, -end) } };
                     Grid.SetColumn(edge, 1);
                     columns.Children.Add(edge);
                 }
@@ -283,7 +283,7 @@ namespace KillerNotes.Screens
                     var face = new Palette(k.P.Theme, accent)["SelectionBg"];
                     var pill = k.Button(new Control(), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
                     (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
-                    (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
+                    pill.BorderThickness = new(3);
                     pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
                     pill.Colors(face, face);
                     k.SayOn(pill, chosen);

@@ -71,7 +71,6 @@ namespace KillerNotes.Screens
 
             _left = K.Button(new Panel(), "", () => { if (_take != null) Pause(); else Transcribe(); }, 56);
             _main = K.Button(new Panel(), "", () => _ = Main(), Big);
-            _main.CornerRadius = K.P.Corner().TopLeft == 0 ? default : new(Big / 2);
             K.MakePrimary(_main);
             _trash = K.IconButton("trash", W["Btn_Delete"], () => _ = Discard(), 22, 56);
             var buttons = new Grid { ColumnDefinitions = new("56,Auto,56"), ColumnSpacing = 26, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 10, 0, 16), Children = { _left, _main, _trash } };

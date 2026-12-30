@@ -10,7 +10,8 @@ using W = System.Windows.Media;
 namespace KillerNotes.Screens
 {
     /// <summary>The film grain of the Windows app over a ground: the same tile, made by the same code
-    /// (Controls/GrainTexture.cs), as strong as the theme says. It lies under everything that is read.</summary>
+    /// (Controls/GrainTexture.cs), as strong as the theme says. It lies under everything that is read. What can be tapped has none:
+    /// it is one clean color, and gets the grain while it is off (Tap, Cut).</summary>
     internal sealed class Grain : Control
     {
         /// <summary>The setting's name in the Windows app. The app keeps it and tells <see cref="IsOn"/> before its first screen.</summary>
@@ -22,10 +23,11 @@ namespace KillerNotes.Screens
         internal Grain(Palette palette, double corner = 0)
         {
             (_corner, IsHitTestVisible) = (corner, false);
-            if (palette.GrainOpacity <= 0) return;
-            _tile = new() { Source = TileOf(palette), TileMode = M.TileMode.Tile, Stretch = M.Stretch.Fill, Opacity = palette.GrainOpacity };
-            M.RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+            _tile = TileFor(palette);
         }
+
+        private static M.ImageBrush? TileFor(Palette palette) => palette.GrainOpacity <= 0 ? null
+            : new() { Source = TileOf(palette), TileMode = M.TileMode.Tile, Stretch = M.Stretch.Fill, Opacity = palette.GrainOpacity };
 
         internal static bool IsOn { get; set; } = true;
 
@@ -33,7 +35,7 @@ namespace KillerNotes.Screens
         internal static void Turn(Control app, bool on)
         {
             IsOn = on;
-            foreach (var grain in app.GetVisualDescendants().OfType<Grain>()) grain.InvalidateVisual();
+            foreach (var grain in app.GetVisualDescendants().Where(v => v is Grain or Cut)) grain.InvalidateVisual();
         }
 
         private static Bitmap TileOf(Palette palette)
@@ -44,15 +46,20 @@ namespace KillerNotes.Screens
             return GrainTexture.Cached(key, () => GrainTexture.Generate(lean, palette.GrainHighlightsOnly)).Picture;
         }
 
-        public override void Render(M.DrawingContext to)
+        public override void Render(M.DrawingContext to) => Lay(to, this, _tile, new M.RectangleGeometry(new A.Rect(Bounds.Size), _corner, _corner));
+
+        /// <summary>Lays the grain on a piece that is being drawn.</summary>
+        internal static void Lay(M.DrawingContext to, A.Visual on, Palette palette, M.Geometry piece) => Lay(to, on, TileFor(palette), piece);
+
+        private static void Lay(M.DrawingContext to, A.Visual on, M.ImageBrush? brush, M.Geometry piece)
         {
-            if (!IsOn || _tile?.Source is not Bitmap tile) return;
+            if (!IsOn || brush?.Source is not Bitmap tile) return;
             // A phone is held closer than a monitor stands, so its specks are smaller. Each is a whole number
             // of the screen's own points, or they would be of different sizes.
-            double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+            double scaling = TopLevel.GetTopLevel(on)?.RenderScaling ?? 1;
             double side = tile.PixelSize.Width * Math.Max(1, Math.Round(scaling * 0.75)) / scaling;
-            _tile.DestinationRect = new(0, 0, side, side, A.RelativeUnit.Absolute);
-            to.DrawRectangle(_tile, null, new A.Rect(Bounds.Size), _corner, _corner);
+            brush.DestinationRect = new(0, 0, side, side, A.RelativeUnit.Absolute);
+            using (to.PushRenderOptions(new M.RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None })) to.DrawGeometry(brush, null, piece);
         }
     }
 

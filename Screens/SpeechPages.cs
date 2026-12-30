@@ -171,7 +171,7 @@ namespace KillerNotes.Screens
         private readonly NoteNode _picture;
         private readonly Transcription _work;
         private readonly TextBlock _status;
-        private readonly Border _done = new() { CornerRadius = new(2), Height = 4, HorizontalAlignment = HorizontalAlignment.Left };
+        private readonly Border _done = new() { Height = 4, HorizontalAlignment = HorizontalAlignment.Left };
         private readonly Border _track;
         private readonly TextBox _box;
         private readonly Border _field;
@@ -184,8 +184,8 @@ namespace KillerNotes.Screens
             _status = K.Text("", 15, "MutedTextBrush");
             _status.Margin = new(0, 6, 0, 12);
             AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
-            _done.Background = K.P.Fill;
-            _track = new Border { Height = 4, CornerRadius = new(2), Background = K.Veil(0.15), Child = _done };
+            (_done.Background, _done.CornerRadius) = (K.P.Fill, K.Round(2));
+            _track = new Border { Height = 4, CornerRadius = K.Round(2), Background = K.Veil(0.15), Child = _done };
             _track.SizeChanged += (_, _) => Follow();
             _cancel = K.IconButton("close", W["Btn_Cancel"], () => App.Close(this), 22, 56);
             (_cancel.HorizontalAlignment, _cancel.Margin) = (HorizontalAlignment.Center, new(0, 20, 0, 0));

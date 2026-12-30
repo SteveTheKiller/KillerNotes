@@ -19,7 +19,6 @@ namespace KillerNotes.Screens
         private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
         private readonly Dictionary<string, IImmutableBrush> _brushes = [];
-        private readonly Dictionary<string, double> _corners = [];
 
         internal Palette(string theme, string accent)
         {
@@ -68,8 +67,6 @@ namespace KillerNotes.Screens
 
         /// <summary>The red words are in, on a pane.</summary>
         internal Color DangerWords => _brushes.ContainsKey("DangerRed") ? Color("DangerRed") : Avalonia.Media.Color.FromRgb(0xE0, 0x44, 0x44);
-
-        internal CornerRadius Corner(string name = "ControlCornerRadius") => new(_corners.GetValueOrDefault(name, 0));
 
         internal bool IsDark => Luminance(Color("PaneBrush")) < 0.4;
 
@@ -128,9 +125,6 @@ namespace KillerNotes.Screens
                         var stops = element.Descendants().Where(e => e.Name.LocalName == "GradientStop")
                             .Select(e => new ImmutableGradientStop(Number(e, "Offset", 0), Avalonia.Media.Color.Parse((string)e.Attribute("Color")!))).ToList();
                         _brushes[key] = new ImmutableLinearGradientBrush(stops, startPoint: Place(element, "StartPoint", "0,0"), endPoint: Place(element, "EndPoint", "1,1"));
-                        break;
-                    case "CornerRadius":
-                        _corners[key] = double.Parse(element.Value.Split(',')[0], CultureInfo.InvariantCulture);
                         break;
                     case "Double" when key == "GrainOpacity":
                         GrainOpacity = double.Parse(element.Value, CultureInfo.InvariantCulture);

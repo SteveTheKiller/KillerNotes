@@ -25,7 +25,10 @@ namespace KillerNotes.Screens
         internal static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<Cut, IBrush?>("Fill");
         internal static readonly StyledProperty<IBrush?> LineProperty = AvaloniaProperty.Register<Cut, IBrush?>("Line");
 
-        static Cut() => AffectsRender<Cut>(FillProperty, LineProperty, PaddingProperty, InsetProperty);
+        /// <summary>Whose film grain lies on the piece while its button is off.</summary>
+        internal Palette? Look { get; init; }
+
+        static Cut() => AffectsRender<Cut>(FillProperty, LineProperty, PaddingProperty, InsetProperty, IsEffectivelyEnabledProperty);
 
         // How far each corner stands inside the largest piece: x and y of the top left, top right, bottom right, bottom left.
         private static readonly double[][] Cuts =
@@ -85,7 +88,12 @@ namespace KillerNotes.Screens
             var box = new Rect(Bounds.Size).Deflate(GetValue(InsetProperty));
             if (box.Width <= 0 || box.Height <= 0) return;
             Point[] corners = [.. Corners(Place, box.Width, box.Height).Select(corner => corner + box.Position)];
-            if (GetValue(FillProperty) is { } fill) context.DrawGeometry(fill, null, new PolylineGeometry(corners, true));
+            if (GetValue(FillProperty) is { } fill)
+            {
+                var piece = new PolylineGeometry(corners, true);
+                context.DrawGeometry(fill, null, piece);
+                if (!IsEffectivelyEnabled && Look is { } look && Tap.IsFace(fill)) Grain.Lay(context, this, look, piece);
+            }
             double line = Padding.Top;
             if (line > 0 && GetValue(LineProperty) is { } ink)
                 context.DrawGeometry(null, new Avalonia.Media.Pen(ink, line, lineJoin: PenLineJoin.Miter), new PolylineGeometry(Inside(corners, line / 2), true));

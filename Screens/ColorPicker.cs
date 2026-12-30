@@ -76,7 +76,7 @@ namespace KillerNotes.Screens
                 Width = Ring, Height = Ring,
                 Children = { new Ellipse { Stroke = Brushes.Black, StrokeThickness = 4, Opacity = 0.55 }, new Ellipse { Stroke = Brushes.White, StrokeThickness = 2, Margin = new(1) } },
             };
-            var bar = new Border { Width = StripWidth + 6, Height = 12, CornerRadius = k.P.Corner(), BorderBrush = Brushes.Black, BorderThickness = new(1), Child = new Border { BorderBrush = Brushes.White, BorderThickness = new(2), CornerRadius = k.P.Corner() } };
+            var bar = new Border { Width = StripWidth + 6, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new(1), Child = new Border { BorderBrush = Brushes.White, BorderThickness = new(2) } };
             Border Area(string name, double width, Control mark, params Control[] layers)
             {
                 var over = new Canvas { Children = { mark } };
@@ -93,7 +93,7 @@ namespace KillerNotes.Screens
             var number = k.Box("#RRGGBB");
             AutomationProperties.SetName(number, w["Color_Hex"]);
             (number.MaxLength, number.FlowDirection) = (7, FlowDirection.LeftToRight);
-            var sample = new Border { CornerRadius = k.P.Corner(), BorderBrush = k.P["InputBorderBrush"], BorderThickness = new(1), MinHeight = 50 };
+            var sample = new Border { BorderBrush = k.P["InputBorderBrush"], BorderThickness = new(1), MinHeight = 50 };
 
             void Sync(bool typed = false)
             {
@@ -164,7 +164,7 @@ namespace KillerNotes.Screens
                         app.Settings[Saved] = string.Join(",", all.Select(Hex));
                         replaces = false;
                         Keep();
-                    }).Colors(new SolidColorBrush(color), new SolidColorBrush(color, 0.7));
+                    }).Colors(new SolidColorBrush(color), k.Over(color, 0.7));
                 }
                 // Puts the color of now in the place that is tapped next.
                 var replace = Slot(k.Icon("keep", 20, replaces ? "SelectionFg" : "TextBrush"), w["Btn_Replace"], () => { replaces = !replaces; Keep(); });

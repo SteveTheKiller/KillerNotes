@@ -111,9 +111,6 @@ namespace KillerNotes.Screens
             var create = K.Button(new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new(8, 0), Child = plus }, W["Card_NewNote"], () => _app.NewNote(), 44);
             var more = K.IconButton("down", W["TT_NewMenu"], ChooseNew, 12, 42, K.OnPrimary);
             foreach (var part in new[] { create, more }) K.MakePrimary(part);
-            double corner = K.P.Corner().TopLeft;
-            create.CornerRadius = new(corner, 0, 0, corner);
-            more.CornerRadius = new(0, corner, corner, 0);
             create.HorizontalAlignment = HorizontalAlignment.Stretch;
             more.Margin = new(Cut.GetIsOn(this) ? 6 : 1, 0, 0, 0);
             bool down = !Sort.EndsWith("asc", StringComparison.Ordinal);
@@ -321,7 +318,7 @@ namespace KillerNotes.Screens
 
         private Border Number(int count) => new()
         {
-            Child = K.Text(count.ToString(CultureInfo.InvariantCulture), 12, "MutedTextBrush"), Background = K.Veil(0.12), CornerRadius = new(9),
+            Child = K.Text(count.ToString(CultureInfo.InvariantCulture), 12, "MutedTextBrush"), Background = K.Veil(0.12), CornerRadius = K.Round(9),
             Padding = new(7, 1), VerticalAlignment = VerticalAlignment.Center,
         };
 
@@ -394,7 +391,7 @@ namespace KillerNotes.Screens
             return new Border
             {
                 Child = new TextBlock { Text = tag, FontSize = 11.5, Foreground = new SolidColorBrush(Palette.On(color)) },
-                Background = new SolidColorBrush(color), CornerRadius = new(3), Padding = new(6, 1), Margin = new(0, 0, 4, 2),
+                Background = new SolidColorBrush(color), CornerRadius = K.Round(3), Padding = new(6, 1), Margin = new(0, 0, 4, 2),
             };
         }
 
