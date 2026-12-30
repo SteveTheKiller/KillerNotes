@@ -94,6 +94,10 @@ namespace KillerNotes.Screens
         /// <summary>Where the camera is in the top edge of the screen. Null where there is none.</summary>
         internal virtual Avalonia.Rect? CameraHole(double scale) => null;
 
+        /// <summary>The camera in the left or the right edge, where a phone on its side has it, measured from the
+        /// top left. Null where there is none.</summary>
+        internal virtual Avalonia.Rect? SideCamera(double scale, bool right) => null;
+
         /// <summary>Keeps the screen on while something is worked out that a locked phone would break off.</summary>
         internal virtual void StayAwake(bool on) { }
 

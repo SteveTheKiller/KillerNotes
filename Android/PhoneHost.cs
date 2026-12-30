@@ -102,8 +102,15 @@ namespace KillerNotes.Phone
         }
 
         internal override Avalonia.Rect? CameraHole(double scale) =>
-            OperatingSystem.IsAndroidVersionAtLeast(29) && activity.Window?.DecorView.RootWindowInsets?.DisplayCutout?.BoundingRectTop is { IsEmpty: false } hole
-                ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
+            OperatingSystem.IsAndroidVersionAtLeast(29) ? Place(Cutout?.BoundingRectTop, scale) : null;
+
+        internal override Avalonia.Rect? SideCamera(double scale, bool right) =>
+            OperatingSystem.IsAndroidVersionAtLeast(29) ? Place(right ? Cutout?.BoundingRectRight : Cutout?.BoundingRectLeft, scale) : null;
+
+        private Android.Views.DisplayCutout? Cutout => activity.Window?.DecorView.RootWindowInsets?.DisplayCutout;
+
+        private static Avalonia.Rect? Place(Android.Graphics.Rect? hole, double scale) => hole is { IsEmpty: false }
+            ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
 
         internal override bool HasKeyboard =>
             activity.Resources?.Configuration is { Keyboard: KeyboardType.Qwerty, HardKeyboardHidden: HardKeyboardHidden.No };

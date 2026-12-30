@@ -39,10 +39,10 @@ namespace KillerNotes.Screens.Tests
             return [.. all.Zip(all.Skip(1), (a, b) => Math.Round(phone.Middle(Find(phone, b)).Y - phone.Middle(Find(phone, a)).Y))];
         }
 
-        private Task Run(Action<Phone> test, double width, double height, bool full = false)
+        private Task Run(Action<Phone> test, double width, double height, bool full = false, string theme = "Dark", string language = "EnUS")
         {
             long id = Add("Printers", Notes.From("<P>First line of the note</P>"));
-            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["LastNote"] = NoteStore.ActiveDbFile + "|" + id, ["FullScreen"] = full ? "1" : "0" };
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["LastNote"] = NoteStore.ActiveDbFile + "|" + id, ["FullScreen"] = full ? "1" : "0", ["Theme"] = theme, ["Locale"] = language };
             return Phone.Run(Folder, phone =>
             {
                 if (full) { phone.Host.Edges = new(0, 54, 0, 24); phone.App.ApplyFullScreen(); }
@@ -115,18 +115,140 @@ namespace KillerNotes.Screens.Tests
             Assert.All(Steps(phone), step => Assert.Equal(60, step));
         }, 412, 780);
 
+        [Theory]
+        [InlineData("Dark", true)]
+        [InlineData("Light", true)]
+        [InlineData("TrashPolka", true)]
+        [InlineData("98SE", false)]
+        public Task EveryButtonInThePanelIsCutFromPaperAndNoneIsCutOff(string theme, bool isCut)
+        {
+            Add("Van checklist", Notes.From("<P>First line of the note</P>"));
+            return Run(phone =>
+            {
+                var w = phone.App.Kit.W;
+                var buttons = phone.App.Side.GetVisualDescendants().OfType<Tap>().Where(b => b.IsEffectivelyVisible).ToArray();
+                Assert.True(buttons.Length >= Rail(phone).Length + 9);
+                Assert.All(buttons, b => Assert.Equal(isCut, b.GetVisualDescendants().OfType<Cut>().Any()));
+                Assert.DoesNotContain(phone.App.GetVisualDescendants().OfType<Cut>(), one => !one.GetVisualAncestors().Contains(phone.App.Side));
+
+                var open = buttons.Single(b => Avalonia.Automation.AutomationProperties.GetItemStatus(b) == w["Db_FlagActive"]);
+                Assert.Equal(isCut, open.BorderBrush is Avalonia.Media.ISolidColorBrush { Color.A: 0 });   // filled, without a line
+                var rest = open.Background;
+                open.IsMarked = true;
+                Assert.NotSame(rest, open.Background);
+                if (!isCut) return;
+
+                // Those that touch each other or the panel's edge stay inside their place.
+                foreach (string name in Rail(phone).Concat([Arrow(phone), w["TT_Lock"], w["TT_Databases"], w["TT_SearchFilters"]]))
+                    foreach (var corner in Corners(Find(phone, name)))
+                        Assert.True(new Rect(Find(phone, name).Bounds.Size).Contains(corner), $"{name} {corner}");
+                // The list cuts off what reaches past it, and two rows never touch.
+                var rows = buttons.Where(b => b.FindAncestorOfType<HoldTap>() != null).OrderBy(b => phone.Middle(b).Y).ToArray();
+                Assert.Equal(2, rows.Length);
+                var list = rows[0].FindAncestorOfType<Scroller>()!;
+                Rect Piece(Control row)
+                {
+                    var corners = Corners(row).Select(c => row.TranslatePoint(c, list)!.Value).ToArray();
+                    return new(new Point(corners.Min(c => c.X), corners.Min(c => c.Y)), new Point(corners.Max(c => c.X), corners.Max(c => c.Y)));
+                }
+                Assert.All(rows, row => Assert.True(Piece(row).X >= 0 && Piece(row).Right <= list.Bounds.Width, $"{Piece(row)}"));
+                Assert.True(Piece(rows[0]).Bottom <= Piece(rows[1]).Top);
+                Control make = Find(phone, w["Card_NewNote"]), more = Find(phone, w["TT_NewMenu"]);
+                Assert.True(Corners(make).Max(c => make.TranslatePoint(c, phone.Window)!.Value.X) < Corners(more).Min(c => more.TranslatePoint(c, phone.Window)!.Value.X));
+            }, Short, Long, theme: theme);
+        }
+
+        private static Point[] Corners(Control button)
+        {
+            var inset = button.GetVisualDescendants().OfType<Cut>().Single().GetValue(Cut.InsetProperty);
+            return [.. Cut.Corners(((Panel)button.Parent!).Children.IndexOf(button), button.Bounds.Width - inset.Left - inset.Right, button.Bounds.Height - inset.Top - inset.Bottom).Select(c => c + new Point(inset.Left, inset.Top))];
+        }
+
+        // Three of the icons more than fit, as on a small phone on its side.
+        [Theory]
+        [InlineData("Dark", true)]
+        [InlineData("98SE", false)]
+        public Task ARailThatDoesNotFitScrollsOnItsOwnAndFadesWhereItGoesOn(string theme, bool fades) => Run(phone =>
+        {
+            var rail = Find(phone, Gear(phone)).FindAncestorOfType<Scroller>()!;
+            Assert.True(rail.Extent.Height > rail.Viewport.Height);
+            Assert.Equal((false, fades), Faded(rail));
+            rail.ScrollToEnd();
+            phone.Settle();
+            Assert.Equal((fades, false), Faded(rail));
+            Assert.Equal((0, 0), (rail.ShadowAbove, rail.ShadowBelow));
+        }, 640, 312, theme: theme);
+
+        [Fact]
+        public Task ARailThatFitsHasNoFade() => Run(phone => Assert.Equal((false, false), Faded(Find(phone, Gear(phone)).FindAncestorOfType<Scroller>()!)), Short, Long);
+
+        /// <summary>Whether what scrolls is gone at the upper and at the lower edge.</summary>
+        private static (bool, bool) Faded(Scroller rail) => rail.OpacityMask is Avalonia.Media.IGradientBrush mask
+            ? (mask.GradientStops[0].Color.A < 128, mask.GradientStops[^1].Color.A < 128) : (false, false);
+
+        // A box of the same size is not the same size to the eye: a chevron leaves more of it empty than a gear.
         // The list is read again and again, and the lock is drawn anew each time.
         [Theory]
-        [InlineData(Short, Long)]
-        [InlineData(Long, Short)]
-        [InlineData(360, 720)]
-        public Task TheLineAtTheTopLooksAsLargeAsTheRail(double width, double height) => Run(phone =>
+        [InlineData(Short, Long, false)]
+        [InlineData(Short, Long, true)]
+        [InlineData(Long, Short, false)]
+        [InlineData(360, 720, false)]
+        public Task EveryIconLooksAsLargeAsTheGear(double width, double height, bool locked) => Run(phone =>
         {
-            phone.App.Side.Refresh();
-            phone.Settle();
-            double rail = Drawn(phone, Gear(phone)).Height;
-            foreach (string name in new[] { Arrow(phone), phone.App.Kit.W["TT_Lock"], phone.App.Kit.W["TT_Databases"] })
-                Assert.InRange(Drawn(phone, name).Height / rail, 0.8, 1.05);
+            for (int turn = 0; turn < 2; turn++)
+            {
+                double gear = Longest(Gear(phone));
+                Assert.InRange(gear, 32, 34);
+                foreach (string name in new[] { Arrow(phone), phone.App.Kit.W["TT_Lock"], phone.App.Kit.W["TT_Databases"] })
+                    Assert.True(Math.Abs(Longest(name) - gear) < 1, $"{name} is {Longest(name)} and the gear {gear}");
+                if (locked) NoteStore.SetPassword("test-password-1");
+                phone.App.Side.Refresh();
+                phone.Settle();
+            }
+            double Longest(string name) => Math.Max(Drawn(phone, name).Width, Drawn(phone, name).Height);
         }, width, height);
+
+        /// <summary>Ways to hold a phone in full screen. A camera at the side is where Android has it, from the left of the screen.</summary>
+        public enum Held { OnItsSide, OnItsOtherSide, WithButtonsAtTheSide, WithACameraInTheCorner }
+
+        [Theory]
+        [InlineData(Held.OnItsSide, "EnUS")]
+        [InlineData(Held.OnItsOtherSide, "EnUS")]
+        [InlineData(Held.OnItsSide, "Ar")]
+        [InlineData(Held.OnItsOtherSide, "Ar")]
+        [InlineData(Held.WithButtonsAtTheSide, "EnUS")]
+        [InlineData(Held.WithACameraInTheCorner, "EnUS")]
+        public Task OnItsSideTheNameStandsAtTheEdge(Held held, string language) => Run(phone =>
+        {
+            (phone.Host.Edges, phone.Host.SideHole) = held switch
+            {
+                Held.OnItsSide => (new Thickness(54, 0, 0, 24), new Rect(0, 217, 54, 50)),
+                Held.OnItsOtherSide => (new Thickness(0, 0, 54, 24), new Rect(Long - 54, 217, 54, 50)),
+                Held.WithButtonsAtTheSide => (new Thickness(54, 0, 0, 0), (Rect?)null),
+                _ => (new Thickness(54, 0, 0, 24), new Rect(0, 10, 54, 50)),
+            };
+            phone.App.Settings["FullScreen"] = "1";
+            phone.App.ApplyFullScreen();
+            phone.Settle();
+            phone.Picture($"head-{held}-{language}");
+            var full = phone.App.Kit.Brand(48, 20, 9);
+            full.Measure(Size.Infinity);
+            var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<Image>().First().GetVisualParent<StackPanel>()!;
+            var name = new Rect(brand.Bounds.Size).TransformToAABB(brand.TransformToVisual(phone.Window)!.Value);
+            // The strip beside the camera is what the lock and the books leave it too little of elsewhere.
+            if (held == (language == "Ar" ? Held.OnItsOtherSide : Held.OnItsSide)) Assert.Equal(full.DesiredSize.Width, name.Width, 1.0);
+            else Assert.True(name.Width >= 180, $"{name.Width}");
+            // Clear of the round corner of the screen, and of what lies over that corner.
+            double from = language == "Ar" ? Long - name.Right : name.Left;
+            Assert.Equal(held is Held.OnItsSide or Held.OnItsOtherSide ? 22 : 76, from, 0.6);
+
+            // Nothing else of the panel lies under the camera, the notes neither.
+            if (phone.Host.SideHole is not { } camera) return;
+            foreach (var part in phone.App.Side.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c is TextBlock { Text.Length: > 0 } or Avalonia.Controls.Shapes.Path or Image or HoldTap))
+            {
+                var place = new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(phone.Window)!.Value);
+                Assert.False(place.Intersects(camera), $"{part} {place} is under the camera");
+            }
+        }, Long, Short, language: language);
     }
 }

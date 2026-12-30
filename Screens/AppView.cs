@@ -223,6 +223,7 @@ namespace KillerNotes.Screens
             Hole = FindHole(top);
             if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
             _root.Margin = new(0, 0, 0, _keyboard);
+            SizePanel();   // what a camera takes at the side comes on top of its width
             Note.Place();
             Side.Place();
             foreach (var layer in _layers) if (layer.View is Page page) page.Place();
@@ -231,6 +232,16 @@ namespace KillerNotes.Screens
         /// <summary>The camera that the line at the top goes around in full screen, measured from where the
         /// text begins. Null where that line stays below whatever is at the top.</summary>
         internal Rect? Hole { get; private set; }
+
+        /// <summary>How far something between these two heights has to stay from the edge where the text begins. Nothing
+        /// where only a camera above or below it covers that side, as on a phone on its side.</summary>
+        internal double StartBeside(double top, double bottom)
+        {
+            bool right = FlowDirection == FlowDirection.RightToLeft;
+            if (Safe.Left <= 0 || Host.SideCamera(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1, right) is not { } camera) return Safe.Left;
+            double strip = right ? Bounds.Width - camera.Left : camera.Right;
+            return (camera.Top >= bottom || camera.Bottom <= top) && strip >= Safe.Left - 1 ? 0 : Safe.Left;   // a wider strip has navigation buttons in it
+        }
 
         /// <summary>Where the line at the top begins.</summary>
         internal double HeadTop => Hole == null ? Safe.Top : 0;
@@ -787,11 +798,17 @@ namespace KillerNotes.Screens
             var home = IsWide ? _beside : _over;
             if (Side.Parent is Panel other && !ReferenceEquals(other, home)) other.Children.Remove(Side);
             if (Side.Parent == null) home.Children.Add(Side);
-            Side.Width = IsWide ? PanelWidth + Safe.Left : Wide;
-            _over.Width = Wide;
+            SizePanel();
             _beside.IsVisible = IsWide && _panelOpen;
             Slide(_panelOpen ? 0 : -Wide, animate: false);
             Note.Place();
+        }
+
+        private void SizePanel()
+        {
+            Side.Width = IsWide ? PanelWidth + Safe.Left : Wide;
+            _over.Width = Wide;
+            if (!IsWide && !_panelOpen && !_swiping) _slide.X = -Wide;   // all of it is out of sight
         }
 
         internal void OpenPanel()

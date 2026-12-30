@@ -71,6 +71,9 @@ namespace KillerNotes.Screens.Tests
         internal override Thickness? FullScreenEdges(double scale) => Edges;
         internal Rect? Hole { get; set; }
         internal override Rect? CameraHole(double scale) => Hole;
+        /// <summary>The camera at the side of a phone on its side.</summary>
+        internal Rect? SideHole { get; set; }
+        internal override Rect? SideCamera(double scale, bool right) => SideHole is { } hole && hole.X > 0 == right ? hole : null;
 
         internal TestFinger? Finger { get; set; }
         internal List<string> Shared { get; } = [];

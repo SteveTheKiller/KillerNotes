@@ -23,8 +23,8 @@ namespace KillerNotes.Screens
     internal sealed class SidePanel : Surface
     {
         internal const double RailWidth = 50;
-        // A chevron leaves a third of its box empty and a gear a sixth, so it takes more to look as large.
-        private const double RailIcon = 40, HeadIcon = 36, Arrow = 48;
+        // Each leaves another part of its box empty, and with these all are drawn as large as the gear.
+        private const double RailIcon = 40, LockIcon = 40, BooksIcon = 44, Arrow = 50;
         private const double HeadHeight = 52, Apart = 60, Together = 46;
 
         private readonly AppView _app;
@@ -36,6 +36,7 @@ namespace KillerNotes.Screens
         private Tap? _sign;
         private SyncBrief? _signed;   // what it shows
         private Grid? _all;
+        private DockPanel? _head;
         private Tap? _lock;
         private StackPanel? _rail;
         private string _searched = "";   // what the list was last made for
@@ -65,7 +66,9 @@ namespace KillerNotes.Screens
             BorderBrush = K.P.Flat("PaneBorderBrush");
             BorderThickness = new(0, 0, 1, 0);
             Cover(K.P);
-            _all = new Grid { ColumnDefinitions = new("*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
+            Cut.SetIsOn(this, K.P.Theme != "98SE");
+            // What the camera takes at the side, the list, and the rail.
+            _all = new Grid { ColumnDefinitions = new("0,*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
             // On a narrow screen it gets smaller, never cut off.
             var brand = new Viewbox
@@ -76,13 +79,15 @@ namespace KillerNotes.Screens
             var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
             about.Padding = new(2, 0);
-            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), HeadIcon, Tool);
-            var head = new DockPanel { Margin = new(10, 0, 0, 0) };
-            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), HeadIcon, Tool);
-            foreach (var tool in new[] { _lock, _books }) { DockPanel.SetDock(tool, Dock.Right); head.Children.Add(tool); }
-            head.Children.Add(about);
-            _all.Children.Add(head);
-            Put(K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), Arrow), 0, 1);
+            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), LockIcon, Tool);
+            _head = new DockPanel();
+            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), BooksIcon, Tool);
+            foreach (var tool in new[] { _lock, _books }) { DockPanel.SetDock(tool, Dock.Right); _head.Children.Add(tool); }
+            _head.Children.Add(about);
+            Grid.SetColumnSpan(_head, 2);
+            _all.Children.Add(_head);
+            var close = K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), Arrow);
+            Put(close, 0, 1);
 
             _search = K.Box(W.Name("SearchPlaceholder"));
             _search.Text = search;
@@ -96,7 +101,8 @@ namespace KillerNotes.Screens
                 _typed.Stop();
                 _typed.Start();
             };
-            var field = K.Field(_search, before: K.Icon("search", 17, "DimTextBrush"), after: K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44), height: 44);
+            var filter = K.IconButton("filter", W["TT_SearchFilters"], ChooseFilter, 18, 44);
+            var field = K.Field(_search, before: K.Icon("search", 17, "DimTextBrush"), after: filter, height: 44);
             field.Margin = new(12, 2, 0, 8);
             Put(field, 1, 0);
 
@@ -109,7 +115,7 @@ namespace KillerNotes.Screens
             create.CornerRadius = new(corner, 0, 0, corner);
             more.CornerRadius = new(0, corner, corner, 0);
             create.HorizontalAlignment = HorizontalAlignment.Stretch;
-            more.Margin = new(1, 0, 0, 0);
+            more.Margin = new(Cut.GetIsOn(this) ? 6 : 1, 0, 0, 0);
             bool down = !Sort.EndsWith("asc", StringComparison.Ordinal);
             var order = new StackPanel { Orientation = Orientation.Horizontal, Children = { K.Icon(Sort.StartsWith("title", StringComparison.Ordinal) ? "title" : Sort == "custom" ? "custom" : "clock", 20) } };
             if (Sort != "custom") order.Children.Add(K.Icon(down ? "arrowdown" : "arrowup", 14));
@@ -127,7 +133,10 @@ namespace KillerNotes.Screens
                 ItemTemplate = new FuncDataTemplate<Shown>((shown, _) => shown == null ? null : Draw(shown.Row)),
             };
             _rows.Clear();
-            _scroll = new Scroller(list) { Margin = new(12, 0, 0, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            // The list cuts off what reaches past it, so a cut row has its room inside.
+            double inside = Cut.GetIsOn(this) ? 4 : 0;
+            list.Margin = new(inside, 0, 0, 0);
+            _scroll = new Scroller(list) { Margin = new(12 - inside, 0, 0, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             Put(_scroll, 3, 0);
 
             _count = K.Text("", 12.5, "DimTextBrush", TextWrapping.NoWrap);
@@ -150,7 +159,10 @@ namespace KillerNotes.Screens
                 ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
             }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, RailIcon, Together));
-            Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+            Put(new Scroller(rail) { Fades = true, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+            // These touch each other or an edge, and nothing of them reaches past it.
+            foreach (var edge in new Control[] { _lock, _books, close, filter, _sign, rail }) Cut.SetInset(edge, new(3));
+            Cut.SetInset(about, new(4));
 
             Child = _all;
             Place();
@@ -160,7 +172,7 @@ namespace KillerNotes.Screens
         private void Put(Control control, int row, int column, int rows = 1)
         {
             Grid.SetRow(control, row);
-            Grid.SetColumn(control, column);
+            Grid.SetColumn(control, column + 1);
             Grid.SetRowSpan(control, rows);
             _all!.Children.Add(control);
         }
@@ -176,13 +188,16 @@ namespace KillerNotes.Screens
                 else if (hole.Right > end - Tool) lockGap = end - hole.Left;
                 else booksGap = Math.Max(0, end - Tool - hole.Left);
             }
-            Padding = new(_app.Safe.Left, top, 0, _app.Safe.Bottom);
+            Padding = new(0, top, 0, _app.Safe.Bottom);
+            _all?.ColumnDefinitions[0].Width = new(_app.Safe.Left);
+            // At the very top of the screen the name keeps clear of the round corner.
+            _head?.Margin = new(_app.StartBeside(0, top + HeadHeight) + (top < 8 ? 20 : 10), 0, 0, 0);
             _lock?.Margin = new(0, 0, lockGap, 0);
             _books?.Margin = new(0, 0, booksGap, 0);
             // The buttons grow and not the gaps, so that a finger never lands between two of them.
             var tools = _rail?.Children ?? [];
-            // The 4 keep the uppermost as far from the arrow as from the next one.
-            double tall = tools.Count * Apart + 4 + HeadHeight + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
+            // The 5 keep the uppermost as far from the arrow as from the next one.
+            double tall = tools.Count * Apart + 5 + HeadHeight + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
             foreach (var tool in tools) tool.MinHeight = tall;
         }
 
@@ -216,7 +231,7 @@ namespace KillerNotes.Screens
         {
             if (!NoteStore.IsOpen || _all == null) return;
             _searched = _search?.Text ?? "";
-            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", HeadIcon);
+            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", LockIcon);
             List<ListRow> rows;
             try { rows = NoteList.Rows(Search, Sort, _app.Settings.Is("TrashCollapsed", true), _app.Settings["SubgroupsOnTop"] != "0"); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); return; }
@@ -299,6 +314,7 @@ namespace KillerNotes.Screens
             }, 40), () => Sheets.Group(_app, group));
             row.Tap.HorizontalContentAlignment = HorizontalAlignment.Left;
             row.Tap.Padding = new(2, 0);
+            row.Margin = Between(default);
             AutomationProperties.SetItemStatus(row.Tap, W[group.Collapsed ? "Phone_Collapsed" : "Phone_Expanded"]);
             return row;
         }
@@ -319,9 +335,12 @@ namespace KillerNotes.Screens
             }, 44), () => _app.Watch(Sheets.EmptyTrash(_app)));
             row.Tap.HorizontalContentAlignment = HorizontalAlignment.Left;
             row.Tap.Padding = new(2, 0);
-            row.Margin = new(0, 8, 0, 0);
+            row.Margin = Between(new(0, 8, 0, 0));
             return row;
         }
+
+        /// <summary>The room around a row of the list. A cut one reaches up to 4 past its place, and never into the next.</summary>
+        private Thickness Between(Thickness flat) => Cut.GetIsOn(this) ? new(0, Math.Max(3, flat.Top), 4, 3) : flat;
 
         private Control DrawNote(NoteRecord note)
         {
@@ -361,11 +380,12 @@ namespace KillerNotes.Screens
             AutomationProperties.SetItemStatus(tap, string.Join(", ", new[] { open ? W["Db_FlagActive"] : null, note.Pinned ? W["TT_PinBadge"] : null, note.IsDeleted ? W["Trash"] : null }.OfType<string>()));
             tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             tap.Padding = Density == 2 ? new(8, 4) : new(8, 7);
+            bool cut = Cut.GetIsOn(this);
             tap.BorderThickness = new(1);
-            tap.BorderBrush = open ? K.P["PrimaryBrush"] : Brushes.Transparent;
-            if (open) tap.Colors(K.P["SelectionBg"], K.Pressed(K.P.Color("SelectionBg")));
+            tap.BorderBrush = open && !cut ? K.P["PrimaryBrush"] : Brushes.Transparent;
+            if (open) tap.Colors(K.P["SelectionBg"], cut ? K.Pressed(K.P["SelectionBg"]) : K.Pressed(K.P.Color("SelectionBg")));
             else tap.Colors(null, K.P.Flat("RowHoverBrush"));
-            return new HoldTap(_app, tap, () => Sheets.Note(_app, note)) { Margin = new(0, 1, 2, 1) };
+            return new HoldTap(_app, tap, () => Sheets.Note(_app, note)) { Margin = Between(new(0, 1, 2, 1)) };
         }
 
         internal Border Chip(string tag)
