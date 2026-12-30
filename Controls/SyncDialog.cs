@@ -36,7 +36,10 @@ namespace KillerNotes.Controls
         /// Names, times and sizes with English letters in an Arabic or Hebrew text. Without this "Laptop (2)" stands there with one of
         /// its brackets at the wrong end, and "1:34 AM" as "AM 1:34".
         /// </summary>
-        internal static SyncWriter InOrder(SyncWriter by) => new SyncWriter(by.Text, (day, time) => Services.BidiText.Date(by.Date(day, time))!, bytes => Services.BidiText.LeftToRight(by.Size(bytes))!) { Name = name => Services.BidiText.Isolate(name)! };
+        internal static SyncWriter InOrder(SyncWriter by) => new SyncWriter(by.Text, (day, time) => Turned ? Services.BidiText.Date(by.Date(day, time))! : by.Date(day, time), bytes => Turned ? Services.BidiText.LeftToRight(by.Size(bytes))! : by.Size(bytes)) { Name = InOrder };
+        /// <summary>A name that reads the other way than the app does. Any other stays as it is, because the marks are in the text for whoever reads or looks for it.</summary>
+        internal static string InOrder(string name) => Services.BidiText.ReadsRightToLeft(name) is { } its && its != Turned ? Services.BidiText.Isolate(name)! : name;
+        private static bool Turned => Services.LayoutDirection.Current == FlowDirection.RightToLeft;
         /// <summary>For an app that still gives the name. It isn't needed, because the window takes the open file's.</summary>
         internal SyncDialogApp(string title, SyncWriter writer) : this(writer) { }
         internal SyncWriter Writer { get; }
@@ -93,7 +96,7 @@ namespace KillerNotes.Controls
         }.ToDictionary(k => "Str_Sync_" + k.Key, k => k.With, StringComparer.Ordinal);
 
         private static string Word(string key) => Application.Current?.TryFindResource(key) as string ?? key;
-        internal static string Text(string key, params object[] with) => with.Length == 0 ? Word("Str_Sync_" + key) : string.Format(Word("Str_Sync_" + key), with.Select(w => w is string name ? Services.BidiText.Isolate(name)! : w).ToArray());
+        internal static string Text(string key, params object[] with) => with.Length == 0 ? Word("Str_Sync_" + key) : string.Format(Word("Str_Sync_" + key), with.Select(w => w is string name ? SyncDialogApp.InOrder(name) : w).ToArray());
         /// <summary>For a screen reader, which reads the words in the order they're in.</summary>
         internal static string Spoken(string text) => text.Replace("\u200E", "").Replace("\u200F", "");
 
@@ -344,7 +347,7 @@ namespace KillerNotes.Controls
         /// <summary>A device in a list, with one line about it.</summary>
         private static Grid Named(string device, string more, Button? button)
         {
-            var name = Words(Services.BidiText.Isolate(device)!); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
+            var name = Words(SyncDialogApp.InOrder(device)); name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(name); words.Children.Add(Words(more, 11, "MutedTextBrush"));
             var row = Beside(words, button); row.Margin = new Thickness(6, 4, 4, 4); return row;
         }
@@ -362,7 +365,7 @@ namespace KillerNotes.Controls
         private void MinePage()
         {
             Head(Text("MineHead")); Add(Lines(Text("MineText"))); var list = new StackPanel { Margin = new Thickness(4) }; var pane = Pane(list); pane.Margin = new Thickness(0, 8, 0, 0); Add(pane);
-            foreach (string device in _desk.Mine) { var name = Words(Services.BidiText.Isolate(device)!); name.Margin = new Thickness(6, 4, 4, 4); list.Children.Add(name); }
+            foreach (string device in _desk.Mine) { var name = Words(SyncDialogApp.InOrder(device)); name.Margin = new Thickness(6, 4, 4, 4); list.Children.Add(name); }
             var back = BackButton(); Foot(back, Push(Text("Join"), () => _desk.JoinMine(), true)); _first = back;
         }
 
