@@ -4,7 +4,9 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.3] - Unreleased
+## [2.1.0] - Unreleased
+
+2.1.0 makes the icons beside the note list larger, takes voice recordings along in exports, and lets Android show HTML notes, convert notes and export them.
 
 ### Fixed
 
@@ -29,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
+- On Windows and Linux, the icons beside the note list are larger, sharper and easier to press.
 - On Windows and Linux, right-click cards and menus grow with the app size.
 - On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text, with an icon for each.
 - On Windows and Linux, the headings in the Sync window are in Killer Sans, as on Android.

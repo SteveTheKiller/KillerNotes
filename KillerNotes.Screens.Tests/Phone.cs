@@ -46,7 +46,7 @@ namespace KillerNotes.Screens.Tests
         /// <summary>Where a new file goes, by the name that is suggested for it.</summary>
         internal Func<string, Stream?> Picks { get; set; } = _ => null;
         internal override Task<Stream?> NewFile(Avalonia.Platform.Storage.IStorageProvider files, Avalonia.Platform.Storage.FilePickerSaveOptions options) => Task.FromResult(Picks(options.SuggestedFileName + "." + options.DefaultExtension));
-        internal override string Version => "2.0.3";
+        internal override string Version => "2.1.0";
         internal (string Publisher, string Thumbprint)? Signed { get; set; }
         internal override (string Publisher, string Thumbprint)? Signature => Signed;
         internal string? App { get; set; }
