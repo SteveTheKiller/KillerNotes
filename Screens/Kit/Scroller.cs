@@ -35,6 +35,10 @@ namespace KillerNotes.Screens
         /// <summary>The height inside of it that is empty.</summary>
         internal double Room { get; }
 
+        /// <summary>What scrolls fades out at an edge with more behind it, and there is no shadow: for an icon rail, as in
+        /// the Windows app's sidebars (28 deep).</summary>
+        internal bool Fades { get; init; }
+
         internal double ShadowAbove => _top.Opacity;
         internal double ShadowBelow => _bottom.Opacity;
 
@@ -62,8 +66,18 @@ namespace KillerNotes.Screens
             if (_bottom == null || change.Property != OffsetProperty && change.Property != ExtentProperty && change.Property != ViewportProperty) return;
             bool none = this.FindAncestorOfType<AppView>()?.Kit.P.Theme == "98SE";
             double At(double more, Border shadow) => none ? 0 : Math.Clamp(more / shadow.Height, 0, 1);
-            _top.Opacity = At(Offset.Y, _top);
-            _bottom.Opacity = At(Extent.Height - Viewport.Height - Offset.Y, _bottom);
+            double above = At(Offset.Y, _top), below = At(Extent.Height - Viewport.Height - Offset.Y, _bottom);
+            if (Fades) OpacityMask = Mask(above, below, Viewport.Height);
+            else (_top.Opacity, _bottom.Opacity) = (above, below);
+        }
+
+        private static ImmutableLinearGradientBrush? Mask(double above, double below, double height)
+        {
+            if (height <= 0 || above < 0.01 && below < 0.01) return null;
+            static Color Left(double gone) => Color.FromArgb((byte)Math.Round(255 * (1 - gone)), 0, 0, 0);
+            double edge = Math.Min(0.45, 28 / height);
+            return new([new(0, Left(above)), new(edge, Colors.Black), new(1 - edge, Colors.Black), new(1, Left(below))],
+                startPoint: new(0, 0, RelativeUnit.Relative), endPoint: new(0, 1, RelativeUnit.Relative));
         }
     }
 }
