@@ -431,7 +431,8 @@ namespace KillerNotes.Screens.Tests
             await Phone.Run(Folder, phone =>
             {
                 phone.Settle();
-                Assert.Equal(1, phone.App.Note.GetVisualDescendants().OfType<Scroller>().Single().ShadowBelow);
+                // The other one is the second half of the side by side view, hidden here.
+                Assert.Equal(1, phone.App.Note.GetVisualDescendants().OfType<Scroller>().Single(s => s.IsEffectivelyVisible).ShadowBelow);
                 phone.Picture("66-note");
                 phone.App.OpenPanel();
                 phone.Settle();
