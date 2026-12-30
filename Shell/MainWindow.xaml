@@ -160,14 +160,21 @@
             </Setter>
         </Style>
         <Style x:Key="FmtSeparator" TargetType="Rectangle" BasedOn="{StaticResource AnnotationBarSeparator}"/>
-        <!-- The keyboard map's Shift, Ctrl and Alt buttons (KeyboardMap.cs): a cut piece and its text, no hover. -->
+        <!-- The keyboard map's Shift, Ctrl and Alt buttons (KeyboardMap.cs): a cut piece and its text, no hover. The one
+             that is on (Tag="on") has the selection's color, and in 98SE an accent edge. -->
         <Style x:Key="KeyMapLayerButton" TargetType="Button">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <controls:CutFace Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                        <controls:CutFace x:Name="face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="3">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </controls:CutFace>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="face" Property="CutFill" Value="{DynamicResource SelectionBg}"/>
+                                <Setter TargetName="face" Property="NoLine" Value="True"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -179,7 +186,8 @@
                 <Trigger Property="Tag" Value="on"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
             </Style.Triggers>
         </Style>
-        <!-- A choice in the rule flyout: a menu row with an accent ring on the current pick (Tag="on"). -->
+        <!-- A choice in the rule flyout: a menu row. The current pick (Tag="on") is a piece in the selection's color,
+             or has an accent ring where nothing is cut, as in 98SE. -->
         <Style x:Key="RuleChoiceButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
@@ -197,7 +205,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHoverBrush}"/></Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHoverBrush}"/></Trigger>
-                            <Trigger Property="Tag" Value="on"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+                            <Trigger Property="Tag" Value="on"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/><Setter TargetName="Bd" Property="CutFill" Value="{DynamicResource SelectionBg}"/><Setter TargetName="Bd" Property="NoLine" Value="True"/></Trigger>
                             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowSelectedBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -760,16 +768,30 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">
-                                            <Border Background="Transparent">
+                                            <!-- The same cut piece as behind the kit's rail icons. 98SE shows none. -->
+                                            <controls:CutFace x:Name="face" Background="Transparent" CornerRadius="{DynamicResource SmallCornerRadius}">
                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
+                                            </controls:CutFace>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="face" Property="CutFill" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                                    <Setter TargetName="face" Property="Lifted" Value="True"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource ToolHoverTextBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="Tag" Value="on">
+                                                    <Setter TargetName="face" Property="CutFill" Value="{DynamicResource SelectionBg}"/>
+                                                    <Setter TargetName="face" Property="Lifted" Value="True"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource OnTextBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="face" Property="CutFill" Value="{DynamicResource ToolPressedFaceBrush}"/>
+                                                    <Setter TargetName="face" Property="Lifted" Value="False"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource ToolHoverTextBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Setter.Value>
                                 </Setter>
-                                <Style.Triggers>
-                                    <Trigger Property="Tag" Value="on"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
-                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
-                                </Style.Triggers>
                             </Style>
                         </StackPanel.Resources>
                         <!-- The group manager window (GroupManager.cs / Alt+Shift+O). -->

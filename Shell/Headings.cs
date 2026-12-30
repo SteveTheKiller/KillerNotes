@@ -186,7 +186,7 @@ namespace KillerNotes.Shell
             OutlinePane.CornerRadius = new CornerRadius(0, 0, r.BottomRight, 0);
             OutlineGrain.CornerRadius = OutlinePane.CornerRadius;
             ApplyPreviewCorners();   // Preview.cs - the preview gives up that corner to the outline
-            OutlineRailBtn.SetResourceReference(ForegroundProperty, _outlineOpen ? "PrimaryBrush" : "TextBrush");
+            OutlineRailBtn.Tag = _outlineOpen ? "on" : null;   // lights the icon, as on the rail's other toggles
         }
 
         /// <summary>Rebuilds the outline shortly after the text stops changing.</summary>

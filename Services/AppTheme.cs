@@ -113,8 +113,7 @@ namespace KillerNotes.Services
             // off on a square theme.
             if (!d.Contains("MentionsCornerRadius"))
             {
-                bool square = d["SmallCornerRadius"] is CornerRadius mcr && mcr.TopLeft <= 0;
-                double r = square ? 0.0 : 5.0;
+                double r = d["SmallCornerRadius"] is CornerRadius mcr ? mcr.TopLeft : 0;
                 d["MentionsCornerRadius"] = new CornerRadius(r, 0, r, 0);
             }
 
@@ -207,6 +206,12 @@ namespace KillerNotes.Services
 
             // The Databases dialog's rows (Services/DatabaseRowPalette.cs).
             DatabaseRowPalette.Complete(d);
+            // The picked one looks like every other picked piece. 98SE keeps the fill it always had.
+            if (d["CutPaper"] is true)
+            {
+                d["DatabaseSelectionBrush"] = d["SelectionBg"];
+                d["DatabaseSelectionTextBrush"] = d["SelectionFg"];
+            }
         }
 
         /// <summary>The group names' font.</summary>

@@ -369,7 +369,8 @@ namespace KillerNotes.Shell
                         Array.IndexOf(KbLayerMods[layer], m) >= 0 ? "PrimaryBrush" : "CardBorderBrush");
             foreach (var kv in _kbLayerBtns)   // no KeyValuePair deconstruction on net48
             {
-                kv.Value.SetResourceReference(ForegroundProperty, kv.Key == layer ? "PrimaryBrush" : "MutedTextBrush");
+                kv.Value.Tag = kv.Key == layer ? "on" : null;
+                kv.Value.SetResourceReference(ForegroundProperty, kv.Key == layer ? "OnTextBrush" : "MutedTextBrush");
                 kv.Value.SetResourceReference(BorderBrushProperty, kv.Key == layer ? "PrimaryBrush" : "CardBorderBrush");
             }
             // Layer changed while a key is hovered (holding Ctrl / Shift): restart that

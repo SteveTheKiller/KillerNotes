@@ -95,7 +95,9 @@ namespace KillerNotes.Linux.Window.Tests
                 button.Tag = null;
                 Assert.Equal(Theme("TextBrush"), Ink());
                 button.Tag = "on";
-                Assert.Equal(Theme("PrimaryBrush"), Ink());
+                // A piece in the selection's color, and the icon in the color that is read on it.
+                Assert.Equal(Theme("SelectionFg"), Ink());
+                Assert.Same(real.Window.FindResource("SelectionBg"), button.GetVisualDescendants().OfType<KillerNotes.Controls.CutFace>().Single().CutFill);
             }
             finally { button.Tag = was; }
             return Task.CompletedTask;

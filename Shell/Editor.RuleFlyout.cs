@@ -190,7 +190,10 @@ namespace KillerNotes.Shell
                 // Each sample draws its own choice in the current color; the pattern row keeps the
                 // current weight and the weight row the current pattern.
                 sample.BorderThickness = new Thickness(0, 0, 0, offered.Thickness);
-                sample.BorderBrush = RuleStyle.Brush(offered);
+                // The current one is drawn in the selection's own text color, which its fill is made for.
+                bool onFill = offered == _ruleShown && TryFindResource("CutPaper") is true;
+                sample.BorderBrush = RuleStyle.Brush(onFill && TryFindResource("SelectionFg") is SolidColorBrush words
+                    ? offered with { Color = words.Color } : offered);
                 choice.Tag = offered == _ruleShown ? "on" : null;
                 MarkCurrent(choice, offered == _ruleShown);
             }
