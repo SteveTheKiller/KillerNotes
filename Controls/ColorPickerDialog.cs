@@ -379,7 +379,7 @@ namespace KillerNotes.Controls
             // canceled by the fade in OnClosing, the second arrived with _closeFaded already true
             // and closed instantly - so Cancel skipped the fade and raced the fade timer into
             // closing an already-closed window.
-            var cancel = new Button { Content = L("Str_Btn_Cancel", "Cancel"), Width = 74, IsCancel = true,
+            var cancel = new Button { Content = L("Str_Btn_Cancel", "Cancel"), MinWidth = 74, IsCancel = true,
                 Style = Application.Current.TryFindResource("SurfaceButton") as Style };
             var ok = new Button { Content = "OK", Width = 74, Margin = new Thickness(8, 0, 0, 0), IsDefault = true,
                 Style = Application.Current.TryFindResource("PrimaryButton") as Style };
