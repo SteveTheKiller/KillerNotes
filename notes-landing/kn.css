@@ -1017,7 +1017,6 @@ html[dir="rtl"] .spec-table th { text-align: right; }
 html[dir="rtl"] .lightbox-close { right: auto; left: 8px; }
 html[dir="rtl"] .features2 .tab { text-align: right; padding: 8px 12px 10px 14px; }
 html[dir="rtl"] .features2 .tab:not(.on):not(.before-on):not(:last-child)::after { right: auto; left: 0; }
-html[dir="rtl"] .hero2 .tagline { text-align: right; }
 html[dir="rtl"] .kp-tabbed .t-nav { padding-right: 0; padding-left: 14px; border-right: 0; border-left: 1px solid var(--card-line); }
 html[dir="rtl"] .kp-tabbed .t-nav button { border-left: 0; border-right: 2px solid transparent; border-radius: 4px 0 0 4px; text-align: right; }
 html[dir="rtl"] .kp-tabbed .t-nav button.on { border-right-color: var(--accent); }
