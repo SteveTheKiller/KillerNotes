@@ -44,6 +44,13 @@ namespace KillerFamily.Sync
 
         public SyncDisk(string folder) => _root = Path.GetFullPath(folder ?? throw new ArgumentNullException(nameof(folder)));
 
+        /// <summary>Whether a file lies in this folder, at any depth. A sync program would carry it to the other devices while it's open.</summary>
+        internal static bool Holds(string folder, string file)
+        {
+            string root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            return Path.GetFullPath(file).StartsWith(root, Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        }
+
         public Task<IReadOnlyList<SyncListed>> List(string folder, CancellationToken stop) => Do<IReadOnlyList<SyncListed>>(() =>
         {
             var at = new DirectoryInfo(At(folder));

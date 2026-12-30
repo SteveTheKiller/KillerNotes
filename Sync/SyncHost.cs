@@ -22,7 +22,7 @@ namespace KillerFamily.Sync
         /// <summary>For tests, each folder before it's used.</summary>
         internal Action<SyncFolder> Making = _ => { };
         private ISyncPlace Made(SyncFolder folder) { Making(folder); return folder; }
-        private ISyncFiles FilesIn(string folder) => Folders?.Invoke(folder) ?? throw new SyncPlaceException(SyncProblem.Unreachable);
+        private ISyncFiles FilesIn(string folder) => Folders?.Invoke(folder) ?? throw new SyncPlaceException(SyncProblem.Unreachable) { InFolder = true };
         /// <param name="folder">Null for the server.</param>
         internal Func<SyncDoor, IEnumerable<ISyncPlace>> WaysIn(string? folder) => folder == null ? Ways : door => new[] { Made(new SyncFolder(FilesIn(folder), door)) };
         internal ISyncPlace BoxesIn(string? folder) => folder == null ? Boxes(SyncWay.Server) : Made(SyncFolder.ForBoxes(FilesIn(folder)));
@@ -111,6 +111,8 @@ namespace KillerFamily.Sync
         public bool IsOpen => What != null;
         internal SyncOpened? What { get { lock (_door) return _what; } }
         internal Exception? Problem => _problem;
+        /// <summary>Whether this device waits for a yes in a folder. Nobody else knows once it doesn't work.</summary>
+        private volatile bool _inFolder;
         /// <summary>It was looked at, and it doesn't sync.</summary>
         internal bool IsOff { get { lock (_door) return _off != null; } }
         /// <summary>Whether this computer has a network at all.</summary>
@@ -120,7 +122,7 @@ namespace KillerFamily.Sync
         public SyncSentences Say()
         {
             SyncOff? off; lock (_door) off = _off;
-            return _loop is { } loop ? SyncSentences.About(loop.Status, loop.Broke != null, IsOnline(), Now()) : _problem is { } problem ? SyncSentences.About(problem, IsOnline())
+            return _loop is { } loop ? SyncSentences.About(loop.Status, loop.Broke != null, IsOnline(), Now()) : _problem is { } problem ? SyncSentences.About(problem, IsOnline(), _inFolder)
                 : _joining != null ? SyncSentences.Asking() : off is { } why ? SyncSentences.About(why) : SyncSentences.About(null, false, true, Now());
         }
 
@@ -148,7 +150,7 @@ namespace KillerFamily.Sync
 
         /// <summary>It was closed. If that's because it was locked, whatever arrives from now on is counted, and nothing here still knows what was in it.</summary>
         public void Close(bool locked) { Stay? stay; lock (_door) { stay = _stay; _what = null; Nothing(); } End(stay, locked); Tell(); }
-        private void Nothing() { _loop = null; _joining = null; _problem = null; _off = null; }
+        private void Nothing() { _loop = null; _joining = null; _problem = null; _off = null; _inFolder = false; }
 
         /// <summary>Something about it is different, and it has to be opened again. Does nothing if nothing is open.</summary>
         internal void Restart() { if (What is { } what) Open(what); }
@@ -218,8 +220,8 @@ namespace KillerFamily.Sync
                     if (what.Restored) { await SyncLoop.PutBackABackup(what.App, stop).ConfigureAwait(false); what.Restored = false; }
                     if (await SyncJoin.Open(what.App, Means.Secrets, Means.Boxes, Now, stop, Means.BoxesIn).ConfigureAwait(false) is { } join)
                     {
-                        Say(stay, () => { Answer = SyncAnswer.Waiting; _problem = null; _joining = join; });
-                        var said = await AnswerTo(stay, join, stop).ConfigureAwait(false); Say(stay, () => { Answer = said; _problem = null; _joining = null; });
+                        Say(stay, () => { Answer = SyncAnswer.Waiting; _problem = null; _joining = join; _inFolder = join.Way == SyncWay.Folder; });
+                        var said = await AnswerTo(stay, join, stop).ConfigureAwait(false); Say(stay, () => { Answer = said; _problem = null; _joining = null; _inFolder = false; });
                     }
                     using var loop = await SyncLoop.Open(what.App, Means.Secrets, what.File, Means.Ways, IsThere, stop, Means.WaysIn).ConfigureAwait(false);
                     if (loop == null) { var off = await SyncLoop.WhyOff(what.App, Means.Secrets, what.File, IsThere, stop).ConfigureAwait(false); Say(stay, () => { _off = off; _problem = null; }); return null; }

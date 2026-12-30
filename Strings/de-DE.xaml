@@ -1600,4 +1600,60 @@ Wenn das wieder erscheint, entferne dieses Gerät und füge es neu hinzu.</sys:S
     <sys:String x:Key="Str_Sync_OfferText">Davon ist noch nichts auf diesem Gerät. Hier wird daraus ein eigener Notizblock.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dieses Angebot ist abgelaufen.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Das Gerät verliert auch: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Wohin die verschlüsselte Kopie kommt</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Wo die verschlüsselte Kopie liegt</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Auf meinem Synchronisierungsserver „{0}“</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">In einem eigenen Ordner</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Wähle einen Ordner, den alle deine Geräte erreichen, etwa ein Netzlaufwerk oder einen Cloud-Ordner
+Deine Notizen liegen dort verschlüsselt, und nur deine Geräte und dein Wiederherstellungscode können sie lesen
+Nichts geht an meinen Server</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Dieser Notizblock hat kein Passwort.
+Wer an seine Datei kommt, kann deine synchronisierten Notizen lesen.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Synchronisierungsordner</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Ordner: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Die Datei dieses Notizblocks liegt in diesem Ordner.
+Wähle einen anderen Ordner zum Synchronisieren.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">In diesem Ordner gibt es nichts zu diesem Code.
+Prüfe den Code und den Ordner, oder warte, bis die Dateien da sind.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Der Synchronisierungsordner ist noch nicht auf dem neuesten Stand.
+Deine Änderungen sind hier sicher und werden später gesendet.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Der Synchronisierungsordner ist leer oder nicht verbunden.
+Prüfe, ob sein Laufwerk oder das Netzwerk verbunden ist.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Wenn die Dateien gelöscht wurden, kann dieses Gerät sie zurücklegen.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Zurücklegen</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Einige Dateien von {0} sind beschädigt.
+Öffne KillerNotes dort, damit sie noch einmal gesendet werden.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Dieses Gerät kann die Änderungen von {0} nicht lesen.
+Füge {0} noch einmal hinzu, um das zu beheben.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Wähle dann auf dem anderen Gerät denselben Ordner</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Hier wird daraus ein eigener Notizblock
+Wähle denselben Synchronisierungsordner, den {0} verwendet</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Nimm ihm auch den Zugriff auf den Ordner</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Die verschlüsselten Dateien bleiben im Ordner
+Du kannst sie löschen, sobald die Synchronisierung auf allen deinen Geräten aus ist</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Die verschlüsselte Kopie liegt im Ordner {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Sind das deine Geräte?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Sie synchronisieren diesen Notizblock schon
+Wenn eines fehlt oder nicht dir gehört, geh zurück und prüfe den Ordner</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Deine Geräte sind sich nicht einig, welche Geräte synchronisieren.
+Die Synchronisierung pausiert, bis du die richtige Liste wählst.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Wählen</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Welche Geräteliste stimmt?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Die Synchronisierung pausiert, bis du wählst</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} hat {1} entfernt</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} hat {1} hinzugefügt</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} hat einen neuen Wiederherstellungscode erstellt</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Dein Wiederherstellungscode</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Diese nehmen</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Wenn eine dieser Änderungen nicht von dir ist, wähle die andere</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Ein Gerät wurde entfernt.
+Erstelle auch einen neuen Wiederherstellungscode.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Dein neuer Wiederherstellungscode funktioniert jetzt.
+Wer den alten hat, kann deine Notizen vielleicht immer noch lesen.
+Wenn ihn jemand anderes hat, schalte die Synchronisierung auf allen deinen Geräten aus und fang in einem neuen Ordner neu an.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Ein neuer Wiederherstellungscode funktioniert ab {0}.
+Bis dahin bleiben deine Änderungen auf diesem Gerät.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Dein Wiederherstellungscode funktioniert gerade nicht.
+Prüfe, ob der Synchronisierungsordner voll oder schreibgeschützt ist.</sys:String>
 </ResourceDictionary>

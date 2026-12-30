@@ -1600,4 +1600,60 @@
     <sys:String x:Key="Str_Sync_OfferText">এর কিছুই এখনও এই ডিভাইসে নেই। এখানে এটি একটি আলাদা নোটপ্যাড হবে।</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">এই প্রস্তাব শেষ হয়ে গেছে।</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">ডিভাইসটি এগুলোও হারাবে: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">এনক্রিপ্ট করা কপি কোথায় যাবে</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">এনক্রিপ্ট করা কপি কোথায় আছে</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">আমার সিঙ্ক সার্ভারে "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">আপনার নিজের একটি ফোল্ডারে</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">এমন একটি ফোল্ডার বেছে নিন যেখানে আপনার সব ডিভাইস পৌঁছাতে পারে, যেমন নেটওয়ার্ক ড্রাইভ বা ক্লাউড ফোল্ডার
+আপনার নোট সেখানে এনক্রিপ্ট করা থাকে, আর শুধু আপনার ডিভাইস ও আপনার রিকভারি কোড সেগুলো পড়তে পারে
+আমার সার্ভারে কিছুই যায় না</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">এই নোটপ্যাডের কোনো পাসওয়ার্ড নেই।
+যে কেউ এর ফাইল পেলে আপনার সিঙ্ক করা নোট পড়তে পারবে।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">সিঙ্ক ফোল্ডার</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">ফোল্ডার: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">এই নোটপ্যাডের ফাইল ওই ফোল্ডারেই আছে।
+সিঙ্কের জন্য অন্য একটি ফোল্ডার বেছে নিন।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">এই ফোল্ডারে ওই কোডের জন্য কিছু নেই।
+কোড আর ফোল্ডার যাচাই করুন, অথবা ফাইল আসা পর্যন্ত অপেক্ষা করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">সিঙ্ক ফোল্ডারটি এখনও হালনাগাদ হয়নি।
+আপনার পরিবর্তনগুলো এখানে নিরাপদে আছে এবং পরে পাঠানো হবে।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">সিঙ্ক ফোল্ডারটি খালি অথবা সংযুক্ত নেই।
+এর ড্রাইভ বা নেটওয়ার্ক সংযুক্ত আছে কি না দেখুন।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">ফাইলগুলো মুছে ফেলা হয়ে থাকলে এই ডিভাইস সেগুলো ফিরিয়ে রাখতে পারে।</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">ফিরিয়ে রাখুন</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">ডিভাইস {0} থেকে আসা কিছু ফাইল ক্ষতিগ্রস্ত।
+সেগুলো আবার পাঠাতে ওই ডিভাইসে KillerNotes খুলুন।</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">এই ডিভাইস {0} ডিভাইসের পরিবর্তন পড়তে পারছে না।
+এটি ঠিক করতে {0} আবার যোগ করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">তারপর অন্য ডিভাইসে এই একই ফোল্ডার বেছে নিন</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">এখানে এটি একটি আলাদা নোটপ্যাড হবে
+ডিভাইস {0} যে সিঙ্ক ফোল্ডার ব্যবহার করে, সেটিই বেছে নিন</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">ফোল্ডারে এর প্রবেশাধিকারও সরিয়ে নিন</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">এনক্রিপ্ট করা ফাইলগুলো ফোল্ডারে থেকে যায়
+আপনার সব ডিভাইসে সিঙ্ক বন্ধ হলে সেগুলো মুছে ফেলতে পারেন</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">এনক্রিপ্ট করা কপি এই ফোল্ডারে আছে: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">এগুলো কি আপনার ডিভাইস?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">এগুলো ইতিমধ্যেই এই নোটপ্যাড সিঙ্ক করে
+কোনোটি না থাকলে বা আপনার না হলে ফিরে গিয়ে ফোল্ডারটি যাচাই করুন</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">কোন কোন ডিভাইস সিঙ্ক করবে, তা নিয়ে আপনার ডিভাইসগুলোর মধ্যে মিল নেই।
+আপনি সঠিক তালিকা বেছে না নেওয়া পর্যন্ত সিঙ্ক থেমে আছে।</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">বেছে নিন</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">কোন ডিভাইস তালিকাটি সঠিক?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">আপনি বেছে না নেওয়া পর্যন্ত সিঙ্ক থেমে আছে</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} সরানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} যোগ করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: নতুন রিকভারি কোড তৈরি হয়েছে</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">আপনার রিকভারি কোড</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">এটি ব্যবহার করুন</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">এই পরিবর্তনগুলোর কোনোটি আপনি না করে থাকলে অন্যটি বেছে নিন</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">একটি ডিভাইস সরানো হয়েছে।
+একটি নতুন রিকভারি কোডও তৈরি করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">আপনার নতুন রিকভারি কোড এখন কাজ করে।
+পুরোনো কোড যার কাছে আছে, সে হয়তো এখনও আপনার নোট পড়তে পারে।
+সেটি অন্য কারও কাছে থাকলে আপনার সব ডিভাইসে সিঙ্ক বন্ধ করুন এবং নতুন একটি ফোল্ডারে আবার শুরু করুন।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">নতুন একটি রিকভারি কোড {0} তারিখ থেকে কাজ শুরু করবে।
+ততদিন আপনার পরিবর্তনগুলো এই ডিভাইসেই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">আপনার রিকভারি কোড এই মুহূর্তে কাজ করছে না।
+সিঙ্ক ফোল্ডারটি ভর্তি বা শুধু পড়ার জন্য কি না দেখুন।</sys:String>
 </ResourceDictionary>

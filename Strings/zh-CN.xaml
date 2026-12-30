@@ -1598,4 +1598,60 @@
     <sys:String x:Key="Str_Sync_OfferText">此设备上还没有它的任何内容。它会在这里成为一个单独的笔记本。</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">此邀请已结束。</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">它还会失去: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">加密副本存放在哪里</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">加密副本的位置</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">在我的同步服务器“{0}”上</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">在你自己的文件夹中</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">选择一个你的所有设备都能访问的文件夹，例如网络驱动器或云端文件夹
+你的笔记在其中是加密的，只有你的设备和恢复码能读取
+不会向我的服务器发送任何内容</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">此笔记本没有密码。
+任何拿到其文件的人都能读取你同步的笔记。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">同步文件夹</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">文件夹：{0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">此笔记本的文件就在该文件夹中。
+请选择另一个文件夹用于同步。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">此文件夹中没有与该代码对应的内容。
+请检查代码和文件夹，或等待文件到达。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">同步文件夹还不是最新的。
+你的更改在这里很安全，稍后会发送。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">同步文件夹是空的或未连接。
+请检查它的驱动器或网络是否已连接。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">如果文件被删除了，此设备可以把它们放回去。</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">放回去</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">来自 {0} 的部分文件已损坏。
+请在那台设备上打开 KillerNotes，以便重新发送。</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">此设备无法读取来自 {0} 的更改。
+要解决此问题，请重新添加 {0}。</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">然后在另一台设备上选择同一个文件夹</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">它会在这里成为一个单独的笔记本
+选择 {0} 所使用的同一个同步文件夹</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">同时取消它对该文件夹的访问权限</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">加密文件会留在文件夹中
+在你的所有设备上都关闭同步后，就可以删除它们</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">加密副本位于文件夹 {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">这些是你的设备吗？</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">它们已经在同步此笔记本
+如果缺少某台设备，或有设备不是你的，请返回并检查文件夹</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">你的设备对哪些设备参与同步意见不一致。
+在你选择正确的列表之前，同步会暂停。</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">选择</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">哪个设备列表是正确的？</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">在你选择之前，同步会暂停</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} 移除了 {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} 添加了 {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} 生成了新的恢复码</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">你的恢复码</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">使用这个</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">如果其中某项更改不是你做的，请选择另一个</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">有一台设备被移除了。
+请同时生成新的恢复码。</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">你的新恢复码现在可以使用了。
+持有旧恢复码的人可能仍能读取你的笔记。
+如果别人有旧恢复码，请在你的所有设备上关闭同步，然后在新文件夹中重新开始。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">新的恢复码将从 {0} 起生效。
+在那之前，你的更改会保留在此设备上。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">你的恢复码目前无法使用。
+请检查同步文件夹是否已满或是只读的。</sys:String>
 </ResourceDictionary>

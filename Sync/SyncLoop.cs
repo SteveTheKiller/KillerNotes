@@ -69,6 +69,13 @@ namespace KillerFamily.Sync
             internal DateTime? CodesAt; internal bool NoCode;
             /// <summary><see cref="SyncFound.Apart"/></summary>
             internal IReadOnlyCollection<string> Apart = Array.Empty<string>();
+            /// <summary><see cref="SyncFound.Damaged"/>, and since when.</summary>
+            internal readonly Dictionary<string, DateTime> Damaged = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+            internal void Broken(IReadOnlyCollection<string> devices, DateTime now)
+            {
+                foreach (string d in Damaged.Keys.Where(d => !devices.Contains(d)).ToArray()) Damaged.Remove(d);
+                foreach (string d in devices) if (!Damaged.ContainsKey(d)) Damaged[d] = now;
+            }
             /// <summary>Something went there or was refused, so it has to be read again.</summary>
             internal bool Again;
             /// <summary>In how many steps this device has looked for older ones that it doesn't keep.</summary>
@@ -131,6 +138,12 @@ namespace KillerFamily.Sync
         private Func<SyncDoor, IEnumerable<ISyncPlace>> _server = _ => Array.Empty<ISyncPlace>();
         /// <summary>The folder that somebody has chosen, as this device knows it. Null with the server.</summary>
         public string? Folder => _me.Folder;
+        /// <summary>It's somewhere else now. Only for one that syncs through a folder, and it counts once the loop is opened again.</summary>
+        internal async Task Move(string folder, CancellationToken stop)
+        {
+            if (_me.Folder == null) throw new InvalidOperationException("It syncs through the server.");
+            await _one.WaitAsync(stop).ConfigureAwait(false); try { _me.In(folder); } finally { _one.Release(); }
+        }
         /// <summary>A pass and what somebody does with a recovery code both read the list and change it.</summary>
         private readonly SemaphoreSlim _one = new SemaphoreSlim(1, 1);
 
@@ -464,7 +477,7 @@ namespace KillerFamily.Sync
                 while (at < items.Count);
                 // If it ends in between, the rest still counts as missing, and goes there once more.
                 while (!found.More && told < road.Stored.Count) await In(b => { Delivered(b, Spent()); return 0; }, stop).ConfigureAwait(false);
-                mark = found.Next; more = found.More; road.Unread = found.Unread > 0; road.Late = found.Late > 0; road.Behind = found.Behind; road.Apart = found.Apart;
+                mark = found.Next; more = found.More; road.Unread = found.Unread > 0; road.Late = found.Late > 0; road.Behind = found.Behind; road.Apart = found.Apart; road.Broken(found.Damaged, now);
 
                 void Delivered(SyncBook b, TimeSpan since)
                 {
@@ -674,6 +687,8 @@ namespace KillerFamily.Sync
 
         // ---- the status ----
 
+        /// <summary>Long enough that such a file was read twice, see <see cref="SyncFolder.TryAgain"/>.</summary>
+        private static readonly TimeSpan StaysDamaged = TimeSpan.FromMinutes(10);
         private async Task Tell(CancellationToken stop) { Status = await In(Tell, stop).ConfigureAwait(false); StatusChanged?.Invoke(); }
 
         private SyncStatus Tell(SyncBook b)
@@ -719,6 +734,8 @@ namespace KillerFamily.Sync
                 var one = new SyncDevice(device, name, device.Equals(_me.Keys.Id), leaving.Contains(device), isHeard ? heard : day, isHeard ? DayFrom(heard) : day);
                 if (_asked.TryGetValue(device, out var asked) && !IsHere(device)) (one.Asked, one.AskedIn) = asked; if (_also.TryGetValue(device, out var also)) one.Also = also;
                 one.Apart = !one.IsMe && _roads.Any(r => r.Apart.Count > 0 && r.Apart.Contains(SyncFolder.Short(b.Keys.NumberOfDevice(device))));
+                // From a newer app it can't be read either, and sending it again wouldn't help.
+                one.Damaged = !one.IsMe && _roads.Any(r => r.Damaged.Count > 0 && r.Damaged.TryGetValue(SyncFolder.Short(b.Keys.NumberOfDevice(device)), out var since) && now - since >= StaysDamaged) && WhoReadsMore()?.Id.Equals(device) != true;
                 return one;
             }
         }

@@ -1608,4 +1608,60 @@
     <sys:String x:Key="Str_Sync_OfferText">Одан бұл құрылғыда әзірге ештеңе жоқ. Мұнда ол жеке кітапша болады.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Бұл ұсыныс аяқталды.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Ол мыналардан да айырылады: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Шифрланған көшірме қайда барады</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Шифрланған көшірме қайда тұр</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Менің синхрондау серверімде «{0}»</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Өз қалтаңызда</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Барлық құрылғыңыз аша алатын қалтаны таңдаңыз, мысалы, желілік дискіні немесе бұлттағы қалтаны
+Жазбаларыңыз онда шифрланған, оларды тек құрылғыларыңыз бен қалпына келтіру кодыңыз оқи алады
+Менің серверіме ештеңе жіберілмейді</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Бұл кітапшаның құпия сөзі жоқ.
+Оның файлын алған кез келген адам синхрондалған жазбаларыңызды оқи алады.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Синхрондау қалтасы</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Қалта: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Бұл кітапшаның файлы сол қалтада тұр.
+Синхрондау үшін басқа қалтаны таңдаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Бұл қалтада ол кодқа сай ештеңе жоқ.
+Код пен қалтаны тексеріңіз немесе файлдар келгенше күтіңіз.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Синхрондау қалтасы әлі жаңартылмаған.
+Өзгерістеріңіз осында аман және кейінірек жіберіледі.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Синхрондау қалтасы бос немесе қосылмаған.
+Оның дискісі немесе желі қосылғанын тексеріңіз.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Файлдар жойылған болса, бұл құрылғы оларды қайтара алады.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Қайтару</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">{0} құрылғысының кейбір файлдары бүлінген.
+Олар қайта жіберілуі үшін сол жерде KillerNotes қолданбасын ашыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Бұл құрылғы {0} құрылғысының өзгерістерін оқи алмайды.
+Мұны түзету үшін {0} құрылғысын қайта қосыңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Содан кейін басқа құрылғыда дәл осы қалтаны таңдаңыз</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Мұнда ол жеке кітапша болады
+{0} қолданатын синхрондау қалтасын таңдаңыз</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Оның қалтаға кіру рұқсатын да алып тастаңыз</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Шифрланған файлдар қалтада қалады
+Барлық құрылғыңызда синхрондау өшірілгеннен кейін оларды жоя аласыз</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Шифрланған көшірме мына қалтада: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Бұлар сіздің құрылғыларыңыз ба?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Олар бұл кітапшаны қазірдің өзінде синхрондайды
+Біреуі жетіспесе немесе сіздікі болмаса, артқа қайтып, қалтаны тексеріңіз</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Құрылғыларыңызда синхрондалатын құрылғылар тізімі әртүрлі.
+Дұрыс тізімді таңдағанша синхрондау тоқтап тұрады.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Таңдау</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Қай құрылғылар тізімі дұрыс?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Таңдағанша синхрондау тоқтап тұрады</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} шығарылды</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} қосылды</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: жаңа қалпына келтіру коды жасалды</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Қалпына келтіру кодыңыз</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Осыны қолдану</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Осы өзгерістердің бірін сіз жасамаған болсаңыз, екіншісін таңдаңыз</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Құрылғы шығарылды.
+Жаңа қалпына келтіру кодын да жасаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Жаңа қалпына келтіру кодыңыз енді жұмыс істейді.
+Ескі коды бар адам жазбаларыңызды әлі де оқи алуы мүмкін.
+Ол басқа біреуде болса, барлық құрылғыңызда синхрондауды өшіріп, жаңа қалтада қайта бастаңыз.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Жаңа қалпына келтіру коды {0} күнінен бастап жұмыс істейді.
+Оған дейін өзгерістеріңіз осы құрылғыда қалады.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Қалпына келтіру кодыңыз қазір жұмыс істемейді.
+Синхрондау қалтасы толы немесе тек оқуға арналған емес пе, тексеріңіз.</sys:String>
 </ResourceDictionary>

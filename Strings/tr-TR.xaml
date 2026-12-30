@@ -1600,4 +1600,60 @@ Bu yeniden görünürse o cihazı çıkarıp yeniden ekleyin.</sys:String>
     <sys:String x:Key="Str_Sync_OfferText">Bu cihazda henüz ondan hiçbir şey yok. Burada ayrı bir not defteri olacak.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Bu teklif sona erdi.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Şunları da kaybeder: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Şifreli kopya nereye gider</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Şifreli kopya nerede</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Senkronizasyon sunucumda "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Kendi klasörünüzde</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Tüm cihazlarınızın ulaşabildiği bir klasör seçin, örneğin bir ağ sürücüsü veya bulut klasörü
+Notlarınız orada şifrelidir ve onları yalnızca cihazlarınız ve kurtarma kodunuz okuyabilir
+Sunucuma hiçbir şey gitmez</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Bu not defterinin parolası yok.
+Dosyasını ele geçiren herkes senkronize edilen notlarınızı okuyabilir.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Senkronizasyon klasörü</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Klasör: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Bu not defterinin dosyası o klasörde.
+Senkronizasyon için başka bir klasör seçin.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Bu klasörde o koda ait hiçbir şey yok.
+Kodu ve klasörü kontrol edin veya dosyaların gelmesini bekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Senkronizasyon klasörü henüz güncel değil.
+Değişiklikleriniz burada güvende ve daha sonra gönderilecek.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Senkronizasyon klasörü boş veya bağlı değil.
+Sürücüsünün veya ağın bağlı olduğundan emin olun.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Dosyalar silindiyse bu cihaz onları geri koyabilir.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Geri koy</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">{0} adlı cihazdan gelen bazı dosyalar bozuk.
+Yeniden gönderilmeleri için o cihazda KillerNotes'u açın.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Bu cihaz, {0} adlı cihazın değişikliklerini okuyamıyor.
+Bunu düzeltmek için {0} adlı cihazı yeniden ekleyin.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Sonra diğer cihazda aynı klasörü seçin</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Burada ayrı bir not defteri olacak
+{0} adlı cihazın kullandığı senkronizasyon klasörünü seçin</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Klasöre erişimini de kaldırın</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Şifreli dosyalar klasörde kalır
+Senkronizasyon tüm cihazlarınızda kapandıktan sonra onları silebilirsiniz</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Şifreli kopya şu klasörde: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Bunlar sizin cihazlarınız mı?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Bu not defterini zaten senkronize ediyorlar
+Biri eksikse veya size ait değilse geri dönüp klasörü kontrol edin</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Cihazlarınız, hangi cihazların senkronize olduğu konusunda anlaşamıyor.
+Doğru listeyi seçene kadar senkronizasyon duraklatıldı.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Seç</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Hangi cihaz listesi doğru?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Siz seçene kadar senkronizasyon duraklatıldı</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} çıkarıldı</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} eklendi</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: yeni bir kurtarma kodu oluşturuldu</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Kurtarma kodunuz</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Bunu kullan</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Bu değişikliklerden birini siz yapmadıysanız diğerini seçin</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Bir cihaz çıkarıldı.
+Yeni bir kurtarma kodu da oluşturun.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Yeni kurtarma kodunuz artık çalışıyor.
+Eski kodu bilen biri notlarınızı hâlâ okuyabiliyor olabilir.
+Kod başka birinde varsa tüm cihazlarınızda senkronizasyonu kapatın ve yeni bir klasörde baştan başlayın.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Yeni kurtarma kodu {0} tarihinde çalışmaya başlar.
+O zamana kadar değişiklikleriniz bu cihazda kalır.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Kurtarma kodunuz şu anda çalışmıyor.
+Senkronizasyon klasörünün dolu veya salt okunur olmadığından emin olun.</sys:String>
 </ResourceDictionary>

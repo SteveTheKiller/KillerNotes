@@ -82,6 +82,9 @@ namespace KillerNotes.Controls
             ("JoinHead", 0), ("JoinThem", 0), ("JoinText", 0), ("BackupHead", 0), ("Same", 1), ("OnlyHere", 1), ("OnlyThere", 1), ("Different", 1), ("WhatsInSync", 0), ("WhatsInSyncText", 0), ("ThisBackup", 0), ("ThisBackupText", 0),
             ("VanishedHead", 0), ("DeleteToo", 0), ("BringBack", 0), ("RemoveHead", 1), ("RemoveText", 0), ("RemoveAlso", 1), ("LockOut", 0),
             ("NewCodeText", 0), ("HaveCode", 0), ("TurnOffHead", 0), ("TurnOffText", 0), ("EndCopy", 0), ("EndCopyText", 0),
+            // Only for a folder.
+            ("WayGoes", 0), ("WayIs", 0), ("WayServer", 1), ("WayFolder", 0), ("FolderText", 0), ("FolderNoPassword", 0), ("FolderLabel", 0), ("FolderIs", 1), ("InviteFolder", 0), ("OfferFolder", 1), ("RemoveFolder", 0), ("TurnOffFolder", 0), ("SheetFolder", 1),
+            ("MineHead", 0), ("MineText", 0), ("ActChoose", 0), ("ActRefill", 0), ("ListsHead", 0), ("ListsText", 0), ("ListRemoved", 2), ("ListAdded", 2), ("ListCode", 1), ("ByCode", 0), ("ListUse", 0), ("ListNotMine", 0),
         }.ToDictionary(k => "Str_Sync_" + k.Key, k => k.With, StringComparer.Ordinal);
 
         private static string Word(string key) => Application.Current?.TryFindResource(key) as string ?? key;
@@ -160,7 +163,7 @@ namespace KillerNotes.Controls
             bool isNew = _shown != _desk.Page;
             if (isNew)
             {
-                _shown = _desk.Page; _own = null; _page.Children.Clear(); _foot.Children.Clear(); _refresh = () => { }; _escape = _desk.Back; _first = null;
+                _shown = _desk.Page; if (_shown is not (SyncPage.Enter or SyncPage.Mine)) _code = ""; _own = null; _page.Children.Clear(); _foot.Children.Clear(); _refresh = () => { }; _escape = _desk.Back; _first = null;
                 switch (_desk.Page)
                 {
                     case SyncPage.Off: OffPage(); break;
@@ -178,6 +181,8 @@ namespace KillerNotes.Controls
                     case SyncPage.NewCode: NewCodePage(); break;
                     case SyncPage.TurnOff: TurnOffPage(); break;
                     case SyncPage.Offered: OfferedPage(); break;
+                    case SyncPage.Mine: MinePage(); break;
+                    case SyncPage.Lists: ListsPage(); break;
                 }
             }
             if (_desk.Message != null || _desk.IsBusy) _own = null;
@@ -200,25 +205,63 @@ namespace KillerNotes.Controls
 
         private void OffPage()
         {
-            _escape = Close; var why = new StackPanel(); Head(Text("OffHead")); Add(why); Add(Words(Text("OffText")));
-            var on = new StackPanel(); if (_host.Means.OnlyRights) on.Children.Add(Words(Text("OnlyRights"), top: 8)); on.Children.Add(Label(Text("DeviceName"))); var name = Name(); on.Children.Add(name); Add(on);
-            Button enter = Push(Text("EnterCode"), () => _desk.Open(SyncPage.Enter)), turn = Push(Text("TurnOn"), () => _desk.TurnOn(), true); Foot(enter, turn); string was = "";
+            _escape = Close; var why = new StackPanel(); Head(Text("OffHead")); Add(why); var on = new StackPanel(); var open = new StackPanel(); Action ready = () => { }; if (!_desk.TakesFolders) Add(Lines(Text("OffText"))); else { Choice(on, true, () => ready()); on.Children.Add(open); }
+            if (_host.Means.OnlyRights) on.Children.Add(Words(Text("OnlyRights"), top: 8)); on.Children.Add(Label(Text("DeviceName"))); var name = Name(); on.Children.Add(name); Add(on);
+            Button enter = Push(Text("EnterCode"), () => _desk.Open(SyncPage.Enter)), turn = Push(Text("TurnOn"), () => _desk.TurnOn(), true); Foot(enter, turn); string was = "", bare = "";
+            ready = () =>
+            {
+                turn.IsEnabled = HasWay; var none = _wantsFolder ? _app.Unprotected() : null; if (bare == (none?.Button ?? "")) return; bare = none?.Button ?? ""; open.Children.Clear();
+                if (none is { } no) open.Children.Add(Row(Words(Text("FolderNoPassword")), Push(no.Button, () => { no.Ask(); Show(); }), SyncTone.Asks, 8));
+            };
             _refresh = () =>
             {
-                var says = _desk.Sentences.Headline; if (was == says.Key) return; was = says.Key; why.Children.Clear(); bool off = says.Key == Off;
+                ready(); var says = _desk.Sentences.Headline; if (was == says.Key) return; was = says.Key; why.Children.Clear(); bool off = says.Key == Off;
                 if (!off) why.Children.Add(Row(Words(says.Say(_app.Writer)), Does(says), says.Tone));
                 why.Margin = new Thickness(0, 0, 0, off ? 0 : 8);
                 // It may be in sync, and only its keys can't be read. Then nothing here is turned on a second time. Nobody can tell
                 // whether they'll ever come back, so whoever knows that they won't has a way in again.
-                bool can = off || says.Act == SyncAct.Pair, closed = says.Act == SyncAct.TryAgain; if (closed) why.Children.Add(Words(Text("KeysGone"), top: 8));
+                bool can = off || says.Act == SyncAct.Pair, closed = says.Act == SyncAct.TryAgain; if (closed) why.Children.Add(Lines(Text("KeysGone"), 8));
                 on.Visibility = turn.Visibility = can ? Visibility.Visible : Visibility.Collapsed; enter.Visibility = can || closed ? Visibility.Visible : Visibility.Collapsed; if (can) _first ??= name;
             };
         }
 
+        // ---- the server or a folder ----
+
+        /// <summary>Somebody wants a folder, and maybe hasn't said yet which one. It stays from one page to the next, and so does the folder while they look at the server.</summary>
+        private bool _wantsFolder; private string? _folder;
+        private bool HasWay => !_wantsFolder || _desk.Folder != null;
+        private void Choice(StackPanel to, bool says, Action changed)
+        {
+            to.Children.Add(Label(Text(says ? "WayGoes" : "WayIs"))); var all = new StackPanel(); to.Children.Add(all); _folder = _desk.Folder ?? _folder; _wantsFolder |= _desk.Folder != null;
+            var folder = new StackPanel(); if (says) folder.Children.Add(Lines(Text("FolderText"))); var place = Place(_folder, path => { _desk.Folder = _folder = path; changed(); }); place.Margin = new Thickness(0, says ? 6 : 0, 0, 0); folder.Children.Add(place);
+            One(false, Text("WayServer", SyncServer.Home.Host), says ? Lines(Text("OffText")) : null); One(true, Text("WayFolder"), folder);
+
+            void One(bool isFolder, string name, FrameworkElement? about)
+            {
+                var pick = new RadioButton { Content = new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap, MaxWidth = Wide - 16 - 22 }, GroupName = "way", IsChecked = _wantsFolder == isFolder, FontSize = 12, Margin = new Thickness(0, 2, 0, 2) }; pick.SetResourceReference(ForegroundProperty, "TextBrush");
+                System.Windows.Automation.AutomationProperties.SetName(pick, name); all.Children.Add(pick); void Look() { if (about != null) about.Visibility = pick.IsChecked == true ? Visibility.Visible : Visibility.Collapsed; }
+                if (about != null) { about.Margin = new Thickness(22, 2, 0, 6); all.Children.Add(about); } Look();
+                pick.Checked += (_, _) => { _wantsFolder = isFolder; _desk.Folder = isFolder ? _folder : null; Look(); changed(); }; pick.Unchecked += (_, _) => Look();
+            }
+        }
+        /// <summary>A folder, and the button that looks for another one.</summary>
+        private Grid Place(string? now, Action<string> chosen)
+        {
+            var box = Box(Text("FolderLabel")); box.IsReadOnly = true; box.MaxLength = 0; box.Text = now ?? ""; return Beside(box, Push(Word("Str_Btn_Browse"), () => { if (Pick(box.Text) is not { } path) return; box.Text = path; chosen(path); }));
+        }
+        private string? Pick(string? now)
+        {
+            var dialog = new FileDialog(FileDialogMode.Folder) { Title = Text("FolderLabel"), AcceptHighlightedFolder = true, InitialDirectory = now ?? "" }; return dialog.ShowDialog(this) == true && dialog.FileName is { Length: > 0 } path ? path : null;
+        }
+        /// <summary>A path is written from left to right, also in a text that isn't.</summary>
+        private string InText(string path) => FlowDirection == FlowDirection.RightToLeft ? "\u200E" + path + "\u200E" : path;
+        /// <summary>One more line for whoever syncs through a folder.</summary>
+        private string With(string text, string key) => _desk.SyncsIn == null ? text : text + "\n" + Text(key);
+
         private void InvitePage()
         {
             Head(Text("InviteHead")); var known = new StackPanel(); Add(known); IReadOnlyList<SyncKnown>? had = null;
-            var text = Words(Text("InviteText", Text("EnterCode"))); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
+            var text = Lines(With(Text("InviteText", Text("EnterCode")), "InviteFolder")); Add(text); var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place);
             bool setup = _desk.Code != null; string now = ""; string? was = null; if (setup && _host.Means.OnlyRights) Add(Words(Text("OnlyRights"), top: 8));   // only now is it known for sure, because the keys are saved
             Button back = setup ? Push(Text("NotNow"), _desk.Back) : BackButton(), copy = Drawn("\uE8C8", Push(Word("Str_Ctx_Copy"), () => Copy(now))), again = Push(Text("NewInvite"), () => _desk.Invite(), true); Foot(back, copy, again); _first = back;
             _refresh = () =>
@@ -240,30 +283,33 @@ namespace KillerNotes.Controls
         private void OfferedPage()
         {
             if (_desk.Offered is not { } offer) { Foot(BackButton()); return; }
-            Head(Text("OfferHead", offer.Title)); Add(Words(Text("OfferFrom", offer.Device, offer.Items), 13)); Add(Words(Text("OfferText"), top: 8)); Add(Words(Text("CardText"), top: 8));
-            Foot(Push(Text("NotNow"), _desk.Back), Push(Word("Str_Btn_No"), () => _desk.Refuse()), Push(Word("Str_Btn_Add"), () => _desk.Take(), true));
+            Head(Text("OfferHead", offer.Title)); Add(Words(Text("OfferFrom", offer.Device, offer.Items))); var add = Push(Word("Str_Btn_Add"), () => _desk.Take(), true);
+            if (offer.Way != SyncWay.Folder) { Add(Lines(Text("OfferText"), 8)); Add(Words(Text("CardText"), top: 8)); }
+            // The other device knows its folder under a path of its own, so only this person can say where it is here.
+            else { Add(Lines(Text("OfferFolder", offer.Device), 8)); Add(Label(Text("FolderLabel"))); Add(Place(_desk.Folder, path => { _desk.Folder = path; add.IsEnabled = true; })); add.IsEnabled = _desk.Folder != null; }
+            Foot(Push(Text("NotNow"), _desk.Back), Push(Word("Str_Btn_No"), () => _desk.Refuse()), add);
         }
 
-        private void GuestPage() { Head(Text("GuestHead", _desk.Guest ?? "")); Add(Words(Text("GuestText"))); Foot(Push(Word("Str_Btn_No"), () => _desk.SayNo()), Push(Word("Str_Btn_Add"), () => _desk.LetIn(), true)); }
+        private void GuestPage() { Head(Text("GuestHead", _desk.Guest ?? "")); Add(Lines(Text("GuestText"))); Foot(Push(Word("Str_Btn_No"), () => _desk.SayNo()), Push(Word("Str_Btn_Add"), () => _desk.LetIn(), true)); }
 
         private void CodePage()
         {
             if (_desk.Code is not { } code) { Foot(BackButton()); return; }
-            Head(Text("CodeHead")); Add(Words(Text("CodeText"))); var counts = Words("", top: 8); Add(counts);
+            Head(Text("CodeHead")); Add(Lines(Text("CodeText"))); var counts = Words("", top: 8); Add(counts);
             _refresh = () => { counts.Text = _desk.IsNewCode ? Text("CodeNew") : _desk.MayCount ? Text("CodeMayCount") : ""; counts.Visibility = counts.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; };
             var place = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; Add(place); place.Children.Add(Styled(_desk.LinkOf(code))); place.Children.Add(CodeText(code.ToString()));
             Button print = null!; print = Drawn("\uE749", Push(Text("Print"), () => Print(Sheet(code), print)));
             place.Children.Add(Middle(Tools(print, Drawn("\uE74E", Push(Word("Str_Btn_Save"), () => Store(Sheet(code)))), Drawn("\uE8C8", Push(Word("Str_Ctx_Copy"), () => Copy(code.ToString()))))));
             Foot(Push(Text("NotNow"), _desk.Back), Push(Text("CodeSaved"), () => _desk.Saved(), true)); _first = print;
         }
-        private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _desk.Title, _app.Writer.Date(DateTime.Now, false), Word);
+        private SyncSheet Sheet(SyncCode code) => new SyncSheet(code, Services.AppInfo.DisplayName, _desk.Title, _app.Writer.Date(DateTime.Now, false), Word, _desk.SyncsIn is { } folder ? InText(folder) : null);
 
         private void StatusPage()
         {
             _escape = Close; var lines = new StackPanel(); Add(lines); var devices = new StackPanel { Margin = new Thickness(4) }; var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             list.Children.Add(Label(Text("Devices"), 0)); list.Children.Add(Pane(devices)); Add(list);
             Button add = Push(Text("AddDevice"), () => _desk.Invite()), code = Push(Text("NewCode"), () => _desk.Open(SyncPage.NewCode)), off = Push(Text("TurnOff"), () => _desk.Open(SyncPage.TurnOff));
-            Add(Tools(add, code));
+            var tools = Tools(add, code); Add(tools);
             var close = Push(Word("Str_Sys_Close"), Close, true); Foot(new[] { off }.Concat(_app.Places.Select(p => Push(p.Button, () => CloseThen(p.Open)))).Concat(new[] { close }).ToArray()); _first = close; string was = "";
             _refresh = () =>
             {
@@ -272,12 +318,13 @@ namespace KillerNotes.Controls
                 // Only if something is different, or whatever has the keyboard would lose it every time.
                 string now = string.Join("\n", all.Select(l => l.Words)) + "\n" + can + string.Concat(those.Select(d => $"\n{d.Id} {d.Name} {d.Leaving} {(d.IsMe ? "" : SyncSentences.About(d).Say(_app.Writer))}"));
                 // One that came with a yes has no password yet, whatever the others here have.
-                var bare = _desk.IsNew ? _app.Unprotected() : null; bool rights = _host.Means.OnlyRights && _host.Loop != null; now += "\n" + bare?.Why + rights; if (was == now) return; was = now;
-                lines.Children.Clear(); foreach (var (line, words) in all) lines.Children.Add(line == says.Headline ? Row(Words(words, 14), Does(line), line.Tone) : Row(Words(words, brush: line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), line.Tone, 4, mark: line.Tone == SyncTone.Asks));
+                var bare = _desk.IsNew ? _app.Unprotected() : null; bool rights = _host.Means.OnlyRights && _host.Loop != null; string? folder = _desk.SyncsIn; now += "\n" + bare?.Why + rights + "\n" + folder; if (was == now) return; was = now;
+                lines.Children.Clear(); foreach (var (line, words) in all) lines.Children.Add(line == says.Headline ? Row(Words(words), Does(line), line.Tone) : Row(Words(words, brush: line.Tone == SyncTone.Fine ? "MutedTextBrush" : "TextBrush"), Does(line), line.Tone, 4, mark: line.Tone == SyncTone.Asks));
+                if (folder != null) lines.Children.Add(Row(Words(Text("FolderIs", InText(folder)), brush: "MutedTextBrush"), Push(Word("Str_Btn_Browse"), () => { if (Pick(folder) is { } to) _ = _desk.Move(to); }), SyncTone.Fine, 4, mark: false));
                 if (bare is { } open) lines.Children.Add(Row(Words(open.Why), Push(open.Button, () => { open.Ask(); Show(); }), SyncTone.Asks, 4));
                 if (rights) lines.Children.Add(Row(Words(Text("OnlyRights"), brush: "MutedTextBrush"), null, SyncTone.Fine, 4, mark: false));
                 devices.Children.Clear(); foreach (var device in those) devices.Children.Add(Device(device, can)); list.Visibility = those.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                add.Visibility = code.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (!close.IsFocused) _first = close;
+                tools.Visibility = can ? Visibility.Visible : Visibility.Collapsed; if (!close.IsFocused) _first = close;
             };
         }
 
@@ -297,14 +344,44 @@ namespace KillerNotes.Controls
 
         private void EnterPage()
         {
-            Head(Text("EnterCode")); Add(Words(Text("EnterText"))); Add(Label(Text("CodeLabel"))); var code = CodeBox(Text("CodeLabel")); Add(code); Add(Label(Text("DeviceName"))); Add(Name());
-            Foot(BackButton(), NextButton(() => _ = _desk.Enter(code.Text ?? ""))); _first = code;
+            var code = CodeBox(Text("CodeLabel")); code.Text = _code; _code = "";
+            Head(Text("EnterCode")); Add(Lines(Text("EnterText"))); var next = NextButton(() => _ = _desk.Enter(_code = code.Text ?? "")); if (_desk.TakesFolders) { var way = new StackPanel(); Add(way); Choice(way, false, () => next.IsEnabled = HasWay); next.IsEnabled = HasWay; }
+            Add(Label(Text("CodeLabel"))); Add(code); Add(Label(Text("DeviceName"))); Add(Name()); Foot(BackButton(), next); _first = code;
+        }
+        /// <summary>What somebody has typed, in case they come back because of the folder.</summary>
+        private string _code = "";
+
+        /// <summary>What the folder says about whose devices these are. An old copy of one has an old list, and only a person can see that.</summary>
+        private void MinePage()
+        {
+            Head(Text("MineHead")); Add(Lines(Text("MineText"))); var list = new StackPanel { Margin = new Thickness(4) }; var pane = Pane(list); pane.Margin = new Thickness(0, 8, 0, 0); Add(pane);
+            foreach (string device in _desk.Mine) { var name = Words(device); name.Margin = new Thickness(6, 4, 4, 4); list.Children.Add(name); }
+            var back = BackButton(); Foot(back, Push(Text("Join"), () => _desk.JoinMine(), true)); _first = back;
+        }
+
+        private void ListsPage()
+        {
+            Head(Text("ListsHead")); Add(Lines(Text("ListsText"))); var all = new StackPanel(); Add(all); Add(Words(Text("ListNotMine"), top: 8)); var back = BackButton(); Foot(back); _first = back; string was = "";
+            _refresh = () =>
+            {
+                var lists = (_desk.Status?.Branches ?? Array.Empty<SyncBranch>()).Select(b => (List: b, Words: About(b))).ToArray(); string now = string.Join("\n\n", lists.Select(l => l.Words)); if (was == now) return; was = now; all.Children.Clear();
+                foreach (var (list, words) in lists)
+                {
+                    var use = Push(Text("ListUse"), () => _desk.Choose(list)); System.Windows.Automation.AutomationProperties.SetName(use, Text("ListUse") + ", " + words.Replace("\n", ", "));
+                    var row = Beside(Words(words), use); row.Margin = new Thickness(10, 8, 8, 8); var pane = Pane(row); pane.Margin = new Thickness(0, 8, 0, 0); all.Children.Add(pane);
+                }
+            };
+            static string About(SyncBranch list)
+            {
+                string by = list.By ?? Text("ByCode"); var all = list.Removed.Select(d => Text("ListRemoved", by, d)).Concat(list.Added.Select(d => Text("ListAdded", by, d))).ToArray();
+                return all.Length > 0 ? string.Join("\n", all) : Text("ListCode", by);   // neither, so it's about the recovery code
+            }
         }
 
         private void CardPage()
         {
             if (_desk.Card is not { } card) { Foot(BackButton()); return; }
-            Head(Text("CardHead", card.Device)); Add(Words(Text("CardItems", card.Name, card.Items), 13)); Add(Words(Text("CardText"), top: 8));
+            Head(Text("CardHead", card.Device)); Add(Words(Text("CardItems", card.Name, card.Items))); Add(Words(Text("CardText"), top: 8));
             var open = new StackPanel(); Add(open); Foot(BackButton(), Push(Text("Join"), () => _desk.Join(), true));
             _refresh = () => { open.Children.Clear(); if (_app.Unprotected() is not { } bare) return; open.Children.Add(Row(Words(bare.Why), Push(bare.Button, () => { bare.Ask(); Show(); }), SyncTone.Asks, 8)); };
         }
@@ -313,10 +390,10 @@ namespace KillerNotes.Controls
         {
             if (_desk.Status?.Question is not { } asks) { Foot(BackButton()); return; }
             bool joins = asks.Asks == SyncAsks.Joining; Head(Text(joins ? "JoinHead" : "BackupHead")); Add(Words(Word(joins ? "Str_Sync_Joining" : "Str_Sync_Backup"))); var numbers = new StackPanel { Margin = new Thickness(10, 6, 10, 6) }; var pane = Pane(numbers); pane.Margin = new Thickness(0, 8, 0, 8); Add(pane); string was = "";
-            if (joins) { Add(Words(Text("JoinText"))); Foot(BackButton(), Push(Text("JoinThem"), () => _desk.Decide(SyncChoice.Join), true)); }
+            if (joins) { Add(Lines(Text("JoinText"))); Foot(BackButton(), Push(Text("JoinThem"), () => _desk.Decide(SyncChoice.Join), true)); }
             else
             {
-                Add(Beside(Words(Text("WhatsInSyncText")), Push(Text("WhatsInSync"), () => _desk.Decide(SyncChoice.WhatsInSync)))); var other = Beside(Words(Text("ThisBackupText")), Push(Text("ThisBackup"), () => _desk.Decide(SyncChoice.ThisBackup))); other.Margin = new Thickness(0, 8, 0, 0); Add(other);
+                Add(Beside(Words(Text("WhatsInSyncText")), Push(Text("WhatsInSync"), () => _desk.Decide(SyncChoice.WhatsInSync)))); var other = Beside(Lines(Text("ThisBackupText")), Push(Text("ThisBackup"), () => _desk.Decide(SyncChoice.ThisBackup))); other.Margin = new Thickness(0, 8, 0, 0); Add(other);
                 Foot(BackButton());
             }
             _refresh = () =>
@@ -335,18 +412,19 @@ namespace KillerNotes.Controls
 
         private void RemovePage()
         {
-            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Words(Text("RemoveText"))); if (_desk.Leaving?.Also is { Count: > 0 } also) Add(Words(Text("RemoveAlso", string.Join(", ", also)), top: 8)); var back = BackButton(); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
+            Head(Text("RemoveHead", _desk.Leaving?.Name ?? "")); Add(Lines(With(Text("RemoveText"), "RemoveFolder"))); if (_desk.Leaving?.Also is { Count: > 0 } also) Add(Words(Text("RemoveAlso", string.Join(", ", also)), top: 8)); var back = BackButton(); Foot(back, Push(Text("LockOut"), () => _desk.Remove(), true)); _first = back;
         }
 
         private void NewCodePage()
         {
-            Head(Text("NewCode")); Add(Words(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = CodeBox(Text("HaveCode")); Add(old); Foot(BackButton(), NextButton(() => _desk.MakeCode(old.Text ?? ""))); _first = old;
+            Head(Text("NewCode")); Add(Lines(Text("NewCodeText"))); Add(Label(Text("HaveCode"))); var old = CodeBox(Text("HaveCode")); Add(old); Foot(BackButton(), NextButton(() => _desk.MakeCode(old.Text ?? ""))); _first = old;
         }
 
         private void TurnOffPage()
         {
-            Head(Text("TurnOffHead")); Add(Words(Text("TurnOffText"))); var too = new CheckBox { Content = Words(Text("EndCopy")), Margin = new Thickness(0, 8, 0, 0) }; too.SetResourceReference(StyleProperty, "ThemeCheck"); too.SetResourceReference(ForegroundProperty, "TextBrush"); Add(too);
-            var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Words(Text("EndCopyText"), top: 4)); more.Children.Add(Label(Text("HaveCode"))); var code = CodeBox(Text("HaveCode")); more.Children.Add(code); Add(more);
+            Head(Text("TurnOffHead")); Add(Lines(With(Text("TurnOffText"), "TurnOffFolder"))); if (_desk.SyncsIn != null) { var no = BackButton(); Foot(no, Push(Text("TurnOff"), () => _desk.TurnOff(), true)); _first = no; return; }
+            var too = new CheckBox { Content = Words(Text("EndCopy")), Margin = new Thickness(0, 8, 0, 0) }; too.SetResourceReference(StyleProperty, "ThemeCheck"); too.SetResourceReference(ForegroundProperty, "TextBrush"); Add(too);
+            var more = new StackPanel { Visibility = Visibility.Collapsed }; more.Children.Add(Lines(Text("EndCopyText"), 4)); more.Children.Add(Label(Text("HaveCode"))); var code = CodeBox(Text("HaveCode")); more.Children.Add(code); Add(more);
             // Not Click, because a screen reader changes the box without one.
             too.Checked += (_, _) => more.Visibility = Visibility.Visible; too.Unchecked += (_, _) => more.Visibility = Visibility.Collapsed;
             var back = BackButton(); Foot(back, Push(Text("TurnOff"), () => _desk.TurnOff(too.IsChecked == true, too.IsChecked == true ? code.Text ?? "" : ""), true)); _first = back;
@@ -357,6 +435,18 @@ namespace KillerNotes.Controls
         private static TextBlock Words(string text, double size = 12, string brush = "TextBrush", double top = 0)
         {
             var words = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, top, 0, 0), VerticalAlignment = VerticalAlignment.Center }; words.SetResourceReference(TextBlock.ForegroundProperty, brush); return words;
+        }
+        /// <summary>One fact stays a line. Several are a list, drawn like the What's New card's (Shell/WhatsNew.cs).</summary>
+        private static FrameworkElement Lines(string text, double top = 0)
+        {
+            var all = text.Split('\n'); if (all.Length == 1) return Words(text, top: top);
+            var list = new StackPanel { Margin = new Thickness(0, top, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            for (int i = 0; i < all.Length; i++)
+            {
+                var row = new Grid { Margin = new Thickness(0, 0, 0, i == all.Length - 1 ? 0 : 5) }; row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) }); row.ColumnDefinitions.Add(new ColumnDefinition());
+                var dot = Words("\u2022", brush: "PrimaryBrush"); dot.VerticalAlignment = VerticalAlignment.Top; var words = Words(all[i]); Grid.SetColumn(words, 1); row.Children.Add(dot); row.Children.Add(words); list.Children.Add(row);
+            }
+            return list;
         }
         private static TextBlock Label(string text, double top = 8) { var label = Words(text, 11, "DimTextBrush", top); label.Margin = new Thickness(0, top, 0, 4); return label; }
         private void Add(UIElement part) => _page.Children.Add(part);
@@ -437,7 +527,7 @@ namespace KillerNotes.Controls
             string? text = line.Act switch
             {
                 SyncAct.None => null, SyncAct.Decide or SyncAct.Answer or SyncAct.Offer => Text("ActDecide"), SyncAct.Pair => _desk.Page == SyncPage.Off ? null : Text("EnterCode"), SyncAct.Update => Word("Str_Btn_Update"), SyncAct.PutCopyBack => Text("ActPutBack"),
-                SyncAct.KeepCopy => Text("ActKeep"), SyncAct.SaveCode => Text("ActShow"), SyncAct.NewCode => Text("NewCode"), SyncAct.StopCode => Text("ActStop"), SyncAct.Forget => Word("Str_Btn_OK"), _ => Text("ActAgain"),
+                SyncAct.KeepCopy => Text("ActKeep"), SyncAct.SaveCode => Text("ActShow"), SyncAct.NewCode => Text("NewCode"), SyncAct.StopCode => Text("ActStop"), SyncAct.ChooseList => Text("ActChoose"), SyncAct.FillAgain => Text("ActRefill"), SyncAct.Forget => Word("Str_Btn_OK"), _ => Text("ActAgain"),
             };
             return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; CloseThen(_app.Update); });
         }

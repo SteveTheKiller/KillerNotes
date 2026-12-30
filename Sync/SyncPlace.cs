@@ -85,6 +85,8 @@ namespace KillerFamily.Sync
     {
         public SyncPlaceException(SyncProblem problem, Exception? inner = null) : base("Sync: " + problem, inner) => Problem = problem;
         public SyncProblem Problem { get; }
+        /// <summary>It's about a folder that couldn't even be looked for, so nothing else says that it was one.</summary>
+        internal bool InFolder { get; set; }
     }
 
     /// <summary>

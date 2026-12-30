@@ -1605,4 +1605,60 @@
     <sys:String x:Key="Str_Sync_OfferText">아직 이 기기에는 그 내용이 없습니다. 여기에서 별도의 메모장이 됩니다.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">이 제안은 종료되었습니다.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">다음도 함께 잃게 됩니다: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">암호화된 사본을 둘 곳</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">암호화된 사본이 있는 곳</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">제 동기화 서버 "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">내 폴더</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">네트워크 드라이브나 클라우드 폴더처럼 모든 기기에서 접근할 수 있는 폴더를 선택하세요
+메모는 그 안에 암호화되어 있으며, 사용자의 기기와 복구 코드로만 읽을 수 있습니다
+제 서버로는 아무것도 보내지 않습니다</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">이 메모장에는 암호가 없습니다.
+이 파일을 손에 넣은 사람은 누구나 동기화된 메모를 읽을 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">동기화 폴더</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">폴더: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">이 메모장의 파일이 그 폴더에 있습니다.
+동기화할 다른 폴더를 선택하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">이 폴더에는 그 코드에 해당하는 내용이 없습니다.
+코드와 폴더를 확인하거나 파일이 도착할 때까지 기다리세요.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">동기화 폴더가 아직 최신 상태가 아닙니다.
+변경 사항은 이 기기에 안전하게 있으며 나중에 전송됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">동기화 폴더가 비어 있거나 연결되어 있지 않습니다.
+드라이브나 네트워크가 연결되어 있는지 확인하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">파일이 삭제되었다면 이 기기에서 다시 넣을 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">다시 넣기</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">{0} 기기의 일부 파일이 손상되었습니다.
+파일을 다시 보내려면 그 기기에서 KillerNotes를 여세요.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">이 기기는 {0} 기기의 변경 사항을 읽을 수 없습니다.
+해결하려면 {0} 기기를 다시 추가하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">그런 다음 다른 기기에서 같은 폴더를 선택하세요</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">여기에서 별도의 메모장이 됩니다
+{0} 기기가 사용하는 것과 같은 동기화 폴더를 선택하세요</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">그 기기의 폴더 접근 권한도 없애세요</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">암호화된 파일은 폴더에 남습니다
+모든 기기에서 동기화를 끈 뒤에는 삭제해도 됩니다</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">암호화된 사본이 있는 폴더: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">내 기기가 맞나요?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">이미 이 메모장을 동기화하고 있습니다
+빠진 기기가 있거나 내 기기가 아닌 것이 있으면 돌아가서 폴더를 확인하세요</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">동기화하는 기기 목록이 기기마다 다릅니다.
+올바른 목록을 선택할 때까지 동기화가 일시 중지됩니다.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">선택</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">어느 기기 목록이 맞나요?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">선택할 때까지 동기화가 일시 중지됩니다</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} 제거함</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} 추가함</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: 새 복구 코드를 만듦</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">내 복구 코드</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">이 목록 사용</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">직접 하지 않은 변경이 있으면 다른 목록을 선택하세요</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">기기가 제거되었습니다.
+새 복구 코드도 만드세요.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">이제 새 복구 코드를 사용할 수 있습니다.
+이전 코드를 가진 사람은 아직 메모를 읽을 수 있을지도 모릅니다.
+다른 사람이 가지고 있다면 모든 기기에서 동기화를 끄고 새 폴더에서 다시 시작하세요.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">새 복구 코드는 {0}부터 사용할 수 있습니다.
+그때까지 변경 사항은 이 기기에 남습니다.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">지금은 복구 코드가 작동하지 않습니다.
+동기화 폴더가 가득 찼거나 읽기 전용인지 확인하세요.</sys:String>
 </ResourceDictionary>

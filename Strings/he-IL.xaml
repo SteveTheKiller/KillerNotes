@@ -1506,4 +1506,60 @@
     <sys:String x:Key="Str_Sync_OfferText">עדיין אין ממנו כלום במכשיר הזה. כאן הוא יהיה פנקס הערות נפרד.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">ההצעה הזאת הסתיימה.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">הוא מאבד גם את: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">לאן העותק המוצפן הולך</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">איפה נמצא העותק המוצפן</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">בשרת הסנכרון שלי "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">בתיקייה משלך</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">יש לבחור תיקייה שכל המכשירים שלך יכולים לגשת אליה, כמו כונן רשת או תיקיית ענן
+ההערות שלך מוצפנות בה, ורק המכשירים שלך וקוד השחזור שלך יכולים לקרוא אותן
+שום דבר לא נשלח לשרת שלי</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">לפנקס ההערות הזה אין סיסמה.
+כל מי שישיג את הקובץ שלו יוכל לקרוא את ההערות המסונכרנות שלך.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">תיקיית הסנכרון</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">תיקייה: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">הקובץ של פנקס ההערות הזה נמצא בתיקייה הזאת.
+יש לבחור תיקייה אחרת לסנכרון.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">אין בתיקייה הזאת שום דבר עבור הקוד הזה.
+כדאי לבדוק את הקוד ואת התיקייה, או לחכות שהקבצים יגיעו.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">תיקיית הסנכרון עדיין לא מעודכנת.
+השינויים שלך שמורים כאן בבטחה ויישלחו מאוחר יותר.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">תיקיית הסנכרון ריקה או לא מחוברת.
+כדאי לבדוק שהכונן שלה או הרשת מחוברים.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">אם הקבצים נמחקו, המכשיר הזה יכול להחזיר אותם.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">החזרת הקבצים</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">חלק מהקבצים מהמכשיר {0} פגומים.
+יש לפתוח שם את KillerNotes כדי שיישלחו שוב.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">המכשיר הזה לא יכול לקרוא את השינויים מהמכשיר {0}.
+כדי לתקן את זה, יש להוסיף את המכשיר {0} מחדש.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">אחר כך יש לבחור את אותה התיקייה במכשיר השני</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">כאן הוא יהיה פנקס הערות נפרד
+יש לבחור את אותה תיקיית סנכרון שהמכשיר {0} משתמש בה</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">יש לבטל גם את הגישה שלו לתיקייה</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">הקבצים המוצפנים נשארים בתיקייה
+אפשר למחוק אותם אחרי שהסנכרון כבוי בכל המכשירים שלך</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">העותק המוצפן נמצא בתיקייה {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">אלה המכשירים שלך?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">הם כבר מסנכרנים את פנקס ההערות הזה
+אם אחד חסר או לא שלך, יש לחזור אחורה ולבדוק את התיקייה</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">המכשירים שלך לא מסכימים אילו מכשירים מסתנכרנים.
+הסנכרון מושהה עד לבחירת הרשימה הנכונה.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">בחירה</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">איזו רשימת מכשירים נכונה?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">הסנכרון מושהה עד לבחירה</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: הוסר {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: נוסף {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: נוצר קוד שחזור חדש</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">קוד השחזור שלך</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">להשתמש בזו</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">אם אחד השינויים האלה לא שלך, יש לבחור את הרשימה השנייה</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">מכשיר הוסר.
+כדאי ליצור גם קוד שחזור חדש.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">קוד השחזור החדש שלך פועל עכשיו.
+ייתכן שמי שיש לו את הקוד הישן עדיין יכול לקרוא את ההערות שלך.
+אם הקוד נמצא אצל מישהו אחר, יש לכבות את הסנכרון בכל המכשירים שלך ולהתחיל מחדש בתיקייה חדשה.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">קוד שחזור חדש יתחיל לפעול בתאריך {0}.
+עד אז השינויים שלך נשארים במכשיר הזה.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">קוד השחזור שלך לא פועל כרגע.
+כדאי לבדוק אם תיקיית הסנכרון מלאה או לקריאה בלבד.</sys:String>
 </ResourceDictionary>

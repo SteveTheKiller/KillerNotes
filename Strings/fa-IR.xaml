@@ -1506,4 +1506,60 @@
     <sys:String x:Key="Str_Sync_OfferText">هنوز چیزی از آن روی این دستگاه نیست. اینجا یک دفترچه یادداشت جداگانه می‌شود.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">این پیشنهاد به پایان رسیده است.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">این‌ها را هم از دست می‌دهد: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">رونوشت رمزگذاری‌شده کجا برود</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">رونوشت رمزگذاری‌شده کجاست</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">روی سرور همگام‌سازی من «{0}»</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">در پوشه‌ای از خودتان</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">پوشه‌ای را انتخاب کنید که همه دستگاه‌هایتان به آن دسترسی دارند، مثل درایو شبکه یا پوشه ابری
+یادداشت‌های شما آنجا رمزگذاری شده‌اند و فقط دستگاه‌های شما و کد بازیابی‌تان می‌توانند آن‌ها را بخوانند
+هیچ چیزی به سرور من نمی‌رود</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">این دفترچه یادداشت گذرواژه ندارد.
+هر کسی که فایل آن را به دست بیاورد می‌تواند یادداشت‌های همگام‌شده شما را بخواند.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">پوشه همگام‌سازی</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">پوشه: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">فایل این دفترچه یادداشت در همان پوشه است.
+برای همگام‌سازی پوشه دیگری انتخاب کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">در این پوشه چیزی برای آن کد نیست.
+کد و پوشه را بررسی کنید یا صبر کنید تا فایل‌ها برسند.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">پوشه همگام‌سازی هنوز به‌روز نیست.
+تغییرات شما اینجا امن هستند و بعداً فرستاده می‌شوند.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">پوشه همگام‌سازی خالی است یا وصل نیست.
+بررسی کنید که درایو آن یا شبکه وصل باشد.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">اگر فایل‌ها حذف شده‌اند، این دستگاه می‌تواند آن‌ها را برگرداند.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">برگرداندن</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">بعضی از فایل‌های دستگاه {0} آسیب دیده‌اند.
+KillerNotes را روی آن دستگاه باز کنید تا دوباره فرستاده شوند.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">این دستگاه نمی‌تواند تغییرات دستگاه {0} را بخواند.
+برای رفع آن، دستگاه {0} را دوباره اضافه کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">سپس همین پوشه را روی دستگاه دیگر انتخاب کنید</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">اینجا یک دفترچه یادداشت جداگانه می‌شود
+همان پوشه همگام‌سازی را انتخاب کنید که دستگاه {0} استفاده می‌کند</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">دسترسی آن به پوشه را هم بگیرید</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">فایل‌های رمزگذاری‌شده در پوشه می‌مانند
+وقتی همگام‌سازی روی همه دستگاه‌هایتان خاموش شد، می‌توانید آن‌ها را حذف کنید</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">رونوشت رمزگذاری‌شده در این پوشه است: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">این‌ها دستگاه‌های شما هستند؟</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">آن‌ها از قبل این دفترچه یادداشت را همگام می‌کنند
+اگر یکی کم است یا مال شما نیست، برگردید و پوشه را بررسی کنید</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">دستگاه‌های شما درباره اینکه کدام دستگاه‌ها همگام شوند هم‌نظر نیستند.
+همگام‌سازی متوقف است تا فهرست درست را انتخاب کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">انتخاب</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">کدام فهرست دستگاه‌ها درست است؟</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">همگام‌سازی متوقف است تا انتخاب کنید</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} حذف شد</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} اضافه شد</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: کد بازیابی تازه ساخته شد</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">کد بازیابی شما</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">استفاده از این</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">اگر یکی از این تغییرات کار شما نیست، دیگری را انتخاب کنید</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">یک دستگاه حذف شد.
+یک کد بازیابی تازه هم بسازید.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">کد بازیابی تازه شما اکنون کار می‌کند.
+کسی که کد قدیمی را دارد شاید هنوز بتواند یادداشت‌های شما را بخواند.
+اگر کد دست کس دیگری است، همگام‌سازی را روی همه دستگاه‌هایتان خاموش کنید و در پوشه‌ای تازه از نو شروع کنید.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">یک کد بازیابی تازه از تاریخ {0} کار می‌کند.
+تا آن وقت، تغییرات شما روی همین دستگاه می‌مانند.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">کد بازیابی شما فعلاً کار نمی‌کند.
+بررسی کنید که پوشه همگام‌سازی پر یا فقط‌خواندنی نباشد.</sys:String>
 </ResourceDictionary>

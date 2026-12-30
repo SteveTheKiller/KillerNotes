@@ -1598,4 +1598,60 @@
     <sys:String x:Key="Str_Sync_OfferText">その内容はまだこのデバイスにありません。ここでは別のノートパッドになります。</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">この確認は終了しました。</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">次のものも使えなくなります: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">暗号化されたコピーの保存先</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">暗号化されたコピーの場所</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">私の同期サーバー「{0}」</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">自分のフォルダー</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">ネットワークドライブやクラウドのフォルダーなど、すべてのデバイスからアクセスできるフォルダーを選んでください
+ノートはそこで暗号化され、読めるのはあなたのデバイスと復元コードだけです
+私のサーバーには何も送られません</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">このノートパッドにはパスワードがありません。
+ファイルを手に入れた人は、同期したノートを読めます。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">同期フォルダー</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">フォルダー: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">このノートパッドのファイルは、そのフォルダーにあります。
+同期には別のフォルダーを選んでください。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">このフォルダーには、そのコードに対応するデータがありません。
+コードとフォルダーを確認するか、ファイルが届くまで待ってください。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">同期フォルダーはまだ最新ではありません。
+変更はこのデバイスに安全に保存されていて、後で送信されます。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">同期フォルダーが空か、接続されていません。
+ドライブやネットワークが接続されているか確認してください。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">ファイルが削除された場合は、このデバイスから元に戻せます。</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">元に戻す</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">{0} からのファイルの一部が壊れています。
+もう一度送信するには、そのデバイスで KillerNotes を開いてください。</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">このデバイスは {0} からの変更を読めません。
+解決するには、{0} をもう一度追加してください。</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">次に、もう一方のデバイスで同じフォルダーを選んでください</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">ここでは別のノートパッドになります
+{0} が使っているのと同じ同期フォルダーを選んでください</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">フォルダーへのアクセス権も取り消してください</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">暗号化されたファイルはフォルダーに残ります
+すべてのデバイスで同期をオフにした後は、削除してかまいません</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">暗号化されたコピーの場所: フォルダー {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">これらはあなたのデバイスですか?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">すでにこのノートパッドを同期しています
+足りないデバイスや自分のものではないデバイスがある場合は、戻ってフォルダーを確認してください</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">同期するデバイスの一覧が、デバイスによって異なっています。
+正しい一覧を選ぶまで、同期は一時停止しています。</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">選ぶ</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">正しいデバイス一覧はどれですか?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">選ぶまで、同期は一時停止しています</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} が {1} を削除しました</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} が {1} を追加しました</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} が新しい復元コードを作成しました</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">復元コード</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">これを使う</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">自分がしていない変更がある場合は、もう一方を選んでください</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">デバイスが削除されました。
+新しい復元コードも作成してください。</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">新しい復元コードが使えるようになりました。
+古いコードを持っている人は、まだノートを読める可能性があります。
+ほかの人が持っている場合は、すべてのデバイスで同期をオフにして、新しいフォルダーでやり直してください。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">新しい復元コードは {0} から使えます。
+それまで、変更はこのデバイスに残ります。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">今は復元コードが使えません。
+同期フォルダーがいっぱいか、読み取り専用になっていないか確認してください。</sys:String>
 </ResourceDictionary>

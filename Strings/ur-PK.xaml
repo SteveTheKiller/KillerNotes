@@ -1607,4 +1607,60 @@
     <sys:String x:Key="Str_Sync_OfferText">اس میں سے ابھی کچھ بھی اس ڈیوائس پر نہیں ہے۔ یہاں یہ ایک الگ نوٹ پیڈ بنے گا۔</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">یہ پیشکش ختم ہو چکی ہے۔</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">اس ڈیوائس سے یہ بھی چلا جائے گا: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">انکرپٹڈ کاپی کہاں جائے گی</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">انکرپٹڈ کاپی کہاں ہے</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">میرے مطابقت پذیری کے سرور پر "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">آپ کے اپنے فولڈر میں</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">ایسا فولڈر چنیں جس تک آپ کی تمام ڈیوائسز پہنچ سکیں، جیسے نیٹ ورک ڈرائیو یا کلاؤڈ فولڈر
+آپ کے نوٹس اس میں انکرپٹڈ رہتے ہیں، اور انہیں صرف آپ کی ڈیوائسز اور آپ کا ریکوری کوڈ پڑھ سکتے ہیں
+میرے سرور پر کچھ نہیں جاتا</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">اس نوٹ پیڈ کا کوئی پاس ورڈ نہیں ہے۔
+جسے بھی اس کی فائل مل جائے وہ آپ کے مطابقت پذیر نوٹس پڑھ سکتا ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">مطابقت پذیری کا فولڈر</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">فولڈر: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">اس نوٹ پیڈ کی فائل اسی فولڈر میں ہے۔
+مطابقت پذیری کے لیے کوئی دوسرا فولڈر چنیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">اس فولڈر میں اس کوڈ کے لیے کچھ موجود نہیں ہے۔
+کوڈ اور فولڈر چیک کریں، یا فائلیں آنے کا انتظار کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">مطابقت پذیری کا فولڈر ابھی تازہ ترین نہیں ہے۔
+آپ کی تبدیلیاں یہاں محفوظ ہیں اور بعد میں بھیج دی جائیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">مطابقت پذیری کا فولڈر خالی ہے یا منسلک نہیں ہے۔
+چیک کریں کہ اس کی ڈرائیو یا نیٹ ورک منسلک ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">اگر فائلیں حذف ہو گئی ہیں تو یہ ڈیوائس انہیں واپس رکھ سکتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">واپس رکھیں</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">ڈیوائس {0} کی کچھ فائلیں خراب ہیں۔
+انہیں دوبارہ بھیجنے کے لیے اس ڈیوائس پر KillerNotes کھولیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">یہ ڈیوائس {0} کی تبدیلیاں نہیں پڑھ سکتی۔
+اسے ٹھیک کرنے کے لیے {0} کو دوبارہ شامل کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">پھر دوسری ڈیوائس پر یہی فولڈر چنیں</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">یہاں یہ ایک الگ نوٹ پیڈ بنے گا
+مطابقت پذیری کا وہی فولڈر چنیں جو ڈیوائس {0} استعمال کرتی ہے</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">فولڈر تک اس کی رسائی بھی ختم کر دیں</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">انکرپٹڈ فائلیں فولڈر میں رہتی ہیں
+جب آپ کی تمام ڈیوائسز پر مطابقت پذیری بند ہو جائے تو آپ انہیں حذف کر سکتے ہیں</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">انکرپٹڈ کاپی اس فولڈر میں ہے: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">کیا یہ آپ کی ڈیوائسز ہیں؟</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">یہ پہلے سے اس نوٹ پیڈ کو مطابقت پذیر کرتی ہیں
+اگر کوئی ڈیوائس کم ہے یا آپ کی نہیں ہے تو واپس جا کر فولڈر چیک کریں</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">آپ کی ڈیوائسز اس پر متفق نہیں کہ کون سی ڈیوائسز مطابقت پذیر ہوں۔
+جب تک آپ درست فہرست نہ چنیں، مطابقت پذیری رکی ہوئی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">چنیں</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">ڈیوائسز کی کون سی فہرست درست ہے؟</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">جب تک آپ نہ چنیں، مطابقت پذیری رکی ہوئی ہے</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} کو ہٹایا گیا</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} کو شامل کیا گیا</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: نیا ریکوری کوڈ بنایا گیا</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">آپ کا ریکوری کوڈ</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">اسے استعمال کریں</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">اگر ان میں سے کوئی تبدیلی آپ نے نہیں کی تو دوسری فہرست چنیں</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">ایک ڈیوائس ہٹائی گئی۔
+نیا ریکوری کوڈ بھی بنائیں۔</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">آپ کا نیا ریکوری کوڈ اب کام کرتا ہے۔
+جس کے پاس پرانا کوڈ ہے، وہ شاید اب بھی آپ کے نوٹس پڑھ سکے۔
+اگر وہ کسی اور کے پاس ہے تو اپنی تمام ڈیوائسز پر مطابقت پذیری بند کریں اور نئے فولڈر میں دوبارہ شروع کریں۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">نیا ریکوری کوڈ {0} کی تاریخ سے کام کرنے لگے گا۔
+تب تک آپ کی تبدیلیاں اسی ڈیوائس پر رہیں گی۔</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">آپ کا ریکوری کوڈ فی الحال کام نہیں کرتا۔
+چیک کریں کہ مطابقت پذیری کا فولڈر بھرا ہوا یا صرف پڑھنے کے لیے تو نہیں ہے۔</sys:String>
 </ResourceDictionary>

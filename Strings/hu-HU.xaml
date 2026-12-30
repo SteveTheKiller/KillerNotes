@@ -1476,8 +1476,8 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Sync_Working">Szinkronizálás folyamatban.</sys:String>
     <sys:String x:Key="Str_Sync_OfflineWaits">Nincs internetkapcsolat. Várakozó módosítások: {0}</sys:String>
     <sys:String x:Key="Str_Sync_Offline">Nincs internetkapcsolat.</sys:String>
-    <sys:String x:Key="Str_Sync_ServerAway">A szinkronizálási szerver nem érhető el. A módosításai itt biztonságban vannak, és később elküldjük őket.</sys:String>
-    <sys:String x:Key="Str_Sync_FolderAway">A szinkronizálási mappa nem érhető el. A módosításai itt biztonságban vannak, és később elküldjük őket.</sys:String>
+    <sys:String x:Key="Str_Sync_ServerAway">A szinkronizálási szerver nem érhető el. A módosításai itt biztonságban vannak, és később lesznek elküldve.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderAway">A szinkronizálási mappa nem érhető el. A módosításai itt biztonságban vannak, és később lesznek elküldve.</sys:String>
     <sys:String x:Key="Str_Sync_LockedOut">A szinkronizálási szerver most nem engedi be ezt az eszközt. Az alkalmazás magától újrapróbálkozik.</sys:String>
     <sys:String x:Key="Str_Sync_Full">A jegyzetfüzet tárhelye megtelt. Az új módosítások ezen az eszközön maradnak, amíg nem lesz hely.</sys:String>
     <sys:String x:Key="Str_Sync_FullFiles">A jegyzetfüzet tárhelye megtelt ({0}). A jegyzetek továbbra is szinkronizálódnak. Az új képek és felvételek ezen az eszközön maradnak, amíg nem lesz hely.</sys:String>
@@ -1626,4 +1626,60 @@ Ha ez újra megjelenik, távolítsa el azt az eszközt, majd adja hozzá újra.<
     <sys:String x:Key="Str_Sync_OfferText">Ebből még semmi sincs ezen az eszközön. Itt önálló jegyzetfüzet lesz belőle.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ez az ajánlat véget ért.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Ezt is elveszíti: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Hová kerüljön a titkosított másolat</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Hol van a titkosított másolat</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">A szinkronizálási szerveremen: „{0}”</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Egy saját mappájában</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Válasszon olyan mappát, amelyet minden eszköze elér, például egy hálózati meghajtót vagy egy felhőmappát
+A jegyzetei ott titkosítva vannak, és csak az eszközei és a helyreállítási kódja tudja elolvasni őket
+Semmi sem kerül a szerveremre</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Ennek a jegyzetfüzetnek nincs jelszava.
+Aki megszerzi a fájlját, elolvashatja a szinkronizált jegyzeteit.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Szinkronizálási mappa</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Mappa: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Ennek a jegyzetfüzetnek a fájlja abban a mappában van.
+Válasszon másik mappát a szinkronizáláshoz.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Ebben a mappában nincs semmi ahhoz a kódhoz.
+Ellenőrizze a kódot és a mappát, vagy várja meg, amíg a fájlok megérkeznek.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">A szinkronizálási mappa még nem naprakész.
+A módosításai itt biztonságban vannak, és később lesznek elküldve.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">A szinkronizálási mappa üres, vagy nincs csatlakoztatva.
+Ellenőrizze, hogy a meghajtója vagy a hálózat csatlakoztatva van-e.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Ha a fájlokat törölték, ez az eszköz vissza tudja tenni őket.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Visszahelyezés</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Néhány fájl sérült erről az eszközről: {0}.
+Nyissa meg ott a KillerNotes alkalmazást, hogy újra elküldhesse őket.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Ez az eszköz nem tudja elolvasni a(z) {0} módosításait.
+A megoldáshoz adja hozzá újra ezt: {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Ezután válassza ki ugyanezt a mappát a másik eszközön</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Itt önálló jegyzetfüzet lesz belőle
+Válassza ugyanazt a szinkronizálási mappát, amelyet ez az eszköz használ: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Vonja meg a hozzáférését a mappához is</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">A titkosított fájlok a mappában maradnak
+Törölheti őket, ha a szinkronizálás már minden eszközén ki van kapcsolva</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">A titkosított másolat ebben a mappában van: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Ezek az Ön eszközei?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Már szinkronizálják ezt a jegyzetfüzetet
+Ha valamelyik hiányzik vagy nem az Öné, lépjen vissza, és ellenőrizze a mappát</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Az eszközei nem értenek egyet abban, hogy mely eszközök szinkronizálnak.
+A szinkronizálás szünetel, amíg ki nem választja a helyes listát.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Választás</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Melyik eszközlista a helyes?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">A szinkronizálás szünetel, amíg nem választ</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} eltávolította: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} hozzáadta: {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} új helyreállítási kódot készített</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Az Ön helyreállítási kódja</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Ezt használom</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Ha az egyik módosítást nem Ön végezte, válassza a másikat</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Egy eszközt eltávolítottak.
+Készítsen új helyreállítási kódot is.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Az új helyreállítási kódja már működik.
+Akinek megvan a régi, talán még el tudja olvasni a jegyzeteit.
+Ha valaki másnál is megvan, kapcsolja ki a szinkronizálást minden eszközén, és kezdje újra egy új mappában.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Az új helyreállítási kód ettől a naptól működik: {0}.
+Addig a módosításai ezen az eszközön maradnak.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">A helyreállítási kódja most nem működik.
+Ellenőrizze, hogy a szinkronizálási mappa nem telt-e meg, és nem csak olvasható-e.</sys:String>
 </ResourceDictionary>

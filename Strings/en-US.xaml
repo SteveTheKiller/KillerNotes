@@ -1649,4 +1649,60 @@ If this comes back, remove that device and add it again.</sys:String>
     <sys:String x:Key="Str_Sync_OfferText">Nothing of it is on this device yet. It becomes a notepad of its own here.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">This offer has ended.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">It also loses: {0}</sys:String>
+    <!-- Sync through a folder. Two lines of a sentence each stand below each other, and lines without a period are a list. -->
+    <sys:String x:Key="Str_Sync_WayGoes">Where the encrypted copy goes</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Where the encrypted copy is</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">On my sync server "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">In a folder of yours</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Pick a folder all your devices can reach, like a network drive or a cloud folder
+Your notes are encrypted in it, and only your devices and your recovery code can read them
+Nothing goes to my server</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">This notepad has no password.
+Anyone who gets its file can read your synced notes.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Sync folder</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Folder: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">This notepad's file is in that folder.
+Pick a different folder for sync.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">There's nothing in this folder for that code.
+Check the code and the folder, or wait for the files to arrive.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">The sync folder isn't up to date yet.
+Your changes are safe here and will be sent later.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">The sync folder is empty or isn't connected.
+Make sure its drive or network is connected.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">If the files were deleted, this device can put them back.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Put them back</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Some files from {0} are damaged.
+Open KillerNotes there so it can send them again.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">This device can't read the changes from {0}.
+To fix that, add {0} again.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Then choose this same folder on the other device</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">It becomes a separate notepad here
+Pick the same sync folder that {0} uses</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Take away its access to the folder too</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">The encrypted files stay in the folder
+You can delete them once sync is off on all your devices</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">The encrypted copy is in the folder {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Are these your devices?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">They already sync this notepad
+If one is missing or isn't yours, go back and check the folder</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Your devices don't agree on which devices sync.
+Sync is paused until you choose the right list.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Choose</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Which device list is right?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Sync is paused until you choose</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} removed {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} added {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} made a new recovery code</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Your recovery code</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Use this one</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">If you didn't make one of these changes, choose the other one</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">A device was removed.
+Make a new recovery code too.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Your new recovery code works now.
+Anyone with the old one may still be able to read your notes.
+If somebody else has it, turn sync off on all your devices and start over in a new folder.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">A new recovery code starts working on {0}.
+Your changes stay on this device until then.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Your recovery code won't work right now.
+Make sure the sync folder isn't full or read-only.</sys:String>
 </ResourceDictionary>

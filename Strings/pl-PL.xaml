@@ -1527,4 +1527,60 @@ Jeśli to się powtórzy, usuń to urządzenie i dodaj je ponownie.</sys:String>
     <sys:String x:Key="Str_Sync_OfferText">Na tym urządzeniu nic z niego jeszcze nie ma. Tutaj będzie to osobny notatnik.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ta propozycja już wygasła.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Straci też: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Dokąd trafia zaszyfrowana kopia</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Gdzie jest zaszyfrowana kopia</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Na moim serwerze synchronizacji „{0}”</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">W twoim folderze</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Wybierz folder dostępny dla wszystkich twoich urządzeń, na przykład dysk sieciowy albo folder w chmurze
+Twoje notatki są w nim zaszyfrowane, a odczytać je mogą tylko twoje urządzenia i twój kod odzyskiwania
+Nic nie trafia na mój serwer</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Ten notatnik nie ma hasła.
+Każdy, kto zdobędzie jego plik, może przeczytać twoje zsynchronizowane notatki.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Folder synchronizacji</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Folder: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Plik tego notatnika jest w tym folderze.
+Wybierz inny folder do synchronizacji.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">W tym folderze nie ma nic dla tego kodu.
+Sprawdź kod i folder albo poczekaj, aż pliki dotrą.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Folder synchronizacji nie jest jeszcze aktualny.
+Twoje zmiany są tu bezpieczne i zostaną wysłane później.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Folder synchronizacji jest pusty albo niepodłączony.
+Sprawdź, czy jego dysk lub sieć są podłączone.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Jeśli pliki zostały usunięte, to urządzenie może je przywrócić.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Przywróć je</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Niektóre pliki z urządzenia {0} są uszkodzone.
+Otwórz tam KillerNotes, aby wysłać je ponownie.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">To urządzenie nie może odczytać zmian z urządzenia {0}.
+Aby to naprawić, dodaj urządzenie {0} ponownie.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Potem wybierz ten sam folder na drugim urządzeniu</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Tutaj będzie to osobny notatnik
+Wybierz ten sam folder synchronizacji, którego używa {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Odbierz mu też dostęp do folderu</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Zaszyfrowane pliki zostają w folderze
+Możesz je usunąć, gdy synchronizacja będzie wyłączona na wszystkich twoich urządzeniach</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Zaszyfrowana kopia jest w folderze {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Czy to twoje urządzenia?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Już synchronizują ten notatnik
+Jeśli któregoś brakuje albo któreś nie jest twoje, wróć i sprawdź folder</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Twoje urządzenia nie są zgodne co do tego, które urządzenia się synchronizują.
+Synchronizacja jest wstrzymana, dopóki nie wybierzesz właściwej listy.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Wybierz</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Która lista urządzeń jest właściwa?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Synchronizacja jest wstrzymana, dopóki nie wybierzesz</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: usunięto {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: dodano {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: utworzono nowy kod odzyskiwania</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Twój kod odzyskiwania</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Użyj tej</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Jeśli jedna z tych zmian nie jest twoja, wybierz drugą</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Usunięto urządzenie.
+Utwórz też nowy kod odzyskiwania.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Twój nowy kod odzyskiwania już działa.
+Osoba, która ma stary, może nadal być w stanie czytać twoje notatki.
+Jeśli ma go ktoś inny, wyłącz synchronizację na wszystkich swoich urządzeniach i zacznij od nowa w nowym folderze.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Nowy kod odzyskiwania zacznie działać dnia {0}.
+Do tego czasu twoje zmiany zostają na tym urządzeniu.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Twój kod odzyskiwania teraz nie zadziała.
+Sprawdź, czy folder synchronizacji nie jest pełny albo tylko do odczytu.</sys:String>
 </ResourceDictionary>

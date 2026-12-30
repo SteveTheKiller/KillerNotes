@@ -1601,4 +1601,60 @@ Si ce message revient, retirez cet appareil et ajoutez-le à nouveau.</sys:Strin
     <sys:String x:Key="Str_Sync_OfferText">Rien n'en est encore sur cet appareil. Il devient ici un bloc-notes à part.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Cette offre est terminée.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Il perd aussi : {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Où va la copie chiffrée</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Où se trouve la copie chiffrée</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Sur mon serveur de synchronisation « {0} »</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Dans un dossier à vous</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Choisissez un dossier accessible à tous vos appareils, comme un lecteur réseau ou un dossier dans le cloud
+Vos notes y sont chiffrées, et seuls vos appareils et votre code de récupération peuvent les lire
+Rien ne passe par mon serveur</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Ce bloc-notes n'a pas de mot de passe.
+Toute personne qui obtient son fichier peut lire vos notes synchronisées.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Dossier de synchronisation</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Dossier : {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Le fichier de ce bloc-notes est dans ce dossier.
+Choisissez un autre dossier pour la synchronisation.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Il n'y a rien dans ce dossier pour ce code.
+Vérifiez le code et le dossier, ou attendez que les fichiers arrivent.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Le dossier de synchronisation n'est pas encore à jour.
+Vos modifications sont en sécurité ici et seront envoyées plus tard.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Le dossier de synchronisation est vide ou n'est pas connecté.
+Vérifiez que son lecteur ou le réseau est connecté.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Si les fichiers ont été supprimés, cet appareil peut les remettre.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Les remettre</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Certains fichiers de {0} sont endommagés.
+Ouvrez KillerNotes sur cet appareil pour qu'ils soient renvoyés.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Cet appareil ne peut pas lire les modifications de {0}.
+Pour y remédier, ajoutez à nouveau {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Choisissez ensuite ce même dossier sur l'autre appareil</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Il devient ici un bloc-notes à part
+Choisissez le même dossier de synchronisation que {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Retirez-lui aussi l'accès au dossier</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Les fichiers chiffrés restent dans le dossier
+Vous pourrez les supprimer une fois la synchronisation désactivée sur tous vos appareils</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">La copie chiffrée se trouve dans le dossier {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Est-ce que ce sont vos appareils ?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Ils synchronisent déjà ce bloc-notes
+S'il en manque un ou si l'un d'eux n'est pas à vous, revenez en arrière et vérifiez le dossier</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Vos appareils ne sont pas d'accord sur les appareils à synchroniser.
+La synchronisation est en pause jusqu'à ce que vous choisissiez la bonne liste.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Choisir</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Quelle liste d'appareils est la bonne ?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">La synchronisation est en pause jusqu'à votre choix</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} a retiré {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} a ajouté {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} a créé un nouveau code de récupération</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Votre code de récupération</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Utiliser celle-ci</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Si l'une de ces modifications ne vient pas de vous, choisissez l'autre</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Un appareil a été retiré.
+Créez aussi un nouveau code de récupération.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Votre nouveau code de récupération fonctionne maintenant.
+Toute personne qui a l'ancien peut encore lire vos notes, peut-être.
+Si quelqu'un d'autre l'a, désactivez la synchronisation sur tous vos appareils et recommencez dans un nouveau dossier.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Un nouveau code de récupération fonctionnera à partir du {0}.
+D'ici là, vos modifications restent sur cet appareil.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Votre code de récupération ne fonctionne pas pour le moment.
+Vérifiez que le dossier de synchronisation n'est ni plein ni en lecture seule.</sys:String>
 </ResourceDictionary>

@@ -1645,4 +1645,60 @@ Hvis dette kommer tilbake, fjerner du den enheten og legger den til på nytt.</s
     <sys:String x:Key="Str_Sync_OfferText">Ingenting av den er på denne enheten ennå. Her blir den en egen notatblokk.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dette tilbudet er avsluttet.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Den mister også: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Hvor den krypterte kopien havner</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Hvor den krypterte kopien ligger</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">På synkroniseringsserveren min «{0}»</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">I en av dine egne mapper</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Velg en mappe alle enhetene dine har tilgang til, for eksempel en nettverksstasjon eller en skymappe
+Notatene dine ligger kryptert der, og bare enhetene dine og gjenopprettingskoden din kan lese dem
+Ingenting går til serveren min</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Denne notatblokken har ikke noe passord.
+Alle som får tak i filen, kan lese de synkroniserte notatene dine.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Synkroniseringsmappe</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Mappe: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Filen til denne notatblokken ligger i den mappen.
+Velg en annen mappe for synkronisering.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Det finnes ingenting i denne mappen for den koden.
+Kontroller koden og mappen, eller vent til filene har kommet.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Synkroniseringsmappen er ikke oppdatert ennå.
+Endringene dine er trygge her og sendes senere.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Synkroniseringsmappen er tom eller ikke tilkoblet.
+Kontroller at stasjonen eller nettverket er tilkoblet.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Hvis filene ble slettet, kan denne enheten legge dem tilbake.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Legg dem tilbake</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Noen filer fra {0} er skadet.
+Åpne KillerNotes der, så de kan sendes på nytt.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Denne enheten kan ikke lese endringene fra {0}.
+Legg til {0} på nytt for å rette det.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Velg så den samme mappen på den andre enheten</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Her blir den en egen notatblokk
+Velg den samme synkroniseringsmappen som {0} bruker</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Fjern også tilgangen den har til mappen</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">De krypterte filene blir liggende i mappen
+Du kan slette dem når synkronisering er slått av på alle enhetene dine</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Den krypterte kopien ligger i mappen {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Er dette enhetene dine?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">De synkroniserer allerede denne notatblokken
+Hvis en mangler eller ikke er din, går du tilbake og kontrollerer mappen</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Enhetene dine er ikke enige om hvilke enheter som synkroniserer.
+Synkroniseringen er satt på pause til du velger riktig liste.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Velg</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Hvilken enhetsliste er riktig?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Synkroniseringen er satt på pause til du velger</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} fjernet {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} la til {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} laget en ny gjenopprettingskode</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Gjenopprettingskoden din</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Bruk denne</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Hvis en av disse endringene ikke er din, velger du den andre</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">En enhet ble fjernet.
+Lag også en ny gjenopprettingskode.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Den nye gjenopprettingskoden din virker nå.
+Den som har den gamle, kan kanskje fortsatt lese notatene dine.
+Hvis noen andre har den, slår du av synkronisering på alle enhetene dine og begynner på nytt i en ny mappe.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">En ny gjenopprettingskode begynner å virke {0}.
+Endringene dine blir på denne enheten til da.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Gjenopprettingskoden din virker ikke akkurat nå.
+Kontroller at synkroniseringsmappen ikke er full eller skrivebeskyttet.</sys:String>
 </ResourceDictionary>

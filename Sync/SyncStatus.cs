@@ -65,6 +65,8 @@ namespace KillerFamily.Sync
         public string? AskedIn { get; internal set; }
         /// <summary>Only a folder: that device goes by a device list that somebody here has decided against, so what it sends can't be read here.</summary>
         public bool Apart { get; internal set; }
+        /// <summary>Only a folder: files of that device are there and can't be read, also not a while later. It has to send them again.</summary>
+        public bool Damaged { get; internal set; }
         /// <summary>What else it got or was offered from here because it's on this list. If it's removed here, it loses that too.</summary>
         public IReadOnlyList<string> Also { get; internal set; } = Array.Empty<string>();
     }

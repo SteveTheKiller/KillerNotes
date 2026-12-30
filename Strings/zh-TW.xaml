@@ -1600,4 +1600,60 @@
     <sys:String x:Key="Str_Sync_OfferText">這部裝置上還沒有它的任何內容。它會在這裡成為一個獨立的筆記本。</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">此邀請已結束。</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">它還會失去: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">加密複本存放在哪裡</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">加密複本的位置</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">在我的同步伺服器「{0}」上</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">在你自己的資料夾中</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">選擇一個你的所有裝置都能存取的資料夾，例如網路磁碟機或雲端資料夾
+你的筆記在其中是加密的，只有你的裝置和復原碼能讀取
+不會傳送任何內容到我的伺服器</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">此筆記本沒有密碼。
+任何取得其檔案的人都能讀取你同步的筆記。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">同步資料夾</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">資料夾：{0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">此筆記本的檔案就在該資料夾中。
+請選擇另一個資料夾來同步。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">這個資料夾中沒有與該代碼對應的內容。
+請檢查代碼和資料夾，或等待檔案送達。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">同步資料夾還不是最新的。
+你的變更在這裡很安全，稍後會傳送出去。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">同步資料夾是空的或未連線。
+請檢查它的磁碟機或網路是否已連線。</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">如果檔案被刪除了，這部裝置可以把它們放回去。</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">放回去</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">來自 {0} 的部分檔案已損毀。
+請在那部裝置上開啟 KillerNotes，以便重新傳送。</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">這部裝置無法讀取來自 {0} 的變更。
+如要解決此問題，請重新新增 {0}。</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">然後在另一部裝置上選擇同一個資料夾</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">它會在這裡成為一個獨立的筆記本
+選擇 {0} 所使用的同一個同步資料夾</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">同時取消它對該資料夾的存取權</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">加密檔案會留在資料夾中
+在你的所有裝置上都關閉同步後，就可以刪除它們</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">加密複本位於資料夾 {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">這些是你的裝置嗎？</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">它們已經在同步此筆記本
+如果少了某部裝置，或有裝置不是你的，請返回並檢查資料夾</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">你的裝置對哪些裝置要同步的看法不一致。
+在你選擇正確的清單之前，同步會暫停。</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">選擇</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">哪一份裝置清單是正確的？</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">在你選擇之前，同步會暫停</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} 移除了 {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} 新增了 {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} 產生了新的復原碼</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">你的復原碼</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">使用這份</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">如果其中某項變更不是你做的，請選擇另一份</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">有一部裝置被移除了。
+請同時產生新的復原碼。</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">你的新復原碼現在可以使用了。
+持有舊復原碼的人可能仍能讀取你的筆記。
+如果別人有舊復原碼，請在你的所有裝置上關閉同步，然後在新資料夾中重新開始。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">新的復原碼會從 {0} 起生效。
+在那之前，你的變更會留在這部裝置上。</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">你的復原碼目前無法使用。
+請檢查同步資料夾是否已滿或唯讀。</sys:String>
 </ResourceDictionary>

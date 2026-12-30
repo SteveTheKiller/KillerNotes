@@ -1647,4 +1647,60 @@
     <sys:String x:Key="Str_Sync_OfferText">На цьому пристрої з нього ще нічого немає. Тут це буде окремий блокнот.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ця пропозиція вже не діє.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Він також втратить: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Куди потрапляє зашифрована копія</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Де зберігається зашифрована копія</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">На моєму сервері синхронізації «{0}»</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">У вашій власній папці</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Виберіть папку, доступну всім вашим пристроям, наприклад мережевий диск або хмарну папку
+Ваші нотатки в ній зашифровані, і прочитати їх можуть лише ваші пристрої та ваш код відновлення
+На мій сервер нічого не надсилається</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Цей блокнот не має пароля.
+Кожен, хто отримає його файл, зможе прочитати ваші синхронізовані нотатки.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Папка синхронізації</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Папка: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Файл цього блокнота лежить у цій папці.
+Виберіть для синхронізації іншу папку.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">У цій папці за цим кодом нічого немає.
+Перевірте код і папку або зачекайте, доки з'являться файли.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Папка синхронізації ще не оновилася.
+Ваші зміни тут у безпеці, їх буде надіслано пізніше.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Папка синхронізації порожня або не підключена.
+Перевірте, чи підключено її диск або мережу.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Якщо файли було видалено, цей пристрій може повернути їх на місце.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Повернути їх</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Деякі файли з пристрою {0} пошкоджено.
+Відкрийте там KillerNotes, щоб вони надіслалися знову.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Цей пристрій не може прочитати зміни з пристрою {0}.
+Щоб це виправити, додайте пристрій {0} знову.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Потім виберіть цю саму папку на іншому пристрої</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Тут це буде окремий блокнот
+Виберіть ту саму папку синхронізації, яку використовує {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Закрийте йому й доступ до папки</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Зашифровані файли залишаються в папці
+Їх можна видалити, коли синхронізацію буде вимкнено на всіх ваших пристроях</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Зашифрована копія зберігається в папці {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Це ваші пристрої?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Вони вже синхронізують цей блокнот
+Якщо якогось немає або якийсь не ваш, поверніться й перевірте папку</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">На ваших пристроях різні списки пристроїв для синхронізації.
+Синхронізацію призупинено, доки ви не виберете правильний список.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Вибрати</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Який список пристроїв правильний?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Синхронізацію призупинено, доки ви не виберете</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: вилучено пристрій {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: додано пристрій {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: створено новий код відновлення</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Ваш код відновлення</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Взяти цей</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Якщо одну з цих змін зробили не ви, виберіть інший список</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Пристрій було вилучено.
+Створіть і новий код відновлення.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Ваш новий код відновлення тепер працює.
+Той, хто має старий, можливо, усе ще може читати ваші нотатки.
+Якщо його має хтось інший, вимкніть синхронізацію на всіх своїх пристроях і почніть заново в новій папці.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Новий код відновлення почне працювати {0}.
+До того часу ваші зміни залишаються на цьому пристрої.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Ваш код відновлення зараз не працює.
+Перевірте, чи не заповнена папка синхронізації та чи доступна вона для запису.</sys:String>
 </ResourceDictionary>

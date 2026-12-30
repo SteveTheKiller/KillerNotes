@@ -1508,4 +1508,60 @@
     <sys:String x:Key="Str_Sync_OfferText">इसका कुछ भी अभी इस डिवाइस पर नहीं है। यहाँ यह एक अलग नोटपैड बनेगा।</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">यह प्रस्ताव समाप्त हो गया है।</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">उस डिवाइस से यह भी हट जाएगा: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">एन्क्रिप्टेड कॉपी कहाँ जाएगी</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">एन्क्रिप्टेड कॉपी कहाँ है</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">मेरे सिंक सर्वर "{0}" पर</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">आपके अपने फ़ोल्डर में</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">ऐसा फ़ोल्डर चुनें जिस तक आपके सभी डिवाइस पहुँच सकें, जैसे नेटवर्क ड्राइव या क्लाउड फ़ोल्डर
+आपके नोट उसमें एन्क्रिप्टेड रहते हैं, और उन्हें सिर्फ़ आपके डिवाइस और आपका रिकवरी कोड पढ़ सकते हैं
+मेरे सर्वर पर कुछ नहीं जाता</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">इस नोटपैड का कोई पासवर्ड नहीं है।
+जिसे भी इसकी फ़ाइल मिल जाए, वह आपके सिंक किए गए नोट पढ़ सकता है।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">सिंक फ़ोल्डर</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">फ़ोल्डर: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">इस नोटपैड की फ़ाइल उसी फ़ोल्डर में है।
+सिंक के लिए कोई दूसरा फ़ोल्डर चुनें।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">इस फ़ोल्डर में उस कोड के लिए कुछ नहीं है।
+कोड और फ़ोल्डर जाँचें, या फ़ाइलें आने तक इंतज़ार करें।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">सिंक फ़ोल्डर अभी अप टू डेट नहीं है।
+आपके बदलाव यहाँ सुरक्षित हैं और बाद में भेज दिए जाएँगे।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">सिंक फ़ोल्डर खाली है या कनेक्ट नहीं है।
+जाँचें कि उसका ड्राइव या नेटवर्क कनेक्ट है।</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">अगर फ़ाइलें हटा दी गई थीं, तो यह डिवाइस उन्हें वापस रख सकता है।</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">वापस रखें</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">डिवाइस {0} की कुछ फ़ाइलें खराब हैं।
+उन्हें दोबारा भेजने के लिए उस डिवाइस पर KillerNotes खोलें।</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">यह डिवाइस {0} के बदलाव नहीं पढ़ सकता।
+इसे ठीक करने के लिए {0} को दोबारा जोड़ें।</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">फिर दूसरे डिवाइस पर यही फ़ोल्डर चुनें</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">यहाँ यह एक अलग नोटपैड बनेगा
+वही सिंक फ़ोल्डर चुनें जिसे {0} इस्तेमाल करता है</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">फ़ोल्डर तक उसकी पहुँच भी हटा दें</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">एन्क्रिप्टेड फ़ाइलें फ़ोल्डर में रहती हैं
+आपके सभी डिवाइस पर सिंक बंद हो जाने के बाद आप उन्हें हटा सकते हैं</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">एन्क्रिप्टेड कॉपी इस फ़ोल्डर में है: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">क्या ये आपके डिवाइस हैं?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">ये पहले से इस नोटपैड को सिंक करते हैं
+अगर कोई डिवाइस कम है या आपका नहीं है, तो वापस जाकर फ़ोल्डर जाँचें</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">कौन से डिवाइस सिंक होते हैं, इस पर आपके डिवाइस एकमत नहीं हैं।
+जब तक आप सही सूची नहीं चुनते, सिंक रुका हुआ है।</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">चुनें</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">डिवाइस की कौन सी सूची सही है?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">जब तक आप नहीं चुनते, सिंक रुका हुआ है</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: {1} को हटाया गया</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: {1} को जोड़ा गया</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: नया रिकवरी कोड बनाया गया</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">आपका रिकवरी कोड</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">इसे इस्तेमाल करें</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">अगर इनमें से कोई बदलाव आपने नहीं किया, तो दूसरी सूची चुनें</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">एक डिवाइस हटाया गया।
+नया रिकवरी कोड भी बनाएँ।</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">आपका नया रिकवरी कोड अब काम करता है।
+जिसके पास पुराना कोड है, वह शायद अब भी आपके नोट पढ़ सके।
+अगर वह किसी और के पास है, तो अपने सभी डिवाइस पर सिंक बंद करें और नए फ़ोल्डर में फिर से शुरू करें।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">नया रिकवरी कोड तारीख {0} से काम करने लगेगा।
+तब तक आपके बदलाव इसी डिवाइस पर रहेंगे।</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">आपका रिकवरी कोड अभी काम नहीं करता।
+जाँचें कि सिंक फ़ोल्डर भरा हुआ या सिर्फ़ पढ़ने के लिए तो नहीं है।</sys:String>
 </ResourceDictionary>

@@ -1651,4 +1651,60 @@ Nếu thông báo này xuất hiện lại, hãy gỡ thiết bị đó rồi th
     <sys:String x:Key="Str_Sync_OfferText">Chưa có gì của nó trên thiết bị này. Ở đây nó sẽ là một sổ riêng.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Lời đề nghị này đã kết thúc.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Thiết bị đó cũng mất: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Nơi lưu bản sao đã mã hóa</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Bản sao đã mã hóa nằm ở đâu</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Trên máy chủ đồng bộ của tôi "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Trong thư mục của riêng bạn</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Chọn một thư mục mà mọi thiết bị của bạn đều truy cập được, như ổ đĩa mạng hoặc thư mục đám mây
+Ghi chú của bạn được mã hóa trong đó, và chỉ các thiết bị cùng mã khôi phục của bạn mới đọc được
+Không có gì được gửi đến máy chủ của tôi</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Sổ này không có mật khẩu.
+Bất kỳ ai lấy được tệp của nó đều đọc được các ghi chú đã đồng bộ của bạn.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Thư mục đồng bộ</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Thư mục: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Tệp của sổ này nằm trong thư mục đó.
+Hãy chọn thư mục khác để đồng bộ.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Trong thư mục này không có gì ứng với mã đó.
+Hãy kiểm tra mã và thư mục, hoặc chờ các tệp đến.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Thư mục đồng bộ chưa được cập nhật.
+Các thay đổi của bạn vẫn an toàn ở đây và sẽ được gửi sau.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Thư mục đồng bộ trống hoặc chưa được kết nối.
+Hãy kiểm tra xem ổ đĩa hoặc mạng của nó đã kết nối chưa.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Nếu các tệp đã bị xóa, thiết bị này có thể đưa chúng trở lại.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Đưa trở lại</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Một số tệp từ {0} bị hỏng.
+Hãy mở KillerNotes trên thiết bị đó để gửi lại.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Thiết bị này không đọc được các thay đổi từ {0}.
+Để khắc phục, hãy thêm lại {0}.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Sau đó chọn chính thư mục này trên thiết bị kia</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Ở đây nó sẽ là một sổ riêng
+Chọn đúng thư mục đồng bộ mà {0} đang dùng</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Hãy bỏ cả quyền truy cập thư mục của nó</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Các tệp đã mã hóa vẫn nằm trong thư mục
+Bạn có thể xóa chúng khi đã tắt đồng bộ trên mọi thiết bị của mình</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Bản sao đã mã hóa nằm trong thư mục {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Đây có phải là các thiết bị của bạn không?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Chúng đang đồng bộ sổ này
+Nếu thiếu thiết bị nào hoặc có thiết bị không phải của bạn, hãy quay lại và kiểm tra thư mục</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Các thiết bị của bạn không thống nhất về việc thiết bị nào được đồng bộ.
+Đồng bộ tạm dừng cho đến khi bạn chọn đúng danh sách.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Chọn</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Danh sách thiết bị nào đúng?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Đồng bộ tạm dừng cho đến khi bạn chọn</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} đã gỡ {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} đã thêm {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} đã tạo mã khôi phục mới</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Mã khôi phục của bạn</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Dùng danh sách này</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Nếu có thay đổi nào không phải do bạn, hãy chọn danh sách kia</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Một thiết bị đã bị gỡ.
+Hãy tạo cả mã khôi phục mới.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Mã khôi phục mới của bạn đã dùng được.
+Người có mã cũ có thể vẫn đọc được ghi chú của bạn.
+Nếu người khác có mã đó, hãy tắt đồng bộ trên mọi thiết bị của bạn và bắt đầu lại trong một thư mục mới.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Mã khôi phục mới bắt đầu có hiệu lực từ ngày {0}.
+Cho đến lúc đó, các thay đổi của bạn nằm lại trên thiết bị này.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Hiện giờ mã khôi phục của bạn không dùng được.
+Hãy kiểm tra xem thư mục đồng bộ có bị đầy hoặc chỉ cho phép đọc không.</sys:String>
 </ResourceDictionary>

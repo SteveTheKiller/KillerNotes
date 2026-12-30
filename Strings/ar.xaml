@@ -1627,4 +1627,60 @@
     <sys:String x:Key="Str_Sync_OfferText">لا يوجد منه شيء على هذا الجهاز بعد. سيصبح هنا دفتر ملاحظات مستقلًا.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">انتهى هذا العرض.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">سيفقد الجهاز أيضًا: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">أين تُحفظ النسخة المشفّرة</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">مكان النسخة المشفّرة</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">على خادم المزامنة الخاص بي "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">في مجلد خاص بك</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">اختر مجلدًا تصل إليه كل أجهزتك، مثل محرك أقراص على الشبكة أو مجلد سحابي
+ملاحظاتك مشفّرة فيه، ولا يستطيع قراءتها إلا أجهزتك ورمز الاسترداد
+لا يصل أي شيء إلى خادمي</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">لا توجد لدفتر الملاحظات هذا كلمة مرور.
+يستطيع أي شخص يحصل على ملفه قراءة ملاحظاتك المتزامنة.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">مجلد المزامنة</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">المجلد: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">ملف دفتر الملاحظات هذا موجود في ذلك المجلد.
+اختر مجلدًا آخر للمزامنة.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">لا يوجد في هذا المجلد أي شيء لهذا الرمز.
+تحقق من الرمز والمجلد، أو انتظر وصول الملفات.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">مجلد المزامنة غير محدّث بعد.
+تغييراتك محفوظة هنا بأمان وسيتم إرسالها لاحقًا.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">مجلد المزامنة فارغ أو غير متصل.
+تحقق من اتصال محرك الأقراص أو الشبكة.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">إذا حُذفت الملفات، يستطيع هذا الجهاز إعادتها.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">إعادة الملفات</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">بعض الملفات من الجهاز {0} تالفة.
+افتح KillerNotes على ذلك الجهاز لتُرسل من جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">لا يستطيع هذا الجهاز قراءة التغييرات من الجهاز {0}.
+لحل ذلك، أضف الجهاز {0} من جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">بعد ذلك اختر المجلد نفسه على الجهاز الآخر</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">سيصبح هنا دفتر ملاحظات مستقلًا
+اختر مجلد المزامنة نفسه الذي يستخدمه الجهاز {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">ألغِ وصوله إلى المجلد أيضًا</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">تبقى الملفات المشفّرة في المجلد
+يمكنك حذفها بعد إيقاف المزامنة على كل أجهزتك</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">النسخة المشفّرة موجودة في المجلد {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">هل هذه أجهزتك؟</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">إنها تزامن دفتر الملاحظات هذا بالفعل
+إذا كان أحدها ناقصًا أو ليس لك، فارجع وتحقق من المجلد</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">أجهزتك غير متفقة على الأجهزة التي تتزامن.
+المزامنة متوقفة مؤقتًا إلى أن تختار القائمة الصحيحة.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">اختيار</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">أي قائمة أجهزة هي الصحيحة؟</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">المزامنة متوقفة مؤقتًا إلى أن تختار</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: أُزيل {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: أُضيف {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: أُنشئ رمز استرداد جديد</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">رمز الاسترداد الخاص بك</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">استخدام هذه</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">إذا لم تُجرِ أحد هذه التغييرات، فاختر القائمة الأخرى</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">أُزيل أحد الأجهزة.
+أنشئ رمز استرداد جديدًا أيضًا.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">رمز الاسترداد الجديد يعمل الآن.
+قد يظل من لديه الرمز القديم قادرًا على قراءة ملاحظاتك.
+إذا كان لدى شخص آخر، فأوقف المزامنة على كل أجهزتك وابدأ من جديد في مجلد جديد.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">سيبدأ رمز استرداد جديد في العمل بتاريخ {0}.
+حتى ذلك الحين تبقى تغييراتك على هذا الجهاز.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">رمز الاسترداد لا يعمل حاليًا.
+تحقق مما إذا كان مجلد المزامنة ممتلئًا أو للقراءة فقط.</sys:String>
 </ResourceDictionary>

@@ -1504,4 +1504,60 @@ Komt dit terug, verwijder dat apparaat dan en voeg het opnieuw toe.</sys:String>
     <sys:String x:Key="Str_Sync_OfferText">Er staat nog niets van op dit apparaat. Het wordt hier een eigen notitieblok.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Dit aanbod is verlopen.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Het verliest ook: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Waar de versleutelde kopie heen gaat</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Waar de versleutelde kopie staat</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Op mijn synchronisatieserver "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">In een map van jezelf</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Kies een map waar al je apparaten bij kunnen, zoals een netwerkschijf of een cloudmap
+Je notities staan daar versleuteld, en alleen je apparaten en je herstelcode kunnen ze lezen
+Er gaat niets naar mijn server</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Dit notitieblok heeft geen wachtwoord.
+Wie het bestand ervan in handen krijgt, kan je gesynchroniseerde notities lezen.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Synchronisatiemap</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Map: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Het bestand van dit notitieblok staat in die map.
+Kies een andere map om te synchroniseren.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">In deze map staat niets voor die code.
+Controleer de code en de map, of wacht tot de bestanden er zijn.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">De synchronisatiemap is nog niet bijgewerkt.
+Je wijzigingen zijn hier veilig en worden later verstuurd.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">De synchronisatiemap is leeg of niet verbonden.
+Controleer of de schijf of het netwerk verbonden is.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Als de bestanden zijn verwijderd, kan dit apparaat ze terugzetten.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Terugzetten</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Sommige bestanden van {0} zijn beschadigd.
+Open KillerNotes daar, zodat ze opnieuw worden verstuurd.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Dit apparaat kan de wijzigingen van {0} niet lezen.
+Voeg {0} opnieuw toe om dat op te lossen.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Kies daarna op het andere apparaat dezelfde map</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Het wordt hier een apart notitieblok
+Kies dezelfde synchronisatiemap die {0} gebruikt</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Neem ook de toegang tot de map af</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">De versleutelde bestanden blijven in de map staan
+Je kunt ze verwijderen zodra synchronisatie op al je apparaten uit staat</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">De versleutelde kopie staat in de map {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Zijn dit jouw apparaten?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Ze synchroniseren dit notitieblok al
+Ontbreekt er een of is er een niet van jou, ga dan terug en controleer de map</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Je apparaten zijn het niet eens over welke apparaten synchroniseren.
+De synchronisatie is gepauzeerd tot je de juiste lijst kiest.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Kiezen</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Welke apparatenlijst klopt?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">De synchronisatie is gepauzeerd tot je kiest</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} heeft {1} verwijderd</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} heeft {1} toegevoegd</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} heeft een nieuwe herstelcode gemaakt</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Je herstelcode</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Deze gebruiken</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Heb je een van deze wijzigingen niet zelf gemaakt, kies dan de andere</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Er is een apparaat verwijderd.
+Maak ook een nieuwe herstelcode.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Je nieuwe herstelcode werkt nu.
+Wie de oude heeft, kan je notities misschien nog lezen.
+Heeft iemand anders die code, zet synchronisatie dan op al je apparaten uit en begin opnieuw in een nieuwe map.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Een nieuwe herstelcode werkt vanaf {0}.
+Tot dan blijven je wijzigingen op dit apparaat.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Je herstelcode werkt op dit moment niet.
+Controleer of de synchronisatiemap vol of alleen-lezen is.</sys:String>
 </ResourceDictionary>

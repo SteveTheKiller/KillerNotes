@@ -15,10 +15,14 @@ namespace KillerFamily.Sync
 
         /// <param name="title">The calendar's or notepad's.</param>
         /// <param name="today">As people write it.</param>
-        public SyncSheet(SyncCode code, string app, string title, string today, Func<string, string> text)
+        /// <param name="folder">Where the encrypted copy is. Null for the server, which deletes it after a year.</param>
+        public SyncSheet(SyncCode code, string app, string title, string today, Func<string, string> text, string? folder = null)
         {
-            Code = code.ToString(); Title = text(Keys[0]); About = string.Join(", ", app, title, today); Texts = Keys.Skip(1).Select(text).ToArray();
+            Code = code.ToString(); Title = text(Keys[0]); About = string.Join(", ", app, title, today); Texts = Keys.Skip(1).Select(k => folder != null && k == Year ? string.Format(text(InFolder), folder) : text(k)).ToArray();
         }
+        private const string Year = SyncSentences.Start + "SheetYear";
+        /// <summary>Stands in that one's place. The folder goes into it.</summary>
+        public const string InFolder = SyncSentences.Start + "SheetFolder";
         public string Title { get; }
         public string About { get; }
         public string Code { get; }

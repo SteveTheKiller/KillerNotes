@@ -1507,4 +1507,60 @@ Vse drugo se sinhronizira naprej.
     <sys:String x:Key="Str_Sync_OfferText">V tej napravi iz nje še ni ničesar. Tu bo samostojna beležnica.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Ta ponudba je potekla.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Izgubi tudi: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Kam gre šifrirana kopija</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Kje je šifrirana kopija</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">V mojem strežniku za sinhronizacijo »{0}«</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">V vaši lastni mapi</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Izberite mapo, do katere lahko dostopajo vse vaše naprave, na primer omrežni pogon ali mapo v oblaku
+Vaši zapiski so v njej šifrirani, preberejo pa jih lahko samo vaše naprave in vaša obnovitvena koda
+V moj strežnik ne gre nič</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Ta beležnica nima gesla.
+Kdor dobi njeno datoteko, lahko prebere vaše sinhronizirane zapiske.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Mapa za sinhronizacijo</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Mapa: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Datoteka te beležnice je v tej mapi.
+Za sinhronizacijo izberite drugo mapo.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">V tej mapi za to kodo ni ničesar.
+Preverite kodo in mapo ali počakajte, da datoteke prispejo.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Mapa za sinhronizacijo še ni posodobljena.
+Vaše spremembe so tu na varnem in bodo poslane pozneje.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Mapa za sinhronizacijo je prazna ali ni povezana.
+Preverite, ali je njen pogon ali omrežje povezano.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Če so bile datoteke izbrisane, jih lahko ta naprava vrne nazaj.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Vrni jih</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Nekatere datoteke iz naprave {0} so poškodovane.
+Tam odprite KillerNotes, da jih pošlje znova.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Ta naprava ne more prebrati sprememb iz naprave {0}.
+Če želite to popraviti, napravo {0} znova dodajte.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Nato v drugi napravi izberite isto mapo</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Tu bo samostojna beležnica
+Izberite isto mapo za sinhronizacijo, kot jo uporablja {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Odvzemite ji tudi dostop do mape</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Šifrirane datoteke ostanejo v mapi
+Izbrišete jih lahko, ko je sinhronizacija izklopljena v vseh vaših napravah</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Šifrirana kopija je v mapi {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">So to vaše naprave?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">To beležnico že sinhronizirajo
+Če katera manjka ali ni vaša, se vrnite in preverite mapo</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Vaše naprave se ne strinjajo o tem, katere naprave se sinhronizirajo.
+Sinhronizacija je ustavljena, dokler ne izberete pravega seznama.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Izberi</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Kateri seznam naprav je pravi?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Sinhronizacija je ustavljena, dokler ne izberete</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: odstranjeno {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: dodano {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: ustvarjena nova obnovitvena koda</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Vaša obnovitvena koda</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Uporabi tega</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Če ene od teh sprememb niste naredili vi, izberite drugi seznam</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Naprava je bila odstranjena.
+Ustvarite tudi novo obnovitveno kodo.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Vaša nova obnovitvena koda zdaj deluje.
+Kdor ima staro, lahko morda še vedno bere vaše zapiske.
+Če jo ima kdo drug, izklopite sinhronizacijo v vseh svojih napravah in začnite znova v novi mapi.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Nova obnovitvena koda začne delovati dne {0}.
+Do takrat ostanejo vaše spremembe v tej napravi.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Vaša obnovitvena koda trenutno ne deluje.
+Preverite, ali je mapa za sinhronizacijo polna ali samo za branje.</sys:String>
 </ResourceDictionary>

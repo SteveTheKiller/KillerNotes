@@ -43,6 +43,10 @@ namespace KillerFamily.Sync
         Forget,
         /// <summary>Open the loop again, and let the key ring ask once more.</summary>
         TryAgain,
+        /// <summary><see cref="SyncDesk.Choose"/>, after the page with both device lists.</summary>
+        ChooseList,
+        /// <summary><see cref="SyncLoop.FillAgain"/></summary>
+        FillAgain,
     }
 
     /// <summary>How an app writes things in the language that it's in.</summary>
@@ -110,6 +114,7 @@ namespace KillerFamily.Sync
             ("Damaged", 0), ("Newer", 0), ("NewerOn", 1), ("Gone", 0), ("Forked", 0), ("Removed", 1), ("RemovedBy", 2), ("Twin", 0), ("UsedUp", 2), ("Wrong", 1),
             ("Joining", 0), ("Backup", 0), ("Vanished", 2), ("VanishedBy", 3),
             ("CopyEnds", 1), ("CodeNotSaved", 0), ("CodeMissing", 0), ("CodeWaits", 1), ("LeftOut", 2), ("ToSend", 1), ("ToShow", 1), ("FilesToSend", 1), ("FilesToLoad", 1), ("QuietDevice", 2), ("ListIsAt", 1),
+            ("FolderBehind", 0), ("CodeHolds", 1), ("FolderEmpty", 0), ("FolderRefill", 0), ("Lists", 0), ("FilesDamaged", 1), ("CantRead", 1), ("CodeFileGone", 0), ("RenewCode", 0),
             ("Last", 1), ("Never", 0), ("Space", 2), ("SpaceGrows", 3), ("Offer", 2), ("AskedSoon", 1), ("AskedUntil", 1),
         }.ToDictionary(k => Start + k.Key, k => k.With, StringComparer.Ordinal);
 
@@ -130,9 +135,15 @@ namespace KillerFamily.Sync
         }
 
         /// <summary>For a loop that couldn't be opened, and not because sync is off. Also for something that somebody has tried just now.</summary>
-        public static SyncSentences About(Exception problem, bool online) => new SyncSentences(problem switch
+        /// <param name="folder">It was about a folder, so a server or the internet has nothing to do with it.</param>
+        public static SyncSentences About(Exception problem, bool online, bool folder = false) => Of(problem, online, folder || problem is SyncPlaceException { InFolder: true });
+        private static SyncSentences Of(Exception problem, bool online, bool folder) => new SyncSentences(problem switch
         {
             SyncSecretsException => new SyncLine("KeysClosed", SyncTone.Asks, SyncAct.TryAgain),
+            SyncPlaceException { Problem: SyncProblem.Unreachable } when folder => new SyncLine("FolderAway", SyncTone.Waits, SyncAct.None),
+            SyncPlaceException { Problem: SyncProblem.Full } when folder => new SyncLine("FolderFull", SyncTone.Asks, SyncAct.None),
+            SyncPlaceException { Problem: SyncProblem.Behind } when folder => new SyncLine("FolderBehind", SyncTone.Waits, SyncAct.None),
+            SyncPlaceException { Problem: SyncProblem.Emptied } => new SyncLine("FolderEmpty", SyncTone.Asks, SyncAct.TryAgain),
             SyncPlaceException { Problem: SyncProblem.Unreachable } => new SyncLine(online ? "ServerAway" : "Offline", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.Full } => new SyncLine("SyncFull", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.TooMany } => new SyncLine("TooMany", SyncTone.Waits, SyncAct.None),
@@ -167,11 +178,17 @@ namespace KillerFamily.Sync
             bool open = s.ToShow > 0 && s.Question == null && lines[0].Key == Start + "UpToDate"; if (open) lines[0] = ToShow();
             SyncLine ToShow() => new SyncLine("ToShow", SyncTone.Waits, SyncAct.None, s.ToShow);
 
+            // Only a folder. A file that's gone may be one that somebody deleted, and only a person can say so.
+            if (ways.Any(w => w.State == SyncState.Emptied)) lines.Add(new SyncLine("FolderRefill", SyncTone.Fine, SyncAct.FillAgain));
+            foreach (var d in s.Devices.Where(d => d.Apart || d.Damaged)) lines.Add(new SyncLine(d.Apart ? "CantRead" : "FilesDamaged", SyncTone.Asks, SyncAct.None, d.Name));
+
             if (s.Offers.Count > 0) lines.Add(new SyncLine("Offer", SyncTone.Asks, SyncAct.Offer, s.Offers[0].Device, s.Offers[0].Title));   // one after the other
             if (s.CopyEnds is { } ends) lines.Add(new SyncLine("CopyEnds", SyncTone.Asks, SyncAct.KeepCopy, ends));
             if (s.Code == SyncCodeState.NewOneWaits && s.CodeChanges is { } counts) lines.Add(new SyncLine("CodeWaits", SyncTone.Asks, SyncAct.StopCode, counts));
             if (s.Code == SyncCodeState.NotSaved) lines.Add(new SyncLine("CodeNotSaved", SyncTone.Asks, SyncAct.SaveCode));
             if (s.Code == SyncCodeState.Missing) lines.Add(new SyncLine("CodeMissing", SyncTone.Asks, SyncAct.NewCode));
+            if (s.Code == SyncCodeState.NotThere) lines.Add(new SyncLine("CodeFileGone", SyncTone.Asks, SyncAct.None));
+            if (s.Code == SyncCodeState.Fine && s.RenewsCode) lines.Add(new SyncLine("RenewCode", SyncTone.Asks, SyncAct.NewCode));
             foreach (var left in s.LeftOut) lines.Add(new SyncLine("LeftOut", SyncTone.Asks, SyncAct.Forget, left.Items, left.Device));
             // While there's a question, all of it waits for the answer, and the numbers stand beside that question.
             if (s.Question == null)
@@ -197,8 +214,9 @@ namespace KillerFamily.Sync
             return way.State switch
             {
                 SyncState.UpToDate => new SyncLine("UpToDate", SyncTone.Fine, SyncAct.None),
-                SyncState.Working or SyncState.Behind => Waits("Working"),
-                SyncState.Emptied => Waits("FolderAway"),
+                SyncState.Working => Waits("Working"),
+                SyncState.Behind => s.HeldUntil is { } day ? Asks("CodeHolds", SyncAct.None, day) : Waits("FolderBehind"),
+                SyncState.Emptied => Asks("FolderEmpty", SyncAct.TryAgain),
                 SyncState.Unreachable => folder ? Waits("FolderAway") : online ? Waits("ServerAway") : s.ToSend > 0 ? Waits("OfflineWaits", s.ToSend) : Waits("Offline"),
                 SyncState.LockedOut => Waits("LockedOut"),
                 SyncState.TooMany => Waits("TooMany"),
@@ -206,7 +224,7 @@ namespace KillerFamily.Sync
                     : s.Space == null ? Waits("SyncFull") : Asks("Full", SyncAct.None),   // the server didn't make a copy at all, because it takes no new ones right now
                 SyncState.Newer => s.NewerOn is { } name ? Asks("NewerOn", SyncAct.Update, name) : Asks("Newer", SyncAct.Update),
                 SyncState.Gone => Asks("Gone", SyncAct.PutCopyBack),
-                SyncState.Forked => Asks("Forked", SyncAct.Pair),
+                SyncState.Forked => s.Branches.Count > 0 ? Asks("Lists", SyncAct.ChooseList) : Asks("Forked", SyncAct.Pair),
                 _ => Waits("Damaged"),
             };
         }

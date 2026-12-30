@@ -46,7 +46,7 @@ namespace KillerNotes.Screens.Tests
             Assert.True(wrong.Count == 0, $"{wrong.Count} are missing or have other places in them:\n" + string.Join("\n", wrong));
 
             static Dictionary<string, string> Texts(string file) => (XDocument.Load(file).Root?.Elements() ?? []).Where(t => t.Attribute(Key) != null).ToDictionary(t => t.Attribute(Key)!.Value, t => t.Value);
-            static IEnumerable<int> Places(string text) => Regex.Matches(text, @"\{(\d+)\}").Select(m => int.Parse(m.Groups[1].Value)).Order();
+            static IEnumerable<int> Places(string text) => Regex.Matches(text, @"\{(\d+)\}").Select(m => int.Parse(m.Groups[1].Value)).Distinct().Order();   // a name can stand in two sentences
         }
 
         private static string Repo([CallerFilePath] string here = "") =>

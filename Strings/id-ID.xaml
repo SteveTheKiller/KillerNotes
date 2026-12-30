@@ -1607,4 +1607,60 @@ Jika ini muncul lagi, keluarkan perangkat itu lalu tambahkan lagi.</sys:String>
     <sys:String x:Key="Str_Sync_OfferText">Belum ada isinya di perangkat ini. Di sini ia menjadi buku catatan tersendiri.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Tawaran ini sudah berakhir.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Perangkat itu juga kehilangan: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Ke mana salinan terenkripsi dikirim</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Di mana salinan terenkripsi berada</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Di server sinkronisasi saya "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Di folder milik Anda</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Pilih folder yang bisa diakses semua perangkat Anda, seperti drive jaringan atau folder cloud
+Catatan Anda terenkripsi di dalamnya, dan hanya perangkat serta kode pemulihan Anda yang dapat membacanya
+Tidak ada yang dikirim ke server saya</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Buku catatan ini tidak memiliki kata sandi.
+Siapa pun yang mendapatkan filenya dapat membaca catatan Anda yang disinkronkan.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Folder sinkronisasi</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Folder: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">File buku catatan ini ada di folder tersebut.
+Pilih folder lain untuk sinkronisasi.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Tidak ada apa pun di folder ini untuk kode itu.
+Periksa kode dan foldernya, atau tunggu sampai filenya tiba.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Folder sinkronisasi belum diperbarui.
+Perubahan Anda aman di sini dan akan dikirim nanti.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Folder sinkronisasi kosong atau tidak terhubung.
+Pastikan drive atau jaringannya terhubung.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Jika filenya terhapus, perangkat ini dapat mengembalikannya.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Kembalikan</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Beberapa file dari {0} rusak.
+Buka KillerNotes di perangkat itu agar filenya dikirim lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Perangkat ini tidak dapat membaca perubahan dari {0}.
+Untuk memperbaikinya, tambahkan {0} lagi.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Lalu pilih folder yang sama ini di perangkat lain</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Di sini ia menjadi buku catatan tersendiri
+Pilih folder sinkronisasi yang sama dengan yang dipakai {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Cabut juga aksesnya ke folder</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">File terenkripsi tetap ada di folder
+Anda bisa menghapusnya setelah sinkronisasi dimatikan di semua perangkat Anda</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Salinan terenkripsi ada di folder {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Apakah ini perangkat Anda?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Semuanya sudah menyinkronkan buku catatan ini
+Jika ada yang kurang atau bukan milik Anda, kembali dan periksa foldernya</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Perangkat Anda tidak sepakat tentang perangkat mana yang disinkronkan.
+Sinkronisasi dijeda sampai Anda memilih daftar yang benar.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Pilih</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Daftar perangkat mana yang benar?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Sinkronisasi dijeda sampai Anda memilih</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} mengeluarkan {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} menambahkan {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} membuat kode pemulihan baru</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Kode pemulihan Anda</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Gunakan yang ini</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Jika salah satu perubahan ini bukan dari Anda, pilih yang lain</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Sebuah perangkat dikeluarkan.
+Buat juga kode pemulihan baru.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Kode pemulihan baru Anda sekarang berfungsi.
+Orang yang memiliki kode lama mungkin masih bisa membaca catatan Anda.
+Jika ada orang lain yang memilikinya, matikan sinkronisasi di semua perangkat Anda dan mulai lagi di folder baru.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Kode pemulihan baru mulai berfungsi pada tanggal {0}.
+Sampai saat itu, perubahan Anda tetap di perangkat ini.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Kode pemulihan Anda sedang tidak berfungsi.
+Periksa apakah folder sinkronisasi penuh atau hanya-baca.</sys:String>
 </ResourceDictionary>

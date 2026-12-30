@@ -1605,4 +1605,60 @@ Om det här kommer tillbaka tar du bort den enheten och lägger till den igen.</
     <sys:String x:Key="Str_Sync_OfferText">Inget av det finns på den här enheten än. Här blir det ett eget anteckningsblock.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Det här erbjudandet har upphört.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Den förlorar också: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Vart den krypterade kopian ska</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Var den krypterade kopian finns</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">På min synkroniseringsserver ”{0}”</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">I en egen mapp</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Välj en mapp som alla dina enheter kommer åt, till exempel en nätverksenhet eller en molnmapp
+Dina anteckningar ligger krypterade där, och bara dina enheter och din återställningskod kan läsa dem
+Inget går till min server</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Anteckningsblocket har inget lösenord.
+Den som får tag i dess fil kan läsa dina synkroniserade anteckningar.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Synkroniseringsmapp</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Mapp: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Anteckningsblockets fil ligger i den mappen.
+Välj en annan mapp för synkronisering.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Det finns inget i den här mappen för den koden.
+Kontrollera koden och mappen, eller vänta tills filerna har kommit.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Synkroniseringsmappen är inte uppdaterad än.
+Dina ändringar är säkra här och skickas senare.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Synkroniseringsmappen är tom eller inte ansluten.
+Kontrollera att dess enhet eller nätverket är anslutet.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Om filerna har tagits bort kan den här enheten lägga tillbaka dem.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Lägg tillbaka dem</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Några filer från {0} är skadade.
+Öppna KillerNotes där så att de kan skickas igen.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Den här enheten kan inte läsa ändringarna från {0}.
+Lägg till {0} igen för att lösa det.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Välj sedan samma mapp på den andra enheten</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Det blir ett eget anteckningsblock här
+Välj samma synkroniseringsmapp som {0} använder</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Ta också bort dess åtkomst till mappen</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">De krypterade filerna ligger kvar i mappen
+Du kan ta bort dem när synkroniseringen är avstängd på alla dina enheter</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Den krypterade kopian finns i mappen {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Är det här dina enheter?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">De synkroniserar redan det här anteckningsblocket
+Om någon saknas eller inte är din går du tillbaka och kontrollerar mappen</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Dina enheter är inte överens om vilka enheter som synkroniserar.
+Synkroniseringen är pausad tills du väljer rätt lista.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Välj</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Vilken enhetslista är rätt?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Synkroniseringen är pausad tills du väljer</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} tog bort {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} lade till {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} skapade en ny återställningskod</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Din återställningskod</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Använd den här</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Om en av ändringarna inte är din väljer du den andra</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">En enhet togs bort.
+Skapa också en ny återställningskod.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Din nya återställningskod fungerar nu.
+Den som har den gamla kan kanske fortfarande läsa dina anteckningar.
+Om någon annan har den stänger du av synkroniseringen på alla dina enheter och börjar om i en ny mapp.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">En ny återställningskod börjar fungera {0}.
+Dina ändringar stannar på den här enheten tills dess.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Din återställningskod fungerar inte just nu.
+Kontrollera att synkroniseringsmappen inte är full eller skrivskyddad.</sys:String>
 </ResourceDictionary>

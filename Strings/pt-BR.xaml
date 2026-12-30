@@ -1647,4 +1647,60 @@ Se isso aparecer de novo, remova esse dispositivo e adicione-o de novo.</sys:Str
     <sys:String x:Key="Str_Sync_OfferText">Ainda não há nada dele neste dispositivo. Aqui ele será um bloco separado.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Esta oferta terminou.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Também perde: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Para onde vai a cópia criptografada</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Onde está a cópia criptografada</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">No meu servidor de sincronização "{0}"</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Em uma pasta sua</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Escolha uma pasta que todos os seus dispositivos acessem, como uma unidade de rede ou uma pasta na nuvem
+Suas notas ficam criptografadas nela, e só os seus dispositivos e o seu código de recuperação conseguem ler
+Nada vai para o meu servidor</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Este bloco não tem senha.
+Quem conseguir o arquivo dele pode ler suas notas sincronizadas.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Pasta de sincronização</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Pasta: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">O arquivo deste bloco está nessa pasta.
+Escolha outra pasta para a sincronização.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">Não há nada nesta pasta para esse código.
+Confira o código e a pasta, ou espere os arquivos chegarem.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">A pasta de sincronização ainda não está atualizada.
+Suas alterações estão seguras aqui e serão enviadas depois.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">A pasta de sincronização está vazia ou não está conectada.
+Confira se a unidade ou a rede dela está conectada.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Se os arquivos foram excluídos, este dispositivo pode colocá-los de volta.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Colocar de volta</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Alguns arquivos de {0} estão danificados.
+Abra o KillerNotes lá para que sejam enviados de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Este dispositivo não consegue ler as alterações de {0}.
+Para resolver isso, adicione {0} de novo.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Depois escolha esta mesma pasta no outro dispositivo</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Aqui ele será um bloco separado
+Escolha a mesma pasta de sincronização que {0} usa</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Tire também o acesso dele à pasta</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Os arquivos criptografados ficam na pasta
+Você pode excluí-los quando a sincronização estiver desativada em todos os seus dispositivos</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">A cópia criptografada está na pasta {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Estes são os seus dispositivos?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Eles já sincronizam este bloco
+Se faltar algum ou algum não for seu, volte e confira a pasta</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Seus dispositivos não concordam sobre quais dispositivos sincronizam.
+A sincronização fica pausada até você escolher a lista certa.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Escolher</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Qual lista de dispositivos está certa?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">A sincronização fica pausada até você escolher</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0} removeu {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0} adicionou {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0} criou um novo código de recuperação</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Seu código de recuperação</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Usar esta</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Se uma destas alterações não foi feita por você, escolha a outra</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Um dispositivo foi removido.
+Crie também um novo código de recuperação.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Seu novo código de recuperação já funciona.
+Quem tem o antigo talvez ainda consiga ler suas notas.
+Se outra pessoa o tiver, desative a sincronização em todos os seus dispositivos e comece de novo em outra pasta.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Um novo código de recuperação começa a funcionar em {0}.
+Até lá, suas alterações ficam neste dispositivo.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Seu código de recuperação não funciona no momento.
+Confira se a pasta de sincronização está cheia ou é somente leitura.</sys:String>
 </ResourceDictionary>

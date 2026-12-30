@@ -1597,4 +1597,60 @@ Pokud se to objeví znovu, odeberte toto zařízení a znovu ho přidejte.</sys:
     <sys:String x:Key="Str_Sync_OfferText">V tomto zařízení z něj zatím nic není. Bude tu jako samostatný poznámkový blok.</sys:String>
     <sys:String x:Key="Str_Sync_OfferOver">Tato nabídka skončila.</sys:String>
     <sys:String x:Key="Str_Sync_RemoveAlso">Přijde také o: {0}</sys:String>
+    <!-- Sync through a folder -->
+    <sys:String x:Key="Str_Sync_WayGoes">Kam půjde zašifrovaná kopie</sys:String>
+    <sys:String x:Key="Str_Sync_WayIs">Kde je zašifrovaná kopie</sys:String>
+    <sys:String x:Key="Str_Sync_WayServer">Na mém synchronizačním serveru „{0}“</sys:String>
+    <sys:String x:Key="Str_Sync_WayFolder">Ve vaší vlastní složce</sys:String>
+    <sys:String x:Key="Str_Sync_FolderText" xml:space="preserve">Vyberte složku, na kterou dosáhnou všechna vaše zařízení, třeba síťový disk nebo cloudovou složku
+Vaše poznámky jsou v ní zašifrované a přečíst je mohou jen vaše zařízení a váš kód pro obnovení
+Na můj server nejde nic</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNoPassword" xml:space="preserve">Tento poznámkový blok nemá heslo.
+Kdo získá jeho soubor, může číst vaše synchronizované poznámky.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderLabel">Synchronizační složka</sys:String>
+    <sys:String x:Key="Str_Sync_FolderIs">Složka: {0}</sys:String>
+    <sys:String x:Key="Str_Sync_FolderHasFile" xml:space="preserve">Soubor tohoto poznámkového bloku je v této složce.
+Vyberte pro synchronizaci jinou složku.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderNothing" xml:space="preserve">V této složce k tomuto kódu nic není.
+Zkontrolujte kód a složku, nebo počkejte, až soubory dorazí.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderBehind" xml:space="preserve">Synchronizační složka ještě není aktuální.
+Vaše změny jsou tady v bezpečí a odešlou se později.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderEmpty" xml:space="preserve">Synchronizační složka je prázdná nebo není připojená.
+Zkontrolujte, jestli je připojený její disk nebo síť.</sys:String>
+    <sys:String x:Key="Str_Sync_FolderRefill">Pokud byly soubory smazány, může je toto zařízení vrátit zpět.</sys:String>
+    <sys:String x:Key="Str_Sync_ActRefill">Vrátit je zpět</sys:String>
+    <sys:String x:Key="Str_Sync_FilesDamaged" xml:space="preserve">Některé soubory ze zařízení {0} jsou poškozené.
+Otevřete tam KillerNotes, aby se odeslaly znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_CantRead" xml:space="preserve">Toto zařízení nemůže přečíst změny ze zařízení {0}.
+Chcete-li to napravit, přidejte zařízení {0} znovu.</sys:String>
+    <sys:String x:Key="Str_Sync_InviteFolder">Potom na druhém zařízení vyberte stejnou složku</sys:String>
+    <sys:String x:Key="Str_Sync_OfferFolder" xml:space="preserve">Bude tu jako samostatný poznámkový blok
+Vyberte stejnou synchronizační složku, jakou používá {0}</sys:String>
+    <sys:String x:Key="Str_Sync_RemoveFolder">Odeberte mu také přístup ke složce</sys:String>
+    <sys:String x:Key="Str_Sync_TurnOffFolder" xml:space="preserve">Zašifrované soubory zůstanou ve složce
+Smazat je můžete, až bude synchronizace vypnutá na všech vašich zařízeních</sys:String>
+    <sys:String x:Key="Str_Sync_SheetFolder">Zašifrovaná kopie je ve složce {0}</sys:String>
+    <sys:String x:Key="Str_Sync_MineHead">Jsou to vaše zařízení?</sys:String>
+    <sys:String x:Key="Str_Sync_MineText" xml:space="preserve">Tento poznámkový blok už synchronizují
+Pokud nějaké chybí nebo není vaše, vraťte se zpět a zkontrolujte složku</sys:String>
+    <sys:String x:Key="Str_Sync_Lists" xml:space="preserve">Vaše zařízení se neshodují na tom, která zařízení se synchronizují.
+Synchronizace je pozastavená, dokud nevyberete správný seznam.</sys:String>
+    <sys:String x:Key="Str_Sync_ActChoose">Vybrat</sys:String>
+    <sys:String x:Key="Str_Sync_ListsHead">Který seznam zařízení je správný?</sys:String>
+    <sys:String x:Key="Str_Sync_ListsText">Synchronizace je pozastavená, dokud nevyberete</sys:String>
+    <sys:String x:Key="Str_Sync_ListRemoved">{0}: odebráno {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListAdded">{0}: přidáno {1}</sys:String>
+    <sys:String x:Key="Str_Sync_ListCode">{0}: vytvořen nový kód pro obnovení</sys:String>
+    <sys:String x:Key="Str_Sync_ByCode">Váš kód pro obnovení</sys:String>
+    <sys:String x:Key="Str_Sync_ListUse">Použít tento</sys:String>
+    <sys:String x:Key="Str_Sync_ListNotMine">Pokud jste jednu z těchto změn neudělali vy, vyberte druhý seznam</sys:String>
+    <sys:String x:Key="Str_Sync_RenewCode" xml:space="preserve">Zařízení bylo odebráno.
+Vytvořte také nový kód pro obnovení.</sys:String>
+    <sys:String x:Key="Str_Sync_NewCodeFolder" xml:space="preserve">Váš nový kód pro obnovení už funguje.
+Kdo má ten starý, možná stále může číst vaše poznámky.
+Pokud ho má někdo jiný, vypněte synchronizaci na všech svých zařízeních a začněte znovu v nové složce.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeHolds" xml:space="preserve">Nový kód pro obnovení začne fungovat dne {0}.
+Do té doby zůstanou vaše změny v tomto zařízení.</sys:String>
+    <sys:String x:Key="Str_Sync_CodeFileGone" xml:space="preserve">Váš kód pro obnovení teď nefunguje.
+Zkontrolujte, jestli synchronizační složka není plná nebo jen pro čtení.</sys:String>
 </ResourceDictionary>

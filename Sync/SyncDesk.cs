@@ -38,6 +38,10 @@ namespace KillerFamily.Sync
         TurnOff,
         /// <summary>"Add <see cref="SyncDesk.Offered"/>?" Another device offers one that isn't here yet.</summary>
         Offered,
+        /// <summary>"Are these your devices?" with <see cref="SyncDesk.Mine"/>, before the recovery code lets this one in. Only for a folder, where nobody else can tell an old list from the newest.</summary>
+        Mine,
+        /// <summary>Both device lists, <see cref="SyncStatus.Branches"/>. <see cref="SyncDesk.Choose"/> takes one.</summary>
+        Lists,
     }
 
     /// <summary>
@@ -72,6 +76,7 @@ namespace KillerFamily.Sync
         public static IReadOnlyDictionary<string, int> Keys { get; } = new (string Key, int With)[]
         {
             ("Closed", 0), ("NoBackup", 1), ("NeedsName", 0), ("NotACode", 0), ("CodeOver", 0), ("NothingThere", 0), ("WrongCode", 0), ("CodeLater", 1), ("SaidNo", 0), ("TimeUp", 0), ("Added", 1), ("NotAdded", 0), ("NewCodeCounts", 0), ("Offered", 2), ("OfferOver", 0),
+            ("FolderHasFile", 0), ("FolderNothing", 0), ("NewCodeFolder", 0),
         }.ToDictionary(k => SyncSentences.Start + k.Key, k => k.With, StringComparer.Ordinal);
 
         public event Action? Changed;
@@ -88,6 +93,10 @@ namespace KillerFamily.Sync
         public string? Guest => _guest?.Name;
         private SyncGuest? _guest;
         public SyncCard? Card { get; private set; }
+        /// <summary>The names on the device list that a recovery code has found in a folder.</summary>
+        public IReadOnlyList<string> Mine { get; private set; } = Array.Empty<string>();
+        /// <summary>The folder that this one syncs through. Null for the server, and when it doesn't sync.</summary>
+        public string? SyncsIn => _host.Loop?.Folder;
         public SyncDevice? Leaving { get; private set; }
         /// <summary>Devices of this person's other calendars or notepads, which can be asked without a code. For the page with the code.</summary>
         public IReadOnlyList<SyncKnown> Known { get; private set; } = Array.Empty<SyncKnown>();
@@ -108,7 +117,7 @@ namespace KillerFamily.Sync
         /// <summary>The same, but <see cref="Saved"/> didn't come back with an answer. So it may count already, and whoever doesn't keep it may have none.</summary>
         public bool MayCount => _fresh != null && _tried;
         /// <summary>Whether devices and the recovery code can be changed here and now.</summary>
-        public bool CanChange => _host.Loop is { Removed: false } && Status is { ListIsAt: null, Question: null, Stopped: SyncStop.None };
+        public bool CanChange => _host.Loop is { Removed: false } && Status is { ListIsAt: null, Question: null, Stopped: SyncStop.None } s && s.Branches.Count == 0;
         /// <summary>What goes into the picture for a phone's camera. A browser never sends what stands behind the # to a website.</summary>
         public string LinkOf(SyncCode code) => code.Kind == SyncCodeKind.Pairing ? Link + "#" + code : code.ToString();
 
@@ -134,12 +143,13 @@ namespace KillerFamily.Sync
                 case SyncPage.Asking when _host.Answer is SyncAnswer.No or SyncAnswer.TimeUp && !_host.IsJoining: To(SyncPage.Enter, Asks(_host.Answer == SyncAnswer.No ? "SaidNo" : "TimeUp")); return;
                 case SyncPage.Adding when _guest is { } guest && Status?.Devices.Any(d => d.Id.Equals(guest.Id)) == true: To(After, Fine("Added", guest.Name)); return;
                 case SyncPage.Off when loop != null && !StartsOver: To(After); return;
-                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered when StartsOver: To(SyncPage.Off); return;
+                case SyncPage.Lists when loop != null && Status is { } s && s.Branches.Count == 0: To(SyncPage.Status); return;   // another device's answer has come in
+                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered or SyncPage.Lists when StartsOver: To(SyncPage.Off); return;
                 case SyncPage.Status when _asks && Status?.Question != null: _asks = false; To(SyncPage.Decide); return;
                 case SyncPage.Decide when loop != null && Status?.Question == null: case SyncPage.Vanished when loop != null && Status?.Vanished == null: To(SyncPage.Status); return;
                 case SyncPage.Offered when Status is { } now && now.Offers.All(o => !o.Id.Equals(Offered!.Id)): To(SyncPage.Status, Asks("OfferOver")); return;
                 case SyncPage.Status when loop == null && _host.Problem is SyncSecretsException: To(SyncPage.Off); return;   // the way in with a code is there
-                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.TurnOff or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered when loop == null && _host.IsOff: To(SyncPage.Off); return;
+                case SyncPage.Status or SyncPage.Remove or SyncPage.NewCode or SyncPage.TurnOff or SyncPage.Decide or SyncPage.Vanished or SyncPage.Offered or SyncPage.Lists when loop == null && _host.IsOff: To(SyncPage.Off); return;
             }
             Changed?.Invoke();
         }
@@ -171,7 +181,7 @@ namespace KillerFamily.Sync
             {
                 case SyncAct.Decide: To(SyncPage.Decide); break;
                 case SyncAct.Answer: To(SyncPage.Vanished); break;
-                case SyncAct.Pair: To(SyncPage.Enter); break;
+                case SyncAct.Pair: Folder ??= SyncsIn; To(SyncPage.Enter); break;
                 case SyncAct.Offer: if (Status?.Offers.FirstOrDefault() is { } offer) { Offered = offer; Folder = offer.Way == SyncWay.Folder ? _host.Loop?.Folder : null; To(SyncPage.Offered); } break;
                 case SyncAct.SaveCode: To(Code != null ? SyncPage.Code : SyncPage.NewCode); break;
                 case SyncAct.NewCode: To(SyncPage.NewCode); break;
@@ -180,6 +190,8 @@ namespace KillerFamily.Sync
                 case SyncAct.PutCopyBack: _ = Do(async (loop, stop) => await loop.PutCopyBack(stop)); break;
                 case SyncAct.Forget: _ = Do(async (loop, stop) => await loop.ForgetLeftOut(stop)); break;
                 case SyncAct.TryAgain: _host.TryAgain(); break;
+                case SyncAct.ChooseList: To(SyncPage.Lists); break;
+                case SyncAct.FillAgain: _ = Do(async (loop, stop) => { await Away(() => loop.FillAgain(stop)); return true; }); break;
                 default: return false;
             }
             return true;
@@ -196,7 +208,7 @@ namespace KillerFamily.Sync
             Hide(); _typed = _old = null;
             if (Page == SyncPage.Asking) { _ = Do(async stop => { await Away(() => _host.StopJoining(stop)); To(After); }); return; }
             if (Page == SyncPage.Code) { _fresh = null; To(_host.Loop != null ? SyncPage.Status : SyncPage.Off); return; }
-            To(Page == SyncPage.Card ? SyncPage.Enter : After);
+            To(Page is SyncPage.Card or SyncPage.Mine ? SyncPage.Enter : After);
         }
         /// <summary>
         /// Nobody sees the code anymore, so it shall not work anymore either. If the app locks itself meanwhile, the file closes
@@ -223,7 +235,7 @@ namespace KillerFamily.Sync
 
         public Task TurnOn() => Do(async stop =>
         {
-            Named(); var what = Opened; await Backup();
+            Named(); var what = Opened; Apart(what); await Backup();
             var code = await Away(() => SyncLoop.TurnOn(what.App, _host.Means.Secrets, what.File, Device.Trim(), Folder, stop)) ?? throw new ClosedException();
             _host.Keep(what.File, code); _host.Restart(); To(SyncPage.Invite); await Invite(await Running(stop), stop);
         });
@@ -243,7 +255,8 @@ namespace KillerFamily.Sync
         /// <summary>Yes to what's <see cref="Offered"/>. It gets a new file here, which is open afterwards.</summary>
         public Task Take() => Do(async stop =>
         {
-            var offer = Offered!; string? folder = offer.Way == SyncWay.Folder ? Folder : null; if (offer.Way == SyncWay.Folder && folder == null) throw new SaysException(Asks("NothingThere"));   // its own words come with the folder's
+            var offer = Offered!; string? folder = offer.Way == SyncWay.Folder ? Folder : null; if (offer.Way == SyncWay.Folder && folder == null) return;   // the page has a place for it, and its button waits for that
+            if (folder != null) Apart(Opened);
             if (NewFile == null || !await NewFile(offer.Title)) return;
             var what = Opened; if (!await Away(() => SyncLoop.Take(what.App, _host.Means.Secrets, what.File, offer, _host.IsThere, stop, folder))) throw new ClosedException();
             _host.Restart(); await Running(stop); _asks = IsNew = true; To(SyncPage.Status);
@@ -258,7 +271,7 @@ namespace KillerFamily.Sync
             string file = Opened.File; SyncNewCode? said = null; try { said = await Away(() => loop.UseCode(fresh, _old, stop)); } finally { if (said == null) { _tried = true; _host.Try(file, fresh); loop.Hurry(); } }
             if (said == null) return false;
             _old = _fresh = null; if (said == SyncNewCode.WrongOld) throw new SaysException(Asks("WrongCode"), SyncPage.NewCode);
-            _host.Forget(); To(SyncPage.Status, said == SyncNewCode.Counts ? Fine("NewCodeCounts") : null); return true;
+            _host.Forget(); To(SyncPage.Status, said != SyncNewCode.Counts ? null : loop.Folder != null ? Asks("NewCodeFolder") : Fine("NewCodeCounts")); return true;
         });
 
         /// <summary>Shows a new recovery code. It counts once somebody says <see cref="Saved"/>.</summary>
@@ -276,19 +289,30 @@ namespace KillerFamily.Sync
 
         public Task Enter(string text) => Do(async stop =>
         {
-            Named(); var code = Read(text) ?? throw new SaysException(Asks("NotACode")); var what = Opened; string? folder = Folder;
-            if (code.Kind == SyncCodeKind.Pairing) { Card = await Boxes(b => SyncJoin.Look(code, b, stop)) ?? throw new SaysException(Asks("CodeOver")); _typed = code; To(SyncPage.Card); return; }
-            var (said, from) = await Boxes(b => SyncLoop.Recover(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, door => _host.Means.WaysIn(folder)(door).First(w => w.Way == b.Way), _host.IsThere, stop, folder: folder));
+            Named(); var code = Read(text) ?? throw new SaysException(Asks("NotACode")); var what = Opened; Apart(what);
+            // In a folder, what belongs to a code can still be on its way, so nobody can say that it was used already.
+            if (code.Kind == SyncCodeKind.Pairing) { Card = await Boxes(b => SyncJoin.Look(code, b, stop)) ?? throw new SaysException(Asks(Folder == null ? "CodeOver" : "FolderNothing")); _typed = code; To(SyncPage.Card); return; }
+            await Recover(what, code, null, stop);
+        });
+
+        /// <summary>Yes, these are the <see cref="Mine"/>. If the folder has other names by now, they're asked about once more.</summary>
+        public Task JoinMine() => Do(stop => Recover(Opened, _typed!, Mine, stop));
+
+        private async Task Recover(SyncOpened what, SyncCode code, IReadOnlyList<string>? yes, CancellationToken stop)
+        {
+            string? folder = Folder; IReadOnlyList<string> seen = Array.Empty<string>();
+            var (said, from) = await Boxes(b => SyncLoop.Recover(what.App, _host.Means.Secrets, what.File, Device.Trim(), code, b, door => _host.Means.WaysIn(folder)(door).First(w => w.Way == b.Way), _host.IsThere, stop, names => { seen = names; return Task.FromResult(yes != null && yes.SequenceEqual(names)); }, folder));
             switch (said)
             {
                 case SyncRecovered.Closed: throw new ClosedException();
-                case SyncRecovered.Unclear or SyncRecovered.NotTheirs: throw new SaysException(Asks("Damaged"));   // its own words come with the folder's
-                case SyncRecovered.NotThere: throw new SaysException(Asks("NothingThere"));
+                case SyncRecovered.NotTheirs: Mine = seen; _typed = code; To(SyncPage.Mine); return;
+                case SyncRecovered.Unclear: throw new SaysException(Asks("Lists"));   // one of the other devices has the button for it
+                case SyncRecovered.NotThere: throw new SaysException(Asks(folder == null ? "NothingThere" : "FolderNothing"));
                 case SyncRecovered.Replaced: throw new SaysException(Asks("WrongCode"));
                 case SyncRecovered.Waits: throw new SaysException(from is { } day ? Asks("CodeLater", day) : Asks("WrongCode"));
             }
-            _host.Restart(); await Running(stop); _asks = true; To(SyncPage.Status);
-        });
+            _typed = null; _host.Restart(); await Running(stop); _asks = true; To(SyncPage.Status);
+        }
 
         /// <summary>Yes to the <see cref="Card"/>. The other device asks its person now.</summary>
         public Task Join() => Do(async stop =>
@@ -309,6 +333,10 @@ namespace KillerFamily.Sync
 
         public Task Decide(SyncChoice choice) => Do(async (loop, stop) => { await Backup(); if (!await Away(() => loop.Go(choice, stop))) return false; To(SyncPage.Status); return true; });
         public Task Answer(bool yes) => Do(async (loop, stop) => { if (Status?.Vanished is { } asked && !await Away(() => loop.Answer(asked, yes, stop))) return false; To(SyncPage.Status); return true; });
+        /// <summary>The folder that this one syncs through is somewhere else now, such as under another drive letter. An empty one is asked about before anything goes there.</summary>
+        public Task Move(string folder) => Do(async stop => { Apart(Opened, folder); var loop = await Running(stop); await Away(() => loop.Move(folder, stop)); _host.Restart(); await Running(stop); });
+        /// <summary>That device list is right, and the other one counts for nothing.</summary>
+        public Task Choose(SyncBranch branch) => Do(async (loop, stop) => { if (!await Away(() => loop.Choose(branch.Number, stop)) && Status is not { Branches.Count: 0 }) return false; To(SyncPage.Status); return true; });
         public Task Remove() => Do(async (loop, stop) => { if (!await Away(() => loop.Remove(Leaving!.Id, stop))) return false; To(SyncPage.Status); return true; });
 
         /// <summary>Sync goes off on this device, and everything stays as it is here.</summary>
@@ -329,6 +357,9 @@ namespace KillerFamily.Sync
 
         private SyncOpened Opened => _host.What ?? throw new ClosedException();
         private void Named() { if (!SyncList.IsName(Device)) throw new SaysException(Asks("NeedsName")); }
+        /// <summary>The folder mustn't be one that this file lies in.</summary>
+        private void Apart(SyncOpened what) => Apart(what, Folder);
+        private static void Apart(SyncOpened what, string? folder) { if (folder != null && SyncDisk.Holds(folder, what.File)) throw new SaysException(Asks("FolderHasFile")); }
         private async Task Backup() { if (await _backup() is { } why) throw new SaysException(Asks("NoBackup", why)); }
         private Task<T> Away<T>(Func<Task<T>> work) { var said = new TaskCompletionSource<T>(); return Get(); async Task<T> Get() { await _host.Away(async () => { try { said.TrySetResult(await work().ConfigureAwait(false)); } catch (Exception ex) { said.TrySetException(ex); } }); return await said.Task; } }
         private Task Away(Func<Task> work) => Away(async () => { await work().ConfigureAwait(false); return 0; });
@@ -359,7 +390,7 @@ namespace KillerFamily.Sync
             if (!was) Message = message;
             Look();
         }
-        private SyncLine LineOf(Exception ex) => SyncSentences.About(ex, _host.IsOnline()).Headline;
+        private SyncLine LineOf(Exception ex) => SyncSentences.About(ex, _host.IsOnline(), (Page is SyncPage.Off or SyncPage.Enter or SyncPage.Card or SyncPage.Mine or SyncPage.Offered || _host.Loop == null ? Folder : SyncsIn) != null).Headline;
 
         /// <summary>The window closes. A code that's shown is worth nothing from then on, and a recovery code that nobody has saved can be shown again.</summary>
         public void Dispose() { Hide(); _stop.Cancel(); }
