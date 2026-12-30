@@ -115,6 +115,33 @@ namespace KillerNotes.Linux.Window.Tests
         }, autohide: false);
 
         [Theory]
+        [InlineData(1.0)]
+        [InlineData(1.25)]
+        [InlineData(1.5)]
+        public Task TheFreePartOfTheRailOpensAndClosesTheSidebar(double app) => Sidebar(async (real, main) =>
+        {
+            main.ApplyAppScale(app); await Wait(real, 200);
+            async Task Press(Control near, double below, string? shot = null)
+            {
+                Point at = new(Rail(real).Center.X, Place(real, near).Top + below * app);
+                real.Window.MouseMove(at); await Wait(real, 150);
+                if (shot != null) real.Shoot($"railbtn-{shot}-{app * 100:0}-hover");
+                real.Window.MouseDown(at, MouseButton.Left); await Wait(real, 100);
+                if (shot != null) real.Shoot($"railbtn-{shot}-{app * 100:0}-pressed");
+                real.Window.MouseUp(at, MouseButton.Left); await Wait(real, 600);
+            }
+            // Where the icons need more room than there is, they leave the chevron no free part.
+            Control chevron = real.Named<Button>("SidebarToggleBtn"), icons = real.Named<Grid>("RailIcons");
+            if (Place(real, icons).Top - Place(real, chevron).Bottom < 30 * app) { Assert.True(app > 1); return; }
+            await Press(chevron, 34, "Dark");
+            Assert.Equal("1", App.GetSetting("SidebarCollapsed"));
+            await Press(icons, -4);
+            Assert.Equal("1", App.GetSetting("SidebarCollapsed"));   // right above the first icon
+            await Press(chevron, 14);
+            Assert.Equal("0", App.GetSetting("SidebarCollapsed"));   // the chevron itself, once
+        }, autohide: false);
+
+        [Theory]
         [InlineData(false)]
         [InlineData(true)]
         public Task ALanguageChangeWhileFoldedKeepsTheSidebarsWidth(bool autohide) => Sidebar(async (real, main) =>

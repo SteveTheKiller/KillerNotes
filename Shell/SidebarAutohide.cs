@@ -12,6 +12,14 @@ namespace KillerNotes.Shell
         // The rail is inside ScaleHost, so its size is the logical one at every app size.
         private RailAutohide Autohide => _railAutohide ??= new RailAutohide(ScaleHost, ContentPane, () => RailW, SidebarHost) { Ground = SidebarChrome };
 
+        private RailToggle? _railToggle;
+
+        /// <summary>The free part of the rail opens and closes the sidebar, as its chevron does.</summary>
+        private void InitRailToggle() => _railToggle = new RailToggle(SidebarRail, SidebarToggleBtn, () => RailIcons)
+        {
+            JustOut = () => _railAutohide?.JustOut == true,
+        };
+
         private static bool RailAutohides => App.GetSetting(RailAutohideSetting) == "1";
         private bool RailAway => _railAutohide?.Away == true;
 

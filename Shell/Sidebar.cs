@@ -148,6 +148,7 @@ namespace KillerNotes.Shell
             InitNotesFade();
             SidebarRail.SizeChanged += (_, _) => FitRail();
             RailStack.SizeChanged += (_, _) => FitRail();
+            InitRailToggle();   // SidebarAutohide.cs
         }
 
         // ---- Sidebar resize grip (MainWindow.xaml SidebarResizeGrip) ----
