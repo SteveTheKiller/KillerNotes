@@ -53,16 +53,17 @@ namespace KillerFamily.Sync
 
         public Task<IReadOnlyList<SyncListed>> List(string folder, CancellationToken stop) => Do<IReadOnlyList<SyncListed>>(() =>
         {
-            var at = new DirectoryInfo(At(folder));
+            var at = new DirectoryInfo(At(folder)); if (LeadsOut(at.FullName)) return Array.Empty<SyncListed>();
             if (!at.Exists) { IsMissing(() => Directory.Exists(at.FullName)); return Array.Empty<SyncListed>(); }
-            return at.EnumerateFileSystemInfos().Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
+            return at.EnumerateFileSystemInfos().Where(f => !IsLink(f)).Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
         }, stop);
 
         public Task<byte[]?> Read(string file, int most, CancellationToken stop) => Do<byte[]?>(() =>
         {
             try
             {
-                string at = At(file); if (LengthOf(at) is var length && (length <= 0 || length > most)) return Array.Empty<byte>();
+                // A pipe or a device on Linux has no length, and nobody would ever get to the end of it. So neither is opened.
+                string at = At(file); if (LeadsOut(at) || new FileInfo(at).Length is var length && (length <= 0 || length > most)) return Array.Empty<byte>();
                 // Without getting in the way of a program that's just putting it there.
                 using var stream = new FileStream(at, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                 var to = new MemoryStream((int)length); byte[] some = new byte[81920];
@@ -76,19 +77,40 @@ namespace KillerFamily.Sync
             catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { IsMissing(() => File.Exists(At(file))); return null; }
         }, stop);
 
-        // On Linux a pipe or a device has no length, and nobody would ever get to the end of it. So neither is opened, also not through a link.
-        private static long LengthOf(string at)
+        // Everybody with access to the folder can put a link in it, and a sync program carries it to the other devices. What it leads to is
+        // the person's own, so nothing goes through one. Only the chosen folder itself can be a link.
+        private bool LeadsOut(string at)
         {
-            var file = new FileInfo(at);
-#if NET
-            if (Path.DirectorySeparatorChar == '/' && file.ResolveLinkTarget(true) is FileInfo real) file = real;
-#endif
-            return file.Length;
+            for (string? one = at; one != null && one.Length > _root.Length; one = Path.GetDirectoryName(one)) if (IsLink(new FileInfo(one))) return true;
+            return false;
         }
+        // OneDrive's files have the same mark on Windows as a link has, and only the kind of it tells them apart.
+        private static bool IsLink(FileSystemInfo at)
+        {
+            if ((at.Attributes & FileAttributes.ReparsePoint) == 0) return false;
+#if NET
+            return at.LinkTarget != null;
+#else
+            IntPtr found = FindFirstFileW(at.FullName, out var data); if (found == new IntPtr(-1)) return false;
+            FindClose(found); return data.Kind is 0xA000000C or 0xA0000003;   // a symbolic link and a junction
+#endif
+        }
+#if !NET
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)]
+        private struct Found
+        {
+            public uint Attributes; public long Made, Used, Changed; public uint LengthHigh, LengthLow, Kind, Reserved;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string Short;
+        }
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr FindFirstFileW(string path, out Found data);
+        [DllImport("kernel32.dll")] private static extern bool FindClose(IntPtr found);
+#endif
 
         public Task Write(string file, byte[] bytes, CancellationToken stop) => Do(() =>
         {
             string to = At(file), folder = Path.GetDirectoryName(to) ?? _root, half = Path.Combine(folder, Unfinished + Guid.NewGuid().ToString("N"));
+            if (LeadsOut(to)) throw new IOException("A link that leads out of the folder.");
             Make(folder);
             try
             {
@@ -135,7 +157,7 @@ namespace KillerFamily.Sync
 
         public Task Delete(string file, CancellationToken stop) => Do(() =>
         {
-            try { File.Delete(At(file)); } catch (DirectoryNotFoundException) { }
+            string at = At(file); if (!LeadsOut(at)) try { File.Delete(at); } catch (DirectoryNotFoundException) { }
             return true;
         }, stop);
 
