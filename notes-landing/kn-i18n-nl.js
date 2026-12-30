@@ -568,6 +568,7 @@
     "t_loc_p3": "Elke taal is één XAML-bestand in <code>Strings/</code>, plus een kleine codewijziging die de taal aan de talenlijst toevoegt. Ontbrekende sleutels vallen terug op en-US in plaats van leeg te blijven.",
     "t_priv_h": "Privacy",
     "sy_priv": "Notities en geluid blijven lokaal, tenzij je ze exporteert, deelt of synchronisatie aanzet, die ze eerst versleutelt. Geen account, telemetrie of advertenties. Updates en de spraakengine komen van GitHub en spraakmodellen van Hugging Face; de downloads voor spraak gebeuren alleen als je erom vraagt.",
+    "sy_folder": "Als je via een map synchroniseert, kunnen anderen met toegang tot die map je notities niet lezen of vervalsen, maar ze kunnen de bestanden wel verwijderen en zien wanneer je synchroniseert.",
     "t200_net": "De Linux-app zoekt op dezelfde manier naar updates. De Android-app zoekt niet naar updates.",
     "pp_h": "Privacybeleid",
     "t_dist_h": "Distributie",
