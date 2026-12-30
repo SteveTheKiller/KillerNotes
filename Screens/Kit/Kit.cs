@@ -21,19 +21,31 @@ namespace KillerNotes.Screens
 
         internal Tap()
         {
-            Template = new FuncControlTemplate<Tap>((tap, _) => new Border
+            Template = new FuncControlTemplate<Tap>((tap, _) =>
             {
-                [!Border.BackgroundProperty] = tap[!BackgroundProperty],
-                [!Border.BorderBrushProperty] = tap[!BorderBrushProperty],
-                [!Border.BorderThicknessProperty] = tap[!BorderThicknessProperty],
-                [!Border.CornerRadiusProperty] = tap[!CornerRadiusProperty],
-                Child = new ContentPresenter
+                var inside = new ContentPresenter
                 {
                     [!ContentPresenter.ContentProperty] = tap[!ContentProperty],
                     [!ContentPresenter.PaddingProperty] = tap[!PaddingProperty],
                     [!ContentPresenter.HorizontalContentAlignmentProperty] = tap[!HorizontalContentAlignmentProperty],
                     [!ContentPresenter.VerticalContentAlignmentProperty] = tap[!VerticalContentAlignmentProperty],
-                },
+                };
+                tap.ClipToBounds = !Cut.GetIsOn(tap);   // the corners reach past the button
+                if (Cut.GetIsOn(tap)) return new Cut
+                {
+                    [!Cut.FillProperty] = tap[!BackgroundProperty],
+                    [!Cut.LineProperty] = tap[!BorderBrushProperty],
+                    [!Decorator.PaddingProperty] = tap[!BorderThicknessProperty],
+                    Child = inside,
+                };
+                return new Border
+                {
+                    [!Border.BackgroundProperty] = tap[!BackgroundProperty],
+                    [!Border.BorderBrushProperty] = tap[!BorderBrushProperty],
+                    [!Border.BorderThicknessProperty] = tap[!BorderThicknessProperty],
+                    [!Border.CornerRadiusProperty] = tap[!CornerRadiusProperty],
+                    Child = inside,
+                };
             });
             HorizontalContentAlignment = HorizontalAlignment.Center;
             VerticalContentAlignment = VerticalAlignment.Center;
@@ -251,6 +263,14 @@ namespace KillerNotes.Screens
             : Palette.Luminance(color) > 0.5
             ? new Color(color.A, (byte)(color.R * 0.8), (byte)(color.G * 0.8), (byte)(color.B * 0.8))
             : new Color(color.A, (byte)(color.R + (255 - color.R) / 5), (byte)(color.G + (255 - color.G) / 5), (byte)(color.B + (255 - color.B) / 5)));
+
+        /// <summary>The same for a color that runs into another.</summary>
+        internal IBrush Pressed(IBrush brush) => brush switch
+        {
+            ILinearGradientBrush run => new ImmutableLinearGradientBrush([.. run.GradientStops.Select(s => new ImmutableGradientStop(s.Offset, ((ISolidColorBrush)Pressed(s.Color)).Color))], startPoint: run.StartPoint, endPoint: run.EndPoint),
+            ISolidColorBrush flat => Pressed(flat.Color),
+            _ => brush,
+        };
 
         /// <summary>A text box without any frame of its own.</summary>
         internal TextBox Box(string placeholder, double size = 16)
