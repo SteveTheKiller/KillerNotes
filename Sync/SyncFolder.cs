@@ -468,6 +468,69 @@ namespace KillerFamily.Sync
             return null;
         }, stop);
 
+        // ---- what a removed device has left ----
+
+        /// <summary>
+        /// The same as <see cref="FilesThere"/>, for what lies with a removed device. It can be the only one that has a file, when an old
+        /// computer goes before the others have loaded all of it. It counts for nobody but who needs it: whoever has the file still sends it.
+        /// </summary>
+        internal Task<IReadOnlyList<SyncFileThere>> FilesLeft(IReadOnlyList<byte[]> files, CancellationToken stop) => Alone<IReadOnlyList<SyncFileThere>>(async () =>
+        {
+            var parts = await PartsLeft(stop).ConfigureAwait(false); return files.Select(f => There(parts, Short(f))).ToArray();
+        }, stop);
+        /// <param name="opens">Nobody signs for these anymore, so all that counts is what's in them.</param>
+        internal Task<byte[]?> LoadLeft(byte[] file, int part, Func<byte[], bool> opens, CancellationToken stop) => Alone<byte[]?>(async () =>
+        {
+            foreach (var p in (await PartsLeft(stop).ConfigureAwait(false))[Short(file)].Where(p => p.Number == part))
+                if (Frame.Inside(Frame.Part, (await ReadNow(p.Path, stop).ConfigureAwait(false)).Bytes) is { } inside && opens(inside)) return inside;
+            return null;
+        }, stop);
+        private async Task<ILookup<string, Part>> PartsLeft(CancellationToken stop)
+        {
+            var all = new List<Part>(); foreach (string device in await Gone(stop).ConfigureAwait(false)) all.AddRange((await _files.List(device + "/p", stop).ConfigureAwait(false)).Select(f => PartOf(device, f, null)).Where(p => p != null).Select(p => p!));
+            return all.ToLookup(p => p.File, StringComparer.Ordinal);
+        }
+        private async Task<string[]> Gone(CancellationToken stop)
+        {
+            if (_record() == null) return Array.Empty<string>();
+            var devices = await Everybody(stop).ConfigureAwait(false); var belong = await Belong(devices, stop).ConfigureAwait(false); return devices.Where(d => belong[d] == false).ToArray();
+        }
+
+        /// <summary>
+        /// Clears the folders of removed devices, or everything they ever had would lie there forever. Whoever calls this has seen to it
+        /// that what's here lies with a device that stays. The empty folders stay, and so does whatever isn't one of ours.
+        /// </summary>
+        /// <param name="wanted">Big files that aren't here yet. One of them keeps its folder.</param>
+        /// <param name="isOver">Whether that's long enough, since this device has seen for the first time that it was removed.</param>
+        internal Task ClearGone(IReadOnlyList<byte[]> wanted, Func<DateTime, bool> isOver, CancellationToken stop) => Alone(async () =>
+        {
+            await Connected(false, stop).ConfigureAwait(false);
+            const string since = "gone:"; var need = new HashSet<string>(wanted.Select(Short), StringComparer.Ordinal); var gone = await Gone(stop).ConfigureAwait(false); Dictionary<string, (byte[] Step, bool Mine)>? steps = null;
+            // Somebody can say that the other device list is right, and then one of them belongs again.
+            var back = (await Everybody(stop).ConfigureAwait(false)).Except(gone).ToArray(); await In(p => { foreach (string d in back) if (p.Get(Way, since + IdIn(d)) != null) p.Put(Way, since + IdIn(d), null); return 0; }, stop).ConfigureAwait(false);
+            foreach (string device in gone)
+            {
+                bool over = await In(p =>
+                {
+                    long now = Now().Ticks; if (p.Get(Way, since + IdIn(device)) is { Length: 8 } at && BitConverter.ToInt64(at, 0) is var first && first > 0 && first <= now) return isOver(new DateTime(first, DateTimeKind.Utc));
+                    p.Put(Way, since + IdIn(device), BitConverter.GetBytes(now)); return false;
+                }, stop).ConfigureAwait(false);
+                if (!over) continue;
+                var parts = await _files.List(device + "/p", stop).ConfigureAwait(false); if (parts.Any(f => PartOf(device, f, null) is { } p && need.Contains(p.File))) continue;
+                // Each step is needed to read the next one, so this device has to have all of them in its own folder.
+                var its = (await _files.List(device + "/s", stop).ConfigureAwait(false)).Where(f => Whole(f, Counted + Named)).Select(f => device + "/s/" + f.Name).ToArray();
+                if (its.Length > 0)
+                {
+                    steps ??= await AllSteps(stop).ConfigureAwait(false);
+                    if (its.Any(f => _steps.TryGetValue(f, out var step) && steps.TryGetValue(SyncBytes.ToHex(SyncCrypto.Sha256(step)), out var known) && !known.Mine)) continue;
+                }
+                // Its lists last. If it ends in between, the next time goes on.
+                foreach (string folder in new[] { "/i", "/p", "/s", "" }) foreach (var f in await _files.List(device + folder, stop).ConfigureAwait(false))
+                    if (!f.IsFolder && (IsUnfinished(f.Name) || (folder.Length == 0 ? f.Name is Items_ or Big : IsHex(f.Name, Named + Counted + Sized)))) await _files.Delete(device + folder + "/" + f.Name, stop).ConfigureAwait(false);
+            }
+            return true;
+        }, stop);
+
         public Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop) => Alone(async () =>
         {
             if (part < 0 || part >= parts) throw new ArgumentOutOfRangeException(nameof(part));
@@ -523,14 +586,15 @@ namespace KillerFamily.Sync
             {
                 var page = device == _me ? mine ?? await Mine(Big, stop).ConfigureAwait(false) : belong[device] == true ? (await Said(device, Big, stop).ConfigureAwait(false)).Page : null;
                 if (page == null || page.All.Count == 0) continue;
-                foreach (var f in (await _files.List(device + "/p", stop).ConfigureAwait(false)).Where(f => Whole(f, Named + 2 * Sized)))
-                {
-                    if (!page.Has("p/" + f.Name)) continue;
-                    var part = new Part(device + "/p/" + f.Name, page.All["p/" + f.Name].Hash, f.Name.Substring(0, Named), (int)FromHex(f.Name.Substring(Named, Sized)), (int)FromHex(f.Name.Substring(Named + Sized, Sized)));
-                    if (part.Number >= 0 && part.Number < part.Parts) all.Add(part);
-                }
+                foreach (var f in (await _files.List(device + "/p", stop).ConfigureAwait(false)).Where(f => page.Has("p/" + f.Name))) if (PartOf(device, f, page.All["p/" + f.Name].Hash) is { } part) all.Add(part);
             }
             return all.ToLookup(p => p.File, StringComparer.Ordinal);
+        }
+        private static Part? PartOf(string device, SyncListed f, byte[]? hash)
+        {
+            if (!Whole(f, Named + 2 * Sized)) return null;
+            var part = new Part(device + "/p/" + f.Name, hash ?? Array.Empty<byte>(), f.Name.Substring(0, Named), (int)FromHex(f.Name.Substring(Named, Sized)), (int)FromHex(f.Name.Substring(Named + Sized, Sized)));
+            return part.Number >= 0 && part.Number < part.Parts ? part : null;
         }
 
         private static SyncFileThere There(ILookup<string, Part> all, string file)

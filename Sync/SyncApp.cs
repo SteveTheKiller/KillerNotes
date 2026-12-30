@@ -127,7 +127,7 @@ namespace KillerFamily.Sync
         }
         internal void Moved(string file) { SyncTimes.Forget(_secrets, File); File = file; Save(); }
         /// <summary>Somebody has chosen another way since these keys were made.</summary>
-        internal void In(string? folder) { if (Folder != folder) { Folder = folder; Save(); } }
+        internal void In(string? folder) { if (Folder != folder) { SyncTimes.Forget(_secrets, File); Folder = folder; Save(); } }
         /// <summary>Said before anything with that count leaves, so it's never used for something else after a backup came back.</summary>
         internal void Sending(long count) { if (count > Sent) { Sent = count; Save(); } }
         internal void Forget() { SyncTimes.Forget(_secrets, File); Forget(_secrets, Keys.Id); }

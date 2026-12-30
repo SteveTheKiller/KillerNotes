@@ -100,6 +100,8 @@ namespace KillerFamily.Sync
             internal DateTime? Asked; internal readonly HashSet<SyncFile> AskedFor = new HashSet<SyncFile>();
             /// <summary>Files that can't be read as they lie there.</summary>
             internal readonly HashSet<SyncFile> Bad = new HashSet<SyncFile>();
+            /// <summary>The same for those that only a removed device has there. Another one can still bring the right one.</summary>
+            internal readonly HashSet<SyncFile> BadLeft = new HashSet<SyncFile>();
             /// <summary>When it had no room left for a file, and how much that one would have needed.</summary>
             internal DateTime? Full; internal long FullFor;
             /// <summary>When it was told the last time what nobody needs.</summary>
@@ -465,7 +467,10 @@ namespace KillerFamily.Sync
                             var (number, bytes) = items[to]; bool unknown = false; string hex = SyncBytes.ToHex(number); road.Back.Add(hex); _wrote = true; long count = _app.Store.Count;
                             // It was written again, so nobody has let go of it there. In a folder that's only so if this device did it, see Store.
                             if (road.Place.Ordered && _app.Store.GetNote(dropped + hex) != null) _app.Store.PutNote(dropped + hex, null);
-                            var said = b.Receive(road.Way, number, bytes, out var author, (item, had) => unknown = IsFromAnother(road, item, had)); if (said == SyncRefusal.None && live) _heard[author] = now;
+                            ItemName? shown = null; var said = b.Receive(road.Way, number, bytes, out var author, (item, had) => { unknown = IsFromAnother(road, item, had); if (!road.Place.Ordered && had != null && Counts(had.Full)) shown = item.Name; });
+                            // It's in the trash now. This device's own file still has it from before, and whoever comes in after the others have let go of it would find only that.
+                            if (shown is { } name && _app.Store.Get(name) is { } e && !e.Full.Deleted && !Counts(e.Full) && (e.Missing & road.Way) == 0) _app.Store.Put(new SyncEntry(e.State, e.Held, e.Missing | road.Way));
+                            if (said == SyncRefusal.None && live) _heard[author] = now;
                             if (said == SyncRefusal.TooFar) road.Back.Remove(hex);   // whoever sent that would do it again, so this device's own went there once and that's enough
                             // This device wrote that, and doesn't know it. So the file is older than that.
                             if ((unknown || _app.Store.Count > count) && Hold == 0) { _app.Store.PutNote(HoldNote, new[] { Restored }); _older = true; }
@@ -549,10 +554,10 @@ namespace KillerFamily.Sync
         {
             var times = new Dictionary<ItemName, int>(); var showing = new SyncBook.Showing(); (HashSet<ItemName> Asked, HashSet<ItemName> Few)? going = null;
             while (await In(b => Look(b, times, showing, ref going), stop).ConfigureAwait(false)) { }
-            if (_roads.All(r => r.Read || r.Way != SyncWay.Server)) HasShown = true;
+            var heard = SyncTimes.WayOf(_roads.Aggregate((SyncWay)0, (all, r) => all | r.Way)); if (_roads.All(r => r.Read || r.Way != heard)) HasShown = true;
         }
         /// <summary>
-        /// Everything the server had was read and shown since this was opened. Until then the app may know something from
+        /// Everything the server or the folder had was read and shown since this was opened. Until then the app may know something from
         /// <see cref="SyncTimes"/> that its own rows don't say yet.
         /// </summary>
         public bool HasShown { get => _hasShown; private set => _hasShown = value; }

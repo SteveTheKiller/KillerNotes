@@ -27,7 +27,7 @@ namespace KillerFamily.Sync
         internal SyncPages(ISyncStore store, SyncList list, SyncKeys keys, DeviceKeys me) { _store = store; _list = list; _keys = keys; _me = me; Hash = SyncCrypto.Sha256(list.ToBytes()); }
 
         internal byte[]? Get(SyncWay way, string page) => _store.GetNote(NameOf(way, page));
-        internal void Put(SyncWay way, string page, byte[] value) => _store.PutNote(NameOf(way, page), value);
+        internal void Put(SyncWay way, string page, byte[]? value) => _store.PutNote(NameOf(way, page), value);
         private static string NameOf(SyncWay way, string page) => "loop:folder:" + (int)way + ":" + page;
 
         /// <summary>The newest device list that this device knows.</summary>

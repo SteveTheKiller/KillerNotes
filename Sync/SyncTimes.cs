@@ -77,11 +77,23 @@ namespace KillerFamily.Sync
             public byte[] Own { get; }
             /// <summary>What the app has planned for it isn't up to date. As long as the calendar is open, that's everything it doesn't show yet.</summary>
             public bool News { get; }
+            /// <summary>With one more that has arrived. Null if that says nothing new.</summary>
+            internal One? With(SyncItem more) { var both = new One(Here, Came == null ? more : SyncItem.Merge(Came, more), Own, true); return Same(both.Times, Times) ? null : both; }
         }
 
         private readonly byte[] _copy, _device; private byte[]? _token, _mark, _was; private readonly SyncTimesKeys _keys; private readonly SyncId _me;
         private readonly Dictionary<ItemName, One> _all;
-        private SyncTimes(byte[] copy, byte[] device, SyncId me, byte[]? token, byte[]? mark, SyncTimesKeys keys, Dictionary<ItemName, One> all) { _copy = copy; _device = device; _me = me; _token = token; _mark = mark; _keys = keys; _all = all; }
+        private readonly SyncWay _way; private string? _folder;
+        /// <summary>
+        /// Only in a folder: everything else that ever had a time, such as what was deleted or has no reminder anymore. The server has
+        /// one state of each item, the newest. In a folder an old one can come at any time, when a device puts its files together or a
+        /// sync program is late, and without this the phone would remind of something that's long gone.
+        /// </summary>
+        private readonly Dictionary<ItemName, SyncItem> _known;
+        private SyncTimes(byte[] copy, byte[] device, SyncId me, byte[]? token, byte[]? mark, SyncTimesKeys keys, Dictionary<ItemName, One> all, SyncWay way, Dictionary<ItemName, SyncItem> known) { _copy = copy; _device = device; _me = me; _token = token; _mark = mark; _keys = keys; _all = all; _way = way; _known = known; }
+
+        /// <summary>The one way that a locked phone hears from. The server, if there is one.</summary>
+        internal static SyncWay WayOf(SyncWay ways) => (ways & SyncWay.Server) != 0 ? SyncWay.Server : ways & SyncWay.Folder;
 
         public IReadOnlyCollection<One> All => _all.Values;
         /// <summary>The app sees to it that this is planned before <see cref="Finish"/> has ended, and then it isn't new anymore.</summary>
@@ -94,13 +106,13 @@ namespace KillerFamily.Sync
 
         /// <summary>Inside of <see cref="ISyncApp.Together"/>, on what the file says at this moment.</summary>
         /// <param name="had">What was <see cref="Kept"/> while it was locked, until <see cref="SyncLoop.HasShown"/>. After that the calendar knows better.</param>
-        /// <returns>Null if this doesn't sync with a server, or if somebody still has to say which state counts.</returns>
+        /// <returns>Null if this syncs with no server and in no folder, or if somebody still has to say which state counts.</returns>
         public static SyncTimes? Of<T>(T app, SyncTimes? had = null) where T : ISyncApp, ISyncTimes
         {
-            var store = app.Store;
-            if ((SyncBook.WaysOf(store) & SyncWay.Server) == 0 || SyncLoop.Holds(store) || SyncLoop.DeviceOf(store) is not { } me || SyncLoop.KeysOf(store) is not { } keys || ListOf(store) is not { } list || list.HasRemoved(me)) return null;
+            var store = app.Store; var way = WayOf(SyncBook.WaysOf(store));
+            if (way == 0 || SyncLoop.Holds(store) || SyncLoop.DeviceOf(store) is not { } me || SyncLoop.KeysOf(store) is not { } keys || ListOf(store) is not { } list || list.HasRemoved(me)) return null;
             var all = new Dictionary<ItemName, One>(); long count = store.Count; var came = had != null && had._keys.Copy.Equals(keys.Copy) ? had._all.Values.Where(o => o.Came != null).ToDictionary(o => o.Times.Name, o => o.Came!) : new Dictionary<ItemName, SyncItem>();
-            foreach (var t in app.ForLocked(store.Lacking(SyncWay.Server).Take(MostOnTheirWay).Concat(store.Waiting()).Concat(came.Keys).Where(n => app.TimesOf(n.Kind) != null).Distinct().ToArray()))
+            foreach (var t in app.ForLocked(store.Lacking(way).Take(MostOnTheirWay).Concat(store.Waiting()).Concat(came.Keys).Where(n => app.TimesOf(n.Kind) != null).Distinct().ToArray()))
             {
                 if (app.TimesOf(t.Name.Kind) is not { } isTime) continue;
                 var entry = store.Get(t.Name); var state = entry?.State ?? SyncItem.New(t.Name.Kind, t.Name.Id);
@@ -114,7 +126,17 @@ namespace KillerFamily.Sync
                 var one = new One(here, arrived, t.Own, arrived != null);
                 all[t.Name] = here != null && arrived != null && Same(one.Times, here) ? new One(here, null, t.Own, false) : one;
             }
-            return new SyncTimes(keys.NumberOfCopy, keys.NumberOfDevice(me), me, null, SyncBook.MarkOfServer(store), new SyncTimesKeys(keys.Copy, keys.TimesKeys, list.Members.Select(m => m.Keys.Sign)), all);
+            var known = new Dictionary<ItemName, SyncItem>();
+            if (way == SyncWay.Folder)
+            {
+                foreach (var e in store.All()) if (!all.ContainsKey(e.Name) && app.TimesOf(e.Name.Kind) is { } isTime) known[e.Name] = keys.TimesOf(e.Full, isTime);
+                if (had != null && had._keys.Copy.Equals(keys.Copy)) foreach (var k in had._known)
+                {
+                    if (!all.TryGetValue(k.Key, out var one)) known[k.Key] = known.TryGetValue(k.Key, out var now) ? SyncItem.Merge(now, k.Value) : k.Value;
+                    else if (one.With(k.Value) is { } both) all[k.Key] = both;
+                }
+            }
+            return new SyncTimes(keys.NumberOfCopy, keys.NumberOfDevice(me), me, null, SyncBook.MarkIn(store, way), new SyncTimesKeys(keys.Copy, keys.TimesKeys, list.Members.Select(m => m.Keys.Sign)), all, way, known);
         }
 
         /// <summary>Reading a list checks every device's keys, which takes far longer than all the rest here, and it hardly ever changes.</summary>
@@ -138,7 +160,9 @@ namespace KillerFamily.Sync
                 if (_token == null)
                 {
                     if (SyncSelf.Load(means.Secrets, _me) is not { } me || SyncLoop.IsCopy(me, file, File.Exists)) { Forget(means, file); return; }
-                    _token = me.Token;
+                    // What this device was told to use counts, and not what the record says. Whoever has chosen a folder never asks the server.
+                    if (me.Folder != null && _way != SyncWay.Folder) { Forget(means, file); return; }
+                    _token = me.Token; _folder = me.Folder;
                 }
                 Write(means.Secrets, file, ToBytes());
             }
@@ -157,7 +181,7 @@ namespace KillerFamily.Sync
         public static SyncTimes? Kept(SyncMeans means, string file) { lock (Gate) return Read(means.Secrets, file); }
 
         /// <summary>
-        /// Asks the server what has changed since the last time. It never sends anything. If there's trouble, or the time is up in the
+        /// Asks the server or looks into the folder, for what has changed since the last time. It never sends or writes anything there. If there's trouble, or the time is up in the
         /// middle, that's all right, and the next time goes on from there.
         /// </summary>
         /// <param name="counts">Whether something that this phone has never heard of matters to it.</param>
@@ -166,13 +190,14 @@ namespace KillerFamily.Sync
         {
             SyncTimes? page; lock (Gate) page = Read(means.Secrets, file);
             if (page == null) return null;
-            var places = means.Ways(new SyncDoor(page._copy, page._device, page._token!)).ToArray();
+            var places = Array.Empty<ISyncPlace>();
             try
             {
-                if (places.FirstOrDefault(p => p.Way == SyncWay.Server) is not { } server) return page;
+                places = means.WaysIn(page._folder)(new SyncDoor(page._copy, page._device, page._token!)).ToArray();
+                if (places.FirstOrDefault(p => p.Way == page._way) is not { } place) return page;
                 for (bool more = true; more;)
                 {
-                    var found = await server.Fetch(page._mark, stop).ConfigureAwait(false);
+                    var found = await place.Fetch(page._mark, stop).ConfigureAwait(false);
                     foreach (var (number, bytes) in found.Items) page.Take(number, bytes, counts);
                     page._mark = found.Next; more = found.More;
                 }
@@ -187,9 +212,13 @@ namespace KillerFamily.Sync
         private void Take(byte[] number, byte[] bytes, Func<SyncItem, bool> counts)
         {
             if (_keys.Open(number, bytes, out var times) != SyncRefusal.None) return;
-            if (!_all.TryGetValue(times!.Name, out var had)) { if (!times.Deleted && counts(times)) _all[times.Name] = new One(null, times, Array.Empty<byte>(), true); return; }
-            var both = new One(had.Here, had.Came == null ? times : SyncItem.Merge(had.Came, times), had.Own, true);
-            if (!Same(both.Times, had.Times)) _all[times.Name] = both;
+            if (!_all.TryGetValue(times!.Name, out var had))
+            {
+                if (_way == SyncWay.Folder && _known.TryGetValue(times.Name, out var known)) { var now = SyncItem.Merge(known, times); if (Same(now, known)) return; times = now; }
+                if (!times.Deleted && counts(times)) { _known.Remove(times.Name); _all[times.Name] = new One(null, times, Array.Empty<byte>(), true); } else if (_way == SyncWay.Folder) _known[times.Name] = times;
+                return;
+            }
+            if (had.With(times) is { } both) _all[times.Name] = both;
         }
         private static bool Same(SyncItem a, SyncItem b) => SyncBytes.Compare(a.ToBytes(), b.ToBytes()) == 0;
 
@@ -210,25 +239,29 @@ namespace KillerFamily.Sync
 
         private byte[] ToBytes()
         {
-            var to = new MemoryStream(); to.WriteByte(1); to.Raw(_copy); to.Raw(_device); to.Raw(_me.ToBytes()); to.Raw(_token!); to.Raw(_keys.Copy.ToBytes()); to.Bytes(_mark ?? Array.Empty<byte>());
+            var to = new MemoryStream(); to.WriteByte(_way == SyncWay.Folder ? InFolder : (byte)1); to.Raw(_copy); to.Raw(_device); to.Raw(_me.ToBytes()); to.Raw(_token!); to.Raw(_keys.Copy.ToBytes()); to.Bytes(_mark ?? Array.Empty<byte>());
             to.Number(_keys.Keys.Count); foreach (var k in _keys.Keys.OrderBy(k => k.Key)) { to.Four(k.Key); to.Raw(k.Value); }
             to.Number(_keys.Signs.Length); foreach (var s in _keys.Signs) to.Raw(s);
             to.Number(_all.Count); foreach (var o in _all.OrderBy(o => o.Key).Select(o => o.Value)) { to.WriteByte(o.News ? (byte)1 : (byte)0); to.Bytes(o.Own); to.Bytes(o.Here?.ToBytes() ?? Array.Empty<byte>()); to.Bytes(o.Came?.ToBytes() ?? Array.Empty<byte>()); }
+            if (_way == SyncWay.Folder) { to.Text(_folder ?? ""); to.Number(_known.Count); foreach (var k in _known.OrderBy(k => k.Key)) to.Bytes(k.Value.ToBytes()); }
             return to.ToArray();
         }
+        /// <summary>The format of a page for a folder. An app from before that can't read it, so it asks nobody.</summary>
+        private const byte InFolder = 2;
 
         private static SyncTimes? Read(ISyncSecrets secrets, string file)
         {
             if (secrets.Load(NameOf(file)) is not { } bytes) return null;
             try
             {
-                var from = new SyncReader(bytes); if (from.One() != 1) return null;
+                var from = new SyncReader(bytes); byte format = from.One(); if (format != 1 && format != InFolder) return null;
                 byte[] copy = from.Raw(32), device = from.Raw(32); var me = from.Id(); byte[] token = from.Raw(32); var id = from.Id(); byte[] mark = from.Bytes();
                 var keys = new Dictionary<int, byte[]>(); for (int n = from.Many(68); n > 0; n--) { int k = from.Four(); keys[k] = from.Raw(64); }
                 var signs = new byte[from.Many(64)][]; for (int i = 0; i < signs.Length; i++) signs[i] = from.Raw(64);
                 var all = new Dictionary<ItemName, One>(); SyncItem? Item() => from.Bytes() is { Length: > 0 } item ? SyncItem.Read(item) : null;
                 for (int n = from.Many(4); n > 0; n--) { bool news = from.One() == 1; byte[] own = from.Bytes(); SyncItem? here = Item(), came = Item(); if (here == null && came == null) return null; var one = new One(here, came, own, news); all[one.Times.Name] = one; }
-                return new SyncTimes(copy, device, me, token, mark.Length > 0 ? mark : null, new SyncTimesKeys(id, keys, signs), all) { _was = bytes };
+                string folder = ""; var known = new Dictionary<ItemName, SyncItem>(); if (format == InFolder) { folder = from.Text(); for (int n = from.Many(2); n > 0; n--) { var item = SyncItem.Read(from.Bytes()); known[item.Name] = item; } }
+                return new SyncTimes(copy, device, me, token, mark.Length > 0 ? mark : null, new SyncTimesKeys(id, keys, signs), all, format == InFolder ? SyncWay.Folder : SyncWay.Server, known) { _was = bytes, _folder = folder.Length > 0 ? folder : null };
             }
             catch (SyncFormatException) { return null; }
         }

@@ -63,7 +63,9 @@ namespace KillerFamily.Sync
         /// somebody writes it again, or the way lost everything, it has to be said again.
         /// In a folder it would be out of this device's files at once, and they can be the only place that says it's in the trash,
         /// or that it exists. So there it waits until every other device was here at least two days later, by the day in its own
-        /// item. One day isn't enough, because clocks differ, and the folder's program takes its time.
+        /// item. One day isn't enough, because clocks differ, and the folder's program takes its time. That's however long it takes, or
+        /// one that comes back after a year would show for good what everybody else has thrown away, and nothing in the folder could
+        /// tell it. Its pictures don't wait for that, and a device that was removed isn't waited for.
         /// </summary>
         private async Task LetGo(Road road, CancellationToken stop)
         {
@@ -77,7 +79,7 @@ namespace KillerFamily.Sync
                 if (road.Place.Ordered) return there.Where(n => _app.Store.GetNote(start + n) == null).ToArray();
                 foreach (string n in there) if (_app.Store.GetNote(start + n) == null) { _app.Store.PutNote(start + n, BitConverter.GetBytes(Now().Date.Ticks)); _wrote = true; }
                 var days = b.List.Members.Where(m => !m.Id.Equals(_me.Keys.Id)).Select(m => DayOf(m.Id)).ToArray();
-                return there.Where(n => At(_app.Store.GetNote(start + n)) is { } since && days.All(d => d >= since + TimeSpan.FromDays(2) || Now() - (d ?? since) > InUse)).ToArray();
+                return there.Where(n => At(_app.Store.GetNote(start + n)) is { } since && days.All(d => d >= since + TimeSpan.FromDays(2))).ToArray();
             }, stop).ConfigureAwait(false);
             if (tell.Length == 0) return;
             await road.Place.Drop(tell.Select(n => SyncBytes.FromHex(n)!).ToArray(), stop).ConfigureAwait(false);
@@ -103,8 +105,26 @@ namespace KillerFamily.Sync
             }, stop).ConfigureAwait(false);
             if (gone.Length > 0 || road.Place is not ISyncServer) await road.Place.Forget(gone.Select(f => keys!.NumberOfFile(SyncBytes.FromHex(f)!)).ToArray(), stop).ConfigureAwait(false);
             if (gone.Length > 0) await In(b => { foreach (string f in gone) _app.Store.PutNote(start + f, null); _wrote = true; return 0; }, stop).ConfigureAwait(false);
-            road.Cleaned = Now();
+            if (road.Place is SyncFolder folder) await ClearGone(road, folder, stop).ConfigureAwait(false);
+            road.Cleaned = Now(); road.BadLeft.Clear();
         }
+
+        /// <summary>
+        /// A removed device's folder goes a month later, once all of the others have been here since then, because one that was away
+        /// can still find something there. As everywhere, nobody waits for a device that hasn't been here for 90 days.
+        /// </summary>
+        private async Task ClearGone(Road road, SyncFolder folder, CancellationToken stop)
+        {
+            // While two device lists don't match, maybe it still belongs. And first everything that's here has to be there under a name that counts.
+            if (Holds(road) || !road.Read || road.Unread || road.Late) return;
+            var (ready, wanted, days) = await In(b =>
+            {
+                var load = new HashSet<SyncFile>(_app.FilesToLoad()); bool all = Hold == 0 && !_app.Store.Lacking(road.Way).Any() && b.Files(road.Way).All(load.Contains);
+                return (all, load.Select(f => b.Keys.NumberOfFile(f.Sha256)).ToArray(), b.List.Members.Where(m => !m.Id.Equals(_me.Keys.Id)).Select(m => DayOf(m.Id)).ToArray());
+            }, stop).ConfigureAwait(false);
+            if (ready) await folder.ClearGone(wanted, since => Now() - since is var time && (time > InUse || time > Month && days.All(d => d >= since + TimeSpan.FromDays(2))), stop).ConfigureAwait(false);
+        }
+        private static readonly TimeSpan Month = TimeSpan.FromDays(30);
 
         // ---- big files ----
 
@@ -117,21 +137,30 @@ namespace KillerFamily.Sync
             if (road.Asked is { } last && (Now() - last).Duration() < AskAgain && ask.All(road.AskedFor.Contains)) return false;
             road.Asked = null;
             var there = new Dictionary<SyncFile, SyncFileThere>(); var answers = await road.Place.FilesThere(ask.Select(f => keys.NumberOfFile(f.Sha256)).ToArray(), stop).ConfigureAwait(false); for (int i = 0; i < ask.Length; i++) there[ask[i]] = answers[i];
-            bool took = await Load(road, keys, wanted.Where(f => there[f].Whole).Select(f => (f, there[f].Parts)).ToArray(), stop).ConfigureAwait(false);
+            var load = wanted.Where(f => there[f].Whole).Select(f => (f, there[f].Parts, false)).ToList();
+            if (road.Place is SyncFolder folder && wanted.Where(f => !there[f].Whole && !road.BadLeft.Contains(f)).ToArray() is { Length: > 0 } rest)
+            {
+                // Taken from a removed device, it's sent again right after, as nothing of that one counts anymore.
+                var left = await folder.FilesLeft(rest.Select(f => keys.NumberOfFile(f.Sha256)).ToArray(), stop).ConfigureAwait(false); for (int i = 0; i < rest.Length; i++) if (left[i].Whole) load.Add((rest[i], left[i].Parts, true));
+            }
+            bool took = await Load(road, keys, load, stop).ConfigureAwait(false);
             await Send(road, keys, owed, there, stop).ConfigureAwait(false);
             if (Enough) return took;   // maybe there's more, and it's asked again right after the texts
             road.Asked = Now(); road.AskedFor.Clear(); road.AskedFor.UnionWith(ask);
             return took;
         }
 
-        private async Task<bool> Load(Road road, SyncKeys keys, IReadOnlyList<(SyncFile File, int Parts)> files, CancellationToken stop)
+        /// <summary>Those of <see cref="_parts"/> that come from a removed device. They're never put together with anybody else's.</summary>
+        private readonly HashSet<SyncFile> _fromLeft = new HashSet<SyncFile>();
+        private async Task<bool> Load(Road road, SyncKeys keys, IReadOnlyList<(SyncFile File, int Parts, bool Left)> files, CancellationToken stop)
         {
             var whole = new List<KeyValuePair<SyncFile, byte[]>>(); long size = 0; bool took = false;
             try
             {
-                foreach (var (file, parts) in files)
+                foreach (var (file, parts, left) in files)
                 {
-                    if (road.Bad.Contains(file)) continue;
+                    var bad = left ? road.BadLeft : road.Bad; if (bad.Contains(file)) continue;
+                    if (_fromLeft.Contains(file) != left) _parts.Remove(file); if (left) _fromLeft.Add(file); else _fromLeft.Remove(file);
                     if (!_parts.TryGetValue(file, out var have) || have.Length != parts) _parts[file] = have = new byte[parts][];
                     byte[] number = keys.NumberOfFile(file.Sha256);
                     for (int p = 0; p < parts; p++)
@@ -139,12 +168,18 @@ namespace KillerFamily.Sync
                         if (have[p] != null) continue;
                         if (Enough) { await Take().ConfigureAwait(false); return took; }
                         await Pace(road, stop).ConfigureAwait(false); _moved = true;
+                        if (left)
+                        {
+                            bool Opens(byte[] b) => keys.OpenFile(file.Sha256, p, parts, b) != null;
+                            if (await ((SyncFolder)road.Place).LoadLeft(number, p, Opens, stop).ConfigureAwait(false) is not { } its) { bad.Add(file); break; }
+                            have[p] = keys.OpenFile(file.Sha256, p, parts, its); continue;
+                        }
                         if (await road.Place.LoadPart(number, p, stop, road.Place.Ordered ? null : b => keys.OpenFile(file.Sha256, p, parts, b) != null).ConfigureAwait(false) is not { } part) break;   // somebody took it away just now, or no copy of it is right
                         if ((have[p] = keys.OpenFile(file.Sha256, p, parts, part)) == null) { road.Bad.Add(file); break; }
                     }
                     if (have.Any(p => p == null)) continue;
                     byte[] bytes = have.Length == 1 ? have[0]! : have.SelectMany(p => p!).ToArray();
-                    if (SyncBytes.Compare(SyncCrypto.Sha256(bytes), file.Sha256) != 0) { road.Bad.Add(file); _parts.Remove(file); continue; }
+                    if (SyncBytes.Compare(SyncCrypto.Sha256(bytes), file.Sha256) != 0) { bad.Add(file); _parts.Remove(file); continue; }
                     whole.Add(new KeyValuePair<SyncFile, byte[]>(file, bytes)); if ((size += bytes.Length) >= Bunch || whole.Count >= Files) await Take().ConfigureAwait(false);
                 }
             }

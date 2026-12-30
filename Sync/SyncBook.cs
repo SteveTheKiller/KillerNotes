@@ -177,7 +177,7 @@ namespace KillerFamily.Sync
 
         /// <summary>How far a way was read, for items or for the steps of the list. Null means from the start.</summary>
         public byte[]? Mark(SyncWay way, bool steps = false) => _store.GetNote(MarkOf + (int)way + (steps ? "s" : ""));
-        internal static byte[]? MarkOfServer(ISyncStore store) => store.GetNote(MarkOf + (int)SyncWay.Server);
+        internal static byte[]? MarkIn(ISyncStore store, SyncWay way) => store.GetNote(MarkOf + (int)way);
         public void SetMark(SyncWay way, byte[]? mark, bool steps = false) => Note(MarkOf + (int)way + (steps ? "s" : ""), mark);
 
         /// <summary>Something lies there that this device can't read yet, because it lacks a key, a device or a newer app. The way is read again once that changes.</summary>
