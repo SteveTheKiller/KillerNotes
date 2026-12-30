@@ -41,7 +41,7 @@ namespace KillerFamily.Sync
             road.Looked = steps.Count;
             // Not in a transaction, because checking the keys on a list takes a while.
             var lists = new Dictionary<string, (byte[] Step, SyncList List)>(StringComparer.Ordinal); var found = new List<(byte[] Step, SyncList List)>();
-            foreach (var s in steps) { keys.OpenList(s.Bytes, _ => null, out var list, out _); if (list != null) lists[SyncBytes.ToHex(SyncCrypto.Sha256(list.ToBytes()))] = (s.Bytes, list); }
+            foreach (var s in steps) { keys.OpenList(s.Bytes, _ => null, out var list, out _); if (list?.Number > 1) lists[SyncBytes.ToHex(SyncCrypto.Sha256(list.ToBytes()))] = (s.Bytes, list); }
             while (lists.TryGetValue(SyncBytes.ToHex(want), out var next)) { found.Add(next); want = next.List.Before; }
             if (found.Count == 0) return;
             await In(b =>
@@ -65,7 +65,7 @@ namespace KillerFamily.Sync
         {
             var me = SyncSelf.Make(secrets, file); var paper = DeviceKeys.Make(); var code = SyncCode.Make(SyncCodeKind.Recovery); var keys = SyncKeys.Make(); var list = SyncList.First(me.Keys, name, paper.Public);
             var entry = Tell(paper, code, code.SealRecovery(paper, list, keys));
-            if (await Begin(app, me, list, keys, 0, stop, b => { b.Change(new[] { entry }); app.Store.PutNote(CodeNote, new byte[] { 1 }); }).ConfigureAwait(false)) return code;
+            if (await Begin(app, me, list, keys, 0, stop, b => { b.Change(new[] { entry }); app.Store.PutNote(CodeNote, new byte[] { 1 }); app.Store.PutNote(SyncBook.FirstNote, list.Seal(keys, me.Keys)); }).ConfigureAwait(false)) return code;
             me.Forget(); return null;
         }
 
@@ -145,6 +145,8 @@ namespace KillerFamily.Sync
                 var steps = await road.Place.Steps(null, stop).ConfigureAwait(false); await KeepOlder(road, steps, stop).ConfigureAwait(false);
                 var there = steps.Select(s => SyncBytes.ToHex(SyncCrypto.Sha256(s.Bytes))).ToArray(); var kept = await In(b => KeptSteps(_app.Store), stop).ConfigureAwait(false);
                 var put = again ? kept : Lacking(kept, there, road.Place.Ordered);
+                // Where the steps have no order, the first list goes there too, so that whoever joins later can compare what follows it.
+                if (!road.Place.Ordered && await In(b => _app.Store.GetNote(SyncBook.FirstNote), stop).ConfigureAwait(false) is { } first && !there.Contains(SyncBytes.ToHex(SyncCrypto.Sha256(first)))) put = new[] { first }.Concat(put).ToArray();
                 foreach (byte[] step in put) await road.Place.AddStep(step, stop).ConfigureAwait(false);
                 // The steps came back at one moment, so for a device that was away, a recovery code that has waited its 7 days
                 // hasn't waited at all, and it takes no step after that one. After 7 days it does.

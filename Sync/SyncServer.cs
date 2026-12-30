@@ -128,7 +128,7 @@ namespace KillerFamily.Sync
         public Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop) =>
             Numbers("files", files, from => { int parts = Small(from); return new SyncFileThere(parts, List(from, 1, () => Small(from))); }, stop);
         public Task Forget(IReadOnlyList<byte[]> files, CancellationToken stop) => Numbers("forget", files, _ => 0, stop);
-        public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop) => Send(HttpMethod.Get, Mine("part/" + SyncBytes.ToHex(file) + "/" + part), true, null, null, Long, stop);
+        public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop, Func<byte[], bool>? opens = null) => Send(HttpMethod.Get, Mine("part/" + SyncBytes.ToHex(file) + "/" + part), true, null, null, Long, stop);
         public Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop) => Send(HttpMethod.Put, Mine("part/" + SyncBytes.ToHex(file) + "/" + part + "/" + parts), true, bytes, null, Long, stop);
 
         // ---- the device list ----

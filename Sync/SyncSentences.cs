@@ -138,6 +138,7 @@ namespace KillerFamily.Sync
             SyncPlaceException { Problem: SyncProblem.TooMany } => new SyncLine("TooMany", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.LockedOut } => new SyncLine("LockedOut", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.Newer } => new SyncLine("Newer", SyncTone.Asks, SyncAct.Update),
+            SyncPlaceException { Problem: SyncProblem.Behind } => new SyncLine("Working", SyncTone.Waits, SyncAct.None),
             SyncPlaceException { Problem: SyncProblem.Gone } => new SyncLine("Gone", SyncTone.Asks, SyncAct.PutCopyBack),
             SyncPlaceException => new SyncLine("Damaged", SyncTone.Waits, SyncAct.None),
             _ => Broke(),
@@ -196,7 +197,8 @@ namespace KillerFamily.Sync
             return way.State switch
             {
                 SyncState.UpToDate => new SyncLine("UpToDate", SyncTone.Fine, SyncAct.None),
-                SyncState.Working => Waits("Working"),
+                SyncState.Working or SyncState.Behind => Waits("Working"),
+                SyncState.Emptied => Waits("FolderAway"),
                 SyncState.Unreachable => folder ? Waits("FolderAway") : online ? Waits("ServerAway") : s.ToSend > 0 ? Waits("OfflineWaits", s.ToSend) : Waits("Offline"),
                 SyncState.LockedOut => Waits("LockedOut"),
                 SyncState.TooMany => Waits("TooMany"),

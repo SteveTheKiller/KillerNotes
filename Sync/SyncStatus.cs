@@ -11,6 +11,8 @@ namespace KillerFamily.Sync
         UpToDate,
         /// <summary>Something is still on its way, or the way wasn't read to its end since the app was started.</summary>
         Working,
+        /// <summary>Only a folder: another device knows a newer device list, and it isn't here yet. Nothing is sent until it is.</summary>
+        Behind,
         /// <summary>No connection, or the folder isn't there. It's tried again.</summary>
         Unreachable,
         /// <summary>The way doesn't let this device in right now. That alone doesn't mean it was removed.</summary>
@@ -22,9 +24,11 @@ namespace KillerFamily.Sync
         Damaged,
         /// <summary>Another device uses a newer app, and this one can't read all of it.</summary>
         Newer,
+        /// <summary>The folder is empty or isn't connected. Only a person says that it's to be filled again, with <see cref="SyncLoop.FillAgain"/>.</summary>
+        Emptied,
         /// <summary>The whole copy was deleted there. Only a person puts it back.</summary>
         Gone,
-        /// <summary>Without a server, two devices changed the list at the same moment. This one has to be paired again.</summary>
+        /// <summary>Without a server, there are two device lists, see <see cref="SyncStatus.Branches"/>. Nothing is sent until somebody has chosen.</summary>
         Forked,
         /// <summary>Another device took this one off the list.</summary>
         Removed,
@@ -59,6 +63,8 @@ namespace KillerFamily.Sync
         public DateTime? Asked { get; internal set; }
         /// <summary>The question hasn't left this device, because it goes out with this calendar or notepad, which has to be open here for that. Null once it's out.</summary>
         public string? AskedIn { get; internal set; }
+        /// <summary>Only a folder: that device goes by a device list that somebody here has decided against, so what it sends can't be read here.</summary>
+        public bool Apart { get; internal set; }
         /// <summary>What else it got or was offered from here because it's on this list. If it's removed here, it loses that too.</summary>
         public IReadOnlyList<string> Also { get; internal set; } = Array.Empty<string>();
     }
@@ -130,6 +136,10 @@ namespace KillerFamily.Sync
         public IReadOnlyList<string> Wrong { get; internal set; } = Array.Empty<string>();
         /// <summary>For <see cref="SyncState.Newer"/>: a device with a newer app, or null if none has said so.</summary>
         public string? NewerOn { get; internal set; }
+        /// <summary>For <see cref="SyncState.Forked"/>: the device lists that don't match. A person says which one is right (<see cref="SyncLoop.Choose"/>).</summary>
+        public IReadOnlyList<SyncBranch> Branches { get; internal set; } = Array.Empty<SyncBranch>();
+        /// <summary>Only a folder: a device was removed since the recovery code was made, and there should be a new one.</summary>
+        public bool RenewsCode { get; internal set; }
         /// <summary>What another device of this one offers to this device (<see cref="SyncDesk.Take"/>, <see cref="SyncDesk.Refuse"/>).</summary>
         public IReadOnlyList<SyncOffer> Offers { get; internal set; } = Array.Empty<SyncOffer>();
     }

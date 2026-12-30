@@ -27,6 +27,14 @@ namespace KillerFamily.Sync
         public bool Lost { get; }
         /// <summary>How many files are there as a whole and can't be read. They're damaged, or from a newer app.</summary>
         public int Unread { get; internal set; }
+        /// <summary>How many files another device says are there, and aren't yet.</summary>
+        public int Late { get; internal set; }
+        /// <summary>A device on the list has signed that it knows a newer device list, or another one with the same number.</summary>
+        public bool Behind { get; internal set; }
+        /// <summary>The devices whose files are <see cref="Unread"/>, by the start of <see cref="SyncKeys.NumberOfDevice"/>. They have to send them again.</summary>
+        internal IReadOnlyCollection<string> Damaged { get; set; } = Array.Empty<string>();
+        /// <summary>The devices that go by a device list that somebody here has decided against, named in the same way.</summary>
+        internal IReadOnlyCollection<string> Apart { get; set; } = Array.Empty<string>();
     }
 
     /// <summary>A step of the device list, as it lies there.</summary>
@@ -66,6 +74,10 @@ namespace KillerFamily.Sync
         Newer,
         /// <summary>What the place itself keeps there can't be read.</summary>
         Damaged,
+        /// <summary>A folder that had this copy doesn't have it anymore. Maybe it isn't connected, so nothing goes there before somebody says so.</summary>
+        Emptied,
+        /// <summary>Another device knows a newer device list, or another one, so this one can't change it now and writes nothing.</summary>
+        Behind,
     }
 
     /// <summary>Its message never says what was sent, or to where.</summary>
@@ -105,7 +117,8 @@ namespace KillerFamily.Sync
         /// <summary>One answer for each file. Also for whole ones that another device put there.</summary>
         Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop);
         /// <summary>Null if it isn't there.</summary>
-        Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop);
+        /// <param name="opens">Whether it's right. In a folder several devices can have the same part, and the first that opens is taken.</param>
+        Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop, Func<byte[], bool>? opens = null);
         Task SavePart(byte[] file, int part, int parts, byte[] bytes, CancellationToken stop);
         /// <summary>No item of this device names them anymore. When they really go is up to the place, because others may still need them.</summary>
         Task Forget(IReadOnlyList<byte[]> files, CancellationToken stop);

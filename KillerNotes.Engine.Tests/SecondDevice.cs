@@ -53,7 +53,7 @@ namespace KillerNotes.Engine.Tests
         private SyncMeans Means(ISyncSecrets secrets, Action asked, Func<ISyncPlace, ISyncPlace>? around = null) => new(secrets, door =>
         {
             asked();
-            var folder = new SyncFolder(Disk, door.Copy, door.Device) { Pause = TimeSpan.FromSeconds(0.3) };
+            var folder = new SyncFolder(Disk, door) { Pause = TimeSpan.FromSeconds(0.3) };
             return [around?.Invoke(folder) ?? folder];
         }, _ => { asked(); return SyncFolder.ForBoxes(Disk); });
         private SyncDisk Disk => new(Path.Combine(_folder, "shared"));

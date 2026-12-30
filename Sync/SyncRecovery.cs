@@ -29,6 +29,10 @@ namespace KillerFamily.Sync
         Waits,
         /// <summary>The calendar or notepad here is closed or locked.</summary>
         Closed,
+        /// <summary>There are two device lists in the folder. A device that still belongs has to say which one is right.</summary>
+        Unclear,
+        /// <summary>Somebody has looked at the names of the devices, and they aren't theirs.</summary>
+        NotTheirs,
     }
 
     // The recovery code. Nobody keeps it, not even the device that made it, so whatever needs it has to be done while somebody
@@ -79,6 +83,7 @@ namespace KillerFamily.Sync
                 if (!by.Read) await Fetch(by, stop).ConfigureAwait(false);
                 foreach (var road in _roads) if (!road.Read) await On(road, new List<Road>(), () => Fetch(road, stop)).ConfigureAwait(false);
                 await In(b => { Decided(); return 0; }, stop).ConfigureAwait(false);
+                if (Holds(by)) throw new SyncPlaceException(SyncProblem.Behind);
                 // If this was begun before, the code has its own keys already.
                 var (paper, entry) = await EntryOf(code).ConfigureAwait(false); paper ??= DeviceKeys.Make(); var before = old == null ? null : (await EntryOf(old).ConfigureAwait(false)).Paper;
                 // The server takes its word at once from the old code, and from a device only after 7 days.
@@ -174,17 +179,18 @@ namespace KillerFamily.Sync
         /// <param name="name">What the others will call this device.</param>
         /// <param name="boxes"><see cref="SyncServer.ForBoxes(Uri?)"/> or <see cref="SyncFolder.ForBoxes"/>.</param>
         /// <param name="way">Makes the same way with what lets somebody in.</param>
+        /// <param name="isRight">Asked with the names of the devices before this one joins them, where nobody but the folder says which list is the newest. Without it, nobody is asked.</param>
         /// <returns>What came out, and for a code that waits, from when on it counts.</returns>
-        public static Task<(SyncRecovered Said, DateTime? From)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, CancellationToken stop)
+        public static Task<(SyncRecovered Said, DateTime? From)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, CancellationToken stop, Func<IReadOnlyList<string>, Task<bool>>? isRight = null)
         {
             if (code.Kind != SyncCodeKind.Recovery || !SyncList.IsName(name)) throw new ArgumentException("It takes a recovery code, and a name of up to 100 characters.");
-            return Recover(app, secrets, file, name, code, boxes, way, System.IO.File.Exists, stop);
+            return Recover(app, secrets, file, name, code, boxes, way, System.IO.File.Exists, stop, isRight);
         }
-        internal static async Task<(SyncRecovered, DateTime?)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, Func<string, bool> isThere, CancellationToken stop)
+        internal static async Task<(SyncRecovered, DateTime?)> Recover(ISyncApp app, ISyncSecrets secrets, string file, string name, SyncCode code, ISyncPlace boxes, Func<SyncDoor, ISyncPlace> way, Func<string, bool> isThere, CancellationToken stop, Func<IReadOnlyList<string>, Task<bool>>? isRight = null)
         {
             if (await boxes.ReadBox(code.Place, stop, b => code.OpenRecovery(b, out _, out _, out _)).ConfigureAwait(false) is not { } entry || !code.OpenRecovery(entry, out var paper, out var list, out var keys)) return (SyncRecovered.NotThere, null);
             byte[]? made = null, was = null; if (!await app.Together(() => { made = app.Store.GetNote(SelfNote); was = app.Store.GetNote(MeNote); }, stop).ConfigureAwait(false)) return (SyncRecovered.Closed, null);
-            var place = way(new SyncDoor(keys!, paper!.Id, code.Token)); var book = new SyncBook(new InMemory(), paper, list!, keys!);
+            var memory = new InMemory(); var book = new SyncBook(memory, paper!, list!, keys!); var place = way(new SyncDoor(keys!, paper!.Id, code.Token) { Record = new SyncRecordOf(memory, () => book, paper) });
             var early = new List<SyncListStep>();   // an end of the 7 days that came too early, and everything behind it, as long as the list hasn't gone on without it
             try
             {
@@ -198,9 +204,13 @@ namespace KillerFamily.Sync
                     // Or a server has lost everything and got all steps back at one moment. Then a device's end looks too early
                     // although it wasn't, and nobody could follow with the code. It's believed only if no other step has taken its
                     // place, which is what happens to one that was really too early. A thief's code gets nothing from it, because all others check.
-                    if (Counts() || Waits()) { book.Believes = true; foreach (var s in Counts() ? after : early.ToArray()) Learn(s); }
+                    if (Counts() || Waits()) { book.Believes = true; if (!place.Ordered) await Follow().ConfigureAwait(false); else foreach (var s in Counts() ? after : early.ToArray()) Learn(s); }
                 }
+                // Somebody who was removed can have gone on from an older list. The code itself can't tell the two apart.
+                if (book.Branches.Count > 0) return (SyncRecovered.Unclear, null);
                 if (!Counts()) return Waits() ? (SyncRecovered.Waits, book.List.RecoveryChanges) : (SyncRecovered.Replaced, null);
+
+                if (!place.Ordered && isRight != null && !await isRight(book.List.Members.Select(m => m.Name).ToArray()).ConfigureAwait(false)) return (SyncRecovered.NotTheirs, null);
 
                 // Maybe it was done already, and the app ended before anybody could see that. Keys that can't be read are as good as none here, because that's why somebody uses the code.
                 var old = was == null ? null : SyncSelf.Readable(secrets, SyncId.From(was)); if (old != null && IsCopy(old, file, isThere)) old = null;

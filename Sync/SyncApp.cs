@@ -148,5 +148,7 @@ namespace KillerFamily.Sync
         public byte[] Device { get; }
         /// <summary>Only for the server.</summary>
         public byte[] Token { get; }
+        /// <summary>Only for a folder. Without it a folder can be read, and nothing of this device's can be put there.</summary>
+        internal ISyncRecord? Record { get; set; }
     }
 }

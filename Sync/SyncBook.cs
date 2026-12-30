@@ -87,7 +87,7 @@ namespace KillerFamily.Sync
     /// <see cref="Receive(SyncWay, byte[], byte[])"/> everything, then compare its rows with the states to find what somebody changed, also with an older version, report
     /// that, and only then take what arrived. Each call belongs in one transaction with what the app writes because of it.
     /// </summary>
-    public sealed class SyncBook
+    public sealed partial class SyncBook
     {
         private const SyncWay Keeping = SyncWay.Server | SyncWay.Folder | SyncWay.Drive;
         /// <summary>Where each device has files of its own and never writes another one's.</summary>
@@ -486,8 +486,9 @@ namespace KillerFamily.Sync
         /// list, the keys and everything this changed in one transaction. A removal can make something ready for <see cref="Show(Func{SyncItem, bool})"/>.
         /// </summary>
         /// <returns>Newer if the app is too old for a step. Then nothing after it is taken, and it's tried again the next time. Fork
-        /// if two devices changed the list at the same moment without a server. One of them has to be paired again.</returns>
-        public SyncRefusal Learn(SyncWay way, IReadOnlyList<SyncListStep> steps, bool ordered)
+        /// if there are two lists without a server and only a person can say which one is right, see <see cref="Branches"/>.</returns>
+        public SyncRefusal Learn(SyncWay way, IReadOnlyList<SyncListStep> steps, bool ordered) => Learn(way, steps, ordered, null);
+        internal SyncRefusal Learn(SyncWay way, IReadOnlyList<SyncListStep> steps, bool ordered, Action<SyncList, byte[]>? turned, DateTime? now = null)
         {
             if (ordered)
             {
@@ -499,17 +500,14 @@ namespace KillerFamily.Sync
                 return SyncRefusal.None;
             }
             if (way != SyncWay.Server && (Ways & SyncWay.Server) != 0) return SyncRefusal.None;
-            while (true)
-            {
-                var got = steps.Select(s => Learn(s.Bytes, s.Arrived)).ToArray();
-                if (!got.Contains(SyncRefusal.None)) return got.Contains(SyncRefusal.Newer) ? SyncRefusal.Newer : got.Contains(SyncRefusal.Fork) ? SyncRefusal.Fork : SyncRefusal.None;
-            }
+            return LearnAll(steps, turned, now);
         }
 
         /// <summary>For a device that has stopped by itself: whether one of these steps takes it off the list. Nothing else of them counts, and no item is touched.</summary>
-        internal bool HearsItsRemoval(SyncWay way, IReadOnlyList<SyncListStep> steps)
+        internal bool HearsItsRemoval(SyncWay way, IReadOnlyList<SyncListStep> steps, bool ordered)
         {
             if (Removed || way != SyncWay.Server && (Ways & SyncWay.Server) != 0) return false;
+            if (!ordered) return HearsInAnyOrder(steps);
             var list = List; var keys = Keys;
             for (bool rose = true; rose;)
             {

@@ -107,7 +107,7 @@ namespace KillerNotes.Engine.Tests
             public Task Forget(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.CompletedTask;
             public Task<IReadOnlyList<SyncFileThere>> FilesThere(IReadOnlyList<byte[]> files, CancellationToken stop) => Task.FromResult<IReadOnlyList<SyncFileThere>>([.. files.Select(f =>
                 place.Files.TryGetValue(SyncBytes.ToHex(f), out var parts) ? new SyncFileThere(parts.Length, [.. Enumerable.Range(0, parts.Length).Where(p => parts[p] != null)]) : new SyncFileThere(0, []))]);
-            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop)
+            public Task<byte[]?> LoadPart(byte[] file, int part, CancellationToken stop, Func<byte[], bool>? opens = null)
             {
                 place.Loaded++;
                 return Task.FromResult(place.Files.TryGetValue(SyncBytes.ToHex(file), out var parts) ? parts[part] : null);

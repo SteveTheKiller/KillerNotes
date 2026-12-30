@@ -139,7 +139,7 @@ namespace KillerFamily.Sync
                         if (have[p] != null) continue;
                         if (Enough) { await Take().ConfigureAwait(false); return took; }
                         await Pace(road, stop).ConfigureAwait(false); _moved = true;
-                        if (await road.Place.LoadPart(number, p, stop).ConfigureAwait(false) is not { } part) break;   // somebody took it away just now
+                        if (await road.Place.LoadPart(number, p, stop, road.Place.Ordered ? null : b => keys.OpenFile(file.Sha256, p, parts, b) != null).ConfigureAwait(false) is not { } part) break;   // somebody took it away just now, or no copy of it is right
                         if ((have[p] = keys.OpenFile(file.Sha256, p, parts, part)) == null) { road.Bad.Add(file); break; }
                     }
                     if (have.Any(p => p == null)) continue;
@@ -167,7 +167,7 @@ namespace KillerFamily.Sync
         private async Task Send(Road road, SyncKeys keys, IReadOnlyList<SyncFile> owed, Dictionary<SyncFile, SyncFileThere> there, CancellationToken stop)
         {
             await Has(owed.Where(f => there[f].Whole).ToArray()).ConfigureAwait(false);
-            if (await StillFull(road, stop).ConfigureAwait(false)) return;
+            if (Holds(road) || await StillFull(road, stop).ConfigureAwait(false)) return;
             var nowhere = new List<SyncFile>(); bool full = false;
             long room = Allowed < long.MaxValue && road.Place is ISyncServer server && owed.Any(f => !there[f].Whole) ? Allowed - (await server.Info(stop).ConfigureAwait(false)).Used : long.MaxValue;
             foreach (var file in owed.Where(f => !there[f].Whole))
@@ -175,11 +175,13 @@ namespace KillerFamily.Sync
                 if (full || Enough) break;
                 byte[]? bytes = await In(b => _app.OpenFile(file), stop).ConfigureAwait(false);
                 if (bytes == null) { nowhere.Add(file); continue; }
-                int parts = SyncKeys.PartsOf(bytes.Length); if (road.Bad.Contains(file) || there[file].Parts != 0 && there[file].Parts != parts) continue;
+                int parts = SyncKeys.PartsOf(bytes.Length); bool others = there[file].Parts != 0 && there[file].Parts != parts;
+                // In a folder each device has its own copy, so a wrong one of somebody else's doesn't keep this one out.
+                if (road.Place.Ordered && (road.Bad.Contains(file) || others)) continue;
                 byte[] number = keys.NumberOfFile(file.Sha256);
                 for (int p = 0; p < parts && !full; p++)
                 {
-                    if (there[file].There.Contains(p)) continue;
+                    if (!others && !road.Bad.Contains(file) && there[file].There.Contains(p)) continue;
                     if (Enough) return;
                     var part = SyncBytes.Cut(bytes, p * SyncKeys.FilePart, Math.Min(SyncKeys.FilePart, bytes.Length - p * SyncKeys.FilePart));
                     if ((room -= part.Length) < 0) { road.Full = Now(); road.FullFor = part.Length; full = true; break; }

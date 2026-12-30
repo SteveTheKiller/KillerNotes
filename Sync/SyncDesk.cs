@@ -277,6 +277,7 @@ namespace KillerFamily.Sync
             switch (said)
             {
                 case SyncRecovered.Closed: throw new ClosedException();
+                case SyncRecovered.Unclear or SyncRecovered.NotTheirs: throw new SaysException(Asks("Damaged"));   // its own words come with the folder's
                 case SyncRecovered.NotThere: throw new SaysException(Asks("NothingThere"));
                 case SyncRecovered.Replaced: throw new SaysException(Asks("WrongCode"));
                 case SyncRecovered.Waits: throw new SaysException(from is { } day ? Asks("CodeLater", day) : Asks("WrongCode"));

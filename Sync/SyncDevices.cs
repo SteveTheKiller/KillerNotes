@@ -172,10 +172,13 @@ namespace KillerFamily.Sync
         private async Task<bool> Settle(List<Road> open, HashSet<SyncId> lockedOut, CancellationToken stop)
         {
             bool changed = false;
-            if (Decides is { } by && open.Contains(by) && await In(b => Elsewhere(b) == null, stop).ConfigureAwait(false))
+            // A change to a list that's known to be old would make a second one beside the newer one.
+            if (Decides is { } by && !Holds(by) && open.Contains(by) && await In(b => Elsewhere(b) == null, stop).ConfigureAwait(false))
             {
                 await On(by, open, async () =>
                 {
+                    // What this device had changed on a list that didn't come to count comes first.
+                    if (!by.Place.Ordered) { changed |= await Step(by, b => b.MakeAgain(), stop).ConfigureAwait(false); if (Halted || Forked) return; }
                     changed |= await Codes(by, stop).ConfigureAwait(false); if (Halted) return;
                     foreach (var device in lockedOut) changed |= await Step(by, b => Leaving().Contains(device) && b.List.Find(device) != null ? b.Remove(device) : null, stop).ConfigureAwait(false);
                     changed |= await Join(by, open, stop).ConfigureAwait(false); if (Halted) return;

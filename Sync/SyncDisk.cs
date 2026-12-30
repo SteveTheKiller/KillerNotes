@@ -47,7 +47,7 @@ namespace KillerFamily.Sync
         public Task<IReadOnlyList<SyncListed>> List(string folder, CancellationToken stop) => Do<IReadOnlyList<SyncListed>>(() =>
         {
             var at = new DirectoryInfo(At(folder));
-            if (!at.Exists) { IsThere(); return Array.Empty<SyncListed>(); }
+            if (!at.Exists) { IsMissing(() => Directory.Exists(at.FullName)); return Array.Empty<SyncListed>(); }
             return at.EnumerateFileSystemInfos().Select(f => f is FileInfo file ? new SyncListed(f.Name, file.Length, false) : new SyncListed(f.Name, 0, true)).ToArray();
         }, stop);
 
@@ -66,7 +66,7 @@ namespace KillerFamily.Sync
                 }
                 return to.ToArray();
             }
-            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { IsThere(); return null; }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException) { IsMissing(() => File.Exists(At(file))); return null; }
         }, stop);
 
         // On Linux a pipe or a device has no length, and nobody would ever get to the end of it. So neither is opened, also not through a link.
@@ -143,8 +143,15 @@ namespace KillerFamily.Sync
         }
         private static readonly char[] NotInNames = Path.GetInvalidFileNameChars();
 
-        // Also after something wasn't found, because all of it can have gone in between.
         private void IsThere() { if (!Directory.Exists(_root)) throw new SyncPlaceException(SyncProblem.Unreachable); }
+        // After something wasn't found. All of it can have gone in between, and it can be back already. So it's looked for once more,
+        // or a stick that was away for a moment would look like one that somebody has emptied.
+        private void IsMissing(Func<bool> isThereNow)
+        {
+            IsThere();
+            if (isThereNow()) throw new SyncPlaceException(SyncProblem.Unreachable);
+            IsThere();
+        }
 
         // Away from the window, because a NAS that sleeps can take many seconds.
         private Task<T> Do<T>(Func<T> what, CancellationToken stop) => Task.Run(() =>

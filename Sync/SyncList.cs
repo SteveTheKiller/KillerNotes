@@ -143,7 +143,8 @@ namespace KillerFamily.Sync
         /// <param name="me">This device's keys, or the recovery code's.</param>
         /// <param name="arrived">When the server got it. For a folder, which has no clock of its own, now.</param>
         /// <param name="believes">A recovery code that waits takes a device's word that its 7 days are over. It's for nobody else, and <see cref="SyncLoop"/> says when.</param>
-        public SyncRefusal Open(byte[] sealedList, SyncKeys keys, DeviceKeys me, DateTime arrived, out SyncList? next, out SyncKeys? nextKeys, bool believes = false)
+        /// <param name="anybody">Only whether it's right as the next one, also if this device isn't among those who get the key. The keys that come out are the ones from before then.</param>
+        public SyncRefusal Open(byte[] sealedList, SyncKeys keys, DeviceKeys me, DateTime arrived, out SyncList? next, out SyncKeys? nextKeys, bool believes = false, bool anybody = false)
         {
             next = null; nextKeys = null;
             var refusal = keys.OpenList(sealedList, d => Find(d) ?? (Recovery.Id.Equals(d) ? Recovery : Pending?.Id.Equals(d) == true ? Pending : null), out var list, out var author);
@@ -172,7 +173,7 @@ namespace KillerFamily.Sync
             }
 
             var after = keys;
-            if (gone.Length > 0 && !list.HasRemoved(me.Id))
+            if (gone.Length > 0 && !list.HasRemoved(me.Id) && !anybody)
             {
                 byte[]? key = list._wrapped.Where(w => w.Reader.Equals(me.Id)).Select(w => keys.Unwrap(w.Key, w.Bytes, me)).FirstOrDefault();
                 if (key == null) return SyncRefusal.Damaged;

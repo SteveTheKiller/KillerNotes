@@ -189,6 +189,8 @@ namespace KillerFamily.Sync
 
         public static SyncKeys Make() => new SyncKeys(SyncId.From(SyncCrypto.Random(SyncId.Size)), new Dictionary<int, byte[]> { [1] = SyncCrypto.Random(SyncCrypto.KeySize) });
         public SyncKeys With(int number, byte[] key) => new SyncKeys(Copy, new Dictionary<int, byte[]>(_keys) { [number] = key });
+        /// <summary>Without the newer ones, for a device that goes back to an older list. Another one with the same number can follow then.</summary>
+        internal SyncKeys UpTo(int newest) => newest >= Newest ? this : new SyncKeys(Copy, _keys.Where(k => k.Key <= newest).ToDictionary(k => k.Key, k => k.Value));
         /// <summary>One more key, after a device was removed.</summary>
         public SyncKeys WithNewKey() => With(Newest + 1, SyncCrypto.Random(SyncCrypto.KeySize));
 
@@ -254,12 +256,13 @@ namespace KillerFamily.Sync
         /// <summary>What a locked phone gets instead of the sync keys. Nothing else can be opened with these.</summary>
         internal IReadOnlyDictionary<int, byte[]> TimesKeys => _keys.Keys.ToDictionary(k => k, k => Key("killer-sync 1 " + Times, k));
 
-        private byte[] SealSigned(string what, byte[] number, byte[] bytes, SyncId author, DeviceKeys signer)
+        private byte[] SealSigned(string what, byte[] number, byte[] bytes, SyncId author, DeviceKeys signer) => SealSigned(what, number, bytes, author, signer, Newest);
+        private byte[] SealSigned(string what, byte[] number, byte[] bytes, SyncId author, DeviceKeys signer, int under)
         {
             var to = new MemoryStream();
-            to.Raw(author.ToBytes()); to.Raw(SyncCrypto.Sign(signer.Signing, Signed(_copy, what, number, Newest, author, bytes))); to.Bytes(bytes);
+            to.Raw(author.ToBytes()); to.Raw(SyncCrypto.Sign(signer.Signing, Signed(_copy, what, number, under, author, bytes))); to.Bytes(bytes);
             SyncCrypto.Fill(to);
-            return SyncCrypto.Lock(Key("killer-sync 1 " + what, Newest), Also("killer-sync 1 " + what, number), HeadOf(Newest), to.ToArray());
+            return SyncCrypto.Lock(Key("killer-sync 1 " + what, under), Also("killer-sync 1 " + what, number), HeadOf(under), to.ToArray());
         }
 
         /// <summary>Opens what came under a number. Null and a reason if anything about it isn't right.</summary>
@@ -294,6 +297,19 @@ namespace KillerFamily.Sync
             list = read;
             return refusal;
         }
+
+        /// <summary>What a device says in a folder about its own files there. The folder it's for is signed too.</summary>
+        internal byte[] SealPage(string page, string device, byte[] bytes, DeviceKeys author) => SealSigned("page " + page, SyncBytes.Utf8.GetBytes(device), bytes, author.Id, author);
+        internal SyncRefusal OpenPage(string page, string device, byte[] sealedPage, Func<SyncId, DevicePublic?> devices, Func<byte[], bool> read, out SyncId author) =>
+            OpenSigned("page " + page, SyncBytes.Utf8.GetBytes(device), sealedPage, devices, read, out author);
+
+        /// <summary>
+        /// Which device list that device knew. Under the first key, which everybody has, so a device that hasn't heard of a newer
+        /// key yet can still check who says so. A removed device can read it too, and it says nothing but a number.
+        /// </summary>
+        internal byte[] SealClaim(string page, string device, byte[] bytes, DeviceKeys author) => SealSigned("claim " + page, SyncBytes.Utf8.GetBytes(device), bytes, author.Id, author, 1);
+        internal SyncRefusal OpenClaim(string page, string device, byte[] sealedClaim, Func<SyncId, DevicePublic?> devices, Func<byte[], bool> read, out SyncId author) =>
+            OpenSigned("claim " + page, SyncBytes.Utf8.GetBytes(device), sealedClaim, devices, read, out author);
 
         private SyncRefusal OpenSigned(string what, byte[] number, byte[] sealedBytes, Func<SyncId, DevicePublic?> devices, Func<byte[], bool> read, out SyncId author) =>
             OpenSigned(_copy, k => _keys.ContainsKey(k) ? Key("killer-sync 1 " + what, k) : null, what, number, sealedBytes, d => devices(d) is { } device && device.Id.Equals(d) ? device.Sign : null, read, out author);

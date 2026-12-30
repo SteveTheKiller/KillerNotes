@@ -83,6 +83,8 @@ namespace KillerFamily.Sync
             var road = _roads.Where(r => r.Read && r.Way != SyncWay.Local && r.Mark != null && !r.Given).OrderBy(r => r.Way != SyncWay.Server).FirstOrDefault();
             if (road == null || Halted) return null;
             road.Given = true;
+            // The file is closed from here on, so nothing can be looked up in it. This would also hold on to the loop, and so to its keys.
+            _lets.Record = null;
             return new SyncLocked(road.Place, road.Mark!, new HashSet<string>(road.Sent, StringComparer.Ordinal), _own, Pause, AfterLooking);
         }
         private static TimeSpan AfterLooking(int fails) => fails == 0 ? Between : Growing(fails - 1);
