@@ -122,7 +122,7 @@ namespace KillerNotes.Linux.Window.Tests
                     Assert.Equal((theme, theme == Theme.SE98 ? 22 : 26), (theme, box.Bounds.Height));
                     box.Focus();
                     real.Settle();
-                    var edge = box.GetVisualDescendants().OfType<Border>().First(b => b.Name == "bd");
+                    var edge = box.GetVisualDescendants().OfType<KillerNotes.Controls.CutFace>().First(b => b.Name == "bd");
                     Assert.Same(real.Window.FindResource("PrimaryBrush"), edge.BorderBrush);   // the keyboard is here
                 });
             }

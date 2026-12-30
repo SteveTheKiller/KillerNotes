@@ -142,7 +142,7 @@
            (white + sunken on 98SE); the bevel thicknesses are 0 on the other twelve. -->
     <ControlTemplate x:Key="EditFieldTemplate" TargetType="Control">
         <Grid x:Name="InputRoot" Tag="{DynamicResource UseDialogCaption}">
-        <Border x:Name="bd" Background="{TemplateBinding Background}"
+        <kui:CutFace x:Name="bd" Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="{DynamicResource ControlCornerRadius}">
@@ -150,7 +150,7 @@
                 <input:InputContentHost x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
             </Grid>
-        </Border>
+        </kui:CutFace>
             <Border x:Name="inputWellOuterDark" Panel.ZIndex="2" IsHitTestVisible="False"
                     BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
             <Border x:Name="inputWellOuterLight" Panel.ZIndex="2" IsHitTestVisible="False"

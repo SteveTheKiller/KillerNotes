@@ -114,22 +114,6 @@ namespace KillerNotes.Shell
 
         // ---- Board construction (once, lazily) ----
 
-        // Minimal chip-button template: border + centered content, no stock hover chrome.
-        private static ControlTemplate KbButtonTemplate()
-        {
-            var border = new FrameworkElementFactory(typeof(Border));
-            border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
-            border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
-            border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
-            border.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
-            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(3));
-            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
-            cp.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            cp.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            border.AppendChild(cp);
-            return new ControlTemplate(typeof(Button)) { VisualTree = border };
-        }
-
         private void BuildKeyboardView()
         {
             _kbBuilt = true;
@@ -147,7 +131,7 @@ namespace KillerNotes.Shell
                     Content = caption, FontSize = 11,
                     Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0),
                     BorderThickness = new Thickness(1), Cursor = Cursors.Hand,
-                    FocusVisualStyle = null, Template = KbButtonTemplate(),
+                    FocusVisualStyle = null, Style = (Style)FindResource("KeyMapLayerButton"),
                 };
                 b.SetResourceReference(FontFamilyProperty, "UiFont");
                 b.SetResourceReference(BackgroundProperty, "KeyboardKeyBrush");

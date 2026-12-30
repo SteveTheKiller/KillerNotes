@@ -45,7 +45,8 @@ namespace KillerNotes.Controls
             string sub = Subtitle ?? "";
             // The right-to-left mark isn't drawn. Without it a title in Latin letters, in a window that reads right to left,
             // makes one line with the wordmark that starts at its left end, and lands on the wordmark the other layer draws.
-            foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : "  \u200F" + sub;
+            // Three spaces, because the stroke behind the name reaches past it (MarkerStroke.WordPast).
+            foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : "   \u200F" + sub;
             PlainTitle.Text = sub.Length == 0 ? name : name + " - " + sub;
         }
 

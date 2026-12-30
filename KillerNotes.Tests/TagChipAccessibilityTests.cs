@@ -34,7 +34,8 @@ namespace KillerNotes.Tests
                 e.Name.LocalName == "Button" && (string?)e.Attribute("Click") == "TagChip_Click");
             var markup = new XElement(source);
             markup.Attribute("Click")!.Remove();
-            var button = (Button)XamlReader.Parse(markup.ToString());
+            // The chip's paper is the app's own class, and a loose parse needs its assembly.
+            var button = (Button)XamlReader.Parse(markup.ToString().Replace("clr-namespace:KillerNotes.Controls\"", "clr-namespace:KillerNotes.Controls;assembly=KillerNotes\""));
             button.Resources["SmallCornerRadius"] = new CornerRadius(3);
             button.Resources["PrimaryBrush"] = Brushes.Teal;
             button.Resources["Str_TT_TagChip"] = "Filter by tag";

@@ -88,7 +88,11 @@
                         <Border IsHitTestVisible="False" Background="{DynamicResource PaneBrush}"
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Effect="{DynamicResource PaneShadowEffect}"/>
-                        <Border Background="{DynamicResource PaneBrush}"
+                        <!-- Grain on the pane, under its rows, which can be clicked and have none. -->
+                        <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                Opacity="{DynamicResource GrainOpacity}"
+                                Background="{DynamicResource GrainTileBrush}"/>
+                        <Border Background="Transparent"
                                 BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <Grid>
@@ -102,11 +106,11 @@
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListBoxItem">
-                                                        <Border x:Name="bg" Background="Transparent"
+                                                        <local:CutFace x:Name="bg" InRows="True" Background="Transparent"
                                                                 CornerRadius="{DynamicResource SmallCornerRadius}"
                                                                 Padding="{TemplateBinding Padding}">
                                                             <ContentPresenter/>
-                                                        </Border>
+                                                        </local:CutFace>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
                                                                 <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
@@ -136,9 +140,6 @@
                                 BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
                         <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}"
                                 BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
-                        <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                                Opacity="{DynamicResource GrainOpacity}"
-                                Background="{DynamicResource GrainTileBrush}"/>
                     </Grid>
                     <TextBlock x:Name="DlgStatus" Foreground="{DynamicResource DimTextBrush}"
                                FontSize="10.5" Margin="0,6,0,0" TextWrapping="Wrap"/>

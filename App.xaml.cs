@@ -23,9 +23,12 @@ namespace KillerNotes
         internal static bool PendingQuickNote;
 
         /// <summary>The colors only KillerNotes writes with, for Windows high contrast: a warning is in the contrast
-        /// text color, and its icon says that it's one.</summary>
-        internal static void AddContrastNames() =>
+        /// text color, and its icon says that it's one. A held format button is in the selection's colors.</summary>
+        internal static void AddContrastNames()
+        {
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "WarnBrush");
+            KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.HighlightText, "FormatHeldTextBrush");
+        }
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -45,7 +48,8 @@ namespace KillerNotes
             AddContrastNames();   // before the first color is swapped, which the next line can do
             KillerFamily.Accessibility.AccessibleControls.Initialize();
             KillerFamily.Theming.AccentShadow.Initialize();
-            Controls.AltDrag.Register();   // Alt+drag moves any window (Controls/AltDrag.cs)
+            Controls.SharpEdges.Install();   // lines stay whole pixels when a window changes screens (Controls/SharpEdges.cs)
+            Controls.AltDrag.Register();  // Alt+drag moves any window (Controls/AltDrag.cs)
             Services.AppTheme.Configure();
             Controls.AnimationSwitch.Start();   // the Animations box in App Settings, before the first window
             // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).

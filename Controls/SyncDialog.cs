@@ -542,7 +542,7 @@ namespace KillerNotes.Controls
             return text == null ? null : Push(text, () => { if (_desk.Act(line.Act)) return; CloseThen(_app.Update); });
         }
 
-        /// <summary>The list as every pane is drawn: its shadow behind it, the bevels, and the grain last.</summary>
+        /// <summary>The list as every pane is drawn: its shadow behind it, its grain under what lies on it, and the bevels.</summary>
         private static Grid Pane(UIElement inside)
         {
             var pane = new Grid(); Border Layer(string? face, string? edge, object thickness, string corner = "ControlCornerRadius")
@@ -550,9 +550,10 @@ namespace KillerNotes.Controls
                 var layer = new Border(); if (face != null) layer.SetResourceReference(Border.BackgroundProperty, face); if (edge != null) layer.SetResourceReference(Border.BorderBrushProperty, edge);
                 if (thickness is double all) layer.BorderThickness = new Thickness(all); else layer.SetResourceReference(Border.BorderThicknessProperty, thickness); if (corner != "") layer.SetResourceReference(Border.CornerRadiusProperty, corner); pane.Children.Add(layer); return layer;
             }
-            var shadow = Layer("PaneBrush", null, 0.0); shadow.IsHitTestVisible = false; shadow.SetResourceReference(EffectProperty, "PaneShadowEffect"); Layer("PaneBrush", "PaneBorderBrush", 1.0).Child = inside;
+            var shadow = Layer("PaneBrush", null, 0.0); shadow.IsHitTestVisible = false; shadow.SetResourceReference(EffectProperty, "PaneShadowEffect"); var grain = new Border { IsHitTestVisible = false }; grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush"); grain.SetResourceReference(OpacityProperty, "GrainOpacity");
+            Layer("PaneBrush", "PaneBorderBrush", 1.0).Child = new Grid { Children = { grain, inside } };
             Layer(null, "PaneBevelDarkBrush", "BevelLightThickness", "").IsHitTestVisible = false; Layer(null, "PaneBevelLightBrush", "BevelDarkThickness", "").IsHitTestVisible = false;
-            var grain = Layer("GrainTileBrush", null, 0.0); grain.IsHitTestVisible = false; grain.SetResourceReference(OpacityProperty, "GrainOpacity"); return pane;
+            return pane;
         }
 
         private static TextBox Box(string name) { var box = new TextBox { FlowDirection = FlowDirection.LeftToRight, MaxLength = 200 }; box.SetResourceReference(StyleProperty, "DarkTextBox"); System.Windows.Automation.AutomationProperties.SetName(box, name); return box; }

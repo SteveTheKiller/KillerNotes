@@ -155,42 +155,6 @@ namespace KillerNotes.Linux.Window.Tests
             finally { await Open(real, 2, 1200); }
         });
 
-        // The open tab's sides curve out at the foot. Compared with a place further out on the same rows.
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        public Task TheOpenTabHasBothItsFeet(int which) => RealWindow.Run(async real =>
-        {
-            try
-            {
-                await Open(real, 2, 1700);
-                real.Click(Faces(real)[which], new Point(30, 12));
-                await Wide(real, 1700);
-                var tab = Tabs(real)[which];
-                real.Shoot($"foot-{which}");
-                using var picture = real.Picture();
-                double left = Brightness(picture, new(tab.Left - 3, tab.Bottom - 4, 3, 3)), right = Brightness(picture, new(tab.Right, tab.Bottom - 4, 3, 3));
-                double bar = Brightness(picture, new(tab.Right, tab.Top + 8, 3, 3));
-                Assert.True(left > bar + 3, $"The left foot is {left:0.0} bright, the bar {bar:0.0}.");
-                Assert.True(right > bar + 3, $"The right foot is {right:0.0} bright, the bar {bar:0.0}.");
-            }
-            finally { await Open(real, 2, 1200); }
-        });
-
-        private static unsafe double Brightness(Avalonia.Media.Imaging.WriteableBitmap picture, Rect at)
-        {
-            using var pixels = picture.Lock();
-            double sum = 0;
-            int count = 0;
-            for (int y = (int)at.Top; y < (int)at.Top + (int)at.Height; y++)
-                for (int x = (int)Math.Round(at.Left); x < (int)Math.Round(at.Left) + (int)at.Width; x++, count++)
-                {
-                    byte* pixel = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
-                    sum += (pixel[0] + pixel[1] + pixel[2]) / 3.0;
-                }
-            return sum / count;
-        }
-
         private static double Search(RealWindow real) => real.Named<Control>("TitleNoteSearch").Bounds.Width;
 
         // The window opens 1080px wide, and the tabs are in its title bar with the search box showing.

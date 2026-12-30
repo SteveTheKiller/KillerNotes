@@ -42,12 +42,15 @@
 
                     <!-- Versions list: a CLIENT AREA, same treatment as the Databases and Tags
                          lists. Bevels are siblings in the Grid, never children of the bordered
-                         element; the grain goes OVER the rows, last. -->
+                         element; the grain lies on the pane, under the rows, which can be clicked. -->
                     <Grid Grid.Column="0">
                         <Border IsHitTestVisible="False" Background="{DynamicResource PaneBrush}"
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Effect="{DynamicResource PaneShadowEffect}"/>
-                        <Border Background="{DynamicResource PaneBrush}"
+                        <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                Opacity="{DynamicResource GrainOpacity}"
+                                Background="{DynamicResource GrainTileBrush}"/>
+                        <Border Background="Transparent"
                                 BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ListBox x:Name="VersionList" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Hist_Title}"
@@ -61,11 +64,11 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border x:Name="bg" Background="Transparent"
+                                                    <local:CutFace x:Name="bg" InRows="True" Background="Transparent"
                                                             CornerRadius="{DynamicResource SmallCornerRadius}"
                                                             Padding="{TemplateBinding Padding}">
                                                         <ContentPresenter/>
-                                                    </Border>
+                                                    </local:CutFace>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
                                                             <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
@@ -91,9 +94,6 @@
                                 BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
                         <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}"
                                 BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
-                        <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                                Opacity="{DynamicResource GrainOpacity}"
-                                Background="{DynamicResource GrainTileBrush}"/>
                     </Grid>
 
                     <!-- Preview: the selected version, read-only, in the live theme's colors.

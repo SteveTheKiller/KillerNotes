@@ -262,7 +262,7 @@
            <Setter TargetName="tabBd" Property="Padding" Value="{DynamicResource TabActivePadding}"/>
            <Setter TargetName="tabBd" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
            <Setter TargetName="tabAccentLine" Property="Visibility" Value="Visible"/>
-           <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+           <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
            <Setter TargetName="tabMark" Property="Visibility" Value="Visible"/>
           </DataTrigger>
           <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not. That color
@@ -287,6 +287,16 @@
             <Condition Binding="{Binding IsActive}" Value="False"/>
            </MultiDataTrigger.Conditions>
            <Setter TargetName="tabHoverLine" Property="Visibility" Value="Visible"/>
+          </MultiDataTrigger>
+          <!-- Not 98SE, whose tabs don't answer to the pointer, and not a name with a color of its own. -->
+          <MultiDataTrigger>
+           <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsMouseOver, ElementName=tabBd}" Value="True"/>
+            <Condition Binding="{Binding IsActive}" Value="False"/>
+            <Condition Binding="{Binding HasTitleColor}" Value="False"/>
+            <Condition Binding="{Binding UseRetroTabChrome}" Value="False"/>
+           </MultiDataTrigger.Conditions>
+           <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TextBrush}"/>
           </MultiDataTrigger>
           <MultiDataTrigger>
            <MultiDataTrigger.Conditions>

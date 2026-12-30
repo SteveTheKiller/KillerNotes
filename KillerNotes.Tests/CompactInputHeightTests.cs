@@ -127,7 +127,7 @@ namespace KillerNotes.Tests
             var doc = XDocument.Load(Path.Combine(root, "Shell", "MainWindow.xaml"));
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
             var grid = doc.Descendants().First(e => (string?)e.Attribute(x + "Name") == "TitleNoteSearch");
-            var field = new XElement(grid.Elements().First(e => e.Name.LocalName == "Border"));
+            var field = new XElement(grid.Elements().First(e => (string?)e.Attribute(x + "Name") == "SearchPaper"));
             foreach (var a in field.DescendantsAndSelf().SelectMany(e => e.Attributes()).ToList())
                 if (Regex.IsMatch(a.Name.LocalName, "(Click|Changed|Opening|KeyDown|MouseDown|Loaded)$")) a.Remove();
             foreach (var ns in doc.Root!.Attributes().Where(a => a.IsNamespaceDeclaration)) field.SetAttributeValue(ns.Name, ns.Value);

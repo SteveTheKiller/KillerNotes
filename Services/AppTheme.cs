@@ -118,6 +118,10 @@ namespace KillerNotes.Services
                 d["MentionsCornerRadius"] = new CornerRadius(r, 0, r, 0);
             }
 
+            // The icon of a format button while it is held. Its paper is ToolPressedFaceBrush, a shade of the bar, which
+            // SelectionFg can't be read on where a theme's selection is pale. 98SE has the selection's own fill there.
+            d["FormatHeldTextBrush"] = d[theme == Theme.SE98 ? "SelectionFg" : "TextBrush"];
+
             // The colored lines beside groups in the note list end square. 98SE's keep the ends they always had.
             double end = theme == Theme.SE98 ? 1.5 : 0;
             d["GroupLineTopCorners"] = new CornerRadius(end, end, 0, 0);
@@ -163,15 +167,14 @@ namespace KillerNotes.Services
             d["KalcAccentPressedBrush"] = d[ink ? "MarkerBrush" : "PrimaryPressedBrush"];
 
             // The sidebar and header slots, which the Fonts dialog can override (Shell/Fonts.cs).
-            // Killer Sans UI for the sidebar; Lacquer at 20 for group and Trash headings, raised
-            // 5px to center its capitals, except 98SE, which keeps Killer Sans bold at 18.
+            // Killer Sans UI for the sidebar; at 18 for group and Trash headings too, except 98SE, which
+            // keeps Killer Sans bold.
             ThemeManager.SetIfAbsent(d, "SidebarFont", UiFontStack.Family(new Uri("pack://application:,,,/"),
                 "/KillerNotes;component/Fonts/#Killer Sans UI, Segoe UI"));
             ThemeManager.SetIfAbsent(d, "HeaderFont", HeaderFont(flat));
             ThemeManager.SetIfAbsent(d, "HeaderFontWeight", flat ? FontWeights.Bold : FontWeights.Normal);
-            ThemeManager.SetIfAbsent(d, "HeaderFontSize", flat ? 18.0 : 20.0);
-            // 1.8.0: 3px less air over and under a group's name than before, with the capitals still centered.
-            ThemeManager.SetIfAbsent(d, "HeaderTextMargin", flat ? new Thickness(0, -1, 0, -1) : new Thickness(0, -6, 0, -2));
+            ThemeManager.SetIfAbsent(d, "HeaderFontSize", 18.0);
+            ThemeManager.SetIfAbsent(d, "HeaderTextMargin", new Thickness(0, -1, 0, -1));
 
             // The soft text outline the picker rows in Controls/Controls.xaml use.
             if (!d.Contains("TextStroke"))
@@ -206,10 +209,10 @@ namespace KillerNotes.Services
             DatabaseRowPalette.Complete(d);
         }
 
-        /// <summary>The group names' font. Lacquer has no Cyrillic or Greek, so Killer Sans UI comes after it.</summary>
+        /// <summary>The group names' font.</summary>
         internal static FontFamily HeaderFont(bool flat) => UiFontStack.Family(new Uri("pack://application:,,,/"),
             flat ? "/KillerNotes;component/Fonts/#Killer Sans"
-                 : "/KillerNotes;component/Fonts/#Lacquer, /KillerNotes;component/Fonts/#Killer Sans UI");
+                 : "/KillerNotes;component/Fonts/#Killer Sans UI");
 
         private static void Merge(ResourceDictionary d, string path, bool overwrite)
         {

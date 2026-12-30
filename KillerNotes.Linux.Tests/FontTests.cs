@@ -22,7 +22,7 @@ namespace KillerNotes.Linux.Tests
     public sealed class FontTests
     {
         [Theory]
-        [InlineData("Notes", false, "Lacquer")]
+        [InlineData("Notes", false, "Killer Sans UI")]
         [InlineData("\u0417\u0430\u043C\u0435\u0442\u043A\u0438", false, "Killer Sans UI")]   // Russian
         [InlineData("\u039F\u03BC\u03AC\u03B4\u03B1", false, "Killer Sans UI")]   // Greek
         [InlineData("Notes", true, "Killer Sans")]   // 98SE

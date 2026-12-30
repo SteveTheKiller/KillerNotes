@@ -53,6 +53,8 @@
 #   - SyncDialog.cs again (2026-12-27): the white ground of the QR code on the printed card
 #   - CapCenterMargin.cs again (KillerUI kit file, 2026-12-30): the same measuring at another app size, never painted
 #   - RailToggle.cs (2026-12-30): a pressed rail darkens with black at low alpha, and a theme without a color counts as black
+#   - MarkerStroke.cs again (KillerUI kit file, 2026-12-30): the cut-paper look's fills, tints and letters, each picked by
+#     contrast from the theme's own colors, and the red of a delete button. High contrast replaces them
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	6
@@ -79,7 +81,7 @@ Controls/ImageResizeAdorner.cs	1
 Controls/LanguageFlags.cs	1
 Controls/LanguageMenu.cs	2
 Controls/Marker.cs	1
-Controls/MarkerStroke.cs	15
+Controls/MarkerStroke.cs	27
 Controls/PaneShade.cs	1
 Controls/SelectedTitleConverter.cs	9
 Controls/SideTabFace.cs	1

@@ -72,8 +72,8 @@ namespace KillerNotes.Shell
             if (resKey == "HeaderFont") ApplyHeaderMetrics(fam is not null);
         }
 
-        /// <summary>The Lacquer header default is regular weight at 15 with a pulled-in bottom
-        /// margin (ThemeManager). A picked header font gets the bold 18 headings it always had.</summary>
+        /// <summary>The default for headings is Killer Sans, regular at 18 and bold in 98SE (Services/AppTheme.cs).
+        /// A picked heading font gets the bold 18 headings it always had.</summary>
         private static void ApplyHeaderMetrics(bool custom)
         {
             if (Application.Current is not { } app) return;

@@ -100,6 +100,7 @@ namespace KillerNotes.Shell
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWCP_DONOTROUND = 1;
         private const int DWMWCP_ROUND      = 2;
+        private const int DWMWCP_ROUNDSMALL = 3;
         private const int DWMWA_BORDER_COLOR = 34;
 
         /// <summary>Tints the Win11 DWM frame border to the theme's PaneBorderBrush so the
@@ -173,7 +174,8 @@ namespace KillerNotes.Shell
             {
                 var hwnd = new WindowInteropHelper(this).Handle;
                 if (hwnd == IntPtr.Zero) return false;
-                int pref = rounded ? DWMWCP_ROUND : DWMWCP_DONOTROUND;
+                // Windows' small round corner, as in Controls/DwmChrome.cs. A contrast theme keeps the large one.
+                int pref = !rounded ? DWMWCP_DONOTROUND : SystemParameters.HighContrast ? DWMWCP_ROUND : DWMWCP_ROUNDSMALL;
                 return DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int)) == 0;
             }
             catch { return false; } // pre-Win11: no rounded-corner API

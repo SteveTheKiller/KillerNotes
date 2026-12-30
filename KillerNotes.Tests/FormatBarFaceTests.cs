@@ -93,13 +93,15 @@ namespace KillerNotes.Tests
 
             var hovered = triggers[hover];
             Assert.Equal("{DynamicResource ToolHoverFaceBrush}", Set(hovered, "face", "Background"));
-            Assert.Equal("Visible", Set(hovered, "grain", "Visibility"));
+            Assert.Equal("True", Set(hovered, "face", "Lifted"));
             Assert.Equal("{DynamicResource ToolHoverBevelLightThickness}", Set(hovered, "bevelLight", "BorderThickness"));
             Assert.Equal("{DynamicResource ToolHoverBevelDarkThickness}", Set(hovered, "bevelDark", "BorderThickness"));
 
             var held = triggers[pressed];
             Assert.Equal("{DynamicResource SelectionBg}", Set(held, "face", "Background"));
-            Assert.Equal("{DynamicResource SelectionFg}", Set(held, null, "Foreground"));
+            // Outside 98SE the held paper is a shade of the bar, and its icon has a text color that can be read on it.
+            Assert.Equal("{DynamicResource ToolPressedFaceBrush}", Set(held, "face", "CutFill"));
+            Assert.Equal("{DynamicResource FormatHeldTextBrush}", Set(held, null, "Foreground"));
             Assert.Equal("{DynamicResource BevelDarkBrush}", Set(held, "bevelLight", "BorderBrush"));
             Assert.Equal("{DynamicResource BevelLightBrush}", Set(held, "bevelDark", "BorderBrush"));
             Assert.Equal("{DynamicResource ToolHoverBevelLightThickness}", Set(held, "bevelLight", "BorderThickness"));
@@ -166,7 +168,7 @@ namespace KillerNotes.Tests
                 typeof(ButtonBase).GetMethod("SetIsPressed", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(probe, new object[] { true });
                 window.UpdateLayout();
                 Assert.Same(window.FindResource("SelectionBg"), face.Background);
-                Assert.Equal(((SolidColorBrush)window.FindResource("SelectionFg")).Color, ((SolidColorBrush)probe.Foreground).Color);
+                Assert.Equal(((SolidColorBrush)window.FindResource("FormatHeldTextBrush")).Color, ((SolidColorBrush)probe.Foreground).Color);
 
                 typeof(ButtonBase).GetMethod("SetIsPressed", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(probe, new object[] { false });
                 probe.IsEnabled = false;

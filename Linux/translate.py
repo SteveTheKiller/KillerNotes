@@ -54,8 +54,8 @@ w.run('AppStyles.xaml',but(lambda:w.dictionary('Controls/AppStyles.xaml'),
 <Setter Property="c:Wpf.Compact" Value="{DynamicResource UseDialogCaption}"/>
 <Style Selector="^[AcceptsReturn=False][Height=NaN] /template/ c|Grid#InputRoot"><Setter Property="MinHeight" Value="26"/></Style>
 <Style Selector="^[(c|Wpf.Compact)=True]"><Style Selector="^[AcceptsReturn=False][Height=NaN] /template/ c|Grid#InputRoot"><Setter Property="MinHeight" Value="{DynamicResource CompactInputMinHeight}"/></Style></Style>
-<Style Selector="^:pointerover /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/></Style>
-<Style Selector="^:focus-within /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Style>''')))
+<Style Selector="^:pointerover /template/ controls|CutFace#bd"><Setter Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/></Style>
+<Style Selector="^:focus-within /template/ controls|CutFace#bd"><Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Style>''')))
 plain_load=w.load; lowered=[]
 def with_lower_name(p):
     """The wordmark's two fonts sit higher in their line here than in WPF, so less lift puts "Killer" where Windows has it.

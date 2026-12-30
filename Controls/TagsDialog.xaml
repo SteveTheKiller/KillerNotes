@@ -48,7 +48,12 @@
                     <Border IsHitTestVisible="False" Background="{DynamicResource PaneBrush}"
                             CornerRadius="{DynamicResource ControlCornerRadius}"
                             Effect="{DynamicResource PaneShadowEffect}"/>
-                    <Border Background="{DynamicResource PaneBrush}"
+                    <!-- Grain on the pane, under its rows, which can be clicked and have none. The dialog's
+                         texture lives here, never in a card-wide overlay that would blanket the edit fields. -->
+                    <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            Opacity="{DynamicResource GrainOpacity}"
+                            Background="{DynamicResource GrainTileBrush}"/>
+                    <Border Background="Transparent"
                             BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                             CornerRadius="{DynamicResource ControlCornerRadius}">
                         <ListBox x:Name="TagList" Height="208" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Ctx_Tags}"
@@ -77,11 +82,11 @@
                                                 <!-- The theme's radius, not a hardcoded 4: a list
                                                      row on a square-cornered theme is a square
                                                      selection bar (same rule as Databases). -->
-                                                <Border x:Name="bg" Background="Transparent"
+                                                <local:CutFace x:Name="bg" InRows="True" Background="Transparent"
                                                         CornerRadius="{DynamicResource SmallCornerRadius}"
                                                         Padding="{TemplateBinding Padding}">
                                                     <ContentPresenter/>
-                                                </Border>
+                                                </local:CutFace>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
@@ -108,12 +113,6 @@
                             BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
                     <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}"
                             BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
-                    <!-- Pane grain OVER the rows, LAST (the locked menu rule) - this is where the
-                         dialog's texture lives, never in a card-wide overlay that would blanket
-                         the edit fields. -->
-                    <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                            Opacity="{DynamicResource GrainOpacity}"
-                            Background="{DynamicResource GrainTileBrush}"/>
                     </Grid>
 
                     <!-- Add row: name box + color swatch button + Add -->

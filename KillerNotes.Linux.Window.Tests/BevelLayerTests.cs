@@ -10,8 +10,8 @@ using Xunit;
 
 namespace KillerNotes.Linux.Window.Tests
 {
-    /// <summary>The raised edges belong to their own lettering (Controls/Bevel.cs): a card over it dims them with it, they go
-    /// when their card closes, and they follow its text, colors and scale.</summary>
+    /// <summary>What is drawn around lettering belongs to it. An app's name on its stroke (Marker.cs): a card over it dims both, and
+    /// nothing of it stays when its card or dialog closes. A heading's raised edges (Bevel.cs): they follow its text, color and scale.</summary>
     public sealed class BevelLayerTests
     {
         // The lettering is the top of the wordmark's stack; the copies under it are its shadow and emboss.
@@ -27,7 +27,9 @@ namespace KillerNotes.Linux.Window.Tests
         private static PixelRect Place(TextBlock text)
         {
             var top = TopLevel.GetTopLevel(text)!;
-            return PixelRect.FromRect(new Rect(text.TranslatePoint(default, top)!.Value, text.Bounds.Size), top.RenderScaling);
+            // The room for a name's stroke can reach past the window's edge.
+            return PixelRect.FromRect(new Rect(text.TranslatePoint(default, top)!.Value, text.Bounds.Size), top.RenderScaling)
+                .Intersect(PixelRect.FromRect(new Rect(top.ClientSize), top.RenderScaling));
         }
 
         /// <summary>Red, green and blue of every pixel in a place, row by row.</summary>
@@ -115,7 +117,6 @@ namespace KillerNotes.Linux.Window.Tests
                 var name = Place(Lettering(overlay));
                 var open = Pixels(real.Window, whole);
                 real.Shoot(shot + "2-open");
-                await DrawsAsNew(real, Lettering(overlay), $"{card}-{scale * 100}-name");
 
                 Call(real, card + "Close_Click", null, null);
                 await real.Until(() => !overlay.IsVisible, card + " to close");
@@ -135,7 +136,7 @@ namespace KillerNotes.Linux.Window.Tests
         [InlineData("ConfirmDialog")]
         [InlineData("FileDialog")]
         [InlineData("DialogTitleBar")]
-        public Task ADialogsNameIsRaisedAndLeavesNothingBehind(string kind) => RealWindow.Run(async real =>
+        public Task ADialogsNameLeavesNothingBehind(string kind) => RealWindow.Run(async real =>
         {
             await Rest(real);
             var title = Place(Lettering(real.Named<Control>("NotesTitleBar")));
@@ -153,52 +154,14 @@ namespace KillerNotes.Linux.Window.Tests
                 // The title's box reaches into the picker's path box, and the first folder takes a while to be written there.
                 if (dialog is FileDialog)
                     await real.Until(() => dialog.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "PathBox").Text is { Length: > 0 }, "the picker's folder", 30);
-                await DrawsAsNew(real, Lettering(dialog), kind);
+                await Rest(real);
+                RealWindow.Shoot("name-" + kind, dialog);
             }
             finally { dialog.Close(); real.Window.Activate(); await Rest(real); }
             Assert.Equal(0, Count(before, Pixels(real.Window, title), Differs));
         });
 
-        [Fact]
-        public Task TheEdgesFollowTheText() => RealWindow.Run(async real =>
-        {
-            var title = Lettering(real.Named<Control>("NotesTitleBar"));
-            var run = title.Inlines!.OfType<Run>().Last();
-            try { run.Text = "Votes"; await DrawsAsNew(real, title, "text"); }
-            finally { run.Text = "Notes"; await Rest(real); }
-        });
-
-        [Fact]
-        public Task TheEdgesFollowTheThemeAndAccent() => RealWindow.Run(async real =>
-        {
-            var title = Lettering(real.Named<Control>("NotesTitleBar"));
-            var (theme, accent) = (Services.ThemeManager.Current, Services.ThemeManager.AccentChoiceFor(Services.Theme.Dark));
-            try
-            {
-                Services.ThemeManager.Apply(Services.Theme.Dark);
-                Services.ThemeManager.ApplyAccent(Services.Theme.Dark, Services.Accent.Red);
-                await Rest(real);
-                Services.ThemeManager.ApplyAccent(Services.Theme.Dark, Services.Accent.Blue);
-                await DrawsAsNew(real, title, "accent");
-                Services.ThemeManager.Apply(Services.Theme.Black);   // Light's letters are flat
-                await DrawsAsNew(real, title, "theme");
-            }
-            finally
-            {
-                Services.ThemeManager.ApplyAccent(Services.Theme.Dark, accent);
-                Services.ThemeManager.Apply(theme);
-                await Rest(real);
-            }
-        });
-
-        [Fact]
-        public Task TheEdgesFollowTheScale() => RealWindow.Run(async real =>
-        {
-            try { real.Window.SetRenderScaling(1.25); await DrawsAsNew(real, Lettering(real.Named<Control>("NotesTitleBar")), "scale"); }
-            finally { real.Window.SetRenderScaling(1); await Rest(real); }
-        });
-
-        // Accented headings are plain text, which keeps its children when it is arranged; the wordmarks are runs, which don't.
+        // The app's names are flat in every theme. A plain heading is what is still raised.
         [Fact]
         public Task APlainHeadingKeepsItsEdges() => RealWindow.Run(async real =>
         {
@@ -214,8 +177,10 @@ namespace KillerNotes.Linux.Window.Tests
                 await DrawsAsNew(real, text, "plain-text");
                 text.Foreground = Brushes.Teal;
                 await DrawsAsNew(real, text, "plain-ink");
+                real.Window.SetRenderScaling(1.25);
+                await DrawsAsNew(real, text, "plain-scale");
             }
-            finally { root.Children.Remove(text); await Rest(real); }
+            finally { root.Children.Remove(text); real.Window.SetRenderScaling(1); await Rest(real); }
         });
 
         /// <summary>The edges lie inside the letters, also where the text sits on a rounded pixel or is taller than its room.</summary>
