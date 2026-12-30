@@ -2966,7 +2966,7 @@
                 <!-- Cell 1: the status text, pressed in where the theme has edges. -->
                 <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
                     <TextBlock x:Name="StatusText" Text="{DynamicResource Str_St_Ready}"
-                               Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource BrandSansFont}"
+                               Foreground="{DynamicResource TextFooter}" FontFamily="{DynamicResource FooterFont}"
                                FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"
                                Margin="{DynamicResource FooterStatusInset}"/>
                     <fam:FooterSunken/>

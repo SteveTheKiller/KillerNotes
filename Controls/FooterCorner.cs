@@ -100,7 +100,7 @@ namespace KillerFamily.Controls
             var text = new LinkText { Opacity = 0.75, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, gap, 0) };
             TextOptions.SetTextFormattingMode(text, TextFormattingMode.Ideal);
             text.SetResourceReference(TextBlock.ForegroundProperty, "TextFooter");
-            text.SetResourceReference(TextBlock.FontFamilyProperty, "BrandSansFont");
+            text.SetResourceReference(TextBlock.FontFamilyProperty, "FooterFont");
             return text;
         }
     }
