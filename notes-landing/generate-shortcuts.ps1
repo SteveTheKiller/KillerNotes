@@ -28,6 +28,29 @@ function Get-Label([string]$key) {
     if (!$labels.ContainsKey($key)) { throw "Missing $locale label: $key" }
     return $labels[$key]
 }
+# What stands on a key, as in the app (Shell\KeyboardMap.cs, KbKeyWords): the action's short name, and an even shorter one
+# for a key where that doesn't fit.
+$keyboard = [IO.File]::ReadAllText((Join-Path $appRoot 'Shell\KeyboardMap.cs'))
+function Get-KeyNames([string]$table) {
+    $body = [regex]::Match($keyboard, "Dictionary<string, string> $table = new\(\)\s*\{(?<body>[\s\S]*?)\};").Groups['body'].Value
+    $names = @{}
+    foreach ($match in [regex]::Matches($body, '\["(?<label>\w+)"\]\s*=\s*"(?<name>\w+)"')) { $names[$match.Groups['label'].Value] = $match.Groups['name'].Value }
+    if (!$names.Count) { throw "No short names found in KeyboardMap.cs: $table" }
+    return $names
+}
+$short = Get-KeyNames 'KbShort'
+$shorter = Get-KeyNames 'KbShorter'
+$fixed = @{}
+foreach ($match in [regex]::Matches($keyboard, '"(?<label>Str_\w+)" => "(?<name>[^"]+)",')) { $fixed[$match.Groups['label'].Value] = $match.Groups['name'].Value }
+function Get-Key([string]$category, [string]$label) {
+    $name = if ($fixed.ContainsKey($label)) { $fixed[$label] }
+        elseif ($labels.ContainsKey($label + '_Key')) { $labels[$label + '_Key'] }
+        elseif ($short.ContainsKey($label)) { Get-Label $short[$label] }
+        else { Get-Label $label }
+    $key = @($category, (Get-Label $label), $name.TrimEnd('.', [char]0x2026, ' '))
+    if ($shorter.ContainsKey($label)) { $key += Get-Label $shorter[$label] }
+    return ,$key
+}
 function Get-LocalizedHelp([string]$locale) {
 $labels = $dictionaries[$locale]
 $rows = [Collections.Generic.List[object]]::new()
@@ -56,7 +79,7 @@ foreach ($name in @('ShortcutsTable.cs', 'DialogShortcutRows.cs', 'PickerShortcu
         $rows.Add($row)
         foreach ($cap in [regex]::Matches($match.Groups['caps'].Value, '\(KbLayer\.(?<layer>\w+),\s*"(?<id>[^"]+)",\s*"(?<label>[^"]+)"\)')) {
             $layer = $cap.Groups['layer'].Value.ToLowerInvariant()
-            $layers[$layer][$cap.Groups['id'].Value] = @($row.category, (Get-Label $cap.Groups['label'].Value))
+            $layers[$layer][$cap.Groups['id'].Value] = Get-Key $row.category $cap.Groups['label'].Value
         }
     }
 }
@@ -66,7 +89,7 @@ foreach ($match in [regex]::Matches($actions, $actionPattern)) {
     $row = [ordered]@{ keys=$match.Groups['keys'].Value; label=(Get-Label $match.Groups['label'].Value); scope='Main window'; category=$match.Groups['category'].Value.ToLowerInvariant(); listed=$true }
     $rows.Add($row)
     $layer = if ($match.Groups['mods'].Value -match 'Alt' -and $match.Groups['mods'].Value -match 'Shift') { 'altshift' } elseif ($match.Groups['mods'].Value -match 'Alt') { 'alt' } elseif ($match.Groups['mods'].Value -match 'Shift') { 'ctrlshift' } else { 'ctrl' }
-    $layers[$layer][$match.Groups['id'].Value] = @($row.category, $row.label)
+    $layers[$layer][$match.Groups['id'].Value] = Get-Key $row.category $match.Groups['label'].Value
 }
 $categories = [ordered]@{}
 foreach ($entry in ([ordered]@{ file='Str_Sec_File'; note='Str_Sec_Notes'; format='Str_Sec_Format'; view='Str_Sec_View'; search='Str_Sec_Search'; edit='Str_Sec_Edit'; help='Str_Sec_Help' }).GetEnumerator()) {
