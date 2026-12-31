@@ -66,22 +66,12 @@ namespace KillerNotes.Shell
         /// updates them. Static {DynamicResource Str_*} XAML updates itself.</summary>
         private void RelocalizeDynamicUi()
         {
-            // Shortcut rows (list view) are built from KsTable into two columns - clear both and rebuild.
-            BuildShortcutRows();                     // Shortcuts.cs (clears both columns itself)
+            RenewShortcutViews();                    // KeyboardMap.cs (the list and the keyboard map)
             InitLockOptions();                       // LockNow.cs (idle choices are built in code)
             InitQuickNoteOptions();                  // QuickNote.cs (shortcut choices)
             ApplyJumpList();                         // QuickNote.cs (the taskbar's Quick note task)
             RefreshQuickNoteState();
             if (_overlayFocus.ActiveOverlay == ShortcutsOverlay) FocusKeyboardOverlay();
-
-            // Keyboard map: rebuilt lazily on next open; if already built, repaint the
-            // current layer so keycap captions pick up the new language.
-            if (_kbBuilt)
-            {
-                _kbBuilt = false;                    // force a rebuild (hint text etc.)
-                if (ShortcutKeyboardHost.Visibility == Visibility.Visible)
-                    ApplyShortcutView(keyboard: true);
-            }
 
             // Sidebar collapse tooltip is set from code (Sidebar.cs).
             ApplySidebarState();

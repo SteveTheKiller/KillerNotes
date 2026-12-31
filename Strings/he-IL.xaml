@@ -456,6 +456,16 @@
     <sys:String x:Key="Str_Rail_Small">קטן</sys:String>
     <sys:String x:Key="Str_Rail_Medium">בינוני</sys:String>
     <sys:String x:Key="Str_Rail_Large">גדול</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">גודל הסמלים</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">גודל היישום</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">מיון</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">צפיפות</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">ייצוא הכול</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">זיהוי HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">סרגל החיפוש</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">הגדרות</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">מסננים</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">החלפת הכול</sys:String>
     <sys:String x:Key="Str_KS_RailSize">גודל הסמלים בסרגל הצד</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">העברת סרגל הצד ימינה / שמאלה</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">מסך מלא</sys:String>

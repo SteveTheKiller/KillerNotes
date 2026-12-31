@@ -532,6 +532,16 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Rail_Small">Små</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Middels</sys:String>
     <sys:String x:Key="Str_Rail_Large">Store</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Ikonstørrelse</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Appstørrelse</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Sorter</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Tetthet</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Eksporter alt</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Gjenkjenn HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Søkefelt</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Valg</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Filtre</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Erstatt alle</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Størrelse på ikonene i sidepanelet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytt sidepanelet til venstre / høyre</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Fullskjerm</sys:String>

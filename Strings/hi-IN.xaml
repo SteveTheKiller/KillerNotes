@@ -456,6 +456,16 @@
     <sys:String x:Key="Str_Rail_Small">छोटा</sys:String>
     <sys:String x:Key="Str_Rail_Medium">मध्यम</sys:String>
     <sys:String x:Key="Str_Rail_Large">बड़ा</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">आइकन का आकार</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">ऐप का आकार</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">क्रम</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">घनत्व</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">सभी निर्यात करें</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">HTML पहचानें</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">खोज पट्टी</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">सेटिंग</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">फ़िल्टर</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">सभी बदलें</sys:String>
     <sys:String x:Key="Str_KS_RailSize">साइडबार के आइकन का आकार</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">साइडबार को बाएँ / दाएँ ले जाएँ</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">पूर्ण स्क्रीन</sys:String>

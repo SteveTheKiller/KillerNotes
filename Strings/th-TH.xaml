@@ -456,6 +456,16 @@
     <sys:String x:Key="Str_Rail_Small">เล็ก</sys:String>
     <sys:String x:Key="Str_Rail_Medium">ปานกลาง</sys:String>
     <sys:String x:Key="Str_Rail_Large">ใหญ่</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">ขนาด&#8203;ไอคอน</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">ขนาด&#8203;แอป</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">การ&#8203;เรียง</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">ความ&#8203;หนาแน่น</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">ส่งออก&#8203;ทั้งหมด</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">ตรวจหา HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">แถบ&#8203;ค้นหา</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">การ&#8203;ตั้งค่า</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">ตัว&#8203;กรอง</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">แทนที่&#8203;ทั้งหมด</sys:String>
     <sys:String x:Key="Str_KS_RailSize">ขนาด&#8203;ไอคอน&#8203;ใน&#8203;แถบด้านข้าง</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">ย้าย&#8203;แถบด้านข้าง&#8203;ไป&#8203;ทาง&#8203;ซ้าย / ขวา</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">เต็มหน้าจอ</sys:String>

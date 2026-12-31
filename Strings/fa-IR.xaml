@@ -456,6 +456,16 @@
     <sys:String x:Key="Str_Rail_Small">کوچک</sys:String>
     <sys:String x:Key="Str_Rail_Medium">متوسط</sys:String>
     <sys:String x:Key="Str_Rail_Large">بزرگ</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">اندازهٔ نمادها</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">اندازهٔ برنامه</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">مرتب‌سازی</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">تراکم</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">برون‌بری همه</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">تشخیص HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">نوار جستجو</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">تنظیمات</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">فیلترها</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">جایگزینی همه</sys:String>
     <sys:String x:Key="Str_KS_RailSize">اندازهٔ نمادهای نوار کناری</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">جابه‌جایی نوار کناری به راست / چپ</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">تمام‌صفحه</sys:String>

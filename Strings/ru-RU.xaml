@@ -507,6 +507,16 @@
     <sys:String x:Key="Str_Rail_Small">Мелкие</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Средние</sys:String>
     <sys:String x:Key="Str_Rail_Large">Крупные</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Размер значков</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Масштаб окна</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Порядок</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Плотность</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Экспорт всего</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Опознать HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Строка поиска</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Настройки</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Фильтры</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Заменить всё</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Размер значков боковой панели</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемещение боковой панели влево / вправо</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Полный экран</sys:String>

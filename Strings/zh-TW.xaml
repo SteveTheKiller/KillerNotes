@@ -279,6 +279,16 @@
     <sys:String x:Key="Str_Rail_Small">小</sys:String>
     <sys:String x:Key="Str_Rail_Medium">中</sys:String>
     <sys:String x:Key="Str_Rail_Large">大</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">圖示大小</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">應用程式大小</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">排序</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">密度</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">全部匯出</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">偵測 HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">搜尋列</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">設定</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">篩選</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">全部取代</sys:String>
     <sys:String x:Key="Str_KS_RailSize">側邊欄圖示大小</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">側邊欄移到左 / 右側</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">全螢幕</sys:String>

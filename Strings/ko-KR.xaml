@@ -505,6 +505,16 @@
     <sys:String x:Key="Str_Rail_Small">작게</sys:String>
     <sys:String x:Key="Str_Rail_Medium">보통</sys:String>
     <sys:String x:Key="Str_Rail_Large">크게</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">아이콘 크기</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">앱 크기</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">정렬</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">밀도</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">모두 내보내기</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">HTML 감지</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">검색 표시줄</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">설정</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">필터</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">모두 바꾸기</sys:String>
     <sys:String x:Key="Str_KS_RailSize">사이드바 아이콘 크기</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">사이드바를 왼쪽/오른쪽으로 이동</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">전체 화면</sys:String>

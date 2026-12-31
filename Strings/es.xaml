@@ -281,6 +281,16 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Rail_Small">Pequeño</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Mediano</sys:String>
     <sys:String x:Key="Str_Rail_Large">Grande</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Tamaño de iconos</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Tamaño de la app</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Ordenar</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Densidad</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Exportar todo</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Detectar HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Barra de búsqueda</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Ajustes</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Filtros</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Reemplazar todo</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Tamaño de los iconos de la barra lateral</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Barra lateral a la izquierda / derecha</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Pantalla completa</sys:String>

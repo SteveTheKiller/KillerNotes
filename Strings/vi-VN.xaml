@@ -535,6 +535,16 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Rail_Small">Nhỏ</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Vừa</sys:String>
     <sys:String x:Key="Str_Rail_Large">Lớn</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Cỡ biểu tượng</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Cỡ ứng dụng</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Sắp xếp</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Mật độ</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Xuất tất cả</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Phát hiện HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Thanh tìm kiếm</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Cài đặt</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Bộ lọc</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Thay thế tất cả</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Kích thước biểu tượng trên thanh bên</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Di chuyển thanh bên trái / phải</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Toàn màn hình</sys:String>

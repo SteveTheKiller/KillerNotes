@@ -144,7 +144,7 @@ namespace KillerNotes.Linux.Window.Tests
                 real.Window.MouseMove(button.TranslatePoint(new Rect(button.Bounds.Size).Center, real.Window)!.Value);
                 real.Settle();
                 Assert.True(button.IsPointerOver);
-                Assert.Equal((theme, Now("OutlineHoverTextBrush")), (theme, ((ISolidColorBrush)button.Foreground!).Color));
+                Assert.Equal((theme, Now("CaptionHoverTextBrush")), (theme, ((ISolidColorBrush)button.Foreground!).Color));
                 RealWindow.Shoot($"hover-{name}-{theme}", real.Window);
                 await Task.CompletedTask;
             });

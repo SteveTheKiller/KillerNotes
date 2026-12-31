@@ -534,6 +534,17 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Rail_Small">Small</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Medium</sys:String>
     <sys:String x:Key="Str_Rail_Large">Large</sys:String>
+    <!-- What a key of the keyboard map says where the action's own name is too long for it: that name's key with _Key behind it. -->
+    <sys:String x:Key="Str_KS_RailSize_Key">Icon size</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">App size</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Sort</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Density</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Export all</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Detect HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Search bar</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Settings</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Filters</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Replace all</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Sidebar icon size</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Move sidebar left / right</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Fullscreen</sys:String>

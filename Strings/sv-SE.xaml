@@ -505,6 +505,16 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Rail_Small">Små</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Medelstora</sys:String>
     <sys:String x:Key="Str_Rail_Large">Stora</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Ikonstorlek</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Appstorlek</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Sortera</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Täthet</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Exportera alla</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Identifiera HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Sökfält</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Alternativ</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Filter</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Ersätt alla</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytta sidofältet till vänster/höger</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Helskärm</sys:String>

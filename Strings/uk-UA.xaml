@@ -534,6 +534,16 @@
     <sys:String x:Key="Str_Rail_Small">Малі</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Середні</sys:String>
     <sys:String x:Key="Str_Rail_Large">Великі</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Розмір піктограм</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Масштаб вікна</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Порядок</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Щільність</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Експорт усього</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Розпізнати HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Рядок пошуку</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Параметри</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Фільтри</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Замінити все</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Розмір піктограм бічної панелі</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемістити бічну панель ліворуч / праворуч</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Повноекранний режим</sys:String>

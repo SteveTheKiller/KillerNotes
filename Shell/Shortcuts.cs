@@ -32,7 +32,8 @@ namespace KillerNotes.Shell
             InitSizeResetKey();
 #endif
             InitializeActionShortcutSurfaces();
-            BuildShortcutRows();
+            Services.ThemeManager.ThemeChanged += RenewShortcutViews;   // KeyboardMap.cs
+            Closed += (_, _) => Services.ThemeManager.ThemeChanged -= RenewShortcutViews;
         }
 
 #if NET48
@@ -81,6 +82,7 @@ namespace KillerNotes.Shell
         {
             ShortcutColLeft.Items.Clear();
             ShortcutColRight.Items.Clear();
+            _ksOld = false;
             bool filtering = !string.IsNullOrWhiteSpace(filter);
             // Main-window bindings are grouped by category, each under a heading in that
             // category's KnCat* color, the color its keys carry on the keyboard map (KillerPDF's
@@ -132,7 +134,31 @@ namespace KillerNotes.Shell
                 return key;
             }
             // Every row's keys, so that the column stays put while the filter hides some.
-            double keyWidth = KeyColumn.Width(ShortcutListHost, KeyText(""), KsTable.Where(b => b.Listed).Select(b => b.Keys), least: 130);
+            var listed = KsTable.Where(b => b.Listed && b.Keys.Length > 0).Select(b => b.Keys);
+            bool cut = Controls.PaperKey.Cut(this);
+            int place = 0;   // says how a piece is cut
+            // A row such as "Alt+S then arrows (saturation/value)" is a sentence and not keys, so it stays text.
+            static bool Sentence(string keys) => keys.Contains('(') || keys.Contains(" then ");
+            // "V P L" is three keys, each by itself. "Alt+Space, R" is two shortcuts one after the other.
+            static string[] Pieces(string keys) => System.Text.RegularExpressions.Regex.Split(
+                keys.Length > 1 && keys.Split(' ').All(name => name.Length == 1 && name != "/") ? keys.Replace(" ", " / ") : keys, "( / |, | through )");
+            FrameworkElement PaperKeys(string keys)
+            {
+                string[] pieces = Pieces(keys);
+                if (!pieces.Any(piece => piece is ", " or " through ")) return Controls.PaperKey.Keys(this, string.Concat(pieces), place);
+                var all = new WrapPanel { VerticalAlignment = VerticalAlignment.Top, FlowDirection = FlowDirection.LeftToRight };
+                for (int p = 0; p < pieces.Length; p++)
+                {
+                    if (p % 2 == 0) { all.Children.Add(Controls.PaperKey.Keys(this, pieces[p], place++)); continue; }
+                    var between = KeyText(pieces[p] == " through " ? "-" : pieces[p].Trim());
+                    between.Margin = new Thickness(0, 2, 5, 0);
+                    between.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                    all.Children.Add(between);
+                }
+                return all;
+            }
+            double keyWidth = cut ? Controls.PaperKey.KeysWidth(this, listed.Where(keys => !Sentence(keys)).SelectMany(Pieces).Where(piece => piece.Trim().Length > 1), least: 130)
+                : KeyColumn.Width(ShortcutListHost, KeyText(""), listed, least: 130);
             for (int i = 0; i < items.Count; i++)
             {
                 var (keys, label, cat) = items[i];
@@ -150,12 +176,13 @@ namespace KillerNotes.Shell
                 if (i == perCol && open is { } o)
                     AddSectionHeader(o.Label, o.Cat, ShortcutColRight, first: true);
 
-                var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                var row = new Grid { Margin = new Thickness(0, 0, 0, cut ? 3 : 6) };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(keyWidth) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var key = KeyText(keys);
-                var desc = new TextBlock { Text = Loc(label), FontSize = 12, TextWrapping = TextWrapping.Wrap };
+                FrameworkElement key = cut && !Sentence(keys) ? PaperKeys(keys) : KeyText(keys);
+                place += 5;
+                var desc = new TextBlock { Text = Loc(label), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(cut ? 6 : 0, cut ? 2 : 0, 0, 0) };
                 desc.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
                 Grid.SetColumn(desc, 1);
 
@@ -181,6 +208,13 @@ namespace KillerNotes.Shell
         /// than as another binding with a missing key.</summary>
         private void AddSectionHeader(string labelKey, string? cat, ListBox column, bool first)
         {
+            if (Controls.PaperKey.Cut(this))
+            {
+                var stroke = Controls.PaperKey.Stroke(this, Loc(labelKey), cat != null ? "KnCat" + cat : "PrimaryBrush");
+                stroke.Margin = new Thickness(0, first ? 0 : 12, 0, 7);
+                column.Items.Add(new ListBoxItem { Content = stroke, IsEnabled = false, Focusable = false });
+                return;
+            }
             var head = new TextBlock
             {
                 Text = Loc(labelKey),
@@ -604,7 +638,11 @@ namespace KillerNotes.Shell
                 ShortcutSearchBox.Focus();
                 return;
             }
-            if (_overlayFocus.ActiveOverlay == ShortcutsOverlay) KsViewListBtn.Focus();
+            if (_overlayFocus.ActiveOverlay == ShortcutsOverlay)
+            {
+                if (_ksSwitch?.Visibility == Visibility.Visible) _ksKeyboardChoice!.Focus();
+                else KsViewListBtn.Focus();
+            }
             else if (_overlayFocus.ActiveOverlay == AboutOverlay) AboutCloseButton.Focus();
             else if (_overlayFocus.ActiveOverlay == FontsOverlay) FontHeaderCombo.Focus();
         }

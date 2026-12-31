@@ -509,6 +509,16 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Rail_Small">Kecil</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Sedang</sys:String>
     <sys:String x:Key="Str_Rail_Large">Besar</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Key">Ukuran ikon</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Key">Ukuran aplikasi</sys:String>
+    <sys:String x:Key="Str_KS_SortCycle_Key">Urutkan</sys:String>
+    <sys:String x:Key="Str_KS_Density_Key">Kepadatan</sys:String>
+    <sys:String x:Key="Str_Ctx_ExportVault_Key">Ekspor semua</sys:String>
+    <sys:String x:Key="Str_Ctx_PreviewGlobal_Key">Deteksi HTML</sys:String>
+    <sys:String x:Key="Str_Search_ToggleBar_Key">Bilah pencarian</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Key">Setelan</sys:String>
+    <sys:String x:Key="Str_TT_SearchFilters_Key">Filter</sys:String>
+    <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Ganti semua</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Ukuran ikon bilah samping</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Pindahkan bilah samping ke kiri / kanan</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Layar penuh</sys:String>

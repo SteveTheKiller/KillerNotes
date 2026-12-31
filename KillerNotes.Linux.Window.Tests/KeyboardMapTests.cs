@@ -61,6 +61,43 @@ namespace KillerNotes.Linux.Window.Tests
             finally { Call(real, "FadeOverlayOut", real.Named<Control>("ShortcutsOverlay")); await Task.Delay(400); }
         });
 
+        /// <summary>The list or the keyboard is one sliding switch with the family's look, and every row of the list has its keys as pieces.</summary>
+        [Fact]
+        public Task TheListHasItsKeysAsPiecesAndTheSwitchShowsTheKeyboard() => RealWindow.Run(async real =>
+        {
+            Call(real, "ToggleShortcutsOverlay");
+            Call(real, "ApplyShortcutView", false, false);
+            await Task.Delay(400);
+            real.Settle();
+            try
+            {
+                var rows = new[] { "ShortcutColLeft", "ShortcutColRight" }.SelectMany(name => real.Named<ListBox>(name).GetVisualDescendants().OfType<Grid>())
+                    .Where(row => row.ColumnDefinitions.Count == 2).ToList();
+                Assert.NotEmpty(rows);
+                Assert.Equal(["Alt", "F4", "/", "Alt", "Space", ",", "C"], Row("Alt", "F4"));
+                Assert.Equal(["R", "/", "C", "/", "G", "/", "B", "/", "T"], Row("R", "/", "C"));
+                Assert.Equal(["Ctrl", "Shift", "Plus", "/", "Minus", "/", "0"], Row("Ctrl", "Shift", "Plus"));
+
+                var choices = real.Window.GetVisualDescendants().OfType<RadioButton>().Where(one => one.GroupName == "KsView").ToList();
+                Assert.Equal(2, choices.Count);
+                Assert.True(choices[0].IsChecked);
+                choices[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                real.Settle();
+                Assert.True(real.Named<Panel>("ShortcutKeyboardHost").IsVisible);
+                Assert.True(choices[1].IsChecked);
+                RealWindow.Shoot("keyboard-map", real.Window);
+
+                string[] Row(params string[] first) => rows.Select(row => row.Children[0].GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray())
+                    .Last(texts => texts.Take(first.Length).SequenceEqual(first));
+            }
+            finally
+            {
+                Call(real, "ApplyShortcutView", false, true);
+                Call(real, "FadeOverlayOut", real.Named<Control>("ShortcutsOverlay"));
+                await Task.Delay(400);
+            }
+        });
+
         private static string? Cap(Border key) => key.GetVisualDescendants().OfType<TextBlock>().First().Text;
 
         private static object? Call(RealWindow real, string name, params object?[] with) =>

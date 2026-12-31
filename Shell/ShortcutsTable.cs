@@ -10,7 +10,8 @@ namespace KillerNotes.Shell
     //
     // The two label families are deliberate and BOTH are kept:
     //   Label - the long list description ("Collapse / expand the sidebar")
-    //   Cap   - the short caption printed on the drawn key, which has to fit ("Sidebar")
+    //   Cap   - the short caption printed on the drawn key, which has to fit ("Sidebar"). A paper key says
+    //           less where that is still too long (KeyboardMap.cs, KbKeyWords)
     // Most rows reuse the long form as the cap where it already fits, which is why plenty of
     // Cap entries are Str_KS_* rather than Str_Kb_*.
     //
@@ -125,7 +126,7 @@ namespace KillerNotes.Shell
                  (KbLayer.CtrlShift, "Period", "Str_Kb_FontUp"),
                  (KbLayer.CtrlShift, "Comma", "Str_Kb_FontDown")]),
             new("Ctrl+Wheel / Ctrl+0", "Str_KS_Zoom", "View", [(KbLayer.Ctrl, "D0", "Str_Kb_ZoomReset")]),
-            new("Ctrl+Shift +/- / 0", "Str_KS_AppSize", "View",
+            new("Ctrl+Shift+Plus / Minus / 0", "Str_KS_AppSize", "View",
                 [
                  (KbLayer.CtrlShift, "Equals", "Str_KS_AppSize"),
                  (KbLayer.CtrlShift, "Minus", "Str_KS_AppSize"),
