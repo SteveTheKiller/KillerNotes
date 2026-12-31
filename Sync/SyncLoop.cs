@@ -312,7 +312,7 @@ namespace KillerFamily.Sync
             await _one.WaitAsync(stop).ConfigureAwait(false);
             try
             {
-                if (await In(b => Stopped, stop).ConfigureAwait(false) != SyncStop.None) { await OnlyHear(stop).ConfigureAwait(false); await Tell(stop).ConfigureAwait(false); return true; }
+                if (await In(b => { if (_app.Store.GetNote(ToldNote) == null) Told(); return Stopped; }, stop).ConfigureAwait(false) != SyncStop.None) { await OnlyHear(stop).ConfigureAwait(false); await Tell(stop).ConfigureAwait(false); return true; }
                 var open = _roads.Where(r => r.Until == null).ToList(); _older = _called = _moved = false; bool both = await In(b => Hold, stop).ConfigureAwait(false) == 0 || await OnlyRead(open, stop).ConfigureAwait(false);
                 if (both) await Both(open, stop).ConfigureAwait(false);
                 if (_older && !Halted) await OnlyRead(open, stop).ConfigureAwait(false);
@@ -501,21 +501,36 @@ namespace KillerFamily.Sync
         /// them changes counts as known to the other one, so of two texts one would go without a word. That's certain when one count
         /// of this device's stands for two different things, or when this run's number stood there and then one that this file doesn't
         /// know, with a count that isn't older. The one that notices stops, and the other one goes on.
+        ///
+        /// Both go on counting while they have no connection, so how far they are says nothing. But the file has every item with the
+        /// last count that this device gave it. If one comes in with a higher one, it was changed with another file: that of the other
+        /// computer, or this one before a backup was put back. A text of this device can't be replaced by one of the other computer's
+        /// without that.
         /// </summary>
-        /// <returns>This device's own item knows more than this device. That's a backup, or the first that's heard of the other one.</returns>
+        /// <returns>This item knows more of this device than its file does. That's a backup, or the first that's heard of the other one.</returns>
         private bool IsFromAnother(Road road, SyncItem item, SyncEntry? had)
         {
             var me = _me.Keys.Id;
             if (had != null) foreach (var known in new[] { had.State, had.Held }) if (known != null) foreach (string part in item.Parts)
                 foreach (var v in item.Values(part)) if (v.Mark.Device.Equals(me) && known.Values(part).Any(k => k.Mark.Equals(v.Mark) && !k.SameAs(v))) throw new SyncStopException(SyncStop.Twin);
-            if (!item.Name.Equals(Mine)) return false;
-            long theirs = CountOf(item), ours = had == null ? 0 : CountOf(had.Full);
+            bool mine = item.Name.Equals(Mine); long theirs = CountOf(item), ours = had == null ? 0 : CountOf(had.Full);
+            if (Hold == 0 && theirs > ours && theirs > Before)
+                return road.Named && !(mine && item.Shown("run")?.SameAs(PartValue.Of(_run)) == true) ? throw new SyncStopException(SyncStop.Twin) : true;
+            if (!mine) return false;
             // What the file has counts, and not this run's own number, because the app can be open twice with one file.
             if (road.Named && theirs >= ours && had?.Full.Shown("run") is { } run && item.Shown("run")?.SameAs(run) != true) throw new SyncStopException(SyncStop.Twin);
             return theirs > ours;
 
             long CountOf(SyncItem i) => Math.Max(i.Seen.TryGetValue(me, out long seen) ? seen : 0, i.Gone.TryGetValue(me, out long gone) ? gone : 0);
         }
+
+        /// <summary>
+        /// Up to this count nothing is said about it: what this device did before somebody answered that question, and before the app
+        /// had this note. Some of it can still arrive from a device that was away. Only this file has the note.
+        /// </summary>
+        private const string ToldNote = "loop:told";
+        private long Before => _app.Store.GetNote(ToldNote) is { Length: 8 } told ? BitConverter.ToInt64(told, 0) : long.MaxValue;
+        private void Told() => _app.Store.PutNote(ToldNote, BitConverter.GetBytes(Math.Max(_app.Store.Count, _me.Sent)));
 
         private async Task Store(Road road, CancellationToken stop)
         {

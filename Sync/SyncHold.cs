@@ -96,7 +96,7 @@ namespace KillerFamily.Sync
             catch (ClosedException) { return false; }
         }
         /// <summary>From here on it writes again, and always above everything that it ever sent, or two different things would have the same count.</summary>
-        private void Release() { _app.Store.PutNote(HoldNote, null); if (_app.Store.Count < _me.Sent) _app.Store.Count = _me.Sent; _question = null; _wrote = true; }
+        private void Release() { _app.Store.PutNote(HoldNote, null); if (_app.Store.Count < _me.Sent) _app.Store.Count = _me.Sent; Told(); _question = null; _wrote = true; }
 
         private SyncQuestion? _question;
         /// <summary>In this pass, something has arrived that this device had written after the file that it has now.</summary>
