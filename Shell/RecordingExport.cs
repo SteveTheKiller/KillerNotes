@@ -103,7 +103,9 @@ namespace KillerNotes.Shell
             string problem = "", says = "";
             var cancel = new CancellationTokenSource();
             var stopped = new TaskCompletionSource<bool>();
-            using var stops = cancel.Token.Register(() => stopped.TrySetResult(true));
+            // Right here, because a lock or the end of the app closes the notepad before what waits below goes on.
+            Action? keep = null;
+            using var stops = cancel.Token.Register(() => { keep?.Invoke(); stopped.TrySetResult(true); });
             (_jobCancel, _jobCancelingKey) = (cancel, "Str_Dict_Working");
             JobCancelBtn.SetResourceReference(ContentProperty, "Str_Dict_StopWords");
             JobCancelBtn.Visibility = Visibility.Visible;
@@ -124,6 +126,16 @@ namespace KillerNotes.Shell
                     int shown = 0;
                     var so = (Words: "", Reached: 0);
                     var gate = new object();
+                    var recording = recordings[i];
+                    string length = DurationText.Format(recording.DurationMs);
+                    keep = () =>
+                    {
+                        var heard = so;
+                        lock (gate) heard = so;
+                        if (heard.Words.Length == 0) return;
+                        try { NoteStore.KeepTranscript(recording, LongSpeech.Cut(heard.Words, string.Format(Loc("Str_Dict_CutAt"), DurationText.Format(heard.Reached), length))); }
+                        catch (Microsoft.Data.Sqlite.SqliteException ex) { says = ex.Message; }   // that must not stop a lock
+                    };
                     var work = Task.Run(() =>
                     {
                         var heard = AudioCodec.ToPcm(payload) is not { } wav ? null : (Recognize ?? DictationRecorder.Transcribe)(wav,
@@ -142,12 +154,11 @@ namespace KillerNotes.Shell
                     lock (gate) known = so;
                     bool isWhole = work.Status == TaskStatus.RanToCompletion && work.Result is { IsWhole: true };
                     if (work.IsFaulted) error = work.Exception!.InnerException!.Message;
-                    string length = DurationText.Format(recordings[i].DurationMs), reached = DurationText.Format(known.Reached);
-                    if (known.Words.Length > 0)
-                        NoteStore.KeepTranscript(recordings[i], isWhole ? known.Words : LongSpeech.Cut(known.Words, string.Format(Loc("Str_Dict_CutAt"), reached, length)));
+                    if (isWhole && known.Words.Length > 0) NoteStore.KeepTranscript(recording, known.Words);
+                    else keep();
                     if (cancel.IsCancellationRequested)
                     {
-                        if (known.Words.Length > 0) says = string.Format(Loc("Str_Dict_Stopped"), reached, length);
+                        if (known.Words.Length > 0 && says.Length == 0) says = string.Format(Loc("Str_Dict_Stopped"), DurationText.Format(known.Reached), length);
                         return null;
                     }
                     if (!isWhole) problem = error ?? Loc("Str_Dict_Failed");

@@ -17,9 +17,9 @@ namespace KillerNotes.Linux.Window.Tests
         private const string Words = "Bring the drill and the long bits.";
 
         // A recording that is in the note on the screen and not saved yet.
-        private static Attachment Record(RealWindow real, byte last, string? words)
+        private static Attachment Record(RealWindow real, byte last, string? words, byte[]? sound = null)
         {
-            var recording = new Attachment(AttachmentKind.Recording, [.. "RIFF"u8, 1, 2, 3, last], 12_000);
+            var recording = new Attachment(AttachmentKind.Recording, sound ?? [.. "RIFF"u8, 1, 2, 3, last], 12_000);
             real.WriteNote("said ");
             typeof(MainWindow).GetMethod("Remember", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, [recording]);
             if (words != null) NoteStore.KeepTranscript(recording, words);
@@ -129,6 +129,37 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.True(recording.NeedsWords);
             }
             finally { busy.Set(); MainWindow.Recognize = null; }
+        });
+
+        /// <summary>The lock closes the notepad in the same moment, so the words have to be in it before.</summary>
+        [Fact]
+        public Task LockingWhileItIsTranscribedKeepsTheWords() => RealWindow.Run(async real =>
+        {
+            const string password = "locked while it works";
+            var recording = Record(real, 6, null, WavEdit.FromPcm(new byte[64_000]));
+            var security = (KillerNotes.Features.Security.SecurityController)typeof(MainWindow).GetField("_security", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(real.Window)!;
+            using var busy = new ManualResetEventSlim();
+            MainWindow.Recognize = (_, said, step) => { said("Bring the drill.", 6_000); step(50); busy.Wait(20_000); return new("Bring the drill.", step(60)); };
+            NoteStore.SetPassword(password);
+            try
+            {
+                Task<string?> work = null!;
+                // Not at the priority the lock comes at, as in the app: then what waits for the end goes on after the lock.
+                await Dispatcher.UIThread.InvokeAsync(() => { work = (Task<string?>)typeof(MainWindow).GetMethod("TranscribeAll", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, [new List<Attachment> { recording }])!; }, DispatcherPriority.Background);
+                await real.Until(() => real.Window.FindControl<TextBlock>("StatusText")!.Text!.EndsWith("50%"), "the percentage");
+                Assert.True(security.LockNow(automatic: false));
+                await real.Until(() => work.IsCompleted, "the end of it");
+                Assert.True(security.Unlock(password));
+                Assert.Equal("Bring the drill.\n\n[Stopped at 0:06 of 0:12]", NoteStore.GetAttachment(recording.Hash)!.Transcript);
+            }
+            finally
+            {
+                busy.Set();
+                MainWindow.Recognize = null;
+                security.Unlock(password);
+                NoteStore.SetPassword(null);
+                real.Settle();
+            }
         });
 
         [Fact]
