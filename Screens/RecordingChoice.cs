@@ -80,17 +80,15 @@ namespace KillerNotes.Screens
                 {
                     string count = recordings.Count == 1 ? "" : $" {i + 1}/{recordings.Count}";
                     status.Text = w["Dict_Working"] + count;
-                    if (await Task.Run(() => AudioCodec.ToPcm(recordings[i].Payload)) is not { } wav) { problem = w["Dict_Failed"]; continue; }
-                    if (isStopped) return (false, null);
-                    var heard = new TaskCompletionSource();
-                    var now = work = Transcription.Start(app, wav, model, app.Speech.Language);
+                    var (recording, heard) = (recordings[i], new TaskCompletionSource());
+                    var now = work = Transcription.Start(app, () => Sounds.Read(app.Host, recording), recording.DurationMs, model, app.Speech.Language);
                     now.Moved += () =>
                     {
                         status.Text = $"{w["Dict_Working"]}{count} {now.Percent}%";
                         if (now.IsDone) heard.TrySetResult();
                     };
                     await Task.WhenAny(heard.Task, stopped.Task);
-                    if (now.Text.Length > 0) NoteStore.KeepTranscript(recordings[i], now.Kept(now.Text, w));
+                    if (now.Text.Length > 0) NoteStore.KeepTranscript(recording, now.Kept(now.Text, w));
                     if (isStopped) return (false, null);
                     if (now.HasFailed) problem = w["Dict_Failed"];
                     else if (now.Text.Length == 0) problem = w["Dict_NoSpeech"];

@@ -9,7 +9,8 @@ namespace KillerNotes.Screens.Tests
 
         public void Dispose() => Directory.Delete(_folder, true);
 
-        private static byte[] Wav(int seconds) => WavEdit.FromPcm(TestSound.Tone(seconds * 1000, 0.5));
+        private static Transcription Start(Phone phone, int seconds) =>
+            Transcription.Start(phone.App, () => WavEdit.FromPcm(TestSound.Tone(seconds * 1000, 0.5)), seconds * 1000, "ggml-tiny.bin", "de");
 
         [Fact]
         public Task ALongRecordingIsHeardInPiecesAndReadsAsOneText() => Phone.Run(_folder, async phone =>
@@ -22,7 +23,7 @@ namespace KillerNotes.Screens.Tests
                 step(50);
                 return heard.Count == 1 ? " First part. " : " Second part.\n";
             };
-            var work = Transcription.Start(phone.App, Wav(400), "ggml-tiny.bin", "de");
+            var work = Start(phone, 400);
             work.Moved += () => percents.Add(work.Percent);
             await phone.Until(() => work.IsDone);
             Assert.Equal("First part. Second part.", work.Text);
@@ -42,7 +43,7 @@ namespace KillerNotes.Screens.Tests
             using var busy = new ManualResetEventSlim();
             bool isIn = false;
             phone.Host.Listener!.Hears = (_, _, step) => { Volatile.Write(ref isIn, true); busy.Wait(); return step(0) ? "too late" : null; };
-            var first = Transcription.Start(phone.App, Wav(2), "ggml-tiny.bin", "de");
+            var first = Start(phone, 2);
             await phone.Until(() => Volatile.Read(ref isIn));
             int moved = 0;
             first.Stop();
@@ -50,7 +51,7 @@ namespace KillerNotes.Screens.Tests
             Assert.True(first.IsDone);
 
             phone.Host.Listener.Hears = (_, _, _) => "The second one.";
-            var second = Transcription.Start(phone.App, Wav(2), "ggml-tiny.bin", "de");
+            var second = Start(phone, 2);
             await Task.Delay(150);
             phone.Settle();
             Assert.False(second.IsDone);
@@ -65,12 +66,12 @@ namespace KillerNotes.Screens.Tests
         public Task AnEngineThatFailsSaysSoAndTheNextOneStillRuns() => Phone.Run(_folder, async phone =>
         {
             phone.Host.Listener!.Hears = (_, _, _) => throw new InvalidOperationException("out of order");
-            var work = Transcription.Start(phone.App, Wav(2), "ggml-tiny.bin", "de");
+            var work = Start(phone, 2);
             await phone.Until(() => work.IsDone);
             Assert.True(work.HasFailed);
             Assert.Equal("out of order", Assert.Single(phone.Host.Problems).Message);
             phone.Host.Listener.Hears = (_, _, _) => "Fine.";
-            var next = Transcription.Start(phone.App, Wav(2), "ggml-tiny.bin", "de");
+            var next = Start(phone, 2);
             await phone.Until(() => next.IsDone);
             Assert.Equal("Fine.", next.Text);
         });

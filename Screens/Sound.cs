@@ -107,13 +107,16 @@ namespace KillerNotes.Screens
     internal static class Sounds
     {
         /// <summary>A stored recording as something that can be played and cut, or null.</summary>
-        internal static async Task<byte[]?> Open(Host host, Attachment recording)
+        internal static Task<byte[]?> Open(Host host, Attachment recording) =>
+            AudioCodec.Sniff(recording.Payload) == AudioCodec.Format.Flac ? Task.Run(() => Read(host, recording)) : Task.FromResult(Read(host, recording));
+
+        /// <summary>The same on a thread that may take its time. An hour from a PC can take a minute.</summary>
+        internal static byte[]? Read(Host host, Attachment recording)
         {
             try
             {
                 return AudioCodec.Sniff(recording.Payload) == AudioCodec.Format.Flac
-                    ? await Task.Run(() => PcmWave.Normalize(host.Sound?.ToWav(recording.Payload)))
-                    : AudioCodec.ToPcm(recording.Payload);
+                    ? PcmWave.Normalize(host.Sound?.ToWav(recording.Payload)) : AudioCodec.ToPcm(recording.Payload);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { host.Log(ex); return null; }
         }

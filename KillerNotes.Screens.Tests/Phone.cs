@@ -99,7 +99,8 @@ namespace KillerNotes.Screens.Tests
         public bool Record(Action<byte[]> heard) { if (IsThere) _heard = heard; return IsThere; }
         public void StopRecording() => _heard = null;
         internal void Vanish() => _heard = null;
-        public byte[]? ToWav(byte[] flac) => Decoded;
+        internal ManualResetEventSlim? Reads { get; set; }   // it takes until this is set
+        public byte[]? ToWav(byte[] flac) { Reads?.Wait(20_000); return Decoded; }
 
         /// <summary>A tone of this strength for this long.</summary>
         internal void Say(int ms, double loud) => _heard!(Tone(ms, loud));

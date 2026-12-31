@@ -179,7 +179,7 @@ namespace KillerNotes.Screens
         private bool _isPrinted;
         private int _taken;   // how much of what was heard is in the box
 
-        internal TranscriptPage(AppView app, NotePane pane, NotePosition at, NoteNode picture, byte[] wav, string model) : base(app)
+        internal TranscriptPage(AppView app, NotePane pane, NotePosition at, NoteNode picture, Func<byte[]?> sound, int length, string model) : base(app)
         {
             (_pane, _at, _picture) = (pane, at, picture);
             _status = K.Text("", 15, "MutedTextBrush");
@@ -197,7 +197,7 @@ namespace KillerNotes.Screens
             _print = K.IconButton("tick", W["Dict_Print"], () => { if (Print()) App.Close(this); }, 22);
             Child = Titled(W["Dict_Transcribe"], new StackPanel { Children = { _status, _track, _stop, _field } }, _print);
 
-            _work = Transcription.Start(app, wav, model, app.Speech.Language);
+            _work = Transcription.Start(app, sound, length, model, app.Speech.Language);
             _work.Moved += Moved;
             app.Host.StayAwake(true);
             Follow();

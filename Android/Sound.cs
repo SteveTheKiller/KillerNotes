@@ -165,7 +165,10 @@ namespace KillerNotes.Phone
             file.SelectTrack(0);
             int rate = format.GetInteger(MediaFormat.KeySampleRate), channels = format.GetInteger(MediaFormat.KeyChannelCount);
             using var codec = MediaCodec.CreateDecoderByType(kind);
-            var pcm = new MemoryStream();
+            // An hour is 115 MB, so it is written right where it stays, behind the start of the WAV.
+            long expected = format.ContainsKey(MediaFormat.KeyDuration) ? (long)Math.Round(format.GetLong(MediaFormat.KeyDuration) * (double)rate / 1_000_000) * channels * 2 : 0;
+            var wav = new MemoryStream(WavEdit.HeaderBytes + (int)Math.Clamp(expected, 0, MostPcm));
+            wav.Write(new byte[WavEdit.HeaderBytes]);
             try
             {
                 codec.Configure(format, null, null, MediaCodecConfigFlags.None);
@@ -196,14 +199,23 @@ namespace KillerNotes.Phone
                         var buffer = codec.GetOutputBuffer(from)!;
                         buffer.Position(about.Offset);
                         buffer.Get(part, 0, part.Length);
-                        pcm.Write(part);
+                        wav.Write(part);
                         // A few bytes can claim to be hours of sound.
-                        if (pcm.Length > MostPcm) return null;
+                        if (wav.Length > MostPcm) return null;
                     }
                     codec.ReleaseOutputBuffer(from, false);
-                    if (about.Flags.HasFlag(MediaCodecBufferFlags.EndOfStream)) return WavEdit.FromPcm(pcm.ToArray(), rate, channels);
+                    if (about.Flags.HasFlag(MediaCodecBufferFlags.EndOfStream)) return Whole();
                 }
                 return null;
+
+                byte[] Whole()
+                {
+                    var whole = wav.Length == wav.Capacity ? wav.GetBuffer() : wav.ToArray();
+                    WavEdit.FromPcm([], rate, channels).CopyTo(whole, 0);
+                    BitConverter.GetBytes(whole.Length - 8).CopyTo(whole, 4);
+                    BitConverter.GetBytes(whole.Length - WavEdit.HeaderBytes).CopyTo(whole, WavEdit.HeaderBytes - 4);
+                    return whole;
+                }
             }
             finally
             {

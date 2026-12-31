@@ -29,9 +29,11 @@ namespace KillerNotes.Screens
         /// <summary>It ended before the recording did.</summary>
         internal bool IsCut { get; private set; }
 
-        internal static Transcription Start(AppView app, byte[] wav, string model, string language)
+        /// <param name="sound">Gives the recording as a WAV, on a thread that may take its time, or null when it can't be read.</param>
+        /// <param name="length">How long it is, in milliseconds.</param>
+        internal static Transcription Start(AppView app, Func<byte[]?> sound, int length, string model, string language)
         {
-            var work = new Transcription(WavEdit.DurationMs(wav));
+            var work = new Transcription(length);
             var speech = app.Host.Speech;
             _last = _last.ContinueWith(_ =>
             {
@@ -40,6 +42,8 @@ namespace KillerNotes.Screens
                 try
                 {
                     using var use = SpeechModels.Use(model);
+                    if (sound() is not { } wav) { work.Post(() => work.End(failed: true)); return; }
+                    if (work._stopped) return;
                     using var listener = speech!.Open(model);
                     if (LongSpeech.Hear(listener, wav, language, work.Said, work.Went)) work.Post(() => work.End(failed: false));
                 }

@@ -148,6 +148,34 @@ namespace KillerNotes.Screens.Tests
             }, 360, 720);
         }
 
+        /// <summary>A PC stores its recordings as FLAC, which only Android itself can read here. That can take a while,
+        /// and there is something to see and to stop meanwhile.</summary>
+        [Fact]
+        public async Task ARecordingFromAPcIsReadBehindThePercentage()
+        {
+            var recording = new Attachment(AttachmentKind.Recording, [.. "fLaC"u8, 1, 2, 3], 2000);
+            long id = Start(recording);
+            await Phone.Run(Folder, async phone =>
+            {
+                using var read = new ManualResetEventSlim();
+                (phone.Host.Ears.Reads, phone.Host.Ears.Decoded) = (read, WavEdit.FromPcm(TestSound.Tone(2000, 0.5)));
+                phone.Host.Listener!.Hears = (_, _, _) => Words;
+                var editor = phone.App.Note.Editor!;
+                phone.App.Note.Transcribe(new(1, 0), editor.PictureAt(new(1, 0))!, recording);
+                phone.Settle();
+                Assert.True(phone.Shows("Transcribing... 0%"));
+                phone.Tap("Stop transcribing");
+                Assert.Null(phone.App.Front);
+                read.Set();
+
+                var file = Export(phone, id, "Text file (*.txt)");
+                phone.Tap("Transcribe");
+                await phone.Until(() => file.ToArray().Length > 0);
+                Assert.Contains(Words, Text(file));
+                Assert.Empty(phone.Host.Problems);
+            }, 360, 720);
+        }
+
         [Fact]
         public async Task StoppingALongOneKeepsItsWordsAndItIsOfferedAgain()
         {

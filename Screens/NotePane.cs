@@ -419,19 +419,23 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>Turns a recording of the note into text, once there is a model for what is spoken.</summary>
-        internal async Task Transcribe(NotePosition at, NoteNode picture, Attachment recording)
+        internal void Transcribe(NotePosition at, NoteNode picture, Attachment recording)
         {
-            if (!TakesPictures() || await Heard(recording) is not { } wav) return;
-            if (_app.Front == null && ReferenceEquals(Editor?.PictureAt(at), picture)) Transcribe(at, picture, wav);
+            if (!TakesPictures()) return;
+            // The page is there at once, however long it takes to read the recording.
+            byte[]? known = _heard?.Hash == recording.Hash ? _heard.Value.Wav : null;
+            Transcribe(at, picture, () => known ?? Sounds.Read(_app.Host, recording), recording.DurationMs);
         }
 
-        internal void Transcribe(NotePosition at, NoteNode picture, byte[] wav)
+        internal void Transcribe(NotePosition at, NoteNode picture, byte[] wav) => Transcribe(at, picture, () => wav, WavEdit.DurationMs(wav));
+
+        private void Transcribe(NotePosition at, NoteNode picture, Func<byte[]?> sound, int length)
         {
             if (_app.Host.Speech == null) return;
             HideKeyboard();
             _app.Player.Stop();
-            if (_app.Speech.Model is not { } model) { _app.Show(new SpeechPage(_app, () => Transcribe(at, picture, wav))); return; }
-            var page = new TranscriptPage(_app, this, at, picture, wav, model);
+            if (_app.Speech.Model is not { } model) { _app.Show(new SpeechPage(_app, () => Transcribe(at, picture, sound, length))); return; }
+            var page = new TranscriptPage(_app, this, at, picture, sound, length, model);
             _app.Show(page, page.Closed);
         }
 
@@ -1075,7 +1079,7 @@ namespace KillerNotes.Screens
                     };
                     _follow();
                     if (writable) AddRow("slice", w["Dict_EditRec"].TrimEnd('.', '…'), () => _ = pane.EditRecording(here.At, here.Picture, recording));
-                    if (writable && app.Host.Speech != null) AddRow("transcribe", w["Dict_Transcribe"], () => _ = pane.Transcribe(here.At, here.Picture, recording));
+                    if (writable && app.Host.Speech != null) AddRow("transcribe", w["Dict_Transcribe"], () => pane.Transcribe(here.At, here.Picture, recording));
                     if (app.Host.Share != null) AddRow("share", w["Dict_Share"], () => Sheets.Share(app, recording));
                     list.Children.Add(new Border { Height = 1, Background = k.P["MenuBorderBrush"], Margin = new(0, 4) });
                     list.MinWidth = 264;   // so it does not get wider when the time does
