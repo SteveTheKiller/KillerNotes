@@ -73,16 +73,14 @@ namespace KillerNotes.Linux.Window.Tests
         [InlineData(Theme.TrashPolka)]
         public Task TheBarsAreLightAtTheLeftAndDarkAtTheRightAndTheFoot(Theme theme) => RealWindow.Run(real => In(real, theme, () =>
         {
-            // The kit's edges go by the pane's color where a bar has artwork, so Trash Polka's dark ones are only as dark as the bar.
-            double shade = theme == Theme.TrashPolka ? -2 : 3;
             foreach (string name in new[] { "FormatBar", "FindBar" })
             {
                 var bar = real.Named<Border>(name);
                 double face = Face(real, bar);
                 Assert.All(Left(real, bar), lit => Assert.True(lit > face + 8, $"{name}: {lit} beside {face} at the left"));
-                // The first pixel is the kit's corner, where the light side of a pane with a line at the top ends.
-                Assert.All(Right(real, bar).Skip(1), lit => Assert.True(lit < face - shade, $"{name}: {lit} beside {face} at the right"));
-                Assert.All(Foot(real, bar), lit => Assert.True(lit < face - shade, $"{name}: {lit} beside {face} at the foot"));
+                // The find bar's first pixel there is the end of its own light top. The format bar has no top line.
+                Assert.All(Right(real, bar).Skip(name == "FindBar" ? 1 : 0), lit => Assert.True(lit < face - 3, $"{name}: {lit} beside {face} at the right"));
+                Assert.All(Foot(real, bar), lit => Assert.True(lit < face - 3,$"{name}: {lit} beside {face} at the foot"));
             }
             var find = real.Named<Border>("FindBar");
             Assert.All(Head(real, find), lit => Assert.True(lit > Face(real, find) + 8, $"{lit} at the top"));

@@ -1,36 +1,43 @@
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using KillerNotes.Services;
 
 namespace KillerNotes.Controls
 {
     /// <summary>
-    /// Round flag badges for the language picker, the same art killertools.net uses in its own
-    /// language menu. Each flag is drawn on a 24x24 grid and clipped to a circle, so there is no
-    /// image file to ship and it stays sharp at any scale.
+    /// Flag badges for the language picker, the same art killertools.net uses in its own
+    /// language menu. Each flag is drawn on a 24x24 grid and cut from paper (PickFace), and in 98SE and
+    /// a contrast theme to a circle, so there is no image file to ship and it stays sharp at any scale.
     /// </summary>
     internal static class LanguageFlags
     {
+        // As the language menu lists them, so no flag has the shape of the one over it.
+        private static readonly Locale[] Order =
+        {
+            Locale.EnUS, Locale.Ar, Locale.Bn, Locale.CsCZ, Locale.De, Locale.Es, Locale.FaIR, Locale.Fr, Locale.HeIL, Locale.HiIN, Locale.HuHU, Locale.IdID, Locale.ItIT, Locale.JaJP, Locale.KkKZ,
+            Locale.KoKR, Locale.NbNO, Locale.NlNL, Locale.PlPL, Locale.PtBR, Locale.RuRU, Locale.SlSI, Locale.SvSE, Locale.ThTH, Locale.TrTR, Locale.UkUA, Locale.UrPK, Locale.ViVN, Locale.ZhCN, Locale.ZhTW,
+        };
+
+        /// <summary>Which shape a flag has (CutShape.Pick), the same one everywhere. The menu's second column goes on two shapes further, so none
+        /// has the shape of the one beside it either.</summary>
+        internal static int Place(Locale locale)
+        {
+            int at = Math.Max(0, Array.IndexOf(Order, locale));
+            return at < Order.Length / 2 ? at : at + 2;
+        }
+
         private static readonly Dictionary<Locale, DrawingImage> Cache = new();
 
-        /// <summary>A circular flag of the given diameter with a faint rim.</summary>
+        /// <summary>A flag of the given size with a raised piece's edges, and in 98SE and a contrast theme a round one with a faint rim.</summary>
         internal static FrameworkElement Badge(Locale locale, double size = 18)
         {
             var host = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
-            host.Children.Add(new Image
-            {
-                Source = Get(locale),
-                Width = size,
-                Height = size,
-                Stretch = Stretch.Fill,
-                Clip = new EllipseGeometry(new Point(size / 2, size / 2), size / 2, size / 2),
-            });
-            var rim = new Ellipse { StrokeThickness = 1, Opacity = 0.25, IsHitTestVisible = false };
-            rim.SetResourceReference(Shape.StrokeProperty, "TextBrush");
-            host.Children.Add(rim);
+            var picture = new Image { Source = Get(locale), Width = size, Height = size, Stretch = Stretch.Fill };
+            host.Children.Add(picture);
+            host.Children.Add(PickFace.Over(picture, Place(locale), "TextBrush", 0.25));
             return host;
         }
 

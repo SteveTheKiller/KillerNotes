@@ -83,6 +83,15 @@ namespace System.Windows.Controls
     }
 }
 
+namespace KillerNotes.Controls
+{
+    /// <summary>A flag's shape and rim, which these screens draw themselves (Flag.cs).</summary>
+    internal static class PickFace
+    {
+        internal static System.Windows.FrameworkElement Over(System.Windows.Controls.Image picture, int place, string line, double strength) => new();
+    }
+}
+
 namespace System.Windows.Shapes
 {
     internal abstract class Shape : FrameworkElement

@@ -259,7 +259,13 @@ namespace KillerNotes.Shell
                     RenderTransformOrigin = GradientPoint.At(0.5, 0.5),
                     RenderTransform = new ScaleTransform(),
                     Focusable = true,
+                    BorderThickness = new Thickness(0),
                 };
+                // Its color is a piece of paper with a cut of its own, raised, and the ring runs along the edges.
+                var face = new CutFace { BorderThickness = new Thickness(2), SnapsToDevicePixels = true, Stands = true };
+                face.SetResourceReference(Border.CornerRadiusProperty, "AccentSwatchCornerRadius");
+                CutTab.SetPlace(face, i);
+                dot.Child = face;
                 dot.FocusVisualStyle = AccessibleControls.FocusStyleFor(dot);
                 dot.Invoked = () => PickAccent(dot);
                 dot.KeyDown += (_, e) =>
@@ -389,7 +395,7 @@ namespace KillerNotes.Shell
             var colors = StripColorsFor(family);
             for (int i = 0; i < _accentStripDots.Count; i++)
             {
-                _accentStripDots[i].Background = AccentStripBrush(family, colors[i].Accent, colors[i].Color);
+                ((CutFace)_accentStripDots[i].Child!).Background = AccentStripBrush(family, colors[i].Accent, colors[i].Color);
                 _accentStripDots[i].Tag = colors[i].Accent;
                 System.Windows.Automation.AutomationProperties.SetName(_accentStripDots[i], AccentName(colors[i].Accent));
             }
@@ -404,7 +410,7 @@ namespace KillerNotes.Shell
             var chosen = ThemeManager.AccentChoiceFor(_stripFamily);
             foreach (var dot in _accentStripDots)
             {
-                dot.BorderBrush = dot.IsMouseOver || (dot.Tag is Accent accent && accent == chosen)
+                ((CutFace)dot.Child!).BorderBrush = dot.IsMouseOver || (dot.Tag is Accent accent && accent == chosen)
                     ? ring : Brushes.Transparent;
                 bool pop = dot.IsMouseOver && _stripFamily != Theme.SE98;
                 if (dot.RenderTransform is ScaleTransform scale)
