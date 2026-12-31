@@ -1,7 +1,8 @@
 // KillerNotes 2.1.0 has 30 languages. This changes the number in the older translations, whose texts say 28, and puts
 // Dutch and Thai in the technical page's list, before Polish and before Turkish. It also says which speech models the
 // other languages get, and what other people can do in a sync folder.
-// Load after the other kn-i18n files and before kn.js. Dutch and Thai have their own files and need nothing here.
+// The guide's text about long recordings is here for every language.
+// Load after the other kn-i18n files and before kn.js. For the rest, Dutch and Thai have their own files.
 (function () {
   var numbers = {
     sl: [["Osemindvajset", "Trideset"], ["osemindvajset", "trideset"]],
@@ -90,6 +91,38 @@
     hi: "अगर आप किसी फ़ोल्डर के ज़रिए सिंक करते हैं, तो उस फ़ोल्डर तक पहुँच रखने वाले दूसरे लोग आपके नोट न पढ़ सकते हैं, न नकली बना सकते हैं, लेकिन वे फ़ाइलें हटा सकते हैं और देख सकते हैं कि आप कब सिंक करते हैं।",
     id: "Jika Anda menyinkronkan melalui folder, orang lain yang punya akses ke folder itu tidak dapat membaca atau memalsukan catatan Anda, tetapi mereka dapat menghapus filenya dan melihat kapan Anda menyinkronkan."
   };
+  var long = {
+    sl: "Besede dolgega posnetka se prikazujejo sproti, skupaj z odstotki, okno pa raste z besedilom. <b>Ustavi prepisovanje</b> (<code>Alt+T</code>) ohrani dosedanje besede. Če okno zaprete, preden je končano, gre posnetek z njimi v zapisek.",
+    it: "Le parole di una registrazione lunga compaiono man mano che vengono riconosciute, con la percentuale, e la finestra cresce con il testo. <b>Ferma la trascrizione</b> (<code>Alt+T</code>) conserva le parole raccolte fin lì. Se chiudi la finestra prima della fine, la registrazione va nella nota insieme a quelle.",
+    hu: "Hosszú felvételnél a szavak a felismeréssel együtt jelennek meg, a százalékkal együtt, az ablak pedig a szöveggel nő. Az <b>Átírás leállítása</b> (<code>Alt+T</code>) megtartja az addigi szavakat. Ha a vége előtt bezárja az ablakot, a felvétel ezekkel együtt a jegyzetbe kerül.",
+    pl: "Słowa z długiego nagrania pojawiają się na bieżąco, razem z procentem, a okno rośnie wraz z tekstem. <b>Zatrzymaj przepisywanie</b> (<code>Alt+T</code>) zachowuje dotychczasowe słowa. Jeśli zamkniesz okno przed końcem, nagranie trafi z nimi do notatki.",
+    cs: "Slova dlouhé nahrávky se objevují průběžně, spolu s procenty, a okno roste s textem. <b>Zastavit přepis</b> (<code>Alt+T</code>) dosavadní slova zachová. Pokud okno zavřete před koncem, nahrávka se s nimi vloží do poznámky.",
+    es: "Las palabras de una grabación larga aparecen a medida que se reconocen, con el porcentaje, y la ventana crece con el texto. <b>Detener la transcripción</b> (<code>Alt+T</code>) conserva las palabras hasta ahí. Si cierras la ventana antes de que termine, la grabación pasa a la nota con ellas.",
+    de: "Bei einer langen Aufnahme erscheinen die Wörter, sobald sie erkannt sind, mit dem Prozentwert, und das Fenster wächst mit dem Text. <b>Transkription stoppen</b> (<code>Alt+T</code>) behält die Wörter bis dahin. Schließt du das Fenster vorher, kommt die Aufnahme mit ihnen in die Notiz.",
+    fr: "Les mots d'un long enregistrement apparaissent au fur et à mesure, avec le pourcentage, et la fenêtre grandit avec le texte. <b>Arrêter la transcription</b> (<code>Alt+T</code>) conserve les mots obtenus jusque-là. Si vous fermez la fenêtre avant la fin, l'enregistrement rejoint la note avec eux.",
+    ja: "長い録音では、認識された言葉が進み具合（%）とともに順に表示され、ウィンドウは文章に合わせて大きくなります。<b>文字起こしを停止</b>（<code>Alt+T</code>）を押しても、そこまでの言葉は残ります。終わる前にウィンドウを閉じると、録音はその言葉と一緒にノートに入ります。",
+    tr: "Uzun bir kaydın sözleri tanındıkça yüzdeyle birlikte görünür ve pencere metinle birlikte büyür. <b>Yazıya dökmeyi durdur</b> (<code>Alt+T</code>) o ana kadarki sözleri korur. Pencereyi bitmeden kapatırsanız kayıt bu sözlerle birlikte nota eklenir.",
+    zh: "較長的錄音會一邊辨識一邊顯示文字和百分比，視窗也會隨文字變大。<b>停止轉錄</b>（<code>Alt+T</code>）會保留到此為止的文字。如果在完成前關閉視窗，錄音會連同這些文字放進筆記。",
+    "zh-cn": "较长的录音会一边识别一边显示文字和百分比，窗口也会随文字变大。<b>停止转写</b>（<code>Alt+T</code>）会保留到此为止的文字。如果在完成前关闭窗口，录音会连同这些文字放进笔记。",
+    bn: "দীর্ঘ রেকর্ডিংয়ের কথাগুলো শনাক্ত হওয়ার সঙ্গে সঙ্গে শতাংশসহ দেখা যায়, আর লেখার সঙ্গে উইন্ডোও বড় হয়। <b>প্রতিলিপি থামান</b> (<code>Alt+T</code>) সেই পর্যন্ত কথাগুলো রেখে দেয়। শেষ হওয়ার আগে উইন্ডো বন্ধ করলে রেকর্ডিংটি সেগুলোসহ নোটে চলে যায়।",
+    ru: "Слова длинной записи появляются по мере распознавания вместе с процентом, а окно растёт вместе с текстом. <b>Остановить расшифровку</b> (<code>Alt+T</code>) сохраняет слова до этого места. Если закрыть окно раньше, запись попадёт в заметку вместе с ними.",
+    kk: "Ұзақ жазбаның сөздері танылған сайын пайызбен бірге шығады, ал терезе мәтінмен бірге үлкейеді. <b>Мәтінге айналдыруды тоқтату</b> (<code>Alt+T</code>) осы жерге дейінгі сөздерді сақтайды. Терезені аяқталмай жапсаңыз, аудиожазба солармен бірге жазбаға түседі.",
+    vi: "Với bản ghi âm dài, lời nói hiện ra ngay khi được nhận dạng, kèm phần trăm, và cửa sổ lớn dần theo văn bản. <b>Dừng chuyển thành văn bản</b> (<code>Alt+T</code>) giữ lại phần lời đến lúc đó. Nếu bạn đóng cửa sổ trước khi xong, bản ghi âm sẽ vào ghi chú cùng phần lời ấy.",
+    uk: "Слова довгого запису з'являються в міру розпізнавання разом із відсотком, а вікно росте разом із текстом. <b>Зупинити розпізнавання</b> (<code>Alt+T</code>) зберігає слова до цього місця. Якщо закрити вікно раніше, запис потрапить до нотатки разом із ними.",
+    nb: "Ordene i et langt opptak vises etter hvert som de gjenkjennes, sammen med prosenten, og vinduet vokser med teksten. <b>Stopp transkriberingen</b> (<code>Alt+T</code>) beholder ordene fram til da. Lukker du vinduet før det er ferdig, havner opptaket i notatet sammen med dem.",
+    pt: "As palavras de uma gravação longa aparecem conforme são reconhecidas, com a porcentagem, e a janela cresce com o texto. <b>Parar a transcrição</b> (<code>Alt+T</code>) mantém as palavras até ali. Se você fechar a janela antes do fim, a gravação vai para a nota com elas.",
+    sv: "Orden i en lång inspelning visas allt eftersom de känns igen, tillsammans med procenttalet, och fönstret växer med texten. <b>Stoppa transkriberingen</b> (<code>Alt+T</code>) behåller orden fram till dess. Stänger du fönstret innan det är klart hamnar inspelningen i anteckningen tillsammans med dem.",
+    ko: "긴 녹음은 인식되는 대로 내용이 진행률(%)과 함께 나타나고, 창도 텍스트에 맞춰 커집니다. <b>텍스트 변환 중지</b>(<code>Alt+T</code>)를 누르면 그때까지의 내용이 남습니다. 끝나기 전에 창을 닫으면 녹음이 그 내용과 함께 메모에 들어갑니다.",
+    ar: "تظهر كلمات التسجيل الطويل فور التعرّف عليها مع النسبة المئوية، وتكبر النافذة مع النص. يُبقي <b>إيقاف التحويل إلى نص</b> (<code>Alt+T</code>) الكلمات حتى ذلك الموضع. وإذا أغلقت النافذة قبل الانتهاء، يُضاف التسجيل معها إلى الملاحظة.",
+    he: "המילים של הקלטה ארוכה מופיעות ככל שהן מזוהות, יחד עם האחוזים, והחלון גדל עם הטקסט. <b>עצירת התמלול</b> (<code>Alt+T</code>) שומרת את המילים עד לשם. אם החלון נסגר לפני הסוף, ההקלטה נכנסת לפתק יחד איתן.",
+    fa: "واژه‌های یک ضبط طولانی هم‌زمان با تشخیص، همراه با درصد پیشرفت نمایش داده می‌شوند و پنجره با متن بزرگ می‌شود. <b>توقف تبدیل به متن</b> (<code>Alt+T</code>) واژه‌های تا آنجا را نگه می‌دارد. اگر پنجره را پیش از پایان ببندید، ضبط همراه با آن‌ها در یادداشت قرار می‌گیرد.",
+    ur: "لمبی ریکارڈنگ کے الفاظ پہچانے جانے کے ساتھ ساتھ فیصد کے ہمراہ نظر آتے ہیں، اور ونڈو متن کے ساتھ بڑی ہوتی ہے۔ <b>ٹرانسکرپشن روکیں</b> (<code>Alt+T</code>) وہاں تک کے الفاظ محفوظ رکھتا ہے۔ اگر آپ ختم ہونے سے پہلے ونڈو بند کر دیں تو ریکارڈنگ ان کے ساتھ نوٹ میں چلی جاتی ہے۔",
+    hi: "लंबी रिकॉर्डिंग के शब्द पहचाने जाते ही प्रतिशत के साथ दिखते हैं, और विंडो टेक्स्ट के साथ बड़ी होती है। <b>लिखित रूप देना रोकें</b> (<code>Alt+T</code>) वहाँ तक के शब्द रखता है। पूरा होने से पहले विंडो बंद करने पर रिकॉर्डिंग उनके साथ नोट में चली जाती है।",
+    id: "Kata-kata dari rekaman panjang muncul begitu dikenali, bersama persentasenya, dan jendelanya membesar mengikuti teks. <b>Hentikan transkripsi</b> (<code>Alt+T</code>) menyimpan kata-kata sampai di situ. Jika Anda menutup jendela sebelum selesai, rekamannya masuk ke catatan bersama kata-kata itu.",
+    nl: "De woorden van een lange opname verschijnen zodra ze herkend zijn, met het percentage erbij, en het venster groeit mee met de tekst. <b>Stoppen met uitschrijven</b> (<code>Alt+T</code>) bewaart de woorden tot daar. Sluit je het venster voordat het klaar is, dan komt de opname met die woorden in de notitie.",
+    th: "คำพูดในเสียงบันทึกยาวๆ จะปรากฏทันทีที่จับได้ พร้อมเปอร์เซ็นต์ และหน้าต่างจะขยายตามข้อความ <b>หยุดถอดเสียง</b> (<code>Alt+T</code>) เก็บข้อความจนถึงตรงนั้นไว้ ถ้าปิดหน้าต่างก่อนเสร็จ เสียงบันทึกจะเข้าไปอยู่ในโน้ตพร้อมข้อความนั้น"
+  };
+  Object.keys(long).forEach(function (locale) { if (I18N[locale]) I18N[locale].hp_long = long[locale]; });
   var between = { ja: "、", zh: "、", "zh-cn": "、", ar: " ", fa: "، ", ur: "، " };
   Object.keys(list).forEach(function (locale) {
     var texts = I18N[locale];
