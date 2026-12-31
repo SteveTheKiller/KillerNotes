@@ -45,13 +45,16 @@
     return '\u00a0\u00a0\u00a0\u00a0' + copy.textContent.trim();
   }
   /* A name too long for the narrowest phones is set smaller, so it still reads whole (landing-tab-pick.js does the same). */
-  var pen = document.createElement('canvas').getContext('2d');
+  var ruler = document.body.appendChild(document.createElement('i'));
+  ruler.setAttribute('aria-hidden', 'true');
   function shrink() {
     pick.style.fontSize = '';
     if (!pick.clientWidth || pick.selectedIndex < 0) return;
     var css = getComputedStyle(pick), room = pick.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-    pen.font = css.font;
-    var wide = pen.measureText(pick.options[pick.selectedIndex].text.trim()).width;
+    ruler.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:' + css.font;
+    ruler.textContent = pick.options[pick.selectedIndex].text.trim();
+    var wide = ruler.offsetWidth;
+    ruler.textContent = '';
     if (room > 0 && wide > room) pick.style.fontSize = Math.max(11, Math.floor(parseFloat(css.fontSize) * room / wide * 10) / 10) + 'px';
   }
   function sync() {
