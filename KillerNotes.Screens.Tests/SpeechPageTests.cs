@@ -197,7 +197,11 @@ namespace KillerNotes.Screens.Tests
                 var boxes = phone.App.Front!.GetVisualDescendants().OfType<TextBox>().ToArray();
                 Assert.Equal([first, "Then the bank."], boxes.Select(b => b.Text));
                 phone.Picture("56-long-top");
-                phone.App.Front!.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height + 100).ScrollToEnd();
+                var scroll = phone.App.Front!.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height + 100);
+                phone.Swipe(new(180, 600), new(180, 300));   // with the finger on the text
+                Assert.InRange(scroll.Offset.Y, 200, 1000);
+                Assert.False(boxes[0].IsFocused);   // no keyboard for that
+                scroll.ScrollToEnd();
                 phone.Settle();
                 phone.Picture("56-long-end");
                 phone.Tap(boxes[1].TranslatePoint(new(20, 8), phone.Window)!.Value);

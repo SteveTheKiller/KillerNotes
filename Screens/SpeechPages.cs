@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using KillerNotes.Documents;
@@ -215,6 +217,12 @@ namespace KillerNotes.Screens
         {
             var box = K.Box("");
             (box.AcceptsReturn, box.TextWrapping, box.VerticalAlignment, box.VerticalContentAlignment) = (true, TextWrapping.Wrap, VerticalAlignment.Top, VerticalAlignment.Top);
+            // A box moves its cursor along with a finger, and an hour of text could only be scrolled beside it. Here a
+            // finger scrolls the page, unless it was held to select.
+            bool isHeld = false;
+            box.AddHandler(PointerPressedEvent, (_, _) => isHeld = false, RoutingStrategies.Tunnel);
+            box.Holding += (_, e) => isHeld |= e.HoldingState == HoldingState.Started;
+            box.AddHandler(PointerMovedEvent, (_, e) => e.Handled |= !isHeld && e.Pointer.Type != PointerType.Mouse, RoutingStrategies.Tunnel);
             if (before.Contains('\n')) box.Margin = new(0, 21, 0, 0);   // the empty line
             AutomationProperties.SetName(box, W["Dict_Transcribe"]);
             _parts.Add((before, box));
