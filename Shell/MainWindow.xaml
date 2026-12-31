@@ -2026,7 +2026,7 @@
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         Background="{DynamicResource BgFlyout}"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="BgFlyout"
-                        controls:PaneEdge.Line="{DynamicResource BarEdgeBrush}" BorderThickness="{DynamicResource BarEdgeThickness}"
+                        controls:PaneEdge.IsBar="True" controls:PaneEdge.Line="{DynamicResource BarEdgeBrush}" BorderThickness="{DynamicResource BarEdgeThickness}"
                         CornerRadius="{DynamicResource FlyoutCornerRadius}" Padding="{DynamicResource BarPadding}"
                         Effect="{StaticResource ShadowBar}">
                     <!-- Cache the bar + its shadow as a bitmap: with software rendering the
@@ -2675,7 +2675,7 @@
                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0"
                         Background="{DynamicResource BgFlyout}"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="BgFlyout"
-                        controls:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                        controls:PaneEdge.IsBar="True" controls:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                         CornerRadius="{DynamicResource ControlCornerRadius}">
                     <Border.Effect>
                         <!-- Radius and shadow follow the theme rather than KillerPDF's literals.

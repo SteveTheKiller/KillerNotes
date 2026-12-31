@@ -77,10 +77,12 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 var bar = real.Named<Border>(name);
                 double face = Face(real, bar);
-                Assert.All(Left(real, bar), lit => Assert.True(lit > face + 8, $"{name}: {lit} beside {face} at the left"));
+                // As strong as a button's, 38 percent of white on a dark one. A pane's is only 25.
+                double left = Left(real, bar).Average();
+                Assert.True(left > face + (255 - face) * .32, $"{name}: {left} beside {face} at the left");
                 // The find bar's first pixel there is the end of its own light top. The format bar has no top line.
                 Assert.All(Right(real, bar).Skip(name == "FindBar" ? 1 : 0), lit => Assert.True(lit < face - 3, $"{name}: {lit} beside {face} at the right"));
-                Assert.All(Foot(real, bar), lit => Assert.True(lit < face - 3,$"{name}: {lit} beside {face} at the foot"));
+                Assert.All(Foot(real, bar), lit => Assert.True(lit < face - 3, $"{name}: {lit} beside {face} at the foot"));
             }
             var find = real.Named<Border>("FindBar");
             Assert.All(Head(real, find), lit => Assert.True(lit > Face(real, find) + 8, $"{lit} at the top"));
