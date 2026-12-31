@@ -26,8 +26,9 @@ namespace KillerNotes.Tests
                 manager.Show();
                 var tree = (TreeView)manager.FindName("Tree");
                 var table = (ListBox)manager.FindName("Table");
-                var treePane = (Border)tree.Parent;
-                var notePane = (Border)((DockPanel)((Grid)table.Parent).Parent).Parent;
+                // Each pane has its grain and then its content.
+                var treePane = (Border)((Grid)tree.Parent).Parent;
+                var notePane = (Border)((Grid)((DockPanel)((Grid)table.Parent).Parent).Parent).Parent;
                 foreach (Theme theme in Enum.GetValues(typeof(Theme)))
                 {
                     ThemeManager.Apply(theme);
