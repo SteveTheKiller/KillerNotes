@@ -26,14 +26,39 @@ namespace KillerNotes.Shell
             _languageMenu = new LanguageMenu(LangMenu, LangButton, ContentPane, LanguageChanged);
             // The kit rebuilds the rows on every open and on a turn; name them as they arrive.
             ((System.Collections.Specialized.INotifyCollectionChanged)LangMenu.Items).CollectionChanged += (_, _) => NameLanguageRows();
-            // In a short window they scroll, and would open again where they were left.
+            // In a short window they scroll. They open at the top, or further down where the row in use would be out of sight.
             foreach (var menu in new[] { LangMenu, ThemeMenu })
-                menu.Opened += (_, _) => FindDescendant<ScrollViewer>(menu)?.ScrollToTop();
+            {
+                menu.Opened += (_, _) =>
+                {
+                    FindDescendant<ScrollViewer>(menu)?.ScrollToTop();
+                    Dispatcher.BeginInvoke(new System.Action(() => PickedRow(menu)?.BringIntoView()), System.Windows.Threading.DispatcherPriority.Loaded);
+                };
+#if !NET48
+                // WPF scrolls to a row the arrow keys reach. Not for a click, which would lose the row under the mouse.
+                menu.AddHandler(Avalonia.Input.InputElement.GotFocusEvent, (_, e) =>
+                {
+                    if (e.NavigationMethod != Avalonia.Input.NavigationMethod.Pointer && e.Source is FrameworkElement row and not MenuItem) row.BringIntoView();
+                }, handledEventsToo: true);
+#endif
+            }
             // Translator test mode (--lang-file): a saved edit re-applies the strings, so rebuild
             // the code-built ones the same way a language switch does.
             Services.LocaleManager.ExternalReloaded += LanguageChanged;
             // The event is static, so a closed window would stay subscribed and alive.
             Closed += (_, _) => Services.LocaleManager.ExternalReloaded -= LanguageChanged;
+        }
+
+        /// <summary>The language or theme in use, in its open menu.</summary>
+        private static RadioButton? PickedRow(DependencyObject root)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is RadioButton { IsChecked: true } row) return row;
+                if (PickedRow(child) is { } deeper) return deeper;
+            }
+            return null;
         }
 
         private void LangButton_Click(object sender, RoutedEventArgs e) => _languageMenu.Open();
