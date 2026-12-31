@@ -2026,7 +2026,7 @@
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         Background="{DynamicResource BgFlyout}"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="BgFlyout"
-                        BorderBrush="{DynamicResource BarEdgeBrush}" BorderThickness="{DynamicResource BarEdgeThickness}"
+                        controls:PaneEdge.Line="{DynamicResource BarEdgeBrush}" BorderThickness="{DynamicResource BarEdgeThickness}"
                         CornerRadius="{DynamicResource FlyoutCornerRadius}" Padding="{DynamicResource BarPadding}"
                         Effect="{StaticResource ShadowBar}">
                     <!-- Cache the bar + its shadow as a bitmap: with software rendering the
@@ -2036,8 +2036,8 @@
                     </Border.CacheMode>
                     <!-- BarEdge* turn this from a floating card into a Win98 taskbar: a raised strip
                          with a white top/left highlight, so the tool buttons read as sitting ON it.
-                         The defaults are the 1px PaneBorderBrush edge the bar has always had, so
-                         the other twelve themes are untouched. -->
+                         Everywhere else the bar is raised as the panes are (PaneEdge), 1px, and hangs from the
+                         note's own light line. -->
                 <Grid>
                     <!-- Classic raised frame: transparent in modern themes, a 2px light top/left
                          edge and dark right/bottom edge in 98SE, so the frame runs all around.
@@ -2241,7 +2241,7 @@
                            StaysOpen="True" AllowsTransparency="True">
                         <Border x:Name="RuleFlyoutCard" Background="{DynamicResource MenuBackgroundBrush}"
                                 controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="MenuBackgroundBrush"
-                                BorderBrush="{DynamicResource MenuBorderBrush}"
+                                controls:PaneEdge.Line="{DynamicResource PaneBorderBrush}"
                                 BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}" Padding="10,8" Margin="12">
                             <Border.Effect><DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.55"/></Border.Effect>
                             <StackPanel x:Name="RuleFlyoutPanel" Width="196" PreviewKeyDown="RuleFlyout_PreviewKeyDown"
@@ -2279,7 +2279,7 @@
                            StaysOpen="True" AllowsTransparency="True">
                         <Border Background="{DynamicResource MenuBackgroundBrush}"
                                 controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="MenuBackgroundBrush"
-                                BorderBrush="{DynamicResource MenuBorderBrush}"
+                                controls:PaneEdge.Line="{DynamicResource PaneBorderBrush}"
                                 BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}" Padding="10,8" Margin="12">
                             <Border.Effect><DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.55"/></Border.Effect>
                             <StackPanel KeyboardNavigation.TabNavigation="Cycle"
@@ -2675,7 +2675,7 @@
                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0"
                         Background="{DynamicResource BgFlyout}"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="BgFlyout"
-                        BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                        controls:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                         CornerRadius="{DynamicResource ControlCornerRadius}">
                     <Border.Effect>
                         <!-- Radius and shadow follow the theme rather than KillerPDF's literals.
