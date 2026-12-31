@@ -160,7 +160,7 @@ namespace KillerNotes.Linux.Window.Tests
             await synced.Start();
             synced.Other.Change(OtherDevice.NameOf(id), new PartChange("color", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes("#112233"))));
             await synced.Until(() => Row(real, id)?.TitleColor == "#112233", "the color");
-            Assert.Equal(Avalonia.Media.Color.Parse("#112233"), (real.Named<TextBox>("TitleBox").Foreground as Avalonia.Media.ISolidColorBrush)?.Color);
+            Assert.Equal(Avalonia.Media.Color.Parse("#112233"), (real.Named<Controls.NameOnStroke>("TitleStroke").Ink as Avalonia.Media.ISolidColorBrush)?.Color);
             real.Press(Key.Z, RawInputModifiers.Control);
             Assert.NotEqual("colored soon", Text(real));
         });
@@ -332,7 +332,14 @@ namespace KillerNotes.Linux.Window.Tests
         {
             var button = real.Named<Button>("SyncButton");
             TextBlock Sign() => Assert.IsAssignableFrom<TextBlock>(button.Content);
-            string Says() => button.IsVisible ? $"{ToolTip.GetTip(button)}" : "";
+            // Its shortcut is the last line, as on every button that has one.
+            string Says()
+            {
+                if (!button.IsVisible) return "";
+                string tip = $"{ToolTip.GetTip(button)}";
+                Assert.EndsWith("+Y", tip);
+                return tip[..tip.LastIndexOf('\n')];
+            }
             Assert.False(button.IsVisible);
             var (theme, language) = (ThemeManager.Current, LocaleManager.Current);
             void LoadNotepad() => ((ISecurityHost)real.Window).ShowLockState(false);

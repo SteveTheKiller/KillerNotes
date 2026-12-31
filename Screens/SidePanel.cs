@@ -312,7 +312,7 @@ namespace KillerNotes.Screens
                 line.Children.Add(count);
             }
             var name = K.Text(group.Name, 20, wrap: TextWrapping.NoWrap);
-            name.Foreground = Own(group.Color, "TextBrush");
+            name.Foreground = NameStroke.Has(K.P) && Color.TryParse(group.Color, out var own) ? new SolidColorBrush(K.P.Readable(own, "BackgroundBrush")) : Own(group.Color, "TextBrush");
             line.Children.Add(name);
             var row = new HoldTap(_app, K.Button(line, group.Count > 0 ? $"{group.Name}, {group.Count}" : group.Name, () =>
             {
@@ -357,13 +357,20 @@ namespace KillerNotes.Screens
             var name = K.Text(title, 16, wrap: TextWrapping.NoWrap);
             name.Foreground = open ? Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(K.P.Readable(own, "SelectionBg")) : K.P.Flat("SelectionFg")
                 : note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
+            Control titleLine = name;
+            // A title with a color stands on a stroke in it. One in the trash is only gray.
+            if (NameStroke.Has(K.P) && !note.IsDeleted && Color.TryParse(note.TitleColor, out var ink))
+            {
+                name.Foreground = new SolidColorBrush(NameStroke.Letters(ink));
+                titleLine = new Panel { Children = { new NameStroke(name, note.Id, open ? K.P["SelectionBg"] : null) { Ink = ink }, name } };
+            }
             if (note.Pinned)
             {
                 var pin = K.Icon("pin", 13, open ? "SelectionFg" : "PrimaryBrush");
                 DockPanel.SetDock(pin, Dock.Right);
-                words.Children.Add(new DockPanel { Children = { pin, name } });
+                words.Children.Add(new DockPanel { HorizontalSpacing = titleLine == name ? 0 : 6, Children = { pin, titleLine } });
             }
-            else words.Children.Add(name);
+            else words.Children.Add(titleLine);
             if (Density < 2)
             {
                 if (note.Snippet.Length > 0 && Density == 0) words.Children.Add(Line(note.Snippet, 13, "MutedTextBrush", 0.91));

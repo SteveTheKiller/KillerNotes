@@ -55,7 +55,7 @@ namespace KillerNotes.Screens
             DockPanel.SetDock(delete, Dock.Right);
             head.Children.Add(delete);
             var name = k.Text(title, 17.5);
-            name.Foreground = Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(own) : k.P.Flat("TextBrush");
+            name.Foreground = Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(NameStroke.Has(k.P) ? k.P.Readable(own, "MenuBackgroundBrush") : own) : k.P.Flat("TextBrush");
             AutomationProperties.SetHeadingLevel(name, 1);
             head.Children.Add(new StackPanel
             {

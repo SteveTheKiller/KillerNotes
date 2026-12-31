@@ -428,6 +428,15 @@ namespace KillerNotes.Shell
             return cells;
         }
 
+        // On Windows the stroke's constructor gives it the theme's color, which is stronger than one from the template.
+        private void OwnMark_Loaded(object sender, RoutedEventArgs e)
+        {
+#if NET48 || WINDOWS
+            var mark = (KillerFamily.Theming.MarkerBack)sender;
+            mark.SetBinding(KillerFamily.Theming.MarkerBack.InkProperty, new System.Windows.Data.Binding(nameof(NoteTab.TitleBrush)));
+#endif
+        }
+
         /// <summary>An overflow row's title. A colored note keeps its color here, as on its tab and sidebar row,
         /// through the tab's own contrast converter against the menu; an uncolored one takes the menu's text.</summary>
         internal static TextBlock OverflowTitle(NoteTab tab, Control menu)

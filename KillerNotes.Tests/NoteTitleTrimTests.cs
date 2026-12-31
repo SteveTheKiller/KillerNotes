@@ -78,7 +78,7 @@ namespace KillerNotes.Tests
                 Settle(window);
 
                 Assert.Equal(Long, box.Text);
-                Assert.Equal(Visibility.Visible, trim.Visibility);
+                Assert.Equal((Visibility.Visible, 1.0), (((FrameworkElement)trim.Parent).Visibility, trim.Opacity));
                 Assert.True(Bounds(trim, root).Right <= Bounds(bar, root).Left + 0.5,
                     $"The title runs to {Bounds(trim, root).Right:0.#}, the bar starts at {Bounds(bar, root).Left:0.#}.");
                 var face = new Typeface(trim.FontFamily, trim.FontStyle, trim.FontWeight, trim.FontStretch);
@@ -92,7 +92,7 @@ namespace KillerNotes.Tests
                 box.CaretIndex = 0;
                 box.ScrollToHome();
                 Settle(window);
-                Assert.Equal(Visibility.Collapsed, trim.Visibility);
+                Assert.Equal(Visibility.Collapsed, ((FrameworkElement)trim.Parent).Visibility);
                 Assert.Equal(1.0, box.Opacity);
                 // The title's first letter stays where it was when the box takes over.
                 Assert.InRange(Ink(window, root, box, "title-typing"), trimmed - 1, trimmed + 1);

@@ -136,12 +136,13 @@ namespace KillerNotes.Shell
             }
         }
 
-        /// <summary>Colors the open note's title box (concrete brush) or restores the
-        /// theme-reactive default when the note has no title color.</summary>
+        /// <summary>Gives the open note's title its color, or the theme's when the note has none (NoteTitleTrim.cs, PaintTitle).</summary>
         private void ApplyTitleColor(Note meta)
         {
-            if (!SystemParameters.HighContrast && meta.TitleBrush is Brush b) TitleBox.Foreground = b;
-            else TitleBox.SetResourceReference(ForegroundProperty, "TextBrush");
+            TitleStroke.Owner = meta.StrokeOwner;
+            TitleStroke.Ink = meta.TitleBrush;
+            TitleStroke.Refresh();
+            PaintTitle();
         }
 
         private void OnSystemContrastChanged(object? sender, PropertyChangedEventArgs args)
@@ -153,6 +154,7 @@ namespace KillerNotes.Shell
                 var current = _notes.FirstOrDefault(n => n.Id == _currentId)
                     ?? _trashNotes.FirstOrDefault(n => n.Id == _currentId);
                 if (current != null) ApplyTitleColor(current);
+                foreach (var tab in _tabs.Tabs) tab.Notify();   // the open one's letters
             }));
         }
 

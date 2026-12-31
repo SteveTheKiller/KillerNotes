@@ -15,7 +15,10 @@ namespace KillerNotes.Controls
             if (SystemParameters.HighContrast)
                 return values.Length > 1 && values[1] is SolidColorBrush selected && selected.Color == SystemColors.HighlightColor
                     ? SystemColors.HighlightTextBrush : SystemColors.WindowTextBrush;
+            // On a stroke the letters go with that and not with the row (NameOnStroke.cs).
+            if (values.Length > 4 && values[4] is SolidColorBrush onStroke) return onStroke;
             var preferred = values[0] as SolidColorBrush ?? new SolidColorBrush(Colors.White);
+            if (parameter is "Not98SE" && ThemeManager.Current == Theme.SE98) return preferred;
             Color[] ColorsOf(object value) => value switch
             {
                 GradientBrush gradient => [.. gradient.GradientStops.Select(s => s.Color)],

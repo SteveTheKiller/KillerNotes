@@ -44,6 +44,11 @@ namespace KillerNotes.Shell
             }
         }
 
+        /// <summary>The open tab of a note with a color is filled by a stroke in it, the one behind its name in the list.</summary>
+        public string StrokeOwner => "note " + NoteId;
+        public Brush? StrokeLetters => System.Windows.SystemParameters.HighContrast ? System.Windows.SystemColors.WindowTextBrush
+            : TitleBrush is SolidColorBrush own ? new SolidColorBrush(Controls.NameOnStroke.LettersOn(own.Color)) : null;
+
         private bool _isMarkdown;
         public bool IsMarkdown { get => _isMarkdown; internal set { if (_isMarkdown == value) return; _isMarkdown = value; Notify(); } }
         /// <summary>The tab's hover text: the whole title, which the tab may cut off, and the note's format.</summary>

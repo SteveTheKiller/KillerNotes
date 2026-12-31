@@ -1367,7 +1367,10 @@
                                     </StackPanel>
                                     <!-- Colored per note when TitleColor is set; the DataTrigger keeps
                                          uncolored titles on the theme-reactive TextBrush (1.0.1, #1) -->
-                                    <TextBlock Text="{Binding Title, Converter={StaticResource OwnDirectionText}}" FontSize="15" TextTrimming="CharacterEllipsis" FlowDirection="{DynamicResource SidebarTextFlow}"
+                                    <!-- A title with a color stands on a stroke in that color, except in 98SE (Controls/NameOnStroke.cs). -->
+                                    <controls:NameOnStroke Ink="{Binding TitleBrush}" Owner="{Binding StrokeOwner}" Fill="{Binding Tag, ElementName=NoteName}"
+                                                           FlowDirection="{DynamicResource SidebarTextFlow}">
+                                    <TextBlock x:Name="NoteName" Text="{Binding Title, Converter={StaticResource OwnDirectionText}}" FontSize="15" TextTrimming="CharacterEllipsis"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                ToolTip="{Binding Title}">
                                         <TextBlock.Style>
@@ -1382,6 +1385,7 @@
                                                                     <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                                    <Binding Path="Letters" RelativeSource="{RelativeSource AncestorType=controls:NameOnStroke}"/>
                                                                 </MultiBinding>
                                                             </Setter.Value>
                                                         </Setter>
@@ -1398,6 +1402,7 @@
                                                                     <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                                    <Binding Path="Letters" RelativeSource="{RelativeSource AncestorType=controls:NameOnStroke}"/>
                                                                 </MultiBinding>
                                                             </Setter.Value>
                                                         </Setter>
@@ -1414,6 +1419,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
+                                    </controls:NameOnStroke>
                                   </DockPanel>
                                     <TextBlock Text="{Binding Snippet, Converter={StaticResource OwnDirectionText}}" FontSize="11" TextTrimming="CharacterEllipsis" FlowDirection="{DynamicResource SidebarTextFlow}"
                                                FontFamily="{DynamicResource SidebarFont}"
@@ -2000,10 +2006,13 @@
                 </TextBox>
                 <!-- A title the box can't hold, ending in an ellipsis like a tab's, shown in place of the box's text
                      while the title isn't being typed in (NoteTitleTrim.cs). -->
-                <TextBlock x:Name="TitleTrim" Visibility="Collapsed" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"
+                <!-- A title with a color has its stroke here too, under the box's own text. -->
+                <controls:NameOnStroke x:Name="TitleStroke" Visibility="Collapsed" IsHitTestVisible="False" VerticalAlignment="Center" Panel.ZIndex="-1"
+                                       FlowDirection="{Binding FlowDirection, ElementName=TitleBox}">
+                <TextBlock x:Name="TitleTrim" TextTrimming="CharacterEllipsis"
                            Text="{Binding Text, ElementName=TitleBox}" Foreground="{Binding Foreground, ElementName=TitleBox}"
-                           FontFamily="{Binding FontFamily, ElementName=TitleBox}" FontSize="17" FontWeight="SemiBold"
-                           VerticalAlignment="Center"/>
+                           FontFamily="{Binding FontFamily, ElementName=TitleBox}" FontSize="17" FontWeight="SemiBold"/>
+                </controls:NameOnStroke>
                 <!-- The view selector stays available when the format bar is hidden. -->
                 <ComboBox x:Name="PreviewTitleBtn" Grid.Column="1" Style="{StaticResource {x:Type ComboBox}}" Visibility="Collapsed"
                           Width="Auto" HorizontalAlignment="Right" Margin="0,10,12,4" VerticalAlignment="Center" FontFamily="{DynamicResource UiFont}" FontSize="11"

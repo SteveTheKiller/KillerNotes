@@ -141,7 +141,15 @@
                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{Binding ColorMarkerBrush}"/>
+                                                <Setter Property="Tag" Value="{DynamicResource PaneBrush}"/>
+                                                <Setter Property="Foreground">
+                                                    <Setter.Value>
+                                                        <MultiBinding Converter="{StaticResource SelectedTitleConverter}" ConverterParameter="Not98SE">
+                                                            <Binding Path="ColorMarkerBrush"/>
+                                                            <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                                                        </MultiBinding>
+                                                    </Setter.Value>
+                                                </Setter>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding ColorMarkerBrush}" Value="{x:Null}">
                                                         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -233,7 +241,15 @@
                                                 <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{Binding TitleBrush}"/>
+                                                            <Setter Property="Tag" Value="{DynamicResource PaneBrush}"/>
+                                                            <Setter Property="Foreground">
+                                                                <Setter.Value>
+                                                                    <MultiBinding Converter="{StaticResource SelectedTitleConverter}" ConverterParameter="Not98SE">
+                                                                        <Binding Path="TitleBrush"/>
+                                                                        <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                                                                    </MultiBinding>
+                                                                </Setter.Value>
+                                                            </Setter>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding TitleBrush}" Value="{x:Null}">
                                                                     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

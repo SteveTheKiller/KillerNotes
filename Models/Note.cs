@@ -163,6 +163,8 @@ namespace KillerNotes.Models
         // Sidebar binding helpers: the row title's DataTrigger switches to TitleBrush only
         // when a color is set, so uncolored titles keep the theme-reactive TextBrush.
         public bool HasTitleColor => TitleColor.Length > 0;
+        /// <summary>Whose stroke stands behind the title (Controls/NameOnStroke.cs): the same shape under every name the note gets.</summary>
+        public string StrokeOwner => "note " + Id;
         public Brush? TitleBrush
         {
             get

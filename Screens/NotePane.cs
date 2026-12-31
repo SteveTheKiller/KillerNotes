@@ -25,6 +25,8 @@ namespace KillerNotes.Screens
         private readonly AppView _app;
         private readonly DispatcherTimer _save, _wake, _reread;
         private TextBox? _title;
+        private NameStroke? _titleStroke;
+        private string _titleColor = "";
         private Tap? _panelButton;
         private ScrollViewer? _scroll, _aside;
         private Grid? _both;   // the note, and beside it how it looks where there is room for the two
@@ -215,7 +217,8 @@ namespace KillerNotes.Screens
             _title.Text = text;
             _title.TextWrapping = TextWrapping.Wrap;
             _title.IsReadOnly = !Current.CanEdit;
-            _title.Foreground = TitleBrush(color);
+            _titleStroke = new NameStroke(_title, Current.Id);
+            ColorTitle(color);
             TurnTitle();
             _title.Margin = new(0, 0, 0, 14);
             _title.SizeChanged += (_, _) => TurnTitle();   // the numbers of the lines take some of its width
@@ -235,9 +238,10 @@ namespace KillerNotes.Screens
             // It wraps and never scrolls. Cutting it at its edge only cuts letters, as in a full line that reads
             // right to left, which the space at its end pushes out a little.
             _title.Loaded += (box, _) => { foreach (var part in ((TextBox)box!).GetSelfAndVisualDescendants()) part.ClipToBounds = false; };
-            _title.GotFocus += (_, _) => PlaceBar();
-            _title.LostFocus += (_, _) => PlaceBar();
-            Shown!.Header = _title;
+            // While it is typed in it looks like any other field.
+            _title.GotFocus += (_, _) => { PlaceBar(); ColorTitle(_titleColor); };
+            _title.LostFocus += (_, _) => { PlaceBar(); ColorTitle(_titleColor); };
+            Shown!.Header = new Panel { Children = { _titleStroke, _title } };
             Dress(Surface);
             Surface.IsReadOnly = !Current.CanEdit;
             NumberLines();
@@ -281,6 +285,7 @@ namespace KillerNotes.Screens
             if (_title == null) return;
             var direction = ParagraphLayout.Reading(_title.Text ?? "") ?? FlowDirection;
             _title.FlowDirection = direction;
+            _titleStroke?.FlowDirection = direction;
             // Beside the open panel there is no button. Under the panel the title stays where it is.
             bool isBeside = !HasLine && !(_app.IsWide && _app.IsPanelOpen);
             double room = isBeside && Shown is { } shown ? Math.Max(0, ButtonEdge + ButtonWide + ButtonGap - shown.Left) : 0;
@@ -289,8 +294,6 @@ namespace KillerNotes.Screens
             double end = views == 0 ? 0 : ButtonEdge + views * (ButtonWide + ButtonGap) - PageEdge;
             _title.Padding = direction == FlowDirection ? new(room, 0, end, 0) : new(end, 0, room, 0);
         }
-
-        private IBrush TitleBrush(string color) => Color.TryParse(color, out var own) ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
 
         /// <summary>Follows the safe parts of the screen, the keyboard and the panel.</summary>
         internal void Place()
@@ -621,10 +624,14 @@ namespace KillerNotes.Screens
             if (TopLevel.GetTopLevel(this)?.FocusManager is { } focus && (Shown?.IsFocused == true || _drawn?.IsFocused == true || _title?.IsFocused == true || _find != null)) focus.Focus(null);
         }
 
-        /// <summary>The note's own title color was changed in its menu.</summary>
+        /// <summary>Gives the title its note's color: a stroke in it, or in 98SE letters in it.</summary>
         internal void ColorTitle(string color)
         {
-            if (_title != null) _title.Foreground = TitleBrush(color);
+            _titleColor = color;
+            if (_title == null) return;
+            bool has = Color.TryParse(color, out var own), stroke = has && NameStroke.Has(K.P);
+            _titleStroke!.Ink = stroke && !_title.IsFocused ? own : null;
+            _title.Foreground = !has || stroke && _title.IsFocused ? K.P.Flat("TextBrush") : new SolidColorBrush(stroke ? NameStroke.Letters(own) : own);
         }
 
         /// <summary>The note was renamed in its menu.</summary>

@@ -30,18 +30,32 @@ namespace KillerNotes.Shell
             void Place() { if (!TitleBox.IsKeyboardFocusWithin) ClearTitleOfFormatBar(); UpdateTitleTrim(); }
             TitleBox.TextChanged += (_, _) => Place();
             TitleBox.SizeChanged += (_, _) => UpdateTitleTrim();
-            TitleBox.IsKeyboardFocusWithinChanged += (_, _) => Place();
+            TitleBox.IsKeyboardFocusWithinChanged += (_, _) => { Place(); PaintTitle(); };
             TitleBox.IsVisibleChanged += (_, _) => UpdateTitleTrim();
+            TitleStroke.LettersChanged += PaintTitle;   // another theme, or the note's color
+        }
+
+        /// <summary>The title in its note's color: on a stroke in it, or in 98SE in letters of it. A title being typed looks like any other text.</summary>
+        private void PaintTitle()
+        {
+            TitleStroke.IsPlain = TitleBox.IsKeyboardFocusWithin;
+            if (TitleStroke.Letters is { } letters) TitleBox.Foreground = letters;
+            else if (!TitleStroke.HasMarker && TitleStroke.Ink is { } own && !SystemParameters.HighContrast) TitleBox.Foreground = own;
+            else TitleBox.SetResourceReference(ForegroundProperty, "TextBrush");
+            UpdateTitleTrim();
         }
 
         private void UpdateTitleTrim()
         {
             var m = TitleBox.Margin;
             var inset = new Thickness(m.Left + TitleBox.Padding.Left + TitleTextInset, m.Top, m.Right + TitleBox.Padding.Right + TitleTextInset, m.Bottom);
-            if (TitleTrim.Margin != inset) TitleTrim.Margin = inset;
+            if (TitleStroke.Margin != inset) TitleStroke.Margin = inset;
             double room = TitleBox.ActualWidth - TitleBox.Padding.Left - TitleBox.Padding.Right - 2 * TitleTextInset;
             bool trims = TitleBox.IsVisible && !TitleBox.IsKeyboardFocusWithin && room > 0 && TitleWidth() > room + 0.5;
-            TitleTrim.Visibility = trims ? Visibility.Visible : Visibility.Collapsed;
+            // The stroke is as wide as the copy, which then stands under the box's text without being seen.
+            bool stroke = TitleBox.IsVisible && TitleStroke.Letters != null && TitleBox.Text is { Length: > 0 };
+            TitleStroke.Visibility = trims || stroke ? Visibility.Visible : Visibility.Collapsed;
+            TitleTrim.Opacity = trims ? 1 : 0;
             TitleBox.Opacity = trims ? 0 : 1;
         }
 

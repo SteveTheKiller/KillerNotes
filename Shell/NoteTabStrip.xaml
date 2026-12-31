@@ -119,6 +119,8 @@
            </Grid>
            <!-- The active tab is filled by a marker stroke where the theme has ink. Its name and its X stand on that. -->
            <theme:MarkerBack x:Name="tabMark" Words="{Binding Title}" Fills="True" Visibility="Collapsed"/>
+           <!-- The same in the note's own color, for a note that has one. -->
+           <theme:MarkerBack x:Name="tabOwnMark" Words="{Binding StrokeOwner}" Ink="{Binding TitleBrush}" Fills="True" Visibility="Collapsed" Loaded="OwnMark_Loaded"/>
            <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
                 corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
                 pixel, white on the left and black on the right, as Win98's own property sheet tabs. -->
@@ -238,8 +240,8 @@
            <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
            <Setter TargetName="tabMark" Property="Visibility" Value="Visible"/>
           </DataTrigger>
-          <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not. That color
-               couldn't be read on the ink, so it has no stroke. -->
+          <!-- After IsActive, so a colored note's tab keeps its color whether it is active or not: in the letters
+               here, and in the open tab's stroke below. -->
           <DataTrigger Binding="{Binding HasTitleColor}" Value="True">
            <Setter TargetName="tabMark" Property="Visibility" Value="Collapsed"/>
            <Setter TargetName="tabLbl" Property="Foreground">
@@ -251,7 +253,17 @@
             </Setter.Value>
            </Setter>
           </DataTrigger>
-          <!-- The X on the stroke has the name's color. 98SE has no stroke, and neither has a name with its own color. -->
+          <MultiDataTrigger>
+           <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsActive}" Value="True"/>
+            <Condition Binding="{Binding HasTitleColor}" Value="True"/>
+            <Condition Binding="{Binding UseRetroTabChrome}" Value="False"/>
+           </MultiDataTrigger.Conditions>
+           <Setter TargetName="tabOwnMark" Property="Visibility" Value="Visible"/>
+           <Setter TargetName="tabLbl" Property="Foreground" Value="{Binding StrokeLetters}"/>
+           <Setter TargetName="tabClose" Property="Foreground" Value="{Binding StrokeLetters}"/>
+          </MultiDataTrigger>
+          <!-- The X on the stroke has the name's color. 98SE has no stroke. -->
           <MultiDataTrigger>
            <MultiDataTrigger.Conditions>
             <Condition Binding="{Binding IsActive}" Value="True"/>
