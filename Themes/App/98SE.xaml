@@ -54,6 +54,7 @@
     <sys:Double x:Key="TabBandHeight">27</sys:Double>
     <sys:Double x:Key="NoteTabCloseSize">16</sys:Double>
     <sys:Double x:Key="NoteTabCloseFontSize">15</sys:Double>
+    <Thickness x:Key="TabLabelInset">6,0,0,0</Thickness>
     <!-- 2px up, so the x stands on the label's baseline. -->
     <Thickness x:Key="TabCloseMargin">4,-2,-2,2</Thickness>
     <Thickness x:Key="TitleBarBleed">-1,0,-1,0</Thickness>

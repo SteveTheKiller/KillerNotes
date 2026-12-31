@@ -64,6 +64,45 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        /// <summary>The name keeps clear of the start of its stroke, and a tab made wide enough for its name counts that room.</summary>
+        [Theory]
+        [InlineData(Theme.Dark, 11)]
+        [InlineData(Theme.SE98, 6)]
+        public Task ANameStandsClearOfItsStrokesStartAndIsWhole(Theme theme, double gap) => RealWindow.Run(async real =>
+        {
+            var before = ThemeManager.Current;
+            bool whole = Strip(real).WholeNames;
+            try
+            {
+                while (Strip(real).Set!.Tabs.Count < 3) real.WriteNote("a note in a tab");
+                ThemeManager.Apply(theme);
+                real.Window.Width = 1700;
+                await Rest(real);
+                Strip(real).WholeNames = false;
+                double without = Strip(real).NameRoom();
+                Strip(real).WholeNames = true;
+                await Rest(real);
+                real.Shoot($"tab-name-{theme}");
+                Assert.Equal(0, without);
+                foreach (var face in Faces(real))
+                {
+                    var clip = face.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "tabLblClip");
+                    var name = face.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "tabLbl");
+                    var row = face.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "tabContents");
+                    Assert.Equal(gap, clip.TranslatePoint(new Point(), row)!.Value.X, 1.0);
+                    if (Strip(real).NameRoom() < Strip(real).TabMax || name.DesiredSize.Width < 110)   // a longer one than a tab may be fades out
+                        Assert.True(clip.Bounds.Width >= name.DesiredSize.Width - 0.5,$"{name.Text}: {name.DesiredSize.Width} in {clip.Bounds.Width}");
+                }
+            }
+            finally
+            {
+                Strip(real).WholeNames = whole;
+                real.Window.Width = 1200;
+                ThemeManager.Apply(before);
+                await Rest(real);
+            }
+        });
+
         private static NoteTabStrip Strip(RealWindow real) => real.Find<NoteTabStrip>().Single();
 
         private static List<NoteTabFace> Faces(RealWindow real) => [.. real.Find<NoteTabFace>().Where(f => f.IsEffectivelyVisible).OrderBy(f => In(real, f).X)];

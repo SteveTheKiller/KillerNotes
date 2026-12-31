@@ -147,7 +147,7 @@
                     AutomationProperties.Name="{Binding CloseLabel}"/>
             <!-- A title too long for the tab fades out on the right and scrolls to its end while the
                  pointer is on the tab (KillerUI TabTitleScroll). -->
-            <Grid Margin="6,0,0,0" VerticalAlignment="Center">
+            <Grid Margin="{DynamicResource TabLabelInset}" VerticalAlignment="Center">
             <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center"
                     controls:TabTitleScroll.HoverSource="{Binding ElementName=tabBd}">
              <StackPanel Orientation="Horizontal">

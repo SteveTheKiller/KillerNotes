@@ -155,7 +155,7 @@ namespace KillerNotes.Shell
             if (_set is null || !WholeNames) return 0;
             double Sides(string key) => TabBar.TryFindResource(key) is Thickness t ? t.Left + t.Right : 0;
             // The gap before the name, the divider and a pixel for rounding.
-            double around = 6 + 1 + 1 + Sides("TabMargin") + Sides("TabCloseMargin")
+            double around = Sides("TabLabelInset") + 1 + 1 + Sides("TabMargin") + Sides("TabCloseMargin")
                 + Math.Max(Sides("TabPadding"), Math.Max(Sides("TabActivePadding"), Sides("TabFocusPadding")))
                 + (TabBar.TryFindResource("NoteTabCloseSize") is double close ? close : 24);
             var family = TabBar.TryFindResource("MonoFont") as FontFamily ?? FontFamily;
