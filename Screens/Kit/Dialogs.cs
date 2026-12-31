@@ -271,6 +271,7 @@ namespace KillerNotes.Screens
                 app.Restyle();
                 if (Palette.HasAccents(theme)) Theme(app);
             }
+            bool classic = k.P.Theme == "98SE";   // its colors and samples are not cut
             UniformGrid? pills = null;
             if (Palette.HasAccents(k.P.Theme))
             {
@@ -281,11 +282,20 @@ namespace KillerNotes.Screens
                     string name = w[Kit.AccentWord + accent];
                     // Each shows its accent the way a selection does.
                     var face = new Palette(k.P.Theme, accent)["SelectionBg"];
-                    var pill = k.Button(new Control(), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
+                    var ring = chosen ? k.P.Flat("TextBrush") : null;
+                    var pill = k.Button(classic ? new Control() : new ColorPiece(face, pills.Children.Count, ring), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
                     (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
-                    pill.BorderThickness = new(3);
-                    pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
-                    pill.Colors(face, face);
+                    if (classic)
+                    {
+                        pill.BorderThickness = new(3);
+                        pill.BorderBrush = ring ?? Brushes.Transparent;
+                        pill.Colors(face, face);
+                    }
+                    else
+                    {
+                        (pill.HorizontalContentAlignment, pill.VerticalContentAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+                        pill.Colors(null, null);
+                    }
                     k.SayOn(pill, chosen);
                     if (chosen) pill.Loaded += (_, _) => pill.BringIntoView();
                     pills.Children.Add(pill);
@@ -303,11 +313,18 @@ namespace KillerNotes.Screens
             foreach (string theme in Palette.Themes)
             {
                 var colors = new Palette(theme, Kept(app, Palette.AccentSetting(theme)) ?? Palette.FirstAccent(theme));
-                var sample = new Border
-                {
-                    Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1),
-                    Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill },
-                };
+                int place = all.Children.Count;
+                Control sample = classic
+                    ? new Border
+                    {
+                        Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1),
+                        Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill },
+                    }
+                    : new Panel
+                    {
+                        Width = 28, Height = 28,
+                        Children = { new ColorPiece(colors.Flat("PaneBrush"), place), new ColorPiece(colors.Fill, place + 1, raised: false) { Width = 12, Height = 12 } },
+                    };
                 var row = k.Row(w[Kit.NameOf(theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
                 all.Children.Add(row);

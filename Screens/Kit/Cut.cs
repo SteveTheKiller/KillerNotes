@@ -20,6 +20,32 @@ namespace KillerNotes.Screens
         }
     }
 
+    /// <summary>A color to pick, as a piece of paper in one of the shapes the desktop has for them (PickFace in Controls/CutFace.cs). It has
+    /// raised edges, or a ring in the same shape while it is the chosen one. 98SE has none of these.</summary>
+    internal sealed class ColorPiece : Control
+    {
+        private readonly IBrush _fill;
+        private readonly IBrush? _ring;
+        private readonly int _place;
+        private readonly bool _raised;
+
+        internal ColorPiece(IBrush fill, int place, IBrush? ring = null, bool raised = true)
+        {
+            (_fill, _place, _ring, _raised, IsHitTestVisible) = (fill, place, ring, raised, false);
+        }
+
+        public override void Render(DrawingContext context)
+        {
+            const double line = 3;
+            if (Bounds.Width <= line * 2 || Bounds.Height <= line * 2) return;
+            Point[] corners = [.. CutShape.Pick(_place, Bounds.Width, Bounds.Height).Select(p => new Point(p.X, p.Y))];
+            // Under the ring the color ends in the middle of it, so none shows outside.
+            context.DrawGeometry(_fill, null, new PolylineGeometry(_ring is null ? corners : Cut.Inside(corners, line / 2), true));
+            if (_ring is not null) context.DrawGeometry(null, new Avalonia.Media.Pen(_ring, line, lineJoin: PenLineJoin.Miter), new PolylineGeometry(Cut.Inside(corners, line / 2), true));
+            else if (_raised) Cut.DrawEdges(context, this, corners, _fill);
+        }
+    }
+
     /// <summary>
     /// A button's face, cut from paper by hand: four straight edges, none of them quite level. The five cuts are those of the
     /// desktop's Controls/CutFace.cs. The piece covers the button's box and reaches a little past it. The box, which takes the
@@ -88,7 +114,7 @@ namespace KillerNotes.Screens
         }
 
         // The same edges moved inward, for a line of one thickness all round.
-        private static Point[] Inside(Point[] corners, double by)
+        internal static Point[] Inside(Point[] corners, double by)
         {
             int all = corners.Length;
             var moved = new Point[all];

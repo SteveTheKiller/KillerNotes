@@ -145,6 +145,7 @@ namespace KillerNotes.Screens
             {
                 kept.Children.Clear();
                 var all = Swatches(app);
+                bool classic = k.P.Theme == "98SE";
                 Tap Slot(Control content, string name, Action action)
                 {
                     var tap = k.Button(content, name, action, 40);
@@ -157,14 +158,19 @@ namespace KillerNotes.Screens
                 {
                     int slot = i;
                     var color = all[i];
-                    Slot(new Control(), Spoken(w, color), () =>
+                    var fill = new SolidColorBrush(color);
+                    // A cut piece with raised edges, or with a ring while one is about to be replaced. 98SE has a tile with a line.
+                    var tap = Slot(classic ? new Control() : new ColorPiece(fill, i, replaces ? k.P.Flat("PrimaryBrush") : null), Spoken(w, color), () =>
                     {
                         if (!replaces) { Take(color); return; }
                         all[slot] = Now();
                         app.Settings[Saved] = string.Join(",", all.Select(Hex));
                         replaces = false;
                         Keep();
-                    }).Colors(new SolidColorBrush(color), k.Over(color, 0.7));
+                    });
+                    if (classic) { tap.Colors(fill, k.Over(color, 0.7)); continue; }
+                    (tap.BorderThickness, tap.HorizontalContentAlignment, tap.VerticalContentAlignment) = (default, HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+                    tap.Colors(null, null);
                 }
                 // Puts the color of now in the place that is tapped next.
                 var replace = Slot(k.Icon("keep", 20, replaces ? "SelectionFg" : "TextBrush"), w["Btn_Replace"], () => { replaces = !replaces; Keep(); });

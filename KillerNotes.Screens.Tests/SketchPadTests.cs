@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
 using KillerNotes.Models;
@@ -492,6 +493,8 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Note.OpenSketchPad();
                 phone.Settle();
                 var board = Board(phone);
+                // The colors are cut pieces, and squares in 98SE as they were.
+                Assert.Equal(theme == "98SE" ? 0 : 10, phone.Window.GetVisualDescendants().OfType<ColorPiece>().Count());
                 Draw(phone, 0.1, 0.1, 0.5, 0.3);
                 board.Tool = SketchTool.Arrow;
                 Draw(phone, 0.2, 0.5, 0.8, 0.6);

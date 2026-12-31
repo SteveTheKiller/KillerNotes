@@ -521,12 +521,16 @@ namespace KillerNotes.Controls
                 var c = saved[i];
                 int idx = i;
                 // Each swatch fills its ninth of the row, as KillerPDF's do.
-                var sw = new PressableBorder { Height = 22, CornerRadius = Rad("SmallCornerRadius", 3), Margin = new Thickness(SwatchGap / 2, 0, SwatchGap / 2, 0),
-                    Background = new SolidColorBrush(c), BorderThickness = new Thickness(_replaceArmed ? 2 : 1), Cursor = Cursors.Hand,
+                // It is a cut piece with raised edges, and has a line only while one of them is about to be replaced. 98SE always has the line.
+                var face = new CutFace { CornerRadius = Rad("SmallCornerRadius", 3), Background = new SolidColorBrush(c), BorderThickness = new Thickness(_replaceArmed ? 2 : 1),
+                    Stands = true, NoLine = !_replaceArmed, SnapsToDevicePixels = true };
+                CutTab.SetPlace(face, i);
+                if (_replaceArmed) face.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush"); else face.BorderBrush = R("InputBorderBrush");
+                var sw = new PressableBorder { Height = 22, Margin = new Thickness(SwatchGap / 2, 0, SwatchGap / 2, 0), Child = face,
+                    Background = Brushes.Transparent, Cursor = Cursors.Hand,
                     ToolTip = _replaceArmed
                         ? L("Str_TT_SwatchReplace", "Click to set this swatch to the current color")
                         : L("Str_TT_SwatchUse", "Click to use this color") };
-                if (_replaceArmed) sw.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush"); else sw.BorderBrush = R("InputBorderBrush");
                 sw.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(sw.ToolTip as string ?? "", "Alt+" + (idx + 1));
                 sw.MouseLeftButtonUp += (_, _) => UseSavedSwatch(idx);
                 // Nine swatches sharing one tooltip all spoke the same name (#22); each is named for its color.

@@ -37,7 +37,8 @@ namespace KillerNotes.Screens
         private readonly Control _top, _options;
         private readonly UniformGrid _tools = new();
         private readonly Dictionary<SketchTool, Tap> _tool = [];
-        private readonly List<(Color Color, Border Face)> _swatches = [];
+        private readonly List<(Color Color, Tap Tap)> _swatches = [];
+        private Color? _marked;   // the color whose swatch has the ring
         private readonly StackPanel _chosen = new() { Orientation = Orientation.Horizontal }, _colors = new() { Orientation = Orientation.Horizontal };
         private readonly Border _chosenBar;
         private readonly Tap _undo, _redo, _clear, _width, _fill, _alpha, _more;
@@ -123,15 +124,23 @@ namespace KillerNotes.Screens
         {
             _swatches.Clear();
             _colors.Children.Clear();
+            _marked = null;
             foreach (var color in ColorPicker.Swatches(App).Prepend(K.P.Color("TextBrush")).Distinct())
             {
-                var face = Swatch(color);
-                _swatches.Add((color, face));
-                _colors.Children.Add(K.Button(face, ColorPicker.Spoken(W, color),() => Board.Ink = color, Small));
+                var tap = K.Button(Swatch(color, _swatches.Count, false), ColorPicker.Spoken(W, color), () => Board.Ink = color, Small);
+                _swatches.Add((color, tap));
+                _colors.Children.Add(tap);
             }
         }
 
-        private Border Swatch(Color color) => new() { Width = 30, Height = 30, Background = new SolidColorBrush(color) };
+        // A cut piece with raised edges, or with a ring for the color of now. 98SE has squares with a line.
+        private Control Swatch(Color color, int place, bool isOn)
+        {
+            var fill = new SolidColorBrush(color);
+            return K.P.Theme == "98SE"
+                ? new Border { Width = 30, Height = 30, Background = fill, BorderThickness = new(isOn ? 3 : 1), BorderBrush = K.P.Flat(isOn ? "PrimaryBrush" : "DimTextBrush") }
+                : new ColorPiece(fill, place, isOn ? K.P.Flat("PrimaryBrush") : null) { Width = 30, Height = 30 };
+        }
 
         // On a phone held sideways the tools stand beside the sheet, which needs the height.
         protected override Size MeasureOverride(Size available)
@@ -178,12 +187,11 @@ namespace KillerNotes.Screens
             AutomationProperties.SetName(_width, W.Name("Sketch_Width") + " " + Board.Thickness.ToString(CultureInfo.CurrentCulture));
             AutomationProperties.SetName(_alpha, W.Name("Sketch_Opacity") + " " + alpha);
             // The last one opens the picker, and shows a color that only came from there.
-            Border? own = _swatches.Any(s => s.Color == Board.Ink) ? null : Swatch(Board.Ink);
-            _more.Content = own ?? K.Icon("theme", 20);
-            foreach (var (color, face) in own == null ? _swatches : [.. _swatches, (Board.Ink, own)])
+            if (_marked != Board.Ink)
             {
-                bool isOn = color == Board.Ink;
-                (face.BorderThickness, face.BorderBrush) = (new(isOn ? 3 : 1), K.P.Flat(isOn ? "PrimaryBrush" : "DimTextBrush"));
+                _more.Content = _swatches.Any(s => s.Color == Board.Ink) ? K.Icon("theme", 20) : Swatch(Board.Ink, _swatches.Count, true);
+                for (int i = 0; i < _swatches.Count; i++) _swatches[i].Tap.Content = Swatch(_swatches[i].Color, i, _swatches[i].Color == Board.Ink);
+                _marked = Board.Ink;
             }
             ShowChosen();
         }

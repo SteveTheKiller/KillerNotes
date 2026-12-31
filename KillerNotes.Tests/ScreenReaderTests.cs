@@ -219,11 +219,12 @@ namespace KillerNotes.Tests
                 Assert.NotEmpty(saved);
                 var names = saved.Select(s => UIElementAutomationPeer.CreatePeerForElement(s)!.GetName()).ToList();
                 Assert.Equal(names.Count, names.Distinct().Count());
-                Assert.All(saved, s => Assert.Equal(SpokenColor.Name(((SolidColorBrush)s.Background).Color), AutomationProperties.GetName(s)));
+                static Color Shown(PressableBorder swatch) => ((SolidColorBrush)((Border)swatch.Child).Background).Color;
+                Assert.All(saved, s => Assert.Equal(SpokenColor.Name(Shown(s)),AutomationProperties.GetName(s)));
                 Assert.All(saved, s => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetHelpText(s))));
 
                 var last = saved[saved.Count - 1];
-                var target = ((SolidColorBrush)last.Background).Color;
+                var target = Shown(last);
                 ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(last)!.GetPattern(PatternInterface.Invoke)!).Invoke();
                 var shown = ((SolidColorBrush)((Border)typeof(ColorPickerDialog).GetField("_newSwatch", Any)!.GetValue(picker)!).Background).Color;
                 Assert.True(Math.Abs(shown.R - target.R) <= 1 && Math.Abs(shown.G - target.G) <= 1 && Math.Abs(shown.B - target.B) <= 1,

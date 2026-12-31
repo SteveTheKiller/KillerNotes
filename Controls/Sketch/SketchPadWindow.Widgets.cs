@@ -319,9 +319,9 @@ namespace KillerNotes.Controls.Sketch
                 Cursor = Cursors.Hand,
                 Invoked = () => PickColor(c),
             };
-            // The color is a piece of paper like the buttons beside it, each cut its own way. In 98SE it is
-            // the hard-edged square it was there.
-            var face = new CutFace { Background = new SolidColorBrush(c), BorderThickness = new Thickness(1), Apart = true };
+            // The color is a piece of paper like the buttons beside it, each cut its own way, with raised edges
+            // instead of a line. In 98SE it is the hard-edged square it was there, with its line.
+            var face = new CutFace { Background = new SolidColorBrush(c), BorderThickness = new Thickness(1), Apart = true, Stands = true, NoLine = true };
             face.SetResourceReference(Border.CornerRadiusProperty, "SmallCornerRadius");
             face.SetResourceReference(Border.BorderBrushProperty, "InputBorderBrush");
             CutTab.SetPlace(face, _swatchRow.Children.Count);

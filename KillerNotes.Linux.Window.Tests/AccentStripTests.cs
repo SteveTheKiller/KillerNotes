@@ -36,5 +36,38 @@ namespace KillerNotes.Linux.Window.Tests
             }
             finally { ThemeManager.ApplyAccent(Theme.Dark, accent); ThemeManager.Apply(before); real.Settle(); }
         });
+
+        /// <summary>The colors the picker keeps stand as well, and have a ring only while one of them is about to be replaced.</summary>
+        [Fact]
+        public Task ThePickersColorsStandAndHaveARingWhileOneIsReplaced() => RealWindow.Run(_ =>
+        {
+            var picker = new ColorPickerDialog(null, Colors.Red);
+            try
+            {
+                List<CutFace> Faces() => ((Avalonia.Controls.Panel)typeof(ColorPickerDialog).GetField("_savedRow", Inside)!.GetValue(picker)!)
+                    .Children.OfType<PressableBorder>().Select(s => Assert.IsType<CutFace>(s.Child)).ToList();
+                Assert.Equal(9, Faces().Count);
+                Assert.All(Faces(), f => Assert.True(f.Stands && f.NoLine && f.Background != null));
+                typeof(ColorPickerDialog).GetMethod("ToggleSwatchReplace", Inside)!.Invoke(picker, null);
+                Assert.All(Faces(), f => Assert.True(f.Stands && !f.NoLine));
+            }
+            finally { picker.Close(); }
+        });
+
+        [Fact]
+        public Task TheSketchPadsColorsStand() => RealWindow.Run(async real =>
+        {
+            real.Window.GetType().GetMethod("ShowSketchPad", Inside)!.Invoke(real.Window, null);
+            await Task.Delay(800);
+            real.Settle();
+            var pad = RealWindow.Windows.OfType<Controls.Sketch.SketchPadWindow>().Single();
+            try
+            {
+                var row = (Avalonia.Controls.Panel)pad.GetType().GetField("_swatchRow", Inside)!.GetValue(pad)!;
+                Assert.Equal(10, row.Children.Count);
+                Assert.All(row.Children.OfType<PressableBorder>().Select(s => Assert.IsType<CutFace>(s.Child)), f => Assert.True(f.Stands && f.NoLine));
+            }
+            finally { pad.Close(); await real.Until(() => !RealWindow.Windows.Contains(pad), "the sketch pad to close"); }
+        });
     }
 }
