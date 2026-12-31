@@ -311,9 +311,19 @@ namespace KillerNotes.Screens
                 DockPanel.SetDock(count, Dock.Right);
                 line.Children.Add(count);
             }
-            var name = K.Text(group.Name, 20, wrap: TextWrapping.NoWrap);
-            name.Foreground = NameStroke.Has(K.P) && Color.TryParse(group.Color, out var own) ? new SolidColorBrush(K.P.Readable(own, "BackgroundBrush")) : Own(group.Color, "TextBrush");
-            line.Children.Add(name);
+            var name = K.Text(group.Name, NameStroke.Has(K.P) ? 22.5 : 20, wrap: TextWrapping.NoWrap);
+            if (NameStroke.Has(K.P))
+            {
+                // Larger than a note's, and clear of the number after it.
+                var stroke = NameStroke.Under(name, "group " + group.Path, K.P, group.Color, "BackgroundBrush", 30);
+                stroke.Margin = new(0, 0, 8, 0);
+                line.Children.Add(stroke);
+            }
+            else
+            {
+                name.Foreground = Own(group.Color, "TextBrush");
+                line.Children.Add(name);
+            }
             var row = new HoldTap(_app, K.Button(line, group.Count > 0 ? $"{group.Name}, {group.Count}" : group.Name, () =>
             {
                 NoteStore.SetGroupCollapsed(group.Path, !group.Collapsed);
@@ -358,11 +368,11 @@ namespace KillerNotes.Screens
             name.Foreground = open ? Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(K.P.Readable(own, "SelectionBg")) : K.P.Flat("SelectionFg")
                 : note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
             Control titleLine = name;
-            // A title with a color stands on a stroke in it. One in the trash is only gray.
-            if (NameStroke.Has(K.P) && !note.IsDeleted && Color.TryParse(note.TitleColor, out var ink))
+            // A title stands on a stroke in its color or in gray, and one nobody has typed yet only in a color. In the trash both are faint.
+            if (NameStroke.Has(K.P) && (note.TitleColor.Length > 0 || title != W["Untitled"]))
             {
-                name.Foreground = new SolidColorBrush(NameStroke.Letters(ink));
-                titleLine = new Panel { Children = { new NameStroke(name, note.Id, open ? K.P["SelectionBg"] : null) { Ink = ink }, name } };
+                titleLine = NameStroke.Under(name, "note " + note.Id, K.P, note.TitleColor, open ? "SelectionBg" : "BackgroundBrush");
+                if (note.IsDeleted) titleLine.Opacity = 0.55;
             }
             if (note.Pinned)
             {

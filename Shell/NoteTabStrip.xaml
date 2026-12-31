@@ -120,7 +120,7 @@
            <!-- The active tab is filled by a marker stroke where the theme has ink. Its name and its X stand on that. -->
            <theme:MarkerBack x:Name="tabMark" Words="{Binding Title}" Fills="True" Visibility="Collapsed"/>
            <!-- The same in the note's own color, for a note that has one. -->
-           <theme:MarkerBack x:Name="tabOwnMark" Words="{Binding StrokeOwner}" Ink="{Binding TitleBrush}" Fills="True" Visibility="Collapsed" Loaded="OwnMark_Loaded"/>
+           <theme:MarkerBack x:Name="tabOwnMark" Words="{Binding StrokeOwner}" Ink="{Binding StrokeBrush}" Fills="True" Visibility="Collapsed" Loaded="OwnMark_Loaded"/>
            <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
                 corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
                 pixel, white on the left and black on the right, as Win98's own property sheet tabs. -->

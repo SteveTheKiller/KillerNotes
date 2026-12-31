@@ -217,7 +217,7 @@ namespace KillerNotes.Screens
             _title.Text = text;
             _title.TextWrapping = TextWrapping.Wrap;
             _title.IsReadOnly = !Current.CanEdit;
-            _titleStroke = new NameStroke(_title, Current.Id);
+            _titleStroke = new NameStroke(_title, "note " + Current.Id);
             ColorTitle(color);
             TurnTitle();
             _title.Margin = new(0, 0, 0, 14);
@@ -227,7 +227,7 @@ namespace KillerNotes.Screens
             AutomationProperties.SetHeadingLevel(_title, 1);
             TextInputOptions.SetReturnKeyType(_title, TextInputReturnKeyType.Next);
             TextInputOptions.SetAutoCapitalization(_title, true);
-            _title.TextChanged += (_, _) => { TurnTitle(); CheckTitle(); };
+            _title.TextChanged += (_, _) => { TurnTitle(); CheckTitle(); ColorTitle(_titleColor); };
             _title.KeyDown += (_, e) =>
             {
                 if (e.Key is not (Key.Enter or Key.Down) || Shown is not { } shown) return;
@@ -624,14 +624,20 @@ namespace KillerNotes.Screens
             if (TopLevel.GetTopLevel(this)?.FocusManager is { } focus && (Shown?.IsFocused == true || _drawn?.IsFocused == true || _title?.IsFocused == true || _find != null)) focus.Focus(null);
         }
 
-        /// <summary>Gives the title its note's color: a stroke in it, or in 98SE letters in it.</summary>
+        /// <summary>Gives the title its note's color, or the theme's gray: a stroke in it, or in 98SE letters in it.</summary>
         internal void ColorTitle(string color)
         {
             _titleColor = color;
             if (_title == null) return;
-            bool has = Color.TryParse(color, out var own), stroke = has && NameStroke.Has(K.P);
-            _titleStroke!.Ink = stroke && !_title.IsFocused ? own : null;
-            _title.Foreground = !has || stroke && _title.IsFocused ? K.P.Flat("TextBrush") : new SolidColorBrush(stroke ? NameStroke.Letters(own) : own);
+            bool has = Color.TryParse(color, out var own);
+            _titleStroke!.Ink = null;
+            if (!NameStroke.Has(K.P)) _title.Foreground = has ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
+            else if (_title.IsFocused || string.IsNullOrEmpty(_title.Text) || !has && _title.Text == W["Untitled"]) _title.Foreground = K.P.Flat("TextBrush");
+            else
+            {
+                var (ink, letters) = K.P.Stroke(has ? own : K.P.PlainStroke, "PaneBrush");
+                (_titleStroke.Ink, _title.Foreground) = (ink, new SolidColorBrush(letters));
+            }
         }
 
         /// <summary>The note was renamed in its menu.</summary>

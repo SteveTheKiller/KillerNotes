@@ -36,7 +36,8 @@ namespace KillerNotes.Linux.Window.Tests
             });
         });
 
-        // The words under the title are the selection's text color, a little fainter.
+        // The words under the title are the selection's text color, a little fainter. The title is near black or white on its
+        // stroke, and in 98SE, which has none, the selection's text color.
         [Theory]
         [InlineData(Theme.Dark)]
         [InlineData(Theme.Light)]
@@ -55,8 +56,14 @@ namespace KillerNotes.Linux.Window.Tests
                 var title = words.Single(t => t.FontSize == 15);
                 Assert.True(KillerFamily.Compat.WpfExtensions.TryFindResource(Application.Current!, "SelectionFg") is ISolidColorBrush);
                 var strongest = (ISolidColorBrush)KillerFamily.Compat.WpfExtensions.TryFindResource(Application.Current!, "SelectionFg")!;
-                Assert.Equal(strongest.Color, ((ISolidColorBrush)title.Foreground!).Color);
                 Assert.Equal(1, title.Opacity);
+                if (theme != Theme.SE98)
+                {
+                    // The stroke of a plain name is dark in Light and light in the others.
+                    Assert.Equal(theme == Theme.Light ? Avalonia.Media.Colors.White : Avalonia.Media.Color.Parse("#111111"), ((ISolidColorBrush)title.Foreground!).Color);
+                    return;
+                }
+                Assert.Equal(strongest.Color, ((ISolidColorBrush)title.Foreground!).Color);
 
                 // One with a color of its own keeps it, as far as that can be read there.
                 note.TitleColor = "#22BB56";

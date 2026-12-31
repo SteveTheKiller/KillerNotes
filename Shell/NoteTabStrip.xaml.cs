@@ -433,7 +433,7 @@ namespace KillerNotes.Shell
         {
 #if NET48 || WINDOWS
             var mark = (KillerFamily.Theming.MarkerBack)sender;
-            mark.SetBinding(KillerFamily.Theming.MarkerBack.InkProperty, new System.Windows.Data.Binding(nameof(NoteTab.TitleBrush)));
+            mark.SetBinding(KillerFamily.Theming.MarkerBack.InkProperty, new System.Windows.Data.Binding(nameof(NoteTab.StrokeBrush)));
 #endif
         }
 

@@ -15,118 +15,194 @@ using DrawnBase = KillerFamily.Compat.DrawnElement;
 namespace KillerNotes.Controls
 {
     /// <summary>
-    /// A note's name on the family's marker stroke, in the color the note's title has. The name is this panel's one child
-    /// and stays exactly where it would be without it: the stroke reaches out on every side and takes no room. A name
-    /// without a color, 98SE and a Windows contrast theme have no stroke, and then <see cref="Letters"/> is empty.
+    /// The name of a note or a group on the family's marker stroke, in the color it has or in the theme's gray. The name is this
+    /// panel's one child. A note's stays exactly where it would be without a stroke, which reaches out on every side and takes no
+    /// room. A group's is larger on it (<see cref="LineSize"/>). A name nobody has typed yet, 98SE and a Windows contrast theme
+    /// have no stroke, and then <see cref="Letters"/> is empty.
     /// </summary>
     public sealed class NameOnStroke : Panel
     {
         /// <summary>How far the stroke reaches past the words. The line of a nested group is 8 before them, and the stroke stays clear of it.</summary>
         internal const double Before = 6, After = 10, Edge = 2;
 
+        /// <summary>A group's name is that much larger on its stroke, and this much farther from its arrow.</summary>
+        internal const double Larger = 1.14, FromArrow = 3;
+
 #if NET48 || WINDOWS
-        public static readonly DependencyProperty InkProperty = DependencyProperty.Register(
-            nameof(Ink), typeof(Brush), typeof(NameOnStroke), new PropertyMetadata(null, OnChanged));
-        public static readonly DependencyProperty OwnerProperty = DependencyProperty.Register(
-            nameof(Owner), typeof(string), typeof(NameOnStroke), new PropertyMetadata("", OnChanged));
-        public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
-            nameof(Fill), typeof(Brush), typeof(NameOnStroke), new PropertyMetadata(null, OnChanged));
-        public static readonly DependencyProperty IsPlainProperty = DependencyProperty.Register(
-            nameof(IsPlain), typeof(bool), typeof(NameOnStroke), new PropertyMetadata(false, OnChanged));
+        public static readonly DependencyProperty InkProperty = Register<Brush>(nameof(Ink));
+        public static readonly DependencyProperty OwnerProperty = Register<string>(nameof(Owner), "");
+        public static readonly DependencyProperty FillProperty = Register<Brush>(nameof(Fill));
+        public static readonly DependencyProperty GroundProperty = Register<Brush>(nameof(Ground));
+        public static readonly DependencyProperty IsPlainProperty = Register<bool>(nameof(IsPlain), false);
+        public static readonly DependencyProperty IsUnnamedProperty = Register<bool>(nameof(IsUnnamed), false);
+        public static readonly DependencyProperty LineSizeProperty = Register<double>(nameof(LineSize), 0.0);
+        public static readonly DependencyProperty StrokeHeightProperty = DependencyProperty.Register(
+            nameof(StrokeHeight), typeof(double), typeof(NameOnStroke), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsArrange));
+        public static readonly DependencyProperty HasStrokeProperty =DependencyProperty.Register(nameof(HasStroke), typeof(bool), typeof(NameOnStroke), new PropertyMetadata(false));
         public static readonly DependencyProperty LettersProperty = DependencyProperty.Register(
             nameof(Letters), typeof(Brush), typeof(NameOnStroke), new PropertyMetadata(null, (d, _) => ((NameOnStroke)d).LettersChanged?.Invoke()));
-        private static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
-            "Marker", typeof(Brush), typeof(NameOnStroke), new PropertyMetadata(null, OnChanged));
+        private static readonly DependencyProperty GrayProperty = Register<Brush>("Gray");
 
-        private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((NameOnStroke)d).Update();
+        private static DependencyProperty Register<T>(string name, object? otherwise = null) => DependencyProperty.Register(
+            name, typeof(T), typeof(NameOnStroke), new PropertyMetadata(otherwise, (d, _) => ((NameOnStroke)d).Update()));
 #else
         // Typed, as Avalonia's window file wants them (NoteTabStrip.xaml.cs).
         public static readonly Avalonia.StyledProperty<Brush?> InkProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, Brush?>(nameof(Ink));
         public static readonly Avalonia.StyledProperty<string?> OwnerProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, string?>(nameof(Owner), "");
-        // A row's Tag, whatever is in it.
         public static readonly Avalonia.StyledProperty<object?> FillProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>(nameof(Fill));
+        public static readonly Avalonia.StyledProperty<object?> GroundProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>(nameof(Ground));
         public static readonly Avalonia.StyledProperty<bool> IsPlainProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(IsPlain));
+        public static readonly Avalonia.StyledProperty<bool> IsUnnamedProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(IsUnnamed));
+        public static readonly Avalonia.StyledProperty<double> LineSizeProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, double>(nameof(LineSize));
+        public static readonly Avalonia.StyledProperty<double> StrokeHeightProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, double>(nameof(StrokeHeight));
+        public static readonly Avalonia.StyledProperty<bool> HasStrokeProperty =Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(HasStroke));
         public static readonly Avalonia.StyledProperty<Brush?> LettersProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, Brush?>(nameof(Letters));
-        private static readonly Avalonia.StyledProperty<object?> MarkerProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>("Marker");
+        private static readonly Avalonia.StyledProperty<object?> GrayProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>("Gray");
 
         static NameOnStroke()
         {
-            foreach (var property in new Avalonia.AvaloniaProperty[] { InkProperty, OwnerProperty, FillProperty, IsPlainProperty, MarkerProperty })
+            foreach (var property in new Avalonia.AvaloniaProperty[] { InkProperty, OwnerProperty, FillProperty, GroundProperty, IsPlainProperty, IsUnnamedProperty, LineSizeProperty, GrayProperty })
                 property.Changed.AddClassHandler<NameOnStroke>((name, _) => name.Update());
+            StrokeHeightProperty.Changed.AddClassHandler<NameOnStroke>((name, _) => name.InvalidateArrange());
             LettersProperty.Changed.AddClassHandler<NameOnStroke>((name, _) => name.LettersChanged?.Invoke());
         }
 #endif
 
-        /// <summary>The color of the note's title, or none.</summary>
+        /// <summary>The color of the name, or none, which is the theme's gray.</summary>
         public Brush? Ink { get => GetValue(InkProperty) as Brush; set => SetValue(InkProperty, value); }
 
         /// <summary>Whose stroke it is. The same note has the same one everywhere, also under another name.</summary>
         public string Owner { get => GetValue(OwnerProperty) as string ?? ""; set => SetValue(OwnerProperty, value); }
 
-        /// <summary>What a selected row is filled with. A stroke in nearly the same color has a thin rim there.</summary>
+        /// <summary>What the row is filled with while it is selected. The stroke is lighter or darker than its color where it couldn't be told from that.</summary>
         public Brush? Fill { get => GetValue(FillProperty) as Brush; set => SetValue(FillProperty, value); }
+
+        /// <summary>What it lies on otherwise.</summary>
+        public Brush? Ground { get => GetValue(GroundProperty) as Brush; set => SetValue(GroundProperty, value); }
 
         /// <summary>The name is being typed.</summary>
         public bool IsPlain { get => GetValue(IsPlainProperty) is true; set => SetValue(IsPlainProperty, value); }
 
+        /// <summary>It is only what stands there until a name is typed. That has a stroke only in a color somebody picked.</summary>
+        public bool IsUnnamed { get => GetValue(IsUnnamedProperty) is true; set => SetValue(IsUnnamedProperty, value); }
+
+        /// <summary>The size of a group's name without a stroke. The row stays as high as that makes it. 0 for a note, whose name keeps its size.</summary>
+        public double LineSize { get => GetValue(LineSizeProperty) is double size ? size : 0; set => SetValue(LineSizeProperty, value); }
+
+        /// <summary>How high a group's stroke is.</summary>
+        public double StrokeHeight { get => GetValue(StrokeHeightProperty) is double high ? high : 0; set => SetValue(StrokeHeightProperty, value); }
+
+        /// <summary>The name stands on a stroke now.</summary>
+        public bool HasStroke { get => GetValue(HasStrokeProperty) is true; private set => SetValue(HasStrokeProperty, value); }
+
         /// <summary>The letters' color on the stroke, and nothing without one.</summary>
         public Brush? Letters { get => GetValue(LettersProperty) as Brush; private set => SetValue(LettersProperty, value); }
 
-
-        /// <summary>The theme writes on strokes, which only 98SE doesn't.</summary>
-        internal bool HasMarker => GetValue(MarkerProperty) is SolidColorBrush;
+        /// <summary>The theme writes on strokes, which only 98SE doesn't (Services/AppTheme.cs).</summary>
+        internal bool HasMarker => GetValue(GrayProperty) is SolidColorBrush;
 
         internal event Action? LettersChanged;
 
-        public NameOnStroke() => this.SetResourceReference(MarkerProperty, "TabMarkerBrush");
+        public NameOnStroke() => this.SetResourceReference(GrayProperty, "PlainStrokeBrush");
 
         /// <summary>Looks again, for a contrast theme that came or went.</summary>
         internal void Refresh() => Update();
 
-        /// <summary>Near black or white, whichever has more contrast on a color.</summary>
-        internal static Color LettersOn(Color ground) =>
-            DatabaseRowPalette.Contrast(NearBlack, ground) >= DatabaseRowPalette.Contrast(Colors.White, ground) ? NearBlack : Colors.White;
-        private static readonly Color NearBlack = Color.FromRgb(0x11, 0x11, 0x11);
+        private (Color, Brush?, bool)? _shaded;
 
         private void Update()
         {
-            Color? ink = !IsPlain && !SystemParameters.HighContrast && HasMarker && Ink is SolidColorBrush own ? own.Color : null;
-            if (ink is not { } color)
+            var ink = IsPlain || SystemParameters.HighContrast || !HasMarker ? null
+                : Ink as SolidColorBrush ?? (IsUnnamed ? null : GetValue(GrayProperty) as SolidColorBrush);
+            if (HasStroke != (ink != null)) { HasStroke = ink != null; InvalidateMeasure(); }
+            if (ink == null)
             {
+                _shaded = null;
                 Letters = null;
-                Stroke?.Show(null, "", null);
+                Stroke?.Show(null, "");
                 return;
             }
-            var letters = LettersOn(color) == NearBlack ? Dark : Light;
+            var on = Fill ?? Ground;
             if (Stroke == null) Children.Insert(0, Stroke = new NameStroke());
-            Stroke.Show(Ink, Owner, Hides(color, Fill) ? letters : null);
-            Letters = letters;
+            if (_shaded != (ink.Color, on, Fill != null))
+            {
+                _shaded = (ink.Color, on, Fill != null);
+                var (color, dark) = Shade(ink.Color, on);
+                Stroke.Show(color == ink.Color ? ink : Frozen(color), Owner);
+                Letters = dark ? Dark : Light;
+            }
+            else Stroke.Show(Stroke.Ink, Owner);
         }
 
-        /// <summary>The stroke itself, once the name has had a color.</summary>
+        /// <summary>The color of the stroke on that ground, and whether near black letters are read best on it (StrokeColor.cs).</summary>
+        internal static (Color Color, bool Dark) Shade(Color own, params Brush?[] on)
+        {
+            var under = on.SelectMany(brush => brush switch
+            {
+                GradientBrush gradient => gradient.GradientStops.Select(stop => stop.Color).ToArray(),
+                _ when GrainTexture.PlainColor(brush) is { A: 255 } plain => new[] { plain },
+                _ => Array.Empty<Color>(),
+            }).Select(c => (c.R, c.G, c.B)).ToArray();
+            var (r, g, b) = StrokeColor.Shade((own.R, own.G, own.B), under);
+            return (Color.FromRgb(r, g, b), StrokeColor.TakesDark((r, g, b)));
+        }
+
+        /// <summary>The stroke itself, once the name has had one.</summary>
         internal NameStroke? Stroke { get; private set; }
 
-        private static readonly Brush Dark = Frozen(NearBlack), Light = Frozen(Colors.White);
+        internal static readonly Brush Dark = Frozen(Color.FromRgb(0x11, 0x11, 0x11)), Light = Frozen(Colors.White);
         private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
 
-        /// <summary>A stroke in this color couldn't be told from what it lies on.</summary>
-        internal static bool Hides(Color color, Brush? on) => on switch
+        // A group's name on its stroke, which takes room before and after the words.
+        private bool OfGroup => LineSize > 0 && HasStroke;
+
+        private UIElement? Name_ => Children.Count == 0 ? null : Children[Children.Count - 1];
+
+        private (string?, FontFamily, FontWeight, double) _said;
+        private double _wide;
+
+        // A name that would only end in dots because it is larger is as large as it can be and still be whole.
+        private double GroupSize(TextBlock text, double room)
         {
-            GradientBrush gradient => gradient.GradientStops.Any(stop => DatabaseRowPalette.Contrast(color, stop.Color) < 1.35),
-            SolidColorBrush { Color.A: 255 } solid => DatabaseRowPalette.Contrast(color, solid.Color) < 1.35,
-            _ => false,
-        };
+            double full = LineSize * Larger;
+            if (double.IsInfinity(room)) return full;
+            if (_said != (text.Text, text.FontFamily, text.FontWeight, full))
+            {
+                _said = (text.Text, text.FontFamily, text.FontWeight, full);
+                var probe = new TextBlock { Text = text.Text, FontFamily = text.FontFamily, FontWeight = text.FontWeight, FontSize = full };
+                probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                _wide = probe.DesiredSize.Width;
+            }
+            if (_wide <= room) return full;
+            double whole = Math.Floor(full * (room - 0.5) / _wide * 10) / 10;
+            return whole >= LineSize ? whole : full;
+        }
 
         protected override Size MeasureOverride(Size available)
         {
-            foreach (UIElement child in Children) child.Measure(available);
-            return Children.Count == 0 ? default : Children[Children.Count - 1].DesiredSize;
+            if (Name_ is not { } name) return default;
+            if (LineSize > 0 && name is TextBlock text)
+            {
+                double size = HasStroke ? GroupSize(text, available.Width - FromArrow - After) : LineSize;
+                if (text.FontSize != size) text.FontSize = size;
+            }
+            Stroke?.Measure(available);
+            if (!OfGroup) { name.Measure(available); return name.DesiredSize; }
+            // The larger name reaches over the row's own height, as it was without the stroke.
+            name.Measure(new Size(Math.Max(0, available.Width - FromArrow - After), double.PositiveInfinity));
+            return new Size(name.DesiredSize.Width + FromArrow + After, name.DesiredSize.Height * LineSize / ((name as TextBlock)?.FontSize ?? LineSize));
         }
 
         protected override Size ArrangeOverride(Size size)
         {
-            if (Children.Count == 0) return size;
-            var name = Children[Children.Count - 1];
+            if (Name_ is not { } name) return size;
+            if (OfGroup)
+            {
+                double across = Math.Min(name.DesiredSize.Width, Math.Max(0, size.Width - FromArrow - After));
+                name.Arrange(new Rect(FromArrow, (size.Height - name.DesiredSize.Height) / 2, across, name.DesiredSize.Height));
+                Stroke?.Arrange(new Rect(FromArrow - Before, (size.Height - StrokeHeight) / 2, across + Before + After, StrokeHeight));
+                return size;
+            }
             name.Arrange(new Rect(size));
             // As wide as the words, which end in three dots where they have too little room, and as high as a line of them.
             double wide = Math.Min(name.DesiredSize.Width, size.Width);
@@ -149,14 +225,12 @@ namespace KillerNotes.Controls
         internal NameStroke() => IsHitTestVisible = false;
 
         internal Brush? Ink { get; private set; }
-        /// <summary>A thin line around it, where it lies on nearly its own color.</summary>
-        internal Brush? Rim { get; private set; }
         internal string Owner => _owner;
 
-        internal void Show(Brush? ink, string owner, Brush? rim)
+        internal void Show(Brush? ink, string owner)
         {
-            if (Equals((ink as SolidColorBrush)?.Color, (Ink as SolidColorBrush)?.Color) && owner == _owner && ReferenceEquals(rim, Rim)) return;
-            (Ink, _owner, Rim) = (ink, owner, rim);
+            if (Equals((ink as SolidColorBrush)?.Color, (Ink as SolidColorBrush)?.Color) && owner == _owner) return;
+            (Ink, _owner) = (ink, owner);
             InvalidateVisual();
         }
 
@@ -192,7 +266,6 @@ namespace KillerNotes.Controls
                 _shape.Freeze();
                 _shaped = (_owner, wide, high);
             }
-            if (Rim != null) drawingContext.DrawGeometry(null, new Pen(Rim, 2), _shape);
             drawingContext.DrawGeometry(Ink, null, _shape);
         }
     }

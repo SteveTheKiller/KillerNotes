@@ -70,28 +70,30 @@ namespace KillerNotes.Linux.Window.Tests
                 var bar = In(real, real.Named<Control>("FormatBar"));
                 Assert.True(In(real, trim).Right <= bar.Left, $"The title runs to {In(real, trim).Right}, the bar starts at {bar.Left}.");
 
-                double Ink()
+                // The trimmed title stands on its stroke, in dark letters, and the typed one is light on the page.
+                double Ink(bool dark)
                 {
                     using var picture = real.Picture();
                     using var pixels = picture.Lock();
                     var at = In(real, box);
-                    int y0 = (int)at.Top, y1 = (int)at.Bottom;
-                    for (int x = (int)at.Left; x < (int)at.Right; x++)
+                    int y0 = (int)at.Top + 8, y1 = (int)at.Bottom - 8;
+                    for (int x = (int)In(real, trim).Left - 1; x < (int)at.Right; x++)
                         for (int y = y0; y < y1; y++)
                             unsafe
                             {
                                 byte* p = (byte*)pixels.Address + y * pixels.RowBytes + x * 4;
-                                if ((p[0] + p[1] + p[2]) / 3 > 140) return x;
+                                int light = (p[0] + p[1] + p[2]) / 3;
+                                if (dark ? light < 70 : light > 140) return x;
                             }
                     return -1;
                 }
-                double trimmed = Ink();
+                double trimmed = Ink(dark: true);
                 real.Click(box, new Point(box.Bounds.Width - 4, box.Bounds.Height / 2));
                 real.Press(Key.Home);
                 Assert.False(trim.IsEffectivelyVisible, "The trimmed title stays over the box being typed in.");
                 real.Shoot("title-typing");
                 // The title's first letter stays where it was when the box takes over.
-                Assert.Equal(trimmed, Ink(), 1.0);
+                Assert.Equal(trimmed, Ink(dark: false), 1.0);
             }
             finally { real.Window.Width = 1200; }
         });

@@ -28,7 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - KillerNotes has a new look in every theme but 98SE. Buttons, tabs, tags and lists look cut from paper, corners are square, headings and the open tab's name stand on a marker stroke, and all icons are new. On Windows and Linux, the graph, the sketch pad, the Killculator, the keyboard map and the shortcut list have it too. A font you picked for group names stays.
-- In every theme but 98SE, a note's title color is now a marker stroke behind its name, in the list, over the note and in the open tab. Where a color is still in the letters, such as in group names, it is darkened or lightened until it's easy to read.
+- In every theme but 98SE, the names of notes and groups stand on a marker stroke in their color, or in gray without one, in the list and over the note. Group names are larger. Where a color is still in the letters, such as on a closed tab, it is darkened or lightened until it's easy to read.
 - On Windows and Linux, the icons beside the note list are larger and come in three sizes, from a right-click there or with `Alt+Shift+Plus`, `Minus` and `0`. A click in the free space above them opens or closes the sidebar.
 - On Windows and Linux, some shortcuts are now the same in every Killer app: `Alt+Shift+K` opens the theme menu instead of `Ctrl+Shift+A` and `Alt+Shift+J` the language menu instead of `Alt+J`. New are `Ctrl+Q` to quit, `Alt+Shift+Y` for sync and `Ctrl+Shift+Z` as a second key for redo.
 - On Android, the icons in the side panel are about twice as large and easier to hit, and the lock and the list of notepads are among them.

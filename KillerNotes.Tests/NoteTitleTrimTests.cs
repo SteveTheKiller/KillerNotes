@@ -31,8 +31,9 @@ namespace KillerNotes.Tests
 
         private static Rect Bounds(FrameworkElement e, Visual root) => e.TransformToAncestor(root).TransformBounds(new Rect(e.RenderSize));
 
-        // The x of the first light pixel inside the title box, in the window as drawn.
-        private static int Ink(Window window, FrameworkElement root, TextBox box, string? shot)
+        // The x of the title's first letter inside its box, in the window as drawn. The trimmed title is in dark letters on
+        // its stroke, whose frayed edges are not looked at, and the one being typed is light on the page.
+        private static int Ink(Window window, FrameworkElement root, TextBox box, string? shot, int from, bool dark)
         {
             var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(root);
@@ -47,11 +48,11 @@ namespace KillerNotes.Tests
             int w = bitmap.PixelWidth;
             var pixels = new byte[w * bitmap.PixelHeight * 4];
             bitmap.CopyPixels(pixels, w * 4, 0);
-            for (int x = (int)at.Left; x < (int)at.Right; x++)
-                for (int y = (int)at.Top; y < (int)at.Bottom; y++)
+            for (int x = from; x < (int)at.Right; x++)
+                for (int y = (int)at.Top + 8; y < (int)at.Bottom - 8; y++)
                 {
-                    int i = (y * w + x) * 4;
-                    if ((pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3 > 140) return x;
+                    int i = (y * w + x) * 4, light = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+                    if (dark ? light < 70 : light > 140) return x;
                 }
             return -1;
         }
@@ -85,7 +86,7 @@ namespace KillerNotes.Tests
                 double whole = new FormattedText(Long, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face,
                     trim.FontSize, Brushes.White, 1.0).Width;
                 Assert.True(trim.ActualWidth < whole, "The trimmed title is as wide as the whole one.");
-                int trimmed = Ink(window, root, box, "title-trimmed");
+                int from = (int)Bounds(trim, root).Left - 1, trimmed = Ink(window, root, box, "title-trimmed", from, dark: true);
 
                 box.CaretBrush = Brushes.Transparent;   // the caret is not the title's first letter
                 box.Focus();
@@ -95,7 +96,7 @@ namespace KillerNotes.Tests
                 Assert.Equal(Visibility.Collapsed, ((FrameworkElement)trim.Parent).Visibility);
                 Assert.Equal(1.0, box.Opacity);
                 // The title's first letter stays where it was when the box takes over.
-                Assert.InRange(Ink(window, root, box, "title-typing"), trimmed - 1, trimmed + 1);
+                Assert.InRange(Ink(window, root, box, "title-typing", from, dark: false), trimmed - 1, trimmed + 1);
             }
             finally { ThemeManager.Apply(previous); }
         });

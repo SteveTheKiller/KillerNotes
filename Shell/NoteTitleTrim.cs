@@ -35,7 +35,7 @@ namespace KillerNotes.Shell
             TitleStroke.LettersChanged += PaintTitle;   // another theme, or the note's color
         }
 
-        /// <summary>The title in its note's color: on a stroke in it, or in 98SE in letters of it. A title being typed looks like any other text.</summary>
+        /// <summary>The title in its note's color, or the theme's gray: on a stroke in it, or in 98SE in letters of it. A title being typed looks like any other text.</summary>
         private void PaintTitle()
         {
             TitleStroke.IsPlain = TitleBox.IsKeyboardFocusWithin;
@@ -50,6 +50,7 @@ namespace KillerNotes.Shell
             var m = TitleBox.Margin;
             var inset = new Thickness(m.Left + TitleBox.Padding.Left + TitleTextInset, m.Top, m.Right + TitleBox.Padding.Right + TitleTextInset, m.Bottom);
             if (TitleStroke.Margin != inset) TitleStroke.Margin = inset;
+            TitleStroke.IsUnnamed = Models.Note.HasNoName(TitleBox.Text);
             double room = TitleBox.ActualWidth - TitleBox.Padding.Left - TitleBox.Padding.Right - 2 * TitleTextInset;
             bool trims = TitleBox.IsVisible && !TitleBox.IsKeyboardFocusWithin && room > 0 && TitleWidth() > room + 0.5;
             // The stroke is as wide as the copy, which then stands under the box's text without being seen.

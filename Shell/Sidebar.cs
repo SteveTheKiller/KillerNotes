@@ -68,12 +68,17 @@ namespace KillerNotes.Shell
             const double Around = 96;
             var font = TryFindResource("HeaderFont") as FontFamily ?? FontFamily;
             var weight = TryFindResource("HeaderFontWeight") is FontWeight w ? w : FontWeights.Normal;
-            double size = TryFindResource("HeaderFontSize") is double d ? d : 20, widest = 0;
+            double size = TryFindResource("HeaderFontSize") is double d ? d : 20, widest = 0, around = Around;
+            if (TryFindResource("PlainStrokeBrush") != null && !SystemParameters.HighContrast)   // on a stroke, larger (NameOnStroke.cs)
+            {
+                size *= Controls.NameOnStroke.Larger;
+                around += Controls.NameOnStroke.FromArrow + Controls.NameOnStroke.After;
+            }
             foreach (object row in _sidebarItems)
                 if (row is Models.GroupHeader g)
                     widest = Math.Max(widest, g.GutterWidth + TextWidth(this, g.Name, font, weight, size)
                         + (g.Count == 0 ? 0 : Math.Max(18, 12 + TextWidth(this, g.CountDisplay, FontFamily, FontWeights.Normal, 10))));
-            return _groupNamesWidth = widest == 0 ? 0 : widest + Around;
+            return _groupNamesWidth = widest == 0 ? 0 : widest + around;
         }
 
         /// <summary>After the list was filled: another width only when the group names need one.</summary>

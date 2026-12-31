@@ -119,7 +119,7 @@ namespace KillerNotes.Linux.Window.Tests
                 foreach (var (face, said) in names.Where(t => Names.Contains(t.Said.Text)))
                     if (said.GetVisualAncestors().OfType<Control>().TakeWhile(a => a != face).FirstOrDefault(a => In(real, a).Width + 0.6 * size < In(real, said).Width) is { } narrow)
                         wrong.Add($"{size:P0}: {said.Text} is cut off, {In(real, said).Width} in {In(real, narrow).Width} of {narrow.Name}");
-                if (real.Named<TextBlock>("TitleTrim").IsEffectivelyVisible) wrong.Add($"{size:P0}: the note's title is shortened");
+                if (real.Named<TextBlock>("TitleTrim") is { IsEffectivelyVisible: true, Opacity: > 0 }) wrong.Add($"{size:P0}: the note's title is shortened");
                 var field = real.Named<Grid>("SearchFieldContent");
                 if (field.IsEffectivelyVisible && real.Named<TextBlock>("SearchHint") is var hint
                     && hint.TextLayout.TextLines[0].HasCollapsed) wrong.Add($"{size:P0}: the search's hint is shortened");

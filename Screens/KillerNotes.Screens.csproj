@@ -72,6 +72,11 @@
     <Compile Include="..\Controls\MarkerStroke.cs" Link="MarkerStroke.cs" />
   </ItemGroup>
 
+  <!-- The color of the strokes behind the names of notes and groups (NameStroke.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\StrokeColor.cs" Link="StrokeColor.cs" />
+  </ItemGroup>
+
   <!-- The Killer icons (Kit/KillerIcon.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\KillerIconShapes.cs" Link="KillerIconShapes.cs" />

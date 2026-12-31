@@ -45,7 +45,8 @@ namespace KillerNotes.Tests
             Assert.True(badgeBox.Right <= rowBox.Right + 0.5, $"the count badge ran off the row ({badgeBox.Right:0.#} past {rowBox.Right:0.#})");
 
             var (_, shortName, shortBadge) = Header("Short");
-            Assert.True(Bounds(shortBadge, list).Left - Bounds(shortName, list).Right < 8, "a short name's count drifted away from it");
+            // The name's stroke reaches 10 past it.
+            Assert.True(Bounds(shortBadge, list).Left - Bounds(shortName, list).Right < 18, "a short name's count drifted away from it");
         });
 
         private static Rect Bounds(FrameworkElement element, Visual root) =>

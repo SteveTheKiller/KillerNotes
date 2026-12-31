@@ -234,11 +234,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- A group or trash header's note count (1.7.0): a small pill in the pane color, collapsed
-             when there is no count to show. -->
+        <!-- A group or trash header's note count (1.7.0): a small piece in the pane color, round only in 98SE and
+             collapsed when there is no count to show. -->
         <Style x:Key="SidebarCountBadge" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
-            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource CountCorners}"/>
             <Setter Property="Padding" Value="6,0,6,1"/>
             <Setter Property="MinWidth" Value="18"/>
             <Style.Triggers>
@@ -1211,8 +1211,11 @@
                                             <Border DockPanel.Dock="Right" Style="{StaticResource SidebarCountBadge}" Margin="6,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding CountDisplay}" FontSize="10" HorizontalAlignment="Center" Foreground="{DynamicResource DimTextBrush}"/>
                                             </Border>
-                                            <TextBlock x:Name="GroupNameText" Text="{Binding Name, Converter={StaticResource OwnDirectionText}}" FontSize="{DynamicResource HeaderFontSize}" FontWeight="{DynamicResource HeaderFontWeight}"
-                                                       FontFamily="{DynamicResource HeaderFont}" Margin="{DynamicResource HeaderTextMargin}"
+                                            <!-- On a stroke, and larger there (Controls/NameOnStroke.cs), which sets the size. -->
+                                            <controls:NameOnStroke Ink="{Binding NameBrush}" Owner="{Binding StrokeOwner}" Ground="{DynamicResource BackgroundBrush}"
+                                                                   LineSize="{DynamicResource HeaderFontSize}" StrokeHeight="{Binding StrokeHeight}" Margin="{DynamicResource HeaderTextMargin}" VerticalAlignment="Center">
+                                            <TextBlock x:Name="GroupNameText" Text="{Binding Name, Converter={StaticResource OwnDirectionText}}" FontWeight="{DynamicResource HeaderFontWeight}"
+                                                       FontFamily="{DynamicResource HeaderFont}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                                                 <!-- Colored per group when NameColor is set; the DataTrigger keeps
                                                      uncolored names on the theme-reactive TextBrush (issue #8) -->
@@ -1235,10 +1238,14 @@
                                                             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                                                                 <Setter Property="Tag" Value="{DynamicResource RowHoverBrush}"/>
                                                             </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasStroke, RelativeSource={RelativeSource AncestorType=controls:NameOnStroke}}" Value="True">
+                                                                <Setter Property="Foreground" Value="{Binding Letters, RelativeSource={RelativeSource AncestorType=controls:NameOnStroke}}"/>
+                                                            </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
+                                            </controls:NameOnStroke>
                                             </DockPanel>
                                     </DockPanel>
                                 </Border>
@@ -1367,9 +1374,18 @@
                                     </StackPanel>
                                     <!-- Colored per note when TitleColor is set; the DataTrigger keeps
                                          uncolored titles on the theme-reactive TextBrush (1.0.1, #1) -->
-                                    <!-- A title with a color stands on a stroke in that color, except in 98SE (Controls/NameOnStroke.cs). -->
-                                    <controls:NameOnStroke Ink="{Binding TitleBrush}" Owner="{Binding StrokeOwner}" Fill="{Binding Tag, ElementName=NoteName}"
+                                    <!-- A title stands on a stroke in its color or in gray, except in 98SE (Controls/NameOnStroke.cs). -->
+                                    <controls:NameOnStroke Ink="{Binding TitleBrush}" Owner="{Binding StrokeOwner}" IsUnnamed="{Binding IsUnnamed}" Ground="{DynamicResource BackgroundBrush}"
                                                            FlowDirection="{DynamicResource SidebarTextFlow}">
+                                    <controls:NameOnStroke.Style>
+                                        <Style TargetType="controls:NameOnStroke">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource SelectionBg}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:NameOnStroke.Style>
                                     <TextBlock x:Name="NoteName" Text="{Binding Title, Converter={StaticResource OwnDirectionText}}" FontSize="15" TextTrimming="CharacterEllipsis"
                                                FontFamily="{DynamicResource SidebarFont}"
                                                ToolTip="{Binding Title}">
@@ -1385,7 +1401,6 @@
                                                                     <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=Window}"/>
-                                                                    <Binding Path="Letters" RelativeSource="{RelativeSource AncestorType=controls:NameOnStroke}"/>
                                                                 </MultiBinding>
                                                             </Setter.Value>
                                                         </Setter>
@@ -1402,7 +1417,6 @@
                                                                     <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
                                                                     <Binding Path="Background" RelativeSource="{RelativeSource AncestorType=Window}"/>
-                                                                    <Binding Path="Letters" RelativeSource="{RelativeSource AncestorType=controls:NameOnStroke}"/>
                                                                 </MultiBinding>
                                                             </Setter.Value>
                                                         </Setter>
@@ -1415,6 +1429,10 @@
                                                         </MultiDataTrigger.Conditions>
                                                         <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                                                     </MultiDataTrigger>
+                                                    <!-- On a stroke the letters go with that and not with the row. -->
+                                                    <DataTrigger Binding="{Binding HasStroke, RelativeSource={RelativeSource AncestorType=controls:NameOnStroke}}" Value="True">
+                                                        <Setter Property="Foreground" Value="{Binding Letters, RelativeSource={RelativeSource AncestorType=controls:NameOnStroke}}"/>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
@@ -2006,8 +2024,8 @@
                 </TextBox>
                 <!-- A title the box can't hold, ending in an ellipsis like a tab's, shown in place of the box's text
                      while the title isn't being typed in (NoteTitleTrim.cs). -->
-                <!-- A title with a color has its stroke here too, under the box's own text. -->
-                <controls:NameOnStroke x:Name="TitleStroke" Visibility="Collapsed" IsHitTestVisible="False" VerticalAlignment="Center" Panel.ZIndex="-1"
+                <!-- The title has its stroke here too, under the box's own text. -->
+                <controls:NameOnStroke x:Name="TitleStroke" Visibility="Collapsed" IsHitTestVisible="False" VerticalAlignment="Center" Panel.ZIndex="-1" Ground="{DynamicResource TitleGroundBrush}"
                                        FlowDirection="{Binding FlowDirection, ElementName=TitleBox}">
                 <TextBlock x:Name="TitleTrim" TextTrimming="CharacterEllipsis"
                            Text="{Binding Text, ElementName=TitleBox}" Foreground="{Binding Foreground, ElementName=TitleBox}"

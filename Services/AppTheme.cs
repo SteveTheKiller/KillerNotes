@@ -130,6 +130,17 @@ namespace KillerNotes.Services
             d["GroupLineBottomCorners"] = new CornerRadius(0, 0, end, end);
             d["GroupLineBothCorners"] = new CornerRadius(end);
 
+            // The strokes behind the names of notes and groups (Controls/NameOnStroke.cs). One without a color of its own has
+            // the gray of the theme's buttons, and Light a dark one. Trash Polka's buttons are artwork, so its gray is made here.
+            // The note counts beside the groups are square, too. 98SE has no strokes and keeps its round counts.
+            d["CountCorners"] = new CornerRadius(theme == Theme.SE98 ? 7 : 0);
+            if (theme != Theme.SE98)
+            {
+                d["PlainStrokeBrush"] = theme == Theme.Light ? d["ChromeTextBrush"]
+                    : d["ThemeMotif"] is not true && d["SecondaryGrayBrush"] is SolidColorBrush gray ? gray : Frozen(PlainGray(d));
+                d["TitleGroundBrush"] = d["ContentPaneBrush"] is SolidColorBrush { Color.A: < 255 } ? d["BackgroundBrush"] : d["ContentPaneBrush"];
+            }
+
             // The ends of the sidebar's resize line fade in 98SE and are sharp everywhere else.
             d["SidebarGripFade"] = null;
             if (theme == Theme.SE98)
@@ -228,6 +239,15 @@ namespace KillerNotes.Services
                 d["DatabaseSelectionBrush"] = d["SelectionBg"];
                 d["DatabaseSelectionTextBrush"] = d["SelectionFg"];
             }
+        }
+
+        private static Color PlainGray(ResourceDictionary d)
+        {
+            var under = new System.Collections.Generic.List<(byte, byte, byte)>();
+            foreach (string key in new[] { "BackgroundBrush", "PaneBrush", "ContentPaneBrush" })
+                if (Controls.GrainTexture.PlainColor(d[key]) is { A: 255 } c) under.Add((c.R, c.G, c.B));
+            var (r, g, b) = Controls.StrokeColor.Gray(under);
+            return Color.FromRgb(r, g, b);
         }
 
         /// <summary>The group names' font.</summary>

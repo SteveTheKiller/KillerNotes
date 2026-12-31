@@ -39,6 +39,7 @@ namespace KillerNotes.Models
                 if (_title == value) return;
                 _title = value;
                 OnChanged(nameof(Title));
+                OnChanged(nameof(IsUnnamed));
                 OnChanged(nameof(AutomationName));
             }
         }
@@ -165,6 +166,9 @@ namespace KillerNotes.Models
         public bool HasTitleColor => TitleColor.Length > 0;
         /// <summary>Whose stroke stands behind the title (Controls/NameOnStroke.cs): the same shape under every name the note gets.</summary>
         public string StrokeOwner => "note " + Id;
+        /// <summary>The title is still what a new note starts with.</summary>
+        public bool IsUnnamed => HasNoName(Title);
+        internal static bool HasNoName(string? title) => string.IsNullOrWhiteSpace(title) || title == Services.LocaleManager.Loc("Str_Untitled");
         public Brush? TitleBrush
         {
             get
@@ -299,6 +303,10 @@ namespace KillerNotes.Models
         // Header-name binding helpers, mirroring Note.HasTitleColor / TitleBrush: the
         // DataTrigger switches to NameBrush only when a color is set, else theme TextBrush.
         public bool HasColor => NameColor.Length > 0;
+        /// <summary>Whose stroke stands behind the name (Controls/NameOnStroke.cs).</summary>
+        public string StrokeOwner => "group " + Path;
+        /// <summary>How high that is. The rows of the denser lists are closer, and 4 stay free between two strokes.</summary>
+        public double StrokeHeight => Density switch { 0 => 28, 1 => 26, _ => 23 };
         public Brush? NameBrush
         {
             get

@@ -79,6 +79,27 @@ namespace KillerNotes.Screens
             return 0.2126 * One(c.R) + 0.7152 * One(c.G) + 0.0722 * One(c.B);
         }
 
+        /// <summary>The stroke behind a name without a color of its own: the gray of a dark theme's buttons, and in Light a dark one
+        /// (Services/AppTheme.cs).</summary>
+        internal Color PlainStroke
+        {
+            get
+            {
+                if (HasInk) return Color("ChromeTextBrush");
+                var (r, g, b) = Controls.StrokeColor.Gray(new[] { "BackgroundBrush", "PaneBrush" }.SelectMany(Fills).Select(c => (c.R, c.G, c.B)));
+                return Avalonia.Media.Color.FromRgb(r, g, b);
+            }
+        }
+
+        /// <summary>A stroke in that color on one of the theme's fills, and the letters on it.</summary>
+        internal (Color Stroke, Color Letters) Stroke(Color own, string ground)
+        {
+            var (r, g, b) = Controls.StrokeColor.Shade((own.R, own.G, own.B), [.. Fills(ground).Select(c => (c.R, c.G, c.B))]);
+            return (Avalonia.Media.Color.FromRgb(r, g, b), Controls.StrokeColor.TakesDark((r, g, b)) ? Avalonia.Media.Color.FromRgb(0x11, 0x11, 0x11) : Colors.White);
+        }
+
+        private Color[] Fills(string name) => Brush(name) is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [Color(name)];
+
         internal static double Contrast(Color a, Color b)
         {
             double x = Luminance(a) + 0.05, y = Luminance(b) + 0.05;
@@ -89,7 +110,7 @@ namespace KillerNotes.Screens
         /// lighter or darker one that can (Controls/SelectedTitleConverter.cs).</summary>
         internal Color Readable(Color wanted, string ground)
         {
-            Color[] under = Brush(ground) is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [Color(ground)];
+            Color[] under = Fills(ground);
             double Score(Color color) => under.Min(g => Contrast(color, g));
             var end = Score(Colors.White) >= Score(Colors.Black) ? Colors.White : Colors.Black;
             for (int step = 0; step < 255; step++)

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace KillerNotes.Screens.Tests
 {
-    /// <summary>A note's name on a stroke in its title color, in the list and over the open note.</summary>
+    /// <summary>The names of notes and groups on a stroke in their color or in gray, in the list and over the open note.</summary>
     public sealed class NameStrokeTests : WithDatabase
     {
         private const string Long = "A name that goes on for so long that it needs three lines over the note and ends in dots in the list";
@@ -20,6 +20,9 @@ namespace KillerNotes.Screens.Tests
         {
             NoteStore.AddGroup("Admin");
             NoteStore.SetGroupColor("Admin", "#7D93B2");
+            string inner = "Admin" + NoteStore.GroupSep + "Inner";
+            NoteStore.AddGroup(inner, "Admin");
+            NoteStore.SetNoteGroup(Add("In the plain one", Notes.From("<P>words</P>")), inner);
             string[] colors = [.. Sheets.TitleColors, "#2B2B2B"];
             for (int i = 0; i < colors.Length; i++)
             {
@@ -28,9 +31,27 @@ namespace KillerNotes.Screens.Tests
                 if (i < 3) NoteStore.SetNoteGroup(one, "Admin");
             }
             Add("Plain", Notes.From("<P>words</P>"));
+            Add("", Notes.From("<P>words</P>"));
             long id = Add(title, Notes.From("<P>cables</P>"));
             NoteStore.SetTitleColor(id, open);
             _ = new Settings(Path.Combine(Folder, "settings.json")) { ["LastNote"] = NoteStore.ActiveDbFile + "|" + id, ["Theme"] = theme, ["Locale"] = language };
+        }
+
+        [Fact]
+        public async Task InTheTrashAStrokeIsFaint()
+        {
+            Add("Kept", Notes.From("<P>words</P>"));
+            NoteStore.Trash(Add("Thrown away", Notes.From("<P>words</P>")));
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = "Dark", ["TrashCollapsed"] = "0" };
+            await Phone.Run(Folder, phone =>
+            {
+                phone.App.OpenPanel();
+                phone.Settle();
+                phone.Picture("80-trash");
+                Panel Of(string text) => Assert.IsType<Panel>(phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text).GetVisualParent());
+                Assert.Equal((1.0, 0.55), (Of("Kept").Opacity, Of("Thrown away").Opacity));
+                Assert.Equal(phone.App.Kit.P.PlainStroke, Assert.Single(Strokes(Of("Thrown away"))).Ink);
+            });
         }
 
         private static Color? ColorOf(IBrush? brush) => (brush as ISolidColorBrush)?.Color;
@@ -41,8 +62,9 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Light", "EnUS", "#5CC44F")]
         [InlineData("Black", "EnUS", "#E8D44B")]
         [InlineData("TrashPolka", "EnUS", "#D7263D")]
+        [InlineData("Greed", "EnUS", "#E8D44B")]
         [InlineData("Dark", "Ar", "#E8D44B")]
-        public async Task AColoredNameStandsOnAStrokeAndAPlainOneDoesNot(string theme, string language, string open)
+        public async Task EveryNameStandsOnAStrokeThatCanBeToldFromWhatItLiesOn(string theme, string language, string open)
         {
             Start(theme, language, open);
             await Phone.Run(Folder, phone =>
@@ -51,10 +73,36 @@ namespace KillerNotes.Screens.Tests
                 phone.Settle();
                 phone.Picture($"80-{theme}-{language}-list");
                 TextBlock Name(string text) => phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text);
-                Assert.Equal(Color.Parse(open), Assert.Single(Strokes(Name("Rack").GetVisualParent()!)).Ink);
-                Assert.Contains(ColorOf(Name("Rack").Foreground), new Color?[] { Colors.White, Color.Parse("#111111") });
-                Assert.Empty(((Avalonia.Visual)Name("Plain").GetVisualParent()!).GetVisualChildren().OfType<NameStroke>());
-                Assert.True(Palette.Contrast(ColorOf(Name("Admin").Foreground)!.Value, phone.App.Kit.P.Color("BackgroundBrush")) >= 4.5);
+                NameStroke Under(string text) => Assert.Single(Strokes(Name(text).GetVisualParent()!));
+                var palette = phone.App.Kit.P;
+                Assert.Equal((palette.PlainStroke, palette.PlainStroke, Color.Parse("#7D93B2")), (Under("Plain").Ink!.Value, Under("Inner").Ink!.Value, Under("Admin").Ink!.Value));
+                Assert.Equal(Color.Parse(Sheets.TitleColors[1]), Under("Color 1").Ink);
+                foreach (string text in new[] { "Rack", "Plain", "Admin", "Inner", "Color 8" })
+                {
+                    Color ink = Under(text).Ink!.Value, letters = ColorOf(Name(text).Foreground)!.Value;
+                    Assert.Contains(letters, new[] { Colors.White, Color.Parse("#111111") });
+                    Assert.True(Palette.Contrast(letters, ink) >= 4.4, $"{text}: {letters} on {ink}");
+                }
+                // The open note's lies on the selection, and the last color is nearly the dark page's.
+                var fill = Assert.IsAssignableFrom<IGradientBrush>(palette["SelectionBg"]);
+                if (open is "#1EA54C" or "#5CC44F") Assert.True(fill.GradientStops.All(s => Palette.Contrast(Under("Rack").Ink!.Value, s.Color) >= 1.5), $"{Under("Rack").Ink}");
+                if (theme == "Dark") Assert.True(Palette.Contrast(Under("Color 8").Ink!.Value, palette.Color("BackgroundBrush")) >= 1.5);
+                Assert.Empty(((Avalonia.Visual)Name(phone.App.Kit.W["Untitled"]).GetVisualParent()!).GetVisualChildren().OfType<NameStroke>());
+                // A group's name is larger, and its number stays clear of the stroke.
+                Assert.True(Name("Admin").FontSize > Name("Plain").FontSize * 1.3);
+            });
+        }
+
+        [Fact]
+        public async Task ATitleNobodyHasTypedYetHasNoStroke()
+        {
+            Start("Dark", open: "", title: "");
+            await Phone.Run(Folder, phone =>
+            {
+                Assert.Empty(Strokes(phone.App.Note));
+                phone.App.Note.Title!.Text = "Typed";
+                phone.Settle();
+                Assert.Equal(phone.App.Kit.P.PlainStroke, Assert.Single(Strokes(phone.App.Note)).Ink);
             });
         }
 
@@ -111,8 +159,8 @@ namespace KillerNotes.Screens.Tests
                 phone.Settle();
                 Assert.Single(Strokes(phone.App.Note));
                 phone.App.Note.ColorTitle("");
-                Assert.Empty(Strokes(phone.App.Note));
-                Assert.Equal(phone.App.Kit.P.Color("TextBrush"), ColorOf(box.Foreground));
+                Assert.Equal(phone.App.Kit.P.PlainStroke, Assert.Single(Strokes(phone.App.Note)).Ink);
+                Assert.Equal(theme == "Light" ? Colors.White : Color.Parse("#111111"), ColorOf(box.Foreground));
             });
         }
     }
