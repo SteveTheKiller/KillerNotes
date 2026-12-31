@@ -81,7 +81,6 @@ namespace KillerNotes.Shell
         protected override void OnStateChanged(EventArgs e)
         {
             base.OnStateChanged(e);
-            // Square the corners when maximized (flush to the screen edges), round when floating.
             DwmChrome.SetRoundedCorners(this, rounded: RoundedCornersWanted());
             ShowMaximizeMark();
             AfterWindowStateChanged();

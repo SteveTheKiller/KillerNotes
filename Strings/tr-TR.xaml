@@ -277,6 +277,10 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Sol</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Sağ</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Simgeleri otomatik gizle</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Küçük</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Orta</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Büyük</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Kenar çubuğu simgelerinin boyutu</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Kenar çubuğunu sola / sağa taşı</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Tam ekran</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes hakkında</sys:String>

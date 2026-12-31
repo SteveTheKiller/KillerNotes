@@ -10,6 +10,7 @@ $localeFiles = [ordered]@{
     es='es.xaml'; de='de-DE.xaml'; fr='fr-FR.xaml'; tr='tr-TR.xaml'; zh='zh-TW.xaml'; 'zh-cn'='zh-CN.xaml'
     bn='bn.xaml'; ja='ja-JP.xaml'; ru='ru-RU.xaml'; kk='kk-KZ.xaml'; uk='uk-UA.xaml'; nb='nb-NO.xaml'; pt='pt-BR.xaml'; sl = 'sl-SI.xaml'; sv = 'sv-SE.xaml'; ko = 'ko-KR.xaml'
     ar = 'ar.xaml'; he = 'he-IL.xaml'; fa = 'fa-IR.xaml'; ur = 'ur-PK.xaml'; hi = 'hi-IN.xaml'; id = 'id-ID.xaml'
+    nl = 'nl-NL.xaml'; th = 'th-TH.xaml'
 }
 $dictionaries = [ordered]@{}
 foreach ($locale in $localeFiles.Keys) {

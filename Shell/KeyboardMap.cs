@@ -181,7 +181,7 @@ namespace KillerNotes.Shell
                     };
                     var bar = new Rectangle
                     {
-                        Height = 3, VerticalAlignment = VerticalAlignment.Bottom, RadiusX = 1.5, RadiusY = 1.5,
+                        Height = 3, VerticalAlignment = VerticalAlignment.Bottom, RadiusX = Services.AppTheme.Corner(1.5), RadiusY = Services.AppTheme.Corner(1.5),
                         Margin = new Thickness(3, 0, 3, 0), Visibility = Visibility.Collapsed,
                     };
                     var inner = new Grid();
@@ -190,7 +190,7 @@ namespace KillerNotes.Shell
                     inner.Children.Add(bar);
                     var key = new KeyCap
                     {
-                        Width = U * w - 4, Height = 44, CornerRadius = new CornerRadius(4),
+                        Width = U * w - 4, Height = 44, CornerRadius = new CornerRadius(Services.AppTheme.Corner(4)),
                         BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 4, 0),
                         Child = inner,
                     };

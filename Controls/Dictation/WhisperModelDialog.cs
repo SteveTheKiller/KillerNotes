@@ -77,7 +77,7 @@ namespace KillerNotes.Controls.Dictation
             var outer = new PickerBorder
             {
                 BorderThickness = new Thickness(1),
-                CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(7),
+                CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(0),
                 Margin = Application.Current.TryFindResource("DialogHaloMargin") is Thickness hm ? hm : new Thickness(20),
             };
             outer.SetResourceReference(Border.BorderBrushProperty, "WindowEdgeBrush");

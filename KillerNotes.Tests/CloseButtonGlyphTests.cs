@@ -25,21 +25,12 @@ namespace KillerNotes.Tests
             (string?)button.Attribute("Style") == "{StaticResource " + style + "}";
 
         [Fact]
-        public void TheDialogCloseStyleCarriesTheX()
-        {
-            var style = XDocument.Load(Path.Combine(Root(), "Controls", "AppStyles.xaml")).Descendants()
-                .Single(e => e.Name.LocalName == "Style" && e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "DialogCloseButton"));
-
-            Assert.Contains(style.Elements(), setter => (string?)setter.Attribute("Property") == "Content"
-                && (string?)setter.Attribute("Value") == "");
-        }
-
-        [Fact]
         public void EveryWindowCloseButtonDrawsItsX()
         {
             var blank = new List<string>();
             foreach (string file in Xaml())
-                foreach (var button in XDocument.Load(file).Descendants().Where(e => e.Name.LocalName == "Button" && UsesStyle(e, "ChromeCloseButton")))
+                foreach (var button in XDocument.Load(file).Descendants().Where(e => e.Name.LocalName == "Button"
+                             && (UsesStyle(e, "ChromeCloseButton") || UsesStyle(e, "OverlayCloseButton"))))
                     if (button.Attribute("Content") == null && !button.Nodes().Any())
                         blank.Add(Path.GetFileName(file) + " " + (string?)button.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml")));
 

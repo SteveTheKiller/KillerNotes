@@ -142,6 +142,90 @@ namespace KillerNotes.Linux.Window.Tests
         }, autohide: false);
 
         [Theory]
+        [InlineData(false, 1.0)]
+        [InlineData(true, 1.25)]
+        public Task AnotherRailSizeLeavesTheListItsWidth(bool right, double app) => Sidebar(async (real, main) =>
+        {
+            Do(main, "SelectSidebarSide", right);
+            main.ApplyAppScale(app); await Wait(real, 200);
+            double List() => Place(real, real.Named<Grid>("SidebarHost")).Width - Rail(real).Width;
+            double list = List();
+            string? saved = App.GetSetting("SidebarWidth");
+            foreach (var (size, rail, button) in new[] { (RailSize.Small, 24, 20), (RailSize.Large, 40, 36), (RailSize.Medium, 32, 28) })
+            {
+                RailSizes.Choose(size); await Wait(real, 300);
+                Assert.Equal(rail * app, Rail(real).Width, 1);
+                // Where they need more room than there is below the arrow, all the icons get smaller (FitRail).
+                double part = Place(real, real.Named<Button>("SettingsButton")).Width / (button * app);
+                Assert.True(Math.Abs(part - 1) < 0.01 || app > 1 && size == RailSize.Large && part is > 0.7 and < 1, $"{size} at {app}: {part}");
+                Assert.All(real.Named<StackPanel>("RailStack").GetVisualDescendants().OfType<KillerFamily.Controls.DrawnIconHolder>(), icon => Assert.Equal(button == 20 ? 16 : button - 8, icon.Size));
+                Assert.Equal(list, List(), 1);
+                Assert.True(Place(real, real.Named<Grid>("RailIcons")).Top >= Place(real, real.Named<Button>("SidebarToggleBtn")).Bottom);
+                Assert.Equal(size.ToString(), App.GetSetting("RailSize"));
+                real.Shoot($"railsize-{size}-{app * 100:0}");
+            }
+            Assert.Equal(saved, App.GetSetting("SidebarWidth"));
+
+            // A drag with the large rail saves the width without what that rail takes more.
+            RailSizes.Choose(RailSize.Large); await Wait(real, 200);
+            var grip = real.Named<Control>("SidebarResizeGrip");
+            Point from = grip.TranslatePoint(new Point(3, 200), real.Window)!.Value, to = from + new Vector(right ? -40 : 40, 0);
+            real.Window.MouseMove(from); real.Window.MouseDown(from, MouseButton.Left); real.Window.MouseMove(to); real.Window.MouseUp(to, MouseButton.Left);
+            await Wait(real, 200);
+            double dragged = List();
+            Assert.Equal(list + 40, dragged, 2);
+            RailSizes.Choose(RailSize.Medium); await Wait(real, 200);
+            Assert.Equal(dragged, List(), 1);
+        }, autohide: false);
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public Task ARailThatIsOutTakesTheNewSizeAndStillLeaves(bool right) => Sidebar(async (real, main) =>
+        {
+            Do(main, "SelectSidebarSide", right);
+            Do(main, "ToggleSidebar"); await Leave(real); await Wait(real, 400);
+            Rect page = Page(real);
+            double wide = real.Window.Bounds.Width;
+            real.Window.MouseMove(new(right ? wide - 2 : 2, 400)); await Wait(real, 900);
+            Assert.True(Shown(real));
+            RailSizes.Choose(RailSize.Large); await Wait(real, 400);
+            Assert.Equal(40, Rail(real).Width, 1);
+            Assert.Equal(page, Page(real));
+            await Leave(real);
+            Assert.False(Shown(real));
+        }, autohide: true);
+
+        /// <summary>Alt+Shift+Plus, Minus and 0, also while somebody writes, and nothing is written.</summary>
+        [Fact]
+        public Task TheKeysChooseTheRailsSize() => Sidebar(async (real, main) =>
+        {
+            real.WriteNote("Rail");
+            string note = real.Note;
+            foreach (var (key, physical, size) in new[]
+            {
+                (Key.OemPlus, PhysicalKey.Equal, RailSize.Large), (Key.OemPlus, PhysicalKey.Equal, RailSize.Large), (Key.OemMinus, PhysicalKey.Minus, RailSize.Medium),
+                (Key.OemMinus, PhysicalKey.Minus, RailSize.Small), (Key.D0, PhysicalKey.Digit0, RailSize.Medium), (Key.Add, PhysicalKey.NumPadAdd, RailSize.Large),
+                (Key.Insert, PhysicalKey.NumPad0, RailSize.Medium), (Key.Subtract, PhysicalKey.NumPadSubtract, RailSize.Small), (Key.NumPad0, PhysicalKey.NumPad0, RailSize.Medium),
+            })
+            {
+                real.Window.KeyPress(key, RawInputModifiers.Alt | RawInputModifiers.Shift, physical, null);
+                real.Window.KeyRelease(key, RawInputModifiers.Alt | RawInputModifiers.Shift, physical, null);
+                await Wait(real, 50);
+                Assert.Equal((key, size), (key, RailSizes.Current));
+            }
+            Assert.Equal(note, real.Note);
+            Assert.Contains("\"" + RailSizes.Keys + "\", \"Str_KS_RailSize\"", File.ReadAllText(Path.Combine(Sources(), "Shell", "ShortcutsTable.cs")));
+        }, autohide: false);
+
+        private static string Sources()
+        {
+            for (var at = new DirectoryInfo(AppContext.BaseDirectory); at != null; at = at.Parent)
+                if (File.Exists(Path.Combine(at.FullName, "KillerNotes.csproj"))) return at.FullName;
+            throw new DirectoryNotFoundException();
+        }
+
+        [Theory]
         [InlineData(false)]
         [InlineData(true)]
         public Task ALanguageChangeWhileFoldedKeepsTheSidebarsWidth(bool autohide) => Sidebar(async (real, main) =>
@@ -191,6 +275,7 @@ namespace KillerNotes.Linux.Window.Tests
             finally
             {
                 App.SetSetting("SidebarRailAutohide", "0");
+                RailSizes.Choose(RailSize.Medium);
                 if (App.GetSetting("SidebarCollapsed") == "1") Do(main, "ToggleSidebar");
                 await Wait(real, 400);
                 Do(main, "SelectSidebarSide", false);

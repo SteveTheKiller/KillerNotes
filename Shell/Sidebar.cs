@@ -24,15 +24,20 @@ namespace KillerNotes.Shell
         private double _sidebarBaseWidth = SidebarDefaultWidth;
 
         // First-run sidebar width and the drag bounds, all in SCREEN px. The dragged width is
-        // remembered across runs in the "SidebarWidth" setting. All of them include the rail.
+        // remembered across runs in the "SidebarWidth" setting. All of them include the medium rail, whatever
+        // size it has now, so the list keeps its width when the rail takes another one.
         private const double SidebarDefaultWidth = 308;
         private const double SidebarMinWidth = 238;
         private const double SidebarMaxWidth = 488;
+        private const double MediumRail = 32;
 
         // Rail column width, LOGICAL units (scales with the app zoom). Kept tight to the
-        // 28-logical RailButtons + their 2px inset so the strip hugs the icons instead of
+        // RailButtons + their 2px inset so the strip hugs the icons instead of
         // scaling empty air at high zoom - at 176% every spare logical unit is visible.
-        private const double RailW = 32;
+        private static double RailW => RailSizes.Width;
+
+        /// <summary>What the rail takes more than the medium one, or less, in logical units.</summary>
+        private static double RailExtra => RailW - MediumRail;
 
         /// <summary>
         /// The least the sidebar takes in logical units, so past it the sidebar grows with the zoom instead of cutting
@@ -47,10 +52,10 @@ namespace KillerNotes.Shell
             double sides = SidebarHeaderBlock.Margin.Left + SidebarHeaderBlock.Margin.Right
                 + (ScaleHost.TryFindResource("SidebarPanelMargin") is Thickness t ? t.Left + t.Right : 8);
             var dates = TryFindResource("SidebarFont") as FontFamily ?? FontFamily;
-            double least = Math.Max(NewNoteWidth() + sides + RailW,
+            double least = Math.Max(NewNoteWidth() + sides + MediumRail,
                 TextWidth(this, "2028-08-08 08:08", dates, FontWeights.Normal, 10) + AroundDate);
             // No wider than at 100%, where the user sets the width and a longer name ends in dots.
-            return Math.Ceiling(Math.Max(least, Math.Min(GroupNamesWidth(), _sidebarBaseWidth)));
+            return Math.Ceiling(Math.Max(least, Math.Min(GroupNamesWidth(), _sidebarBaseWidth))) + RailExtra;
         }
 
         private double _groupNamesWidth;   // as the sidebar was last sized for
@@ -79,7 +84,7 @@ namespace KillerNotes.Shell
 
         /// <summary>Expanded sidebar column width in logical units for scale s: the
         /// remembered on-screen width, floored so everything in it fits.</summary>
-        private double ExpandedLogicalWidth(double s) => Math.Max(_sidebarBaseWidth / s, PanelMinLogical());
+        private double ExpandedLogicalWidth(double s) => Math.Max(_sidebarBaseWidth / s + RailExtra, PanelMinLogical());
 
         /// <summary>The sort button drops to its own row when New note with its word cannot share one with it, and
         /// comes back the moment it can.</summary>
@@ -149,6 +154,8 @@ namespace KillerNotes.Shell
             SidebarRail.SizeChanged += (_, _) => FitRail();
             RailStack.SizeChanged += (_, _) => FitRail();
             InitRailToggle();   // SidebarAutohide.cs
+            RailSizes.Changed += RefreshSidebarWidth;
+            Closed += (_, _) => RailSizes.Changed -= RefreshSidebarWidth;
         }
 
         // ---- Sidebar resize grip (MainWindow.xaml SidebarResizeGrip) ----
@@ -164,8 +171,8 @@ namespace KillerNotes.Shell
             if (_sidebarCollapsed) return;
 
             double s = _appScale <= 0 ? 1 : _appScale;
-            double min = Math.Max(SidebarMinWidth / s, PanelMinLogical());
-            double max = Math.Max(SidebarMaxWidth / s, min);
+            double min = Math.Max(SidebarMinWidth / s + RailExtra, PanelMinLogical());
+            double max = Math.Max(SidebarMaxWidth / s + RailExtra, min);
             // On a right-hand sidebar the grip is on the panel's left edge, so dragging left widens it.
             double change = _sidebarRight ? -e.HorizontalChange : e.HorizontalChange;
             double next = Math.Max(min, Math.Min(max, SidebarCol.ActualWidth + change));
@@ -186,7 +193,7 @@ namespace KillerNotes.Shell
         {
             double s = _appScale <= 0 ? 1 : _appScale;
             if (_sidebarCollapsed || SidebarCol.ActualWidth <= 0) return;
-            _sidebarBaseWidth = SidebarCol.ActualWidth * s;
+            _sidebarBaseWidth = (SidebarCol.ActualWidth - RailExtra) * s;
             App.SetSetting("SidebarWidth", _sidebarBaseWidth.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
@@ -478,8 +485,8 @@ namespace KillerNotes.Shell
             {
                 // Screen-constant bounds, floored at the logical minimum the toolbar
                 // needs (Max keeps Min <= Max when the zoom pushes 488/s under it).
-                SidebarCol.MinWidth = Math.Max(SidebarMinWidth / s, PanelMinLogical());
-                SidebarCol.MaxWidth = Math.Max(SidebarMaxWidth / s, SidebarCol.MinWidth);
+                SidebarCol.MinWidth = Math.Max(SidebarMinWidth / s + RailExtra, PanelMinLogical());
+                SidebarCol.MaxWidth = Math.Max(SidebarMaxWidth / s + RailExtra, SidebarCol.MinWidth);
                 SidebarCol.Width = new GridLength(ExpandedLogicalWidth(s));
             }
         }

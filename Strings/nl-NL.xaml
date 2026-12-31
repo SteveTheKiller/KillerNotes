@@ -451,6 +451,10 @@ Laat beide vakken leeg om zonder wachtwoord te delen.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Links</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Rechts</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Balk autom. verbergen</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Klein</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Middelgroot</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Groot</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Grootte van de pictogrammen in de zijbalk</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Zijbalk naar links / rechts verplaatsen</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Volledig scherm</sys:String>
     <sys:String x:Key="Str_KS_About">Over KillerNotes</sys:String>

@@ -8,8 +8,8 @@
        title bar's file name (FileNameFont, FileNameFontSize, FilenameBrush, ClearType), and
        " - <sub>" to the plain caption. That is how a dialog is titled ("KillerNotes  Databases").
      - The X is the family OverlayCloseButton with AboutCloseGlyph at DialogCloseWidth x
-       DialogCloseHeight. Never ChromeCloseButton: that is the main window's caption X, and on a
-       card it paints a filled red block.
+       DialogCloseHeight. Never ChromeCloseButton: that is the main window's caption X, whose red
+       fills the window's corner. This one has a small red piece of its own.
      - Dragging the bar moves the owning window. The host wires CloseRequested. -->
 <UserControl x:Class="KillerNotes.Controls.DialogTitleBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

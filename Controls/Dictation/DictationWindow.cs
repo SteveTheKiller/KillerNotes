@@ -54,7 +54,7 @@ namespace KillerNotes.Controls.Dictation
             WindowChrome.SetWindowChrome(this, new WindowChrome
             { CaptionHeight = 0, ResizeBorderThickness = new Thickness((flat ? 4 : 8) * KillerFamily.Windowing.DialogScale.Drawn(this)), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0) });
             _outerBorder.CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r
-                ? r : new CornerRadius(7);
+                ? r : new CornerRadius(0);
             double so = Application.Current.TryFindResource("PaneShadowOpacity") is double v ? v : 0.60;
             _outerBorder.Effect = so > 0
                 ? new DropShadowEffect
@@ -209,7 +209,7 @@ namespace KillerNotes.Controls.Dictation
             _outerBorder = new PickerBorder
             {
                 BorderThickness = new Thickness(1),
-                CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(7),
+                CornerRadius = Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(0),
                 // Flat themes are FLUSH from the first frame (DialogHaloMargin 0 on 98SE);
                 // EnsureCardChrome keeps this current across live switches.
                 Margin = TryFindResource("UseDialogCaption") is true ? new Thickness(0) : new Thickness(20),

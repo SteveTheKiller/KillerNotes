@@ -501,6 +501,10 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">A sinistra</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">A destra</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Nascondi icone automaticamente</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Piccole</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Medie</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Grandi</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Dimensione delle icone della barra laterale</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Sposta barra laterale sinistra / destra</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Schermo intero</sys:String>
     <sys:String x:Key="Str_KS_About">Informazioni su KillerNotes</sys:String>

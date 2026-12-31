@@ -529,6 +529,10 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Sidebar_Left">Trái</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Phải</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Tự động ẩn biểu tượng</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Nhỏ</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Vừa</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Lớn</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Kích thước biểu tượng trên thanh bên</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Di chuyển thanh bên trái / phải</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Toàn màn hình</sys:String>
     <sys:String x:Key="Str_KS_About">Giới thiệu KillerNotes</sys:String>

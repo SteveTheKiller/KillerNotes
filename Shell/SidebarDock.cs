@@ -129,8 +129,8 @@ namespace KillerNotes.Shell
         {
             var side = _sidebarRight ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             SidebarResizeGrip.HorizontalAlignment = side;
-            if (SidebarResizeGrip.Template?.FindName("hint", SidebarResizeGrip) is Rectangle hint)
-                hint.HorizontalAlignment = side;
+            if (SidebarResizeGrip.Template?.FindName("line", SidebarResizeGrip) is FrameworkElement line)
+                line.HorizontalAlignment = side;
         }
 
         // The note card's two insets also make room for the tab strip on its side (NoteTabs.cs), so
@@ -175,7 +175,8 @@ namespace KillerNotes.Shell
                  node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
                 if (node is ButtonBase) return;
 
-            // The rail's side card (Shell/NoteCards.cs): one checked tile per side, the kit's side glyphs, then Autohide rail.
+            // The rail's card (Shell/NoteCards.cs): one checked tile per side, the kit's side glyphs, then Autohide rail, and
+            // the rail's three sizes (RailSizes.cs).
             // A right-to-left interface mirrors the window, so the "left" side shows on the right: the
             // glyph and the key go by the side you see, and the right-to-left strings files already
             // name Str_Sidebar_Left as the right.
@@ -187,7 +188,8 @@ namespace KillerNotes.Shell
                 return new KillerFamily.Controls.CardTile((onScreenRight ? SidebarSide.Right : SidebarSide.Left).TileGlyph(),
                     Loc(side.StringKey()), onScreenRight ? "Alt+Shift+Right" : "Alt+Shift+Left", () => SelectSidebarSide(right))
                     { Checked = right == _sidebarRight };
-            }).Append(new KillerFamily.Controls.CardTile("\uE77A", Loc("Str_Sidebar_AutohideRail"), null, ToggleRailAutohide) { Checked = RailAutohides }));
+            }).Append(new KillerFamily.Controls.CardTile("\uE77A", Loc("Str_Sidebar_AutohideRail"), null, ToggleRailAutohide) { Checked = RailAutohides }), RailSizes.Tiles(Loc));
+            menu.PreviewKeyDown += (_, press) => { if (RailSizes.HandleKey(press)) menu.IsOpen = false; };
             Autohide.KeepFor(menu);
             menu.PlacementTarget = (UIElement)sender;
             menu.IsOpen = true;

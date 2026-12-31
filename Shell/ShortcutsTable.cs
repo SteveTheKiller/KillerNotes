@@ -130,6 +130,11 @@ namespace KillerNotes.Shell
                  (KbLayer.CtrlShift, "Equals", "Str_KS_AppSize"),
                  (KbLayer.CtrlShift, "Minus", "Str_KS_AppSize"),
                  (KbLayer.CtrlShift, "D0", "Str_KS_AppSize")]),
+            new("Alt+Shift+Plus / Minus / 0", "Str_KS_RailSize", "View",
+                [
+                 (KbLayer.AltShift, "Equals", "Str_KS_RailSize"),
+                 (KbLayer.AltShift, "Minus", "Str_KS_RailSize"),
+                 (KbLayer.AltShift, "D0", "Str_KS_RailSize")]),
             new("Ctrl+X / C", "Str_KS_CutCopy", "Edit", [(KbLayer.Ctrl, "X", "Str_Kb_Cut"), (KbLayer.Ctrl, "C", "Str_Kb_Copy")]),
             new("Ctrl+V", "Str_KS_Paste", "Edit", [(KbLayer.Ctrl, "V", "Str_Kb_Paste")]),
             new("Ctrl+Shift+V", "Str_KS_PastePlain", "Edit", [(KbLayer.CtrlShift, "V", "Str_Kb_PastePlain")]),

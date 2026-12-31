@@ -503,6 +503,10 @@
     <sys:String x:Key="Str_Sidebar_Left">دائیں</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">بائیں</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">آئیکنز خودکار طور پر چھپائیں</sys:String>
+    <sys:String x:Key="Str_Rail_Small">چھوٹا</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">درمیانہ</sys:String>
+    <sys:String x:Key="Str_Rail_Large">بڑا</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">سائیڈ بار کے آئیکنز کا سائز</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">سائیڈ بار دائیں / بائیں منتقل کریں</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">فل اسکرین</sys:String>
     <sys:String x:Key="Str_KS_About">KillerNotes کے بارے میں</sys:String>

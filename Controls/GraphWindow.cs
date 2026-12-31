@@ -101,7 +101,8 @@ namespace KillerNotes.Controls
             public int Degree;
             public string Group = "";
             public string? GroupHex;    // the sidebar color of the group this note lives in
-            public Ellipse Dot = null!;
+            public System.Windows.Shapes.Path Dot = null!;
+            public Point[]? Piece;      // the corners of its cut piece, null while it is a round dot
             public TextBlock Label = null!;
             // RENDER-time position. Writing a TranslateTransform never invalidates layout, where
             // Canvas.SetLeft/SetTop do - which is the difference between a frame that costs a
@@ -305,6 +306,15 @@ namespace KillerNotes.Controls
 
         private Button _maxBtn = null!;
 
+        /// <summary>The film grain of a surface. What can be clicked lies over it and stays clean.</summary>
+        private static Border Grain()
+        {
+            var grain = new Border { IsHitTestVisible = false };
+            grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush");
+            grain.SetResourceReference(OpacityProperty, "GrainOpacity");
+            return grain;
+        }
+
         private UIElement BuildChrome(string title)
         {
             var grid = new Grid();
@@ -329,6 +339,7 @@ namespace KillerNotes.Controls
             // caption band, so the client area underneath it belongs on the white work surface,
             // like every other 98SE app and like this app's own note list (2026-08-25).
             surface.SetResourceReference(Panel.BackgroundProperty, "GraphCanvasBrush");
+            surface.Children.Add(Grain());
             surface.Children.Add(_canvas);
             // Screen readers hear the keyboard's current node through this polite live region
             // (MoveKeyboardNode). Invisible and unclickable; it exists only to be read.
@@ -428,13 +439,9 @@ namespace KillerNotes.Controls
             // Border filling the same rectangle paints straight over the rounded corners and the
             // card comes out square (2026-08-23; the same trap BuildCanvas documents).
             var body = new Grid();
+            // The caption's grain. The canvas has its own, under the notes (Grain).
+            body.Children.Add(Grain());
             body.Children.Add(grid);
-            // Grain LAST and hit-test invisible, so it covers the caption and the canvas alike -
-            // the family rule that a pane's texture goes over its contents, not under them.
-            var grain = new Border { IsHitTestVisible = false };
-            grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush");
-            grain.SetResourceReference(OpacityProperty, "GrainOpacity");
-            body.Children.Add(grain);
 
             // A gray patch UNDER the grip, so the border stays skinny everywhere except the corner
             // the grab handle lives in - which is how Win98 itself did it. Without it the hatch
@@ -498,7 +505,12 @@ namespace KillerNotes.Controls
 
             StateChanged += (_, _) => { UpdateWindowCorners(); SyncMaxGlyph(); };
             KillerNotes.Services.ThemeManager.ThemeChanged += UpdateWindowCorners;
-            Closed += (_, _) => KillerNotes.Services.ThemeManager.ThemeChanged -= UpdateWindowCorners;
+            KillerNotes.Services.ThemeManager.ThemeChanged += ApplyNodeTheme;
+            Closed += (_, _) =>
+            {
+                KillerNotes.Services.ThemeManager.ThemeChanged -= UpdateWindowCorners;
+                KillerNotes.Services.ThemeManager.ThemeChanged -= ApplyNodeTheme;
+            };
             UpdateWindowCorners();
 
             // NO resize grip. WindowChrome's ResizeBorderThickness above already makes all four
@@ -533,7 +545,7 @@ namespace KillerNotes.Controls
         }
 
         private static CornerRadius CardRadius() =>
-            Application.Current?.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(7);
+            Application.Current?.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(0);
 
         private static DropShadowEffect? CardShadowOrNull()
         {
@@ -848,7 +860,7 @@ namespace KillerNotes.Controls
                 n.R = Math.Min(22, 6 + Math.Sqrt(n.Degree) * 3);   // size carries degree: hubs stand out
                 n.Accent = accent;
                 n.GroupBrush = ParseBrush(n.GroupHex) ?? accent;
-                n.Dot = new Ellipse
+                n.Dot = new System.Windows.Shapes.Path
                 {
                     Width = n.R * 2, Height = n.R * 2,
                     Fill = n.Ghost ? Brushes.Transparent : accent,
@@ -882,6 +894,8 @@ namespace KillerNotes.Controls
                 // Positioned by transform, never by Canvas.Left/Top - see Paint.
                 n.Dot.RenderTransform = n.DotMove;
                 n.Label.RenderTransform = n.LabelMove;
+                n.Dot.MouseEnter += (_, _) => Hover(n, true);
+                n.Dot.MouseLeave += (_, _) => Hover(n, false);
                 _canvas.Children.Add(n.Dot);
                 _canvas.Children.Add(n.Label);
             }
@@ -1148,8 +1162,8 @@ namespace KillerNotes.Controls
                 foreach (var (a, b) in _edges)
                 {
                     if (a.Dot.Visibility != Visibility.Visible || b.Dot.Visibility != Visibility.Visible) continue;
-                    ctx.BeginFigure(new Point(a.X, a.Y), false, false);
-                    ctx.LineTo(new Point(b.X, b.Y), true, false);
+                    ctx.BeginFigure(LineEnd(a, b), false, false);
+                    ctx.LineTo(LineEnd(b, a), true, false);
                 }
             g.Freeze();   // frozen: WPF can hand it straight to the render thread
             _edgeLayer.Data = g;
@@ -1159,14 +1173,55 @@ namespace KillerNotes.Controls
                 v.DotMove.X = v.X - v.R;
                 v.DotMove.Y = v.Y - v.R;
                 v.LabelMove.X = v.X - v.Label.DesiredSize.Width / 2;
-                v.LabelMove.Y = v.Y + v.R + 2;
+                v.LabelMove.Y = v.Y + v.R + 2 - v.Label.Padding.Top;
             }
+        }
+
+        // ── The piece a note is ──────────────────────────────────────────────────────────
+
+        // Five cuts of a square, as parts of its half width from the middle: top left, top right, bottom right, bottom left.
+        private static readonly double[][] Cuts =
+        [
+            [-0.98, -0.80, 0.84, -0.98, 0.98, 0.84, -0.86, 0.96], [-0.86, -0.98, 0.98, -0.82, 0.84, 0.98, -0.98, 0.82],
+            [-0.96, -0.94, 0.80, -0.86, 0.98, 0.96, -0.82, 0.84], [-0.80, -0.86, 0.96, -0.98, 0.86, 0.82, -0.98, 0.98],
+            [-0.98, -0.96, 0.94, -0.80, 0.82, 0.86, -0.84, 0.98],
+        ];
+
+        private static bool CutPaper => Application.Current?.TryFindResource("CutPaper") is true;
+
+        /// <summary>The corners of a note's piece in its own box, the same ones each time the graph opens. Null where a note is
+        /// a dot: in 98SE and in a Windows contrast theme.</summary>
+        private static Point[]? PieceOf(Node n)
+        {
+            if (!CutPaper) return null;
+            double[] c = Cuts[(n.Ghost ? n.Title.Sum(letter => letter) : (int)(n.Id % Cuts.Length)) % Cuts.Length];
+            var corners = new Point[4];
+            for (int i = 0; i < 4; i++) corners[i] = new Point(n.R + c[i * 2] * n.R, n.R + c[i * 2 + 1] * n.R);
+            return corners;
+        }
+
+        /// <summary>Where a line to another note begins. A written note covers the line's end, so that is its middle. A note that
+        /// isn't written yet is hollow, and there the line stops at its edge.</summary>
+        private static Point LineEnd(Node n, Node other)
+        {
+            var middle = new Point(n.X, n.Y);
+            if (!n.Ghost || n.Piece is not { } piece) return middle;
+            double dx = other.X - n.X, dy = other.Y - n.Y;
+            for (int i = 0; i < 4; i++)
+            {
+                Point from = piece[i], to = piece[(i + 1) % 4];
+                double ex = to.X - from.X, ey = to.Y - from.Y, fx = from.X - n.R, fy = from.Y - n.R, turn = dx * ey - dy * ex;
+                if (Math.Abs(turn) < 1e-9) continue;
+                double along = (fx * ey - fy * ex) / turn, at = (fx * dy - fy * dx) / turn;
+                if (along is > 0 and < 1 && at is >= 0 and <= 1) return new Point(n.X + dx * along, n.Y + dy * along);
+            }
+            return middle;
         }
 
         // ── Input ────────────────────────────────────────────────────────────────────────
 
         private Node? NodeAt(Point p) =>
-            _canvas.InputHitTest(p) is Ellipse el && el.Tag is Node n ? n : null;
+            _canvas.InputHitTest(p) is System.Windows.Shapes.Path { Tag: Node n } ? n : null;
 
         // ── Selection ────────────────────────────────────────────────────────────────────
         //
@@ -1185,6 +1240,20 @@ namespace KillerNotes.Controls
             StrokeDashArray = [3, 2],
         };
 
+        private Node? _over;   // the note under the pointer
+
+        private void Hover(Node n, bool on)
+        {
+            _over = on ? n : ReferenceEquals(_over, n) ? null : _over;
+            ApplyNodeOutline(n);
+        }
+
+        // Another theme can cut the notes or not, and changes the colors picked for them.
+        private void ApplyNodeTheme()
+        {
+            foreach (var n in _nodes) ApplyNodeOutline(n);
+        }
+
         private void SetSelected(Node n, bool on)
         {
             if (on) _selected.Add(n); else _selected.Remove(n);
@@ -1196,18 +1265,37 @@ namespace KillerNotes.Controls
         /// selected locked node still reads as locked instead of one state hiding the other.
         ///
         /// The ring goes outside the fill rather than replacing it, so a node keeps saying which
-        /// group it belongs to whatever else is true of it.</summary>
+        /// group it belongs to whatever else is true of it.
+        ///
+        /// A cut piece that is picked has the selection's color, and so has its name. One with a color of
+        /// its group keeps that. The ring is the words' color then, thin while the pointer is on the note.</summary>
         private void ApplyNodeOutline(Node n)
         {
-            bool sel = _selected.Contains(n);
-            n.Dot.Stroke = sel ? Res("SelectionBg", Colors.Yellow)
+            bool sel = _selected.Contains(n), over = ReferenceEquals(_over, n);
+            n.Piece = PieceOf(n);
+            bool cut = n.Piece != null;
+            if (!n.Ghost)
+            {
+                bool own = _miColor.IsChecked && !ReferenceEquals(n.GroupBrush, n.Accent);
+                n.Dot.Fill = cut && sel && !own ? Res("SelectionBg", Colors.Yellow) : _miColor.IsChecked ? n.GroupBrush : n.Accent;
+            }
+            n.Dot.Stroke = cut && (sel || over) ? Res("TextBrush", Colors.White)
+                         : sel ? Res("SelectionBg", Colors.Yellow)
                          : n.Locked ? Res("PrimaryBrush", Colors.Orange)
                          : n.Ghost ? Res("MutedTextBrush", Colors.Gray)
                          : (Brush?)n.Dot.Fill;
-            n.Dot.StrokeThickness = sel ? 3 : n.Locked ? 2 : n.Ghost ? 1.4 : 0;
+            n.Dot.StrokeThickness = cut && sel ? 2 : sel ? 3 : n.Locked ? 2 : n.Ghost ? 1.4 : cut && over ? 1 : 0;
+            double half = n.Dot.StrokeThickness / 2;
+            n.Dot.Data = n.Piece is { } piece ? CutTab.Shape(CutFace.Inside(piece, half))
+                : new EllipseGeometry(new Point(n.R, n.R), n.R - half, n.R - half);
+            // Room round the name for the color it stands on while its note is picked.
+            n.Label.Padding = cut ? new Thickness(5, 1, 5, 1) : new Thickness(0);
+            if (cut && sel) n.Label.SetResourceReference(TextBlock.BackgroundProperty, "SelectionBg");
+            else n.Label.ClearValue(TextBlock.BackgroundProperty);
+            n.Label.SetResourceReference(TextBlock.ForegroundProperty, cut && sel ? "SelectionFg" : n.Ghost ? "MutedTextBrush" : "TextBrush");
             // A DoubleCollection is measured in multiples of the stroke thickness, so this stays
             // the same dash pattern at either thickness rather than needing a value per state.
-            n.Dot.StrokeDashArray = n.Locked ? [1.6, 1.2] : null;
+            n.Dot.StrokeDashArray = n.Locked ? [1.6, 1.2] : n.Ghost && !sel ? [3, 2] : null;
         }
 
         /// <summary>The one place allowed to change a lock, because it is the one place that keeps
@@ -2467,17 +2555,9 @@ namespace KillerNotes.Controls
         /// sidebar itself is the legend.</summary>
         private void ApplyNodeColors()
         {
-            bool byGroup = _miColor.IsChecked;
-            foreach (var v in _nodes)
-            {
-                if (v.Ghost) continue;   // a ghost belongs to no group; it stays an outline
-                var b = byGroup ? v.GroupBrush : v.Accent;
-                v.Dot.Fill = b;
-                // Never overwrite a selection ring - recoloring while something is selected would
-                // silently drop the one thing telling you what you had chosen. The outline owns
-                // every other ring too (lock), so it decides what the stroke is.
-                if (!_selected.Contains(v)) ApplyNodeOutline(v);
-            }
+            // A ghost belongs to no group; it stays an outline. The outline decides the fill and the
+            // ring together, so a picked or locked note still looks picked or locked.
+            foreach (var v in _nodes) ApplyNodeOutline(v);
         }
 
         private void ApplyLabelVisibility()

@@ -621,9 +621,9 @@ namespace KillerNotes.Controls
         private static FrameworkElement SliderThumbHandle(double width, double height)
         {
             var handle = new Grid { Width = width, Height = height, IsHitTestVisible = false };
-            var modern = new Border { Padding = new Thickness(1.5), CornerRadius = new CornerRadius(2) };
+            var modern = new Border { Padding = new Thickness(1.5) };
             modern.SetResourceReference(Border.BackgroundProperty, "RadioAccent");
-            var inner = new Border { CornerRadius = new CornerRadius(0.5) };
+            var inner = new Border();
             inner.SetResourceReference(Border.BackgroundProperty, "ScrollThumbHoverBrush");
             modern.Child = inner;
             var classic = new Grid();

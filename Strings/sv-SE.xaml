@@ -499,6 +499,10 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Vänster</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Höger</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Dölj ikonerna automatiskt</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Små</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Medelstora</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Stora</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytta sidofältet till vänster/höger</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Helskärm</sys:String>
     <sys:String x:Key="Str_KS_About">Om KillerNotes</sys:String>

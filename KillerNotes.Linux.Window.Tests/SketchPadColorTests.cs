@@ -60,8 +60,8 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
-        /// <summary>A title built in code stands on Light's marker stroke like every other title, also in the color picker, whose
-        /// name starts with another word.</summary>
+        /// <summary>A title built in code stands on the marker stroke like every other title in every theme but 98SE, also in the
+        /// color picker, whose name starts with another word.</summary>
         [Theory]
         [InlineData("KillerNotes", 6)]
         [InlineData("ColorNotes", 5)]
@@ -73,7 +73,7 @@ namespace KillerNotes.Linux.Window.Tests
             box.Show();
             try
             {
-                foreach (var (theme, stroke) in new[] { (Theme.Light, true), (Theme.Dark, false) })
+                foreach (var (theme, stroke) in new[] { (Theme.Light, true), (Theme.SE98, false), (Theme.Dark, true) })
                 {
                     ThemeManager.Apply(theme);
                     await Task.Delay(200);

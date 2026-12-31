@@ -178,7 +178,7 @@ namespace KillerNotes.Tests
                 ((MenuItem)Field(g, "_miColor")).IsChecked = true;
                 Invoke(g, "ApplyNodeColors");
 
-                var dot = Of<System.Windows.Shapes.Ellipse>(locked, "Dot");
+                var dot = Of<System.Windows.Shapes.Path>(locked, "Dot");
                 Assert.Same(System.Windows.Media.Brushes.Red, dot.Fill);
                 Assert.NotSame(dot.Fill, dot.Stroke);   // the ring is its own color, not the fill's
                 Assert.Equal(2, dot.StrokeThickness);

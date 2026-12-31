@@ -276,6 +276,10 @@
     <sys:String x:Key="Str_Sidebar_Left">左侧</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">右侧</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">自动隐藏图标</sys:String>
+    <sys:String x:Key="Str_Rail_Small">小</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">中</sys:String>
+    <sys:String x:Key="Str_Rail_Large">大</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">侧边栏图标大小</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">侧边栏移到左 / 右侧</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">全屏</sys:String>
     <sys:String x:Key="Str_KS_About">关于 KillerNotes</sys:String>

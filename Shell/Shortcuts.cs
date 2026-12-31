@@ -229,6 +229,9 @@ namespace KillerNotes.Shell
                 return;
             }
 
+            // Alt+Shift+Plus, Minus and 0: the icon rail's size (RailSizes.cs).
+            if (RailSizes.HandleKey(e)) return;
+
             // ── The Alt layer ────────────────────────────────────────────────────────────
             //
             // Alt+key arrives as Key.System with the real key in SystemKey (Alt traditionally

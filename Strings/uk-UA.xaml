@@ -528,6 +528,10 @@
     <sys:String x:Key="Str_Sidebar_Left">Ліворуч</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Праворуч</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Автоматично ховати піктограми</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Малі</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Середні</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Великі</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Розмір піктограм бічної панелі</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемістити бічну панель ліворуч / праворуч</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Повноекранний режим</sys:String>
     <sys:String x:Key="Str_KS_About">Про KillerNotes</sys:String>

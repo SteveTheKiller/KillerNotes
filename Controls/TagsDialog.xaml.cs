@@ -112,7 +112,7 @@ namespace KillerNotes.Controls
 
             var swatch = new Border
             {
-                Width = 14, Height = 14, CornerRadius = new CornerRadius(3),
+                Width = 14, Height = 14, CornerRadius = new CornerRadius(AppTheme.Corner(3)),
                 Background = BrushFromHex(colorHex), VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(2, 0, 10, 0),
             };

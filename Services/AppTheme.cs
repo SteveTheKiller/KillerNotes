@@ -15,6 +15,9 @@ namespace KillerNotes.Services
     /// </summary>
     internal static class AppTheme
     {
+        /// <summary>A small piece the app draws itself is square. In 98SE it keeps the rounding it always had there.</summary>
+        internal static double Corner(double classic) => ThemeManager.Current == Theme.SE98 ? classic : 0;
+
         /// <summary>Call once before ThemeManager.Initialize or InitializeInstaller.</summary>
         internal static void Configure()
         {
@@ -126,6 +129,19 @@ namespace KillerNotes.Services
             d["GroupLineTopCorners"] = new CornerRadius(end, end, 0, 0);
             d["GroupLineBottomCorners"] = new CornerRadius(0, 0, end, end);
             d["GroupLineBothCorners"] = new CornerRadius(end);
+
+            // The ends of the sidebar's resize line fade in 98SE and are sharp everywhere else.
+            d["SidebarGripFade"] = null;
+            if (theme == Theme.SE98)
+            {
+                var ends = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
+                ends.GradientStops.Add(new GradientStop(Colors.Transparent, 0));
+                ends.GradientStops.Add(new GradientStop(Colors.Black, 0.045));
+                ends.GradientStops.Add(new GradientStop(Colors.Black, 0.955));
+                ends.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
+                ends.Freeze();
+                d["SidebarGripFade"] = ends;
+            }
 
             // The editor pane's inner sunken ring sits PaneBevelInnerMargin inside its outer one.
             if (!d.Contains("ContentPaneInnerMargin"))

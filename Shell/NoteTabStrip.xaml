@@ -36,32 +36,6 @@
   </ControlTemplate>
   <!-- A tab's label in the note's title color, lifted to readable contrast as its sidebar row's is. -->
   <controls:SelectedTitleConverter x:Key="TabTitleConverter"/>
-  <!-- The family close button (KillerShot Controls/FilesStyles.xaml). -->
-  <Style x:Key="DangerButton" TargetType="Button">
-   <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="FontFamily" Value="{DynamicResource MonoFont}"/>
-   <Setter Property="FontSize" Value="11"/>
-   <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="b" Background="Transparent" CornerRadius="4">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{DynamicResource DangerRed}"/>
-       </Trigger>
-       <Trigger Property="IsPressed" Value="True">
-        <Setter Property="Foreground" Value="{DynamicResource DangerRed}"/>
-        <Setter TargetName="b" Property="Background" Value="#33C42B1C"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
  </UserControl.Resources>
  <!-- The note tabs. KillerShot's strip (Files/FilesWorkspace.xaml), which is KillerShell's: a band on
       the window, transparent inactive tabs split by a fading divider, and an opaque active tab that
@@ -143,6 +117,8 @@
             <Border x:Name="tabGrain" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=tabBd}"
                     Margin="{DynamicResource TabGrainMargin}" Background="{DynamicResource GrainTileBrush}" Opacity="0"/>
            </Grid>
+           <!-- The active tab is filled by a marker stroke where the theme has ink. Its name and its X stand on that. -->
+           <theme:MarkerBack x:Name="tabMark" Words="{Binding Title}" Fills="True" Visibility="Collapsed"/>
            <!-- 98SE: the outlines span the tab's whole drawn extent, so each carries the Win98 tab's cut top
                 corners (RetroTabCorners, below): one window-face pixel off each corner and a single diagonal
                 pixel, white on the left and black on the right, as Win98's own property sheet tabs. -->
@@ -166,14 +142,12 @@
            <DockPanel x:Name="tabContents" LastChildFill="True" VerticalAlignment="Center"
                       RenderTransform="{DynamicResource TabPlacementTransform}" RenderTransformOrigin="0.5,0.5">
             <Button x:Name="tabClose" DockPanel.Dock="Right" Content="x" Width="{DynamicResource NoteTabCloseSize}" Height="{DynamicResource NoteTabCloseSize}" Margin="{DynamicResource TabCloseMargin}"
-                    FontSize="{DynamicResource NoteTabCloseFontSize}" Padding="0" VerticalAlignment="Center" FocusVisualStyle="{x:Null}" Style="{StaticResource DangerButton}"
+                    FontFamily="{DynamicResource MonoFont}" FontSize="{DynamicResource NoteTabCloseFontSize}" Padding="0" VerticalAlignment="Center" FocusVisualStyle="{x:Null}" Style="{StaticResource TabCloseButton}"
                     ToolTip="{DynamicResource Str_TT_CloseTab}" Click="CloseTab_Click"
                     AutomationProperties.Name="{Binding CloseLabel}"/>
             <!-- A title too long for the tab fades out on the right and scrolls to its end while the
                  pointer is on the tab (KillerUI TabTitleScroll). -->
             <Grid Margin="6,0,0,0" VerticalAlignment="Center">
-            <!-- The active tab's name stands on a marker stroke where the theme has ink. -->
-            <theme:MarkerBack x:Name="tabMark" Words="{Binding Title}" Margin="-7,-3,-4,-3" Visibility="Collapsed"/>
             <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center"
                     controls:TabTitleScroll.HoverSource="{Binding ElementName=tabBd}">
              <StackPanel Orientation="Horizontal">
@@ -248,7 +222,6 @@
           </MultiDataTrigger>
           <DataTrigger Binding="{Binding IsActive}" Value="True">
            <Setter TargetName="tabBd" Property="CornerRadius" Value="{DynamicResource TabCornerRadius}"/>
-           <Setter TargetName="tabClose" Property="Style" Value="{StaticResource DangerButton}"/>
            <Setter TargetName="tabBd" Property="BlendProgress" Value="{Binding ActiveBlend, RelativeSource={RelativeSource AncestorType=kn:NoteTabStrip}}"/>
            <Setter TargetName="tabGrain" Property="Opacity" Value="{DynamicResource GrainOpacity}"/>
            <Setter TargetName="tabInk" Property="Visibility" Value="Visible"/>
@@ -278,6 +251,15 @@
             </Setter.Value>
            </Setter>
           </DataTrigger>
+          <!-- The X on the stroke has the name's color. 98SE has no stroke, and neither has a name with its own color. -->
+          <MultiDataTrigger>
+           <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsActive}" Value="True"/>
+            <Condition Binding="{Binding HasTitleColor}" Value="False"/>
+            <Condition Binding="{Binding UseRetroTabChrome}" Value="False"/>
+           </MultiDataTrigger.Conditions>
+           <Setter TargetName="tabClose" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
+          </MultiDataTrigger>
           <DataTrigger Binding="{Binding UseRetroTabChrome}" Value="True">
            <Setter TargetName="tabAccentLine" Property="Visibility" Value="Collapsed"/>
           </DataTrigger>

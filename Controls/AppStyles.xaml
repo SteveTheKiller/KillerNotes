@@ -46,17 +46,6 @@
          shadows from Controls.xaml; this app still lifts the format bar with this one. -->
     <DropShadowEffect x:Key="ShadowBar" Color="Black" BlurRadius="6" ShadowDepth="3" Direction="270" Opacity="0.38"/>
 
-    <!-- The FLOATING close: same shared template, all four hover-block corners rounded
-         (DialogCloseCornerRadius = SmallCornerRadius, 0 on a square theme). ONLY for the X's
-         that float INSET from a window corner - the About and Fonts overlays - where the
-         corner-following radius reads as a red square with three hard corners. A dialog
-         caption's X sits AT the card corner and stays on ChromeCloseButton, whose block
-         rounds with the card's top-right (2026-08-08). -->
-    <Style x:Key="DialogCloseButton" TargetType="Button" BasedOn="{StaticResource ChromeCloseButton}">
-        <Setter Property="Content" Value="&#xE8BB;"/>
-        <Setter Property="Tag" Value="{DynamicResource DialogCloseCornerRadius}"/>
-    </Style>
-
     <!-- THE dialog card chrome, defined ONCE. Every XAML dialog (Confirm, Password, Tags,
          Input, Databases) wraps its content in a ContentControl with this style instead of
          carrying its own copy of the shadow/border/bevel/grain stack - five inline copies of

@@ -53,6 +53,7 @@ public partial class App : Application
         KillerFamily.Layout.ShortcutHints.Initialize(GetSetting, SetSetting);
         AppTheme.MigrateSavedTheme();
         ThemeManager.Initialize();
+        KillerNotes.Shell.RailSizes.Init();
         Controls.AnimationSwitch.Start();
         // The order App.xaml merges them in: the theme first, then these.
         Resources.MergedDictionaries.Add(System.Windows.ResourceDictionary.Load("Controls/Controls.xaml"));

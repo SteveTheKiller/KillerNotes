@@ -598,8 +598,8 @@
                 </Button>
                 <!-- How sync stands, and the window behind it (NoteSyncing.cs). SyncSign in
                      Controls/SyncDialog.cs draws it and says what it means. It isn't there while the
-                     app has no way to sync. -->
-                <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource ChromeButton}" FontSize="12"
+                     app has no way to sync. The right half of the notepad's button then. -->
+                <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource TitleSideButton}" FontSize="12"
                         ToolTip="{DynamicResource Str_Sync_Title}"/>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
@@ -707,50 +707,17 @@
                      must never move - so the drag drives SidebarCol by hand and the content column
                      absorbs the change. It also keeps the drag from fighting the collapse
                      animation, which sets that same Width property (Sidebar.cs).
-                     ZIndex 50 keeps it above the pane's edge fades whatever the declaration
-                     order; 5px wide so the edge is grabbable without hunting for it. -->
-                <Thumb x:Name="SidebarResizeGrip" Grid.Column="0" Panel.ZIndex="50"
-                       HorizontalAlignment="Right" Width="5" Cursor="SizeWE"
+                     The kit's style draws the line, full length with sharp ends. In 98SE the ends fade
+                     (SidebarGripFade, Services/AppTheme.cs). -->
+                <Thumb x:Name="SidebarResizeGrip" Grid.Column="0" Style="{StaticResource SidebarResizeGrip}"
+                       OpacityMask="{DynamicResource SidebarGripFade}"
                        DragDelta="SidebarResizeGrip_DragDelta"
-                       DragCompleted="SidebarResizeGrip_DragCompleted">
-                    <Thumb.Template>
-                        <ControlTemplate TargetType="Thumb">
-                            <!-- Transparent, not empty: a Border with no Background is not
-                                 hit-testable, so the grip would be invisible AND unusable. -->
-                            <Border x:Name="grip" Background="Transparent">
-                                <!-- Full length with its ends faded out, KillerPDF's grip stops (1.9.7). -->
-                                <Rectangle x:Name="hint" Width="1" HorizontalAlignment="Right"
-                                           Fill="{DynamicResource PaneBorderBrush}" Opacity="0">
-                                    <Rectangle.OpacityMask>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="Transparent" Offset="0"/>
-                                            <GradientStop Color="Black" Offset="0.045"/>
-                                            <GradientStop Color="Black" Offset="0.955"/>
-                                            <GradientStop Color="Transparent" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="hint" Property="Opacity" Value="1"/>
-                                </Trigger>
-                                <!-- Grabbed: the line lights to the accent, so the edge you are
-                                     dragging is unmistakable while the pointer is off over the
-                                     content pane. -->
-                                <Trigger Property="IsDragging" Value="True">
-                                    <Setter TargetName="hint" Property="Opacity" Value="1"/>
-                                    <Setter TargetName="hint" Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Thumb.Template>
-                </Thumb>
+                       DragCompleted="SidebarResizeGrip_DragCompleted"/>
 
                 <!-- Icon rail on the inner lip: collapse chevron top; ? and theme pinned bottom.
-                     The rail column is a constant LOGICAL RailW=32 (Sidebar.cs), so it widens
-                     with the app zoom and its scaling icons never clip - and it hugs the
-                     28-logical buttons so high zoom doesn't scale up empty air. -->
+                     The rail column is RailW logical units wide (Sidebar.cs), 32 for the medium rail, so it
+                     widens with the app zoom and its scaling icons never clip - and it hugs the
+                     buttons so high zoom doesn't scale up empty air. -->
                 <Grid x:Name="SidebarRail" Grid.Column="1" Background="Transparent" MouseRightButtonUp="SidebarRail_MouseRightButtonUp">
                     <!-- Centered with no lean, so every glyph has the same space to the grab
                          handle as to the editor pane. -->
@@ -797,7 +764,7 @@
                         <!-- The group manager window (GroupManager.cs / Alt+Shift+O). -->
                         <Button x:Name="OrganizeRailBtn" Style="{StaticResource DrawnRailButton}"
                                 Margin="0,0,0,10" Click="OrganizeRail_Click">
-                            <fam:DrawnIconHolder Drawing="GroupsEdit" Size="20"/>
+                            <fam:DrawnIconHolder Drawing="GroupsEdit" Size="{DynamicResource RailGlyphSize}"/>
                         </Button>
                         <!-- Whole-notepad export (1.7.0, NewMenu.cs). EDE1 = export. -->
                         <Button x:Name="LibraryRailBtn" Style="{StaticResource RailButton}" Content="&#xEDE1;"
@@ -841,7 +808,7 @@
                         <Button x:Name="LineNumBtn"
                                 Margin="0,0,0,10" Click="LineNumbers_Click"
                                 Style="{StaticResource DrawnRailButton}" ToolTip="{DynamicResource Str_TT_LineNumbers}">
-                            <fam:DrawnIconHolder Drawing="LineNumbers" Size="20"/>
+                            <fam:DrawnIconHolder Drawing="LineNumbers" Size="{DynamicResource RailGlyphSize}"/>
                         </Button>
                         <!-- Outline of the open note's headings (Headings.cs / Alt+O). E8A4 = an
                              indented list; accent-colored while the pane is open. -->
@@ -855,7 +822,7 @@
                                 Margin="0,0,0,10" Click="Graph_Click"
                                 ToolTip="{DynamicResource Str_TT_Graph}"/>
                         <Button x:Name="ShortcutsRailBtn" Style="{StaticResource RailButton}" Content="?"
-                                FontFamily="Consolas" FontSize="22" Margin="0,0,0,10"
+                                FontFamily="Consolas" FontSize="{DynamicResource RailTextGlyphSize}" Margin="0,0,0,10"
                                 Click="ShortcutHelp_Click" ToolTip="{DynamicResource Str_TT_Shortcuts}"/>
                         <!-- F2B7 (LocaleLanguage - globe with characters in front): language picker,
                              opens the locale menu upward (Controls/LanguageMenu.cs fills it on click
@@ -932,7 +899,7 @@
                                  chevron beside New note is the split half (1.7.0, NewMenu.cs): the
                                  other ways to start a note, which used to sit on the note menu. -->
                             <DockPanel x:Name="NewNoteSplit" Grid.Column="0">
-                            <Button x:Name="NewMenuBtn" DockPanel.Dock="Right" Style="{StaticResource NewNoteButton}"
+                            <Button x:Name="NewMenuBtn" DockPanel.Dock="Right" controls:CutFace.Split="new" Style="{StaticResource NewNoteButton}"
                                     AutomationProperties.Name="{DynamicResource Str_TT_NewMenu}"
                                     Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="22" Height="30"
                                     Padding="0" Margin="1,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -943,7 +910,7 @@
                             </Button>
                             <!-- 1.7.0: the UI font with the plus glyph, so the brush lettering stays on the
                                  wordmark. The sidebar is never too narrow for the word (Sidebar.cs). -->
-                            <Button x:Name="NewNoteBtn" Style="{StaticResource NewNoteButton}"
+                            <Button x:Name="NewNoteBtn" controls:CutFace.Split="new" Style="{StaticResource NewNoteButton}"
                                     Click="NewNote_Click" HorizontalAlignment="Stretch"
                                     Height="30" MinWidth="34" Padding="10,1" FontFamily="{DynamicResource UiFont}" FontSize="13" FontWeight="SemiBold"
                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -2825,10 +2792,9 @@
                             <Button Content="&#xE70D;" Click="FindNext_Click"
                                     Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="26" Height="24"
                                     ToolTip="{DynamicResource Str_TT_FindNext}"/>
-                            <!-- The shared caption X: the glyph and the red hover live in the
-                                 style, so this close matches every other close in the app. -->
-                            <Button Click="FindClose_Click" Style="{StaticResource DialogCloseButton}" AutomationProperties.Name="{DynamicResource Str_TT_FindClose}"
-                                    Width="26" Height="24" VerticalAlignment="Center"
+                            <!-- The X of every card and dialog. -->
+                            <Button Click="FindClose_Click" Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}" AutomationProperties.Name="{DynamicResource Str_TT_FindClose}"
+                                    Width="26" Height="24" VerticalAlignment="Center" Margin="{DynamicResource CaptionCloseGap}"
                                     ToolTip="{DynamicResource Str_TT_FindClose}"/>
                         </StackPanel>
 

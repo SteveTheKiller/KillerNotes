@@ -566,7 +566,7 @@ namespace KillerNotes.Controls.Sketch
         /// square-cornered theme gets square corners, and its square bevel then meets the card
         /// edge instead of cutting across a rounded one.</summary>
         private static CornerRadius CardRadius() =>
-            Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(7);
+            Application.Current.TryFindResource("WindowCornerRadius") is CornerRadius r ? r : new CornerRadius(0);
 
         // Rounded floating card normally; squared off and flush (no halo / shadow) when maximized.
         private void UpdateWindowCorners()

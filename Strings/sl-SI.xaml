@@ -447,6 +447,10 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Levo</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Desno</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Samodejno skrij ikone</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Majhne</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Srednje</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Velike</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Velikost ikon v stranski vrstici</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Premakni stransko vrstico levo / desno</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Celozaslonski način</sys:String>
     <sys:String x:Key="Str_KS_About">O programu KillerNotes</sys:String>

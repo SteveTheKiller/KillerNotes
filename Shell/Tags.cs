@@ -79,7 +79,7 @@ namespace KillerNotes.Shell
             catch { swatchBrush = Brushes.Gray; }
             var swatch = new Border
             {
-                Width = 10, Height = 10, CornerRadius = new CornerRadius(2),
+                Width = 10, Height = 10, CornerRadius = new CornerRadius(AppTheme.Corner(2)),
                 Background = swatchBrush, VerticalAlignment = VerticalAlignment.Center,
             };
 

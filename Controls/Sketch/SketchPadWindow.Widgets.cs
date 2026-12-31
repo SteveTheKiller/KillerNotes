@@ -88,7 +88,7 @@ namespace KillerNotes.Controls.Sketch
 
         private Button FillButton()
         {
-            _fillSquare = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(2), BorderThickness = new Thickness(1.5), Background = Brushes.Transparent };
+            _fillSquare = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(Services.AppTheme.Corner(2)), BorderThickness = new Thickness(1.5), Background = Brushes.Transparent };
             _fillSquare.Ink(Border.BorderBrushProperty);
             var b = new Button
             {
@@ -308,15 +308,20 @@ namespace KillerNotes.Controls.Sketch
             var b = new PressableBorder
             {
                 Width = 22, Height = 22,
-                Background = new SolidColorBrush(c), Margin = new Thickness(0, 0, 6, 0),
-                BorderThickness = new Thickness(1),
+                Background = Brushes.Transparent, Margin = new Thickness(0, 0, 6, 0),
                 Cursor = Cursors.Hand,
                 Invoked = () => PickColor(c),
             };
-            // Radius from the theme, not a hardcoded 3. A square-cornered palette squares these off
-            // with everything else in it - a Win98 color swatch is a hard-edged square.
-            b.SetResourceReference(Border.CornerRadiusProperty, "SmallCornerRadius");
-            b.SetResourceReference(Border.BorderBrushProperty, "InputBorderBrush");
+            // The color is a piece of paper like the buttons beside it, each cut its own way. In 98SE it is
+            // the hard-edged square it was there.
+            var face = new CutFace { Background = new SolidColorBrush(c), BorderThickness = new Thickness(1), Apart = true };
+            face.SetResourceReference(Border.CornerRadiusProperty, "SmallCornerRadius");
+            face.SetResourceReference(Border.BorderBrushProperty, "InputBorderBrush");
+            CutTab.SetPlace(face, _swatchRow.Children.Count);
+            b.Child = face;
+            b.MouseEnter += (_, _) => face.Lifted = true;
+            b.MouseLeave += (_, _) => face.Lifted = false;
+            b.MouseLeftButtonDown += (_, _) => face.Lifted = false;
             Tip(b, $"#{c.R:X2}{c.G:X2}{c.B:X2}");
             // Tip names it with the hex code, which a screen reader spells out; the spoken name is its color word.
             System.Windows.Automation.AutomationProperties.SetName(b, SpokenColor.Name(c));

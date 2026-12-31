@@ -85,10 +85,8 @@ namespace KillerNotes.Shell
             InitMenuButtons();                                   // ThemeFlyout.cs
             UpdateThemeSwatchSelection();                        // ThemeFlyout.cs
             UpdateAccentStrip(animate: false);
-            SquareNewNoteSplit();                                // NewMenu.cs
             Services.ThemeManager.ThemeChanged += () =>
             {
-                SquareNewNoteSplit();
                 UpdateThemeSwatchSelection();
                 UpdateAccentStrip(animate: false);
                 ApplyThemeElevation();

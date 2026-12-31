@@ -215,6 +215,7 @@ namespace KillerNotes
             KillerFamily.Layout.ShortcutHints.Initialize(GetSetting, SetSetting);
             Services.AppTheme.MigrateSavedTheme();
             Services.ThemeManager.Initialize();
+            KillerNotes.Shell.RailSizes.Init();
             Services.FilmGrain.Initialize();       // after the theme, before the window is built
 
             if (!KillerNotes.Shell.MainWindow.DemoMode) Services.EngineHost.SyncMeans = KillerNotes.Shell.MainWindow.WaysToSync();

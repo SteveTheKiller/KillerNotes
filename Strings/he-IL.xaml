@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_Sidebar_Left">ימין</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">שמאל</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">הסתרה אוטומטית של הסמלים</sys:String>
+    <sys:String x:Key="Str_Rail_Small">קטן</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">בינוני</sys:String>
+    <sys:String x:Key="Str_Rail_Large">גדול</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">גודל הסמלים בסרגל הצד</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">העברת סרגל הצד ימינה / שמאלה</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">מסך מלא</sys:String>
     <sys:String x:Key="Str_KS_About">אודות KillerNotes</sys:String>

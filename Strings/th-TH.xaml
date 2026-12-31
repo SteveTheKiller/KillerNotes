@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_Sidebar_Left">ซ้าย</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">ขวา</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">ซ่อน&#8203;แถบ&#8203;ไอคอน&#8203;อัตโนมัติ</sys:String>
+    <sys:String x:Key="Str_Rail_Small">เล็ก</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">ปานกลาง</sys:String>
+    <sys:String x:Key="Str_Rail_Large">ใหญ่</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">ขนาด&#8203;ไอคอน&#8203;ใน&#8203;แถบด้านข้าง</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">ย้าย&#8203;แถบด้านข้าง&#8203;ไป&#8203;ทาง&#8203;ซ้าย / ขวา</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">เต็มหน้าจอ</sys:String>
     <sys:String x:Key="Str_KS_About">เกี่ยวกับ KillerNotes</sys:String>

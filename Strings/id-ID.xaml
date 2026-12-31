@@ -503,6 +503,10 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Sidebar_Left">Kiri</sys:String>
     <sys:String x:Key="Str_Sidebar_Right">Kanan</sys:String>
     <sys:String x:Key="Str_Sidebar_AutohideRail">Sembunyikan ikon otomatis</sys:String>
+    <sys:String x:Key="Str_Rail_Small">Kecil</sys:String>
+    <sys:String x:Key="Str_Rail_Medium">Sedang</sys:String>
+    <sys:String x:Key="Str_Rail_Large">Besar</sys:String>
+    <sys:String x:Key="Str_KS_RailSize">Ukuran ikon bilah samping</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Pindahkan bilah samping ke kiri / kanan</sys:String>
     <sys:String x:Key="Str_KS_Fullscreen">Layar penuh</sys:String>
     <sys:String x:Key="Str_KS_About">Tentang KillerNotes</sys:String>

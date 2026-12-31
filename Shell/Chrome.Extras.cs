@@ -91,7 +91,7 @@ namespace KillerNotes.Shell
         // every time Windows re-asks, which it does on every DPI change, monitor change and restore.
         partial void CoverWholeMonitor(ref bool whole) => whole = _fullscreen;
 
-        // ---- Windows 11 rounded corners (DWMWA_WINDOW_CORNER_PREFERENCE = 33) ----
+        // ---- Windows 11 rounds a window's corners unless it is told not to (DWMWA_WINDOW_CORNER_PREFERENCE = 33) ----
         // No-op on Windows 10 and earlier; the OS draws the drop shadow for us either way.
 
         [DllImport("dwmapi.dll")]
@@ -99,8 +99,6 @@ namespace KillerNotes.Shell
 
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWCP_DONOTROUND = 1;
-        private const int DWMWCP_ROUND      = 2;
-        private const int DWMWCP_ROUNDSMALL = 3;
         private const int DWMWA_BORDER_COLOR = 34;
 
         /// <summary>Tints the Win11 DWM frame border to the theme's PaneBorderBrush so the
@@ -154,8 +152,7 @@ namespace KillerNotes.Shell
             bool rounded = !maximized && !snapped && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
             if (_cornerState == (rounded, snapped, fillsScreen)) return;
             _cornerState = (rounded, snapped, fillsScreen);
-            bool nativeCorners = ApplyWindowCorners(rounded);
-            // Keep the client square and let DWM draw the only curved window edge.
+            bool nativeCorners = SquareWindowCorners();
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
@@ -168,14 +165,13 @@ namespace KillerNotes.Shell
             Resources["CaptionCloseCornerRadius"] = new CornerRadius(0);
         }
 
-        private bool ApplyWindowCorners(bool rounded)
+        private bool SquareWindowCorners()
         {
             try
             {
                 var hwnd = new WindowInteropHelper(this).Handle;
                 if (hwnd == IntPtr.Zero) return false;
-                // Windows' small round corner, as in Controls/DwmChrome.cs. A contrast theme keeps the large one.
-                int pref = !rounded ? DWMWCP_DONOTROUND : SystemParameters.HighContrast ? DWMWCP_ROUND : DWMWCP_ROUNDSMALL;
+                int pref = DWMWCP_DONOTROUND;   // in every theme, as Controls/DwmChrome.cs
                 return DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int)) == 0;
             }
             catch { return false; } // pre-Win11: no rounded-corner API
