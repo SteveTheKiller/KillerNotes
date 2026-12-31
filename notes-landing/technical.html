@@ -13,28 +13,37 @@
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="9cbd0ccf-b6de-4fb3-a9fe-a166c151fa3f"></script>
 <script>/* landing-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
 <link rel="stylesheet" href="kn.css?v=41">
-<link rel="stylesheet" href="landing-scale.css?v=2">
+<link rel="stylesheet" href="landing-scale.css?v=3">
 <link rel="stylesheet" href="landing-bar.css?v=2">
 <link rel="stylesheet" href="landing-phone.css?v=1">
 <style>
 .page-hero { text-align: center; padding: 44px 16px 8px; }
-.page-hero .wm-logo { height: clamp(55px, 9.5vw / var(--ui-scale, 1), 91px); width: auto; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55)); }
+/*90*/@media(min-width:766px){.page-hero{padding:40px 14px 7px}}/*09*/
+.page-hero .wm-logo { height: clamp(55px, 9.5vw, 91px); width: auto; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55)); }
+/*90*/@media(min-width:766px){.page-hero .wm-logo{height:round(clamp(50px, 9.5vw, 82px), 1px);margin:0 auto 7px;filter:drop-shadow(0 4px 7px rgba(0,0,0,0.55))}}/*09*/
 .page-hero p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+/*90*/@media(min-width:766px){.page-hero p{font-size:13.5px}}/*09*/
 .content-inner { max-width: 1440px; margin: 0 auto; padding: 0 28px 56px; }
+/*90*/@media(min-width:766px){.content-inner{max-width:1296px;padding:0 25px 50px}}/*09*/
 .tech-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(480px, 5fr); gap: 18px; align-items: start; }
+/*90*/@media(min-width:766px){.tech-grid{grid-template-columns:minmax(0, 6fr) minmax(432px, 5fr);gap:16px}}/*09*/
 .tech-column { display: grid; gap: 18px; min-width: 0; }
+/*90*/@media(min-width:766px){.tech-column{gap:16px}}/*09*/
 .tech-sec { min-width: 0; margin: 0; padding: 20px 22px; border: 1px solid var(--pane-border); border-top: 2px solid var(--sel, var(--accent)); border-radius: 10px; background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; scroll-margin-top: 84px; }
+/*90*/@media(min-width:766px){.tech-sec{padding:18px 20px;border-radius:9px;scroll-margin-top:76px}}/*09*/
 .tech-sec > :first-child { margin-top: 0; }
 .tech-sec > :last-child { margin-bottom: 0; }
 .tech-sec table { width: 100%; }
 .tech-sec code { overflow-wrap: anywhere; }
 .model-table tr { display: grid; grid-template-columns: minmax(92px, .8fr) minmax(150px, 1.25fr) minmax(64px, .55fr); }
+/*90*/@media(min-width:766px){.model-table tr{grid-template-columns:minmax(83px, .8fr) minmax(135px, 1.25fr) minmax(58px, .55fr)}}/*09*/
 .model-table th:nth-child(4), .model-table td:nth-child(4) { grid-column: 1 / -1; }
 .model-table th:nth-child(4) { display: none; }
 .model-table td:first-child { width: auto; }
 .model-table td:nth-child(-n+3) { white-space: nowrap; overflow-wrap: normal; }
 .model-table td:nth-child(4) { padding-top: 9px; padding-bottom: 11px; border-top: 1px dotted var(--pane-border); }
-@media (max-width: 892px) { .tech-grid { grid-template-columns: 1fr; } }
+/*90*/@media(min-width:766px){.model-table td:nth-child(4){padding-top:8px;padding-bottom:10px}}/*09*/
+@media (max-width: 945px) { .tech-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .content-inner { padding-left: 8px; padding-right: 8px; }
   .tech-sec { padding-left: 8px; padding-right: 8px; }
@@ -44,10 +53,13 @@
 }
 .sb-tabs .on { border-bottom: 0; }
 .outline { padding: 8px 0; overflow-y: auto; flex: 1; min-height: 0; }
+/*90*/@media(min-width:766px){.outline{padding:7px 0}}/*09*/
 .outline a { display: block; padding: 8px 16px 8px 18px; font-size: 13px; color: var(--text2); border-left: 2px solid transparent; }
+/*90*/@media(min-width:766px){.outline a{padding:7px 14px 7px 16px;font-size:11.5px}}/*09*/
 .outline a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); filter: none; }
 .outline a.on { color: var(--accent-text); border-left-color: var(--accent); background: var(--accent); }
 .outline a.sub { padding: 5px 16px 5px 30px; font-size: 12px; }
+/*90*/@media(min-width:766px){.outline a.sub{padding:5px 14px 5px 27px;font-size:11px}}/*09*/
 /* Collapsible outline. Subsections are hidden until their section is the one being read or is
    opened by hand; the chevron sits on the row rather than in the link, so clicking the title
    still navigates. */
@@ -55,6 +67,7 @@
 .ol-head > a { flex: 1 1 auto; min-width: 0; }
 .ol-chev { flex: 0 0 auto; width: 26px; padding: 0; margin: 0; border: 0; background: none;
   color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+/*90*/@media(min-width:766px){.ol-chev{width:23px}}/*09*/
 .ol-chev:hover { color: var(--accent); }
 .ol-chev svg { transition: transform .15s ease; }
 .ol-group.open .ol-chev svg { transform: rotate(90deg); }
@@ -64,7 +77,7 @@
 @media (max-width: 765px) { .outline { display:flex; flex-direction:row; flex-wrap:wrap; padding:8px; gap:4px; } .outline a { border-left:0; border-radius:5px; padding:6px 10px; } .outline a.on { border-left:0; } .outline a.sub { display:none; } }
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=13">
-<link rel="stylesheet" href="landing-side-tabs.css?v=3">
+<link rel="stylesheet" href="landing-side-tabs.css?v=4">
 <link rel="stylesheet" href="landing-paper.css?v=1">
 </head>
 <body class="compact-sidebar kp-side" data-tabs="technical">
@@ -545,7 +558,7 @@
 </dialog>
 <script src="landing-side-parts.js?v=1"></script>
 <script src="landing-tabs.js?v=8"></script>
-<script src="landing-side-tabs.js?v=3"></script>
+<script src="landing-side-tabs.js?v=4"></script>
 <script src="kn-i18n.js?v=35"></script>
 <script src="kn-i18n-170.js?v=8"></script>
 <script src="kn-i18n-ar.js?v=5"></script><script src="kn-i18n-he.js?v=5"></script><script src="kn-i18n-fa.js?v=6"></script><script src="kn-i18n-ur.js?v=5"></script><script src="kn-i18n-hi.js?v=5"></script><script src="kn-i18n-id.js?v=5"></script>
@@ -556,7 +569,7 @@
 <script src="kn-i18n-nl.js?v=1"></script><script src="kn-i18n-th.js?v=1"></script>
 <script src="kn-i18n-210.js?v=1"></script>
 <script src="kn-i18n-themes.js?v=2"></script>
-<script src="trash-polka.js?v=2"></script>
+<script src="trash-polka.js?v=3"></script>
 <script src="kn.js?v=24"></script>
 <script>
 (function(){

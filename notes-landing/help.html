@@ -13,39 +13,59 @@
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="9cbd0ccf-b6de-4fb3-a9fe-a166c151fa3f"></script>
 <script>/* landing-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
 <link rel="stylesheet" href="kn.css?v=41">
-<link rel="stylesheet" href="landing-scale.css?v=2">
+<link rel="stylesheet" href="landing-scale.css?v=3">
 <link rel="stylesheet" href="landing-bar.css?v=2">
 <link rel="stylesheet" href="landing-phone.css?v=1">
 <style>
 .page-hero { text-align: center; padding: 44px 16px 8px; }
-.page-hero .wm-logo { height: clamp(55px, 9.5vw / var(--ui-scale, 1), 91px); width: auto; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55)); }
+/*90*/@media(min-width:766px){.page-hero{padding:40px 14px 7px}}/*09*/
+.page-hero .wm-logo { height: clamp(55px, 9.5vw, 91px); width: auto; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55)); }
+/*90*/@media(min-width:766px){.page-hero .wm-logo{height:round(clamp(50px, 9.5vw, 82px), 1px);margin:0 auto 7px;filter:drop-shadow(0 4px 7px rgba(0,0,0,0.55))}}/*09*/
 .page-hero p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+/*90*/@media(min-width:766px){.page-hero p{font-size:13.5px}}/*09*/
 .page-hero .legend { font-size: 13px; margin-top: 4px; color: var(--text2); }
+/*90*/@media(min-width:766px){.page-hero .legend{font-size:11.5px}}/*09*/
 .content-inner { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
+/*90*/@media(min-width:766px){.content-inner{max-width:792px;padding:0 25px 50px}}/*09*/
 .help-cat { font-family: var(--kt-font-section); font-size: 18px; font-weight: normal; letter-spacing: .5px; color: var(--accent); margin: 30px 2px 12px; padding-top: 6px; scroll-margin-top: 74px; text-shadow: 0 2px 5px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.5); }
+/*90*/@media(min-width:766px){.help-cat{font-size:16px;font-weight:normal;letter-spacing:0.45px;margin:27px 2px 11px;padding-top:5px;scroll-margin-top:67px}}/*09*/
 .help-cat:first-of-type { margin-top: 18px; }
+/*90*/@media(min-width:766px){.help-cat:first-of-type{margin-top:16px}}/*09*/
 html[data-theme="light"] .help-cat { text-shadow: none; }
 .acc-item { border: 1px solid var(--dragline); border-radius: 8px; margin-bottom: 10px; background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; overflow: hidden; }
+/*90*/@media(min-width:766px){.acc-item{border-radius:7px;margin-bottom:9px}}/*09*/
 .acc-head { width: 100%; text-align: start; background: none; border: 0; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; padding: 15px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/*90*/@media(min-width:766px){.acc-head{font-size:13.5px;font-weight:600;padding:14px 16px;gap:11px}}/*09*/
 .acc-head:hover { color: var(--accent); }
 .acc-head .kbd { font-family: Consolas, monospace; font-size: 12px; color: var(--muted); font-weight: 400; margin-left: auto; }
+/*90*/@media(min-width:766px){.acc-head .kbd{font-size:11px;font-weight:400}}/*09*/
 html[dir="rtl"] .acc-head .kbd { margin-left: 0; margin-right: auto; }
 .acc-head .chev { color: var(--muted); transition: transform 0.25s ease; flex-shrink: 0; font-size: 13px; }
+/*90*/@media(min-width:766px){.acc-head .chev{font-size:11.5px}}/*09*/
 .acc-item.open .acc-head { color: var(--accent); }
 .acc-item.open .acc-head .chev { transform: rotate(90deg); color: var(--accent); }
 .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; color: var(--muted); font-size: 14px; line-height: 1.6; }
+/*90*/@media(min-width:766px){.acc-body{font-size:12.5px;line-height:1.6}}/*09*/
 .acc-body-inner { padding: 2px 18px 16px; }
-.acc-body p { margin-bottom: 9px; } .acc-body p:last-child { margin-bottom: 0; }
+/*90*/@media(min-width:766px){.acc-body-inner{padding:2px 16px 14px}}/*09*/
+.acc-body p { margin-bottom: 9px; }
+/*90*/@media(min-width:766px){.acc-body p{margin-bottom:8px}}/*09*/ .acc-body p:last-child { margin-bottom: 0; }
 .acc-body b { color: var(--text); font-weight: 600; }
 .acc-body code { font-family: Consolas, monospace; font-size: 12.5px; background: var(--panel); padding: 1px 6px; border-radius: 4px; color: var(--text); }
+/*90*/@media(min-width:766px){.acc-body code{font-size:11.5px;padding:1px 5px}}/*09*/
 .kbd-group h4 { font-family: var(--kt-font-section); letter-spacing: .5px; color: var(--accent); font-weight: normal; }
+/*90*/@media(min-width:766px){.kbd-group h4{letter-spacing:0.45px}}/*09*/
 #cliHelp { margin: 14px 0 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--card-line); border-radius: 6px; font: 12.5px/1.65 Consolas, monospace; color: var(--text2); }
+/*90*/@media(min-width:766px){#cliHelp{margin:13px 0 0;padding:13px 14px;border-radius:5px;font:11.5px/1.6522 Consolas, monospace}}/*09*/
 .sb-tabs .on { border-bottom: 0; }
 .outline { padding: 8px 0; overflow-y: auto; flex: 1; min-height: 0; }
+/*90*/@media(min-width:766px){.outline{padding:7px 0}}/*09*/
 .outline a { display: block; padding: 8px 16px 8px 18px; font-size: 13px; color: var(--text2); border-left: 2px solid transparent; }
+/*90*/@media(min-width:766px){.outline a{padding:7px 14px 7px 16px;font-size:11.5px}}/*09*/
 .outline a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); filter: none; }
 .outline a.on { color: var(--accent-text); border-left-color: var(--accent); background: var(--accent); }
 .outline a.sub { padding: 5px 16px 5px 30px; font-size: 12px; }
+/*90*/@media(min-width:766px){.outline a.sub{padding:5px 14px 5px 27px;font-size:11px}}/*09*/
 /* Collapsible outline. Subsections are hidden until their section is the one being read or is
    opened by hand; the chevron sits on the row rather than in the link, so clicking the title
    still navigates. */
@@ -53,6 +73,7 @@ html[dir="rtl"] .acc-head .kbd { margin-left: 0; margin-right: auto; }
 .ol-head > a { flex: 1 1 auto; min-width: 0; }
 .ol-chev { flex: 0 0 auto; width: 26px; padding: 0; margin: 0; border: 0; background: none;
   color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+/*90*/@media(min-width:766px){.ol-chev{width:23px}}/*09*/
 .ol-chev:hover { color: var(--accent); }
 .ol-chev svg { transition: transform .15s ease; }
 .ol-group.open .ol-chev svg { transform: rotate(90deg); }
@@ -62,7 +83,7 @@ html[dir="rtl"] .acc-head .kbd { margin-left: 0; margin-right: auto; }
 @media (max-width: 765px) { .content-inner { padding: 0 16px 44px; } .outline { display:flex; flex-direction:row; flex-wrap:wrap; padding:8px; gap:4px; } .outline a { border-left:0; border-radius:5px; padding:6px 10px; } .outline a.on { border-left:0; } .outline a.sub { display:none; } }
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=13">
-<link rel="stylesheet" href="landing-side-tabs.css?v=3">
+<link rel="stylesheet" href="landing-side-tabs.css?v=4">
 <link rel="stylesheet" href="landing-paper.css?v=1">
 <link rel="stylesheet" href="landing-keys.css?v=1">
 </head>
@@ -241,15 +262,20 @@ html[dir="rtl"] .acc-head .kbd { margin-left: 0; margin-right: auto; }
 <div class="acc-item" id="android"><button class="acc-head">Android<span class="chev">&#9656;</span></button><div class="acc-body"><div class="acc-body-inner"><p><span data-i18n="h200_and_1">On Android, hold a note to share, move, color or delete it. The phone opens a copy of a notepad from your computer, and changes stay in that copy.</span> <span data-i18n="sy_and">With sync, both stay the same.</span></p><p data-i18n="n210_phone">The phone shows HTML notes the way they look and converts a note to Markdown and back. It exports a note as text, Rich Text, a web page or Markdown. Held sideways, or on a tablet, it shows the source beside the result.</p><p data-i18n="h200_and_2">A notepad with a password can also be unlocked with your fingerprint, and it can lock at once or after a time in another app. Backups run daily, weekly or only when you ask.</p><p data-i18n="h200_and_3">The note graph, templates, saved searches, folder import and the Markdown export of a whole notepad are only in the desktop apps.</p></div></div></div>
 
 <h2 class="help-cat" id="shortcuts" data-i18n="hp_75">Keyboard shortcuts</h2>
-<p style="font-size:13.5px; color:var(--muted); margin:0 2px 16px;" data-i18n="s160_hp_kbmap">The same map lives in the app under <code>F1</code>: type to find an action by name or keys, <code>Enter</code> runs it, and the visual keyboard view lights up each layer.</p>
+<p class="map-note" data-i18n="s160_hp_kbmap">The same map lives in the app under <code>F1</code>: type to find an action by name or keys, <code>Enter</code> runs it, and the visual keyboard view lights up each layer.</p>
 <script src="shortcuts.generated.js?v=18"></script>
 <!-- The list and keyboard map use the app's generated shortcut registry. -->
 <style>
+.map-note { margin: 0 2px 16px !important; font-size: 13.5px !important; color: var(--muted) !important; }
+/*90*/@media(min-width:766px){.map-note{margin:0 2px 14px!important;font-size:12px!important}}/*09*/
 /* Which group of shortcuts has which color. The map, the list and their looks are in landing-keys.css. */
 html { --kc-file: var(--key-teal); --kc-note: var(--key-red); --kc-format: var(--key-yellow); --kc-view: var(--key-magenta); --kc-search: var(--key-blue); --kc-edit: var(--key-orange); --kc-help: var(--key-green); }
 .kbmap { margin: 0 0 30px; }
+/*90*/@media(min-width:766px){.kbmap{margin:0 0 27px}}/*09*/
 .kbmap-layers { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+/*90*/@media(min-width:766px){.kbmap-layers{gap:7px;margin-bottom:11px}}/*09*/
 .kbmap-layers button { font-family: Consolas, monospace; font-size: 12px; padding: 5px 12px; background: var(--surface); color: var(--text2); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+/*90*/@media(min-width:766px){.kbmap-layers button{font-size:11px;padding:5px 11px}}/*09*/
 .kbmap-layers button.on { color: var(--accent); border-color: var(--accent); }
 </style>
 <div class="kbmap">
@@ -449,7 +475,7 @@ new MutationObserver(localizeKeyboard).observe(document.documentElement, { attri
 <div class="egg-toast" id="eggToast"></div>
 <script src="landing-side-parts.js?v=1"></script>
 <script src="landing-tabs.js?v=8"></script>
-<script src="landing-side-tabs.js?v=3"></script>
+<script src="landing-side-tabs.js?v=4"></script>
 <script src="kn-i18n.js?v=35"></script>
 <script src="kn-i18n-170.js?v=8"></script>
 <script src="kn-i18n-ar.js?v=5"></script><script src="kn-i18n-he.js?v=5"></script><script src="kn-i18n-fa.js?v=6"></script><script src="kn-i18n-ur.js?v=5"></script><script src="kn-i18n-hi.js?v=5"></script><script src="kn-i18n-id.js?v=5"></script>
@@ -460,7 +486,7 @@ new MutationObserver(localizeKeyboard).observe(document.documentElement, { attri
 <script src="kn-i18n-nl.js?v=1"></script><script src="kn-i18n-th.js?v=1"></script>
 <script src="kn-i18n-210.js?v=1"></script>
 <script src="kn-i18n-themes.js?v=2"></script>
-<script src="trash-polka.js?v=2"></script>
+<script src="trash-polka.js?v=3"></script>
 <script src="kn.js?v=24"></script>
 <script>
 // COLLAPSIBLE OUTLINE. The page has twelve sections and forty-four subsections, and listing
