@@ -409,6 +409,10 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Panel hledání</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Nastavení</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtry</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Podtržení</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Přeškrtnutí</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Zvýraznění</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Datum vytvoření</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Nahradit vše</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Velikost ikon postranního panelu</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Postranní panel vlevo / vpravo</sys:String>

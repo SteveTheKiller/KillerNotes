@@ -481,6 +481,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">סרגל החיפוש</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">הגדרות</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">מסננים</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">קו תחתון</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">קו חוצה</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">סימון</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">תאריך יצירה</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">החלפת הכול</sys:String>
     <sys:String x:Key="Str_KS_RailSize">גודל הסמלים בסרגל הצד</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">העברת סרגל הצד ימינה / שמאלה</sys:String>

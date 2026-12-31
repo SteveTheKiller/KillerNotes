@@ -304,6 +304,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">搜索栏</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">设置</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">筛选</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">下划线</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">删除线</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">荧光标记</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">创建时间</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">全部替换</sys:String>
     <sys:String x:Key="Str_KS_RailSize">侧边栏图标大小</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">侧边栏移到左 / 右侧</sys:String>

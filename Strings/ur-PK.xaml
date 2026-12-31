@@ -534,6 +534,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">تلاش کی پٹی</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">ترتیبات</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">فلٹرز</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">خط کشیدہ</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">درمیانی لکیر</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">نمایاں کاری</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">تخلیق کی تاریخ</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">سب تبدیل کریں</sys:String>
     <sys:String x:Key="Str_KS_RailSize">سائیڈ بار کے آئیکنز کا سائز</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">سائیڈ بار دائیں / بائیں منتقل کریں</sys:String>

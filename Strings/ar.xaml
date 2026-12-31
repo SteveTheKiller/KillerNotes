@@ -542,6 +542,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">شريط البحث</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">الإعدادات</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">التصفية</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">تسطير</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">يتوسطه خط</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">تمييز</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">تاريخ الإنشاء</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">استبدال الكل</sys:String>
     <sys:String x:Key="Str_KS_RailSize">حجم أيقونات الشريط الجانبي</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">نقل الشريط الجانبي يمينًا / يسارًا</sys:String>

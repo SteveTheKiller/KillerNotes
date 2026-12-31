@@ -305,6 +305,10 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Arama çubuğu</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Ayarlar</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtreler</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Altı çizili</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Üstü çizili</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Vurgula</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Oluşturma tarihi</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Tümünü değiştir</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Kenar çubuğu simgelerinin boyutu</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Kenar çubuğunu sola / sağa taşı</sys:String>

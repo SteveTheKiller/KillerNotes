@@ -306,6 +306,10 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Barra de búsqueda</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Configuración</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtros</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Subrayado</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Tachado</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Resaltar</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Fecha de creación</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Reemplazar todo</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Tamaño de los iconos de la barra lateral</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Barra lateral a la izquierda / derecha</sys:String>

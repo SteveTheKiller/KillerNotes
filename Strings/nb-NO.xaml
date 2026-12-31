@@ -557,6 +557,10 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Søkefelt</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Innstillinger</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtre</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Understrek</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Gjennomstreking</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Uthev</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Opprettet</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Erstatt alle</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Størrelse på ikonene i sidepanelet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytt sidepanelet til venstre / høyre</sys:String>

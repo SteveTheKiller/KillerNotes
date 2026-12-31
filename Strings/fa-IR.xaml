@@ -481,6 +481,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">نوار جستجو</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">تنظیمات</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">فیلترها</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">زیرخط</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">خط‌خورده</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">برجسته‌سازی</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">تاریخ ایجاد</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">جایگزینی همه</sys:String>
     <sys:String x:Key="Str_KS_RailSize">اندازهٔ نمادهای نوار کناری</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">جابه‌جایی نوار کناری به راست / چپ</sys:String>

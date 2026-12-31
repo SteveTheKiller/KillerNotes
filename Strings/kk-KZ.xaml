@@ -532,6 +532,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">Іздеу жолағы</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Параметрлер</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Сүзгілер</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Астын сызу</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Сызып тастау</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Бояп белгілеу</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Жасалған күні</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Барлығын ауыстыру</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Бүйірлік панель белгішелерінің өлшемі</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Бүйірлік панельді солға / оңға жылжыту</sys:String>

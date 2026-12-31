@@ -530,6 +530,10 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Sökfält</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Inställningar</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filter</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Stryk under</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Stryk över</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Markera</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Skapad</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Ersätt alla</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytta sidofältet till vänster/höger</sys:String>

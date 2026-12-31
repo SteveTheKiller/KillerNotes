@@ -534,6 +534,10 @@ Kosongkan kedua kolom untuk berbagi tanpa kata sandi.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Bilah pencarian</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Pengaturan</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filter</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Garis Bawah</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Coret</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Sorot</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Tanggal dibuat</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Ganti semua</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Ukuran ikon bilah samping</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Pindahkan bilah samping ke kiri / kanan</sys:String>

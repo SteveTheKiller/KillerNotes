@@ -482,6 +482,10 @@ Laat beide vakken leeg om zonder wachtwoord te delen.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Zoekbalk</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Instellingen</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filters</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Onderstrepen</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Doorhalen</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Markeren</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Gemaakt</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Alles vervangen</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Grootte van de pictogrammen in de zijbalk</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Zijbalk naar links / rechts verplaatsen</sys:String>

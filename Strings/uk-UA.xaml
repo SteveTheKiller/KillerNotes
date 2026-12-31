@@ -559,6 +559,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">Рядок пошуку</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Параметри</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Фільтри</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Підкреслений</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Закреслений</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Виділення</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Дата створення</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Замінити все</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Розмір піктограм бічної панелі</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемістити бічну панель ліворуч / праворуч</sys:String>

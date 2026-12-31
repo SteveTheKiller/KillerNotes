@@ -305,6 +305,10 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Suchleiste</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Einstellungen</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filter</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Unterstrichen</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Durchgestrichen</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Markieren</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Erstellt</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Alle ersetzen</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Größe der Symbole in der Seitenleiste</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Seitenleiste links / rechts</sys:String>

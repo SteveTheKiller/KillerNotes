@@ -350,7 +350,7 @@ namespace KillerNotes.Shell
             ["Str_Dict_PlayPause"] = "Str_Card_Play", ["Str_Dict_EditRec"] = "Str_Card_EditRec", ["Str_Dict_SaveAs"] = "Str_Card_SaveAs",
             ["Str_Dict_CopyFile"] = "Str_Card_CopyFile", ["Str_Fonts_Reset"] = "Str_Card_EditResetShort", ["Str_TT_CollapseMentions"] = "Str_Kb_HideMentions",
             ["Str_TT_FontSize"] = "Str_Sys_Size", ["Str_TT_TextColor"] = "Str_Card_Color", ["Str_TT_InsertImage"] = "Str_SketchCard_Image",
-            ["Str_TT_Lock"] = "Str_Settings_Lock", ["Str_TT_SidebarReplace"] = "Str_Btn_Replace", ["Str_TT_SortTimeOff"] = "Str_Sort_Created",
+            ["Str_TT_Lock"] = "Str_Settings_Lock", ["Str_TT_SidebarReplace"] = "Str_Btn_Replace",
             ["Str_TT_SortAlphaOff"] = "Str_Sort_Title", ["Str_TT_SortCustom"] = "Str_Sort_Custom",
         };
 
@@ -363,6 +363,8 @@ namespace KillerNotes.Shell
             ["Str_Kb_Bullets"] = "Str_Card_List", ["Str_Kb_Numbered"] = "Str_Card_List",
             ["Str_Lock_Now"] = "Str_Settings_Lock", ["Str_KS_GroupColor"] = "Str_Card_Color",
             ["Str_TT_SortCustom"] = "Str_KS_SortCycle_Key", ["Str_Kb_Preview"] = "Str_GraphCard_Show",
+            ["Str_Kb_AlignL"] = "Str_Sidebar_Left", ["Str_Kb_AlignR"] = "Str_Sidebar_Right", ["Str_Kb_CtxMenu"] = "Str_Card_Actions",
+            ["Str_Ctx_DailyGroup"] = "Str_Bk_Daily", ["Str_KS_ManageTags"] = "Str_Search_FilterTag", ["Str_Ctx_Tags"] = "Str_Search_FilterTag",
         };
 
         /// <summary>What a paper key can say, the best first: the action's name, or a short one where it has one. A short one that no
@@ -375,9 +377,17 @@ namespace KillerNotes.Shell
             {
                 "Str_KS_Calc" => "Killculator",   // a name, the same in every language
                 "Str_TT_FindCase" => "Aa",        // as on the find bar
+                "Str_KS_ShowList" or "Str_KS_ShowKeyboard" => KbSentence(Loc(KbShort[label])),   // the switch has them in capitals, which are wider
                 _ => (TryFindResource(label + "_Key") as string ?? Loc(KbShort.TryGetValue(label, out var brief) ? brief : label)).TrimEnd('.', '…', ' '),
             };
             if (KbShorter.TryGetValue(label, out var briefer)) yield return Loc(briefer);
+        }
+
+        /// <summary>LISTE as Liste, by the rules of the app's language: Turkish keeps its dot.</summary>
+        private static string KbSentence(string words)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(Services.LocaleManager.LanguageTag);
+            return words.Length == 0 ? words : words.Substring(0, 1) + words.Substring(1).ToLower(culture);
         }
 
         /// <summary>The layer's paper keys. A Ctrl, Shift or Alt key that is held for it has the selection's color.</summary>

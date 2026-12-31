@@ -532,6 +532,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">Строка поиска</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Параметры</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Фильтры</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Подчеркнуть</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Зачеркнуть</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Маркер</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Дата создания</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Заменить всё</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Размер значков боковой панели</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Перемещение боковой панели влево / вправо</sys:String>

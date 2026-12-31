@@ -305,6 +305,10 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Barre de recherche</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Paramètres</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtres</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Souligné</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Barré</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Surligner</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Date de création</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Tout remplacer</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Taille des icônes du panneau latéral</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Panneau latéral à gauche / droite</sys:String>

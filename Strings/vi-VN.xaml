@@ -560,6 +560,10 @@ Cơ sở dữ liệu hiện tại vẫn có trong Quản lý cơ sở dữ liệ
     <sys:String x:Key="Str_Search_ToggleBar_Key">Thanh tìm kiếm</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Cài đặt</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Bộ lọc</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Gạch chân</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Gạch ngang</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Tô sáng</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Ngày tạo</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Thay thế tất cả</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Kích thước biểu tượng trên thanh bên</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Di chuyển thanh bên trái / phải</sys:String>

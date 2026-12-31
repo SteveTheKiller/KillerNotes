@@ -481,6 +481,10 @@
     <sys:String x:Key="Str_Search_ToggleBar_Key">खोज पट्टी</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">सेटिंग</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">फ़िल्टर</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">रेखांकन</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">स्ट्राइकथ्रू</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">हाइलाइट</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">बनाने की तारीख़</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">सभी बदलें</sys:String>
     <sys:String x:Key="Str_KS_RailSize">साइडबार के आइकन का आकार</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">साइडबार को बाएँ / दाएँ ले जाएँ</sys:String>

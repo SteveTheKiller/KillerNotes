@@ -561,6 +561,10 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Search bar</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Settings</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filters</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Underline</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Strike through</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Highlight</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Date created</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Replace all</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Sidebar icon size</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Move sidebar left / right</sys:String>

@@ -478,6 +478,10 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Iskalna vrstica</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Nastavitve</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtri</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Podčrtano</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Prečrtano</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Označi</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Datum nastanka</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Zamenjaj vse</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Velikost ikon v stranski vrstici</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Premakni stransko vrstico levo / desno</sys:String>

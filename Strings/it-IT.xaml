@@ -532,6 +532,10 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_Search_ToggleBar_Key">Barra di ricerca</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Impostazioni</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Filtri</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Sottolinea</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Barrato</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Evidenzia</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Data di creazione</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Sostituisci tutto</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Dimensione delle icone della barra laterale</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Sposta barra laterale sinistra / destra</sys:String>

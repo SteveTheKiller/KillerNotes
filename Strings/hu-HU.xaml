@@ -521,6 +521,10 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Search_ToggleBar_Key">Keresősáv</sys:String>
     <sys:String x:Key="Str_Settings_Title_Key">Beállítások</sys:String>
     <sys:String x:Key="Str_TT_SearchFilters_Key">Szűrők</sys:String>
+    <sys:String x:Key="Str_Kb_Underline_Key">Aláhúzás</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Key">Áthúzott</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Key">Kiemelés</sys:String>
+    <sys:String x:Key="Str_TT_SortTimeOff_Key">Létrehozás dátuma</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Összes cseréje</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Az oldalsáv ikonjainak mérete</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Oldalsáv mozgatása balra / jobbra</sys:String>
