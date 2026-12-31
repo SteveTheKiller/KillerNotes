@@ -51,7 +51,7 @@
                                 Opacity="{DynamicResource GrainOpacity}"
                                 Background="{DynamicResource GrainTileBrush}"/>
                         <Border Background="Transparent"
-                                BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                                local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ListBox x:Name="VersionList" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Hist_Title}"
                                      HorizontalContentAlignment="Stretch" Margin="4"
@@ -103,7 +103,7 @@
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Effect="{DynamicResource PaneShadowEffect}"/>
                         <Border Background="{DynamicResource PaneBrush}"
-                                BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                                local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <Grid>
                                 <RichTextBox x:Name="Preview" IsReadOnly="True" IsDocumentEnabled="False"

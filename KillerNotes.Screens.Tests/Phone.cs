@@ -258,6 +258,20 @@ namespace KillerNotes.Screens.Tests
             return all.Count > 0 ? all[^1] : throw new InvalidOperationException($"No \"{name}\". On the screen: " + string.Join(" | ", Texts()));
         }
 
+        /// <summary>A Killer icon, or one of the lines that marks and all of 98SE have.</summary>
+        internal static bool IsIcon(Visual one) => one is KillerIcon or Avalonia.Controls.Shapes.Path;
+
+        /// <summary>Where the icon of a button is drawn, which is less than its box.</summary>
+        internal Rect Drawn(Control button)
+        {
+            var icon = button.GetVisualDescendants().Single(IsIcon);
+            if (icon is Avalonia.Controls.Shapes.Path line) return line.Data!.Bounds.Inflate(line.StrokeThickness / 2).TransformToAABB(line.TransformToVisual(Window)!.Value);
+            var shapes = typeof(KillerIcon).GetField("_shapes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(icon)!;
+            var parts = new[] { "Body", "Over" }.Select(name => shapes.GetType().GetProperty(name)!.GetValue(shapes)).OfType<Avalonia.Media.Geometry>().Select(part => part.Bounds);
+            double unit = icon.Bounds.Width / KillerFamily.Controls.KillerIconShapes.Box;
+            return (parts.Aggregate((a, b) => a.Union(b)).Inflate(KillerFamily.Controls.KillerIconShapes.Outline) * unit).TransformToAABB(icon.TransformToVisual(Window)!.Value);
+        }
+
         internal Point Middle(Control control) => control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;
 
         /// <summary>Taps where the thing is, so something in front of it gets the tap, as on a phone.</summary>

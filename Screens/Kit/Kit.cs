@@ -42,11 +42,13 @@ namespace KillerNotes.Screens
                 {
                     [!Cut.FillProperty] = tap[!BackgroundProperty],
                     [!Cut.LineProperty] = tap[!BorderBrushProperty],
+                    [!Cut.RaisedProperty] = tap[!RaisedProperty],
                     [!Decorator.PaddingProperty] = tap[!BorderThicknessProperty],
+                    [!RenderTransformProperty] = tap[!SunkProperty],
                     Look = tap.Look,
                     Child = inside,
                 };
-                (tap._face, tap._off) = (new Panel { Children = { inside } }, null);
+                (tap._face, tap._off) = (new Panel { Children = { inside, new RaisedEdges { [!IsVisibleProperty] = tap[!RaisedProperty], [!RaisedEdges.FillProperty] = tap[!BackgroundProperty] } } }, null);
                 tap.ShowOff();
                 return new Border
                 {
@@ -54,6 +56,7 @@ namespace KillerNotes.Screens
                     [!Border.BorderBrushProperty] = tap[!BorderBrushProperty],
                     [!Border.BorderThicknessProperty] = tap[!BorderThicknessProperty],
                     [!Border.CornerRadiusProperty] = tap[!CornerRadiusProperty],
+                    [!RenderTransformProperty] = tap[!SunkProperty],
                     Child = tap._face,
                 };
             });
@@ -62,15 +65,26 @@ namespace KillerNotes.Screens
             Background = Brushes.Transparent;   // the whole area takes the finger
         }
 
-        internal void Colors(IBrush? rest, IBrush? down)
+        /// <summary>It stands out now (Cut.Raised), as everything with the selection's color does until a finger is on it.</summary>
+        private static readonly StyledProperty<bool> RaisedProperty = AvaloniaProperty.Register<Tap, bool>("Raised");
+        // Where it is while a finger is on it: one lower. A phone has no pointer that could lift it before.
+        private static readonly StyledProperty<ITransform?> SunkProperty = AvaloniaProperty.Register<Tap, ITransform?>("Sunk");
+        private static readonly ITransform OneLower = new ImmutableTransform(Matrix.CreateTranslation(0, 1));
+        private bool _stands;
+
+        /// <summary>Its color at rest and while a finger is on it. One that <paramref name="stands"/> has raised edges at rest.</summary>
+        internal void Colors(IBrush? rest, IBrush? down, bool stands = false)
         {
-            (_rest, _down) = (rest ?? Brushes.Transparent, down);
+            (_rest, _down, _stands) = (rest ?? Brushes.Transparent, down, stands);
             Paint();
         }
 
         private void Paint()
         {
-            Background = _down != null && (IsPressed || IsMarked) ? _down : _rest;
+            bool isHeld = IsPressed || IsMarked;
+            Background = _down != null && isHeld ? _down : _rest;
+            SetValue(RaisedProperty, _stands && !isHeld && IsEffectivelyEnabled);
+            SetValue(SunkProperty, IsPressed && Look is { Theme: not "98SE" } ? OneLower : null);
             ShowOff();
         }
 
@@ -91,7 +105,7 @@ namespace KillerNotes.Screens
             if (change.Property == IsPressedProperty && _down != null) Paint();
             if (change.Property != IsEffectivelyEnabledProperty) return;
             Opacity = IsEffectivelyEnabled ? 1 : Faded;
-            ShowOff();
+            if (_rest == null) ShowOff(); else Paint();
         }
 
         /// <summary>How much is left of what can't be tapped.</summary>
@@ -126,11 +140,22 @@ namespace KillerNotes.Screens
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        internal Control Icon(string name, double size = 20, string color = "TextBrush") => Icon(name, size, P.Flat(color));
+        // Whether the theme on the screen has the Killer icons. 98SE keeps the line icons.
+        private static bool _own;
+        private readonly bool _hasOwn = _own = palette.Theme != "98SE";
 
-        internal static Control Icon(string name, double size, IBrush brush)
+        /// <summary>An icon by the name the screens use for it, or by a Killer icon's own name (KillerIcon.cs). A Killer icon has its own
+        /// colors, so <paramref name="color"/> is that of a mark and of 98SE's icons.</summary>
+        internal Control Icon(string name, double size = 20, string color = "TextBrush") => Icon(name, size, P.Flat(color), _hasOwn, null);
+
+        internal static Control Icon(string name, double size, IBrush brush) => Icon(name, size, brush, _own, null);
+
+        /// <summary>The same with a color that says something, such as the one that was picked. The outline stays white.</summary>
+        internal Control Icon(string name, double size, string color, IBrush body) => Icon(name, size, P.Flat(color), _hasOwn, body);
+
+        private static Control Icon(string name, double size, IBrush brush, bool own, IBrush? body)
         {
-            var icon = new Viewbox
+            Control icon = own && KillerIcon.Make(name, size, body) is { } killer ? killer : new Viewbox
             {
                 Width = size,
                 Height = size,
@@ -196,7 +221,8 @@ namespace KillerNotes.Screens
         /// <summary>The answer that destroys something: its icon in red. Dialogs.Apart puts it alone on its side.</summary>
         internal Tap Danger(string icon, string text, Action action)
         {
-            var tap = Button(Icon(icon, 21, new ImmutableSolidColorBrush(P.DangerWords)), text, action);
+            var red = new ImmutableSolidColorBrush(P.DangerWords);
+            var tap = Button(Icon(icon, 21, red, _hasOwn, red), text, action);
             tap.Padding = new(14, 0);
             SaysItself(tap, text);
             return tap;
@@ -252,7 +278,15 @@ namespace KillerNotes.Screens
         internal IBrush Picked => IsClassic ? P.Fill : P["SelectionBg"];
         internal string OnPicked => IsClassic ? "OnPrimaryBrush" : "SelectionFg";
 
-        internal void MakePicked(Tap tap) => tap.Colors(Picked, Pressed(Picked));
+        internal void MakePicked(Tap tap) => tap.Colors(Picked, Pressed(Picked), stands: !IsClassic);
+
+        /// <summary>An icon of the rail, or any other, whose panel is <paramref name="isOpen"/>: it has the selection's color until it closes.</summary>
+        internal void ShowOpen(Tap tap, string icon, double size, bool isOpen)
+        {
+            if (isOpen) MakePicked(tap); else tap.Colors(null, Held);
+            tap.Content = Icon(icon, size, isOpen ? OnPicked : "TextBrush");
+            SayOn(tap, isOpen);
+        }
 
         /// <summary>A little of the text color over whatever is behind, which shows in every theme.</summary>
         internal IBrush Veil(double strength) => new ImmutableSolidColorBrush(P.Color("TextBrush"), strength);
@@ -309,17 +343,21 @@ namespace KillerNotes.Screens
             return chip;
         }
 
-        // Ink gets paler, never darker.
-        internal IBrush Pressed(Color color) => new ImmutableSolidColorBrush(
-            P.HasInk ? new Color(color.A, (byte)((color.R + 255) / 2), (byte)((color.G + 255) / 2), (byte)((color.B + 255) / 2))
-            : Palette.Luminance(color) > 0.5
-            ? new Color(color.A, (byte)(color.R * 0.8), (byte)(color.G * 0.8), (byte)(color.B * 0.8))
-            : new Color(color.A, (byte)(color.R + (255 - color.R) / 5), (byte)(color.G + (255 - color.G) / 5), (byte)(color.B + (255 - color.B) / 5)));
+        internal IBrush Pressed(Color color) => new ImmutableSolidColorBrush(Pressed(color, IsPale(color)));
 
-        /// <summary>The same for a color that runs into another.</summary>
+        private static bool IsPale(Color color) => Palette.Luminance(color) > 0.5;
+
+        // A pale one gets darker and a dark one lighter. Ink gets paler, never darker.
+        private Color Pressed(Color color, bool isPale) =>
+            P.HasInk ? new Color(color.A, (byte)((color.R + 255) / 2), (byte)((color.G + 255) / 2), (byte)((color.B + 255) / 2))
+            : isPale
+            ? new Color(color.A, (byte)(color.R * 0.8), (byte)(color.G * 0.8), (byte)(color.B * 0.8))
+            : new Color(color.A, (byte)(color.R + (255 - color.R) / 5), (byte)(color.G + (255 - color.G) / 5), (byte)(color.B + (255 - color.B) / 5));
+
+        /// <summary>The same for a color that runs into another. The first one says which way all of it goes, or it would run the other way round.</summary>
         internal IBrush Pressed(IBrush brush) => brush switch
         {
-            ILinearGradientBrush run => new ImmutableLinearGradientBrush([.. run.GradientStops.Select(s => new ImmutableGradientStop(s.Offset, ((ISolidColorBrush)Pressed(s.Color)).Color))], startPoint: run.StartPoint, endPoint: run.EndPoint),
+            ILinearGradientBrush { GradientStops: { Count: > 0 } stops } run => new ImmutableLinearGradientBrush([.. stops.Select(s => new ImmutableGradientStop(s.Offset, Pressed(s.Color, IsPale(stops[0].Color))))], startPoint: run.StartPoint, endPoint: run.EndPoint),
             ISolidColorBrush flat => Pressed(flat.Color),
             _ => brush,
         };

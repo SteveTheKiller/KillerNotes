@@ -151,14 +151,14 @@ namespace KillerNotes.Linux.Window.Tests
             double List() => Place(real, real.Named<Grid>("SidebarHost")).Width - Rail(real).Width;
             double list = List();
             string? saved = App.GetSetting("SidebarWidth");
-            foreach (var (size, rail, button) in new[] { (RailSize.Small, 24, 20), (RailSize.Large, 40, 36), (RailSize.Medium, 32, 28) })
+            foreach (var (size, rail, button) in new[] { (RailSize.Small, 28, 24), (RailSize.Large, 40, 36), (RailSize.Medium, 32, 28) })
             {
                 RailSizes.Choose(size); await Wait(real, 300);
                 Assert.Equal(rail * app, Rail(real).Width, 1);
                 // Where they need more room than there is below the arrow, all the icons get smaller (FitRail).
                 double part = Place(real, real.Named<Button>("SettingsButton")).Width / (button * app);
                 Assert.True(Math.Abs(part - 1) < 0.01 || app > 1 && size == RailSize.Large && part is > 0.7 and < 1, $"{size} at {app}: {part}");
-                Assert.All(real.Named<StackPanel>("RailStack").GetVisualDescendants().OfType<KillerFamily.Controls.DrawnIconHolder>(), icon => Assert.Equal(button == 20 ? 16 : button - 8, icon.Size));
+                Assert.All(real.Named<StackPanel>("RailStack").GetVisualDescendants().OfType<KillerFamily.Controls.DrawnIconHolder>(), icon => Assert.Equal(button - 8, icon.Size));
                 Assert.Equal(list, List(), 1);
                 Assert.True(Place(real, real.Named<Grid>("RailIcons")).Top >= Place(real, real.Named<Button>("SidebarToggleBtn")).Bottom);
                 Assert.Equal(size.ToString(), App.GetSetting("RailSize"));

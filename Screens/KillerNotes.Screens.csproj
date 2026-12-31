@@ -72,6 +72,11 @@
     <Compile Include="..\Controls\MarkerStroke.cs" Link="MarkerStroke.cs" />
   </ItemGroup>
 
+  <!-- The Killer icons (Kit/KillerIcon.cs). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\KillerIconShapes.cs" Link="KillerIconShapes.cs" />
+  </ItemGroup>
+
   <!-- What a screen reader calls a color (ColorPicker.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\SpokenColor.cs" Link="SpokenColor.cs" />

@@ -6,8 +6,8 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    /// <summary>The title bar database name sits on the wordmark's "Killer" baseline, exactly like
-    /// KillerPDF's file name. It reads ThemeManager's FileNameTransform and never pins its own shift.</summary>
+    /// <summary>The title bar database name takes its font and size from the family's TitleName keys, which are
+    /// those of the tab names, and never pins its own.</summary>
     public sealed class TitleBarDatabaseNameTests
     {
         private static string Root()
@@ -18,13 +18,16 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
-        public void TheDatabaseNameTakesTheFileNameShift()
+        public void TheDatabaseNameIsAsLargeAsTheTabNames()
         {
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
             var document = XDocument.Load(Path.Combine(Root(), "Shell", "MainWindow.xaml"));
             var label = document.Descendants().Single(e => (string?)e.Attribute(x + "Name") == "ActiveDatabaseText");
 
-            Assert.Equal("{DynamicResource FileNameTransform}", (string?)label.Attribute("RenderTransform"));
+            Assert.Equal("{DynamicResource TitleNameFont}", (string?)label.Attribute("FontFamily"));
+            Assert.Equal("{DynamicResource TitleNameFontSize}", (string?)label.Attribute("FontSize"));
+            // The kit's keys put it on the button's middle by themselves.
+            Assert.Null(label.Attribute("RenderTransform"));
         }
 
         /// <summary>KillerPDF 1.9.7's title block on its 29px bar: logo margin 4,0 with a 3px logo shift,

@@ -198,10 +198,11 @@ namespace KillerNotes.Controls.Dictation
         private static void SetButtonFace(Button button, int glyph, string caption)
         {
             var face = new StackPanel { Orientation = Orientation.Horizontal };
-            face.Children.Add(new TextBlock
+            face.Children.Add(new KillerFamily.Controls.CutIcon
             {
-                Text = char.ConvertFromUtf32(glyph), FontFamily = new FontFamily("Segoe MDL2 Assets"),
-                FontSize = 15, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center
+                Size = 20, Icon = glyph == 0xE8D2 ? "transcribe" : null,
+                Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = char.ConvertFromUtf32(glyph), FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 15 },
             });
             face.Children.Add(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center });
             button.Content = face;
@@ -390,7 +391,7 @@ namespace KillerNotes.Controls.Dictation
             // deliberately brighter tone on several themes (#787878 on Black against a #1c1c1c
             // pane edge), which made this one box glare next to everything around it.
             waveFrame.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
-            waveFrame.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+            waveFrame.SetResourceReference(PaneEdge.LineProperty, "PaneBorderBrush");
             if (Application.Current.TryFindResource("ControlCornerRadius") is CornerRadius wr)
                 waveFrame.CornerRadius = wr;
 
@@ -399,8 +400,8 @@ namespace KillerNotes.Controls.Dictation
             _wave = new WaveformView { Window = 0, Cursor = Cursors.Hand, Margin = new Thickness(4, 3, 4, 3),
                 Focusable = true, ContextMenu = KillerNotes.Shell.NoteCards.Menu() };
             _wave.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_Dict_Title");
-            _wave.GotKeyboardFocus += (_, _) => waveFrame.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush");
-            _wave.LostKeyboardFocus += (_, _) => waveFrame.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+            _wave.GotKeyboardFocus += (_, _) => waveFrame.SetResourceReference(PaneEdge.LineProperty, "PrimaryBrush");
+            _wave.LostKeyboardFocus += (_, _) => waveFrame.SetResourceReference(PaneEdge.LineProperty, "PaneBorderBrush");
             // Scrub: press to jump, hold and move to scrape through the take. Capture so a drag that
             // wanders outside the waveform keeps seeking instead of stopping dead at the edge.
             _wave.MouseLeftButtonDown += (_, ev) =>

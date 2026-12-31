@@ -1185,6 +1185,9 @@ namespace KillerNotes.Services
             SetIfAbsent("FooterFont", flatTitle ? KillerSansFont : _footerStack);
             // Every language keeps these sizes: the stacks scale CJK characters themselves (#490).
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
+            // What a title bar names beside the app, such as the open database: as large as the names on the tabs, and 98SE keeps its caption's font.
+            SetIfAbsent("TitleNameFont", flatTitle ? combined["FileNameFont"] : combined["UiFont"]);
+            SetIfAbsent("TitleNameFontSize", flatTitle ? combined["FileNameFontSize"] : 12.0);
             SetIfAbsent("ToolbarCaptionFontSize", 16.0);
             SetIfAbsent("ToolbarCaptionUnderFontSize", 14.0);
             // The gap over a caption in ToolbarCaptionFont. An app that states ToolbarCaptionUnderMargin itself keeps its own.

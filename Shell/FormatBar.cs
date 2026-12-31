@@ -567,13 +567,13 @@ namespace KillerNotes.Shell
                     {
                         int chosen = level;
                         tiles.Add(new CardTile("", string.Format(Loc("Str_St_Heading"), level), "Alt+" + level,
-                            () => SetHeadingLevel(chosen), false, writable) { Id = "heading" + level });
+                            () => SetHeadingLevel(chosen), false, writable) { Id = "heading" + level, Icon = "heading" });
                     }
-                    tiles.Add(new CardTile("", Loc("Str_St_HeadingOff"), "Alt+0", () => SetHeadingLevel(0), false, writable) { Id = "heading0" });
+                    tiles.Add(new CardTile("", Loc("Str_St_HeadingOff"), "Alt+0", () => SetHeadingLevel(0), false, writable) { Id = "heading0", Icon = "text" });
                 }
                 bool docked = FormatBarDocked;
                 tiles.Add(new CardTile(docked ? "" : "", Loc(docked ? "Str_ToolMenu_Floating" : "Str_ToolMenu_Docked"), "Alt+B",
-                    ToggleFormatBarPlacement) { Id = "toolmenu" });
+                    ToggleFormatBarPlacement) { Id = "toolmenu", Icon = docked ? null : "pane-top" });
                 if (!docked)
                     tiles.Add(new CardTile(_fmtMinimized ? "" : "", Loc(_fmtMinimized ? "Str_Ctx_RestoreToolbar" : "Str_Ctx_MinimizeToolbar"), "F6",
                         () => ToggleFormatBar()) { Id = "minimize" });

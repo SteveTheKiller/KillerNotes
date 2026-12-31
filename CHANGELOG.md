@@ -42,6 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows and Linux, the icons beside the note list are larger, sharper and easier to press, and come in three sizes, from a right-click there or with Alt+Shift+Plus, Minus and 0. A click in the free space above them opens or closes the sidebar.
 - On Windows and Linux, buttons, tabs, tags, text fields, list rows and the notes in the graph look cut from paper, corners are square, the open tab's name stands on a highlighter stroke, and group names are in Killer Sans, in every theme but 98SE. A font you picked for group names stays.
+- New icons with a white outline on Windows, Linux and Android. On Windows and Linux, panes and the open tab have a light and a dark edge like a sheet of paper, and the database name in the title bar is as large as the tab names. 98SE keeps its look.
 - On Windows and Linux, the keyboard map and the shortcut list have keys of cut paper, each action stands on a stroke in its group's color, and no name is cut off, in every theme but 98SE.
 - On Android, the icons in the side panel are about twice as large and stand further apart, the lock and the list of notepads are among them, and its buttons look cut from paper. Group names and New note are in Killer Sans. The app's name stands on a brush stroke, corners are square, main buttons have the color of what is selected, and only buttons you can't press have film grain. 98SE looks as before.
 - On Windows and Linux, right-click cards and menus grow with the app size.

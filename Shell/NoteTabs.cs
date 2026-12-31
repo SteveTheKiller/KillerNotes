@@ -290,8 +290,8 @@ namespace KillerNotes.Shell
 
         private CardTile[] TabPlacementTiles() =>
         [
-            new("\uE70E", Loc("Str_Layout_TabsTop"), null, () => SetTabPlacement(false)) { Checked = !NoteTabBar.TabsAtBottom },
-            new("\uE70D", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom },
+            new("\uE70E", Loc("Str_Layout_TabsTop"), null, () => SetTabPlacement(false)) { Checked = !NoteTabBar.TabsAtBottom, Icon = "pane-top" },
+            new("\uE70D", Loc("Str_Layout_TabsBottom"), null, () => SetTabPlacement(true)) { Checked = NoteTabBar.TabsAtBottom, Icon = "pane-bottom" },
         ];
 
         // A tab's right-click card: its title after the note's format mark, Close as the X in the header's
@@ -318,8 +318,8 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>
-        /// The tab card's format mark: the sidebar's markdown mark (MainWindow.xaml, FormatBadgeVisibility) for
-        /// a markdown note, and Segoe MDL2's Font glyph for rich text. Named and tipped with the format.
+        /// The tab card's format mark: the Killer icon for markdown or for rich text. 98SE has the sidebar's markdown mark
+        /// (MainWindow.xaml, FormatBadgeVisibility) and Segoe MDL2's Font glyph. Named and tipped with the format.
         /// </summary>
         internal static FrameworkElement FormatMark(bool markdown)
         {
@@ -344,6 +344,7 @@ namespace KillerNotes.Shell
                 glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
                 mark = glyph;
             }
+            mark = new KillerFamily.Controls.CutIcon { Icon = markdown ? "markdown" : "rich-text", Size = 20, Child = mark, Background = Brushes.Transparent };
             mark.ToolTip = name;
             System.Windows.Automation.AutomationProperties.SetName(mark, name);
             return mark;

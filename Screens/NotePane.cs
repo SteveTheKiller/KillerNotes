@@ -139,7 +139,7 @@ namespace KillerNotes.Screens
             if (_views != null) foreach (var tap in _views.Children) tap.Opacity = opacity;
         }
 
-        private static readonly (string Icon, Preview View)[] Views = [("split", Preview.Split), ("eye", Preview.Rendered), ("braces", Preview.Source)];
+        private static readonly (string Icon, Preview View)[] Views = [("split", Preview.Split), ("eye", Preview.Rendered), ("code", Preview.Source)];
         private StackPanel? _views;
         private Tap[] _lineViews = [];
 
@@ -348,6 +348,7 @@ namespace KillerNotes.Screens
             SetRow(_calculator, 5);
             Children.Add(_calculator);
             PlaceBar();
+            _app.Side.ShowCalculator();
         }
 
         /// <summary>True when it was open. Its number is there again next time.</summary>
@@ -357,6 +358,7 @@ namespace KillerNotes.Screens
             Children.Remove(_calculator);
             _calculator = null;
             PlaceBar();
+            _app.Side.ShowCalculator();
             return true;
         }
 
@@ -1078,7 +1080,7 @@ namespace KillerNotes.Screens
                         AutomationProperties.SetName(play.Tap, name);
                     };
                     _follow();
-                    if (writable) AddRow("slice", w["Dict_EditRec"].TrimEnd('.', '…'), () => _ = pane.EditRecording(here.At, here.Picture, recording));
+                    if (writable) AddRow("edit", w["Dict_EditRec"].TrimEnd('.', '…'), () => _ = pane.EditRecording(here.At, here.Picture, recording));
                     if (writable && app.Host.Speech != null) AddRow("transcribe", w["Dict_Transcribe"], () => pane.Transcribe(here.At, here.Picture, recording));
                     if (app.Host.Share != null) AddRow("share", w["Dict_Share"], () => Sheets.Share(app, recording));
                     list.Children.Add(new Border { Height = 1, Background = k.P["MenuBorderBrush"], Margin = new(0, 4) });

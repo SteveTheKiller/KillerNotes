@@ -60,7 +60,7 @@ namespace KillerNotes.Shell
                 Act("rename", "\uE8AC", "Str_Card_Rename", "Ctrl+F2", RenameGroup_Click),
                 NoteCards.Flyout("\uE8DE", Loc("Str_Card_Parent"), null, GroupParentMenu.Items.Cast<object>().ToList(), id: "parent"),
                 Act("organize", "\uEC50", "Str_Card_Organize", "Alt+Shift+O", GroupCardManager_Click) with { Drawing = IconDrawing.GroupsEdit },
-                Act("templates", "\uE7C3", "Str_Card_Templates", "Ctrl+F4", TemplatesGroup_Click) with { Checked = IsTemplatesGroup(g.Path) },   // Templates.cs
+                Act("templates", "\uE7C3", "Str_Card_Templates", "Ctrl+F4", TemplatesGroup_Click) with { Checked = IsTemplatesGroup(g.Path), Icon = "template" },   // Templates.cs
                 Act("daily", "\uE787", "Str_Card_Daily", "Ctrl+F5", DailyGroup_Click) with { Checked = IsDailyGroup(g.Path) },   // DailyNote.cs
                 Act("collapse", "\uE73F", "Str_Card_CollapseAll", "Alt+Shift+Z", CollapseAllGroups_Click),
                 Act("graph", "\uF0B9", "Str_Card_Graph", "Ctrl+Shift+B", GroupGraph_Click),

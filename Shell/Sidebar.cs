@@ -197,9 +197,9 @@ namespace KillerNotes.Shell
             App.SetSetting("SidebarWidth", _sidebarBaseWidth.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
-        /// <summary>The width New note needs: the plus glyph, the word and its gap, the button's own padding and border, and
+        /// <summary>The width New note needs: the plus, the word and its gap, the button's own padding and border, and
         /// the menu arrow beside it (NewMenu.cs).</summary>
-        private double NewNoteWidth() => TextWidth(NewNoteBtn, "\uE710", new FontFamily("Segoe MDL2 Assets"), FontWeights.Normal, 12)
+        private double NewNoteWidth() => (NewNotePlus.Drawn != null ? NewNotePlus.Size : TextWidth(NewNoteBtn, "\uE710", new FontFamily("Segoe MDL2 Assets"), FontWeights.Normal, 12))
             + NewNoteLabel.Margin.Left + TextWidth(NewNoteBtn, Loc("Str_KS_NewNote"), NewNoteBtn.FontFamily, NewNoteBtn.FontWeight, NewNoteBtn.FontSize)
             + NewNoteBtn.Padding.Left + NewNoteBtn.Padding.Right
             + NewNoteBtn.BorderThickness.Left + NewNoteBtn.BorderThickness.Right + 2 + NewMenuBtnWidth();

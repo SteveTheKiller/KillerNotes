@@ -78,7 +78,7 @@ namespace KillerNotes.Screens
                 var label = k.Text(w[key], 12.5, "MenuTextBrush");
                 label.TextAlignment = TextAlignment.Center;
                 label.HorizontalAlignment = HorizontalAlignment.Center;
-                var picture = icon is "torich" or "tomarkdown" ? k.WideIcon(icon, 20, "MenuTextBrush") : k.Icon(icon, 20, "MenuTextBrush");
+                var picture = icon is "torich" or "tomarkdown" && k.P.Theme == "98SE" ? k.WideIcon(icon, 20, "MenuTextBrush") : k.Icon(icon, 20, "MenuTextBrush");
                 var tile = k.Button(new StackPanel { Spacing = 8, Children = { Centered(picture), label } }, name ?? w[key], () => Then(action));
                 tile.MinHeight = 70;
                 tile.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -107,7 +107,7 @@ namespace KillerNotes.Screens
                 Tile("rename", "Card_Rename", () => app.Watch(Rename(app, note)));
             }
             // The files are behind it too.
-            Tile(app.Host.Share == null ? "export" : "share", app.Host.Share == null ? "Card_Export" : "Card_Share", () => SendOut(app, note));
+            Tile(app.Host.Share == null ? "out" : "share", app.Host.Share == null ? "Card_Export" : "Card_Share", () => SendOut(app, note));
             if (!NoteStore.IsReadOnly)
                 Tile(note.IsMarkdown ? "torich" : "tomarkdown", note.IsMarkdown ? "Phone_CardRich" : "Card_Markdown", () => app.Watch(Convert(app, note)),
                     name: w[note.IsMarkdown ? "Ctx_ConvertToRich" : "Ctx_ConvertToMarkdown"]);
@@ -295,7 +295,7 @@ namespace KillerNotes.Screens
         });
 
         private static readonly (string Ending, string Icon, string Mime)[] Files =
-            [("txt", "outline", "text/plain"), ("rtf", "title", "application/rtf"), ("html", "link", "text/html"), ("md", "braces", "text/markdown")];
+            [("txt", "text", "text/plain"), ("rtf", "rich-text", "application/rtf"), ("html", "code", "text/html"), ("md", "markdown", "text/markdown")];
 
         /// <summary>The ways out of the app: another app, or a file of a kind the desktop apps write too.</summary>
         private static void SendOut(AppView app, NoteRecord note)

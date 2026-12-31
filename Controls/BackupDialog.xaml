@@ -93,7 +93,7 @@
                                 Opacity="{DynamicResource GrainOpacity}"
                                 Background="{DynamicResource GrainTileBrush}"/>
                         <Border Background="Transparent"
-                                BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                                local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <Grid>
                                 <ListBox x:Name="BackupList" Height="150" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Bk_Title}"

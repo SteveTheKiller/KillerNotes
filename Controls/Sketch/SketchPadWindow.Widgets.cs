@@ -40,6 +40,13 @@ namespace KillerNotes.Controls.Sketch
                 Width = 34, Height = 28, Padding = new Thickness(0), Margin = new Thickness(0, 0, 6, 6),
                 Content = content, Style = Surface(),
             };
+            // The Killer icon. What is drawn below shows in 98SE.
+            KillerFamily.Controls.CutIcon.SetNamed(b, tool switch
+            {
+                Tool.Select => "pointer", Tool.Pen => "draw", Tool.Line => "line", Tool.Arrow => "line-arrow",
+                Tool.Rect => "square", Tool.Ellipse => "ellipse", Tool.Polygon => "polygon", Tool.Bucket => "fill",
+                Tool.Text => "text", Tool.Eraser => "eraser", Tool.Crop => "crop", _ => null,
+            });
             Tip(b, tooltip);
             b.Click += (_, _) => SetTool(tool);
             string gesture = tool switch
@@ -67,7 +74,7 @@ namespace KillerNotes.Controls.Sketch
                 case nameof(OpenColorPicker): SketchBind(b, "F4", Key.F4, onClick); break;
                 case nameof(ToggleZoomFit): SketchBind(b, "F5", Key.F5, onClick); break;
                 case nameof(ClearAll): SketchBind(b, "F8", Key.F8, onClick); break;
-                case nameof(AddImageFromFile): DialogShortcuts.Describe(b, "I"); break;
+                case nameof(AddImageFromFile): KillerFamily.Controls.CutIcon.SetNamed(b, "picture"); DialogShortcuts.Describe(b, "I"); break;
                 case nameof(Undo): DialogShortcuts.Describe(b, "Ctrl+Z"); break;
                 case nameof(Redo): DialogShortcuts.Describe(b, "Ctrl+Y / Ctrl+Shift+Z"); break;
             }

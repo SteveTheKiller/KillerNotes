@@ -81,7 +81,7 @@ namespace KillerNotes.Linux.Window.Tests
                 var choices = real.Window.GetVisualDescendants().OfType<RadioButton>().Where(one => one.GroupName == "KsView").ToList();
                 Assert.Equal(2, choices.Count);
                 Assert.True(choices[0].IsChecked);
-                choices[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                choices[1].IsChecked = true;   // as a click does, and a screen reader without one
                 real.Settle();
                 Assert.True(real.Named<Panel>("ShortcutKeyboardHost").IsVisible);
                 Assert.True(choices[1].IsChecked);

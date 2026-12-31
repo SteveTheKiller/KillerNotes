@@ -90,7 +90,7 @@ namespace KillerNotes.Screens
 
         private Tap Print(string key, Action action)
         {
-            var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { K.Icon("print", 16, Accent), K.Text(W[key], 15, Accent, TextWrapping.NoWrap) } };
+            var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { K.Icon("note-add", K.P.Theme == "98SE" ? 16 : 20, Accent), K.Text(W[key], 15, Accent, TextWrapping.NoWrap) } };
             var tap = Face(face, W[key], action);
             Outline(tap);
             return tap;

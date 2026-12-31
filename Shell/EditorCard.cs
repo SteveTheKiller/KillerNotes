@@ -92,9 +92,9 @@ namespace KillerNotes.Shell
                 view.AddRange(new[]
                 {
                     Click("wrap", "\uE751", "Str_Card_Wrap", "Ctrl+Shift+W", WordWrap_Click) with { Checked = _wordWrap },
-                    Click("syntax", "\uE943", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight },
+                    Click("syntax", "\uE943", "Str_Card_Syntax", "Ctrl+Shift+E", SyntaxHighlight_Click) with { Checked = _syntaxHighlight, Icon = "code" },
                     Click("spell", "\uF87B", "Str_Card_Spelling", "Ctrl+Shift+P", Spell_Click) with { Checked = Editor.SpellCheck.IsEnabled, Drawing = IconDrawing.Spelling },
-                    NoteCards.Flyout("\uE9A6", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width"),
+                    NoteCards.Flyout("\uE9A6", Loc("Str_Card_Width"), null, PageWidthRows(), id: "width") with { Icon = "page-width" },
                 });
                 if (PreviewMenuItem.Visibility == Visibility.Visible)
                     view.Add(NoteCards.Flyout("\uF19D", Loc("Str_Card_Preview"), "F4", PreviewRows(), id: "preview"));
@@ -180,12 +180,12 @@ namespace KillerNotes.Shell
                 Md("italic", "\uE8DB", "Str_Kb_Italic", "Ctrl+I", () => EditingCommands.ToggleItalic.Execute(null, Editor)),
                 Md("strike", "\uEDE0", "Str_KS_Strike", "Ctrl+Shift+S", () => Strike_Click(this, new RoutedEventArgs())) with { Drawing = IconDrawing.Strikethrough },
                 Md("mono", "\uE943", "Str_KS_Mono", "Ctrl+Shift+M", () => Mono_Click(this, new RoutedEventArgs())) with { Shown = Loc("Str_Card_Code") },
-                Md("heading", "\uE8D2", "Str_Kb_Heading", "Alt+1", () => Heading_Click(this, new RoutedEventArgs())),
+                Md("heading", "\uE8D2", "Str_Kb_Heading", "Alt+1", () => Heading_Click(this, new RoutedEventArgs())) with { Icon = "heading" },
                 Md("bullets", "\uE8FD", "Str_Kb_Bullets", "Ctrl+Shift+L", () => EditingCommands.ToggleBullets.Execute(null, Editor)),
                 Md("numbered", "\uEA37", "Str_Kb_Numbered", "Ctrl+Shift+N", () => EditingCommands.ToggleNumbering.Execute(null, Editor)) with { Drawing = IconDrawing.NumberedLines },
-                Md("checkbox", "\uE73A", "Str_Kb_Checkbox", "Alt+C", () => Checkbox_Click(this, new RoutedEventArgs())),
+                Md("checkbox", "\uE73A", "Str_Kb_Checkbox", "Alt+C", () => Checkbox_Click(this, new RoutedEventArgs())) with { Icon = "checklist" },
                 Md("table", "\uE8A9", "Str_KS_Table", "Ctrl+Shift+T", () => TableBtn_Click(this, new RoutedEventArgs())),
-                Md("rule", "\uE738", "Str_Kb_Rule", "Ctrl+Shift+R", () => InsertRule_Click(this, new RoutedEventArgs())),
+                Md("rule", "\uE738", "Str_Kb_Rule", "Ctrl+Shift+R", () => InsertRule_Click(this, new RoutedEventArgs())) with { Icon = "rule" },
             ];
         }
 
@@ -197,10 +197,10 @@ namespace KillerNotes.Shell
         {
             var tiles = new[]
             {
-                (PageWidthMode.Full, "\uE740"), (PageWidthMode.Wide, "\uE9A6"),
-                (PageWidthMode.Medium, "\uE8E3"), (PageWidthMode.Narrow, "\uE799"),
+                (PageWidthMode.Full, "\uE740", "fit-width"), (PageWidthMode.Wide, "\uE9A6", "space-more-across"),
+                (PageWidthMode.Medium, "\uE8E3", "page-width"), (PageWidthMode.Narrow, "\uE799", "space-less-across"),
             }.Select(w => new CardTile(w.Item2, Loc(PageWidthLabel(w.Item1)), PageWidthGesture(w.Item1), () => ApplyPageWidth(w.Item1))
-            { Checked = w.Item1 == _pageWidth, Id = "width" + w.Item1.ToString().ToLowerInvariant() });
+            { Checked = w.Item1 == _pageWidth, Icon = w.Item3,Id = "width" + w.Item1.ToString().ToLowerInvariant() });
             var slot = CardBuilder.Slot(CardBuilder.TileStrip(EditorCard, Loc("Str_Card_Width"), 4, tiles), new Thickness(0));
             // The kit opens a flyout to the right of its tile; this one drops below it instead, and goes when the card
             // goes. The card's Closed hook lives only while the flyout is open, so rebuilt cards never pile them up.

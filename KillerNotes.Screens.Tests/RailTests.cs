@@ -26,12 +26,7 @@ namespace KillerNotes.Screens.Tests
         private static Control Find(Phone phone, string name) =>
             phone.App.Side.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b) == name);
 
-        /// <summary>Where the lines of a button's icon are.</summary>
-        private static Rect Drawn(Phone phone, string name)
-        {
-            var line = Find(phone, name).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
-            return line.Data!.Bounds.Inflate(line.StrokeThickness / 2).TransformToAABB(line.TransformToVisual(phone.Window)!.Value);
-        }
+        private static Rect Drawn(Phone phone, string name) => phone.Drawn(Find(phone, name));
 
         private static double[] Steps(Phone phone)
         {
@@ -187,7 +182,7 @@ namespace KillerNotes.Screens.Tests
             ? (mask.GradientStops[0].Color.A < 128, mask.GradientStops[^1].Color.A < 128) : (false, false);
 
         // A box of the same size is not the same size to the eye: a chevron leaves more of it empty than a gear.
-        // The list is read again and again, and the lock is drawn anew each time.
+        // An open lock's shackle stands a little higher. The list is read again and again, and the lock is drawn anew each time.
         [Theory]
         [InlineData(Short, Long, false)]
         [InlineData(Short, Long, true)]
@@ -200,7 +195,7 @@ namespace KillerNotes.Screens.Tests
                 double gear = Longest(Gear(phone));
                 Assert.InRange(gear, 32, 34);
                 foreach (string name in new[] { Arrow(phone), phone.App.Kit.W["TT_Lock"], phone.App.Kit.W["TT_Databases"] })
-                    Assert.True(Math.Abs(Longest(name) - gear) < 1, $"{name} is {Longest(name)} and the gear {gear}");
+                    Assert.True(Math.Abs(Longest(name) - gear) < 2, $"{name} is {Longest(name)} and the gear {gear}");
                 if (locked) NoteStore.SetPassword("test-password-1");
                 phone.App.Side.Refresh();
                 phone.Settle();
@@ -291,7 +286,7 @@ namespace KillerNotes.Screens.Tests
 
             // Nothing else of the panel lies under the camera, the notes neither.
             if (phone.Host.SideHole is not { } camera) return;
-            foreach (var part in phone.App.Side.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c is TextBlock { Text.Length: > 0 } or Avalonia.Controls.Shapes.Path or Image or HoldTap))
+            foreach (var part in phone.App.Side.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && (c is TextBlock { Text.Length: > 0 } or Image or HoldTap || Phone.IsIcon(c))))
             {
                 var place = new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(phone.Window)!.Value);
                 Assert.False(place.Intersects(camera), $"{part} {place} is under the camera");

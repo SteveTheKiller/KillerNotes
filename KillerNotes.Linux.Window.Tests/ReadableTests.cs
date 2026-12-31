@@ -97,8 +97,8 @@ namespace KillerNotes.Linux.Window.Tests
                     }
 
                 var hint = Named<TextBlock>("SearchHint");
-                var glass = ((Panel)hint.Parent!).Children.OfType<TextBlock>().First(t => t != hint);
-                double end = glass.Bounds.Left + glass.FontSize;   // its box takes the whole row
+                var glass = ((Panel)hint.Parent!).Children.OfType<KillerFamily.Controls.CutIcon>().Single();
+                double end = glass.Bounds.Left + glass.Size;
                 Assert.True(hint.Bounds.Left >= end + 3, $"{theme}: the magnifier ends at {end}, the hint starts at {hint.Bounds.Left}");
             });
         }));

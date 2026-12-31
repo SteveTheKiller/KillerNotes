@@ -573,7 +573,7 @@ namespace KillerNotes.Screens
         private Control Sign(SyncTone tone, double top = 1)
         {
             var (icon, color) = tone switch { SyncTone.Fine => ("tick", "OkBrush"), SyncTone.Waits => ("sync", "MutedTextBrush"), _ => ("warn", "WarnBrush") };
-            var sign = K.Icon(icon, 18, color);
+            var sign = K.Icon(icon, 18, color, K.P.Flat(color));
             (sign.HorizontalAlignment, sign.VerticalAlignment, sign.Margin) = (HorizontalAlignment.Left, VerticalAlignment.Top, new(0, top, 0, 0));
             return sign;
         }

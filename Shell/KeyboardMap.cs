@@ -99,9 +99,9 @@ namespace KillerNotes.Shell
             if (keyboard && !_kbBuilt) BuildKeyboardView();
             if (!keyboard && _ksOld) BuildShortcutRows();
             bool cut = Controls.PaperKey.Cut(this);
-            ShowViewSwitch(cut, keyboard);
             ShortcutListHost.Visibility    = keyboard ? Visibility.Collapsed : Visibility.Visible;
             ShortcutKeyboardHost.Visibility = keyboard ? Visibility.Visible : Visibility.Collapsed;
+            ShowViewSwitch(cut, keyboard);   // after them: it compares what is picked with what is shown
             // The list is wide enough for both columns. Paper keys are a little larger than plain ones.
             ShortcutCardGrid.MaxWidth       = keyboard ? cut ? 1180 : 1000 : cut ? 760 : 680;
             // The LIST is fifty rows and wants every pixel, so it stretches and scrolls. The
@@ -133,7 +133,8 @@ namespace KillerNotes.Shell
                 {
                     var choice = new RadioButton { GroupName = "KsView" };
                     choice.SetResourceReference(ContentControl.ContentProperty, caption);
-                    choice.Click += (_, _2) => { if (ShortcutKeyboardHost.Visibility == Visibility.Visible != map) ApplyShortcutView(map, persist: true); };
+                    // A screen reader picks it without a click.
+                    choice.Checked += (_, _2) => { if (ShortcutKeyboardHost.Visibility == Visibility.Visible != map) ApplyShortcutView(map, persist: true); };
                     DescribeSurface(choice, label, keys);
                     return choice;
                 }

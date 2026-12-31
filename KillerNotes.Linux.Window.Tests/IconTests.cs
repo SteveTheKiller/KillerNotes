@@ -22,15 +22,26 @@ namespace KillerNotes.Linux.Window.Tests
 
         private static object? Call(object on, string method, params object?[] with) => on.GetType().GetMethod(method, Hidden)!.Invoke(on, with);
 
-        /// <summary>The icon somebody sees on it: a drawing by its name, or a glyph by its number.</summary>
-        private static string Icon(Control on)
+        /// <summary>What the icon on it is known by: a Killer icon's name, a drawing's name, or a glyph's number. A Killer icon that
+        /// stands for a glyph has both.</summary>
+        private static List<string> Icons(Control on)
         {
+            var known = new List<string>();
+            void Add(object? part)
+            {
+                if (part is DrawnIcon) known.Add(typeof(DrawnIcon).GetField("_drawing", Hidden)!.GetValue(part)!.ToString()!);
+                if ((part as TextBlock)?.Text is { Length: 1 } text && text[0] is >= '\uE000' and < '\uF900') known.Add(((int)text[0]).ToString("X4"));
+                if (part is string { Length: 1 } code) known.Add(((int)code[0]).ToString("X4"));
+            }
             foreach (var part in on.GetVisualDescendants().OfType<Control>().Where(c => c.IsVisible))
             {
-                if (part is DrawnIcon) return typeof(DrawnIcon).GetField("_drawing", Hidden)!.GetValue(part)!.ToString()!;
-                if (part is TextBlock { Text: { Length: 1 } text } && text[0] is >= '\uE000' and < '\uF900') return ((int)text[0]).ToString("X4");
+                Add(part);
+                if (part is not CutIcon icon) continue;
+                if (icon.Icon is { Length: > 0 } name) known.Add(name);
+                Add(icon.Source);
+                Add(icon.Child);
             }
-            return "none";
+            return known;
         }
 
         /// <summary>Compares the icons of the buttons with these names, and keeps a picture of the window they are in and where in it they are.</summary>
@@ -48,7 +59,7 @@ namespace KillerNotes.Linux.Window.Tests
                     wrong += $"{place}: no \"{name}\", only {string.Join(", ", among().Where(b => b.IsEffectivelyVisible).Select(b => AutomationProperties.GetName(b)))}\n";
                     continue;
                 }
-                if (Icon(button) != icon) wrong += $"{place}, {name}: {Icon(button)} and not {icon}\n";
+                if (!Icons(button).Contains(icon)) wrong += $"{place}, {name}: {string.Join(", ", Icons(button))} and not {icon}\n";
                 top = TopLevel.GetTopLevel(button)!;
                 var at = button.TranslatePoint(new Point(), top)!.Value;
                 spots += FormattableString.Invariant($"{name}|{at.X}|{at.Y}|{button.Bounds.Width}|{button.Bounds.Height}\n");
@@ -80,24 +91,21 @@ namespace KillerNotes.Linux.Window.Tests
 
         [Fact]
         public Task OnTheRail() => RealWindow.Run(real => Expect(real, "rail", real.Window,
-            ("OrganizeRailBtn", "GroupsEdit"), ("LineNumBtn", "LineNumbers"), ("OutlineRailBtn", "E8A4"), ("GraphRailBtn", "F0B9"), ("DensityBtn", "E8A1")));
+            ("OrganizeRailBtn", "folder-gear"), ("LineNumBtn", "list-numbered"),("OutlineRailBtn", "E8A4"), ("GraphRailBtn", "F0B9"), ("DensityBtn", "E8A1")));
 
         [Fact]
-        public Task ADrawnIconOnTheRailLightsUpWithItsButton() => RealWindow.Run(real =>
+        public Task ARailButtonThatIsOnStandsOnThePickedColor() => RealWindow.Run(real =>
         {
             var button = real.Named<Button>("LineNumBtn");
-            var icon = button.GetVisualDescendants().OfType<DrawnIcon>().Single();
             object? was = button.Tag;
-            Avalonia.Media.Color Ink() { real.Settle(); return ((Avalonia.Media.ISolidColorBrush)icon.BorderBrush!).Color; }
-            Avalonia.Media.Color Theme(string key) => ((Avalonia.Media.ISolidColorBrush)real.Window.FindResource(key)!).Color;
+            object? Piece() { real.Settle(); return button.GetVisualDescendants().OfType<KillerNotes.Controls.CutFace>().Single().CutFill; }
             try
             {
                 button.Tag = null;
-                Assert.Equal(Theme("TextBrush"), Ink());
+                Assert.NotSame(real.Window.FindResource("SelectionBg"), Piece());
+                // The icon keeps its own colors, which can be read on every piece.
                 button.Tag = "on";
-                // A piece in the selection's color, and the icon in the color that is read on it.
-                Assert.Equal(Theme("SelectionFg"), Ink());
-                Assert.Same(real.Window.FindResource("SelectionBg"), button.GetVisualDescendants().OfType<KillerNotes.Controls.CutFace>().Single().CutFill);
+                Assert.Same(real.Window.FindResource("SelectionBg"), Piece());
             }
             finally { button.Tag = was; }
             return Task.CompletedTask;
@@ -107,7 +115,7 @@ namespace KillerNotes.Linux.Window.Tests
         public Task OnTheFormatBar() => RealWindow.Run(async real =>
         {
             real.WriteNote("a line");
-            await Expect(real, "formatbar", real.Window, ("FmtBulletsBtn", "E8FD"), ("FmtNumberingBtn", "NumberedLines"));
+            await Expect(real, "formatbar", real.Window, ("FmtBulletsBtn", "list"), ("FmtNumberingBtn", "list-numbered"));
         });
 
         [Fact]

@@ -57,7 +57,7 @@ namespace KillerNotes.Shell
             GroupMenu.Items.Add(KillerFamily.Controls.CardBuilder.QuickStrip(Loc("Str_Card_Group"), new[]
             {
                 Tile("\uE738", "Str_Ctx_RemoveFromGroup", null, () => AssignGroup(SelectedOrSame(selected), ""),
-                    selected.Any(n => n.Notebook.Length > 0)),
+                    selected.Any(n => n.Notebook.Length > 0)) with { Icon = "folder-out" },
                 Tile("\uE8F4", "Str_Ctx_NewGroup", "Ctrl+G", () => NewGroupForNotes(SelectedOrSame(selected))),
                 Tile("\uEC50", "Str_Ctx_ManageGroups", "Alt+Shift+O", () =>
                 {

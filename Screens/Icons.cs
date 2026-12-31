@@ -103,8 +103,16 @@ namespace KillerNotes.Screens
 
         internal static IEnumerable<string> Names => Lines.Keys;
 
+        // Icons the screens ask for by a Killer icon's own name (Kit/KillerIcon.cs), and what 98SE shows for them.
+        private static readonly Dictionary<string, string> Older = new()
+        {
+            ["out"] = "export", ["checklist"] = "check", ["list-details"] = "outline", ["grid"] = "table", ["sketch"] = "sketchpad", ["text"] = "label",
+            ["note-add"] = "print", ["edit"] = "slice", ["letter"] = "title", ["code"] = "braces", ["markdown"] = "braces", ["rich-text"] = "title",
+        };
+
         internal static Geometry Get(string name)
         {
+            name = Older.GetValueOrDefault(name, name);
             if (!Made.TryGetValue(name, out var made)) Made[name] = made = StreamGeometry.Parse(Lines[name]);
             return made;
         }

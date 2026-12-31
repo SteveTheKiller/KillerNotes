@@ -114,7 +114,7 @@ namespace KillerNotes.Shell
 
             double button = TitleBarHost.TryFindResource(buttonKey) is double caption ? caption : 18;
             TitleNoteSearch.Height = classic ? button : 24;
-            SearchIconButton.Height = classic ? button - 4 : 20;   // inside the field's sunken edge
+            SearchIconButton.Height = classic ? button - 4 : 22;   // inside the field's edge, and 98SE's sunken one
             foreach (var tool in new[] { SearchFilterBtn, SidebarReplaceBtn })
             {
                 tool.SetResourceReference(FrameworkElement.StyleProperty, classic ? "ClassicToolButton" : "SmallGlyphButton");

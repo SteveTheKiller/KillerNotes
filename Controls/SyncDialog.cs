@@ -488,7 +488,8 @@ namespace KillerNotes.Controls
             void Point() => glyph.Text = mirrored != null && glyph.FlowDirection == FlowDirection.RightToLeft ? mirrored : icon;
             glyph.PropertyChanged += (_, e) => { if (e.Property == FrameworkElement.FlowDirectionProperty) Point(); }; Point();
 #endif
-            foreach (var part in after ? new UIElement[] { word, glyph } : new UIElement[] { glyph, word }) both.Children.Add(part); button.Content = both; return button;
+            var picture = new KillerFamily.Controls.CutIcon { Size = 20, Child = glyph, VerticalAlignment = VerticalAlignment.Center };
+            foreach (var part in after ? new UIElement[] { word, picture } : new UIElement[] { picture, word }) both.Children.Add(part); button.Content = both; return button;
         }
         private Button BackButton() => Drawn("\uE72B", Push(Text("Back"), new Action(_desk.Back)), "\uE72A");
         private static Button NextButton(Action run) => Drawn("\uE72A", Push(Text("Next"), run, true), "\uE72B", after: true);
@@ -547,7 +548,7 @@ namespace KillerNotes.Controls
         {
             var pane = new Grid(); Border Layer(string? face, string? edge, object thickness, string corner = "ControlCornerRadius")
             {
-                var layer = new Border(); if (face != null) layer.SetResourceReference(Border.BackgroundProperty, face); if (edge != null) layer.SetResourceReference(Border.BorderBrushProperty, edge);
+                var layer = new Border(); if (face != null) layer.SetResourceReference(Border.BackgroundProperty, face); if (edge != null) layer.SetResourceReference(edge == "PaneBorderBrush" ? PaneEdge.LineProperty : Border.BorderBrushProperty, edge);
                 if (thickness is double all) layer.BorderThickness = new Thickness(all); else layer.SetResourceReference(Border.BorderThicknessProperty, thickness); if (corner != "") layer.SetResourceReference(Border.CornerRadiusProperty, corner); pane.Children.Add(layer); return layer;
             }
             var shadow = Layer("PaneBrush", null, 0.0); shadow.IsHitTestVisible = false; shadow.SetResourceReference(EffectProperty, "PaneShadowEffect"); var grain = new Border { IsHitTestVisible = false }; grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush"); grain.SetResourceReference(OpacityProperty, "GrainOpacity");

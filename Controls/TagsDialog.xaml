@@ -54,7 +54,7 @@
                             Opacity="{DynamicResource GrainOpacity}"
                             Background="{DynamicResource GrainTileBrush}"/>
                     <Border Background="Transparent"
-                            BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                            local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                             CornerRadius="{DynamicResource ControlCornerRadius}">
                         <ListBox x:Name="TagList" Height="208" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Ctx_Tags}"
                                  HorizontalContentAlignment="Stretch" Padding="5">

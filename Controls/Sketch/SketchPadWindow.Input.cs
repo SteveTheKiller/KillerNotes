@@ -430,7 +430,7 @@ namespace KillerNotes.Controls.Sketch
                     // A line that has already been arced (more than its two end points) offers
                     // to straighten; a straight one offers to arc. Never both, like the keys.
                     if (hit.Pts.Count >= 6)
-                        tiles.Add(Tile("straighten", "\uE738", L("Str_Sketch_Straighten", "Straighten line"), L("Str_Sketch_Straighten", "Straighten line"), "Ctrl+Shift+L", () => Straighten(hit)));
+                        tiles.Add(Tile("straighten", "\uE738", L("Str_Sketch_Straighten", "Straighten line"), L("Str_Sketch_Straighten", "Straighten line"), "Ctrl+Shift+L", () => Straighten(hit)) with { Icon = "straighten" });
                     else
                         tiles.Add(Tile("arc", "\uE7AD", L("Str_Sketch_Arc", "Arc line"), L("Str_Sketch_Arc", "Arc line"), "Ctrl+Shift+A", () => StartArc(hit)) with { Drawing = IconDrawing.ArcLine });
                 }
@@ -446,8 +446,8 @@ namespace KillerNotes.Controls.Sketch
                         hit.Bold ? L("Str_Sketch_Unbold", "Remove bold") : L("Str_Sketch_Bold", "Bold"), "Ctrl+B",
                         () => { PushUndo(); hit.Bold = !hit.Bold; RenderCanvas(); }) with { Checked = hit.Bold });
                 }
-                tiles.Add(Tile("front", "\uE74A", L("Str_SketchCard_Front", "Front"), L("Str_Sketch_Front", "Bring to front"), "Ctrl+Shift+Up", () => Reorder(hit, true)));
-                tiles.Add(Tile("back", "\uE74B", L("Str_SketchCard_Back", "Back"), L("Str_Sketch_Back", "Send to back"), "Ctrl+Shift+Down", () => Reorder(hit, false)));
+                tiles.Add(Tile("front", "\uE74A", L("Str_SketchCard_Front", "Front"), L("Str_Sketch_Front", "Bring to front"), "Ctrl+Shift+Up", () => Reorder(hit, true)) with { Icon = "front" });
+                tiles.Add(Tile("back", "\uE74B", L("Str_SketchCard_Back", "Back"), L("Str_Sketch_Back", "Send to back"), "Ctrl+Shift+Down", () => Reorder(hit, false)) with { Icon = "back" });
                 tiles.Add(Tile("duplicate", "\uF413", L("Str_Sketch_Duplicate", "Duplicate"), L("Str_Sketch_Duplicate", "Duplicate"), "Ctrl+D", () => Duplicate(hit)));
                 menu.Items.Add(KillerNotes.Shell.NoteCards.Grid(menu, tiles));
             }

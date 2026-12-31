@@ -26,7 +26,7 @@ namespace KillerNotes.Tests
                 var frame = Elements((DependencyObject)pad.Content).OfType<PickerBorder>()
                     .Single(b => ReferenceEquals(b.Background, Application.Current.FindResource("PaneBrush")));
                 Assert.True(canvas.Focus());
-                Assert.Same(Application.Current.FindResource("PaneBorderBrush"), frame.BorderBrush);
+                Assert.Same(Application.Current.FindResource("PaneBorderBrush"), PaneEdge.GetLine(frame));
                 Assert.Same(KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle, canvas.FocusVisualStyle);
             }
             finally { pad.Close(); }

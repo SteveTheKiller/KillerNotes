@@ -115,7 +115,7 @@ namespace KillerNotes.Shell
                 // The tile says what the note becomes. Its name says that it converts, for the tooltip and a screen reader.
                 Act("markdown", "\uE943", toRich ? "Str_Ctx_ConvertToRich" : "Str_Ctx_ConvertToMarkdown", "Alt+F", ConvertFormat_Click, one) with
                 { Shown = Loc(toRich ? "Str_Card_Rich" : "Str_Card_Markdown"), Drawing = toRich ? KillerFamily.Controls.IconDrawing.ToRichText : KillerFamily.Controls.IconDrawing.ToMarkdown },
-                Act("template", "\uE7C3", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one),
+                Act("template", "\uE7C3", "Str_Card_Template", "Alt+Shift+T", SaveAsTemplate_Click, one) with { Icon = "template" },
             };
             // A selection of several notes shows only what acts on all of them, so no tile sits dimmed (1.8.0).
             if (!one) tiles.RemoveAll(t => !t.Enabled);
@@ -144,7 +144,7 @@ namespace KillerNotes.Shell
             NoteCard.Items.Add(NoteCards.Header(NoteCard, title));
             NoteCard.Items.Add(NoteCards.Grid(NoteCard, new[]
             {
-                new CardTile("\uE7A7", Loc("Str_Ctx_Restore"), "Ctrl+F8", () => RestoreNote_Click(this, new RoutedEventArgs())) { Id = "restore" },
+                new CardTile("\uE7A7", Loc("Str_Ctx_Restore"), "Ctrl+F8", () => RestoreNote_Click(this, new RoutedEventArgs())) { Id = "restore", Icon = "restore-default" },
                 new CardTile("\uE74D", Loc("Str_Ctx_DeleteForever"), "Ctrl+F9", () => DeleteForever_Click(this, new RoutedEventArgs())) { Id = "deleteforever" },
             }));
         }

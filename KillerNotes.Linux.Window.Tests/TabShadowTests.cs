@@ -46,7 +46,8 @@ namespace KillerNotes.Linux.Window.Tests
                     bool atTheEdge = tab.Left - page.Left <= 12;
                     if (!atTheEdge && left < 0.05) faults.Add($"tab {which}: {left:0.00} left of it");
                     if (right < 0.05) faults.Add($"tab {which}: {right:0.00} right of it");
-                    if (!atTheEdge && Math.Abs(left - right) > 0.06) faults.Add($"tab {which}: {left:0.00} left of it and {right:0.00} right of it");
+                    // The raised piece leans, so on one side it comes nearer to the point that is looked at.
+                    if (!atTheEdge && Math.Abs(left - right) > 0.11) faults.Add($"tab {which}: {left:0.00} left of it and {right:0.00} right of it");
                     if (Math.Abs(over) > 0.02) faults.Add($"tab {which}: {over:0.00} on it");
                     var side = new List<double>();
                     for (double y = page.Top + 16; y < page.Bottom - 16; y += 4) side.Add(Dark(page.Right + 1, y));

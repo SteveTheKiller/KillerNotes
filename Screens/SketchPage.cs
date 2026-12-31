@@ -28,7 +28,7 @@ namespace KillerNotes.Screens
         [
             (SketchTool.Select, "select", "Sketch_Select"), (SketchTool.Pen, "pen", "Sketch_Pen"), (SketchTool.Line, "line", "Sketch_Line"),
             (SketchTool.Arrow, "arrow", "Sketch_Arrow"), (SketchTool.Rect, "rect", "Sketch_Rect"), (SketchTool.Ellipse, "ellipse", "Sketch_Ellipse"),
-            (SketchTool.Polygon, "polygon", "Sketch_Polygon"), (SketchTool.Bucket, "bucket", "Sketch_Bucket"), (SketchTool.Text, "label", "Sketch_Text"),
+            (SketchTool.Polygon, "polygon", "Sketch_Polygon"), (SketchTool.Bucket, "bucket", "Sketch_Bucket"), (SketchTool.Text, "text", "Sketch_Text"),
             (SketchTool.Eraser, "eraser", "Sketch_Eraser"), (SketchTool.Crop, "crop", "Sketch_Crop"),
         ];
 

@@ -38,7 +38,7 @@ namespace KillerNotes.Shell
             var tiles = new List<CardTile>
             {
                 new(docked ? "" : "", Loc(docked ? "Str_ToolMenu_Floating" : "Str_ToolMenu_Docked"), "Alt+B",
-                    ToggleFormatBarPlacement) { Id = "toolmenu" },
+                    ToggleFormatBarPlacement) { Id = "toolmenu", Icon = docked ? null : "pane-top" },
             };
             if (!docked)
                 tiles.Add(new CardTile(_fmtMinimized ? "" : "",

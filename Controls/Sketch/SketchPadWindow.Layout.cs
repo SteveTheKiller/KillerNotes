@@ -472,7 +472,7 @@ namespace KillerNotes.Controls.Sketch
             };
             frame.SetResourceReference(Border.CornerRadiusProperty, "ControlCornerRadius");
             frame.SetResourceReference(Border.BackgroundProperty, "PaneBrush");
-            frame.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+            frame.SetResourceReference(PaneEdge.LineProperty, "PaneBorderBrush");
             frame.SetResourceReference(Border.BorderThicknessProperty, "AboutPanelBorderThickness");
             // No frame around the sketch for the keyboard, except in high contrast.
 #if NET48
@@ -539,9 +539,7 @@ namespace KillerNotes.Controls.Sketch
             StackPanel Label(int icon, string text)
             {
                 var content = new StackPanel { Orientation = Orientation.Horizontal };
-                var glyph = Glyph(icon);
-                glyph.Margin = new Thickness(0, 0, 6, 0);
-                content.Children.Add(glyph);
+                content.Children.Add(new KillerFamily.Controls.CutIcon { Size = 20, Child = Glyph(icon), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
                 content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
                 return content;
             }

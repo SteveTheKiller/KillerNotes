@@ -28,7 +28,7 @@ namespace KillerNotes.Screens
             string? problem = null;
             while (app.Host.Speech != null && recordings.Where(r => r.NeedsWords).ToList() is { Count: > 0 } missing)
             {
-                if (await Choose(app, w.Of("Rec_Missing", missing.Count), problem, (w["Dict_Transcribe"], "transcribe", false), (w["Rec_Without"], "export", false)) is not { } answer) return null;
+                if (await Choose(app, w.Of("Rec_Missing", missing.Count), problem, (w["Dict_Transcribe"], "transcribe", false), (w["Rec_Without"], "out", false)) is not { } answer) return null;
                 if (answer == 1) break;
                 if (app.Speech.Model == null)
                 {

@@ -42,7 +42,7 @@ namespace KillerNotes.Screens.Tests
             phone.Picture("hole-" + picture);
             foreach (var one in inside.GetVisualDescendants().OfType<Control>())
             {
-                if (!one.IsEffectivelyVisible || one is not (TextBlock { Text.Length: > 0 } or TextPresenter { Text.Length: > 0 } or Avalonia.Controls.Shapes.Path)) continue;
+                if (!one.IsEffectivelyVisible || one is not (TextBlock { Text.Length: > 0 } or TextPresenter { Text.Length: > 0 }) && !Phone.IsIcon(one)) continue;
                 var place = Place(phone, one);
                 if (one is TextPresenter text) place = text.TextLayout.HitTestTextRange(0, text.Text!.Length).Select(r => r.TransformToAABB(text.TransformToVisual(phone.Window)!.Value)).Aggregate((a, b) => a.Union(b));
                 Assert.False(place.Intersects(hole.Deflate(new Thickness(7, 0))), $"{picture}: {(one as TextBlock)?.Text ?? one.GetType().Name} {place} {hole}");

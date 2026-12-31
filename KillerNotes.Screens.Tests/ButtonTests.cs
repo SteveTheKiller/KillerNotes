@@ -30,7 +30,7 @@ namespace KillerNotes.Screens.Tests
             {
                 var button = phone.Find(phone.App.Kit.W[key]);
                 Assert.Empty(WordsIn(button));
-                Assert.NotEmpty(button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>());
+                Assert.Contains(button.GetVisualDescendants(), Phone.IsIcon);
                 Assert.True(button.Bounds.Width >= 40 && button.Bounds.Height >= 40, key + " " + button.Bounds);
             }
         }
@@ -40,7 +40,7 @@ namespace KillerNotes.Screens.Tests
             string words = phone.App.Kit.W[key];
             var button = phone.Find(words);
             Assert.Equal([words], WordsIn(button));
-            Assert.NotEmpty(button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>());
+            Assert.Contains(button.GetVisualDescendants(), Phone.IsIcon);
         }
 
         public static TheoryData<string, string, double, double> Looks => new()
@@ -85,7 +85,9 @@ namespace KillerNotes.Screens.Tests
             await Phone.Run(Folder, phone =>
             {
                 Color? FaceOf(string words) => ((Avalonia.Controls.Primitives.TemplatedControl)phone.Find(words)).Background is ISolidColorBrush { Color.A: > 0 } brush ? brush.Color : null;
-                Color IconOf(string words) => ((ISolidColorBrush)phone.Find(words).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First().Stroke!).Color;
+                // A Killer icon has its own dark color, which is none here, unless the color says something.
+                Color? IconOf(string words) => ((ISolidColorBrush?)(phone.Find(words).GetVisualDescendants().First(Phone.IsIcon) is KillerIcon own ? own.Body
+                    : phone.Find(words).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First().Stroke))?.Color;
                 var w = phone.App.Kit.W;
 
                 Sheets.Note(phone.App, NoteStore.List<NoteRecord>().Single(n => n.Id == id));
@@ -105,12 +107,29 @@ namespace KillerNotes.Screens.Tests
                 Assert.False(NoteStore.GetNote<NoteRecord>(id)!.IsDeleted);
                 phone.App.CloseAll();
 
-                // A question that deletes nothing keeps the accent.
+                // A question that deletes nothing has no red: the icon is as everywhere, and 98SE's keeps the accent.
                 _ = Dialogs.Ask(phone.App, "New note?", null, "plus", w["Btn_Create"]);
                 phone.Settle();
                 Assert.Null(FaceOf(w["Btn_Create"]));
-                Assert.Equal(phone.App.Kit.P.Color("PrimaryBrush"), IconOf(w["Btn_Create"]));
+                Assert.Equal(theme == "98SE" ? phone.App.Kit.P.Color("PrimaryBrush") : null, IconOf(w["Btn_Create"]));
             }, 360, 720);
+        }
+
+        // What the screens call by a Killer icon's own name still has a line in 98SE, or the page would not open there.
+        [Theory]
+        [InlineData("98SE")]
+        [InlineData("Dark")]
+        public async Task EveryIconIsThereInEveryTheme(string theme)
+        {
+            Start(theme);
+            await Phone.Run(Folder, phone =>
+            {
+                foreach (string name in new[] { "out", "checklist", "list-details", "grid", "sketch", "text", "note-add", "edit", "letter", "code", "markdown", "rich-text", "bold", "italic", "underline", "strike" })
+                {
+                    if (theme == "98SE" && name is ("bold" or "italic" or "underline" or "strike")) continue;   // letters there
+                    Assert.Equal(theme != "98SE", phone.App.Kit.Icon(name, 22) is KillerIcon);
+                }
+            });
         }
 
         // Holding an icon says its word at the bottom of the screen, over the card, and letting go deletes nothing.
@@ -180,7 +199,7 @@ namespace KillerNotes.Screens.Tests
                     string words = phone.App.Kit.W["Card_NewNote"];
                     var label = phone.App.Side.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == words);
                     var button = label.GetVisualAncestors().OfType<Button>().First();
-                    var parts = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Cast<Control>().Append(label);
+                    var parts = button.GetVisualDescendants().Where(Phone.IsIcon).Cast<Control>().Append(label);
                     foreach (var part in parts)
                     {
                         double a = part.TranslatePoint(default, button)!.Value.X, b = part.TranslatePoint(new(part.Bounds.Width, 0), button)!.Value.X;

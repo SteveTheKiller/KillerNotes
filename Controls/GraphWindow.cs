@@ -2420,7 +2420,7 @@ namespace KillerNotes.Controls
             {
                 Tile("connection", "\uF003", Str("Str_GraphCard_Connection", "Connection"), Str("Str_Ctx_GraphArrangeForce", "By connection"), "R", ArrangeForce),
                 Tile("circle", "\uEA3A", Str("Str_GraphCard_Circle", "Circle"), Str("Str_Ctx_GraphArrangeCircle", "In a circle"), "C", ArrangeCircle),
-                Tile("grid", "\uE80A", Str("Str_GraphCard_Grid", "Grid"), Str("Str_Ctx_GraphArrangeGrid", "In a grid"), "G", ArrangeGrid),
+                Tile("grid", "\uE80A", Str("Str_GraphCard_Grid", "Grid"), Str("Str_Ctx_GraphArrangeGrid", "In a grid"), "G", ArrangeGrid) with { Icon = "grid" },
                 Tile("groups", "\uF12B", Str("Str_GraphCard_Groups", "Groups"), Str("Str_Ctx_GraphArrangeGroups", "By group"), "B", ArrangeByGroup) with { Drawing = IconDrawing.Groups },
                 Tile("showall", "\uE9A6", Str("Str_GraphCard_ShowAll", "Show all"), Str("Str_Ctx_GraphShowAll", "Show everything"), "Esc",
                      () => { ClearIsolation(); ClearSelection(); }),

@@ -109,6 +109,7 @@ namespace KillerNotes.Shell
         private void UpdateSortButtons()
         {
             SortGlyph.Text = SortGlyphFor(_sortField);
+            SortIcon.Icon = _sortField == "custom" ? "list" : null;
             SortArrow.Text = _sortField == "custom" ? "" : _sortAsc ? "\u2191" : "\u2193";
             SortArrow.Visibility = _sortField == "custom" ? Visibility.Collapsed : Visibility.Visible;
             string name = _sortField switch

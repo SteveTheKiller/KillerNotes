@@ -44,7 +44,7 @@ namespace KillerNotes.Shell
             NewMenu.Items.Add(NoteCards.Grid(NewMenu, new[]
             {
                 Act("rich", "\uE710", "Str_KS_NewNote", "Str_Card_Rich", "Ctrl+N", NewNote_Click),
-                Act("markdown", "\uE943", "Str_Ctx_NewMarkdownNote", "Str_Card_Markdown", "Alt+N", NewMarkdownNote_Click),
+                Act("markdown", "\uE943", "Str_Ctx_NewMarkdownNote", "Str_Card_Markdown", "Alt+N", NewMarkdownNote_Click) with { Icon = "markdown" },
                 Act("today", "\uE787", "Str_Ctx_TodayNote", null, "Alt+D", TodayNote_Click),
                 NoteCards.Flyout("\uE8B7", Loc("Str_Ctx_NewNoteInGroupMenu"), null, NewInGroupMenu.Items.Cast<object>().ToList(), id: "ingroup")
                     with { Shown = Loc("Str_Card_Group") },

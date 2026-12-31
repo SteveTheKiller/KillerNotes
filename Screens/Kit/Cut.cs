@@ -2,9 +2,24 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Rendering;
+using KillerFamily.Theming;
 
 namespace KillerNotes.Screens
 {
+    /// <summary>The edges of a raised piece that is square, laid over it.</summary>
+    internal sealed class RaisedEdges : Control
+    {
+        internal static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<RaisedEdges, IBrush?>("Fill");
+        static RaisedEdges() => AffectsRender<RaisedEdges>(FillProperty);
+        internal RaisedEdges() => IsHitTestVisible = false;
+
+        public override void Render(DrawingContext context)
+        {
+            double w = Bounds.Width, h = Bounds.Height;
+            if (w > 2 && h > 2) Cut.DrawEdges(context, this, [new(0, 0), new(w, 0), new(w, h), new(0, h)], GetValue(FillProperty));
+        }
+    }
+
     /// <summary>
     /// A button's face, cut from paper by hand: four straight edges, none of them quite level. The five cuts are those of the
     /// desktop's Controls/CutFace.cs. The piece covers the button's box and reaches a little past it. The box, which takes the
@@ -24,11 +39,18 @@ namespace KillerNotes.Screens
 
         internal static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<Cut, IBrush?>("Fill");
         internal static readonly StyledProperty<IBrush?> LineProperty = AvaloniaProperty.Register<Cut, IBrush?>("Line");
+        /// <summary>It stands out: light at the top and the left, dark at the bottom and the right.</summary>
+        internal static readonly StyledProperty<bool> RaisedProperty = AvaloniaProperty.Register<Cut, bool>("Raised");
+
+        /// <summary>Set on whatever holds large cards: one longer than 150 has a turn in some of its long edges, as on the desktop
+        /// (CutFace.Grows).</summary>
+        internal static readonly AttachedProperty<bool> IsCardProperty = AvaloniaProperty.RegisterAttached<Cut, Control, bool>("IsCard", inherits: true);
+        internal static void SetIsCard(Control control, bool value) => control.SetValue(IsCardProperty, value);
 
         /// <summary>Whose film grain lies on the piece while its button is off.</summary>
         internal Palette? Look { get; init; }
 
-        static Cut() => AffectsRender<Cut>(FillProperty, LineProperty, PaddingProperty, InsetProperty, IsEffectivelyEnabledProperty);
+        static Cut() => AffectsRender<Cut>(FillProperty, LineProperty, RaisedProperty, PaddingProperty, InsetProperty, IsCardProperty, IsEffectivelyEnabledProperty);
 
         // How far each corner stands inside the largest piece: x and y of the top left, top right, bottom right, bottom left.
         private static readonly double[][] Cuts =
@@ -68,11 +90,12 @@ namespace KillerNotes.Screens
         // The same edges moved inward, for a line of one thickness all round.
         private static Point[] Inside(Point[] corners, double by)
         {
-            var moved = new Point[4];
-            for (int i = 0; i < 4; i++)
+            int all = corners.Length;
+            var moved = new Point[all];
+            for (int i = 0; i < all; i++)
             {
-                var before = Avalonia.Vector.Normalize(corners[i] - corners[(i + 3) % 4]);
-                var after = Avalonia.Vector.Normalize(corners[(i + 1) % 4] - corners[i]);
+                var before = Avalonia.Vector.Normalize(corners[i] - corners[(i + all - 1) % all]);
+                var after = Avalonia.Vector.Normalize(corners[(i + 1) % all] - corners[i]);
                 Avalonia.Vector one = new(-before.Y, before.X), other = new(-after.Y, after.X);
                 moved[i] = corners[i] + (one + other) / (1 + one.X * other.X + one.Y * other.Y) * by;
             }
@@ -83,11 +106,28 @@ namespace KillerNotes.Screens
 
         public bool HitTest(Point point) => new Rect(Bounds.Size).Contains(point);
 
+        /// <summary>The corners over this box, and with them the turns of a large card.</summary>
+        internal Point[] Shape(Rect box) => GetValue(IsCardProperty) && CutShape.IsLarge(box.Width, box.Height)
+            ? [.. CutShape.Card(Place, box.Width, box.Height).Select(p => new Point(p.X, p.Y) + box.Position)]
+            : [.. Corners(Place, box.Width, box.Height).Select(corner => corner + box.Position)];
+
+        /// <summary>The edges of a raised piece with this fill (CutShape.Edges), one unit wide.</summary>
+        internal static void DrawEdges(DrawingContext context, Control on, Point[] corners, IBrush? fill)
+        {
+            Color[] colors = fill switch { ISolidColorBrush flat => [flat.Color], IGradientBrush { GradientStops: { Count: > 0 } stops } => [stops[0].Color, stops[^1].Color], _ => [] };
+            if (colors.Length == 0) return;
+            double shine = colors.Average(Palette.Luminance);
+            var (light, dark) = CutShape.Strength(116 * Math.Cbrt(Math.Max(shine, 0.01)) - 16);
+            var bands = CutShape.Edges([.. corners.Select(p => (p.X, p.Y))], 1, mirrored: on.FlowDirection == FlowDirection.RightToLeft);
+            context.DrawGeometry(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.White, light), null, new PolylineGeometry(bands.Light.Select(p => new Point(p.X, p.Y)), true));
+            context.DrawGeometry(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.Black, dark), null, new PolylineGeometry(bands.Dark.Select(p => new Point(p.X, p.Y)), true));
+        }
+
         public override void Render(DrawingContext context)
         {
             var box = new Rect(Bounds.Size).Deflate(GetValue(InsetProperty));
             if (box.Width <= 0 || box.Height <= 0) return;
-            Point[] corners = [.. Corners(Place, box.Width, box.Height).Select(corner => corner + box.Position)];
+            Point[] corners = Shape(box);
             if (GetValue(FillProperty) is { } fill)
             {
                 var piece = new PolylineGeometry(corners, true);
@@ -95,7 +135,8 @@ namespace KillerNotes.Screens
                 if (!IsEffectivelyEnabled && Look is { } look && Tap.IsFace(fill)) Grain.Lay(context, this, look, piece);
             }
             double line = Padding.Top;
-            if (line > 0 && GetValue(LineProperty) is { } ink)
+            if (GetValue(RaisedProperty)) DrawEdges(context, this, corners, GetValue(FillProperty));
+            else if (line > 0 && GetValue(LineProperty) is { } ink)
                 context.DrawGeometry(null, new Avalonia.Media.Pen(ink, line, lineJoin: PenLineJoin.Miter), new PolylineGeometry(Inside(corners, line / 2), true));
         }
     }

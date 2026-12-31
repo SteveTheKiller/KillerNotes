@@ -23,8 +23,11 @@ namespace KillerNotes.Screens
     internal sealed class SidePanel : Surface
     {
         internal const double RailWidth = 50;
-        // Each leaves another part of its box empty, and with these all are drawn as large as the gear.
-        private const double RailIcon = 40, BooksIcon = 44, Arrow = 50;
+        // The Killer icons are all about as large in their box. 98SE's line icons each leave another part of theirs empty, and with these all are drawn as large as the gear.
+        private bool IsLined => K.P.Theme == "98SE";
+        private double RailIcon => IsLined ? 40 : 39;
+        private double BooksIcon => IsLined ? 44 : 41;
+        private double Arrow => IsLined ? 50 : 39;
         private const double HeadHeight = 52, Apart = 60, Together = 46, UnderArrow = 12;
 
         private readonly AppView _app;
@@ -36,7 +39,7 @@ namespace KillerNotes.Screens
         private Tap? _sign;
         private SyncBrief? _signed;   // what it shows
         private Grid? _all;
-        private Tap? _about, _lock;
+        private Tap? _about, _lock, _calculator;
         private StackPanel? _rail;
         private double _nameWidth;   // of the icon and the name in full size
         private string _searched = "";   // what the list was last made for
@@ -64,7 +67,7 @@ namespace KillerNotes.Screens
             string search = _searched = _search?.Text ?? "";
             Background = K.Ground("BackgroundBrush");
             BorderBrush = K.P.Flat("PaneBorderBrush");
-            BorderThickness = new(0, 0, 1, 0);
+            BorderThickness = new(0, 0, 1, 0);   // not a raised piece's edges: only the dark one would show, which nobody sees on black
             Cover(K.P);
             Cut.SetIsOn(this, K.P.Theme != "98SE");
             // What the camera takes at the side, the list, and the rail.
@@ -110,7 +113,7 @@ namespace KillerNotes.Screens
             create.HorizontalAlignment = HorizontalAlignment.Stretch;
             more.Margin = new(Cut.GetIsOn(this) ? 6 : 1, 0, 0, 0);
             bool down = !Sort.EndsWith("asc", StringComparison.Ordinal);
-            var order = new StackPanel { Orientation = Orientation.Horizontal, Children = { K.Icon(Sort.StartsWith("title", StringComparison.Ordinal) ? "title" : Sort == "custom" ? "custom" : "clock", 20) } };
+            var order = new StackPanel { Orientation = Orientation.Horizontal, Children = { K.Icon(Sort.StartsWith("title", StringComparison.Ordinal) ? "letter" : Sort == "custom" ? "custom" : "clock", 20) } };
             if (Sort != "custom") order.Children.Add(K.Icon(down ? "arrowdown" : "arrowup", 14));
             var sort = K.Button(order, W["Phone_Sort"], ChooseSort);
             sort.Margin = new(8, 0, 0, 0);
@@ -146,10 +149,10 @@ namespace KillerNotes.Screens
                 ("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app))),
                 ("lock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app))),   // open or closed: Refresh
                 ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
-                ("sketchpad", W.Name("TT_SketchRail"), () => OverNote(() => _app.Note.OpenSketchPad())),
+                ("sketch", W.Name("TT_SketchRail"), () => OverNote(() => _app.Note.OpenSketchPad())),
                 ("microphone", W["Dict_Title"], () => OverNote(_app.Note.OpenDictation)),
                 ("search", W.Name("TT_FindRail"), () => OnNote(_app.Note.OpenFind)),
-                ("outline", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
+                ("list-details", W.Name("TT_Outline"), () => OnNote(() => Sheets.Outline(_app))),
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
                 ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
@@ -157,8 +160,10 @@ namespace KillerNotes.Screens
             {
                 var tool = K.IconButton(icon, name, action, icon == "books" ? BooksIcon : RailIcon, Together);
                 if (icon == "lock") _lock = tool;
+                if (icon == "calculator") _calculator = tool;
                 rail.Children.Add(tool);
             }
+            ShowCalculator();
             // The room above it keeps the uppermost icon as far from the arrow as from the next one, also where the rail scrolls.
             Put(new Scroller(rail) { Fades = true, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, UnderArrow, 0, 0) }, 1, 1, 4);
             // These touch each other or an edge, and nothing of them reaches past it.
@@ -244,6 +249,12 @@ namespace KillerNotes.Screens
         /// <summary>Another note is open now.</summary>
         internal void Mark() => Refresh();
 
+        /// <summary>The calculator's icon has the selection's color while it is open.</summary>
+        internal void ShowCalculator()
+        {
+            if (_calculator != null) K.ShowOpen(_calculator, "calculator", RailIcon, _app.Note.IsCalculatorOpen);
+        }
+
         /// <summary>The small sign beside the number of notes, as in the title bar of the desktop app. Nothing for a database that doesn't sync.</summary>
         internal void ShowSync()
         {
@@ -252,7 +263,7 @@ namespace KillerNotes.Screens
             _sign.IsVisible = brief != null;
             if (brief == null || AutomationProperties.GetName(_sign) == brief.Text && _signed == brief) return;
             _signed = brief;
-            _sign.Content = brief.Tone == SyncTone.Asks ? K.Icon("warn", 18, "WarnBrush") : K.Icon("sync", 17, "DimTextBrush");
+            _sign.Content = brief.Tone == SyncTone.Asks ? K.Icon("warn", 18, "WarnBrush", K.P.Flat("WarnBrush")) : K.Icon("sync", 17, "DimTextBrush");
             ((Control)_sign.Content).Opacity = brief.Tone == SyncTone.Waits ? 0.45 : 1;
             AutomationProperties.SetName(_sign, brief.Text);
         }
@@ -404,8 +415,8 @@ namespace KillerNotes.Screens
             [
                 (W["St_SortNewest"], "clock", sort == "created-desc", () => Set("created-desc")),
                 (W["St_SortOldest"], "clock", sort == "created-asc", () => Set("created-asc")),
-                (W["St_SortAZ"], "title", sort == "title-asc", () => Set("title-asc")),
-                (W["St_SortZA"], "title", sort == "title-desc", () => Set("title-desc")),
+                (W["St_SortAZ"], "letter",sort == "title-asc", () => Set("title-asc")),
+                (W["St_SortZA"], "letter",sort == "title-desc", () => Set("title-desc")),
                 (W["Sort_Custom"], "custom", sort == "custom", () => Set("custom")),
             ]);
         }
@@ -413,7 +424,7 @@ namespace KillerNotes.Screens
         private void ChooseNew() => Dialogs.List(_app, W["TT_NewMenu"],
         [
             (W["Card_NewNote"], "plus", false, () => _app.NewNote()),
-            (W["Ctx_NewMarkdownNote"], "braces", false, () => _app.NewNote(NoteRecord.FormatMarkdown)),
+            (W["Ctx_NewMarkdownNote"], "markdown",false, () => _app.NewNote(NoteRecord.FormatMarkdown)),
             (W["Ctx_NewGroup"], "group", false, () => _app.Watch(Sheets.NewGroup(_app, ""))),
         ]);
 

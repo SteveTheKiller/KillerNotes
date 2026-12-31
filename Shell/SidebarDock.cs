@@ -187,7 +187,7 @@ namespace KillerNotes.Shell
                 bool onScreenRight = right != mirrored;
                 return new KillerFamily.Controls.CardTile((onScreenRight ? SidebarSide.Right : SidebarSide.Left).TileGlyph(),
                     Loc(side.StringKey()), onScreenRight ? "Alt+Shift+Right" : "Alt+Shift+Left", () => SelectSidebarSide(right))
-                    { Checked = right == _sidebarRight };
+                    { Checked = right == _sidebarRight, Icon = (onScreenRight ? SidebarSide.Right : SidebarSide.Left).TileIcon() };
             }).Append(new KillerFamily.Controls.CardTile("\uE77A", Loc("Str_Sidebar_AutohideRail"), null, ToggleRailAutohide) { Checked = RailAutohides }), RailSizes.Tiles(Loc));
             menu.PreviewKeyDown += (_, press) => { if (RailSizes.HandleKey(press)) menu.IsOpen = false; };
             Autohide.KeepFor(menu);

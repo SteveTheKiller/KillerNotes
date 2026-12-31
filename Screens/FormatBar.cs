@@ -69,11 +69,11 @@ namespace KillerNotes.Screens
             Line();
             Tool("bullets", "bullets", "TT_Bullets", () => Lines("- ", e => e.ToggleList("Disc")));
             Tool("numbers", "numbers", "TT_Numbering", () => Lines("1. ", e => e.ToggleList("Decimal")));
-            Tool("check", "check", "TT_Checkbox", () => Lines("- [ ] ", e => e.ToggleChecklist()));
+            Tool("check", "checklist","TT_Checkbox", () => Lines("- [ ] ", e => e.ToggleChecklist()));
             Tool("heading", "heading", "TT_Heading", NextHeading);
             Line();
             Tool("rule", "rule", "TT_Rule", () => Insert("\n---\n", e => e.InsertRule()));
-            if (!_isMarkdown) Tool("table", "table", "TT_Table", ChooseTable);
+            if (!_isMarkdown) Tool("table", "grid","TT_Table", ChooseTable);
             Tool("link", "link", "Card_Link", () => _ = EditLink());
             if (!_isMarkdown) Tool("image", "image", "TT_InsertImage", () => _ = InsertPicture());
             Line();
@@ -86,12 +86,14 @@ namespace KillerNotes.Screens
         private void Letter(string id, string letter, string key, Action action, Action<TextBlock> style) =>
             Add(id, key, brush =>
             {
+                // 98SE has the letter itself.
+                if (K.P.Theme != "98SE") return Kit.Icon(id, 22, brush);
                 var text = new TextBlock { Text = letter, FontSize = 18, Foreground = brush, VerticalAlignment = VerticalAlignment.Center, Padding = new(5, 0) };   // a slanted letter is wider than it says
                 style(text);
                 return text;
             }, action);
 
-        private void Tool(string id, string icon, string key, Action action) => Add(id, key, brush => Kit.Icon(icon, 19, brush), action);
+        private void Tool(string id, string icon, string key, Action action) => Add(id, key, brush => Kit.Icon(icon, K.P.Theme == "98SE" ? 19 : 22, brush), action);
 
         private void Add(string id, string key, Func<IBrush, Control> face, Action action, bool fixedFace = false)
         {

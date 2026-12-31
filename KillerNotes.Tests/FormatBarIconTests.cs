@@ -14,7 +14,7 @@ using Xunit;
 
 namespace KillerNotes.Tests
 {
-    // The format bar's icons read as one row in every theme: each letter icon (B, I, U, S, A, H) draws an 11 px cap
+    // The format bar's icons read as one row in every theme. In 98SE, which has no Killer icons, each letter icon (B, I, U, S, A, H) draws an 11 px cap
     // from row 6 of its 24 px button, and each shape icon ({ }, checkbox, table, image) an 11 to 13 px box on the
     // same center line, with no glyph's edge rows cut off. Measured from the rendered ink, because the icons come from two fonts and a drawing.
     [Collection("Application resources")]
@@ -83,6 +83,19 @@ namespace KillerNotes.Tests
                     var bar = (FrameworkElement)window.FindName("FmtButtons");
                     double barTop = bar.TransformToAncestor(root).Transform(new Point(0, 0)).Y;
                     if (Math.Abs(barTop - Math.Round(barTop)) > 0.01) { faults.Add($"{theme}: the bar sits at a fractional row {barTop:0.###}"); continue; }
+
+                    // The Killer icons, 20 px boxes that all leave a little of it empty, stand on the button's middle.
+                    if (theme != Theme.SE98)
+                    {
+                        foreach (string name in Letters.Concat(Shapes))
+                        {
+                            var ink = Ink(name);
+                            double middle = ((Button)window.FindName(name)).ActualHeight / 2;
+                            if (ink is not { } box || box.Height is < 10 or > 20 || Math.Abs(box.Top + box.Height / 2.0 - middle) > 1.5)
+                                faults.Add($"{theme} {name}: icon {ink?.Height} px from row {ink?.Top}, want 10 to 20 px centered on {middle}");
+                        }
+                        continue;
+                    }
 
                     // An 11 px cap from row 6. The bar draws Ideal text, so the MDL2 letters keep a soft row above and
                     // below the cap (rows 5 and 17); Display mode had sheared those off.

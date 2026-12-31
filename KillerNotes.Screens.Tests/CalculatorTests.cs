@@ -135,11 +135,20 @@ namespace KillerNotes.Screens.Tests
                 Assert.True(phone.Shows("42"));
                 phone.App.OpenPanel();
                 phone.Settle();
+                // Its icon beside the list has the selection's color as long as it is open.
+                string Says() => Avalonia.Automation.AutomationProperties.GetItemStatus(phone.Find(phone.App.Kit.W.Name("TT_CalcRail"))) ?? "";
+                Assert.NotEqual("", Says());
+                phone.Picture("calculator-open");
                 Assert.True(phone.App.Back());
                 Assert.False(phone.App.IsPanelOpen);
                 Assert.True(phone.App.Note.IsCalculatorOpen);
                 Assert.True(phone.App.Back());
                 Assert.False(phone.App.Note.IsCalculatorOpen);
+                phone.App.OpenPanel();
+                phone.Settle();
+                Assert.Equal("", Says());
+                phone.App.ClosePanel();
+                phone.Settle();
                 Assert.False(phone.App.Back());
             });
         }

@@ -25,7 +25,7 @@ namespace KillerNotes.Shell
         {
             SortTile("created", "\uE823", "Str_Sort_Created", "Alt+4"),
             SortTile("title", "\uE97E", "Str_Sort_Title", "Alt+5"),
-            SortTile("custom", "\uE76F", "Str_Sort_Custom", "Alt+6"),
+            SortTile("custom", "\uE76F", "Str_Sort_Custom", "Alt+6") with { Icon = "list" },
             new CardTile("\uEC8F", Loc("Str_Ctx_ReverseOrder"), "Alt+7", ReverseSort, Enabled: _sortField != "custom") { Id = "reverse" },
         });
 
