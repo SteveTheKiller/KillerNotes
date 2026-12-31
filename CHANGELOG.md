@@ -6,58 +6,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.1.0] - Unreleased
 
-2.1.0 takes voice recordings along in exports, lets Android show HTML notes, convert notes and export them, and adds Dutch and Thai.
+2.1.0 gives KillerNotes a new look, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
 
 ### Fixed
 
-- A PC whose disk was copied no longer syncs twice as the same device, where one of two changes could be lost without a word. One of them stops, says so and can be added as a new device.
-- Damaged data from one device no longer stops sync on the others. The Sync window names the device it came from.
-- On Windows, the Sync window no longer loses its Close button in German at 125 percent.
-- On Windows and Linux, the Sync window in Arabic, Hebrew, Persian and Urdu shows times and device names with brackets, such as Laptop (2), in the right order.
-- On Android, dates with a time and the question mark or period after a name stand in the right place in Arabic, Hebrew, Persian and Urdu.
-- On Linux, the sync keys stay protected when the key ring isn't available for a moment.
-- On Windows, when the graphics driver hangs as KillerNotes starts, KillerNotes starts again without the graphics card instead of staying invisible and keeping the processor busy.
-- On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
-- On Windows, text copied from a dark theme into another program is black instead of almost white.
-- On Windows, Rich Text exports and copies keep table lines, bullets, quote bars and picture sizes.
-- On Windows, exporting a Markdown note to Rich Text or a web page keeps its tables.
-- Joining a line of code to a plain line no longer leaves old syntax colors in the middle of a word.
-- The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. It used to come out with a control character, and a group created under another one landed on its own.
-- The command line's trash list shows when each note was created and changed, and answers no longer carry empty fields.
-- When a conversion to Markdown would lose formatting, the command line says in words what would be lost.
-- In the color picker, Cancel is no longer cut off in Ukrainian, Urdu, Kazakh and other languages.
-- On Windows, a window that opens maximized shows the Restore button right away.
-- The Maximize button's tooltip and its name for screen readers say Restore while the window is maximized, and the tooltip keeps its shortcut.
-- On Linux and Android, the numbers of an English list no longer cover its text when the app is in Hebrew, Arabic, Persian or Urdu, and a Hebrew or Arabic list in an English app has the period on the correct side of its numbers.
-- On Linux, locking after idle time works on KDE, where it measured the time wrong, and counts the time the computer was asleep.
-- On Android, the New note button shows all of its words on narrow phones.
-- `<sub>` and `<sup>` in Markdown and HTML notes show as lowered and raised text.
-- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and the command line keeps its Markdown signs too.
+- A PC whose disk was copied no longer syncs twice as the same device, which could lose a change without a word. One of the two stops, says so and can be added as a new device. Damaged data from one device no longer stops sync on the others.
+- On Linux, locking after idle time works on KDE, where it measured the time wrong, and counts the time the computer was asleep. The sync keys stay protected when the key ring isn't available for a moment.
+- On Windows, when the graphics driver hangs as KillerNotes starts, KillerNotes starts again without the graphics card instead of staying invisible.
+- On Windows, `Ctrl+Z` in a note with syntax highlighting takes back what you typed instead of its colors first, and `Ctrl+Y` still works after a pause. Joining a line of code to a plain line no longer leaves old colors in it.
+- On Windows, text copied from a dark theme into another program is black instead of almost white. Exports and copies keep tables, bullets, quote bars and picture sizes.
+- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and `<sub>` and `<sup>` show as lowered and raised text in Markdown and HTML notes.
+- In Arabic, Hebrew, Persian and Urdu, dates, times, punctuation and names with brackets stand in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text when the list and the app read in different directions.
+- The command line and KillerMCP write a nested group as `Work / Home` and accept it that way, where a new subgroup landed on its own. The command line's trash list shows each note's dates, and a refused conversion says what would be lost.
+- Buttons are no longer cut off: Close in the German Sync window, Cancel in the color picker in many languages, and New note on narrow phones.
+- The Maximize button turns into Restore as soon as the window is maximized, for screen readers and in its tooltip too.
 - On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version.
+- On Windows, the footer's text is no longer oversized in Chinese, Japanese, Korean, Arabic and other languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 - A file name typed with a dot at its end is saved with one dot before its type instead of two.
-- On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the footer, in every theme but 98SE.
-- On Windows and Linux, the selected note's title in Light is dark and easy to read instead of gray.
 
 ### Changed
 
-- On Windows and Linux, the icons beside the note list are larger, sharper and easier to press, and come in three sizes, from a right-click there or with Alt+Shift+Plus, Minus and 0. A click in the free space above them opens or closes the sidebar.
-- On Windows and Linux, buttons, tabs, tags, text fields, list rows and the notes in the graph look cut from paper, corners are square, the open tab's name stands on a highlighter stroke, and group names are in Killer Sans, in every theme but 98SE. A font you picked for group names stays.
-- New icons with a white outline on Windows, Linux and Android. On Windows and Linux, panes and the open tab have a light and a dark edge like a sheet of paper, and the database name in the title bar is as large as the tab names. 98SE keeps its look.
-- On Windows and Linux, the keyboard map and the shortcut list have keys of cut paper, each action stands on a stroke in its group's color, and no name is cut off, in every theme but 98SE.
-- On Android, the icons in the side panel are about twice as large and stand further apart, the lock and the list of notepads are among them, and its buttons look cut from paper. Group names and New note are in Killer Sans. The app's name stands on a brush stroke, corners are square, main buttons have the color of what is selected, and only buttons you can't press have film grain. 98SE looks as before.
+- KillerNotes has a new look in every theme but 98SE. Buttons, tabs, tags and lists look cut from paper, corners are square, headings and the open tab's name stand on a marker stroke, and all icons are new. On Windows and Linux, the graph, the sketch pad, the Killculator, the keyboard map and the shortcut list have it too. A font you picked for group names stays.
+- On Windows and Linux, the icons beside the note list are larger and come in three sizes, from a right-click there or with `Alt+Shift+Plus`, `Minus` and `0`. A click in the free space above them opens or closes the sidebar.
+- On Android, the icons in the side panel are about twice as large and easier to hit, and the lock and the list of notepads are among them.
 - On Windows and Linux, right-click cards and menus grow with the app size.
-- On Windows and Linux, headings in Trash Polka stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
-- On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text, with an icon for each.
-- The Sync window's messages are shorter and in plain words. On Windows and Linux, its headings are in Killer Sans, as on Android.
+- The Sync window's messages are shorter and in plain words.
+- On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text.
 
 ### Added
 
 - Voice recordings go along when you export or copy a note: as sound in a web page and, on Windows and Linux, beside a Markdown file, or as their transcription in any kind of file and in other programs.
 - A long recording shows its words as they are recognized, with the percentage, and starts a new paragraph after a long pause. Stop keeps the words so far, and closing the window or leaving the app doesn't lose the recording. On Windows and Linux, the dictation window grows with the text and remembers a size you give it.
-- Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
-- Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
-- Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.
-- Android exports a note as text, Rich Text, a web page or Markdown, from Share on the note's card.
+- Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. On a phone held sideways or a tablet, the source is beside it.
+- Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown. Both are on the note's card.
 - Dutch and Thai, which makes 30 languages.
 
 ## [2.0.2] - 2026-12-28

@@ -27,7 +27,7 @@ KillerNotes is a free, open-source notes app for Windows, Linux, and Android. It
 - Templates and daily notes
 - Link notes together, with backlinks and a graph
 - Jump around long notes with an outline
-- Dictate notes offline
+- Dictate notes offline, and turn long recordings into text
 - Record audio in a note, trim it, and save it as MP3
 - Draw sketches and edit them again later
 - Do quick math in the built-in Killculator
@@ -37,6 +37,7 @@ KillerNotes is a free, open-source notes app for Windows, Linux, and Android. It
 - Share a note or a whole notepad with a password
 - Import from Obsidian or any folder of Markdown files
 - Open Markdown, text, RTF, log, and HTML files
+- Export a note as text, rich text, a web page, or Markdown, with its recordings
 - Export everything as Markdown
 - A full editor on your phone or tablet, too
 - Run it without installing, and hear about new versions in the app
