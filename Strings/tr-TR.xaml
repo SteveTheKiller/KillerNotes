@@ -1579,6 +1579,7 @@ Yeni bir kodla yeniden deneyin.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Yeni kurtarma kodu artık geçerli.
 Eskisi artık çalışmıyor.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Senkron</sys:String>
     <sys:String x:Key="Str_Sync_Title">Senkronizasyon</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Bir saniye.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Geri</sys:String>

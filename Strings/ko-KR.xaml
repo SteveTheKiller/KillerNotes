@@ -1584,6 +1584,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">이제 새 복구 코드가 적용됩니다.
 이전 코드는 더 이상 작동하지 않습니다.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">동기화</sys:String>
     <sys:String x:Key="Str_Sync_Title">동기화</sys:String>
     <sys:String x:Key="Str_Sync_Busy">잠시만 기다려 주세요.</sys:String>
     <sys:String x:Key="Str_Sync_Back">뒤로</sys:String>

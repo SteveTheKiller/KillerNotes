@@ -1579,6 +1579,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">新的復原碼現在已生效。
 舊的復原碼不能再用了。</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">同步</sys:String>
     <sys:String x:Key="Str_Sync_Title">同步</sys:String>
     <sys:String x:Key="Str_Sync_Busy">請稍候。</sys:String>
     <sys:String x:Key="Str_Sync_Back">返回</sys:String>

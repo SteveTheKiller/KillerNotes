@@ -1606,6 +1606,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">أصبح رمز الاسترداد الجديد صالحًا الآن.
 لم يعد الرمز القديم يعمل.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">المزامنة</sys:String>
     <sys:String x:Key="Str_Sync_Title">المزامنة</sys:String>
     <sys:String x:Key="Str_Sync_Busy">لحظة واحدة.</sys:String>
     <sys:String x:Key="Str_Sync_Back">رجوع</sys:String>

@@ -30,6 +30,9 @@ namespace KillerNotes.Shell
             PreviewKeyUp += (_, _) => KbSyncLayerFromModifiers();   // KeyboardMap.cs
 #if NET48
             InitSizeResetKey();
+            // Redo's second key, beside Ctrl+Y. On Linux the note and every text box have it already.
+            if (!ApplicationCommands.Redo.InputGestures.OfType<KeyGesture>().Any(g => g.Key == Key.Z))
+                ApplicationCommands.Redo.InputGestures.Add(new KeyGesture(Key.Z, ModifierKeys.Control | ModifierKeys.Shift));
 #endif
             InitializeActionShortcutSurfaces();
             Services.ThemeManager.ThemeChanged += RenewShortcutViews;   // KeyboardMap.cs
@@ -234,6 +237,8 @@ namespace KillerNotes.Shell
         private void Shortcuts_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             FinishOverlayFades();   // About.Extras.cs
+            // Quitting works over a card and on the locked screen too, as Alt+F4 does.
+            if (e.Key == Key.Q && Keyboard.Modifiers == ModifierKeys.Control && HandleActionShortcut(e)) return;
             // The What's new card is modal: Esc closes it and the app's shortcuts wait behind it.
             if (WhatsNewOwnsKey(e)) return;   // WhatsNew.cs
             if (HandleKeyboardOverlay(e)) return;
@@ -579,11 +584,6 @@ namespace KillerNotes.Shell
                 // theme picker for the bare key). Ctrl+1-9 still toggle individual tags.
                 case Key.T when ctrl && !shift:
                     if (NoteStore.IsOpen) OpenTagsDialog();   // Tags.cs (needs a db, not a note)
-                    e.Handled = true;
-                    break;
-                // Ctrl+Shift+A: theme/accent flyout (moved off Ctrl+Shift+T, which inserts a table while a note is open).
-                case Key.A when ctrl && shift:
-                    OpenThemeMenu();   // ThemeFlyout.cs
                     e.Handled = true;
                     break;
                 // Ctrl+Shift+D (also F7): open the modeless SketchPad companion window (Editor.cs).

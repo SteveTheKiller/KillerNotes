@@ -59,7 +59,11 @@ namespace KillerNotes.Shell
         /// <summary>The sign in the title bar, and how much has arrived on the locked screen.</summary>
         private void ShowSyncState()
         {
-            if (_sync?.Host is { } host) SyncSign.Show(SyncButton, host, SyncBrief.Writer(Loc), Loc(host.Arrived is > 0 ? "Str_Sync_Locked" : "Str_Btn_Unlock"));
+            if (_sync?.Host is { } host)
+            {
+                SyncSign.Show(SyncButton, host, SyncBrief.Writer(Loc), Loc(host.Arrived is > 0 ? "Str_Sync_Locked" : "Str_Btn_Unlock"));
+                if (!_security.IsLocked) SyncButton.ToolTip += "\n" + KeysOf("Str_Sync_Title");   // while it's locked, the key does nothing
+            }
             else SyncButton.Visibility = Visibility.Collapsed;
             LockedArrivedText.Text = SyncBrief.Locked(_sync, Loc) ?? "";
             LockedArrivedText.Visibility = LockedArrivedText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;

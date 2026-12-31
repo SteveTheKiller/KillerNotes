@@ -1576,6 +1576,7 @@ Zkuste to znovu s novým kódem.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Nový kód pro obnovení teď platí.
 Starý už nefunguje.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Synchro</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synchronizace</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Okamžik.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Zpět</sys:String>

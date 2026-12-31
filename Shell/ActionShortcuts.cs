@@ -30,7 +30,12 @@ namespace KillerNotes.Shell
             new("Alt+A", Key.A, ModifierKeys.Alt, "Str_TT_Databases", "File", w => w.ManageDatabases_Click(w, new RoutedEventArgs()), "DatabasesBtn"),
             new("Alt+U", Key.U, ModifierKeys.Alt, "Str_TT_Lock", "File", w => w.LockButton_Click(w, new RoutedEventArgs()), "LockButton"),
             new("Ctrl+Shift+U", Key.U, ModifierKeys.Control | ModifierKeys.Shift, "Str_Lock_Now", "File", w => w.LockNow(automatic: false)),
-            new("Alt+J", Key.J, ModifierKeys.Alt, "Str_TT_Language", "View", w => w.LangButton_Click(w.LangButton, new RoutedEventArgs()), "LangButton"),
+            // The next four are the same in every Killer app.
+            new("Alt+Shift+K", Key.K, ModifierKeys.Alt | ModifierKeys.Shift, "Str_KS_Theme", "View", w => w.OpenThemeMenu()),
+            new("Alt+Shift+J", Key.J, ModifierKeys.Alt | ModifierKeys.Shift, "Str_TT_Language", "View", w => w.LangButton_Click(w.LangButton, new RoutedEventArgs()), "LangButton"),
+            new("Alt+Shift+Y", Key.Y, ModifierKeys.Alt | ModifierKeys.Shift, "Str_Sync_Title", "File", w => w.SyncButton_Click(w.SyncButton, new RoutedEventArgs()), "SyncButton"),
+            // The icon's Exit, with every question it asks. A key that is pressed ends an exit that is under way (CloseToTray.cs), so this waits until its own is over.
+            new("Ctrl+Q", Key.Q, ModifierKeys.Control, "Str_Tray_Exit", "File", w => w.Dispatcher.BeginInvoke(new Action(() => w._tray.Exit()), System.Windows.Threading.DispatcherPriority.Input)),
             new("Alt+I", Key.I, ModifierKeys.Alt, "Str_TT_InsertImage", "Format", w => w.InsertImageBtn_Click(w.FmtImageBtn, new RoutedEventArgs()), "FmtImageBtn"),
             new("Alt+Q", Key.Q, ModifierKeys.Alt, "Str_Whisper_Menu", "View", w => w.SpeechModel_Click(w, new RoutedEventArgs())),
             new("Alt+W", Key.W, ModifierKeys.Alt, "Str_TT_TextColor", "Format", w => w.TextColorBtn_Click(w.TextColorBtn, new RoutedEventArgs()), "TextColorBtn"),
@@ -135,6 +140,7 @@ namespace KillerNotes.Shell
             }
             DescribeSurface(SortBtn, "Str_TT_SortCustom", "Alt+4, Alt+5, Alt+6");
             UpdateSortButtons();
+            ShowSyncState();   // its tip says how sync stands (NoteSyncing.cs)
         }
 
         private void DescribeExistingShortcutSurfaces()

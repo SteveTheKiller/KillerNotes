@@ -1484,6 +1484,7 @@ Haal een nieuwe op het andere apparaat.</sys:String>
 Probeer het opnieuw met een nieuwe code.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">De nieuwe herstelcode geldt nu.
 De oude werkt niet meer.</sys:String>
+    <sys:String x:Key="Str_Sync_Title_Key">Sync</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synchronisatie</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Een ogenblik.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Terug</sys:String>

@@ -1579,6 +1579,7 @@ Versuche es mit einem neuen Code noch einmal.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Der neue Wiederherstellungscode gilt jetzt.
 Der alte funktioniert nicht mehr.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Sync</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synchronisierung</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Einen Moment.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Zurück</sys:String>

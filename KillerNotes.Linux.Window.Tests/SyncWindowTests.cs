@@ -178,6 +178,15 @@ namespace KillerNotes.Linux.Window.Tests
         }
 
         [Fact]
+        public Task ItHasAKey() => Run(async (real, _, _) =>
+        {
+            bool opened = false;
+            Assert.EndsWith("Alt+Shift+Y", Assert.IsType<string>(ToolTip.GetTip(Sign(real))));
+            await real.InDialog<SyncDialog>(() => real.Press(Key.Y, RawInputModifiers.Alt | RawInputModifiers.Shift), _ => { opened = true; return Task.CompletedTask; });
+            Assert.True(opened);
+        });
+
+        [Fact]
         public Task ItLetsAnotherDeviceInAndTheOpenNoteGoesOnMeanwhile() => Run(async (real, second, security) =>
         {
             Assert.Empty(SyncBackup.Of(NoteStore.ActiveDbFile));

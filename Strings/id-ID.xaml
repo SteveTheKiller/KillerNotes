@@ -1586,6 +1586,7 @@ Coba lagi dengan kode baru.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Kode pemulihan baru sekarang berlaku.
 Yang lama sudah tidak berfungsi.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Sinkron</sys:String>
     <sys:String x:Key="Str_Sync_Title">Sinkronisasi</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Tunggu sebentar.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Kembali</sys:String>

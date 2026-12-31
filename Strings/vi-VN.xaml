@@ -1630,6 +1630,7 @@ Hãy thử lại bằng mã mới.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Mã khôi phục mới đã có hiệu lực.
 Mã cũ không còn dùng được.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_Title">Đồng bộ</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Chờ một chút.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Quay lại</sys:String>

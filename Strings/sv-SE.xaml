@@ -1584,6 +1584,7 @@ Försök igen med en ny kod.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Den nya återställningskoden gäller nu.
 Den gamla fungerar inte längre.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Synk</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Ett ögonblick.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Tillbaka</sys:String>

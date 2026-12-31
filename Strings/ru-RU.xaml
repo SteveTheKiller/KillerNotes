@@ -1587,6 +1587,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Новый код восстановления уже действует.
 Старый больше не работает.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Синхро</sys:String>
     <sys:String x:Key="Str_Sync_Title">Синхронизация</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Одну минуту.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Назад</sys:String>

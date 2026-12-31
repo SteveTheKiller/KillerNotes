@@ -1506,6 +1506,7 @@ Spróbuj ponownie z nowym kodem.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Nowy kod odzyskiwania już obowiązuje.
 Stary przestał działać.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Synchro</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synchronizacja</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Chwileczkę.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Wstecz</sys:String>

@@ -54,6 +54,7 @@ namespace KillerNotes.Linux.Window.Tests
                 ThemeManager.Apply(theme);
                 Call(real, "ApplyFormatBarPlacement", true);
                 Call(real, "OpenFindBar");
+                real.Window.MouseMove(new Point(real.Window.Bounds.Width / 2, real.Window.Bounds.Height - 60));   // a tip of the title bar's would lie over the bar
                 await Rest(real);
                 test();
             }

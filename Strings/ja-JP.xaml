@@ -1577,6 +1577,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">新しい復元コードが有効になりました。
 以前のコードはもう使えません。</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">同期</sys:String>
     <sys:String x:Key="Str_Sync_Title">同期</sys:String>
     <sys:String x:Key="Str_Sync_Busy">少々お待ちください。</sys:String>
     <sys:String x:Key="Str_Sync_Back">戻る</sys:String>

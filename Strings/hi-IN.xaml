@@ -1487,6 +1487,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">नया रिकवरी कोड अब मान्य है।
 पुराना कोड अब काम नहीं करता।</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">सिंक</sys:String>
     <sys:String x:Key="Str_Sync_Title">सिंक</sys:String>
     <sys:String x:Key="Str_Sync_Busy">एक पल।</sys:String>
     <sys:String x:Key="Str_Sync_Back">वापस</sys:String>

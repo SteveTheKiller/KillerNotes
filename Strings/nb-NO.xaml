@@ -1624,6 +1624,7 @@ Prøv igjen med en ny kode.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Den nye gjenopprettingskoden gjelder nå.
 Den gamle virker ikke lenger.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Synk</sys:String>
     <sys:String x:Key="Str_Sync_Title">Synkronisering</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Et øyeblikk.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Tilbake</sys:String>

@@ -1,7 +1,7 @@
 // KillerNotes 2.1.0 has 30 languages. This changes the number in the older translations, whose texts say 28, and puts
 // Dutch and Thai in the technical page's list, before Polish and before Turkish. It also says which speech models the
 // other languages get, and what other people can do in a sync folder.
-// The guide's text about long recordings is here for every language.
+// The guide's text about long recordings is here for every language, and the new keys of the theme and language menus.
 // Load after the other kn-i18n files, Dutch and Thai too, and before kn.js.
 (function () {
   var numbers = {
@@ -175,5 +175,11 @@
     if (texts.t_loc_p1) texts.t_loc_p1 = texts.t_loc_p1.replace(names[1], names[0] + gap + names[1]).replace(names[3], names[2] + gap + names[3]);
     if (texts.s160_t_models) texts.s160_t_models += (/^(ja|zh|zh-cn)$/.test(locale) ? "" : " ") + models[locale];
     if (texts.t_spec_r14v)texts.t_spec_r14v = texts.t_spec_r14v.replace("nb, pl,", "nb, nl, pl,").replace("sv, tr,", "sv, th, tr,");
+  });
+  // The theme and language menus have new keys.
+  Object.keys(I18N).forEach(function (locale) {
+    var texts = I18N[locale];
+    if (texts.hp_71) texts.hp_71 = texts.hp_71.split("Ctrl+Shift+A").join("Alt+Shift+K / J");
+    ["hp_72", "hp_77", "hp_78"].forEach(function (key) { if (texts[key]) texts[key] = texts[key].split("Ctrl+Shift+A").join("Alt+Shift+K"); });
   });
 }());

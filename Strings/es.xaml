@@ -1580,6 +1580,7 @@ Vuelve a intentarlo con un código nuevo.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">El nuevo código de recuperación ya es válido.
 El antiguo ya no funciona.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Sincro</sys:String>
     <sys:String x:Key="Str_Sync_Title">Sincronización</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Un momento.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Atrás</sys:String>

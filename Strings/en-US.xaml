@@ -1630,6 +1630,7 @@ Try again with a new code.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">The new recovery code works now.
 The old one doesn't work anymore.</sys:String>
     <!-- Sync's pages, on the phone and in the sync window, and the sheet with the recovery code. -->
+    <sys:String x:Key="Str_Sync_Title_Key">Sync</sys:String>
     <sys:String x:Key="Str_Sync_Title">Sync</sys:String>
     <sys:String x:Key="Str_Sync_Busy">One moment.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Back</sys:String>

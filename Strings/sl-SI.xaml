@@ -1486,6 +1486,7 @@ Poskusite znova z novo kodo.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Nova obnovitvena koda zdaj velja.
 Stara ne deluje več.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Sinhro</sys:String>
     <sys:String x:Key="Str_Sync_Title">Sinhronizacija</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Trenutek.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Nazaj</sys:String>

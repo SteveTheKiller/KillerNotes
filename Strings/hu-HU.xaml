@@ -1605,6 +1605,7 @@ Próbálja újra egy új kóddal.</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Mostantól az új helyreállítási kód érvényes.
 A régi már nem működik.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Szinkron</sys:String>
     <sys:String x:Key="Str_Sync_Title">Szinkronizálás</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Egy pillanat.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Vissza</sys:String>

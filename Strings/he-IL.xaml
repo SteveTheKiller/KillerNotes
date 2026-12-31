@@ -1485,6 +1485,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">קוד השחזור החדש בתוקף מעכשיו.
 הקוד הישן כבר לא עובד.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">סנכרון</sys:String>
     <sys:String x:Key="Str_Sync_Title">סנכרון</sys:String>
     <sys:String x:Key="Str_Sync_Busy">רק רגע.</sys:String>
     <sys:String x:Key="Str_Sync_Back">חזרה</sys:String>

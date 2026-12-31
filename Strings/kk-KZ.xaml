@@ -1587,6 +1587,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">Енді жаңа қалпына келтіру коды жарамды.
 Ескісі бұдан былай жұмыс істемейді.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">Синхрондау</sys:String>
     <sys:String x:Key="Str_Sync_Title">Синхрондау</sys:String>
     <sys:String x:Key="Str_Sync_Busy">Бір сәт.</sys:String>
     <sys:String x:Key="Str_Sync_Back">Артқа</sys:String>

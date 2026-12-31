@@ -1483,6 +1483,7 @@
 ลอง&#8203;อีก&#8203;ครั้ง&#8203;ด้วย&#8203;รหัส&#8203;ใหม่</sys:String>
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">ตอน&#8203;นี้&#8203;รหัสกู้คืน&#8203;ใหม่&#8203;ใช้ได้&#8203;แล้ว
 รหัส&#8203;เดิม&#8203;ใช้&#8203;ไม่ได้&#8203;อีก</sys:String>
+    <sys:String x:Key="Str_Sync_Title_Key">ซิงค์</sys:String>
     <sys:String x:Key="Str_Sync_Title">ซิงค์</sys:String>
     <sys:String x:Key="Str_Sync_Busy">รอสักครู่</sys:String>
     <sys:String x:Key="Str_Sync_Back">ย้อนกลับ</sys:String>

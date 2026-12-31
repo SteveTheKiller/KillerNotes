@@ -1579,6 +1579,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">নতুন রিকভারি কোডটি এখন কার্যকর।
 পুরোনোটি আর কাজ করে না।</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">সিঙ্ক</sys:String>
     <sys:String x:Key="Str_Sync_Title">সিঙ্ক</sys:String>
     <sys:String x:Key="Str_Sync_Busy">এক মুহূর্ত।</sys:String>
     <sys:String x:Key="Str_Sync_Back">পেছনে</sys:String>

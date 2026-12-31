@@ -1485,6 +1485,7 @@
     <sys:String x:Key="Str_Sync_NewCodeCounts" xml:space="preserve">کد بازیابی تازه از حالا معتبر است.
 کد قبلی دیگر کار نمی‌کند.</sys:String>
     <!-- Sync's pages -->
+    <sys:String x:Key="Str_Sync_Title_Key">همگام‌سازی</sys:String>
     <sys:String x:Key="Str_Sync_Title">همگام‌سازی</sys:String>
     <sys:String x:Key="Str_Sync_Busy">یک لحظه.</sys:String>
     <sys:String x:Key="Str_Sync_Back">بازگشت</sys:String>
