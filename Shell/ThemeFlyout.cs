@@ -169,16 +169,10 @@ namespace KillerNotes.Shell
             Grid.SetRow(postGrainDivider, 4);
             Grid.SetColumnSpan(postGrainDivider, 2);
             picker.Children.Add(postGrainDivider);
-            var pickerScroll = new ScrollViewer
-            {
-                Content = picker,
-                MaxHeight = 620,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-            };
+            // No scroller of its own: the menu's template scrolls, and one inside it would keep the wheel to itself.
             // Its MenuItem container takes this name (ThemeMenu's ItemContainerStyle), so a screen reader hears "Theme".
-            pickerScroll.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_TT_Theme");
-            ThemeMenu.Items.Add(pickerScroll);
+            picker.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_TT_Theme");
+            ThemeMenu.Items.Add(picker);
             UpdateAccentStrip(animate: false);
             // The row is a Button in MenuRowButton style, matching KillerShell's flyout: MDL2
             // glyph then the live menu font, hover on the row. As a MenuItem it took the implicit

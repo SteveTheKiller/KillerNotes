@@ -26,6 +26,9 @@ namespace KillerNotes.Shell
             _languageMenu = new LanguageMenu(LangMenu, LangButton, ContentPane, LanguageChanged);
             // The kit rebuilds the rows on every open and on a turn; name them as they arrive.
             ((System.Collections.Specialized.INotifyCollectionChanged)LangMenu.Items).CollectionChanged += (_, _) => NameLanguageRows();
+            // In a short window they scroll, and would open again where they were left.
+            foreach (var menu in new[] { LangMenu, ThemeMenu })
+                menu.Opened += (_, _) => FindDescendant<ScrollViewer>(menu)?.ScrollToTop();
             // Translator test mode (--lang-file): a saved edit re-applies the strings, so rebuild
             // the code-built ones the same way a language switch does.
             Services.LocaleManager.ExternalReloaded += LanguageChanged;

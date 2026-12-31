@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In Arabic, Hebrew, Persian and Urdu, dates, times, punctuation and names with brackets stand in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text when the list and the app read in different directions.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way, where a new subgroup landed on its own. The command line's trash list shows each note's dates, and a refused conversion says what would be lost.
 - Buttons are no longer cut off: Close in the German Sync window, Cancel in the color picker in many languages, and New note on narrow phones.
+- On Windows and Linux, the theme and language menus scroll in a small window. Their last rows were cut off.
 - The Maximize button turns into Restore as soon as the window is maximized, for screen readers and in its tooltip too.
 - On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version.
 - On Windows, the footer's text is no longer oversized in Chinese, Japanese, Korean, Arabic and other languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.

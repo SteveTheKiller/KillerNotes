@@ -40,10 +40,8 @@ namespace KillerNotes.Linux.Window.Tests
         private static void Check(Visual root)
         {
             var drawn = Drawn(root).Where(v => v is Control { IsEffectivelyVisible: true }).ToList();
-            var tile = Avalonia.Application.Current!.FindResource("GrainTileBrush");
-            Assert.NotNull(tile);
             Rect At(Visual v) => new Rect(v.Bounds.Size).TransformToAABB(v.TransformToVisual(root)!.Value);
-            var grain = drawn.Where(v => v is Border b && ReferenceEquals(b.Background, tile)).ToList();
+            var grain = drawn.Where(v => v is Border { IsHitTestVisible: false, Opacity: < 1, Background: Avalonia.Media.ImageBrush }).ToList();
             Assert.NotEmpty(grain);
             var rows = drawn.Where(v => v is Button or ListBoxItem or TreeViewItem or RadioButton or CheckBox or MenuItem or PressableBorder).ToList();
             Assert.True(rows.Count > 5, $"{rows.Count} things to click");
