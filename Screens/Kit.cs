@@ -51,12 +51,6 @@ namespace KillerNotes.Screens
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), sign } };
         }
 
-        internal TextBlock Painted(string text, double size, IBrush brush) => new()
-        {
-            Text = text, FontFamily = Lacquer, FontSize = size, Foreground = brush,
-            TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
-        };
-
         private static Bitmap? _icon;
 
         internal static Image AppIcon(double size)

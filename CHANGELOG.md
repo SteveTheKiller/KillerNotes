@@ -41,7 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows and Linux, the icons beside the note list are larger, sharper and easier to press, and come in three sizes, from a right-click there or with Alt+Shift+Plus, Minus and 0. A click in the free space above them opens or closes the sidebar.
 - On Windows and Linux, buttons, tabs, tags, text fields, list rows and the notes in the graph look cut from paper, corners are square, the open tab's name stands on a highlighter stroke, and group names are in Killer Sans, in every theme but 98SE. A font you picked for group names stays.
-- On Android, the icons in the side panel are about twice as large and stand further apart, and its buttons look cut from paper. The app's name stands on a brush stroke, corners are square, main buttons have the color of what is selected, and only buttons you can't press have film grain. 98SE looks as before.
+- On Android, the icons in the side panel are about twice as large and stand further apart, the lock and the list of notepads are among them, and its buttons look cut from paper. Group names and New note are in Killer Sans. The app's name stands on a brush stroke, corners are square, main buttons have the color of what is selected, and only buttons you can't press have film grain. 98SE looks as before.
 - On Windows and Linux, right-click cards and menus grow with the app size.
 - On Windows and Linux, headings in Trash Polka stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
 - On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text, with an icon for each.

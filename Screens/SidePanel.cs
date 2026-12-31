@@ -24,8 +24,8 @@ namespace KillerNotes.Screens
     {
         internal const double RailWidth = 50;
         // Each leaves another part of its box empty, and with these all are drawn as large as the gear.
-        private const double RailIcon = 40, LockIcon = 40, BooksIcon = 44, Arrow = 50;
-        private const double HeadHeight = 52, Apart = 60, Together = 46;
+        private const double RailIcon = 40, BooksIcon = 44, Arrow = 50;
+        private const double HeadHeight = 52, Apart = 60, Together = 46, UnderArrow = 12;
 
         private readonly AppView _app;
         private readonly ObservableCollection<Shown> _rows = [];
@@ -36,8 +36,7 @@ namespace KillerNotes.Screens
         private Tap? _sign;
         private SyncBrief? _signed;   // what it shows
         private Grid? _all;
-        private DockPanel? _head;
-        private Tap? _lock;
+        private Tap? _about, _lock;
         private StackPanel? _rail;
         private string _searched = "";   // what the list was last made for
 
@@ -70,23 +69,21 @@ namespace KillerNotes.Screens
             // What the camera takes at the side, the list, and the rail.
             _all = new Grid { ColumnDefinitions = new("0,*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
-            // On a narrow screen it gets smaller, never cut off.
+            // The name has the line at the top to itself, so that it keeps its full size. On a narrow screen, or where a
+            // camera limits its width, it gets smaller, never cut off.
             var brand = new Viewbox
             {
                 StretchDirection = StretchDirection.DownOnly,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 Child = K.Brand(48, 20, 9),
             };
-            var about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
-            about.HorizontalContentAlignment = HorizontalAlignment.Left;
+            var about = _about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
+            (about.HorizontalAlignment, about.HorizontalContentAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Left);
             about.Padding = new(2, 0);
-            _lock = K.IconButton(NoteStore.HasPassword ? "lock" : "unlock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app)), LockIcon, Tool);
-            _head = new DockPanel();
-            _books = K.IconButton("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app)), BooksIcon, Tool);
-            foreach (var tool in new[] { _lock, _books }) { DockPanel.SetDock(tool, Dock.Right); _head.Children.Add(tool); }
-            _head.Children.Add(about);
-            Grid.SetColumnSpan(_head, 2);
-            _all.Children.Add(_head);
+            Grid.SetColumnSpan(about, 2);
+            _all.Children.Add(about);
             var close = K.IconButton("left", W.Name("TT_CollapseSidebar"), () => _app.ClosePanel(), Arrow);
+            (close.VerticalAlignment, close.Margin) = (VerticalAlignment.Top, new(0, 3, 0, 0));
             Put(close, 0, 1);
 
             _search = K.Box(W.Name("SearchPlaceholder"));
@@ -106,7 +103,7 @@ namespace KillerNotes.Screens
             field.Margin = new(12, 2, 0, 8);
             Put(field, 1, 0);
 
-            var plus = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { K.Icon("plus", 15, K.OnPrimary), K.Painted(W["Card_NewNote"], 21, K.P.Flat(K.OnPrimary)) } };
+            var plus = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { K.Icon("plus", 15, K.OnPrimary), K.Text(W["Card_NewNote"], 17, K.OnPrimary, TextWrapping.NoWrap) } };
             // On a narrow phone long words get smaller, as a long name on a card does.
             var create = K.Button(new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new(8, 0), Child = plus }, W["Card_NewNote"], () => _app.NewNote(), 44);
             var more = K.IconButton("down", W["TT_NewMenu"], ChooseNew, 12, 42, K.OnPrimary);
@@ -147,6 +144,8 @@ namespace KillerNotes.Screens
             var rail = _rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in new (string Icon, string, Action)[]
             {
+                ("books", W["TT_Databases"], () => _app.Show(new DatabasesPage(_app))),
+                ("lock", W["TT_Lock"], () => _app.Show(new PasswordPage(_app))),   // open or closed: Refresh
                 ("calculator", W.Name("TT_CalcRail"), () => OverNote(_app.Note.ToggleCalculator)),
                 ("sketchpad", W.Name("TT_SketchRail"), () => OverNote(() => _app.Note.OpenSketchPad())),
                 ("microphone", W["Dict_Title"], () => OverNote(_app.Note.OpenDictation)),
@@ -155,10 +154,16 @@ namespace KillerNotes.Screens
                 ("language", W["TT_Language"], () => Sheets.Language(_app)),
                 ("theme", W["TT_Theme"], () => Dialogs.Theme(_app)),
                 ("settings", W["Settings_Title"], () => _app.Show(new SettingsPage(_app))),
-            }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null)) rail.Children.Add(K.IconButton(icon, name, action, RailIcon, Together));
-            Put(new Scroller(rail) { Fades = true, VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 4);
+            }.Where(entry => entry.Icon != "microphone" || _app.Host.Sound != null))
+            {
+                var tool = K.IconButton(icon, name, action, icon == "books" ? BooksIcon : RailIcon, Together);
+                if (icon == "lock") _lock = tool;
+                rail.Children.Add(tool);
+            }
+            // The room above it keeps the uppermost icon as far from the arrow as from the next one, also where the rail scrolls.
+            Put(new Scroller(rail) { Fades = true, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, UnderArrow, 0, 0) }, 1, 1, 4);
             // These touch each other or an edge, and nothing of them reaches past it.
-            foreach (var edge in new Control[] { _lock, _books, close, filter, _sign, rail }) Cut.SetInset(edge, new(3));
+            foreach (var edge in new Control[] { close, filter, _sign, rail }) Cut.SetInset(edge, new(3));
             Cut.SetInset(about, new(4));
 
             Child = _all;
@@ -176,30 +181,25 @@ namespace KillerNotes.Screens
 
         internal void Place()
         {
-            // The two buttons of the line at the top stand on the sides of a camera that has room for them.
-            // One where the line ends, at the button that closes the panel, leaves no room.
-            double end = Width - 1 - RailWidth, top = _app.HeadTop, lockGap = 0, booksGap = 0;
-            if (_app.Hole is { } hole && hole.Left < Width)
-            {
-                if (hole.Right > end) top = _app.Safe.Top;
-                else if (hole.Right > end - Tool) lockGap = end - hole.Left;
-                else booksGap = Math.Max(0, end - Tool - hole.Left);
-            }
+            if (_all == null) return;
+            // In full screen the name goes up beside the camera and ends before it. A camera over the arrow leaves no room,
+            // so the line stays down.
+            double end = Width - 1 - RailWidth, top = _app.HeadTop;
+            if (_app.Hole is { } hole && hole.Left < end + RailWidth && hole.Right > end) top = _app.Safe.Top;
+            var beside = top != _app.Safe.Top && _app.Hole is { } camera && camera.Left < end ? camera : (Rect?)null;
+            double high = Math.Max(HeadHeight, beside?.Bottom - top ?? 0);
             Padding = new(0, top, 0, _app.Safe.Bottom);
-            _all?.ColumnDefinitions[0].Width = new(_app.Safe.Left);
+            _all.RowDefinitions[0].Height = new(high);
+            _all.ColumnDefinitions[0].Width = new(_app.Safe.Left);
             // At the very top of the screen the name keeps clear of the round corner.
-            _head?.Margin = new(_app.StartBeside(0, top + HeadHeight) + (top < 8 ? 20 : 10), 0, 0, 0);
-            _lock?.Margin = new(0, 0, lockGap, 0);
-            _books?.Margin = new(0, 0, booksGap, 0);
+            double start = _app.StartBeside(0, top + high) + (top < 8 ? 20 : 10);
+            _about!.Margin = new(start, 0, 6, 0);
+            _about.MaxWidth = beside is { } before ? Math.Max(0, before.Left - start - 4) : double.PositiveInfinity;
             // The buttons grow and not the gaps, so that a finger never lands between two of them.
-            var tools = _rail?.Children ?? [];
-            // The 5 keep the uppermost as far from the arrow as from the next one.
-            double tall = tools.Count * Apart + 5 + HeadHeight + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
+            var tools = _rail!.Children;
+            double tall = tools.Count * Apart + UnderArrow + high + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
             foreach (var tool in tools) tool.MinHeight = tall;
         }
-
-        private const double Tool = 46;
-        private Control? _books;
 
         private void OnNote(Action action)
         {
@@ -228,7 +228,7 @@ namespace KillerNotes.Screens
         {
             if (!NoteStore.IsOpen || _all == null) return;
             _searched = _search?.Text ?? "";
-            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", LockIcon);
+            if (_lock != null) _lock.Content = K.Icon(NoteStore.HasPassword ? "lock" : "unlock", RailIcon);
             List<ListRow> rows;
             try { rows = NoteList.Rows(Search, Sort, _app.Settings.Is("TrashCollapsed", true), _app.Settings["SubgroupsOnTop"] != "0"); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); return; }
@@ -303,7 +303,9 @@ namespace KillerNotes.Screens
                 DockPanel.SetDock(count, Dock.Right);
                 line.Children.Add(count);
             }
-            line.Children.Add(K.Painted(group.Name, 24, Own(group.Color, "TextBrush")));
+            var name = K.Text(group.Name, 20, wrap: TextWrapping.NoWrap);
+            name.Foreground = Own(group.Color, "TextBrush");
+            line.Children.Add(name);
             var row = new HoldTap(_app, K.Button(line, group.Count > 0 ? $"{group.Name}, {group.Count}" : group.Name, () =>
             {
                 NoteStore.SetGroupCollapsed(group.Path, !group.Collapsed);
