@@ -34,6 +34,11 @@ namespace KillerNotes.Shell
             InitializeActionShortcutSurfaces();
             Services.ThemeManager.ThemeChanged += RenewShortcutViews;   // KeyboardMap.cs
             Closed += (_, _) => Services.ThemeManager.ThemeChanged -= RenewShortcutViews;
+#if NET48
+            // A contrast theme of Windows that is turned on or off changes no theme of the app.
+            KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += RenewShortcutViews;
+            Closed += (_, _) => KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= RenewShortcutViews;
+#endif
         }
 
 #if NET48
