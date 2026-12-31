@@ -189,6 +189,7 @@
       if (!active) active = group.querySelector('.swatch');
       if (!active) return;
       preview.className = active.className;
+      preview.style.cssText = active.style.cssText;   // the accent stands in the style
       preview.removeAttribute('aria-pressed');
     }
     function closeFlyout(focusToggle) {
