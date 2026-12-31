@@ -134,6 +134,27 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal("Call my dentist.\n\nThen the bank.\n\n[Stopped at 36:00 of 1:00:00]", Kept(real, Hash(pad)));
         }));
 
+        [Theory]
+        [InlineData(false, "Typed. Call the dentist.\n\nThen the bank.")]
+        [InlineData(true, "Typed. Call my dentist. Call the dentist.\n\nThen the bank.")]   // corrected words stay
+        public Task TranscribingAgainAfterStopDoesNotDoubleTheWords(bool isCorrected, string expected) => RealWindow.Run(async real => await Pad(real, (byte)(isCorrected ? 6 : 7), async (pad, speaker) =>
+        {
+            Box(pad).Text = "Typed.";
+            Click(Button(pad, "_transcribeBtn"));
+            speaker.Say("Call the dentist.", 1_800_000);
+            await Wait(() => Box(pad).Text == "Typed. Call the dentist.", "the first words");
+            Click(Button(pad, "_transcribeBtn"));
+            speaker.End();
+            await Wait(() => speaker.Ended, "the engine to stop");
+            if (isCorrected) Box(pad).Text = "Typed. Call my dentist.";
+
+            Click(Button(pad, "_transcribeBtn"));
+            speaker.Say("Call the dentist.", 1_800_000);
+            speaker.Say("\n\nThen the bank.", 2_160_000);
+            await Wait(() => Box(pad).Text!.EndsWith("bank."), "the words of the second try");
+            Assert.Equal(expected, Box(pad).Text);
+        }));
+
         [Fact]
         public Task ClosingItWhileItWorksPutsTheRecordingInTheNote() => RealWindow.Run(async real =>
         {

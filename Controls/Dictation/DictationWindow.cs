@@ -1001,8 +1001,12 @@ namespace KillerNotes.Controls.Dictation
             internal volatile bool IsStopped;
             internal string Heard = "";
             internal int Reached;          // how far into the take the words go, in milliseconds
+            internal string Before = "", Added = "";   // what was in the box, and what was put behind it
             internal bool BoxWasEmpty;
         }
+
+        // The one that was stopped last, with everything the box held then if nobody had changed it.
+        private (byte[] Wav, string Before, string Box)? _stopped;
 
         /// <summary>The button is Stop while it works, and so is its key.</summary>
         private void Transcribe()
@@ -1031,7 +1035,11 @@ namespace KillerNotes.Controls.Dictation
             }
 
             byte[] wav = _wav;
-            var run = _run = new Run { BoxWasEmpty = string.IsNullOrWhiteSpace(_transcript.Text) };
+            // It starts over, so the words of one that was stopped would be there twice. Corrected ones stay.
+            if (_stopped is { } last && ReferenceEquals(last.Wav, wav) && _transcript.Text == last.Box) _transcript.Text = last.Before;
+            _stopped = null;
+            string before = _transcript.Text ?? "";
+            var run = _run = new Run { Before = before, BoxWasEmpty = string.IsNullOrWhiteSpace(before) };
             ShowWork(0);
             SyncTranscribeButton();
 
@@ -1064,6 +1072,7 @@ namespace KillerNotes.Controls.Dictation
         {
             string text = run.Heard.Length > 0 || run.BoxWasEmpty || string.IsNullOrWhiteSpace(_transcript.Text) ? words : " " + words;
             run.Heard += words;
+            run.Added += text;
             run.Reached = to;
             _words.Heard(wav, run.Heard, run.BoxWasEmpty, StoppedLine(run));
 #if NET48
@@ -1098,6 +1107,7 @@ namespace KillerNotes.Controls.Dictation
             if (_run is not { } run) return;
             run.IsStopped = true;
             _run = null;
+            if (_wav != null) _stopped = (_wav, run.Before, run.Before + run.Added);
             SyncTranscribeButton();
             KeepWords();
             _status.Text = run.Heard.Length == 0 ? L("Str_Dict_Recorded", "Recorded. Transcribe it, embed it, or both.")

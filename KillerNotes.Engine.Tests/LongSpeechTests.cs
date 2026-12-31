@@ -98,6 +98,25 @@ namespace KillerNotes.Engine.Tests
             Assert.All(listener.Lengths, l => Assert.True(l >= 24_000));   // the engine passes over less than a second
         }
 
+        /// <summary>The engine can hear the end of the last word a second time. Whoever really said it twice keeps both.</summary>
+        [Theory]
+        [InlineData(" It is on the hotel balcony. balcony.", " bell on the hotel balcony.", "It is on the hotel balcony.")]
+        [InlineData(" It is on the balcony. The balcony!", " on the balcony. The balcony!", "It is on the balcony. The balcony!")]
+        [InlineData(" She said no. No.", " She said no. No.", "She said no. No.")]
+        [InlineData(" She said no. No.", " said no, no.", "She said no. No.")]
+        [InlineData(" She said no. No.", " Thank you.", "She said no. No.")]
+        [InlineData(" She said no. No.", null, "She said no. No.")]
+        [InlineData("他在阳台。阳台。", "他在阳台。", "他在阳台。")]
+        [InlineData(" That was all.", null, "That was all.")]
+        public void AWordIsNotHeardTwice(string heard, string? again, string expected)
+        {
+            string text = "";
+            var listener = new Listener(n => n == 1 ? heard : again);
+            LongSpeech.Hear(listener, Wav(20, (10, true), (0.5, false)), "en", (t, _) => text += t, _ => true);
+            Assert.Equal(expected, text);
+            Assert.All(listener.Lengths.Skip(1), l => Assert.Equal(6 * WavEdit.SampleRate, l));
+        }
+
         [Fact]
         public void StoppingKeepsWhatWasHeardSoFar()
         {
@@ -119,6 +138,7 @@ namespace KillerNotes.Engine.Tests
             string kept = LongSpeech.Cut("Bring the drill.\n", string.Format(line, "2:05", "1:02:10"));
             Assert.StartsWith("Bring the drill.\n\n[", kept);
             Assert.True(LongSpeech.IsCut(kept));
+            Assert.Equal(125, LongSpeech.Reached(kept));
         }
 
         [Theory]

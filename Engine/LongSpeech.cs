@@ -81,7 +81,7 @@ namespace KillerNotes.Services
                 // The engine passes over what is shorter than a second.
                 if (samples.Length < WavEdit.SampleRate * 3 / 2) Array.Resize(ref samples, WavEdit.SampleRate * 3 / 2);
                 if (listener.Hear(samples, language, Went) is not { } heard) return false;
-                string text = heard.Replace("[BLANK_AUDIO]", "").TrimEnd();
+                string text = WithoutEcho(listener, samples, language, heard.Replace("[BLANK_AUDIO]", "").TrimEnd(), _ => Went(100));
                 if (text.Trim().Length > 0)
                 {
                     // Each part starts with the space that belongs before it, in languages that have spaces.
@@ -99,7 +99,38 @@ namespace KillerNotes.Services
 
         /// <summary>Whether words that were kept end before the recording does. The line is known by its two times,
         /// because it can be in any language.</summary>
-        internal static bool IsCut(string? words) => words != null && Regex.IsMatch(words, @"\n\n\[[^\[\]\n]*\d:\d\d[^\[\]\n]*\d:\d\d[^\[\]\n]*\]$");
+        internal static bool IsCut(string? words) => words != null && CutLine.IsMatch(words);
+
+        private static readonly Regex CutLine = new(@"\n\n\[[^\[\]\n]*?(\d+(?::\d\d)+)[^\[\]\n]*?(\d+(?::\d\d)+)[^\[\]\n]*\]$", RegexOptions.CultureInvariant);
+
+        /// <summary>How far into the recording its words go, in seconds: all the way when it wasn't stopped, and less
+        /// than its beginning without any. Of the two times in the line it is the earlier one in every language.</summary>
+        internal static long Reached(string? words)
+        {
+            if (string.IsNullOrEmpty(words)) return -1;
+            var line = CutLine.Match(words);
+            return line.Success ? Math.Min(Seconds(line.Groups[1].Value), Seconds(line.Groups[2].Value)) : long.MaxValue;
+
+            static long Seconds(string time) => time.Split(':').Aggregate(0L, (sum, part) => long.TryParse(part, out long n) && n < 1_000_000 ? sum * 60 + n : sum * 60);
+        }
+
+        // Sometimes the engine says that a sentence ended while its last word is still to be heard, and then takes the
+        // rest of that word for another one: "on the balcony. balcony."
+        private static readonly Regex Echo = new(@"([\p{L}\p{M}\p{N}'’-]{2,}(?: [\p{L}\p{M}\p{N}'’-]+){0,3})[.!?…。！？]+(\s*\1[.!?…。！？]*)$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // Somebody can also say a thing twice. So the end is heard once more by itself, and only what isn't there twice goes.
+        private static string WithoutEcho(IListener listener, float[] samples, string language, string text, Func<int, bool> step)
+        {
+            if (Echo.Match(text) is not { Success: true } echo) return text;
+            var end = new float[Math.Min(samples.Length, WavEdit.SampleRate * 6)];
+            Array.Copy(samples, samples.Length - end.Length, end, 0, end.Length);
+            if (listener.Hear(end, language, step)?.TrimEnd() is not { Length: > 0 } again || Echo.IsMatch(again)) return text;
+            string words = Bare(echo.Groups[1].Value), heard = Bare(again);
+            return heard.EndsWith(words, StringComparison.Ordinal) && !heard.EndsWith(words + words, StringComparison.Ordinal) ? text[..echo.Groups[2].Index] : text;
+
+            static string Bare(string s) => new([.. s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
+        }
 
         // How loud each frame is on average.
         private static int[] Levels(byte[] wav)

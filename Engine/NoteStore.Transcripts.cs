@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS transcripts(
         {
             text = text.Trim();
             if (recording.Kind != AttachmentKind.Recording || text.Length == 0) return;
-            // One that was stopped never takes the place of more.
-            if (LongSpeech.IsCut(text) && recording.Transcript is { } known && (!LongSpeech.IsCut(known) || known.Length > text.Length)) return;
+            // One that was stopped never takes the place of one that goes further. It can be shorter, when it was put right.
+            if (LongSpeech.Reached(text) < LongSpeech.Reached(recording.Transcript)) return;
             recording.Transcript = text;
             if (_db == null || IsReadOnly) return;
             using var cmd = _db.CreateCommand();

@@ -99,6 +99,9 @@ namespace KillerNotes.Engine.Tests
             Assert.True(Now().NeedsWords);   // an export still offers to transcribe it
             NoteStore.KeepTranscript(Now(), few);
             Assert.Equal(more, Now().Transcript);
+            string right = LongSpeech.Cut("The drill", "Stopped at 0:05 of 0:12");   // the same words, put right
+            NoteStore.KeepTranscript(Now(), right);
+            Assert.Equal(right, Now().Transcript);
             NoteStore.KeepTranscript(Now(), Words);
             Assert.False(Now().NeedsWords);
             NoteStore.KeepTranscript(Now(), more);
