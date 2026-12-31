@@ -173,7 +173,11 @@ namespace KillerNotes.Screens
         private readonly TextBlock _status;
         private readonly Border _done = new() { Height = 4, HorizontalAlignment = HorizontalAlignment.Left };
         private readonly Border _track;
-        private readonly TextBox _box;
+        // A box lays out all of its text again for each letter, which takes seconds with an hour of it. So a long text is
+        // in several, each with what stands between it and the one before.
+        private const int LongPart = 1500, LongestPart = 4000;
+        private readonly List<(string Before, TextBox Box)> _parts = [];
+        private readonly StackPanel _text = new() { Margin = new(0, 10), Background = Brushes.Transparent };
         private readonly Border _field;
         private readonly Tap _print, _stop;
         private bool _isPrinted;
@@ -190,10 +194,14 @@ namespace KillerNotes.Screens
             _track.SizeChanged += (_, _) => Follow();
             _stop = K.IconButton("stop", W["Dict_StopWords"], Stop, 22, 56);
             (_stop.HorizontalAlignment, _stop.Margin) = (HorizontalAlignment.Center, new(0, 12, 0, 12));
-            _box = K.Box("");
-            (_box.AcceptsReturn, _box.TextWrapping, _box.VerticalAlignment, _box.VerticalContentAlignment, _box.Padding) = (true, TextWrapping.Wrap, VerticalAlignment.Top, VerticalAlignment.Top, new(0, 10));
-            AutomationProperties.SetName(_box, W["Dict_Transcribe"]);
-            _field = K.Field(_box, height: 160);
+            var first = Part("");
+            _field = K.Field(first, height: 160);
+            var inside = (Panel)first.Parent!;
+            inside.Children.Remove(first);
+            inside.Children.Add(_text);
+            _text.Children.Add(first);
+            // A touch anywhere in the field goes to its first box, which with several would be a jump to the beginning.
+            _text.Tapped += (_, e) => e.Handled = _parts.Count > 1;
             _print = K.IconButton("tick", W["Dict_Print"], () => { if (Print()) App.Close(this); }, 22);
             Child = Titled(W["Dict_Transcribe"], new StackPanel { Children = { _status, _track, _stop, _field } }, _print);
 
@@ -203,15 +211,40 @@ namespace KillerNotes.Screens
             Follow();
         }
 
+        private TextBox Part(string before)
+        {
+            var box = K.Box("");
+            (box.AcceptsReturn, box.TextWrapping, box.VerticalAlignment, box.VerticalContentAlignment) = (true, TextWrapping.Wrap, VerticalAlignment.Top, VerticalAlignment.Top);
+            if (before.Contains('\n')) box.Margin = new(0, 21, 0, 0);   // the empty line
+            AutomationProperties.SetName(box, W["Dict_Transcribe"]);
+            _parts.Add((before, box));
+            return box;
+        }
+
+        // At the end, because what is there already may be corrected meanwhile.
+        private void Add(string words)
+        {
+            var box = _parts[^1].Box;
+            string start = words[..(words.Length - words.TrimStart().Length)];
+            int length = box.Text?.Length ?? 0;
+            if (length > LongestPart || length > LongPart && start.Contains('\n'))
+            {
+                _text.Children.Add(box = Part(start));
+                box.GotFocus += (_, _) => _field.BorderBrush = K.P["PrimaryBrush"];
+                box.LostFocus += (_, _) => _field.BorderBrush = K.P["InputBorderBrush"];
+                words = words[start.Length..];
+            }
+            var (from, to) = (box.SelectionStart, box.SelectionEnd);
+            box.Text += words;
+            (box.SelectionStart, box.SelectionEnd) = (from, to);
+        }
+
         private void Moved()
         {
             if (_work.Text.Length > _taken)
             {
-                // At the end, because what is there already may be corrected meanwhile.
-                var (from, to) = (_box.SelectionStart, _box.SelectionEnd);
-                _box.Text += _work.Text[_taken..];
+                Add(_work.Text[_taken..]);
                 _taken = _work.Text.Length;
-                (_box.SelectionStart, _box.SelectionEnd) = (from, to);
             }
             if (_work.IsDone) { App.Host.StayAwake(false); KeepWords(); }
             Follow();
@@ -246,7 +279,7 @@ namespace KillerNotes.Screens
             _print.IsVisible = has && !works;
         }
 
-        private string Typed => (_box.Text ?? "").Trim();
+        private string Typed => string.Concat(_parts.Where(p => !string.IsNullOrWhiteSpace(p.Box.Text)).Select(p => p.Before + p.Box.Text)).Trim();
 
         // Below the line with the recording, so the text never goes into the middle of another.
         private bool Print()

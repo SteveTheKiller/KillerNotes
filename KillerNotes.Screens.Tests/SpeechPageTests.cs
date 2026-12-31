@@ -178,6 +178,39 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        /// <summary>One box with an hour of text takes seconds for each touch, so a long text is in several.</summary>
+        [Fact]
+        public async Task ALongTextIsInSeveralBoxesAndReadsAsOne()
+        {
+            Start(models: "ggml-base.en.bin");
+            await Phone.Run(Folder, async phone =>
+            {
+                string first = string.Join(" ", Enumerable.Range(1, 100).Select(i => $"Call number {i}."));
+                using var busy = new ManualResetEventSlim();
+                int part = 0;
+                phone.Host.Listener!.Hears = (_, _, _) => { if (++part == 1) return " " + first; busy.Wait(); return " Then the bank."; };
+                RecordLong(phone);
+                phone.Tap("Transcribe");
+                await phone.Until(() => Box(phone).Text?.Length > 0);
+                busy.Set();
+                await phone.Until(() => phone.Shows("Transcribed."));
+                var boxes = phone.App.Front!.GetVisualDescendants().OfType<TextBox>().ToArray();
+                Assert.Equal([first, "Then the bank."], boxes.Select(b => b.Text));
+                phone.Picture("56-long-top");
+                phone.App.Front!.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height + 100).ScrollToEnd();
+                phone.Settle();
+                phone.Picture("56-long-end");
+                phone.Tap(boxes[1].TranslatePoint(new(20, 8), phone.Window)!.Value);
+                Assert.True(boxes[1].IsFocused);   // and not the first one of the field
+                boxes[1].Text = "Then my bank.";
+                phone.Tap("Print to note");
+                Assert.Equal(["cables", first, "", "Then my bank.", "the end"], Lines(phone));
+                Assert.True(phone.App.Note.SaveNow());
+                Assert.Equal(first + "\n\nThen my bank.", Said(phone));
+                Assert.Empty(phone.Host.Problems);
+            }, Width, Height);
+        }
+
         [Fact]
         public async Task OneThatIsUnfinishedWhenTheAppIsLeftKeepsItsWordsAndGoesOn()
         {
