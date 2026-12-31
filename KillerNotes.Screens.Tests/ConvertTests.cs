@@ -31,6 +31,16 @@ namespace KillerNotes.Screens.Tests
             phone.Settle();
         }
 
+        /// <summary>Three dashes right under a line make a heading of it, and the rule is gone.</summary>
+        [Fact]
+        public void ARuleStaysARuleAndTheLineAboveItStaysText()
+        {
+            var rule = NoteNode.Create(NodeKind.Paragraph).With("BorderThickness", "0,0,0,1").With("FontSize", "1");
+            static NoteNode Line(string text) => NoteNode.Paragraph(NoteNode.Run(text));
+            string markdown = NoteMarkdown.Converted(NoteNode.Create(NodeKind.Section, [Line("# Failover"), Line("Call **first**."), rule, Line("Then wait."), Line(""), rule, rule]), detects: true);
+            Assert.Equal("# Failover\nCall **first**.\n\n---\nThen wait.\n\n---\n\n---", markdown);
+        }
+
         [Theory]
         [InlineData(Typed, "# Failover\n\n- **Router**: call *first*\n- **Switch**: port_12")]
         [InlineData(WithAList, "# Failover\n- **Router**: call *first*\n- **Switch**: port_12\n\nThen **wait**.")]
@@ -189,7 +199,7 @@ namespace KillerNotes.Screens.Tests
                         var card = phone.App.GetVisualDescendants().OfType<Dialog>().Last();
                         var tiles = card.GetVisualDescendants().OfType<Grid>().Last(g => g.Children.Count == 8);
                         foreach (var words in tiles.GetVisualDescendants().OfType<TextBlock>())
-                            foreach (string word in words.Text!.Split([' ', '\n'], StringSplitOptions.RemoveEmptyEntries).Where(word => word.All(c => c < 0x3000)))
+                            foreach (string word in words.Text!.Split([' ', '\n', '\u200B'], StringSplitOptions.RemoveEmptyEntries).Where(word => word.All(c => c < 0x3000)))
                             {
                                 var alone = new TextBlock { Text = word, FontSize = words.FontSize, FontFamily = words.FontFamily, FontWeight = words.FontWeight };
                                 alone.Measure(Avalonia.Size.Infinity);

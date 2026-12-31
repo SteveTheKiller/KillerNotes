@@ -47,6 +47,7 @@ namespace KillerNotes.Services
                 switch (block.Kind)
                 {
                     case NodeKind.Paragraph when block.Children.Count == 0 && TextLook.Side(block["BorderThickness"], 3) > 0:
+                        if (lines.LastOrDefault() is { Length: > 0 }) lines.Add("");   // right under a line it makes a heading of that
                         lines.Add("---");
                         break;
                     case NodeKind.Paragraph:
