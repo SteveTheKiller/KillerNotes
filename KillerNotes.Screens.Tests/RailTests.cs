@@ -208,7 +208,18 @@ namespace KillerNotes.Screens.Tests
             double Longest(string name) => Math.Max(Drawn(phone, name).Width, Drawn(phone, name).Height);
         }, width, height);
 
-        // Upright the name ends before the camera, and the icons stand under it with the books on top. On its side they scroll.
+        // The icon and the name, which have to be as large as they can get.
+        private static Rect FullName(Phone phone)
+        {
+            var full = phone.App.Kit.Brand(48, 20, 9);
+            full.Measure(Size.Infinity);
+            var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<Image>().First().GetVisualParent<StackPanel>()!;
+            var name = new Rect(brand.Bounds.Size).TransformToAABB(brand.TransformToVisual(phone.Window)!.Value);
+            Assert.Equal(full.DesiredSize.Width, name.Width, 1.0);
+            return name;
+        }
+
+        // Upright the name stands below a camera in the middle, and the icons under it with the books on top. On its side they scroll.
         [Theory]
         [InlineData("Dark", "EnUS")]
         [InlineData("Light", "EnUS")]
@@ -229,8 +240,7 @@ namespace KillerNotes.Screens.Tests
                 Assert.Equal(Rail(phone), stack.Children.Select(Avalonia.Automation.AutomationProperties.GetName));
                 Assert.All(Steps(phone), step => Assert.Equal(60, step));
                 phone.Picture($"railbooks-{theme}-{language}-upright");
-                var about = Find(phone, w["TT_About"]);
-                Assert.False(new Rect(about.Bounds.Size).TransformToAABB(about.TransformToVisual(phone.Window)!.Value).Intersects(phone.Host.Hole!.Value));
+                Assert.False(FullName(phone).Intersects(phone.Host.Hole!.Value));
 
                 phone.Host.Hole = null;
                 (phone.Window.Width, phone.Window.Height) = (914, 411);
@@ -274,11 +284,7 @@ namespace KillerNotes.Screens.Tests
             phone.App.ApplyFullScreen();
             phone.Settle();
             phone.Picture($"head-{held}-{language}");
-            var full = phone.App.Kit.Brand(48, 20, 9);
-            full.Measure(Size.Infinity);
-            var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<Image>().First().GetVisualParent<StackPanel>()!;
-            var name = new Rect(brand.Bounds.Size).TransformToAABB(brand.TransformToVisual(phone.Window)!.Value);
-            Assert.Equal(full.DesiredSize.Width, name.Width, 1.0);
+            var name = FullName(phone);
             // Clear of the round corner of the screen, and of what lies over that corner.
             double from = language == "Ar" ? Long - name.Right : name.Left;
             Assert.Equal(held is Held.OnItsSide or Held.OnItsOtherSide ? 22 : 76, from, 0.6);

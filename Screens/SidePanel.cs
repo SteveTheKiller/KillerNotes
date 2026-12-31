@@ -38,6 +38,7 @@ namespace KillerNotes.Screens
         private Grid? _all;
         private Tap? _about, _lock;
         private StackPanel? _rail;
+        private double _nameWidth;   // of the icon and the name in full size
         private string _searched = "";   // what the list was last made for
 
         /// <summary>A row and everything it shows, so that only rows that look different are made again.</summary>
@@ -69,14 +70,12 @@ namespace KillerNotes.Screens
             // What the camera takes at the side, the list, and the rail.
             _all = new Grid { ColumnDefinitions = new("0,*," + RailWidth.ToString(CultureInfo.InvariantCulture)), RowDefinitions = new("52,Auto,Auto,*,Auto") };
 
-            // The name has the line at the top to itself, so that it keeps its full size. On a narrow screen, or where a
-            // camera limits its width, it gets smaller, never cut off.
-            var brand = new Viewbox
-            {
-                StretchDirection = StretchDirection.DownOnly,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Child = K.Brand(48, 20, 9),
-            };
+            // The name has the line at the top to itself, so that it keeps its full size. Only on a very narrow screen it gets
+            // smaller, never cut off.
+            var full = K.Brand(48, 20, 9);
+            full.Measure(Size.Infinity);
+            _nameWidth = full.DesiredSize.Width;
+            var brand = new Viewbox { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = full };
             var about = _about = K.Button(brand, W["TT_About"], () => _app.Show(new AboutPage(_app)));
             (about.HorizontalAlignment, about.HorizontalContentAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Left);
             about.Padding = new(2, 0);
@@ -182,19 +181,17 @@ namespace KillerNotes.Screens
         internal void Place()
         {
             if (_all == null) return;
-            // In full screen the name goes up beside the camera and ends before it. A camera over the arrow leaves no room,
-            // so the line stays down.
+            // In full screen the line goes up beside the camera, but only where the arrow and the whole name in full size
+            // fit there. Otherwise it stays below.
             double end = Width - 1 - RailWidth, top = _app.HeadTop;
-            if (_app.Hole is { } hole && hole.Left < end + RailWidth && hole.Right > end) top = _app.Safe.Top;
-            var beside = top != _app.Safe.Top && _app.Hole is { } camera && camera.Left < end ? camera : (Rect?)null;
-            double high = Math.Max(HeadHeight, beside?.Bottom - top ?? 0);
+            if (_app.Hole is { } hole && hole.Left < end + RailWidth && (hole.Right > end || hole.Left < Start(top, HeadHeight) + _nameWidth + 8)) top = _app.Safe.Top;
+            double high = HeadHeight;
             Padding = new(0, top, 0, _app.Safe.Bottom);
             _all.RowDefinitions[0].Height = new(high);
             _all.ColumnDefinitions[0].Width = new(_app.Safe.Left);
+            _about!.Margin = new(Start(top, high), 0, 6, 0);
             // At the very top of the screen the name keeps clear of the round corner.
-            double start = _app.StartBeside(0, top + high) + (top < 8 ? 20 : 10);
-            _about!.Margin = new(start, 0, 6, 0);
-            _about.MaxWidth = beside is { } before ? Math.Max(0, before.Left - start - 4) : double.PositiveInfinity;
+            double Start(double from, double height) => _app.StartBeside(0, from + height) + (from < 8 ? 20 : 10);
             // The buttons grow and not the gaps, so that a finger never lands between two of them.
             var tools = _rail!.Children;
             double tall = tools.Count * Apart + UnderArrow + high + top + _app.Safe.Bottom <= _app.Room ? Apart : Together;
