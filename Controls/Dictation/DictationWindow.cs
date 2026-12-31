@@ -18,6 +18,9 @@ namespace KillerNotes.Controls.Dictation
     /// note and database it sits in. The pad keeps it so the next Save replaces that chip.</summary>
     internal readonly record struct EmbeddedRecording(string Hash, long NoteId, string? Database);
 
+    /// <summary>Turns a recording into text, as DictationRecorder.Transcribe does.</summary>
+    internal delegate Heard? Recognizer(byte[] wav, Action<string, int> said, Func<int, bool> step);
+
     /// <summary>
     /// Dictation pad (F8). A modeless companion window, built the same way as the SketchPad: family
     /// card chrome, a themed caption band, bevels on the beveled themes, and a fade in and out.
@@ -26,7 +29,7 @@ namespace KillerNotes.Controls.Dictation
     /// the recording itself for playback. Recording and recognition are both offline
     /// (Services/DictationRecorder.cs) - nothing is uploaded.
     /// </summary>
-    internal sealed class DictationWindow : Window
+    internal sealed partial class DictationWindow : Window
     {
         private readonly Action<string> _printText;
         /// <summary>The edit ordinal, note, and database travel together when the pad saves. What
@@ -76,10 +79,10 @@ namespace KillerNotes.Controls.Dictation
         private byte[]? _wav;
         private int _durationMs;
         private bool _closeFaded;
-        private readonly Func<byte[], string?>? _recognize;
+        private readonly Recognizer? _recognize;
 
         internal DictationWindow(Window? owner, Action<string> printText, Func<byte[], int, string?, long, string?, EmbeddedRecording?> embedAudio,
-                                 Func<byte[], string?>? recognize = null, Action<EmbeddedRecording, string>? keepWords = null)
+                                 Recognizer? recognize = null, Action<EmbeddedRecording, string>? keepWords = null)
         {
             _keepWords = keepWords;
             _printText = printText;
@@ -104,10 +107,12 @@ namespace KillerNotes.Controls.Dictation
             // Landscape, not portrait: the waveform is the thing being worked on and it reads along
             // the X axis, so width is what buys precision when slicing. The transcript is a couple
             // of sentences and does not need the depth it had.
-            // Defaults AT the minimums - the pad opens as small as it can legally be and the
-            // user grows it if the take warrants (2026-08-08; it was 760x430).
+            // Defaults AT the minimums - the pad opens as small as it can legally be and grows with
+            // its text (DictationWindow.Size.cs).
             Width = 520; Height = 360;
             MinWidth = 520; MinHeight = 360;
+            TakeOwnSize();
+            WatchSize();
             // 8 on the normal themes; thin on a flat theme or it eats the caption - see the
             // matching logic in EnsureCardChrome, which re-derives this on every theme change.
             WindowChrome.SetWindowChrome(this, new WindowChrome
@@ -166,7 +171,7 @@ namespace KillerNotes.Controls.Dictation
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
-            _transcriptionVersion++;
+            if (!KeepUnfinished()) { e.Cancel = true; return; }
             // Abandon an in-flight take rather than leaving the capture device open.
             // HoldsDevice too: a Stop whose teardown failed has already cleared IsRecording but
             // still holds the microphone open.
@@ -685,6 +690,7 @@ namespace KillerNotes.Controls.Dictation
             _wave.Progress = -1;
             _elapsed.Text = Format(_durationMs);
             _transcript.Text = "";        // words from the last take, not this recording
+            Shrink();
 
             _playBtn.IsEnabled = _embedBtn.IsEnabled = _transcribeBtn.IsEnabled = true;
             SetButtonFace(_embedBtn, 0xE74E, L("Str_Dict_SaveChanges", "Save changes"));
@@ -719,8 +725,9 @@ namespace KillerNotes.Controls.Dictation
 
         /// <summary>One undo level, taken before every destructive edit.</summary>
         private byte[]? _undo;
-        private bool _transcribing;
-        private long _transcriptionVersion;
+        private Run? _run;   // the transcription that is on its way
+        private bool _transcribing => _run != null;
+        internal bool IsTranscribing => _transcribing;
         private bool CanEditWave => _wav != null && !DictationRecorder.IsRecording && !_transcribing;
 
         private void WaveAction(string action)
@@ -988,9 +995,20 @@ namespace KillerNotes.Controls.Dictation
             if (!_scrubTick.IsEnabled) _scrubTick.Start();
         }
 
+        /// <summary>One transcription. What it still says after it was stopped isn't listened to.</summary>
+        private sealed class Run
+        {
+            internal volatile bool IsStopped;
+            internal string Heard = "";
+            internal int Reached;          // how far into the take the words go, in milliseconds
+            internal bool BoxWasEmpty;
+        }
+
+        /// <summary>The button is Stop while it works, and so is its key.</summary>
         private void Transcribe()
         {
-            if (_wav == null || _transcribing || DictationRecorder.IsRecording || _closeFaded) return;
+            if (_transcribing) { StopTranscribing(); return; }
+            if (_wav == null || DictationRecorder.IsRecording || _closeFaded) return;
 
             // One line per native saying whether it embedded, extracted and loaded. If the model
             // chooser does not appear, this says which of the three failed.
@@ -1012,44 +1030,95 @@ namespace KillerNotes.Controls.Dictation
                 if (!CanRecognize) { _status.Text = NoEngineText; return; }
             }
 
-            _transcribeBtn.IsEnabled = false;
-            _recordBtn.IsEnabled = false;
-            _transcribing = true;
-            _status.Text = L("Str_Dict_Working", "Transcribing...");
             byte[] wav = _wav;
-            long version = ++_transcriptionVersion;
+            var run = _run = new Run { BoxWasEmpty = string.IsNullOrWhiteSpace(_transcript.Text) };
+            ShowWork(0);
+            SyncTranscribeButton();
 
             // Off the UI thread: a minute of audio takes seconds to recognize and would otherwise
             // freeze the window mid-click.
             System.Threading.Tasks.Task.Run(() =>
             {
-                string? text = (_recognize ?? DictationRecorder.Transcribe)(wav);
-                string? err = DictationRecorder.LastError;
-                if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
-                Dispatcher.BeginInvoke(new Action(() =>
+                int shown = 0;
+                var heard = (_recognize ?? DictationRecorder.Transcribe)(wav, (words, to) => Post(() => Say(run, wav, words, to)), percent =>
                 {
-                    if (version != _transcriptionVersion || _closeFaded || !ReferenceEquals(wav, _wav)) return;
-                    _transcribeBtn.IsEnabled = true;
-                    _recordBtn.IsEnabled = true;
-                    _transcribing = false;
-                    if (text == null)
-                    {
-                        _status.Text = err ?? L("Str_Dict_Failed", "Transcription failed.");
-                        return;
-                    }
-                    if (text.Length == 0)
-                    {
-                        _status.Text = L("Str_Dict_NoSpeech", "No speech was recognized in that recording.");
-                        return;
-                    }
-                    // Append rather than replace: a second pass over a re-recorded take should not
-                    // silently throw away text the user has already edited.
-                    _words.Heard(wav, text, string.IsNullOrWhiteSpace(_transcript.Text));
-                    _transcript.Text = string.IsNullOrEmpty(_transcript.Text) ? text : _transcript.Text + " " + text;
-                    KeepWords();
-                    _status.Text = L("Str_Dict_Done", "Transcribed. Edit it here, then print to the note.");
-                }));
+                    if (percent > shown) { shown = percent; Post(() => ShowWork(percent)); }
+                    return !run.IsStopped;
+                });
+                string? err = DictationRecorder.LastError;
+                Post(() => Finish(run, wav, heard, err));
             });
+
+            void Post(Action action)
+            {
+                if (run.IsStopped || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
+                Dispatcher.BeginInvoke(new Action(() => { if (_run == run && !_closeFaded && ReferenceEquals(wav, _wav)) action(); }));
+            }
+        }
+
+        private void ShowWork(int percent) => _status.Text = L("Str_Dict_Working", "Transcribing...") + " " + percent + "%";
+
+        // The next words. They go to the end, because what is in the box may be corrected meanwhile, and what was there
+        // before is not thrown away.
+        private void Say(Run run, byte[] wav, string words, int to)
+        {
+            string text = run.Heard.Length > 0 || run.BoxWasEmpty || string.IsNullOrWhiteSpace(_transcript.Text) ? words : " " + words;
+            run.Heard += words;
+            run.Reached = to;
+            _words.Heard(wav, run.Heard, run.BoxWasEmpty, StoppedLine(run));
+#if NET48
+            _transcript.AppendText(text);
+            if (!_transcript.IsKeyboardFocusWithin) _transcript.ScrollToEnd();
+#else
+            var (from, end) = (_transcript.SelectionStart, _transcript.SelectionEnd);
+            _transcript.Text += text;
+            if (_transcript.IsKeyboardFocusWithin) (_transcript.SelectionStart, _transcript.SelectionEnd) = (from, end);
+            else _transcript.CaretIndex = _transcript.Text!.Length;   // which it scrolls to
+#endif
+            Grow();
+        }
+
+        private string StoppedLine(Run run) =>
+            string.Format(L("Str_Dict_CutAt", "Stopped at {0} of {1}"), Format(run.Reached), Format(_durationMs));
+
+        private void Finish(Run run, byte[] wav, Heard? heard, string? error)
+        {
+            _run = null;
+            SyncTranscribeButton();
+            if (heard != null && run.Heard.Length > 0) _words.Heard(wav, run.Heard, run.BoxWasEmpty);   // all of it
+            KeepWords();
+            _status.Text = heard == null ? error ?? L("Str_Dict_Failed", "Transcription failed.")
+                : run.Heard.Length == 0 ? L("Str_Dict_NoSpeech", "No speech was recognized in that recording.")
+                : L("Str_Dict_Done", "Transcribed. Edit it here, then print to the note.");
+        }
+
+        /// <summary>Stops at once, whatever the engine is still busy with. The words so far stay.</summary>
+        private void StopTranscribing()
+        {
+            if (_run is not { } run) return;
+            run.IsStopped = true;
+            _run = null;
+            SyncTranscribeButton();
+            KeepWords();
+            _status.Text = run.Heard.Length == 0 ? L("Str_Dict_Recorded", "Recorded. Transcribe it, embed it, or both.")
+                : string.Format(L("Str_Dict_Stopped", "Stopped at {0} of {1}. The words up to there are kept."), Format(run.Reached), Format(_durationMs));
+        }
+
+        private void SyncTranscribeButton()
+        {
+            _recordBtn.IsEnabled = _printBtn.IsEnabled = !_transcribing;
+            if (_transcribing) SetButtonFace(_transcribeBtn, 0xE71A, L("Str_Dict_StopWords", "Stop transcribing"));
+            else SetButtonFace(_transcribeBtn, 0xE8D2, L("Str_Dict_Transcribe", "Transcribe"));
+        }
+
+        /// <summary>The pad or the app is closing. A long recording that is still being transcribed goes into the note
+        /// first, with the words so far. False when the note doesn't take it: then the pad stays and says why.</summary>
+        internal bool KeepUnfinished()
+        {
+            if (!_transcribing) return true;
+            if (_embedBtn.IsEnabled && !Embed()) return false;
+            StopTranscribing();
+            return true;
         }
 
         private void PrintText()
@@ -1061,29 +1130,32 @@ namespace KillerNotes.Controls.Dictation
             _status.Text = L("Str_Dict_Printed", "Printed to the note.");
         }
 
-        private void Embed()
+        /// <summary>True when the recording is in the note now.</summary>
+        private bool Embed()
         {
-            if (_wav == null) return;
+            if (_wav == null) return false;
             try
             {
-                var placed = _embedAudio(_wav, _durationMs, _editHash, _editNoteId, _editDatabase);
+                if (_embedAudio(_wav, _durationMs, _editHash, _editNoteId, _editDatabase) is not { } chip)
+                {
+                    _status.Text = L("Str_Dict_EmbedFailed", "The recording could not be saved to this note.");
+                    return false;
+                }
                 // The chip now in the note is the one the next Embed or Save replaces, whether this
                 // press added it or replaced the one opened for editing (whose hash has just changed).
-                if (placed is { } chip)
-                {
-                    _editHash = chip.Hash;
-                    _editNoteId = chip.NoteId;
-                    _editDatabase = chip.Database;
-                    _embeddedWav = _wav;
-                    KeepWords();
-                }
+                _editHash = chip.Hash;
+                _editNoteId = chip.NoteId;
+                _editDatabase = chip.Database;
+                _embeddedWav = _wav;
+                KeepWords();
                 _status.Text = L("Str_Dict_Embedded", "Recording embedded in the note.");
                 // Disabled after a successful embed: the take stays loaded so it can still be
                 // played or transcribed, and pressing Embed a second time would put a DUPLICATE
                 // chip in the note. Recording again, or loading one to edit, re-enables it.
                 _embedBtn.IsEnabled = false;
+                return true;
             }
-            catch (Exception ex) { _status.Text = ex.Message; }
+            catch (Exception ex) { _status.Text = ex.Message; return false; }
         }
     }
 }

@@ -139,12 +139,43 @@ namespace KillerNotes.Screens.Tests
                 var file = Export(phone, id, "Text file (*.txt)");
                 phone.Tap("Transcribe");
                 await phone.Until(() => phone.Shows("Transcribing"));
-                phone.Tap("Cancel");
+                phone.Tap("Stop transcribing");
                 busy.Set();
                 await phone.Until(() => phone.Host.Listener.Open == 0 && !phone.Host.IsAwake);
                 Assert.Null(phone.App.Front);
                 Assert.Empty(file.ToArray());
                 Assert.Empty(phone.Host.Problems);
+            }, 360, 720);
+        }
+
+        [Fact]
+        public async Task StoppingALongOneKeepsItsWordsAndItIsOfferedAgain()
+        {
+            byte[] speech = TestSound.Tone(20_000, 0.5);
+            byte[] wav = WavEdit.FromPcm([.. speech, .. new byte[4 * 32_000], .. speech]);
+            var recording = new Attachment(AttachmentKind.Recording, wav, WavEdit.DurationMs(wav));
+            long id = Start(recording);
+            await Phone.Run(Folder, async phone =>
+            {
+                using var busy = new ManualResetEventSlim();
+                int part = 0;
+                phone.Host.Listener!.Hears = (_, _, step) => { if (++part == 1) return "The first part."; busy.Wait(); return step(20) ? "The second part." : null; };
+                var file = Export(phone, id, "Text file (*.txt)");
+                phone.Tap("Transcribe");
+                await phone.Until(() => phone.Shows("53%"));   // where the second part begins
+                phone.Tap("Stop transcribing");
+                busy.Set();
+                await phone.Until(() => phone.Host.Listener.Open == 0);
+                Assert.Empty(file.ToArray());
+                Assert.Equal("The first part.\n\n[Stopped at 0:20 of 0:44]", phone.App.Note.Current!.Held(recording.Hash)?.Transcript ?? NoteStore.GetAttachment(recording.Hash)!.Transcript);
+
+                part = 0;
+                file = Export(phone, id, "Text file (*.txt)");
+                Assert.True(phone.Shows("Recordings without a transcription: 1"));
+                phone.Tap("Transcribe");
+                await phone.Until(() => file.ToArray().Length > 0);
+                Assert.Contains("The first part.\r\n\r\nThe second part.", Text(file));
+                Assert.DoesNotContain("Stopped", Text(file));
             }, 360, 720);
         }
 

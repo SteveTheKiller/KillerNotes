@@ -139,7 +139,7 @@ namespace KillerNotes.Shell
             if (_currentId < 0) { StatusText.Text = Loc("Str_St_CalcNoNote"); return; }
             if (_dictation == null)
             {
-                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, keepWords: KeepWordsOfRecording);
+                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, Recognize, keepWords: KeepWordsOfRecording);
                 _dictation = pad;
                 _dictationOwner = NoteStore.DatabaseId;
                 pad.Closed += (_, _) =>
@@ -187,10 +187,18 @@ namespace KillerNotes.Shell
             if (!PadBelongsHere() || !CanEditCurrentNote()) return;
 #if NET48
             var caret = Editor.CaretPosition ?? Editor.Document.ContentEnd;
-            caret.InsertTextInRun(text);
             // Leave the caret after what was just inserted, so a second print appends rather than
             // stacking backwards on top of itself.
-            Editor.CaretPosition = caret.GetPositionAtOffset(text.Length) ?? Editor.Document.ContentEnd;
+            if (text.IndexOf('\n') < 0)
+            {
+                caret.InsertTextInRun(text);
+                Editor.CaretPosition = caret.GetPositionAtOffset(text.Length) ?? Editor.Document.ContentEnd;
+            }
+            else   // paragraphs of the note, which a line end inside a run is not
+            {
+                var here = new TextRange(caret, caret) { Text = text.Replace("\r\n", "\n").Replace("\n", "\r\n") };
+                Editor.CaretPosition = here.End;
+            }
             MarkDirty();
 #else
             Editor.Engine.MoveTo(Editor.Engine.Caret);   // what is selected stays in the note, as there

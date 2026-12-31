@@ -26,7 +26,7 @@ namespace KillerNotes.Screens
                 if (answer == 0) return true;
             }
             string? problem = null;
-            while (app.Host.Speech != null && recordings.Where(r => r.Transcript == null).ToList() is { Count: > 0 } missing)
+            while (app.Host.Speech != null && recordings.Where(r => r.NeedsWords).ToList() is { Count: > 0 } missing)
             {
                 if (await Choose(app, w.Of("Rec_Missing", missing.Count), problem, (w["Dict_Transcribe"], "transcribe", false), (w["Rec_Without"], "export", false)) is not { } answer) return null;
                 if (answer == 1) break;
@@ -58,7 +58,8 @@ namespace KillerNotes.Screens
             return done.Task;
         }
 
-        // One after the other, with a way out. Says what went wrong with the last one that has no words.
+        // One after the other, with a way out that keeps the words so far. Says what went wrong with the last one that
+        // has no words.
         private static async Task<(bool IsDone, string? Problem)> Transcribe(AppView app, List<Attachment> recordings, string model)
         {
             var (k, w) = (app.Kit, app.Kit.W);
@@ -69,9 +70,9 @@ namespace KillerNotes.Screens
             var status = k.Text("", 15, "MutedTextBrush");
             AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
             Dialog dialog = null!;
-            var cancel = Dialogs.Cancel(app, () => app.Close(dialog));
-            cancel.HorizontalAlignment = HorizontalAlignment.Right;
-            dialog = Dialogs.Custom(app, w["Dict_Transcribe"], new StackPanel { Spacing = 14, Children = { status, cancel } }, null, () => { isStopped = true; work?.Stop(); stopped.TrySetResult(); });
+            var stop = k.IconButton("stop", w["Dict_StopWords"], () => app.Close(dialog), 22, 56);
+            stop.HorizontalAlignment = HorizontalAlignment.Right;
+            dialog = Dialogs.Custom(app, w["Dict_Transcribe"], new StackPanel { Spacing = 14, Children = { status, stop } }, null,() => { isStopped = true; work?.Stop(); stopped.TrySetResult(); });
             app.Host.StayAwake(true);
             try
             {
@@ -89,9 +90,10 @@ namespace KillerNotes.Screens
                         if (now.IsDone) heard.TrySetResult();
                     };
                     await Task.WhenAny(heard.Task, stopped.Task);
+                    if (now.Text.Length > 0) NoteStore.KeepTranscript(recordings[i], now.Kept(now.Text, w));
                     if (isStopped) return (false, null);
-                    if (now.Text.Length > 0) NoteStore.KeepTranscript(recordings[i], now.Text);
-                    else problem = w[now.HasFailed ? "Dict_Failed" : "Dict_NoSpeech"];
+                    if (now.HasFailed) problem = w["Dict_Failed"];
+                    else if (now.Text.Length == 0) problem = w["Dict_NoSpeech"];
                 }
             }
             finally { app.Host.StayAwake(false); }

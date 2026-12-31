@@ -62,6 +62,7 @@ namespace KillerNotes.Shell
             yield return new("Alt+R", "Str_Dict_Record", "View", []);
             yield return new("Alt+P", "Str_Dict_Play", "View", []);
             yield return new("Alt+T", "Str_Dict_Transcribe", "View", []);
+            yield return new("Alt+T", "Str_Dict_StopWords", "View", []);
             yield return new("Ctrl+Enter", "Str_Dict_Print", "View", []);
             yield return new("Alt+E", "Str_Dict_Embed", "View", []);
             yield return new("Alt+S", "Str_Dict_Slice", "View", []);

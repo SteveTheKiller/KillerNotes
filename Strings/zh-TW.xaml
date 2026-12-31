@@ -641,6 +641,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">這段錄音中未辨識到語音。</sys:String>
     <sys:String x:Key="Str_Dict_NoText">沒有可列印的文字。</sys:String>
     <sys:String x:Key="Str_Dict_Failed">轉錄失敗。</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">停止轉錄</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">停止於 {0}，共 {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">停止於 {0}，共 {1}。到此為止的文字已保留。</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">轉錄需要語音模型。錄音後選擇「轉錄」即可下載。沒有模型也可以錄音與內嵌。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">無法將錄音儲存到此筆記。</sys:String>
     <sys:String x:Key="Str_Dict_Missing">這段錄音已不在此筆記中。</sys:String>

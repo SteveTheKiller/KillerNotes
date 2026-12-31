@@ -640,6 +640,9 @@ Beide Felder leer lassen, um ohne Passwort zu teilen.</sys:String>
     <sys:String x:Key="Str_Dict_NoSpeech">In dieser Aufnahme wurde keine Sprache erkannt.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Es gibt keinen Text zum Drucken.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transkription fehlgeschlagen.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Transkription stoppen</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Bei {0} von {1} gestoppt</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Bei {0} von {1} gestoppt. Die Wörter bis dahin bleiben erhalten.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Die Transkription braucht ein Sprachmodell. Wählen Sie nach der Aufnahme Transkribieren, um eines herunterzuladen. Aufnehmen und Einbetten funktionieren auch ohne.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Die Aufnahme konnte nicht in dieser Notiz gespeichert werden.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Diese Aufnahme ist nicht mehr in dieser Notiz.</sys:String>

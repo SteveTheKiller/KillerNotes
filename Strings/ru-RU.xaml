@@ -169,6 +169,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">В этой записи речь не распознана.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Нет текста для печати.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Расшифровка не удалась.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Остановить расшифровку</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Остановлено на {0} из {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Остановлено на {0} из {1}. Слова до этого места сохранены.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Для расшифровки нужна модель распознавания речи. После записи нажмите «Расшифровать», чтобы её загрузить. Запись и встраивание работают и без неё.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Не удалось сохранить запись в эту заметку.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Этой записи больше нет в этой заметке.</sys:String>

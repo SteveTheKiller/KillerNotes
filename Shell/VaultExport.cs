@@ -125,8 +125,8 @@ namespace KillerNotes.Shell
         private void CancelBackgroundJob()
         {
             if (_jobCancel is not { } cancel || cancel.IsCancellationRequested) return;
-            cancel.Cancel();
             StatusText.Text = Loc(_jobCancelingKey);
+            cancel.Cancel();   // a job can end right here, with a text of its own
         }
     }
 }

@@ -175,8 +175,9 @@ namespace KillerNotes.Screens
         private readonly Border _track;
         private readonly TextBox _box;
         private readonly Border _field;
-        private readonly Tap _print, _cancel;
+        private readonly Tap _print, _stop;
         private bool _isPrinted;
+        private int _taken;   // how much of what was heard is in the box
 
         internal TranscriptPage(AppView app, NotePane pane, NotePosition at, NoteNode picture, byte[] wav, string model) : base(app)
         {
@@ -187,14 +188,14 @@ namespace KillerNotes.Screens
             (_done.Background, _done.CornerRadius) = (K.P.Fill, K.Round(2));
             _track = new Border { Height = 4, CornerRadius = K.Round(2), Background = K.Veil(0.15), Child = _done };
             _track.SizeChanged += (_, _) => Follow();
-            _cancel = K.IconButton("close", W["Btn_Cancel"], () => App.Close(this), 22, 56);
-            (_cancel.HorizontalAlignment, _cancel.Margin) = (HorizontalAlignment.Center, new(0, 20, 0, 0));
+            _stop = K.IconButton("stop", W["Dict_StopWords"], Stop, 22, 56);
+            (_stop.HorizontalAlignment, _stop.Margin) = (HorizontalAlignment.Center, new(0, 12, 0, 12));
             _box = K.Box("");
             (_box.AcceptsReturn, _box.TextWrapping, _box.VerticalAlignment, _box.VerticalContentAlignment, _box.Padding) = (true, TextWrapping.Wrap, VerticalAlignment.Top, VerticalAlignment.Top, new(0, 10));
             AutomationProperties.SetName(_box, W["Dict_Transcribe"]);
             _field = K.Field(_box, height: 160);
             _print = K.IconButton("tick", W["Dict_Print"], () => { if (Print()) App.Close(this); }, 22);
-            Child = Titled(W["Dict_Transcribe"], new StackPanel { Children = { _status, _track, _cancel, _field } }, _print);
+            Child = Titled(W["Dict_Transcribe"], new StackPanel { Children = { _status, _track, _stop, _field } }, _print);
 
             _work = Transcription.Start(app, wav, model, app.Speech.Language);
             _work.Moved += Moved;
@@ -204,28 +205,48 @@ namespace KillerNotes.Screens
 
         private void Moved()
         {
-            if (_work.IsDone) { App.Host.StayAwake(false); _box.Text = _work.Text; KeepWords(); }
+            if (_work.Text.Length > _taken)
+            {
+                // At the end, because what is there already may be corrected meanwhile.
+                var (from, to) = (_box.SelectionStart, _box.SelectionEnd);
+                _box.Text += _work.Text[_taken..];
+                _taken = _work.Text.Length;
+                (_box.SelectionStart, _box.SelectionEnd) = (from, to);
+            }
+            if (_work.IsDone) { App.Host.StayAwake(false); KeepWords(); }
+            Follow();
+        }
+
+        // The words so far stay. Without any there is nothing to look at.
+        private void Stop()
+        {
+            if (Typed.Length == 0) { App.Close(this); return; }
+            _work.Stop();
+            App.Host.StayAwake(false);
+            KeepWords();
             Follow();
         }
 
         // For the exports that can't carry sound, also when the text isn't printed.
         private void KeepWords()
         {
-            if (Typed.Length == 0 || !Attachments.TryParseMarker(_picture["ToolTip"], out _, out string hash)) return;
-            try { if ((_pane.Current?.Held(hash) ?? NoteStore.GetAttachment(hash)) is { } recording) NoteStore.KeepTranscript(recording, Typed); }
+            if (Typed.Length == 0 || !NoteStore.IsOpen || !Attachments.TryParseMarker(_picture["ToolTip"], out _, out string hash)) return;
+            try { if ((_pane.Current?.Held(hash) ?? NoteStore.GetAttachment(hash)) is { } recording) NoteStore.KeepTranscript(recording, _work.Kept(Typed, W)); }
             catch (Microsoft.Data.Sqlite.SqliteException ex) { App.Host.Log(ex); }
         }
 
         private void Follow()
         {
-            bool works = !_work.IsDone, has = _work.IsDone && _work.Text.Length > 0;
-            _status.Text = works ? $"{W["Dict_Working"]} {_work.Percent}%" : W[_work.HasFailed ? "Dict_Failed" : has ? "Dict_Done" : "Dict_NoSpeech"];
+            bool works = !_work.IsDone, has = _taken > 0;
+            _status.Text = works ? $"{W["Dict_Working"]} {_work.Percent}%" : _work.HasFailed ? W["Dict_Failed"]
+                : _work.IsCut ? W.Of("Dict_Stopped", _work.Reached, _work.Length) : W[has ? "Dict_Done" : "Dict_NoSpeech"];
             _done.Width = _track.Bounds.Width * _work.Percent / 100;
-            _track.IsVisible = _cancel.IsVisible = works;
-            _print.IsVisible = _field.IsVisible = has;
+            _track.IsVisible = _stop.IsVisible = works;
+            _field.IsVisible = has;
+            _print.IsVisible = has && !works;
         }
 
-        private string Typed => _work.IsDone ? (_box.Text ?? "").Trim() : "";
+        private string Typed => (_box.Text ?? "").Trim();
 
         // Below the line with the recording, so the text never goes into the middle of another.
         private bool Print()
@@ -243,10 +264,12 @@ namespace KillerNotes.Screens
         }
 
         /// <summary>The app is left or locked. Finished text goes into the note, because the app may not be
-        /// there any more when somebody comes back for it.</summary>
+        /// there any more when somebody comes back for it. An unfinished one goes on, and its words so far are kept
+        /// with the recording in case the system ends the app.</summary>
         internal override bool Keep(bool say = false)
         {
             if (Typed.Length == 0 || _isPrinted) return true;
+            if (!_work.IsDone) { KeepWords(); return true; }
             if (!Print()) return false;
             Avalonia.Threading.Dispatcher.UIThread.Post(() => App.Close(this));
             return true;
@@ -254,8 +277,8 @@ namespace KillerNotes.Screens
 
         internal void Closed()
         {
-            if (!_work.IsDone) { _work.Stop(); App.Host.StayAwake(false); }
-            else if (!_isPrinted && Typed.Length > 0 && Typed != _work.Text) Print();
+            if (!_work.IsDone) { _work.Stop(); App.Host.StayAwake(false); KeepWords(); }
+            if (!_isPrinted && Typed.Length > 0 && Typed != _work.Text.Trim()) Print();
         }
     }
 }

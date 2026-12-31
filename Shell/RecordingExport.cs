@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using KillerNotes.Controls;
 using KillerNotes.Controls.Dictation;
 using KillerNotes.Documents;
@@ -16,6 +18,9 @@ namespace KillerNotes.Shell
     public partial class MainWindow
     {
         private const string RecordingsSetting = "ExportRecordings";
+
+        /// <summary>What transcribes instead of the installed engine, for tests.</summary>
+        internal static Recognizer? Recognize;
 
         private static RecordingText WordsOf(Func<string, Attachment?> stored) =>
             new(stored, LocaleManager.Loc("Str_Rec_Length"), LocaleManager.Loc("Str_Rec_NoWords"));
@@ -70,14 +75,15 @@ namespace KillerNotes.Shell
                 if (asSound) return true;
             }
             string problem = "";
-            while (recordings.Where(r => r.Transcript == null).ToList() is { Count: > 0 } missing)
+            while (recordings.Where(r => r.NeedsWords).ToList() is { Count: > 0 } missing)
             {
+                if (_jobCancel != null) { StatusText.Text = Loc("Str_St_JobBusy"); return null; }   // its Stop is the footer's one button
                 var ask = new ConfirmDialog(string.Format(Loc("Str_Rec_Missing"), missing.Count), problem, Loc("Str_Dict_Transcribe")) { Owner = this };
                 ask.AddChoice("without", Loc("Str_Rec_Without"));
                 ask.ShowDialog();
                 if (ask.Choice != null) break;
                 if (!ask.Confirmed) return null;
-                if (!DictationRecorder.RecognizerAvailable())
+                if (Recognize == null && !DictationRecorder.RecognizerAvailable())
                 {
                     new WhisperModelDialog(this).ShowDialog();
                     if (!DictationRecorder.RecognizerAvailable()) continue;
@@ -88,30 +94,74 @@ namespace KillerNotes.Shell
             return false;
         }
 
-        /// <summary>Transcribes them one after the other while the app stays usable. Returns what went wrong last, or
-        /// null when the notepad was closed or locked meanwhile.</summary>
+        /// <summary>Transcribes them one after the other while the app stays usable, with Stop in the footer. Returns what
+        /// went wrong last, or null when it was stopped, or the notepad was closed or locked meanwhile. The words that
+        /// were heard until then are kept.</summary>
         private async Task<string?> TranscribeAll(List<Attachment> recordings)
         {
             string? notepad = NoteStore.DatabaseId;
-            string problem = "";
-            for (int i = 0; i < recordings.Count; i++)
+            string problem = "", says = "";
+            var cancel = new CancellationTokenSource();
+            var stopped = new TaskCompletionSource<bool>();
+            using var stops = cancel.Token.Register(() => stopped.TrySetResult(true));
+            (_jobCancel, _jobCancelingKey) = (cancel, "Str_Dict_Working");
+            JobCancelBtn.SetResourceReference(ContentProperty, "Str_Dict_StopWords");
+            JobCancelBtn.Visibility = Visibility.Visible;
+            try
             {
-                _statusTimer.Stop();
-                StatusText.Text = $"{Loc("Str_Dict_Working")} {i + 1}/{recordings.Count}";
-                byte[] payload = recordings[i].Payload;
-                string? error = null;
-                string? text = await Task.Run(() =>
+                for (int i = 0; i < recordings.Count; i++)
                 {
-                    string? heard = AudioCodec.ToPcm(payload) is { } wav ? DictationRecorder.Transcribe(wav) : null;
-                    error = DictationRecorder.LastError;
-                    return heard;
-                });
-                if (!NoteStore.IsOpen || NoteStore.DatabaseId != notepad) { StatusText.Text = ""; return null; }
-                if (!string.IsNullOrWhiteSpace(text)) NoteStore.KeepTranscript(recordings[i], text!);
-                else problem = text == null ? error ?? Loc("Str_Dict_Failed") : Loc("Str_Dict_NoSpeech");
+                    string count = recordings.Count == 1 ? "" : $" {i + 1}/{recordings.Count}";
+                    void Show(int percent)
+                    {
+                        if (_jobCancel != cancel || cancel.IsCancellationRequested) return;
+                        _statusTimer.Stop();
+                        StatusText.Text = $"{Loc("Str_Dict_Working")}{count} {percent}%";
+                    }
+                    Show(0);
+                    byte[] payload = recordings[i].Payload;
+                    string? error = null;
+                    int shown = 0;
+                    var so = (Words: "", Reached: 0);
+                    var gate = new object();
+                    var work = Task.Run(() =>
+                    {
+                        var heard = AudioCodec.ToPcm(payload) is not { } wav ? null : (Recognize ?? DictationRecorder.Transcribe)(wav,
+                            (words, to) => { lock (gate) so = (so.Words + words, to); },
+                            percent =>
+                            {
+                                if (percent > shown) { shown = percent; Dispatcher.BeginInvoke(new Action(() => Show(percent))); }
+                                return !cancel.IsCancellationRequested;
+                            });
+                        error = DictationRecorder.LastError;
+                        return heard;
+                    });
+                    await Task.WhenAny(work, stopped.Task);   // the engine may need a moment longer to stop
+                    if (!NoteStore.IsOpen || NoteStore.DatabaseId != notepad) return null;
+                    var known = so;
+                    lock (gate) known = so;
+                    bool isWhole = work.Status == TaskStatus.RanToCompletion && work.Result is { IsWhole: true };
+                    if (work.IsFaulted) error = work.Exception!.InnerException!.Message;
+                    string length = DurationText.Format(recordings[i].DurationMs), reached = DurationText.Format(known.Reached);
+                    if (known.Words.Length > 0)
+                        NoteStore.KeepTranscript(recordings[i], isWhole ? known.Words : LongSpeech.Cut(known.Words, string.Format(Loc("Str_Dict_CutAt"), reached, length)));
+                    if (cancel.IsCancellationRequested)
+                    {
+                        if (known.Words.Length > 0) says = string.Format(Loc("Str_Dict_Stopped"), reached, length);
+                        return null;
+                    }
+                    if (!isWhole) problem = error ?? Loc("Str_Dict_Failed");
+                    else if (known.Words.Length == 0) problem = Loc("Str_Dict_NoSpeech");
+                }
+                return problem;
             }
-            StatusText.Text = "";
-            return problem;
+            finally
+            {
+                if (_jobCancel == cancel) _jobCancel = null;
+                JobCancelBtn.Visibility = Visibility.Collapsed;
+                JobCancelBtn.SetResourceReference(ContentProperty, "Str_Btn_Cancel");
+                StatusText.Text = says;
+            }
         }
 
         /// <summary>After a copy: other apps get what the recordings in it say, and some may not have been transcribed.</summary>

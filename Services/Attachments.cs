@@ -20,6 +20,9 @@ namespace KillerNotes.Services
         /// <summary>What a recording says, or null while nobody has had it transcribed. Set through
         /// NoteStore.KeepTranscript, which also stores it.</summary>
         public string? Transcript { get; set; }
+
+        /// <summary>Nobody has transcribed it yet, or not to its end.</summary>
+        public bool NeedsWords => Kind == AttachmentKind.Recording && (Transcript == null || LongSpeech.IsCut(Transcript));
     }
 
     /// <summary>

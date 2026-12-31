@@ -639,6 +639,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">その録音から音声を認識できませんでした。</sys:String>
     <sys:String x:Key="Str_Dict_NoText">印刷するテキストがありません。</sys:String>
     <sys:String x:Key="Str_Dict_Failed">文字起こしに失敗しました。</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">文字起こしを停止</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">{1} のうち {0} で停止</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">{1} のうち {0} で停止しました。そこまでの言葉は残っています。</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">文字起こしには音声モデルが必要です。録音後に「文字起こし」を選ぶとダウンロードできます。録音と埋め込みはモデルがなくても使えます。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">この録音をノートに保存できませんでした。</sys:String>
     <sys:String x:Key="Str_Dict_Missing">その録音はこのノートにもうありません。</sys:String>

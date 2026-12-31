@@ -959,7 +959,7 @@ namespace KillerNotes.Screens.Tests
             {
                 phone.App.OpenPanel();
                 phone.Picture($"16-{theme}-open-note");
-                var row = phone.App.Side.GetVisualDescendants().OfType<Tap>().Single(t => t.Background is ISolidColorBrush ground && ground.Color == Color.Parse(fill) && ground.Opacity == 1
+                var row = phone.App.Side.GetVisualDescendants().OfType<Tap>().Single(t => t.Background is ILinearGradientBrush { Opacity: 1 } ground && ground.GradientStops[0].Color == Color.Parse(fill)
                     && t.GetVisualDescendants().OfType<TextBlock>().Any(b => b.Text!.StartsWith("Northwind Dental -")));
                 var snippet = row.GetVisualDescendants().OfType<TextBlock>().Single(b => b.Text!.StartsWith("Two offices"));
                 Assert.Equal(Color.Parse(text), ((ISolidColorBrush)snippet.Foreground!).Color);

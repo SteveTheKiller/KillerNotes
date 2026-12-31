@@ -103,6 +103,34 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Contains(Words, await Export(real, "a.rtf", _ => throw new InvalidOperationException("Nothing is to be asked."), "none"));
         });
 
+        /// <summary>The footer has the percentage and Stop. What was heard until then is kept, and the next export offers
+        /// to transcribe it again.</summary>
+        [Fact]
+        public Task StoppingTheTranscriptionCallsTheExportOffAndKeepsTheWords() => RealWindow.Run(async real =>
+        {
+            var recording = new Attachment(AttachmentKind.Recording, WavEdit.FromPcm(new byte[64_000]), 12_000);
+            real.WriteNote("said ");
+            typeof(MainWindow).GetMethod("Remember", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, [recording]);
+            using var busy = new ManualResetEventSlim();
+            MainWindow.Recognize = (_, said, step) => { step(10); said("Bring the drill.", 6_000); step(50); busy.Wait(20_000); return new("Bring the drill.", step(60)); };
+            try
+            {
+                var work = (Task<string?>)typeof(MainWindow).GetMethod("TranscribeAll", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(real.Window, [new List<Attachment> { recording }])!;
+                var stop = real.Window.FindControl<Button>("JobCancelBtn")!;
+                await real.Until(() => real.Window.FindControl<TextBlock>("StatusText")!.Text!.EndsWith("50%"), "the percentage");
+                Assert.Equal(("Stop transcribing", true), (stop.Content as string, stop.IsVisible));
+                real.Shoot("export-transcribing");
+                stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await real.Until(() => work.IsCompleted, "Stop");   // while the engine is still busy
+                Assert.Null(await work);
+                Assert.Equal(("Cancel", false), (stop.Content as string, stop.IsVisible));
+                Assert.Equal("Stopped at 0:06 of 0:12. The words up to there are kept.", real.Window.FindControl<TextBlock>("StatusText")!.Text);
+                Assert.Equal("Bring the drill.\n\n[Stopped at 0:06 of 0:12]", recording.Transcript);
+                Assert.True(recording.NeedsWords);
+            }
+            finally { busy.Set(); MainWindow.Recognize = null; }
+        });
+
         [Fact]
         public Task TheCommandLineExportsThemEitherWay() => RealWindow.Run(real =>
         {

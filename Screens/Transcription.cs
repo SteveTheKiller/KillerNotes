@@ -1,75 +1,77 @@
-using System.Text;
 using Avalonia.Threading;
 using KillerNotes.Services;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>One recording on its way to text. The engine can take some seconds to notice that it should
-    /// stop, so whoever stops it is let go at once, and the next recording waits until it is free.</summary>
+    /// <summary>One recording on its way to text. The words are there as they are recognized. The engine can take
+    /// some seconds to notice that it should stop, so whoever stops it is let go at once, and the next recording
+    /// waits until it is free.</summary>
     internal sealed class Transcription
     {
         private static Task _last = Task.CompletedTask;
 
         private volatile bool _stopped;
+        private readonly int _length;
+        private int _heard;
 
-        private Transcription() { }
+        private Transcription(int length) => _length = length;
 
         /// <summary>It came further or ended. Never after it was stopped.</summary>
         internal event Action? Moved;
 
         internal int Percent { get; private set; }
+
+        /// <summary>What was heard so far. It stays when the rest is stopped or fails.</summary>
         internal string Text { get; private set; } = "";
         internal bool IsDone { get; private set; }
         internal bool HasFailed { get; private set; }
 
+        /// <summary>It ended before the recording did.</summary>
+        internal bool IsCut { get; private set; }
+
         internal static Transcription Start(AppView app, byte[] wav, string model, string language)
         {
-            var work = new Transcription();
+            var work = new Transcription(WavEdit.DurationMs(wav));
             var speech = app.Host.Speech;
             _last = _last.ContinueWith(_ =>
             {
                 if (work._stopped) return;
-                string? text = null;
                 // Whatever goes wrong here, a screen is waiting to hear of it.
-                try { text = work.Hear(speech!, wav, model, language); }
-                catch (Exception ex) { work.Post(() => { app.Host.Log(ex); work.End("", failed: true); }); return; }
-                if (text != null) work.Post(() => work.End(text, failed: false));
+                try
+                {
+                    using var use = SpeechModels.Use(model);
+                    using var listener = speech!.Open(model);
+                    if (LongSpeech.Hear(listener, wav, language, work.Said, work.Went)) work.Post(() => work.End(failed: false));
+                }
+                catch (Exception ex) { work.Post(() => { app.Host.Log(ex); work.End(failed: true); }); }
             }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
             return work;
         }
 
         internal void Stop()
         {
-            _stopped = true;
-            IsDone = true;
+            if (IsDone) return;
+            _stopped = IsDone = IsCut = true;
         }
 
-        private string? Hear(ISpeech speech, byte[] wav, string model, string language)
+        /// <summary>The words as they are kept with the recording, which say so when they aren't all of it.</summary>
+        internal string Kept(string words, Words w) => IsDone && !IsCut || words.Length == 0 ? words : LongSpeech.Cut(words, w.Of("Dict_CutAt", Reached, Length));
+
+        /// <summary>How far it came, and how long the recording is, as times.</summary>
+        internal string Reached => DurationText.Format(_heard);
+        internal string Length => DurationText.Format(_length);
+
+        private void Said(string words, int to) => Post(() => { Text += words; _heard = to; Moved?.Invoke(); });
+
+        private bool Went(int percent)
         {
-            var text = new StringBuilder();
-            double length = Math.Max(1, WavEdit.DurationMs(wav));
-            using var use = SpeechModels.Use(model);
-            using var listener = speech.Open(model);
-            foreach (var (from, to) in SpeechModels.Pieces(wav))
-            {
-                if (_stopped) return null;
-                if (WavEdit.Extract(wav, from, to) is not { } piece || SpeechModels.Samples(piece) is not { } samples) continue;
-                string? heard = listener.Hear(samples, language, percent =>
-                {
-                    int now = (int)((from + (to - from) * (percent / 100.0)) * 100 / length);
-                    Post(() => { if (now > Percent) { Percent = now; Moved?.Invoke(); } });
-                    return !_stopped;
-                });
-                if (heard == null) return null;
-                // Each part starts with the space that belongs before it, in languages that have spaces.
-                text.Append(heard.TrimEnd());
-            }
-            return text.ToString().Trim();
+            Post(() => { if (percent > Percent) { Percent = percent; Moved?.Invoke(); } });
+            return !_stopped;
         }
 
-        private void End(string text, bool failed)
+        private void End(bool failed)
         {
-            (Text, HasFailed, IsDone) = (text, failed, true);
+            (HasFailed, IsCut, IsDone) = (failed, failed, true);
             Moved?.Invoke();
         }
 

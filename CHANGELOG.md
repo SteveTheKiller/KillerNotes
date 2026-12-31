@@ -50,6 +50,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - Voice recordings go along when you export or copy a note: as sound in a web page and, on Windows and Linux, beside a Markdown file, or as their transcription in any kind of file and in other programs.
+- A long recording shows its words as they are recognized, with the percentage, and starts a new paragraph after a long pause. Stop keeps the words so far, and closing the window or leaving the app doesn't lose the recording. On Windows and Linux, the dictation window grows with the text and remembers a size you give it.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. The button for it is in the note's top corner, and App Settings can turn the detection off.
 - Android shows a Markdown or HTML note's source and its rendered look side by side on a phone held sideways or on a tablet. The outline scrolls to a heading in both.
 - Android converts a rich note to Markdown and back from the note's card, and says first what would be lost.

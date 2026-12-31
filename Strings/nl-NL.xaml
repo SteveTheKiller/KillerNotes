@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Er is geen spraak herkend in die opname.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Er is geen tekst om in de notitie te zetten.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Uitschrijven mislukt.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Stoppen met uitschrijven</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Gestopt bij {0} van {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Gestopt bij {0} van {1}. De woorden tot daar blijven bewaard.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Voor uitschrijven is een spraakmodel nodig. Kies na het opnemen Uitschrijven om er een te downloaden. Opnemen en invoegen werken ook zonder.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">De opname kon niet in deze notitie worden opgeslagen.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Die opname staat niet meer in deze notitie.</sys:String>

@@ -27,7 +27,36 @@ namespace KillerNotes.Services
         /// <summary>True when the engine AND a model have been downloaded.</summary>
         internal static bool Ready => Available && InstalledModel() != null;
 
-#if NET48   // Linux\Speech.Linux.cs has its own Available and Transcribe
+        // One that was stopped can take some seconds to notice it, and the next one waits for the engine.
+        private static readonly object Engine = new();
+
+        /// <summary>Transcribes a WAV of any length, on a thread that may take its time. The words come as they are
+        /// recognized, each with how far into the recording they reach, in milliseconds. The step gets the percentage
+        /// and says whether to go on. Null when whisper can't be used or failed, with the reason in LastError. What was
+        /// said before that stays right.</summary>
+        internal static Heard? Transcribe(byte[] wav, Action<string, int>? said = null, Func<int, bool>? step = null)
+        {
+            lock (Engine)
+            {
+                LastError = null;
+                step ??= _ => true;
+                if (!step(0)) return new("", false);
+                if (InstalledModel() is not { } model) { LastError = "No speech model has been downloaded yet."; return null; }
+                using var use = SpeechModels.Use(model);
+                try
+                {
+                    if (PcmWave.Normalize(wav) is not { } sound) { LastError = "That recording could not be read."; return null; }
+                    using var listener = Open(model);
+                    if (listener == null) return null;
+                    var text = new StringBuilder();
+                    bool isWhole = LongSpeech.Hear(listener, sound, Language, (words, to) => { text.Append(words); said?.Invoke(words, to); }, step);
+                    return new(text.ToString(), isWhole);
+                }
+                catch (Exception ex) { LastError = ex.Message; return null; }   // too little memory for the model, too
+            }
+        }
+
+#if NET48   // Linux\Speech.Linux.cs has its own Available and Open
         /// <summary>True when the downloaded engine is loaded, whether or not a model is installed.</summary>
         internal static bool Available =>
             AudioNativeBootstrap.EnsureWhisper() && NativeVersion == SupportedNativeVersion;
@@ -225,35 +254,31 @@ namespace KillerNotes.Services
             catch { Marshal.FreeHGlobal(blob); throw; }
         }
 
-        /// <summary>
-        /// Transcribes 16-bit PCM WAV. Returns null when whisper cannot be used at all, so the
-        /// caller can fall back to System.Speech rather than showing an empty transcript.
-        /// </summary>
-        internal static string? Transcribe(byte[] wav)
+        // Windows only offers English models.
+        private const string Language = "en";
+
+        private static IListener? Open(string model)
         {
-            LastError = null;
             if (!Available) { LastError = "Speech recognition is not installed."; return null; }
+            var ctx = CreateContext(model);
+            if (ctx == IntPtr.Zero) { LastError = "The speech model could not be loaded."; return null; }
+            return new Listener(ctx);
+        }
 
-            string? model = InstalledModel();
-            if (model == null) { LastError = "No speech model has been downloaded yet."; return null; }
-
-            float[]? samples = SpeechModels.Samples(wav);
-            if (samples == null || samples.Length == 0) { LastError = "That recording could not be read."; return null; }
-
-            using var use = SpeechModels.Use(model);
-            IntPtr ctx = IntPtr.Zero;
-            IntPtr blob = IntPtr.Zero;
-            try
+        /// <summary>The downloaded engine with a model in memory. It can't be asked anything while it works, so it is
+        /// stopped between two pieces of a recording (Engine/LongSpeech.cs).</summary>
+        private sealed class Listener(IntPtr ctx) : IListener
+        {
+            public string? Hear(float[] samples, string language, Func<int, bool> step)
             {
-                ctx = CreateContext(model);
-                if (ctx == IntPtr.Zero) { LastError = "The speech model could not be loaded."; return null; }
-
                 // Whisper prints to stdout by default, which in a WPF app goes nowhere useful and
                 // costs time formatting strings nobody sees.
-                blob = CreateParameters();
-
-                if (whisper_full(ctx, blob, samples, samples.Length) != 0)
-                { LastError = "Transcription failed."; return null; }
+                IntPtr blob = CreateParameters();
+                try
+                {
+                    if (whisper_full(ctx, blob, samples, samples.Length) != 0) throw new InvalidOperationException("Transcription failed.");
+                }
+                finally { Marshal.FreeHGlobal(blob); }
 
                 int n = whisper_full_n_segments(ctx);
                 var sb = new StringBuilder();
@@ -265,14 +290,13 @@ namespace KillerNotes.Services
                     string? seg = Utf8(p);
                     if (!string.IsNullOrEmpty(seg)) sb.Append(seg);
                 }
-                // Segments arrive with their own leading spaces, so only the ends need tidying.
-                return sb.ToString().Trim();
+                return sb.ToString();
             }
-            catch (Exception ex) { LastError = ex.Message; return null; }
-            finally
+
+            public void Dispose()
             {
-                if (blob != IntPtr.Zero) Marshal.FreeHGlobal(blob);
                 if (ctx != IntPtr.Zero) whisper_free(ctx);
+                ctx = IntPtr.Zero;
             }
         }
 

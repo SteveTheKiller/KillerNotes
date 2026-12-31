@@ -122,12 +122,85 @@ namespace KillerNotes.Screens.Tests
                 Record(phone);
                 phone.Tap("Transcribe");
                 await phone.Until(() => phone.Shows("10%"));
-                phone.Tap("Cancel");
+                phone.Tap("Stop transcribing");
                 Assert.Null(phone.App.Front);
                 Assert.False(phone.Host.IsAwake);
                 busy.Set();
                 await phone.Until(() => phone.Host.Listener.Open == 0);
                 Assert.Equal(["cables", "the end"], Lines(phone));
+            }, Width, Height);
+        }
+
+        // Two parts of twenty seconds with a long pause between them.
+        private static void RecordLong(Phone phone)
+        {
+            var w = phone.App.Kit.W;
+            phone.App.Note.Editor!.MoveTo(new(0, 7));
+            phone.App.Note.OpenDictation();
+            phone.Settle();
+            phone.Tap(w["Dict_Record"]);
+            phone.Host.Ears.Say(20_000, 0.8);
+            phone.Host.Ears.Say(4_000, 0);
+            phone.Host.Ears.Say(20_000, 0.8);
+            phone.Tap(w["Dict_Stop"]);
+        }
+
+        [Theory]
+        [InlineData("Dark", "EnUS")]
+        [InlineData("Light", "Ar")]
+        public async Task WordsShowUpAsTheyComeAndStopKeepsThem(string theme, string language)
+        {
+            Start(theme, language, "ggml-base.en.bin", "ggml-base.bin");
+            await Phone.Run(Folder, async phone =>
+            {
+                var w = phone.App.Kit.W;
+                using var busy = new ManualResetEventSlim();
+                int part = 0;
+                phone.Host.Listener!.Hears = (_, _, step) => { if (++part == 1) return " Call the dentist."; busy.Wait(); return step(20) ? " Too late." : null; };
+                RecordLong(phone);
+                phone.Tap(w["Dict_Transcribe"]);
+                await phone.Until(() => phone.Shows("53%") &&Box(phone).Text!.Length > 0);
+                Assert.True(phone.Host.IsAwake);
+                Assert.Equal("Call the dentist.", Box(phone).Text);
+                phone.Picture($"55-{theme}-words");
+                Box(phone).Text = "Call my dentist.";   // put right while the rest is on its way
+                phone.Tap(w["Dict_StopWords"]);
+                Assert.True(phone.Shows(w.Of("Dict_Stopped", "0:20", "0:44")));
+                Assert.False(phone.Host.IsAwake);
+                phone.Picture($"55-{theme}-stopped");
+                busy.Set();
+                await phone.Until(() => phone.Host.Listener.Open == 0);
+                Assert.Equal("Call my dentist.", Box(phone).Text);
+                phone.Tap(w["Dict_Print"]);
+                Assert.Equal(["cables", "Call my dentist.", "the end"], Lines(phone));
+                Assert.True(phone.App.Note.SaveNow());
+                Assert.Equal("Call my dentist.\n\n[" + w.Of("Dict_CutAt", "0:20", "0:44") + "]", Said(phone));
+            }, Width, Height);
+        }
+
+        [Fact]
+        public async Task OneThatIsUnfinishedWhenTheAppIsLeftKeepsItsWordsAndGoesOn()
+        {
+            Start(models: "ggml-base.en.bin");
+            await Phone.Run(Folder, async phone =>
+            {
+                using var busy = new ManualResetEventSlim();
+                int part = 0;
+                phone.Host.Listener!.Hears = (_, _, _) => { if (++part == 1) return " Call the dentist."; busy.Wait(); return " Then the bank."; };
+                RecordLong(phone);
+                phone.Tap("Transcribe");
+                await phone.Until(() => Box(phone).Text?.Length > 0);
+                phone.App.Left();
+                phone.Settle();
+                Assert.StartsWith("Call the dentist.\n\n[Stopped at", Said(phone));   // in case the system ends the app now
+                busy.Set();
+                await Task.Delay(100);
+                phone.App.Returned();
+                await phone.Until(() => phone.Shows("Transcribed."));
+                Assert.Equal("Call the dentist.\n\nThen the bank.", Box(phone).Text);
+                Assert.Equal("Call the dentist.\n\nThen the bank.", Said(phone));
+                phone.Tap("Print to note");
+                Assert.Equal(["cables", "Call the dentist.", "", "Then the bank.", "the end"], Lines(phone));
             }, Width, Height);
         }
 

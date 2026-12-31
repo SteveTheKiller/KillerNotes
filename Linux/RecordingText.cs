@@ -21,7 +21,7 @@ internal sealed class RecordingText(Func<string, Attachment?> stored, string len
     /// <summary>The same lookup, which also knows what was just transcribed. A notepad that can only be read doesn't
     /// keep that.</summary>
     internal static Func<string, Attachment?> Knowing(List<Attachment> transcribed, Func<string, Attachment?> stored) =>
-        hash => stored(hash) is { Transcript: not null } found ? found : transcribed.Find(a => a.Hash == hash) ?? stored(hash);
+        hash => stored(hash) is { NeedsWords: false } found ? found : transcribed.Find(a => a.Hash == hash) ?? stored(hash);
 
     /// <summary>The note with words where its recordings were.</summary>
     internal NoteNode InPlaceOf(NoteNode note) => With(note, NoteText.Of(note), isBelow: false);

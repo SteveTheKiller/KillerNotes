@@ -456,19 +456,22 @@ namespace KillerNotes.Services
         /// Transcribes a WAV offline with System.Speech, on a worker thread (recognition of a long
         /// take takes seconds). Returns null when no recognizer is installed for the UI language -
         /// a real and common case - so the caller can say so rather than show an empty transcript.
+        /// The words also come as they are recognized, as WhisperSpeech.Transcribe has it.
         /// </summary>
-        internal static string? Transcribe(byte[] wav)
+        internal static Heard? Transcribe(byte[] wav, Action<string, int>? said = null, Func<int, bool>? step = null)
         {
             LastError = null;
+            step ??= _ => true;
 
             // Whisper first whenever a model is installed. System.Speech below is the fallback, not
             // the default - it is SAPI's desktop dictation engine and is at its ceiling.
             if (WhisperSpeech.Ready)
             {
-                string? better = WhisperSpeech.Transcribe(wav);
-                if (!string.IsNullOrWhiteSpace(better)) return better;
+                bool isBegun = false;
+                var better = WhisperSpeech.Transcribe(wav, (words, to) => { isBegun = true; said?.Invoke(words, to); }, step);
                 LastError = WhisperSpeech.LastError;
-                // Fall through: a whisper failure should still get the user SOMETHING.
+                // A whisper failure should still get the user SOMETHING, but never the same words twice.
+                if (better != null || isBegun) return better;
             }
             string tmp = NewTempWavPath(Shell.NoteDragData.DefaultTempRoot);
             try
@@ -502,16 +505,21 @@ namespace KillerNotes.Services
                 engine.SetInputToWaveFile(tmp);
 
                 var text = new System.Text.StringBuilder();
-                while (true)
+                double length = Math.Max(1, WavEdit.DurationMs(wav));
+                int heard = 0;   // where the last words end, in milliseconds
+                while (step((int)Math.Min(100, heard * 100 / length)))
                 {
                     System.Speech.Recognition.RecognitionResult? r;
                     try { r = engine.Recognize(); }
-                    catch (InvalidOperationException) { break; }   // end of stream
-                    if (r == null) break;
-                    if (text.Length > 0) text.Append(' ');
-                    text.Append(r.Text);
+                    catch (InvalidOperationException) { return new(text.ToString(), true); }   // end of stream
+                    if (r == null) return new(text.ToString(), true);
+                    int start = r.Audio == null ? heard : (int)r.Audio.AudioPosition.TotalMilliseconds;
+                    string words = (text.Length == 0 ? "" : start - heard >= LongSpeech.ParagraphMs ? "\n\n" : " ") + r.Text;
+                    heard = r.Audio == null ? heard : start + (int)r.Audio.Duration.TotalMilliseconds;
+                    text.Append(words);
+                    said?.Invoke(words, heard);
                 }
-                return text.ToString();
+                return new(text.ToString(), false);
             }
             catch (Exception ex) { LastError = ex.Message; return null; }
             finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }

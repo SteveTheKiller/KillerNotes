@@ -1,3 +1,5 @@
+using KillerNotes.Services;
+
 namespace KillerNotes.Controls.Dictation
 {
     /// <summary>Which words belong to which take. The window's text box adds the words of one take after those of
@@ -7,8 +9,12 @@ namespace KillerNotes.Controls.Dictation
         private byte[]? _take;
         private string _heard = "";
         private bool _isBoxItsOwn;
+        private string? _stopped;
 
-        internal void Heard(byte[] take, string text, bool boxWasEmpty) => (_take, _heard, _isBoxItsOwn) = (take, text, boxWasEmpty);
+        /// <param name="stopped">Where it was stopped, as a line for the end of the words. Null once all of the take
+        /// was heard.</param>
+        internal void Heard(byte[] take, string text, bool boxWasEmpty, string? stopped = null) =>
+            (_take, _heard, _isBoxItsOwn, _stopped) = (take, text, boxWasEmpty, stopped);
 
         /// <summary>What the take says, with the corrections made in the box if nothing else is in there. Null for
         /// a take that wasn't transcribed.</summary>
@@ -16,7 +22,8 @@ namespace KillerNotes.Controls.Dictation
         {
             if (take == null || !ReferenceEquals(take, _take)) return null;
             string corrected = _isBoxItsOwn ? box.Trim() : "";
-            return corrected.Length > 0 ? corrected : _heard;
+            string words = corrected.Length > 0 ? corrected : _heard;
+            return _stopped == null || words.Length == 0 ? words : LongSpeech.Cut(words, _stopped);
         }
     }
 }

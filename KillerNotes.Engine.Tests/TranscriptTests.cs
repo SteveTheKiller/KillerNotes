@@ -89,6 +89,23 @@ namespace KillerNotes.Engine.Tests
         }
 
         [Fact]
+        public void OneThatWasStoppedNeverReplacesMore()
+        {
+            string few = LongSpeech.Cut("Bring", "Stopped at 0:02 of 0:12"), more = LongSpeech.Cut("Bring the drill", "Stopped at 0:05 of 0:12");
+            Save(NoteStore.Create("Note"), "text", Recording());
+            Attachment Now() => NoteStore.GetAttachment(Recording().Hash)!;
+
+            NoteStore.KeepTranscript(Now(), more);
+            Assert.True(Now().NeedsWords);   // an export still offers to transcribe it
+            NoteStore.KeepTranscript(Now(), few);
+            Assert.Equal(more, Now().Transcript);
+            NoteStore.KeepTranscript(Now(), Words);
+            Assert.False(Now().NeedsWords);
+            NoteStore.KeepTranscript(Now(), more);
+            Assert.Equal(Words, Now().Transcript);
+        }
+
+        [Fact]
         public void ItGoesWithItsRecording()
         {
             long id = NoteStore.Create("Note");

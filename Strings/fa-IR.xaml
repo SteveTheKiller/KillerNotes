@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">در این ضبط گفتاری تشخیص داده نشد.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">متنی برای درج وجود ندارد.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">تبدیل به متن ناموفق بود.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">توقف تبدیل به متن</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">در {0} از {1} متوقف شد</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">در {0} از {1} متوقف شد. واژه‌های تا آنجا نگه داشته شده‌اند.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">تبدیل به متن به یک مدل گفتار نیاز دارد. پس از ضبط، «تبدیل به متن» را انتخاب کنید تا یکی دانلود شود. ضبط و جاسازی بدون آن هم کار می‌کنند.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">ضبط در این یادداشت ذخیره نشد.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">آن ضبط دیگر در این یادداشت نیست.</sys:String>

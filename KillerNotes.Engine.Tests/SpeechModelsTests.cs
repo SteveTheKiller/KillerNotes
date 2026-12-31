@@ -43,23 +43,6 @@ namespace KillerNotes.Engine.Tests
             Assert.Equal(file, SpeechModels.Choose(size, language, f => there.Split(' ').Contains(f)));
 
         [Fact]
-        public void ALongRecordingIsCutWhereNobodySpeaks()
-        {
-            // 25 seconds of sound at 1000 samples a second, silent from 8.0 to 8.5 and from 16.2 to 16.6.
-            var samples = new short[25000];
-            for (int i = 0; i < samples.Length; i++) samples[i] = i is >= 8000 and < 8500 or >= 16200 and < 16600 ? (short)0 : (short)(i % 2 == 0 ? 9000 : -9000);
-            var pieces = SpeechModels.Pieces(Wav(1000, 1, samples), mostMs: 10000, searchMs: 4000);
-
-            Assert.Equal(3, pieces.Count);
-            Assert.InRange(pieces[0].To, 8000, 8500);
-            Assert.InRange(pieces[1].To, 16200, 16600);
-            Assert.Equal((0, 25000), (pieces[0].From, pieces[2].To));
-            Assert.Equal((pieces[0].To, pieces[1].To), (pieces[1].From, pieces[2].From));   // nothing is left out
-            Assert.Equal((0, 9000), Assert.Single(SpeechModels.Pieces(Wav(1000, 1, new short[9000]), 10000, 4000)));
-            Assert.Empty(SpeechModels.Pieces(Wav(1000, 1), 10000, 4000));
-        }
-
-        [Fact]
         public void TheModelsOnDiskAreListedAndRemovedOneByOne()
         {
             string folder = Path.Combine(Path.GetTempPath(), "kn-models-" + Guid.NewGuid().ToString("N"));

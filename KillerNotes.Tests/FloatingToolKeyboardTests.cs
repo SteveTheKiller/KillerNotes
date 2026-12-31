@@ -19,7 +19,7 @@ namespace KillerNotes.Tests
         [Fact]
         public void AppsOpensTheWaveformCardAndEscapeReturnsFocusToTheWaveform() => CardColorBehaviorTests.WithShell((_, _) =>
         {
-            var pad = new DictationWindow(null, _ => { }, (_, _, _, _, _) => null, _ => "");
+            var pad = new DictationWindow(null, _ => { }, (_, _, _, _, _) => null, (_, _, _) => new("", true));
             Assert.True(pad.LoadForEdit(DictationWorkflowTests.Silence(2000), "take", 1, null));
             var wave = Descendants((DependencyObject)pad.Content).OfType<WaveformView>().Single();
             try

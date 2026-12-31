@@ -169,6 +169,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Nessun parlato riconosciuto in quella registrazione.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Non c'è testo da stampare.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Trascrizione non riuscita.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Ferma la trascrizione</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Fermata a {0} di {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Fermata a {0} di {1}. Le parole fino a quel punto restano.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">La trascrizione richiede un modello vocale. Dopo la registrazione, scegli Trascrivi per scaricarne uno. Registrazione e incorporamento funzionano anche senza.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Impossibile salvare la registrazione in questa nota.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Quella registrazione non è più in questa nota.</sys:String>

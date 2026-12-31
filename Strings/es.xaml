@@ -641,6 +641,9 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Dict_NoSpeech">No se reconoció voz en esa grabación.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">No hay texto que imprimir.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Error en la transcripción.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Detener la transcripción</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Detenida en {0} de {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Detenida en {0} de {1}. Se conservan las palabras hasta ahí.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">La transcripción necesita un modelo de voz. Después de grabar, elija Transcribir para descargar uno. Grabar e insertar funcionan sin él.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">No se pudo guardar la grabación en esta nota.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Esa grabación ya no está en esta nota.</sys:String>

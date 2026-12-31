@@ -168,6 +168,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Tidak ada ucapan yang dikenali dalam rekaman itu.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Tidak ada teks untuk dicetak.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transkripsi gagal.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Hentikan transkripsi</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Dihentikan pada {0} dari {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Dihentikan pada {0} dari {1}. Kata-kata sampai di situ tetap disimpan.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transkripsi memerlukan model ucapan. Setelah merekam, pilih Transkripsikan untuk mengunduhnya. Perekaman dan penyematan berfungsi tanpa model ini.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Rekaman tidak dapat disimpan ke catatan ini.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Rekaman itu sudah tidak ada di catatan ini.</sys:String>

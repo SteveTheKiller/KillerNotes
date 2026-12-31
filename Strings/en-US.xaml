@@ -180,6 +180,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">No speech was recognized in that recording.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">There is no text to print.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Transcription failed.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Stop transcribing</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Stopped at {0} of {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Stopped at {0} of {1}. The words up to there are kept.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transcription needs a speech model. After recording, choose Transcribe to download one. Recording and embedding work without it.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">The recording could not be saved to this note.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">That recording is no longer in this note.</sys:String>

@@ -91,11 +91,11 @@ internal static class DictationRecorder
 
     internal static float[] EnvelopeOf(byte[] wav, int buckets = 96) => WavEdit.Envelope(wav, buckets);
 
-    internal static string? Transcribe(byte[] wav)
+    internal static Heard? Transcribe(byte[] wav, Action<string, int>? said = null, Func<int, bool>? step = null)
     {
-        string? text = WhisperSpeech.Transcribe(wav);
+        var heard = WhisperSpeech.Transcribe(wav, said, step);
         LastError = WhisperSpeech.LastError;
-        return text;
+        return heard;
     }
 
     internal static bool RecognizerAvailable() => WhisperSpeech.Ready;

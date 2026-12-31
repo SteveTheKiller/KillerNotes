@@ -66,6 +66,19 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
+        public void PrintingALongTranscriptionKeepsItsParagraphsAndLeavesTheCaretBehindThem() => Sta.Run(() =>
+        {
+            var shell = OpenNote("kept", inTrash: false, out var editor, out var run);
+            editor.CaretPosition = run.ContentEnd;
+
+            shell.Run("PrintDictationToNote", " Call the dentist.\n\nThen the bank.");
+            shell.Run("PrintDictationToNote", " And the shop.");
+
+            Assert.Equal(["kept Call the dentist.", "", "Then the bank. And the shop."],
+                editor.Document.Blocks.OfType<Paragraph>().Select(p => new TextRange(p.ContentStart, p.ContentEnd).Text));
+        });
+
+        [Fact]
         public void TypingAUrlIntoATrashedNoteDoesNotLinkIt() => Sta.Run(() =>
         {
             var shell = OpenNote("see https://example.com/page", inTrash: true, out var editor, out var run);

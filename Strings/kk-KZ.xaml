@@ -169,6 +169,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">Бұл аудиожазбадан сөз танылмады.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Шығаратын мәтін жоқ.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Мәтінге айналдыру сәтсіз аяқталды.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Мәтінге айналдыруды тоқтату</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Тоқтатылған жері: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Тоқтатылған жері: {0} / {1}. Осы жерге дейінгі сөздер сақталды.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Мәтінге айналдыру үшін сөз тану моделі қажет. Жазып алғаннан кейін оны жүктеу үшін «Мәтінге айналдыру» түймесін таңдаңыз. Жазып алу мен ендіру онсыз да жұмыс істейді.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Аудиожазбаны бұл жазбаға сақтау мүмкін болмады.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Ол аудиожазба бұл жазбада бұдан былай жоқ.</sys:String>

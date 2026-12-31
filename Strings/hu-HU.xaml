@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Dict_NoSpeech">A felvételen nem volt felismerhető beszéd.</sys:String>
     <sys:String x:Key="Str_Dict_NoText">Nincs nyomtatható szöveg.</sys:String>
     <sys:String x:Key="Str_Dict_Failed">Az átírás nem sikerült.</sys:String>
+    <sys:String x:Key="Str_Dict_StopWords">Átírás leállítása</sys:String>
+    <sys:String x:Key="Str_Dict_CutAt">Leállítva itt: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_Dict_Stopped">Leállítva itt: {0} / {1}. Az addigi szavak megmaradtak.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Az átíráshoz beszédmodell szükséges. A rögzítés után válassza az Átírás gombot a letöltéséhez. A rögzítés és a beágyazás enélkül is működik.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">A felvétel nem menthető ebbe a jegyzetbe.</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Ez a felvétel már nincs ebben a jegyzetben.</sys:String>

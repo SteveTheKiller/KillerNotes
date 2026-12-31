@@ -29,8 +29,8 @@ namespace KillerNotes.Tests
             {
                 embeddedDuration = WavEdit.DurationMs(wav);
                 return null;
-            }, wav => { entered.Set(); release.Wait(TimeSpan.FromSeconds(10)); return "Recording A"; });
-            var transcribe = Button(pad, "Alt+T");
+            }, (wav, said, _) => { entered.Set(); release.Wait(TimeSpan.FromSeconds(10)); said("Recording A", 2000); return new("Recording A", true); });
+            Button transcribe = Button(pad, "Alt+T"), record = Button(pad, "Alt+R");   // Record is off while it works, Transcribe is Stop
             try
             {
                 Assert.True(pad.LoadForEdit(Silence(2000), "take-a", 1, null));
@@ -45,12 +45,12 @@ namespace KillerNotes.Tests
                 Assert.True(entered.Wait(TimeSpan.FromSeconds(5)), "The supplied recognizer must be running.");
                 CardTileHelper.Click(delete);
                 release.Set();
-                WaitFor(() => transcribe.IsEnabled);
+                WaitFor(() => record.IsEnabled);
                 Click(Button(pad, "Alt+E"));
 
                 Assert.Equal(2000, embeddedDuration);
             }
-            finally { release.Set(); WaitFor(() => transcribe.IsEnabled); pad.Close(); }
+            finally { release.Set(); WaitFor(() => record.IsEnabled); pad.Close(); }
         });
 
         // Transcribe is the way to the speech-model download, so a machine with no recognizer needs it most.
@@ -75,8 +75,8 @@ namespace KillerNotes.Tests
             using var release = new ManualResetEventSlim();
             string? printed = null;
             var pad = new DictationWindow(null, text => printed = text, (_, _, _, _, _) => null,
-                wav => { entered.Set(); release.Wait(TimeSpan.FromSeconds(10)); return "Recording A"; });
-            var transcribe = Button(pad, "Alt+T");
+                (wav, said, _) => { entered.Set(); release.Wait(TimeSpan.FromSeconds(10)); said("Recording A", 2000); return new("Recording A", true); });
+            Button transcribe = Button(pad, "Alt+T"), record = Button(pad, "Alt+R");
             try
             {
                 Assert.True(pad.LoadForEdit(Silence(2000), "take-a", 1, null));
@@ -85,13 +85,13 @@ namespace KillerNotes.Tests
 
                 Assert.False(pad.LoadForEdit(Silence(1000), "take-b", 2, null));
                 release.Set();
-                WaitFor(() => transcribe.IsEnabled);
+                WaitFor(() => record.IsEnabled);
                 Click(Button(pad, "Ctrl+Enter"));
                 Assert.Equal("Recording A", printed);
                 Assert.True(pad.LoadForEdit(Silence(1000), "take-b", 2, null));
                 Assert.Equal("", Descendants(pad.Content as DependencyObject).OfType<TextBox>().Single().Text);
             }
-            finally { release.Set(); WaitFor(() => transcribe.IsEnabled); pad.Close(); }
+            finally { release.Set(); WaitFor(() => record.IsEnabled); pad.Close(); }
         });
 
         private static Button Button(DictationWindow pad, string gesture) => Descendants(pad.Content as DependencyObject)
