@@ -24,8 +24,9 @@ namespace KillerNotes.Shell
         private double _sidebarBaseWidth = SidebarDefaultWidth;
 
         // First-run sidebar width and the drag bounds, all in SCREEN px. The dragged width is
-        // remembered across runs in the "SidebarWidth" setting. All of them include the medium rail, whatever
+        // remembered across runs in the "SidebarFullWidth" setting. All of them include the medium rail, whatever
         // size it has now, so the list keeps its width when the rail takes another one.
+        // Until 2.0.2 the setting was "SidebarWidth", with a rail of 24.
         private const double SidebarDefaultWidth = 308;
         private const double SidebarMinWidth = 238;
         private const double SidebarMaxWidth = 488;
@@ -142,12 +143,22 @@ namespace KillerNotes.Shell
             App.SetSetting("SidebarCollapsed", _sidebarCollapsed ? "1" : "0");
         }
 
+        private static double SavedSidebarWidth()
+        {
+            static bool Saved(string setting, out double width) =>
+                double.TryParse(App.GetSetting(setting), NumberStyles.Float, CultureInfo.InvariantCulture, out width);
+            if (!Saved("SidebarFullWidth", out double width))
+            {
+                if (!Saved("SidebarWidth", out width)) return SidebarDefaultWidth;
+                width += MediumRail - 24;
+            }
+            return Math.Min(SidebarMaxWidth, Math.Max(SidebarMinWidth, width));
+        }
+
         /// <summary>Restores the persisted width and collapsed state; call once from the constructor.</summary>
         private void InitSidebar()
         {
-            if (double.TryParse(App.GetSetting("SidebarWidth"), NumberStyles.Float,
-                    CultureInfo.InvariantCulture, out double width))
-                _sidebarBaseWidth = Math.Min(SidebarMaxWidth, Math.Max(SidebarMinWidth, width));
+            _sidebarBaseWidth = SavedSidebarWidth();
             _sidebarCollapsed = App.GetSetting("SidebarCollapsed") == "1";
             ApplySidebarState();
             InitNotesFade();
@@ -194,7 +205,7 @@ namespace KillerNotes.Shell
             double s = _appScale <= 0 ? 1 : _appScale;
             if (_sidebarCollapsed || SidebarCol.ActualWidth <= 0) return;
             _sidebarBaseWidth = (SidebarCol.ActualWidth - RailExtra) * s;
-            App.SetSetting("SidebarWidth", _sidebarBaseWidth.ToString("0.##", CultureInfo.InvariantCulture));
+            App.SetSetting("SidebarFullWidth", _sidebarBaseWidth.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
         /// <summary>The width New note needs: the plus, the word and its gap, the button's own padding and border, and

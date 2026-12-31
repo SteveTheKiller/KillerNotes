@@ -141,6 +141,29 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.Equal("0", App.GetSetting("SidebarCollapsed"));   // the chevron itself, once
         }, autohide: false);
 
+        /// <summary>The rail was 24 wide until 2.0.2 and is 32 now, and the width that is saved has it in it.</summary>
+        [Theory]
+        [InlineData("350", "", 358)]
+        [InlineData("350", "340.5", 340.5)]   // one that was set since then
+        [InlineData("230", "", 238)]
+        [InlineData("480", "", 488)]
+        [InlineData("", "", 308)]
+        public Task TheListKeepsTheWidthItHadBeforeTheRailGrew(string before, string now, double width) => RealWindow.Run(_ =>
+        {
+            var (old, own) = (App.GetSetting("SidebarWidth"), App.GetSetting("SidebarFullWidth"));
+            try
+            {
+                App.SetSetting("SidebarWidth", before);
+                App.SetSetting("SidebarFullWidth", now);
+                Assert.Equal(width, typeof(MainWindow).GetMethod("SavedSidebarWidth", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.Invoke(null, null));
+            }
+            finally
+            {
+                App.SetSetting("SidebarWidth", old ?? "");
+                App.SetSetting("SidebarFullWidth", own ?? "");
+            }
+        });
+
         [Theory]
         [InlineData(false, 1.0)]
         [InlineData(true, 1.25)]
@@ -150,7 +173,7 @@ namespace KillerNotes.Linux.Window.Tests
             main.ApplyAppScale(app); await Wait(real, 200);
             double List() => Place(real, real.Named<Grid>("SidebarHost")).Width - Rail(real).Width;
             double list = List();
-            string? saved = App.GetSetting("SidebarWidth");
+            string? saved = App.GetSetting("SidebarFullWidth");
             foreach (var (size, rail, button) in new[] { (RailSize.Small, 28, 24), (RailSize.Large, 40, 36), (RailSize.Medium, 32, 28) })
             {
                 RailSizes.Choose(size); await Wait(real, 300);
@@ -164,7 +187,7 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Equal(size.ToString(), App.GetSetting("RailSize"));
                 real.Shoot($"railsize-{size}-{app * 100:0}");
             }
-            Assert.Equal(saved, App.GetSetting("SidebarWidth"));
+            Assert.Equal(saved, App.GetSetting("SidebarFullWidth"));
 
             // A drag with the large rail saves the width without what that rail takes more.
             RailSizes.Choose(RailSize.Large); await Wait(real, 200);
