@@ -2,7 +2,9 @@
      sit on the About card, in one ordinary dialog with the same chrome as its siblings. The window
      only lays the settings out; Shell/AppSettings.cs binds each control to the main window's
      settings state and wires every click to the handler that already did the work.
-     Layout (1.8.2): the body sits 8px in from the window's sides and holds two columns 16px apart.
+     Layout (1.8.2): the body sits 8px in from the window's sides and holds two columns 32px apart,
+     just wide enough that no label needs a third line in any language. With no or one voice model
+     they end within a row of each other in English.
      Each column is its own stack of sections, so neither waits on the other's rows: Behavior,
      System tray and Lock on the left, Startup, Global shortcuts, Trash and Voice models on the right. A section is a
      heading with its settings under it, 12px below the section above. Every box, label and list
@@ -16,7 +18,7 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True"
-        Width="560" SizeToContent="Height"
+        Width="600" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -81,7 +83,7 @@
             <Grid x:Name="SettingsBody" Grid.Row="1" Margin="8,8,8,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="32"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 

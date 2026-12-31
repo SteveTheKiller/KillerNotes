@@ -148,7 +148,7 @@ namespace KillerNotes.Tests
             Assert.Equal("{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}", (string?)box.Attribute("IsChecked"));
         }
 
-        // A plain window (1.8.2): 8px from the window's sides, two columns 16px apart that each stack their
+        // A plain window (1.8.2): 8px from the window's sides, two columns 32px apart that each stack their
         // own sections, headings above their settings with no boxes, every option a row that lights up
         // under the pointer and every list a SettingsCombo. AppSettingsWindowLayoutTests measures it.
         [Fact]
@@ -158,7 +158,7 @@ namespace KillerNotes.Tests
             XElement body = Named(dialog, "SettingsBody");
             Assert.Equal("8,8,8,8", (string?)body.Attribute("Margin"));
             Assert.Equal("8,0,8,8", (string?)Named(dialog, "CloseBtn").Parent!.Attribute("Margin"));
-            Assert.Equal(new[] { "*", "16", "*" },
+            Assert.Equal(new[] { "*", "32", "*" },
                 body.Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Select(c => (string?)c.Attribute("Width")));
             Assert.DoesNotContain(body.Elements(), e => e.Name.LocalName == "Grid.RowDefinitions");
 
