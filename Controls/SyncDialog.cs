@@ -489,6 +489,8 @@ namespace KillerNotes.Controls
             glyph.PropertyChanged += (_, e) => { if (e.Property == FrameworkElement.FlowDirectionProperty) Point(); }; Point();
 #endif
             var picture = new KillerFamily.Controls.CutIcon { Size = 20, Child = glyph, VerticalAlignment = VerticalAlignment.Center };
+            // The Killer icon is 8 wider than the font's and takes that from the empty room on its two sides, or three buttons need a second row in some languages.
+            if (Application.Current?.TryFindResource("CutPaper") is true || Application.Current?.TryFindResource("OneColorIcons") is true) picture.Margin = after ? new Thickness(-3, 0, -5, 0) : new Thickness(-5, 0, -3, 0);
             foreach (var part in after ? new UIElement[] { word, picture } : new UIElement[] { picture, word }) both.Children.Add(part); button.Content = both; return button;
         }
         private Button BackButton() => Drawn("\uE72B", Push(Text("Back"), new Action(_desk.Back)), "\uE72A");
