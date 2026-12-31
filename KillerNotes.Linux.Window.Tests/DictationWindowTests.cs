@@ -44,6 +44,9 @@ namespace KillerNotes.Linux.Window.Tests
             return NoteStore.GetAttachment(hash)!.Transcript;
         }
 
+        /// <summary>Whether the open note has this recording in it.</summary>
+        private static bool Holds(RealWindow real, string hash) => real.Editor.Engine.Note.Descendants().Any(n => n["ToolTip"]?.StartsWith("kn-rec:" + hash, StringComparison.Ordinal) == true);
+
         private static string? Hash(DictationWindow pad) => typeof(DictationWindow).GetField("_editHash", Inside)!.GetValue(pad) as string;
 
         /// <summary>What the engine would say, handed over one piece at a time.</summary>
@@ -168,6 +171,68 @@ namespace KillerNotes.Linux.Window.Tests
                 hash = Hash(pad);
             });
             Assert.Equal("Call the dentist.\n\n[Stopped at 30:00 of 1:00:00]", Kept(real, hash));
+        });
+
+        /// <summary>Only Save changes puts a cut into the note. Closing never did, and the recording is in the note already.</summary>
+        [Fact]
+        public Task ClosingItWhileACutRecordingIsTranscribedLeavesTheNotesOwn() => RealWindow.Run(async real =>
+        {
+            string? first = null, after = null;
+            await Pad(real, 8, async (pad, speaker) =>
+            {
+                Click(Button(pad, "_embedBtn"));
+                first = Hash(pad);
+                typeof(DictationWindow).GetMethod("ApplyEdit", Inside)!.Invoke(pad, [Wav(9), 0.0]);
+                Click(Button(pad, "_transcribeBtn"));
+                speaker.Say("Call the dentist.", 500);
+                await Wait(() => Box(pad).Text!.Length > 0, "the first words");
+                pad.Close();
+                after = Hash(pad);
+            });
+            Assert.NotNull(first);
+            Assert.Equal(first, after);
+            Assert.True(Holds(real, first));
+        });
+
+        private sealed class Microphone : IMicrophone
+        {
+            public double DelayMs => 0;
+            public void Dispose() { }
+            public string? Read(byte[] data) { Array.Fill(data, (byte)7); Thread.Sleep(5); return null; }
+        }
+
+        /// <summary>Another note can be open by the time a long take is transcribed. Nobody pressed Embed, so it goes where it was made.</summary>
+        [Fact]
+        public Task ClosingItPutsANewTakeInTheNoteItWasMadeIn() => RealWindow.Run(async real =>
+        {
+            var microphone = DictationRecorder.OpenMicrophone;
+            DictationRecorder.OpenMicrophone = () => (new Microphone(), null);
+            string? hash = null;
+            long other = 0;
+            try
+            {
+                real.WriteNote("where it was said ");
+                long made = real.NoteId;
+                await Pad(real, 10, async (pad, speaker) =>
+                {
+                    Click(Button(pad, "_recordBtn"));
+                    await Task.Delay(300);
+                    Click(Button(pad, "_recordBtn"));   // which transcribes it
+                    await Wait(() => pad.IsTranscribing, "the transcription");
+                    speaker.Say("Call the dentist.", 100);
+                    await Wait(() => Box(pad).Text!.Length > 0, "the first words");
+                    real.WriteNote("something else ");
+                    other = real.NoteId;
+                    pad.Close();
+                    hash = Hash(pad);
+                });
+                Assert.NotNull(hash);
+                Assert.Equal(made, real.NoteId);
+                Assert.True(Holds(real, hash));
+                Assert.Equal("something else", NoteStore.LoadPlain(other).Trim());
+                Assert.StartsWith("Call the dentist.", Kept(real, hash));
+            }
+            finally { DictationRecorder.OpenMicrophone = microphone; }
         });
 
         [Fact]

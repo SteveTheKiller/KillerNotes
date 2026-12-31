@@ -139,7 +139,7 @@ namespace KillerNotes.Shell
             if (_currentId < 0) { StatusText.Text = Loc("Str_St_CalcNoNote"); return; }
             if (_dictation == null)
             {
-                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, Recognize, keepWords: KeepWordsOfRecording);
+                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, Recognize, keepWords: KeepWordsOfRecording, openNote: () => _currentId);
                 _dictation = pad;
                 _dictationOwner = NoteStore.DatabaseId;
                 pad.Closed += (_, _) =>
@@ -261,7 +261,17 @@ namespace KillerNotes.Shell
                 return new EmbeddedRecording(recording.Hash, editNoteId, editDatabase);
             }
 
-            if (!PadBelongsHere() || !CanEditCurrentNote()) return null;
+            if (!PadBelongsHere()) return null;
+            // The pad closes with a take that was made in another note than the open one.
+            if (editNoteId >= 0 && editNoteId != _currentId)
+            {
+                if (!SaveCurrentNote(refreshList: false)) return null;
+                if (!_notes.Any(n => n.Id == editNoteId)) SearchBox.Text = "";   // the search is hiding it, as in FollowWikiLink
+                OpenNote(editNoteId);
+                if (_currentId != editNoteId) return null;
+                SelectNoteInList(editNoteId);
+            }
+            if (!CanEditCurrentNote()) return null;
             // Markdown notes store text, so the chip would be lost at the next save (Markdown.cs).
             // Transcribing to text is unaffected.
             if (RejectsObject()) return null;

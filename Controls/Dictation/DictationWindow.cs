@@ -82,9 +82,10 @@ namespace KillerNotes.Controls.Dictation
         private readonly Recognizer? _recognize;
 
         internal DictationWindow(Window? owner, Action<string> printText, Func<byte[], int, string?, long, string?, EmbeddedRecording?> embedAudio,
-                                 Recognizer? recognize = null, Action<EmbeddedRecording, string>? keepWords = null)
+                                 Recognizer? recognize = null, Action<EmbeddedRecording, string>? keepWords = null, Func<long>? openNote = null)
         {
             _keepWords = keepWords;
+            _openNote = openNote;
             _printText = printText;
             _embedAudio = embedAudio;
             _recognize = recognize;
@@ -654,6 +655,7 @@ namespace KillerNotes.Controls.Dictation
             _editHash = null;
             _editNoteId = -1;
             _editDatabase = null;
+            _takeNoteId = _openNote?.Invoke() ?? -1;
             SetButtonFace(_embedBtn, 0xE723, L("Str_Dict_Embed", "Embed recording"));
 
             _wave.Clear();
@@ -857,6 +859,10 @@ namespace KillerNotes.Controls.Dictation
         private string? _editHash;
         private long _editNoteId = -1;
         private string? _editDatabase;
+
+        /// <summary>The note that was open when the take began. Closing puts it there, whichever is open by then.</summary>
+        private long _takeNoteId = -1;
+        private readonly Func<long>? _openNote;
 
         /// <summary>The take as the recording in the note has it. After a cut _wav is another one until it is saved.</summary>
         private byte[]? _embeddedWav;
@@ -1127,7 +1133,8 @@ namespace KillerNotes.Controls.Dictation
         internal bool KeepUnfinished()
         {
             if (!_transcribing) return true;
-            if (_embedBtn.IsEnabled && !Embed()) return false;
+            // One that is in a note already stays as it is there. What was cut goes in with Save changes alone.
+            if (_embedBtn.IsEnabled && _editHash == null && !Embed(_takeNoteId)) return false;
             StopTranscribing();
             return true;
         }
@@ -1142,12 +1149,13 @@ namespace KillerNotes.Controls.Dictation
         }
 
         /// <summary>True when the recording is in the note now.</summary>
-        private bool Embed()
+        /// <param name="into">The note a new take goes into, or -1 for the open one.</param>
+        private bool Embed(long into = -1)
         {
             if (_wav == null) return false;
             try
             {
-                if (_embedAudio(_wav, _durationMs, _editHash, _editNoteId, _editDatabase) is not { } chip)
+                if (_embedAudio(_wav, _durationMs, _editHash, _editHash == null ? into : _editNoteId, _editDatabase) is not { } chip)
                 {
                     _status.Text = L("Str_Dict_EmbedFailed", "The recording could not be saved to this note.");
                     return false;
