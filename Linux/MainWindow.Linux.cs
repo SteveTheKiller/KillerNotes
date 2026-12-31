@@ -65,13 +65,25 @@ public partial class MainWindow
     /// <summary>The launcher entry's Exit, the same as the tray's.</summary>
     internal void ExitForGood() => _tray.Exit();
 
-    private void MainWindow_SourceInitialized(object? sender, EventArgs e) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
+    private void MainWindow_SourceInitialized(object? sender, EventArgs e)
+    {
+        KillerFamily.Windowing.WorkAreaFit.Fit(this);
+        ApplyCornerState();
+    }
     /// <summary>The window's place is saved as it closes, because a closed window no longer knows where it was. The event comes
     /// after OnClosing (Shell/Notes.EmptyState.cs), which can call the close off. An override here would hide that one: C# skips
     /// overrides when it looks up base.OnClosing, and finds the kit's empty one.</summary>
     private void InitChromeExtras() => Closing += (_, e) => { if (!e.Cancel) SavePlacement(); };
-    private static void ApplyCornerState() { }                // the window manager draws the corners
-    internal static void ApplyThemeBorder(Window _) { }       // and the frame
+    /// <summary>The thin line around the window goes while it fills the screen. Its place stays, so nothing inside moves.</summary>
+    private void ApplyCornerState()
+    {
+        if (RootBorder == null) return;
+        bool line = WindowState is not (WindowState.Maximized or WindowState.FullScreen);
+        if (line) RootBorder.SetResourceReference(Border.BorderBrushProperty, "WindowEdgeBrush");
+        else RootBorder.BorderBrush = Brushes.Transparent;
+        FrameHost.ClipToBounds = line && ThemeManager.Current != Theme.SE98;   // the page's shadow would darken the line. 98SE has a frame instead.
+    }
+    internal static void ApplyThemeBorder(Window _) { }       // the window manager draws the frame
     private void ApplyGrainTexture() => GrainTexture.Apply(this, "GrainBrush", "TitleGrainBrush", "ToolbarGrainBrush", "StatusGrainBrush", "FlyoutGrainBrush");
     private void FadeInContent() => Anim.FadeIn(RootGrid);
 
@@ -147,6 +159,7 @@ public partial class MainWindow
             bool normalAgain = WindowState == WindowState.Normal && _lastShown != WindowState.Normal;
             _lastShown = WindowState;
             if (normalAgain) TakeNormalPlace();
+            ApplyCornerState();
         }
         if (MaximizeBtn == null) return;
         SetMaximizeGlyph(MaximizeBtn, char.ConvertFromUtf32(WindowState == WindowState.Maximized ? 0xE923 : 0xE922));

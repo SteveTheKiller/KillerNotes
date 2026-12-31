@@ -21,6 +21,19 @@ namespace KillerNotes.Tests
         public void AMaximizedWindowHasNoEdge()
             => Assert.False(DwmChrome.ShowsClientEdge(maximized: true, snapped: false, fillsScreen: true, floatingEdge: true));
 
+        /// <summary>KillerNotes' own window: a line all around while it floats, also where Windows 11 draws an outline.
+        /// In a Windows contrast theme that outline is the only one.</summary>
+        [Theory]
+        [InlineData(false, false, false, true, false, true)]
+        [InlineData(false, false, false, false, false, true)]
+        [InlineData(false, true, false, true, false, true)]
+        [InlineData(true, false, true, true, false, false)]
+        [InlineData(false, true, true, true, false, false)]
+        [InlineData(false, false, false, true, true, false)]
+        [InlineData(false, false, false, false, true, true)]
+        public void TheMainWindowHasItsLineWhileItFloats(bool maximized, bool snapped, bool fillsScreen, bool windowsOutlines, bool contrast, bool line)
+            => Assert.Equal(line, Shell.MainWindow.DrawsLine(maximized, snapped, fillsScreen, windowsOutlines, contrast));
+
         [Fact]
         public void AFloatingWindowKeepsTheAppsOwnChoice()
         {

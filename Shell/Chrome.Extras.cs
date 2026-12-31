@@ -24,6 +24,7 @@ namespace KillerNotes.Shell
             {
                 ApplyCornerState();
                 ApplyThemeBorder(this);
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += ApplyCornerState;
                 // Aero-snap leaves WindowState at Normal, so corner squaring cannot ride
                 // OnStateChanged alone - track moves and resizes too. ApplyCornerState caches the
                 // last applied value, so the per-pixel storm of a drag costs a bool compare.
@@ -38,7 +39,11 @@ namespace KillerNotes.Shell
                 Services.ThemeManager.ThemeChanged += QueueCaptionHeight;
                 QueueCaptionHeight();
             };
-            Closed += (_, _) => Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
+            Closed += (_, _) =>
+            {
+                Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= ApplyCornerState;
+            };
         }
 
         // The bar has the same size in its own units at every app size, so its SizeChanged doesn't tell.
@@ -143,21 +148,28 @@ namespace KillerNotes.Shell
         // or quarter, which leaves WindowState at Normal (DwmChrome.IsSnapped) - rounded when
         // floating on a rounded theme.
         // Cached, because LocationChanged fires per pixel of a window drag.
-        private (bool Rounded, bool Snapped, bool FillsScreen)? _cornerState;
+        private (bool Rounded, bool Snapped, bool FillsScreen, bool Contrast, bool Framed)? _cornerState;
+
+        /// <summary>Whether the window draws the family's 1px line around itself: always while it floats, as in KillerScan and
+        /// KillerShell, and never while it fills the screen. In a Windows contrast theme it leaves that to Windows 11.</summary>
+        internal static bool DrawsLine(bool maximized, bool snapped, bool fillsScreen, bool windowsOutlines, bool contrast) =>
+            KillerNotes.Controls.DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !contrast || !windowsOutlines);
 
         private void ApplyCornerState()
         {
             bool maximized = WindowState == WindowState.Maximized;
             bool snapped = KillerNotes.Controls.DwmChrome.IsSnapped(this, out bool fillsScreen);
             bool rounded = !maximized && !snapped && WindowState == WindowState.Normal && ThemeManager.Current != Theme.SE98;
-            if (_cornerState == (rounded, snapped, fillsScreen)) return;
-            _cornerState = (rounded, snapped, fillsScreen);
+            bool contrast = SystemParameters.HighContrast, framed = ThemeManager.Current == Theme.SE98;
+            if (_cornerState == (rounded, snapped, fillsScreen, contrast, framed)) return;
+            _cornerState = (rounded, snapped, fillsScreen, contrast, framed);
             bool nativeCorners = SquareWindowCorners();
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
-                // Windows 11 outlines a floating window itself, so there the client edge stands down.
-                if (KillerNotes.Controls.DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !nativeCorners))
+                bool line = DrawsLine(maximized, snapped, fillsScreen, windowsOutlines: nativeCorners, contrast);
+                FrameHost.ClipToBounds = line && !framed;   // the page's shadow would darken the line. 98SE has a frame instead.
+                if (line)
                     RootBorder.SetResourceReference(
                         System.Windows.Controls.Border.BorderBrushProperty, "WindowEdgeBrush");
                 else RootBorder.BorderBrush = Brushes.Transparent;

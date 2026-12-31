@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
@@ -75,6 +76,53 @@ namespace KillerNotes.Linux.Window.Tests
             Call(real, "Arm", size);
             Press(real, 3, real.Window.Bounds.Height / 2);
             Assert.Equal(0, typeof(MainWindow).GetField("_armedCommand", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(real.Window));
+        });
+
+        /// <summary>The thin line is all around the window, and gone when the window fills the screen. Nothing inside moves for it.</summary>
+        [Theory]
+        [InlineData(WindowState.Maximized)]
+        [InlineData(WindowState.FullScreen)]
+        public Task TheLineAroundTheWindowGoesWhileItFillsTheScreen(WindowState filled) => RealWindow.Run(real =>
+        {
+            var window = real.Window;
+            var frame = window.FindControl<Border>("RootBorder")!;
+            Color Line() => ((ISolidColorBrush)frame.BorderBrush!).Color;
+            Color wanted = ((ISolidColorBrush)Application.Current!.FindResource("AppBorderBrush")!).Color;
+            try
+            {
+                Assert.Equal((wanted, new Thickness(1)), (Line(), frame.BorderThickness));
+                window.WindowState = filled;
+                real.Settle();
+                Assert.Equal((0, new Thickness(1)), (Line().A, frame.BorderThickness));
+            }
+            finally
+            {
+                window.WindowState = WindowState.Normal;
+                real.Settle();
+            }
+            Assert.Equal(wanted, Line());
+        });
+
+        /// <summary>The page's shadow ends inside the line, so the line has one color all around.</summary>
+        [Fact]
+        public Task TheLineAroundTheWindowHasOneColor() => RealWindow.Run(real =>
+        {
+            Color wanted = ((ISolidColorBrush)Application.Current!.FindResource("AppBorderBrush")!).Color;
+            real.Window.MouseMove(new Point(600, 400));
+            real.Settle();
+            using var frame = real.Window.CaptureRenderedFrame()!;
+            using var bits = frame.Lock();
+            var others = new HashSet<string>();
+            void Look(string side, int x, int y)
+            {
+                uint pixel = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(bits.Address, y * bits.RowBytes + x * 4);
+                var (first, green, third) = ((byte)pixel, (byte)(pixel >> 8), (byte)(pixel >> 16));
+                var seen = bits.Format == Avalonia.Platform.PixelFormat.Bgra8888 ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
+                if (seen != wanted) others.Add($"{side} {seen}");
+            }
+            for (int y = 0; y < bits.Size.Height; y++) { Look("left", 0, y); Look("right", bits.Size.Width - 1, y); }
+            for (int x = 0; x < bits.Size.Width; x++) { Look("top", x, 0); Look("bottom", x, bits.Size.Height - 1); }
+            Assert.Empty(others);
         });
 
         private static void Press(RealWindow real, double x, double y)
