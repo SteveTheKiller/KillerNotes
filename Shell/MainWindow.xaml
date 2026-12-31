@@ -606,7 +606,7 @@
                      Controls/SyncDialog.cs draws it and says what it means. It isn't there while the
                      app has no way to sync. The right half of the notepad's button then. -->
                 <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource TitleSideButton}" FontSize="12"
-                        ToolTip="{DynamicResource Str_Sync_Title}"/>
+                        ToolTip="{DynamicResource Str_Sync_Title}" AutomationProperties.Name="{DynamicResource Str_Sync_Title}"/>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
                      of button - one acts on the open file, the other on the window - and with no

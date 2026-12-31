@@ -6,8 +6,8 @@ using Xunit;
 
 namespace KillerNotes.Tests;
 
-// A note tab that isn't open shows the kit's hover line (KillerUI TabHoverLineBrush) under the pointer:
-// the accent line's place and fade, drawn in the accent drained to gray, and never on the open tab.
+// A note tab that isn't open has the kit's hover line (KillerUI TabHoverLineBrush) under the pointer, in the
+// accent line's place and fade and never on the open tab. Only a Windows contrast theme shows it.
 public sealed class NoteTabHoverLineTests
 {
     [Fact]
@@ -30,8 +30,10 @@ public sealed class NoteTabHoverLineTests
             .Select(condition => $"{(string?)condition.Attribute("Binding")}={(string?)condition.Attribute("Value")}").ToArray();
         Assert.Equal(new[] { "{Binding IsMouseOver, ElementName=tabBd}=True", "{Binding IsActive}=False" }, conditions);
 
+        // The name gets brighter instead, so only a Windows contrast theme gives the line a color.
         string theme = File.ReadAllText(Path.Combine(root, "Services", "ThemeManager.cs"));
-        Assert.Contains("combined[\"TabHoverLineBrush\"] = hover;", theme, StringComparison.Ordinal);
+        Assert.Contains("combined[\"TabHoverLineBrush\"] = Brushes.Transparent;", theme, StringComparison.Ordinal);
+        Assert.Contains("\"TabHoverLineBrush\"", File.ReadAllText(Path.Combine(root, "Controls", "HighContrastResources.cs")), StringComparison.Ordinal);
     }
 
     private static string Root()

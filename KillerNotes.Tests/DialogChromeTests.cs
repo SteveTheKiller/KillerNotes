@@ -43,9 +43,9 @@ namespace KillerNotes.Tests
             bool flat = (Theme)themeId == Theme.SE98;
 
             // Every theme defines UseDialogCaption, as false unless it is 98SE; reading the key's
-            // presence as "flat" took the halo, shadow, corners and edge off every theme.
+            // presence as "flat" took the halo, shadow and edge off every theme. Corners are square in all of them.
             Assert.Equal(flat ? 0 : 20, card.Margin.Left);
-            Assert.Equal(flat, card.CornerRadius.TopLeft == 0);
+            Assert.Equal(new CornerRadius(0), card.CornerRadius);
             Assert.Equal(flat, card.Effect == null);
             if (!flat) Assert.True(card.BorderThickness.Left > 0, "The card lost its edge.");
         });

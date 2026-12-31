@@ -195,11 +195,11 @@ namespace KillerNotes.Tests
             try
             {
                 var swatches = Tree((DependencyObject)pad.Content).OfType<PressableBorder>()
-                    .Where(p => p.Background is SolidColorBrush).ToList();
+                    .Where(p => p.Child is CutFace { Background: SolidColorBrush }).ToList();
                 Assert.NotEmpty(swatches);
                 foreach (var swatch in swatches)
                 {
-                    var color = ((SolidColorBrush)swatch.Background).Color;
+                    var color = ((SolidColorBrush)((CutFace)swatch.Child).Background).Color;
                     Assert.Equal(SpokenColor.Name(color), UIElementAutomationPeer.CreatePeerForElement(swatch)!.GetName());
                     Assert.DoesNotContain("#", SpokenColor.Name(color));
                 }

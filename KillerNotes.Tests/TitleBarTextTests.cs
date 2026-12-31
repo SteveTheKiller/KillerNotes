@@ -38,12 +38,12 @@ namespace KillerNotes.Tests
         }
 
         [Fact]
-        public void TheDatabaseNameDrawsInTheFileNameFaceWithClearType()
+        public void TheDatabaseNameDrawsAsLargeAsATabsNameWithClearType()
         {
             var label = Named(XDocument.Load(Path.Combine(Root(), "Shell", "MainWindow.xaml")), "ActiveDatabaseText");
 
-            Assert.Equal("{DynamicResource FileNameFont}", (string?)label.Attribute("FontFamily"));
-            Assert.Equal("{DynamicResource FileNameFontSize}", (string?)label.Attribute("FontSize"));
+            Assert.Equal("{DynamicResource TitleNameFont}", (string?)label.Attribute("FontFamily"));
+            Assert.Equal("{DynamicResource TitleNameFontSize}", (string?)label.Attribute("FontSize"));
             AssertClearType(label);
         }
 
@@ -58,7 +58,8 @@ namespace KillerNotes.Tests
 
             Assert.Equal("{StaticResource TitleNameButton}", (string?)button.Attribute("Style"));
             Assert.Equal(2, parts.Count);
-            Assert.Equal("Glyph", parts[0].Name.LocalName);
+            Assert.Equal("CutIcon", parts[0].Name.LocalName);
+            Assert.Equal("Glyph", parts[0].Elements().Single().Name.LocalName);   // what 98SE shows
             Assert.Same(Named(window, "ActiveDatabaseText"), parts[1]);
             Assert.All(parts.Append(button), part => Assert.Null(part.Attribute("Foreground")));
         }

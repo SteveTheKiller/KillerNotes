@@ -55,16 +55,24 @@
 #   - RailToggle.cs (2026-12-30): a pressed rail darkens with black at low alpha, and a theme without a color counts as black
 #   - MarkerStroke.cs again (KillerUI kit file, 2026-12-30): the cut-paper look's fills, tints and letters, each picked by
 #     contrast from the theme's own colors, and the red of a delete button. High contrast replaces them
+#   - ButtonColors.cs, CutIcon.cs, CutTab.cs and PaperKey.cs (KillerUI kit files, 2026-12-31): the cut-paper look. Fills, tints
+#     and letters picked by contrast from the theme's own colors, the light and dark edge of a sheet of paper, the pen that
+#     widens an icon's shape and is never painted, and fallbacks. High contrast switches the look off
+#   - GraphWindow.cs and RailToggle.cs again (2026-12-31): the picked note's ring when a theme has no TextBrush, and a
+#     pressed rail's color mixed from the theme's own
 # To add one: move it to a theme resource if it carries meaning; otherwise raise the count here with why.
 Controls/AccentShadow.cs	4
 Controls/AccessibleControls.cs	6
 Controls/AppStyles.xaml	1
 Controls/Bevel.cs	2
+Controls/ButtonColors.cs	26
 Controls/CapCenterMargin.cs	3
 Controls/CardBuilder.cs	12
 Controls/ColorPickerDialog.cs	16
 Controls/ConfirmDialog.xaml	4
 Controls/ConfirmDialog.xaml.cs	6
+Controls/CutIcon.cs	3
+Controls/CutTab.cs	7
 Controls/DialogChrome.cs	1
 Controls/DialogFrame.cs	1
 Controls/DialogTitleBar.xaml	4
@@ -74,7 +82,7 @@ Controls/Dictation/WhisperModelDialog.cs	1
 Controls/FileDialog.xaml	14
 Controls/GlyphInk.cs	1
 Controls/GrainTexture.cs	7
-Controls/GraphWindow.cs	12
+Controls/GraphWindow.cs	13
 Controls/HighContrastResources.cs	9
 Controls/FooterLink.cs	1
 Controls/ImageResizeAdorner.cs	1
@@ -83,6 +91,7 @@ Controls/LanguageMenu.cs	2
 Controls/Marker.cs	1
 Controls/MarkerStroke.cs	27
 Controls/PaneShade.cs	1
+Controls/PaperKey.cs	8
 Controls/SelectedTitleConverter.cs	9
 Controls/SideTabFace.cs	1
 Controls/Sketch/SketchPadWindow.cs	2
@@ -114,7 +123,7 @@ Shell/NoteTabs.RetroStrip.cs	1
 Shell/Notes.Crud.cs	1
 Shell/Preview.cs	1
 Shell/RailAutohide.cs	1
-Shell/RailToggle.cs	2
+Shell/RailToggle.cs	4
 Shell/Shortcuts.cs	2
 Shell/Sidebar.cs	5
 Shell/SyntaxHighlighting.cs	2

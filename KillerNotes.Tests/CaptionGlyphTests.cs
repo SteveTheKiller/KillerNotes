@@ -51,7 +51,8 @@ namespace KillerNotes.Tests
             var xaml = XDocument.Load(Path.Combine(Root(), folder, file));
             var closes = xaml.Descendants().Where(e => e.Name.LocalName == "Button"
                 && (string?)e.Attribute("Style") == "{StaticResource OverlayCloseButton}"
-                && (string?)e.Attribute(X + "Name") != "CloseBtn").ToList();
+                && (string?)e.Attribute(X + "Name") != "CloseBtn"
+                && (string?)e.Attribute("Click") != "FindClose_Click").ToList();   // the find bar's X is as large as the buttons beside it
             Assert.Equal(expected, closes.Count);
             foreach (var close in closes)
             {

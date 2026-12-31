@@ -35,7 +35,8 @@ namespace KillerNotes.Tests
                 if (element.Name.LocalName == "Glyph") element.Name = wpf + "TextBlock";
             }
             markup.SetAttributeValue("Visibility", "Visible");
-            var pane = (Grid)XamlReader.Parse(markup.ToString());
+            // The lock is the app's own class, and a loose parse needs its assembly.
+            var pane = (Grid)XamlReader.Parse(markup.ToString().Replace("clr-namespace:KillerFamily.Controls\"", "clr-namespace:KillerFamily.Controls;assembly=KillerNotes\""));
             pane.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
                 Source = new Uri("/KillerNotes;component/Themes/" + theme + ".xaml", UriKind.Relative),

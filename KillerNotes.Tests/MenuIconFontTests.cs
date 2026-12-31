@@ -19,9 +19,10 @@ namespace KillerNotes.Tests
         [Fact]
         public void AGlyphStringIconDrawsInTheIconFont() => Sta.RunApplication(() =>
         {
-            var tb = RenderIcon("\uE74D");
+            // A check mark: a glyph with a Killer icon of its own is drawn as that outside 98SE, not as text.
+            var tb = RenderIcon("\uE73E");
             Assert.Equal("Segoe MDL2 Assets", tb.FontFamily.Source);
-            Assert.Equal("\uE74D", tb.Text);
+            Assert.Equal("\uE73E", tb.Text);
         });
 
         [Fact]

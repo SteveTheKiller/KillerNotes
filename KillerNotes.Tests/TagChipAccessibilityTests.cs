@@ -34,6 +34,8 @@ namespace KillerNotes.Tests
                 e.Name.LocalName == "Button" && (string?)e.Attribute("Click") == "TagChip_Click");
             var markup = new XElement(source);
             markup.Attribute("Click")!.Remove();
+            // Cut out of its page, the paper would get its class' namespace as the default one, and then TemplateBinding is no longer WPF's.
+            markup.Add(new XAttribute(XNamespace.Xmlns + "controls", "clr-namespace:KillerNotes.Controls"));
             // The chip's paper is the app's own class, and a loose parse needs its assembly.
             var button = (Button)XamlReader.Parse(markup.ToString().Replace("clr-namespace:KillerNotes.Controls\"", "clr-namespace:KillerNotes.Controls;assembly=KillerNotes\""));
             button.Resources["SmallCornerRadius"] = new CornerRadius(3);
