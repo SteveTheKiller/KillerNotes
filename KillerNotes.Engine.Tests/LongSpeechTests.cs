@@ -93,8 +93,8 @@ namespace KillerNotes.Engine.Tests
             Assert.InRange(reached[0], 20_000, 20_500);
             Assert.Equal(54_900, reached[2]);
             Assert.Equal("First part, and more of it.\n\nA new thought.", text);
-            Assert.Equal(percents.Order(), percents);
-            Assert.Equal((0, 100), (percents[0], percents[^1]));
+            Assert.Equal(percents.OrderBy(p => p), percents);
+            Assert.Equal((0, 100), (percents[0], percents[percents.Count - 1]));
             Assert.All(listener.Lengths, l => Assert.True(l >= 24_000));   // the engine passes over less than a second
         }
 
