@@ -70,6 +70,8 @@ namespace KillerNotes
             base.OnStartup(e);
             // The motif cache builder: a windowless child the main window starts at idle priority
             // (Controls/ThemeMotif.cs). It renders the Trash Polka ink to the disk cache and exits.
+            // Nobody sees it, so one that hangs in the graphics driver has to end by itself.
+            if (e.Args.Length > 0 && e.Args[0] == Controls.ThemeMotif.CacheBuilderArgument) KillerFamily.Shell.DrawingGuard.TryOut();
             if (Controls.ThemeMotif.TryRunCacheBuilder(e.Args, Services.AppInfo.DisplayName) is int builderExit)
             {
                 Shutdown(builderExit);
@@ -84,6 +86,10 @@ namespace KillerNotes
             }));
             KillerFamily.Controls.WheelScroll.Register();   // Controls/WheelScroll.cs - the family wheel step
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            // Before the first drawing: a graphics driver that hangs would leave KillerNotes running without a window
+            // (Shell/DrawingGuard.cs). Only starts that open one, so an install or an update is never ended.
+            KillerFamily.Shell.DrawingGuard.Watch(e.Args, KillerFamily.Deployment.StartupRegistration.MinimizedArgument, "--quick-note", "/quick-note",
+                "--demo", "/demo", "--syntaxcheck", "/syntaxcheck", Services.FinishUpdate.FailedArgument, HandOverArgument);
             KillerNotes.Shell.MainWindow.PublishGrainTile();   // install and uninstall dialogs open before any main window
 
             // Silent install: KillerNotes.exe /silent

@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, the Sync window in Arabic, Hebrew, Persian and Urdu shows times and device names with brackets, such as Laptop (2), in the right order.
 - On Android, dates with a time and the question mark or period after a name stand in the right place in Arabic, Hebrew, Persian and Urdu.
 - On Linux, the sync keys stay protected when the key ring isn't available for a moment.
+- On Windows, when the graphics driver hangs as KillerNotes starts, KillerNotes starts again without the graphics card instead of staying invisible and keeping the processor busy.
 - On Windows, Ctrl+Z in a note with syntax highlighting takes back what you typed instead of its colors first, and Ctrl+Y still works after a pause.
 - On Windows, text copied from a dark theme into another program is black instead of almost white.
 - On Windows, Rich Text exports and copies keep table lines, bullets, quote bars and picture sizes.
