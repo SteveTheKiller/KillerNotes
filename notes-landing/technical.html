@@ -41,15 +41,20 @@
 .model-table th:nth-child(4) { display: none; }
 .model-table td:first-child { width: auto; }
 .model-table td:nth-child(-n+3) { white-space: nowrap; overflow-wrap: normal; }
-.model-table td:nth-child(4) { padding-top: 9px; padding-bottom: 11px; border-top: 1px dotted var(--pane-border); }
-/*90*/@media(min-width:766px){.model-table td:nth-child(4){padding-top:8px;padding-bottom:10px}}/*09*/
+/* The description is a line of its own under each model. It starts under the name, clear of the row's slanted ends. */
+.model-table th:nth-child(3) { --gap: 0px !important; }
+.model-table td:nth-child(4) { padding-top: 0; padding-bottom: 11px; padding-inline: var(--side) !important; }
+/*90*/@media(min-width:766px){.model-table td:nth-child(4){padding-bottom:10px;padding-inline:var(--side)!important}}/*09*/
 @media (max-width: 945px) { .tech-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .content-inner { padding-left: 8px; padding-right: 8px; }
   .tech-sec { padding-left: 8px; padding-right: 8px; }
   .tech-sec code { white-space: normal; }
-  .model-table tr { grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, .55fr); }
+  .model-table tr { grid-template-columns: 108px minmax(0, 1fr) 72px; }
+  .model-table :is(th, td) { min-width: 0 !important; }
+  .model-table td:nth-child(-n+2) { padding-inline-end: 4px; }
   .model-table td:nth-child(-n+3) { white-space: normal; overflow-wrap: anywhere; }
+  .model-table code { display: inline-block; }   /* one box, also around a file name on two lines */
 }
 .sb-tabs .on { border-bottom: 0; }
 .outline { padding: 8px 0; overflow-y: auto; flex: 1; min-height: 0; }
