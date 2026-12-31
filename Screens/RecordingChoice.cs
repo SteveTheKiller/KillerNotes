@@ -35,6 +35,7 @@ namespace KillerNotes.Screens
                     var closed = new TaskCompletionSource();
                     app.Show(new SpeechPage(app, () => { }), closed.SetResult);
                     await closed.Task;
+                    if (!NoteStore.IsOpen) return null;   // a lock closed it, and the password is asked for now
                 }
                 if (app.Speech.Model is not { } model) continue;
                 (bool isDone, problem) = await Transcribe(app, missing, model);
@@ -74,6 +75,9 @@ namespace KillerNotes.Screens
             stop.HorizontalAlignment = HorizontalAlignment.Right;
             dialog = Dialogs.Custom(app, w["Dict_Transcribe"], new StackPanel { Spacing = 14, Children = { status, stop } }, null,() => { isStopped = true; work?.Stop(); stopped.TrySetResult(); });
             app.Host.StayAwake(true);
+            Action? keep = null;
+            void Keep() => keep?.Invoke();
+            app.Keeping += Keep;
             try
             {
                 for (int i = 0; i < recordings.Count; i++)
@@ -87,14 +91,23 @@ namespace KillerNotes.Screens
                         status.Text = $"{w["Dict_Working"]}{count} {now.Percent}%";
                         if (now.IsDone) heard.TrySetResult();
                     };
+                    keep = () =>
+                    {
+                        try { NoteStore.KeepTranscript(recording, now.Kept(now.Text, w)); }
+                        catch (Microsoft.Data.Sqlite.SqliteException ex) { app.Host.Log(ex); }   // that must not stop a lock
+                    };
                     await Task.WhenAny(heard.Task, stopped.Task);
-                    if (now.Text.Length > 0) NoteStore.KeepTranscript(recording, now.Kept(now.Text, w));
+                    keep();
                     if (isStopped) return (false, null);
                     if (now.HasFailed) problem = w["Dict_Failed"];
                     else if (now.Text.Length == 0) problem = w["Dict_NoSpeech"];
                 }
             }
-            finally { app.Host.StayAwake(false); }
+            finally
+            {
+                app.Keeping -= Keep;
+                app.Host.StayAwake(false);
+            }
             app.Close(dialog);
             return (true, problem);
         }

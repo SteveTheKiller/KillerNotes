@@ -66,6 +66,24 @@ namespace KillerNotes.Screens.Tests
             Assert.DoesNotContain("<img", html);
         }
 
+        /// <summary>The phone writes it piece by piece, and the file is the same as the page in one piece.</summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(49_152 - 12)]
+        [InlineData(100_001)]
+        public void APageWrittenInPiecesIsTheSamePage(int length)
+        {
+            var sound = new byte[length];
+            new Random(length).NextBytes(sound);
+            var wav = new Attachment(AttachmentKind.Recording, [.. "RIFF"u8, 1, 2, 3, 4, .. "WAVE"u8, .. sound], 65_000);
+            Attachment? Known(string hash) => hash == wav.Hash ? wav : Stored(hash);
+            var note = Note(Line("vorher é"), Block(_said), NoteNode.Paragraph(Inline(wav), NoteNode.Run(" and "), Inline(wav)), Line("after"));
+            using var file = new MemoryStream();
+            NoteHtmlFile.Write(file, note, Known, "A & B", "#000000", "#FFFFFF", "#FF0000", "#808080");
+            Assert.Equal(NoteHtmlFile.Page(NoteHtmlFile.Of(note, colors: true, Known), "A & B", "#000000", "#FFFFFF", "#FF0000", "#808080"), Encoding.UTF8.GetString(file.ToArray()));
+            Assert.True(file.CanWrite);
+        }
+
         [Fact]
         public void APageWithTheWordsEscapesThem()
         {

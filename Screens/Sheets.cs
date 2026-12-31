@@ -326,9 +326,18 @@ namespace KillerNotes.Screens
                     asSound = chosen;
                     stored = RecordingText.Knowing(recordings, stored);
                 }
-                var (file, isWhole) = AsFile(app, note, content, ending, asSound, stored);
+                if (!NoteStore.IsOpen) return;   // locked meanwhile, and this would write the note without its password
                 var type = new FilePickerFileType(ending) { Patterns = ["*." + ending], MimeTypes = [mime] };
-                if (await app.Pick(() => app.Host.NewFile(files, new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ending, FileTypeChoices = [type] })) is not { } to) return;
+                Task<Stream?> Pick() => app.Pick(() => app.Host.NewFile(files, new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ending, FileTypeChoices = [type] }));
+                if (asSound)
+                {
+                    if (await Pick() is not { } page) return;
+                    await using (page) await WritePage(app, note, content, stored, page);
+                    if (NoteStore.IsOpen) app.Toast(w.Of("St_ExportedTo", name + "." + ending));
+                    return;
+                }
+                var (file, isWhole) = AsFile(app, note, content, ending, stored);
+                if (await Pick() is not { } to) return;
                 await using (to) await to.WriteAsync(file);
                 app.Toast(w.Of(isWhole ? "St_ExportedTo" : "St_ExportedToImgSkip", name + "." + ending));
             }
@@ -339,15 +348,37 @@ namespace KillerNotes.Screens
             }
         }
 
+        private static (string Ground, string Text, string Accent, string Border) PageColors(Kit k)
+        {
+            string Hex(string brush) => k.P.Flat(brush) is ISolidColorBrush { Color: var c } ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : "#808080";
+            return (Hex("PaneBrush"), Hex("TextBrush"), Hex("PrimaryBrush"), Hex("CardBorderBrush"));
+        }
+
+        // A web page with an hour of sound is far more than a phone writes in a moment, or holds in one piece. So it goes
+        // straight into the file, off the screen's own thread.
+        private static async Task WritePage(AppView app, NoteRecord note, byte[] content, Func<string, Attachment?> stored, Stream to)
+        {
+            var (ground, text, accent, border) = PageColors(app.Kit);
+            string title = NameOf(app, note.Title);
+            Exception? problem = null;
+            await app.Work(() =>
+            {
+                try { NoteHtmlFile.Write(to, NotePackage.Read(content), stored, title, ground, text, accent, border); }
+                // Work leaves this one alone, and then the app would stay covered and never lock.
+                catch (OutOfMemoryException ex) { throw new IOException(ex.Message, ex); }
+            }, () => { }, ex => problem = ex);
+            if (problem != null) throw problem;
+        }
+
         // What the desktop's ExportNoteAs writes. A phone gives one file and no folder beside it, so a Markdown file goes
         // without its pictures and says so.
-        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending, bool asSound, Func<string, Attachment?> stored)
+        private static (byte[] File, bool IsWhole) AsFile(AppView app, NoteRecord note, byte[] content, string ending, Func<string, Attachment?> stored)
         {
             var (k, w) = (app.Kit, app.Kit.W);
             string source = note.IsMarkdown ? MarkdownNote.Decode(content) : "";
             if (ending is "txt" or "md" && note.IsMarkdown) return (Encoding.UTF8.GetBytes(source), true);
             var whole = note.IsMarkdown ? MarkdownView.ToNote(source, toKeep: true) : NotePackage.Read(content);
-            if (!asSound) whole = RecordingChoice.WordsOf(w, stored).InPlaceOf(whole);
+            whole = RecordingChoice.WordsOf(w, stored).InPlaceOf(whole);
             if (ending == "txt") return (Encoding.UTF8.GetBytes(NoteText.Of(whole)), true);
             if (ending == "md")
             {
@@ -360,8 +391,8 @@ namespace KillerNotes.Screens
                 NoteRtf.Write(whole, file, Png);
                 return (file.ToArray(), true);
             }
-            string Hex(string brush) => k.P.Flat(brush) is ISolidColorBrush { Color: var c } ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : "#808080";
-            return (Encoding.UTF8.GetBytes(NoteHtmlFile.Page(NoteHtmlFile.Of(whole, colors: true, NoteStore.GetAttachment), NameOf(app, note.Title), Hex("PaneBrush"), Hex("TextBrush"), Hex("PrimaryBrush"), Hex("CardBorderBrush"))), true);
+            var (ground, ink, accent, border) = PageColors(k);
+            return (Encoding.UTF8.GetBytes(NoteHtmlFile.Page(NoteHtmlFile.Of(whole, colors: true, NoteStore.GetAttachment), NameOf(app, note.Title), ground, ink, accent, border)), true);
         }
 
         // Rich Text knows PNG and JPEG. A picture that can't be drawn is left out.

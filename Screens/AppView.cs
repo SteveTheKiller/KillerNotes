@@ -335,8 +335,15 @@ namespace KillerNotes.Screens
             return true;
         }
 
+        /// <summary>The notepad is about to close, or the system may end the app. For work without a page of its own.</summary>
+        internal event Action? Keeping;
+
         // What is on an open sketchpad or being recorded, into the note.
-        private bool KeepPages() => _layers.All(layer => layer.View is not Page page || page.Keep());
+        private bool KeepPages()
+        {
+            Keeping?.Invoke();
+            return _layers.All(layer => layer.View is not Page page || page.Keep());
+        }
 
         private bool _working, _lockAfterwards;
 

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using KillerNotes.Documents;
@@ -22,6 +24,35 @@ namespace KillerNotes.Services
             $"hr{{border:none;border-top:1px solid {border}}}" +
             "p{margin:0 0 2px 0}" +
             "</style></head><body>" + body + "</body></html>";
+
+        /// <summary>Writes the page with the sound of the note's recordings, without ever holding all of that as text. A long
+        /// recording is several times its own size then, more than a phone gives an app.</summary>
+        internal static void Write(Stream to, NoteNode note, Func<string, Attachment?> recordings, string title, string bg, string fg, string accent, string border)
+        {
+            // The page is made with a few bytes in place of each sound, and the sound goes in as it is written.
+            var sounds = new List<(string Mark, byte[] Payload)>();
+            string page = Page(Of(note, colors: true, hash =>
+            {
+                if (recordings(hash) is not { } recording) return null;
+                byte[] few = [.. recording.Payload.Take(12), .. Guid.NewGuid().ToByteArray()];   // still says which kind it is
+                sounds.Add((Convert.ToBase64String(few), recording.Payload));
+                return new Attachment(AttachmentKind.Recording, few, recording.DurationMs);
+            }), title, bg, fg, accent, border);
+
+            using var file = new StreamWriter(to, new UTF8Encoding(false), 65_536, leaveOpen: true);
+            int at = 0;
+            foreach (var (mark, payload) in sounds)
+            {
+                int sound = page.IndexOf(mark, at, StringComparison.Ordinal);
+                file.Write(page.Substring(at, sound - at));
+                const int Block = 3 * 16_384;   // whole groups of three, so there is no filling in the middle
+                var letters = new char[Block / 3 * 4];
+                for (int from = 0; from < payload.Length; from += Block)
+                    file.Write(letters, 0, Convert.ToBase64CharArray(payload, from, Math.Min(Block, payload.Length - from), letters, 0));
+                at = sound + mark.Length;
+            }
+            file.Write(page.Substring(at));
+        }
 
         /// <param name="colors">Whether colors somebody chose go along. They are for the page: on the clipboard, text
         /// in a light color would land on somebody's white paper.</param>

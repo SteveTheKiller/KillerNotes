@@ -207,6 +207,128 @@ namespace KillerNotes.Screens.Tests
             }, 360, 720);
         }
 
+        /// <summary>Its words so far are stored before the notepad is closed. Leaving counts too, because the system may
+        /// end the app then.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task LockingOrLeavingWhileALongOneIsTranscribedKeepsItsWords(bool locks)
+        {
+            byte[] speech = TestSound.Tone(20_000, 0.5);
+            byte[] wav = WavEdit.FromPcm([.. speech, .. new byte[4 * 32_000], .. speech]);
+            var recording = new Attachment(AttachmentKind.Recording, wav, WavEdit.DurationMs(wav));
+            long id = Start(recording);
+            await Phone.Run(Folder, async phone =>
+            {
+                NoteStore.SetPassword("correct horse");
+                using var busy = new ManualResetEventSlim();
+                int part = 0;
+                phone.Host.Listener!.Hears = (_, _, step) => { if (++part == 1) return "The first part."; busy.Wait(20_000); return step(20) ? "The second part." : null; };
+                try
+                {
+                    var file = Export(phone, id, "Text file (*.txt)");
+                    phone.Tap("Transcribe");
+                    await phone.Until(() => phone.Shows("53%"));
+                    if (locks) phone.App.Lock(); else phone.App.Left();
+                    if (locks) NoteStore.Open("correct horse");
+                    Assert.Equal("The first part.\n\n[Stopped at 0:20 of 0:44]", NoteStore.GetAttachment(recording.Hash)!.Transcript);
+                    Assert.Empty(file.ToArray());
+                    Assert.Empty(phone.Host.Problems);
+                }
+                finally { busy.Set(); }
+            }, 360, 720);
+        }
+
+        /// <summary>The page with the speech models closes with the lock. Nothing of the export may come up in front of the
+        /// password then, or write the note.</summary>
+        [Fact]
+        public async Task LockingWhileASpeechModelIsChosenEndsTheExport()
+        {
+            long id = Start(Recording(2));
+            File.Delete(Path.Combine(Folder, "speech", "ggml-base.en.bin"));
+            await Phone.Run(Folder, phone =>
+            {
+                NoteStore.SetPassword("correct horse");
+                var file = Export(phone, id, "Text file (*.txt)");
+                phone.Tap("Transcribe");
+                Assert.IsType<SpeechPage>(phone.App.Front);
+                phone.App.Lock();
+                phone.Settle();
+                Assert.IsType<UnlockPage>(phone.App.Front);
+                Assert.Empty(file.ToArray());
+            }, 360, 720);
+        }
+
+        // The file that is picked: says which thread writes it, waits, and goes wrong.
+        private sealed class Picked(Exception? problem = null) : MemoryStream
+        {
+            internal ManualResetEventSlim Go { get; } = new();
+            internal int Thread { get; private set; }
+
+            public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+            public override void Write(ReadOnlySpan<byte> buffer)
+            {
+                Thread = Environment.CurrentManagedThreadId;
+                Go.Wait(5_000);
+                if (problem != null) throw problem;
+                base.Write(buffer);
+            }
+        }
+
+        private static async Task<Picked> ExportSound(Phone phone, long id, Picked file)
+        {
+            phone.Host.Picks = _ => file;
+            Sheets.Note(phone.App, NoteStore.GetNote<NoteRecord>(id)!);
+            phone.Settle();
+            phone.Tap("Share");
+            phone.Tap("Web page (*.html)");
+            phone.Tap(phone.App.Kit.Chosen("As sound"));
+            await phone.Until(() => file.Thread != 0);
+            return file;
+        }
+
+        /// <summary>An hour of sound takes a phone a while. The screen says so meanwhile, and a lock waits for the file.</summary>
+        [Fact]
+        public async Task APageWithSoundIsWrittenBesideTheScreen()
+        {
+            var recording = Recording(3);
+            long id = Start(recording);
+            await Phone.Run(Folder, async phone =>
+            {
+                NoteStore.SetPassword("correct horse");
+                var file = await ExportSound(phone, id, new());
+                Assert.NotEqual(Environment.CurrentManagedThreadId, file.Thread);
+                Assert.True(phone.Shows(phone.App.Kit.W["Phone_Working"]));
+                phone.App.Lock();
+                Assert.True(NoteStore.IsOpen);
+                file.Go.Set();
+                await phone.Until(() => phone.App.Front is UnlockPage);
+                Assert.EndsWith("</body></html>", Text(file));
+                Assert.Contains(Convert.ToBase64String(recording.Payload), Text(file));
+                Assert.Empty(phone.Host.Problems);
+            }, 360, 720);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task APageThatDoesNotFitSaysSoAndTheAppStillLocks(bool memory)
+        {
+            long id = Start(Recording(3));
+            await Phone.Run(Folder, async phone =>
+            {
+                NoteStore.SetPassword("correct horse");
+                var file = new Picked(memory ? new OutOfMemoryException("There is no room.") : new IOException("There is no room."));
+                file.Go.Set();
+                await ExportSound(phone, id, file);
+                await phone.Until(() => phone.Shows("There is no room."));
+                Assert.Null(phone.App.Front);
+                phone.App.Lock();
+                Assert.IsType<UnlockPage>(phone.App.Front);
+            }, 360, 720);
+        }
+
         [Fact]
         public async Task ACopySaysWhatTheRecordingSaysAndAPasteHereKeepsTheRecording()
         {
