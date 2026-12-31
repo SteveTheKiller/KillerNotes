@@ -333,15 +333,15 @@ namespace KillerNotes.Shell
         {
             ["Str_Kb_Preview"] = "Str_Card_Preview", ["Str_Kb_Export"] = "Str_Card_Export", ["Str_Kb_DeleteNote"] = "Str_Btn_Delete",
             ["Str_Kb_Graph"] = "Str_Card_Graph", ["Str_Kb_Tag"] = "Str_Search_FilterTag", ["Str_KS_Rename"] = "Str_Card_Rename",
-            ["Str_KS_Search"] = "Str_Sec_Search", ["Str_KS_Replace"] = "Str_Btn_Replace", ["Str_KS_SketchPad"] = "Str_KS_SecSketch",
+            ["Str_KS_Replace"] = "Str_Btn_Replace", ["Str_KS_SketchPad"] = "Str_KS_SecSketch",
             ["Str_KS_Esc"] = "Str_Sys_Close", ["Str_KS_NewGroup"] = "Str_Ctx_NewGroup", ["Str_KS_NewSubgroup"] = "Str_Card_Subgroup",
             ["Str_KS_ManageTags"] = "Str_Card_Tags", ["Str_KS_GroupColor"] = "Str_Ctx_GroupColor", ["Str_KS_TitleColor"] = "Str_Ctx_TitleColor",
             ["Str_KS_Link"] = "Str_Card_Link", ["Str_KS_OpenFiles"] = "Str_Btn_Open", ["Str_KS_Mono"] = "Str_Card_Code",
-            ["Str_KS_ConvertList"] = "Str_Card_List", ["Str_KS_WordWrap"] = "Str_Card_Wrap", ["Str_KS_Syntax"] = "Str_Card_Syntax",
+            ["Str_KS_ConvertList"] = "Str_Card_List",["Str_KS_Syntax"] = "Str_Card_Syntax",
             ["Str_KS_Spell"] = "Str_Card_Spelling", ["Str_KS_Theme"] = "Str_TT_Theme", ["Str_KS_ToolMenu"] = "Str_Kb_FormatBar",
             ["Str_KS_ShowList"] = "Str_KS_ViewList", ["Str_KS_ShowKeyboard"] = "Str_KS_ViewKeyboard", ["Str_KS_ConvertFormat"] = "Str_Btn_Convert",
             ["Str_Ctx_NewMarkdownNote"] = "Str_Card_Markdown", ["Str_Ctx_ImportFolder"] = "Str_Card_Import", ["Str_Ctx_NewNoteInGroup"] = "Str_Card_NewNote",
-            ["Str_Ctx_RenameGroup"] = "Str_Card_Rename", ["Str_Ctx_CollapseAll"] = "Str_Card_CollapseAll", ["Str_Ctx_DailyGroup"] = "Str_Card_Daily",
+            ["Str_Ctx_RenameGroup"] = "Str_Card_Rename", ["Str_Ctx_DailyGroup"] = "Str_Card_Daily",
             ["Str_Ctx_TemplatesGroup"] = "Str_Card_Templates", ["Str_Ctx_SaveAsTemplate"] = "Str_Card_Template", ["Str_Ctx_DuplicateNote"] = "Str_Card_Duplicate",
             ["Str_Ctx_TitleColorReset"] = "Str_Ctx_GroupColorReset", ["Str_Ctx_ShareNote"] = "Str_Card_Share", ["Str_Btn_Install"] = "Str_Btn_DoInstall",
             ["Str_Ctx_TblRowAbove"] = "Str_Card_RowAbove", ["Str_Ctx_TblRowBelow"] = "Str_Card_RowBelow",
@@ -357,16 +357,16 @@ namespace KillerNotes.Shell
         private static readonly Dictionary<string, string> KbShorter = new()
         {
             ["Str_Kb_FormatBar"] = "Str_Card_Format", ["Str_KS_ToolMenu"] = "Str_Card_Format", ["Str_KS_ConvertFormat"] = "Str_Card_Format",
-            ["Str_KS_Organize"] = "Str_GraphCard_Groups", ["Str_Ctx_SubTop"] = "Str_Card_Subgroup", ["Str_Ctx_DeleteForever"] = "Str_Btn_Delete",
+            ["Str_KS_Organize"] = "Str_GraphCard_Groups", ["Str_Ctx_SubTop"] = "Str_Card_Subgroup",
             ["Str_Ctx_EmptyTrash"] = "Str_Kb_Trash", ["Str_TT_Databases"] = "Str_Db_Title", ["Str_Kb_Rule"] = "Str_SketchCard_Line",
-            ["Str_Kb_Bullets"] = "Str_Card_List", ["Str_Kb_Numbered"] = "Str_Card_List", ["Str_Kb_ZoomReset"] = "Str_Card_EditResetShort",
-            ["Str_Kb_DelWordR"] = "Str_Btn_Delete", ["Str_KS_Find"] = "Str_Sec_Search", ["Str_KS_Fullscreen"] = "Str_Card_PwFull",
-            ["Str_Lock_Now"] = "Str_Settings_Lock", ["Str_Kb_Shortcuts"] = "Str_KS_ViewList", ["Str_KS_GroupColor"] = "Str_Card_Color",
+            ["Str_Kb_Bullets"] = "Str_Card_List", ["Str_Kb_Numbered"] = "Str_Card_List",
+            ["Str_Lock_Now"] = "Str_Settings_Lock", ["Str_KS_GroupColor"] = "Str_Card_Color",
             ["Str_TT_SortCustom"] = "Str_KS_SortCycle_Key", ["Str_Kb_Preview"] = "Str_GraphCard_Show",
         };
 
         /// <summary>What a paper key can say, the best first: the action's name, or a short one where it has one. A short one that no
-        /// card has stands beside the long one in the language file, under the same name with _Key behind it. The line under the
+        /// card has, or that all Killer apps share, stands beside the long one in the language file, under the same name with _Key
+        /// behind it. The line under the
         /// board always has the whole name.</summary>
         private IEnumerable<string> KbKeyWords(string label)
         {

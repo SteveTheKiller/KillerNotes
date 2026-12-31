@@ -535,6 +535,23 @@ Leave both boxes empty to share without one.</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Medium</sys:String>
     <sys:String x:Key="Str_Rail_Large">Large</sys:String>
     <!-- What a key of the keyboard map says where the action's own name is too long for it: that name's key with _Key behind it. -->
+    <!-- The first 14 are the same words on the keys of every app and site. -->
+    <sys:String x:Key="Str_Kb_Shortcuts_Key">Shortcuts</sys:String>
+    <sys:String x:Key="Str_KS_Search_Key">Search</sys:String>
+    <sys:String x:Key="Str_KS_Find_Key">Find</sys:String>
+    <sys:String x:Key="Str_Kb_NoteTop_Key">To the top</sys:String>
+    <sys:String x:Key="Str_Kb_NoteEnd_Key">To the bottom</sys:String>
+    <sys:String x:Key="Str_KS_Fullscreen_Key">Full screen</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">About</sys:String>
+    <sys:String x:Key="Str_Kb_SaveNow_Key">Save</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap_Key">Word wrap</sys:String>
+    <sys:String x:Key="Str_Kb_FontUp_Key">Larger text</sys:String>
+    <sys:String x:Key="Str_Kb_FontDown_Key">Smaller text</sys:String>
+    <sys:String x:Key="Str_Kb_ZoomReset_Key">Reset</sys:String>
+    <sys:String x:Key="Str_Ctx_DeleteForever_Key">Delete forever</sys:String>
+    <sys:String x:Key="Str_Ctx_CollapseAll_Key">Collapse all</sys:String>
+    <sys:String x:Key="Str_Kb_NextTab">Next tab</sys:String>
+    <sys:String x:Key="Str_Kb_PrevTab">Previous tab</sys:String>
     <sys:String x:Key="Str_KS_RailSize_Key">Icon size</sys:String>
     <sys:String x:Key="Str_KS_AppSize_Key">App size</sys:String>
     <sys:String x:Key="Str_KS_SortCycle_Key">Sort</sys:String>

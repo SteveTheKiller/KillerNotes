@@ -82,7 +82,7 @@ namespace KillerNotes.Shell
             new("Alt+B", "Str_KS_ToolMenu", "View", [(KbLayer.Alt, "B", "Str_KS_ToolMenu")]),
             new("Ctrl+N", "Str_KS_NewNote", "Note", [(KbLayer.Ctrl, "N", "Str_KS_NewNote")]),
             new("Ctrl+W", "Str_KS_CloseTab", "Note", [(KbLayer.Ctrl, "W", "Str_KS_CloseTab")]),
-            new("Ctrl+Tab / Ctrl+Shift+Tab", "Str_KS_StepTab", "Note", [(KbLayer.Ctrl, "Tab", "Str_KS_StepTab"), (KbLayer.CtrlShift, "Tab", "Str_KS_StepTab")]),
+            new("Ctrl+Tab / Ctrl+Shift+Tab", "Str_KS_StepTab", "Note", [(KbLayer.Ctrl, "Tab", "Str_Kb_NextTab"), (KbLayer.CtrlShift, "Tab", "Str_Kb_PrevTab")]),
             new("Ctrl+G", "Str_KS_NewGroup", "Note", [(KbLayer.Ctrl, "G", "Str_KS_NewGroup")]),
             new("Ctrl+T", "Str_KS_ManageTags", "Note", [(KbLayer.Ctrl, "T", "Str_KS_ManageTags")]),
             new("Ctrl+K", "Str_KS_Link", "Format", [(KbLayer.Ctrl, "K", "Str_KS_Link")]),
