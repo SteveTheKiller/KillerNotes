@@ -98,8 +98,15 @@ namespace KillerNotes.Linux.Window.Tests
             real.Settle();
             real.Shoot($"name-on-selection-{theme}");
             var stroke = Assert.Single(Strokes(list.ContainerFromItem(note)!));
-            foreach (var stop in fill.GradientStops) Assert.True(Contrast(ColorOf(stroke.Ink), stop.Color) >= 1.5, $"{ColorOf(stroke.Ink)} on {stop.Color}");
-            BestLetters(Name(list, note), stroke);
+            var ink = ColorOf(stroke.Ink);
+            foreach (var stop in fill.GradientStops) Assert.True(Contrast(ink, stop.Color) >= 2.2, $"{ink} on {stop.Color}");
+            // Darker with white letters on a bright row, lighter with dark ones on a dark row, and still the same color.
+            bool bright = theme != Theme.Dark;
+            Assert.Equal(bright ? White : NearBlack, ColorOf(Name(list, note).Foreground));
+            Assert.Equal(bright, Contrast(ink, White) > Contrast(same, White));
+            Assert.True(Math.Abs(ink.ToHsl().H - same.ToHsl().H) < 4 && ink.ToHsl().S > .3, $"{same} became {ink}");
+            Assert.True(Contrast(ink, ColorOf(Name(list, note).Foreground)) >= 7);
+            Assert.Equal($"#{same.R:X2}{same.G:X2}{same.B:X2}", note.TitleColor);
             list.SelectedItem = null;
             real.Settle();
             Assert.Equal(before, ColorOf(Assert.Single(Strokes(list.ContainerFromItem(note)!)).Ink));
@@ -113,23 +120,69 @@ namespace KillerNotes.Linux.Window.Tests
             note.TitleColor = color;
             real.Settle();
             var stroke = Assert.Single(Strokes(list.ContainerFromItem(note)!));
-            Assert.True(Contrast(ColorOf(stroke.Ink), ColorOf(Theme_("BackgroundBrush") as IBrush)) >= 1.5, $"{ColorOf(stroke.Ink)}");
-            BestLetters(Name(list, note), stroke);
+            StandsOut(Color.Parse(color), stroke, Name(list, note), "BackgroundBrush");
+        });
+
+        // A stroke that had to move away from what it lies on stands out from it and has letters that are easy to read.
+        // One that didn't is exactly the color that was picked.
+        private static void StandsOut(Color own, NameStroke stroke, TextBlock name, string ground)
+        {
+            Color ink = ColorOf(stroke.Ink), letters = ColorOf(name.Foreground);
+            BestLetters(name, stroke);
+            if (ink == own) return;
+            Color[] under = Theme_(ground) is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [ColorOf(Theme_(ground) as IBrush)];
+            string where = $"{ThemeManager.Current}, {ground}: {own} became {ink}";
+            Assert.True(Contrast(ink, letters) >= 7, $"{where}, letters {Contrast(ink, letters):0.0}");
+            Assert.All(under, one => Assert.True(Contrast(ink, one) >= 1.5, $"{where}, {Contrast(ink, one):0.0} on {one}"));
+        }
+
+        [Fact]
+        public Task EveryColorCanBeReadInEveryThemeInTheListOnTheSelectionInAGroupAndOverTheNote() => InList(Theme.Dark, (real, list, note) =>
+        {
+            var title = real.Named<NameOnStroke>("TitleStroke");
+            var group = list.Items.OfType<GroupHeader>().First();
+            string had = group.NameColor;
+            real.Click(real.Surface);
+            try
+            {
+                foreach (var theme in Enum.GetValues<Theme>().Where(t => t != Theme.SE98))
+                {
+                    ThemeManager.Apply(theme);
+                    var fill = Assert.IsAssignableFrom<IGradientBrush>(Theme_("SelectionBg"));
+                    foreach (string color in (string[])[.. Colors, "", "#2B2B2B", "#D4D4D4", .. fill.GradientStops.Select(s => $"#{s.Color.R:X2}{s.Color.G:X2}{s.Color.B:X2}")])
+                    {
+                        Color own = color.Length > 0 ? Color.Parse(color) : Gray;
+                        (note.TitleColor, group.NameColor) = (color, color);
+                        list.SelectedItem = null;
+                        real.Settle();
+                        StandsOut(own, Assert.Single(Strokes(list.ContainerFromItem(note)!)), Name(list, note), "BackgroundBrush");
+                        list.ScrollIntoView(group);
+                        real.Settle();
+                        var row = list.ContainerFromItem(group)!;
+                        StandsOut(own, Assert.Single(Strokes(row)), row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "GroupNameText"), "BackgroundBrush");
+                        list.ScrollIntoView(note);
+                        list.SelectedItem = note;
+                        real.Settle();
+                        StandsOut(own, Assert.Single(Strokes(list.ContainerFromItem(note)!)), Name(list, note), "SelectionBg");
+                        title.Ink = color.Length > 0 ? new SolidColorBrush(own) : null;
+                        Color ink = ColorOf(title.Stroke!.Ink), letters = ColorOf(title.Letters);
+                        Assert.True(ink == own || Contrast(ink, letters) >= 7 && Contrast(ink, ColorOf(Theme_("TitleGroundBrush") as IBrush)) >= 1.5, $"{theme}, title: {own} became {ink}");
+                    }
+                }
+            }
+            finally { group.NameColor = had; title.Ink = null; }
         });
 
         [Fact]
-        public Task ANameNobodyHasTypedYetHasNoStroke() => InList(Theme.Dark, (real, list, note) =>
+        public Task ANoteWithoutANameHasOneTooInTheThemesGray() => InList(Theme.Dark, (real, list, note) =>
         {
             string was = note.Title;
             try
             {
                 note.Title = LocaleManager.Loc("Str_Untitled");
                 real.Settle();
-                Assert.Empty(Strokes(list.ContainerFromItem(note)!));
-                Assert.Equal(ColorOf(Theme_("TextBrush") as IBrush), ColorOf(Name(list, note).Foreground));
-                note.Title = "Typed";
-                real.Settle();
-                Assert.Single(Strokes(list.ContainerFromItem(note)!));
+                Assert.Equal(Gray, ColorOf(Assert.Single(Strokes(list.ContainerFromItem(note)!)).Ink));
+                Assert.Equal(NearBlack, ColorOf(Name(list, note).Foreground));
             }
             finally { note.Title = was; }
         });
@@ -222,7 +275,6 @@ namespace KillerNotes.Linux.Window.Tests
                     foreach (var row in rows)
                     {
                         var note = (Note)row.DataContext!;
-                        if (note.IsUnnamed && !note.HasTitleColor) { Assert.Empty(Strokes(row)); continue; }
                         var stroke = Assert.Single(Strokes(row));
                         Assert.Equal((note.HasTitleColor ? Color.Parse(note.TitleColor) : Gray, "note " + note.Id), (ColorOf(stroke.Ink), stroke.Owner));
                     }
@@ -270,8 +322,7 @@ namespace KillerNotes.Linux.Window.Tests
                 var plain = ColorOf(Theme_("TextBrush") as IBrush);
                 box.Text = LocaleManager.Loc("Str_Untitled");
                 await Settle();
-                Assert.Empty(Strokes(stroke));
-                Assert.Equal(plain, ColorOf(box.Foreground));
+                Assert.Equal(Gray, ColorOf(Assert.Single(Strokes(stroke)).Ink));
 
                 real.Click(box);
                 real.Type("Colored over the note");
@@ -326,7 +377,7 @@ namespace KillerNotes.Linux.Window.Tests
             var previous = ThemeManager.Current;
             var list = real.Named<ListBox>("NotesList");
             object? selected = list.SelectedItem;
-            var note = list.Items.OfType<Note>().First(n => n.Snippet.Length > 0 && !n.HasTitleColor && !n.IsUnnamed);
+            var note = list.Items.OfType<Note>().First(n => n.Snippet.Length > 0 && !n.HasTitleColor);
             try
             {
                 ThemeManager.Apply(theme);

@@ -368,8 +368,8 @@ namespace KillerNotes.Screens
             name.Foreground = open ? Color.TryParse(note.TitleColor, out var own) ? new SolidColorBrush(K.P.Readable(own, "SelectionBg")) : K.P.Flat("SelectionFg")
                 : note.IsDeleted ? K.P.Flat("MutedTextBrush") : Own(note.TitleColor, "TextBrush");
             Control titleLine = name;
-            // A title stands on a stroke in its color or in gray, and one nobody has typed yet only in a color. In the trash both are faint.
-            if (NameStroke.Has(K.P) && (note.TitleColor.Length > 0 || title != W["Untitled"]))
+            // A title stands on a stroke in its color or in gray. In the trash both are faint.
+            if (NameStroke.Has(K.P))
             {
                 titleLine = NameStroke.Under(name, "note " + note.Id, K.P, note.TitleColor, open ? "SelectionBg" : "BackgroundBrush");
                 if (note.IsDeleted) titleLine.Opacity = 0.55;

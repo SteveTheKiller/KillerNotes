@@ -1375,7 +1375,7 @@
                                     <!-- Colored per note when TitleColor is set; the DataTrigger keeps
                                          uncolored titles on the theme-reactive TextBrush (1.0.1, #1) -->
                                     <!-- A title stands on a stroke in its color or in gray, except in 98SE (Controls/NameOnStroke.cs). -->
-                                    <controls:NameOnStroke Ink="{Binding TitleBrush}" Owner="{Binding StrokeOwner}" IsUnnamed="{Binding IsUnnamed}" Ground="{DynamicResource BackgroundBrush}"
+                                    <controls:NameOnStroke Ink="{Binding TitleBrush}" Owner="{Binding StrokeOwner}" Ground="{DynamicResource BackgroundBrush}"
                                                            FlowDirection="{DynamicResource SidebarTextFlow}">
                                     <controls:NameOnStroke.Style>
                                         <Style TargetType="controls:NameOnStroke">

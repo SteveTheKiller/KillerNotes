@@ -86,15 +86,44 @@ namespace KillerNotes.Screens.Tests
                 // The open note's lies on the selection, and the last color is nearly the dark page's.
                 var fill = Assert.IsAssignableFrom<IGradientBrush>(palette["SelectionBg"]);
                 if (open is "#1EA54C" or "#5CC44F") Assert.True(fill.GradientStops.All(s => Palette.Contrast(Under("Rack").Ink!.Value, s.Color) >= 1.5), $"{Under("Rack").Ink}");
+                if (theme == "Light") Assert.True(ColorOf(Name("Rack").Foreground) == Colors.White && Palette.Contrast(Under("Rack").Ink!.Value, Colors.White) >= 7, $"{Under("Rack").Ink}");
                 if (theme == "Dark") Assert.True(Palette.Contrast(Under("Color 8").Ink!.Value, palette.Color("BackgroundBrush")) >= 1.5);
-                Assert.Empty(((Avalonia.Visual)Name(phone.App.Kit.W["Untitled"]).GetVisualParent()!).GetVisualChildren().OfType<NameStroke>());
+                Assert.Equal(palette.PlainStroke, Under(phone.App.Kit.W["Untitled"]).Ink);
                 // A group's name is larger, and its number stays clear of the stroke.
                 Assert.True(Name("Admin").FontSize > Name("Plain").FontSize * 1.3);
             });
         }
 
+
+        // The windows shade a stroke with the same code (Controls/StrokeColor.cs).
         [Fact]
-        public async Task ATitleNobodyHasTypedYetHasNoStroke()
+        public void AStrokeThatHasToMoveStandsOutAndIsEasyToReadInEveryThemeAndAccent()
+        {
+            var wrong = new List<string>();
+            foreach (string theme in Palette.Themes.Where(t => t != "98SE"))
+                foreach (string accent in Palette.HasAccents(theme) ? Palette.Accents : [""])
+                {
+                    var palette = new Palette(theme, accent);
+                    foreach (string ground in new[] { "BackgroundBrush", "PaneBrush", "SelectionBg" })
+                    {
+                        Color[] under = palette[ground] is IGradientBrush ramp ? [.. ramp.GradientStops.Select(s => s.Color)] : [palette.Color(ground)];
+                        foreach (var own in Sheets.TitleColors.Select(Color.Parse).Concat(under).Concat([palette.PlainStroke, Color.Parse("#2B2B2B"), Color.Parse("#D4D4D4"), Colors.White, Colors.Black, Color.Parse("#FAFAFF")]))
+                        {
+                            var (ink, letters) = palette.Stroke(own, ground);
+                            if (ink == own) continue;
+                            double read = Palette.Contrast(ink, letters), apart = under.Min(u => Palette.Contrast(ink, u));
+                            double hue = Math.Abs(ink.ToHsl().H - own.ToHsl().H);
+                            string said = $"{theme} {accent} {ground}: {own} became {ink}, letters {read:0.0}, apart {apart:0.0}, hue {hue:0}";
+                            if (read < 7 || apart < 1.5 || own.ToHsl().S > .2 && own.ToHsl().L is > .1 and < .9 && Math.Min(hue, 360 - hue) > 6) wrong.Add(said);
+                        }
+                    }
+                }
+            Assert.True(wrong.Count == 0, wrong.Count + "\n" + string.Join("\n", wrong.Take(12)));
+        }
+
+        // An empty title over the note has no words a stroke could be under.
+        [Fact]
+        public async Task AnEmptyTitleHasNoStroke()
         {
             Start("Dark", open: "", title: "");
             await Phone.Run(Folder, phone =>

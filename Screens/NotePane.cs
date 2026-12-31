@@ -632,7 +632,7 @@ namespace KillerNotes.Screens
             bool has = Color.TryParse(color, out var own);
             _titleStroke!.Ink = null;
             if (!NameStroke.Has(K.P)) _title.Foreground = has ? new SolidColorBrush(own) : K.P.Flat("TextBrush");
-            else if (_title.IsFocused || string.IsNullOrEmpty(_title.Text) || !has && _title.Text == W["Untitled"]) _title.Foreground = K.P.Flat("TextBrush");
+            else if (_title.IsFocused || string.IsNullOrEmpty(_title.Text)) _title.Foreground = K.P.Flat("TextBrush");
             else
             {
                 var (ink, letters) = K.P.Stroke(has ? own : K.P.PlainStroke, "PaneBrush");

@@ -12,18 +12,41 @@ namespace KillerNotes.Controls
         /// <summary>What a stroke stands out with: this much contrast, or a clearly different color, such as yellow on gray.</summary>
         internal const double Apart = 1.5, OtherColor = 38;
 
+        /// <summary>A stroke that has to move goes on until its letters have <see cref="Read"/>, and then it stands out by <see cref="Clear"/>.</summary>
+        internal const double Read = 7, Clear = 2.5;
+
+        private static readonly (byte R, byte G, byte B) Dark = (0x11, 0x11, 0x11), White = (255, 255, 255);
+
         internal static (byte R, byte G, byte B) Shade((byte R, byte G, byte B) own, IReadOnlyCollection<(byte R, byte G, byte B)> under)
         {
             if (under.All(ground => Tells(own, ground))) return own;
-            // The nearer of the two ways. Its own color stays in it, so it never goes all the way.
-            for (int step = 4; step < 240; step += 4)
-                foreach (byte end in new byte[] { 255, 0 })
-                {
-                    byte Toward(byte from) => (byte)Math.Round(from + (end - from) * step / 255.0);
-                    var shade = (Toward(own.R), Toward(own.G), Toward(own.B));
-                    if (under.All(ground => Contrast(shade, ground) >= Apart)) return shade;
-                }
-            return own;
+            // The nearest shade that stands out is enough where its letters are easy to read.
+            var near = Shades(true).Zip(Shades(false), (lighter, darker) => new[] { lighter, darker }).SelectMany(both => both)
+                .Where(shade => StandsOut(shade, Apart)).Take(1).ToArray();
+            if (near.Length > 0 && Math.Max(Contrast(near[0], Dark), Contrast(near[0], White)) >= Read) return near[0];
+            // Otherwise clearly darker with white letters on something bright, and clearly lighter with dark ones on something dark.
+            bool lighter = under.Count(TakesDark) * 2 < under.Count;
+            foreach (bool way in new[] { lighter, !lighter })
+                foreach (double apart in new[] { Clear, Apart })
+                    foreach (var shade in Shades(way))
+                        if (Contrast(shade, way ? Dark : White) >= Read && StandsOut(shade, apart)) return shade;
+            return near.Length > 0 ? near[0] : own;
+
+            bool StandsOut((byte R, byte G, byte B) shade, double by) => under.All(ground => Contrast(shade, ground) >= by);
+            IEnumerable<(byte R, byte G, byte B)> Shades(bool toLight) => Enumerable.Range(1, 63).Select(step => Lit(own, toLight, step * 4 / 255.0));
+        }
+
+        /// <summary>The same hue, that far on the way to white or black, and as strong as it was. Only what has next to no color,
+        /// nearly white or black, doesn't get more of it.</summary>
+        private static (byte R, byte G, byte B) Lit((byte R, byte G, byte B) own, bool toLight, double way)
+        {
+            double max = Math.Max(own.R, Math.Max(own.G, own.B)) / 255.0, min = Math.Min(own.R, Math.Min(own.G, own.B)) / 255.0;
+            double chroma = max - min, light = (max + min) / 2;
+            double strong = chroma == 0 ? 0 : Math.Min(chroma / (1 - Math.Abs(2 * light - 1)), 2 * chroma);
+            double now = toLight ? light + (1 - light) * way : light * (1 - way), half = strong * Math.Min(now, 1 - now);
+            // Each part keeps its place between the weakest and the strongest one, which is the hue.
+            byte Part(byte from) => (byte)Math.Round(255 * (chroma == 0 ? now : now - half + (from / 255.0 - min) / chroma * 2 * half));
+            return (Part(own.R), Part(own.G), Part(own.B));
         }
 
         internal static bool Tells((byte R, byte G, byte B) stroke, (byte R, byte G, byte B) ground)
@@ -35,7 +58,7 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>Near black has more contrast on a color than white has.</summary>
-        internal static bool TakesDark((byte R, byte G, byte B) ground) => Contrast((0x11, 0x11, 0x11), ground) >= Contrast((255, 255, 255), ground);
+        internal static bool TakesDark((byte R, byte G, byte B) ground) => Contrast(Dark, ground) >= Contrast(White, ground);
 
         /// <summary>The gray of a dark theme's buttons, for a theme whose own have no gray: as light as the kit's (SecondaryButton
         /// in Controls/ButtonColors.cs), and lighter where a surface of the theme asks for it.</summary>

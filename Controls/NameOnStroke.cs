@@ -17,7 +17,7 @@ namespace KillerNotes.Controls
     /// <summary>
     /// The name of a note or a group on the family's marker stroke, in the color it has or in the theme's gray. The name is this
     /// panel's one child. A note's stays exactly where it would be without a stroke, which reaches out on every side and takes no
-    /// room. A group's is larger on it (<see cref="LineSize"/>). A name nobody has typed yet, 98SE and a Windows contrast theme
+    /// room. A group's is larger on it (<see cref="LineSize"/>). A name being typed, 98SE and a Windows contrast theme
     /// have no stroke, and then <see cref="Letters"/> is empty.
     /// </summary>
     public sealed class NameOnStroke : Panel
@@ -34,7 +34,6 @@ namespace KillerNotes.Controls
         public static readonly DependencyProperty FillProperty = Register<Brush>(nameof(Fill));
         public static readonly DependencyProperty GroundProperty = Register<Brush>(nameof(Ground));
         public static readonly DependencyProperty IsPlainProperty = Register<bool>(nameof(IsPlain), false);
-        public static readonly DependencyProperty IsUnnamedProperty = Register<bool>(nameof(IsUnnamed), false);
         public static readonly DependencyProperty LineSizeProperty = Register<double>(nameof(LineSize), 0.0);
         public static readonly DependencyProperty StrokeHeightProperty = DependencyProperty.Register(
             nameof(StrokeHeight), typeof(double), typeof(NameOnStroke), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsArrange));
@@ -52,7 +51,6 @@ namespace KillerNotes.Controls
         public static readonly Avalonia.StyledProperty<object?> FillProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>(nameof(Fill));
         public static readonly Avalonia.StyledProperty<object?> GroundProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, object?>(nameof(Ground));
         public static readonly Avalonia.StyledProperty<bool> IsPlainProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(IsPlain));
-        public static readonly Avalonia.StyledProperty<bool> IsUnnamedProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(IsUnnamed));
         public static readonly Avalonia.StyledProperty<double> LineSizeProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, double>(nameof(LineSize));
         public static readonly Avalonia.StyledProperty<double> StrokeHeightProperty = Avalonia.AvaloniaProperty.Register<NameOnStroke, double>(nameof(StrokeHeight));
         public static readonly Avalonia.StyledProperty<bool> HasStrokeProperty =Avalonia.AvaloniaProperty.Register<NameOnStroke, bool>(nameof(HasStroke));
@@ -61,7 +59,7 @@ namespace KillerNotes.Controls
 
         static NameOnStroke()
         {
-            foreach (var property in new Avalonia.AvaloniaProperty[] { InkProperty, OwnerProperty, FillProperty, GroundProperty, IsPlainProperty, IsUnnamedProperty, LineSizeProperty, GrayProperty })
+            foreach (var property in new Avalonia.AvaloniaProperty[] { InkProperty, OwnerProperty, FillProperty, GroundProperty, IsPlainProperty,LineSizeProperty, GrayProperty })
                 property.Changed.AddClassHandler<NameOnStroke>((name, _) => name.Update());
             StrokeHeightProperty.Changed.AddClassHandler<NameOnStroke>((name, _) => name.InvalidateArrange());
             LettersProperty.Changed.AddClassHandler<NameOnStroke>((name, _) => name.LettersChanged?.Invoke());
@@ -82,9 +80,6 @@ namespace KillerNotes.Controls
 
         /// <summary>The name is being typed.</summary>
         public bool IsPlain { get => GetValue(IsPlainProperty) is true; set => SetValue(IsPlainProperty, value); }
-
-        /// <summary>It is only what stands there until a name is typed. That has a stroke only in a color somebody picked.</summary>
-        public bool IsUnnamed { get => GetValue(IsUnnamedProperty) is true; set => SetValue(IsUnnamedProperty, value); }
 
         /// <summary>The size of a group's name without a stroke. The row stays as high as that makes it. 0 for a note, whose name keeps its size.</summary>
         public double LineSize { get => GetValue(LineSizeProperty) is double size ? size : 0; set => SetValue(LineSizeProperty, value); }
@@ -113,7 +108,7 @@ namespace KillerNotes.Controls
         private void Update()
         {
             var ink = IsPlain || SystemParameters.HighContrast || !HasMarker ? null
-                : Ink as SolidColorBrush ?? (IsUnnamed ? null : GetValue(GrayProperty) as SolidColorBrush);
+                : Ink as SolidColorBrush ?? GetValue(GrayProperty) as SolidColorBrush;
             if (HasStroke != (ink != null)) { HasStroke = ink != null; InvalidateMeasure(); }
             if (ink == null)
             {

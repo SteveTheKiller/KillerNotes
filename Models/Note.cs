@@ -39,7 +39,6 @@ namespace KillerNotes.Models
                 if (_title == value) return;
                 _title = value;
                 OnChanged(nameof(Title));
-                OnChanged(nameof(IsUnnamed));
                 OnChanged(nameof(AutomationName));
             }
         }
@@ -166,9 +165,6 @@ namespace KillerNotes.Models
         public bool HasTitleColor => TitleColor.Length > 0;
         /// <summary>Whose stroke stands behind the title (Controls/NameOnStroke.cs): the same shape under every name the note gets.</summary>
         public string StrokeOwner => "note " + Id;
-        /// <summary>The title is still what a new note starts with.</summary>
-        public bool IsUnnamed => HasNoName(Title);
-        internal static bool HasNoName(string? title) => string.IsNullOrWhiteSpace(title) || title == Services.LocaleManager.Loc("Str_Untitled");
         public Brush? TitleBrush
         {
             get
