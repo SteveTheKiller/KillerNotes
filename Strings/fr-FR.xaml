@@ -309,6 +309,11 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Barré</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Surligner</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Date de création</sys:String>
+    <sys:String x:Key="Str_Ctx_DeleteForever_Short">Effacer à jamais</sys:String>
+    <sys:String x:Key="Str_KS_Spell_Short">Fautes</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR_Short">Effacer à droite</sys:String>
+    <sys:String x:Key="Str_Kb_SelectAll_Short">Tout choisir</sys:String>
+    <sys:String x:Key="Str_TT_Lock_Short">Verrou</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Tout remplacer</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Taille des icônes du panneau latéral</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Panneau latéral à gauche / droite</sys:String>

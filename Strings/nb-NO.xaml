@@ -561,6 +561,16 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Gjennomstreking</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Uthev</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Opprettet</sys:String>
+    <sys:String x:Key="Str_Ctx_CollapseAll_Short">Skjul alle</sys:String>
+    <sys:String x:Key="Str_Ctx_Restore_Short">Hent tilbake</sys:String>
+    <sys:String x:Key="Str_Ctx_SubTop_Short">Grupper øverst</sys:String>
+    <sys:String x:Key="Str_KS_NewSubgroup_Short">Gruppe under</sys:String>
+    <sys:String x:Key="Str_KS_AppSize_Short">Appens størrelse</sys:String>
+    <sys:String x:Key="Str_KS_RailSize_Short">Ikonenes størrelse</sys:String>
+    <sys:String x:Key="Str_KS_Spell_Short">Stavefeil</sys:String>
+    <sys:String x:Key="Str_KS_Strike_Short">Strek over</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap_Short">Bryt linjer</sys:String>
+    <sys:String x:Key="Str_Kb_Shortcuts_Short">Snarveier</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Erstatt alle</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Størrelse på ikonene i sidepanelet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytt sidepanelet til venstre / høyre</sys:String>

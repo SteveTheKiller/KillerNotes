@@ -31,6 +31,7 @@
     <Compile Include="..\KillerNotes.Engine.Tests\PretendDevices.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\OtherDevice.cs" />
     <Compile Include="..\KillerNotes.Engine.Tests\SecondDevice.cs" />
+    <Compile Include="..\KillerNotes.Tests\KeyboardMapWords.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(SqlCipherLibrary)' != ''">

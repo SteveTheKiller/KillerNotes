@@ -413,6 +413,11 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Přeškrtnutí</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Zvýraznění</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Datum vytvoření</sys:String>
+    <sys:String x:Key="Str_Btn_Install_Short">Instalace</sys:String>
+    <sys:String x:Key="Str_Btn_Update_Short">Nová verze</sys:String>
+    <sys:String x:Key="Str_Ctx_RenameGroup_Short">Nový název</sys:String>
+    <sys:String x:Key="Str_KS_Rename_Short">Nový název</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR_Short">Smazat vpravo</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Nahradit vše</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Velikost ikon postranního panelu</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Postranní panel vlevo / vpravo</sys:String>

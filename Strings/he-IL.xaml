@@ -485,6 +485,8 @@
     <sys:String x:Key="Str_KS_Strike_Key">קו חוצה</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">סימון</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">תאריך יצירה</sys:String>
+    <sys:String x:Key="Str_Dict_VolumeDown_Short">הנמכת קול</sys:String>
+    <sys:String x:Key="Str_Dict_VolumeUp_Short">הגברת קול</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">החלפת הכול</sys:String>
     <sys:String x:Key="Str_KS_RailSize">גודל הסמלים בסרגל הצד</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">העברת סרגל הצד ימינה / שמאלה</sys:String>

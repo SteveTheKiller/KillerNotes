@@ -369,7 +369,7 @@ namespace KillerNotes.Shell
 
         /// <summary>What a paper key can say, the best first: the action's name, or a short one where it has one. A short one that no
         /// card has, or that all Killer apps share, stands beside the long one in the language file, under the same name with _Key
-        /// behind it. The line under the
+        /// behind it. Only a language whose word is still wider than the key has a third one, with _Short behind it. The line under the
         /// board always has the whole name.</summary>
         private IEnumerable<string> KbKeyWords(string label)
         {
@@ -380,6 +380,7 @@ namespace KillerNotes.Shell
                 "Str_KS_ShowList" or "Str_KS_ShowKeyboard" => KbSentence(Loc(KbShort[label])),   // the switch has them in capitals, which are wider
                 _ => (TryFindResource(label + "_Key") as string ?? Loc(KbShort.TryGetValue(label, out var brief) ? brief : label)).TrimEnd('.', '…', ' '),
             };
+            if (TryFindResource(label + "_Short") is string own) yield return own;
             if (KbShorter.TryGetValue(label, out var briefer)) yield return Loc(briefer);
         }
 

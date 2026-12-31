@@ -563,6 +563,10 @@ Deixe as duas caixas vazias para compartilhar sem senha.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Tachado</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Realçar</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Data de criação</sys:String>
+    <sys:String x:Key="Str_Ctx_ShareNote_Short">Enviar</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR_Short">Excluir à direita</sys:String>
+    <sys:String x:Key="Str_Preview_Rendered_Short">Prévia</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Short">Ajustes</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Substituir tudo</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Tamanho dos ícones da barra lateral</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Mover barra lateral para a esquerda / direita</sys:String>

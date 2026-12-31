@@ -463,6 +463,8 @@ Zostaw oba pola puste, aby udostępnić bez hasła.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Przekreśl</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Wyróżnienie</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Data utworzenia</sys:String>
+    <sys:String x:Key="Str_Kb_Bold_Short">Gruby druk</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Short">Zakreśl</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Zamień wszystko</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Rozmiar ikon na pasku bocznym</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Przesuń pasek boczny w lewo/w prawo</sys:String>

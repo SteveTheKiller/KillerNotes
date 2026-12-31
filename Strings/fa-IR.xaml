@@ -485,6 +485,9 @@
     <sys:String x:Key="Str_KS_Strike_Key">خط‌خورده</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">برجسته‌سازی</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">تاریخ ایجاد</sys:String>
+    <sys:String x:Key="Str_Ctx_ShareNote_Short">هم‌رسانی</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap_Short">شکستن خط</sys:String>
+    <sys:String x:Key="Str_Kb_Highlight_Short">هایلایت</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">جایگزینی همه</sys:String>
     <sys:String x:Key="Str_KS_RailSize">اندازهٔ نمادهای نوار کناری</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">جابه‌جایی نوار کناری به راست / چپ</sys:String>

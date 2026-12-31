@@ -98,6 +98,23 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        /// <summary>A name that is too long for its key is left out. The language's file then needs a shorter one, under the action's name
+        /// with _Short behind it.</summary>
+        [Fact]
+        public Task EveryKeyOnTheMapSaysWhatItDoesInEveryLanguage() => RealWindow.Run(async real =>
+        {
+            Call(real, "ToggleShortcutsOverlay");
+            Call(real, "ApplyShortcutView", true, false);
+            await Task.Delay(400);
+            real.Settle();
+            try
+            {
+                var missing = KillerNotes.Tests.KeyboardMapWords.Missing((Shell.MainWindow)(object)real.Window);
+                Assert.True(missing.Count == 0, $"{missing.Count} keys have no word:\n" + string.Join("\n", missing));
+            }
+            finally { Call(real, "FadeOverlayOut", real.Named<Control>("ShortcutsOverlay")); await Task.Delay(400); }
+        });
+
         private static string? Cap(Border key) => key.GetVisualDescendants().OfType<TextBlock>().First().Text;
 
         private static object? Call(RealWindow real, string name, params object?[] with) =>

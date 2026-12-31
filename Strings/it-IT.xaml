@@ -536,6 +536,11 @@ Lascia entrambe le caselle vuote per condividere senza.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Barrato</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Evidenzia</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Data di creazione</sys:String>
+    <sys:String x:Key="Str_Ctx_SubTop_Short">Interni in cima</sys:String>
+    <sys:String x:Key="Str_KS_NewSubgroup_Short">Gruppo interno</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR_Short">Elimina a destra</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Short">Opzioni</sys:String>
+    <sys:String x:Key="Str_TT_FindRegex_Short">Regex</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Sostituisci tutto</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Dimensione delle icone della barra laterale</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Sposta barra laterale sinistra / destra</sys:String>

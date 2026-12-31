@@ -534,6 +534,17 @@ Lämna båda rutorna tomma för att dela utan lösenord.</sys:String>
     <sys:String x:Key="Str_KS_Strike_Key">Stryk över</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Markera</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Skapad</sys:String>
+    <sys:String x:Key="Str_Ctx_EmptyTrash_Short">Töm korgen</sys:String>
+    <sys:String x:Key="Str_Kb_Trash_Short">Korgen</sys:String>
+    <sys:String x:Key="Str_Ctx_SubTop_Short">Grupper överst</sys:String>
+    <sys:String x:Key="Str_KS_NewSubgroup_Short">Grupp under</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard_Short">Tangenter</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap_Short">Bryt rader</sys:String>
+    <sys:String x:Key="Str_Kb_AlignJ_Short">Raka kanter</sys:String>
+    <sys:String x:Key="Str_Kb_HideMentions_Short">Omnämnt</sys:String>
+    <sys:String x:Key="Str_TT_CollapseMentions_Short">Omnämnt</sys:String>
+    <sys:String x:Key="Str_Kb_Shortcuts_Short">Genvägar</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Short">Anpassa</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Ersätt alla</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Flytta sidofältet till vänster/höger</sys:String>

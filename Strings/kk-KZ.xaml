@@ -536,6 +536,17 @@
     <sys:String x:Key="Str_KS_Strike_Key">Сызып тастау</sys:String>
     <sys:String x:Key="Str_Kb_Highlight_Key">Бояп белгілеу</sys:String>
     <sys:String x:Key="Str_TT_SortTimeOff_Key">Жасалған күні</sys:String>
+    <sys:String x:Key="Str_KS_About_Short">Туралы</sys:String>
+    <sys:String x:Key="Str_KS_CloseTab_Short">Жабу</sys:String>
+    <sys:String x:Key="Str_KS_ShowKeyboard_Short">Пернелер</sys:String>
+    <sys:String x:Key="Str_KS_WordWrap_Short">Жолды бөлу</sys:String>
+    <sys:String x:Key="Str_Kb_AlignJ_Short">Ені бойынша</sys:String>
+    <sys:String x:Key="Str_Kb_DelWordR_Short">Оң сөзді жою</sys:String>
+    <sys:String x:Key="Str_Kb_Heading_Short">Тақырып</sys:String>
+    <sys:String x:Key="Str_Kb_Shortcuts_Short">Пернелер</sys:String>
+    <sys:String x:Key="Str_Settings_Title_Short">Баптау</sys:String>
+    <sys:String x:Key="Str_Sync_Title_Short">Синхрон</sys:String>
+    <sys:String x:Key="Str_TT_Databases_Short">Дерекқор</sys:String>
     <sys:String x:Key="Str_TT_SidebarReplaceAll_Key">Барлығын ауыстыру</sys:String>
     <sys:String x:Key="Str_KS_RailSize">Бүйірлік панель белгішелерінің өлшемі</sys:String>
     <sys:String x:Key="Str_KS_SidebarSide">Бүйірлік панельді солға / оңға жылжыту</sys:String>

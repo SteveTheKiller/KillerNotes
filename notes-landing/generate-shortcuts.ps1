@@ -48,7 +48,8 @@ function Get-Key([string]$category, [string]$label) {
         elseif ($short.ContainsKey($label)) { Get-Label $short[$label] }
         else { Get-Label $label }
     $key = @($category, (Get-Label $label), $name.TrimEnd('.', [char]0x2026, ' '))
-    if ($shorter.ContainsKey($label)) { $key += Get-Label $shorter[$label] }
+    if ($labels.ContainsKey($label + '_Short')) { $key += $labels[$label + '_Short'] }
+    elseif ($shorter.ContainsKey($label)) { $key += Get-Label $shorter[$label] }
     return ,$key
 }
 function Get-LocalizedHelp([string]$locale) {
