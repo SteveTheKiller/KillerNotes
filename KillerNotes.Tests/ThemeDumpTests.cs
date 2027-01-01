@@ -42,7 +42,7 @@ namespace KillerNotes.Tests
             var themeType = assembly.GetType("KillerNotes.Services.Theme", true)!;
             var accentType = assembly.GetType("KillerNotes.Services.Accent", true)!;
             assembly.GetType("KillerNotes.Services.AppTheme")?.GetMethod("Configure", Any)?.Invoke(null, null);
-            var create = manager.GetMethod("CreateDictionary", Any);
+            var create = manager.GetMethod("CreateDictionary", Any, null, new[] { themeType, accentType }, null);
             var lines = new List<string>();
             try
             {

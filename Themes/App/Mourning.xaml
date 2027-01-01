@@ -12,4 +12,13 @@
     <SolidColorBrush x:Key="KnCatSearch" Color="#00b3ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatHelp"   Color="#39ff14" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatEdit"   Color="#ff901f" po:Freeze="True"/>
+    <!-- Syntax colors stand only on the note, which is dark in all eight colors, also where the window is light.
+         The usual ones, lightened until they can be read on the lightest of the eight (4.7:1). -->
+    <SolidColorBrush x:Key="Syn_Comment"  Color="#b6e9a1" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_String"   Color="#ffd1be" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_Number"   Color="#c9e2bc" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_Variable" Color="#aee2ff" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_Type"     Color="#78efd5" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_Operator" Color="#ffccfa" po:Freeze="True"/>
+    <SolidColorBrush x:Key="Syn_Keyword"  Color="#bbdfff" po:Freeze="True"/>
 </ResourceDictionary>

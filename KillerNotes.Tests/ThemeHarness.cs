@@ -18,7 +18,7 @@ namespace KillerNotes.Tests
             if (Application.ResourceAssembly == null) Application.ResourceAssembly = typeof(App).Assembly;
             _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             AppTheme.Configure();
-            var create = typeof(ThemeManager).GetMethod("CreateDictionary", Any)!;
+            var create = typeof(ThemeManager).GetMethod("CreateDictionary", Any, null, new[] { typeof(Theme), typeof(Accent) }, null)!;
             return (ResourceDictionary)create.Invoke(null, new object[] { theme, accent })!;
         }
 
