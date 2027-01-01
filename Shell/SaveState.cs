@@ -64,16 +64,18 @@ namespace KillerNotes.Shell
             if (PadlockGlyph == null) return;
             if (!NoteStore.IsOpen || _security.IsLocked)
             {
-                PadlockGlyph.Visibility = Visibility.Collapsed;
+                Padlock.Visibility = Visibility.Collapsed;
                 return;
             }
             bool encrypted = NoteStore.HasPassword;
             bool pending = _saveIndicator is SaveIndicator.Unsaved or SaveIndicator.Failed;
-            PadlockGlyph.Text = ((char)(encrypted && !pending ? 0xE72E : 0xE785)).ToString();
+            bool closed = encrypted && !pending;
+            Padlock.Icon = closed ? "footer-lock" : "footer-unlock";
+            PadlockGlyph.Text = ((char)(closed ? 0xE72E : 0xE785)).ToString();   // 98SE's and the contrast themes'
             string tip = Loc(!encrypted ? "Str_Privacy_Plain" : pending ? "Str_Privacy_Pending" : "Str_Privacy_Encrypted");
-            PadlockGlyph.ToolTip = tip;
+            Padlock.ToolTip = tip;
             AutomationProperties.SetName(PadlockGlyph, tip);
-            PadlockGlyph.Visibility = Visibility.Visible;
+            Padlock.Visibility = Visibility.Visible;
         }
 
         // ---- Tips ----

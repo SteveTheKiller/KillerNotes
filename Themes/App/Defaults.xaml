@@ -12,6 +12,8 @@
     <!-- The note tab's close button (NoteTabStrip.xaml). 98SE states a smaller one for its short Win98 tabs. -->
     <sys:Double x:Key="NoteTabCloseSize">24</sys:Double>
     <sys:Double x:Key="NoteTabCloseFontSize">17</sys:Double>
+    <!-- The X stands on the name's line, or its top would leave the open tab's stroke. -->
+    <Thickness x:Key="TabCloseMargin">4,-2,-4,-2</Thickness>
     <!-- The gap before a tab's name, so it stands clear of the torn start of its stroke. 98SE has no stroke. -->
     <Thickness x:Key="TabLabelInset">11,0,0,0</Thickness>
     <!-- The grain over the page and the fades at its top and bottom (MainWindow.xaml). -->

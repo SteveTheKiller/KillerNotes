@@ -167,7 +167,7 @@ namespace KillerNotes.Shell
             // DatabasesBtn stays live: Manage databases is the way to another notepad, or a new
             // one, when this password is lost (SecurityController.ApplyLockedSelection).
             BackupWarningBtn.Visibility = Visibility.Collapsed;   // names the notepad's backup state
-            PadlockGlyph.Visibility = Visibility.Collapsed;       // SaveState.cs - no notepad on screen
+            Padlock.Visibility = Visibility.Collapsed;            // SaveState.cs - no notepad on screen
             LockedPanel.Visibility = Visibility.Visible;
             Dispatcher.BeginInvoke(new Action(() => { if (LockedPanel.IsVisible) LockedUnlockBtn.Focus(); }), DispatcherPriority.Input);
         }
