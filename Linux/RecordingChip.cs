@@ -17,7 +17,7 @@ internal sealed record RecordingRef(string Hash, int DurationMs);
 /// picture.</summary>
 internal sealed class RecordingChip : IDrawnPicture
 {
-    private const double High = 38, Gap = 2, WaveAt = 32, WaveWide = 140, WaveHigh = 22, LengthAt = WaveAt + WaveWide + 8;
+    private const double High = 38, Gap = 2, WaveAt = 32, WaveWide = 140, WaveHigh = 22, BarStep = 3, LengthAt = WaveAt + WaveWide + 8;
 
     private readonly float[] _peaks;
     private readonly double _lengthWide;
@@ -26,7 +26,7 @@ internal sealed class RecordingChip : IDrawnPicture
     {
         Recording = recording;
         byte[]? wav = AudioCodec.ToPcm(payload);
-        _peaks = wav == null ? [] : WavEdit.Envelope(wav, 70);
+        _peaks = wav == null ? [] : WavEdit.Envelope(wav, (int)(WaveWide / BarStep));
         _lengthWide = Text(DurationText.Format(recording.DurationMs), "Consolas", 11, null).Width;
         Size = new(Math.Ceiling(LengthAt + _lengthWide + 2 + 8 + 18 + 6 + 8 + 1), High + 2 * Gap);
     }
@@ -76,11 +76,10 @@ internal sealed class RecordingChip : IDrawnPicture
     {
         // The line in the middle, so that a silent recording still looks like one.
         context.FillRectangle(brush, new Rect(wave.X, wave.Center.Y - 0.5, wave.Width, 1));
-        int room = (int)(wave.Width / 3), step = Math.Max(1, (int)Math.Ceiling(_peaks.Length / (double)room));
-        for (int i = 0, bar = 0; i < _peaks.Length && bar < room; i += step, bar++)
+        for (int i = 0; i < _peaks.Length; i++)
         {
             double half = Math.Max(0.5, _peaks[i] * (wave.Height / 2 - 1) * scale);
-            context.FillRectangle(brush, new Rect(wave.X + bar * 3, wave.Center.Y - half, 2, half * 2));
+            context.FillRectangle(brush, new Rect(wave.X + i * BarStep, wave.Center.Y - half, 2, half * 2));
         }
     }
 
