@@ -20,8 +20,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way, where a new subgroup landed on its own. The command line's trash list shows each note's dates, and a refused conversion says what would be lost.
 - Buttons are no longer cut off: Close in the German Sync window, Cancel in the color picker in many languages, and New note on narrow phones.
 - On Windows and Linux, the theme and language menus scroll in a small window. Their last rows were cut off.
+- On Windows and Linux, tabs in a row of their own all get a little narrower before one goes in the list. In a narrow window the search box no longer runs under the notepad button.
 - The Maximize button turns into Restore as soon as the window is maximized, for screen readers and in its tooltip too.
-- On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version.
+- On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
+- Notes without a group take a new theme's accent while the graph is open.
 - On Windows, the footer's text is no longer oversized in Chinese, Japanese, Korean, Arabic and other languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 - A file name typed with a dot at its end is saved with one dot before its type instead of two.
 
@@ -40,7 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Voice recordings go along when you export or copy a note: as sound in a web page and, on Windows and Linux, beside a Markdown file, or as their transcription in any kind of file and in other programs.
 - A long recording shows its words as they are recognized, with the percentage, and starts a new paragraph after a long pause. Stop keeps the words so far, and closing the window or leaving the app meanwhile keeps the recording in the note. On Windows and Linux, the dictation window grows with the text and remembers a size you give it.
-- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet.
+- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved. Logging out waits when such a recording is behind the lock.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. On a phone held sideways or a tablet, the source is beside it.
 - Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown. Both are on the note's card.
 - Exposure, a 15th theme that looks like a damaged strip of film, in eight colors.
