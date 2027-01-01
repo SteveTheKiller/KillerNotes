@@ -40,8 +40,9 @@ namespace KillerNotes.Services
         /// <summary>
         /// Rewrites a saved theme name KillerNotes no longer uses before ThemeManager reads it.
         /// Ectoplasm and Malaise once held each other's palettes, so that swap is undone once, and
-        /// the four surviving palette-lab IDs move to their permanent names. Any other unknown
-        /// name falls back to the first-run theme inside ThemeManager.
+        /// the four surviving palette-lab IDs move to their permanent names. ThemeManager reads the
+        /// two as Delirium in teal and purple, which they are now. Any other unknown name falls back
+        /// to the first-run theme there.
         /// </summary>
         internal static void MigrateSavedTheme()
         {

@@ -28,7 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - KillerNotes has a new look in every theme but 98SE: buttons, tabs and lists cut from paper, square corners, and all new icons. The names of notes and groups stand on a marker stroke in their color.
-- Blood, Greed and Cyanotic are now one theme, Bruised, in eight colors, and the color you use stays as it is. Sepulchre and Mourning come in eight colors too, and the theme menu has a new order.
+- Blood, Greed and Cyanotic are now one theme, Bruised, in eight colors, and Malaise and Ectoplasm are the teal and purple of Delirium. The color you use stays as it is. Delirium, Sepulchre and Mourning come in eight colors too, and the theme menu has a new order.
 - On Windows and Linux, `Alt+Shift+K` opens the theme menu instead of `Ctrl+Shift+A`, and `Alt+Shift+J` the language menu instead of `Alt+J`. New are `Ctrl+Q` to quit, `Alt+Shift+Y` for sync and `Ctrl+Shift+Z` for redo.
 - On Windows and Linux, the icons beside the note list are larger and come in three sizes, from a right-click there or with `Alt+Shift+Plus`, `Minus` and `0`. A click in the free space above them opens or closes the sidebar.
 - On Android, the icons in the side panel are about twice as large, and the lock and the list of notepads are among them.

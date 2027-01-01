@@ -9,7 +9,7 @@ namespace KillerNotes.Tests
         [Theory]
         [InlineData("#DD504B", "#404040")]   // Dark, red accent
         [InlineData("#22BB56", "#404040")]   // Dark, green accent
-        [InlineData("#EAD900", "#EAD900")]   // Ectoplasm: yellow text on its yellow hover
+        [InlineData("#EAD900", "#EAD900")]   // Delirium, purple: yellow text on its yellow hover
         [InlineData("#1B5E20", "#B2B2B2")]   // Light
         public void HoverTextReadsOnTheHoverFill(string accent, string fill)
         {

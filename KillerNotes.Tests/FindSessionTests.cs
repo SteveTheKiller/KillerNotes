@@ -232,7 +232,7 @@ namespace KillerNotes.Tests
                 Pump();
                 var adorner = new FindMatchAdorner(shell.Editor, shell.Window);
                 foreach (string theme in new[] { "Dark", "Light", "Black", "98SE", "TrashPolka", "Exposure", "Bruised",
-                    "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning" })
+                    "Decay", "Sepulchre", "Delirium", "Mourning" })
                 {
                     shell.Editor.Resources.MergedDictionaries.Clear();
                     shell.Editor.Resources.MergedDictionaries.Add(new ResourceDictionary

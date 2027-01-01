@@ -24,7 +24,10 @@ namespace KillerNotes.Tests
                     Assert.Equal((byte)255, divider.Color.A);
                     Assert.Equal(1d, divider.Opacity);
                     var sketch = Assert.IsType<SolidColorBrush>(palette["SketchMenuSeparatorBrush"]);
-                    if (theme == Theme.Delirium)
+                    // Delirium's teal and purple were Malaise and Ectoplasm, which had the card's edge there too.
+                    if (theme == Theme.Delirium && accent is Accent.Teal or Accent.Purple)
+                        Assert.Equal(((SolidColorBrush)palette["CardBorderBrush"]).Color, sketch.Color);
+                    else if (theme == Theme.Delirium)
                         Assert.Equal(Color.FromRgb(0x66, 0x66, 0x66), sketch.Color);
                     else
                         Assert.Same(palette["CardBorderBrush"], palette["SketchMenuSeparatorBrush"]);

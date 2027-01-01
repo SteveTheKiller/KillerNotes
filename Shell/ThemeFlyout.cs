@@ -17,7 +17,7 @@ namespace KillerNotes.Shell
         private static readonly Theme[] PickerThemes =
         [
             Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Exposure, Theme.Bruised,
-            Theme.Mourning, Theme.Sepulchre, Theme.Ectoplasm, Theme.Decay, Theme.Malaise, Theme.Delirium
+            Theme.Mourning, Theme.Delirium, Theme.Sepulchre, Theme.Decay
         ];
         private static readonly (Accent Accent, string Color)[] DarkStripColors =
         [(Accent.Red,"#DD504B"),(Accent.Orange,"#E8962C"), (Accent.Yellow, "#EAD900"),(Accent.Green,"#1EA54C"),(Accent.Teal,"#1FB8A8"),(Accent.Blue,"#4580D9"),(Accent.Purple,"#B982E3"), (Accent.Magenta, "#FF52C9")];
@@ -37,6 +37,8 @@ namespace KillerNotes.Shell
         [(Accent.Red,"#CC1A2B"),(Accent.Orange,"#E3701D"), (Accent.Yellow, "#EDD22E"),(Accent.Green,"#138A42"),(Accent.Teal,"#1A8888"),(Accent.Blue,"#1A7DB0"),(Accent.Purple,"#991FE8"), (Accent.Magenta, "#C63288")];
         private static readonly (Accent Accent, string Color)[] MourningStripColors =
         [(Accent.Red, "#D197A1"), (Accent.Orange, "#DBA682"), (Accent.Yellow, "#DBCD88"), (Accent.Green, "#9CB999"), (Accent.Teal, "#99CEC2"), (Accent.Blue, "#9EC5E1"), (Accent.Purple, "#AEA3C3"), (Accent.Magenta, "#C89EC3")];
+        private static readonly (Accent Accent, string Color)[] DeliriumStripColors =
+        [(Accent.Red,"#641D25"),(Accent.Orange,"#6E3A0C"), (Accent.Yellow, "#73510A"),(Accent.Green,"#0E4B31"),(Accent.Teal,"#365B58"),(Accent.Blue,"#17326F"),(Accent.Purple,"#5E1764"), (Accent.Magenta, "#6E144C")];
         private static readonly (Accent Accent, string Color)[] SepulchreStripColors =
         [(Accent.Red,"#8F5654"),(Accent.Orange,"#9D5113"), (Accent.Yellow, "#EDD14D"),(Accent.Green,"#507153"),(Accent.Teal,"#487074"),(Accent.Blue,"#4E6A8F"),(Accent.Purple,"#6E5F8C"), (Accent.Magenta, "#865772")];
         private readonly Dictionary<Theme, RadioButton> _themeRadios = [];
@@ -369,6 +371,7 @@ namespace KillerNotes.Shell
             Theme.Exposure => ExposureStripColors,
             Theme.Bruised => BruisedStripColors,
             Theme.Mourning => MourningStripColors,
+            Theme.Delirium => DeliriumStripColors,
             Theme.Sepulchre => SepulchreStripColors,
             _ => DarkStripColors,
         };
@@ -397,6 +400,13 @@ namespace KillerNotes.Shell
                     shaded.GradientStops.Add(new GradientStop(own, 0));
                     shaded.GradientStops.Add(new GradientStop(Color.FromRgb((byte)(own.R * 0.84), (byte)(own.G * 0.84), (byte)(own.B * 0.84)), 1));
                     brush = shaded;
+                }
+                // Delirium selects in a second color too, and its windows go from one color to another. A pill shows both, from top to bottom.
+                else if (family == Theme.Delirium && palette["BackgroundBrush"] is LinearGradientBrush ground)
+                {
+                    var both = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
+                    foreach (var stop in ground.GradientStops) both.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
+                    brush = both;
                 }
                 else if (palette["SelectionBg"] is Brush fill) brush = fill.CloneCurrentValue();
             }

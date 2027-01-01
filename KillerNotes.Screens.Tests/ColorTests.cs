@@ -76,14 +76,14 @@ namespace KillerNotes.Screens.Tests
         }
 
         // The order of the Windows app's menu (Shell/ThemeFlyout.cs). The accents are only there while one of the
-        // nine themes that take them is in use.
+        // ten themes that take them is in use.
         [Fact]
         public async Task TheThemesAreInTheirOrderAndOnlyThoseWithAccentsShowThem()
         {
             Start();
             await Phone.Run(Folder, phone =>
             {
-                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Exposure", "Bruised", "Mourning", "Sepulchre", "Ectoplasm", "Decay", "Malaise", "Delirium"];
+                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Exposure", "Bruised", "Mourning", "Delirium", "Sepulchre", "Decay"];
                 foreach (string theme in order)
                 {
                     phone.App.CloseAll();
@@ -96,7 +96,7 @@ namespace KillerNotes.Screens.Tests
                     Dialogs.Theme(phone.App);
                     phone.Settle();
                     int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
-                    Assert.Equal((theme, Array.IndexOf(order, theme) < 9 ? 8 : 0), (theme, accents));
+                    Assert.Equal((theme, theme == "Decay" ? 0 : 8), (theme, accents));
                     if (theme is "Trash Polka" or "Decay") phone.Picture("60-order-" + theme.Replace(" ", ""));
                 }
             }, Width, Height);
@@ -219,7 +219,7 @@ namespace KillerNotes.Screens.Tests
 
         [Theory]
         [InlineData("Dark", "EnUS", true)]
-        [InlineData("Delirium", "De", true)]   // no accents, and so no pills beside the themes
+        [InlineData("Decay", "De", true)]   // no accents, and so no pills beside the themes
         [InlineData("98SE", "EnUS", false)]
         [InlineData("Light", "HeIL", true)]
         public async Task TheFilmGrainIsOnTheGroundsAndCanBeTurnedOff(string theme, string language, bool has)
@@ -280,7 +280,7 @@ namespace KillerNotes.Screens.Tests
                 // It stays off in another theme, and comes back.
                 Dialogs.Theme(app);
                 phone.Settle();
-                phone.Tap(w["Theme_Ectoplasm"]);
+                phone.Tap(w["Theme_Delirium"]);
                 Look();
                 Assert.Equal(1, all["note"]);
                 Dialogs.Theme(app);

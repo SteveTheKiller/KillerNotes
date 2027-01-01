@@ -19,7 +19,7 @@ namespace KillerNotes.Tests
         [InlineData("Dark")]
         [InlineData("Light")]
         [InlineData("Black")]
-        [InlineData("Malaise")]
+        [InlineData("Delirium")]
         public void LockedPaneRendersGrainAndHonorsTheOffSwitch(string theme) => Sta.RunApplication(() =>
         {
             var root = new DirectoryInfo(AppContext.BaseDirectory);

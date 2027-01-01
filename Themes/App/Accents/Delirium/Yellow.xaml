@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <SolidColorBrush x:Key="BgCanvas" Color="#3b3241" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SettingsOpenRowBg" Color="#336387" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SliderTrack" Color="#cbcdc8" po:Freeze="True"/>
+</ResourceDictionary>

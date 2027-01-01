@@ -145,9 +145,9 @@ namespace KillerNotes.Screens.Tests
                 var settings = new Settings(file) { ["Theme"] = "Decay" };
                 settings.Set("FullScreen", true);
                 settings.Set("LockMinutes", 5);
-                settings["Theme"] = "Malaise";
+                settings["Theme"] = "Delirium";
                 var again = new Settings(file);
-                Assert.Equal(("Malaise", true, 5), (again["Theme"], again.Is("FullScreen"), again.Number("LockMinutes", 1)));
+                Assert.Equal(("Delirium", true, 5), (again["Theme"], again.Is("FullScreen"), again.Number("LockMinutes", 1)));
                 again["Theme"] = null;
                 Assert.Null(new Settings(file)["Theme"]);
                 File.WriteAllText(file, "{ nonsense");

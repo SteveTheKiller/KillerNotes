@@ -148,7 +148,7 @@ namespace KillerNotes.Linux.Window.Tests
                 graph.Show();
                 await Task.Delay(300);
                 var old = Accent(graph);
-                ThemeManager.Apply(Theme.Malaise);
+                ThemeManager.Apply(Theme.Delirium);
                 real.Settle();
                 Assert.NotEqual(old, Accent(graph));
                 Assert.All(Dots(graph), dot => Assert.Equal(Accent(graph), dot));

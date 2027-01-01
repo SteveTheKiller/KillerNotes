@@ -82,7 +82,7 @@ namespace KillerNotes.Screens.Tests
         public void BruisedStandsAfterExposureAndOpensInRed()
         {
             Assert.Equal(Array.IndexOf(Palette.Themes, "Exposure") + 1, Array.IndexOf(Palette.Themes, "Bruised"));
-            Assert.Equal(13, Palette.Themes.Length);
+            Assert.Equal(11, Palette.Themes.Length);
             Assert.True(Palette.HasAccents("Bruised"));
             Assert.Equal("Red", Palette.FirstAccent("Bruised"));
         }

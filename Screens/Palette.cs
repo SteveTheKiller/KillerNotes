@@ -12,7 +12,7 @@ namespace KillerNotes.Screens
     {
         /// <summary>In the order of the Windows app's list (Shell/ThemeFlyout.cs).</summary>
         internal static readonly string[] Themes =
-            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Exposure", "Bruised", "Mourning", "Sepulchre", "Ectoplasm", "Decay", "Malaise", "Delirium"];
+            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Exposure", "Bruised", "Mourning", "Delirium", "Sepulchre", "Decay"];
 
         internal static readonly string[] Accents = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Magenta"];
 
@@ -43,9 +43,9 @@ namespace KillerNotes.Screens
         internal double GrainOpacity { get; private set; }
         internal bool GrainHighlightsOnly { get; private set; }
 
-        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka" or "Exposure" or "Bruised" or "Sepulchre" or "Mourning";
+        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka" or "Exposure" or "Bruised" or "Mourning" or "Delirium" or "Sepulchre";
 
-        private static string BuiltInAccent(string theme) => theme switch { "TrashPolka" or "Bruised" => "Red", "Exposure" => "Orange", "Sepulchre" => "Teal", "Mourning" => "Purple", _ => "Green" };
+        private static string BuiltInAccent(string theme) => theme switch { "TrashPolka" or "Bruised" or "Delirium" => "Red", "Exposure" => "Orange", "Sepulchre" => "Teal", "Mourning" => "Purple", _ => "Green" };
 
         /// <summary>What the Windows app starts with before anything is chosen (Services/AppTheme.cs).</summary>
         internal static string FirstAccent(string theme) => theme switch { "Black" => "Purple", "98SE" => "Blue", _ => BuiltInAccent(theme) };
@@ -53,18 +53,21 @@ namespace KillerNotes.Screens
         /// <summary>Where the accent of a theme is kept: each family of themes remembers its own.</summary>
         internal static string AccentSetting(string theme) => theme + "Accent";
 
-        /// <summary>Blood, Greed and Cyanotic were themes of their own until 2.1.0 and are Bruised in these colors now.</summary>
-        private static string? OldColor(string? theme) => theme switch { "Blood" => "Red", "Greed" => "Green", "Cyanotic" => "Blue", _ => null };
+        /// <summary>Until 2.1.0 these were themes of their own. Blood, Greed and Cyanotic are Bruised in these colors now, and Malaise
+        /// and Ectoplasm are Delirium.</summary>
+        private static string? OldColor(string? theme) => theme switch { "Blood" => "Red", "Greed" => "Green", "Cyanotic" => "Blue", "Malaise" => "Teal", "Ectoplasm" => "Purple", _ => null };
 
-        /// <summary>A setting of the look. An old name counts as Bruised every time it is read, and its color wins over one that was
-        /// saved for Bruised. It stays saved until something new is chosen.</summary>
+        private static string NameNow(string? oldTheme) => oldTheme is "Malaise" or "Ectoplasm" ? "Delirium" : "Bruised";
+
+        /// <summary>A setting of the look. An old name counts as the theme it is now every time it is read, and its color wins over one
+        /// that was saved for that theme. It stays saved until something new is chosen.</summary>
         internal static string? Kept(Settings settings, string name) => OldColor(settings["Theme"]) is not { } old ? settings[name]
-            : name == "Theme" ? "Bruised" : name == AccentSetting("Bruised") ? old : settings[name];
+            : name == "Theme" ? NameNow(settings["Theme"]) : name == AccentSetting(NameNow(settings["Theme"])) ? old : settings[name];
 
-        /// <summary>Keeps a choice. An old name's color is saved as Bruised's own before the name goes, so it is there after another theme.</summary>
+        /// <summary>Keeps a choice. An old name's color is saved for the theme it is now before the name goes, so it is there after another theme.</summary>
         internal static void Keep(Settings settings, string name, string value)
         {
-            if (name == "Theme" && OldColor(settings[name]) is { } old) settings[AccentSetting("Bruised")] = old;
+            if (name == "Theme" && OldColor(settings[name]) is { } old) settings[AccentSetting(NameNow(settings[name]))] = old;
             settings[name] = value;
         }
 

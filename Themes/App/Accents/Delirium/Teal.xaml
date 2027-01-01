@@ -1,0 +1,11 @@
+<!-- What KillerNotes had for Malaise, which is Delirium in teal now. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <SolidColorBrush x:Key="BgRecentPanel" Color="#394340" po:Freeze="True"/>
+    <SolidColorBrush x:Key="BgCanvas" Color="#343b3d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SettingsOpenRowBg" Color="#c2b280" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ContentPaneBrush" Color="#303638" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SketchMenuSeparatorBrush" Color="#4a5154" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SliderTrack" Color="#8a7f72" po:Freeze="True"/>
+</ResourceDictionary>

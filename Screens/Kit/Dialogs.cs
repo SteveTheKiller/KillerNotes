@@ -282,9 +282,10 @@ namespace KillerNotes.Screens
                     bool chosen = accent == k.P.Accent;
                     string name = w[Kit.AccentWord + accent];
                     // Each shows its accent the way a selection does. Bruised selects in a cream that is nearly the same in every
-                    // color, and Mourning in a second color. So there it shows the color itself, shaded as a selection is.
+                    // color, and Mourning in a second color. So there it shows the color itself, shaded as a selection is. Delirium
+                    // selects in a second color too, and there it shows both colors of its window.
                     var look = new Palette(k.P.Theme, accent);
-                    var face = k.P.Theme switch { "Bruised" => Shaded(look.Color("SelectionAccent")), "Mourning" => Shaded(look.Color("TableHeadPaperBrush")), _ => look["SelectionBg"] };
+                    var face = k.P.Theme switch { "Bruised" => Shaded(look.Color("SelectionAccent")), "Mourning" => Shaded(look.Color("TableHeadPaperBrush")), "Delirium" => Down(look["BackgroundBrush"]), _ => look["SelectionBg"] };
                     var ring = chosen ? k.P.Flat("TextBrush") : null;
                     var pill = k.Button(classic ? new Control() : new ColorPiece(face, pills.Children.Count, ring), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
                     (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
@@ -338,6 +339,11 @@ namespace KillerNotes.Screens
             var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(words), grain } };
             dialog = Custom(app, w[Kit.ThemeWord], all, beside: pills, below: line);
         }
+
+        // The colors of a brush from top to bottom.
+        private static IBrush Down(IBrush brush) => brush is not IGradientBrush across ? brush : new ImmutableLinearGradientBrush(
+            [.. across.GradientStops.Select(stop => new ImmutableGradientStop(stop.Offset, stop.Color))],
+            startPoint: new RelativePoint(0, 0, RelativeUnit.Relative), endPoint: new RelativePoint(0, 1, RelativeUnit.Relative));
 
         private static ImmutableLinearGradientBrush Shaded(Color color) => new(
             [new ImmutableGradientStop(0, color), new ImmutableGradientStop(1, Color.FromRgb((byte)(color.R * 0.84), (byte)(color.G * 0.84), (byte)(color.B * 0.84)))],
