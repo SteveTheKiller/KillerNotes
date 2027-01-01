@@ -108,6 +108,15 @@ namespace KillerNotes.Controls
             // A compact theme (98SE) has an inset of its own for every box, which would put the text over the magnifier.
             SearchBox.Resources["CompactInputPadding"] = new Thickness(left, 1, 2, 1);
             Tree.ItemsSource = _roots;
+#if NET48
+            // The scroll bar takes its room from the rows, so the headings give up the same. On Linux it lies over the rows.
+            Table.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
+            {
+                if (e.OriginalSource is not ScrollViewer viewer || (e.ViewportWidthChange == 0 && e.ExtentHeightChange == 0)) return;
+                double bar = Math.Max(0, viewer.ActualWidth - viewer.ViewportWidth - viewer.Padding.Left - viewer.Padding.Right);
+                HeaderRow.Margin = new Thickness(9, 4, 15 + bar, 0);
+            }));
+#endif
             RestoreSavedBounds();
             DialogScale.Apply(this, (FrameworkElement)Content!, DialogScale.Of(null), shrinks: true);
             if (DialogScale.Drawn(this) != 1) Loaded += (_, _) => WorkAreaFit.Fit(this, keepMargin: false);

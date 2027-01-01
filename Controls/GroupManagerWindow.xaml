@@ -198,23 +198,26 @@
                     <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
                             Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     <DockPanel>
-                        <Grid x:Name="HeaderRow" DockPanel.Dock="Top" Margin="12,6,18,4">
+                        <!-- The pieces and the rows' strips begin and end together, and so do their words. -->
+                        <Grid x:Name="HeaderRow" local:HeadFace.IsRow="True" DockPanel.Dock="Top" Margin="9,4,15,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="120"/>
                                 <ColumnDefinition Width="120"/>
                             </Grid.ColumnDefinitions>
                             <!-- No Group column: the tree on the left already says which group this is. -->
-                            <Button x:Name="SortTitleBtn" Grid.Column="0" Style="{StaticResource MenuRowButton}" Tag="title" Click="Sort_Click"
+                            <Button x:Name="SortTitleBtn" Grid.Column="0" Style="{StaticResource ColHeaderBtn}" Tag="title" Click="Sort_Click"
                                     Content="{DynamicResource Str_Mgr_ColTitle}"/>
-                            <Button x:Name="SortModifiedBtn" Grid.Column="1" Style="{StaticResource MenuRowButton}" Tag="modified" Click="Sort_Click"
+                            <Button x:Name="SortModifiedBtn" Grid.Column="1" Style="{StaticResource ColHeaderBtn}" Tag="modified" Click="Sort_Click"
                                     Content="{DynamicResource Str_Mgr_ColModified}"/>
-                            <Button x:Name="SortTagsBtn" Grid.Column="2" Style="{StaticResource MenuRowButton}" Tag="tags" Click="Sort_Click"
+                            <Button x:Name="SortTagsBtn" Grid.Column="2" Style="{StaticResource ColHeaderBtn}" local:HeadFace.Room="0,3,0,1" Tag="tags" Click="Sort_Click"
                                     Content="{DynamicResource Str_Mgr_ColTags}"/>
                         </Grid>
-                        <Border DockPanel.Dock="Top" Height="1" Margin="8,0" Background="{DynamicResource CardBorderBrush}"/>
+                        <!-- 98SE has a line there, the other themes have the headings' pieces. -->
+                        <Border DockPanel.Dock="Top" Height="1" Margin="8,4,8,0" Background="{DynamicResource CardBorderBrush}"
+                                Visibility="{DynamicResource DialogPlainTitleVisibility}"/>
                         <Grid>
-                            <ListBox x:Name="Table" Background="Transparent" BorderThickness="0" SelectionMode="Extended"
+                            <ListBox x:Name="Table" AlternationCount="2" local:ScrollFade.Edges="All" Background="Transparent" BorderThickness="0" SelectionMode="Extended"
                                      Padding="4"
                                      HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
@@ -225,6 +228,30 @@
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource PickerRow}">
                                         <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                                        <!-- As in the file window's list with columns (PickerLineRow in FileDialog.xaml). -->
+                                        <Setter Property="Padding" Value="{DynamicResource PickerLinePadding}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <local:RowStrip x:Name="bg" Inset="4,0,10,0" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                                                    Padding="{TemplateBinding Padding}" Margin="{DynamicResource PickerLineMargin}">
+                                                        <ContentPresenter/>
+                                                    </local:RowStrip>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource FileRowAltBrush}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
                                     </Style>
                                 </ListBox.ItemContainerStyle>
                                 <ListBox.ItemTemplate>
@@ -279,7 +306,7 @@
                                             </StackPanel>
                                             <TextBlock Grid.Column="1" Text="{Binding ModifiedDisplay}" Opacity="0.75" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Text="{Binding Tags}" TextTrimming="CharacterEllipsis" Opacity="0.75"
-                                                       Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                       Margin="6,0,6,0" VerticalAlignment="Center"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>

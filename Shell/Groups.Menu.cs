@@ -70,9 +70,7 @@ namespace KillerNotes.Shell
 
         // The group rows scroll on their own, so the tile row under them stays in view however many groups there
         // are. The list is capped at the work area less the rest of the flyout, measured once it is laid out.
-        // While there is more past an edge, that edge carries the family scroll fade (OverlayScrollViewer's
-        // gradients), ramped over the fade's own height so it never pops (KillerShell TreePanel.SyncTreeEdgeFades)
-        // and scaled by EdgeFadeOpacity, which is 0 on 98SE.
+        // It fades out at an edge with more past it (Controls/ScrollFade.cs).
         private static MenuItem ScrollingGroupList(StackPanel rows)
         {
             var scroll = new ScrollViewer
@@ -80,38 +78,7 @@ namespace KillerNotes.Shell
                 Name = "GroupList", Content = rows, Focusable = false, CanContentScroll = false,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             };
-            static Border Fade(string name, bool top)
-            {
-                var stops = top
-                    ? new GradientStopCollection { new(Color.FromArgb(0x50, 0, 0, 0), 0), new(Color.FromArgb(0x22, 0, 0, 0), 0.35), new(Colors.Transparent, 1) }
-                    : new GradientStopCollection { new(Colors.Transparent, 0), new(Color.FromArgb(0x22, 0, 0, 0), 0.65), new(Color.FromArgb(0x50, 0, 0, 0), 1) };
-                var fade = new Border
-                {
-                    Name = name, Height = top ? 24 : 28, Opacity = 0, IsHitTestVisible = false,
-                    VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom,
-                    Background = new LinearGradientBrush { GradientStops = stops, StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) },
-                };
-                if (top)
-                {
-                    fade.BorderThickness = new Thickness(0, 1, 0, 0);
-                    fade.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
-                }
-                return fade;
-            }
-            var fadeTop = Fade("GroupFadeTop", true);
-            var fadeBottom = Fade("GroupFadeBottom", false);
-            var host = new Grid();
-            host.Children.Add(scroll);
-            host.Children.Add(fadeTop);
-            host.Children.Add(fadeBottom);
-
-            void Sync()
-            {
-                double strength = scroll.TryFindResource("EdgeFadeOpacity") is double s ? s : 1;
-                fadeTop.Opacity = Math.Min(1, Math.Max(0, scroll.VerticalOffset) / fadeTop.Height) * strength;
-                fadeBottom.Opacity = Math.Min(1, Math.Max(0, scroll.ScrollableHeight - scroll.VerticalOffset) / fadeBottom.Height) * strength;
-            }
-            scroll.ScrollChanged += (_, _) => Sync();
+            Controls.ScrollFade.SetEdges(scroll, Controls.FadeEdges.Top | Controls.FadeEdges.Bottom);
             // The flyout's own scroller is capped at the work area; whatever it would have to scroll is taken off the
             // group list instead, so the flyout itself never scrolls and the tiles stay in view.
             ScrollViewer? outer = null;
@@ -128,15 +95,14 @@ namespace KillerNotes.Shell
             }
             scroll.Loaded += (_, _) =>
             {
-                if (outer != null) { Fit(null, null); Sync(); return; }
-                for (DependencyObject? at = VisualTreeHelper.GetParent(host); at != null; at = VisualTreeHelper.GetParent(at))
+                if (outer != null) { Fit(null, null); return; }
+                for (DependencyObject? at = VisualTreeHelper.GetParent(scroll); at != null; at = VisualTreeHelper.GetParent(at))
                     if (at is ScrollViewer sv) { outer = sv; break; }
                 if (outer == null) return;
                 outer.ScrollChanged += Fit;
                 Fit(null, null);
-                Sync();
             };
-            return KillerFamily.Controls.CardBuilder.Slot(host, new Thickness(0));
+            return KillerFamily.Controls.CardBuilder.Slot(scroll,new Thickness(0));
         }
 
         // The snapshot from menu-open is normally right, but re-read the live selection

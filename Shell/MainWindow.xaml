@@ -369,7 +369,7 @@
                         HorizontalAlignment="Left" VerticalAlignment="Top"
                         Visibility="Collapsed" Opacity="0"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="MenuBackgroundBrush"
-                        Background="{DynamicResource MenuBackgroundBrush}" BorderBrush="{DynamicResource MenuBorderBrush}"
+                        Background="{DynamicResource MenuBackgroundBrush}" controls:PaneEdge.Line="{DynamicResource MenuBorderBrush}"
                         BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
                     <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
@@ -1549,42 +1549,6 @@
                             </DataTemplate>
                         </ListBox.Resources>
                     </ListBox>
-                    <!-- Top counterpart to NotesFade: appears only after the list has moved away
-                         from its first row, matching KillerShell/KillerPDF's bidirectional hint. -->
-                    <Border x:Name="NotesTopFade" Height="28" VerticalAlignment="Top" Margin="0,0,12,0"
-                            Opacity="{DynamicResource EdgeFadeOpacity}"
-                            IsHitTestVisible="False" Visibility="Collapsed">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#FF000000" Offset="0"/>
-                                <GradientStop Color="#00000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <Border Background="{DynamicResource SurfaceBrush}"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                        </Grid>
-                    </Border>
-                    <!-- Bottom fade overlay: the last rows fade into the chrome while the list
-                         overflows and is not at the bottom (Sidebar.cs toggles Visibility). Inset
-                         12px on the right to clear the scrollbar. The overlay IS the chrome -
-                         BackgroundBrush + the same grain - under a top-transparent to bottom-opaque
-                         mask, so it fades into an exact match for the sidebar/footer (never darker,
-                         grain intact) rather than a flat black patch. -->
-                    <Border x:Name="NotesFade" Height="28" VerticalAlignment="Bottom" Margin="0,0,12,0"
-                            Opacity="{DynamicResource EdgeFadeOpacity}"
-                            IsHitTestVisible="False" Visibility="Collapsed">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#00000000" Offset="0"/>
-                                <GradientStop Color="#FF000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <Border Background="{DynamicResource SurfaceBrush}"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                        </Grid>
-                    </Border>
 
                     <!-- Killculator (F5): a themed adding-machine docked in the row BELOW the notes
                          list, so the list shrinks and stays visible above it. Opaque + grain to read
@@ -2459,38 +2423,6 @@
                         </RichTextBox.ContextMenu>
                     </RichTextBox>
                     </AdornerDecorator>
-                    <!-- Scroll fades over the note text (EditorFade.cs): the pane itself - its color and the
-                         note pane's 0.20 grain - under a gradient mask, shown only while there is more to
-                         scroll that way. Inset 12px on the right to clear the scrollbar. -->
-                    <Border x:Name="EditorTopFade" Grid.Column="1" Height="28" VerticalAlignment="Top" Margin="0,0,12,0"
-                            Opacity="{DynamicResource EdgeFadeOpacity}" IsHitTestVisible="False" Visibility="Collapsed" Panel.ZIndex="5">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#FF000000" Offset="0"/>
-                                <GradientStop Color="#00000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <!-- The pane's own pinned ink under Trash Polka, so the fade blends into it. -->
-                            <Border Background="{DynamicResource ContentPaneBrush}"
-                                    controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource PageGrainOpacity}" Visibility="{DynamicResource FilmGrainVisibility}"/>
-                        </Grid>
-                    </Border>
-                    <Border x:Name="EditorBottomFade" Grid.Column="1" Height="28" VerticalAlignment="Bottom" Margin="0,0,12,0"
-                            Opacity="{DynamicResource EdgeFadeOpacity}" IsHitTestVisible="False" Visibility="Collapsed" Panel.ZIndex="5">
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#00000000" Offset="0"/>
-                                <GradientStop Color="#FF000000" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Grid>
-                            <Border Background="{DynamicResource ContentPaneBrush}"
-                                    controls:ThemeMotif.Part="Window" controls:ThemeMotif.BaseBrush="ContentPaneBrush" controls:ThemeMotif.Page="True"/>
-                            <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource PageGrainOpacity}" Visibility="{DynamicResource FilmGrainVisibility}"/>
-                        </Grid>
-                    </Border>
                     <!-- The preview's FlowDocument viewer is created on first preview open and
                          dropped on Source (Preview.cs). -->
                     <!-- SidePaneBrush, the menu and format bar surface (ThemeManager), so the
@@ -2547,7 +2479,7 @@
                             <TextBlock Grid.Row="0" Text="{DynamicResource Str_Outline_Title}" FontSize="10.5"
                                        FontWeight="SemiBold" Margin="14,8,8,4"
                                        Foreground="{DynamicResource DimTextBrush}"/>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" controls:ScrollFade.Edges="All"
                                           HorizontalScrollBarVisibility="Disabled">
                                 <ListBox x:Name="OutlineList" Margin="0,2,0,8" Style="{StaticResource ShortcutNavigationList}"
                                          AutomationProperties.Name="{DynamicResource Str_Outline_Title}"
@@ -3146,7 +3078,7 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border x:Name="AboutCardFace" Background="{DynamicResource OverlayWindowBrush}" BorderBrush="{DynamicResource OverlayEdgeBrush}"
+                <Border x:Name="AboutCardFace" Background="{DynamicResource OverlayWindowBrush}" controls:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
                         controls:ThemeMotif.Part="Split" controls:ThemeMotif.BaseBrush="OverlayWindowBrush"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
@@ -3362,7 +3294,7 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border Background="{DynamicResource OverlayWindowBrush}" BorderBrush="{DynamicResource OverlayEdgeBrush}"
+                <Border Background="{DynamicResource OverlayWindowBrush}" controls:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
                         controls:ThemeMotif.Part="Split" controls:ThemeMotif.BaseBrush="OverlayWindowBrush"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
@@ -3511,7 +3443,7 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource OverlayEdgeBrush}"
+                <Border Background="{DynamicResource BackgroundBrush}" controls:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -3546,9 +3478,7 @@
                         <ScrollViewer Grid.Row="1" Style="{StaticResource OverlayScrollViewer}"
                                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <ScrollViewer.Resources>
-                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>
-                                <CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius>
-                            </ScrollViewer.Resources>
+                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>                            </ScrollViewer.Resources>
                         <StackPanel Margin="18,14,18,18">
                             <!-- Inner title hides when the caption band already says it (flat
                                  themes) - WordmarkVisibility is the existing fancy-vs-flat switch. -->
@@ -3638,7 +3568,7 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <icons:PickerBorder x:Name="ShortcutsCardFace" Background="{DynamicResource OverlayWindowBrush}" BorderBrush="{DynamicResource OverlayEdgeBrush}"
+                <icons:PickerBorder x:Name="ShortcutsCardFace" Background="{DynamicResource OverlayWindowBrush}" controls:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
                         controls:ThemeMotif.Part="Split" controls:ThemeMotif.BaseBrush="OverlayWindowBrush"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
@@ -3657,9 +3587,7 @@
                                       CanContentScroll="False" PanningMode="VerticalOnly" Focusable="False"
                                       PreviewMouseWheel="ShortcutScroller_PreviewMouseWheel">
                             <ScrollViewer.Resources>
-                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>
-                                <CornerRadius x:Key="ScrollCueCorners">5</CornerRadius>
-                            </ScrollViewer.Resources>
+                                <Thickness x:Key="ScrollBarClearance">0,32,0,0</Thickness>                            </ScrollViewer.Resources>
                         <StackPanel Margin="24,18,24,18">
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>

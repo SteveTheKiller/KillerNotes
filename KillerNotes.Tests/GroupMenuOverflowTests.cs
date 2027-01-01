@@ -54,29 +54,26 @@ namespace KillerNotes.Tests
         public void TheGroupListFadesOnlyTheEdgesWithMorePastThem() => WithGroupFlyout(120, (window, menu) =>
         {
             var list = GroupList(menu);
-            var top = Elements(menu).OfType<FrameworkElement>().Single(e => e.Name == "GroupFadeTop");
-            var bottom = Elements(menu).OfType<FrameworkElement>().Single(e => e.Name == "GroupFadeBottom");
             void Settle() => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
-            Assert.False(top.IsHitTestVisible || bottom.IsHitTestVisible, "Fades never take clicks.");
-            Assert.Equal(0, top.Opacity, 3);
-            Assert.Equal(1, bottom.Opacity, 3);
+            Assert.Equal((0, 1), Faded(list));
             list.ScrollToVerticalOffset(list.ScrollableHeight / 2); Settle();
-            Assert.Equal(1, top.Opacity, 3);
-            Assert.Equal(1, bottom.Opacity, 3);
+            Assert.Equal((1, 1), Faded(list));
             list.ScrollToVerticalOffset(4); Settle();
-            Assert.InRange(top.Opacity, 0.01, 0.99);   // ramped over the fade's height, never a pop
+            Assert.InRange(Faded(list).Top, 0.01, 0.99);   // it comes in with the first pixels, never a pop
             list.ScrollToEnd(); Settle();
-            Assert.Equal(1, top.Opacity, 3);
-            Assert.Equal(0, bottom.Opacity, 3);
+            Assert.Equal((1, 0), Faded(list));
         });
 
-        [Fact]
-        public void AShortGroupListHasNoFades() => WithGroupFlyout(3, (window, menu) =>
+        // How much of the rows is gone at the top and at the bottom edge, from 0 to 1.
+        private static (double Top, double Bottom) Faded(ScrollViewer list)
         {
-            var fades = Elements(menu).OfType<FrameworkElement>().Where(e => e.Name is "GroupFadeTop" or "GroupFadeBottom").ToList();
-            Assert.Equal(2, fades.Count);
-            Assert.All(fades, f => Assert.Equal(0, f.Opacity, 3));
-        });
+            var rows = (UIElement)list.Template.FindName("PART_ScrollContentPresenter", list);
+            return rows.OpacityMask is LinearGradientBrush mask
+                ? (1 - mask.GradientStops[0].Color.A / 255.0, 1 - mask.GradientStops[mask.GradientStops.Count - 1].Color.A / 255.0) : (0, 0);
+        }
+
+        [Fact]
+        public void AShortGroupListHasNoFades() => WithGroupFlyout(3, (window, menu) => Assert.Equal((0, 0), Faded(GroupList(menu))));
 
         /// <summary>The group list ends with one row of three tiles: Remove from group (dimmed for a note in no group),
         /// New group and Group manager. Every row above it is a group.</summary>

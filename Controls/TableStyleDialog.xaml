@@ -16,7 +16,7 @@
                 <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <local:DialogTitleBar Subtitle="{DynamicResource Str_TableStyle_Caption}" CloseRequested="Cancel_Click"/>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="8,8,8,8">
+            <ScrollViewer Grid.Row="1" local:ScrollFade.Edges="All" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="8,8,8,8">
                 <StackPanel x:Name="Fields">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>

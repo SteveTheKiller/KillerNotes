@@ -39,16 +39,13 @@ namespace KillerNotes.Shell
         {
             _wlList = new ListBox { MaxHeight = 220, MinWidth = 220, FontSize = 12 };
             _wlList.MouseLeftButtonUp += (_, _) => AcceptWikiCompletion();
+            Controls.ScrollFade.SetEdges(_wlList, Controls.FadeEdges.Top | Controls.FadeEdges.Bottom);
+            var card = new Border { Child = _wlList, BorderThickness = new Thickness(1), Padding = new Thickness(2) };
+            card.SetResourceReference(Border.BackgroundProperty, "MenuBackgroundBrush");
+            card.SetResourceReference(Controls.PaneEdge.LineProperty, "MenuBorderBrush");
             _wlPopup = new Popup
             {
-                Child = new Border
-                {
-                    Child = _wlList,
-                    Background = (Brush?)Application.Current?.TryFindResource("MenuBackgroundBrush"),
-                    BorderBrush = (Brush?)Application.Current?.TryFindResource("MenuBorderBrush"),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(2),
-                },
+                Child = card,
                 Placement = PlacementMode.RelativePoint,
                 PlacementTarget = Editor,
                 StaysOpen = false,

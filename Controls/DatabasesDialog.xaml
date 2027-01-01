@@ -57,7 +57,7 @@
                     <Border Background="Transparent"
                             local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                             CornerRadius="{DynamicResource ControlCornerRadius}">
-                        <ListBox x:Name="DbList" Height="170" Background="Transparent" BorderThickness="0"
+                        <ListBox x:Name="DbList" local:ScrollFade.Edges="All" Height="170" Background="Transparent" BorderThickness="0"
                                  AutomationProperties.Name="{DynamicResource Str_Db_Title}"
                                  HorizontalContentAlignment="Stretch" Margin="4"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"

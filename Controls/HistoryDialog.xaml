@@ -53,7 +53,7 @@
                         <Border Background="Transparent"
                                 local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
-                            <ListBox x:Name="VersionList" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Hist_Title}"
+                            <ListBox x:Name="VersionList" local:ScrollFade.Edges="All" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Hist_Title}"
                                      HorizontalContentAlignment="Stretch" Margin="4"
                                      SelectionChanged="VersionList_SelectionChanged"
                                      MouseDoubleClick="VersionList_MouseDoubleClick">

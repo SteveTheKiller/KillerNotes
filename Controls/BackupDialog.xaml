@@ -96,7 +96,7 @@
                                 local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                                 CornerRadius="{DynamicResource ControlCornerRadius}">
                             <Grid>
-                                <ListBox x:Name="BackupList" Height="150" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Bk_Title}"
+                                <ListBox x:Name="BackupList" local:ScrollFade.Edges="All" Height="150" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{DynamicResource Str_Bk_Title}"
                                          HorizontalContentAlignment="Stretch" Margin="4"
                                          SelectionChanged="BackupList_SelectionChanged">
                                     <ListBox.ItemContainerStyle>

@@ -227,7 +227,7 @@ namespace KillerNotes.Shell
                 VisualTreeHelper.GetDpi(at).PixelsPerDip).WidthIncludingTrailingWhitespace;
 
         // ---- Notes-list edge fades ----
-        // Each overlay appears only while more content exists in its direction.
+        // Each edge fades only while more content exists in its direction.
 
         private ScrollViewer? _notesScroll;
 
@@ -236,8 +236,7 @@ namespace KillerNotes.Shell
             // ScrollChanged bubbles from the list's own ScrollViewer and fires on scroll, on
             // extent changes (list (re)populated), and on viewport changes (resize) - the one
             // hook that covers every case. Resolve the ScrollViewer from the event the first
-            // time it fires: it is guaranteed present then, unlike at Loaded. The overlay's look
-            // (chrome + grain + fade mask) lives in the XAML and follows the theme itself.
+            // time it fires: it is guaranteed present then, unlike at Loaded.
             NotesList.AddHandler(ScrollViewer.ScrollChangedEvent,
                 new ScrollChangedEventHandler(NotesScroll_Changed));
             NotesList.Loaded += (_, _) =>
@@ -327,56 +326,11 @@ namespace KillerNotes.Shell
             catch (InvalidOperationException) { return false; }   // not under this viewer
         }
 
-        private void UpdateNotesFade()
-        {
-            if (_notesScroll == null || NotesFade == null || NotesTopFade == null) return;
-            NotesList.OpacityMask = null;
-            NotesTopFade.Visibility = Visibility.Collapsed;
-            NotesFade.Visibility = Visibility.Collapsed;
-            if (_notesScroll.Template?.FindName("PART_ScrollContentPresenter", _notesScroll)
-                    is not ScrollContentPresenter viewport) return;
-            bool overflow = _notesScroll.ScrollableHeight > 0.5;
-            bool atTop = _notesScroll.VerticalOffset <= 0.5;
-            // The list virtualizes with pixel scrolling, so ScrollableHeight is an estimate that can
-            // sit past the real end; the last row being fully in view is the reliable bottom test.
-            bool atBottom = _notesScroll.VerticalOffset >= _notesScroll.ScrollableHeight - 1 || LastNoteRowInView();
-
-            // Only content fades. The viewport and scrollbars are siblings, so neither scrollbar
-            // can inherit the mask. Transparency preserves the sidebar's actual grain and gradient.
-            if (Application.Current?.TryFindResource("EdgeFadeOpacity") is double fadeOp && fadeOp <= 0)
-            {
-                viewport.OpacityMask = null;
-                return;
-            }
-
-            bool fadeTop = overflow && !atTop;
-            bool fadeBottom = overflow && !atBottom;
-            if (!fadeTop && !fadeBottom)
-            {
-                viewport.OpacityMask = null;
-                return;
-            }
-            var mask = new LinearGradientBrush
-            {
-                MappingMode = BrushMappingMode.Absolute,
-                StartPoint = GradientPoint.Px(0, 0),
-                EndPoint = GradientPoint.Px(0, viewport.ActualHeight)
-            };
-            if (fadeTop)
-            {
-                mask.GradientStops.Add(new GradientStop(Colors.Transparent, 0));
-                mask.GradientStops.Add(new GradientStop(Colors.Black, .045));
-            }
-            else mask.GradientStops.Add(new GradientStop(Colors.Black, 0));
-            if (fadeBottom)
-            {
-                mask.GradientStops.Add(new GradientStop(Colors.Black, .955));
-                mask.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
-            }
-            else mask.GradientStops.Add(new GradientStop(Colors.Black, 1));
-            mask.Freeze();
-            viewport.OpacityMask = mask;
-        }
+        // The fade itself is the kit's (Controls/ScrollFade.cs). The list virtualizes with pixel scrolling, so
+        // ScrollableHeight is an estimate that can sit past the real end. Once the last row is fully in view,
+        // the bottom edge has no fade.
+        private void UpdateNotesFade() =>
+            Controls.ScrollFade.SetEdges(NotesList, LastNoteRowInView() ? Controls.FadeEdges.Top : Controls.FadeEdges.Top | Controls.FadeEdges.Bottom);
 
         private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
         {
