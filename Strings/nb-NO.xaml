@@ -185,6 +185,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Stoppet ved {0} av {1}. Ordene fram til dit er beholdt.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transkribering krever en talemodell. Velg Transkriber etter opptaket for å laste ned en. Opptak og innbygging fungerer uten.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Opptaket kunne ikke lagres i dette notatet.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Dette opptaket er ikke i noe notat ennå.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Dette opptaket og teksten er ikke i noe notat ennå.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Denne teksten er ikke i noe notat ennå.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Behold</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Opptaket finnes ikke lenger i dette notatet.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Opptak</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Spill av med pilen, dra for å flytte, høyreklikk for å redigere eller dele</sys:String>

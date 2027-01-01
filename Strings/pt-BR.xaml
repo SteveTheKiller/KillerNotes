@@ -185,6 +185,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Parada em {0} de {1}. As palavras até ali foram mantidas.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">A transcrição precisa de um modelo de fala. Depois de gravar, escolha Transcrever para baixar um. Gravar e incorporar funcionam sem ele.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Não foi possível salvar a gravação nesta nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Esta gravação ainda não está em nenhuma nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Esta gravação e o texto dela ainda não estão em nenhuma nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Este texto ainda não está em nenhuma nota.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Manter</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Essa gravação não está mais nesta nota.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Gravação</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Reproduza com a seta, arraste para mover, clique com o botão direito para editar ou compartilhar</sys:String>

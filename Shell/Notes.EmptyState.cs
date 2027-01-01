@@ -178,19 +178,18 @@ namespace KillerNotes.Shell
             if (_tray.Exiting) _closeFaded = true;  // Exit closes once, with no fade
 #endif
             if (!ConfirmQuitWhileLocked()) { e.Cancel = true; return; }   // LockNow.cs
-            // A recording that is still being transcribed goes into the note, before that is saved.
-            if (_dictation?.KeepUnfinished() == false && MayFade(e))
+            // Before the save, because a recording can go into the note here. A logout on Linux has let go of it already.
+            if (MayFade(e) && !DictationMayEnd())   // LockNow.cs
             {
                 e.Cancel = true;
-                _quitAccepted = false;
-                _dictation.Activate();   // it says why
+                _closeFaded = false;
                 return;
             }
             CancelBackgroundJob();  // VaultExport.cs - an export removes its partial folder, an import writes nothing
             if (!SaveCurrentNote(refreshList: false))
             {
                 e.Cancel = true;
-                _quitAccepted = false;   // LockNow.cs - the quit is off, so the held edits stay held
+                QuitCalledOff();       // LockNow.cs - the quit is off, so the held edits stay held
                 _closeFaded = false;   // the next close fades again
                 return;
             }

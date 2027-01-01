@@ -156,6 +156,10 @@
     <sys:String x:Key="Str_Dict_Stopped">נעצר ב-{0} מתוך {1}. המילים עד לשם נשמרו.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">לתמלול נדרש מודל דיבור. אחרי ההקלטה יש לבחור ״תמלול״ כדי להוריד מודל. הקלטה והטמעה פועלות גם בלעדיו.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">לא ניתן היה לשמור את ההקלטה בהערה הזו.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">ההקלטה הזו עדיין לא נמצאת באף הערה.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">ההקלטה הזו והטקסט שלה עדיין לא נמצאים באף הערה.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">הטקסט הזה עדיין לא נמצא באף הערה.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">לשמור</sys:String>
     <sys:String x:Key="Str_Dict_Missing">ההקלטה הזו כבר אינה בהערה.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">הקלטה</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">ניגון בחץ, גרירה להזזה, לחיצה ימנית לעריכה או שיתוף</sys:String>

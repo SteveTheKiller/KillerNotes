@@ -137,6 +137,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Zatrzymano na {0} z {1}. Słowa do tego miejsca zostały zachowane.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Przepisywanie wymaga modelu mowy. Po nagraniu wybierz Przepisz, aby go pobrać. Nagrywanie i osadzanie działają bez niego.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Nie udało się zapisać nagrania w tej notatce.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Tego nagrania nie ma jeszcze w żadnej notatce.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Tego nagrania i jego tekstu nie ma jeszcze w żadnej notatce.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Tego tekstu nie ma jeszcze w żadnej notatce.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Zachowaj</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tego nagrania już nie ma w tej notatce.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Nagranie</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Odtwórz strzałką, przeciągnij, aby przenieść, kliknij prawym przyciskiem, aby edytować lub udostępnić</sys:String>

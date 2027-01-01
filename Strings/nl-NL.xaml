@@ -156,6 +156,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Gestopt bij {0} van {1}. De woorden tot daar blijven bewaard.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Voor uitschrijven is een spraakmodel nodig. Kies na het opnemen Uitschrijven om er een te downloaden. Opnemen en invoegen werken ook zonder.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">De opname kon niet in deze notitie worden opgeslagen.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Deze opname staat nog in geen enkele notitie.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Deze opname en de tekst ervan staan nog in geen enkele notitie.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Deze tekst staat nog in geen enkele notitie.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Behouden</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Die opname staat niet meer in deze notitie.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Opname</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Speel af met de pijl, sleep om te verplaatsen, klik met de rechtermuisknop om te bewerken of te delen</sys:String>

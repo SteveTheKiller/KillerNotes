@@ -153,6 +153,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Ustavljeno pri {0} od {1}. Besede do tja so ohranjene.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Za prepis je potreben govorni model. Po snemanju izberite Prepiši, da ga prenesete. Snemanje in vdelava delujeta tudi brez njega.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Posnetka ni bilo mogoče shraniti v ta zapisek.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Tega posnetka še ni v nobenem zapisku.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Tega posnetka in njegovega besedila še ni v nobenem zapisku.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Tega besedila še ni v nobenem zapisku.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Obdrži</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tega posnetka ni več v zapisku.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Posnetek</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Predvajajte s puščico, povlecite za premik, kliknite z desno tipko za urejanje ali deljenje</sys:String>

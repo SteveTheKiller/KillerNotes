@@ -681,6 +681,10 @@ Laissez les deux champs vides pour partager sans mot de passe.</sys:String>
     <sys:String x:Key="Str_Dict_Stopped">Arrêtée à {0} sur {1}. Les mots jusque-là sont conservés.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">La transcription nécessite un modèle vocal. Après l'enregistrement, choisissez Transcrire pour en télécharger un. L'enregistrement et l'intégration fonctionnent sans lui.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Impossible d'ajouter l'enregistrement à cette note.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Cet enregistrement n'est encore dans aucune note.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Cet enregistrement et son texte ne sont encore dans aucune note.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Ce texte n'est encore dans aucune note.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Conserver</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Cet enregistrement ne se trouve plus dans cette note.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Enregistrement</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Lisez avec la flèche, faites glisser pour déplacer, clic droit pour modifier ou partager</sys:String>

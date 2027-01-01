@@ -26,6 +26,8 @@ namespace KillerNotes.Features.Security
                     _held.Remove(held);
         }
 
+        internal IEnumerable<T> Of<T>() => _held.Select(held => held.Tool).OfType<T>();
+
         internal void Forget(object tool) => _held.RemoveAll(held => ReferenceEquals(held.Tool, tool));
 
         /// <summary>The password of a database changed, which gives it a new id.</summary>

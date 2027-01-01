@@ -185,6 +185,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Зупинено на {0} з {1}. Слова до цього місця збережено.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Для розпізнавання потрібна модель мовлення. Після запису натисніть «Розпізнати», щоб її завантажити. Запис і вбудовування працюють і без неї.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Не вдалося зберегти запис у цій нотатці.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Цього запису ще немає в жодній нотатці.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Цього запису та його тексту ще немає в жодній нотатці.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Цього тексту ще немає в жодній нотатці.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Залишити</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Цього запису вже немає в нотатці.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Запис</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Відтворення стрілкою, перетягування для переміщення, клацання правою кнопкою для редагування чи надсилання</sys:String>

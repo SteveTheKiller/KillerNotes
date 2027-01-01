@@ -179,6 +179,10 @@
     <sys:String x:Key="Str_Dict_Stopped">أُوقف عند {0} من {1}. الكلمات حتى هذا الموضع محفوظة.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">التحويل إلى نص يحتاج إلى نموذج كلام. بعد التسجيل، اختر «تحويل إلى نص» لتنزيل نموذج. التسجيل والتضمين يعملان من دونه.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">تعذر حفظ التسجيل في هذه الملاحظة.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">هذا التسجيل ليس في أي ملاحظة بعد.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">هذا التسجيل ونصه ليسا في أي ملاحظة بعد.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">هذا النص ليس في أي ملاحظة بعد.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">الاحتفاظ به</sys:String>
     <sys:String x:Key="Str_Dict_Missing">هذا التسجيل لم يعد في هذه الملاحظة.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">تسجيل</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">شغّله بالسهم، واسحب لنقله، وانقر بزر الماوس الأيمن للتحرير أو المشاركة</sys:String>

@@ -173,6 +173,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Dihentikan pada {0} dari {1}. Kata-kata sampai di situ tetap disimpan.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transkripsi memerlukan model ucapan. Setelah merekam, pilih Transkripsikan untuk mengunduhnya. Perekaman dan penyematan berfungsi tanpa model ini.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Rekaman tidak dapat disimpan ke catatan ini.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Rekaman ini belum ada di catatan mana pun.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Rekaman ini dan teksnya belum ada di catatan mana pun.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Teks ini belum ada di catatan mana pun.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Pertahankan</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Rekaman itu sudah tidak ada di catatan ini.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Rekaman</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Putar dengan panah, seret untuk memindahkan, klik kanan untuk mengedit atau membagikan</sys:String>

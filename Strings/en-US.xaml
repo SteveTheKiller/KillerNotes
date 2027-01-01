@@ -185,6 +185,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Stopped at {0} of {1}. The words up to there are kept.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transcription needs a speech model. After recording, choose Transcribe to download one. Recording and embedding work without it.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">The recording could not be saved to this note.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">This recording isn't in a note yet.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">This recording and its text aren't in a note yet.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">This text isn't in a note yet.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Keep it</sys:String>
     <sys:String x:Key="Str_Dict_Missing">That recording is no longer in this note.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Recording</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Play with the arrow, drag to move, right-click to edit or share</sys:String>

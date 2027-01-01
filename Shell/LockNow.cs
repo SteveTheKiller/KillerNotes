@@ -9,6 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using KillerNotes.Controls;
+using KillerNotes.Controls.Dictation;
 using KillerNotes.Features.Security;
 using KillerNotes.Services;
 
@@ -370,16 +371,40 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>The shutdown that was accepted did not happen, so held edits are held again.</summary>
-        internal void QuitCalledOff() => _quitAccepted = false;
+        internal void QuitCalledOff()
+        {
+            _quitAccepted = false;
+            _dictation?.LetGoCalledOff();
+            foreach (var pad in _heldTools.Of<DictationWindow>()) pad.LetGoCalledOff();
+        }
+
+        /// <summary>A recording that is still being transcribed goes into its note. Anything else in a dictation window
+        /// that is in no note is asked about, in those a lock put away too. False when the app has to stay.</summary>
+        private bool DictationMayEnd()
+        {
+            bool mayEnd = _dictation is not { } open || (open.KeepUnfinished() && open.MayLetGo());
+            if (mayEnd && _heldTools.Of<DictationWindow>().ToList().All(pad => pad.MayLetGo(over: this))) return true;
+            QuitCalledOff();
+            if (!mayEnd) _dictation?.Activate();   // it says why
+            return false;
+        }
 
         /// <summary>An update or an install is about to shut the app down, and a shutdown ignores
         /// the close prompt's answer, so both ask here, first. True when it can go ahead.</summary>
         internal bool ReadyToShutDown()
         {
-            if (!ConfirmQuitWhileLocked()) return false;
+            if (!ConfirmQuitWhileLocked() || !DictationMayEnd()) return false;
             if (SaveCurrentNote(refreshList: false)) return true;
-            _quitAccepted = false;
+            QuitCalledOff();
             return false;
+        }
+
+        /// <summary>The session ends without waiting for an answer, so nothing may ask. A recording goes into its note
+        /// instead. Only one a lock put away can't, because its notepad is closed.</summary>
+        private void LetDictationsGo()
+        {
+            _dictation?.KeepForSessionEnd();
+            foreach (var pad in _heldTools.Of<DictationWindow>()) pad.LetGo();
         }
 
         /// <summary>Windows ending the session with edits held. They are only in memory, and with
@@ -389,7 +414,8 @@ namespace KillerNotes.Shell
 #if NET48
         private void KeepSessionForHeldEdits(object sender, SessionEndingCancelEventArgs e)
         {
-            if (e.Cancel || !_heldEdits.Any) return;
+            if (e.Cancel) return;
+            if (!_heldEdits.Any) { LetDictationsGo(); return; }
             e.Cancel = true;
             _tray.ShowWindow();
             StatusText.Text = Loc("Str_St_SessionHeld");

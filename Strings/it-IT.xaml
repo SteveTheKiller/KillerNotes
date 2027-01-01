@@ -174,6 +174,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Fermata a {0} di {1}. Le parole fino a quel punto restano.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">La trascrizione richiede un modello vocale. Dopo la registrazione, scegli Trascrivi per scaricarne uno. Registrazione e incorporamento funzionano anche senza.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Impossibile salvare la registrazione in questa nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Questa registrazione non è ancora in nessuna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Questa registrazione e il suo testo non sono ancora in nessuna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Questo testo non è ancora in nessuna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Conserva</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Quella registrazione non è più in questa nota.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Registrazione</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Riproduci con la freccia, trascina per spostare, clic destro per modificare o condividere</sys:String>

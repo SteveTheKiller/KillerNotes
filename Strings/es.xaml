@@ -677,6 +677,10 @@ Deje ambos campos vacíos para compartir sin contraseña.</sys:String>
     <sys:String x:Key="Str_Dict_Stopped">Detenida en {0} de {1}. Se conservan las palabras hasta ahí.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">La transcripción necesita un modelo de voz. Después de grabar, elija Transcribir para descargar uno. Grabar e insertar funcionan sin él.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">No se pudo guardar la grabación en esta nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Esta grabación aún no está en ninguna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Esta grabación y su texto aún no están en ninguna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Este texto aún no está en ninguna nota.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Conservar</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Esa grabación ya no está en esta nota.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Grabación</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Reproduzca con la flecha, arrastre para mover, clic derecho para editar o compartir</sys:String>

@@ -185,6 +185,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Đã dừng ở {0} trên {1}. Phần lời đến đó vẫn được giữ.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Cần có mô hình giọng nói để chuyển thành văn bản. Sau khi ghi âm, chọn Chuyển thành văn bản để tải một mô hình. Ghi âm và nhúng vẫn hoạt động khi không có mô hình.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Không thể lưu bản ghi âm vào ghi chú này.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Bản ghi âm này chưa có trong ghi chú nào.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Bản ghi âm này và văn bản của nó chưa có trong ghi chú nào.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Văn bản này chưa có trong ghi chú nào.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Giữ lại</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Bản ghi âm đó không còn trong ghi chú này.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Bản ghi âm</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Phát bằng mũi tên, kéo để di chuyển, nhấp chuột phải để chỉnh sửa hoặc chia sẻ</sys:String>

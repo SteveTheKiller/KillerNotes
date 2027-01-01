@@ -678,6 +678,10 @@ Nechte obě pole prázdná pro sdílení bez hesla.</sys:String>
     <sys:String x:Key="Str_Dict_Stopped">Zastaveno v {0} z {1}. Slova do tohoto místa zůstala.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Přepis potřebuje model řeči. Po nahrání zvolte Přepsat a stáhněte si ho. Nahrávání a vkládání funguje i bez něj.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Nahrávku se nepodařilo uložit do této poznámky.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Tato nahrávka ještě není v žádné poznámce.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Tato nahrávka a její text ještě nejsou v žádné poznámce.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Tento text ještě není v žádné poznámce.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Ponechat</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Tato nahrávka již v poznámce není.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Nahrávka</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Přehrajete šipkou, tažením přesunete, pravým tlačítkem upravíte nebo sdílíte</sys:String>

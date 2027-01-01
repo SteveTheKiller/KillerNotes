@@ -678,6 +678,10 @@ Parolasız paylaşmak için iki kutuyu da boş bırakın.</sys:String>
     <sys:String x:Key="Str_Dict_Stopped">Durdurulduğu yer: {0} / {1}. Oraya kadarki sözler duruyor.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Yazıya dökmek için bir konuşma modeli gerekir. Kayıttan sonra indirmek için Yazıya dök'ü seçin. Kaydetme ve gömme onsuz da çalışır.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Kayıt bu nota kaydedilemedi.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Bu kayıt henüz hiçbir notta değil.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Bu kayıt ve metni henüz hiçbir notta değil.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Bu metin henüz hiçbir notta değil.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Sakla</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Bu kayıt artık bu notta değil.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Kayıt</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Okla oynatın, taşımak için sürükleyin, düzenlemek veya paylaşmak için sağ tıklayın</sys:String>

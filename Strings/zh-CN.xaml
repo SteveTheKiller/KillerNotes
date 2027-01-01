@@ -674,6 +674,10 @@
     <sys:String x:Key="Str_Dict_Stopped">停止于 {0}，共 {1}。到此为止的文字已保留。</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">转写需要语音模型。录音后选择“转写”即可下载。没有模型也可以录音和嵌入。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">无法将录音保存到此笔记。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">此录音尚未放入任何笔记。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">此录音及其文字尚未放入任何笔记。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">此文字尚未放入任何笔记。</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">保留</sys:String>
     <sys:String x:Key="Str_Dict_Missing">该录音已不在此笔记中。</sys:String>
     <sys:String x:Key="Str_Dict_Chip">录音</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">点击箭头播放，拖动移动，右键编辑或分享</sys:String>

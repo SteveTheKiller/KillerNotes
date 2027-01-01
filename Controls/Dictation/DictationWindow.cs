@@ -172,7 +172,7 @@ namespace KillerNotes.Controls.Dictation
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
-            if (!KeepUnfinished()) { e.Cancel = true; return; }
+            if (!KeepUnfinished() || !MayLetGo()) { e.Cancel = true; return; }
             // Abandon an in-flight take rather than leaving the capture device open.
             // HoldsDevice too: a Stop whose teardown failed has already cleared IsRecording but
             // still holds the microphone open.
@@ -611,6 +611,7 @@ namespace KillerNotes.Controls.Dictation
                         ?? L("Str_Dict_Empty", "Nothing was captured. Check that a microphone is connected.");
                     return;
                 }
+                _isTakeLoose = true;
                 // Swap the scrolling tail for the whole take, so what is left on screen is the
                 // shape of the thing about to be embedded.
                 _wave.Window = 0;
@@ -630,7 +631,9 @@ namespace KillerNotes.Controls.Dictation
 
             // Starting a new take discards the previous one - two recordings in one window would
             // leave the embed button ambiguous about which it means.
+            if (!MayLetGo(textStays: true)) return;
             KeepWords();
+            TakeIsNew();
             _wav = null;
             // The old take's playback, undo step and slice marks go with it: left running, the
             // speaker feeds the old audio into the new recording, and the leftovers would act on
@@ -674,7 +677,7 @@ namespace KillerNotes.Controls.Dictation
         /// </summary>
         internal bool LoadForEdit(byte[] wav, string hash, long noteId, string? database)
         {
-            if (DictationRecorder.IsRecording || _transcribing || _closeFaded) return false;
+            if (DictationRecorder.IsRecording || _transcribing || _closeFaded || !MayLetGo()) return false;
 
             // The recording being edited lives HERE, not in MainWindow. Held there it outlived the
             // edit - close the pad, record something new, press Embed, and the fresh take silently
@@ -693,6 +696,8 @@ namespace KillerNotes.Controls.Dictation
             _wave.Progress = -1;
             _elapsed.Text = Format(_durationMs);
             _transcript.Text = "";        // words from the last take, not this recording
+            TakeIsNew();
+            _isOldTextLoose = false;
             Shrink();
 
             _playBtn.IsEnabled = _embedBtn.IsEnabled = _transcribeBtn.IsEnabled = true;
@@ -1081,6 +1086,7 @@ namespace KillerNotes.Controls.Dictation
             run.Heard += words;
             run.Added += text;
             run.Reached = to;
+            _isTextLoose |= _isTakeLoose;
             _words.Heard(wav, run.Heard, run.BoxWasEmpty, StoppedLine(run));
 #if NET48
             _transcript.AppendText(text);
@@ -1101,7 +1107,11 @@ namespace KillerNotes.Controls.Dictation
         {
             _run = null;
             SyncTranscribeButton();
-            if (heard != null && run.Heard.Length > 0) _words.Heard(wav, run.Heard, run.BoxWasEmpty);   // all of it
+            if (heard != null && run.Heard.Length > 0)
+            {
+                _words.Heard(wav, run.Heard, run.BoxWasEmpty);   // all of it
+                _isAllHeard = true;
+            }
             KeepWords();
             _status.Text = heard == null ? error ?? L("Str_Dict_Failed", "Transcription failed.")
                 : run.Heard.Length == 0 ? L("Str_Dict_NoSpeech", "No speech was recognized in that recording.")
@@ -1143,7 +1153,9 @@ namespace KillerNotes.Controls.Dictation
         {
             string text = (_transcript.Text ?? "").Trim();
             if (text.Length == 0) { _status.Text = L("Str_Dict_NoText", "There is no text to print."); return; }
-            _printText(text);
+            try { _printText(text); }
+            catch (InvalidOperationException ex) { _status.Text = ex.Message; return; }   // the note doesn't take it
+            TextIsInNote();
             KeepWords();
             _status.Text = L("Str_Dict_Printed", "Printed to the note.");
         }
@@ -1166,6 +1178,7 @@ namespace KillerNotes.Controls.Dictation
                 _editNoteId = chip.NoteId;
                 _editDatabase = chip.Database;
                 _embeddedWav = _wav;
+                TakeIsInNote();
                 KeepWords();
                 _status.Text = L("Str_Dict_Embedded", "Recording embedded in the note.");
                 // Disabled after a successful embed: the take stays loaded so it can still be

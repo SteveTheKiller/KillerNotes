@@ -174,6 +174,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Тоқтатылған жері: {0} / {1}. Осы жерге дейінгі сөздер сақталды.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Мәтінге айналдыру үшін сөз тану моделі қажет. Жазып алғаннан кейін оны жүктеу үшін «Мәтінге айналдыру» түймесін таңдаңыз. Жазып алу мен ендіру онсыз да жұмыс істейді.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Аудиожазбаны бұл жазбаға сақтау мүмкін болмады.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Бұл аудиожазба әлі ешбір жазбада жоқ.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Бұл аудиожазба мен оның мәтіні әлі ешбір жазбада жоқ.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Бұл мәтін әлі ешбір жазбада жоқ.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Қалдыру</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Ол аудиожазба бұл жазбада бұдан былай жоқ.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Аудиожазба</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Көрсеткімен ойнатыңыз, жылжыту үшін сүйреңіз, өңдеу немесе бөлісу үшін оң жақ батырманы басыңыз</sys:String>

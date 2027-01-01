@@ -676,6 +676,10 @@
     <sys:String x:Key="Str_Dict_Stopped">停止於 {0}，共 {1}。到此為止的文字已保留。</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">轉錄需要語音模型。錄音後選擇「轉錄」即可下載。沒有模型也可以錄音與內嵌。</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">無法將錄音儲存到此筆記。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">這段錄音尚未放入任何筆記。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">這段錄音及其文字尚未放入任何筆記。</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">這段文字尚未放入任何筆記。</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">保留</sys:String>
     <sys:String x:Key="Str_Dict_Missing">這段錄音已不在此筆記中。</sys:String>
     <sys:String x:Key="Str_Dict_Chip">錄音</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">按箭頭播放，拖曳可移動，按右鍵可編輯或分享</sys:String>

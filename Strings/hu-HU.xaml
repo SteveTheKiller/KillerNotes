@@ -156,6 +156,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Leállítva itt: {0} / {1}. Az addigi szavak megmaradtak.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Az átíráshoz beszédmodell szükséges. A rögzítés után válassza az Átírás gombot a letöltéséhez. A rögzítés és a beágyazás enélkül is működik.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">A felvétel nem menthető ebbe a jegyzetbe.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Ez a felvétel még egyik jegyzetben sincs benne.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Ez a felvétel és a szövege még egyik jegyzetben sincs benne.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Ez a szöveg még egyik jegyzetben sincs benne.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Megtartás</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Ez a felvétel már nincs ebben a jegyzetben.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Felvétel</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Játssz a nyíllal, mozgatáshoz húzd, szerkesztéshez vagy megosztáshoz kattints a jobb gombbal</sys:String>

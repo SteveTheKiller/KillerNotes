@@ -175,6 +175,10 @@
     <sys:String x:Key="Str_Dict_Stopped">Stoppad vid {0} av {1}. Orden fram till dit finns kvar.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">Transkribering kräver en talmodell. Välj Transkribera efter inspelningen för att ladda ned en. Inspelning och inbäddning fungerar utan den.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">Inspelningen kunde inte sparas i den här anteckningen.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">Den här inspelningen finns inte i någon anteckning än.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">Den här inspelningen och dess text finns inte i någon anteckning än.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">Den här texten finns inte i någon anteckning än.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">Behåll</sys:String>
     <sys:String x:Key="Str_Dict_Missing">Den inspelningen finns inte längre i anteckningen.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">Inspelning</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">Spela upp med pilen, dra för att flytta, högerklicka för att redigera eller dela</sys:String>

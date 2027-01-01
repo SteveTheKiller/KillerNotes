@@ -173,6 +173,10 @@
     <sys:String x:Key="Str_Dict_Stopped">{1} میں سے {0} پر روکا گیا۔ وہاں تک کے الفاظ محفوظ ہیں۔</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">ٹرانسکرپشن کے لیے اسپیچ ماڈل درکار ہے۔ ریکارڈ کرنے کے بعد اسے ڈاؤن لوڈ کرنے کے لیے "ٹرانسکرائب کریں" منتخب کریں۔ ریکارڈنگ اور شامل کرنا اس کے بغیر بھی کام کرتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">ریکارڈنگ اس نوٹ میں محفوظ نہیں ہو سکی۔</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">یہ ریکارڈنگ ابھی کسی نوٹ میں نہیں ہے۔</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">یہ ریکارڈنگ اور اس کا متن ابھی کسی نوٹ میں نہیں ہیں۔</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">یہ متن ابھی کسی نوٹ میں نہیں ہے۔</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">رہنے دیں</sys:String>
     <sys:String x:Key="Str_Dict_Missing">وہ ریکارڈنگ اب اس نوٹ میں نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Dict_Chip">ریکارڈنگ</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">تیر سے چلائیں، منتقل کرنے کے لیے کھینچیں، ایڈٹ یا شیئر کرنے کے لیے رائٹ کلک کریں</sys:String>

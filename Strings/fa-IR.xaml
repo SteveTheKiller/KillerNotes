@@ -156,6 +156,10 @@
     <sys:String x:Key="Str_Dict_Stopped">در {0} از {1} متوقف شد. واژه‌های تا آنجا نگه داشته شده‌اند.</sys:String>
     <sys:String x:Key="Str_Dict_NoEngine">تبدیل به متن به یک مدل گفتار نیاز دارد. پس از ضبط، «تبدیل به متن» را انتخاب کنید تا یکی دانلود شود. ضبط و جاسازی بدون آن هم کار می‌کنند.</sys:String>
     <sys:String x:Key="Str_Dict_EmbedFailed">ضبط در این یادداشت ذخیره نشد.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseTake">این ضبط هنوز در هیچ یادداشتی نیست.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseBoth">این ضبط و متن آن هنوز در هیچ یادداشتی نیستند.</sys:String>
+    <sys:String x:Key="Str_Dict_LoseText">این متن هنوز در هیچ یادداشتی نیست.</sys:String>
+    <sys:String x:Key="Str_Dict_Keep">نگه داشتن</sys:String>
     <sys:String x:Key="Str_Dict_Missing">آن ضبط دیگر در این یادداشت نیست.</sys:String>
     <sys:String x:Key="Str_Dict_Chip">ضبط</sys:String>
     <sys:String x:Key="Str_Dict_ChipTip">با پیکان پخش کنید، برای جابه‌جایی بکشید، برای ویرایش یا اشتراک‌گذاری کلیک راست کنید</sys:String>

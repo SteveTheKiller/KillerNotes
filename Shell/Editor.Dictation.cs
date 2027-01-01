@@ -139,7 +139,9 @@ namespace KillerNotes.Shell
             if (_currentId < 0) { StatusText.Text = Loc("Str_St_CalcNoNote"); return; }
             if (_dictation == null)
             {
-                var pad = new DictationWindow(this, PrintDictationToNote, EmbedRecordingInNote, Recognize, keepWords: KeepWordsOfRecording, openNote: () => _currentId);
+                // Refused text throws, so the pad says why and doesn't take it as kept.
+                void Print(string text) { if (!PrintDictationToNote(text)) throw new InvalidOperationException(StatusText.Text); }
+                var pad = new DictationWindow(this, Print, EmbedRecordingInNote, Recognize, keepWords: KeepWordsOfRecording, openNote: () => _currentId);
                 _dictation = pad;
                 _dictationOwner = NoteStore.DatabaseId;
                 pad.Closed += (_, _) =>
@@ -181,10 +183,10 @@ namespace KillerNotes.Shell
 
         /// <summary>"Print to note": drop the transcript in at the caret as ordinary text, so it is
         /// immediately editable and carries the note's own formatting rather than arriving as a
-        /// special object.</summary>
-        private void PrintDictationToNote(string text)
+        /// special object. False when the note doesn't take it, and the status line says why.</summary>
+        private bool PrintDictationToNote(string text)
         {
-            if (!PadBelongsHere() || !CanEditCurrentNote()) return;
+            if (!PadBelongsHere() || !CanEditCurrentNote()) return false;
 #if NET48
             var caret = Editor.CaretPosition ?? Editor.Document.ContentEnd;
             // Leave the caret after what was just inserted, so a second print appends rather than
@@ -205,6 +207,7 @@ namespace KillerNotes.Shell
             Editor.Engine.Insert(text);
 #endif
             Editor.Focus();
+            return true;
         }
 
         /// <summary>
