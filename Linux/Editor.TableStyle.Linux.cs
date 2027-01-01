@@ -13,7 +13,7 @@ public partial class MainWindow
     // Stored for programs that show a note in other ways. The view draws every table in the colors of the theme.
     private string TableLineColor => ThemeColor("TextBrush", "#FF808080");
     private string TableShade => ThemeColor("TableHeaderBrush", "#FFD9D9D9");
-    private string ThemeColor(string brush, string otherwise) => TryFindResource(brush) is ISolidColorBrush { Color: var color } ? Hex(color) : otherwise;
+    private string ThemeColor(string brush, string otherwise) => KillerFamily.Theming.PaneColors.Find(brush) is ISolidColorBrush { Color: var color } ? Hex(color) : otherwise;
 
     private void TableStyle_Click(object? sender, RoutedEventArgs e) => ShowTableStyle();
 

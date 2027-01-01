@@ -99,6 +99,6 @@ internal sealed class RecordingChip : IDrawnPicture
     private static Avalonia.Media.FormattedText Text(string text, string font, double size, IBrush? brush) =>
         new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Avalonia.Media.Typeface(new FontFamily(font)), size, brush);
 
-    private static object? Found(string key) => WpfExtensions.TryFindResource(Application.Current!, key);
+    private static object? Found(string key) => KillerFamily.Theming.PaneColors.Find(key);
     private static IBrush Brush(string key) => Found(key) as IBrush ?? Brushes.Gray;
 }

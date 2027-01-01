@@ -578,9 +578,9 @@ namespace KillerNotes.Shell
             f != null && f.Source.IndexOf("Consolas", StringComparison.OrdinalIgnoreCase) >= 0;
 #endif
 
-        // Theme color as #RRGGBB for the HTML export (ImportExport.cs).
-        private string BrushHex(string key, string fallback) =>
-            Controls.GrainTexture.PlainColor(TryFindResource(key)) is Color c
+        // Theme color as #RRGGBB for the HTML export (ImportExport.cs), as the note has it in the app.
+        private static string BrushHex(string key, string fallback) =>
+            Controls.GrainTexture.PlainColor(KillerFamily.Theming.PaneColors.Find(key)) is Color c
                 ? $"#{c.R:X2}{c.G:X2}{c.B:X2}"
                 : fallback;
     }

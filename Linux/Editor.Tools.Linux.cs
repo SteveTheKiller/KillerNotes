@@ -121,7 +121,7 @@ public partial class MainWindow
         {
             null => null,
             double size => size.ToString(CultureInfo.InvariantCulture),
-            ISolidColorBrush brush when property == TextElement.ForegroundProperty && TryFindResource("TextBrush") is ISolidColorBrush text && text.Color == brush.Color => null,
+            ISolidColorBrush brush when property == TextElement.ForegroundProperty && KillerFamily.Theming.PaneColors.Find("TextBrush") is ISolidColorBrush text && text.Color == brush.Color => null,
             ISolidColorBrush brush => Hex(brush.Color),
             _ => throw new NotSupportedException(property.Name),
         };
@@ -413,5 +413,5 @@ public partial class MainWindow
     }
 
     /// <summary>They follow edits and scrolling by themselves; only their color has to be looked up again.</summary>
-    internal void RebuildLineNumbers() => Editor.Surface.LineNumbers = _lineNumbers ? TryFindResource("DimTextBrush") as IBrush : null;
+    internal void RebuildLineNumbers() => Editor.Surface.LineNumbers = _lineNumbers ? KillerFamily.Theming.PaneColors.Find("DimTextBrush") as IBrush : null;
 }

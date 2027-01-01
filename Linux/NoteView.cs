@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Media.Immutable;
 using KillerNotes.Documents;
+using KillerNotes.Services;
 using KillerNotes.Surface;
 
 namespace KillerNotes.Shell;
@@ -120,14 +121,17 @@ internal sealed class NoteView : ScrollViewer
 
     private static void Recolor(NoteSurface surface)
     {
-        if (WpfExtensions.TryFindResource(Application.Current!, "PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
-        surface.SelectionInk = (WpfExtensions.TryFindResource(Application.Current!, "MarkerBrush") as ISolidColorBrush)?.Color;
-        surface.TableLines = WpfExtensions.TryFindResource(Application.Current!, "TextBrush") as IBrush;
-        surface.TableHeader = WpfExtensions.TryFindResource(Application.Current!, "TableHeaderBrush") as IBrush;
+        // A note lies on a pane, which can be dark in a light window.
+        static object? Find(string key) => KillerFamily.Theming.PaneColors.Find(key);
+        if (Find("PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
+        // Ink marks the selection on light paper only.
+        surface.SelectionInk = Find("TextBrush") is ISolidColorBrush { Color: var words } && ColorContrast.Lightness(words) < 50 ? (Find("MarkerBrush") as ISolidColorBrush)?.Color : null;
+        surface.TableLines = Find("TextBrush") as IBrush;
+        surface.TableHeader = Find("TableHeaderBrush") as IBrush;
         // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE.
-        surface.SolidSelection = WpfExtensions.TryFindResource(Application.Current!, "EditorSelectionOverlay") is true
-            && WpfExtensions.TryFindResource(Application.Current!, "TextSelectionBrush") is IBrush band
-            && WpfExtensions.TryFindResource(Application.Current!, "TextSelectionTextBrush") is IBrush ink ? (band, ink) : null;
+        surface.SolidSelection = Find("EditorSelectionOverlay") is true
+            && Find("TextSelectionBrush") is IBrush band
+            && Find("TextSelectionTextBrush") is IBrush ink ? (band, ink) : null;
     }
 
     private void EngineChanged()
@@ -305,7 +309,7 @@ internal readonly struct NoteSelection(NoteView view)
         if (property == TextElement.FontSizeProperty)
             return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double size) ? size : NoteEditor.BodySize;
         if (property == TextElement.ForegroundProperty)
-            return Color.TryParse(value, out var ink) ? new SolidColorBrush(ink) : WpfExtensions.TryFindResource(view, "TextBrush");
+            return Color.TryParse(value, out var ink) ? new SolidColorBrush(ink) : KillerFamily.Theming.PaneColors.Find("TextBrush");
         if (property == TextElement.BackgroundProperty) return Color.TryParse(value, out var ground) ? new SolidColorBrush(ground) : null;
         throw new NotSupportedException(property.Name);
     }

@@ -74,7 +74,7 @@ namespace KillerNotes.Shell
                 // Colored runs store a concrete color; Auto writes the current theme text color back
                 // (a theme-reactive reference cannot survive the XamlPackage).
                 ApplyToSelection(TextElement.ForegroundProperty, hex.Length == 0
-                    ? TryFindResource("TextBrush") as Brush ?? Brushes.White
+                    ? KillerFamily.Theming.PaneColors.Find("TextBrush") as Brush ?? Brushes.White
                     : new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)));
             };
             text.PickRequested += () => FgMore_Click(this, new RoutedEventArgs());
