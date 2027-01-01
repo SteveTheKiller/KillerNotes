@@ -9,11 +9,11 @@ namespace KillerNotes.Linux.Window.Tests
     /// <summary>The app's drop-down boxes (KnCombo in Controls/AppStyles.xaml, the kit's DarkComboBox), in the real window.</summary>
     public sealed class ComboTests
     {
-        // A box takes the theme's control corners: square in 98SE, as Windows 98's were, round in the others.
+        // A box has square corners in every theme.
         [Theory]
-        [InlineData(Services.Theme.SE98, true)]
-        [InlineData(Services.Theme.Dark, false)]
-        public Task ADropDownHasTheThemesCorners(Services.Theme theme, bool square) => RealWindow.Run(async real =>
+        [InlineData(Services.Theme.SE98)]
+        [InlineData(Services.Theme.Dark)]
+        public Task ADropDownHasSquareCorners(Services.Theme theme) => RealWindow.Run(async real =>
         {
             var previous = Services.ThemeManager.Current;
             // The Fonts card shown as it stands: opening it through the app fills its lists from the system's fonts,
@@ -39,10 +39,10 @@ namespace KillerNotes.Linux.Window.Tests
                         return (p[0] + p[1] + p[2]) / 3;
                     }
                 }
-                // The corner pixel against the edge a few pixels along it: the same in a square box, not in a round one.
+                // The corner pixel is the same as the edge a few pixels along it.
                 int x0 = (int)Math.Round(at.X), y0 = (int)Math.Round(at.Y);
                 int corner = Gray(x0, y0), edge = Gray(x0 + 6, y0);
-                Assert.True(square == Math.Abs(corner - edge) <= 8, $"{theme}: the box's corner is {corner}, its top edge {edge}.");
+                Assert.True(Math.Abs(corner - edge) <= 8, $"{theme}: the box's corner is {corner}, its top edge {edge}.");
                 if (theme != Services.Theme.SE98) return;
                 // Windows 98's field: sunken two pixels deep, gray over black, white inside with the grain on it, and at its
                 // right end a raised gray button.

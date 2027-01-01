@@ -285,7 +285,7 @@ namespace KillerNotes.Linux.Window.Tests
                         string want = i == open ? $"caption {White} {Light} {Face}" : $"caption {White} {Light} {Closed} {White} {Light} {Face}";
                         Assert.Equal((size, i, want), (size, i, Down(tabs[i].Right - 45 * screen * app, bar, under)));
                     }
-                    Assert.Equal((size, $"caption {White} {Light} {Face}"), (size, Down(tabs[0].Left - 20 * screen * app, bar, under)));
+                    Assert.Equal((size, $"caption {White} {Light} {Face}"), (size, Down(tabs[0].Left - 6 * screen * app, bar, under)));   // the search can be as near as 8
 
                     string left = $"{White} {Light}", right = $"{Shade} {Dark}";
                     string[] across =

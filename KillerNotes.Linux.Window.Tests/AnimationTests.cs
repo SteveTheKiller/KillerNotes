@@ -30,9 +30,9 @@ namespace KillerNotes.Linux.Window.Tests
         }
 
         /// <summary>For looking at a motion right after it starts: a busy computer can take longer for that than the motion does.</summary>
-        private static Task RunSlowly(Func<RealWindow, Task> test) => RealWindow.Run(async real =>
+        private static Task RunSlowly(Func<RealWindow, Task> test, double speed = .3) => RealWindow.Run(async real =>
         {
-            Anim.Speed = .3;
+            Anim.Speed = speed;
             try { await test(real); }
             finally { Anim.Speed = 1; }
         });
@@ -167,7 +167,7 @@ namespace KillerNotes.Linux.Window.Tests
                 await Rest(real);
             }
             Assert.False(row.IsVisible);
-        });
+        }, .1);   // one picture of the window can take as long as a slide at .3
 
         [Fact]
         public Task ThePickedThemeFadesIn() => RunSlowly(async real =>
@@ -215,6 +215,6 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Equal(wide, box.Bounds.Width, 1);
             }
             finally { if (ThemeManager.GetSetting("TitleSearchCollapsed") == "1") Call(real, "SearchBarVisibility_Click", null, null); await Rest(real); }
-        });
+        }, .1);
     }
 }

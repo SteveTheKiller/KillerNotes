@@ -76,10 +76,10 @@ namespace KillerNotes.Linux.Window.Tests
                     Assert.NotEqual(Ring(over), Ring(nodes.First(n => n != over && n != picked && !Get<bool>(n, "Ghost"))));
                     RealWindow.Shoot("graph-pieces", graph);
                     await Task.CompletedTask;
-                    return nodes.ToDictionary(n => Get<string>(n, "Title"), n => string.Join(" ", Get<Point[]?>(n, "Piece")!));
+                    return Pieces(nodes);
                 });
                 Assert.True(before.Values.Distinct().Count() > 2);
-                Assert.Equal(before, await Graph(real, graph => Task.FromResult(Nodes(graph).ToDictionary(n => Get<string>(n, "Title"), n => string.Join(" ", Get<Point[]?>(n, "Piece")!)))));
+                Assert.Equal(before, await Graph(real, graph => Task.FromResult(Pieces(Nodes(graph)))));
 
                 ThemeManager.Apply(Theme.SE98);
                 await Graph(real, graph =>
@@ -96,6 +96,9 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        // Notes of other tests can share a name.
+        private static Dictionary<(string, long), string> Pieces(List<object> nodes) =>
+            nodes.ToDictionary(n => (Get<string>(n, "Title"), Get<long>(n, "Id")), n => string.Join(" ", Get<Point[]?>(n, "Piece")!));
         private static double Ring(object node) => Get<Avalonia.Controls.Shapes.Path>(node, "Dot").StrokeThickness;
         private static T Get<T>(object from, string field) => (T)from.GetType().GetField(field, Hidden)!.GetValue(from)!;
         private static List<object> Nodes(GraphWindow graph) => [.. Get<IEnumerable>(graph, "_nodes").Cast<object>()];

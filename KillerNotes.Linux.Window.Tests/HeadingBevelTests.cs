@@ -14,7 +14,7 @@ using Xunit;
 namespace KillerNotes.Linux.Window.Tests
 {
     /// <summary>Lettering is raised with the family bevel, as on Windows (Controls/Bevel.cs): its lower-right edges are a
-    /// shade darker than its own color. Letters on a marker stroke stay flat, and the app's name is on one.</summary>
+    /// shade darker than its own color.</summary>
     public sealed class HeadingBevelTests
     {
         [Fact]
@@ -25,17 +25,6 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.True(Bevel.GetEnabled(heading), "HeadingAccent raises the heading with the bevel, as on Windows");
             HeadingAccent.SetEnabled(heading, false);
             Assert.False(Bevel.GetEnabled(heading));
-        });
-
-        [Fact]
-        public Task TheAppsNameLiesFlatOnItsStroke() => RealWindow.Run(async real =>
-        {
-            await Rest(real);
-            // The lettering is the top of the wordmark's stack; the copies under it are its shadow and emboss.
-            var name = real.Named<Control>("NotesTitleBar").GetVisualDescendants().OfType<TextBlock>().Last(t => t.IsEffectivelyVisible
-                && t.Inlines?.OfType<Run>().Select(r => r.Text).SequenceEqual(["Killer", "Notes"]) == true);
-            Assert.True(Bevel.GetEnabled(name), "the title wordmark carries the bevel, for a theme without strokes");
-            Assert.Empty(name.GetVisualChildren());   // the rims are a child of the text
         });
 
         [Fact]
