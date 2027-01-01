@@ -158,7 +158,7 @@ namespace KillerNotes.Tests
                     var glyph = new FormattedText(text.Text.Substring(0, 1), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                         new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, Brushes.Black, 1.0);
                     Rect name = In(text, menu), ringBox = In(rings[i], menu), row = In(radios[i], menu);
-                    double? ring = InkCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
+                    double? ring = RingCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
                     double? cap = InkCenter(full, noLabel, width, InRow(new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8), row));
                     Assert.True(ring != null && cap != null, "No ink for " + text.Text);
                     worst = Math.Max(worst, Math.Abs(ring!.Value - cap!.Value)); rows++;
@@ -242,7 +242,7 @@ namespace KillerNotes.Tests
                 var glyph = new FormattedText(text.Text.Substring(0, 1), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                     new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, Brushes.Black, 1.0);
                 Rect name = In(text), ringBox = In(rings[i]), row = In(toggles[i]);
-                double? ring = InkCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
+                double? ring = RingCenter(full, noRing, width, InRow(new Rect(ringBox.Left - 1, ringBox.Top - 3, ringBox.Width + 2, ringBox.Height + 6), row));
                 double? cap = InkCenter(full, noLabel, width, InRow(new Rect(name.Left, name.Top - 4, glyph.WidthIncludingTrailingWhitespace, name.Height + 8), row));
                 Assert.True(ring != null && cap != null, "No ink for " + text.Text);
                 worst = Math.Max(worst, Math.Abs(ring!.Value - cap!.Value)); rows++;
@@ -255,8 +255,11 @@ namespace KillerNotes.Tests
         private static Rect InRow(Rect box, Rect row)
             => new Rect(box.Left, Math.Max(box.Top, row.Top), box.Width, Math.Min(box.Bottom, row.Bottom) - Math.Max(box.Top, row.Top));
 
+        // Dark's empty ring is only a little darker than the menu. Both pictures have the same grain, so a small difference is the ring.
+        private static double? RingCenter(byte[] a, byte[] b, int width, Rect box) => InkCenter(a, b, width, box) ?? InkCenter(a, b, width, box, 15);
+
         // The vertical center of the pixels that differ between two renders inside a box.
-        private static double? InkCenter(byte[] a, byte[] b, int width, Rect box)
+        private static double? InkCenter(byte[] a, byte[] b, int width, Rect box, int least = 90)
         {
             int height = a.Length / 4 / width;
             int x0 = Math.Max(0, (int)Math.Floor(box.Left)), x1 = Math.Min(width - 1, (int)Math.Ceiling(box.Right));
@@ -266,7 +269,7 @@ namespace KillerNotes.Tests
                 for (int x = x0; x <= x1; x++)
                 {
                     int i = (y * width + x) * 4;
-                    if (Math.Abs(a[i] - b[i]) + Math.Abs(a[i + 1] - b[i + 1]) + Math.Abs(a[i + 2] - b[i + 2]) <= 90) continue;
+                    if (Math.Abs(a[i] - b[i]) + Math.Abs(a[i + 1] - b[i + 1]) + Math.Abs(a[i + 2] - b[i + 2]) <= least) continue;
                     if (double.IsNaN(top)) top = y;
                     bottom = y + 1; break;
                 }
