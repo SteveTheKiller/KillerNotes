@@ -179,7 +179,9 @@ namespace KillerNotes.Services
             // 98SE's sunken cell parts the version from the rest of the footer.
             d["FooterVersionDividerVisibility"] = flat ? Visibility.Collapsed : Visibility.Visible;
             double toolCaptionHeight = d["TitleBarHeight"] is double toolHeight ? toolHeight : 36.0;
-            d["ToolWindowCloseMargin"] = flat ? new Thickness(0) :
+            // Title bands built in code. In 98SE they have the insets of every other dialog's caption.
+            d["BuiltTitlePadding"] = flat ? d["DialogTitleBarPadding"] : new Thickness(14, 0, 0, 0);
+            d["ToolWindowCloseMargin"] = flat ? new Thickness(0, 0, 2, 0) :
                 new Thickness(0, 0, Math.Max(0, (toolCaptionHeight - 28.0) / 2), 0);
 
             // Surfaces of KillerNotes' own views.

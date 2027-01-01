@@ -197,7 +197,8 @@ namespace KillerNotes.Controls.Dictation
             // and the close button looked wrong on this dialog (2026-08-08). With the
             // pad gone the X reaches the corner and DialogCaptionButtonsMargin supplies the
             // family 3px inset, identical to every other dialog caption.
-            var band = new Border { Padding = new Thickness(14, 0, 0, 0), Cursor = DragCursors.Open };
+            var band = new Border { Cursor = DragCursors.Open };
+            band.SetResourceReference(Border.PaddingProperty, "BuiltTitlePadding");
             band.SetResourceReference(Border.BackgroundProperty, "DialogTitleBarBrush");
             band.SetResourceReference(HeightProperty, "DialogTitleBarHeight");
             band.MouseLeftButtonDown += (_, e) =>

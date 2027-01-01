@@ -192,9 +192,10 @@ namespace KillerNotes.Controls
             // row spanning the card, so it can carry TitleBarBrush - a gradient on the themes that
             // define one, identical to the card face on the themes that do not. Same treatment the
             // SketchPad and the file picker got.
-            // LEFT padding only, like DialogTitleBar - the right pad floated the close X off the
-            // corner (same fix as WhisperModelDialog, 2026-08-08).
-            var titleBand = new Border { Padding = new Thickness(14, 0, 0, 0), Cursor = DragCursors.Open };
+            // BuiltTitlePadding (Services/AppTheme.cs) has nothing at the right but 98SE's 2: more floated the
+            // close X off the corner (same fix as WhisperModelDialog, 2026-08-08).
+            var titleBand = new Border { Cursor = DragCursors.Open };
+            titleBand.SetResourceReference(Border.PaddingProperty, "BuiltTitlePadding");
             titleBand.SetResourceReference(Border.BackgroundProperty, "DialogTitleBarBrush");
             titleBand.SetResourceReference(FrameworkElement.HeightProperty, "DialogTitleBarHeight");
             titleBand.MouseLeftButtonDown += (_, e) =>

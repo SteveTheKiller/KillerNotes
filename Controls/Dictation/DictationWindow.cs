@@ -300,10 +300,9 @@ namespace KillerNotes.Controls.Dictation
 
         private Border BuildTitleBand()
         {
-            // TitleBarPadding and TitleBarHeight - the SAME two keys the main window's caption uses,
-            // not a hardcoded 14px inset and the separate DialogTitleBarHeight. Those two differences
-            // are exactly why this bar never lined up with the main one.
-            // NO Padding on the band. It used to take TitleBarPadding here, but the close button
+            // TitleBarHeight - the SAME key the main window's caption uses, not the separate
+            // DialogTitleBarHeight, which is why this bar never lined up with the main one.
+            // NO Padding on the band. It used to take its inset here, but the close button
             // inside it separately carries CaptionButtonsMargin, and once that key gained a top
             // inset the two stacked and the button sat 4px down instead of 2. SketchPad has always
             // done it the other way - a bare band, with the padding on the MARK only - and that is
@@ -327,7 +326,7 @@ namespace KillerNotes.Controls.Dictation
             // from a different app. DialogChrome owns the mark now (see that file).
             var caption = DialogChrome.Wordmark(L("Str_Dict_Title", "Dictation"));
             // The inset the band used to apply, moved onto the mark - SketchPad's arrangement.
-            ((FrameworkElement)caption).SetResourceReference(FrameworkElement.MarginProperty, "TitleBarPadding");
+            ((FrameworkElement)caption).SetResourceReference(FrameworkElement.MarginProperty, "BuiltTitlePadding");
 
             // The close button lives IN the band, right-aligned and vertically centered - the same
             // placement as the main window's. DialogChrome sizes it from CaptionButtonWidth/Height

@@ -129,6 +129,47 @@ namespace KillerNotes.Linux.Window.Tests
             finally { picker?.Close(); ThemeManager.Apply(before); }
         });
 
+        /// <summary>A title band built in code has its icon at the left edge in 98SE, in the band's middle, as every other dialog's.
+        /// In the other themes it stays 14 in.</summary>
+        [Theory]
+        [InlineData("color picker")]
+        [InlineData("speech model")]
+        [InlineData("sketch pad")]
+        public Task ABandBuiltInCodeStartsAtTheEdge(string which) => RealWindow.Run(async real =>
+        {
+            var before = ThemeManager.Current;
+            try
+            {
+                foreach (var theme in new[] { Theme.Dark, Theme.SE98 })
+                {
+                    ThemeManager.Apply(theme);
+                    Avalonia.Controls.Window window = which switch
+                    {
+                        "color picker" => new KillerNotes.Controls.ColorPickerDialog(null, Avalonia.Media.Colors.Red),
+                        "speech model" => new KillerNotes.Controls.Dictation.WhisperModelDialog(null),
+                        _ => new KillerNotes.Controls.Sketch.SketchPadWindow(null, (_, _, _) => { }),
+                    };
+                    window.Show();
+                    try
+                    {
+                        await Settle(real);
+                        RealWindow.Shoot($"band-{which.Replace(' ', '-')}-{theme}", window);
+                        Rect At(Control c) => new(c.TranslatePoint(new Point(), window)!.Value, c.Bounds.Size);
+                        var mark = window.GetVisualDescendants().OfType<KillerNotes.Controls.AppMark>().First(m => m.IsEffectivelyVisible);
+                        Rect band = At(mark.GetVisualAncestors().OfType<Control>().First(c => !double.IsNaN(c.Height)));
+                        if (theme == Theme.Dark) { Assert.Equal(14, At(mark).X - band.X, 0.5); continue; }
+                        Rect icon = At(mark.GetVisualDescendants().OfType<KillerNotes.Controls.AppIcon>().First(i => i.IsEffectivelyVisible));
+                        Assert.InRange(icon.X - band.X, 1, 2);
+                        Assert.Equal(band.Center.Y, icon.Center.Y, 0.5);
+                        Rect close = At(window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && At(b).Y < band.Bottom));
+                        Assert.Equal(2, band.Right - close.Right, 0.5);
+                    }
+                    finally { window.Close(); }
+                }
+            }
+            finally { ThemeManager.Apply(before); }
+        });
+
         [Fact]
         public Task WithoutTabsTheCaptionAndThePageStayWhereTheyAre() => Classic(1, 1700, (real, _) =>
         {

@@ -592,7 +592,7 @@ namespace KillerNotes.Controls
             };
 
             var mark = (FrameworkElement)DialogChrome.Wordmark(title);
-            mark.SetResourceReference(MarginProperty, "TitleBarPadding");
+            mark.SetResourceReference(MarginProperty, "BuiltTitlePadding");
             Grid.SetColumn(mark, 0);
             bar.Children.Add(mark);
 
