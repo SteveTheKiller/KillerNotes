@@ -7,8 +7,8 @@ using KillerNotes.Controls;
 namespace KillerNotes.Screens
 {
     /// <summary>
-    /// The ink of Trash Polka behind the app, the same pictures as in the Windows app
-    /// (Controls/TrashPolkaInk.cs). They are drawn once for the size of the screen, on another thread.
+    /// The ink of Trash Polka or the film of Exposure behind the app, the same pictures as in the Windows app
+    /// (Controls/TrashPolkaInk.cs, Controls/FilmInk.cs). They are drawn once for the size of the screen, on another thread.
     /// Until they are there, and after every change of size, the brushes show the plain color.
     /// </summary>
     internal sealed class Ink
@@ -20,7 +20,16 @@ namespace KillerNotes.Screens
         internal const double Scale = 0.8;
 
         // The theme's color below, which picture, and how strong it is.
-        private static readonly (string Name, string Ground, int Seed, double Strength)[] Parts =
+        private readonly (string Name, string Ground, int Seed, double Strength)[] Parts;
+
+        private static readonly (string Name, string Ground, int Seed, double Strength)[] Film =
+        [
+            ("PaneBrush", "PaneBrush", FilmInk.WindowSeed, FilmInk.ScreenOpacity),
+            ("BackgroundBrush", "BackgroundBrush", FilmInk.WindowSeed, FilmInk.WindowOpacity),
+            ("MenuBackgroundBrush", "MenuBackgroundBrush", FilmInk.CardSeed, FilmInk.CardOpacity),
+        ];
+
+        private static readonly (string Name, string Ground, int Seed, double Strength)[] Polka =
         [
             ("PaneBrush", "PaneBrush", TrashPolkaInk.WindowSeed, 0.13),
             ("BackgroundBrush", "BackgroundBrush", TrashPolkaInk.BackgroundSeed, TrashPolkaInk.BackgroundOpacity),
@@ -39,11 +48,11 @@ namespace KillerNotes.Screens
 
         internal Ink(Palette palette, Action<Exception> log)
         {
-            (_palette, _log) = (palette, log);
+            (_palette, _log, Parts) = (palette, log, palette.Theme == "Exposure" ? Film : Polka);
             _brushes = Parts.ToDictionary(p => p.Name, p => Plain(new ImageBrush(), p.Ground));
         }
 
-        internal static bool Has(Palette palette) => palette.Theme == "TrashPolka";
+        internal static bool Has(Palette palette) => palette.Theme is "TrashPolka" or "Exposure";
         internal bool IsFor(Palette palette) => (palette.Theme, palette.Accent) == (_palette.Theme, _palette.Accent);
 
         internal IBrush? this[string name] => _brushes.GetValueOrDefault(name);
@@ -94,6 +103,40 @@ namespace KillerNotes.Screens
         /// <summary>Another theme took over.</summary>
         internal void Stop() => _drawing?.Cancel();
 
+        private static Color Dark(double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), 0, 0, 0);
+
+        private static GradientStops Stops(IEnumerable<(double At, Color Color)> steps)
+        {
+            var all = new GradientStops();
+            foreach (var (at, color) in steps) all.Add(new GradientStop(color, at));
+            return all;
+        }
+
+        /// <summary>The darkness toward the corners of whatever it fills: the screen, or a card.</summary>
+        internal static IBrush Corners() => new RadialGradientBrush
+        {
+            GradientStops = Stops(FilmInk.Vignette.Select(s => (s.At, Dark(s.Alpha)))),
+            Center = new(FilmInk.CenterX, FilmInk.CenterY, RelativeUnit.Relative), GradientOrigin = new(FilmInk.CenterX, FilmInk.CenterY, RelativeUnit.Relative),
+            RadiusX = new(FilmInk.ReachX, RelativeUnit.Relative), RadiusY = new(FilmInk.ReachY, RelativeUnit.Relative),
+        };
+
+        /// <summary>The light on Exposure's film, as in a window: the burn, the darkness toward the corners and the fading ends of the upper edge.</summary>
+        private static void Light(DrawingContext to, Size size, double strength)
+        {
+            double top = FilmInk.UpperEdgeHeight * Scale / TrashPolkaInk.Scale, burn = FilmInk.BurnWide(size.Width);
+            var middle = new RelativePoint(0, size.Height * FilmInk.BurnY, RelativeUnit.Absolute);
+            to.FillRectangle(new RadialGradientBrush
+            {
+                GradientStops = Stops(FilmInk.Burn.Select(s => (s.At, Color.FromArgb((byte)Math.Round(s.Alpha * strength * 255), s.Color.R, s.Color.G, s.Color.B)))),
+                Center = middle, GradientOrigin = middle, RadiusX = new(burn, RelativeUnit.Absolute), RadiusY = new(size.Height * FilmInk.BurnTall, RelativeUnit.Absolute),
+            }, new Rect(0, top, burn, size.Height - top));
+            to.FillRectangle(new LinearGradientBrush
+            {
+                GradientStops = Stops(FilmInk.UpperFade.Select(s => (s.At, Dark(s.Alpha)))), StartPoint = new(0, 0, RelativeUnit.Relative), EndPoint = new(1, 0, RelativeUnit.Relative),
+            }, new Rect(0, 0, size.Width, top));
+            using (to.PushClip(new Rect(0, top, size.Width, size.Height - top))) to.FillRectangle(Corners(), new Rect(size));
+        }
+
         private Bitmap[] Pictures(Size size, PixelSize pixels, double scaling, CancellationToken stop)
         {
             OneAtATime.Wait(stop);
@@ -118,7 +161,9 @@ namespace KillerNotes.Screens
                     var picture = new RenderTargetBitmap(pixels, dpi);
                     using var to = picture.CreateDrawingContext();
                     to.FillRectangle(_palette.Flat(part.Ground), area.Inflate(1));
-                    using (to.PushOpacity(part.Strength)) to.DrawImage(pieces[part.Seed], area);
+                    // The part to show is counted in the picture's own pixels: all of them, or a fine screen gets a corner of it, enlarged.
+                    using (to.PushOpacity(part.Strength)) to.DrawImage(pieces[part.Seed], new Rect(0, 0, pixels.Width, pixels.Height), area);
+                    if (part.Seed == FilmInk.WindowSeed) Light(to, size, part.Strength);
                     return (Bitmap)picture;
                 })];
             }

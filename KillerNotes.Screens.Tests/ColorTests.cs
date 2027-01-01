@@ -378,6 +378,28 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
+        [Fact]
+        public async Task ExposureHasItsFilmAndStandsAfterTrashPolkaInTheList()
+        {
+            Assert.Equal(Array.IndexOf(Palette.Themes, "TrashPolka") + 1, Array.IndexOf(Palette.Themes, "Exposure"));
+            Assert.False(Palette.HasAccents("Exposure"));
+            // Its own sand behind a name without a color, as on Windows, and not the gray worked out for the other themes.
+            Assert.Equal(new Palette("Exposure", "Green").Color("SecondaryGrayBrush"), new Palette("Exposure", "Green").PlainStroke);
+            Start("Exposure");
+            await Phone.Run(Folder, async phone =>
+            {
+                await phone.Until(() => phone.App.Background is Avalonia.Media.ImageBrush { Stretch: Avalonia.Media.Stretch.None });
+                phone.Picture("67-Exposure-note");
+                phone.App.OpenPanel();
+                phone.Picture("67-Exposure-panel");
+                phone.App.ClosePanel(atOnce: true);
+                Dialogs.Theme(phone.App);
+                phone.Settle();
+                Assert.Contains("Exposure", phone.Texts());
+                phone.Picture("67-Exposure-menu");
+            }, Width, Height);
+        }
+
         // The accents share the height there is, so nothing is behind the edge and nothing fades.
         [Fact]
         public async Task TheAccentsThatAllFitDoNotFade()

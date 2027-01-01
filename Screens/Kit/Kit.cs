@@ -485,7 +485,7 @@ namespace KillerNotes.Screens
                 Padding = new(CardPadding),
                 MaxWidth = 420,
             };
-            card.Cover(P);
+            card.Cover(P, card: true);
             if (P.Theme != "98SE") card.Raise(P["MenuBackgroundBrush"]);
             return card;
         }

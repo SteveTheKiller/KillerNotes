@@ -139,7 +139,7 @@ namespace KillerNotes.Services
             if (theme != Theme.SE98)
             {
                 d["PlainStrokeBrush"] = theme == Theme.Light ? d["ChromeTextBrush"]
-                    : d["ThemeMotif"] is not true && d["SecondaryGrayBrush"] is SolidColorBrush gray ? gray : Frozen(PlainGray(d));
+                    : d["OutlinedButtons"] is not true && d["SecondaryGrayBrush"] is SolidColorBrush gray ? gray : Frozen(PlainGray(d));
                 d["TitleGroundBrush"] = d["ContentPaneBrush"] is SolidColorBrush { Color.A: < 255 } ? d["BackgroundBrush"] : d["ContentPaneBrush"];
             }
 

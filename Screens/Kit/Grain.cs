@@ -20,8 +20,12 @@ namespace KillerNotes.Screens
         private readonly M.ImageBrush? _tile;
         private readonly double _corner;
 
-        internal Grain(Palette palette, double corner = 0)
+        // Exposure's darkness toward the corners of a card, under the grain.
+        private readonly M.IBrush? _corners;
+
+        internal Grain(Palette palette, double corner = 0, bool card = false)
         {
+            if (card && palette.Theme == "Exposure") _corners = Ink.Corners();
             (_corner, IsHitTestVisible) = (corner, false);
             _tile = TileFor(palette);
         }
@@ -46,7 +50,12 @@ namespace KillerNotes.Screens
             return GrainTexture.Cached(key, () => GrainTexture.Generate(lean, palette.GrainHighlightsOnly)).Picture;
         }
 
-        public override void Render(M.DrawingContext to) => Lay(to, this, _tile, new M.RectangleGeometry(new A.Rect(Bounds.Size), _corner, _corner));
+        public override void Render(M.DrawingContext to)
+        {
+            var piece = new M.RectangleGeometry(new A.Rect(Bounds.Size), _corner, _corner);
+            if (_corners != null) to.DrawGeometry(_corners, null, piece);
+            Lay(to, this, _tile, piece);
+        }
 
         /// <summary>Lays the grain on a piece that is being drawn.</summary>
         internal static void Lay(M.DrawingContext to, A.Visual on, Palette palette, M.Geometry piece) => Lay(to, on, TileFor(palette), piece);
@@ -78,11 +87,11 @@ namespace KillerNotes.Screens
             _edges.SetValue(RaisedEdges.FillProperty, fill);
         }
 
-        /// <summary>Comes after the edge and the corners are set.</summary>
-        internal void Cover(Palette palette)
+        /// <summary>Comes after the edge and the corners are set. A card has light of its own in a theme with a film.</summary>
+        internal void Cover(Palette palette, bool card = false)
         {
             if (_grain != null) VisualChildren.Remove(_grain);
-            VisualChildren.Insert(0, _grain = new Grain(palette, Math.Max(0, CornerRadius.TopLeft - BorderThickness.Left)));
+            VisualChildren.Insert(0, _grain = new Grain(palette, Math.Max(0, CornerRadius.TopLeft - BorderThickness.Left), card));
         }
 
         protected override A.Size MeasureOverride(A.Size available)

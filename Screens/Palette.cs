@@ -12,7 +12,7 @@ namespace KillerNotes.Screens
     {
         /// <summary>In the order of the Windows app's list (Shell/ThemeFlyout.cs): first those that take an accent.</summary>
         internal static readonly string[] Themes =
-            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
+            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Exposure", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
 
         internal static readonly string[] Accents = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Magenta"];
 
@@ -86,6 +86,7 @@ namespace KillerNotes.Screens
             get
             {
                 if (HasInk) return Color("ChromeTextBrush");
+                if (_brushes.ContainsKey("SecondaryGrayBrush")) return Color("SecondaryGrayBrush");   // Exposure has its own
                 var (r, g, b) = Controls.StrokeColor.Gray(new[] { "BackgroundBrush", "PaneBrush" }.SelectMany(Fills).Select(c => (c.R, c.G, c.B)));
                 return Avalonia.Media.Color.FromRgb(r, g, b);
             }

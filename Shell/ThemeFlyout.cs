@@ -16,8 +16,8 @@ namespace KillerNotes.Shell
     {
         private static readonly Theme[] PickerThemes =
         [
-            Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Blood, Theme.Greed, Theme.Cyanotic,
-            Theme.Ectoplasm, Theme.Decay,
+            Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Exposure, Theme.Blood, Theme.Greed,
+            Theme.Cyanotic, Theme.Ectoplasm, Theme.Decay,
             Theme.Malaise, Theme.Sepulchre, Theme.Delirium, Theme.Mourning
         ];
         private static readonly (Accent Accent, string Color)[] DarkStripColors =

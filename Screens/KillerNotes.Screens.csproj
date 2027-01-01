@@ -53,9 +53,10 @@
     <Compile Include="..\Services\TipState.cs" Link="TipState.cs" />
   </ItemGroup>
 
-  <!-- The ink of Trash Polka, drawn by the Windows app's own code (InkCanvas.cs). -->
+  <!-- The ink of Trash Polka and the film of Exposure, drawn by the Windows app's own code (InkCanvas.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
+    <Compile Include="..\Controls\FilmInk.cs" Link="FilmInk.cs" />
   </ItemGroup>
 
   <!-- The round flags of the language menu, the same way (Flag.cs). -->
