@@ -261,25 +261,32 @@
   }
 
   // The wordmark is an SVG with the accent baked in, so it is swapped rather than recolored.
-  // Files come from Killer Branding/make-logo-svgs.py and share a 996-unit viewBox height with
+  // Files come from Killer Branding/make-logo-svgs.py and share a 3950-unit viewBox height with
   // every other app's, which is what keeps "Killer" the same size across all the sites.
+  // -whole- is the icon and the name in one piece, -logo- the name alone. The KillerMCP page has icons
+  // of its own beside the name, and a phone's top bar has no room for the icon (560px, as in kn.css).
   // 'hc' is this site's name for the black family, whose six hexes differ from the dark ones.
+  var phoneBar = window.matchMedia('(max-width: 560px)');
   function updateLogos() {
-    var t = root.getAttribute('data-theme');
-    var src;
+    var t =root.getAttribute('data-theme');
+    var end;
     if (THEMED.indexOf(t) >= 0) {
       // Fixed-color themes carry their own wordmark art, colored with the theme's in-app
       // AccentLogo resource (make-logo-svgs.py --themes).
-      src = 'brand/killernotes-logo-' + t + '.svg';
+      end = t + '.svg';
     } else {
       // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent.
       var variant = (t === 'light') ? 'light' : (t === 'hc' || t === 'trashpolka') ? 'black' : 'dark';
       var color = (NEUTRAL.indexOf(t) >= 0) ? curAccent : 'purple';
-      src = 'brand/killernotes-logo-' + variant + '-' + color + '.svg';
+      end = variant + '-' + color + '.svg';
     }
     var imgs = document.querySelectorAll('img.wm-logo');
-    for (var i = 0; i < imgs.length; i++) imgs[i].src = src;
+    for (var i = 0; i < imgs.length; i++) {
+      var alone = imgs[i].classList.contains('mcp-brand-wordmark') || (phoneBar.matches && imgs[i].classList.contains('tb-wm'));
+      imgs[i].src = 'brand/killernotes-' + (alone ? 'logo-' : 'whole-') + end;
+    }
   }
+  phoneBar.addEventListener('change', updateLogos);
 
   function setTheme(name) {
     if (THEMES.indexOf(name) < 0) name = 'dark';
