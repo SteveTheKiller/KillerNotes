@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.1.0] - Unreleased
 
-2.1.0 gives KillerNotes a new look, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
+2.1.0 gives KillerNotes a new look, speaks Dutch and Thai, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
 
 ### Fixed
 

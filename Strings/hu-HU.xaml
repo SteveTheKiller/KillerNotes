@@ -500,7 +500,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Rail_Small">Kicsi</sys:String>
     <sys:String x:Key="Str_Rail_Medium">Közepes</sys:String>
     <sys:String x:Key="Str_Rail_Large">Nagy</sys:String>
-    <sys:String x:Key="Str_Kb_Shortcuts_Key">Parancsikonok</sys:String>
+    <sys:String x:Key="Str_Kb_Shortcuts_Key">Billentyűk</sys:String>
     <sys:String x:Key="Str_KS_Search_Key">Keresés</sys:String>
     <sys:String x:Key="Str_KS_Find_Key">Keresés</sys:String>
     <sys:String x:Key="Str_Kb_NoteTop_Key">Az elejére</sys:String>
@@ -584,7 +584,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_KS_SkClose">Sokszög befejezése / a tábla bezárása</sys:String>
     <sys:String x:Key="Str_KS_Undo">Visszavonás / újra</sys:String>
     <sys:String x:Key="Str_KS_CutCopy">Kivágás / másolás</sys:String>
-    <sys:String x:Key="Str_KS_SelectAll">Válassza ki az összeset</sys:String>
+    <sys:String x:Key="Str_KS_SelectAll">Összes kijelölése</sys:String>
     <sys:String x:Key="Str_KS_LeaveEditor">Kilépés a jegyzetszerkesztőből (a Tab a jegyzetbe ír)</sys:String>
 
     <!-- Keyboard map (short keycap captions + section names) -->
@@ -608,7 +608,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
     <sys:String x:Key="Str_Kb_Copy">Másolás</sys:String>
     <sys:String x:Key="Str_Kb_Undo">Visszavonás</sys:String>
     <sys:String x:Key="Str_Kb_Redo">Újra</sys:String>
-    <sys:String x:Key="Str_Kb_SelectAll">Válassza ki az összeset</sys:String>
+    <sys:String x:Key="Str_Kb_SelectAll">Összes kijelölése</sys:String>
     <sys:String x:Key="Str_Kb_LeaveEditor">Kilépés a jegyzetből</sys:String>
     <sys:String x:Key="Str_Kb_Tag">Címke váltása</sys:String>
     <sys:String x:Key="Str_Sec_File">Fájl</sys:String>
@@ -850,7 +850,7 @@ Hagyja üresen mindkét mezőt, ha egyik nélkül szeretné megosztani.</sys:Str
 - Megjelenik a Programok hozzáadása/eltávolítása alatt</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Asztali parancsikon</sys:String>
 
-    <sys:String x:Key="Str_Ctx_SelectAll">Válassza ki az összeset</sys:String>
+    <sys:String x:Key="Str_Ctx_SelectAll">Összes kijelölése</sys:String>
 
     <sys:String x:Key="Str_Dlg_NoPreview">Nincs elérhető előnézet</sys:String>
 
