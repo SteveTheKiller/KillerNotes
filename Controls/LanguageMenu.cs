@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using KillerNotes.Services;
 using KillerNotes.Shell;
@@ -17,7 +18,7 @@ namespace KillerNotes.Controls
     {
         // English pinned first; the rest alphabetical by locale code. Native names are written as
         // escapes so this file stays pure ASCII - a literal glyph does not survive every tool.
-        private static readonly (Locale Loc, string Name, string Code)[] Languages =
+        internal static readonly (Locale Loc, string Name, string Code)[] Languages =
         [
             (Locale.EnUS, "English", "en-US"),
             (Locale.Ar,   "\x0627\x0644\x0639\x0631\x0628\x064A\x0629", "ar"),
@@ -91,42 +92,14 @@ namespace KillerNotes.Controls
             var shipped = Array.FindAll(Languages, l => ShippedLanguages.Ships(LocaleManager.FileFor(l.Loc)));
             foreach (var (loc, name, code) in shipped)
             {
-                var grid = new Grid();
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                var flag = LanguageFlags.Badge(loc);
-                flag.Margin = new Thickness(0, 0, 8, 0);
-                var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
-                // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
-                // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
-                nameBlock.FlowDirection = LayoutDirection.For(new System.Globalization.CultureInfo(code));
-                Grid.SetColumn(nameBlock, 1);
-                var codeBlock = new TextBlock
-                {
-                    Text = code,
-                    Margin = new Thickness(12, 0, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                };
-                Grid.SetColumn(codeBlock, 2);
-                grid.Children.Add(flag);
-                grid.Children.Add(nameBlock);
-                grid.Children.Add(codeBlock);
-
                 var item = new RadioButton
                 {
-                    Content = grid,
                     Tag = loc,
                     GroupName = "LangGroup",
                     Style = (Style)Application.Current.FindResource("LanguageRow"),
                 };
-                // The code is quieter than the name, except on the picked row's own color.
-                void Code(object? sender, RoutedEventArgs? e) => codeBlock.SetResourceReference(TextBlock.ForegroundProperty, item.IsChecked == true ? "LanguagePickedCodeBrush" : "MutedTextBrush");
-                item.Checked += Code;
-                item.Unchecked += Code;
+                Fill(item, loc, name, code);
                 item.IsChecked = loc == current;
-                Code(null, null);
                 item.Checked += LocaleItem_Checked;
                 columns.Children.Add(item);
             }
@@ -140,6 +113,40 @@ namespace KillerNotes.Controls
                 StaysOpenOnClick = true,
                 Style = (Style)Application.Current.FindResource("PanelMenuItem"),
             });
+        }
+
+        /// <summary>Puts a language's flag, name and code on a row. For another list of languages too, such as the ones a page is read in.</summary>
+        internal static void Fill(ToggleButton item, Locale loc, string name, string code)
+        {
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var flag = LanguageFlags.Badge(loc);
+            flag.Margin = new Thickness(0, 0, 8, 0);
+            var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
+            // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
+            // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
+            nameBlock.FlowDirection = LayoutDirection.For(new System.Globalization.CultureInfo(code));
+            Grid.SetColumn(nameBlock, 1);
+            var codeBlock = new TextBlock
+            {
+                Text = code,
+                Margin = new Thickness(12, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            Grid.SetColumn(codeBlock, 2);
+            grid.Children.Add(flag);
+            grid.Children.Add(nameBlock);
+            grid.Children.Add(codeBlock);
+            item.Content = grid;
+
+            // The code is quieter than the name, except on the picked row's own color.
+            void Code(object? sender, RoutedEventArgs? e) => codeBlock.SetResourceReference(TextBlock.ForegroundProperty, item.IsChecked == true ? "LanguagePickedCodeBrush" : "MutedTextBrush");
+            item.Checked += Code;
+            item.Unchecked += Code;
+            Code(null, null);
         }
 
         /// <summary>The gap under a row in the two-column language lists, from the theme.</summary>

@@ -116,7 +116,7 @@ namespace KillerNotes.Linux.Window.Tests
                     Assert.All(Tabs(real), tab => Assert.InRange(tab.Width, 99.5, 165.5));
                     Assert.InRange(Tabs(real).Count, 1, 11);
                     Assert.True(OpenNoteHasATab(real), $"At {wide} the open note has no tab.");
-                    Assert.True(ToDragBy(real) >= 119.5, $"At {wide} only {ToDragBy(real)} is left to drag by.");
+                    Assert.True(ToDragBy(real) >= 7.5, $"At {wide} the tabs are {ToDragBy(real)} from the search.");
                     var more = real.Named<Button>("TabOverflowButton");
                     Assert.True(more.IsVisible);
                     int hidden = 12 - Tabs(real).Count;
@@ -168,9 +168,9 @@ namespace KillerNotes.Linux.Window.Tests
         // The window opens 1080px wide, and the tabs are in its title bar with the search box showing.
         [Theory]
         [InlineData(1, 308, 0)]
-        [InlineData(2, 200, 2)]
-        [InlineData(4, 200, 2)]
-        [InlineData(12, 200, 2)]
+        [InlineData(2, 303, 2)]
+        [InlineData(4, 200, 3)]
+        [InlineData(12, 200, 3)]
         public Task TheDefaultWindowHasItsTabsInTheTitleBar(int notes, double search, int shown) => RealWindow.Run(async real =>
         {
             try
@@ -182,7 +182,8 @@ namespace KillerNotes.Linux.Window.Tests
                 if (notes == 1) return;
                 Assert.True(InTitleBar(real));
                 Assert.True(OpenNoteHasATab(real));
-                Assert.InRange(ToDragBy(real), 119.5, 122);
+                // No room is kept empty to drag by. The app's icon and name are there for that.
+                Assert.InRange(ToDragBy(real), 7.5, 10);
             }
             finally { await Open(real, 2, 1200); }
         });
@@ -216,10 +217,10 @@ namespace KillerNotes.Linux.Window.Tests
                         Assert.InRange(now.Search, wide >= 800 ? 308 : 240, 308);
                         Assert.True(ClearOfTheButtons(real), at + " the search box runs under the notepad button.");
                         // Four tabs still fit here at 120. They shrink together before one goes in the list.
-                        if (notes == 4 && wide >= 1070) Assert.True(now.Shown == 4 && now.Tab >= 119, at + " a tab went in the list too early.");
+                        if (notes == 4 && wide >= 850)Assert.True(now.Shown == 4 && now.Tab >= 119, at + " a tab went in the list too early.");
                         continue;
                     }
-                    Assert.True(ToDragBy(real) >= 119.5, at + $" only {ToDragBy(real)} is left to drag by.");
+                    Assert.True(ToDragBy(real) >= 7.5, at + $" the tabs are {ToDragBy(real)} from the search.");
                     Assert.All(Tabs(real), tab => Assert.InRange(tab.Width, 99.5, 165.5));
                     // The box keeps its width while the tabs have 120, and no tab is crowded before the box is at 200.
                     if (now.Search > 201) Assert.True(now.Tab >= 119 && now.Shown == notes, at + " gave up the tabs' room before the search box's.");
@@ -227,7 +228,7 @@ namespace KillerNotes.Linux.Window.Tests
                     Assert.True(now.Shown >= 2, at + " the tabs should have their own row.");
                 }
                 Assert.False(down[730].Up);
-                Assert.True(down[1100].Up);
+                Assert.True(down[960].Up);
                 for (double wide = 740; wide <= 1700; wide += 30)
                 {
                     await Wide(real, wide);
@@ -376,22 +377,25 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Equal(was, Search(real), 0.6);
                 real.Click(real.Surface);
                 await Open(real, 12, 1000);
+                // The narrowest window with the tabs still in the title bar, where the search is only its icon.
+                double wide = 1000;
+                while (Search(real) > 31 && wide > 800) await Wide(real, wide -= 2);
                 Assert.Equal(30, Search(real), 0.6);
                 Assert.True(InTitleBar(real));
 
                 // The icon opens it again, and it folds once it is left empty.
                 real.Press(Key.F3);
-                await Wide(real, 1000);
+                await Wide(real, wide);
                 Assert.Equal(200, Search(real), 0.6);
-                real.Shoot("search-opened-1000");
+                real.Shoot("search-opened");
                 real.Type("wire");
                 real.Click(real.Surface);
-                await Wide(real, 1001);
+                await Wide(real, wide + 1);
                 Assert.Equal(200, Search(real), 0.6);
                 real.Click(real.Named<TextBox>("SearchBox"));
                 Empty();
                 real.Click(real.Surface);
-                await Wide(real, 1000);
+                await Wide(real, wide);
                 Assert.Equal(30, Search(real), 0.6);
             }
             finally { await Open(real, 2, 1200); }
@@ -424,10 +428,10 @@ namespace KillerNotes.Linux.Window.Tests
                 double wide = 1200;
                 while (InTitleBar(real) && wide > 600) await Wide(real, wide -= 10);
                 while (!InTitleBar(real) && wide < 1200) await Wide(real, ++wide);
-                // The last width in the title bar: two tabs at 120, a curve at each end and two buttons, and the room to drag.
+                // The last width in the title bar: two tabs at 120, a curve at each end and two buttons.
                 Assert.Equal(308,Strip(real).Bounds.Width, 1.0);
                 Assert.Equal(30, Search(real), 0.6);
-                Assert.Equal(120, ToDragBy(real), 1.0);
+                Assert.True(ToDragBy(real) >= 7.5);
                 Assert.Equal(2, Tabs(real).Count);
                 Assert.True(OpenNoteHasATab(real));
                 real.Shoot($"tabs-12-last-{wide}");

@@ -101,7 +101,7 @@ namespace KillerNotes.Tests
                     // The whole bar, with the room over and under its parts (TitleBarSize).
                     Rect s = Bounds(strip, root), p = Bounds(card, root), t = Bounds((FrameworkElement)window.FindName("TitleBarFrame"), root);
                     double grab = s.Left - Bounds(search, root).Right - search.Margin.Right;
-                    if (grab < 119.5) failures.Add($"{when}: only {grab:0.#} of empty title bar is left to drag by.");
+                    if (grab < 7.5) failures.Add($"{when}: the tabs are {grab:0.#} from the search.");
                     if (s.Right > Bounds(caption, root).Left + 0.5) failures.Add($"{when}: the strip runs under the caption buttons.");
                     if (s.Left < p.Left - 0.5 || s.Right > p.Right + 0.5) failures.Add($"{when}: the strip reaches past the note card ({s.Left:0.#}-{s.Right:0.#} over {p.Left:0.#}-{p.Right:0.#}).");
                     double tuck = s.Bottom - p.Top;
@@ -160,11 +160,12 @@ namespace KillerNotes.Tests
                 Settle(window);
                 if (Tabs(window).Tabs.Count != 1) failures.Add($"{Tabs(window).Tabs.Count} tabs are open, want one.");
                 double Edge(FrameworkElement e) => Bounds(e, root).Right;
-                double stretch = Bounds(caption, root).Left - Edge(search) - search.Margin.Right - 120 - 8;
+                // From the folded search (308 open, 30 folded) or the note's own edge, whichever is further in.
+                double stretch = Bounds(caption, root).Left - 8 - System.Math.Max(Edge(search) - 278 + search.Margin.Right + 8, Bounds(card, root).Left);
                 if (strip.Visibility != Visibility.Collapsed) failures.Add("The strip shows with one note open.");
                 host.OpenNote(a);
                 if (System.Math.Abs(search.ActualWidth - 308) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide beside one note, want 308.");
-                window.Width -= stretch + 278 - 284;   // 308 open, 30 folded; two tabs at 120 take 282 with their curves and the button
+                window.Width -= stretch - 284;   // two tabs at 120 take 282 with their curves and the button
                 InTitle("two tabs in a short stretch");
                 if (System.Math.Abs(search.ActualWidth - 30) > 0.6) failures.Add($"The search is {search.ActualWidth:0.#} wide in the short stretch, want its icon.");
                 if (Faces(strip).Count() != 2) failures.Add($"{Faces(strip).Count()} tabs show in the short stretch, want both.");

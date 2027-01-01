@@ -14,8 +14,8 @@ using KillerNotes.Services;
 // window card's "Tabs in title bar" tile is off, and into the title bar's free space, right-aligned before the
 // caption buttons, with its feet tucked into the card's top edge just below, so the active tab
 // still opens into its note. The tabs share the bar there (TitleTabs.Widest at most, Crowded at
-// least), fill its height, and always leave at least TitleTabs.Grab of empty title bar after the note
-// search to drag the window by. One open note shows no strip at all, here or in the row. When the
+// least), fill its height, and may begin right after the note search. The app's icon and name are what
+// the window is dragged by. One open note shows no strip at all, here or in the row. When the
 // bar is too short for two tabs, or the tabs are at the bottom, the strip sits in its own row as
 // before; the setting stays on and the tabs come back up once the window is wide enough again.
 //
