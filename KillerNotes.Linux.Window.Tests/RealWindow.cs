@@ -197,6 +197,9 @@ namespace KillerNotes.Linux.Window.Tests
         {
             var top = TopLevel.GetTopLevel(on)!;
             var at = on.TranslatePoint(place, top)!.Value;
+            // A real mouse leaves one window for the next. Here each window has its own, which has to be moved out of it.
+            if (top is Avalonia.Controls.Window)
+                foreach (var other in Windows.Where(w => w != top && w.IsVisible && w.IsPointerOver).ToList()) other.MouseMove(new Point(-10, -10));
             top.MouseMove(at);
             top.MouseDown(at, button);
             top.MouseUp(at, button);

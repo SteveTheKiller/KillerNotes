@@ -1,5 +1,7 @@
 using System.Reflection;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using KillerNotes.Controls;
 using KillerNotes.Services;
@@ -50,6 +52,31 @@ namespace KillerNotes.Linux.Window.Tests
 
         [Fact]
         public Task ThePickersSortButton() => RealWindow.Run(async real => await InIt(real, new FileDialog(), "SortButton"));
+
+        /// <summary>A mouse that was in two windows at once had a tooltip in each, and the two took turns without end.</summary>
+        [Fact]
+        public Task AClickInADialogTakesTheMouseOutOfTheWindowBehindIt() => RealWindow.Run(async real =>
+        {
+            var theme = real.Named<Button>("ThemeButton");
+            real.Window.MouseMove(theme.TranslatePoint(new Point(8, 8), real.Window)!.Value);
+            Assert.True(theme.IsPointerOver);
+            var dialog = new FileDialog();
+            dialog.Show();
+            try
+            {
+                for (int i = 0; i < 10; i++) { real.Settle(); await Task.Delay(30); }
+                real.Click(dialog.FindControl<Button>("SortButton")!);
+                Assert.False(theme.IsPointerOver);
+                Assert.False(ToolTip.GetIsOpen(theme));
+            }
+            finally
+            {
+                foreach (var menu in RealWindow.Shown<ContextMenu>().ToList()) menu.Close();
+                dialog.Close();
+                real.Window.Activate();
+                real.Settle();
+            }
+        });
 
         private static async Task InIt(RealWindow real, Avalonia.Controls.Window dialog, string button)
         {
