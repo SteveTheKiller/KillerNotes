@@ -211,5 +211,37 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.NotNull(await Asked(Update, Keep));
             Assert.False(ready);
         });
+
+        [Fact]
+        public Task ACutOfARecordingTheNoteHasIsAskedAbout() => Pad("", async (_, pad) =>
+        {
+            await Record(pad);
+            Press(pad, "_embedBtn");
+            var take = (byte[])Get(pad, "_wav")!;
+            Call(pad, "ApplyEdit", WavEdit.Remove(take, 0, 50), 0.0);
+            string asked = await Asked(pad.Close, Keep) ?? "";
+            Assert.Contains("Unsaved changes", asked);
+            Assert.DoesNotContain("isn't in a note", asked);
+            Assert.True(pad.IsVisible);
+
+            Call(pad, "WaveAction", "undo");
+            Assert.Same(take, Get(pad, "_wav"));
+            Assert.Null(await Asked(pad.Close, Keep));   // it is as the note has it
+            await Wait(() => !pad.IsVisible, "the window to close");
+        });
+
+        /// <summary>Its notepad is closed, so it can't go into its note, and a session that ends waits for no answer.</summary>
+        [Fact]
+        public Task TheSessionDoesNotEndOverARecordingThatALockPutAway() => Pad("", async (real, pad) =>
+        {
+            await Record(pad);
+            pad.Hide();
+            Call(real.Window, "HoldDictation");
+            bool MayEnd() => (bool)Call(real.Window, "SessionMayEnd")!;
+            Assert.False(MayEnd());
+            Assert.NotNull(Get(pad, "_wav"));
+            pad.LetGo();
+            Assert.True(MayEnd());
+        });
     }
 }

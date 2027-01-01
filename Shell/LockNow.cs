@@ -400,25 +400,33 @@ namespace KillerNotes.Shell
         }
 
         /// <summary>The session ends without waiting for an answer, so nothing may ask. A recording goes into its note
-        /// instead. Only one a lock put away can't, because its notepad is closed.</summary>
+        /// instead. One that a lock put away can't, and SessionMayEnd has looked for those.</summary>
         private void LetDictationsGo()
         {
             _dictation?.KeepForSessionEnd();
             foreach (var pad in _heldTools.Of<DictationWindow>()) pad.LetGo();
         }
 
-        /// <summary>Windows ending the session with edits held. They are only in memory, and with
-        /// their database's key gone they cannot be saved anywhere, so the answer is no: the window
-        /// comes back to say why. A prompt cannot do this job, since a session end does not wait
+        /// <summary>The session ends with edits held, or with a recording that a lock put away. They are only
+        /// in memory, and with their database's key gone they cannot be saved anywhere, so the answer is no:
+        /// the window comes back to say why. A prompt cannot do this job, since a session end does not wait
         /// for one, and the window's own close confirmation arrives too late to stop it.</summary>
+        private bool SessionMayEnd()
+        {
+            if (_quitAccepted || !(_heldEdits.Any || _heldTools.Of<DictationWindow>().Any(pad => pad.HasLooseTake)))
+            {
+                LetDictationsGo();
+                return true;
+            }
+            _tray.ShowWindow();
+            StatusText.Text = Loc("Str_St_SessionHeld");
+            return false;
+        }
+
 #if NET48
         private void KeepSessionForHeldEdits(object sender, SessionEndingCancelEventArgs e)
         {
-            if (e.Cancel) return;
-            if (!_heldEdits.Any) { LetDictationsGo(); return; }
-            e.Cancel = true;
-            _tray.ShowWindow();
-            StatusText.Text = Loc("Str_St_SessionHeld");
+            if (!e.Cancel && !SessionMayEnd()) e.Cancel = true;
         }
 #endif
 

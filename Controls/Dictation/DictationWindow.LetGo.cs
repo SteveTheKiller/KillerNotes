@@ -20,6 +20,12 @@ namespace KillerNotes.Controls.Dictation
 
         private bool IsRecordingHere => _tick.IsEnabled && DictationRecorder.IsRecording;
 
+        // The note has the recording, but not what was cut or pasted here since.
+        private bool IsCut => _wav != null && _editHash != null && !ReferenceEquals(_wav, _embeddedWav);
+
+        /// <summary>A recording would be lost with this window.</summary>
+        internal bool HasLooseTake => !_letGo && (_isTakeLoose || IsRecordingHere);
+
         private void TakeIsNew()
         {
             _isOldTextLoose |= _isTextLoose;
@@ -41,19 +47,21 @@ namespace KillerNotes.Controls.Dictation
         {
             bool take = _isTakeLoose || IsRecordingHere;
             bool text = !textStays && (_isTextLoose || _isOldTextLoose) && !string.IsNullOrWhiteSpace(_transcript.Text);
-            if (_letGo || (!take && !text)) return true;
+            if (_letGo || (!take && !text && !IsCut)) return true;
 
             if (over == null && WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-            string what = take
+            string what = take || IsCut
                 ? L("Str_Dict_Chip", "Recording") + " " + Format(IsRecordingHere ? DictationRecorder.ElapsedMs : _durationMs)
                 : L("Str_Dict_Title", "Dictation");
             string where = !text ? L("Str_Dict_LoseTake", "This recording isn't in a note yet.")
                 : take ? L("Str_Dict_LoseBoth", "This recording and its text aren't in a note yet.")
                 : L("Str_Dict_LoseText", "This text isn't in a note yet.");
+            // The recording in the note stays as it is, so nothing here may sound as if that went.
+            if (IsCut) where = what + (text ? "\n" + where : "");
             var ask = new ConfirmDialog(
-                string.Format(L("Str_Dlg_DeleteNoteHead", "Delete \"{0}\"?"), what),
+                IsCut ? L("Str_Save_Unsaved", "Unsaved changes") : string.Format(L("Str_Dlg_DeleteNoteHead", "Delete \"{0}\"?"), what),
                 where + "\n" + L("Str_Dlg_DeleteForeverBody", "There is no undo for this."),
-                L("Str_Btn_Delete", "Delete"),
+                IsCut && !textStays ? L("Str_Sys_Close", "Close") : L("Str_Btn_Delete", "Delete"),
                 L("Str_Dict_Keep", "Keep it")) { Owner = over ?? this };
             ask.DefaultToCancel();
             ask.ShowDialog();

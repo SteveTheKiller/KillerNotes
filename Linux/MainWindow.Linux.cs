@@ -221,11 +221,7 @@ public partial class MainWindow
         if (Application.Current?.ApplicationLifetime is not Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) return;
         desktop.ShutdownRequested += (_, e) =>
         {
-            if (e.Cancel) return;
-            if (!_heldEdits.Any || _quitAccepted) { LetDictationsGo(); return; }
-            e.Cancel = true;
-            _tray.ShowWindow();
-            StatusText.Text = Loc("Str_St_SessionHeld");
+            if (!e.Cancel && !SessionMayEnd()) e.Cancel = true;
         };
     }
 }
