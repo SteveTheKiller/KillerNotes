@@ -205,9 +205,9 @@ namespace KillerNotes.Controls
                 DragCursors.BeginDrag();
                 try { DragMove(); } catch { } finally { DragCursors.EndDrag(); }
             };
-            // KillerPDF's ColorPDF caption, KillerNotes style: the ColorNotes wordmark with the color
-            // wheel icon, Color in the neutral run and Notes in the accent, plus the family close X.
-            var caption = DialogChrome.Wordmark("", ColorNotesTitle, 5, ColorIconUri);
+            // KillerPDF's ColorPDF caption, KillerNotes style: the color wheel and ColorNotes in one piece, plus the
+            // family close X. 98SE has the icon and the name in letters.
+            var caption = DialogChrome.Wordmark("", ColorNotesTitle, 5, ColorIconUri, KillerFamily.Controls.WordmarkArtColor.Own);
             var close = DialogChrome.CloseGlyph(L("Str_Btn_Cancel", "Cancel"), Close);
             DialogShortcuts.Describe(close, "Esc");
             var bandGrid = new Grid();

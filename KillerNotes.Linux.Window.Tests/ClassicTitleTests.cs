@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using KillerNotes.Services;
 using KillerNotes.Shell;
 using Xunit;
@@ -91,6 +92,41 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.True(In(real, Strip(real)).Left - search.Right >= 119, "Nothing is left to drag the window by.");
             Assert.Equal(bar.Bottom, Page(real).Top, 0.1);
             return Task.CompletedTask;
+        });
+
+        /// <summary>The icon has 2 over and under it, and the name is as large as KillerUI's TitleBarSize says.</summary>
+        [Fact]
+        public Task TheIconFillsTheCaptionAndTheNameIsLarge() => Classic(3, 1700, (real, _) =>
+        {
+            Rect bar = Bar(real), icon = In(real, real.Named<KillerNotes.Controls.AppIcon>("TitleIcon"));
+            Assert.Equal((bar.Y + 2, bar.Bottom - 2), (icon.Y, icon.Bottom));
+            var name = real.Named<KillerNotes.Controls.AppMark>("LogoBar").GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "KillerNotes" && t.IsEffectivelyVisible);
+            Assert.Equal(14, name.FontSize);
+            return Task.CompletedTask;
+        });
+
+        /// <summary>The color picker shows its own name and color wheel in one piece, and plain letters in 98SE's caption.</summary>
+        [Fact]
+        public Task TheColorPickerHasItsNameInOnePiece() => RealWindow.Run(async real =>
+        {
+            var before = ThemeManager.Current;
+            KillerNotes.Controls.ColorPickerDialog? picker = null;
+            try
+            {
+                foreach (var (theme, piece) in new[] { (Theme.Dark, true), (Theme.SE98, false) })
+                {
+                    picker?.Close();
+                    ThemeManager.Apply(theme);
+                    picker = new(null, Avalonia.Media.Colors.Red);
+                    picker.Show();
+                    await Settle(real);
+                    RealWindow.Shoot($"color-picker-{theme}", picker);
+                    var mark = Assert.Single(picker.GetVisualDescendants().OfType<KillerNotes.Controls.AppMark>());
+                    Assert.Same(KillerFamily.Controls.WordmarkArtColor.Own, mark.Mark);
+                    Assert.Equal(piece, mark.HasPiece);
+                }
+            }
+            finally { picker?.Close(); ThemeManager.Apply(before); }
         });
 
         [Fact]

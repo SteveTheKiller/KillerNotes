@@ -24,7 +24,7 @@
         <Grid Margin="{DynamicResource DialogTitleBarPadding}">
             <!-- The icon and the name in one piece, with the title 8 after it (AppMark.cs). The row in it is what 98SE, a
                  contrast theme and an app without the artwork have. -->
-            <local:AppMark IsHitTestVisible="False" HorizontalAlignment="Left">
+            <local:AppMark Caption="True" IsHitTestVisible="False" HorizontalAlignment="Left">
             <TextBlock x:Name="PieceTitle" FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
                        Foreground="{DynamicResource FilenameBrush}" TextTrimming="CharacterEllipsis"
                        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"/>
@@ -61,7 +61,7 @@
                 </Grid>
                 <!-- Outside the wordmark grid so the wordmark's lift and bleed never move it. -->
                 <TextBlock x:Name="PlainTitle" Text="KillerNotes" FontFamily="{DynamicResource ChromeFontFamily}" VerticalAlignment="Center"
-                           FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}" IsHitTestVisible="False"
+                           FontSize="{DynamicResource PlainTitleSize}" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}" IsHitTestVisible="False"
                            Visibility="{DynamicResource DialogPlainTitleVisibility}"/>
             </StackPanel>
             </local:AppMark>

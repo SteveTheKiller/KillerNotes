@@ -337,7 +337,7 @@
                      centered in its line box, so a vertically centered TextBlock renders visibly low
                      in a short band; nudging the block is the only way to center what you SEE
                      rather than what WPF measures. 0 by default. (2026-08-07) -->
-                <TextBlock Text="KillerNotes" VerticalAlignment="Center" FontWeight="Bold" FontSize="11"
+                <TextBlock Text="KillerNotes" VerticalAlignment="Center" FontWeight="Bold" FontSize="{DynamicResource PlainTitleSize}"
                            Margin="{DynamicResource TitleTextMargin}"
                            FontFamily="{DynamicResource ChromeFontFamily}"
                            Foreground="{DynamicResource ChromeTextBrush}"
@@ -502,11 +502,11 @@
                             <!-- Filters and saved searches (SearchFilters.cs, 1.6.0): inserts tag:, group:,
                                  title: and date filters into the box, and saves or recalls a search. -->
                             <Button x:Name="SearchFilterBtn" Grid.Column="1" Click="SearchFilter_Click"
-                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="24" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="14" Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center" Content="&#xE71C;"
                                     ToolTip="{DynamicResource Str_TT_SearchFilters}"/>
                             <Button x:Name="SidebarReplaceBtn" Grid.Column="2" Click="SidebarReplace_Click"
-                                    Style="{StaticResource SmallGlyphButton}" FontSize="12" Width="24" Height="24"
+                                    Style="{StaticResource SmallGlyphButton}" FontSize="14" Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center" Content="&#xE8AB;"
                                     ToolTip="{DynamicResource Str_TT_SidebarReplace}"/>
                         </Grid>
@@ -588,8 +588,8 @@
                      as a missing-glyph box on some Segoe MDL2 / Fluent Icons versions, and
                      E8E5 (OpenFile) read as a document, not a database.
 
-                     98SE shows those characters. Library fills less of its em than the padlock, so 16 here
-                     and 12 on the lock draw the two equally tall, on the same rows as the name's capitals.
+                     98SE shows those characters. Library fills less of its em than the padlock, so 18 here
+                     and 14 on the lock draw the two equally tall, on the same rows as the name's capitals.
                      Same numbers as Killendar's title bar.
 
                      The name is as large as the names on the tabs: TitleNameFont and TitleNameFontSize
@@ -598,7 +598,7 @@
                         ToolTip="{DynamicResource Str_TT_Databases}">
                     <StackPanel Orientation="Horizontal">
                         <fam:CutIcon Size="20" VerticalAlignment="Center">
-                            <a11y:Glyph Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
+                            <a11y:Glyph Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
                         </fam:CutIcon>
                         <TextBlock x:Name="ActiveDatabaseText" MaxWidth="240" Margin="6,0,0,0"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -610,7 +610,7 @@
                 <!-- How sync stands, and the window behind it (NoteSyncing.cs). SyncSign in
                      Controls/SyncDialog.cs draws it and says what it means. It isn't there while the
                      app has no way to sync. The right half of the notepad's button then. -->
-                <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource TitleSideButton}" FontSize="12"
+                <Button x:Name="SyncButton" Visibility="Collapsed" Click="SyncButton_Click" Style="{StaticResource TitleSideButton}" FontSize="14"
                         ToolTip="{DynamicResource Str_Sync_Title}" AutomationProperties.Name="{DynamicResource Str_Sync_Title}"/>
                 <!-- CaptionAppGroupGap separates the app's own caption buttons (databases, lock)
                      from the window's three (minimize, maximize, close). They are different KINDS
@@ -619,7 +619,7 @@
                      belongs to that group. 0 by default. (2026-08-07) -->
                 <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ChromeButton}"
                         Margin="{DynamicResource CaptionAppGroupGap}"
-                        FontSize="12" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
+                        FontSize="14" Content="&#xE72E;" ToolTip="{DynamicResource Str_TT_Lock}"/>
                 <!-- Caption glyphs. Segoe MDL2 has no Win98 equivalents - the era's are hand-drawn
                      bitmaps, so no font substitution reaches them and bolding is as close as a
                      glyph gets. Each button therefore carries BOTH: the MDL2 character and a drawn

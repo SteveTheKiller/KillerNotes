@@ -91,10 +91,9 @@ namespace KillerNotes.Services
                 d.Contains("SmallCornerRadius") ? d["SmallCornerRadius"] : new CornerRadius(0));
             // The main window's title icon keeps its own size and margin: TitleIcon* are the dialog
             // caption's, pinned to the band's top, and the main title block follows KillerPDF's instead.
-            // 98SE (the caption-band theme) keeps its 16px Win98 icon there.
-            bool captionBand = d["UseDialogCaption"] is true;
-            ThemeManager.SetIfAbsent(d, "MainTitleIconSize", captionBand ? 16.0 : 27.0);
-            ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", captionBand ? new Thickness(0, 0, 4, 0) : new Thickness(0, 0, 7, 0));
+            // In 98SE, whose icon fills the caption, both are the title bar's own (Controls/TitleBarSize.cs).
+            ThemeManager.SetIfAbsent(d, "MainTitleIconSize", 27.0);
+            ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", new Thickness(0, 0, 7, 0));
         }
 
         // After the family contract: tokens built from family ones.

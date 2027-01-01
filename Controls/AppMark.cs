@@ -22,7 +22,7 @@ using System.Windows.Automation.Peers;
 namespace KillerFamily.Controls
 {
     /// <summary>What a part of the artwork is filled with. Paper is the border's fade over the part's own height.</summary>
-    internal enum KillerWordmarkInk { Black, Gray, Red, Stroke, Paper }
+    internal enum KillerWordmarkInk { Black, Gray, Red, Stroke, Paper, Name }
 
     /// <summary>A part of the icon, or of the words with the stroke behind them. StartY and EndY are where a Paper part's fade begins and ends.</summary>
     internal sealed class KillerWordmarkPart
@@ -59,8 +59,11 @@ namespace KillerFamily.Controls
     /// pixel, and all paths share one set of coordinates. The parts come from back to front.</summary>
     internal sealed class KillerWordmark
     {
-        internal KillerWordmark(double baseline, double middle, KillerWordmarkPart[] parts, KillerWordmarkBorder whole, KillerWordmarkBorder icon, KillerWordmarkBorder words) =>
-            (Baseline, Middle, Parts, Whole, Icon, Words) = (baseline, middle, parts, whole, icon, words);
+        internal KillerWordmark(double baseline, double middle, KillerWordmarkPart[] parts, KillerWordmarkBorder whole, KillerWordmarkBorder icon, KillerWordmarkBorder words, KillerWordmarkPart[]? pale = null) =>
+            (Baseline, Middle, Parts, Whole, Icon, Words, Pale) = (baseline, middle, parts, whole, icon, words, pale);
+        /// <summary>The words where the theme has the app's name in a light color, in place of the black ones: the name's edge in the stroke's
+        /// color, "Killer" and the name. They lie on the stroke in <see cref="Parts"/>. Null when there are none.</summary>
+        internal KillerWordmarkPart[]? Pale { get; }
         internal double Baseline { get; }
         internal double Middle { get; }
         internal KillerWordmarkPart[] Parts { get; }
@@ -80,9 +83,10 @@ namespace KillerNotes.Controls
     /// The app's icon and name in one piece on a shared border, for title bars, captions and the About card. An app gives it the artwork
     /// at startup, beside DialogChrome.IconUri: <c>AppMark.Art = WordmarkArt.Own;</c>
     /// <para>What it contains, such as a file's name, stands 8 after the border with its first text on the line "Killer" stands on.</para>
-    /// <para>The stroke has the accent's color (HeadingMarkerBrush). In a window from right to left the piece is on the other side and not
-    /// mirrored. 98SE and a Windows contrast theme (CutPaper is false) have no piece, and neither has an app without artwork. What they show
-    /// instead is a child marked <c>AppMark.Plain="True"</c>, which has the whole place to itself and is hidden while there is a piece.</para>
+    /// <para>The stroke has the accent's color (HeadingMarkerBrush), and the name on it is black unless the theme says WordmarkNameBrush. In a window from right to left the piece is on the other side and not
+    /// mirrored. A Windows contrast theme has no piece, and neither has an app without artwork. 98SE has it everywhere but in the blue
+    /// title bar of a window or a dialog, which is what TitleBarSize.Grow has been called for or what says <see cref="Caption"/>. What they
+    /// show instead is a child marked <c>AppMark.Plain="True"</c>, which has the whole place to itself and is hidden while there is a piece.</para>
     /// <para>The mark fills its bar's height and puts the middle of the icon and the stroke on the middle of the bar. A drip and the shadow
     /// reach past it, so nothing around it clips.</para>
     /// </summary>
@@ -118,6 +122,7 @@ namespace KillerNotes.Controls
 
         private static readonly DependencyProperty PaperProperty = DependencyProperty.Register("Paper", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
         private static readonly DependencyProperty StrokeProperty = DependencyProperty.Register("Stroke", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
+        private static readonly DependencyProperty NameInkProperty = DependencyProperty.Register("NameInk", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
         private static readonly DependencyProperty InkProperty = DependencyProperty.Register("Ink", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
 
         /// <summary>Marks what stands here while there is no piece.</summary>
@@ -125,14 +130,29 @@ namespace KillerNotes.Controls
         public static bool GetPlain(DependencyObject on) => on.GetValue(PlainProperty) is true;
         public static void SetPlain(DependencyObject on, bool value) => on.SetValue(PlainProperty, value);
 
+        // 98SE: its captions are plain, this one is in a caption, and the stroke's color everywhere else.
+        private static readonly DependencyProperty PlainCaptionsProperty = DependencyProperty.Register("PlainCaptions", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
+        private static readonly DependencyProperty InCaptionProperty = DependencyProperty.Register("InCaption", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
+        private static readonly DependencyProperty CaptionLightProperty = DependencyProperty.Register("CaptionLight", typeof(object), typeof(AppMark), new PropertyMetadata(null, Again));
+
+        /// <summary>What a title bar sets in its resources, for the marks and the icons in it.</summary>
+        internal const string InCaptionKey = "InCaption";
+
+        /// <summary>It is in a dialog's title bar. A window's says so through TitleBarSize.Grow.</summary>
+        public bool Caption { get => Resources[InCaptionKey] is true; set => Resources[InCaptionKey] = value; }
+
         private readonly Piece _piece;
 
         public AppMark()
         {
             _piece = new Piece(this);
             Children.Add(_piece);
+            this.SetResourceReference(PlainCaptionsProperty, "PlainCaptions");
+            this.SetResourceReference(InCaptionProperty, InCaptionKey);
+            this.SetResourceReference(CaptionLightProperty, "CaptionLightBrush");
             this.SetResourceReference(PaperProperty, "CutPaper");
             this.SetResourceReference(StrokeProperty, "HeadingMarkerBrush");
+            this.SetResourceReference(NameInkProperty, "WordmarkNameBrush");
             this.SetResourceReference(InkProperty, "TextBrush");
         }
 
@@ -144,7 +164,9 @@ namespace KillerNotes.Controls
         }
 
         /// <summary>Whether the icon and the name are one piece here, which the theme and the app's artwork decide.</summary>
-        public bool HasPiece => Mark is not null && GetValue(PaperProperty) is true;
+        public bool HasPiece => Mark is not null && (GetValue(PaperProperty) is true || Classic && GetValue(InCaptionProperty) is not true);
+
+        private bool Classic => GetValue(PlainCaptionsProperty) is true;
 
         /// <summary>The scale at which the icon alone fills a square of this size, with its shadow.</summary>
         internal static double IconScale(double side) => Art is { } art ? side / (Math.Max(art.Icon.Width, art.Icon.Height) + 2 * Reach) : 1;
@@ -365,15 +387,18 @@ namespace KillerNotes.Controls
                 dc.DrawImage(ShadowFor(art, _mark.Shows, light ? ShadowOnLight : ShadowOnDark),
 new Rect(border.X - Reach + ShadowX, border.Y - Reach + ShadowY, Room(border.Width), Room(border.Height)));
                 dc.DrawGeometry(Fade(border.StartY, border.EndY, border.First, border.Last), null, Shape(border.Path));
-                foreach (var part in art.Parts)
+                var name = _mark.GetValue(NameInkProperty) as SolidColorBrush;
+                // The light letters bring only an edge of their own, so the brush stroke behind them is everybody's.
+                foreach (var part in name is not null && art.Pale is { } pale ? art.Parts.Where(p => p.Icon || p.Ink != KillerWordmarkInk.Black).Concat(pale) : art.Parts)
                 {
                     if (_mark.Shows == AppMarkPart.Icon && !part.Icon || _mark.Shows == AppMarkPart.Words && part.Icon) continue;
                     Brush fill = part.Ink switch
                     {
-                        KillerWordmarkInk.Stroke => _mark.GetValue(StrokeProperty) as Brush ?? Brushes.Transparent,
+                        KillerWordmarkInk.Stroke => _mark.GetValue(_mark.Classic ? CaptionLightProperty : StrokeProperty) as Brush ?? Brushes.Transparent,
                         KillerWordmarkInk.Paper => Fade(part.StartY, part.EndY),
                         KillerWordmarkInk.Gray => new SolidColorBrush(Gray),
                         KillerWordmarkInk.Red => new SolidColorBrush(Red),
+                        KillerWordmarkInk.Name when name is not null => name,
                         _ => new SolidColorBrush(Black),
                     };
                     dc.DrawGeometry(fill, null, Shape(part.Path));
