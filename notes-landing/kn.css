@@ -143,10 +143,15 @@ html[data-theme="light"] .page-title { text-shadow: none; }
 .swatch:hover { transform: scale(1.15); }
 .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .swatch::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sw-accent); }
-.sw-dark { background:#2b2b2b; --sw-accent:#C08FE6; } .sw-light { background:#cccccc; --sw-accent:#BB80FF; }
-.sw-hc { background:#000; --sw-accent:#BD37FF; }.sw-ectoplasm { background:#5e1764; --sw-accent:#ead900; } .sw-decay { background:#403f3b; --sw-accent:#d1c8aa; }
-.sw-malaise { background:#563343; --sw-accent:#ffb199; } .sw-sepulchre { background:#3a352f; --sw-accent:#8ccac8; }
-.sw-delirium { background:#641d25; --sw-accent:#f29200; } .sw-mourning { background:#554c5d; --sw-accent:#ffa9bd; }
+.sw-dark { background:#2b2b2b; --sw-accent:#C08FE6; }
+.sw-light { background:#cccccc; --sw-accent:#BB80FF; }
+.sw-hc { background:#000; --sw-accent:#BD37FF; }
+.sw-ectoplasm { background:#5e1764; --sw-accent:#ead900; }
+.sw-decay { background:#403f3b; --sw-accent:#d1c8aa; }
+.sw-malaise { background:#563343; --sw-accent:#ffb199; }
+.sw-sepulchre { background:#3a352f; --sw-accent:#8ccac8; }
+.sw-delirium { background:#641d25; --sw-accent:#f29200; }
+.sw-mourning { background:#554c5d; --sw-accent:#ffa9bd; }
 .sw-trashpolka { background:#000; --sw-accent:#D7263D; }
 .acc { width: 17px; height: 17px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.25); padding: 0; transition: transform 0.12s; }
 /*90*/@media(min-width:766px){.acc{width:15px;height:15px}}/*09*/
