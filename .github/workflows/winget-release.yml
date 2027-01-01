@@ -39,6 +39,12 @@ jobs:
     if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     runs-on: windows-latest
     steps:
+      # The WinGet description comes from the Chocolatey nuspec at the released tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+          persist-credentials: false
+
       # Prints what WINGET_TOKEN actually is, so a failure downstream is never guesswork again.
       # An empty x-oauth-scopes means a FINE-GRAINED token, which authenticates fine, reads fine,
       # and cannot create the branch komac needs. That failure is reported as
@@ -169,6 +175,19 @@ jobs:
           $text = $text -replace '(?m)^([ \t]*DisplayVersion:[ \t]*)[^\r\n]*', "`${1}$version"
           Set-Content $installer $text -NoNewline -Encoding utf8
           Select-String -Path $installer -Pattern 'InstallerType|DisplayVersion'
+
+          # komac also copies the previous locale manifest, so the description stays at whatever an
+          # old release said. Fill both description fields with the nuspec's one-line summary.
+          [xml]$spec = Get-Content (Join-Path $env:GITHUB_WORKSPACE 'choco\killernotes.nuspec') -Raw
+          $summary = $spec.package.metadata.summary.Trim()
+          if ($summary.Length -gt 256) { Write-Error "The nuspec summary is longer than WinGet's 256-character ShortDescription"; exit 1 }
+          $locale = Join-Path $dir 'SteveTheKiller.KillerNotes.locale.en-US.yaml'
+          if (-not (Test-Path $locale)) { Write-Error "komac did not write $locale"; exit 1 }
+          $loc = (Get-Content $locale -Raw) -replace '\r\n', "`n"
+          $loc = [regex]::Replace($loc, '(?m)^ShortDescription:[^\n]*', { param($m) "ShortDescription: '" + $summary.Replace("'", "''") + "'" })
+          $loc = [regex]::Replace($loc, '(?m)^Description:[^\n]*\n(?:(?:[ \t]+[^\n]*)?\n)*?(?=[A-Za-z])', { param($m) "Description: '" + $summary.Replace("'", "''") + "'`n" })
+          Set-Content $locale $loc -NoNewline -Encoding utf8
+          Select-String -Path $locale -Pattern '^(ShortDescription|Description):'
 
           # komac picks a fresh GUID for its branch name every run, so a retry never collides
           # with a half-finished attempt.
