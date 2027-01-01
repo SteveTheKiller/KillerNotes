@@ -224,10 +224,20 @@ namespace KillerNotes.Screens.Tests
             if (!done()) throw new TimeoutException("It never happened. On the screen: " + string.Join(" | ", Texts()) + string.Concat(Host.Problems.Select(p => "\nLogged: " + p)));
         }
 
+        /// <summary>Whether the theme's artwork is on the screen. True for a theme that has none.</summary>
+        internal bool HasArtwork => !App.Kit.HasInk || new[] { "PaneBrush", "BackgroundBrush", "MenuBackgroundBrush" }
+            .All(name => App.Kit.Ground(name) is Avalonia.Media.ImageBrush { Stretch: Avalonia.Media.Stretch.None });
+
         /// <summary>A picture of the screen, when KN_SCREENS_PNG_DIR says where to.</summary>
         internal void Picture(string name)
         {
             Settle();
+            // Trash Polka's ink and Exposure's film are drawn on another thread, over the plain color that is there until then.
+            for (var end = DateTime.UtcNow.AddSeconds(20); !HasArtwork; Settle())
+            {
+                if (DateTime.UtcNow > end) throw new TimeoutException("The theme's artwork never came." + string.Concat(Host.Problems.Select(p => "\nLogged: " + p)));
+                Thread.Sleep(20);
+            }
             var frame = Window.CaptureRenderedFrame();
             if (Environment.GetEnvironmentVariable("KN_SCREENS_PNG_DIR") is { Length: > 0 } folder && frame != null)
             {

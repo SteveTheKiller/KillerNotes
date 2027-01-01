@@ -44,6 +44,7 @@ namespace KillerNotes.Screens.Tests
         [Theory]
         [InlineData("Dark", false)]
         [InlineData("98SE", false)]
+        [InlineData("Exposure", false)]
         [InlineData("Exposure", true)]
         public async Task TheOpeningScreensHaveTheNameUnderTheIcon(string theme, bool locked)
         {
@@ -54,7 +55,9 @@ namespace KillerNotes.Screens.Tests
                 Page page = locked ? new UnlockPage(phone.App) : new WelcomePage(phone.App);
                 phone.App.Show(page, canBack: false);
                 phone.Settle();
-                phone.Picture($"opening-{theme}");
+                phone.Picture($"opening-{theme}{(locked ? "-locked" : "")}");
+                // Exposure's film is behind them: light at the right edge, which the plain color has nothing of.
+                if (theme == "Exposure") Assert.True(phone.ColorsIn(new(330, 300, 30, 200)) > 100);
                 var button = phone.Find(locked ? "Unlock" : "Start a new database");
                 Assert.Equal(locked ? 454 : 357, button.TranslatePoint(default, page)!.Value.Y, 1.0);
                 var piece = Assert.Single(page.GetVisualDescendants().OfType<AppName>(), name => name.IsEffectivelyVisible);
