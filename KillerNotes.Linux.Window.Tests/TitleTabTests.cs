@@ -75,11 +75,14 @@ namespace KillerNotes.Linux.Window.Tests
             {
                 await Open(real, 2, 1700);
                 Assert.True(InTitleBar(real));
-                Rect bar = In(real, TitleBar(real));
-                Assert.Equal(29, bar.Height, 0.6);
+                // The bar is 1 over its parts and 4 under them (TitleBarSize).
+                var parts = (Control)TitleBar(real).Parent!;
+                Rect bar = In(real, parts).Inflate(parts.Margin);
+                Assert.Equal(34, bar.Height, 0.6);
+                Assert.Equal(29, In(real, TitleBar(real)).Height, 0.6);
                 Assert.All(Tabs(real), tab =>
                 {
-                    Assert.Equal(27, tab.Height, 0.6);
+                    Assert.Equal(32, tab.Height, 0.6);
                     Assert.Equal(165, tab.Width, 0.6);
                     Assert.True(tab.Top >= bar.Top + 2, $"A tab starts {tab.Top - bar.Top} under the bar's top.");
                 });
@@ -89,6 +92,8 @@ namespace KillerNotes.Linux.Window.Tests
                     var tops = real.Find<Control>().Where(c => c.Name == part && c.IsEffectivelyVisible).Select(c => In(real, c).Center.Y).ToList();
                     Assert.Equal(2, tops.Count);
                     Assert.Equal(tops[0], tops[1], 0.6);
+                    // And with the open notepad's name beside them, which the taller tab's own middle is under.
+                    if (part == "tabLbl") Assert.Equal(In(real, real.Named<Control>("ActiveDatabaseText")).Center.Y, tops[0], 0.6);
                 }
             }
             finally { real.Window.Width = 1200; }

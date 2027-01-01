@@ -98,7 +98,8 @@ namespace KillerNotes.Tests
                         failures.Add($"{when}: the tabs are not in the title bar (bar {title.ActualWidth:0}, card {Bounds(card, root).Left:0}-{Bounds(card, root).Right:0}).");
                         return;
                     }
-                    Rect s = Bounds(strip, root), p = Bounds(card, root), t = Bounds(title, root);
+                    // The whole bar, with the room over and under its parts (TitleBarSize).
+                    Rect s = Bounds(strip, root), p = Bounds(card, root), t = Bounds((FrameworkElement)window.FindName("TitleBarFrame"), root);
                     double grab = s.Left - Bounds(search, root).Right - search.Margin.Right;
                     if (grab < 119.5) failures.Add($"{when}: only {grab:0.#} of empty title bar is left to drag by.");
                     if (s.Right > Bounds(caption, root).Left + 0.5) failures.Add($"{when}: the strip runs under the caption buttons.");
@@ -118,7 +119,7 @@ namespace KillerNotes.Tests
                     }
                     // The strip Windows drags the window by ends with the bar. It counts from the foot of the resize edge.
                     var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(window);
-                    double drag = chrome.ResizeBorderThickness.Top + chrome.CaptionHeight, foot = title.TranslatePoint(new Point(0, title.ActualHeight), window).Y;
+                    double drag = chrome.ResizeBorderThickness.Top + chrome.CaptionHeight, foot = root.TranslatePoint(new Point(0, t.Bottom), window).Y;
                     if (System.Math.Abs(drag - foot) > 0.1) failures.Add($"{when}: the window drags by its top {drag:0.#}, and the title bar ends at {foot:0.#}.");
                 }
 

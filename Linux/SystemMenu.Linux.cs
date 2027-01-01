@@ -7,7 +7,7 @@ public partial class MainWindow
 
     private void InitializeSystemMenu()
     {
-        NotesTitleBar.PointerReleased += (_, e) =>
+        TitleBarFrame.PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton != Avalonia.Input.MouseButton.Right || InChrome(e.Source as Visual)) return;
             e.Handled = true;

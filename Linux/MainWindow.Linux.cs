@@ -19,7 +19,7 @@ public partial class MainWindow
         _ = (SidebarCol, RailCol, NewNoteCol, GutterCol, EditorCol, PreviewDividerCol, PreviewCol, OutlineCol);
         TitleIcon.Source = AppIcon.Main;
         using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerNotes/Resources/kn-icon.ico"))) Icon = new WindowIcon(icon);
-        NotesTitleBar.PointerPressed += (_, e) =>
+        TitleBarFrame.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || InChrome(e.Source as Visual)) return;
             if (e.ClickCount == 2) MaximizeBtn_Click(this, new RoutedEventArgs());

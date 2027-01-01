@@ -204,9 +204,10 @@ namespace KillerNotes.Shell
         /// (Shell/TitleBarTabs.cs).</summary>
         internal void SetTitleBarMode(bool on, double height = 0)
         {
-            if (on) { if (TabBar.Height != height) TabBar.Height = height; }
-            else if (InTitleBar) TabBar.SetResourceReference(HeightProperty, "TabBandHeight");
-            if (InTitleBar == on) return;
+            bool taller = on && TabBar.Height != height;   // also when a Windows contrast theme goes on or off
+            if (taller) TabBar.Height = height;
+            else if (!on && InTitleBar) TabBar.SetResourceReference(HeightProperty, "TabBandHeight");
+            if (InTitleBar == on && !taller) return;
             InTitleBar = on;
             ApplyPlacementChrome();
             Refresh();
@@ -231,7 +232,7 @@ namespace KillerNotes.Shell
             NewTabButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "PaneViewButton");
             TabOverflowButton.SetResourceReference(FrameworkElement.StyleProperty, on ? "ChromeButton" : "GrungeCalendarNavButton");
             var around = on ? new Thickness(2, 0, 2, KillerFamily.Windowing.TitleTabs.Clear + KillerFamily.Windowing.TitleTabs.ClassicFoot)
-                            : new Thickness(2, 4, 2, 3);
+                            : new Thickness(2, 4, 2, 3 + TitleRoom);
             foreach (var button in new[] { NewTabButton, TabOverflowButton })
             {
                 if (on) button.SetResourceReference(HeightProperty, "CaptionButtonHeight"); else button.Height = 20;
@@ -244,6 +245,11 @@ namespace KillerNotes.Shell
             TabBar.Resources["RetroActiveContentMargin"] = new Thickness(0);
         }
 
+        // The title bar has 1 over its parts and 4 under them (TitleBarSize), and its tabs are as tall as all of it. This much
+        // more under what is in them puts that on the line of the app's name.
+        private double TitleRoom => InTitleBar && !Classic && !SystemParameters.HighContrast
+            ? KillerFamily.Windowing.TitleBarSize.Below - KillerFamily.Windowing.TitleBarSize.Above : 0;
+
         private void ApplyTitleCompact()
         {
             var host = new Thickness(TitleFlareRoom, 0, 0, 0);
@@ -255,7 +261,7 @@ namespace KillerNotes.Shell
                 if (InTitleBar && Application.Current?.TryFindResource(key) is Thickness t)
                     // 2 at the foot puts the title and its close button in the middle of the tab. The open tab's outline
                     // takes a pixel at the top, so the others leave one there and all of them stay level.
-                    TabBar.Resources[key] = new Thickness(t.Left, key == "TabPadding" ? 1 : 0, t.Right, 2);
+                    TabBar.Resources[key] = new Thickness(t.Left, key == "TabPadding" ? 1 : 0, t.Right, 2 + TitleRoom);
                 else TabBar.Resources.Remove(key);
             }
             // The theme's margins stand each tab a few pixels under the band's top. The title bar's tabs fill the band.

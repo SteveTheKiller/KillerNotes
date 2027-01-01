@@ -108,8 +108,9 @@ namespace KillerNotes.Shell
             // WPF hands a visual only a stated value, so clearing alone would leave the letters gray at 100%.
             TextOptions.SetTextRenderingMode(TitleBarHost, scale == 1 ? default : TextRenderingMode.Grayscale);
             if (scale == 1) TitleBarHost.ClearValue(TextOptions.TextRenderingModeProperty);
-            // The bar is laid out in its own units. Outside 98SE its buttons are as tall as it is.
-            SetIn(barKey, height / scale);
+            // The bar is laid out in its own units. Its parts leave the room that Grow gave over and under them (TitleBarHost's
+            // margin), and outside 98SE its buttons are as tall as all of it.
+            SetIn(barKey, (height - TitleBarHost.Margin.Top - TitleBarHost.Margin.Bottom) / scale);
             if (classic) NotesTitleBar.Resources.Remove(buttonKey); else SetIn(buttonKey, height / scale);
 
             double button = TitleBarHost.TryFindResource(buttonKey) is double caption ? caption : 18;
@@ -281,9 +282,12 @@ namespace KillerNotes.Shell
             return NotesTitleBar.ActualHeight - (edge.Y + tuck);
         }
 
-        /// <summary>How tall the strip is in the title bar. 98SE's open tab runs on over the page.</summary>
-        private double TitleTabHeight() => TitleTabs.Height(NotesTitleBar.ActualHeight)
-            + (ThemeManager.Current == Theme.SE98 ? TitleTabs.ClassicFoot : 0);
+        /// <summary>How tall the strip is in the title bar, the room under the bar's parts included. 98SE's open tab runs on over the page.</summary>
+        private double TitleTabHeight()
+        {
+            bool classic = ThemeManager.Current == Theme.SE98;
+            return TitleTabs.Height(_titleBarHeight / TitleTabs.BarScale(_appScale, classic)) + (classic ? TitleTabs.ClassicFoot : 0);
+        }
 
         /// <summary>Moves the strip between its row above the card and the title bar.</summary>
         private void PlaceTitleTabBand()

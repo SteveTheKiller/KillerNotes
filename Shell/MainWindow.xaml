@@ -300,8 +300,10 @@
         </Border>
         <!-- ZIndex 1 so the wordmark's drips can hang into the top of the content row below. -->
         <!-- The host takes the app size (TitleBarTabs.cs, FitTitleBar). It has no height of its own, because the
-             Linux Grid's own height stays outside its scale. -->
-        <Grid x:Name="TitleBarHost" Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Panel.ZIndex="1">
+             Linux Grid's own height stays outside its scale. Its margin is the room over and under the bar's parts
+             (Controls/TitleBarSize.cs), so the theme's bleed is on the grid around it, which is the whole bar. -->
+        <Grid x:Name="TitleBarFrame" Grid.Row="0" Margin="{DynamicResource TitleBarBleed}" Background="Transparent" Panel.ZIndex="1">
+        <Grid x:Name="TitleBarHost">
         <Grid x:Name="NotesTitleBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -668,6 +670,7 @@
                         Content="&#xE8BB;" ToolTip="{DynamicResource Str_Sys_Close}"/>
             </StackPanel>
 
+        </Grid>
         </Grid>
         </Grid>
 

@@ -25,6 +25,8 @@ namespace KillerNotes.Shell
                 ApplyCornerState();
                 ApplyThemeBorder(this);
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += ApplyCornerState;
+                // A Windows contrast theme has no room over and under the title bar's parts.
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += FitTitleBar;
                 // Aero-snap leaves WindowState at Normal, so corner squaring cannot ride
                 // OnStateChanged alone - track moves and resizes too. ApplyCornerState caches the
                 // last applied value, so the per-pixel storm of a drag costs a bool compare.
@@ -43,6 +45,7 @@ namespace KillerNotes.Shell
             {
                 Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= ApplyCornerState;
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= FitTitleBar;
             };
         }
 
@@ -59,7 +62,7 @@ namespace KillerNotes.Shell
         private void SyncCaptionHeight()
         {
             if (System.Windows.Shell.WindowChrome.GetWindowChrome(this) is not { } chrome || !NotesTitleBar.IsVisible) return;
-            double foot = NotesTitleBar.TranslatePoint(new Point(0, NotesTitleBar.ActualHeight), this).Y;
+            double foot = NotesTitleBar.TranslatePoint(new Point(0, NotesTitleBar.ActualHeight), this).Y + TitleBarHost.Margin.Bottom;
             chrome.CaptionHeight = Math.Max(0, foot - chrome.ResizeBorderThickness.Top);
         }
 
