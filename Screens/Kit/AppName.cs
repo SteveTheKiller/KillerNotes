@@ -24,6 +24,7 @@ namespace KillerNotes.Screens
         private readonly double _scale, _half;
         private readonly IBrush _stroke;
         private readonly IBrush? _name;   // Exposure's light letters
+        private readonly bool _silver;
 
         /// <param name="palette">The theme's colors.</param>
         /// <param name="name">What a screen reader calls it.</param>
@@ -45,7 +46,10 @@ namespace KillerNotes.Screens
             (HorizontalAlignment, VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Center);
             ClipToBounds = false;
             var ink = palette.Color("TextBrush");
-            Effect = new ImmutableDropShadowEffect(.9 * _scale, 1.1 * _scale, Blur(_scale), Colors.Black, ink.R + ink.G + ink.B < 384 ? .42 : .75);
+            bool light = ink.R + ink.G + ink.B < 384;
+            // White would glare in a dark theme, as on the desktop.
+            _silver = !light && palette.Theme != "98SE" && _border.First == 0xF0;
+            Effect = new ImmutableDropShadowEffect(.9 * _scale, 1.1 * _scale, Blur(_scale), Colors.Black, light ? .42 : .75);
             AutomationProperties.SetName(this, name);
             AutomationProperties.SetControlTypeOverride(this, AutomationControlType.Text);
         }
@@ -84,12 +88,13 @@ namespace KillerNotes.Screens
             if (scale <= 0) return;
             double left = (Bounds.Width - _border.Width * scale) / 2;
             using var _ = context.PushTransform(new Matrix(scale, 0, 0, scale, left - _border.X * scale, Bounds.Height / 2 - _art.Middle * scale));
-            context.DrawGeometry(Fade(_border.StartY, _border.EndY, _border.First, _border.Last), null, Shape(_border.Path));
+            byte Tone(byte gray) => _silver ? (byte)(gray * 4 / 5) : gray;
+            context.DrawGeometry(Fade(_border.StartY, _border.EndY, Tone(_border.First), Tone(_border.Last)), null, Shape(_border.Path));
             foreach (var part in _name is not null && _art.Pale is { } pale ? _art.Parts.Where(p => p.Icon || p.Ink != KillerWordmarkInk.Black).Concat(pale) : _art.Parts)
                 if (_whole || !part.Icon) context.DrawGeometry(part.Ink switch
                 {
                     KillerWordmarkInk.Stroke => _stroke,
-                    KillerWordmarkInk.Paper => Fade(part.StartY, part.EndY, 0xF0, 0xA0),
+                    KillerWordmarkInk.Paper => Fade(part.StartY, part.EndY, Tone(0xF0), Tone(0xA0)),
                     KillerWordmarkInk.Gray => Gray,
                     KillerWordmarkInk.Red => Red,
                     KillerWordmarkInk.Name when _name is not null => _name,
