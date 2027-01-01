@@ -11,6 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KillerNotes.Screens</RootNamespace>
     <AssemblyName>KillerNotes.Screens</AssemblyName>
+    <DefineConstants>$(DefineConstants);PHONE</DefineConstants>   <!-- Controls/AppMark.cs gives the phones its artwork and nothing else -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
@@ -70,6 +71,8 @@
   <!-- The brush stroke behind the app's name, the same way (AppName.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\MarkerStroke.cs" Link="MarkerStroke.cs" />
+    <Compile Include="..\Controls\AppMark.cs" Link="AppMark.cs" />
+    <Compile Include="..\Resources\WordmarkArt.cs" Link="WordmarkArt.cs" />
   </ItemGroup>
 
   <!-- The color of the strokes behind the names of notes and groups (NameStroke.cs). -->

@@ -346,27 +346,6 @@ namespace KillerNotes.Controls.Sketch
             return b;
         }
 
-        // The three wordmark runs. Pass a flat brush for the drop-shadow copy, or resource keys for the
-        // real one so its colors follow a live theme change (DynamicResource).
-        private static TextBlock WordmarkText(FontFamily? wf, string killerKey, string notesKey, string subKey, Brush? flat = null)
-        {
-            var tb = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
-            if (wf != null) tb.FontFamily = wf;
-            var killer = new Run("Killer");
-            var notes = new Run("Notes") { FontSize = 19.5, FontWeight = FontWeights.Bold };
-            var sub = new Run("  " + L("Str_Sketch_Title", "SketchPad")) { FontSize = 18 };
-            sub.SetResourceReference(TextElement.FontFamilyProperty, "UiFont");
-            if (flat != null) { killer.Foreground = flat; notes.Foreground = flat; sub.Foreground = flat; }
-            else
-            {
-                killer.SetResourceReference(TextElement.ForegroundProperty, killerKey);
-                notes.SetResourceReference(TextElement.ForegroundProperty, notesKey);
-                sub.SetResourceReference(TextElement.ForegroundProperty, subKey);
-            }
-            tb.Inlines?.Add(killer); tb.Inlines?.Add(notes); tb.Inlines?.Add(sub);
-            return tb;
-        }
-
         private void ToggleMaximize()
             => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 

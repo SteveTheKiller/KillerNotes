@@ -83,19 +83,19 @@ namespace KillerNotes.Screens
         protected void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
 
         /// <summary>The big icon and the wordmark of an opening screen. A phone on its side has no room for
-        /// that, so there they stand small in one line, and the page is told.</summary>
+        /// that, so there they stand in one line, as one piece, and the page is told.</summary>
         protected Control Brand(Action<bool>? sideways = null)
         {
-            var icon = Kit.AppIcon(96);
-            var brand = new StackPanel { Spacing = 18, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, Children = { icon, K.Wordmark(30) } };
+            var tall = new StackPanel { Spacing = 18, Children = { Kit.AppIcon(96), K.Wordmark(30) } };
+            var low = K.Brand(44, 30, 18);
+            low.IsVisible = false;
             SizeChanged += (_, e) =>
             {
                 bool isLow = e.NewSize.Height < 480 && e.NewSize.Width > e.NewSize.Height;
-                brand.Orientation = isLow ? Orientation.Horizontal : Orientation.Vertical;
-                icon.Width = icon.Height = isLow ? 44 : 96;
+                (tall.IsVisible, low.IsVisible) = (!isLow, isLow);
                 sideways?.Invoke(isLow);
             };
-            return brand;
+            return new Panel { HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, Children = { tall, low } };
         }
 
         /// <summary>What a phone has in place of the footer of the Windows app.</summary>

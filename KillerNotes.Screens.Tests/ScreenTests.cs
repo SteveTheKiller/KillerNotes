@@ -188,6 +188,9 @@ namespace KillerNotes.Screens.Tests
                 phone.App.Show(new WelcomePage(phone.App));
                 phone.Settle();
                 phone.Picture("51-side-welcome");
+                // The icon and the name are one piece where they stand side by side, so no icon stands alone.
+                Assert.DoesNotContain(phone.App.Front!.GetVisualDescendants().OfType<Image>(), i => i.IsEffectivelyVisible);
+                Assert.Single(phone.App.Front!.GetVisualDescendants().OfType<AppName>(), n => n.IsEffectivelyVisible);
                 double line = phone.Find("© 2026 Steve the Killer").TranslatePoint(default, phone.Window)!.Value.Y;
                 Assert.InRange(phone.Reach(phone.Find("Open a copy from a computer")).Y, 0, line);
                 phone.App.CloseAll();

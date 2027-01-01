@@ -1,70 +1,93 @@
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using KillerFamily.Controls;
 using KillerFamily.Theming;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>The app's name on one line: the first word in typewriter, the second in paint on a brush stroke. The stroke's outline,
-    /// its reach and its colors are the desktop's (Controls/MarkerStroke.cs, Linux/Kit/Marker.cs), so an app has the same stroke
-    /// everywhere. It takes no room of its own (Past), and no letter moves for it. 98SE has none.</summary>
-    internal sealed class AppName : TextBlock
+    /// <summary>The app's icon and name in one piece on a shared border, as Branding draws it (Resources/WordmarkArt.cs), or its name
+    /// alone where the icon stands apart. The looks are the desktop's (Controls/AppMark.cs). 98SE has the name in letters instead, which
+    /// is the app's own. Its box is the border, with the middle of the icon and the stroke in the middle. Where there is less room, the
+    /// piece gets smaller. As on the desktop, a letter's drip and the shadow reach out of the box (Past).</summary>
+    internal sealed class AppName : Control
     {
-        private readonly Run _word;
-        private readonly IBrush? _ink;
+        private static readonly IBrush Black = Flat(0x08, 0x08, 0x08), Gray = Flat(0x30, 0x30, 0x30), Red = Flat(0xD7, 0x1C, 0x1C);
+        private static readonly Dictionary<string, Geometry> Shapes = [];
 
-        internal AppName(Palette palette, Run first, Run word)
+        private readonly bool _whole;
+        private readonly KillerWordmarkBorder _border;
+        private readonly double _scale, _half;
+        private readonly IBrush _stroke;
+
+        /// <param name="palette">The theme's colors.</param>
+        /// <param name="name">What a screen reader calls it.</param>
+        /// <param name="whole">With the icon.</param>
+        /// <param name="size">How large the first word is, as a font size. In a title bar on the desktop it is 15.</param>
+        internal AppName(Palette palette, string name, bool whole, double size)
         {
-            FlowDirection = FlowDirection.LeftToRight;
-            VerticalAlignment = VerticalAlignment.Center;
-            TextWrapping = TextWrapping.NoWrap;
-            ClipToBounds = false;   // the stroke and a letter's drip reach past the line
-            Inlines = new InlineCollection { first, word };
-            _word = word;
-            if (palette.Theme == "98SE") return;
-            // InkTheme's rule: Light writes on its marker in its own dark color and Trash Polka names both colors. Elsewhere the
-            // stroke has the color the word had, and the word is bone, or charcoal where bone has a contrast under 3.
-            (Color ink, Color? letters) = palette.HasInk ? (palette.Color("MarkerBrush"), (Color?)null)
-                : palette.Theme == "TrashPolka" ? (palette.Color("HeadingMarkerBrush"), palette.Color("HeadingMarkerTextBrush"))
-                : (palette.Color("AccentLogo"), Letters(palette.Color("AccentLogo")));
-            _ink = new ImmutableSolidColorBrush(ink);
-            if (letters is { } color) word.Foreground = new ImmutableSolidColorBrush(color);
+            var art = WordmarkArt.Own;
+            (_whole, _border, _scale) = (whole, whole ? art.Whole : art.Words, size / 15);
+            _half = art.Middle - _border.Y;
+            // InkTheme's rule: Light has a marker's color of its own, and so has Trash Polka.
+            _stroke = new ImmutableSolidColorBrush(palette.Color(palette.HasInk ? "MarkerBrush" : palette.Theme == "TrashPolka" ? "HeadingMarkerBrush" : "AccentLogo"));
+            FlowDirection = FlowDirection.LeftToRight;   // as with a picture, it is never mirrored
+            (HorizontalAlignment, VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Center);
+            ClipToBounds = false;
+            var ink = palette.Color("TextBrush");
+            Effect = new ImmutableDropShadowEffect(.9 * _scale, 1.1 * _scale, Blur(_scale), Colors.Black, ink.R + ink.G + ink.B < 384 ? .42 : .75);
+            AutomationProperties.SetName(this, name);
+            AutomationProperties.SetControlTypeOverride(this, AutomationControlType.Text);
         }
 
-        /// <summary>How far the stroke reaches past the last letter. Whatever cuts off or shrinks the name has to leave it this room.</summary>
-        internal double Past => _ink == null ? 0 : Math.Ceiling(MarkerStroke.WordPast(_word.FontSize));
-
-        private static readonly Color Bone = Color.FromRgb(0xF0, 0xE8, 0xE2), Charcoal = Color.FromRgb(0x34, 0x33, 0x2D);
-        private static Color Letters(Color stroke) => Palette.Contrast(Bone, stroke) >= 3 ? Bone : Charcoal;
-
-        protected override void RenderTextLayout(DrawingContext context, Point origin)
+        /// <summary>How far the shadow and a drip reach out on each side. What cuts the piece off has to leave it this room.</summary>
+        internal Thickness Past
         {
-            if (_ink != null)
+            get
             {
-                string name = string.Concat(Inlines!.OfType<Run>().Select(run => run.Text));
-                double size = _word.FontSize, edge = MarkerStroke.Reach(size * .95, MarkerStroke.Fray(size)).Edge;
-                foreach (var part in TextLayout.HitTestTextRange(name.Length - _word.Text!.Length, _word.Text.Length))
-                {
-                    double high = Math.Min(part.Height, size * .85);
-                    Point At(double x, double y) => new(origin.X + part.X + x, origin.Y + part.Y + (part.Height - high) / 2 - edge + y);
-                    var pieces = new StreamGeometry();
-                    using (var pen = pieces.Open())
-                    {
-                        pen.SetFillRule(FillRule.NonZero);
-                        foreach (double[] p in MarkerStroke.Wordmark(part.Width, high + 2 * edge, size, name))
-                        {
-                            pen.BeginFigure(At(p[0], p[1]), true);
-                            for (int i = 2; i < p.Length; i += 2) pen.LineTo(At(p[i], p[i + 1]));
-                            pen.EndFigure(true);
-                        }
-                    }
-                    context.DrawGeometry(_ink, null, pieces);
-                }
+                double soft = Math.Ceiling(4 * _scale);
+                return new(soft, soft, soft, soft + Math.Ceiling(Math.Max(0, _border.Height - 2 * _half) * _scale));
             }
-            base.RenderTextLayout(context, origin);
+        }
+
+        // Avalonia's blur for a shadow as soft as the desktop's, whose standard deviation is 1 in a title bar.
+        private static double Blur(double softness) => Math.Max(0, (softness - .5) / .288675);
+
+        private static ImmutableSolidColorBrush Flat(byte r, byte g, byte b) => new(Color.FromRgb(r, g, b));
+
+        private static Geometry Shape(string path) => Shapes.TryGetValue(path, out var made) ? made : Shapes[path] = Geometry.Parse(path);
+
+        // Even down to the middle, and then it fades.
+        private static ImmutableLinearGradientBrush Fade(double top, double foot, byte first, byte last) => new(
+            [new ImmutableGradientStop(.5, Color.FromRgb(first, first, first)), new ImmutableGradientStop(1, Color.FromRgb(last, last, last))],
+            startPoint: new RelativePoint(0, top, RelativeUnit.Absolute), endPoint: new RelativePoint(0, foot, RelativeUnit.Absolute));
+
+        protected override Size MeasureOverride(Size room)
+        {
+            var full = new Size(_border.Width, 2 * _half) * _scale;
+            return full * Math.Min(1, Math.Min(room.Width / full.Width, room.Height / full.Height));
+        }
+
+        public override void Render(DrawingContext context)
+        {
+            double scale = Math.Min(Bounds.Width / _border.Width, Bounds.Height / (2 * _half));
+            if (scale <= 0) return;
+            double left = (Bounds.Width - _border.Width * scale) / 2;
+            using var _ = context.PushTransform(new Matrix(scale, 0, 0, scale, left - _border.X * scale, Bounds.Height / 2 - WordmarkArt.Own.Middle * scale));
+            context.DrawGeometry(Fade(_border.StartY, _border.EndY, _border.First, _border.Last), null, Shape(_border.Path));
+            foreach (var part in WordmarkArt.Own.Parts)
+                if (_whole || !part.Icon) context.DrawGeometry(part.Ink switch
+                {
+                    KillerWordmarkInk.Stroke => _stroke,
+                    KillerWordmarkInk.Paper => Fade(part.StartY, part.EndY, 0xF0, 0xA0),
+                    KillerWordmarkInk.Gray => Gray,
+                    KillerWordmarkInk.Red => Red,
+                    _ => Black,
+                }, null, Shape(part.Path));
         }
     }
 }

@@ -206,7 +206,7 @@ namespace KillerNotes.Screens.Tests
         {
             var full = phone.App.Kit.Brand(48, 20, 9);
             full.Measure(Size.Infinity);
-            var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<Image>().First().GetVisualParent<StackPanel>()!;
+            var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<AppName>().Single();
             var name = new Rect(brand.Bounds.Size).TransformToAABB(brand.TransformToVisual(phone.Window)!.Value);
             Assert.Equal(full.DesiredSize.Width, name.Width, 1.0);
             return name;

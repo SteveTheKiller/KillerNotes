@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -29,25 +30,39 @@ namespace KillerNotes.Screens
             },
         };
 
-        /// <summary>The app's name as its sign: one word in typewriter, one in paint.</summary>
+        /// <summary>The app's name as its sign, without the icon: the words on their border, and in 98SE in letters.</summary>
+        internal Control Wordmark(double size) => !IsClassic ? new AppName(P, "KillerNotes", whole: false, size) : Letters(size);
+
         // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
         // drop the bigger word below the smaller one.
-        internal AppName Wordmark(double size) => new(P,
-            new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
-            new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") });
+        private TextBlock Letters(double size)
+        {
+            var sign = new TextBlock
+            {
+                FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.NoWrap, ClipToBounds = false,
+                Inlines = new()
+                {
+                    new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
+                    new Avalonia.Controls.Documents.Run("Notes") { FontFamily = Lacquer, FontSize = size * 1.48, Foreground = P.Flat("AccentLogo") },
+                },
+            };
+            AutomationProperties.SetName(sign, "KillerNotes");
+            return sign;
+        }
 
-        /// <summary>The icon with the name beside it. The word "Killer", from the top of its K to its baseline, is
-        /// level with the middle of the icon, so the icon hangs below the baseline. The taller "Notes" and the
-        /// drip of its N hang free, or the name would look low.</summary>
+        /// <summary>The icon and the name in one piece. 98SE has the name in letters beside the icon: the word "Killer", from the
+        /// top of its K to its baseline, is level with the middle of the icon, so the icon hangs below the baseline. The taller
+        /// "Notes" and the drip of its N hang free, or the name would look low.</summary>
         internal Control Brand(double icon, double size, double gap)
         {
+            if (!IsClassic) return new AppName(P, "KillerNotes", whole: true, size);
             var line = new FormattedText("K", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Punktype), size, Brushes.Black);   // without a brush there is no outline
-            var sign = Wordmark(size);
+            var sign = Letters(size);
             sign.Measure(Size.Infinity);
             var shown = sign.TextLayout.TextLines[0];
             double low = (line.BuildGeometry(default)!.Bounds.Top - line.Baseline) / 2 + shown.Baseline - shown.Height / 2;
             low += icon * 2.5 / 256;   // the shape in kn-icon.png sits 3.5 of 256 pixels above the middle, and on whole pixels 2.5 lands closest to it
-            sign.Margin = new(0, -low, sign.Past, low);
+            sign.Margin = new(0, -low, 0, low);
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), sign } };
         }
 
