@@ -59,11 +59,11 @@ namespace KillerNotes.Tests
                 ThemeManager.SetSetting = (key, value) => saved[key] = value;
                 ThemeManager.Initialize();
                 Assert.Equal((Theme.Sepulchre, Accent.Teal), (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.Sepulchre)));
-                Assert.Equal(("#ff8ccac8", "#ff30696d"), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.Equal(("#ff8ccac8", "#ff829a99", "#ff806f59"), (Brush("PrimaryBrush"), Brush("SecondaryGrayBrush"), Brush("SliderTrack")));
                 Assert.False(saved.ContainsKey("SepulchreAccent"));
                 ThemeManager.ApplyAccent(Theme.Sepulchre, Accent.Yellow);
                 ThemeManager.Initialize();
-                Assert.Equal(("#ffefd55f", "#ff795d00"), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.Equal(("#ffefd55f", "#ffa0966b", "#ff806f59"), (Brush("PrimaryBrush"), Brush("SecondaryGrayBrush"), Brush("SliderTrack")));
                 Assert.Equal(("Yellow", "Orange"), (saved["SepulchreAccent"], saved["DarkAccent"]));
             }
             finally

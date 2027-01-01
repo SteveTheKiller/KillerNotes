@@ -26,8 +26,7 @@ namespace KillerNotes.Linux.Window.Tests
                 ThemeManager.SetSetting = (key, value) => saved[key] = value;
                 Start();
                 Assert.Equal((Theme.Sepulchre, Accent.Teal), (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.Sepulchre)));
-                // The slider's track is KillerNotes' own, from Themes/App.
-                Assert.Equal((Color.Parse("#8ccac8"), Color.Parse("#30696d")), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.Equal((Color.Parse("#8ccac8"), Color.Parse("#829a99"), Color.Parse("#806f59")), (Brush("PrimaryBrush"), Brush("SecondaryGrayBrush"), Brush("SliderTrack")));
                 Assert.False(saved.ContainsKey("SepulchreAccent"));
 
                 real.Window.GetType().GetMethod("BuildThemeMenu", Inside)!.Invoke(real.Window, null);
@@ -36,7 +35,7 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.Equal(8, pills.Select(p => ((IGradientBrush)((CutFace)p.Child!).Background!).GradientStops[0].Color).Distinct().Count());
                 pills.Single(p => Equals(p.Tag, Accent.Yellow)).Invoked!();
                 Start();
-                Assert.Equal((Color.Parse("#efd55f"), Color.Parse("#795d00")), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.Equal((Color.Parse("#efd55f"), Color.Parse("#a0966b"), Color.Parse("#806f59")), (Brush("PrimaryBrush"), Brush("SecondaryGrayBrush"), Brush("SliderTrack")));
                 Assert.Equal(("Yellow", "Orange", "Green"), (saved["SepulchreAccent"], saved["DarkAccent"], saved["BruisedAccent"]));
             }
             finally

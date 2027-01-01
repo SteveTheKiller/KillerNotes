@@ -15,7 +15,4 @@
     <SolidColorBrush x:Key="KnCatSearch" Color="#00b3ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatHelp"   Color="#39ff14" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatEdit"   Color="#ff901f" po:Freeze="True"/>
-    <!-- The slider track KillerNotes reviewed for contrast against the menu surface (KN-P08). The
-         family track follows the input edge, which reads too faint on Dark. Proposed to KillerUI. -->
-    <SolidColorBrush x:Key="SliderTrack"           Color="#30696d" po:Freeze="True"/>
 </ResourceDictionary>
