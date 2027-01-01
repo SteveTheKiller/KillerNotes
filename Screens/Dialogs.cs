@@ -87,7 +87,7 @@ namespace KillerNotes.Screens
         protected Control Brand(Action<bool>? sideways = null)
         {
             var tall = new StackPanel { Spacing = 18, Children = { Kit.AppIcon(96), K.Wordmark(30) } };
-            var low = K.Brand(44, 30, 18);
+            var low = K.Brand(30);
             low.IsVisible = false;
             SizeChanged += (_, e) =>
             {

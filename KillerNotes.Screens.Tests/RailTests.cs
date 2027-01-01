@@ -204,7 +204,7 @@ namespace KillerNotes.Screens.Tests
         // The icon and the name, which have to be as large as they can get.
         private static Rect FullName(Phone phone)
         {
-            var full = phone.App.Kit.Brand(48, 20, 9);
+            var full = phone.App.Kit.Brand(20);
             full.Measure(Size.Infinity);
             var brand = Find(phone, phone.App.Kit.W["TT_About"]).GetVisualDescendants().OfType<AppName>().Single();
             var name = new Rect(brand.Bounds.Size).TransformToAABB(brand.TransformToVisual(phone.Window)!.Value);

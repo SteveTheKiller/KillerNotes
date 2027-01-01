@@ -11,14 +11,14 @@ using KillerFamily.Theming;
 namespace KillerNotes.Screens
 {
     /// <summary>The app's icon and name in one piece on a shared border, as Branding draws it (Resources/WordmarkArt.cs), or its name
-    /// alone where the icon stands apart. The looks are the desktop's (Controls/AppMark.cs). 98SE has the name in letters instead, which
-    /// is the app's own. Its box is the border, with the middle of the icon and the stroke in the middle. Where there is less room, the
+    /// alone where the icon stands apart. The looks are the desktop's (Controls/AppMark.cs). Its box is the border, with the middle of the icon and the stroke in the middle. Where there is less room, the
     /// piece gets smaller. As on the desktop, a letter's drip and the shadow reach out of the box (Past).</summary>
     internal sealed class AppName : Control
     {
         private static readonly IBrush Black = Flat(0x08, 0x08, 0x08), Gray = Flat(0x30, 0x30, 0x30), Red = Flat(0xD7, 0x1C, 0x1C);
         private static readonly Dictionary<string, Geometry> Shapes = [];
 
+        private readonly KillerWordmark _art;
         private readonly bool _whole;
         private readonly KillerWordmarkBorder _border;
         private readonly double _scale, _half;
@@ -28,13 +28,17 @@ namespace KillerNotes.Screens
         /// <param name="name">What a screen reader calls it.</param>
         /// <param name="whole">With the icon.</param>
         /// <param name="size">How large the first word is, as a font size. In a title bar on the desktop it is 15.</param>
-        internal AppName(Palette palette, string name, bool whole, double size)
+        /// <param name="art">Another drawing than the app's own, such as the one with the name under the icon.</param>
+        internal AppName(Palette palette, string name, bool whole, double size, KillerWordmark? art = null)
         {
-            var art = WordmarkArt.Own;
-            (_whole, _border, _scale) = (whole, whole ? art.Whole : art.Words, size / 15);
-            _half = art.Middle - _border.Y;
-            // InkTheme's rule: Light has a marker's color of its own, and so has Trash Polka.
-            _stroke = new ImmutableSolidColorBrush(palette.Color(palette.HasInk ? "MarkerBrush" : palette.Theme == "TrashPolka" ? "HeadingMarkerBrush" : "AccentLogo"));
+            _art = art ?? WordmarkArt.Own;
+            (_whole, _border, _scale) = (whole, whole ? _art.Whole : _art.Words, size / 15);
+            _half = _art.Middle - _border.Y;
+            // InkTheme's rule: Light has a marker's color of its own, and so has Trash Polka. 98SE's accents are too dark for the black
+            // letters, so it has the light end of its caption.
+            _stroke = new ImmutableSolidColorBrush(palette.Theme == "98SE" && palette["DialogTitleBarBrush"] is IGradientBrush { GradientStops.Count: > 0 } caption
+                ? caption.GradientStops.MaxBy(stop => stop.Offset)!.Color
+                : palette.Color(palette.HasInk ? "MarkerBrush" : palette.Theme == "TrashPolka" ? "HeadingMarkerBrush" : "AccentLogo"));
             FlowDirection = FlowDirection.LeftToRight;   // as with a picture, it is never mirrored
             (HorizontalAlignment, VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Center);
             ClipToBounds = false;
@@ -77,9 +81,9 @@ namespace KillerNotes.Screens
             double scale = Math.Min(Bounds.Width / _border.Width, Bounds.Height / (2 * _half));
             if (scale <= 0) return;
             double left = (Bounds.Width - _border.Width * scale) / 2;
-            using var _ = context.PushTransform(new Matrix(scale, 0, 0, scale, left - _border.X * scale, Bounds.Height / 2 - WordmarkArt.Own.Middle * scale));
+            using var _ = context.PushTransform(new Matrix(scale, 0, 0, scale, left - _border.X * scale, Bounds.Height / 2 - _art.Middle * scale));
             context.DrawGeometry(Fade(_border.StartY, _border.EndY, _border.First, _border.Last), null, Shape(_border.Path));
-            foreach (var part in WordmarkArt.Own.Parts)
+            foreach (var part in _art.Parts)
                 if (_whole || !part.Icon) context.DrawGeometry(part.Ink switch
                 {
                     KillerWordmarkInk.Stroke => _stroke,

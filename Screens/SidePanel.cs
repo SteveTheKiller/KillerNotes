@@ -75,7 +75,7 @@ namespace KillerNotes.Screens
 
             // The name has the line at the top to itself, so that it keeps its full size. Only on a very narrow screen it gets
             // smaller, never cut off.
-            var full = K.Brand(48, 20, 9);
+            var full = K.Brand(20);
             full.Measure(Size.Infinity);
             _nameWidth = full.DesiredSize.Width;
             var brand = new Viewbox { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = full };
