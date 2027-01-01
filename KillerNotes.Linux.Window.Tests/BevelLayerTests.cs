@@ -87,7 +87,8 @@ namespace KillerNotes.Linux.Window.Tests
             await Rest(real);
             var anew = Pixels(top, at);
             int edges = Count(plain, anew, Differs), stale = Count(lived, anew, Differs);
-            Assert.True(edges >= 20 && stale == 0, $"After {after}: {edges} pixels of edges, {stale} of them out of date");
+            // One pixel can round the other way on another computer. Old edges are off by hundreds.
+            Assert.True(edges >= 20 && stale <= 2,$"After {after}: {edges} pixels of edges, {stale} of them out of date");
         }
 
         [Theory]
@@ -225,13 +226,16 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task TheEdgesDoNotKeepTheWindowLayingOut() => RealWindow.Run(async real =>
         {
-            var title = Lettering(real.Named<Control>("NotesTitleBar"));
+            var text = new TextBlock { Text = "Heading", FontSize = 40, Foreground = Brushes.Orange };
+            Bevel.SetEnabled(text, true);
+            var root = (Panel)real.Named<Control>("AboutOverlay").GetVisualParent()!;
+            root.Children.Add(text);
             await Rest(real);
             int passes = 0;
             void Pass(object? sender, EventArgs e) => passes++;
-            title.LayoutUpdated += Pass;
-            try { title.InvalidateMeasure(); await Rest(real); }
-            finally { title.LayoutUpdated -= Pass; }
+            text.LayoutUpdated += Pass;
+            try { text.InvalidateMeasure(); await Rest(real); }
+            finally { text.LayoutUpdated -= Pass; root.Children.Remove(text); await Rest(real); }
             Assert.True(passes is > 0 and <= 6, $"One change took {passes} layout passes");
         });
     }

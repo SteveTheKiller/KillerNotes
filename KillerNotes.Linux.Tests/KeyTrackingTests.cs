@@ -23,7 +23,12 @@ namespace KillerNotes.Linux.Tests
                 window.Show();
                 box.Focus();
                 try { test(window, box); }
-                finally { window.Close(); Keys.Down.Clear(); }
+                finally
+                {
+                    // A key that is down as its window goes reads as held for a second more, in the next test too.
+                    foreach (var key in Keys.Down.ToList()) KillerFamily.Compat.HeldKeys.Released(key);
+                    window.Close();
+                }
             }, CancellationToken.None).ContinueWith(t => { session.Dispose(); t.GetAwaiter().GetResult(); });
         }
 

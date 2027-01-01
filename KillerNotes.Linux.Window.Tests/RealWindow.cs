@@ -74,9 +74,22 @@ namespace KillerNotes.Linux.Window.Tests
                 await real.Until(() => real.NoteId > 0, "the demo notes");
                 _shared = real;
             }
+            real.PutListBack();
             await test(real);
             return true;
         }, CancellationToken.None);
+
+        // A test that dragged the note list wider leaves the next one less room for its tabs.
+        private void PutListBack()
+        {
+            var width = typeof(MainWindow).GetField("_sidebarBaseWidth", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            _listWidth ??= width.GetValue(Window);
+            if (Equals(width.GetValue(Window), _listWidth)) return;
+            width.SetValue(Window, _listWidth);
+            ((MainWindow)Window).RefreshSidebarWidth();
+            Settle();
+        }
+        private object? _listWidth;
 
         // Menus, cards and dialogs are in windows of their own.
         private static readonly List<TopLevel> Tops = [];

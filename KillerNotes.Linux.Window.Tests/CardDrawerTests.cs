@@ -16,6 +16,9 @@ namespace KillerNotes.Linux.Window.Tests
         [Fact]
         public Task EditingTheNoteCardOpensTheDrawerBesideIt() => RealWindow.Run(async real =>
         {
+            // Menus stay inside the window here, so it needs room for the drawer beside the card.
+            double width = real.Window.Width;
+            real.Window.Width = 1800;
             real.WriteNote("hello");
             real.Click(real.Editor, MouseButton.Right);
             await real.Until(() => RealWindow.Shown<Control>().Any(c => c.GetValue(CardBuilder.EditDriverProperty) is not null), "the note card with editable tiles");
@@ -50,6 +53,7 @@ namespace KillerNotes.Linux.Window.Tests
                 ((CardBuilder.EditDriver)grid.GetValue(CardBuilder.EditDriverProperty)!).Editing(false);
                 foreach (var menu in RealWindow.Shown<Control>().Select(c => c.ContextMenu).OfType<ContextMenu>().Where(m => m.IsOpen).ToList()) menu.Close();
                 real.Press(Key.Escape);
+                real.Window.Width = width;
                 real.Settle();
             }
         });

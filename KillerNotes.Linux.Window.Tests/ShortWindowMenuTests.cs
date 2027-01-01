@@ -9,7 +9,7 @@ using Xunit;
 
 namespace KillerNotes.Linux.Window.Tests
 {
-    /// <summary>In a window too short for the whole theme or language menu, the wheel brings its last row into sight.</summary>
+    /// <summary>In a window too short for the whole theme menu, the wheel brings its last row into sight. The language menu fits.</summary>
     public sealed class ShortWindowMenuTests
     {
         /// <summary>The row in use is in sight as the menu opens, and so is every row the arrow keys reach.</summary>
@@ -44,9 +44,10 @@ namespace KillerNotes.Linux.Window.Tests
 
                 RealWindow.Shoot($"short-open-{name}-{language}", top);
                 InSight(menu.GetVisualDescendants().OfType<RadioButton>().Single(r => r.IsChecked == true), "the row in use");
-                var bar = menu.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>().First(b => b.IsEffectivelyVisible && b.Bounds.Height > b.Bounds.Width);
-                bool left = On(bar).Center.X < On(card).Center.X;
-                Assert.Equal(language is "Ar" or "HeIL", left);
+                var bar = menu.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>().FirstOrDefault(b => b.IsEffectivelyVisible && b.Bounds.Height > b.Bounds.Width);
+                // The languages are in columns and fit into the smallest window, so there is nothing to scroll.
+                if (name == "LangMenu") Assert.True(bar == null && On(card).Bottom <= window.Bounds.Height, $"the languages end at {On(card).Bottom}");
+                else Assert.Equal(language is "Ar" or "HeIL", On(bar!).Center.X < On(card).Center.X);
 
                 var seen = new HashSet<Control>();
                 for (int i = 0; i < 60; i++)
@@ -60,8 +61,8 @@ namespace KillerNotes.Linux.Window.Tests
                     seen.Add(row);
                     InSight(row, $"row {seen.Count} of the arrow keys");
                 }
-                // A column of languages has fifteen rows, the themes with what stands under them more.
-                Assert.True(seen.Count >= 15, $"the arrow keys reached {seen.Count} rows");
+                // A column of languages has ten rows, the themes with what stands under them more.
+                Assert.True(seen.Count >= (name == "LangMenu" ? 10 : 15),$"the arrow keys reached {seen.Count} rows");
             }
             finally
             {
@@ -74,8 +75,7 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         [Theory]
-        [InlineData("LangMenu", Key.J, "EnUS")]
-        [InlineData("LangMenu", Key.J, "Ar")]
+        [InlineData("ThemeMenu", Key.K, "Ar")]
         [InlineData("ThemeMenu", Key.K, "EnUS")]
         public Task TheWheelReachesTheLastRow(string name, Key key, string language) => RealWindow.Run(async real =>
         {
