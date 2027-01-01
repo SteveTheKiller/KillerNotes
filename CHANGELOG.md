@@ -46,7 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved. Logging out waits when such a recording is behind the lock.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. On a phone held sideways or a tablet, the source is beside it.
 - Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown. Both are on the note's card.
-- Exposure, a 15th theme that looks like a damaged strip of film, in eight colors.
+- Exposure, a new theme that looks like a damaged strip of film, in eight colors.
 - Dutch and Thai, which makes 30 languages.
 
 ## [2.0.2] - 2026-12-28
