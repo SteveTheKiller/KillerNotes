@@ -103,7 +103,7 @@ namespace KillerNotes.Screens
         /// <summary>What a phone has in place of the footer of the Windows app.</summary>
         protected Control Copyright()
         {
-            var text = K.Text("© 2026 Steve the Killer", 13, "MutedTextBrush", TextWrapping.NoWrap);
+            var text = K.Text("© 2027 Steve the Killer", 13, "MutedTextBrush", TextWrapping.NoWrap);
             (text.FlowDirection, text.Opacity) = (FlowDirection.LeftToRight, 0.8);
             _copyright = K.Button(text, text.Text!, () => Open("thekiller.net"), 28);
             _copyright.Padding = new(12, 0);

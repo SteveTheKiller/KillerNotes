@@ -16,7 +16,7 @@
     <FileVersion>$(Version).0</FileVersion>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <Authors>Steve the Killer</Authors>
-    <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <Copyright>Copyright (c) 2027 Steve the Killer</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

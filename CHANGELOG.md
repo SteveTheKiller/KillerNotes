@@ -4,7 +4,7 @@ All notable changes to KillerNotes are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2027-01-01
 
 2.1.0 gives KillerNotes a new look, speaks Dutch and Thai, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
 
@@ -20,7 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way, where a new subgroup landed on its own. The command line's trash list shows each note's dates, and a refused conversion says what would be lost.
 - Buttons are no longer cut off: Close in the German Sync window, Cancel in the color picker in many languages, and New note on narrow phones.
 - On Windows and Linux, the theme and language menus scroll in a small window. Their last rows were cut off.
-- On Windows and Linux, tabs in a row of their own all get a little narrower before one goes in the list. In a narrow window the search box no longer runs under the notepad button.
+- On Windows and Linux, the tabs use the whole free title bar. In a row of their own they all get a little narrower before one goes in the list. In a narrow window the search box no longer runs under the notepad button.
 - The Maximize button turns into Restore as soon as the window is maximized, for screen readers and in its tooltip too.
 - On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
 - Notes without a group take a new theme's accent while the graph is open.

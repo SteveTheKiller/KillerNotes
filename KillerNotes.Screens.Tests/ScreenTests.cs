@@ -147,7 +147,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Blood", "EnUS")]
         public async Task TheCopyrightIsOnTheOpeningScreensAndInAboutButNotUnderTheNote(string theme, string language)
         {
-            const string copyright = "© 2026 Steve the Killer";
+            const string copyright = "© 2027 Steve the Killer";
             Remember(Fill());
             _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = language };
             await Phone.Run(Folder, async phone =>
@@ -191,7 +191,7 @@ namespace KillerNotes.Screens.Tests
                 // The icon and the name are one piece where they stand side by side, so no icon stands alone.
                 Assert.DoesNotContain(phone.App.Front!.GetVisualDescendants().OfType<Image>(), i => i.IsEffectivelyVisible);
                 Assert.Single(phone.App.Front!.GetVisualDescendants().OfType<AppName>(), n => n.IsEffectivelyVisible);
-                double line = phone.Find("© 2026 Steve the Killer").TranslatePoint(default, phone.Window)!.Value.Y;
+                double line = phone.Find("© 2027 Steve the Killer").TranslatePoint(default, phone.Window)!.Value.Y;
                 Assert.InRange(phone.Reach(phone.Find("Open a copy from a computer")).Y, 0, line);
                 phone.App.CloseAll();
 
