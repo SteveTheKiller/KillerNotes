@@ -11,12 +11,12 @@ namespace KillerNotes.Screens
     /// and from an icon's own name. The Windows and Linux apps have Controls/CutIcon.cs for it.</summary>
     internal sealed class KillerIcon : Control
     {
-        private readonly Shapes _shapes;
+        private readonly string _name;
         private readonly IBrush? _body;
 
-        private KillerIcon(Shapes shapes, double size, IBrush? body)
+        private KillerIcon(string name, double size, IBrush? body)
         {
-            _shapes = shapes;
+            _name = name;
             _body = body;
             Width = Height = size;
         }
@@ -29,43 +29,59 @@ namespace KillerNotes.Screens
         internal static KillerIcon? Make(string name, double size, IBrush? body = null)
         {
             if (name is "tick" or "x" or "close" || name is "left" or "right" or "up" or "down" && size < 24) return null;
-            return Look(Names.GetValueOrDefault(name, name)) is { } shapes ? new(shapes, size, body) : null;
+            string own = Names.GetValueOrDefault(name, name);
+            return KillerIconShapes.ByName.ContainsKey(own) ? new(own, size, body) : null;
         }
 
         public override void Render(DrawingContext on)
         {
-            double unit = Bounds.Width / KillerIconShapes.Box;
-            using var _ = on.PushTransform(Matrix.CreateScale(unit, unit));
-            on.DrawGeometry(null, Edges, _shapes.Body);
-            on.DrawGeometry(_body ?? Dark, null, _shapes.Body);
-            if (_shapes.Light != null) on.DrawGeometry(Pale, null, _shapes.Light);
-            if (_shapes.Over != null)
+            // A whole number of the screen's pixels wide, and it begins on one, so every straight edge in it is sharp.
+            double unit = 1, x = 0, y = 0;
+            if (TopLevel.GetTopLevel(this) is { } page)
             {
-                on.DrawGeometry(null, Edges, _shapes.Over);
-                on.DrawGeometry(_body ?? Dark, null, _shapes.Over);
+                unit = page.RenderScaling;
+                if (this.TransformToVisual(page) is { } place)
+                {
+                    unit *= Math.Sqrt(place.M11 * place.M11 + place.M12 * place.M12);
+                    (x, y) = (place.M31 * page.RenderScaling, place.M32 * page.RenderScaling);
+                }
             }
-            if (_shapes.OverLight != null) on.DrawGeometry(Pale, null, _shapes.OverLight);
-            if (_shapes.Mark != null) on.DrawGeometry(_shapes.MarkColor, null, _shapes.Mark);
+            if (!(unit > 0)) return;
+            int pixels = Math.Max(1, (int)Math.Round(Bounds.Width * unit));
+            double Start(double at, double wide) { double middle = at + (wide * unit - pixels) / 2; return (Math.Round(middle) - at) / unit; }
+            Shapes icon = Look(_name, pixels);
+            using var _ = on.PushTransform(Matrix.CreateScale(1 / unit, 1 / unit) * Matrix.CreateTranslation(Start(x, Bounds.Width), Start(y, Bounds.Height)));
+            on.DrawGeometry(null, icon.Edges, icon.Body);
+            on.DrawGeometry(_body ?? Dark, null, icon.Body);
+            if (icon.Light != null) on.DrawGeometry(Pale, null, icon.Light);
+            if (icon.Over != null)
+            {
+                on.DrawGeometry(null, icon.Edges, icon.Over);
+                on.DrawGeometry(_body ?? Dark, null, icon.Over);
+            }
+            if (icon.OverLight != null) on.DrawGeometry(Pale, null, icon.OverLight);
+            if (icon.Mark != null) on.DrawGeometry(icon.MarkColor, null, icon.Mark);
         }
 
-        private sealed record Shapes(Geometry Body, Geometry? Light, Geometry? Over, Geometry? OverLight, Geometry? Mark, IBrush? MarkColor);
+        private sealed record Shapes(Geometry Body, Geometry? Light, Geometry? Over, Geometry? OverLight, Geometry? Mark, IBrush? MarkColor, IPen Edges);
 
-        private static readonly Dictionary<string, Shapes?> Ready = [];
+        private static readonly Dictionary<(string, int), Shapes> Ready = [];
         private static readonly IBrush Dark = Solid(KillerIconShapes.BodyColor), Pale = Solid(KillerIconShapes.LightColor);
-        private static readonly IPen Edges = new ImmutablePen(new ImmutableLinearGradientBrush(
+        private static ImmutablePen Outline(KillerIconFit.Fitted icon) => new(new ImmutableLinearGradientBrush(
             [new ImmutableGradientStop(0, Color.Parse(KillerIconShapes.OutlineFrom)), new ImmutableGradientStop(1, Color.Parse(KillerIconShapes.OutlineTo))],
-            startPoint: At(KillerIconShapes.GradientFrom), endPoint: At(KillerIconShapes.GradientTo)), 2 * KillerIconShapes.Outline, lineJoin: PenLineJoin.Round);
+            startPoint: At(icon.GradientFrom), endPoint: At(icon.GradientTo)), 2 * icon.Outline, lineJoin: PenLineJoin.Round);
 
         private static RelativePoint At(double down) => new(0, down, RelativeUnit.Absolute);   // the outline fades straight down
         private static ImmutableSolidColorBrush Solid(string color) => new(Color.Parse(color));
 
-        // Read once, and then the same for every place that shows it.
-        private static Shapes? Look(string name)
+        // Fitted (Controls/KillerIconFit.cs) and read once for a size in pixels, and then the same for every place that shows it.
+        private static Shapes Look(string name, int pixels)
         {
-            if (Ready.TryGetValue(name, out var ready)) return ready;
-            if (!KillerIconShapes.ByName.TryGetValue(name, out var shape)) return Ready[name] = null;
+            if (Ready.TryGetValue((name, pixels), out var ready)) return ready;
+            var fitted = KillerIconFit.For(name, pixels);
+            var shape = fitted.Shape;
             static Geometry? Read(string path) => path.Length == 0 ? null : StreamGeometry.Parse("F1 " + path);
-            return Ready[name] = new(Read(shape.Body)!, Read(shape.Light), Read(shape.Over), Read(shape.OverLight), Read(shape.Mark), shape.MarkColor.Length == 0 ? null : Solid(shape.MarkColor));
+            return Ready[(name, pixels)] = new(Read(shape.Body)!, Read(shape.Light), Read(shape.Over), Read(shape.OverLight), Read(shape.Mark), shape.MarkColor.Length == 0 ? null : Solid(shape.MarkColor), Outline(fitted));
         }
 
         // What the screens call an icon, where that isn't its own name. From the "phone" column of Branding's icons.tsv.

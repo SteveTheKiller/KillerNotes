@@ -80,6 +80,7 @@
   <!-- The Killer icons (Kit/KillerIcon.cs). -->
   <ItemGroup>
     <Compile Include="..\Controls\KillerIconShapes.cs" Link="KillerIconShapes.cs" />
+    <Compile Include="..\Controls\KillerIconFit.cs" Link="KillerIconFit.cs" />
   </ItemGroup>
 
   <!-- What a screen reader calls a color (ColorPicker.cs). -->
