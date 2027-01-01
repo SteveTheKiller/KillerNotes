@@ -14,9 +14,6 @@ namespace KillerNotes.Screens
     /// </summary>
     internal sealed class Ink
     {
-        /// <summary>The ground of a button that lets the picture show through.</summary>
-        internal const string Button = "Button";
-
         /// <summary>How much smaller than in a window on a monitor the pictures are drawn.</summary>
         internal const double Scale = 0.8;
 
@@ -34,9 +31,7 @@ namespace KillerNotes.Screens
         [
             ("PaneBrush", "PaneBrush", TrashPolkaInk.WindowSeed, 0.13),
             ("BackgroundBrush", "BackgroundBrush", TrashPolkaInk.BackgroundSeed, TrashPolkaInk.BackgroundOpacity),
-            ("MenuBackgroundBrush", "MenuBackgroundBrush", TrashPolkaInk.BackgroundSeed, TrashPolkaInk.PopupOpacity),
-            (Button, "BackgroundBrush", TrashPolkaInk.WindowSeed, TrashPolkaInk.PaneOpacity),
-        ];
+            ("MenuBackgroundBrush", "MenuBackgroundBrush", TrashPolkaInk.BackgroundSeed, TrashPolkaInk.PopupOpacity),        ];
 
         // The random numbers and the shared brushes of the drawing are for one thread at a time.
         private static readonly SemaphoreSlim OneAtATime = new(1);

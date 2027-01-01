@@ -259,22 +259,10 @@ namespace KillerNotes.Screens
             return tap;
         }
 
-        // Trash Polka buttons never have a solid face. They are outlined and fill while pressed.
-        internal bool IsOutlined => P.Theme == "TrashPolka";
-
         /// <summary>The name of the color for what is on a primary button.</summary>
-        internal string OnPrimary => IsOutlined ? "TextBrush" : OnPicked;
+        internal string OnPrimary => OnPicked;
 
-        internal void MakePrimary(Tap tap)
-        {
-            if (IsOutlined)
-            {
-                tap.BorderBrush = P["PrimaryBrush"];
-                tap.BorderThickness = new(1);
-                tap.Colors(ink?[Ink.Button] ?? P["BackgroundBrush"], Picked);
-            }
-            else MakePicked(tap);
-        }
+        internal void MakePrimary(Tap tap) => MakePicked(tap);
 
         // 98SE keeps its flat accent.
         private bool IsClassic => P.Theme == "98SE";
