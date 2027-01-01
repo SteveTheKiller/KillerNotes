@@ -26,11 +26,16 @@
     </shell:WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- Footer mode radio, copied from KillerPDF's footer view modes: a flat 20px button whose
-             glyph turns the accent and gains a 2px accent underline while checked. -->
+        <!-- Footer mode radio, as in KillerShot's footer: the one in use lies on a cut piece in the selection's
+             color, and one under the mouse rises. 98SE and a contrast theme have the accent and a 2px
+             underline instead. The sizes are for that look, SizeFooter (Footer.cs) has the cut ones. -->
+        <sys:Double x:Key="FooterModeWidth" xmlns:sys="clr-namespace:System;assembly=mscorlib">22</sys:Double>
+        <sys:Double x:Key="FooterModeHeight" xmlns:sys="clr-namespace:System;assembly=mscorlib">20</sys:Double>
+        <Thickness x:Key="FooterModeLine">0,0,0,2</Thickness>
+        <Thickness x:Key="FooterModeInset">0,2,0,0</Thickness>
         <Style x:Key="FooterModeButton" TargetType="RadioButton">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="20"/>
+            <Setter Property="Width" Value="{DynamicResource FooterModeWidth}"/>
+            <Setter Property="Height" Value="{DynamicResource FooterModeHeight}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="1,0"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -39,18 +44,30 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                BorderBrush="Transparent" BorderThickness="0,0,0,2">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,2,0,0"/>
-                        </Border>
+                        <controls:CutFace x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent" BorderThickness="{DynamicResource FooterModeLine}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{DynamicResource FooterModeInset}"/>
+                        </controls:CutFace>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="Bd" Property="CutFill" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                <Setter TargetName="Bd" Property="Lifted" Value="True"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ToolHoverTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="CutFill" Value="{DynamicResource ToolPressedFaceBrush}"/>
+                                <Setter TargetName="Bd" Property="Lifted" Value="False"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnTextBrush}"/>
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="Bd" Property="CutFill" Value="{DynamicResource SelectionBg}"/>
+                                <Setter TargetName="Bd" Property="Lifted" Value="True"/>
                             </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Tint" Value="{DynamicResource OnHoverTintBrush}"/>
+                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>

@@ -13,12 +13,26 @@ namespace KillerNotes.Shell
         /// <summary>The footer is outside ScaleHost, as the title bar is, and takes the app size the same way.</summary>
         private void SizeFooter()
         {
+            SizeFooterModes();
             double tall = KillerFamily.Windowing.TitleBarSize.Footer(24, _appScale, FooterParts, FooterGrip);
             var row = RootGrid.RowDefinitions[2];
             if (row.Height.Value == tall) return;
             row.Height = new GridLength(tall);
             // Trash Polka pins its ink to the window, and a surface that only moved doesn't paint again by itself.
             if (IsLoaded) Dispatcher.BeginInvoke(new System.Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        // A cut piece needs room around the icon and has no line under it. The window's own resources have 98SE's sizes.
+        private void SizeFooterModes()
+        {
+            var own = FooterParts.Resources;
+            if (TryFindResource("CutPaper") is true)
+            {
+                own["FooterModeWidth"] = 25.0;
+                own["FooterModeHeight"] = 24.0;
+                own["FooterModeLine"] = own["FooterModeInset"] = new Thickness(0);
+            }
+            else foreach (string key in new[] { "FooterModeWidth", "FooterModeHeight", "FooterModeLine", "FooterModeInset" }) own.Remove(key);
         }
 
         private void InitFooter()

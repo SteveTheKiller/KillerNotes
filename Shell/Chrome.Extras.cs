@@ -27,6 +27,7 @@ namespace KillerNotes.Shell
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += ApplyCornerState;
                 // A Windows contrast theme has no room over and under the title bar's parts.
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += FitTitleBar;
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += SizeFooter;
                 // Aero-snap leaves WindowState at Normal, so corner squaring cannot ride
                 // OnStateChanged alone - track moves and resizes too. ApplyCornerState caches the
                 // last applied value, so the per-pixel storm of a drag costs a bool compare.
@@ -46,6 +47,7 @@ namespace KillerNotes.Shell
                 Services.ThemeManager.ThemeChanged -= QueueCaptionHeight;
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= ApplyCornerState;
                 KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= FitTitleBar;
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed -= SizeFooter;
             };
         }
 
