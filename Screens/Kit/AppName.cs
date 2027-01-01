@@ -23,6 +23,7 @@ namespace KillerNotes.Screens
         private readonly KillerWordmarkBorder _border;
         private readonly double _scale, _half;
         private readonly IBrush _stroke;
+        private readonly IBrush? _name;   // Exposure's light letters
 
         /// <param name="palette">The theme's colors.</param>
         /// <param name="name">What a screen reader calls it.</param>
@@ -34,11 +35,12 @@ namespace KillerNotes.Screens
             _art = art ?? WordmarkArt.Own;
             (_whole, _border, _scale) = (whole, whole ? _art.Whole : _art.Words, size / 15);
             _half = _art.Middle - _border.Y;
-            // InkTheme's rule: Light has a marker's color of its own, and so has Trash Polka. 98SE's accents are too dark for the black
+            if (palette.Theme == "Exposure") _name = new ImmutableSolidColorBrush(palette.Color("WordmarkNameBrush"));
+            // InkTheme's rule: Light has a marker's color of its own, and so have Trash Polka and Exposure. 98SE's accents are too dark for the black
             // letters, so it has the light end of its caption.
             _stroke = new ImmutableSolidColorBrush(palette.Theme == "98SE" && palette["DialogTitleBarBrush"] is IGradientBrush { GradientStops.Count: > 0 } caption
                 ? caption.GradientStops.MaxBy(stop => stop.Offset)!.Color
-                : palette.Color(palette.HasInk ? "MarkerBrush" : palette.Theme == "TrashPolka" ? "HeadingMarkerBrush" : "AccentLogo"));
+                : palette.Color(palette.HasInk ? "MarkerBrush" : palette.Theme is "TrashPolka" or "Exposure" ? "HeadingMarkerBrush" : "AccentLogo"));
             FlowDirection = FlowDirection.LeftToRight;   // as with a picture, it is never mirrored
             (HorizontalAlignment, VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Center);
             ClipToBounds = false;
@@ -83,13 +85,14 @@ namespace KillerNotes.Screens
             double left = (Bounds.Width - _border.Width * scale) / 2;
             using var _ = context.PushTransform(new Matrix(scale, 0, 0, scale, left - _border.X * scale, Bounds.Height / 2 - _art.Middle * scale));
             context.DrawGeometry(Fade(_border.StartY, _border.EndY, _border.First, _border.Last), null, Shape(_border.Path));
-            foreach (var part in _art.Parts)
+            foreach (var part in _name is not null && _art.Pale is { } pale ? _art.Parts.Where(p => p.Icon || p.Ink != KillerWordmarkInk.Black).Concat(pale) : _art.Parts)
                 if (_whole || !part.Icon) context.DrawGeometry(part.Ink switch
                 {
                     KillerWordmarkInk.Stroke => _stroke,
                     KillerWordmarkInk.Paper => Fade(part.StartY, part.EndY, 0xF0, 0xA0),
                     KillerWordmarkInk.Gray => Gray,
                     KillerWordmarkInk.Red => Red,
+                    KillerWordmarkInk.Name when _name is not null => _name,
                     _ => Black,
                 }, null, Shape(part.Path));
         }

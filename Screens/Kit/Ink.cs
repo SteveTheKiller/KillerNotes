@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using KillerNotes.Controls;
 
@@ -120,22 +121,41 @@ namespace KillerNotes.Screens
             RadiusX = new(FilmInk.ReachX, RelativeUnit.Relative), RadiusY = new(FilmInk.ReachY, RelativeUnit.Relative),
         };
 
-        /// <summary>The light on Exposure's film, as in a window: the burn, the darkness toward the corners and the fading ends of the upper edge.</summary>
-        private static void Light(DrawingContext to, Size size, double strength)
+        // The damage, each picture once.
+        private static readonly Dictionary<FilmInk.Picture, Bitmap> Damages = [];
+
+        private static Bitmap Of(FilmInk.Picture picture)
         {
-            double top = FilmInk.UpperEdgeHeight * Scale / TrashPolkaInk.Scale, burn = FilmInk.BurnWide(size.Width);
-            var middle = new RelativePoint(0, size.Height * FilmInk.BurnY, RelativeUnit.Absolute);
-            to.FillRectangle(new RadialGradientBrush
+            lock (Damages)
             {
-                GradientStops = Stops(FilmInk.Burn.Select(s => (s.At, Color.FromArgb((byte)Math.Round(s.Alpha * strength * 255), s.Color.R, s.Color.G, s.Color.B)))),
-                Center = middle, GradientOrigin = middle, RadiusX = new(burn, RelativeUnit.Absolute), RadiusY = new(size.Height * FilmInk.BurnTall, RelativeUnit.Absolute),
-            }, new Rect(0, top, burn, size.Height - top));
-            to.FillRectangle(new LinearGradientBrush
-            {
-                GradientStops = Stops(FilmInk.UpperFade.Select(s => (s.At, Dark(s.Alpha)))), StartPoint = new(0, 0, RelativeUnit.Relative), EndPoint = new(1, 0, RelativeUnit.Relative),
-            }, new Rect(0, 0, size.Width, top));
-            using (to.PushClip(new Rect(0, top, size.Width, size.Height - top))) to.FillRectangle(Corners(), new Rect(size));
+                if (Damages.TryGetValue(picture, out var made)) return made;
+                var pixels = System.Runtime.InteropServices.GCHandle.Alloc(picture.Pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+                try { return Damages[picture] = new(Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul, pixels.AddrOfPinnedObject(), new PixelSize(picture.Wide, picture.High), new Vector(96, 96), picture.Wide * 4); }
+                finally { pixels.Free(); }
+            }
         }
+
+        /// <summary>The light that leaked in, the cracked lens and its fungus over a screen or, much weaker, a card of this size.</summary>
+        internal static void Damage(DrawingContext to, Size size, double strength)
+        {
+            using (to.PushClip(new Rect(size)))
+                foreach (var part in FilmInk.Damage(size.Width, size.Height))
+                    using (to.PushOpacity(strength * part.Strength))
+                        to.DrawImage(Of(part.Picture), new Rect(0, 0, part.Picture.Wide, part.Picture.High), new Rect(part.X, part.Y, part.Wide, part.High));
+        }
+
+        /// <summary>The light on Exposure's film: the darkness toward the corners and the damage. The film's upper edge sinks into the dark,
+        /// because a phone's title and buttons take the whole width there.</summary>
+        private static void Light(DrawingContext to, Size size, Color ground)
+        {
+            double top = FilmInk.UpperEdgeHeight * Scale / TrashPolkaInk.Scale;
+            to.FillRectangle(new ImmutableSolidColorBrush(ground, FilmCalmDark), new Rect(0, 0, size.Width, top));
+            to.FillRectangle(Corners(), new Rect(size));
+            Damage(to, size, 1);
+        }
+
+        // As in Controls/FilmCalm.cs, which looks at a window's controls and is not for a phone.
+        private const double FilmCalmDark = 0.96;
 
         private Bitmap[] Pictures(Size size, PixelSize pixels, double scaling, CancellationToken stop)
         {
@@ -143,7 +163,8 @@ namespace KillerNotes.Screens
             var pieces = new Dictionary<int, RenderTargetBitmap>();
             try
             {
-                var color = _palette.Color("PrimaryBrush");
+                // The film is tinted with the accent's dark fill.
+                var color = _palette.Color(_palette.Theme == "Exposure" ? "PrimaryFillBaseBrush" : "PrimaryBrush");
                 var accent = System.Windows.Media.Color.FromRgb(color.R, color.G, color.B);
                 var dpi = new Vector(96 * scaling, 96 * scaling);
                 foreach (int seed in Parts.Select(p => p.Seed).Distinct())
@@ -163,7 +184,7 @@ namespace KillerNotes.Screens
                     to.FillRectangle(_palette.Flat(part.Ground), area.Inflate(1));
                     // The part to show is counted in the picture's own pixels: all of them, or a fine screen gets a corner of it, enlarged.
                     using (to.PushOpacity(part.Strength)) to.DrawImage(pieces[part.Seed], new Rect(0, 0, pixels.Width, pixels.Height), area);
-                    if (part.Seed == FilmInk.WindowSeed) Light(to, size, part.Strength);
+                    if (part.Seed == FilmInk.WindowSeed) Light(to, size, _palette.Color(part.Ground));
                     return (Bitmap)picture;
                 })];
             }

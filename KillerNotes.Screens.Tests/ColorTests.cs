@@ -382,7 +382,11 @@ namespace KillerNotes.Screens.Tests
         public async Task ExposureHasItsFilmAndStandsAfterTrashPolkaInTheList()
         {
             Assert.Equal(Array.IndexOf(Palette.Themes, "TrashPolka") + 1, Array.IndexOf(Palette.Themes, "Exposure"));
-            Assert.False(Palette.HasAccents("Exposure"));
+            // Rust is built in, and every other accent colors the page too, each in its own way.
+            Assert.True(Palette.HasAccents("Exposure"));
+            Assert.Equal("Orange", new Palette("Exposure", "None").Accent);
+            Assert.Equal(8, new[] { "Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Magenta" }
+                .Select(accent => new Palette("Exposure", accent).Color("ContentPaneBrush")).Distinct().Count());
             // Its own sand behind a name without a color, as on Windows, and not the gray worked out for the other themes.
             Assert.Equal(new Palette("Exposure", "Green").Color("SecondaryGrayBrush"), new Palette("Exposure", "Green").PlainStroke);
             Start("Exposure");

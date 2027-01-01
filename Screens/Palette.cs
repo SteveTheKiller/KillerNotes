@@ -35,9 +35,9 @@ namespace KillerNotes.Screens
         internal double GrainOpacity { get; private set; }
         internal bool GrainHighlightsOnly { get; private set; }
 
-        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka";
+        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka" or "Exposure";
 
-        private static string BuiltInAccent(string theme) => theme == "TrashPolka" ? "Red" : "Green";
+        private static string BuiltInAccent(string theme) => theme switch { "TrashPolka" => "Red", "Exposure" => "Orange", _ => "Green" };
 
         /// <summary>What the Windows app starts with before anything is chosen (Services/AppTheme.cs).</summary>
         internal static string FirstAccent(string theme) => theme switch { "Black" => "Purple", "98SE" => "Blue", _ => BuiltInAccent(theme) };

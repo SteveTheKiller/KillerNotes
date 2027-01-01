@@ -31,6 +31,9 @@ namespace KillerNotes.Shell
         // Blood, Ember, Yellow, Moss, Teal, Cobalt, Violet, Rose.
         private static readonly (Accent Accent, string Color)[] TrashPolkaStripColors =
         [(Accent.Red,"#D7263D"),(Accent.Orange,"#EE7B22"), (Accent.Yellow, "#EED500"),(Accent.Green,"#7A9A3A"),(Accent.Teal,"#1E9A96"),(Accent.Blue,"#3A6FD0"),(Accent.Purple,"#8A4CC2"), (Accent.Magenta, "#E4588E")];
+        // Oxblood, rust, dark amber, bottle green, deep teal, Prussian blue, aubergine, wine.
+        private static readonly (Accent Accent, string Color)[] ExposureStripColors =
+        [(Accent.Red,"#75090D"),(Accent.Orange,"#8A2D0B"), (Accent.Yellow, "#7C4906"),(Accent.Green,"#0F4C23"),(Accent.Teal,"#075156"),(Accent.Blue,"#0B366E"),(Accent.Purple,"#511D67"), (Accent.Magenta, "#720E3C")];
         private readonly Dictionary<Theme, RadioButton> _themeRadios = [];
         private readonly List<Border> _accentStripDots = [];
         private Grid? _accentStripHost;
@@ -358,6 +361,7 @@ namespace KillerNotes.Shell
             Theme.Black => BlackStripColors,
             Theme.SE98 => SE98StripColors,
             Theme.TrashPolka => TrashPolkaStripColors,
+            Theme.Exposure => ExposureStripColors,
             _ => DarkStripColors,
         };
 

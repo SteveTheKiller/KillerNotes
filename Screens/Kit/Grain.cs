@@ -20,7 +20,7 @@ namespace KillerNotes.Screens
         private readonly M.ImageBrush? _tile;
         private readonly double _corner;
 
-        // Exposure's darkness toward the corners of a card, under the grain.
+        // Exposure's darkness toward the corners of a card, and a little of its damage, under the grain.
         private readonly M.IBrush? _corners;
 
         internal Grain(Palette palette, double corner = 0, bool card = false)
@@ -53,7 +53,11 @@ namespace KillerNotes.Screens
         public override void Render(M.DrawingContext to)
         {
             var piece = new M.RectangleGeometry(new A.Rect(Bounds.Size), _corner, _corner);
-            if (_corners != null) to.DrawGeometry(_corners, null, piece);
+            if (_corners != null)
+            {
+                to.DrawGeometry(_corners, null, piece);
+                Ink.Damage(to, Bounds.Size, FilmInk.OnTop);
+            }
             Lay(to, this, _tile, piece);
         }
 
