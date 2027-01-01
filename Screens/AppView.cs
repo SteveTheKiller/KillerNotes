@@ -480,11 +480,12 @@ namespace KillerNotes.Screens
             try
             {
                 if (!PutAway()) PutAway(save: false);
+                CloseAll();   // a transcription ends with its page
                 NoteStore.Close();
             }
             finally
             {
-                Sync.End();   // a locked one is still counted for, and the next window's would wait for that
+                Sync.End();  // a locked one is still counted for, and the next window's would wait for that
                 Checks.Close(this);
                 _ended?.TrySetResult();
             }

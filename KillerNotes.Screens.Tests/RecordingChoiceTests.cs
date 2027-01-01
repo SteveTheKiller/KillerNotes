@@ -239,6 +239,33 @@ namespace KillerNotes.Screens.Tests
             }, 360, 720);
         }
 
+        /// <summary>The process can stay when the window goes, so nothing may go on listening to the recording then.</summary>
+        [Fact]
+        public async Task ATranscriptionEndsWithItsWindow()
+        {
+            long id = Start(Recording(2));
+            await Phone.Run(Folder, async phone =>
+            {
+                bool over = false;
+                var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                phone.Host.Listener!.Hears = (_, _, step) =>
+                {
+                    while (step(40) && !Volatile.Read(ref over)) Thread.Sleep(5);
+                    if (!Volatile.Read(ref over)) ended.TrySetResult();
+                    return null;
+                };
+                Export(phone, id, "Text file (*.txt)");
+                phone.Tap("Transcribe");
+                await phone.Until(() => phone.Shows("40%"));
+                phone.Gone();
+                try { await ended.Task.WaitAsync(TimeSpan.FromSeconds(5)); }
+                finally { Volatile.Write(ref over, true); }
+                for (int i = 0; i < 250 && phone.Host.IsAwake; i++) await Task.Delay(20);
+                Assert.False(phone.Host.IsAwake);
+                Assert.Empty(phone.Host.Problems);
+            }, 360, 720);
+        }
+
         /// <summary>The page with the speech models closes with the lock. Nothing of the export may come up in front of the
         /// password then, or write the note.</summary>
         [Fact]
@@ -265,14 +292,13 @@ namespace KillerNotes.Screens.Tests
             internal ManualResetEventSlim Go { get; } = new();
             internal int Thread { get; private set; }
 
-            public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
-
-            public override void Write(ReadOnlySpan<byte> buffer)
+            // A MemoryStream that somebody derives from sends its other Write through this one.
+            public override void Write(byte[] buffer, int offset, int count)
             {
                 Thread = Environment.CurrentManagedThreadId;
                 Go.Wait(5_000);
                 if (problem != null) throw problem;
-                base.Write(buffer);
+                base.Write(buffer, offset, count);
             }
         }
 
