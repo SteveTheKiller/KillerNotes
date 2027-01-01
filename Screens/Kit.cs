@@ -30,11 +30,8 @@ namespace KillerNotes.Screens
             },
         };
 
-        /// <summary>The app's name as its sign, without the icon: the words on their border.</summary>
-        internal Control Wordmark(double size) => new AppName(P, "KillerNotes", whole: false, size);
-
-        /// <summary>The icon and the name in one piece.</summary>
-        internal Control Brand(double size) => new AppName(P, "KillerNotes", whole: true, size);
+        /// <summary>The icon and the name in one piece, in a line unless there is another drawing.</summary>
+        internal Control Brand(double size, KillerFamily.Controls.KillerWordmark? art = null) => new AppName(P, "KillerNotes", whole: true, size, art);
 
         private static Bitmap? _icon;
 

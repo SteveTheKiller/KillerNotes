@@ -39,6 +39,31 @@ namespace KillerNotes.Screens.Tests
             }, width, 800);
         }
 
+        /// <summary>The opening screens have the icon with the name under it in one piece, and the line on a phone on its side. The
+        /// button under it is where it was when the two stood apart.</summary>
+        [Theory]
+        [InlineData("Dark", false)]
+        [InlineData("98SE", false)]
+        [InlineData("Exposure", true)]
+        public async Task TheOpeningScreensHaveTheNameUnderTheIcon(string theme, bool locked)
+        {
+            Add("Rack", Notes.From("<P>cables</P>"));
+            _ = new Settings(Path.Combine(Folder, "settings.json")) { ["Theme"] = theme, ["Locale"] = "EnUS" };
+            await Phone.Run(Folder, phone =>
+            {
+                Page page = locked ? new UnlockPage(phone.App) : new WelcomePage(phone.App);
+                phone.App.Show(page, canBack: false);
+                phone.Settle();
+                phone.Picture($"opening-{theme}");
+                var button = phone.Find(locked ? "Unlock" : "Start a new database");
+                Assert.Equal(locked ? 454 : 357, button.TranslatePoint(default, page)!.Value.Y, 1.0);
+                var piece = Assert.Single(page.GetVisualDescendants().OfType<AppName>(), name => name.IsEffectivelyVisible);
+                Assert.Equal(284, piece.Bounds.Width, 0.5);
+                Assert.DoesNotContain(page.GetVisualDescendants().OfType<Image>(), image => image.IsEffectivelyVisible && image.Bounds.Height > 90);
+                return Task.CompletedTask;
+            }, 360, 720);
+        }
+
         /// <summary>The icon and the name in one piece: the border is paper at both ends, the stroke has the theme's color, and nothing of it is cut off.</summary>
         private static void CheckPiece(Visual within, Palette palette)
         {

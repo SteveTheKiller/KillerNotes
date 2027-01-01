@@ -82,11 +82,13 @@ namespace KillerNotes.Screens
 
         protected void Open(string address) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
 
-        /// <summary>The big icon and the wordmark of an opening screen. A phone on its side has no room for
-        /// that, so there they stand in one line, as one piece, and the page is told.</summary>
+        /// <summary>The icon of an opening screen with the name under it, in one piece. A phone on its side has no room for
+        /// that, so there they stand in one line, and the page is told.</summary>
         protected Control Brand(Action<bool>? sideways = null)
         {
-            var tall = new StackPanel { Spacing = 18, Children = { Kit.AppIcon(96), K.Wordmark(30) } };
+            // It takes 161 of the page's height, and reaches past that into the space over and under it.
+            var tall = K.Brand(41.5, KillerFamily.Controls.WordmarkArtOpening.Own);
+            tall.Margin = new(0, -23, 0, -13);
             var low = K.Brand(30);
             low.IsVisible = false;
             SizeChanged += (_, e) =>

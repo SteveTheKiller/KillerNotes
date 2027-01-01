@@ -74,6 +74,7 @@
     <Compile Include="..\Controls\MarkerStroke.cs" Link="MarkerStroke.cs" />
     <Compile Include="..\Controls\AppMark.cs" Link="AppMark.cs" />
     <Compile Include="..\Resources\WordmarkArt.cs" Link="WordmarkArt.cs" />
+    <Compile Include="..\Resources\WordmarkArtOpening.cs" Link="WordmarkArtOpening.cs" />
   </ItemGroup>
 
   <!-- The color of the strokes behind the names of notes and groups (NameStroke.cs). -->
